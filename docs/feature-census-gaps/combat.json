@@ -1518,6 +1518,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.134",
    "basis": "Static read 2026-12-28 of the status apply gate; docs/charts/audio-battle-music-return.md. Reference not observed."
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack add-effect spark on a hit (atpr switch, result add-effect kind)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.22.22",
+   "basis": "Static: common ldad runs atpr, a switch on condition field 0x2F. Kuluu's ranged routine does not answer that field, so no add-effect spark plays. Not trialed."
   }
  ]
 }

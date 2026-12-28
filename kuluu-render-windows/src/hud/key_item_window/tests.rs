@@ -382,7 +382,7 @@ fn list_entity(app: &mut App) -> Entity {
 /// The reference draws the answers in the upright list text with the selected one pink and
 /// no bar; the lists keep the command face and take the same mark.
 #[test]
-fn the_examine_answers_take_the_list_text_and_tint_without_a_bar() {
+fn every_page_takes_the_list_text_and_tints_the_cursor_row() {
     let list_size = style::text_font(style::text_size::LIST).font_size;
     let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
     let list = list_entity(&mut app);
@@ -405,9 +405,9 @@ fn the_examine_answers_take_the_list_text_and_tint_without_a_bar() {
 
     open(&mut app, &[(MenuKind::KeyItemCategories, 0)]);
     for (size, _, menu_face, proportional) in probe::label_styles(app.world(), list) {
-        assert_ne!(size, list_size);
-        assert!(menu_face);
-        assert!(!proportional);
+        assert_eq!(size, list_size);
+        assert!(!menu_face);
+        assert!(proportional);
     }
     assert_eq!(
         app.world().get::<CursorRow>(list),

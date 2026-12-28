@@ -209,6 +209,18 @@ impl MapClient {
             .map_or(0, retention::Retention::len)
     }
 
+    /// Takes a server sequence that restarted below the last accepted one.
+    /// `server_id` and `ack` are the header of the datagram that proved it.
+    pub fn restart_server_sequence(&self, server_id: u16, ack: u16) {
+        let mut ledger = self.ledger_mut();
+        ledger.server_id = None;
+        ledger.server_datagram(server_id, ack);
+        if let Some(ring) = self.retention_mut().as_mut() {
+            ring.restart_server_sequence();
+            ring.server_datagram(server_id, ack);
+        }
+    }
+
     fn retention_mut(&self) -> std::sync::MutexGuard<'_, Option<retention::Retention>> {
         self.retention
             .lock()

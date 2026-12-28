@@ -498,6 +498,27 @@ fn a_lock_stops_another_routines_colour_and_ends_in_neutral() {
 }
 
 #[test]
+fn a_blocked_stage_ends_the_fade_that_runs_where_it_stands() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(
+        *b"main",
+        &[routine(*b"main", vec![lock(0, 60), caster(0, GONE, 40)])],
+    );
+    rig.frames(20);
+    assert!(rig.colour().is_some_and(|c| c.to == GONE));
+    let tint = colour_stage(0, StageKind::ActorFadeOnTarget, [240, 128, 128, 128], 0);
+    run_from_another(&mut rig, vec![tint]);
+    rig.frames(3);
+    let held = rig.colour().expect("the lock still runs");
+    assert!(held.alpha() > 0.0 && held.alpha() < 1.0, "{}", held.alpha());
+    assert_eq!(held.ambient_multiplier(), Vec3::ONE, "no tint");
+    rig.frames(10);
+    assert_eq!(rig.colour(), Some(held), "the fade does not go on");
+    rig.frames(40);
+    assert!(rig.colour().is_none(), "the lock's end writes neutral");
+}
+
+#[test]
 fn a_neutral_reset_applies_to_a_defeated_actor_only() {
     use kuluu_render_core::entity_table::EntityTable;
     use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};

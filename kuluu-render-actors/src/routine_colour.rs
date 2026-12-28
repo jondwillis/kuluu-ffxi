@@ -8,8 +8,9 @@
 //! [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
 //! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
 //!
-//! Stage `0x88` locks an actor against the colour stages of other routines, and `0xB1`/`0xB2`
-//! write neutral to a defeated actor (docs/charts/effects-routine-colour-stage.md).
+//! Stage `0x88` locks an actor against the colour stages of other routines: such a stage sets no
+//! colour, but it still ends the running task. `0xB1`/`0xB2` write neutral to a defeated actor
+//! (docs/charts/effects-routine-colour-stage.md).
 //!
 //! The component sits on the wire entity, which survives a look publication that replaces
 //! the render root. A publication of another NPC model file ends it, because the reference
@@ -93,6 +94,17 @@ impl RoutineActorColour {
             elapsed_frames: 0.0,
             set_while_dead,
         }
+    }
+
+    /// This task ended where it stands: the actor keeps the colour it has now.
+    pub fn ended_here(&self) -> Self {
+        let colour = self.current();
+        Self::starting(
+            colour,
+            colour.map(|byte| byte as u8),
+            0,
+            self.set_while_dead,
+        )
     }
 
     /// The colour of a model built for a special spawn: neutral RGB at alpha 0, so the body is
@@ -259,18 +271,19 @@ pub fn dispatch_routine_colour_stages(
                 .then(|| locks.get(owner).ok())
                 .flatten()
         });
+        let task = started.get(&owner).copied().or_else(|| {
+            (!replaced.contains(&owner))
+                .then(|| current.get(owner).ok().copied())
+                .flatten()
+        });
         if lock.is_some_and(|lock| lock.routine_instance != routine_instance) {
+            // A blocked stage still ends the colour task that runs.
+            if let Some(task) = task.filter(|t| t.elapsed_frames < f32::from(t.frames)) {
+                started.insert(owner, task.ended_here());
+            }
             continue;
         }
-        let from = started
-            .get(&owner)
-            .copied()
-            .or_else(|| {
-                (!replaced.contains(&owner))
-                    .then(|| current.get(owner).ok().copied())
-                    .flatten()
-            })
-            .map_or(INITIAL_COLOUR, |task| task.current());
+        let from = task.map_or(INITIAL_COLOUR, |task| task.current());
         let dead = is_dead(table.as_deref(), world, root, &latched);
         started.insert(
             owner,

@@ -48,11 +48,8 @@ pub struct WeatherRecord {
     /// (docs/weather-record-ambient-drawlog-observations-20261216.json).
     pub sky_bands: u8,
 
-    // research/xim EnvironmentSection.kt clearColor@76 == XIClient
-    // WorldParameters.BackgroundColor: the record's own backdrop. Retail's
-    // DrawSky overrides it outdoors with the interpolated horizon slice
-    // (XiZone.cpp DrawSky SetBackColor(bsarr[0])), so this only shows through
-    // indoors, where the dome is not drawn (xim EnvironmentManager.kt getClearColor).
+    /// The backdrop of a record that draws no sky. A record that draws one shows its first sky
+    /// ring instead (docs/charts/world-render-indoor-sky.md#indoor-background-colour).
     pub background_color: [f32; 4],
 
     pub skybox_colors: [[f32; 4]; 8],
@@ -101,12 +98,7 @@ impl StoredColours {
     /// blended colour changes in whole bytes
     /// (docs/zhayolm-dusk-ring-blend-live-implement-3471-w183-20261221.json).
     fn blend(&self, other: &Self, t: f32) -> Self {
-        let mix = |a: [u8; 4], b: [u8; 4]| {
-            std::array::from_fn(|i| {
-                let step = (f32::from(b[i]) - f32::from(a[i])) * t;
-                (i32::from(a[i]) + step as i32).clamp(0, 255) as u8
-            })
-        };
+        let mix = |a: [u8; 4], b: [u8; 4]| std::array::from_fn(|i| blend_byte(a[i], b[i], t));
         Self {
             sun_entity: mix(self.sun_entity, other.sun_entity),
             moon_entity: mix(self.moon_entity, other.moon_entity),
@@ -906,6 +898,12 @@ pub fn blend_weather_records(a: &WeatherRecord, b: &WeatherRecord, t: f32) -> We
     lerp_records(a, b, t, a.time_minutes)
 }
 
+/// Moves `a` by `t` of the way to `b` and drops the fraction of the step, as a stored byte blends.
+fn blend_byte(a: u8, b: u8, t: f32) -> u8 {
+    let step = (f32::from(b) - f32::from(a)) * t;
+    (i32::from(a) + step as i32).clamp(0, 255) as u8
+}
+
 fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32) -> WeatherRecord {
     let lerp = |x: f32, y: f32| x + (y - x) * t;
     let lerp4 = |x: [f32; 4], y: [f32; 4]| {
@@ -953,7 +951,7 @@ fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32)
 
         fog_offset: lerp(a.fog_offset, b.fog_offset),
         max_far_clip: lerp(a.max_far_clip, b.max_far_clip),
-        sky_bands: a.sky_bands,
+        sky_bands: blend_byte(a.sky_bands, b.sky_bands, t),
         background_color: lerp4(a.background_color, b.background_color),
         skybox_colors: sk_c,
         skybox_altitudes: sk_a,
@@ -1533,6 +1531,21 @@ mod tests {
             let rec = parse_weather_record(b"1200", &body).unwrap();
             assert_eq!((rec.sky_bands, rec.draws_sky()), (bands, drawn));
         }
+    }
+
+    #[test]
+    fn the_band_count_blends_by_whole_steps_and_starts_the_sky_at_three() {
+        let of = |bands: u8| {
+            let mut body = [0u8; WEATHER_DATA_SIZE];
+            body[94] = bands;
+            parse_weather_record(b"1200", &body).unwrap()
+        };
+        let (none, full) = (of(0), of(10));
+        for (t, bands, drawn) in [(0.29, 2, false), (0.3, 3, true)] {
+            let rec = blend_weather_records(&none, &full, t);
+            assert_eq!((rec.sky_bands, rec.draws_sky()), (bands, drawn), "at {t}");
+        }
+        assert_eq!(blend_weather_records(&full, &none, 0.29).sky_bands, 8);
     }
 
     #[test]

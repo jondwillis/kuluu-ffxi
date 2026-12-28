@@ -17,7 +17,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
-use kuluu_render::input_mode::ChatBuffer;
+use kuluu_render::input_mode::{ChatBuffer, MenuKind};
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 use kuluu_session::state::{AgentCommand, LinkshellMemberRank};
 use kuluu_snapshot::{LinkshellRosterState, SceneSnapshot, Stage};
@@ -180,6 +180,13 @@ fn open_roster_index(mode: &InputMode) -> Option<u8> {
         | LinkshellPage::KickConfirm(index, _) => Some(index),
         _ => None,
     }
+}
+
+/// Whether Cancel on this page also closes the page below it: the reference
+/// closes the Link List and the item's action menu together
+/// (docs/survey-b64a-w129-observations-20261228.json, `link_list_cancel`).
+pub(super) fn cancel_closes_parent(kind: MenuKind) -> bool {
+    matches!(LinkshellPage::of(kind), Some(LinkshellPage::Members(_)))
 }
 
 /// Sends one roster query each time a Link List page opens for an equipped

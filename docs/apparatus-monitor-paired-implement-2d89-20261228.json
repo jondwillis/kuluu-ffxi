@@ -1,0 +1,9 @@
+{
+ "title": "Strange Apparatus monitor, event 13: frame and glyph text, paired",
+ "date": "2026-12-28", "actor": "implement-2d89", "host": "Mac mini, local slot 0",
+ "kuluu": "fb542443e (stage 54)", "reference_pin": "4cb22de1", "game": "30261102_0",
+ "scenario": "zone 190, !pos -260 7 -144 190, facing the basin, !cs 13 0 0 1474 0 0 0 0 0, Enter once",
+ "evidence": ["artifacts/implement-2d89/s54/ji1.png", "artifacts/implement-2d89/s54/ji2.png", "artifacts/implement-2d89/s54/ji2z.png"],
+ "matched": "Monitor frame (mnt2): shape, colour and place agree. Alpha 0x22 against 0.137. Every mt_d generator has the same live count in both.",
+ "different": "Glyph text (moj2) is not visible in Kuluu. Colour, scale 0.84 and place agree, but the element alpha is 0.0 in Kuluu and 0x82 (0.51) in the reference. Kuluu age 2928 frames, no life end. The parent moji has mesh mtmj and life 160."
+}

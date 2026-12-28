@@ -405,7 +405,12 @@ fn navigate(
         }
     }
     if side_back || matches!(input, NavigationInput::Cancel) {
+        let closes_parent = matches!(input, NavigationInput::Cancel)
+            && super::linkshell::cancel_closes_parent(MenuKind::Provided { route, page });
         result.close = !stack.pop();
+        if closes_parent && !result.close {
+            result.close = !stack.pop();
+        }
         return result;
     }
     let Some(projection) = providers.projection(route, page) else {
@@ -1780,6 +1785,28 @@ pub(super) mod tests {
             );
             assert_eq!(reopened.levels.len(), 1);
         }
+    }
+
+    #[test]
+    fn cancel_on_the_link_list_returns_to_the_item_list() {
+        use kuluu_render::hud::linkshell::LinkshellPage;
+        let providers = MenuProviders::default();
+        let kind = |page: LinkshellPage| page.kind();
+        let mut stack = MenuStack::direct(kind(LinkshellPage::Root));
+        stack.push(kind(LinkshellPage::Actions(6)));
+        stack.push(kind(LinkshellPage::Members(6)));
+        stack.push(kind(LinkshellPage::MemberActions(6, 11)));
+
+        assert!(!navigate(&providers, &mut stack, NavigationInput::Cancel).close);
+        assert_eq!(
+            stack.current().map(|level| level.kind),
+            Some(kind(LinkshellPage::Members(6)))
+        );
+        assert!(!navigate(&providers, &mut stack, NavigationInput::Cancel).close);
+        assert_eq!(
+            stack.current().map(|level| level.kind),
+            Some(kind(LinkshellPage::Root))
+        );
     }
 
     #[test]

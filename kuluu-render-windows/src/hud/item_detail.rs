@@ -127,6 +127,8 @@ pub(crate) struct DetailCard {
     pub charge_color: Color,
     /// The signature line `[name]`, drawn right-aligned between the usage line and the footer.
     pub signature: Option<usize>,
+    /// The instance's summary field, drawn right-aligned above the signature and the footer.
+    pub summary: Option<usize>,
     /// The footer draws in grey.
     pub footer_greyed: bool,
 }
@@ -229,6 +231,7 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
         charge,
         charge_color: charge_color(detail),
         signature,
+        summary: None,
         footer_greyed: detail.help_line.is_some() && detail.help_line_greyed,
     }
 }
@@ -265,14 +268,29 @@ impl DetailCard {
             return None;
         }
         let fixed = self.rows.len() - self.description.len();
-        // With no right-aligned row the page arrow takes a line of its own
-        // (identified binary FFXiMain 2026-11-02, page builder 0x1013d900).
-        let arrow = usize::from(self.footer.is_none() && self.signature.is_none());
+        // With no usage, summary, signature or item-level row, the page arrow takes a line of
+        // its own (identified binary FFXiMain 2026-11-02, page builder 0x1013d900).
+        let shares = [self.charge, self.summary, self.signature, self.footer];
+        let arrow = usize::from(shares.iter().all(Option::is_none));
         Some(capacity.saturating_sub(fixed + arrow))
     }
 
     pub fn has_second_page(&self, capacity: usize, extra: &[String]) -> bool {
         !extra.is_empty() || self.first_page_description(capacity).is_some()
+    }
+
+    /// The card with the summary field in angle brackets. The reference's page builder
+    /// (`FFXiMain.dll` 30261102_0 VA 0x1013D900) puts that field above the signature and the
+    /// item level.
+    fn with_summary(&self, summary: &str) -> DetailCard {
+        let at = self.signature.or(self.footer).unwrap_or(self.rows.len());
+        let below = |row: usize| if row >= at { row + 1 } else { row };
+        let mut card = self.clone();
+        card.rows.insert(at, format!("<{summary}>"));
+        card.signature = card.signature.map(below);
+        card.footer = card.footer.map(below);
+        card.summary = Some(at);
+        card
     }
 
     /// Page `page` (0 or 1) of the card. The second page repeats the
@@ -287,6 +305,7 @@ impl DetailCard {
         let mut extra_rows = 0..0;
         let mut charge = None;
         let mut signature = None;
+        let mut summary = None;
         if page == 0 || !continues {
             rows = self.rows[..cut].to_vec();
             let tail_start = rows.len();
@@ -300,6 +319,7 @@ impl DetailCard {
             };
             charge = self.charge.and_then(placed);
             signature = self.signature.and_then(placed);
+            summary = self.summary.and_then(placed);
         } else {
             rows = self.rows[..self.description.start].to_vec();
             rows.extend_from_slice(&self.rows[cut..self.description.end]);
@@ -320,13 +340,13 @@ impl DetailCard {
             extra: extra_rows,
             continues,
             greyed: right_aligned.filter(|_| self.footer_greyed),
-            summary: None,
+            summary,
             summary_capped: false,
         }
     }
 
-    /// The page to draw for one item instance, turned by `turn`. The first
-    /// page ends with the summary field in angle brackets.
+    /// The page to draw for one item instance, turned by `turn`. Only the first
+    /// page shows the summary field.
     pub fn instance_page(
         &self,
         turn: &mut ItemDetailPage,
@@ -334,15 +354,13 @@ impl DetailCard {
         capacity: usize,
         instance: InstanceDetail,
     ) -> CardPage {
-        // The summary field needs a line of its own inside the card.
-        let capacity = capacity.saturating_sub(usize::from(instance.summary.is_some()));
-        let index = turn.resolve(focus, self.has_second_page(capacity, &instance.page));
-        let mut page = self.page(index, capacity, instance.page);
-        if let Some(summary) = instance.summary.filter(|_| index == 0) {
-            page.summary = Some(page.rows.len());
-            page.summary_capped = instance.summary_capped;
-            page.rows.push(format!("<{summary}>"));
-        }
+        let card = match &instance.summary {
+            Some(summary) => self.with_summary(summary),
+            None => self.clone(),
+        };
+        let index = turn.resolve(focus, card.has_second_page(capacity, &instance.page));
+        let mut page = card.page(index, capacity, instance.page);
+        page.summary_capped = page.summary.is_some() && instance.summary_capped;
         page
     }
 }
@@ -382,14 +400,17 @@ impl CardPage {
         }
     }
 
-    /// The row the page arrow shares.
+    /// The row the page arrow shares: the last of the usage, summary, signature and
+    /// item-level rows on this page.
     fn arrow_row(&self) -> Option<usize> {
-        self.summary.or(self.right_aligned).or(self.signature)
+        self.right_aligned
+            .or(self.signature)
+            .or(self.summary)
+            .or(self.charge)
     }
 
     /// The rows of a window that draws no separate page arrow: the arrow
-    /// follows the summary field, the right-aligned row or the signature, or
-    /// ends the card on a row of its own.
+    /// follows [`Self::arrow_row`], or ends the card on a row of its own.
     pub fn rows_with_arrow(&self) -> Vec<String> {
         let mut rows = self.rows.clone();
         if self.continues {
@@ -1802,8 +1823,10 @@ mod tests {
         let focus = Some((0, 1, 12448));
         let first = card.instance_page(&mut turn, focus, 11, instance.clone());
         assert_eq!(first.rows.len(), 11);
-        assert_eq!(first.summary, Some(10));
+        assert_eq!(first.summary, Some(9));
+        assert_eq!(first.right_aligned, Some(10));
         assert_eq!(first.rows[6], "line 6");
+        assert_eq!(first.rows[9], "<Rank:1>");
         assert!(first.rows_with_arrow()[10].ends_with(crate::hud::chat_panel::PROMPT_MARKER));
         turn.request_turn();
         let second = card.instance_page(&mut turn, focus, 11, instance);
@@ -1811,6 +1834,57 @@ mod tests {
             second.rows[1], "line 7",
             "no line is lost between the pages"
         );
+    }
+
+    #[test]
+    fn the_summary_sits_above_the_signature_and_the_item_level() {
+        let card = detail_card(&ItemDetail {
+            static_: Some(ItemStatic {
+                description: "DEF:1".into(),
+                ..long_weapon()
+            }),
+            signature: Some("Shadecrafter".to_string()),
+            ..Default::default()
+        });
+        let instance = InstanceDetail {
+            summary: Some("Rank:1".to_string()),
+            page: vec!["DMG+5".into()],
+            ..Default::default()
+        };
+        let mut turn = ItemDetailPage::default();
+        let page = card.instance_page(&mut turn, Some((0, 1, 12448)), 11, instance);
+        let summary = page.summary.expect("summary row");
+        assert_eq!(
+            page.rows[summary..],
+            ["<Rank:1>", "[Shadecrafter]", "<Item Level:119>"]
+        );
+        assert_eq!(page.signature, Some(summary + 1));
+        assert_eq!(page.right_aligned, Some(summary + 2));
+        assert_eq!(page.right_aligned_with_arrow(), Some(summary + 2));
+    }
+
+    #[test]
+    fn a_usage_line_alone_shares_its_row_with_the_page_arrow() {
+        let detail = ItemDetail {
+            static_: Some(ItemStatic {
+                max_charges: Some(1),
+                recast_base: Some(3600),
+                item_level: 0,
+                ..long_weapon()
+            }),
+            charges_remaining: Some(1),
+            recast: Some((0, 3600)),
+            ..Default::default()
+        };
+        let card = detail_card(&detail);
+        let first = card.page(0, 11, Vec::new());
+        assert!(first.continues);
+        assert_eq!(first.rows.len(), 11);
+        let charge = first.charge.expect("usage row");
+        assert_eq!(charge, 10);
+        assert_eq!(first.right_aligned_with_arrow(), Some(charge));
+        assert_eq!(first.rows_with_arrow().len(), 11);
+        assert!(first.rows_with_arrow()[charge].ends_with(crate::hud::chat_panel::PROMPT_MARKER));
     }
 
     #[test]

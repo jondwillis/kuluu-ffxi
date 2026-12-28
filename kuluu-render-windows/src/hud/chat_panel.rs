@@ -215,6 +215,24 @@ fn dismiss_log_rows(
     }
 }
 
+/// The player's own holds on one log window. Any of them shows every row that fits and
+/// restarts the idle timer.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct LogInteraction {
+    /// The pointer rests over the panel, moving or not.
+    pub pointer: bool,
+    /// The Log Window cursor is on this window.
+    pub log_window: bool,
+    pub scrolled: bool,
+    pub expanded: bool,
+}
+
+impl LogInteraction {
+    pub fn holds(self) -> bool {
+        self.pointer || self.log_window || self.scrolled || self.expanded
+    }
+}
+
 /// Per-panel idle hide: lines add shown rows, and an idle panel hides one
 /// text line of its oldest row every [`LogWindowSettings::secs_per_row`] down
 /// to its Minimum lines. A wrapped row therefore takes one interval per text
@@ -253,6 +271,8 @@ pub struct ChatPanelDecay {
     pub scroll_secs: f32,
     /// A waiting line is on a Hold channel.
     pub waiting_held: bool,
+    /// What the player holds this window with, as of the last update.
+    pub interaction: LogInteraction,
 }
 
 impl ChatPanelDecay {
@@ -349,6 +369,24 @@ impl ChatPanelDecay {
         self.seen_view = Some(view);
         if changed {
             self.hold(cap, now);
+        }
+    }
+
+    /// Records the player's holds, which restart the window. With none, an open event frame
+    /// keeps the rows: the reference kept a Home Point message and its selection, two rows, for
+    /// 8 s, then dropped one row 5 s after the close and the other 5 s later.
+    pub fn apply_holds(
+        &mut self,
+        interaction: LogInteraction,
+        event_keeps: bool,
+        cap: usize,
+        now: f32,
+    ) {
+        self.interaction = interaction;
+        if interaction.holds() {
+            self.hold(cap, now);
+        } else if event_keeps {
+            self.keep(now);
         }
     }
 
@@ -1229,12 +1267,12 @@ fn show_log_focus(
 }
 
 /// Writes what can keep rows on each log window to the `chat_log` debug trace, when it changes:
-/// an event frame that holds the log, the waited message's rows and the rows shown. A count that
-/// stays with neither hold is a log under the pointer, the cursor or the full-screen view.
+/// an event frame that holds the log, the waited message's rows, the rows shown and the player's
+/// own holds ([`LogInteraction`]).
 fn trace_log_holds(
     state: Res<SceneState>,
     panels: Query<(&ChatPanel, &ChatPanelDecay)>,
-    mut traced: Local<Vec<(ChatKind, bool, usize, usize)>>,
+    mut traced: Local<Vec<(ChatKind, bool, usize, usize, LogInteraction)>>,
 ) {
     let event_open = event_frame_holds_log(&state.snapshot);
     for (panel, decay) in &panels {
@@ -1243,6 +1281,7 @@ fn trace_log_holds(
             event_open,
             decay.protected_rows,
             decay.shown_rows,
+            decay.interaction,
         );
         match traced.iter_mut().find(|row| row.0 == panel.kind) {
             Some(row) if *row == hold => continue,
@@ -1255,6 +1294,7 @@ fn trace_log_holds(
             event_open,
             protected_rows = decay.protected_rows,
             shown_rows = decay.shown_rows,
+            interaction = ?decay.interaction,
             "log hold"
         );
     }
@@ -1374,8 +1414,6 @@ pub fn update_chat_panel(
             &mut focus_marks,
         );
 
-        let focused = scroll_offset != 0 || log_window_held;
-
         // Bottom-up logical row heights: the newest line is the last slot.
         let mut row_px = [FALLBACK_ROW_PX; EXPANDED_ROWS];
         for child in panel_children.iter() {
@@ -1431,15 +1469,13 @@ pub fn update_chat_panel(
         if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| shows_say) {
             decay.zone_entered(entry, cap, now);
         }
-        let interacted = rel_cursor.cursor_over() || scroll_offset != 0 || focused || chat_expanded;
-        if interacted {
-            decay.hold(cap, now);
-        } else if event_open && shows_say {
-            // The reference keeps the log's rows while a selection is open. A
-            // Home Point message and its selection kept two rows for 8 s, then
-            // one row dropped 5 s after the close and the other 5 s later.
-            decay.keep(now);
-        }
+        let interaction = LogInteraction {
+            pointer: rel_cursor.cursor_over(),
+            log_window: log_window_held,
+            scrolled: scroll_offset != 0,
+            expanded: chat_expanded,
+        };
+        decay.apply_holds(interaction, event_open && shows_say, cap, now);
         decay.protected_rows =
             waited_rows(&mut all, &state, held, accepts).saturating_sub(decay.waiting);
         let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
@@ -5465,6 +5501,31 @@ mod tests {
         decay.dismiss_oldest(2.0);
         decay.tick(8, 2.0, 0.0, |_| 1);
         assert_eq!(decay.shown_rows, 8);
+    }
+
+    #[test]
+    fn each_interaction_alone_holds_the_log() {
+        assert!(!LogInteraction::default().holds());
+        for interaction in [
+            LogInteraction {
+                pointer: true,
+                ..Default::default()
+            },
+            LogInteraction {
+                log_window: true,
+                ..Default::default()
+            },
+            LogInteraction {
+                scrolled: true,
+                ..Default::default()
+            },
+            LogInteraction {
+                expanded: true,
+                ..Default::default()
+            },
+        ] {
+            assert!(interaction.holds(), "{interaction:?}");
+        }
     }
 
     #[test]

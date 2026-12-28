@@ -1,5 +1,7 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
+use bevy::ui::UiGlobalTransform;
+use bevy::window::PrimaryWindow;
 
 use crate::hud::chat_panel::chat_letter_spacing;
 use crate::hud::style::{self, theme};
@@ -48,11 +50,13 @@ const TAB_TEXT: Color = theme::CHAT_TAB_TEXT;
 /// The text caret, a thin bar as the reference draws it.
 pub(super) const CARET: char = '|';
 
-/// The draft as coloured runs, with the caret and the preview at `cursor`.
+/// The draft as coloured runs, with the input-method composition, the caret
+/// and the preview at `cursor`.
 fn draft_runs(
     prefix: &str,
     text: &str,
     cursor: usize,
+    composition: &str,
     preview: Option<&str>,
 ) -> Vec<(String, Color)> {
     fn push(runs: &mut Vec<(String, Color)>, text: &str, colour: Color) {
@@ -61,22 +65,56 @@ fn draft_runs(
             _ => runs.push((text.to_owned(), colour)),
         }
     }
+    fn flush_raw(runs: &mut Vec<(String, Color)>, raw: &mut String) {
+        if !raw.is_empty() {
+            push(runs, &ffxi_proto::text::display(raw), theme::TEXT);
+            raw.clear();
+        }
+    }
+    // Stored byte pairs read as their characters only when decoded together.
     fn draft(runs: &mut Vec<(String, Color)>, text: &str) {
+        let mut raw = String::new();
         for c in text.chars() {
+            if ffxi_proto::text::is_raw_byte(c) {
+                raw.push(c);
+                continue;
+            }
+            flush_raw(runs, &mut raw);
             match ffxi_proto::autotranslate::draft_token_text(c) {
                 Some(phrase) => push(runs, &phrase, theme::CHAT_DRAFT_PHRASE),
                 None => push(runs, c.encode_utf8(&mut [0; 4]), theme::TEXT),
             }
         }
+        flush_raw(runs, &mut raw);
     }
     let mut runs = vec![(prefix.to_owned(), theme::TEXT)];
     draft(&mut runs, &text[..cursor]);
+    // The reference's clause colours are not read; the preview colour marks
+    // the text as not yet entered.
+    if !composition.is_empty() {
+        push(&mut runs, composition, theme::CHAT_DRAFT_PREVIEW);
+    }
     push(&mut runs, CARET.encode_utf8(&mut [0; 4]), theme::TEXT);
     if let Some(preview) = preview {
         push(&mut runs, preview, theme::CHAT_DRAFT_PREVIEW);
     }
     draft(&mut runs, &text[cursor..]);
     runs
+}
+
+/// The draft as drawn up to and including the caret, without the prefix.
+fn drawn_to_caret(buffer: &kuluu_render_ui::input_mode::ChatBuffer) -> String {
+    let cursor = buffer.cursor();
+    draft_runs(
+        "",
+        &buffer.text[..cursor],
+        cursor,
+        &buffer.composition,
+        None,
+    )
+    .into_iter()
+    .map(|(run, _)| run)
+    .collect()
 }
 
 /// The root text and the spans that follow it. The root has the draft colour,
@@ -420,7 +458,13 @@ pub fn update_chat_input(
                 "> "
             };
             let preview = picker.as_ref().and_then(|view| view.preview.as_deref());
-            let runs = draft_runs(prefix, &buffer.text, buffer.cursor(), preview);
+            let runs = draft_runs(
+                prefix,
+                &buffer.text,
+                buffer.cursor(),
+                &buffer.composition,
+                preview,
+            );
             let (want, spans) = line_runs(buffer.prompt.map(|prompt| prompt.label()), runs);
             if **text != want {
                 **text = want;
@@ -444,10 +488,7 @@ pub fn update_chat_input(
                         .prompt
                         .map_or_else(String::new, |prompt| prompt.label().to_owned());
                     through_caret.push_str(prefix);
-                    let cursor = buffer.cursor();
-                    for (run, _) in draft_runs("", &buffer.text[..cursor], cursor, None) {
-                        through_caret.push_str(&run);
-                    }
+                    through_caret.push_str(&drawn_to_caret(buffer));
                     caret_follow_offset(&through_caret, visible_width)
                 });
                 let left = pt(-offset);
@@ -463,6 +504,34 @@ pub fn update_chat_input(
             }
             show_tab(&mut tab_q, &mut parts, None);
         }
+    }
+}
+
+/// Puts the system's candidate list under the caret. The reference draws its
+/// own list; the system list is Kuluu's choice.
+pub fn place_ime_candidates(
+    mode: Res<InputMode>,
+    text_q: Query<(&ComputedNode, &UiGlobalTransform), With<ChatInputText>>,
+    mut windows: Query<&mut Window, With<PrimaryWindow>>,
+) {
+    let InputMode::Chat(buffer) = &*mode else {
+        return;
+    };
+    let (Ok((computed, transform)), Ok(mut window)) = (text_q.single(), windows.single_mut())
+    else {
+        return;
+    };
+    let prefix = buffer.prompt.map_or("", |prompt| prompt.label());
+    let through_caret = format!("{prefix}{}", drawn_to_caret(buffer));
+    let size = computed.size();
+    let physical = Vec2::new(
+        transform.translation.x - size.x / 2.0
+            + composer_width_px(&through_caret) / computed.inverse_scale_factor(),
+        transform.translation.y + size.y / 2.0,
+    );
+    let position = physical / window.resolution.scale_factor();
+    if window.ime_position != position {
+        window.ime_position = position;
     }
 }
 
@@ -561,7 +630,7 @@ mod tests {
 
     #[test]
     fn a_prompt_leads_the_draft_in_its_own_colour() {
-        let (root, spans) = line_runs(Some("Friend's Name:"), draft_runs("", "Ace", 3, None));
+        let (root, spans) = line_runs(Some("Friend's Name:"), draft_runs("", "Ace", 3, "", None));
         assert_eq!(root, "");
         assert_eq!(
             spans,
@@ -570,8 +639,22 @@ mod tests {
                 ("Ace|".to_owned(), theme::TEXT)
             ]
         );
-        let (root, spans) = line_runs(None, draft_runs("> ", "Ace", 3, None));
+        let (root, spans) = line_runs(None, draft_runs("> ", "Ace", 3, "", None));
         assert_eq!((root.as_str(), spans.len()), ("> Ace|", 0));
+    }
+
+    #[test]
+    fn committed_and_composing_text_draw_before_the_caret() {
+        let draft = ffxi_proto::text::compose_ime("\u{304b}");
+        let runs = draft_runs("", &draft, draft.len(), "\u{306a}", None);
+        assert_eq!(
+            runs,
+            [
+                ("\u{304b}".to_owned(), theme::TEXT),
+                ("\u{306a}".to_owned(), theme::CHAT_DRAFT_PREVIEW),
+                (CARET.to_string(), theme::TEXT)
+            ]
+        );
     }
 
     #[test]

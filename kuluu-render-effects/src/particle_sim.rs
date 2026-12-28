@@ -71,6 +71,10 @@ use position_proxy::{PositionProxies, RoutineScope};
 #[derive(Resource, Default)]
 pub struct ParticleSimulator {
     generators: Vec<LiveGenerator>,
+    // The mesh entities of the generators that age by `mean_step`, not by the frame's own time.
+    mean_aged: std::collections::HashSet<Entity>,
+    mean_clock: kuluu_render_core::frame_clock::MeanFrameClock,
+    mean_step: f32,
     clock: CelestialClock,
     // The zone-view camera eye `sync_particle_meshes` last drew with. The harness census reads
     // it so its distance fade matches the draw; `None` until the first sync.
@@ -365,6 +369,16 @@ impl ParticleSimulator {
         self.generators
             .iter()
             .any(|g| g.entity == entity && !g.particles.is_empty())
+    }
+
+    /// Ages the generator whose mesh entity is `entity` by the reference's mean frame time
+    /// ([`kuluu_render_core::frame_clock::MeanFrameClock`]).
+    pub fn age_by_mean_frame_time(&mut self, entity: Entity) {
+        self.mean_aged.insert(entity);
+    }
+
+    fn sample_mean_frames(&mut self, frames: f32) {
+        self.mean_step = self.mean_clock.advance(frames);
     }
 
     /// Stops emission of the generator whose mesh entity is `entity`. Its live particles
@@ -1254,6 +1268,9 @@ const RATE_INTERVAL_MAX: u32 = 32767;
 const RATE_COUNT_MASK: u32 = 0x1FF;
 /// Sampled rates are per second of 60 clock frames.
 const RATE_FRAMES_PER_SECOND: f32 = 60.0;
+/// The reference clamps its frame delta to this many frames
+/// (docs/charts/combat-low-frame-rate-clocks.md, "Shared clock").
+const REFERENCE_FRAME_DELTA_LIMIT_FRAMES: f32 = 20.0;
 /// A particle enters expiry once its remaining life falls below one frame.
 const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
 
@@ -2532,6 +2549,8 @@ fn generator_sound_origin(
 
 fn play_generator_sound(
     se_id: u32,
+    source: Option<crate::audio::SfxSource>,
+    aimed_at: Option<Entity>,
     near: f32,
     far: f32,
     vertical_weight: f32,
@@ -2539,13 +2558,11 @@ fn play_generator_sound(
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
 ) {
     // sec2 0x4C AudioRangeSetup: full inside near, linear to silence at far.
-    sfx_writer.write(crate::audio::SfxEvent::at_ranged(
-        se_id,
-        origin_pos,
-        near,
-        far,
-        vertical_weight,
-    ));
+    sfx_writer.write(crate::audio::SfxEvent {
+        source,
+        aimed_at,
+        ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
+    });
 }
 
 fn arm_rumble_effect(
@@ -2748,9 +2765,16 @@ pub fn spawn_particle_generators(
             if let Some((sound_assets, sound)) = sound_pair {
                 let global_assets = global.as_ref().map(|g| &g.assets);
                 if let Some(se_id) = generator_se_id(sound_assets, global_assets, &sound.sep_id) {
+                    let source = Some(crate::audio::SfxSource {
+                        owner: ev.actor,
+                        generator: gen_id,
+                    });
+                    let aimed_at = target.entity;
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
                         Some(origin) => play_generator_sound(
                             se_id,
+                            source,
+                            aimed_at,
                             sound.near,
                             sound.far,
                             sound_vertical_weight(sound),
@@ -2758,7 +2782,11 @@ pub fn spawn_particle_generators(
                             &mut sfx_writer,
                         ),
                         None => {
-                            sfx_writer.write(crate::audio::SfxEvent::new(se_id));
+                            sfx_writer.write(crate::audio::SfxEvent {
+                                source,
+                                aimed_at,
+                                ..crate::audio::SfxEvent::new(se_id)
+                            });
                         }
                     };
                     played_sound = true;
@@ -4247,6 +4275,7 @@ pub fn tick_particle_simulator(
     let frames = time.delta_secs() * ROUTINE_FPS;
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     sim.ground = ground.as_deref().cloned();
+    sim.sample_mean_frames(frames);
     advance_simulator(&mut sim, frames);
     sim.record_expired_elements();
     detach_expired_parent_children(&mut sim);
@@ -4270,7 +4299,13 @@ pub fn tick_particle_simulator(
     instantiate(&mut sim);
     update_births(&mut sim, first_new_child, frames);
     instantiate(&mut sim);
-    for g in &mut sim.generators {
+    let ParticleSimulator {
+        generators,
+        mean_aged,
+        ..
+    } = &mut *sim;
+    mean_aged.retain(|entity| generators.iter().any(|g| g.entity == *entity));
+    for g in generators {
         g.hold_back_newborns();
     }
 }
@@ -4342,7 +4377,12 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
         for index in 0..sim.generators.len() {
             refresh_child(sim, index, frames);
             voyage::place(&mut sim.generators[index], voyage_frame, frames);
-            advance_generator(&mut sim.generators[index], frames);
+            let age_step = if sim.mean_aged.contains(&sim.generators[index].entity) {
+                sim.mean_step
+            } else {
+                frames
+            };
+            advance_generator(&mut sim.generators[index], age_step);
         }
         return;
     }
@@ -4675,7 +4715,22 @@ fn instantiate_child_generators(
                     info!("animationtest trace: {line}");
                     trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
                 }
-                play_generator_sound(*se_id, *near, *far, *vertical_weight, r.pos, sfx_writer);
+                // The child's sound answers to the generator its parent hangs from, as its haze
+                // field does. Unverified: play a child-bound sound and dampen that generator.
+                let source = lineage.map(|o| crate::audio::SfxSource {
+                    owner: o.owner,
+                    generator: o.gen_id,
+                });
+                play_generator_sound(
+                    *se_id,
+                    source,
+                    stage_target,
+                    *near,
+                    *far,
+                    *vertical_weight,
+                    r.pos,
+                    sfx_writer,
+                );
             }
             ChildPayload::Distortion {
                 haze_offset,
@@ -4850,6 +4905,11 @@ fn instantiate_child_generators(
                 // single-element expiry child once before it stops it.
                 if r.owner.is_some() || single {
                     let first = frames.min(REFERENCE_TICK_FRAMES);
+                    let clock = if r.owner.is_some() {
+                        child_clock_frames(frames)
+                    } else {
+                        first
+                    };
                     refresh_child(sim, new_idx, 0.0);
                     if let (None, Some(cam_rot)) = (r.owner, sim.camera_rot) {
                         let child = &mut sim.generators[new_idx];
@@ -4859,7 +4919,7 @@ fn instantiate_child_generators(
                     let light = sim.clock.environment_light;
                     sim.generators[new_idx].take_zone_light(light);
                     sim.generators[new_idx].take_ground(sim.ground.as_ref());
-                    advance_generator(&mut sim.generators[new_idx], first);
+                    advance_generator_clocked(&mut sim.generators[new_idx], clock, first);
                     child_links::emit_linked_births(sim, new_idx);
                     sim.generators[new_idx].stopped |= single || r.one_update;
                     updated = true;
@@ -5345,8 +5405,8 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
 // The reference draws no element before its first update. An element of a routine generator gets
 // that update in its birth frame. So do the elements of a child generator that is born with such
 // an element, and the parent's update then drives the child generator a second time. Zone,
-// weather and later child elements wait for the next frame. The step is at most one reference
-// update, so a long frame cannot end an element that nothing has drawn
+// weather and later child elements wait for the next frame. An element's step is at most one
+// reference update, so a long frame cannot end an element that nothing has drawn
 // (docs/particle-newborn-first-update-static-read-implement-084c-w661-20261226.json).
 fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f32) {
     if frames <= 0.0 {
@@ -5362,7 +5422,7 @@ fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f3
             update_newborns(&mut sim.generators[index], step);
         } else if index >= first_new_child && parent_updated == Some(true) {
             refresh_child(sim, index, step);
-            advance_generator(&mut sim.generators[index], step);
+            advance_generator_clocked(&mut sim.generators[index], child_clock_frames(frames), step);
             child_links::emit_linked_births(sim, index);
         }
     }
@@ -5377,7 +5437,25 @@ fn update_newborns(g: &mut LiveGenerator, step: f32) {
     }
 }
 
+/// The frame delta that a child generator adds to its age and emission countdown in an update
+/// inside its parent element's birth, so that its births do not depend on the frame rate
+/// (docs/charts/combat-low-frame-rate-clocks.md, "Particle element ages"). A frame near one
+/// reference tick counts as that tick.
+fn child_clock_frames(frames: f32) -> f32 {
+    if frames <= REFERENCE_TICK_FRAMES + ORDINARY_TICK_JITTER_FRAMES {
+        frames.min(REFERENCE_TICK_FRAMES)
+    } else {
+        frames.min(REFERENCE_FRAME_DELTA_LIMIT_FRAMES)
+    }
+}
+
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
+    advance_generator_clocked(g, frames, frames);
+}
+
+/// One update of `g`. Its age and emission clock advance by `frames`, and its live elements by
+/// `element_frames`.
+fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames: f32) {
     g.first_newborn_id = g.next_particle_id;
     g.expired_in_update = 0;
     if g.hidden {
@@ -5472,7 +5550,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         }
     }
 
-    update_elements(g, 0..pre_emit_len, frames);
+    update_elements(g, 0..pre_emit_len, element_frames);
     // Elements born this tick wait for their first update: a negative-life element stays
     // live until the next tick's pre-emit sweep ends it (dwfc.5.3).
     reap_expired_within(g, pre_emit_len);
@@ -8279,6 +8357,32 @@ mod tests {
     }
 
     #[test]
+    fn a_mean_aged_element_ages_by_the_mean_of_uneven_frames() {
+        let mut world = World::new();
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        sim.age_by_mean_frame_time(sim.generators[0].entity);
+        for _ in 0..4 {
+            sim.sample_mean_frames(3.0);
+        }
+        advance_simulator(&mut sim, 3.0);
+        let ages = |sim: &ParticleSimulator| {
+            [0, 1].map(|index| sim.generators[index].particles[0].age_frames)
+        };
+        let born = ages(&sim);
+        sim.sample_mean_frames(6.0);
+        advance_simulator(&mut sim, 6.0);
+        let aged = ages(&sim);
+        assert_eq!(
+            aged[0] - born[0],
+            3.0,
+            "the mean of 6, 3, 3 and 3, truncated"
+        );
+        assert_eq!(aged[1] - born[1], 6.0, "the frame's own time");
+    }
+
+    #[test]
     fn a_relife_keeps_the_place_of_its_element() {
         let mut world = World::new();
         let mut sim = ParticleSimulator::default();
@@ -8492,6 +8596,7 @@ mod tests {
             ground: None,
             event_stages: Default::default(),
             expired_elements: Vec::new(),
+            ..Default::default()
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
@@ -19726,6 +19831,52 @@ mod tests {
         }
     }
 
+    // The child's voice ends with the actor and the generator that the routine started.
+    #[test]
+    fn sound_child_is_owned_by_the_generator_its_parent_hangs_from() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
+        parent.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"gn1s",
+            routine: *b"cawh",
+        });
+        prime(&mut parent);
+        parent.child_factories.push(ChildFactory {
+            name: *b"g14s",
+            on_expiry: false,
+            placement: ChildPlacement::Generator,
+            payload: ChildPayload::Sound {
+                se_id: 5008,
+                near: 0.0,
+                far: 30.0,
+                vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
+            },
+            children: Vec::new(),
+        });
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS);
+
+        let msgs = world.resource::<bevy::ecs::message::Messages<crate::audio::SfxEvent>>();
+        let sources: Vec<_> = msgs
+            .iter_current_update_messages()
+            .map(|e| e.source)
+            .collect();
+        assert!(!sources.is_empty());
+        for source in sources {
+            assert_eq!(
+                source,
+                Some(crate::audio::SfxSource {
+                    owner,
+                    generator: *b"gn1s",
+                })
+            );
+        }
+    }
+
     // sec2 0x45..0x49 (research/xim ParticleInitializers.kt Parent*Config) — a child particle
     // copies its anchor's state at init.
     #[test]
@@ -20075,6 +20226,7 @@ mod tests {
             ground: None,
             event_stages: Default::default(),
             expired_elements: Vec::new(),
+            ..Default::default()
         };
         advance(&mut sim.generators[0], 1.0);
         let clock = CelestialClock::default();
@@ -20118,6 +20270,7 @@ mod tests {
             ground: None,
             event_stages: Default::default(),
             expired_elements: Vec::new(),
+            ..Default::default()
         };
         sim.set_generator_weather_weight(root, 0.25);
         let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();

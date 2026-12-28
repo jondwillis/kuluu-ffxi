@@ -369,6 +369,19 @@ fn sub_packet_events_with_kind_cache(
     )
 }
 
+/// The events of a partial s2c 0x0D for a player the session already holds.
+fn held_pc_events(body: &[u8]) -> Vec<AgentEvent> {
+    let id = u32::from_le_bytes([body[0], body[1], body[2], body[3]]);
+    let mut kinds = std::collections::HashMap::from([(id, CachedEntityKind::from(EntityKind::Pc))]);
+    sub_packet_events_with_kind_cache(
+        ffxi_proto::map::s2c::CHAR_PC,
+        body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut kinds,
+    )
+}
+
 fn sub_packet_events_with_npc_names(
     opcode: u16,
     body: &[u8],
@@ -439,7 +452,7 @@ fn char_pc_monstrosity_follows_the_general_block() {
         body[0] = 1;
         body[SEND_FLAGS] = send_flag;
         body[FLAGS].copy_from_slice(&word.to_le_bytes());
-        let marker = sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body)
+        let marker = held_pc_events(&body)
             .into_iter()
             .find_map(|event| match event {
                 AgentEvent::EntityUpserted { entity, .. } => {
@@ -473,7 +486,7 @@ fn a_general_only_update_carries_a_new_team_code_to_the_snapshot() {
         body[0] = 1;
         body[SEND_FLAGS] = GENERAL;
         body[TEAM_BYTE] = code;
-        for event in &sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body) {
+        for event in &held_pc_events(&body) {
             state.apply_event(event);
         }
         let snapshot = state_to_snapshot(&state);
@@ -3349,6 +3362,26 @@ fn a_zone_line_ahead_of_its_speaker_in_one_datagram_is_dropped() {
         kept([(s2c::CHAR_NPC, &speaker), (s2c::TALKNUMWORK, &line)]),
         [s2c::CHAR_NPC, s2c::TALKNUMWORK]
     );
+}
+
+#[test]
+fn a_sub_packet_numbered_at_or_below_the_previous_datagram_is_dropped() {
+    use ffxi_proto::framing::SubPacket;
+    let kept = |previous, numbers: &[u16]| {
+        let mut subs: Vec<_> = numbers
+            .iter()
+            .map(|&sequence| SubPacket {
+                opcode: 0,
+                sequence,
+                data: &[],
+            })
+            .collect();
+        drop_already_taken_sub_packets(&mut subs, previous);
+        subs.iter().map(|sub| sub.sequence).collect::<Vec<_>>()
+    };
+    assert_eq!(kept(Some(100), &[99, 100, 101, 102]), [101, 102]);
+    assert_eq!(kept(Some(0xFFFF), &[0xFFFE, 0xFFFF, 0]), [0]);
+    assert_eq!(kept(None, &[0, 100]), [0, 100]);
 }
 
 /// The three newly-handled family members must each reach chat. Every LSB
@@ -8084,6 +8117,13 @@ fn server_takes<'a>(datagram: &'a [u8], taken: &mut u16) -> Vec<framing::SubPack
     packets
 }
 
+/// Sends `packets` as the server does, with the number of their datagram in each sub-packet.
+async fn server_sends(peer: &MapClient, packets: &[u8], number: u16, ack: u16) {
+    let mut packets = packets.to_vec();
+    crate::inbound_injection::number_sub_packets(&mut packets, number.to_le_bytes());
+    peer.send_encrypted(&packets, number, ack).await.unwrap();
+}
+
 fn fixture_packet(opcode: u16, body: &[u8]) -> Vec<u8> {
     let words = framing::subpacket_size_words(body.len() + framing::SUBPACKET_HEADER_SIZE);
     let mut out = build_subpacket_header(opcode, words, 1).to_vec();
@@ -8579,7 +8619,7 @@ async fn enterzone_in_gameok_reply() {
             } else {
                 &[]
             };
-            peer.send_encrypted(reply, stamp, taken).await.unwrap();
+            server_sends(peer, reply, stamp, taken).await;
             let done = observed
                 .lock()
                 .unwrap()
@@ -8783,7 +8823,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
             }
             stamp += 1;
             let reply: &[u8] = if gameok { &enterzone } else { &[] };
-            peer.send_encrypted(reply, stamp, taken).await.unwrap();
+            server_sends(peer, reply, stamp, taken).await;
             let done = observed
                 .lock()
                 .unwrap()
@@ -10104,9 +10144,7 @@ async fn key_item_late_table_scenario() {
             } else {
                 &[]
             };
-            peer.send_encrypted(reply, (count - 1) as u16, taken)
-                .await
-                .unwrap();
+            server_sends(peer, reply, (count - 1) as u16, taken).await;
         }
     });
     let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
@@ -12363,7 +12401,12 @@ fn pc_pet_relationship_survives_position_updates_and_clears_with_zero() {
         .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
         .collect();
     let associations = |opcode, body: &[u8]| {
-        sub_packet_events(opcode, body)
+        let events = if opcode == ffxi_proto::map::s2c::CHAR_PC {
+            held_pc_events(body)
+        } else {
+            sub_packet_events(opcode, body)
+        };
+        events
             .into_iter()
             .filter_map(|event| match event {
                 AgentEvent::EntityPetSet {
@@ -12396,7 +12439,7 @@ async fn pet_or_owner_removal_publishes_ownership_cleanup_in_a_full_snapshot() {
         let mut body = [0u8; 60];
         body[0..4].copy_from_slice(&16u32.to_le_bytes());
         body[4..6].copy_from_slice(&1026u16.to_le_bytes());
-        for event in sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body) {
+        for event in held_pc_events(&body) {
             initial.apply_event(&event);
         }
         if own_pet {
@@ -12608,9 +12651,7 @@ async fn only_the_reply_to_an_own_region_info_request_is_applied() {
                 .iter()
                 .any(|sub| sub.opcode == c2s::CONQUEST);
             if asked {
-                peer.send_encrypted(&answer, count as u16, taken)
-                    .await
-                    .unwrap();
+                server_sends(peer, &answer, count as u16, taken).await;
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;
                 commands.send(AgentCommand::Disconnect).await.unwrap();
             } else {

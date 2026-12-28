@@ -16,7 +16,7 @@ use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, RowText};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuProviders, MenuRoute};
 use super::style::{self, space, text_size};
-use super::typography::{CatalogueItalic, MenuLabelFace};
+use super::typography::{CatalogueItalic, ProportionalFace};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 pub const ROOT_HELP: &str = "Set up and equip linkshell items.";
@@ -1083,7 +1083,7 @@ fn update_held_surface(
                             style::text_font(text_size::BODY),
                             style::text_outline(),
                             TextColor(style::theme::TEXT),
-                            MenuLabelFace,
+                            ProportionalFace,
                         ));
                         spawn_naming_form(row);
                     });
