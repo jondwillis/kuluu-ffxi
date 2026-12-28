@@ -5190,12 +5190,20 @@
   {
    "family": "world-render",
    "scenario": "Batched particle sheets with setup word 0x0004 or 0x0000 (Ifrit's Cauldron rain sheet, crab water tm05): quad orientation at two camera yaws",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "basis": "Reference half recorded in Jugner Forest rain (implement-084c-w766): batched ~1ra (0x0004) and ~1h (0x0000) quads stay fixed in the world at three pitches and several yaws. Kuluu drew them on the screen basis; the fix is written, uncompiled, not compared",
    "reachability": "Zone 104 at -97 4 385 under forced weather 6; compare Kuluu particle_census view_axes and world_axes with artifacts/implement-084c-w766/jugner-rain-edges.txt",
    "owner_bead": "kuluu-next-fk50.209",
-   "confidence": "exists"
+   "confidence": "exists",
+   "chart": "docs/charts/world-render-batched-sheets.md#setup-words-0x0004-and-0x0000",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Sheet element draw (vtable slot 0x48) not read",
+    "DAT setup words of the two sheets not decoded",
+    "Parent link source for 0x0000 not followed"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -5273,11 +5281,21 @@
   {
    "family": "world-render",
    "scenario": "Sub-area interior clear condition: what makes the reference drop an entered interior (beyond a 30 yalm walk away)",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-fk50.217",
+   "owner_bead": "kuluu-next-fk50.234",
    "basis": "survey-b64a-w48 saw no clear on the reference along the walk to (2.8,30) from the Bastokan Consulate.",
-   "reachability": "Zone 231, enter 357, walk farther or through another trigger, read chars.boundary."
+   "reachability": "Zone 231, enter 357, walk farther or through another trigger, read chars.boundary.",
+   "chart": "docs/charts/world-render-sub-area-interior.md#what-loads-and-what-drops-a-sub-area-interior",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Position accessor (vtable slot 0x1BC) not followed",
+    "Face tests with two equal points assumed never to hit",
+    "Caller chain of the frame step 0x10014390 not followed",
+    "What sends s2c mode 7",
+    "Extent of interior geometry relative to the door region"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -5590,12 +5608,21 @@
   {
    "family": "world-render",
    "scenario": "Zone visibility list when the camera eye and the player stand over different collision objects",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.157",
    "confidence": "exists",
    "basis": "Split 2026-12-27 (survey-b64a-w116): the two-floor half is scored matched. Zone 61 at !pos 682 -24 363 (one yaw) drew all 11 reference placement draws, but eye and player were not shown to stand over different objects. Static read implement-084c-w825: the reference uses the floor under the camera eye; Kuluu code does the same",
-   "reachability": "A pose where the eye floor and the feet floor are different collision objects (name both from the zone collision DAT first), then compare reference draw-log world translations with Kuluu zone_lod drawn placements"
+   "reachability": "A pose where the eye floor and the feet floor are different collision objects (name both from the zone collision DAT first), then compare reference draw-log world translations with Kuluu zone_lod drawn placements",
+   "chart": "docs/charts/world-render-visibility-floor.md#camera-eye-and-player-over-different-collision-objects",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Camera offset 0x44 taken as the eye; view matrix build not read",
+    "Shipped count of cell sections with 0x800 or 0x2000",
+    "Whether interior collision objects carry lists",
+    "Item type byte 0 or 1 meaning"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
