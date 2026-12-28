@@ -80,3 +80,5 @@ So the wait is for the death of that monster, then 1 s.
 - That status 2 and 3 are the dead states. The meaning is inferred from the test.
 - The meaning of the sender's `+0x210` word, and whether another actor class replaces virtual `+0x2C4`.
 - What the effect routine itself shows or plays.
+- How the box height animation (window field `+0x38`, `0x10164290`) runs beside the text scroll.
+  A recorded trial measured about 0.23 s for one 16-pixel box step.
