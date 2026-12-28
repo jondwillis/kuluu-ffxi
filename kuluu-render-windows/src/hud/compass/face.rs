@@ -10,12 +10,11 @@ const SPOKE_COUNT: u32 = 8;
 /// Half the width of a spoke, in disc radii.
 const SPOKE_HALF_WIDTH: f32 = 0.03;
 
-/// The disc alpha and the sRGB bytes of its parts. Spoke 0 points north.
+/// The disc alpha and the sRGB bytes of its parts.
 pub(super) struct FacePalette {
     pub(super) alpha: f32,
     pub(super) face: [u8; 3],
     pub(super) spoke: [u8; 3],
-    pub(super) north: [u8; 3],
 }
 
 /// For the byte-space pass, which blends in display bytes as the reference does. Over white
@@ -25,7 +24,6 @@ pub(super) const BYTE_FACE: FacePalette = FacePalette {
     alpha: 0.35,
     face: [133, 136, 148],
     spoke: [85, 87, 102],
-    north: [170, 90, 85],
 };
 
 /// For the ordinary UI, which blends in linear light: the closest match to [`BYTE_FACE`] over
@@ -34,7 +32,6 @@ pub(super) const LINEAR_FACE: FacePalette = FacePalette {
     alpha: 0.435,
     face: [130, 132, 139],
     spoke: [77, 80, 98],
-    north: [160, 84, 78],
 };
 
 /// The RGBA bytes of the face, [`FACE_SIDE`] square, straight alpha.
@@ -60,14 +57,14 @@ pub(super) fn face_texels(palette: &FacePalette) -> Vec<u8> {
                     if at.length() > 1.0 {
                         continue;
                     }
-                    let spoke = spokes.iter().position(|direction| {
+                    let on_spoke = spokes.iter().any(|direction| {
                         at.dot(*direction) >= 0.0
                             && at.perp_dot(*direction).abs() <= SPOKE_HALF_WIDTH
                     });
-                    let color = match spoke {
-                        Some(0) => palette.north,
-                        Some(_) => palette.spoke,
-                        None => palette.face,
+                    let color = if on_spoke {
+                        palette.spoke
+                    } else {
+                        palette.face
                     };
                     covered += 1;
                     for (total, channel) in sum.iter_mut().zip(color) {

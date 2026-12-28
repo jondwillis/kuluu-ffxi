@@ -847,10 +847,7 @@ fn rose_spokes_are_darker_than_the_face() {
     let side = face::FACE_SIDE;
     let red = |x: u32, y: u32| texels[((y * side + x) * 4) as usize];
     let quarter = side / 4;
-    assert!(
-        red(side / 2, quarter) > face::BYTE_FACE.face[0],
-        "north is tinted"
-    );
+    assert!(red(side / 2, quarter) < face::BYTE_FACE.face[0]);
     assert!(red(side / 2, side - quarter) < face::BYTE_FACE.face[0]);
     assert_eq!(red(quarter + 6, quarter - 2), face::BYTE_FACE.face[0]);
 }
