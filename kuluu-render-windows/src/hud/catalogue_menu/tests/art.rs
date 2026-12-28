@@ -1027,7 +1027,7 @@ fn rendered_row_icons_are_neutral_ordered_gated_and_separate_from_text_status() 
             assert_eq!(
                 world.get::<TextColor>(text).unwrap().0,
                 if index == 0 {
-                    selected_color()
+                    style::theme::CURSOR_ROW_TEXT
                 } else {
                     spell_row_color(false, true, true)
                 }
