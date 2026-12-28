@@ -3481,6 +3481,17 @@
    "host": "laptop",
    "date": "2026-12-28"
   },
+  "b64a-w142-f95938931": {
+    "reference_commit": "4cb22de",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "reference_profile": "run-reference.py baseline, --timing, build/reference-sound-log",
+    "kuluu_commit": "f95938931",
+    "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
+    "server": "private local slot 0",
+    "host": "laptop",
+    "date": "2026-12-28"
+  },
   "b64a-w136-f95938931": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

@@ -923,6 +923,24 @@
    "bead": "kuluu-next-f6s0.135",
    "evidence": "docs/footstep-gaps-paired-survey-b64a-w140-20261228.json case orc-running-cadence",
    "identity": "b64a-w140-7ae1040d8"
+  },
+  {
+   "family": "audio",
+   "scenario": "Enemy and player cast sound ends at the finish and at an interrupt",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference fades the 5015/5032 cast voice over about 0.5 s and stops it 0.54-0.78 s after the finish or interrupt packet. Kuluu plays the whole 25 s clip.",
+   "bead": "kuluu-next-zm81.61",
+   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json case cast-sound-end",
+   "identity": "b64a-w142-f95938931"
+  },
+  {
+   "family": "audio",
+   "scenario": "Step count of Orc (614) and movement type 2 (401) mobs on short directed legs, in view and behind the camera",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.135",
+   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json case large-model-and-orc-steps",
+   "identity": "b64a-w142-f95938931"
   }
  ]
 }
