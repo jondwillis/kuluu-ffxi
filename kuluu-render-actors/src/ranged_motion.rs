@@ -10,6 +10,7 @@
 
 use std::collections::HashMap;
 
+use ffxi_dat::cib::{Cib, CIB_UNSET};
 use ffxi_dat::datid::DatId;
 use ffxi_dat::scheduler::{Scheduler, EQUIPMENT_CHARGE_OPCODE, EQUIPMENT_RELEASE_OPCODE};
 
@@ -20,12 +21,20 @@ const GEO_MODE: u32 = 2;
 const HANDBELL_INDI: i32 = 0x0a;
 const HANDBELL_GEO: i32 = 0x0b;
 
-/// The range byte of an actor with no ranged model. A reference Bard with no instrument sings
-/// with the `lc00` song pose and a Geomancer with no handbell casts with `lc10`
+/// The range byte of a player look with an empty ranged slot, which draws ranged model 0: that
+/// model's Info byte is 0. A reference Bard with no instrument sings with the `lc00` song pose
+/// and a Geomancer with no handbell casts with `lc10`
 /// (docs/solo-combat-paired-observations-20261128.json, r03-minuet and r04-indi).
 pub(crate) const NO_RANGED_MODEL_BYTE: u8 = 0;
 
-/// The range byte the equipment-motion stages read: the ranged model's Info byte, else
+/// The range byte of a monster or NPC model, which has no ranged slot and so keeps the byte of
+/// its own merged Info chunks. An unset byte stays unset and names no motion
+/// (docs/monster-range-byte-static-read-implement-d433-w308-20261227.json).
+pub(crate) fn own_range_byte(cib: Option<&Cib>) -> Option<u8> {
+    Some(cib.map_or(CIB_UNSET, |cib| cib.range_type.to_u8()))
+}
+
+/// The range byte the equipment-motion stages read: the actor's Info byte, else
 /// [`NO_RANGED_MODEL_BYTE`].
 pub(crate) fn range_byte(ranged_info: Option<u8>) -> u8 {
     ranged_info.unwrap_or(NO_RANGED_MODEL_BYTE)
@@ -62,7 +71,7 @@ pub(crate) fn equipment_motion_routine(opcode: u8, mode: u32, range_byte: u8) ->
 }
 
 /// Applies `routine`'s equipment-motion stage for an actor whose ranged Info byte is
-/// `ranged_info`. `None` means the actor has no ranged model ([`NO_RANGED_MODEL_BYTE`]).
+/// `ranged_info`. `None` means a player look with no ranged model ([`NO_RANGED_MODEL_BYTE`]).
 pub(crate) fn resolve_equipment_routine(
     routines: &HashMap<DatId, Scheduler>,
     routine: DatId,
@@ -125,6 +134,42 @@ mod tests {
         body.extend_from_slice(&[0x00, 0x02, 0, 0, 0, 0, 0, 0]);
         let sched = Scheduler::parse(*b"calg", &body).expect("synthetic routine parses");
         HashMap::from([(DatId::from_str("calg"), sched)])
+    }
+
+    fn info_with_range_byte(byte: u8) -> Cib {
+        const RANGE_BYTE_OFFSET: usize = 0x0E;
+        let mut body = [CIB_UNSET; RANGE_BYTE_OFFSET + 1];
+        body[RANGE_BYTE_OFFSET] = byte;
+        Cib::parse(*b"info", &body).expect("synthetic Info parses")
+    }
+
+    // Model 1443 ships an unset byte, and models 1843-1846 ship byte 6.
+    #[test]
+    fn a_monster_names_its_motion_from_its_own_info_byte() {
+        let unset = info_with_range_byte(CIB_UNSET);
+        let bow = info_with_range_byte(6);
+        for (opcode, bow_motion, bare_motion) in [
+            (EQUIPMENT_CHARGE_OPCODE, "lc06", "lc00"),
+            (EQUIPMENT_RELEASE_OPCODE, "ls06", "ls00"),
+        ] {
+            let routine = DatId::from_str("calg");
+            let routines = routine_with(opcode, 0);
+            let resolve = |byte| resolve_equipment_routine(&routines, routine, byte);
+            assert_eq!(
+                resolve(own_range_byte(Some(&unset))),
+                EquipmentRoutine::Unresolved
+            );
+            assert_eq!(resolve(own_range_byte(None)), EquipmentRoutine::Unresolved);
+            assert_eq!(
+                resolve(own_range_byte(Some(&bow))),
+                EquipmentRoutine::Named(DatId::from_str(bow_motion))
+            );
+            assert_eq!(
+                resolve(None),
+                EquipmentRoutine::Named(DatId::from_str(bare_motion)),
+                "a player with an empty ranged slot"
+            );
+        }
     }
 
     #[test]

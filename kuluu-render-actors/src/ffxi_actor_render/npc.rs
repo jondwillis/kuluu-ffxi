@@ -41,6 +41,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
             ffxi_dat::scheduler::routine_plate_reference(init.stages.iter().map(|t| &t.stage))
         })
         .unwrap_or(ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE);
+    let cib = dir.merged_cib();
     Ok(LoadedActor {
         skeleton: Arc::new(skeleton),
         skel_meshes,
@@ -54,7 +55,8 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         model_dat: model_dat_label(root, file_id),
         chocobo_race: None,
         mount_seats: dir.mount_seats(),
-        cib: dir.merged_cib(),
+        ranged_info: crate::ranged_motion::own_range_byte(cib.as_ref()),
+        cib,
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
         outline: dir.first_outline().map(Arc::new),
@@ -62,7 +64,6 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
-        ranged_info: None,
         swing_order: swing_dat_order([dir]),
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),

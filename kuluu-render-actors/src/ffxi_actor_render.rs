@@ -575,8 +575,9 @@ pub struct LoadedActor {
     /// and the equipment DATs' idle routines ([`equipment_idle`]).
     pub weapon_effects: crate::weapon_routines::WeaponEffects,
 
-    /// The ranged slot model's Info range byte, which names the ranged charge and release
-    /// routines ([`crate::ranged_motion`]). `None` without a ranged model, which reads as
+    /// The Info range byte that names the ranged charge and release routines
+    /// ([`crate::ranged_motion`]): the ranged slot model's for a player look, the model's own
+    /// for a monster or NPC. `None` for a player look without a ranged model, which reads as
     /// [`crate::ranged_motion::NO_RANGED_MODEL_BYTE`].
     pub ranged_info: Option<u8>,
 
@@ -2638,7 +2639,7 @@ pub struct FfxiRenderActor {
 
     weapon_effects: crate::weapon_routines::WeaponEffects,
 
-    /// The ranged slot model's Info range byte ([`LoadedActor::ranged_info`]).
+    /// The Info range byte ([`LoadedActor::ranged_info`]).
     ranged_info: Option<u8>,
 
     point_light_selection: Option<ActorPointLightSelection>,
@@ -2708,7 +2709,7 @@ impl FfxiRenderActor {
         self.engage_routines.main_motion_index
     }
 
-    /// The ranged slot model's Info range byte, None with no ranged model.
+    /// The Info range byte ([`LoadedActor::ranged_info`]).
     pub fn ranged_range_byte(&self) -> Option<u8> {
         self.ranged_info
     }
