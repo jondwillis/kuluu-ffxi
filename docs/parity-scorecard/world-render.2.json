@@ -12354,10 +12354,10 @@
    "scenario": "Monster family hum (model 3007): signature mob skill red_lotus_blade (skill 34): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Columns, blade flames, ring, trail and line now match. The reference burst has a bright red-orange core; Kuluu draws dark smoke opaque over it.",
+   "reason": "Columns, flames, ring, trail and line match. The reference keeps a bright core at the ball centre; Kuluu smoke (g003, g011) covers it: TEXTUREFACTOR alpha 1.0 against 0x80 in the reference (particle_sim.rs tfactor_alpha).",
    "bead": "kuluu-next-w7r7.171",
-   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/rlb/run2_ref_core.png, artifacts/implement-d433-w319/rlb/run2_kuluu_core.png",
-   "identity": "implement-d433-w319-c3e188f29",
+   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
+   "identity": "implement-d433-w331-a428e09cc",
    "needs": [
     "kuluu-next-w7r7.171"
    ]
@@ -12775,10 +12775,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Body lift, height and timing match. The finish light column is brighter in Kuluu (upper-frame mean luma up to 0.72 against 0.60). Element count, colour, alpha, stage factor and blend do not explain it.",
+   "reason": "Body lift, height and timing match. The finish light column is still brighter in Kuluu (own-target upper-half peak luma 0.72 against 0.60). Sizes and orientation agree; htz1/ppz1/ppz2 sit 1.2 yalms higher in Kuluu.",
    "bead": "kuluu-next-w7r7.177",
-   "evidence": "docs/effect-brightness-paired-implement-d433-w328-20261228.json",
-   "identity": "implement-d433-w328-cbccdf364"
+   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
+   "identity": "implement-d433-w331-a428e09cc"
   },
   {
    "family": "world-render",
@@ -12846,10 +12846,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Ready and skill lines, cloud shape and size agree; the Kuluu breath cloud is far brighter (pink-white core pixels about four to seven times the reference), in two runs.",
+   "reason": "Lines, cloud shape, counts, alpha, colour and world sizes agree. The 4 to 7 times brightness is not reproduced (mean added RGB in cloud 1.1 to 1.6 times). In own-target views Kuluu cover is about half and pink-core pixels 1.5 times; cause not identified.",
    "bead": "kuluu-next-w7r7.173",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/hydr.png artifacts/survey-b64a-w94/signature/hydr_run1_span.png artifacts/survey-b64a-w94/signature/hydr_run2_span.png",
-   "identity": "november"
+   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
+   "identity": "implement-d433-w331-a428e09cc"
   },
   {
    "family": "world-render",
