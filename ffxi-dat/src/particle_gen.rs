@@ -1726,8 +1726,8 @@ const SEC2_OPCODE_SPRITE_SHEET_INIT: u8 = 0x1D;
 const SEC2_OPCODE_SPHERICAL_VARIANCE_FULL: u8 = 0x1F;
 // research/xim ParticleGeneratorParser.kt sec2Handler — KeyFrameValueSetup bound to the
 // element's position channels, read back by the section-3 ProgressValueUpdater 0x0F..0x11.
-const SEC2_OPCODE_POSITION_X_TRACK: u8 = 0x21;
-const SEC2_OPCODE_POSITION_Z_TRACK: u8 = 0x23;
+pub(crate) const SEC2_OPCODE_POSITION_X_TRACK: u8 = 0x21;
+pub(crate) const SEC2_OPCODE_POSITION_Z_TRACK: u8 = 0x23;
 // The same setup for a track on the Vana'diel day fraction, read back by section-3 0x6B..0x6D
 // (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Creation-time track
 // seeding").
@@ -1815,9 +1815,9 @@ const SEC3_OPCODE_UV_V_PROGRESS: u8 = 0x1D;
 const SEC2_OPCODE_UV_U_TRACK: u8 = 0x2E;
 const SEC2_OPCODE_UV_V_TRACK: u8 = 0x2F;
 // research/xim ParticleGeneratorParser.kt sec3Handler — ProgressValueUpdater position.x/y/z.
-const SEC3_OPCODE_POSITION_X_APPLIER: u8 = 0x0F;
+pub(crate) const SEC3_OPCODE_POSITION_X_APPLIER: u8 = 0x0F;
 const SEC3_OPCODE_POSITION_Y_APPLIER: u8 = 0x10;
-const SEC3_OPCODE_POSITION_Z_APPLIER: u8 = 0x11;
+pub(crate) const SEC3_OPCODE_POSITION_Z_APPLIER: u8 = 0x11;
 const SEC3_OPCODE_POSITION_X_DAY_APPLIER: u8 = 0x6B;
 const SEC3_OPCODE_POSITION_Y_DAY_APPLIER: u8 = 0x6C;
 const SEC3_OPCODE_POSITION_Z_DAY_APPLIER: u8 = 0x6D;

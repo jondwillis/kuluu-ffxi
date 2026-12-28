@@ -86,12 +86,14 @@ impl PluginGroup for ZoneLightingPlugins {
 /// ZoneRenderer.cpp ZoneRenderer::GetOrAllocateLight).
 pub const UNAUTHORED_LIGHT_ID: mzb::LightId = 0;
 
-/// Theta and range over the lives of the elements that carry a light, one element after another
-/// (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json).
+/// Theta, range and position over the lives of the elements that carry a light, one element after
+/// another (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json,
+/// docs/zone-light-position-track-static-read-20261228.json).
 #[derive(Debug, Clone)]
 pub struct LightLife {
     theta: std::sync::Arc<KeyFrameTrack>,
     range: Option<std::sync::Arc<KeyFrameTrack>>,
+    position: [Option<std::sync::Arc<KeyFrameTrack>>; 3],
     base_theta: f32,
     base_range: f32,
     range_multiplier: f32,
@@ -114,6 +116,7 @@ impl LightLife {
         Some(Self {
             theta: bind(life.theta)?,
             range: life.range.and_then(bind),
+            position: life.position.map(|track| track.and_then(bind)),
             base_theta: def.base_theta,
             base_range: def.base_range,
             range_multiplier: def.range_multiplier,
@@ -126,16 +129,32 @@ impl LightLife {
     /// starts. None while no element lives. The authored value stands in for the first key of
     /// its track in every life.
     pub fn at(&self, age: f64) -> Option<(f32, f32)> {
-        let age = self.repeat.map_or(age, |r| age.rem_euclid(f64::from(r))) as f32;
-        if age >= self.frames {
-            return None;
-        }
-        let fraction = age / self.frames;
+        let fraction = self.fraction(age)?;
         let theta = self.theta.sample_from(fraction, Some(self.base_theta));
         let range = self.range.as_ref().map_or(self.base_range, |track| {
             track.sample_from(fraction, Some(self.base_range))
         });
         Some((theta, range))
+    }
+
+    /// How far the living element is from the authored position, in Bevy axes. The first key
+    /// of a position track reads as 0.
+    pub fn offset(&self, age: f64) -> Vec3 {
+        let Some(fraction) = self.fraction(age) else {
+            return Vec3::ZERO;
+        };
+        let [x, y, z] = std::array::from_fn(|axis| {
+            self.position[axis]
+                .as_ref()
+                .map_or(0.0, |track| track.sample_from(fraction, Some(0.0)))
+        });
+        mzb_to_bevy(WireVec3 { x, y, z })
+    }
+
+    /// The part of its life that the living element has passed.
+    fn fraction(&self, age: f64) -> Option<f32> {
+        let age = self.repeat.map_or(age, |r| age.rem_euclid(f64::from(r))) as f32;
+        (age < self.frames).then(|| age / self.frames)
     }
 
     pub fn ended(&self, age: f64) -> bool {
@@ -162,7 +181,7 @@ pub struct ZonePointLight {
     /// Time-of-day red, green and blue tracks; each replaces its channel of `color`.
     pub color_tracks: [Option<std::sync::Arc<ffxi_dat::particle_gen::KeyFrameTrack>>; 3],
     pub fade: PointLightFade,
-    /// Replaces theta and the range of a light that runs from the load of its file.
+    /// Replaces theta and the range, and moves a light that runs from the load of its file.
     pub life: Option<LightLife>,
 }
 
@@ -270,14 +289,21 @@ pub fn build_active_scene_lights(
 }
 
 impl ZonePointLight {
-    /// A light behind its camera fade holds still, so its tracks touch no material.
+    /// A light behind its camera fade holds still at its authored position, so its tracks
+    /// touch no material.
     fn evaluate(&self, day: f32, age: f64, eye: Option<Vec3>) -> Self {
-        if eye.is_some_and(|eye| self.fade.factor(eye.distance(self.world_pos)) <= 0.0) {
+        let moved = self
+            .life
+            .as_ref()
+            .map_or(self.world_pos, |life| self.world_pos + life.offset(age));
+        if eye.is_some_and(|eye| self.fade.factor(eye.distance(moved)) <= 0.0) {
             let mut light = self.clone();
             light.set_theta(0.0);
             return light;
         }
-        self.at_time(day).at_age(age).seen_from(eye)
+        let mut light = self.at_time(day).at_age(age);
+        light.world_pos = moved;
+        light.seen_from(eye)
     }
 
     fn at_age(mut self, age: f64) -> Self {
@@ -682,14 +708,25 @@ fn animate_faithful_zone_lights(
     time: Res<bevy::time::Time>,
     settings: crate::graphics::enhanced::GraphicsLevers,
     flicker_policy: Option<Res<SyntheticLampFlicker>>,
-    mut q: Query<(&FaithfulZoneLight, &mut PointLight, &mut Visibility)>,
+    mut q: Query<(
+        &FaithfulZoneLight,
+        &mut PointLight,
+        &mut Visibility,
+        Option<&mut Transform>,
+    )>,
 ) {
     let enhanced = settings.point_shadows();
-    for (source, mut pl, mut vis) in &mut q {
+    for (source, mut pl, mut vis, transform) in &mut q {
         let Some(light) = active.lights.get(source.index) else {
             vis.set_if_neq(Visibility::Hidden);
             continue;
         };
+        // The point shadow lookup matches this translation to the packed light position.
+        if let Some(mut transform) = transform {
+            if transform.translation != light.world_pos {
+                transform.translation = light.world_pos;
+            }
+        }
         let peak = light.color.max_element();
         let hue = if peak > 0.0 {
             light.color / peak
@@ -1287,6 +1324,7 @@ mod tests {
         LightLife {
             theta: std::sync::Arc::new(track(vec![(0.0, 0.0), (0.5, 14.0), (1.0, 10.0)])),
             range: range.map(std::sync::Arc::new),
+            position: Default::default(),
             base_theta: 10.0,
             base_range: 8.0,
             range_multiplier: 1.0,
@@ -1346,6 +1384,32 @@ mod tests {
 
         let still = light(Vec3::ZERO, 8.0).evaluate(0.0, 300.0, None);
         assert_eq!((still.attenuation, still.range), (0.25, 8.0));
+    }
+
+    #[test]
+    fn a_light_with_a_height_track_moves_from_its_authored_position() {
+        const AUTHORED: Vec3 = Vec3::new(3.0, 6.5, -2.0);
+        // DAT height is -Y up, and the first key is not read.
+        let height = track(vec![(0.0, 9.0), (0.5, -1.5), (1.0, 0.0)]);
+        let lamp = ZonePointLight {
+            life: Some(LightLife {
+                position: [None, Some(std::sync::Arc::new(height)), None],
+                ..pulse(Some(600.0), None)
+            }),
+            fade: PointLightFade {
+                near_far: Some([30.0, 50.0]),
+                band: None,
+            },
+            ..light(AUTHORED, 8.0)
+        };
+        let at = |age: f64| lamp.evaluate(0.0, age, None).world_pos;
+        assert_eq!(at(0.0), AUTHORED);
+        assert_eq!(at(150.0), AUTHORED + Vec3::Y * 0.75);
+        assert_eq!(at(300.0), AUTHORED + Vec3::Y * 1.5);
+        assert_eq!(at(900.0), at(300.0));
+
+        let far = lamp.evaluate(0.0, 300.0, Some(AUTHORED + Vec3::X * 60.0));
+        assert_eq!(far.world_pos, AUTHORED);
     }
 
     #[test]

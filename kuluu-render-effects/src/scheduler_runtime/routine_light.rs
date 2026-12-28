@@ -128,9 +128,13 @@ impl RoutineLight {
             color = Vec3::ZERO;
         }
         let [x, y, z] = self.def.base_position;
+        let offset = self
+            .life
+            .as_ref()
+            .map_or(Vec3::ZERO, |life| life.offset(self.age));
         ZonePointLight {
             light_id: u32::from_le_bytes(name),
-            world_pos: mzb_to_bevy(kuluu_snapshot::Vec3 { x, y, z }),
+            world_pos: mzb_to_bevy(kuluu_snapshot::Vec3 { x, y, z }) + offset,
             color,
             range: (base_range * self.range.value()).max(0.0),
             attenuation: if theta > 0.0 { theta.recip() } else { 1.0 },
@@ -313,6 +317,7 @@ mod tests {
                     curve: KeyFrameCurve::Linear,
                 },
                 range: None,
+                position: [None; 3],
                 frames: 2000.0,
                 repeat: None,
                 auto_run: false,

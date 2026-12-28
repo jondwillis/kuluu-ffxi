@@ -1,0 +1,40 @@
+{
+ "title": "Zone point lights that move on position tracks",
+ "actor": "implement-d433-w338",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-fk50.236",
+ "method": "Static read of the pinned reference (instruction comments of generated/all) and of the DATs of game 30261102_0. No client was launched and nothing was compiled.",
+ "extends": "docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json",
+ "reference_rule": {
+  "opcodes": "Section 2 initializers 0x21, 0x22 and 0x23 bind a key-frame track to element x, y and z and keep the spawn position. Section 3 updaters 0x0F, 0x10 and 0x11 write spawn position plus sample to the element position. A point light runs them as every element does (docs/particle-position-track-spec-20261206.md).",
+  "sampling": "At element age over element life. The first key reads as 0. A nonzero low nibble of the initializer flags word selects the eased curve.",
+  "frame": "The light update hands the element position, unchanged, to the light slot, both when it registers the slot and on each later update. No parent or generator transform is applied there. These lights have no attachment, so the frame is the zone's: DAT axes, -Y up.",
+  "range": "The slot holds the moved position, so the light and its range are placed there. Chunks bind a light by id, so the bindings do not change."
+ },
+ "addresses": {
+  "initializers_0x21_to_0x23": ["0x100504C1", "0x10050707", "0x10050740"],
+  "updaters_0x0F_to_0x11": ["0x1004B975", "0x1004B9E8", "0x1004BA40"],
+  "light_update": "0x10056400 reads element +0x54 to +0x5C and passes it to 0x10179BE0 and 0x10179B00",
+  "slot_write": "0x10179B00 copies the position to slot +0x34 to +0x3C"
+ },
+ "census": {
+  "point_lights_with_a_position_updater": 225,
+  "with_a_theta_life_track": 218,
+  "zones": "16, 18, 20, 22 and 38, with ee01 and ee02 of rock/krtu in ROM3/7/48.DAT and ROM3/7/93.DAT",
+  "shared_tracks": "Almost all use ppp1 on x (0, -1.28, +3.94, -1.76, 0 at fractions 0, 0.257, 0.513, 0.71, 1) and pppp on y (0, about -1.5, 0, about -1.4, 0 at 0, 0.244, 0.495, 0.735, 1). Both are eased. The life is 1000 frames.",
+  "attachment": "Attachment words are 0 in all but ee01 of ROM3/7/93.DAT. No velocity updater (section 3 0x02) is present."
+ },
+ "kuluu_now": "PointLightLife holds the three position tracks and LightLife samples them on the life clock it already has. Only a light with a life is sampled. The zone light entity follows the moved position. A light beyond its camera fade stays at its authored position. Not compiled.",
+ "not_read": "The distance method of the 0x2E camera fade for a light element (vtable +0x44). Kuluu measures to the moved position.",
+ "open": [
+  "7 lights of f_li/effe/izum (ROM/332/99.DAT, ROM2/0/2.DAT) have the 0x22 and 0x10 pair (track ky00, linear, 3 yalms) and no theta life track. Kuluu keeps them still."
+ ],
+ "paired_check": {
+  "zone": "18 Promyvion-Dem",
+  "stand": "!pos 306 0 -2 18, camera toward +X, on the floor under the light. Placements near (322, 0, 3) bind se25.",
+  "light": "se25, d_de/effe/khu1/se25 in ROM3/0/17.DAT, authored DAT position (313.881, -6.5, -2.26)",
+  "expect": "Period 1000 frames, 16.7 s. DAT height -6.5 at the start, about -7.82 (1.32 up) at 4.1 s, -6.5 at 8.3 s, about -7.72 (1.22 up) at 12.3 s. DAT x offset -1.28 at 4.3 s, +3.94 at 8.6 s, -1.76 at 11.8 s.",
+  "reference_read": "Find the slot whose first word is 'se25' in the table at 0x106331F8 and read the position floats at +0x3C every 0.5 s for 34 s.",
+  "phase": "Both clients count from their own zone load, so compare shape, amplitude and period."
+ }
+}
