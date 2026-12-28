@@ -1,0 +1,147 @@
+{
+ "title": "Stage 49 L3: remote footmarks, remote mount start, party row order, party sub-target cursor",
+ "actor": "implement-d433-w332",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-fk50.229",
+  "kuluu-next-f6s0.30.32",
+  "kuluu-next-f6s0.37.19",
+  "kuluu-next-f6s0.37.18",
+  "kuluu-next-88twm"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, live (port 54300)",
+  "kuluu": "a428e09cc (kuluu-stage49), baseline, --timing; comparison build cbccdf364 (kuluu-stage48) for the mount mesh only",
+  "server": "private local slot 0 (--why other), Valkurm Dunes 103",
+  "clients": "one pair and two headless partners"
+ },
+ "setup": "K Surveyfoun (Hume male, DRG99/WHM), R Surveyfour (Hume male, WHM99), H1 Shadecheck (leader), H2 Shadenative. Invite order H2, K, R.",
+ "frame_rates": {
+  "party_cases": "Kuluu 14 to 18 fps while other builds ran (not frame-rate dependent)",
+  "footmark_and_mount": "Kuluu 27.0 to 28.9 fps under a quiet hold"
+ },
+ "footmarks": {
+  "method": "artifacts/implement-d433-w332/s49/foot.py: fmrk and 0300 live counts about each 0.2 s; numpad8 held 3 s; peak counts",
+  "runs_reference_peak_kuluu_peak": {
+   "remote_runner_only": {
+    "foot_r_a": [
+     5,
+     5
+    ],
+    "foot_r_b": [
+     5,
+     7
+    ],
+    "foot_r_c": [
+     5,
+     5
+    ]
+   },
+   "both_run": {
+    "foot_both_a": [
+     8,
+     "not comparable: the run crossed a zone line"
+    ],
+    "foot_both_b": [
+     11,
+     9
+    ]
+   },
+   "kuluu_runner_only": {
+    "foot_k_a": [
+     3,
+     4
+    ]
+   },
+   "remote_beyond_30_yalms": {
+    "foot_r_far_kuluu_watches": [
+     5,
+     0
+    ],
+    "foot_k_far_reference_watches": [
+     0,
+     5
+    ]
+   }
+  },
+  "reading": "Each client draws the other's footmarks; neither draws a remote runner 35 to 50 yalms away. Own counts 5 are the runner's own. Dust 0300 shows as a brief single element in both. One run of four differs by 2 at the peak (foot_r_b), the rest by 0 or 1.",
+  "note": "foot_both_a is cited for no count.",
+  "evidence": [
+   "artifacts/implement-d433-w332/s49/foot_r_a.json",
+   "artifacts/implement-d433-w332/s49/foot_r_b.json",
+   "artifacts/implement-d433-w332/s49/foot_r_c.json",
+   "artifacts/implement-d433-w332/s49/foot_both_b.json",
+   "artifacts/implement-d433-w332/s49/foot_k_a.json",
+   "artifacts/implement-d433-w332/s49/foot_r_far.json",
+   "artifacts/implement-d433-w332/s49/foot_k_far.json"
+  ]
+ },
+ "mount_start": {
+  "remote": "K traces R: idl0/idl1 then 6hi0/6hi1, no chi clip (one mount start). After K zone 230 and back, the mounted R is in 6hi0, not idl.",
+  "not_run": "Own-view comparison; a second and third remote start (the mount command was refused while R stayed mounted); R and K watching a chocobo start.",
+  "evidence": [
+   "artifacts/implement-d433-w332/s49/mount_raptor_remote1.json",
+   "artifacts/implement-d433-w332/s49/mount_zonein.json"
+  ]
+ },
+ "mount_mesh_regression": {
+  "bead": "kuluu-next-88twm",
+  "stage49": "Raptor 27 meshes, visible 0 (own and remote); chocobo 30 of 30 drawn",
+  "stage48": "Raptor 27 of 27 drawn, own and remote",
+  "evidence": [
+   "artifacts/implement-d433-w332/s49/mount_model_draws.json",
+   "artifacts/implement-d433-w332/s49/mount_model_draws_own.json",
+   "artifacts/implement-d433-w332/s49/mount_model_draws_choco.json",
+   "artifacts/implement-d433-w332/s49/mount_model_draws_stage48.json",
+   "artifacts/implement-d433-w332/s49/mount_model_draws_stage48_own.json",
+   "artifacts/implement-d433-w332/s49/p10_zonein/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/p12_own/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/p13_choco/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/p15_stage48/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/p16_stage48_own/pair_kuluu.png"
+  ]
+ },
+ "party_order": {
+  "all_in_zone": "K reads K, H1, H2, R; R reads R, H1, H2, K (both clients)",
+  "h2_away_zone_100": "order unchanged, H2 dim with (WRonfaure), not above H1 (both)",
+  "h2_back": "unchanged (both)",
+  "h2_removed_and_invited_again": "H2 last: K, H1, R, H2 and R, H1, K, H2 (both)",
+  "echo_placeholders_p0_to_p3": "match the rows in each client",
+  "target_p1": "both target H1",
+  "evidence": [
+   "artifacts/implement-d433-w332/s49/p1/pair_ref.png",
+   "artifacts/implement-d433-w332/s49/p1/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/p2_away/pair_ref.png",
+   "artifacts/implement-d433-w332/s49/p2_away/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/p3_target/pair_ref.png",
+   "artifacts/implement-d433-w332/s49/p3_target/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/order_sheet.png",
+   "artifacts/implement-d433-w332/s49/p4_back/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/p5_rejoin/pair_kuluu.png"
+  ]
+ },
+ "sub_target_cursor": {
+  "command": "/ma \"Cure\" <stpt> typed in both, H1 targeted, H2 away, K wyvern out",
+  "start_row": "the targeted row in both",
+  "down": "H1, H2, R(or K), self, H1 in both; the wyvern is never visited",
+  "tab": "does nothing in both",
+  "enter_on_away_member": "both print 'You cannot attack that target.'",
+  "marker_in_range": "blue-violet in both",
+  "marker_member_about_30_yalms": "reference red, Kuluu blue-violet (different)",
+  "escape": "closes in both",
+  "not_run": "macro line with a later line; yellow band; Target Cursor keys bound to T, G, B, M; Rearrange",
+  "evidence": [
+   "artifacts/implement-d433-w332/s49/cursor_sheet.png",
+   "artifacts/implement-d433-w332/s49/c_enter_away/pair_ref.png",
+   "artifacts/implement-d433-w332/s49/c_enter_away/pair_kuluu.png",
+   "artifacts/implement-d433-w332/s49/far_sheet.png"
+  ]
+ },
+ "menu_pointer": {
+  "result": "main menu pointer colour unchanged",
+  "evidence": [
+   "artifacts/implement-d433-w332/s49/p14_menu/pair_kuluu.png"
+  ]
+ },
+ "goldens": "none recorded: no pair_state path reads party rows or the party cursor"
+}
