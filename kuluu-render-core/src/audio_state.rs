@@ -30,6 +30,10 @@ pub struct SfxEvent {
 
     /// The sound generator that made this cue, so that [`SfxStop`] can end its voice.
     pub source: Option<SfxSource>,
+
+    /// The actor that the generator of this cue is aimed at. Its voice also ends when the client
+    /// frees that actor.
+    pub aimed_at: Option<Entity>,
 }
 
 /// A sound generator on an actor: the owner of a voice.
@@ -57,6 +61,7 @@ impl SfxEvent {
             keep_audible: false,
             actor_step: false,
             source: None,
+            aimed_at: None,
         }
     }
 

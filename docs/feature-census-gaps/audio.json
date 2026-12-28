@@ -834,6 +834,14 @@
    "owner_bead": "kuluu-next-zm81.61",
    "basis": "User report 2026-12-28: in Kuluu it goes on until the enemy dies. Reference not observed; Kuluu cause not confirmed.",
    "reachability": "A casting mob near the leased pair (fixture kuluu-next-xxef), one full cast and one interrupted cast; reference with FFXI_SOUND_LOG=1, Kuluu audio::sfx log lines."
+  },
+  {
+   "family": "audio",
+   "scenario": "Cast sound when the caster or its target despawns mid-cast or the zone changes (actor freed)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zm81.62",
+   "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead."
   }
  ]
 }
