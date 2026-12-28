@@ -88,7 +88,7 @@ chosen, and what range and falloff does each point light get?
 ### Inputs
 
 - Zone file (MZB, version at least `0x12`): header `+0x18` points to 256 light entries of 76 bytes, id first.
-  Object record dwords `+0x44` to `+0x50` hold four 1-based entry numbers.
+  Object record (100 bytes) dwords `+0x54` to `+0x60` hold four 1-based entry numbers.
 - Collision transform record bytes `+0xAC` to `+0xAF` hold four 1-based entry numbers for actors.
 - Actor position, the environment light, and each lamp's current position, colour, range and `p`.
 
