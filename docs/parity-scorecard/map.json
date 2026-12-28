@@ -932,12 +932,12 @@
   {
    "family": "map",
    "scenario": "Wide Scan map: NPC dot colour over light and dark ground",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a fixed (46,157,59). The reference runs from (78,164,84) to (85,173,95) with the ground under it. Two stored frames; the mob dot was not compared.",
+   "reason": "Stage 55: 17 NPC dots and 14 mob dots; each of 7 dot and ground pairs is within 6 levels of the reference pair (NPC (84,168,86) and (85,172,91); mob (177,80,55) and (179,82,58)).",
    "bead": "kuluu-next-scfv7",
-   "evidence": "artifacts/implement-084c-w749/rwidescan_ref.png",
-   "identity": "d433-e4e3d7744"
+   "evidence": "artifacts/implement-2d89/s55/checks/scfv7/sheet.png; artifacts/implement-2d89/s55/checks/scfv7/result.txt",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "map",
@@ -950,6 +950,36 @@
   },
   {
    "family": "map",
+   "scenario": "Map screen: parchment brightness and scene show-through in four zones",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Stage 55: sheet means within 3 percent in red and green, 6 in blue, in zones 234, 100 and 246; the scene shows through alike.",
+   "bead": "kuluu-next-zqlo.31.186",
+   "evidence": "artifacts/implement-2d89/s55/mz234.png; artifacts/implement-2d89/s55/mz100.png; artifacts/implement-2d89/s55/mz246.png",
+   "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "map",
+   "scenario": "Region Info Campaign and Colonization maps: sheet brightness",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Stage 55: sheet means Campaign (107,89,55) against (108,90,55), Colonization (94,80,52) against (97,82,52).",
+   "bead": "kuluu-next-zqlo.31.186",
+   "evidence": "artifacts/implement-2d89/s55/rg_campaignmap.png; artifacts/implement-2d89/s55/rg_colonizationmap.png",
+   "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "map",
+   "scenario": "Region Info pages: face and size of marker labels and panel text",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Stage 55: upright proportional marker labels and italic panel text in both clients, same places, nothing clipped.",
+   "bead": "kuluu-next-zqlo.31.186",
+   "evidence": "artifacts/implement-2d89/s55/maps.png",
+   "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "map",
    "scenario": "Marker placement: the mouse moves the cursor, and held Alt pans the map at double speed",
    "status": "different",
    "reason_class": "needs-fix",
@@ -957,6 +987,16 @@
    "bead": "kuluu-next-rvly.61",
    "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
    "identity": "b64a-w136-f95938931"
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map region list with every map owned: last region, zone names and list faces",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "On the Abyssea page Kuluu stage 55 names zones 15, 45 and 132 from the old name tables ('Zone #15 (none)'), draws oblique names with grey tags, and an upright grid label. The reference names them and draws upright names with oblique white tags. An earlier reading of an extra region was wrong.",
+   "bead": "kuluu-next-rvly.64",
+   "evidence": "artifacts/implement-2d89/s55/checks/lastregion/sheet.png; artifacts/implement-2d89/s55/checks/rvly.58/area_kuluu.png",
+   "identity": "implement-2d89-62ce949ed"
   }
  ]
 }

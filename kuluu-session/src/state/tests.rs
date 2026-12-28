@@ -3452,6 +3452,29 @@ fn apply_event_caps_chat_history() {
 }
 
 #[test]
+fn the_blacklist_keeps_no_more_than_the_client_holds() {
+    use ffxi_proto::blacklist::{BlacklistEntry, BlacklistList, LIST_CAPACITY, LIST_SLOTS};
+    let page = |first: usize, reset| AgentEvent::BlacklistListed {
+        list: BlacklistList {
+            entries: (first..first + LIST_SLOTS)
+                .map(|n| BlacklistEntry {
+                    id: n as u32,
+                    name: format!("Name{n}"),
+                })
+                .collect(),
+            reset,
+            last: false,
+        },
+    };
+    let mut s = SessionState::default();
+    for number in 0..=LIST_CAPACITY / LIST_SLOTS {
+        s.apply_event(&page(number * LIST_SLOTS, number == 0));
+    }
+    assert_eq!(s.blacklist.len(), LIST_CAPACITY);
+    assert_eq!(s.blacklist[LIST_SLOTS].id, LIST_SLOTS as u32);
+}
+
+#[test]
 fn a_blacklisted_speaker_leaves_no_chat_line_until_deleted() {
     use ffxi_proto::blacklist::{BlacklistOp, BlacklistOutcome, BlacklistResult};
     let say = |channel| AgentEvent::ChatLine {

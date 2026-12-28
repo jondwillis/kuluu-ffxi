@@ -45,6 +45,19 @@ fn hand_off_actor(app: &mut App, world: Vec3) -> Entity {
     actor
 }
 
+fn edit_replacement(app: &mut App, actor: Entity, edit: impl FnOnce(&mut ParticleGeneratorDef)) {
+    let mut entity = app.world_mut().entity_mut(actor);
+    let mut assets = entity
+        .get_mut::<crate::scheduler_runtime::ActionAssets>()
+        .expect("actor assets");
+    edit(
+        assets
+            .particle_defs
+            .get_mut(&REPLACEMENT)
+            .expect("replacement"),
+    );
+}
+
 // Starts the replaced generator on `actor` and runs its first update, which emits.
 fn start_replaced(app: &mut App, actor: Entity) {
     write_stage(app, actor, particle_stage(REPLACED));
@@ -72,14 +85,15 @@ fn generators_named(
 fn hand_off_replaces_every_live_element_in_one_step() {
     let mut app = particle_app();
     let actor = hand_off_actor(&mut app, Vec3::ZERO);
+    edit_replacement(&mut app, actor, |d| d.max_life_frames = ROUTINE_FPS);
     start_replaced(&mut app, actor);
-    let elements = REPLACED_EXTRA_ELEMENTS + 1;
+    let elements = REPLACED_EXTRA_ELEMENTS as usize + 1;
     {
         let sim = app.world().resource::<ParticleSimulator>();
         let live: usize = generators_named(sim, actor, REPLACED)
             .map(|g| g.particles.len())
             .sum();
-        assert_eq!(live, elements as usize, "the replaced generator emitted");
+        assert_eq!(live, elements, "the replaced generator emitted");
     }
 
     write_stage(&mut app, actor, hand_off_stage(REPLACED, REPLACEMENT));
@@ -93,21 +107,207 @@ fn hand_off_replaces_every_live_element_in_one_step() {
         .iter_mut()
         .find(|g| g.origin_routine.is_some_and(|o| o.gen_id == REPLACEMENT))
         .expect("the replacement starts in the same step");
-    assert_eq!(replacement.hand_off_emissions, elements);
+    assert_eq!(replacement.hand_off_anchors.len(), elements);
 
     advance_generator(replacement, 1.0);
     assert_eq!(
         replacement.particles.len(),
-        elements as usize,
+        elements,
         "one emission for each replaced element"
     );
     assert!(replacement.stopped, "the replacement emits nothing more");
+}
+
+// The reference builds one element for a continuous or life-0 generator, whatever its burst count
+// (docs/hand-off-parent-static-read-implement-2d89-w38-20261228.json, element_count).
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn a_life_0_replacement_builds_one_element_without_a_time_limit() {
+    let mut app = particle_app();
+    let actor = hand_off_actor(&mut app, Vec3::ZERO);
+    edit_replacement(&mut app, actor, |d| d.particles_per_emission = 4);
+    start_replaced(&mut app, actor);
+    write_stage(&mut app, actor, hand_off_stage(REPLACED, REPLACEMENT));
+    let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+    let replacement = sim
+        .generators
+        .iter_mut()
+        .find(|g| g.origin_routine.is_some_and(|o| o.gen_id == REPLACEMENT))
+        .expect("the replacement starts");
+    advance_generator(replacement, 1.0);
+    assert_eq!(replacement.particles.len(), 1);
     advance_generator(replacement, MANY_FRAMES);
+    assert_eq!(replacement.particles.len(), 1);
+}
+
+const OWNER_BITS: u64 = 7;
+const REPLACED_AT: Vec3 = Vec3::new(3.0, 5.0, -7.0);
+const PLACE_TOLERANCE: f32 = 1e-4;
+
+fn linear_track(from: f32, to: f32) -> Option<KeyFrameTrack> {
+    Some(KeyFrameTrack {
+        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+        points: vec![(0.0, from), (1.0, to)],
+    })
+}
+
+// A routine generator at `REPLACED_AT` with one element that has moved, turned and grown.
+fn moved_generator() -> LiveGenerator {
+    let mut g = live(synthetic_attached_def(), 0.0);
+    g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+    g.origin_routine = Some(RoutineOrigin {
+        owner: Entity::from_bits(OWNER_BITS),
+        gen_id: REPLACED,
+        routine: *b"s000",
+    });
+    g.origin = REPLACED_AT;
+    g.frame_rot = Quat::from_rotation_y(0.7);
+    g.def.base_position = [1.0, 2.0, 3.0];
+    g.setup_position = Vec3::from_array(g.def.base_position);
+    emit(&mut g, ROUTINE_FPS);
+    let p = &mut g.particles[0];
+    p.pos += Vec3::new(0.5, 0.0, 0.25);
+    p.rotation = Vec3::new(0.1, 0.2, 0.3);
+    p.age_frames = ROUTINE_FPS / 2.0;
+    g
+}
+
+// Hands the elements of `replaced` to a replacement with `def` and runs its first update.
+// `edit` changes the replacement before that update.
+fn hand_over(
+    replaced: LiveGenerator,
+    def: ParticleGeneratorDef,
+    edit: impl FnOnce(&mut LiveGenerator),
+) -> LiveGenerator {
+    let mut sim = ParticleSimulator {
+        generators: vec![replaced],
+        ..default()
+    };
+    let owner = Entity::from_bits(OWNER_BITS);
+    let anchors = sim.take_hand_off_elements(owner, [0; 4], REPLACED, None);
+    assert_eq!(anchors.len(), 1);
+    assert!(sim.generators[0].stopped && sim.generators[0].particles.is_empty());
+    let mut g = live(def, 0.0);
+    g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+    g.setup_position = Vec3::from_array(def.base_position);
+    g.hand_off_anchors = anchors;
+    edit(&mut g);
+    advance_generator(&mut g, 1.0);
+    assert_eq!(g.particles.len(), 1);
+    assert!(g.anchor.is_none());
+    g
+}
+
+// ROM/1/14.DAT mt_d hands moj2 to moj3: alpha 0 of its own, sec2 0x48 and an alpha track to 0.
+#[test]
+fn a_replacement_fades_from_the_colour_of_the_replaced_element() {
+    let clock = CelestialClock::default();
+    let mut replaced = moved_generator();
+    replaced.def.init_color = [0.4, 0.3, 0.2, 0.0];
+    replaced.tracks.alpha = linear_track(0.0, 0.8);
+    let mut def = synthetic_attached_def();
+    def.init_color = [1.0, 1.0, 1.0, 0.0];
+    def.parent_color = true;
+    replaced.particles[0].rgb = Vec3::new(0.4, 0.3, 0.2);
+    let mut g = hand_over(replaced, def, |g| g.tracks.alpha = linear_track(0.0, 0.0));
+    let draw = particle_draw(&g, &g.particles[0], &clock);
+    assert!((draw.factor_alpha - expected_factor_alpha(0.4)).abs() < 1e-6);
+    assert!(draw.factor_rgb.distance(Vec3::new(0.4, 0.3, 0.2)) < 1e-6);
+    g.particles[0].age_frames = ROUTINE_FPS / 2.0;
+    let faded = particle_draw(&g, &g.particles[0], &clock).factor_alpha;
+    assert!((faded - expected_factor_alpha(0.2)).abs() < 1e-6);
+}
+
+#[test]
+fn a_replacement_takes_the_turn_and_the_tracked_scale_of_the_replaced_element() {
+    let mut replaced = moved_generator();
+    replaced.tracks.scale_x = linear_track(0.0, 3.0);
+    replaced.tracks.scale_z = linear_track(0.0, 5.0);
+    let element = replaced.particles[0].clone();
+    let (scale, scale_z) = life_scale(&replaced, &element, particle_progress(&element));
+    assert_ne!(scale.x, element.scale.x);
+    let mut def = synthetic_attached_def();
+    def.parent_rotate = true;
+    def.parent_scale = true;
+    let g = hand_over(replaced, def, |_| {});
+    let p = &g.particles[0];
+    assert_eq!(p.rotation, element.rotation);
+    assert_eq!(p.scale, scale);
+    assert_eq!(Some(p.scale_z), scale_z);
+}
+
+#[test]
+fn a_replacement_without_a_copy_block_keeps_its_own_state() {
+    let mut def = synthetic_attached_def();
+    def.base_position = [0.0, -1.0, 0.0];
+    def.attach_eid = 3;
+    let g = hand_over(moved_generator(), def, |_| {});
+    let mut plain = live(def, 0.0);
+    plain.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+    plain.setup_position = Vec3::from_array(def.base_position);
+    emit(&mut plain, ROUTINE_FPS);
+    let (p, own) = (&g.particles[0], &plain.particles[0]);
+    assert_eq!((p.pos, p.rotation), (own.pos, own.rotation));
+    assert_eq!((p.rgb, p.scale), (own.rgb, own.scale));
+    assert_eq!(p.copied_alpha, None);
+    assert_eq!(g.def.attach_eid, 3);
+}
+
+// sec2 0x45 adds the replaced element's position in the replacement's own frame, and the
+// replacement then follows the attach reference of the replaced generator (Phantom Roll, `coi0`
+// to `coi1`: mode 9 to mode 1). With the birth-frame flag it also takes the element's frame.
+#[test]
+fn a_position_copy_adds_the_element_position_and_takes_the_attach_reference() {
+    const OWN_BASE: Vec3 = Vec3::new(0.0, -1.0, 0.0);
+    const REPLACED_REFERENCE: u8 = 10;
+    let own_origin = Vec3::new(20.0, 0.0, 0.0);
+    let mut replaced = moved_generator();
+    replaced.def.attach_mode = ffxi_dat::particle_gen::attach_mode::SOURCE_REFERENCE_MATRIX;
+    replaced.def.attach_eid = REPLACED_REFERENCE;
+    let local = replaced.particles[0].pos;
+    let drawn = particle_world(&replaced, &replaced.particles[0]);
+    let mut def = synthetic_attached_def();
+    def.attach_mode = ffxi_dat::particle_gen::attach_mode::SOURCE;
+    def.base_position = OWN_BASE.to_array();
+    def.parent_position_copy = true;
+    let own_base = OWN_BASE * WORLD_PARTICLE_VEL_BASIS;
+
+    let g = hand_over(replaced.clone(), def, |g| g.origin = own_origin);
+    let at = particle_world(&g, &g.particles[0]);
+    assert!(at.distance(own_origin + local + own_base) < PLACE_TOLERANCE);
     assert_eq!(
-        replacement.particles.len(),
-        elements as usize,
-        "life 0 keeps the elements without a time limit"
+        (g.def.attach_mode, g.def.attach_eid),
+        (
+            ffxi_dat::particle_gen::attach_mode::SOURCE_REFERENCE_MATRIX,
+            REPLACED_REFERENCE
+        )
     );
+
+    def.birth_frame = true;
+    def.base_position = [0.0; 3];
+    let g = hand_over(replaced, def, |g| g.origin = own_origin);
+    let at = particle_world(&g, &g.particles[0]);
+    assert!(at.distance(drawn) < PLACE_TOLERANCE, "{at} {drawn}");
+}
+
+// A zone start folds the authored position into the generator origin, and the replacement's own
+// frame is the zone origin. The copied position still includes it.
+#[test]
+fn a_position_copy_from_a_zone_generator_keeps_the_authored_position() {
+    for birth_frame in [false, true] {
+        let mut replaced = moved_generator();
+        replaced.frame_rot = Quat::IDENTITY;
+        replaced.particles[0].pos -= replaced.setup_position * WORLD_PARTICLE_VEL_BASIS;
+        replaced.origin = replaced.setup_position * WORLD_PARTICLE_VEL_BASIS;
+        replaced.setup_position = Vec3::ZERO;
+        let drawn = particle_world(&replaced, &replaced.particles[0]);
+        let mut def = synthetic_attached_def();
+        def.parent_position_copy = true;
+        def.birth_frame = birth_frame;
+        let g = hand_over(replaced, def, |_| {});
+        let at = particle_world(&g, &g.particles[0]);
+        assert!(at.distance(drawn) < PLACE_TOLERANCE, "{at} {drawn}");
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -141,10 +341,10 @@ fn hand_off_takes_elements_that_expired_in_the_latest_update() {
 
     write_stage(&mut app, actor, hand_off_stage(REPLACED, REPLACEMENT));
     let sim = app.world().resource::<ParticleSimulator>();
-    let owed: Vec<u32> = generators_named(sim, actor, REPLACEMENT)
-        .map(|g| g.hand_off_emissions)
+    let owed: Vec<usize> = generators_named(sim, actor, REPLACEMENT)
+        .map(|g| g.hand_off_anchors.len())
         .collect();
-    assert_eq!(owed, [REPLACED_EXTRA_ELEMENTS + 1]);
+    assert_eq!(owed, [REPLACED_EXTRA_ELEMENTS as usize + 1]);
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -224,7 +424,11 @@ fn hand_off_replaces_the_zone_instance_of_an_unattached_persistent_generator() {
     let replacement = generators_named(sim, actor, REPLACEMENT)
         .next()
         .expect("the replacement starts");
-    assert_eq!(replacement.hand_off_emissions, 1, "one template instance");
+    assert_eq!(
+        replacement.hand_off_anchors.len(),
+        1,
+        "one template instance"
+    );
 }
 
 #[cfg(not(target_arch = "wasm32"))]

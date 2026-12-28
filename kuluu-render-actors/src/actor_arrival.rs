@@ -53,7 +53,7 @@ use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use crate::actor_outline::OutlinedActors;
 use crate::actor_visibility::ActorVisibility;
 use crate::ffxi_actor_render::{
-    finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished,
+    finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished, CutsceneOpacity,
     FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
 };
 use crate::routine_colour::{RoutineActorColour, RoutineColourSystems};
@@ -241,12 +241,18 @@ impl WholeActorFade {
         })
     }
 
-    /// The actor draws nothing: a finished departure, a withheld arrival or a routine colour at
-    /// alpha 0.
-    fn invisible(&self, colour: Option<&RoutineActorColour>) -> bool {
+    /// The actor draws nothing: a finished departure, a withheld arrival, or a routine colour or
+    /// event opacity at alpha 0. The reference keeps both alphas in the one actor colour and skips
+    /// the whole body at 0, so nothing writes depth.
+    fn invisible(
+        &self,
+        colour: Option<&RoutineActorColour>,
+        event: Option<&CutsceneOpacity>,
+    ) -> bool {
         self.departed()
             || self.kind == WholeActorFadeKind::Withheld
             || colour.is_some_and(RoutineActorColour::hides_body)
+            || event.is_some_and(|event| event.hides_body())
     }
 
     /// A departure or dismissal fade that has reached zero opacity.
@@ -478,6 +484,7 @@ fn begin_whole_actor_fade(
         &WholeActorFade,
         Option<&RoutineActorColour>,
         Option<&ActorVisibility>,
+        Option<&CutsceneOpacity>,
     )>,
     children: Query<&Children>,
     parts: Query<
@@ -493,13 +500,13 @@ fn begin_whole_actor_fade(
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
     outlined: OutlinedActors,
 ) {
-    let Ok((fade, colour, visibility)) = fades.get(trigger.event().event_target()) else {
+    let Ok((fade, colour, visibility, event)) = fades.get(trigger.event().event_target()) else {
         return;
     };
     let gain = fade
         .composed_gain(colour, visibility)
         .unwrap_or(FadeAlpha::same(0.0));
-    let departed = fade.invisible(colour);
+    let departed = fade.invisible(colour, event);
     let solid = !departed && outlined.contains(fade.actor_root);
     let tint = routine_ambient_tint(colour);
     let Ok(root_children) = children.get(fade.actor_root) else {
@@ -560,6 +567,7 @@ fn tick_whole_actor_fade(
         &mut WholeActorFade,
         Option<&RoutineActorColour>,
         Option<&ActorVisibility>,
+        Option<&CutsceneOpacity>,
     )>,
     children: Query<&Children>,
     parts: Query<(
@@ -574,7 +582,7 @@ fn tick_whole_actor_fade(
     outlined: OutlinedActors,
 ) {
     let republished: Vec<Entity> = published.read().map(|look| look.wire_entity).collect();
-    for (wire, mut fade, colour, visibility) in &mut fades {
+    for (wire, mut fade, colour, visibility, event) in &mut fades {
         let Ok(root_children) = children.get(fade.actor_root) else {
             // A publication this frame replaces the fade. Removing it here could land
             // before the replacement reads it and drop a seat change's restart.
@@ -625,7 +633,7 @@ fn tick_whole_actor_fade(
         {
             fade.kind = WholeActorFadeKind::Routine;
         }
-        let departed = fade.invisible(colour);
+        let departed = fade.invisible(colour, event);
         let solid = !departed && outlined.contains(fade.actor_root);
         let tint = routine_ambient_tint(colour);
         let mut lacks_depth = false;
@@ -658,7 +666,7 @@ fn tick_whole_actor_fade(
                 }
             }
         }
-        // A colour that rises from alpha 0 shows an actor whose depth siblings are gone.
+        // An alpha that rises from 0 shows an actor whose depth siblings are gone.
         // Without them its far surfaces blend over its near ones. An outlined actor changes
         // material when its colour reaches or leaves alpha 0. The insert rebuilds both.
         if wrong_material || (lacks_depth && !departed && !solid) {
@@ -671,7 +679,7 @@ fn tick_whole_actor_fade(
 fn end_whole_actor_fade(
     trigger: On<Discard<WholeActorFade>>,
     mut commands: Commands,
-    fades: Query<(&WholeActorFade, Has<IsSelf>)>,
+    fades: Query<(&WholeActorFade, Has<IsSelf>, Option<&CutsceneOpacity>)>,
     children: Query<&Children>,
     parts: Query<
         (&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>),
@@ -683,14 +691,15 @@ fn end_whole_actor_fade(
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
 ) {
-    let Ok((fade, is_self)) = fades.get(trigger.event().event_target()) else {
+    let Ok((fade, is_self, event)) = fades.get(trigger.event().event_target()) else {
         return;
     };
     let Ok(root_children) = children.get(fade.actor_root) else {
         return;
     };
-    // The self body keeps blending while the camera fades it.
-    let fading = is_self && self_fade.is_some_and(|f| f.opacity < 1.0);
+    // The body keeps blending while the camera fades the self body or an event fades the actor.
+    let fading = (is_self && self_fade.is_some_and(|f| f.opacity < 1.0))
+        || event.is_some_and(|event| event.0 < 1.0);
     for &part in root_children {
         let Ok((slot, material)) = parts.get(part) else {
             continue;
@@ -1456,6 +1465,85 @@ mod tests {
         set_routine_alpha(&mut app, wire, 0.0, 128, 26.0, 26);
         next_frame(&mut app);
         assert_opaque(&mut app, &parts);
+    }
+
+    /// An event hides an actor with opacity 0, changes its look and places it behind the lit
+    /// actors (zone 112 event 68). The arrival of the new look must not write depth.
+    #[test]
+    fn an_arrival_at_event_opacity_zero_writes_no_depth() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        let wire = app
+            .world_mut()
+            .spawn((FfxiRenderRoot(root), CutsceneOpacity(0.0)))
+            .id();
+        publish(&mut app, wire, root);
+        for _ in 0..4 {
+            assert_eq!(fade_kind(&app, wire), Some(WholeActorFadeKind::Arrival));
+            assert!(depth_draws(&mut app).is_empty());
+            next_frame(&mut app);
+        }
+
+        let before = *app.world().get::<WholeActorFade>(wire).unwrap();
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(CutsceneOpacity(0.5));
+        next_frame(&mut app);
+        assert_eq!(depth_draws(&mut app), parts);
+        let after = *app.world().get::<WholeActorFade>(wire).unwrap();
+        assert_eq!(after.kind, WholeActorFadeKind::Arrival);
+        assert!(after.elapsed > before.elapsed);
+
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(CutsceneOpacity(0.0));
+        next_frame(&mut app);
+        assert!(depth_draws(&mut app).is_empty());
+    }
+
+    /// The opaque material ignores the instance opacity. A hidden actor that returned to it when
+    /// its arrival ends would show for a frame, in either order of the two fade owners.
+    #[test]
+    fn a_hidden_event_actor_with_a_new_look_stays_undrawn_until_its_own_fade() {
+        use crate::ffxi_actor_render::apply_self_body_fade;
+        use kuluu_render_core::view_camera::SelfBodyFade;
+
+        for event_first in [false, true] {
+            let mut app = arrival_app(ActorArrivalPlugins, false);
+            app.init_resource::<SelfBodyFade>();
+            if event_first {
+                app.configure_sets(Update, ActorArrivalSystems.after(CameraFadeProbe));
+                app.add_systems(Update, apply_self_body_fade.in_set(CameraFadeProbe));
+            } else {
+                app.add_systems(Update, apply_self_body_fade.after(ActorArrivalSystems));
+            }
+            let (root, parts) = spawn_actor(&mut app);
+            let wire = app
+                .world_mut()
+                .spawn((FfxiRenderRoot(root), CutsceneOpacity(0.0)))
+                .id();
+            publish(&mut app, wire, root);
+            for frame in 0..20 {
+                assert!(depth_draws(&mut app).is_empty());
+                for &(part, slot) in &parts {
+                    assert!(
+                        blended(&app, part),
+                        "event first {event_first} frame {frame}"
+                    );
+                    let registry = app.world().resource::<FfxiSkinRegistry>();
+                    assert_eq!(registry.instance(slot).opacity, 0.0);
+                }
+                next_frame(&mut app);
+            }
+            assert!(app.world().get::<WholeActorFade>(wire).is_none());
+
+            app.world_mut()
+                .entity_mut(wire)
+                .insert(CutsceneOpacity(1.0));
+            next_frame(&mut app);
+            assert_opaque(&mut app, &parts);
+        }
     }
 
     /// A render actor on `root` whose model lists two outline copies.

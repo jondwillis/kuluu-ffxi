@@ -2045,6 +2045,7 @@ fn drawable_segments(text: &str, base: Color) -> Vec<(String, Color)> {
         .flat_map(|run| match run {
             TextRun::Text(text) => split_rank_icons(segment_chat_line(&text, base)),
             TextRun::Element(icon) => vec![(icon.cell(), theme::element_icon(icon))],
+            TextRun::Mark(mark) => vec![(mark.ch().to_string(), base)],
         })
         .collect()
 }

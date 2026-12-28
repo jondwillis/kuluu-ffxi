@@ -1340,12 +1340,12 @@
   {
    "family": "craft",
    "scenario": "Fishing bite wait: a left or right pointer click sends c2s 0x110 mode 3 and gives up, as Enter does",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference gives up on either button; Kuluu reads only keys and pad",
+   "reason": "Stage 55: a left and a right click 5 s into the bite wait each give status 62 (golden fish-pointer-wait-click). The outgoing packet was not traced in Kuluu. The chat line differs and has its own row.",
    "bead": "kuluu-next-dwfc.2.17",
-   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s55/checks/dwfc.2.17/result.txt; docs/trial-goldens/fish-pointer-wait-click.json",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "craft",
@@ -1356,6 +1356,16 @@
    "bead": "kuluu-next-f6s0.29.4.3",
    "evidence": "artifacts/implement-5f9d-w7/fish/rod12_1.json; artifacts/implement-5f9d-w7/fish/willow1.json; artifacts/implement-5f9d-w7/fish/willow_after.json; artifacts/implement-5f9d-w7/fish/fish_idle2.json; artifacts/implement-5f9d-w7/fish/fishA-fishing-lines.log",
    "identity": "implement-5f9d-w7-b6d61345e"
+  },
+  {
+   "family": "craft",
+   "scenario": "Selbina fishing on a lazily started map server: a fishing message sent without the zone base prints the zone line of the bare number",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Paired on one lazy local server: both clients print the same unrelated zone line (\"Super Kupower: Treasure Hound\") when a cast ends. The server omits the zone base 6578, so each client prints the line that the bare number names.",
+   "bead": "kuluu-next-dwfc.2.20",
+   "evidence": "artifacts/implement-2d89/s55/checks/dwfc.2.20/sheet.png; artifacts/implement-2d89/s55/checks/dwfc.2.20/result.txt",
+   "identity": "implement-2d89-62ce949ed"
   }
  ]
 }

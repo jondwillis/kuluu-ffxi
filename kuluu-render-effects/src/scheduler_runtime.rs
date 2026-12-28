@@ -145,6 +145,7 @@ use kuluu_render_actors::routine_timeline::{
     POST_FINISH_TTL_SECS,
 };
 pub use kuluu_render_core::components::CutsceneHidden;
+#[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_core::components::EventActorFields;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_core::dat_root::{
@@ -6048,6 +6049,39 @@ fn play_local_emote_clip(
 
 pub struct SchedulerRuntimePlugin;
 
+/// The colour task and body overlay systems of routine stages.
+#[cfg(not(target_arch = "wasm32"))]
+fn add_routine_tint_systems(app: &mut App) {
+    // The colour tasks follow the stage dispatch of the same frame. The actor fade
+    // composition runs after them, so a stage and its first draw share a frame.
+    app.add_systems(
+        Update,
+        (
+            routine_colour::dispatch_routine_colour_stages,
+            routine_colour::tick_routine_colour,
+            routine_colour::clear_revived_routine_colour,
+        )
+            .chain()
+            .in_set(RoutineColourSystems)
+            .after(tick_active_schedulers),
+    );
+    // The body overlay stages of the same frame, then their draws. They read the colour
+    // locks the colour dispatch of this frame placed.
+    app.add_systems(
+        Update,
+        (
+            routine_overlay::dispatch_routine_overlay_stages
+                .after(routine_colour::dispatch_routine_colour_stages)
+                .before(routine_colour::tick_routine_colour),
+            routine_overlay::tick_routine_overlay,
+            routine_overlay::apply_routine_overlays,
+        )
+            .chain()
+            .in_set(RoutineOverlaySystems)
+            .after(tick_active_schedulers),
+    );
+}
+
 impl Plugin for SchedulerRuntimePlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<SchedulerStageEvent>();
@@ -6274,31 +6308,7 @@ impl Plugin for SchedulerRuntimePlugin {
             //      heading published this frame is taken by the walker's next tick, where any travel the
             //      player is doing re-aims over it. That is what makes the hand-off self-clearing — see
             //      `kuluu_render_actors::rotation_drives::SelfAuthoredHeading`.
-            // The colour tasks follow the stage dispatch of the same frame. The actor fade
-            // composition runs after them, so a stage and its first draw share a frame.
-            app.add_systems(
-                Update,
-                (
-                    routine_colour::dispatch_routine_colour_stages,
-                    routine_colour::tick_routine_colour,
-                    routine_colour::clear_revived_routine_colour,
-                )
-                    .chain()
-                    .in_set(RoutineColourSystems)
-                    .after(tick_active_schedulers),
-            );
-            // The body overlay stages of the same frame, then their draws.
-            app.add_systems(
-                Update,
-                (
-                    routine_overlay::dispatch_routine_overlay_stages,
-                    routine_overlay::tick_routine_overlay,
-                    routine_overlay::apply_routine_overlays,
-                )
-                    .chain()
-                    .in_set(RoutineOverlaySystems)
-                    .after(tick_active_schedulers),
-            );
+            add_routine_tint_systems(app);
             app.add_systems(
                 Update,
                 (

@@ -54,6 +54,8 @@
 //!   {"query":"actor_joints","id":"<entity id>"} one actor's posed joint world matrices in guest coordinates
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
 //!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
+//!   {"query":"point_lights"} read the zone point lights in the scene: id, directory, colour, theta, range,
+//!     position in guest axes, and element age in routine frames
 //!   {"query":"screen_colour"} read the event screen fade and added colour (base, flash, overlay display),
 //!     cutscene_active, and the last scheduler cues, applied 0x72 stages and clears, with host seconds
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
@@ -99,6 +101,7 @@ mod listener;
 mod menu_stack;
 mod model_draws;
 mod particle_census;
+mod point_lights;
 mod recasts;
 mod resize;
 #[cfg(test)]
@@ -397,6 +400,7 @@ impl KeyMsg {
                 "body_overlay" => Some(Self::Query(StateQuery::BodyOverlay)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
+                "point_lights" => Some(Self::Query(StateQuery::PointLights)),
                 "fog_range" => Some(Self::Query(StateQuery::FogRange)),
                 "screen_colour" => Some(Self::Query(StateQuery::ScreenColour)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
@@ -629,6 +633,7 @@ async fn queued_state_query_response(
                 KeyMsg::ReadDistortionDraws(Draw::ActorJoints(id), reply)
             }
             StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
+            StateQuery::PointLights => KeyMsg::ReadDistortionDraws(Draw::PointLights, reply),
             StateQuery::FogRange => KeyMsg::ReadDistortionDraws(Draw::FogRange, reply),
             StateQuery::ScreenColour => KeyMsg::ReadDistortionDraws(Draw::ScreenColour, reply),
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(false, reply),
@@ -702,6 +707,7 @@ pub struct HostControlRequests<'w, 's> {
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
     weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,
     model_ready: kuluu_render::ffxi_actor_render::ModelReadyMarks<'w, 's>,
+    point_lights: Option<Res<'w, kuluu_render::zone_point_lights::ActiveSceneLights>>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
     clipping: Option<Res<'w, kuluu_render::dat_mzb::ClippingPlane>>,
     sound_gains: Option<Res<'w, kuluu_render::audio::EventSoundGains>>,

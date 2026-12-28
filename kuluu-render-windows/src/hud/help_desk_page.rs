@@ -25,13 +25,15 @@ use super::item_dat_root::ItemDatRoot;
 use super::item_screen::CoversCompassClock;
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::MenuNavigationSet;
-use super::style::{self, MAP_BACKDROP_ALPHA};
+use super::style;
 
 /// The reference shows the page's blank paper at half its stored bytes: (125, 121, 103) for a
 /// palette paper of (252, 244, 204). The UI blends in linear light, so half alpha alone
 /// reads about 1.5 times too bright. This linear tint brings the half-alpha image to half
-/// the bytes, and leaves the world showing through as under the map window.
+/// the bytes.
 const PAGE_TINT_LINEAR: f32 = 0.43;
+/// The black scrim between the scene and the page image.
+const PAGE_SCRIM_ALPHA: f32 = 0.88;
 const PAGE_IMAGE_ALPHA: f32 = 0.5;
 const PAGE_IMAGE_COLOR: Color = Color::linear_rgba(
     PAGE_TINT_LINEAR,
@@ -334,7 +336,7 @@ fn spawn_page(commands: &mut Commands, image: &Handle<Image>, key: DrawKey) {
                 overflow: Overflow::clip(),
                 ..default()
             },
-            BackgroundColor(Color::BLACK.with_alpha(MAP_BACKDROP_ALPHA)),
+            BackgroundColor(Color::BLACK.with_alpha(PAGE_SCRIM_ALPHA)),
             GlobalZIndex(style::WINDOW_Z - 3),
         ))
         .with_children(|root| {
@@ -526,7 +528,7 @@ mod tests {
         let (_, node, background, z, _) = surfaces.single(world).unwrap();
         assert_eq!(node.width, Val::Percent(100.0));
         assert_eq!(node.height, Val::Percent(100.0));
-        assert_eq!(background.0.alpha(), MAP_BACKDROP_ALPHA);
+        assert_eq!(background.0.alpha(), PAGE_SCRIM_ALPHA);
         assert_eq!(z.0, style::WINDOW_Z - 3);
         let mut images = world.query::<(&ImageNode, &Node)>();
         let (image, image_node) = images.single(world).unwrap();

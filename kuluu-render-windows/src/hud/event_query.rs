@@ -29,9 +29,11 @@ use crate::hud::dialog::{
 };
 use crate::hud::event_item_card;
 use crate::hud::event_item_help;
+use crate::hud::icon_cell::add_icon_cells;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
+use crate::hud::state_mark::StateMarkCell;
 use crate::hud::style::{self, theme, Length};
 use crate::hud::typography::list_row_face;
 use crate::hud::HudCursorArt;
@@ -41,6 +43,7 @@ use kuluu_render_ui::input_mode::InputMode;
 use kuluu_render_ui::ui_element_atlas::{
     spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot,
 };
+use kuluu_render_ui::ui_font::StateMark;
 
 /// Row slots the selection window draws. A longer selection scrolls.
 pub const QUERY_VISIBLE_ROWS: usize = 3;
@@ -116,6 +119,7 @@ impl BaselineEventDialogPlugin {
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
         crate::hud::tinted_text::add_tinted_text(app);
+        add_icon_cells(app);
         crate::hud::detail_line_fit::add_detail_line_fit(app);
         crate::hud::dialog::add_dialog_choice_pointer(app);
         app.insert_resource(CentredDialogScope::UnobservedKinds)
@@ -187,12 +191,21 @@ pub struct EventQueryRowText {
     pub slot: usize,
 }
 
-/// The run of a row label after its text: the item name, then the rest.
-/// A row without an item draws its whole label in [`EventQueryRowText`].
+/// The run of a row label after its text: the item name, then the rest, and
+/// the text past an ON or OFF mark. A row without an item draws its whole
+/// label in [`EventQueryRowText`].
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub enum EventQueryRowSpan {
     ItemName(usize),
     Rest(usize),
+    AfterMark(usize),
+}
+
+/// The box of a row label's ON or OFF mark, between the rest and the text past
+/// the mark.
+#[derive(Component)]
+pub struct EventQueryRowMark {
+    pub slot: usize,
 }
 
 /// The hand at the focused row.
@@ -481,6 +494,19 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
                                     list_row_face(),
                                     TextColor(theme::TEXT),
                                 ));
+                                label.spawn((
+                                    EventQueryRowMark { slot },
+                                    StateMarkCell::default(),
+                                    style::text_font(TEXT_PX),
+                                    list_row_face(),
+                                ));
+                                label.spawn((
+                                    EventQueryRowSpan::AfterMark(slot),
+                                    TextSpan::default(),
+                                    style::text_font(TEXT_PX),
+                                    list_row_face(),
+                                    TextColor(theme::TEXT),
+                                ));
                             });
                     });
             }
@@ -704,6 +730,47 @@ fn drawable_offset(raw: &str, at: usize) -> Option<usize> {
     Some(kuluu_render_ui::ui_font::drawable_text(&prefix).len() - 1)
 }
 
+/// The first ON or OFF mark of the row label `raw`, with the byte range of its
+/// word in `drawable_text(raw)`.
+fn row_mark(raw: &str) -> Option<(std::ops::Range<usize>, StateMark)> {
+    let (at, mark) = raw
+        .char_indices()
+        .find_map(|(at, ch)| Some((at, StateMark::from_char(ch)?)))?;
+    let start = drawable_offset(raw, at)?;
+    Some((start..start + mark.word().len(), mark))
+}
+
+/// `label` cut for its row: the text, the coloured `run`, the text up to the
+/// mark's box and the text past it. A mark that does not follow the run stays
+/// a word in the text, with no box.
+fn row_parts(
+    label: &str,
+    run: Option<std::ops::Range<usize>>,
+    mark: Option<(std::ops::Range<usize>, StateMark)>,
+) -> ([String; 4], Option<StateMark>) {
+    let after_run = run.as_ref().map_or(0, |run| run.end);
+    let mark = mark.filter(|(word, _)| word.start >= after_run);
+    let (body, past) = match &mark {
+        Some((word, _)) => (&label[..word.start], &label[word.end..]),
+        None => (label, ""),
+    };
+    let parts = match run {
+        Some(run) => [
+            body[..run.start].to_string(),
+            body[run.clone()].to_string(),
+            body[run.end..].to_string(),
+            past.to_string(),
+        ],
+        None => [
+            body.to_string(),
+            String::new(),
+            String::new(),
+            past.to_string(),
+        ],
+    };
+    (parts, mark.map(|(_, mark)| mark))
+}
+
 /// The byte range in `drawable_text(raw)` of the first element icon in the
 /// row label `raw`, with that element's colour. A fewell menu row starts
 /// with the icon of its fewell.
@@ -738,7 +805,10 @@ fn update_event_query_window(
         ),
     >,
     mut labels: Query<(&EventQueryRowText, &mut Text), Without<EventQueryTitle>>,
-    mut spans: Query<(&EventQueryRowSpan, &mut TextSpan, &mut TextColor)>,
+    (mut spans, mut marks): (
+        Query<(&EventQueryRowSpan, &mut TextSpan, &mut TextColor)>,
+        Query<(&EventQueryRowMark, &mut StateMarkCell)>,
+    ),
     mut title_spans: Query<
         (&EventQueryTitleSpan, &mut TextSpan, &mut TextColor),
         Without<EventQueryRowSpan>,
@@ -838,10 +908,10 @@ fn update_event_query_window(
             node.display = want;
         }
     }
-    // Each slot's label as text, highlighted run and rest. An item row draws
-    // its item's name in the item colour. Another row draws its first run
-    // that has a palette colour in that colour.
-    let runs: Vec<([String; 3], Color)> = (0..QUERY_SLOTS)
+    // Each slot's label as text, highlighted run, rest and the text past its
+    // mark. An item row draws its item's name in the item colour. Another row
+    // draws its first run that has a palette colour in that colour.
+    let runs: Vec<([String; 4], Color, Option<StateMark>)> = (0..QUERY_SLOTS)
         .map(|slot| {
             let choice = start + slot;
             let raw = dialog
@@ -866,15 +936,8 @@ fn update_event_query_window(
                     .or_else(|| element_run(raw))
                     .map_or((None, theme::TEXT), |(run, color)| (Some(run), color)),
             };
-            let parts = match run {
-                Some(run) => [
-                    label[..run.start].to_string(),
-                    label[run.clone()].to_string(),
-                    label[run.end..].to_string(),
-                ],
-                None => [label, String::new(), String::new()],
-            };
-            (parts, color)
+            let (parts, mark) = row_parts(&label, run, row_mark(raw));
+            (parts, color, mark)
         })
         .collect();
     for (label, mut text) in &mut labels {
@@ -887,6 +950,7 @@ fn update_event_query_window(
         let want = match *span {
             EventQueryRowSpan::ItemName(slot) => &runs[slot].0[1],
             EventQueryRowSpan::Rest(slot) => &runs[slot].0[2],
+            EventQueryRowSpan::AfterMark(slot) => &runs[slot].0[3],
         };
         if text.as_str() != want {
             **text = want.clone();
@@ -894,6 +958,9 @@ fn update_event_query_window(
         if let EventQueryRowSpan::ItemName(slot) = *span {
             color.set_if_neq(TextColor(runs[slot].1));
         }
+    }
+    for (cell, mut mark) in &mut marks {
+        mark.set_if_neq(StateMarkCell(runs[cell.slot].2));
     }
 
     let focused_slot = cursor
@@ -1286,6 +1353,21 @@ mod tests {
         let (range, _) = coloured_run(&dialog, 0, raw).expect("marker run");
         let label = kuluu_render_ui::ui_font::drawable_text(raw);
         assert_eq!(&label[range], "Selected");
+    }
+
+    #[test]
+    fn a_preference_row_draws_its_off_mark_after_the_item_name() {
+        let raw = format!("Eye drops: {}", StateMark::Off.ch());
+        let (parts, mark) = row_parts(
+            &kuluu_render_ui::ui_font::drawable_text(&raw),
+            Some(0.."Eye drops".len()),
+            row_mark(&raw),
+        );
+        assert_eq!(parts, ["", "Eye drops", ": ", ""].map(String::from));
+        assert_eq!(mark, Some(StateMark::Off));
+        let (parts, mark) = row_parts("Yes.", None, row_mark("Yes."));
+        assert_eq!(parts, ["Yes.", "", "", ""].map(String::from));
+        assert_eq!(mark, None);
     }
 
     #[test]
@@ -2039,7 +2121,7 @@ mod tests {
             .iter(world)
             .map(|(proportional, spacing)| (proportional, *spacing))
             .collect();
-        assert_eq!(faces.len(), TITLE_SEGMENTS + QUERY_SLOTS * 3);
+        assert_eq!(faces.len(), TITLE_SEGMENTS + QUERY_SLOTS * 4);
         let tracking = LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX);
         assert!(faces.iter().all(|face| *face == (true, tracking)));
     }

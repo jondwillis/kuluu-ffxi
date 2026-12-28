@@ -13,6 +13,7 @@ Publication writes `ActorLookPublished` after the root and its parts spawn. `Act
 An actor whose model lists outline copies (kind `0x5E`) does not blend. Its parts keep the opaque material until the alpha is 0, and the outline pass mixes the sharp body over the reduced one ([rule](outlined-actor-fade-rule-implement-084c-w67-20261224.json)).
 
 A routine colour at alpha 0 also despawns the depth draws. When the colour rises again, the fade is inserted again with its clock kept, which rebuilds them.
+A cutscene `TRANSPAR` at opacity 0 does the same. The reference stores that alpha in the same actor colour and skips the body draw at 0, so the actor writes no depth ([reading](event-hidden-actor-depth-implement-2d89-w39-20261228.json)).
 
 This approximation differs from an intermediate target. The reference also writes the actor's depth to the scene depth surface (docs/actor-fade-draw-order-implement-1462-w47-20261222.json). Other transparent draws order against the actor as one unit. Coplanar surfaces of one actor can blend twice. The second first-frame composite is not implemented. The ramp follows elapsed time, not counted frames; the reference basis is unresolved at other frame rates.
 

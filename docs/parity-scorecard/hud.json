@@ -916,6 +916,16 @@
    "bead": "kuluu-next-sfv4.3",
    "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass rose face over bright and dark ground: fill, spokes and letters",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Stage 56: translucent grey disc with darker spokes and readable letters in both. Disc mean differs 3 to 4 percent over snow (zone 112) and 4 to 5.4 percent over dark ground (zone 101), where the ground itself differs by 13 levels.",
+   "bead": "kuluu-next-zqlo.31.187",
+   "evidence": "artifacts/implement-2d89/s56/checks/zqlo.31.187/rose.png; artifacts/implement-2d89/s56/checks/zqlo.31.187/result.txt",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }

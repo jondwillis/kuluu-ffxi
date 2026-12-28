@@ -174,12 +174,12 @@
   {
    "family": "effects",
    "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Zone 190 Strange Apparatus event 13: the reference draws a framed monitor with glyph text; Kuluu draws a faint panel only, because it drops child generators moj2, mnt2, fuc2 and fut2 as having no drawable mesh.",
+   "reason": "Stage 55, zone 190 monitor: same glyph lines, strokes and direction as the reference; moj2 factor alpha 0.51; bright glyph pixels 197 against 163 with the scrolling text at another line.",
    "bead": "kuluu-next-fk50.242",
-   "evidence": "docs/indoor-sky-and-glyphs-paired-survey-1bba-w10-20261228.json | artifacts/survey-1bba-w10/ji/run1_ref.png, artifacts/survey-1bba-w10/ji/run1_kuluu.png",
-   "identity": "1bba-w10-6ce364a52"
+   "evidence": "artifacts/implement-2d89/s55/checks/fk50.242/sheet.png; artifacts/implement-2d89/s55/checks/fk50.242/result.txt",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "effects",

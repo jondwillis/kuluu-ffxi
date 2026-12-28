@@ -441,6 +441,8 @@ impl SessionState {
                     self.blacklist.clear();
                 }
                 self.blacklist.extend(list.entries.iter().cloned());
+                self.blacklist
+                    .truncate(ffxi_proto::blacklist::LIST_CAPACITY);
                 true
             }
             AgentEvent::ConciergeListed { packet } => {
@@ -462,6 +464,8 @@ impl SessionState {
                             id: result.account_id,
                             name: result.name.clone(),
                         });
+                        self.blacklist
+                            .truncate(ffxi_proto::blacklist::LIST_CAPACITY);
                         BlacklistReply::Added
                     }
                     BlacklistOutcome::Deleted => {

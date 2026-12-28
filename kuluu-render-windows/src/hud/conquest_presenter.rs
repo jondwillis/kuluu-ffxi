@@ -8,7 +8,7 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use bevy::text::LineBreak;
+use bevy::text::{LetterSpacing, LineBreak};
 use bevy::window::PrimaryWindow;
 use ffxi_dat::conquest_regions::{ConquestMarker, LabelSide};
 
@@ -16,6 +16,7 @@ use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::UiElementDatRoot;
+use kuluu_render_ui::ui_font::menu_text_width_px;
 
 use super::conquest_cursor::{MapView, JEUNO_CITY, MAP_SIDE};
 use super::conquest_map::{
@@ -25,7 +26,8 @@ use super::conquest_map::{
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuRoute};
 use super::region_maps::RegionInfoRequested;
-use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
+use super::style::{map_backdrop_alpha, text_size, Length, REGION_SHEET_ALPHA};
+use super::typography::{list_row_face, MenuLabelFace};
 use super::{chrome, style};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
@@ -62,6 +64,19 @@ const POINT_OFFSET: Length = Length::points(9.0);
 /// How long the opening map shows the nation ranking alone, without markers,
 /// cursor or help, before it selects the current region. The reference held it
 /// between 0.96 and 1.36 s after `/regionmap`, twice.
+/// Marker names take the upright list face. At this size "Western Adoulin" and
+/// "Rala Waterways" come within 0.95 of the reference's widths.
+const MARKER_LABEL_SIZE: Length = Length::points(14.0);
+
+pub(super) const PANEL_TEXT_SIZE: Length = Length::points(11.0);
+/// The letter spacing of panel text, in logical pixels. It holds "Coalition
+/// Rank" and "Regional Control" near the reference's widths.
+const PANEL_TRACKING_PX: f32 = 0.75;
+/// The width inside a region page panel: the panel less its padding and its
+/// one pixel rules.
+pub(super) const PANEL_TEXT_ROOM: Length =
+    Length::points(style::space::PANEL_WIDTH.pt() - 2.0 * style::space::GUTTER.pt() - 2.0);
+
 const RANKING_INTRO_SECONDS: f32 = 1.2;
 
 struct OpenMap {
@@ -876,7 +891,8 @@ pub(super) fn spawn_marker(
         point.spawn(side_box(side)).with_children(|label| {
             label.spawn((
                 Text::new(name),
-                style::text_font(Length::points(12.0)),
+                style::text_font(MARKER_LABEL_SIZE),
+                list_row_face(),
                 style::text_outline(),
                 TextColor(marker.label),
                 TextLayout {
@@ -925,6 +941,21 @@ pub(super) fn spawn_cursor(map: &mut ChildSpawnerCommands, position: Vec2, selec
         });
 }
 
+/// The map sheet of a Region Info page.
+pub(super) fn region_sheet(image: Handle<Image>) -> ImageNode {
+    ImageNode {
+        image,
+        image_mode: NodeImageMode::Stretch,
+        color: style::theme::REGION_SHEET_TINT.with_alpha(REGION_SHEET_ALPHA),
+        ..default()
+    }
+}
+
+/// The black scrim between the scene and a Region Info map sheet.
+pub(super) fn region_sheet_scrim() -> BackgroundColor {
+    BackgroundColor(Color::BLACK.with_alpha(map_backdrop_alpha(REGION_SHEET_ALPHA)))
+}
+
 fn spawn_map(
     commands: &mut Commands,
     locations: &ConquestMapLocations,
@@ -951,75 +982,67 @@ fn spawn_map(
                 overflow: Overflow::clip(),
                 ..default()
             },
-            // The same scrim the Map window draws, so the scene shows through about as faintly.
-            BackgroundColor(Color::BLACK.with_alpha(MAP_BACKDROP_ALPHA)),
+            region_sheet_scrim(),
             ZIndex(style::WINDOW_Z - 2),
         ))
         .with_children(|root| {
-            root.spawn((
-                MapNode,
-                ImageNode {
-                    image: key.image.clone(),
-                    image_mode: NodeImageMode::Stretch,
-                    color: style::theme::CONQUEST_SHEET_TINT.with_alpha(MAP_IMAGE_ALPHA),
-                    ..default()
-                },
-                map_node,
-            ))
-            .with_children(|map| {
-                if key.intro {
-                    return;
-                }
-                if let Some(ConquestMarker::Region(region)) = key.selected {
-                    let color = control_color(control_of(ConquestMarker::Region(region), world));
-                    for locality in locations
-                        .localities
-                        .iter()
-                        .filter(|entry| entry.region == region)
-                    {
+            root.spawn((MapNode, region_sheet(key.image.clone()), map_node))
+                .with_children(|map| {
+                    if key.intro {
+                        return;
+                    }
+                    if let Some(ConquestMarker::Region(region)) = key.selected {
+                        let color =
+                            control_color(control_of(ConquestMarker::Region(region), world));
+                        for locality in locations
+                            .localities
+                            .iter()
+                            .filter(|entry| entry.region == region)
+                        {
+                            spawn_marker(
+                                map,
+                                locality.map_position,
+                                &locality.name,
+                                locality.label_side,
+                                MarkerStyle {
+                                    size: ORB,
+                                    round: true,
+                                    color,
+                                    label: style::theme::TEXT,
+                                    crest: None,
+                                },
+                            );
+                        }
+                    }
+                    for (index, region) in locations.regions.iter().enumerate() {
+                        let control = control_of(ConquestMarker::Region(index), world);
                         spawn_marker(
                             map,
-                            locality.map_position,
-                            &locality.name,
-                            locality.label_side,
+                            region.map_position,
+                            &region.name,
+                            region.label_side,
+                            region_style(control),
+                        );
+                    }
+                    for (index, city) in locations.cities.iter().enumerate() {
+                        let control = control_of(ConquestMarker::City(index), world);
+                        spawn_marker(
+                            map,
+                            city.map_position,
+                            &city.name,
+                            city.label_side,
                             MarkerStyle {
-                                size: ORB,
-                                round: true,
-                                color,
-                                label: style::theme::TEXT,
-                                crest: None,
+                                size: CREST,
+                                round: false,
+                                color: control
+                                    .map_or(style::theme::TEXT, |c| control_color(Some(c))),
+                                label: style::theme::CITY_LABEL,
+                                crest: crest_for(control).or(Some(Crest::Jeuno)),
                             },
                         );
                     }
-                }
-                for (index, region) in locations.regions.iter().enumerate() {
-                    let control = control_of(ConquestMarker::Region(index), world);
-                    spawn_marker(
-                        map,
-                        region.map_position,
-                        &region.name,
-                        region.label_side,
-                        region_style(control),
-                    );
-                }
-                for (index, city) in locations.cities.iter().enumerate() {
-                    let control = control_of(ConquestMarker::City(index), world);
-                    spawn_marker(
-                        map,
-                        city.map_position,
-                        &city.name,
-                        city.label_side,
-                        MarkerStyle {
-                            size: CREST,
-                            round: false,
-                            color: control.map_or(style::theme::TEXT, |c| control_color(Some(c))),
-                            label: style::theme::CITY_LABEL,
-                            crest: crest_for(control).or(Some(Crest::Jeuno)),
-                        },
-                    );
-                }
-                spawn_cursor(map, view.cursor.position, key.selected.is_some());
-            });
+                    spawn_cursor(map, view.cursor.position, key.selected.is_some());
+                });
         });
 }
 
@@ -1059,10 +1082,48 @@ fn framed_column(place: HudPlace, margin: UiRect) -> impl Bundle {
     )
 }
 
+/// The spacing of one panel line of `text` at `size` in `room`:
+/// [`PANEL_TRACKING_PX`], tightened as far as [`text_size::NARROW_TRACKING_PX`]
+/// to keep the line in its room. A line that does not fit even then keeps the
+/// full spacing, and its panel widens.
+fn panel_tracking(text: &str, size: Length, room: Length) -> f32 {
+    let spare = room.pt() - menu_text_width_px(text, size.pt());
+    let fitted = spare / text.chars().count().max(1) as f32;
+    if fitted < text_size::NARROW_TRACKING_PX {
+        PANEL_TRACKING_PX
+    } else {
+        fitted.min(PANEL_TRACKING_PX)
+    }
+}
+
+/// The width of `text` as a panel line that has room to spare.
+pub(super) fn panel_text_width(text: &str) -> Length {
+    Length::points(
+        menu_text_width_px(text, PANEL_TEXT_SIZE.pt())
+            + PANEL_TRACKING_PX * text.chars().count() as f32,
+    )
+}
+
+/// A panel line in the italic menu face, fitted to the panel's width.
 pub(super) fn panel_text(text: impl Into<String>, color: Color, node: Node) -> impl Bundle {
+    sized_panel_text(text, color, PANEL_TEXT_SIZE, PANEL_TEXT_ROOM, node)
+}
+
+/// [`panel_text`] at another size, or for a line that shares the panel's width.
+pub(super) fn sized_panel_text(
+    text: impl Into<String>,
+    color: Color,
+    size: Length,
+    room: Length,
+    node: Node,
+) -> impl Bundle {
+    let text = text.into();
+    let tracking = LetterSpacing::Px(panel_tracking(&text, size, room));
     (
         Text::new(text),
-        style::text_font(Length::points(11.0)),
+        style::text_font(size),
+        tracking,
+        MenuLabelFace,
         TextColor(color),
         TextLayout {
             linebreak: LineBreak::NoWrap,
@@ -1123,12 +1184,18 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
             for line in lines {
                 match line {
                     PanelLine::Heading(text) => {
-                        let condensed = text == "Regional Influence";
-                        let mut heading =
-                            panel.spawn(panel_text(text, style::theme::TITLE, Node::default()));
-                        if condensed {
-                            heading.insert(style::text_font(CONDENSED_HEADING_SIZE));
-                        }
+                        let size = if text == "Regional Influence" {
+                            CONDENSED_HEADING_SIZE
+                        } else {
+                            PANEL_TEXT_SIZE
+                        };
+                        panel.spawn(sized_panel_text(
+                            text,
+                            style::theme::TITLE,
+                            size,
+                            PANEL_TEXT_ROOM,
+                            Node::default(),
+                        ));
                     }
                     PanelLine::Value(text) => {
                         panel.spawn(panel_text(text, style::theme::TEXT, indent()));
@@ -1725,6 +1792,62 @@ mod tests {
     }
 
     #[test]
+    fn panel_lines_take_the_italic_menu_face_and_stay_inside_the_panel() {
+        let (ecs, tree) = region_panel(world(), false);
+        let mut lines = 0;
+        for entity in tree {
+            let Some(text) = ecs.get::<Text>(entity) else {
+                continue;
+            };
+            lines += 1;
+            assert!(ecs.get::<MenuLabelFace>(entity).is_some(), "{}", text.0);
+            let size = if text.0 == "Regional Influence" {
+                CONDENSED_HEADING_SIZE
+            } else {
+                PANEL_TEXT_SIZE
+            };
+            let LetterSpacing::Px(tracking) = *ecs.get::<LetterSpacing>(entity).unwrap() else {
+                panic!("{}: spacing in pixels", text.0);
+            };
+            let width =
+                menu_text_width_px(&text.0, size.pt()) + tracking * text.0.chars().count() as f32;
+            assert!(width <= PANEL_TEXT_ROOM.pt() + 1e-3, "{}: {width}", text.0);
+        }
+        assert!(lines > 0);
+    }
+
+    #[test]
+    fn a_long_panel_line_tightens_and_an_impossible_one_keeps_its_spacing() {
+        let tracking = |text| panel_tracking(text, PANEL_TEXT_SIZE, PANEL_TEXT_ROOM);
+        assert_eq!(tracking("Bastok"), PANEL_TRACKING_PX);
+        let tight = tracking("Troll Mercenaries");
+        assert!((text_size::NARROW_TRACKING_PX..PANEL_TRACKING_PX).contains(&tight));
+        assert_eq!(tracking("The beastmen are dominant."), PANEL_TRACKING_PX);
+    }
+
+    #[test]
+    fn marker_names_take_the_upright_list_face() {
+        use crate::hud::typography::ProportionalFace;
+        use bevy::ecs::system::RunSystemOnce;
+        let mut ecs = World::new();
+        ecs.run_system_once(|mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|map| {
+                let style = region_style(None);
+                spawn_marker(map, Vec2::ZERO, "Norvallen", LabelSide::Right, style);
+            });
+        })
+        .unwrap();
+        let (font, _) = ecs
+            .query_filtered::<(&TextFont, &Text), With<ProportionalFace>>()
+            .single(&ecs)
+            .expect("one label in the list face");
+        assert_eq!(
+            format!("{:?}", font.font_size),
+            format!("{:?}", style::text_font(MARKER_LABEL_SIZE).font_size)
+        );
+    }
+
+    #[test]
     fn conquest_beastmen_ink_reads_red_on_a_grey_blue_face() {
         let crest = crest_for(Some(ConquestControl::Beastmen)).unwrap();
         let ink = beastmen_ink(crest).to_srgba();
@@ -1899,14 +2022,13 @@ mod tests {
             app.world().resource::<ConquestHelp>().0,
             "This region is currently under the control of San d'Oria."
         );
-        // About 6 percent of the scene shows through, as under the Map window.
         let mut map = app
             .world_mut()
             .query_filtered::<&ImageNode, With<MapNode>>();
         let sheet = map.single(app.world()).expect("one map image").color;
         assert_eq!(
             sheet,
-            style::theme::CONQUEST_SHEET_TINT.with_alpha(MAP_IMAGE_ALPHA)
+            style::theme::REGION_SHEET_TINT.with_alpha(REGION_SHEET_ALPHA)
         );
         let mut scrim = app
             .world_mut()
@@ -1915,7 +2037,7 @@ mod tests {
         assert!(
             scrim
                 .iter(app.world())
-                .any(|background| background.0.alpha() == MAP_BACKDROP_ALPHA),
+                .any(|background| background.0 == region_sheet_scrim().0),
             "the map surface draws the scrim"
         );
         let surfaces = |app: &mut App| {

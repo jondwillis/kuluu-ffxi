@@ -14,7 +14,7 @@ const RELEASE_MOTION_FRAME: u32 = 40;
 const ORB_HAND_OFF_FRAME: u32 = 160;
 const EVENT_END_FRAME: u32 = 8;
 
-fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
+pub(super) fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
     TimedStage {
         frame,
         stage: SchedulerStage {

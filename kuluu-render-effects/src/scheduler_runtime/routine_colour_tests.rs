@@ -518,6 +518,42 @@ fn a_blocked_stage_ends_the_fade_that_runs_where_it_stands() {
     assert!(rig.colour().is_none(), "the lock's end writes neutral");
 }
 
+/// A `0xA1` stage from [`colour_stage`]'s `0x2A` shape.
+fn finishing(frame: u32, to: [u8; 4], frames: u16) -> TimedStage {
+    let mut stage = colour_stage(frame, StageKind::ActorFadeOnTarget, to, frames);
+    stage.stage.raw_type = 0xA1;
+    stage
+}
+
+#[test]
+fn a_replaced_finishing_fade_starts_the_next_fade_from_its_target() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(
+        *b"main",
+        &[routine(
+            *b"main",
+            vec![finishing(0, GONE, 40), caster(20, OPAQUE, 40)],
+        )],
+    );
+    rig.frames(23);
+    let next = rig.colour().expect("the second fade runs");
+    assert_eq!(next.to, OPAQUE);
+    assert_eq!(next.from, GONE.map(f32::from), "not the half-way colour");
+}
+
+#[test]
+fn a_blocked_finishing_stage_writes_its_target_under_the_lock() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(*b"main", &[routine(*b"main", vec![lock(0, 60)])]);
+    rig.frames(3);
+    run_from_another(&mut rig, vec![finishing(0, GONE, 40)]);
+    rig.frames(3);
+    let held = rig.colour().expect("the blocked stage set its target");
+    assert_eq!(held.current(), GONE.map(f32::from));
+    rig.frames(70);
+    assert!(rig.colour().is_none(), "the lock's end writes neutral");
+}
+
 #[test]
 fn a_neutral_reset_applies_to_a_defeated_actor_only() {
     use kuluu_render_core::entity_table::EntityTable;

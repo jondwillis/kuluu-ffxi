@@ -63,6 +63,7 @@ pub(super) fn handle(
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 if !std::mem::take(conquest_awaiting) {
+                    tracing::info!("s2c 0x05E with no request awaiting it; dropped");
                     return true;
                 }
                 use decode::ConquestControl as Source;

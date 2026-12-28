@@ -15,6 +15,7 @@ pub mod entity_typography;
 pub mod hud_hide;
 pub mod input_hints;
 pub mod input_mode;
+pub mod japanese_font;
 pub mod keybinds;
 pub mod list_cursor;
 pub mod menu_nav;

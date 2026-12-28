@@ -31,12 +31,12 @@
   {
    "family": "events",
    "scenario": "Zone 112 event 68: background seen through an actor that fades in from alpha 0",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the actor as a flat clear-colour silhouette on a black background; the reference shows black until the actor fades in.",
+   "reason": "Stage 55: 1000 frames at 4 fps over the whole event show no pale shape; black stays behind each group until its actors appear, as in the reference.",
    "bead": "kuluu-next-fk50.253",
-   "evidence": "artifacts/implement-2d89/s54/e68b/shadow.png; artifacts/implement-2d89/s54/e68b/0.png",
-   "identity": "implement-2d89-fb542443e"
+   "evidence": "artifacts/implement-2d89/s55/e68.png; artifacts/implement-2d89/s54/e68b/0.png",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "events",

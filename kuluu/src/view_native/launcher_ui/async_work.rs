@@ -15,9 +15,9 @@ use super::lobby_reopen::{self, LobbyReopenWanted, ResumeKeptSignIn};
 use super::refusal::{RefusalNotice, RefusalPath};
 use super::{
     ChangePasswordForm, CharCreateError, CharCreateForm, CharListData, CreateAccountErrorMsg,
-    CreateAccountForm, Credentials, LauncherClients, LauncherState, LoginErrorHeading,
-    LoginErrorMsg, LoginErrorReturn, LoginForm, OpenedLobby, PendingConnect, RuntimeHandle,
-    SelectedChar, ServerSelectForm,
+    CreateAccountForm, Credentials, FollowingRefusal, LauncherClients, LauncherState,
+    LoginErrorHeading, LoginErrorMsg, LoginErrorReturn, LoginForm, OpenedLobby, PendingConnect,
+    RuntimeHandle, SelectedChar, ServerSelectForm,
 };
 
 use crate::launcher_store::{
@@ -382,6 +382,48 @@ pub(super) struct ErrorBox<'w> {
     dat: Option<Res<'w, crate::view_native::DatRootRes>>,
 }
 
+impl ErrorBox<'_> {
+    /// Fills the box for a failure with no lobby code.
+    pub(super) fn fail(&mut self, message: String) {
+        self.msg.0 = message;
+        self.heading.0 = None;
+        *self.ret = LoginErrorReturn::Login;
+    }
+
+    /// Fills the box with `notice`.
+    pub(super) fn refuse(&mut self, notice: RefusalNotice) {
+        show_refusal(
+            notice,
+            self.dat.as_deref(),
+            &mut self.msg,
+            &mut self.heading,
+            &mut self.ret,
+        );
+    }
+}
+
+/// FFXI-3115, the box that follows a failed login right after a rename.
+const AFTER_RENAME_CODE: u16 = 115;
+
+/// Shows the box queued behind the one the player has just dismissed, and
+/// leaves character select from it.
+pub(super) fn show_following_refusal(
+    mut commands: Commands,
+    following: Option<ResMut<FollowingRefusal>>,
+    mut error_box: ErrorBox,
+    roots: Query<Entity, With<super::login::ErrorUiRoot>>,
+) {
+    let Some(notice) = following.and_then(|mut following| following.take_due()) else {
+        return;
+    };
+    error_box.refuse(notice);
+    *error_box.ret = LoginErrorReturn::Login;
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+    commands.run_system_cached(super::login::spawn_error_ui);
+}
+
 /// The refusal box for `notice`: the code line as the heading, the table
 /// sentence as the body, and the screen OK leads to. With no sentence the
 /// body repeats the code line, which the box then draws once. The
@@ -557,6 +599,7 @@ pub(super) fn poll_connect_system(
     creds: Res<Credentials>,
     mut pending: ResMut<PendingConnect>,
     mut entry: Option<ResMut<super::lobby::WorldEntryHold>>,
+    renamed: Option<Res<super::lobby::SubmittedAfterRename>>,
 ) {
     // A successful login drops the channel while a screen plugin still holds
     // this state.
@@ -578,6 +621,7 @@ pub(super) fn poll_connect_system(
                 },
             });
             commands.remove_resource::<ConnectInFlightChan>();
+            commands.remove_resource::<super::lobby::SubmittedAfterRename>();
             match entry.as_deref_mut() {
                 Some(entry) => entry.connected = true,
                 None => next_state.set(LauncherState::Done),
@@ -599,9 +643,15 @@ pub(super) fn poll_connect_system(
                 }
                 None => *err_return = e.return_to,
             }
-            // The select consumed the lobby session, and only the login
-            // form opens another by itself.
-            if *err_return != LoginErrorReturn::Login {
+            if renamed.is_some() {
+                commands.remove_resource::<super::lobby::SubmittedAfterRename>();
+                commands.insert_resource(FollowingRefusal::new(RefusalNotice {
+                    path: RefusalPath::Select,
+                    code: Some(AFTER_RENAME_CODE),
+                }));
+            } else if *err_return != LoginErrorReturn::Login {
+                // The select consumed the lobby session, and only the login
+                // form opens another by itself.
                 commands.insert_resource(LobbyReopenWanted);
             }
             commands.remove_resource::<ConnectInFlightChan>();

@@ -63,8 +63,11 @@ fn the_position_fit_scales_the_settled_offset() {
 fn a_linked_element_settles_under_its_parents_birth_position() {
     let mut g = raised(3.0);
     g.def.parent_position_copy = true;
-    let births =
-        crate::particle_sim::child_links::emit_at_births(&mut g, &[Vec3::new(1.0, -1.0, 0.0)]);
+    let mut parent = raised(3.0);
+    emit(&mut parent, 60.0);
+    parent.particles[0].pos = Vec3::new(1.0, -1.0, 0.0);
+    let birth = AnchorState::at_birth(&parent, &parent.particles[0]);
+    let births = crate::particle_sim::child_links::emit_at_births(&mut g, &[birth]);
     assert_eq!(births.len(), 1);
     let at = particle_world(&g, &g.particles[0]);
     assert!(at.distance(Vec3::X) < TOLERANCE, "born at {at}");

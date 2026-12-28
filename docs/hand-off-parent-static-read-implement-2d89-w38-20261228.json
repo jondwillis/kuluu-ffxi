@@ -1,0 +1,70 @@
+{
+ "title": "What a stage 0x3F replacement copies from the element it replaces, and the texture offset copy (sec2 0x4A)",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w38",
+ "beads": [
+  "kuluu-next-fk50.252",
+  "kuluu-next-fk50.251"
+ ],
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "method": "Static read of the instruction comments of the pinned translation, and a scan of every shipped generator and scheduler. No client was launched and nothing was compiled.",
+ "extends": [
+  "docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json",
+  "docs/zone-light-start-rule-static-read-implement-2d89-w28-20261228.json",
+  "docs/waypoint-activation-scheduler-observations-20261129.json",
+  "docs/particle-child-parent-copy-track-seed-contracts-20261220.md"
+ ],
+ "hand_off": {
+  "parent": "0x100538E0 runs one update of the replacement for each live element of the replaced generator. That element is the parent. The list starts with the newest element (0x10048100 puts a new element at the head). Then the element is deleted (0x100539BE). Its end-of-life section (sec4) does not run, and the elements of its child generators finish their own life.",
+  "element_count": "A continuous or life-0 replacement builds one element in all: the update skips the build when the emission count +0x9C is not 0 (0x1004A60E), and that branch has no burst loop. Any other replacement builds its burst count.",
+  "after_the_updates": "A continuous or life-0 replacement gets one more update without a parent (0x1005A021). The emission count is then 1, so nothing appears.",
+  "same_function": "Sec4 0x01 and a restart of a single-element generator use 0x100538E0 too. A point light goes through the same function, so its rule is the same: the light half is in w28's record."
+ },
+ "values": {
+  "place": "0x45 adds the parent's local position to the replacement's own base and spread (0x1004F8E5). An attached replacement keeps the frame of its own attach record, built at its start (0x10053E60). With the birth-frame flag it takes a copy of the parent's frame and scales. The generator also takes the attach mode and the reference points of the replaced generator (0x1003C740), so a following replacement follows that reference from its next update.",
+  "rotation": "0x47 copies and 0x79 adds the parent's angles as they are now.",
+  "scale": "0x49 copies and 0x7A adds the parent's scale after its scale tracks. The track updaters write the element's own scale (0x1004BB10, 0x1004BB83, 0x1004BBF6).",
+  "colour": "0x48 copies the stored colour and alpha after the parent's tracks. A 0x17 draw comes after it in all 80 shipped generators that have both, and adds to the copied colour.",
+  "texture_offset": "0x4A copies both offsets. A 0x2E or 0x2F track after it (18 and 13 generators) starts from the copied offset, because the seed is the element's current offset.",
+  "age": "The replacement starts at age 0 with its own life. Only 0x98 copies the parent's remaining life (2 replacements).",
+  "no_copy_op": "A replacement without these ops takes nothing from the parent."
+ },
+ "census": {
+  "pairs": "3757 pairs of replaced generator and replacement in one directory. In each pair both generators build a single element.",
+  "copy_ops": {
+   "0x48": 1145,
+   "0x47": 1035,
+   "0x4A": 625,
+   "0x45": 292,
+   "0x49": 262,
+   "0x9D": 48,
+   "0x7E": 9,
+   "0x46": 6,
+   "0x98": 2
+  },
+  "0x45_attach": "269 of 292 pairs have the same attach word. The other 23 have a follow record. No unattached replacement takes over from an attached generator.",
+  "0x49_scale": "88 pairs have a scale velocity on the replaced element and 31 have a scale track.",
+  "burst_count": "12 single-element replacements have a burst count above 1 in the file.",
+  "light_and_mesh": "No pair joins a point light and a drawn element.",
+  "camera_space": "No replacement with a copy op is a camera-space element."
+ },
+ "known_users": {
+  "Armoury Crate (models 960 to 969, file 2260 and next, box_/efbx)": "hik1 to hik0 at ef00 frame 40 (texture offset), then hik0 to hik3 at frame 480 (colour, alpha and texture offset)",
+  "Devotion (ability 154, file 4570, give/cst0)": "nj00 to nj02 at frame 154 (place, rotation, scale)",
+  "Everyone's Grudge (Tonberry, file 4403, ton_/cst0)": "bou0 to bou1 at frame 172 (place)",
+  "Phantom Roll coin (race file 10081 for a Hume male, cor0/cst0)": "coi0 to coi1 at frame 180 (place, attach reference)",
+  "Fire Spirit and the other elementals (files 1736 to 1743, ele_/aper and dead)": "ele2 to ele0 and ele0 to ele1 (rotation, texture offset)",
+  "Chi Blast (ability 82, file 4504, kdan)": "g006 starts g009 at the end of its life (0x4A)",
+  "Strange Apparatus (ROM/1/14.DAT mt_d)": "moj2 to moj3 and mnt2 to mnt3 when the monitor closes (colour and alpha)"
+ },
+ "kuluu": {
+  "before": "The replacement emitted once for each replaced element, with no parent.",
+  "after": "The simulator collects the state of each replaced element and gives it to the replacement as the parent of its emission. A zone start folds the authored position into the generator origin, so the copied position adds it back.",
+  "owners": "One stage 0x3F, two consumers with no common element: RoutineLights.play for point lights, take_hand_off_elements and emit_hand_off for drawn elements."
+ },
+ "not_covered": [
+  "Ops 0x94 and 0x9B to 0x9D (48 replacements have 0x9D). Kuluu does not read them.",
+  "The order of several live instances of the replaced generator. Kuluu gives a single-element replacement the newest one."
+ ]
+}

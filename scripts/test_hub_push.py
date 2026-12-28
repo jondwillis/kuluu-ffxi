@@ -191,6 +191,23 @@ class HubRepoTest(unittest.TestCase):
         self.assertEqual(sorted(row["scenario"] for row in rows), ["base", "ours", "theirs"])
         self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
 
+    def test_sync_keeps_an_uncommitted_row_in_another_shard(self):
+        self.shard_rows(self.here, [("base", "matched")])
+        sh(self.here, "push", "-q", "origin", f"{hub_push.LOCAL}:{hub_push.HUB}")
+        sh(self.there, "pull", "-q", "origin", hub_push.HUB)
+        self.shard_rows(self.there, [("base", "matched"), ("theirs", "matched")])
+        sh(self.there, "push", "-q", "origin", f"HEAD:{hub_push.HUB}")
+        self.shard_rows(self.here, [("base", "matched"), ("ours", "different")])
+        store = hub_push.scorecard_store
+        doc = store.load(root=self.here)
+        doc["rows"].append({"family": "map", "scenario": "unsaved", "status": "different"})
+        store.save(doc, root=self.here)
+        before = sh(self.here, "rev-parse", "HEAD")
+        with self.assertRaisesRegex(SystemExit, "uncommitted scorecard rows"):
+            self.quietly(hub_push.sync)
+        self.assertEqual(sh(self.here, "rev-parse", "HEAD"), before)
+        self.assertIn("unsaved", [row["scenario"] for row in store.load(root=self.here)["rows"]])
+
     def change_log(self, clone, changes, start="2026-12-12"):
         path = clone / hub_push.CHANGE_LOG
         path.parent.mkdir(parents=True, exist_ok=True)

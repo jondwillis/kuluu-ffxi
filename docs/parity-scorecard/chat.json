@@ -1729,12 +1729,12 @@
   {
    "family": "chat",
    "scenario": "Zone 50 event list: symbol codes EF 29 and EF 2A draw the ON and OFF state marks after each preference item (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a light blue ON disc (EF 29) and a dark OFF disc (EF 2A). Kuluu fec83f0f7 prints U+FFFD for both.",
+   "reason": "Stage 55: golden symbol-ef29-ef2a matches; OFF draws a dark disc and ON a light blue disc behind the letters, after a white colon and a green item name, as the reference.",
    "bead": "kuluu-next-nvjp6",
-   "evidence": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a; artifacts/survey-b64a-w78/nvjp6/",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s55/checks/nvjp6/sheet2.png; docs/trial-goldens/symbol-ef29-ef2a.json",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "chat",

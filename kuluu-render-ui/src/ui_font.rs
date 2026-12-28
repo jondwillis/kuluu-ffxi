@@ -271,14 +271,63 @@ impl ElementIcon {
     }
 }
 
+/// The game's ON or OFF mark, in the private-use characters of
+/// [`ffxi_proto::text`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StateMark {
+    On,
+    Off,
+}
+
+impl StateMark {
+    pub const ALL: [Self; 2] = [Self::On, Self::Off];
+
+    pub fn from_char(ch: char) -> Option<Self> {
+        Self::ALL.into_iter().find(|mark| mark.ch() == ch)
+    }
+
+    pub fn ch(self) -> char {
+        match self {
+            Self::On => ffxi_proto::text::STATE_MARK_ON,
+            Self::Off => ffxi_proto::text::STATE_MARK_OFF,
+        }
+    }
+
+    /// The word the mark shows, which a sink without icon boxes draws.
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::On => "ON",
+            Self::Off => "OFF",
+        }
+    }
+
+    /// The mark's width in digit advances. ON takes an icon cell. The
+    /// reference OFF overhangs its disc to about 23 px against a 9 px digit
+    /// (docs/dialog-symbol-observations.json nvjp6_ef29_ef2a).
+    pub fn cell_digits(self) -> f32 {
+        match self {
+            Self::On => ElementIcon::CELL_DIGITS,
+            Self::Off => 23.0 / 9.0,
+        }
+    }
+
+    /// The box that a tinted run lays out for the mark, in ems of the bundled
+    /// font, as tall as [`ElementIcon::cell_box_em`].
+    pub fn cell_box_em(self) -> Vec2 {
+        let metrics = metrics();
+        Vec2::new(self.cell_digits() * metrics.advance_em, metrics.ascent_em)
+    }
+}
+
 const NO_BREAK_SPACE: char = '\u{00A0}';
 
-/// A piece of game text after [`drawable_runs`]: drawable text, or one
-/// element icon that the HUD draws in its own colour.
+/// A piece of game text after [`drawable_runs`]: drawable text, one element
+/// icon that the HUD draws in its own colour, or one ON or OFF mark.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TextRun {
     Text(String),
     Element(ElementIcon),
+    Mark(StateMark),
 }
 
 impl TextRun {
@@ -287,6 +336,7 @@ impl TextRun {
         match self {
             Self::Text(text) => text.as_str().into(),
             Self::Element(icon) => icon.cell().into(),
+            Self::Mark(mark) => mark.word().into(),
         }
     }
 }
@@ -356,6 +406,7 @@ fn needs_folding(ch: char) -> bool {
         || ch == CLOSE_LENTICULAR
         || punctuation_fallback(ch).is_some()
         || ElementIcon::from_char(ch).is_some()
+        || StateMark::from_char(ch).is_some()
         || ffxi_proto::autotranslate::shown_bracket(ch).is_some()
 }
 
@@ -394,10 +445,10 @@ fn push_folded(out: &mut String, ch: char) {
     }
 }
 
-/// `text` split at its element icons, with each other form that the bundled
-/// font lacks replaced by characters it draws. Game text uses these in
-/// English lines: an ideographic space becomes two spaces, a full-width
-/// ASCII form becomes its ASCII character at single width, and a katakana
+/// `text` split at its element icons and ON and OFF marks, with each other
+/// form that the bundled font lacks replaced by characters it draws. Game text
+/// uses these in English lines: an ideographic space becomes two spaces, a
+/// full-width ASCII form becomes its ASCII character at single width, and a katakana
 /// middle dot becomes a Latin middle dot. Other Japanese punctuation takes its
 /// [`PUNCTUATION_FALLBACKS`] stand-in; the lenticular brackets are drawn from the
 /// bundled faces, each with a no-break space outside it.
@@ -420,6 +471,11 @@ pub fn drawable_runs(text: &str) -> Vec<TextRun> {
                 runs.push(TextRun::Text(std::mem::take(&mut current)));
             }
             runs.push(TextRun::Element(icon));
+        } else if let Some(mark) = StateMark::from_char(ch) {
+            if !current.is_empty() {
+                runs.push(TextRun::Text(std::mem::take(&mut current)));
+            }
+            runs.push(TextRun::Mark(mark));
         } else {
             push_folded(&mut current, ch);
         }
@@ -437,8 +493,9 @@ pub fn drawable_runs(text: &str) -> Vec<TextRun> {
 }
 
 /// `text` as one drawable string, for a consumer that draws it in a single
-/// colour. Each element icon becomes its untinted [`ElementIcon::cell`], and
-/// each auto-translate marker its bracket.
+/// colour. Each element icon becomes its untinted [`ElementIcon::cell`], each
+/// ON or OFF mark its [`StateMark::word`], and each auto-translate marker its
+/// bracket.
 pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     if !text.chars().any(needs_folding) {
         return text.into();
@@ -685,7 +742,13 @@ fn proportional_width_px(face: &FontArc, text: &str, font_size: f32) -> f32 {
         .expect("bundled proportional faces must declare units_per_em");
     let units: f32 = text
         .chars()
-        .map(|ch| face.h_advance_unscaled(face.glyph_id(ch)))
+        .map(|ch| {
+            let glyph = face.glyph_id(ch);
+            let fallback = (glyph.0 == 0)
+                .then(|| crate::japanese_font::advance_em(ch))
+                .flatten();
+            fallback.map_or_else(|| face.h_advance_unscaled(glyph), |em| em * upem)
+        })
         .sum();
     units / upem * font_size
 }
@@ -780,6 +843,20 @@ mod tests {
             drawable_text("plain"),
             std::borrow::Cow::Borrowed("plain")
         ));
+    }
+
+    #[test]
+    fn a_state_mark_is_its_own_run_and_reads_as_its_word() {
+        let text = format!("drink: {}", StateMark::Off.ch());
+        assert_eq!(
+            drawable_runs(&text),
+            [
+                TextRun::Text("drink: ".to_string()),
+                TextRun::Mark(StateMark::Off)
+            ]
+        );
+        assert_eq!(tint_runs(&text), drawable_runs(&text));
+        assert_eq!(drawable_text(&text), "drink: OFF");
     }
 
     #[test]

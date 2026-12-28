@@ -12691,9 +12691,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Ready, leap, dust ring and damage line agree. Both draw the closing column dark and translucent; Kuluu's is darker and shows flat panel outlines.",
+   "reason": "Ready, leap, dust ring and damage line agree. Both draw the closing column dark and translucent. Kuluu's flat panels are the rock box st01, 1.0 to 1.3 yalms too high because a sec2 0x3C link did not copy its parent's birth position into its height track. Corrected in source; not checked on screen.",
    "bead": "kuluu-next-w7r7.175",
-   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/seismo-column.jpg",
+   "evidence": "docs/linked-generator-anchor-static-read-implement-2d89-w37-20261228.json | docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/seismo-column.jpg",
    "identity": "november"
   },
   {
@@ -13346,6 +13346,56 @@
   },
   {
    "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: tint of the crystal core (specular elements cry1 to cry3)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired: the crystal is pink-violet in the reference and blue in Kuluu. Kuluu read the environment layer colour with red and blue swapped.",
+   "bead": "kuluu-next-fk50.246",
+   "evidence": "artifacts/implement-2d89/s53/ev17/20.png; artifacts/implement-2d89/s53/ev17/21.png",
+   "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: orange room light in the beam scene, from 'It... It cannot be!' to 'Gate of the Gods...'",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Stage 55, first play after a fresh zone-in: the room turns orange at the beam and blue again after it. Mean colours on equal pages agree within 1 level ((81,70,88) and (81,70,89); (60,44,38) and (61,45,38)).",
+   "bead": "kuluu-next-fk50.245",
+   "evidence": "artifacts/implement-2d89/s55/ev17_pairs.png; artifacts/implement-2d89/s55/ev17/pages.jsonl",
+   "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone generator that comes into camera range: its first burst waits for the running period (zone 18 kso1 and kso2 lights in one phase)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired census: the 10 live kso1 lights have one age in the reference. In Kuluu two groups of kso1 orbs start 11 s apart. The reference countdown runs on out of camera range and skips only the burst; the Kuluu clock stops.",
+   "bead": "kuluu-next-fk50.249",
+   "evidence": "docs/child-generator-long-frame-births-static-read-implement-2d89-w32-20261228.json",
+   "identity": "implement-2d89-1674b0b21"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light child particles: number of child orbs at each kso1 and kso2 light (zone 18)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws two kod1 children for each live parent light, Kuluu one; the orb is a little larger and brighter in the reference.",
+   "bead": "kuluu-next-fk50.247",
+   "evidence": "docs/promyvion-orb-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Pso'Xja room light with server weather fine (zone 9, !pos 123.5 16 -288 9)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference loads no weather object there and lights the room warm (150,130,109); Kuluu applies fine weather and draws it blue-green (45,72,86).",
+   "bead": "kuluu-next-fk50.248",
+   "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
    "scenario": "Light in the ev01 area after a fading change to a weather the zone does not ship (zone 201, stom to fine)",
    "status": "matched",
    "reason": "Kuluu f95938931 2026-12-28: reference fades ev01 stom to suny, Kuluu keeps stom; ev01 light unchanged in both (floor mean RGB 174.6,167.5,162.4 reference and 174.5,167.0,162.1 Kuluu, before and after), and the ev01 stom and suny records are byte-identical.",
@@ -13376,32 +13426,12 @@
   {
    "family": "world-render",
    "scenario": "Child particle with creation op 0x9B moves in its own attach frame (weapon model file 63668 mist)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "miz1 moves nearly straight down in the reference (unit 0.17,0.99,-0.01) and along the parent's axes in Kuluu (0.67,0.33,-0.67).",
+   "reason": "Stage 56, paired: position fitted against age over all miz1 elements gives unit (-0.32,0.95,-0.07) in the reference (94 elements) and (-0.22,0.98,-0.01) in Kuluu (124), about 7 degrees apart; it was 60. Tracked Kuluu elements give (0.08,1.0,-0.04). Speed is too noisy to compare.",
    "bead": "kuluu-next-fk50.254",
-   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
-   "identity": "b64a-w145-f95938931"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Zone point light child particles: number of child orbs at each kso1 and kso2 light (zone 18)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws two kod1 children for each live parent light, Kuluu one; the orb is a little larger and brighter in the reference.",
-   "bead": "kuluu-next-fk50.247",
-   "evidence": "docs/promyvion-orb-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-177e491ab"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Pso'Xja room light with server weather fine (zone 9, !pos 123.5 16 -288 9)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference loads no weather object there and lights the room warm (150,130,109); Kuluu applies fine weather and draws it blue-green (45,72,86).",
-   "bead": "kuluu-next-fk50.248",
-   "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.254/census.json; artifacts/implement-2d89/s56/checks/fk50.254/sheet.png; docs/particle-hand-off-paired-survey-b64a-w145-20261228.json",
+   "identity": "implement-2d89-d5fd880d0"
   },
   {
    "family": "world-render",

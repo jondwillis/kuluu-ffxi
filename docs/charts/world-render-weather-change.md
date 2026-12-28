@@ -44,7 +44,8 @@ Weather directory:
 - The client looks for the name under the zone area's `weat` directory.
 - When the name is missing, it draws `suny` and records `suny` as the name of the new weather.
 - So a later `suny` request changes nothing, and a repeat of the missing id starts a new `suny` weather.
-- When `suny` is also missing, no new weather starts, and the drawn weather stays.
+- When `suny` is also missing, no new weather starts. The drawn weather stays only when the change fades.
+  A change with length 0 has already removed it ([No weather directory](#no-weather-directory)).
 - The client repeats the lookup for each child area of the zone, each against its own directory.
 
 ### Inputs
@@ -70,4 +71,51 @@ Weather directory:
 - What the player sees of each blended part, and how long each particle lives after its generator stops.
 - When the second name table (`fin1`, `sun1`, and so on) is selected. The zone set-up selects the first one.
 - Whether an event opcode overrides the weather, and how `f_100940f0` restores it (it reapplies the current id with length 0).
-- Whether the resource lookup also searches outside the `weat` directory.
+
+## No weather directory
+
+Question: a zone ships neither the requested weather directory nor `suny`. What lights the scene?
+
+### Rule
+
+- Each zone entry makes a new zone environment. Its record starts as a fixed default.
+- The current weather of 0x00A has length 0. It removes the previous weather first. When the lookup then finds nothing, no weather object exists.
+- An environment without an object keeps the default record. The last zone's light and the other weather directories of the zone are not used.
+- The default record, in the units of a weather record:
+
+| Field | Value, terrain and actor block alike |
+| --- | --- |
+| Sun, moon, ambient and fog colour | 128 for each channel |
+| Diffuse multiplier | 1.0 |
+| Fog start and end | 80 and 100 |
+| Far clip | 100 |
+| Indoor flag | clear |
+| Sky bands | 0, so no dome |
+| Background colour | black |
+
+- The usual tint and ambient rules apply to these colours.
+- The sun and moon light both point straight down. Their directions do not follow the clock while no object exists.
+- A weather that starts from no object has no older weather to blend with. It shows at full weight at once.
+- The lookup searches the zone's `weat` directory and below, and no other directory.
+- Each area directory (`ev01`) makes the same lookup in itself. So an area can find `suny` while its zone finds nothing.
+
+### Checked against recorded frames
+
+- Zone 9, server weather 0: `docs/psoxja-room-weather-paired-implement-2d89-20261228.json` reads no object.
+- Zone 78 ships only `dark`. With no weather icon the reference shows neutral grey light (`artifacts/implement-d433-w270/78/z78b_ref.png`).
+  With the Darkness icon it draws the `dark` record (`artifacts/implement-d433-w277/78/z78c_ref.png` and its draw log).
+
+### Where read
+
+- Default record at `0x1065dc10`, filled by the root environment constructor `f_1018c740`. Child constructor `f_10188970`.
+- Record bind `f_10189690` (a null record takes the default). Object removal `f_1018c1c0`.
+- Preset directions and colours from `0x1037895c`, copied by `f_10188620`. Update without an object `f_10188bd0`.
+- Resource lookup `f_100724c0`. Fade without an older object `f_1018c3b0`.
+
+### Zones without `suny` in the installed game
+
+- `docs/zones-without-fallback-weather-implement-2d89-w34-20261228.json` lists the directories of each zone.
+
+### Unknowns
+
+- Light directions after a length 0 change drops a live weather in the same zone. The last computed directions appear to stay.

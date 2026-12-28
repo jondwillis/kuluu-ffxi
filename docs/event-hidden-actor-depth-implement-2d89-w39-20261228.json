@@ -1,0 +1,34 @@
+{
+ "schema": "reference-static-read",
+ "id": "event-hidden-actor-depth-implement-2d89-w39-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w39",
+ "bead": "kuluu-next-fk50.253",
+ "identity": "game 30261102_0, reference pin 4cb22de1; stored frames of Kuluu fb542443e beside the reference. No client or build ran for this reading.",
+ "background": {
+  "element": "DAT 70608 (event scheduler base 70435 + 173), routine s000, generator sp00: mesh sp_h at scale 20, black vertex colour (op 0x16 word 0x80000000), started by event 68 of zone 112 on actor 17236387 and ended by routine kil0.",
+  "setup_word": "0x024400c0: pinned draw, sort offset 0, fog off, no depth write. The black sphere surrounds the event place, 110 yalms under the terrain (event actors stand at height 108.5 to 112 in event coordinates, y down).",
+  "kuluu_phase": "Transparent3d, sort key 512 plus the DAT order (element_sort::transparent_sort_bias), so it draws after every actor. Depth test on. It fails behind any depth that an actor wrote; the sky dome (opaque pass) then stays visible there.",
+  "rejected": [
+   "stage 0x0F: full-frame colour, no depth test",
+   "sky dome: its colour is the silhouette colour",
+   "clear colour: equal to dome ring 0"
+  ]
+ },
+ "script": "Actors 17236390 and up each have a tag for each look (op 0xB6) and two tags for op 0x6C: alpha 0 in 1 frame and alpha 128 in 1 frame. Actor 17236389 changes the looks of the next group, sets alpha 0, and moves the group to its place while the earlier group is still lit. It sets alpha 128 later. The next group is thus at alpha 0, not in a fade, while it stands behind the lit group.",
+ "reference": {
+  "op_0x6C": "Handler 0x100b7630 reads and writes the actor colour through the same accessors (+0x2C, +0x30) as the routine colour; the alpha is the top byte.",
+  "draw": "docs/actor-fade-draw-order-implement-1462-w47-20261222.json: the skeleton draw returns before any part when the combined alpha byte is 0. An actor at alpha 0 writes neither colour nor depth.",
+  "above_zero": "A body with alpha above 0 writes scene depth, and the generator elements draw after the actors. No change is needed there."
+ },
+ "kuluu_cause": [
+  "Depth: the look change starts the 0.5 s arrival composite with depth-only draws. WholeActorFade::invisible tested the routine colour but not CutsceneOpacity, so a body at event opacity 0 still wrote depth and the black sphere failed behind it.",
+  "Full draw: when the arrival ends, end_whole_actor_fade gave the parts the opaque material. That material ignores the instance opacity (skinned_ffxi.wesl), so the hidden actor drew fully until apply_self_body_fade blended it again on the next frame."
+ ],
+ "inferred": [
+  "The burst fits both causes in the code. No live fade state was read, and no build with the change ran.",
+  "A body above event alpha 0 rejects the sphere in both clients, by the static reading. Event 68 has no such ramp: op 0x6C goes from 0 to 128 in one frame. No reference frame of another event was checked."
+ ],
+ "not_covered": "The near-camera factor and the first-person camera opacity at 0 also skip the body in the reference. Kuluu still writes depth for them during an arrival.",
+ "burst_evidence": "artifacts/implement-2d89/s54/e68b/flash (4 fps, Kuluu fb542443e): frames 337 to 339 hold flat shapes with no ramp, so the event opacity 0 is applied. Frame 340 alone draws the horses fully, and frame 341 draws nothing."
+}

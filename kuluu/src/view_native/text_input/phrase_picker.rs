@@ -1,8 +1,9 @@
 //! The auto-translate phrase picker of a line under edit, the chat line or a
 //! macro line: Tab opens the category list, or one flat list of the entries
-//! that start with the word before the cursor. Enter opens a category or puts
-//! one token in the line. The keys and the lists are those observed for
-//! kuluu-next-3l5b.
+//! and player names that start with the word before the cursor. Enter opens a
+//! category or puts one token or name in the line. The keys and the lists are
+//! those observed for kuluu-next-3l5b; the names are
+//! docs/charts/chat-name-completion.md.
 
 use super::item_name_cache::ItemNameCache;
 use super::*;
@@ -13,7 +14,12 @@ use ffxi_dat::phrase_dictionary::PhraseGroup;
 use ffxi_proto::autotranslate::{draft_item_token, draft_key_item_token, draft_token};
 use kuluu_render::hud::macro_editor::{edit_window_on_top, MacroEditDraft, FIELD_LINE1};
 use kuluu_render::hud::phrase_picker::{PhrasePickerView, PHRASE_PAGE_ROWS};
+use kuluu_snapshot::SceneSnapshot;
 
+/// The longest word, in bytes, that player names are offered for.
+const NAME_WORD_MAX: usize = crate::recent_tell_store::NAME_MAX_LEN;
+/// Member slots of the reference's party table: a party and its alliance.
+const PARTY_SLOTS: usize = 18;
 /// Columns of a list label; a longer one ends in `...`.
 const LABEL_COLUMNS: usize = 24;
 const ELLIPSIS: &str = "...";
@@ -66,6 +72,7 @@ enum Row {
     Phrase { category: u8, index: u8 },
     Item(u16),
     KeyItem(u16),
+    Name,
     Typed,
 }
 
@@ -92,6 +99,42 @@ pub struct PhrasePicker {
     /// The runtime categories as they were while the picker was closed.
     key_items: Vec<(u16, String)>,
     items: Vec<(u16, String)>,
+    /// [`player_names`] as it was while the picker was closed.
+    names: Vec<String>,
+}
+
+/// The player names completion offers, in the reference's order: recent Tell
+/// recipients newest first, the target, then the party table, the own party
+/// ahead of the rest of the alliance.
+fn player_names(recent: &[String], target: Option<u32>, snapshot: &SceneSnapshot) -> Vec<String> {
+    let target = target.and_then(|id| {
+        let entity = snapshot.entities.iter().find(|entity| entity.id == id)?;
+        entity.name.as_ref()
+    });
+    let own_party = snapshot
+        .party
+        .iter()
+        .find(|member| Some(member.id) == snapshot.self_char_id)
+        .map_or(0, |member| member.party_no);
+    let mut members: Vec<_> = snapshot
+        .party
+        .iter()
+        .filter(|member| Some(member.id) != snapshot.self_char_id)
+        .collect();
+    members.sort_by_key(|member| (member.party_no != own_party, member.party_no));
+    // The player holds the first slot, with or without a party.
+    let slots = snapshot
+        .char_name
+        .iter()
+        .chain(members.iter().filter_map(|member| member.name.as_ref()))
+        .take(PARTY_SLOTS);
+    recent
+        .iter()
+        .chain(target)
+        .chain(slots)
+        .filter(|name| !name.is_empty())
+        .cloned()
+        .collect()
 }
 
 /// The owned key items the picker lists, in the client's table order.
@@ -200,7 +243,8 @@ impl PhrasePicker {
     /// start with `word`, ignoring case. Each of the three sources gives one row
     /// for a text, so an item named like a dictionary entry gets its own row.
     /// Equal texts keep the dictionary row first. A category name sorts by its
-    /// bare name.
+    /// bare name. Player names follow them all, in their own order, for a word
+    /// of at most [`NAME_WORD_MAX`] bytes; a text already listed is not added.
     fn matches(&self, word: &str) -> Vec<Item> {
         let prefix = word.to_lowercase();
         let starts = |text: &str| text.to_lowercase().starts_with(&prefix);
@@ -243,7 +287,18 @@ impl PhrasePicker {
                 }
             }
         }
-        sorted(found)
+        let mut found = sorted(found);
+        if word.len() <= NAME_WORD_MAX {
+            for name in self.names.iter().filter(|name| starts(name)) {
+                if !found.iter().any(|item| item.text == *name) {
+                    found.push(Item {
+                        text: name.clone(),
+                        row: Row::Name,
+                    });
+                }
+            }
+        }
+        found
     }
 
     /// Opens the list for a draft. The word before the cursor leaves the draft
@@ -304,7 +359,7 @@ impl PhrasePicker {
                 buffer.insert_text(&draft_key_item_token(id).to_string());
                 self.open = None;
             }
-            Row::Typed => {
+            Row::Name | Row::Typed => {
                 buffer.insert_text(&item.text);
                 self.open = None;
             }
@@ -360,6 +415,7 @@ impl PhrasePicker {
         key: &Key,
         bindings: &Bindings,
         buffer: &mut ChatBuffer,
+        shift: bool,
     ) -> bool {
         if self.open.is_none() {
             if *key != Key::Tab {
@@ -368,7 +424,9 @@ impl PhrasePicker {
             self.open_for(buffer);
             return true;
         }
-        if bindings.matches_logical(Action::ChatSubmit, key) {
+        if *key == Key::Tab && shift {
+            self.step(-1);
+        } else if bindings.matches_logical(Action::ChatSubmit, key) {
             self.confirm(buffer);
         } else if bindings.matches_logical(Action::ChatExit, key) {
             self.back();
@@ -443,6 +501,8 @@ fn snapshot_runtime_lists(
     root: Option<Res<DatRootRes>>,
     state: Res<SceneState>,
     cache: Res<ItemNameCache>,
+    tells: Option<Res<crate::recent_tell_store::RecentTells>>,
+    target: Option<Res<Target>>,
     mut key_names: Local<Option<KeyItemTable>>,
     mut listed: Local<Option<Vec<u16>>>,
     mut picker: ResMut<PhrasePicker>,
@@ -457,6 +517,19 @@ fn snapshot_runtime_lists(
     let picker = picker.bypass_change_detection();
     if cache.is_changed() {
         picker.items = cache.listed();
+    }
+    let named = state.is_changed()
+        || tells.as_ref().is_some_and(|tells| tells.is_changed())
+        || target.as_ref().is_some_and(|target| target.is_changed());
+    if named {
+        picker.names = player_names(
+            tells
+                .as_deref()
+                .map(|tells| tells.names())
+                .unwrap_or_default(),
+            target.and_then(|target| target.id),
+            &state.snapshot,
+        );
     }
     let owned = &state.snapshot.key_items;
     let changed = state.is_changed() && listed.as_ref() != Some(owned);
@@ -551,8 +624,77 @@ mod tests {
     fn keys(picker: &mut PhrasePicker, buffer: &mut ChatBuffer, keys: &[Key]) {
         let bindings = Bindings::default();
         for key in keys {
-            assert!(picker.handle_key(key, &bindings, buffer), "{key:?}");
+            assert!(picker.handle_key(key, &bindings, buffer, false), "{key:?}");
         }
+    }
+
+    /// Names follow the dictionary in their own order, once each, and
+    /// Shift+Tab steps back with a wrap.
+    #[test]
+    fn names_follow_the_dictionary_matches_and_shift_tab_steps_back() {
+        let mut picker = picker();
+        picker.names = ["Hilda", "Helga", "Hilda", "Ayame"]
+            .map(String::from)
+            .to_vec();
+        let mut buffer = ChatBuffer::with_prefix("/t h");
+        keys(&mut picker, &mut buffer, &[Key::Tab]);
+        let rows = picker.view().rows;
+        assert_eq!(rows[rows.len() - 3..], ["Hilda", "Helga", "H"]);
+        assert!(!rows.contains(&"Ayame".to_string()));
+        assert!(picker.handle_key(&Key::Tab, &Bindings::default(), &mut buffer, true));
+        assert_eq!(picker.view().position, Some((rows.len(), rows.len())));
+        keys(
+            &mut picker,
+            &mut buffer,
+            &[Key::ArrowUp, Key::ArrowUp, Key::Enter],
+        );
+        assert_eq!(buffer.text, "/t Hilda");
+    }
+
+    #[test]
+    fn a_word_over_fifteen_bytes_takes_no_name() {
+        let mut picker = picker();
+        picker.names = vec!["Abcdefghijklmnop".into()];
+        assert_eq!(picker.matches("abcdefghijklmno").len(), 1);
+        assert!(picker.matches("abcdefghijklmnop").is_empty());
+    }
+
+    #[test]
+    fn name_sources_run_from_the_tell_list_to_the_own_party() {
+        let member = |id, name: &str, party_no| kuluu_snapshot::PartyMember {
+            id,
+            act_index: 0,
+            name: Some(name.into()),
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no,
+            in_mog_house: false,
+            is_level_sync: false,
+        };
+        let snapshot = SceneSnapshot {
+            char_name: Some("Self".into()),
+            self_char_id: Some(1),
+            party: vec![
+                member(3, "Allied", 1),
+                member(1, "Self", 0),
+                member(2, "Near", 0),
+            ],
+            ..Default::default()
+        };
+        assert_eq!(
+            player_names(&["Told".into()], None, &snapshot),
+            ["Told", "Self", "Near", "Allied"]
+        );
     }
 
     #[test]

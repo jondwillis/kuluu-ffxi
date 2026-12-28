@@ -86,6 +86,10 @@ const DEFEND_POSE_TARGET_OPCODE: u8 = 0x5B;
 const TRANSITION_TO_IDLE_OPCODE: u8 = 0x28;
 const ACTOR_FADE_CASTER_OPCODE: u8 = 0x29;
 const ACTOR_FADE_TARGET_OPCODE: u8 = 0x2A;
+// FFXiMain.dll 30261102_0 handlers 0x1005B2EE and 0x1005B34C: the two fades above, with the colour
+// task's finish-on-end argument set (docs/charts/effects-routine-colour-stage.md).
+const ACTOR_FADE_FINISH_CASTER_OPCODE: u8 = 0xA0;
+const ACTOR_FADE_FINISH_TARGET_OPCODE: u8 = 0xA1;
 // FFXiMain.dll 30261102_0 handlers 0x1005B1DE, 0x1005BDD8 and 0x1005BDF6
 // (docs/charts/effects-routine-colour-stage.md).
 const ACTOR_COLOUR_LOCK_OPCODE: u8 = 0x88;
@@ -1120,6 +1124,15 @@ impl SchedulerStage {
         self.duration_frames.max(0) as u16
     }
 
+    /// Whether this colour fade writes its `actor_fade` colour when its task is destroyed, so a
+    /// replaced or blocked fade jumps to that colour.
+    pub fn finishes_colour_on_end(self) -> bool {
+        matches!(
+            self.raw_type,
+            ACTOR_FADE_FINISH_CASTER_OPCODE | ACTOR_FADE_FINISH_TARGET_OPCODE
+        )
+    }
+
     /// The actor whose busy count this stage holds up for its `duration_frames`, if any.
     ///
     /// FFXiMain.dll 30261102_0: three stage tasks raise an actor's busy count (+0x11C, through VA 0x10083300) when
@@ -1525,7 +1538,8 @@ pub enum StageKind {
     /// when present.
     TransitionToIdle,
 
-    /// 0x29 (caster) / 0x2A (target) - ActorFade to `actor_fade` over `duration_frames`
+    /// 0x29 (caster) / 0x2A (target) - ActorFade to `actor_fade` over `duration_frames`. 0xA0 and
+    /// 0xA1 are the same fades; see [`SchedulerStage::finishes_colour_on_end`].
     /// (SE `ActorColorDriveTask`; research/xim EffectRoutineParser.kt parseSection2
     /// ActorFadeRoutine). 0x80808080 is the neutral tint the worm's `init` uses.
     ActorFadeOnCaster,
@@ -1780,8 +1794,8 @@ impl StageKind {
             TRANSITION_TO_IDLE_OPCODE => Self::TransitionToIdle,
             // research/xim EffectRoutineParser.kt parseSection2 - ActorFadeRoutine to the RGBA at +8
             // over `duration_frames` (SE `ActorColorDriveTask`).
-            ACTOR_FADE_CASTER_OPCODE => Self::ActorFadeOnCaster,
-            ACTOR_FADE_TARGET_OPCODE => Self::ActorFadeOnTarget,
+            ACTOR_FADE_CASTER_OPCODE | ACTOR_FADE_FINISH_CASTER_OPCODE => Self::ActorFadeOnCaster,
+            ACTOR_FADE_TARGET_OPCODE | ACTOR_FADE_FINISH_TARGET_OPCODE => Self::ActorFadeOnTarget,
             ACTOR_COLOUR_LOCK_OPCODE => Self::ActorColourLock,
             ACTOR_COLOUR_RESET_CASTER_OPCODE => Self::ActorColourResetCaster,
             ACTOR_COLOUR_RESET_TARGET_OPCODE => Self::ActorColourResetTarget,
@@ -4048,6 +4062,41 @@ mod tests {
                 "opcode {opcode:#x}"
             );
         }
+    }
+
+    #[test]
+    fn finishing_fades_decode_as_the_fades_with_the_finish_flag() {
+        const BLACK: [u8; 4] = [0, 0, 0, 128];
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        for opcode in [
+            ACTOR_FADE_FINISH_CASTER_OPCODE,
+            ACTOR_FADE_FINISH_TARGET_OPCODE,
+            ACTOR_FADE_TARGET_OPCODE,
+        ] {
+            body.extend(timed_stage_bytes(opcode, 4, 8, 8));
+            body.extend_from_slice(&BLACK);
+            body.extend_from_slice(&0u32.to_le_bytes());
+        }
+        let s = Scheduler::parse(*b"clor", &body).unwrap();
+        let got: Vec<_> = s
+            .stages
+            .iter()
+            .map(|t| {
+                (
+                    t.stage.kind,
+                    t.stage.finishes_colour_on_end(),
+                    t.stage.actor_fade,
+                )
+            })
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (StageKind::ActorFadeOnCaster, true, Some(BLACK)),
+                (StageKind::ActorFadeOnTarget, true, Some(BLACK)),
+                (StageKind::ActorFadeOnTarget, false, Some(BLACK)),
+            ]
+        );
     }
 
     #[test]

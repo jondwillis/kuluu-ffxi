@@ -1,6 +1,6 @@
 # Font sources
 
-All six files carry the bracket patch: `scripts/add_bracket_glyphs.py` adds Kuluu-owned outlines for
+All six `.ttf` files carry the bracket patch: `scripts/add_bracket_glyphs.py` adds Kuluu-owned outlines for
 U+3010 and U+3011. No other glyph differs from the original files, except in `KuluuListSans.ttf`.
 Each entry gives the hash of the original file and the hash of the patched file in this directory.
 
@@ -46,3 +46,16 @@ vertical stems by 14 font units; advances and vertical metrics are unchanged. It
 - Original SHA-256: `b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582`
 - Patched SHA-256: `0aa9abb9f9b540a5d2a81210effaefe9f5525d6eaf9bbd21c7a8858d2577986a`
 - Use: the default font for other interface text.
+
+`KuluuJapaneseSans.otf` is a modified Noto Sans JP, renamed. `scripts/subset_japanese_face.py` keeps the
+characters of Windows Shift-JIS above U+04FF and the half-width katakana, removes hinting and the layout
+tables, and sets the vertical metrics to DejaVu Sans Mono's. Built with fontTools 4.69.1.
+
+- Release: https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004 (version 2.004)
+- Original file: https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf
+- Original SHA-256: `dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073`
+- Output SHA-256: `e581f1faca56016cf4bc7c28b49c0b3d9d1e1b86a33adc8bd28d0856d2974150`
+- Copyright: (c) 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.
+- License: SIL Open Font License 1.1, [NotoSansJP-LICENSE.txt](NotoSansJP-LICENSE.txt), the release's `LICENSE` file.
+  SHA-256 `6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2`
+- Use: the fallback for kana, kanji and full-width characters in every text.
