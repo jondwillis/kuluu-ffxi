@@ -1183,6 +1183,14 @@
    "bead": "kuluu-next-zqlo.31.179",
    "evidence": "artifacts/implement-084c-w87/configpage_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Hold-to-confirm prompt (Records of Eminence cancel) open when a freeze lock starts: prompt, detail and menus close and nothing reopens at unlock (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.130",
+   "evidence": "artifacts/implement-d433-w307/hold/prompt_kuluu.png artifacts/implement-d433-w307/hold/locked_menu_key_kuluu.png artifacts/implement-d433-w307/hold/list_after_kuluu.png",
+   "identity": "d433-w307-8b6a342ba"
   }
  ]
 }
