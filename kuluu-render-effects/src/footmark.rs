@@ -34,13 +34,18 @@
 //! (docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json); its dust puff is the
 //! same step's ground effect by the chart, not yet seen paired.
 //!
-//! In shallow water (nibble 8) a step runs the zone's `0800`, which starts `a801` to `a804`.
+//! A step draws only when it passes the handler's tests: the camera eye under 30 yalms, a
+//! footstep group above 0, a loaded step directory and a movement type other than 3. A footmark
+//! ages by the reference's mean frame time (docs/charts/effects-footmark-lifetime.md).
+//!
+//! In shallow water (nibble 8) a step leaves `fmrk` and runs the zone's `0800`, which starts
+//! `a801` to `a804`.
 //! The same handler puts `w` in place of the `0` while the actor's motion value is below 0.5
 //! (docs/charts/movement-patrol-npc-gait.md, actor `+0x824`); Kuluu takes `w800` for every
 //! step that is not a run.
 //!
-//! Not reproduced: the walking `w` variants of the other materials, the `fmrk` of shallow water, the wet
-//! directory, steps of non-player actors, and whether OFF removes marks already placed (Kuluu
+//! Not reproduced: the walking `w` variants of the other materials, an actor's own `fmrk`, the
+//! wet directory, steps of non-player actors, and whether OFF removes marks already placed (Kuluu
 //! lets them fade). `0900` carries a follow word and no
 //! birth frame, so the reference likely moves its live ring with the actor (unobserved); Kuluu
 //! leaves it where the step landed. The step cadence is the sound plugin's landing test. The
@@ -111,14 +116,19 @@ const PATH_LANDING_GENERATORS: [LandingGenerator; 1] =
 const WATER_LANDING_GENERATORS: [LandingGenerator; 1] =
     [(GeneratorSource::Zone, SNOW_PUFF_DIR, WATER_STEP_GENERATOR)];
 
-const SHALLOW_LANDING_GENERATORS: [LandingGenerator; 1] =
-    [(GeneratorSource::Zone, SNOW_PUFF_DIR, SHALLOW_STEP_GENERATOR)];
+const SHALLOW_LANDING_GENERATORS: [LandingGenerator; 2] = [
+    (GeneratorSource::Global, FOOTSTEP_EFFECT_DIR, SNOW_GENERATOR),
+    (GeneratorSource::Zone, SNOW_PUFF_DIR, SHALLOW_STEP_GENERATOR),
+];
 
-const SHALLOW_WALK_LANDING_GENERATORS: [LandingGenerator; 1] = [(
-    GeneratorSource::Zone,
-    SNOW_PUFF_DIR,
-    SHALLOW_WALK_STEP_GENERATOR,
-)];
+const SHALLOW_WALK_LANDING_GENERATORS: [LandingGenerator; 2] = [
+    (GeneratorSource::Global, FOOTSTEP_EFFECT_DIR, SNOW_GENERATOR),
+    (
+        GeneratorSource::Zone,
+        SNOW_PUFF_DIR,
+        SHALLOW_WALK_STEP_GENERATOR,
+    ),
+];
 
 /// The generators a landing on `terrain` starts. Terrains Kuluu draws nothing for give none.
 pub fn landing_generators(terrain: TerrainType, running: bool) -> &'static [LandingGenerator] {
@@ -161,6 +171,9 @@ pub struct StepTests {
     pub footstep_group: u8,
     /// The zone's step directory is loaded.
     pub directory_loaded: bool,
+    /// The actor's movement type is 3, which leaves no footmark and no ground effect
+    /// (docs/charts/audio-large-model-footsteps.md).
+    pub flying: bool,
 }
 
 impl StepTests {
@@ -169,18 +182,14 @@ impl StepTests {
             .is_some_and(|yalms| yalms < STEP_EYE_RANGE_YALMS)
             && self.footstep_group > 0
             && self.directory_loaded
+            && !self.flying
     }
 }
 
-/// Whether an actor's landing reaches the footstep effects: every landing of the local player,
-/// every water landing of another player, and its dry landings that pass `step`.
-pub fn landing_is_drawn(
-    is_self: bool,
-    player: bool,
-    terrain: TerrainType,
-    step: StepTests,
-) -> bool {
-    is_self || (player && (terrain == TerrainType::DeepWater || step.pass()))
+/// Whether an actor's landing reaches the footstep effects: a landing of a player, the local
+/// one included, that passes `step`.
+pub fn landing_is_drawn(player: bool, step: StepTests) -> bool {
+    player && step.pass()
 }
 
 /// Where a landing's generators start: a water step on the water surface over the feet, any
@@ -273,6 +282,9 @@ fn place_footmarks(
                 &mut commands,
             );
             if let Some(mesh) = spawned {
+                if name == SNOW_GENERATOR {
+                    sim.age_by_mean_frame_time(mesh);
+                }
                 live.emitting.push((mesh, EMIT_UPDATES));
             }
         }
@@ -370,11 +382,17 @@ mod tests {
     fn a_shallow_water_landing_starts_the_run_or_walk_splash() {
         assert_eq!(
             landing_generators(TerrainType::ShallowWater, true),
-            &[(GeneratorSource::Zone, *b"fefs", *b"0800")]
+            &[
+                (GeneratorSource::Global, *b"fbib", *b"fmrk"),
+                (GeneratorSource::Zone, *b"fefs", *b"0800"),
+            ]
         );
         assert_eq!(
             landing_generators(TerrainType::ShallowWater, false),
-            &[(GeneratorSource::Zone, *b"fefs", *b"w800")]
+            &[
+                (GeneratorSource::Global, *b"fbib", *b"fmrk"),
+                (GeneratorSource::Zone, *b"fefs", *b"w800"),
+            ]
         );
         assert!(leaves_mark(true, TerrainType::ShallowWater));
         assert!(!leaves_mark(false, TerrainType::ShallowWater));
@@ -402,15 +420,13 @@ mod tests {
         eye_yalms: Some(8.0),
         footstep_group: 1,
         directory_loaded: true,
+        flying: false,
     };
 
     #[test]
-    fn another_players_dry_step_draws_within_the_eye_range() {
-        for terrain in [TerrainType::DeepWater, TerrainType::Sand, TerrainType::Snow] {
-            assert!(landing_is_drawn(true, true, terrain, NEAR_STEP));
-            assert!(landing_is_drawn(false, true, terrain, NEAR_STEP));
-            assert!(!landing_is_drawn(false, false, terrain, NEAR_STEP));
-        }
+    fn a_players_step_draws_only_when_it_passes_the_handler_tests() {
+        assert!(landing_is_drawn(true, NEAR_STEP));
+        assert!(!landing_is_drawn(false, NEAR_STEP));
         for step in [
             StepTests {
                 eye_yalms: Some(STEP_EYE_RANGE_YALMS),
@@ -428,13 +444,12 @@ mod tests {
                 directory_loaded: false,
                 ..NEAR_STEP
             },
+            StepTests {
+                flying: true,
+                ..NEAR_STEP
+            },
         ] {
-            assert!(
-                !landing_is_drawn(false, true, TerrainType::Sand, step),
-                "{step:?}"
-            );
-            assert!(landing_is_drawn(true, true, TerrainType::Sand, step));
-            assert!(landing_is_drawn(false, true, TerrainType::DeepWater, step));
+            assert!(!landing_is_drawn(true, step), "{step:?}");
         }
     }
 

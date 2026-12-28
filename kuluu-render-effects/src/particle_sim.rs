@@ -71,6 +71,10 @@ use position_proxy::{PositionProxies, RoutineScope};
 #[derive(Resource, Default)]
 pub struct ParticleSimulator {
     generators: Vec<LiveGenerator>,
+    // The mesh entities of the generators that age by `mean_step`, not by the frame's own time.
+    mean_aged: std::collections::HashSet<Entity>,
+    mean_clock: kuluu_render_core::frame_clock::MeanFrameClock,
+    mean_step: f32,
     clock: CelestialClock,
     // The zone-view camera eye `sync_particle_meshes` last drew with. The harness census reads
     // it so its distance fade matches the draw; `None` until the first sync.
@@ -365,6 +369,16 @@ impl ParticleSimulator {
         self.generators
             .iter()
             .any(|g| g.entity == entity && !g.particles.is_empty())
+    }
+
+    /// Ages the generator whose mesh entity is `entity` by the reference's mean frame time
+    /// ([`kuluu_render_core::frame_clock::MeanFrameClock`]).
+    pub fn age_by_mean_frame_time(&mut self, entity: Entity) {
+        self.mean_aged.insert(entity);
+    }
+
+    fn sample_mean_frames(&mut self, frames: f32) {
+        self.mean_step = self.mean_clock.advance(frames);
     }
 
     /// Stops emission of the generator whose mesh entity is `entity`. Its live particles
@@ -4247,6 +4261,7 @@ pub fn tick_particle_simulator(
     let frames = time.delta_secs() * ROUTINE_FPS;
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     sim.ground = ground.as_deref().cloned();
+    sim.sample_mean_frames(frames);
     advance_simulator(&mut sim, frames);
     sim.record_expired_elements();
     detach_expired_parent_children(&mut sim);
@@ -4270,7 +4285,13 @@ pub fn tick_particle_simulator(
     instantiate(&mut sim);
     update_births(&mut sim, first_new_child, frames);
     instantiate(&mut sim);
-    for g in &mut sim.generators {
+    let ParticleSimulator {
+        generators,
+        mean_aged,
+        ..
+    } = &mut *sim;
+    mean_aged.retain(|entity| generators.iter().any(|g| g.entity == *entity));
+    for g in generators {
         g.hold_back_newborns();
     }
 }
@@ -4342,7 +4363,12 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
         for index in 0..sim.generators.len() {
             refresh_child(sim, index, frames);
             voyage::place(&mut sim.generators[index], voyage_frame, frames);
-            advance_generator(&mut sim.generators[index], frames);
+            let age_step = if sim.mean_aged.contains(&sim.generators[index].entity) {
+                sim.mean_step
+            } else {
+                frames
+            };
+            advance_generator(&mut sim.generators[index], age_step);
         }
         return;
     }
@@ -8279,6 +8305,32 @@ mod tests {
     }
 
     #[test]
+    fn a_mean_aged_element_ages_by_the_mean_of_uneven_frames() {
+        let mut world = World::new();
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        sim.age_by_mean_frame_time(sim.generators[0].entity);
+        for _ in 0..4 {
+            sim.sample_mean_frames(3.0);
+        }
+        advance_simulator(&mut sim, 3.0);
+        let ages = |sim: &ParticleSimulator| {
+            [0, 1].map(|index| sim.generators[index].particles[0].age_frames)
+        };
+        let born = ages(&sim);
+        sim.sample_mean_frames(6.0);
+        advance_simulator(&mut sim, 6.0);
+        let aged = ages(&sim);
+        assert_eq!(
+            aged[0] - born[0],
+            3.0,
+            "the mean of 6, 3, 3 and 3, truncated"
+        );
+        assert_eq!(aged[1] - born[1], 6.0, "the frame's own time");
+    }
+
+    #[test]
     fn a_relife_keeps_the_place_of_its_element() {
         let mut world = World::new();
         let mut sim = ParticleSimulator::default();
@@ -8492,6 +8544,7 @@ mod tests {
             ground: None,
             event_stages: Default::default(),
             expired_elements: Vec::new(),
+            ..Default::default()
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
@@ -20075,6 +20128,7 @@ mod tests {
             ground: None,
             event_stages: Default::default(),
             expired_elements: Vec::new(),
+            ..Default::default()
         };
         advance(&mut sim.generators[0], 1.0);
         let clock = CelestialClock::default();
@@ -20118,6 +20172,7 @@ mod tests {
             ground: None,
             event_stages: Default::default(),
             expired_elements: Vec::new(),
+            ..Default::default()
         };
         sim.set_generator_weather_weight(root, 0.25);
         let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();
