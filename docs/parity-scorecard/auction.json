@@ -690,11 +690,12 @@
    "family": "auction",
    "scenario": "Auction House Open: delay until the root menu shows after Enter on the counter",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference menu settles 0.63 to 1.10 s after Enter (4 openings; s2c 0x04C at 0.27 s, then c2s 0x04E, then the menu). Kuluu settles at 0.53 to 0.57 s (3 openings) and does not wait for a second reply.",
+   "reason_class": "intentional",
+   "reason": "The reference menu settles 0.63 to 1.10 s after Enter, because it waits for the reply to a second c2s 0x04E. Kuluu settles at 0.53 to 0.57 s and does not wait. The menu, its rows and the requests are the same, so Kuluu keeps the shorter wait, as for the login and zone-line waits.",
    "bead": "kuluu-next-maa",
    "evidence": "artifacts/survey-b64a-w111/maa-timing.json, maa-ref-open-strip.png, maa-kuluu-open-strip.png",
-   "identity": "b64a-w111-29fae3e3a"
+   "identity": "b64a-w111-29fae3e3a",
+   "intent": "port-addition"
   },
   {
    "family": "auction",
