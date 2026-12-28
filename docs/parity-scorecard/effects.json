@@ -93,14 +93,11 @@
   {
    "family": "effects",
    "scenario": "Area weapon skill with an additional effect: the effect plays on each target it hits",
-   "needs": [
-    "paired area weapon skill with an additional effect on two mobs"
-   ],
-   "status": "unverified",
-   "reason": "Static reading corrects this scenario: the reference plays the effect once, on the first target, from the first target's result, at 0.7 for several targets. Kuluu does the same from the commit on kuluu-next-lzfe9. Neither client was observed.",
+   "status": "matched",
+   "reason": "Circle Blade closing a skillchain on two mobs: both clients play the chain effect once, on the primary mob only, not on each target. Chain flash 2.36 and 2.38 s reference, 2.40 and 2.57 s Kuluu after the finish 0x028; main effect start 0.17 to 0.21 against 0.04 to 0.26 s.",
    "bead": "kuluu-next-lzfe9",
-   "evidence": "docs/action-result-loop-implement-d433-w218-20261227.json",
-   "identity": "november"
+   "evidence": "docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json",
+   "identity": "survey-1bba-w8-6ce364a52"
   },
   {
    "family": "effects",
