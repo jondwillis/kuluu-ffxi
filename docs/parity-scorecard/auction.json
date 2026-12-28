@@ -712,8 +712,8 @@
    "reason_class": "needs-fix",
    "reason": "Reference footer holds an empty item slot; Kuluu repeats 'Select an item.' there.",
    "bead": "kuluu-next-56mk.24",
-   "evidence": "artifacts/survey-b64a-w111/maa-ref-sales-empty.png, maa-kuluu-sales-empty.png",
-   "identity": "b64a-w111-29fae3e3a"
+   "evidence": "artifacts/survey-b64a-w111/maa-ref-sales-empty.png; artifacts/implement-5f9d-w9/sales_status_kuluu.png (Kuluu b6d61345e, pre-fix binary)",
+   "identity": "implement-5f9d-w9-b6d61345e"
   }
  ]
 }

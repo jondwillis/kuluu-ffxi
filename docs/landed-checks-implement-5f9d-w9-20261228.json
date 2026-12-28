@@ -1,0 +1,59 @@
+{
+ "title": "Re-trial of three queued rows on Kuluu b6d61345e: Sales Status empty footer, Change Map region list, Map side menu row",
+ "actor": "implement-5f9d-w9",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-56mk.24",
+  "kuluu-next-rvly.55",
+  "kuluu-next-rvly.57"
+ ],
+ "identity": "implement-5f9d-w9-b6d61345e",
+ "kuluu": "build/implement-5f9d/bin/kuluu-b6d61345e (native-window, debug optimized), run-client.py baseline, minimal-ui 15 FPS",
+ "reference": "not launched; stored halves at pin 4cb22de, game 30261102_0, baseline 1280x720: artifacts/survey-b64a-w111/maa-ref-sales-empty.png, artifacts/survey-b64a-w108/mapcursor/reopen_ref.png, artifacts/survey-b64a-w108/mapall/a1_ref.png..a10_ref.png",
+ "server": "shared xi-trial, zone 230; leased account sv3nat1114 Surveythrn (charid 14); all 134 map_of key items staged in chars.keyitems for the map checks and restored after the launch; position restored to zone 54 (-456, -3, -405)",
+ "host": "laptop",
+ "cause": "Binary kuluu-b6d61345e was built at 08:58 from commit b6d61345e (2026-12-28 08:41), before stage 52 merged into main as 71acd00d9 (2026-12-28 09:51). b6d61345e is not an ancestor of any of the three fix commits: 78a353cf1 (Sales Status empty slot card), 502350156 (Change Map regions), 6b8b9197b (Map side menu row). All three are ancestors of main c3ae465c8 via 71acd00d9. No other binary on this host includes them.",
+ "result": "all three rows still differ on b6d61345e: the binary reproduces the pre-fix behavior",
+ "rows": [
+  {
+   "scenario": "Auction Sales Status with no listings: footer box content",
+   "bead": "kuluu-next-56mk.24",
+   "status": "different",
+   "observed": "!ah in zone 230, Down Down Enter: Sales Status shows 'You have no items up for auction.' and the footer box repeats the help text 'Select an item.'; the reference footer holds one empty item slot with no text.",
+   "evidence": [
+    "artifacts/implement-5f9d-w9/sales_status_kuluu.png",
+    "artifacts/implement-5f9d-w9/ah_open_kuluu.png"
+   ],
+   "next_check": "Build main c3ae465c8 (contains 78a353cf1 via 71acd00d9); !ah, Down Down Enter in zone 230 with no listings; footer box holds one empty item square and no text."
+  },
+  {
+   "scenario": "Map: Change Map picker (Search by Area region list)",
+   "bead": "kuluu-next-rvly.55",
+   "status": "different",
+   "observed": "With all 134 map_of key items held, zone 230, /map > Change Map: the top is Current Area, San d'Oria [4], Bastok [4], Windurst [4], Jeuno [4]; the next row after Jeuno is Ronfaure [7] (no West Aht Urhgan [3], no The Adoulin Islands [4]); the list ends The Valdeaunia Front [3] with The Sarutabaruta Front [2] and The Derfland Front [4] (reference [3] and [5]); Abyssea [9], East Ulbuka Territory [15], Ra'Kaznar [5], Escha [2] and Far East [1] are absent.",
+   "evidence": [
+    "artifacts/implement-5f9d-w9/region_top_kuluu.png",
+    "artifacts/implement-5f9d-w9/region_scroll1_kuluu.png",
+    "artifacts/implement-5f9d-w9/region_bottom_kuluu.png"
+   ],
+   "next_check": "Build main c3ae465c8 (contains 502350156 via 71acd00d9); stage all 134 map_of key items, zone 230, /map > Change Map: after West Aht Urhgan [3] read The Adoulin Islands [4]; list ends Abyssea [9], East Ulbuka Territory [15], Ra'Kaznar [5], Escha [2], Far East [1]; Front counts [4]/[3]/[3]."
+  },
+  {
+   "scenario": "Map: side menu keeps its row across close and reopen",
+   "bead": "kuluu-next-rvly.57",
+   "status": "different",
+   "observed": "Zone 230, /map, Down Down to Change Map (cursor arrow on Change Map), Escape, /map again: cursor is back on Markers; the reference reopens on Change Map.",
+   "evidence": [
+    "artifacts/implement-5f9d-w9/map_cursor_changemap_kuluu.png",
+    "artifacts/implement-5f9d-w9/map_reopen_changemap_kuluu.png"
+   ],
+   "next_check": "Build main c3ae465c8 (contains 6b8b9197b via 71acd00d9); /map, move to Change Map, Escape, /map: cursor on Change Map; repeat on Wide Scan; /logout, log in, /map: cursor on Markers."
+  }
+ ],
+ "reopened_beads": [
+  "kuluu-next-56mk.24",
+  "kuluu-next-rvly.55",
+  "kuluu-next-rvly.57"
+ ],
+ "next_step": "Rebuild the check binary from main c3ae465c8 or later (it contains 71acd00d9) and re-dispatch the re-trial with that binary."
+}

@@ -157,9 +157,9 @@
    "scenario": "Map: Change Map picker (Search by Area region list)",
    "status": "different",
    "bead": "kuluu-next-rvly.55",
-   "evidence": "artifacts/survey-b64a-w108/mapall/",
-   "identity": "b64a-w108-29fae3e3a",
-   "reason": "All maps owned: Kuluu lacks The Adoulin Islands, Abyssea, East Ulbuka Territory, Ra'Kaznar, Escha and Far East, and five region counts differ. Partial ownership matches.",
+   "evidence": "artifacts/survey-b64a-w108/mapall/; artifacts/implement-5f9d-w9/region_top_kuluu.png, region_scroll1_kuluu.png, region_bottom_kuluu.png (Kuluu b6d61345e, pre-fix binary)",
+   "identity": "implement-5f9d-w9-b6d61345e",
+   "reason": "All maps owned: Kuluu lacks West Aht Urhgan, The Adoulin Islands, Abyssea, East Ulbuka Territory, Ra'Kaznar, Escha and Far East, and region counts differ. Partial ownership matches.",
    "reason_class": "needs-fix"
   },
   {
@@ -902,8 +902,8 @@
    "reason_class": "needs-fix",
    "reason": "Reference reopens on the last row; Kuluu reopens on Markers.",
    "bead": "kuluu-next-rvly.57",
-   "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png, reopen_kuluu.png",
-   "identity": "b64a-w108-29fae3e3a"
+   "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png; artifacts/implement-5f9d-w9/map_cursor_changemap_kuluu.png, map_reopen_changemap_kuluu.png (Kuluu b6d61345e, pre-fix binary)",
+   "identity": "implement-5f9d-w9-b6d61345e"
   },
   {
    "family": "map",
