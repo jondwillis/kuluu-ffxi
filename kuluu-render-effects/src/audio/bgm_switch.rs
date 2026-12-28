@@ -205,8 +205,9 @@ pub struct StreamStop {
     pub(super) restart_asked: bool,
 }
 
-/// Queue the selected song again when an event asked and its stream stopped. The restarted
-/// stream takes no slot volume and no earlier ramp.
+/// Queue the selected song again when an event asked and its stream stopped: it never
+/// started, or a track with no loop point ran out. The restarted stream takes no slot volume
+/// and no earlier ramp.
 pub(super) fn restart_stopped_stream(
     slots: &mut BgmSlots,
     pending: &mut Option<PendingBgm>,
@@ -218,11 +219,18 @@ pub(super) fn restart_stopped_stream(
     }
     let runs = slots
         .active_entity
-        .is_some_and(|voice| commands.get_entity(voice).is_ok());
+        .is_some_and(|voice| commands.get_entity(voice).is_ok())
+        && !slots.stream_ran_out();
     let Some((slot, track_id)) = slots.active.filter(|_| !runs) else {
         return;
     };
-    slots.active_entity = None;
+    if let Some(voice) = slots.active_entity.take() {
+        if let Ok(mut ended) = commands.get_entity(voice) {
+            ended.despawn();
+        }
+    }
+    slots.bgm_cursor = None;
+    slots.bgm_end = None;
     slots.stream.failed = None;
     *pending = Some(PendingBgm {
         start_at: now,

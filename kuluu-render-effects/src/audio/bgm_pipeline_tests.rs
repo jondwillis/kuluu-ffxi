@@ -69,13 +69,23 @@ fn await_bgm_entity(app: &mut App) -> Entity {
     }
 }
 
-/// An uncompressed mono track (ffxi-audio/src/header.rs `parse_bgw`).
+/// An uncompressed mono track (ffxi-audio/src/header.rs `parse_bgw`) with no loop point.
 fn write_pcm_track(install: &std::path::Path, track_id: u16, samples: &[i16]) {
+    write_pcm_track_looping(install, track_id, samples, -1);
+}
+
+/// [`write_pcm_track`] with a loop point in frames; -1 is none.
+fn write_pcm_track_looping(
+    install: &std::path::Path,
+    track_id: u16,
+    samples: &[i16],
+    loop_frame: i32,
+) {
     let mut bytes = vec![0u8; 48];
     bytes[..8].copy_from_slice(b"BGMStrea");
     bytes[0x0C..0x10].copy_from_slice(&1u32.to_le_bytes());
     bytes[0x18..0x1C].copy_from_slice(&(samples.len() as u32).to_le_bytes());
-    bytes[0x1C..0x20].copy_from_slice(&(-1i32).to_le_bytes());
+    bytes[0x1C..0x20].copy_from_slice(&loop_frame.to_le_bytes());
     bytes[0x20..0x24].copy_from_slice(&44100u32.to_le_bytes());
     bytes[0x2E] = 1;
     bytes[0x2F] = 1;
@@ -112,7 +122,59 @@ fn a_track_decodes_on_a_task_and_then_starts() {
         .get(&handle)
         .expect("decoded track");
     assert_eq!(pcm.samples.len(), 4);
-    assert_eq!(pcm.loop_start_sample, Some(0));
+    assert_eq!(pcm.loop_start_sample, None);
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn a_track_with_no_loop_point_ends_and_stays_silent_until_the_next_selection() {
+    const NEXT_TRACK: u16 = 102;
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-once-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX, 0, i16::MIN]);
+    write_pcm_track(&install, NEXT_TRACK, &[0, i16::MIN]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let entity = await_bgm_entity(&mut app);
+
+    let mut source = playing_pcm(&app, entity).decoder();
+    assert_eq!(source.by_ref().take(16).count(), 4);
+    assert_eq!(source.next(), None);
+    for _ in 0..3 {
+        app.update();
+    }
+    let slots = app.world().resource::<BgmSlots>();
+    assert!(slots.stream_ran_out());
+    assert_eq!(slots.active, Some((0, ZONE_DAY_TRACK)));
+    assert_eq!(slots.active_entity, Some(entity), "nothing starts it again");
+
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::EventMusicRestart);
+    app.update();
+    let restarted = await_bgm_entity(&mut app);
+    assert_ne!(restarted, entity, "an event restarts the stopped stream");
+    assert!(!app.world().resource::<BgmSlots>().stream_ran_out());
+
+    change_music(&mut app, NEXT_TRACK);
+    app.update();
+    let next = await_bgm_entity(&mut app);
+    assert_eq!(playing_pcm(&app, next).samples.len(), 2);
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn a_track_with_a_loop_point_still_loops() {
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-loop-{}", std::process::id()));
+    write_pcm_track_looping(&install, ZONE_DAY_TRACK, &[0, i16::MAX, 0, i16::MIN], 2);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let entity = await_bgm_entity(&mut app);
+
+    let pcm = playing_pcm(&app, entity);
+    // The header counts the loop point from one.
+    assert_eq!(pcm.loop_start_sample, Some(1));
+    assert_eq!(pcm.decoder().take(16).count(), 16);
+    assert!(!app.world().resource::<BgmSlots>().stream_ran_out());
     std::fs::remove_dir_all(install).unwrap();
 }
 

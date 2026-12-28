@@ -84,6 +84,8 @@ pub struct BgmSlots {
 
     /// Decoder position of the playing track.
     pub bgm_cursor: Option<Arc<AtomicUsize>>,
+    /// Sample count of a playing track that has no loop point. Its stream stops there.
+    pub bgm_end: Option<usize>,
     /// Where the zone track continues after battle or fishing.
     pub zone_resume: Option<ZoneResume>,
 
@@ -104,9 +106,21 @@ impl Default for BgmSlots {
             bgm_loop_counter: None,
             bgm_loops_reported: 0,
             bgm_cursor: None,
+            bgm_end: None,
             zone_resume: None,
             stream: StreamStop::default(),
         }
+    }
+}
+
+impl BgmSlots {
+    /// Whether the playing track has no loop point and its samples are all decoded. The
+    /// reference plays such a track once: voyage track 106 ends after 198 s and the voyage
+    /// stays silent until the next selection.
+    pub(super) fn stream_ran_out(&self) -> bool {
+        self.bgm_end
+            .zip(self.bgm_cursor.as_ref())
+            .is_some_and(|(end, cursor)| cursor.load(Ordering::Relaxed) >= end)
     }
 }
 
@@ -493,6 +507,7 @@ pub fn apply_bgm_system(
             .or_else(|| pending.as_ref().and_then(|due| due.resume_from));
         let resume_from = resume_on_switch(&mut slots.zone_resume, prev, resolved, outgoing);
         slots.active = resolved;
+        slots.bgm_end = None;
         slots.bgm_loop_counter = None;
         slots.bgm_loops_reported = 0;
         // A later volume for the requested song does not reach this stream.
@@ -549,9 +564,7 @@ pub fn apply_bgm_system(
         return;
     };
     let (sr, ch) = (pcm.sample_rate, pcm.channels);
-    if pcm.loop_start_sample.is_none() {
-        pcm = pcm.with_loop(Some(0));
-    }
+    slots.bgm_end = pcm.loop_start_sample.is_none().then_some(pcm.samples.len());
     let loop_counter = Arc::new(AtomicU64::new(0));
     let cursor = Arc::new(AtomicUsize::new(0));
     pcm = pcm
