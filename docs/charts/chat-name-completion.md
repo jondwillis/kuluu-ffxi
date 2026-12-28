@@ -21,8 +21,9 @@ Which key completes a name in the chat line, where do the candidates come from, 
   2. One name from a single actor object (`f_1015ae80`).
   3. The party and alliance member slots 0 to 17, in slot order.
 - No scan of other nearby players exists in this path.
-- The recent list holds up to 8 names that the player sent `/tell` to. A received Tell does not add a name.
-- A name already in the recent list keeps its place. A new name goes to the front, and the ninth drops out.
+- The recent names are the up to 8 names that the player sent `/tell` to, the list saved in `acq.dat`.
+  A received Tell does not add a name. A new or repeated name goes to the front, and the ninth drops out.
+- Completion reads a copy of that list, refreshed from it after a change.
 - A candidate equal to one already listed is not added again.
 - While the window is open, Tab selects the next candidate and Shift+Tab the previous one. The selection wraps.
 
@@ -35,7 +36,8 @@ Which key completes a name in the chat line, where do the candidates come from, 
 - Tab in `f_101b3fc0` (virtual key 9, case `0x101b43e2`), completion `f_101b72e0` (case `0x101b7316`).
 - Word split `f_101b91f0`, candidate build `f_101b84b0`, next `f_101b8670`, previous `f_101b86a0`.
 - Names `f_1018edc0`, duplicate test `f_1018f0e0`, prefix compare `f_10327340`.
-- Recent list add `f_1018ecb0` (count at +4, 16-byte names at +8), called only by the `/tell` command `f_100785a0`.
+- Recent list load `f_1018ec10` (`acq.dat`), add and move to front `f_1018ecb0`, from the `/tell` command `f_100785a0`.
+- Copy to the completion list (+0x88, +0x8C) `f_1018ef50`, from `f_101acd40`.
 
 ### Unknowns
 
@@ -44,3 +46,4 @@ Which key completes a name in the chat line, where do the candidates come from, 
 - How a candidate replaces the word: the commit key and the inserted form were not traced.
 - The input-method path (`+0xF0EC` zero) takes the composition string instead of the last word.
 - The order among the dictionary matches.
+- When the copy of the recent list is refreshed (the flag at +0x10D).
