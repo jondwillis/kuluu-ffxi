@@ -797,6 +797,9 @@ pub struct SessionState {
     #[serde(default)]
     pub currencies_2: Vec<u8>,
 
+    /// [`kuluu_snapshot::SceneSnapshot::arrival_entities_awaited`].
+    #[serde(default)]
+    pub arrival_entities_awaited: u16,
     #[serde(default)]
     pub conquest_world: Option<kuluu_snapshot::ConquestWorld>,
     #[serde(default)]
@@ -3113,6 +3116,7 @@ impl SessionState {
             | AgentEvent::RoomLogin
             | AgentEvent::MogHouseMusic
             | AgentEvent::SubAreaSynced { .. }
+            | AgentEvent::ArrivalEntitiesAwaited { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
             | AgentEvent::StyleLockSet { .. }
@@ -3502,6 +3506,11 @@ pub enum AgentEvent {
     /// [`AgentEvent::ZoneChanged`] that clears it.
     SubAreaSynced {
         sub_area: Option<u16>,
+    },
+    /// The King NPCs that the arrival's fade-in still waits for, after the
+    /// [`AgentEvent::ZoneChanged`] of a 0x00A with a `SendCount`.
+    ArrivalEntitiesAwaited {
+        remaining: u16,
     },
     /// `MapNumber` out of 0x00A LOGIN when it names another zone's area than
     /// `ZoneNo`, emitted right after the [`AgentEvent::ZoneChanged`] that clears

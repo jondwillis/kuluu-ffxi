@@ -147,6 +147,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         player_search: player_search_to_wire(&s.player_search),
         player_comment: s.player_comment.clone(),
+        arrival_entities_awaited: s.arrival_entities_awaited,
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
         campaign: s.campaign.clone(),

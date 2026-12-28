@@ -1218,6 +1218,11 @@ fn ranged_info_byte(root: &DatRoot, file_id: u32) -> Option<u8> {
         .map(|c| c.range_type.to_u8())
 }
 
+/// Whether the model DAT `file_id` holds the skeleton that [`load_npc`] needs.
+pub(crate) fn dat_has_skeleton(root: &DatRoot, file_id: u32) -> bool {
+    read_dat(root, file_id).is_some_and(|bytes| first_skeleton(&bytes).is_some())
+}
+
 pub(crate) fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
     let loc = root.resolve(file_id).ok()?;
     fs::read(loc.path_under(root)).ok()
@@ -16559,7 +16564,6 @@ mod pose_resolution_tests {
                         stage: SchedulerStage {
                             clock_window: None,
                             hand_off_to: None,
-                            target_height: None,
                             routine_call: 0,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
@@ -16644,7 +16648,6 @@ mod pose_resolution_tests {
                         stage: SchedulerStage {
                             clock_window: None,
                             hand_off_to: None,
-                            target_height: None,
                             routine_call: 0,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
@@ -17783,7 +17786,6 @@ mod pose_resolution_tests {
                 stage: ffxi_dat::scheduler::SchedulerStage {
                     clock_window: None,
                     hand_off_to: None,
-                    target_height: None,
                     routine_call: 0,
                     id: *b"mi1?",
                     ..stage.stage

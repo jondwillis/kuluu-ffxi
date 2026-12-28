@@ -698,7 +698,6 @@ mod tests {
             control_flow: None,
             motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             random_gate_bit: None,
-            target_height: None,
             routine_call: 0,
         };
         SchedulerStageEvent {

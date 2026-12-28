@@ -4271,6 +4271,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ChocobetToteboard { .. } => (),
         AgentEvent::ChocobetList { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
+        AgentEvent::ArrivalEntitiesAwaited { .. } => (),
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::RoomLogin => (),
