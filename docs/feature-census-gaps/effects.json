@@ -347,11 +347,19 @@
   {
    "family": "effects",
    "scenario": "Child particle with a random colour range after the parent colour copy (sec2 0x48, then 0x17): the draw is added to the copied colour",
-   "state": "open",
+   "state": "charted 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.251",
    "residual_of": "effects: Child particle that takes over from its parent keeps the parent's texture offset (sec2 0x4A) and adds its colour draw to the copied colour (0x48, 0x17)",
-   "basis": "Static read by implement-2d89-w35 and w38, 2026-12-28; no trial. 80 shipped generators have both ops, most with draw bounds of 0."
+   "basis": "Static read by implement-2d89-w35 and w38, 2026-12-28; no trial. 80 shipped generators have both ops, most with draw bounds of 0.",
+   "chart": "docs/charts/effects-child-colour-draw-order.md#colour-draw-after-the-parent-colour-copy",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "The colours of the drawn children were not read from a running client.",
+    "Whether a colour track of the child replaces the draw in a later update.",
+    "Kuluu adds the draw after the copy whatever the record order; the scan of shipped data by implement-2d89-w38 found no generator with 0x17 before 0x48."
+   ]
   }
  ]
 }
