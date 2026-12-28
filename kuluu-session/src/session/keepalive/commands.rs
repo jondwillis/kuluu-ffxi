@@ -258,10 +258,32 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    /// The typed command asks the same ruling first; this one covers a /jump
+    /// that arrives over the command channel.
+    fn jump_admitted(&self) -> bool {
+        use crate::jump_ruling::{jump_ruling, JumpRuling, JumpState};
+        let ruling = jump_ruling(JumpState {
+            status: self.ctx.self_server_status,
+            in_event: in_event(&self.dialog_session, &self.ctx.pending_event_end),
+            charmed: self.ctx.self_charmed,
+            costume: self.ctx.self_costume,
+            ..Default::default()
+        });
+        if let JumpRuling::Refuse(reason) = ruling {
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: format!("jump not sent: {reason:?}"),
+            });
+        }
+        ruling == JumpRuling::Start
+    }
+
     /// Sends one /jump or /sitchair sub-packet and advances the sequence.
     async fn send_chair_or_jump(&mut self, cmd: &AgentCommand) {
         let (payload, what) = match *cmd {
             AgentCommand::Jump => {
+                if !self.jump_admitted() {
+                    return;
+                }
                 // The reference starts the own hop at the command, not at the answer
                 // (docs/jump-hop-start-static-read-implement-084c-w825-20261227.json).
                 let _ = self.event_tx.send(AgentEvent::EntityJumped {

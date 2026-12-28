@@ -885,6 +885,8 @@ async fn run_map_session(
         config_flags,
         self_race,
         self_server_status: ffxi_proto::decode::animation::NONE,
+        self_charmed: false,
+        self_costume: false,
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
         pending_actor_requests: Default::default(),
@@ -1383,6 +1385,24 @@ fn track_self_server_status(opcode: u16, body: &[u8], self_char_id: u32, status:
     }
 }
 
+fn track_self_jump_flags(
+    opcode: u16,
+    body: &[u8],
+    self_char_id: u32,
+    charmed: &mut bool,
+    costume: &mut bool,
+) {
+    if opcode != ffxi_proto::map::s2c::CHAR_STATUS {
+        return;
+    }
+    if let Ok(own) = decode::CharStatus::decode(body) {
+        if own.unique_no == self_char_id {
+            *charmed = own.charmed;
+            *costume = own.costume_id != 0;
+        }
+    }
+}
+
 fn config_word_of(opcode: u16, body: &[u8]) -> Option<u32> {
     match opcode {
         ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
@@ -1517,6 +1537,8 @@ fn handle_sub_packet(
         blue_magic_receipts,
         pending_linkshell_requests,
         self_server_status,
+        self_charmed,
+        self_costume,
         pending_actor_requests,
         conquest_awaiting,
         ..
@@ -1528,6 +1550,13 @@ fn handle_sub_packet(
         *conquest_awaiting = false;
     }
     track_self_server_status(sub.opcode, sub.data, self_char_id, self_server_status);
+    track_self_jump_flags(
+        sub.opcode,
+        sub.data,
+        self_char_id,
+        self_charmed,
+        self_costume,
+    );
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
     if sub.opcode == ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE {

@@ -191,6 +191,10 @@ pub struct SlashFacts<'a> {
     pub healing: bool,
     /// The server reports the player seated on a chair.
     pub on_chair: bool,
+    /// The server animation byte of the own character.
+    pub own_status: u8,
+    /// The server has charmed the player.
+    pub charmed: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
     /// What the `/dig` rule reads. `None` sends every `/dig`.
@@ -10221,6 +10225,65 @@ pub(crate) mod tests {
                         if got == index
                 ),
                 "{line}: {out:?}"
+            );
+        }
+        let status = |own_status| SlashFacts {
+            own_status,
+            ..Default::default()
+        };
+        for (facts, index) in [
+            (
+                status(ffxi_proto::decode::animation::DEATH),
+                error_message::WHILE_UNCONSCIOUS,
+            ),
+            (
+                status(ffxi_proto::decode::animation::SYNTH),
+                error_message::DURING_SYNTHESIS,
+            ),
+            (
+                SlashFacts {
+                    mounted: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_MOUNTED,
+            ),
+            (
+                SlashFacts {
+                    fishing: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_FISHING,
+            ),
+            (
+                SlashFacts {
+                    in_event: true,
+                    ..Default::default()
+                },
+                error_message::NOT_AT_THIS_TIME,
+            ),
+            (
+                SlashFacts {
+                    charmed: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_CHARMED,
+            ),
+            (
+                SlashFacts {
+                    costume: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_IN_COSTUME,
+            ),
+        ] {
+            let out = parse("/jump", facts);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage { index: got, .. })
+                        if got == index
+                ),
+                "{index}: {out:?}"
             );
         }
         assert!(matches!(

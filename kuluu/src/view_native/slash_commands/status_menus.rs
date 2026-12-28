@@ -261,18 +261,47 @@ pub(super) fn while_healing() -> SlashOutcome {
     ))
 }
 
-/// Arguments are ignored (docs/action-shorthand-observations.json).
+/// Arguments are ignored (docs/action-shorthand-observations.json). A refused
+/// state prints one line and sends nothing.
 fn parse_jump(c: &SlashCtx) -> SlashOutcome {
-    if c.facts.healing {
-        return while_healing();
-    }
-    if c.facts.on_chair {
-        return SlashOutcome::Feedback(CommandFeedback::game_message(
-            MessageResource::Errors,
-            error_message::WHILE_SITTING,
-        ));
-    }
-    SlashOutcome::Command(AgentCommand::Jump)
+    use kuluu_session::jump_ruling::{jump_ruling, JumpRefusal, JumpRuling, JumpState};
+    let facts = &c.facts;
+    // The healing and chair facts stand for their status bytes, which a caller
+    // without the byte still sets.
+    let status = if facts.healing {
+        ffxi_proto::decode::animation::HEALING
+    } else if facts.on_chair {
+        ffxi_proto::decode::animation::SITCHAIR_FIRST
+    } else {
+        facts.own_status
+    };
+    let ruling = jump_ruling(JumpState {
+        status,
+        mounted: facts.mounted,
+        fishing: facts.fishing,
+        in_event: facts.in_event,
+        charmed: facts.charmed,
+        costume: facts.costume,
+    });
+    let index = match ruling {
+        JumpRuling::Start => return SlashOutcome::Command(AgentCommand::Jump),
+        JumpRuling::Ignore => return SILENT,
+        JumpRuling::Refuse(refusal) => match refusal {
+            JumpRefusal::Unconscious => error_message::WHILE_UNCONSCIOUS,
+            JumpRefusal::Mounted => error_message::WHILE_MOUNTED,
+            JumpRefusal::Fishing => error_message::WHILE_FISHING,
+            JumpRefusal::Event => error_message::NOT_AT_THIS_TIME,
+            JumpRefusal::Charmed => error_message::WHILE_CHARMED,
+            JumpRefusal::Healing => error_message::WHILE_HEALING,
+            JumpRefusal::Sitting => error_message::WHILE_SITTING,
+            JumpRefusal::Synthesis => error_message::DURING_SYNTHESIS,
+            JumpRefusal::Costume => error_message::WHILE_IN_COSTUME,
+        },
+    };
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        index,
+    ))
 }
 
 /// The argument is the chair number; bare, a word or an out-of-range number send 0.
