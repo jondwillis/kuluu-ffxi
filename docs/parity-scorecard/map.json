@@ -263,11 +263,11 @@
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-rvly.28",
-   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu 839504a3c: artifacts/implement-084c-w581/rvly31/s15_3_kuluu.png",
-   "identity": "implement-084c-w581-77c2d1965",
-   "reason": "The marker code changed after 839504a3c, the last build that a frame shows with a member in the zone. The case waits for a new paired look with a nearby party member.",
+   "evidence": "artifacts/survey-b64a-w131/m4_pair.png; artifacts/survey-b64a-w131/m2_pair.png",
+   "identity": "b64a-w131-18601b48a",
+   "reason": "Paired, two-member party, zone 100: both Markers lists show one row for the other member (blue square, cut name) and draw a blue square at the member's position (about 22 yalms apart, and at 0). At about 75 yalms (out of entity range) both lists are empty (artifacts/survey-b64a-w131/m3_pair.png).",
    "reason_class": "undecided"
   },
   {
