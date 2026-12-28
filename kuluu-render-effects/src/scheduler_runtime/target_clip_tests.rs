@@ -39,6 +39,7 @@ fn tarutaru(root: &ffxi_dat::DatRoot, npc_default_motion: bool) -> FfxiRenderAct
         None,
         None,
         None,
+        None,
         npc_default_motion,
     )
     .expect("the Tarutaru loads");
