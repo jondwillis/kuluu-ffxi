@@ -4972,7 +4972,7 @@
    "owner_bead": "kuluu-next-uv3r",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
@@ -4990,7 +4990,13 @@
     "step suppression by actor word +0xB2 and flags +0x840",
     "actor kinds that reach the handler"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "world-render: Footstep Effects: live footmark particle element count and element ages behind a running character while both clients run at once",
+    "world-render: Footstep Effects: footmarks behind another player running on dry ground"
+   ],
+   "chart_held": true,
+   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json"
   },
   {
    "family": "world-render",
