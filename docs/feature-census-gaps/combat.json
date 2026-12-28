@@ -992,12 +992,15 @@
    "owner_bead": "kuluu-next-dwfc.7.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "evidence": "docs/reference-citation-actors-camera-contracts.json"
+   "evidence": "docs/reference-citation-actors-camera-contracts.json",
+   "scorecard_rows": [
+    "combat: Melee hit spark position on the victim when attacking from the side and from behind"
+   ]
   },
   {
    "family": "combat",
@@ -1082,12 +1085,15 @@
    "owner_bead": "kuluu-next-f6s0.22.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "LSB ranged attack"
    },
-   "evidence": "docs/ranged-attack-motion-observations.json"
+   "evidence": "docs/ranged-attack-motion-observations.json",
+   "scorecard_rows": [
+    "combat: Ranged attack wind-up and shot timing for throwing, bow and gun within 0.3 s"
+   ]
   },
   {
    "family": "combat",
@@ -1112,12 +1118,15 @@
    "owner_bead": "kuluu-next-f6s0.22.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "LSB GM mob setPos and setUnkillable"
    },
-   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json"
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "combat: Repeat interval of 'Unable to see' and 'out of range' log lines over a 25 s engage"
+   ]
   },
   {
    "family": "combat",
@@ -1183,11 +1192,14 @@
    "owner_bead": "kuluu-next-ou4k",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Waist slot (animation slot 2) on a skirted body in engaged idle and one swing: motion trace and rendered waist"
+   ]
   },
   {
    "family": "combat",
@@ -1197,11 +1209,15 @@
    "owner_bead": "kuluu-next-ptu4.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "evidence": "artifacts/implement-084c-w762/popr_sheet.png, artifacts/implement-084c-w762/khid_sheet.png",
+   "scorecard_rows": [
+    "combat: Damage popup behind a tree trunk is covered by it, West Ronfaure"
+   ]
   },
   {
    "family": "combat",
@@ -1294,7 +1310,7 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20",
-   "basis": "Unobserved: the test mob died before the command; reading says the menu Call for Help action is refused with notice 247",
+   "basis": "Menu action observed: with the block on the reference does not offer Call for Help (no notice 247). Typed /help while engaged on a claimed mob is still unobserved",
    "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
   },
   {

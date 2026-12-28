@@ -991,19 +991,16 @@
    "family": "ui",
    "scenario": "Key Items and Emote List cursor: pink text and no bar",
    "status": "matched",
-   "reason": "Cursor row is pink text with no bar in both lists.",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/keyit_kuluu.png; artifacts/implement-d433-w249/emote_kuluu.png",
-   "identity": "d433-w249-1507a25b5"
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/keyitem-cat_kuluu.png, emotelist_kuluu.png vs artifacts/implement-084c-w749/rkeycat_ref.png, remote_ref.png",
+   "identity": "november"
   },
   {
    "family": "ui",
    "scenario": "Menu list cursor bar colour in Wide Scan, Search area and Linkshell lists",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Now the dim red-brown band with plain text; not compiled or checked live",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.166",
-   "evidence": "artifacts/implement-084c-w749/map-markers.png vs artifacts/implement-084c-w749/rwidescan_ref.png",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/widescan_kuluu.png, search-area_kuluu.png, linkshell_kuluu.png",
    "identity": "november"
   },
   {
@@ -1020,10 +1017,9 @@
    "family": "ui",
    "scenario": "Linkshell list: row pitch, text size and name face",
    "status": "matched",
-   "reason": "Root list row at item size in the menu face with the group name in the second column; member rows 18 px apart. The w109 reference frame is not on the mini; pitch from its recorded number.",
    "bead": "kuluu-next-zqlo.31.168",
-   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/ls_kuluu.png; artifacts/implement-d433-w249/ls2_kuluu.png",
-   "identity": "d433-w249-1507a25b5"
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/linkshell_kuluu.png vs artifacts/implement-084c-w109/linkshell-ref-list.png",
+   "identity": "november"
   },
   {
    "family": "ui",
@@ -1085,6 +1081,108 @@
    "scenario": "Casting bar open when a lock begins (freeze flag): the bar stays",
    "status": "matched",
    "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Menu list cursor bar spans the whole row in Search area and Linkshell lists",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.166",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.5, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{search-area_kuluu.png, ls-list-row2_kuluu.png}; reference artifacts/implement-084c-w749/rsearcharea_ref.png, artifacts/implement-084c-w109/linkshell-ref-list.png. Search area band x31..372 (reference about x32..373); Linkshell band x21..374 (reference x20..374).",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Side pill menus (Communication, Bazaar, Linkshell item): width, title and help",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.170",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.2, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{comm-friend_kuluu.png, comm-emote_kuluu.png, bazaar-root_kuluu.png, ls-item_kuluu.png}; reference artifacts/implement-084c-w785/ui/ref-{communication,bazaar,lsitem}_ref.png. Communication, Bazaar root and Linkshell item panes x1152..1263 (reference the same); bottom edge within 3 px; title and help follow the row. Seen, not part of this row: the reference draws Edit Comment as an olive pill, Kuluu draws it blue.",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Dismount question: Yes and No answer rows",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.172",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.1, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{dismount-chat_kuluu.png, dismount_kuluu.png, after-no_kuluu.png}; reference artifacts/implement-084c-w785/ui/dismount_ref.png. Box x130..382, 252x88 (reference 252x88, x130..382); same offset above the chat window with one chat row; pills side by side within 4 px; command list top within 4 px; no help bar; No kept the mount, /dismount dismounted.",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Search area list: right column text and row indent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Label width ratio 0.80..0.84 and cap ratio 0.82 (9 px against 11 px); limit 0.9..1.1. Indent x37 against x39, tags x261 against x264 and counts x317 against x318 are within limits. Expected on this binary; stage 40 changes the size.",
+   "bead": "kuluu-next-zqlo.31.173",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.5, Kuluu 30935b64b; artifacts/implement-084c-w823/search-area_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key Items and Emote List: icon at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a small icon; Kuluu draws a dot.",
+   "bead": "kuluu-next-zqlo.31.176",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w749/rkeyitems_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Auction Bid item list: scroll bar",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.177",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.4, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{ah-step3_kuluu.png}; reference artifacts/implement-084c-w575/h13_ref.png. Bar at the right inside edge (x373..378), panel x16..382 y48..236, row pitch 18 px (limit 16.2..19.8).",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Currencies list: bead mark at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew a flat coloured dot where the reference draws the olive bead at the row start. The shared bead replaces it at the same position; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.178",
+   "evidence": "artifacts/implement-084c-w113/currencies_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Help Desk menu: bead mark at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew its own dot where the reference draws the olive bead at x28..35 with the label at 45. The shared bead replaces it at that position; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.178",
+   "evidence": "artifacts/implement-084c-w749/rhelp_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Records of Eminence Objective List: bead mark on category rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the olive bead on category rows; Kuluu draws a flat pale yellow dot (vanabout_list.rs). The scroll track spans the whole window in both and is not part of this difference.",
+   "bead": "kuluu-next-zqlo.31.178",
+   "evidence": "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Quest log root: bead mark at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew a flat pale yellow dot where the reference draws the olive bead at the Quests and Records of Eminence rows. The shared bead replaces it at the same position; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.179",
+   "evidence": "artifacts/implement-084c-w302/item4_eminence/quests_root.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config pages: bead mark before each section heading",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew its own 7 pt dot where the reference draws the olive bead. The shared 8 pt bead replaces it; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.179",
+   "evidence": "artifacts/implement-084c-w87/configpage_ref.png",
    "identity": "november"
   }
  ]

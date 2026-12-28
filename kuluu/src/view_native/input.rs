@@ -2571,7 +2571,6 @@ pub fn dispatch_movement_system(
     // override) still outranks both, it returns before this system moves.
     let knockback = *env.self_knockback;
     env.self_knockback.pending = bevy::math::Vec2::ZERO;
-    env.self_knockback.face_toward = None;
     if knockback.active {
         forward = 0;
         strafe = 0;
@@ -2862,15 +2861,7 @@ pub fn dispatch_movement_system(
             None
         };
 
-    // A knockback's facing is taken once, so it must reach the branch that applies
-    // it even on a frame whose shove has no whole tick yet.
-    if forward == 0
-        && strafe == 0
-        && player_rotate_u8 == 0
-        && !steer_in_chase
-        && !shoved
-        && knockback.face_toward.is_none()
-    {
+    if forward == 0 && strafe == 0 && player_rotate_u8 == 0 && !steer_in_chase && !shoved {
         // Standing Q/E turns the body in place and the camera owes the same
         // turn, so it follows round from wherever it sits instead of resetting
         // behind the body.
@@ -3058,15 +3049,6 @@ pub fn dispatch_movement_system(
 
     x += turn_dx;
     y += turn_dy;
-    // The victim faces the attacker once as the shove lands
-    // (KnockBackInstance init `faceToward(source)`).
-    if let Some(source) = knockback.face_toward {
-        let dx = source.x - basis_pos.x;
-        let dy = source.y - basis_pos.y;
-        if dx.abs() > 0.001 || dy.abs() > 0.001 {
-            heading = heading_for_angle((-dy).atan2(dx));
-        }
-    }
     if forward != 0 && step > 0.0 {
         let (fwd_x, fwd_y) = heading_to_forward(heading);
 
@@ -4202,6 +4184,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                flinch_blend: None,
                 knockback: None,
                 defend_pose: None,
                 model_visibility: None,

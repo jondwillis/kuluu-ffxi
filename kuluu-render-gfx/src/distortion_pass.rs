@@ -3,8 +3,8 @@
 //! scene drawn so far is redrawn displaced. The footprint is built into the element — its center plus
 //! four axis endpoints, scaled by the authored init scale — because type 0x22 deliberately bypasses
 //! named-resource lookup: no mesh, image or sprite sheet is ever resolved for it, and the copy's
-//! texture is this frame's scene. Retail-grounded in
-//! `.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`.
+//! texture is this frame's scene. The fan is in docs/screen-distortion-research-20261202.md F3.
+//! Unverified: the skipped lookup; trace the resource lookup for a 0x22 element.
 //! Coverage comes from raster interpolation of vertex alpha (center = the element's current alpha,
 //! four rim vertices transparent) across a fan of four triangles — not a gradient texture. The authored
 //! haze parameter translates the *drawn* fan along both draw axes while sampling coordinates stay on
@@ -50,8 +50,7 @@ use kuluu_render_core::scene_copy::{
 
 /// The element's built-in local footprint: its center and the four axis endpoints, in the element's
 /// own units before the authored scale. Retail has no other geometry for this element type — that is
-/// what lets it draw with no mesh or image bound at all (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`,
-/// "Footprint and scene sampling").
+/// what lets it draw with no mesh or image bound at all (docs/screen-distortion-research-20261202.md F3).
 pub const FOOTPRINT_LOCAL: [[f32; 2]; 5] =
     [[0.0, 0.0], [-1.0, 0.0], [0.0, -1.0], [1.0, 0.0], [0.0, 1.0]];
 
@@ -71,9 +70,9 @@ const CAPTURE_REDUCED_FROM_EXTENT_PX: f32 = 256.0;
 const ALPHA_BYTE_MAX: f32 = 255.0;
 
 /// The actor carrying a live field while it lives, and where that actor stood when the carry last
-/// applied. Retail attaches g142's element to an actor
-/// (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`, "The clean global
-/// generator g142"), so a directly armed field tracks that actor frame by frame instead of sitting
+/// applied. Unverified: that retail attaches g142's element to an actor
+/// (watch the field while the struck actor moves). On that basis a directly armed field tracks
+/// that actor frame by frame instead of sitting
 /// where the hit landed. Only translation is carried: the fan is built screen-facing from `center` by
 /// [`build_fan`], so there is no geometry for a rotation to steer.
 #[derive(Clone, Copy)]

@@ -74,6 +74,16 @@ impl MenuRoute {
         }
     }
 
+    /// The route whose root list a page of this route keeps drawn
+    /// (`retain_route_root`). The Alter Ego Points windows open over Trust
+    /// Ascension's rows.
+    pub const fn list_route(self) -> Self {
+        match self {
+            Self::AlterEgo => Self::TrustAscension,
+            route => route,
+        }
+    }
+
     pub fn from_root_label(label: &str) -> Option<Self> {
         Self::ALL
             .into_iter()

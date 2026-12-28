@@ -387,6 +387,8 @@
     "provider": "client-local"
    },
    "scorecard_rows": [
+    "input: Full layout: numpad 8/2/4/6 with the Commands menu open move the character, arrows move the cursor",
+    "input: Full layout: numpad 8/2/4/6 and arrows with the Items list open",
     "input: Numpad 8, 2, 4 and 6 with the Commands menu or the Items list open: the cursor stays and the character turns and walks"
    ],
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json"
@@ -399,12 +401,15 @@
    "owner_bead": "kuluu-next-n2df.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "evidence": "docs/config-client-local-paired-observations-20261128.json"
+   "evidence": "docs/config-client-local-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "input: Full layout: PageUp, PageDown, Numpad 9 and Numpad 3 zoom, period and comma do nothing, bounds 242 and 900"
+   ]
   },
   {
    "family": "input",

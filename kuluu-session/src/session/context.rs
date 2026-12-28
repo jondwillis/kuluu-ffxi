@@ -120,6 +120,8 @@ pub(super) struct MapConnectionContext {
     /// The job master display flag, which the zone-in burst sends and
     /// `/jobmasterdisp` writes.
     pub(super) job_mastery: crate::job_mastery_record::JobMasteryRecord,
+    /// The host's Background Aspect Ratio step; each event VM reads it.
+    pub(super) background_aspect: crate::background_aspect_record::BackgroundAspectRecord,
     /// The work store the character's events share across zone changes.
     pub(super) event_work: ffxi_event::EventWork,
     pub(super) emote_files: crate::event_dialog::EmoteFiles,
@@ -204,6 +206,7 @@ impl MapConnectionContext {
             event_ground: Default::default(),
             style_lock: Default::default(),
             job_mastery: Default::default(),
+            background_aspect: Default::default(),
             event_work: Default::default(),
             emote_files: Default::default(),
             chocobo_race: ChocoboRaceScope(None),

@@ -12,7 +12,10 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::chrome::menu_frame;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
-use super::item_screen::stack_count_label;
+use super::item_screen::{
+    add_detail_icon_plates, detail_card_frame, detail_card_text, detail_columns_frame,
+    spawn_detail_columns, stack_count_label,
+};
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, row_color, ListViewport, LIST_ROWS};
@@ -176,6 +179,7 @@ pub struct OwnBazaarPresentationPlugin;
 impl Plugin for OwnBazaarPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        add_detail_icon_plates(app);
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
@@ -299,13 +303,13 @@ fn spawn_prices_surface(
             Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
-                row_gap: space::GUTTER.times(3.0).val(),
+                row_gap: list_view::UNDER_LIST_ROW_GAP.val(),
                 ..default()
             },
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|root| {
-            let (mut list, fill, border) = menu_frame();
+            let (mut list, fill, border) = list_view::list_box_frame();
             list.width = space::PANEL_WIDTH.times(2.4).val();
             list.flex_direction = FlexDirection::Row;
             list.column_gap = space::GUTTER.times(2.0).val();
@@ -333,12 +337,12 @@ fn spawn_prices_surface(
                             });
                         }
                     });
-                list_view::spawn_scrollbar(frame, PricesScrollTrack, PricesScrollThumb);
+                list_view::spawn_railed_scrollbar(frame, PricesScrollTrack, PricesScrollThumb);
             });
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: space::GUTTER.times(3.0).val(),
+                column_gap: list_view::UNDER_LIST_COLUMN_GAP.val(),
                 ..default()
             })
             .with_children(|under| {
@@ -350,49 +354,7 @@ fn spawn_prices_surface(
                     (),
                     |_| {},
                 );
-                let (mut card, fill, border) = menu_frame();
-                card.width = space::PANEL_WIDTH.times(2.7).val();
-                card.flex_direction = FlexDirection::Row;
-                card.column_gap = space::GUTTER.times(3.0).val();
-                under
-                    .spawn((PricesCard, card, fill, border))
-                    .with_children(|card| {
-                        card.spawn((
-                            PricesDetailIcon,
-                            Node {
-                                width: space::TOP_ROW.times(1.1).val(),
-                                height: space::TOP_ROW.times(1.1).val(),
-                                flex_shrink: 0.0,
-                                ..default()
-                            },
-                            ImageNode::new(placeholder.clone()),
-                        ));
-                        card.spawn(Node {
-                            flex_direction: FlexDirection::Column,
-                            ..default()
-                        })
-                        .with_children(|lines| {
-                            lines.spawn(text(
-                                PricesText::DetailName,
-                                text_size::NAME,
-                                theme::TITLE,
-                            ));
-                            lines.spawn(text(
-                                PricesText::DetailBody,
-                                text_size::VALUE,
-                                theme::TEXT,
-                            ));
-                        });
-                    });
-                let (mut control, fill, border) = menu_frame();
-                control.width = space::PANEL_WIDTH.times(2.7).val();
-                control.display = Display::None;
-                control.justify_content = JustifyContent::Center;
-                under
-                    .spawn((PricesControl, control, fill, border))
-                    .with_children(|control| {
-                        stack_count::spawn_cap_below(control, PricesText::Price);
-                    });
+                spawn_price_boxes(under, placeholder.clone());
             });
         });
     // The answers stand on the chat log, as the shop's do.
@@ -412,13 +374,37 @@ fn spawn_prices_surface(
         .with_children(|answers| menu_list::spawn_slots(answers, 2, |_, _| {}));
 }
 
-fn text(role: PricesText, size: style::Length, color: Color) -> impl Bundle {
+/// The shared item card of the focused row, and the price control that takes its place.
+fn spawn_price_boxes(under: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    let (mut card, fill, border) = detail_columns_frame();
+    card.display = Display::Flex;
+    under
+        .spawn((PricesCard, card, fill, border))
+        .with_children(|card| {
+            spawn_detail_columns(
+                card,
+                (PricesDetailIcon, ImageNode::new(placeholder)),
+                |lines| {
+                    lines.spawn((card_text(PricesText::DetailName), TextLayout::no_wrap()));
+                    lines.spawn(card_text(PricesText::DetailBody));
+                },
+            );
+        });
+    let (mut control, fill, border) = detail_card_frame();
+    control.justify_content = JustifyContent::Center;
+    under
+        .spawn((PricesControl, control, fill, border))
+        .with_children(|control| {
+            stack_count::spawn_cap_below(control, PricesText::Price);
+        });
+}
+
+/// A line of the item card, in the shared card role with the parts the list's text query writes.
+fn card_text(role: PricesText) -> impl Bundle {
     (
-        role,
+        detail_card_text(role),
         TintedText::default(),
-        style::text_font(size),
-        TextColor(color),
-        TextLayout::no_wrap(),
+        BackgroundColor(Color::NONE),
     )
 }
 
@@ -695,7 +681,7 @@ fn update_prices_texts(
                 ),
                 None => (String::new(), theme::TEXT, Color::NONE),
             },
-            PricesText::DetailName => (detail_name.clone(), theme::TITLE, Color::NONE),
+            PricesText::DetailName => (detail_name.clone(), theme::TEXT, Color::NONE),
             PricesText::DetailBody => (
                 detail_rows
                     .iter()
@@ -1094,6 +1080,25 @@ mod tests {
             count(&mut app, |w, e| w.get::<PricesAnswers>(e).is_some()),
             0
         );
+    }
+
+    #[test]
+    fn the_card_and_the_price_control_take_the_shared_item_card_width() {
+        let mut app = app_on(OwnBazaarPage::Prices);
+        app.update();
+        let world = app.world_mut();
+        let card = world
+            .query_filtered::<&Node, With<PricesCard>>()
+            .single(world)
+            .unwrap()
+            .width;
+        let control = world
+            .query_filtered::<&Node, With<PricesControl>>()
+            .single(world)
+            .unwrap()
+            .width;
+        let shared = detail_card_frame().0.width;
+        assert_eq!((card, control), (shared, shared));
     }
 
     #[test]

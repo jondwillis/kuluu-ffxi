@@ -1,0 +1,164 @@
+{
+ "record": "The reference gives a body to at most 50 actors, nearest first; it has no 35 yalm limit",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w776",
+ "beads": [
+  "kuluu-next-6456g"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, normal pinned client",
+  "kuluu": "176b6a6db",
+  "server": "synthetic_provider.py local slot 3, lazy, one survey pair",
+  "host": "MacBook"
+ },
+ "evidence": "artifacts/implement-084c-w776/limit (ent.py, cnt.py and spawn.py read the reference's actor list; spawn_*.json hold every actor; lim_pair.png)",
+ "rule": {
+  "limit": "At most 50 actors have a body. The local player, players, NPCs, doors and lifts all take a place.",
+  "order": "Doors, lifts and ships first, whatever the count is. Then the others by ground distance from the local player.",
+  "beyond_40_yalms": "All distances from 40 yalms count as equal, and the higher slot index goes first."
+ },
+ "readings": {
+  "setup": "Northern San d'Oria, setPos(-24,0,66,48,231). Four test NPCs at 40.0 to 40.1 yalms: 1792 model 1243 flags 2075, 1793 model 1243 flags 0, 1794 model 50 flags 2075, 1795 model 50 flags 0. Then 26, 4 and 14 more NPCs of model 50 within 15 yalms or so of the player.",
+  "before": {
+   "actors": 18,
+   "bodies": 18,
+   "without_body_index_yalms": []
+  },
+  "four test NPCs": {
+   "actors": 22,
+   "bodies": 22,
+   "without_body_index_yalms": []
+  },
+  "plus 26": {
+   "actors": 48,
+   "bodies": 48,
+   "without_body_index_yalms": []
+  },
+  "plus 4": {
+   "actors": 52,
+   "bodies": 50,
+   "without_body_index_yalms": [
+    [
+     6,
+     43.6
+    ],
+    [
+     9,
+     48.9
+    ]
+   ]
+  },
+  "plus 14": {
+   "actors": 66,
+   "bodies": 50,
+   "without_body_index_yalms": [
+    [
+     5,
+     38.3
+    ],
+    [
+     6,
+     43.6
+    ],
+    [
+     9,
+     48.9
+    ],
+    [
+     69,
+     43.8
+    ],
+    [
+     70,
+     46.3
+    ],
+    [
+     100,
+     33.0
+    ],
+    [
+     101,
+     39.9
+    ],
+    [
+     102,
+     34.4
+    ],
+    [
+     103,
+     32.1
+    ],
+    [
+     113,
+     44.7
+    ],
+    [
+     121,
+     29.2
+    ],
+    [
+     237,
+     32.9
+    ],
+    [
+     1792,
+     40.1
+    ],
+    [
+     1793,
+     40.0
+    ],
+    [
+     1794,
+     40.0
+    ],
+    [
+     1795,
+     40.1
+    ]
+   ]
+  },
+  "test_npcs": "All four have a body in the states 'four test NPCs', 'plus 26' and 'plus 4'. None has one after plus 14. So neither the flags nor the model decides.",
+  "lower_jeuno": {
+   "pose": "setPos(-76.524,0,-113.286,0,245), the view that gave the 35 yalm value on 2026-12-08",
+   "actors": 62,
+   "bodies": 50,
+   "doors_and_lifts_with_body": 17,
+   "others_with_body": 33,
+   "farthest_other_with_body": [
+    20,
+    35.4
+   ],
+   "nearest_without_body": [
+    [
+     50,
+     36.4
+    ],
+    [
+     71,
+     37.6
+    ],
+    [
+     19,
+     37.7
+    ],
+    [
+     17,
+     38.5
+    ]
+   ],
+   "doors_with_body_beyond": "39.5 to 47.6 yalms",
+   "hidden_lifts": "Lifts 269 and 270 carry the hidden flag and still have a body at 46.1 yalms."
+  },
+  "limit": "The reference's own count and limit read 50/50 at plus 4, plus 14 and in Lower Jeuno."
+ },
+ "kuluu_176b6a6db": "Read here only after plus 14: none of the four test NPCs is submitted, as in the reference. The difference was seen at the tree pose on the shared server, where Kuluu left out NPCs at 35.4 to 44.1 yalms that the reference drew (docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json).",
+ "earlier_value": "docs/world-render-lower-jeuno-npc-radius-20261208-g19.json took 35 yalms from one view. That is the distance at which the list was full there.",
+ "static_reading_not_tested": [
+  "A hidden actor that is not a door, lift or ship takes no place, unless it is the local player or an event participant. Kuluu does this.",
+  "The local player and event participants have a body whatever the count is. Kuluu does this.",
+  "Party members, the target, players within about 4 yalms and some flagged NPCs within 25 yalms go before the others. Kuluu does not do this.",
+  "A limit of 130 applies while a mode flag is set. The flag read 0 in Lower Jeuno and was not read elsewhere. Kuluu does not do this."
+ ],
+ "fix": "The baseline has no actor limit and no 35 yalm radius (NPC_ACTOR_RADIUS is removed). The measured limit is the optional ActorLimitPlugin in kuluu-render-actors/src/actor_limit.rs, off in the baseline by the user decision of 2026-12-25 (kuluu-next-f6s0.18.11.8.12.2). Not compiled or tested."
+}

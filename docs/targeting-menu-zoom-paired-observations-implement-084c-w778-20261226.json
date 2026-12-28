@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-26",
+  "actor": "implement-084c-w778",
+  "beads": ["kuluu-next-n2df.6", "kuluu-next-n2df.11", "kuluu-next-zdd.104", "kuluu-next-5gx.2", "kuluu-next-f6s0.37.9"],
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline", "frame_rate": "15 FPS", "character": "Shadecheck"},
+  "kuluu": {"commit": "176b6a6db", "profile": "baseline, run-client.py defaults, Standard keyboard", "character": "Shadenative"},
+  "server": "shared xi-trial; West Ronfaure (100) and Southern San d'Oria (230)",
+  "keyboard_setup": "The reference character had Keyboard Size Compact 2 saved (option 0x42 = 2). The trial set Full (0) through Config > Misc. 2 and restored 2 at the end.",
+  "camera_zoom": {
+    "method": "Focal read before and after each key on both clients: taps (0.08 s), 1 s, 3 s and 4 s holds, from 350.",
+    "keys": "PageUp, Numpad 9 zoom in and PageDown, Numpad 3 zoom out in both. Period and Comma do nothing in both.",
+    "bounds": {"reference": [242, 900], "kuluu": [242, 900]},
+    "one_second_hold": {"reference": 384, "kuluu": "360 to 390"},
+    "tap": {"reference": 72, "kuluu": 48, "note": "one frame of hold quantisation at different frame phase; holds agree"},
+    "evidence": "artifacts/implement-084c-w778/zoom-full.jsonl; zoom.jsonl is the same run on Compact 2"
+  },
+  "menu_cursor": {
+    "keys": "With the Commands menu or the Items list open, Numpad 8, 2, 4 and 6 (tap and 1 s hold) move or turn the character and leave the menu cursor. Up and Down move one row without moving the character. In the Items list Right and Left page by 10.",
+    "not_compared": "Held arrow repeat. The reference repeated from a held key. Kuluu moves one row per key-drive hold, which sends no OS key repeat events.",
+    "evidence": "artifacts/implement-084c-w778/cursor-main.jsonl, cursor-items.jsonl, items_ref.jpg, items_kul.jpg"
+  },
+  "commands_menu_by_target": {
+    "other_player_enter": "Both open Chat, Magic, Abilities, Trust, Items, Trade, Check with the tell-mode Chat help (pl_ref.jpg, pl_kul.jpg).",
+    "npc_numpad_minus": "Both open Commands page 1 with the same twelve rows (npc_ref.jpg, npc_kul.jpg).",
+    "npc_enter_out_of_range": "Ephauge at 9.4 yalms: both print 'Target out of range.' and open nothing.",
+    "npc_enter_in_range": "Ephauge at 3.4 yalms: both start the NPC's message and open no menu.",
+    "not_observed": ["door", "mounted"]
+  },
+  "cursor_hidden_name": {
+    "method": "GM hideName(true) then hideName(false) on Ephauge, same camera.",
+    "reference": "Name hidden while set, shown after. The cursor tip does not move: (639, 199) at 1280x720, about 14 px above the head.",
+    "kuluu": "Cursor tip (639, 194) with the name drawn; the name stayed drawn after hideName(true). Kuluu places the cursor from the actor anchor, not the plate.",
+    "name_difference": "The server sends the hide as name_vis bit 0x08 in byte 0x2B of 0x00E. The reference hides the name and keeps the Target gauge. Kuluu hid NPC names only for bit 0x20.",
+    "evidence": "artifacts/implement-084c-w778/hid_ref.jpg, shown_ref.jpg, hid_kul2.jpg"
+  },
+  "name_pulse": {
+    "method": "Ephauge hard-targeted; green level of the name glyph pixels per frame for 4 s.",
+    "reference_at_15_fps": {"period_s": 1.5, "shape": "flat top for about half the period, then a dip", "min_max": [187, 201.5]},
+    "kuluu": {"period_s": 0.75, "shape": "sine", "min_max": [172.4, 226.9]},
+    "open": "The reference ran at 15 FPS, so a per-frame pulse would have half the rate of a 30 FPS client. Repeat with --timing before any change. The <stnpc> candidate role was not captured.",
+    "evidence": "artifacts/implement-084c-w778/pulse-series.txt"
+  }
+}

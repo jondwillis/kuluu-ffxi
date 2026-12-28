@@ -514,11 +514,16 @@ impl SessionState {
                 std::mem::replace(&mut self.self_hide_flag, *hide) != *hide
             }
             AgentEvent::SelfCostumeUpdated { model } => self.set_self_costume(*model),
-            AgentEvent::SelfNobleChocobo { noble } => {
-                std::mem::replace(&mut self.self_noble_chocobo, *noble) != *noble
-            }
             AgentEvent::SelfChocoboIndex { index } => {
+                if *index != 0 {
+                    self.self_ridden_chocobo_index = *index;
+                }
                 std::mem::replace(&mut self.self_chocobo_index, *index) != *index
+            }
+            AgentEvent::SelfChocoboPropertiesReceived { properties } => {
+                *properties != [0; 2]
+                    && std::mem::replace(&mut self.self_chocobo_properties, *properties)
+                        != *properties
             }
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)
@@ -552,7 +557,16 @@ impl SessionState {
                 self.self_server_status = *status;
                 self.self_mount_id = *mount_id;
                 self.cs_mount_armed = ffxi_proto::decode::animation::is_mounted(*status);
-                changed
+                // A new write replaces the parts of the one before it.
+                let parted = self.cs_chocobo_parts.take().is_some();
+                changed || parted
+            }
+            AgentEvent::CsChocoboParts { race, models } => {
+                let parts = Some(kuluu_snapshot::Mount::EventChocobo {
+                    race: *race,
+                    models: *models,
+                });
+                std::mem::replace(&mut self.cs_chocobo_parts, parts) != parts
             }
             AgentEvent::SelfCastStarted { name, total_ms } => {
                 self.self_casting = Some(SelfCasting {

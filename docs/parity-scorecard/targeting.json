@@ -1054,11 +1054,11 @@
   {
    "family": "targeting",
    "scenario": "/ignoretrust on: Tab target cycle past another player's alter ego",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference Tab cycle skips the other player's alter ego and keeps the own one. Kuluu 2f425ea6d still selects it. Consumer f3404feac is committed uncompiled.",
+   "reason": "Tab skips the other player's alter ego and keeps the own one. A held target and lock stay. Kuluu fec83f0f7 against the w762 reference reading.",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "artifacts/implement-084c-w762/tab-base.png, artifacts/implement-084c-w762/tab-notrust.png, Kuluu target readbacks on the Bead",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w762/tab-notrust.png",
    "identity": "november"
   },
   {
@@ -1189,6 +1189,45 @@
    "bead": "kuluu-next-f6s0.37.17",
    "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/c10_kuluu.png",
    "identity": "d433-w260-88ad545a1"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/attack <st> while not engaged opens the sub-target cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the arrow (on self with no target, on the targeted partner). Kuluu opens nothing. The red-distance threshold is not yet measured.",
+   "bead": "kuluu-next-hzud1",
+   "evidence": "artifacts/implement-084c-w770/dwfc/nt2_ref.png, nt2_kuluu.png, j3_ref.png, j3_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/ignorepet on: Tab target cycle past another player's pet",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Tab skips the other player's automaton and keeps the own Carbuncle. A held target and lock stay. Kuluu fec83f0f7 against the w762 reference reading.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w762/p-on.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/hidetrust on with the other alter ego targeted and locked",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Both clients drop the target and the lock and do not restore them on off. Kuluu fec83f0f7 against the w762 reference reading.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/trust/heldhidetrust_kuluu.png, artifacts/implement-084c-w762/held_ht.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target cursor position over an NPC whose name is hidden",
+   "status": "matched",
+   "reason": "The reference tip does not move when the name is hidden; Kuluu tip is 5 px from it at 1280x720 and comes from the actor anchor.",
+   "bead": "kuluu-next-5gx.2",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_ref.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }

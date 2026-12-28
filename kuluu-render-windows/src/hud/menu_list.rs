@@ -13,6 +13,7 @@
 //! A list owns no menu state and reads no input. Its owner keeps the cursor,
 //! and adds its own components to the rows for pointer hits.
 
+mod row_art;
 mod row_badge;
 mod slot_pill;
 #[cfg(test)]
@@ -34,6 +35,9 @@ use super::style::{self, theme, Length};
 use super::typography::{MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
+#[cfg(test)]
+pub(super) use row_art::RowBead;
+pub(super) use row_art::{bead, bead_in, LeadingArt, BEAD_SIZE};
 #[cfg(test)]
 pub(super) use row_badge::BADGE_SIZE;
 
@@ -194,24 +198,27 @@ pub(super) enum RowText {
     /// The command face at the item list size, each row at the picture row pitch, and the note
     /// as a second name column, as Linkshell rows draw.
     Named,
+    /// The command face, and the note as a second column in the label's face and size, as the
+    /// Search Area list draws its scope tags.
+    Tagged,
 }
 
 impl RowText {
     fn label_size(self) -> Length {
         match self {
-            Self::Menu => LABEL_SIZE,
+            Self::Menu | Self::Tagged => LABEL_SIZE,
             Self::List | Self::Item | Self::Named => style::text_size::LIST,
         }
     }
 
     fn menu_face(self) -> bool {
-        matches!(self, Self::Menu | Self::Named)
+        matches!(self, Self::Menu | Self::Named | Self::Tagged)
     }
 
     fn row_height(self) -> Length {
         match self {
             Self::Named => ICON_ROW_HEIGHT,
-            Self::Menu | Self::List | Self::Item => ROW_HEIGHT,
+            Self::Menu | Self::List | Self::Item | Self::Tagged => ROW_HEIGHT,
         }
     }
 
@@ -222,6 +229,7 @@ impl RowText {
             Self::Menu => NOTE_SIZE,
             Self::List | Self::Item => style::text_size::VALUE,
             Self::Named => style::text_size::LIST,
+            Self::Tagged => LABEL_SIZE,
         }
     }
 }
@@ -290,6 +298,8 @@ pub(super) struct MenuListRow {
     pub indent: Option<Length>,
     /// Draws a coloured round dot at the left end of the row.
     pub leading_dot: Option<Color>,
+    /// Draws a picture at the left end of the row and starts the label past it.
+    pub leading_art: Option<LeadingArt>,
     /// Draws a rule under the row, as Mode Switch marks the active mode.
     pub underlined: bool,
     /// Centres the label in the row.
@@ -327,6 +337,7 @@ impl MenuListRow {
             pill: false,
             indent: None,
             leading_dot: None,
+            leading_art: None,
             underlined: false,
             centered: false,
             header: false,
@@ -396,6 +407,28 @@ const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
 #[derive(Component)]
 struct RowIconPlate;
 
+/// The cursor band of a fixed-pitch row. It spans the whole row, the note column included,
+/// as the reference list bars do.
+#[derive(Component)]
+struct RowBand;
+
+fn row_band(role: RowText) -> impl Bundle {
+    let inset = role.row_height().plus(-FOCUS_BAR_HEIGHT).times(0.5);
+    (
+        RowBand,
+        Pickable::IGNORE,
+        Node {
+            left: POINTER_ROOM.val(),
+            right: ROW_END.val(),
+            top: inset.val(),
+            bottom: inset.val(),
+            border_radius: BorderRadius::all(FOCUS_BAR_RADIUS.val()),
+            ..list_view::row_overlay_node()
+        },
+        focus_fill(false),
+    )
+}
+
 /// A row slot of a menu list. Slot `n` draws row `n` of its list.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct MenuListSlot(pub usize);
@@ -456,6 +489,7 @@ impl Plugin for MenuListPlugin {
                     .chain(),
                 draw_row_icons,
                 draw_row_counts,
+                row_art::draw,
                 row_badge::draw,
                 wrap_questions,
             )
@@ -807,6 +841,10 @@ fn spawn_slot_rows(
             },
         ));
         row.with_children(|row| {
+            // A wrapping row's bar follows its label's own height instead.
+            if !wrap {
+                row.spawn(row_band(role));
+            }
             row_badge::spawn(row);
             // The pointer hangs from the label's left edge.
             let cell_node = if wrap {
@@ -819,6 +857,7 @@ fn spawn_slot_rows(
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
                     slot_pill::spawn_leading_dot(cell);
+                    row_art::spawn(cell);
                     spawn_row_icon(cell, role);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
@@ -877,6 +916,9 @@ fn spawn_slot_rows(
             match role {
                 RowText::Named => {
                     note.insert(MenuLabelFace);
+                }
+                RowText::Tagged => {
+                    note.insert((MenuLabelFace, style::text_outline()));
                 }
                 RowText::List | RowText::Item => {
                     note.insert(list_view::slanted_value_style());
@@ -951,7 +993,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
         return;
     }
     match role {
-        RowText::Menu | RowText::Named => style::spawn_outlined(
+        RowText::Menu | RowText::Named | RowText::Tagged => style::spawn_outlined(
             cell,
             Node::default(),
             (main, MenuLabelFace),
@@ -1132,6 +1174,8 @@ fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
         Val::ZERO
     } else if let Some(inset) = row.label_inset {
         inset.val()
+    } else if let Some(art) = row.leading_art {
+        art.left().val()
     } else if row.slot_pill.is_some() || row.leading_dot.is_some() {
         slot_pill::PILL_LABEL_INSET.val()
     } else if row.leading_icon {
@@ -1201,6 +1245,49 @@ fn place_answer(node: &mut Mut<Node>, answers: bool, last: bool) {
     }
 }
 
+/// The bands of [`row_band`], apart from every other node the list draw writes.
+type RowBands<'w, 's> = Query<
+    'w,
+    's,
+    (&'static mut Node, &'static mut BackgroundGradient),
+    (
+        With<RowBand>,
+        Without<MenuList>,
+        Without<MenuListSlot>,
+        Without<MenuCellCursor>,
+        Without<RowPart>,
+        Without<slot_pill::SlotPillIcon>,
+        Without<slot_pill::LeadingDot>,
+    ),
+>;
+
+/// Whether the band of row `slot` shows: a plain row under a bar cursor. Pill and header rows
+/// light their label cell instead.
+fn band_lit(list: &MenuList, mark: CursorRow, slot: usize, row: Option<&MenuListRow>) -> bool {
+    list.cursor == Some(slot)
+        && mark == CursorRow::Bar
+        && row.is_some_and(|row| !(row.header || row.draws_pill()))
+}
+
+/// Fits a row's band to the row's room and lights it under the cursor.
+fn place_band(
+    node: &mut Mut<Node>,
+    fill: &mut Mut<BackgroundGradient>,
+    (left, right): (Val, Val),
+    lit: bool,
+) {
+    if node.left != left {
+        node.left = left;
+    }
+    if node.right != right {
+        node.right = right;
+    }
+    let want = focus_fill(lit);
+    if **fill != want {
+        **fill = want;
+    }
+}
+
 /// The list changes that redraw its rows.
 type ListRedrawn = Or<(
     Changed<MenuList>,
@@ -1209,6 +1296,37 @@ type ListRedrawn = Or<(
     Changed<RowText>,
     Changed<RowPitch>,
 )>;
+
+/// A column of rows, or a question's answers side by side under it.
+fn lay_out_list(node: &mut Mut<Node>, side_by_side: bool) {
+    let (direction, wrap, justify, gap) = if side_by_side {
+        (
+            FlexDirection::Row,
+            FlexWrap::Wrap,
+            JustifyContent::FlexEnd,
+            QUESTION_GAP.val(),
+        )
+    } else {
+        (
+            FlexDirection::Column,
+            FlexWrap::NoWrap,
+            JustifyContent::FlexStart,
+            Val::ZERO,
+        )
+    };
+    let have = (
+        node.flex_direction,
+        node.flex_wrap,
+        node.justify_content,
+        node.row_gap,
+    );
+    if have != (direction, wrap, justify, gap) {
+        node.flex_direction = direction;
+        node.flex_wrap = wrap;
+        node.justify_content = justify;
+        node.row_gap = gap;
+    }
+}
 
 #[allow(clippy::type_complexity)]
 fn draw_menu_lists(
@@ -1271,37 +1389,14 @@ fn draw_menu_lists(
             Without<slot_pill::SlotPillIcon>,
         ),
     >,
+    mut bands: RowBands,
 ) {
     for (list, mut list_node, list_children, answer_layout, mark, role, pitch) in &mut lists {
         let mark = mark.copied().unwrap_or_default();
-        let (direction, wrap, justify, gap) =
-            if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
-                (
-                    FlexDirection::Row,
-                    FlexWrap::Wrap,
-                    JustifyContent::FlexEnd,
-                    QUESTION_GAP.val(),
-                )
-            } else {
-                (
-                    FlexDirection::Column,
-                    FlexWrap::NoWrap,
-                    JustifyContent::FlexStart,
-                    Val::ZERO,
-                )
-            };
-        let have = (
-            list_node.flex_direction,
-            list_node.flex_wrap,
-            list_node.justify_content,
-            list_node.row_gap,
+        lay_out_list(
+            &mut list_node,
+            list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked),
         );
-        if have != (direction, wrap, justify, gap) {
-            list_node.flex_direction = direction;
-            list_node.flex_wrap = wrap;
-            list_node.justify_content = justify;
-            list_node.row_gap = gap;
-        }
         for &slot_entity in list_children {
             if let Ok((RowPart::Question, mut node, mut text, _)) = parts.get_mut(slot_entity) {
                 match list.question.as_deref() {
@@ -1355,7 +1450,13 @@ fn draw_menu_lists(
             } else {
                 MenuCellCursor::Hidden
             };
+            let banded = children.iter().any(|child| bands.contains(child));
             for &child in children {
+                if let Ok((mut band, mut band_fill)) = bands.get_mut(child) {
+                    let lit = band_lit(list, mark, slot, row);
+                    place_band(&mut band, &mut band_fill, (indent, end.val()), lit);
+                    continue;
+                }
                 // Slot pill icons sit in the label cell; a row's own icon is
                 // the note icon.
                 if let Ok((mut icon, mut icon_fill)) = icons.get_mut(child) {
@@ -1402,7 +1503,7 @@ fn draw_menu_lists(
                         )
                     } else {
                         (
-                            focus_fill(on_cursor && mark == CursorRow::Bar),
+                            focus_fill(!banded && on_cursor && mark == CursorRow::Bar),
                             FOCUS_BAR_RADIUS,
                         )
                     };
@@ -1891,6 +1992,7 @@ pub(super) mod probe {
                 draw_menu_lists,
                 draw_label_strokes,
                 draw_label_spans,
+                row_art::draw,
                 row_badge::draw,
             )
                 .chain()

@@ -12,6 +12,18 @@ pub enum ActorPresentationSet {
     Attachments,
 }
 
+/// The camera stages in `Update`. `Intent` settles what the player asks of the camera and
+/// precedes `Follow`, which places the chase and first-person views. `Solve` plays event routes
+/// and resolves collision, and precedes `FinalView`, where a view that replaces the pose writes
+/// it. No order joins `Follow` to `Solve`, or `Intent` to `Solve`.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CameraSet {
+    Intent,
+    Follow,
+    Solve,
+    FinalView,
+}
+
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MenuNavigationSet {
     Context,

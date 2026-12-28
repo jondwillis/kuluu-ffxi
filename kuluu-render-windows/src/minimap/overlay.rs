@@ -122,7 +122,7 @@ const ALL_CATEGORIES_MASK: u8 = (1 << MarkerCategory::ALL.len()) - 1;
 /// map-screen observation; `SelfMarker` is the floor. The 0x0F5
 /// tracked marker and the 0x0F4 wide-scan hits are separate nodes in
 /// `hud::map_screen` that this mask does not gate.
-/// .agents/skills/retail-observe/references/2026-09-09-compass-radar.md
+/// Unverified: the negative; open the reference's map next to a moving NPC and look for a dot.
 const VANILLA_CATEGORIES_MASK: u8 = MarkerCategory::SelfMarker.bit() | MarkerCategory::Party.bit();
 
 /// Session-persistent per-category visibility bitset; a cleared bit hides that

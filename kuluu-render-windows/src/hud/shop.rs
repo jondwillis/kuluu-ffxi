@@ -28,7 +28,6 @@ use bevy::ui::RelativeCursorPosition;
 use kuluu_snapshot::{GuildWare, SceneSnapshot, ShopItem, ShopSale};
 
 use crate::hud::bazaar_view::group_digits;
-use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -743,14 +742,10 @@ pub(crate) struct ShopScrollThumb;
 /// guild rank; [`RANK_COLUMN_PX`] adds to it on a shop that names one.
 const PLAIN_LIST_SHARE: f32 = 0.75;
 const PLAIN_LIST_WIDTH: style::Length = style::space::LIST_PANE_WIDTH.times(PLAIN_LIST_SHARE);
-const GIL_BOX_PX: f32 = 116.0;
 const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
-/// Width of the reference item detail frame beside the list: 360 points.
-const DETAIL_WIDTH_PX: f32 = 360.0;
 /// Right-aligned guild rank column at the list's right edge, drawn only while a
 /// row names a rank.
 const RANK_COLUMN_PX: f32 = 108.0;
-const FRAME_GAP_PX: f32 = 6.0;
 /// Detail body lines, matching the rows `item_detail::detail_rows` composes.
 const DETAIL_LINES: usize = 4;
 /// Slot of the Buy or Sell answer in the confirm list; Cancel follows it.
@@ -767,7 +762,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
-                row_gap: pt(FRAME_GAP_PX),
+                row_gap: list_view::UNDER_LIST_ROW_GAP.val(),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -776,19 +771,11 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
             GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|root| {
-            let (mut n, bg, bd) = menu_frame();
+            let (mut n, bg, bd) = list_view::scrolled_list_box_frame();
             n.width = PLAIN_LIST_WIDTH.val();
-            n.flex_direction = FlexDirection::Row;
-            n.column_gap = pt(4.0);
             root.spawn((n, bg, bd, ShopListBox, RelativeCursorPosition::default()))
                 .with_children(|p| {
-                    p.spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        flex_grow: 1.0,
-                        min_width: pt(0.0),
-                        ..default()
-                    })
-                    .with_children(|list| {
+                    list_view::spawn_scrolled_rows(p, ShopScrollTrack, ShopScrollThumb, |list| {
                         for i in 0..LIST_ROWS {
                             list_view::spawn_compact_item_row(
                                 list,
@@ -813,19 +800,18 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                             });
                         }
                     });
-                    list_view::spawn_scrollbar(p, ShopScrollTrack, ShopScrollThumb);
                 });
 
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: pt(FRAME_GAP_PX),
+                column_gap: list_view::UNDER_LIST_COLUMN_GAP.val(),
                 ..default()
             })
             .with_children(|under| {
                 super::gil_panel::spawn_current_gil_marked(
                     under,
-                    pt(GIL_BOX_PX),
+                    style::space::PANEL_WIDTH.val(),
                     GIL_BOX_MIN_HEIGHT_PX,
                     ShopGilBox,
                     (),
@@ -839,7 +825,6 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
 
                 let (mut n, bg, bd) = detail_card_frame();
                 n.display = Display::Flex;
-                n.width = pt(DETAIL_WIDTH_PX);
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = pt(DETAIL_ICON_GAP_PX);
                 under.spawn((n, bg, bd)).with_children(|d| {

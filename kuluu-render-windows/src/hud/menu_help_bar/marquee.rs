@@ -372,6 +372,21 @@ mod tests {
     }
 
     #[test]
+    fn a_mog_safe_title_stays_whole_beside_a_two_digit_count() {
+        use kuluu_render_ui::ui_font::list_text_width_px;
+        // "11/50" as the Layout list draws it.
+        const COUNTER_WIDTH: f32 = 32.0;
+        let inner = super::super::TITLE_BOX_W - 2.0 * (1.0 + super::super::TITLE_PAD_X);
+        let room = inner - super::super::TITLE_COUNTER_GAP - COUNTER_WIDTH;
+        let width = list_text_width_px("Mog Safe", style::text_size::HELP.pt());
+        assert!(
+            !Marquee::default()
+                .advance("Mog Safe", width, room, 8.0, 0.0, true)
+                .1
+        );
+    }
+
+    #[test]
     fn each_lane_scrolls_and_repeats_its_own_text() {
         let mut app = App::new();
         app.add_systems(Startup, |mut commands: Commands| {

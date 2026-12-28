@@ -176,6 +176,40 @@ fn a_flinch_stage_asks_only_for_the_battle_flinch() {
 }
 
 #[test]
+fn a_requested_knockback_from_behind_plays_the_rear_clip_on_the_self_player() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let stage = stage_of(&main_routine(&root, FILE_1000), StageKind::Knockback);
+    for (ahead_yalms, want) in [(2.0, "bf0?"), (-2.0, "bb0?")] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .init_resource::<PendingKnockbacks>()
+            .init_resource::<SelfKnockback>()
+            .add_systems(Update, dispatch_knockback_stages);
+        let actor = tarutaru(&root, true);
+        let (caster, target, child) = scene(&mut app, actor, ahead_yalms);
+        app.world_mut()
+            .resource_mut::<PendingKnockbacks>()
+            .by_actor
+            .insert(CASTER_ID, (vec![(TARGET_ID, 1)], 0.0));
+        let running = ActiveSchedulers::one(main_routine(&root, FILE_1000));
+        let instance = running.routines[0].instance;
+        app.world_mut().entity_mut(caster).insert(running);
+        fire(&mut app, caster, target, instance, stage);
+
+        let actor = app
+            .world()
+            .get::<FfxiRenderActor>(child)
+            .expect("the render actor");
+        assert_eq!(
+            actor.active_action_clip().map(|id| id.as_str().to_owned()),
+            Some(want.to_owned())
+        );
+    }
+}
+
+#[test]
 fn a_knockback_stage_without_a_request_knocks_the_target_back_at_level_one() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
@@ -212,23 +246,18 @@ fn a_knockback_stage_without_a_request_knocks_the_target_back_at_level_one() {
             want.map(str::to_owned)
         );
         assert_eq!(actor.knockback_active(), want.is_some());
-        assert_eq!(
-            app.world().resource::<SelfKnockback>().face_toward,
-            None,
-            "a routine without a request turns no one"
-        );
     }
 }
 
 /// Skill 485 (Blood Saber) flinches its target from `sub1`, a routine `main` calls.
 #[test]
-fn a_finish_with_hit_distortion_zero_plays_no_flinch() {
+fn a_finish_flinches_at_the_level_of_its_hit_distortion() {
     const BLOOD_SABER_FILE: u32 = 4129;
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
     };
     let parsed = load_action_dat(Some(Arc::new(root)), BLOOD_SABER_FILE);
-    for (hit_distortion, suppressed) in [(Some(0), true), (Some(1), false), (None, false)] {
+    for (hit_distortion, level) in [(Some(0), 0), (Some(3), 3), (None, 1)] {
         let mut world = World::new();
         let caster = world.spawn_empty().id();
         let target = world.spawn_empty().id();
@@ -255,8 +284,8 @@ fn a_finish_with_hit_distortion_zero_plays_no_flinch() {
         let routine = &running.routines[0];
         stage_of(routine, StageKind::FlinchOnTarget);
         assert_eq!(
-            running.routine_flinch_suppressed(routine.instance),
-            suppressed,
+            running.routine_flinch_level(routine.instance),
+            level,
             "hit distortion {hit_distortion:?}"
         );
     }

@@ -1056,6 +1056,33 @@
    "bead": "kuluu-next-kva4.20",
    "evidence": "artifacts/implement-d433-w263/kv2_kuluu.png",
    "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "input",
+   "scenario": "Full layout: PageUp, PageDown, Numpad 9 and Numpad 3 zoom, period and comma do nothing, bounds 242 and 900",
+   "status": "matched",
+   "reason": "Same keys, direction and bounds; 1 s holds move 384 and 360 to 390.",
+   "bead": "kuluu-next-n2df.11",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/zoom-full.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Full layout: numpad 8/2/4/6 with the Commands menu open move the character, arrows move the cursor",
+   "status": "matched",
+   "reason": "Both move the character and keep the cursor; arrows move one row and not the character.",
+   "bead": "kuluu-next-n2df.6",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/cursor-main.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Full layout: numpad 8/2/4/6 and arrows with the Items list open",
+   "status": "matched",
+   "reason": "Numpad moves the character; Up and Down move one row; Right and Left page by 10, in both.",
+   "bead": "kuluu-next-n2df.6",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/cursor-items.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }

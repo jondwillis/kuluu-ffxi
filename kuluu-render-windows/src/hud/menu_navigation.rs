@@ -72,8 +72,8 @@ pub struct MenuPresentation {
     pub surface: MenuSurface,
     /// Keep the retained Commands root visible while this page owns input and help.
     pub retain_root_backdrop: bool,
-    /// Keep the route's root list visible, with its cursor on the row that was
-    /// opened, instead of the Commands root.
+    /// Keep the root list of [`MenuRoute::list_route`] visible, with its cursor
+    /// on the row that was opened, instead of the Commands root.
     pub retain_route_root: bool,
     /// Numerator and denominator for the shared header.
     pub counter: Option<(usize, usize)>,
@@ -434,10 +434,13 @@ fn project_provider_menu(
     };
     let parent = projection
         .as_ref()
-        .filter(|projection| {
-            projection.presentation.retain_route_root && projection.key.page != MenuPageId::ROOT
+        .filter(|projection| projection.presentation.retain_route_root)
+        .and_then(|projection| {
+            let list = projection.key.route.list_route();
+            providers
+                .projection(list, MenuPageId::ROOT)
+                .filter(|list| list.key != projection.key)
         })
-        .and_then(|projection| providers.projection(projection.key.route, MenuPageId::ROOT))
         .cloned();
     if dynamic.provider_parent != parent {
         dynamic.provider_parent = parent;

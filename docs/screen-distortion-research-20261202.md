@@ -114,7 +114,7 @@ Spell effect file = 0xAF0 + spell animation; ability file = 0x113C + animation (
 - The batched 0x22 variant (generator flag 0x20000000) has no explicit handling in Kuluu. Not checked whether any shipped generator selects it.
 - Draw order: Kuluu draws all fans after Bevy post-processing (`ProcessedFramePass::Distortion`, `kuluu-render/src/processed_frame_order.rs:22-43`). Every effect drawn earlier in the frame is displaced. The reference displaces only what precedes the element (F6).
 - Haze offset scale: Kuluu multiplies the offset by the footprint half-extent along camera right and up (`distortion_pass.rs:282-294`, `:338-340`). The reference adds it to the element matrix translation (F3 step 6), which a row-vector S·R·T matrix does not scale. Static inference: for Slow (scale 0.3, offset 0.08), the reference shift is about 3.3 times the Kuluu shift. The fan axes may also differ (element axes or camera axes). Needs a paired trial.
-- The file's retail citation `.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md` is not in the repository (w4a). This document gives canonical reference evidence for the 0x22 mechanism.
+- This document gives canonical reference evidence for the 0x22 mechanism.
 
 ## Trial recipe (proposal; xi-trial, leased characters only)
 

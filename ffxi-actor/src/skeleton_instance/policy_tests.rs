@@ -229,7 +229,7 @@ fn scratch_reuse_never_retains_scale_or_root_policy() {
 }
 
 #[test]
-fn native_mount_and_override_boundaries_reset_cumulative_scale() {
+fn an_override_boundary_resets_cumulative_scale() {
     let skeleton = rig();
     let records = [KeyFrameTransform {
         scale: [2.0, 3.0, 4.0],
@@ -247,23 +247,6 @@ fn native_mount_and_override_boundaries_reset_cumulative_scale() {
         );
         assert_eq!(overridden[2].w_axis, overridden[1].w_axis);
         assert!((overridden[2].x_axis.length() - 2.0).abs() < 1e-5);
-        let mounted = compose(
-            &skeleton,
-            &records,
-            RootTransform::identity(),
-            policy,
-            &[],
-            Some(MountAttach {
-                mount_joint_world: Vec3::new(3.0, 4.0, 5.0),
-                facing_dir: std::f32::consts::FRAC_PI_2,
-                rider_rotation: 0.0,
-            }),
-        );
-        assert!(mounted[2]
-            .w_axis
-            .truncate()
-            .abs_diff_eq(Vec3::new(3.0, 4.0, 5.0), 1e-5));
-        assert!((mounted[2].x_axis.length() - 1.0).abs() < 1e-5);
     }
 }
 

@@ -312,10 +312,10 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.9",
-   "evidence": "docs/title-config-music-reference-observations-20261224.md (2026-12-26 aspect section); docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json; artifacts/implement-084c-w709/title/audio.log",
+   "evidence": "artifacts/implement-084c-w770/title/t47.png, g14.png (Kuluu 176b6a6db); artifacts/implement-3417-w17/lobby/r11-gamepad_ref.png; docs/title-config-music-reference-observations-20261224.md",
    "reason_class": "needs-fix",
-   "reason": "Window is 0.95 of the reference height, measured with the aspect row still present; the four entries are pills and the chosen destination is underlined. Kuluu intentionally omits the reference's Background Aspect Ratio row (kuluu-next-vxne.91; scored in the config family). Differ: Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5).",
-   "identity": "084c-w474-f037a74a7"
+   "reason": "Gamepad opens the assignment window with the reference names and order, a change persists to gamepad.json, and Display opens the graphics screen; both return to their row (w770). Window is 0.95 of the reference height. Kuluu intentionally omits Background Aspect Ratio (kuluu-next-vxne.91). Title music and volume landed under kuluu-next-f6s0.32.1.5 (artifacts/implement-084c-w709/title/audio.log); score the whole row again once kuluu-next-f6s0.32.1.9 is on main.",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -371,11 +371,11 @@
    "family": "lobby",
    "scenario": "Create Character: per-stage model pose and camera",
    "status": "different",
-   "bead": "kuluu-next-7m8.27.1",
-   "evidence": "docs/stage35-kuluu-checks-implement-084c-w742-20261226.json; artifacts/implement-084c-w742/s35/",
+   "bead": "kuluu-next-7m8.27.1.9",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-race-stage-humem.jpg 14-race03-closeup.jpg against artifacts/implement-084c-w221/ref/race-03.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu bbd6f612c plays the race movie with the posed actor: Hume M camera, pose, parts and field match the stored race-00/03/05 frames, and all 8 races render. The actor is lit much brighter than the reference (pale skin, grey tunic for navy), and the movie has no music or cues.",
-   "identity": "084c-w742-bbd6f612c"
+   "reason": "Kuluu 30935b64b: Hume M race-stage colours are within 8 levels of race-03 and Escape to the title menu stops the movie. Environment and highlight passes are not drawn; only Hume M colours are compared.",
+   "identity": "084c-w822-30935b64b"
   },
   {
    "family": "lobby",
@@ -1269,12 +1269,11 @@
   {
    "family": "lobby",
    "scenario": "Sign-in progress box: 'Setting up connection.' 14/21, 'Acquiring player data.' 16/21, server data 18/21, on the lobby replies",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now shows the three lines and fills at its own steps (0x26 reply, data list, view roster), uncompiled. Not compared live. Kuluu sends no 0x1F on a new connection, so line 2 spans the data-list wait and line 3 only the roster wait; the reference's brief 20/21 and full fills are not drawn.",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b with 4 s replies on a local server: all three lines, fills 170.5, 195 and 219.5 of 256 px. A separate intermittent 0x1F refusal (FFXI-3332) was seen on the shared server; see the record.",
    "bead": "kuluu-next-7m8.27.29",
-   "evidence": "docs/lobby-progress-bar-fill-20261226.json",
-   "identity": "november"
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/line1-setting-up.jpg line2-player-data.jpg line3-server-data.jpg against docs/lobby-progress-bar-fill-20261226.json",
+   "identity": "084c-w822-30935b64b"
   },
   {
    "family": "lobby",
@@ -1285,6 +1284,25 @@
    "bead": "kuluu-next-q1jfv",
    "evidence": "artifacts/implement-084c-w336/registered_ref.png, artifacts/implement-084c-w822/14-registered-notice.jpg",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: Escape from the race stage to the title menu stops the race movie and its song",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b: Escape draws the title backdrop and the log moves from bgm 133 to the title schedule's song; the reference leaves the race menu for the title menu (census frame 33-back-out).",
+   "bead": "kuluu-next-tjnb8",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-exit-a.jpg 14-exit-b.jpg 14-bgm-log.txt",
+   "identity": "084c-w822-30935b64b"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: the nation scene stays behind the 'Player data registered.' notice",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a title beach scene behind the notice; the reference keeps the chosen nation's city and crest.",
+   "bead": "kuluu-next-q1jfv",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-registered-notice.jpg against artifacts/implement-084c-w336/registered_ref.png",
+   "identity": "084c-w822-30935b64b"
   }
  ]
 }

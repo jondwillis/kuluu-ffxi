@@ -65,7 +65,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(crate::hud::emote_list::EmoteListUiPlugin::new(s))
             .add(crate::hud::equip_set::EquipSetViewPlugin::new(s))
             .add(item_grid::StackCountArtPlugin)
-            .add(status_panel::StatusPresentationPlugin::new(s))
+            .add(status_panel::StatusUiPlugin::new(s))
             .add(currencies::CurrencyPresentationPlugin::new(s))
             .add(crate::hud::friend_list::FriendListPresentationPlugin::new(
                 s,
@@ -185,7 +185,7 @@ mod tests {
         without::<item_screen::ItemsWindowPlugin>("spawn_item_screen");
         without::<check_view::CheckViewPresentationPlugin>("spawn_check_view");
         without::<bazaar_view::BazaarViewPresentationPlugin>("spawn_bazaar_view");
-        without::<status_panel::StatusPresentationPlugin>("spawn_status_page_panel");
+        without::<status_panel::StatusUiPlugin>("spawn_status_page_panel");
         without::<currencies::CurrencyPresentationPlugin>("spawn_currency_panel");
         without::<crate::hud::friend_list::FriendListPresentationPlugin>("spawn_friend_panels");
         without::<crate::hud::blacklist::BlacklistPresentationPlugin>("spawn_blacklist_panels");
@@ -202,6 +202,40 @@ mod tests {
         without::<crate::hud::map_screen::MapScreenPresentationPlugin>("spawn_map_screen");
         without::<network_status::NetworkStatusPlugin>("spawn_network_status");
         without::<player_search::PlayerSearchPresentationPlugin>("spawn_results_window");
+    }
+
+    /// The Status page selection, its cleanup and its panel come only from
+    /// their plugin; the party frames that show HP and MP stay without it.
+    #[test]
+    fn the_status_pages_come_only_from_their_plugin() {
+        use status_panel::{StatusPageOpen, StatusUiPlugin};
+        fn status_systems(app: &mut App) -> [usize; 3] {
+            [
+                systems_named(app, Startup, "spawn_status_page_panel"),
+                systems_named(app, Update, "close_status_page_outside_status"),
+                systems_named(app, Update, "update_status_page_panel"),
+            ]
+        }
+
+        let mut app = hud_app();
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<StatusUiPlugin>(),
+        );
+        assert_eq!(status_systems(&mut app), [0; 3]);
+        assert!(!app.world().contains_resource::<StatusPageOpen>());
+        assert_eq!(systems_named(&mut app, Startup, "spawn_party_frames"), 1);
+        assert_eq!(
+            systems_named(&mut app, Update, "update_party_frame_system"),
+            1
+        );
+
+        let mut app = hud_app();
+        assert!(!app.world().contains_resource::<StatusPageOpen>());
+        app.add_plugins(HudPresentationPlugins::new(Startup));
+        assert_eq!(status_systems(&mut app), [1; 3]);
+        assert!(app.world().contains_resource::<StatusPageOpen>());
     }
 
     /// Omitting the Map window keeps the map state systems that input and

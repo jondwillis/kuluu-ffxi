@@ -669,6 +669,8 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
             anchor_joint: None,
             plate_reference: None,
             model_scale: 1.0,
+            seat_shift: Vec3::ZERO,
+            name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
         },
     ));
     // The release frame also places the new popup.
@@ -960,6 +962,8 @@ fn add_view(app: &mut App) {
             anchor_joint: None,
             plate_reference: None,
             model_scale: 1.0,
+            seat_shift: Vec3::ZERO,
+            name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
         },
     ));
 }

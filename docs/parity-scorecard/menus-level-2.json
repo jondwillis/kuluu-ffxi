@@ -997,6 +997,42 @@
    "bead": "kuluu-next-zdd.150",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Right on Disengage in the engaged Commands list shows Call for Help",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference swaps the row for Call for Help, and Enter sends the request. With /blockhelp on, Right leaves Disengage. Kuluu does nothing on Right (by code, not framed).",
+   "bead": "kuluu-next-1yjl.132",
+   "evidence": "artifacts/implement-084c-w762/unblock_menu/pair_ref.png, artifacts/implement-084c-w762/on_menu1/pair_ref.png, artifacts/implement-084c-w762/blockhelp-c2s-tap.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Enter on another player: seven-row quick Commands menu",
+   "status": "matched",
+   "reason": "Same seven rows and help.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/pl_kul.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "NPC targeted: numpad minus Commands rows, and Enter in and out of range",
+   "status": "matched",
+   "reason": "Same twelve rows; out of range both print Target out of range; in range both talk with no menu.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/npc_kul.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands > Magic category submenu rows: choice bar capsules",
+   "status": "matched",
+   "bead": "kuluu-next-wt9zl",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.2, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{action-magic_kuluu.png, action-chat_kuluu.png, action-abil_kuluu.png}; reference artifacts/survey-b64a-w11/magic/submenu_ref.png, artifacts/implement-ec11-w32/b1_selector_ref.png. Every Magic (7), Chat (8) and Abilities (5) row has a capsule; Linkshell2 fits its bar; Magic panes and pill x match the reference within 2 px; mounted Dismount box as 4.1. Seen, not part of this row: the Chat submenu pills start x148 against x137 and its pane is 132..304 against 131..381 (row data differs).",
+   "identity": "november"
   }
  ]
 }

@@ -1,6 +1,8 @@
 //! Drives an [`EventVm`] against a zone's dialog strings to produce renderable
 //! dialog frames — the bridge the session holds across player interactions.
 
+mod providers;
+
 use std::time::Duration;
 
 use ffxi_dat::dmsg::{DialogPrompt, SegmentWait, StringDat, TextPlacement};
@@ -610,12 +612,6 @@ impl DialogRunner {
     /// [`EventVm::set_event_work`].
     pub fn set_event_work(&mut self, work: &crate::EventWork) {
         self.vm.set_event_work(work);
-    }
-
-    /// Install the Casting Time pane readout; see
-    /// [`EventVm::set_casting_time_readout`].
-    pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {
-        self.vm.set_casting_time_readout(readout);
     }
 
     /// Install the install's DAT root the VM resolves motion DATs against to

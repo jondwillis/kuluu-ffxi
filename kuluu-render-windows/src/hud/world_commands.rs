@@ -2,7 +2,7 @@
 //! Shared navigation owns every row interaction.
 
 use super::catalogue_menu::{self, CataloguePageContext};
-use super::commands_context::{CommandsContext, CommandsTargetKind};
+use super::commands_context::{CommandsContext, CommandsTargetKind, ConflictPick};
 use super::menu_list::NoteIcon;
 use super::menu_navigation::*;
 use super::quick_commands::{PaneView, ProviderHit, RowView, PANES, PANE_ROWS};
@@ -166,9 +166,15 @@ pub enum WorldCommand {
     Dig,
     Dismount,
     Treasure,
+    /// Stands where Disengage was after Right on it.
+    CallForHelp,
+    /// The Conflict rows of the self list.
+    Quarry,
+    Scout,
+    Sprint,
 }
 impl WorldCommand {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 19] = [
         Self::Chat,
         Self::Magic,
         Self::Abilities,
@@ -184,6 +190,10 @@ impl WorldCommand {
         Self::Dig,
         Self::Dismount,
         Self::Treasure,
+        Self::CallForHelp,
+        Self::Quarry,
+        Self::Scout,
+        Self::Sprint,
     ];
     /// The list with no target.
     pub const UNTARGETED: [Self; 5] = [
@@ -216,6 +226,10 @@ impl WorldCommand {
             Self::Dig => "Dig",
             Self::Dismount => "Dismount",
             Self::Treasure => "Treasure",
+            Self::CallForHelp => "Call for Help",
+            Self::Quarry => "Quarry",
+            Self::Scout => "Scout",
+            Self::Sprint => "Sprint",
         }
     }
     /// The help line for the row in `context`. Open has none.
@@ -235,6 +249,7 @@ impl WorldCommand {
             Self::Attack => WorldCommandsHelp::Attack,
             Self::SwitchTarget => WorldCommandsHelp::SwitchTarget,
             Self::Disengage => WorldCommandsHelp::Disengage,
+            Self::CallForHelp => WorldCommandsHelp::CallForHelp,
             Self::Trade => WorldCommandsHelp::Trade,
             Self::Check if player => WorldCommandsHelp::CheckEquipment,
             Self::Check => WorldCommandsHelp::CheckStrength,
@@ -243,17 +258,21 @@ impl WorldCommand {
             Self::Dig => WorldCommandsHelp::Dig,
             Self::Dismount => WorldCommandsHelp::Dismount,
             Self::Treasure => WorldCommandsHelp::Treasure,
+            Self::Quarry => WorldCommandsHelp::Quarry,
+            Self::Scout => WorldCommandsHelp::Scout,
+            Self::Sprint => WorldCommandsHelp::Sprint,
         })
     }
     /// Right on the row opens a list beside Commands.
     pub fn opens_sideways(self) -> bool {
         matches!(self, Self::Chat | Self::Magic)
     }
-    /// The row carries the side arrow. A player's Disengage carries it in the
-    /// reference although Enter acts at once; what Right does there is
-    /// unobserved. A monipulator's Disengage has none.
+    /// The row carries the side arrow. Right on a player's Disengage opens no
+    /// list: it swaps the row for Call for Help unless `/blockhelp` is on. A
+    /// monipulator's Disengage has none.
     pub fn shows_side_arrow(self, monipulator: bool) -> bool {
-        self.opens_sideways() || (self == Self::Disengage && !monipulator)
+        self.opens_sideways()
+            || (!monipulator && matches!(self, Self::Disengage | Self::CallForHelp))
     }
 }
 
@@ -332,7 +351,12 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
         Kind::None => C::UNTARGETED.map(row).to_vec(),
         Kind::SelfPc => {
             let mut rows = C::UNTARGETED.map(row).to_vec();
-            rows.extend([row(C::Trade), row(C::Check)]);
+            match context.conflict {
+                Some(ConflictPick::Scout) => rows.extend([row(C::Quarry), row(C::Scout)]),
+                Some(ConflictPick::Sprint) => rows.extend([row(C::Quarry), row(C::Sprint)]),
+                None => rows.push(row(C::Trade)),
+            }
+            rows.push(row(C::Check));
             rows
         }
         Kind::Pc => {
@@ -378,6 +402,11 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
             .rposition(|row| matches!(row.command, C::Items | C::Trade));
         if let Some(at) = after {
             rows.insert(at + 1, row(C::Treasure));
+        }
+    }
+    if context.call_for_help {
+        for swapped in rows.iter_mut().filter(|row| row.command == C::Disengage) {
+            swapped.command = C::CallForHelp;
         }
     }
     if context.can_fish {
@@ -480,7 +509,6 @@ fn pane(
                 note_icon: None,
                 enabled: row.enabled,
                 sideways: sideways.contains(&row.id),
-                pill: false,
                 selection: Some(ProviderHit {
                     selection: MenuRowSelection {
                         projection: projection.key,
@@ -536,11 +564,7 @@ pub(super) fn panes(
             .iter()
             .filter_map(|row| Some((row.command.id(), row.note?)))
             .collect();
-        let mut view = pane(projection, level.cursor, focused, &sideways, &notes);
-        for row in &mut view.rows {
-            row.pill = true;
-        }
-        Some(view)
+        Some(pane(projection, level.cursor, focused, &sideways, &notes))
     };
     match current.kind {
         kind if kind == ROOT => Some([Some(parent(true)?), None]),
@@ -633,6 +657,8 @@ mod tests {
             chocobo: false,
             dig_refused: false,
             monipulator: false,
+            call_for_help: false,
+            conflict: None,
             engaged_menu: None,
         }
     }
@@ -705,7 +731,7 @@ mod tests {
     #[test]
     fn rows_have_distinct_stable_ids() {
         let ids: Vec<_> = WorldCommand::ALL.iter().map(|row| row.id().0).collect();
-        assert_eq!(ids, (1..=15).collect::<Vec<_>>());
+        assert_eq!(ids, (1..=19).collect::<Vec<_>>());
         assert_eq!(
             WorldCommand::from_id(MenuRowId(1)),
             Some(WorldCommand::Chat)
@@ -715,7 +741,7 @@ mod tests {
             Some(WorldCommand::Items)
         );
         assert!(WorldCommand::from_id(MenuRowId(0)).is_none());
-        assert!(WorldCommand::from_id(MenuRowId(16)).is_none());
+        assert!(WorldCommand::from_id(MenuRowId(20)).is_none());
     }
 
     /// The lists docs/quick-commands-observations.json records.
@@ -739,6 +765,32 @@ mod tests {
                 C::Items,
                 C::Check
             ]
+        );
+    }
+
+    #[test]
+    fn call_for_help_takes_the_place_of_disengage() {
+        use WorldCommand as C;
+        let engaged = CommandsContext {
+            engaged: true,
+            ..context(CommandsTargetKind::Mob)
+        };
+        let swapped = CommandsContext {
+            call_for_help: true,
+            ..engaged
+        };
+        let expected: Vec<_> = commands_of(&engaged)
+            .into_iter()
+            .map(|command| match command {
+                C::Disengage => C::CallForHelp,
+                other => other,
+            })
+            .collect();
+        assert_eq!(commands_of(&swapped), expected);
+        assert!(expected.contains(&C::CallForHelp));
+        assert_eq!(
+            C::CallForHelp.help(&swapped),
+            Some(WorldCommandsHelp::CallForHelp)
         );
     }
 
@@ -985,7 +1037,8 @@ mod tests {
             [
                 WorldCommand::Chat,
                 WorldCommand::Magic,
-                WorldCommand::Disengage
+                WorldCommand::Disengage,
+                WorldCommand::CallForHelp
             ]
         );
         assert!(!WorldCommand::Disengage.shows_side_arrow(true));

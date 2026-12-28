@@ -2608,11 +2608,10 @@
   {
    "family": "combat",
    "scenario": "Death collapse on a spell kill: one collapse, held until the spell routine ends",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26, 3 of 3 runs: Kuluu collapses at the death status, returns to idle and collapses again; the reference collapses once, about 4 s later.",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b live 2026-12-27: 4 Stone kills and Stonega on two mobs, one ded0 each, 4.47 to 4.77 s after the spell finish 0x028 and 1.70 to 1.95 s after the Defeated line (reference 4.5 s and 1.5 to 2.0 s). Melee kill after a Cure collapses at the death status.",
    "bead": "kuluu-next-gyh8.4.1",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "evidence": "artifacts/implement-084c-w828/case2.1/, docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
    "identity": "november"
   },
   {
@@ -2739,6 +2738,99 @@
    "reason": "survey-b64a-w68 2026-12-27: over a near-black ceiling the reference echo is (38,50,145) over (22,22,24); Kuluu fec83f0f7 draws (52,105,209) over (14,14,18). Green and blue differ by more than 30.",
    "bead": "kuluu-next-2j8rv",
    "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage popup behind a tree trunk is covered by it, West Ronfaure",
+   "status": "matched",
+   "reason": "Same observer pose in both clients, mob held behind the trunk and hit: neither draws the number over the trunk. Both draw numbers for the same mob in the open. Kuluu 0e76686ff.",
+   "bead": "kuluu-next-ptu4.22",
+   "evidence": "artifacts/implement-084c-w762/popr_sheet.png, artifacts/implement-084c-w762/popc_sheet.png, artifacts/implement-084c-w762/khid_sheet.png, artifacts/implement-084c-w762/kctl_sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 30935b64b live 2026-12-27: idle PC from behind plays dbi6 on 87 to 207 point hits and none on 0 and 1 point hits, as the reference rule. Not tried in this build: the monster side, a PC hit from the front, casting and swinging.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "artifacts/implement-084c-w828/case2.3/, artifacts/implement-084c-w775/rear_ref2.json, docs/knockback-self-heading-paired-observations-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Knockback and stand-up motion clips when knocked back from front and from behind",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b live 2026-12-27: front bf00/bf10 (upper bf01/bf11), behind bb00/bb10 (bb01/bb11), heading unchanged in both (0 and 128). Same clip families and heading rule as the stored reference.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "artifacts/implement-084c-w828/case2.3/front1-motion.json, artifacts/implement-084c-w828/case2.3/rear1-motion.json, docs/knockback-self-heading-paired-observations-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee hit spark position on the victim when attacking from the side and from behind",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, Kuluu 176b6a6db: mob hits on the player from the side and the rear quarter draw the spark and smoke on the upper torso in both clients. Player hits on a mob from the side were not tried.",
+   "bead": "kuluu-next-dwfc.7.2",
+   "evidence": "artifacts/implement-084c-w775/cmp_side.jpg, artifacts/implement-084c-w775/hit.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Knockback shove of another actor as seen by the player: distance and time",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: reference sees the Kuluu shove 1.395 y in 0.96 s; Kuluu sees the reference shove 1.406 y in 0.93 s.",
+   "bead": "kuluu-next-dwfc.7.10",
+   "evidence": "artifacts/implement-084c-w775/kb_front.json, artifacts/implement-084c-w775/kb_front_k.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack wind-up and shot timing for throwing, bow and gun within 0.3 s",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, Kuluu 176b6a6db. Aim to shot, reference/Kuluu s: bow 3.29/3.22; gun 5.75/5.44 and 5.34/5.30; chakram 2.87/2.74 and 3.01/3.08. The gun aim hold loop speed differs and has its own Bead.",
+   "bead": "kuluu-next-f6s0.22.13",
+   "evidence": "artifacts/implement-084c-w775/bow2_ref.json, artifacts/implement-084c-w775/bow2_kul.json, artifacts/implement-084c-w775/gun2_ref.json, artifacts/implement-084c-w775/gun2_kul.json, artifacts/implement-084c-w775/chak_ref.json, artifacts/implement-084c-w775/chak_kul.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Repeat interval of 'Unable to see' and 'out of range' log lines over a 25 s engage",
+   "status": "matched",
+   "reason": "Paired 36 s engage facing away, 2026-12-26: 9 'Unable to see' lines each, intervals 3.66 to 4.18 s (reference) and 3.70 to 4.14 s (Kuluu). Out of range matched under kuluu-next-f6s0.22.7.",
+   "bead": "kuluu-next-f6s0.22.15",
+   "evidence": "artifacts/implement-084c-w775/interval.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Waist slot (animation slot 2) on a skirted body in engaged idle and one swing: motion trace and rendered waist",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, Elvaan F in Black Cotehardie: both play idl2, ina2, btl2, at02, at12 and at22 on slot 2.",
+   "bead": "kuluu-next-ou4k",
+   "evidence": "artifacts/implement-084c-w775/front_ref.json, artifacts/implement-084c-w775/front_kul.json, artifacts/implement-084c-w775/fight.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch strength on a player by hit size: how far a light, medium and heavy hit moves the body",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 2026-12-27: influence 0.25, 0.5 and 1 at reaction levels 1, 2 and 3; joint 5 turns 7.8, 17.6 and 33.5 degrees. Kuluu 176b6a6db to stage 39 played every level at 1. Fixed in ebe45617a, not compiled; no Kuluu check yet.",
+   "bead": "kuluu-next-2sv12",
+   "evidence": "artifacts/implement-084c-w790/flinch_480.json, artifacts/implement-084c-w790/flinch_900.json, artifacts/implement-084c-w775/cmp_body.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Playback rate of event, death and swing clips whose stage duration differs from the clip length",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: ae20 1.25, ae30 1.8095, blu0 1.0526, dd00 1.3043, at00 0.8182. Kuluu source played these at rate 1. Fixed in ff8e75424, not compiled; no Kuluu check yet.",
+   "bead": "kuluu-next-iu3jg",
+   "evidence": "artifacts/implement-084c-w182/event30/r104.json, artifacts/implement-084c-w182/event30/r124.json, artifacts/implement-e757-r79/riz1600_motion.json",
    "identity": "november"
   }
  ]

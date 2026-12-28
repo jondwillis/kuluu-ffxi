@@ -216,6 +216,9 @@ pub struct ChatPanelDecay {
     pub seen_toasts: u64,
     /// Rows the idle hide keeps, newest first.
     pub shown_rows: usize,
+    /// Newest rows the idle hide never removes: the message an event waits on and every row
+    /// after it. 0 while no message is waited on.
+    pub protected_rows: usize,
     /// Leading text lines of the oldest shown row already hidden.
     pub hidden_lines: usize,
     /// When the next text line is hidden.
@@ -315,7 +318,9 @@ impl ChatPanelDecay {
     /// is the text line count of the row `slot` places from the newest.
     pub fn tick(&mut self, cap: usize, now: f32, dt: f32, lines_of: impl Fn(usize) -> usize) {
         if self.window.reactive {
-            let floor = usize::from(self.window.min_lines).min(cap);
+            let floor = usize::from(self.window.min_lines)
+                .max(self.protected_rows)
+                .min(cap);
             if self.shown_rows > cap || self.shown_rows < floor {
                 self.hidden_lines = 0;
             }
@@ -328,6 +333,11 @@ impl ChatPanelDecay {
                     self.hidden_lines = 0;
                 }
                 self.next_drop_secs += self.window.secs_per_row();
+            }
+            // A removal that comes due against a waited message is not saved up, so the
+            // rows still leave one interval apart after the confirm.
+            if self.protected_rows > 0 && now >= self.next_drop_secs {
+                self.next_drop_secs = now + self.window.secs_per_row();
             }
         } else {
             self.shown_rows = cap;
@@ -1085,9 +1095,14 @@ fn log_window_focus(mode: &InputMode, kind: ChatKind, full: ChatKind) -> (bool, 
     (expanded, chat.is_some() && kind != ChatKind::Debug)
 }
 
-/// Whether an event frame holds the log's rows, as the reference does while
-/// a message or selection is open.
+/// Whether an event frame holds the log's rows: only a frame that waits for a
+/// selection or for text does.
 ///
+/// A message that waits for its confirm does not: the reference removed one
+/// older line about every 5 s under it and kept the waited message itself
+/// ([`ChatPanelDecay::protected_rows`]), while a selection open for 45 s
+/// removed none
+/// (docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json).
 /// The Layout levels of the Mog House menu do not hold the log: the
 /// reference showed one row on entering Layout and none a little later
 /// (Layout frames s04a and s12a on Bead kuluu-next-f6s0.24.3). An event with
@@ -1097,8 +1112,12 @@ fn log_window_focus(mode: &InputMode, kind: ChatKind, full: ChatKind) -> (bool, 
 /// (docs/ferry-arrival-log-idle-hide-observations-20261221.json).
 fn event_frame_holds_log(snapshot: &SceneSnapshot) -> bool {
     snapshot.dialog.as_ref().is_some_and(|dialog| {
-        let framed = !super::dialog::undecoded_frame(dialog) || !dialog.choices.is_empty();
-        framed
+        let selects = !dialog.choices.is_empty()
+            || dialog.text_entry
+            || dialog.grid.is_some()
+            || dialog.concierge_list
+            || dialog.area_picker.is_some();
+        selects
             && !dialog
                 .mog_house_menu_level()
                 .is_some_and(|level| level.is_layout_view())
@@ -1324,12 +1343,12 @@ pub fn update_chat_panel(
         if interacted {
             decay.hold(cap, now);
         } else if event_open && shows_say {
-            // The reference keeps the log's rows while an event frame is open
-            // and starts the idle hide when it closes. A Home Point message
-            // and its selection kept two rows for 8 s, then one row dropped
-            // 5 s after the close and the other 5 s later.
+            // The reference keeps the log's rows while a selection is open. A
+            // Home Point message and its selection kept two rows for 8 s, then
+            // one row dropped 5 s after the close and the other 5 s later.
             decay.keep(now);
         }
+        decay.protected_rows = waited_rows(&mut all, &state, held, accepts);
         let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
         decay.tick(cap, now, dt, lines_of);
         let uncovered: usize = (0..rows_that_fit(&row_px, compact_limit - speaker_rows_px).max(1))
@@ -1554,6 +1573,25 @@ fn drawn_extent(row_px: &[f32], drawn_lines: f32) -> (f32, usize) {
         slots += 1;
     }
     (height, slots)
+}
+
+/// The rows from the newest back to the waited message's, among those the panel lists; 0 when
+/// no message is waited on or the panel does not list it. `all` is filled only when one is.
+fn waited_rows<'a>(
+    all: &mut Option<Vec<&'a ChatLine>>,
+    state: &'a SceneState,
+    held: Option<&HeldChatLine>,
+    accepts: impl Fn(&ChatLine) -> bool,
+) -> usize {
+    held.and_then(|held| {
+        all.get_or_insert_with(|| rendered_chat(state))
+            .iter()
+            .rev()
+            .copied()
+            .filter(|line| accepts(line))
+            .position(|line| held.matches(line))
+    })
+    .map_or(0, |newer| newer + 1)
 }
 
 fn new_panel_lines(
@@ -4533,6 +4571,37 @@ mod tests {
             measured_chat_bounds(&mut app).0 < initial.0,
             "the idle hide starts when the event closes"
         );
+    }
+
+    #[test]
+    fn a_waited_message_keeps_its_row_while_older_rows_hide() {
+        let mut decay = ChatPanelDecay::default();
+        decay.window.reactive = true;
+        decay.lines_arrived(4, false, 8, 0.0);
+        decay.protected_rows = 2;
+        run(&mut decay, 8, 0.0, 60.0);
+        assert_eq!(decay.shown_rows, 2);
+
+        // The confirm: the two rows leave one interval apart, not at once.
+        decay.protected_rows = 0;
+        run(&mut decay, 8, 60.0, 65.5);
+        assert_eq!(decay.shown_rows, 1);
+    }
+
+    #[test]
+    fn a_message_prompt_does_not_hold_older_rows() {
+        let mut app = chat_layout_app();
+        let initial = settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                prompt: Some("Hello.".into()),
+                ..Default::default()
+            });
+        for _ in 0..700 {
+            app.update();
+        }
+        assert!(measured_chat_bounds(&mut app).0 < initial.0);
     }
 
     #[test]

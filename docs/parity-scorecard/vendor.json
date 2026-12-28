@@ -794,10 +794,9 @@
    "family": "vendor",
    "scenario": "Shop Buy/Sell picker and Buy answers draw pills",
    "status": "matched",
-   "reason": "Buy/Sell picker and Buy/Cancel answers are pills.",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/shop_kuluu.png; artifacts/implement-d433-w249/shopa_kuluu.png",
-   "identity": "d433-w249-1507a25b5"
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/shop-picker_kuluu.png, shop-count_kuluu.png vs ref-boytz_ref.png, ref-shopans_ref.png",
+   "identity": "november"
   },
   {
    "family": "vendor",
@@ -893,6 +892,14 @@
    "reason": "Kuluu draws 'pt.' of rows 3 and 4 past the window's right border.",
    "bead": "kuluu-next-f6s0.28.17.4",
    "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case Q1; artifacts/survey-b64a-w83/erudite-pungent-ii-zoom.png, erudite-e10.png",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "NPC shop Buy list and item card placement",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.175",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.3, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{shop-buy_kuluu.png, shop-qty_kuluu.png, shop-sell_kuluu.png}; reference artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png. Boytz Buy list x16..290 y48..235, card x130..495 y240..311, within 2 px of the reference; quantity box sits over the gil box; Sell list opens with its scroll bar. A guild shop with a rank column was not checked.",
    "identity": "november"
   }
  ]

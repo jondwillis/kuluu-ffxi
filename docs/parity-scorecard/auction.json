@@ -568,19 +568,17 @@
    "family": "auction",
    "scenario": "Auction item detail card: size, text and icon layout",
    "status": "matched",
-   "reason": "Card x16..382 at the list width, text column x67, line pitch 16 px: equal to artifacts/implement-d433-w221/c4_left.png.",
    "bead": "kuluu-next-zqlo.31.164",
-   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/ah-body_kuluu.png",
-   "identity": "d433-w249-1507a25b5"
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/ah-item3_kuluu.png, ah-sell-cesti_kuluu.png vs artifacts/implement-084c-w575/h13_ref.png",
+   "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Auction Bid item list: row pitch and panel size",
    "status": "matched",
-   "reason": "Row pitch 18 px and panel x16..382 from y48: equal to c4_left.png. The missing scrollbar is a separate row.",
    "bead": "kuluu-next-zqlo.31.165",
-   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/ah-body_kuluu.png",
-   "identity": "d433-w249-1507a25b5"
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/ah-list_kuluu.png vs artifacts/implement-084c-w575/h13_ref.png",
+   "identity": "november"
   },
   {
    "family": "auction",
@@ -679,6 +677,14 @@
    "bead": "kuluu-next-77fb8",
    "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/ah_c4left_kuluu.png",
    "identity": "d433-w260-88ad545a1"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction price history empty line: text size and face",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.174",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.4, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{ah-hist-empty_kuluu.png}; reference artifacts/implement-084c-w575/h4_ref.png. No applicable entries: cap 11 px (limit 10..12), width 167 px against 167 px. Seen, not part of this row: the line top is about y72 against y79 (7 px higher). The case with a sale was not run (stopped before the capture).",
+   "identity": "november"
   }
  ]
 }

@@ -67,7 +67,9 @@ PINS = {
         "list_head": 4,
         "node_next": 4,
         "node_active": 8,  # byte
+        "node_weight": 0x10,  # float: the share of this node in its slot chain
         "node_speed": 0x14,  # float
+        "node_influence": 0x1C,  # float: how far a slot 5 or 6 clip moves the body pose
         "node_frame": 0x24,  # float, starts at the start frame
         "node_rate": 0x28,  # float, 0 after the last loop
         "node_loops": 0x2C,  # int: loops left; 0 has no limit; -1 is finished
@@ -166,6 +168,7 @@ local function layers(sid, actor)
       rows[#rows + 1] = { slot = slot, depth = depth, node = node, clip = clip,
         active = m.read_uint8(node + @NODE_ACTIVE@), frame = f4(frame),
         rate = f4(m.read_float(node + @NODE_RATE@)), speed = f4(m.read_float(node + @NODE_SPEED@)),
+        weight = f4(m.read_float(node + @NODE_WEIGHT@)), influence = f4(m.read_float(node + @NODE_INFLUENCE@)),
         end_override = f4(m.read_float(node + @NODE_END@)), frames = frames,
         loops_left = left, loops_start = first.loops, first_frame = first.frame,
         first_sample = first.sample }
@@ -312,6 +315,8 @@ def install_code(pin, ids, max_samples=DEFAULT_MAX, joints=()):
         "@NODE_ACTIVE@": str(pin["node_active"]),
         "@NODE_RATE@": str(pin["node_rate"]),
         "@NODE_SPEED@": str(pin["node_speed"]),
+        "@NODE_WEIGHT@": str(pin["node_weight"]),
+        "@NODE_INFLUENCE@": str(pin["node_influence"]),
         "@NODE_END@": str(pin["node_end"]),
         "@NODE_NEXT@": str(pin["node_next"]),
         "@ENTITY_TABLE_OPERAND@": str(pin["entity_table_operand"]),
@@ -458,6 +463,9 @@ def normalize_reference(doc, offset):
                                                      int(row["first_sample"]) == 1),
                     "rate": float(row["rate"]), "speed": float(row["speed"]), "node": row["node"],
                 })
+            for l, row in zip(layers, as_list(actor.get("layers"))):
+                if "influence" in row:
+                    l.update(weight=float(row["weight"]), influence=float(row["influence"]))
             slots = [l["slot"] for l in layers]
             for l in layers:
                 l["blending"] = slots.count(l["slot"]) > 1

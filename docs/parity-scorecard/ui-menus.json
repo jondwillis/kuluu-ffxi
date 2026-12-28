@@ -1,0 +1,14 @@
+{
+ "rows": [
+  {
+   "family": "ui-menus",
+   "scenario": "Main menu Root help lines read from the menu help table (Map and the greyed rows included)",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu reads the menu help DAT with its old literals as fallback; no paired frame since the change.",
+   "bead": "kuluu-next-zdd.125",
+   "evidence": "DAT 55651 entries 321-332, 468-479, 700, 816 of game 30261102_0; no client run",
+   "identity": "november"
+  }
+ ]
+}

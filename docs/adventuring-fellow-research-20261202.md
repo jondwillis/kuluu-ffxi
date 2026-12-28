@@ -52,9 +52,9 @@ fellow menu. Events `b` and `c` are the other two Talk branches.
 | 243 Ru'Lude Gardens | 17772728, 17772729 | 10069 / 10071 / 10072 | ROM/21/52 | ROM/25/52 |
 | 50 Aht Urhgan Whitegate | 16982634 | 966 / 964 / 965 | ROM4/0/55 | ROM4/0/123 |
 
-Promyvion Rendezvous Points exist for the Emptiness quest: Dem
-16851305 (zone 18, event 53), Holla 16843081, Mea 16859510. No census
-gap covers them.
+Promyvion Rendezvous Points exist for the Emptiness quest: Holla
+16843081 (zone 16), Dem 16851305 (zone 18), Mea 16859510 (zone 20).
+See [Promyvion events](#promyvion-events).
 
 ### Text ids (zone 231, with the matching ids in other cities)
 
@@ -91,6 +91,88 @@ Other zone 231 texts (each range has one entry per personality, 12 total):
 None found. The flow uses only the generic event dialog and choice box.
 The DLL has no fellow-specific code path for these menus. Gaps 411
 and 412 need no new HUD.
+
+## Promyvion events
+
+Worker implement-084c-w793, 2026-12-27. Static reading of the event and
+dialog DATs; nothing ran. The walk used `scripts/event_dat_flag_scan.py`
+for block parsing and branch targets, with the Kuluu width table.
+Everything under "Predictions" is unobserved.
+
+| Zone | Event DAT | Dialog DAT | Rendezvous Point | "???" points | Actor that holds the scripts |
+|---|---|---|---|---|---|
+| 16 Holla | ROM3/0/82 | ROM3/2/26 | 16843081 | 16843082..16843086 | 16843087 |
+| 18 Dem | ROM3/0/84 | ROM3/2/28 | 16851305 | 16851306..16851310 | 16851311 |
+| 20 Mea | ROM3/0/86 | ROM3/2/30 | 16859510 | 16859511..16859515 | 16859516 |
+
+- The Rendezvous Point's own block lists event 53 with an empty body.
+  The "???" blocks list events 54..58, also empty. The bodies of 53..58
+  are all in the block of the last actor in the table. LSB names that
+  actor `blank` and gives it an equipped look.
+- The three zones have the same instructions and the same text ids.
+- `scripts/event_dat_flag_scan.py 16 18 20` found no set-then-clear and
+  no cross-event 0x94 pair in these zones.
+
+Work slots 2..9 hold p0..p7. p7 bits 0..3 = name, 4..6 = race, 10..13 =
+personality, as in the city events. These events also read p7 bit 7,
+bits 8..9 and bits 18..19 to choose the fellow's motions.
+
+### Event 53: the Rendezvous Point
+
+- Sets the fellow's look and position from the race, name and appearance
+  words (p1, p4, p5, p6, p7).
+- One greeting by personality, 7253..7264. Personalities 1, 2, 3, 4, 10,
+  11, 5, 6, 7, 8, 9, 12 take the ids in that order.
+- No choice box, no update, no end option.
+
+### Events 54..58: the five "???" points
+
+The five scripts differ only in the point number, which picks an effect.
+
+1. One remark: 7276 + 12 * r + i. r is a random 0..2. i is the
+   personality's place in the order above.
+2. One "shall we go" line by personality, 7312..7323.
+3. Choice 7324 "Head back?": "Yes, we're done." / "Not just yet."
+   (default row 1).
+   - "Not just yet" ends with end option 0.
+4. "Yes" sends a c2s update with option 0 and waits for the answer.
+5. Thanks by personality (7325..7336) and a warp offer (7349..7360).
+6. Choice 7361 "Return to the entrance?": "Yes." / "Not yet." (default
+   row 1). Both print a farewell by personality (7362..7373).
+   - "Yes" plays the point's effect and ends with end option 1.
+   - "Not yet" ends with end option 2.
+
+### The Emptiness quest entry (zone 231 event 779)
+
+- Top menu 13948 row "Let's talk about quests" sends update option 6.
+- When the answer has p3 = 1, the fellow offers the quest: 14002..14013
+  by personality, then an answer line 14014..14025. There is no choice
+  box. The event then returns to the top menu.
+- Otherwise p2 selects a line about a finished or current quest.
+- Event 780 holds the reward lines 14026..14037.
+- No event in zone 231 refers to text 13949, the quests submenu that the
+  table above lists.
+- The other four cities were not read for the offer.
+
+### Predictions
+
+- The server starts events 53..58 with the script-holding actor, or the
+  client takes the body from it. The named actor's own body would end at
+  once.
+- End option 1 makes the server warp the player to the zone entrance.
+
+### Proposed rows
+
+- content: Promyvion Rendezvous Point greeting by personality (event 53),
+  Holla, Dem and Mea
+- content: Promyvion "???" remark and "Head back?" menu with "Not just
+  yet" as default
+- content: Promyvion "???" "Head back?" Yes: update option 0, thanks and
+  warp offer
+- content: Promyvion "???" "Return to the entrance?": end option 1 warps,
+  end option 2 stays
+- content: Rendezvous Point Emptiness quest offer after "Let's talk about
+  quests" (update option 6, p3 = 1)
 
 ## Contracts
 
@@ -214,7 +296,6 @@ dialog on end. No fellow state persists in Kuluu between events.
 
 - Fellow menus in the other four cities (236, 238, 243, 50) as a
   separate parity row, including the Ru'Lude second actor.
-- Promyvion Rendezvous Points and the Emptiness quest (zones 16, 18, 20).
 - "Any other suggestions?" (13977) fashion loop. VM-trace did not reach it.
 - Battle submenus not in gap 411: combat signals and weapon skills.
 - Quests submenu (13949), chat topics, and the lost key item row.

@@ -1,0 +1,131 @@
+{
+ "sheet": 4,
+ "actor": "implement-084c-w785",
+ "date": "2026-12-27",
+ "kuluu_commit": "fec83f0f7",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "settings": "baseline, 1280x720, --timing; frame timing not scored",
+ "characters": [
+  "Surveythrn (Kuluu)",
+  "Surveythrr (reference)"
+ ],
+ "server": "shared xi-trial",
+ "startup": "no panic, no wgsl error",
+ "measurements": {
+  "auction_list": {
+   "row_pitch_px": [
+    18,
+    18
+   ],
+   "panel": "x16..382 y48..236 both",
+   "text_width_ratio": 0.98,
+   "cap_ratio": 0.92
+  },
+  "auction_item_card": {
+   "height_px": [
+    87,
+    87
+   ],
+   "dmg_line_width_px": [
+    247,
+    231
+   ],
+   "cap_ratio": 0.92,
+   "origin": "y237 both",
+   "sell": "same card, y609..696"
+  },
+  "linkshell_list": {
+   "row_pitch_px": [
+    18,
+    18
+   ],
+   "cap_ratio": [
+    1.05,
+    0.92
+   ],
+   "name_column_x": [
+    180,
+    179
+   ],
+   "row_origin_y": [
+    116,
+    119
+   ]
+  },
+  "cursor_band_rgb": {
+   "widescan": {
+    "kuluu": [
+     109,
+     54,
+     54
+    ],
+    "reference": [
+     95,
+     52,
+     51
+    ]
+   },
+   "search_area": {
+    "kuluu": [
+     110,
+     56,
+     56
+    ],
+    "reference": [
+     89,
+     41,
+     46
+    ]
+   },
+   "linkshell": {
+    "kuluu": [
+     108,
+     53,
+     53
+    ],
+    "reference": [
+     116,
+     63,
+     59
+    ]
+   }
+  },
+  "cursor_band_width": {
+   "search_area": "Kuluu x22..330, reference x32..374",
+   "linkshell": "Kuluu x36..173, reference x20..374"
+  },
+  "side_menu_width_px": {
+   "kuluu": 217,
+   "reference": 111
+  },
+  "dismount_box": {
+   "kuluu": "x133..420 y644..703",
+   "reference": "x133..381 y563..645"
+  },
+  "history_empty_line": {
+   "cap_px": [
+    9,
+    11
+   ],
+   "width_ratio": 0.93
+  }
+ },
+ "windows": {
+  "auction dock": "pass",
+  "auction bid confirm": "not reached: the listing count was 0, so Bid stayed disabled",
+  "auction sell confirm": "Sell and Cancel pills; no reference half",
+  "auction item card": "pass",
+  "auction list": "pass; the reference scroll bar is missing",
+  "shop picker and Buy answers": "pass",
+  "own bazaar side rows and Sell answers": "pill style pass; width and card fail",
+  "key items category and list": "pass",
+  "emote list": "cursor pass; reference draws face icons where Kuluu draws plain dots",
+  "widescan": "pass",
+  "search area": "colour pass; band width and columns fail",
+  "linkshell list": "pass for pitch, size, columns; band width fails",
+  "dismount question": "fail",
+  "party menu alliance": "not checked: no party fixture"
+ },
+ "restore": "Surveythrn job WHM99/49, position (-440,-50,405,100), Cesti deleted, Banded Mail re-added; Surveythrr position (421.644,0.515,173.81,261); no purchase, bid or sale"
+}

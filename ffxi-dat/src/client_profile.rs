@@ -231,7 +231,7 @@ pub struct KnownClient {
     pub offhand_model_rule: Option<OffhandModelRule>,
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
+// Offhand appearance classification is build-scoped.
 const OFFHAND_EXCLUDED_MODEL_RANGES: [(u16, u16); 4] =
     [(0, 63), (117, 143), (471, 511), (640, 703)];
 const RETAIL_2026_OFFHAND_EXCLUDED_MODEL_RANGE: (u16, u16) = (1180, 1195);
@@ -520,7 +520,7 @@ fn hash_file(path: &Path) -> Option<(String, u64)> {
 mod tests {
     use super::*;
 
-    // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
+    // Offhand appearance classification is build-scoped.
     #[test]
     fn known_offhand_rules_preserve_the_measured_build_difference() {
         const OFFHAND_BUILD_DIFFERENCE_PINNED_MODEL: u16 = 1190;
@@ -537,7 +537,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
+    // Offhand appearance classification is build-scoped.
     const OFFHAND_EXCLUDED_MODEL_RANGES_PINNED: [(u16, u16); 4] =
         [(0, 63), (117, 143), (471, 511), (640, 703)];
     const RETAIL_2026_OFFHAND_EXCLUDED_MODEL_RANGE_PINNED: (u16, u16) = (1180, 1195);

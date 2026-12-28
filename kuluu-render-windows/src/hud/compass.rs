@@ -608,7 +608,7 @@ pub(super) fn update_compass_dots(
             let Some(record) = table.get(entity.id) else {
                 continue;
             };
-            if record.is_invisible()
+            if record.hidden_apart_from_actor_limit()
                 || record.invis_flag()
                 || record.name_hidden()
                 || !(record.entity.is_targetable() || dead_monster(entity.kind, record))

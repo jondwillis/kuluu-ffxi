@@ -472,8 +472,6 @@ impl Plugin for HudPlugin {
 
         app.init_resource::<check_view::CheckTarget>();
         app.init_resource::<bazaar_view::BazaarScreenState>();
-        app.init_resource::<status_panel::StatusPageOpen>();
-        app.init_resource::<currencies::CurrencyText>();
         app.init_resource::<party_frame::PartyFrameSettings>();
 
         app.add_systems(
@@ -506,8 +504,6 @@ impl Plugin for HudPlugin {
         // the drawn menu.
         app.add_systems(Update, menu::refresh_dynamic_menu_rows);
 
-        // The Status menu state stays here; the panel draws from it.
-        app.add_systems(Update, status_panel::close_status_page_outside_status);
         // The Map window's state systems; its drawing is
         // `map_screen::MapScreenPresentationPlugin`. Both depend on
         // `crate::minimap` (wasm-gated).

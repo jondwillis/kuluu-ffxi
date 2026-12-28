@@ -360,14 +360,15 @@ pub struct StatusPageCell {
     pub slot: usize,
 }
 
-/// Draws the Status pages beside the Status list from [`StatusPageOpen`] and
-/// the snapshot. The HUD keeps the page selection, so omitting this plugin
-/// leaves the Status menu navigable without the side panel.
-pub struct StatusPresentationPlugin {
+/// Owns the Status pages beside the Status list: the [`StatusPageOpen`]
+/// selection, the cleanup that clears it outside that list, and the panel
+/// drawn from it and the snapshot. Omitting this plugin leaves the Status
+/// menu navigable, with no page opening.
+pub struct StatusUiPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
 }
 
-impl StatusPresentationPlugin {
+impl StatusUiPlugin {
     /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
     pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
         Self {
@@ -376,12 +377,16 @@ impl StatusPresentationPlugin {
     }
 }
 
-impl Plugin for StatusPresentationPlugin {
+impl Plugin for StatusUiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_status_page_panel)
+        app.init_resource::<StatusPageOpen>()
+            .add_systems(self.spawn_schedule, spawn_status_page_panel)
             .add_systems(
                 Update,
-                update_status_page_panel.after(close_status_page_outside_status),
+                (
+                    close_status_page_outside_status,
+                    update_status_page_panel.after(close_status_page_outside_status),
+                ),
             );
     }
 }
@@ -661,6 +666,22 @@ pub fn job_level_entries(
         .skip(1)
         .filter(|&(_, &level)| level > 0)
         .map(|(job, &level)| (job as u8, level))
+        .collect();
+    job_level_rows(overlay, &levels)
+}
+
+/// The jobs s2c 0x01B flags for the Master Levels window, in job-id order. A
+/// flagged job at level 0 is listed and an unflagged job with a level is not.
+pub fn master_level_entries(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    overlay: &ActiveOverlay,
+) -> Vec<JobLevelRow> {
+    let levels: Vec<(u8, u8)> = (1..u32::BITS as u8)
+        .filter(|&job| snap.job_mastery_flags & (1 << job) != 0)
+        .map(|job| {
+            let level = snap.job_mastery_levels.get(usize::from(job)).copied();
+            (job, level.unwrap_or(0))
+        })
         .collect();
     job_level_rows(overlay, &levels)
 }
@@ -985,13 +1006,28 @@ pub fn status_page_grid(
                     .collect(),
             ),
         }),
-        // The reference draws a title bar over an empty body: the per-job
-        // master levels need s2c 0x01B data that no capture has supplied.
+        // Observed: docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json
+        // case M. Only the main job name takes the cursor colour.
         StatusPageOpen::MasterLevels => Some(StatusPageGrid {
             title: "Master Levels",
             columns: PageColumns::Pairs,
             profile: None,
-            rows: Default::default(),
+            rows: pair_rows(
+                master_level_entries(snap, overlay)
+                    .into_iter()
+                    .map(|r| {
+                        let name = text.job_name(r.job_id).unwrap_or(r.name);
+                        let main = kuluu_render_core::snapshot::self_jobs(snap)
+                            .is_some_and(|jobs| jobs.main == r.job_id);
+                        let emphasis = if main {
+                            RowEmphasis::Main
+                        } else {
+                            RowEmphasis::Normal
+                        };
+                        (name.to_string(), r.level.to_string(), emphasis)
+                    })
+                    .collect(),
+            ),
         }),
         StatusPageOpen::CombatSkills => {
             Some(skill_grid("Combat Skills", combat_skill_entries(snap)))
@@ -1605,9 +1641,52 @@ mod tests {
             &Default::default(),
         )
         .unwrap();
-        assert!(grid.rows.is_empty(), "the reference body is empty");
+        assert!(grid.rows.is_empty(), "no job is flagged");
         snap.stats.as_mut().unwrap().mastery_flags = 0;
         assert!(status_entry_dimmed(row, &snap, snap.is_monipulator()));
+    }
+
+    /// Flags choose the rows, not levels, and only the main job name is gold.
+    #[test]
+    fn master_levels_lists_the_flagged_jobs_in_two_columns() {
+        let mut job_mastery_levels = vec![0u8; 24];
+        for (job, level) in [(1, 10), (2, 20), (4, 50), (5, 7), (22, 1)] {
+            job_mastery_levels[job] = level;
+        }
+        let snap = kuluu_snapshot::SceneSnapshot {
+            job_mastery_flags: 0x0040_001e,
+            job_mastery_levels,
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 1,
+                main_level: 99,
+                sub_job: 2,
+                sub_level: 49,
+            }),
+            ..Default::default()
+        };
+        let grid = status_page_grid(
+            StatusPageOpen::MasterLevels,
+            &snap,
+            &ActiveOverlay::default(),
+            &Default::default(),
+        )
+        .unwrap();
+        let cells: Vec<[&str; 4]> = grid
+            .rows
+            .iter()
+            .map(|r| std::array::from_fn(|i| r[i].0.as_str()))
+            .collect();
+        assert_eq!(
+            cells,
+            [
+                ["Warrior", "10", "Monk", "20"],
+                ["White Mage", "0", "Black Mage", "50"],
+                ["Rune Fencer", "1", "", ""],
+            ]
+        );
+        assert_eq!(grid.rows[0][0].1, RowEmphasis::Main);
+        assert_eq!(grid.rows[0][1].1, RowEmphasis::Normal);
+        assert_eq!(grid.rows[0][2].1, RowEmphasis::Normal);
     }
 
     #[test]

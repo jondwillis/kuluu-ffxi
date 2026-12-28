@@ -128,6 +128,7 @@ pub use kuluu_render_actors::routine_timeline::{
     ActiveSchedulers, BaselineRoutineClockPlugin, CutsceneMotionDone, ExpansionEntitlement,
     MotionStages, PacedRoutineClock, RoutineClock, RoutineLookup, RoutineSource,
     RoutineStageIdentity, SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER,
+    DEFAULT_FLINCH_LEVEL,
 };
 use kuluu_render_actors::routine_timeline::{next_random_pick, sync_expansion_entitlement};
 #[cfg(test)]
@@ -928,15 +929,15 @@ fn apply_action_dispatch(
             .map(ActiveScheduler::from_scheduler)
     });
     let Some(mut active) = active else { return };
-    // Reaction level 0 plays no flinch
+    // The hit distortion is the reaction level
     // (docs/server-routine-door-reaction-specs-implement-8d80-w7-20261223.json).
     if is_area {
         // Each target's own result decides its flinch.
         if shortens_time {
             active = active.at_area_speed();
         }
-    } else if action_result.hit_distortion == Some(0) {
-        active = active.without_flinch();
+    } else if let Some(level) = action_result.hit_distortion {
+        active = active.with_flinch_level(level);
     }
     let active = active
         .with_action_result(action_result)
@@ -2260,6 +2261,7 @@ pub fn dispatch_flinch_stages(
     q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     q_target: Query<&ActionTarget>,
 ) {
+    use kuluu_render_actors::ffxi_actor_render::ReactionMotion;
     for ev in events.read() {
         let stage = &ev.stage.stage;
         let host = match stage.kind {
@@ -2274,12 +2276,14 @@ pub fn dispatch_flinch_stages(
         let Some(host) = host else { continue };
         // The flinch level comes from the routine's action request. A request with level 0
         // plays nothing; the defend poses do not read the level.
-        if matches!(
-            stage.kind,
-            StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
-        ) && q_scheds
-            .get(ev.actor)
-            .is_ok_and(|s| s.routine_flinch_suppressed(ev.identity.routine_instance))
+        let flinch_level = q_scheds.get(ev.actor).map_or(DEFAULT_FLINCH_LEVEL, |s| {
+            s.routine_flinch_level(ev.identity.routine_instance)
+        });
+        if flinch_level == 0
+            && matches!(
+                stage.kind,
+                StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
+            )
         {
             continue;
         }
@@ -2333,17 +2337,22 @@ pub fn dispatch_flinch_stages(
                     // idle player-race NPC has no battle files, so it plays nothing
                     // (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
                     None => {
-                        let duration = stage.flinch_duration.unwrap_or(0.0);
-                        actor.request_reaction(rear, false, stage.max_loops, duration);
+                        actor.request_reaction(
+                            rear,
+                            ReactionMotion::flinch(
+                                flinch_level,
+                                stage.flinch_blend,
+                                stage.max_loops,
+                                stage.flinch_duration.unwrap_or(0.0),
+                            ),
+                        );
                         continue;
                     }
                     Some(pose)
                         if pose.motion == ffxi_dat::scheduler::DefendMotion::Guard
                             && actor.request_reaction(
                                 rear,
-                                true,
-                                stage.max_loops,
-                                pose.animation_duration,
+                                ReactionMotion::guard(stage.max_loops, pose),
                             ) =>
                     {
                         continue;
@@ -2366,7 +2375,7 @@ pub fn dispatch_flinch_stages(
             tracing::debug!(target: "combat", "COMBAT_FLINCH host={} clip={} pc={pc} dur={anim_dur}",
                     host.index(),
                     clip.as_str());
-            actor.begin_completion_motion(
+            actor.begin_natural_motion(
                 clip,
                 kuluu_render_actors::ffxi_actor_render::CompletionMotion {
                     local_clips: &[],
@@ -2502,18 +2511,17 @@ fn source_is_behind(
 const NO_REQUEST_KNOCKBACK_LEVEL: u8 = 1;
 
 /// The routine's knockback stage (ffxi-dat StageKind::Knockback, xim 0x5E /
-/// 0xBF): every victim the 0x028 marked starts its [`KnockbackShove`], faces
-/// the attacker, and plays the knock-down (EffectRoutineInstance.kt
-/// handleKnockBackRoutine, KnockBackInstance). The self victim's facing goes
-/// to the walker through SelfKnockback so it rides the next Move. A routine with no action
-/// request and no pending levels knocks its own target back at level 1, which it does not turn.
+/// 0xBF): every victim the 0x028 marked starts its [`KnockbackShove`] and plays the
+/// knock-down that matches the side the attacker is on. The reference keeps the victim's
+/// heading, the self player's included
+/// (docs/knockback-self-heading-paired-observations-20261226.json). A routine with no action
+/// request and no pending levels knocks its own target back at level 1.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_knockback_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     mut pending: ResMut<PendingKnockbacks>,
-    mut self_kb: ResMut<kuluu_render_actors::ffxi_actor_render::SelfKnockback>,
     q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     q_roots: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot>,
     mut q_render: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -2538,8 +2546,8 @@ pub fn dispatch_knockback_stages(
         } else {
             pending.by_actor.remove(&caster.id).map(|(hits, _)| hits)
         };
-        let (hits, requested) = match hits {
-            Some(hits) => (hits, true),
+        let hits = match hits {
+            Some(hits) => hits,
             None => {
                 let target = q_scheds
                     .get(ev.actor)
@@ -2551,7 +2559,7 @@ pub fn dispatch_knockback_stages(
                     tracing::debug!(target: "combat", "KNOCKBACK stage caster={} no-pending-levels", caster.id);
                     continue;
                 };
-                (vec![(target.id, NO_REQUEST_KNOCKBACK_LEVEL)], false)
+                vec![(target.id, NO_REQUEST_KNOCKBACK_LEVEL)]
             }
         };
         let snap = &state.snapshot;
@@ -2576,24 +2584,19 @@ pub fn dispatch_knockback_stages(
             let Ok(mut actor) = q_render.get_mut(root.0) else {
                 continue;
             };
-            let turns_to_source = requested && snap.self_char_id == Some(target_id);
-            let behind = !turns_to_source
-                && source_is_behind(
-                    ev.actor,
-                    wire,
-                    &positions,
-                    &q_kind,
-                    Some(&state),
-                    prediction.as_deref(),
-                );
+            let behind = source_is_behind(
+                ev.actor,
+                wire,
+                &positions,
+                &q_kind,
+                Some(&state),
+                prediction.as_deref(),
+            );
             // A reversed stage swaps the front and rear clips
             // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
             let rear = behind != ev.stage.stage.knockback.is_some_and(|k| k.reverse);
             tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} frames={} rear={}", caster.id, target_id, level, animation_frames, rear);
             actor.begin_knockback(shove, animation_frames, rear);
-            if turns_to_source {
-                self_kb.face_toward = Some(source.truncate());
-            }
         }
     }
 }
@@ -2731,7 +2734,7 @@ pub fn tick_knockbacks(
             continue;
         };
         if Some(actor.world_id) == self_id {
-            // Retail+ Ignore_knockback_self: the flinch, facing and movement lock
+            // Retail+ Ignore_knockback_self: the flinch and movement lock
             // still play; only the travel is dropped. Absent settings = field default
             // (knockback travels).
             if settings.as_deref().is_none_or(self_knockback_travels) {
@@ -3222,8 +3225,7 @@ pub(crate) fn poll_action_main_dll(
 }
 
 // The install-level reasons resolved_offhand_context cannot classify a left swing
-// (.agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance
-// classification is build-scoped). A non-Equipped look is the ordinary mob/NPC path, not a gap.
+// Offhand appearance classification is build-scoped. A non-Equipped look is the ordinary mob/NPC path, not a gap.
 #[cfg(not(target_arch = "wasm32"))]
 fn offhand_rule_gap(
     profile: &ffxi_dat::client_profile::ClientProfile,
@@ -4728,9 +4730,9 @@ pub const HIT_FIELD_RESOLUTION: u32 =
 // (docs/reaction-effect-lookup-implement-084c-w519-20261225.json).
 pub const HIT_FIELD_ADD_EFFECT_KIND: u32 = 0x2F;
 pub const HIT_FIELD_SPIKES_KIND: u32 = 0x33;
-// .agents/skills/retail-observe/references/2026-10-04-melee-recoil-and-result-fields.md Result information and recoil inputs
+// Result information. Unverified: read condition field 0x2B during a critical and a killing hit.
 pub const HIT_FIELD_INFO: u32 = 0x2B;
-// .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
+// Unverified: read condition field 0x3B during a left-hand swing with and without an off-hand weapon.
 pub const HIT_FIELD_OFFHAND_CONTEXT: u32 = 0x3B;
 pub const HIT_FIELD_ATTACKER_IS_PLAYER: u32 = 0x38;
 
@@ -4762,7 +4764,7 @@ impl HitContext {
             HIT_FIELD_SPIKES_KIND => u32::from(self.reaction.spikes_kind),
             HIT_FIELD_INFO => self.info,
             HIT_FIELD_OFFHAND_CONTEXT => u32::from(self.offhand_context?),
-            // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
+            // Unverified: read condition field 0x38 for a player and a mob attacker.
             HIT_FIELD_ATTACKER_IS_PLAYER => u32::from(self.attacker_id.to_be_bytes()[0] == 0),
             _ => return None,
         })
@@ -4830,7 +4832,7 @@ pub fn evaluate_switch(
     out
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
+// Unverified: compare the reference's off-hand condition value across weapon models and builds.
 #[cfg(not(target_arch = "wasm32"))]
 fn resolved_offhand_context(
     routine: Option<[u8; 4]>,
@@ -5172,6 +5174,7 @@ fn fire_hit_reaction(
     attacker: Entity,
     victim: Entity,
     ctx: &HitContext,
+    hit_distortion: u8,
     q_children: &Query<&Children>,
     q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     q_active: &mut Query<&mut ActiveSchedulers>,
@@ -5221,9 +5224,11 @@ fn fire_hit_reaction(
                     ctx.info,
                     fourcc(*routine),
                     lookup.get(routine).is_some());
-            run_routine_on(
+            run_routine_with_motion_on(
                 victim,
                 routine,
+                MotionStages::Play,
+                hit_distortion,
                 Some(attacker),
                 q_children,
                 q_render,
@@ -5283,6 +5288,7 @@ pub fn dispatch_damage_callback_stages(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     q_dead_latch: Query<Option<&DeadFromAction>>,
+    death_holds: Option<Res<kuluu_render_actors::defeat_latch::DeathHolds>>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
     mut q_active: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
@@ -5317,22 +5323,34 @@ pub fn dispatch_damage_callback_stages(
             tracing::debug!(target: "combat", "COMBAT_CB actor={} no-victim", ev.actor.index());
             continue;
         };
-        let death_path_started = q_children.get(victim).is_ok_and(|children| {
-            children.iter().any(|child| {
-                q_dead_latch.get(child).ok().flatten().is_some()
-                    && q_render.get(child).ok().is_some_and(|render| {
-                        state
-                            .snapshot
-                            .entities
-                            .iter()
-                            .any(|e| e.id == render.world_id && e.is_dead())
-                    })
+        // A victim that waits for this spell to land is dead with no latch yet.
+        let death_held = death_holds.as_ref().is_some_and(|holds| {
+            q_children.get(victim).is_ok_and(|children| {
+                children.iter().any(|child| {
+                    q_render
+                        .get(child)
+                        .is_ok_and(|render| holds.0.contains(&render.world_id))
+                })
             })
         });
+        let death_path_started = death_held
+            || q_children.get(victim).is_ok_and(|children| {
+                children.iter().any(|child| {
+                    q_dead_latch.get(child).ok().flatten().is_some()
+                        && q_render.get(child).ok().is_some_and(|render| {
+                            state
+                                .snapshot
+                                .entities
+                                .iter()
+                                .any(|e| e.id == render.world_id && e.is_dead())
+                        })
+                })
+            });
         fire_hit_reaction(
             ev.actor,
             victim,
             &HitContext::from_pending(pending, world.id),
+            pending.outcome.hit_distortion,
             &q_children,
             &q_render,
             &mut q_active,
@@ -5434,6 +5452,7 @@ fn run_routine_on(
         entity,
         routine,
         MotionStages::Play,
+        DEFAULT_FLINCH_LEVEL,
         flipped_target,
         q_children,
         q_render,
@@ -5444,12 +5463,14 @@ fn run_routine_on(
     )
 }
 
-/// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says.
+/// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says, and its
+/// flinch stages played at reaction level `flinch_level`.
 #[cfg(not(target_arch = "wasm32"))]
 fn run_routine_with_motion_on(
     entity: Entity,
     routine: &[u8; 4],
     motion: MotionStages,
+    flinch_level: u8,
     flipped_target: Option<Entity>,
     q_children: &Query<&Children>,
     q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -5467,6 +5488,7 @@ fn run_routine_with_motion_on(
         MotionStages::Play => ActiveScheduler::from_routine(&lookup, routine)?,
         MotionStages::Suppress => ActiveScheduler::effects_only(&lookup, routine)?,
     };
+    let active = active.with_flinch_level(flinch_level);
     let summary = stage_summary(&active);
     match q_active.get_mut(entity) {
         Ok(mut scheds) => scheds.push(active.with_target(flipped_target)),
@@ -5905,6 +5927,7 @@ impl Plugin for SchedulerRuntimePlugin {
             // a lazy command. The render world gets its own copy from DistortionPassPlugin.
             app.init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
             app.init_resource::<ActionDatCache>();
+            app.init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>();
             app.init_resource::<VfxTrace>();
             // The running cutscene camera route and the frame it hands the free camera; the
             // advance system (advance_cutscene_camera_task) registers in the client's view
@@ -5975,12 +5998,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     .before(tick_active_schedulers),
             );
             app.init_resource::<BellSounds>();
-            app.init_resource::<routine_light::RoutineLights>()
-                .init_resource::<kuluu_render_gfx::zone_point_lights::RoutineDrivenLights>()
-                .add_systems(
-                    Update,
-                    routine_light::drive_routine_lights.after(tick_active_schedulers),
-                );
+            routine_light::register(app);
             // A rebuilt look publishes its new root before the pose tick enqueues the new
             // model's `init`, so the replaced root's model routines end first.
             app.add_systems(
@@ -7657,6 +7675,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                flinch_blend: None,
                 knockback: None,
                 defend_pose: None,
                 model_visibility: None,
@@ -7891,9 +7910,9 @@ mod tests {
     }
 
     // The whole point of the vec: a hit reaction that lands mid-swing runs on the same entity
-    // without touching the swing's cursor or frame (retail's ActionTimer1 counted 2 and 3;
-    // .agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"
-    // and "Target-side reactions"). Each entry keeps its own clock; entries retire on their OWN
+    // without touching the swing's cursor or frame (Unverified: that retail's ActionTimer1 counts 2
+    // and 3; read it during a swing that takes a hit). Each entry keeps its own clock; entries
+    // retire on their OWN
     // finish+TTL, so a short
     // reaction can lapse while the swing still runs.
     #[test]
@@ -9469,7 +9488,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
+    // docs/model-routine-condition-observations.json (op 0x11 is a bitwise AND):
     // crtl's gate is a mask test on result information; the equality case after it pins that the
     // mask operator does not leak into the next test.
     #[test]
@@ -9502,7 +9521,6 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
     #[test]
     fn evaluate_switch_offhand_selector_routes_damh_vs_damg() {
         let mut stages = vec![
@@ -9561,7 +9579,6 @@ mod tests {
         );
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
     #[test]
     fn attacker_class_selector_reads_the_server_id_high_byte() {
         let ctx = |attacker_id| HitContext {
@@ -9828,6 +9845,7 @@ mod tests {
         let mesh = ffxi_dat::d3m::D3m {
             name: MESH,
             num_triangles: 1,
+            material_count: 1,
             texture_name: [b' '; 16],
             vertices: vec![
                 ffxi_dat::d3m::D3mVertex {
@@ -9882,7 +9900,6 @@ mod tests {
         assert!(failure.0.contains("is unreadable"), "{}", failure.0);
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn offhand_context_is_unclassified_on_an_unmeasured_install() {
@@ -9930,7 +9947,6 @@ mod tests {
         let (schedulers, _assets, _report, _cameras) = parse_action_bytes_reporting(&bytes);
         let lookup = RoutineLookup::new().with_dat(&schedulers);
 
-        // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
         let critical = u32::from(ffxi_proto::melee::INFO_CRITICAL_HIT);
         let defeated = u32::from(ffxi_proto::melee::INFO_DEFEATED);
         for offhand in [false, true] {
@@ -10012,7 +10028,6 @@ mod tests {
             ),
             vec![*b"gur1"]
         );
-        // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
         for (attacker_id, expected) in [
             (0, *b"hi14"),
             (ffxi_dat::npc_names::compose_id(0, 1), *b"hi29"),
@@ -10036,7 +10051,6 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
     #[test]
     fn real_install_offhand_context_uses_resolved_name_and_validated_look() {
         const OFFHAND_PINNED_QUALIFYING_MODEL: u16 = 64;
@@ -10106,7 +10120,6 @@ mod tests {
         );
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-crtl-condition-grammar.md Required outcomes
     #[test]
     fn real_dat_crtl_respects_critical_mask_for_both_attacker_classes() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -12527,6 +12540,7 @@ mod tests {
             ffxi_dat::d3m::D3m {
                 name: MESH,
                 num_triangles: 0,
+                material_count: 1,
                 texture_name: *texture,
                 vertices: Vec::new(),
             }

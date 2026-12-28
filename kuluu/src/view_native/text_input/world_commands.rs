@@ -7,6 +7,7 @@ use super::provider_menu::ProviderMenuAction;
 use super::unity::UnityNames;
 use super::*;
 use crate::recent_tell_store::RecentTells;
+use crate::view_native::client_options::ClientOptions;
 use bevy::ecs::system::SystemParam;
 use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
 use kuluu_render::hud::menu_navigation::*;
@@ -21,6 +22,8 @@ use kuluu_render::input_mode::{
     WorldCommandsEntry,
 };
 
+mod call_for_help;
+pub(crate) mod conflict_rows;
 mod tell_row;
 use tell_row::tell_recipient;
 
@@ -519,6 +522,8 @@ fn session(
     presenter: Option<Res<WorldCommandsPresentationAvailable>>,
     capabilities: RequiredCapabilities,
     dig_spot: Option<Res<kuluu_render::fishing_spot::DigSpot>>,
+    options: Option<Res<ClientOptions>>,
+    conflict: Option<Res<conflict_rows::ConflictSelfRows>>,
     switch: Option<Res<crate::view_native::input::SubmittedSwitch>>,
 ) {
     let valid = |entry: WorldCommandsEntry| {
@@ -591,6 +596,11 @@ fn session(
             }
         }
     }
+    call_for_help::reset_when_refused(&mut mode, options.as_deref());
+    conflict_rows::refresh(
+        &mut mode,
+        conflict.and_then(|_| conflict_rows::pick(&scene.snapshot)),
+    );
     let Some(stack) = owned_stack(&mode) else {
         state.session = None;
         return;
@@ -640,6 +650,7 @@ struct CommandEffects<'w> {
     trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
     engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     dig_spot: Option<Res<'w, kuluu_render::fishing_spot::DigSpot>>,
+    options: Option<Res<'w, ClientOptions>>,
     bag: Option<ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>>,
     default_chat: Option<ResMut<'w, DefaultChatMode>>,
     availability: Option<Res<'w, SelfChatAvailability>>,
@@ -658,7 +669,8 @@ fn send(cmd_tx: &CommandTx, scene: &mut SceneState, label: &str, command: AgentC
     }
 }
 
-/// Mount actions act on the sender; the server ignores the target fields.
+/// Mount actions act on the sender; the server ignores the target fields. The
+/// Conflict rows target the player, as the reference sends them.
 fn send_self_action(cmd_tx: &CommandTx, scene: &mut SceneState, label: &str, kind: ActionKind) {
     let self_id = scene.snapshot.self_char_id.unwrap_or(0);
     let self_index = scene
@@ -737,6 +749,11 @@ fn run_context_command(
         }
         WorldCommand::Disengage => {
             send(&writers.cmd_tx, scene, "Disengage", AgentCommand::Cancel);
+            Some(InputMode::World)
+        }
+        WorldCommand::CallForHelp => {
+            // The request `/help` sends.
+            send_self_action(&writers.cmd_tx, scene, "Call for Help", ActionKind::Help);
             Some(InputMode::World)
         }
         WorldCommand::Check => {
@@ -823,6 +840,18 @@ fn run_context_command(
             // The confirmation opens on No.
             stack.current_mut()?.cursor = DismountAnswer::No as usize;
             None
+        }
+        WorldCommand::Quarry => {
+            send_self_action(&writers.cmd_tx, scene, "Quarry", ActionKind::Quarry);
+            Some(InputMode::World)
+        }
+        WorldCommand::Scout => {
+            send_self_action(&writers.cmd_tx, scene, "Scout", ActionKind::Scout);
+            Some(InputMode::World)
+        }
+        WorldCommand::Sprint => {
+            send_self_action(&writers.cmd_tx, scene, "Sprint", ActionKind::Sprint);
+            Some(InputMode::World)
         }
         WorldCommand::Chat
         | WorldCommand::Magic
@@ -994,6 +1023,10 @@ fn effects(
         let Some(command) = WorldCommand::from_id(row.id) else {
             continue;
         };
+        if sideways && command == WorldCommand::Disengage {
+            call_for_help::swap(stack, writers.options.as_deref());
+            continue;
+        }
         if sideways && !command.opens_sideways() {
             continue;
         }

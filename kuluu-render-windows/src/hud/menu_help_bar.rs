@@ -121,6 +121,10 @@ const BAZAAR_HINT: &str = "Purchase merchandise.";
 pub const TITLE_BOX_W: f32 = 113.0;
 /// The name box text inset: the reference starts it 4 points inside the box, border included.
 const TITLE_PAD_X: f32 = 3.0;
+/// The gap between the title and the counter. The reference's "Mog Safe" ends 2 points short of
+/// where its two-digit counts start, so "11/50" leaves the name whole
+/// (docs/reference-frames-index.json: `mog-house/layout-list` and the item windows).
+const TITLE_COUNTER_GAP: f32 = 2.0;
 
 /// Single-line text that truncates instead of wrapping when the bar is narrow.
 fn text_nowrap() -> TextLayout {
@@ -160,7 +164,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                     padding: UiRect::axes(pt(TITLE_PAD_X), pt(2.0)),
                     border: UiRect::all(pt(1.0)),
                     align_items: AlignItems::Center,
-                    column_gap: pt(6.0),
+                    column_gap: pt(TITLE_COUNTER_GAP),
                     ..default()
                 },
             ))
@@ -331,9 +335,73 @@ pub fn spawn_help_caption(panel: &mut ChildSpawnerCommands) {
     });
 }
 
-/// One-line help for the highlighted entry. "Use an item." / "Select an item."
-/// are reference-confirmed (kuluu-5ndh capture); the rest are provisional
-/// provisional phrasing pending captures (tracked on kuluu-5ndh).
+/// The menu help table entry of a Root row. A row Kuluu adds has none.
+fn root_entry_help_id(label: &str) -> Option<u16> {
+    Some(match label {
+        "Status" => 321,
+        "Equipment" => 322,
+        "Magic" => 323,
+        "Items" => 324,
+        "Abilities" => 325,
+        "Party" => 326,
+        "Trade" => 327,
+        "Search" => 328,
+        "Map" => 332,
+        "Missions" => 468,
+        "Quests" => 469,
+        "Key Items" => 470,
+        "Bazaar" => 472,
+        "Macros" => 473,
+        "Config" => 474,
+        menu::ROOT_CURRENT_TIME => 477,
+        menu::ROOT_LOG_OUT => 478,
+        menu::ROOT_SHUT_DOWN => 479,
+        super::command_menu::CUSTOMIZATION_ROW => 700,
+        "Mog House" => 41,
+        menu::ROOT_COMMUNICATION => 926,
+        _ => return None,
+    })
+}
+
+/// The menu help table entry and fallback of a Root row that a provider owns.
+fn provider_root_help(route: super::menu_navigation::MenuRoute) -> Option<(u16, &'static str)> {
+    use super::menu_navigation::MenuRoute as Route;
+    Some(match route {
+        Route::ViewHouse => (
+            471,
+            "View contents of Mog House, Mog Case, and other such storage.",
+        ),
+        Route::Linkshell => (329, super::linkshell::ROOT_HELP),
+        Route::HelpDesk => (475, super::help_desk::ROOT_HELP),
+        Route::RegionInfo => (331, super::conquest_map::ROOT_HELP),
+        Route::Bazaar => (472, super::own_bazaar::ROOT_HELP),
+        Route::Synthesis => (816, super::synthesis::ROOT_HELP),
+        _ => return None,
+    })
+}
+
+fn table_line(
+    id: u16,
+    fallback: &str,
+    text: Option<&crate::hud::status_text::StatusText>,
+) -> String {
+    text.and_then(|text| text.menu_help(id))
+        .filter(|line| !line.is_empty())
+        .unwrap_or(fallback)
+        .to_string()
+}
+
+/// The help line of a Root row: the install's menu help table, else the line
+/// this module carries for a row Kuluu adds or an install without the table.
+fn root_help_line(label: &str, text: Option<&crate::hud::status_text::StatusText>) -> String {
+    let fallback = root_entry_help(label);
+    match root_entry_help_id(label) {
+        Some(id) => table_line(id, fallback, text),
+        None => fallback.to_string(),
+    }
+}
+
+/// The fallback of [`root_help_line`].
 fn root_entry_help(label: &str) -> &'static str {
     // Greyed rows still show a help line in the reference; only observed
     // texts are listed, so unobserved greyed rows stay empty.
@@ -354,7 +422,7 @@ fn root_entry_help(label: &str) -> &'static str {
         // 17f frame 03.
         "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
-        "Map" => "View map of current area.",
+        "Map" => "View a map of the current area.",
         "Missions" => "View list of current missions.",
         "Quests" => "View list of current quests.",
         "Bazaar" => super::own_bazaar::ROOT_HELP,
@@ -379,7 +447,12 @@ const LEVEL_SYNC_TITLE: &str = "Level Sync";
 const LEVEL_SYNC_HELP: &str =
     "Please select the player to whom you would like to synchronize your level.";
 
-fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
+fn entry_help(
+    kind: MenuKind,
+    cursor: usize,
+    dynamic: &DynamicMenu,
+    text: Option<&crate::hud::status_text::StatusText>,
+) -> String {
     match kind {
         MenuKind::Provided { .. } => dynamic
             .provider_projection(kind)
@@ -392,38 +465,14 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                 .help_override(menu::entry_label(kind, cursor, dynamic))
             {
                 line.to_string()
-            } else if !dynamic.root_entry_disabled_at(cursor)
-                && dynamic.root_provider_route(cursor)
-                    == Some(super::menu_navigation::MenuRoute::ViewHouse)
+            } else if let Some((id, fallback)) = dynamic
+                .root_provider_route(cursor)
+                .filter(|_| !dynamic.root_entry_disabled_at(cursor))
+                .and_then(provider_root_help)
             {
-                "View contents of Mog House, Mog Case, and other such storage.".into()
-            } else if !dynamic.root_entry_disabled_at(cursor)
-                && dynamic.root_provider_route(cursor)
-                    == Some(super::menu_navigation::MenuRoute::Linkshell)
-            {
-                super::linkshell::ROOT_HELP.into()
-            } else if !dynamic.root_entry_disabled_at(cursor)
-                && dynamic.root_provider_route(cursor)
-                    == Some(super::menu_navigation::MenuRoute::HelpDesk)
-            {
-                super::help_desk::ROOT_HELP.into()
-            } else if !dynamic.root_entry_disabled_at(cursor)
-                && dynamic.root_provider_route(cursor)
-                    == Some(super::menu_navigation::MenuRoute::RegionInfo)
-            {
-                super::conquest_map::ROOT_HELP.into()
-            } else if !dynamic.root_entry_disabled_at(cursor)
-                && dynamic.root_provider_route(cursor)
-                    == Some(super::menu_navigation::MenuRoute::Bazaar)
-            {
-                super::own_bazaar::ROOT_HELP.into()
-            } else if !dynamic.root_entry_disabled_at(cursor)
-                && dynamic.root_provider_route(cursor)
-                    == Some(super::menu_navigation::MenuRoute::Synthesis)
-            {
-                super::synthesis::ROOT_HELP.into()
+                table_line(id, fallback, text)
             } else {
-                root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+                root_help_line(menu::entry_label(kind, cursor, dynamic), text)
             }
         }
         MenuKind::Items | MenuKind::UsableItems => crate::hud::item_ui::NO_ITEM_PROMPT.to_string(),
@@ -500,6 +549,9 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .map_or("", |row| row.help)
             .to_string(),
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::Communication => {
+            communication_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+        }
         MenuKind::ConfigCategories => {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
         }
@@ -590,6 +642,15 @@ fn status_help(text: Option<&crate::hud::status_text::StatusText>, cursor: usize
     match text {
         Some(text) => text.help(entry.kind),
         None => crate::hud::status_text::default_help(entry.kind),
+    }
+}
+
+/// The Communication rows' help: entries 330 and 928 of the menu help table.
+fn communication_entry_help(label: &str) -> &'static str {
+    match label {
+        menu::COMM_FRIEND_LIST => "Use the PlayOnline viewer's Friend List functions.",
+        menu::COMM_EMOTE_LIST => "Display the Emote List.",
+        _ => "",
     }
 }
 
@@ -943,6 +1004,18 @@ pub fn update_menu_help_bar(
         InputMode::Menu(_) if page_view.as_ref().is_some_and(|view| view.is_open()) => {
             (None, false)
         }
+        // The reference hides the help bar behind the Dismount question.
+        InputMode::Menu(stack)
+            if stack.active_level().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: crate::hud::menu_navigation::MenuRoute::WorldCommands,
+                        page: crate::hud::world_commands::DISMOUNT_CONFIRM,
+                    }
+            }) =>
+        {
+            (None, false)
+        }
         // A Remove All prompt hides the help bar while it is open.
         InputMode::Menu(stack) if remove_all::open(stack, &sources) => (None, false),
         // The reference hides the help bar while a spend question shows.
@@ -1089,6 +1162,10 @@ pub fn update_menu_help_bar(
                                         crate::hud::blue_spell_editor::title_text(view)
                                     })
                                     .to_string()
+                            } else if l.kind == MenuKind::Communication {
+                                // The reference titles this side menu's bar
+                                // with the row under the cursor.
+                                menu::entry_label(l.kind, l.cursor, &dynamic).to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
@@ -1175,7 +1252,12 @@ pub fn update_menu_help_bar(
                                         .map(|t| menu::key_item_section_title(texts, t.section))
                                         .unwrap_or_default()
                                 }
-                                _ => entry_help(l.kind, l.cursor, &dynamic),
+                                _ => entry_help(
+                                    l.kind,
+                                    l.cursor,
+                                    &dynamic,
+                                    sources.status_text.as_deref(),
+                                ),
                             },
                         },
                     },
@@ -1754,6 +1836,8 @@ mod pick_fade_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
+mod side_menu_tests;
+#[cfg(test)]
 mod tests {
     #[test]
     fn storage_options_help_numbers_the_later_wardrobes_with_ordinals() {
@@ -1812,7 +1896,7 @@ mod tests {
     fn root_help_lines_carry_no_placeholder_text() {
         let dynamic = DynamicMenu::default();
         for cursor in 0..menu::root_entries().len() {
-            let help = entry_help(MenuKind::Root, cursor, &dynamic).to_lowercase();
+            let help = entry_help(MenuKind::Root, cursor, &dynamic, None).to_lowercase();
             for banned in ["yet", "not available", "not implemented", "kuluu-"] {
                 assert!(!help.contains(banned), "row {cursor}: {help}");
             }
@@ -1839,22 +1923,22 @@ mod tests {
             )
             .unwrap();
         let mut dynamic = DynamicMenu::default();
-        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic, None), "");
         dynamic.provider_owners.insert(route, owner);
         dynamic.provider_roots.insert(route, key);
         assert_eq!(
-            entry_help(MenuKind::Root, 15, &dynamic),
+            entry_help(MenuKind::Root, 15, &dynamic, None),
             "View contents of Mog House, Mog Case, and other such storage."
         );
         assert_eq!(
-            entry_help(MenuKind::Root, 8, &dynamic),
+            entry_help(MenuKind::Root, 8, &dynamic, None),
             "Search for other players according to various conditions."
         );
         dynamic.provider_roots.clear();
         assert_eq!(dynamic.root_provider_route(15), Some(route));
-        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic, None), "");
         dynamic.provider_owners.clear();
-        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic, None), "");
     }
 
     #[test]
@@ -1878,15 +1962,15 @@ mod tests {
             .unwrap();
         let mut dynamic = DynamicMenu::default();
         dynamic.provider_owners.insert(route, owner);
-        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic), "");
+        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic, None), "");
         dynamic.provider_roots.insert(route, key);
         assert_eq!(
-            entry_help(MenuKind::Root, 19, &dynamic),
+            entry_help(MenuKind::Root, 19, &dynamic, None),
             super::super::help_desk::ROOT_HELP
         );
         dynamic.provider_roots.clear();
         assert_eq!(dynamic.root_provider_route(19), Some(route));
-        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic), "");
+        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic, None), "");
     }
 
     #[test]
@@ -2355,18 +2439,21 @@ mod tests {
         assert_eq!(help_bar_title(MenuKind::Equipment), "Equipment");
         assert_eq!(help_bar_title(MenuKind::EquipSlot(6)), "Equipment");
         assert_eq!(
-            entry_help(MenuKind::Equipment, 6, &dynamic),
+            entry_help(MenuKind::Equipment, 6, &dynamic, None),
             "Hands (Gauntlets, gloves, etc.)"
         );
         assert_eq!(
-            entry_help(MenuKind::Equipment, 8, &dynamic),
+            entry_help(MenuKind::Equipment, 8, &dynamic, None),
             "Feet (Greaves, boots, and other footwear)"
         );
         assert_eq!(
-            entry_help(MenuKind::EquipSlot(6), 0, &dynamic),
+            entry_help(MenuKind::EquipSlot(6), 0, &dynamic, None),
             "Select an item."
         );
-        assert_eq!(entry_help(MenuKind::Items, 0, &dynamic), "Select an item.");
+        assert_eq!(
+            entry_help(MenuKind::Items, 0, &dynamic, None),
+            "Select an item."
+        );
     }
 
     /// kuluu-next-rmo.1: every observed Config category has its settled help.
@@ -2394,7 +2481,7 @@ mod tests {
             "Select merchandise from your inventory to place on sale in your bazaar."
         );
         assert_eq!(root_entry_help("Magic"), "View spell and song lists.");
-        assert_eq!(root_entry_help("Map"), "View map of current area.");
+        assert_eq!(root_entry_help("Map"), "View a map of the current area.");
         assert_eq!(
             root_entry_help(menu::ROOT_COMMUNICATION),
             "Display the Friend List and the Emote List."
@@ -2408,6 +2495,24 @@ mod tests {
     fn status_and_items_root_help_match_reference() {
         assert_eq!(root_entry_help("Status"), "View status.");
         assert_eq!(root_entry_help("Items"), "View current inventory.");
+    }
+
+    #[test]
+    fn root_help_reads_the_menu_help_table() {
+        let text = crate::hud::status_text::StatusText {
+            help: crate::hud::status_text::test_table(&[(332, "Table map line.")]),
+            ..Default::default()
+        };
+        assert_eq!(root_help_line("Map", Some(&text)), "Table map line.");
+        // A row Kuluu adds has no entry.
+        assert_eq!(
+            root_help_line("Graphics", Some(&text)),
+            "Adjust graphics settings."
+        );
+        assert_eq!(
+            root_help_line("Map", None),
+            "View a map of the current area."
+        );
     }
 
     #[test]

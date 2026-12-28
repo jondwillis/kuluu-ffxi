@@ -312,14 +312,17 @@ fn send(command: Option<&CommandTx>, request: AgentCommand) {
     }
 }
 
+/// Whether the Trust Ascension windows can change anything: in a Mog House, and
+/// not as a monipulator.
+pub(super) fn edit_allowed(snap: &SceneSnapshot) -> bool {
+    snap.self_in_mog_house() && !snap.is_monipulator()
+}
+
 /// Opens the editor of one type. The reference asks for the table when none has
 /// arrived, and reads the Mog House flag once, at open.
 fn open_editor(stack: &mut MenuStack, kind_index: usize, snap: &SceneSnapshot) -> Editor {
     stack.push(kind(EDITOR));
-    Editor::new(
-        kind_index,
-        snap.self_in_mog_house() && !snap.is_monipulator(),
-    )
+    Editor::new(kind_index, edit_allowed(snap))
 }
 
 fn apply_actions(

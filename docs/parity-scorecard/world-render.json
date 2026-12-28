@@ -3925,12 +3925,13 @@
   {
    "family": "world-render",
    "scenario": "Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-vxne.6.14",
-   "evidence": "docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json (survey-131d-w365 2026-12-08; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/debug/kuluu at 16efc9ecf plus later main, xi-trial; scripts/reference_model_draws.py, key-drive model_draws; scratch build/survey-131d-w365/)",
-   "reason_class": null,
-   "reason": "Reference NPCs with an actor reach 34.7 yalms and none from 35.4 out to 48.4 has one. Kuluu now submits no NPC beyond 35 yalms (idx 48, 62, 71, 125-127, 195 no longer submitted, 17-20, 50, 190 never); its actor list keeps them with 0 visible meshes. Remaining set differences (21, 22, 45, 47, 58) lie inside 35 yalms and belong to the view-call and Models budget rows.",
-   "identity": "november-instrumented-modeldraw"
+   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json",
+   "reason_class": "intentional",
+   "reason": "The reference has no radius: it gives bodies to the 50 nearest actors, and in Lower Jeuno that list was full at about 35 yalms. By the user's decision of 2026-12-25 the Kuluu baseline has no actor limit; ActorLimitPlugin offers it as an option.",
+   "identity": "november-instrumented-modeldraw",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",
@@ -15933,6 +15934,18 @@
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 823, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 824) (group 245): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
+   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 20.6 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (20.6, 'idl0')].",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   }
  ]
 }

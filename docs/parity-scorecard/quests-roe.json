@@ -701,25 +701,20 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: delay before a claimed row leaves the Current list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "On one local server the reference drops the row about 0.05 s after s2c 0x111 and Kuluu 0.43 to 0.51 s after it, because Kuluu replays the window open effect. The earlier 3.9 s reference delay was shared-server latency.",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b: the first frame without the row was requested 0.083 s after s2c 0x111 and the frame before still showed it (-0.017 s). Reference 0.05 to 0.06 s; one 15 FPS frame (0.067 s) is the finest reading.",
    "bead": "kuluu-next-0v95g",
-   "evidence": "docs/roe-list-refresh-paired-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/packet-times.json",
-   "identity": "084c-w765-ec451ea9d",
-   "needs": [
-    "kuluu-next-avite"
-   ]
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/15-claim-sheet.jpg 15-claim-timestamps.json 15-claim-mtimes.json 15-claim-packets.txt against docs/roe-list-refresh-paired-implement-084c-w765-20261226.json",
+   "identity": "084c-w822-30935b64b"
   },
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence list: a cursor move redraws the list in place",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu replays the window open effect on each cursor move in the Current list; the text is gone about 0.4 s. The reference moves the cursor in place.",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b: each cursor move changes the list in one frame with no window effect.",
    "bead": "kuluu-next-avite",
-   "evidence": "docs/roe-list-refresh-paired-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/cursor-down-replay-kuluu.jpg",
-   "identity": "084c-w765-ec451ea9d"
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/15-cursor-and-detail-open-sheet.jpg against docs/roe-list-refresh-paired-implement-084c-w765-20261226.json",
+   "identity": "084c-w822-30935b64b"
   },
   {
    "family": "quests-roe",
@@ -764,6 +759,16 @@
    "bead": "kuluu-next-zdd.152",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: claim Yes closes the detail over the list with no detail close effect",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu plays a shrinking close effect for the detail window over the list. The stored reference sheet shows only the prompt's effect; a full-rate reference capture has not confirmed it.",
+   "bead": "kuluu-next-i8s67",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/15-claim-sheet.jpg against artifacts/implement-084c-w737/roe/ref_claim_transition.png",
+   "identity": "084c-w822-30935b64b"
   }
  ]
 }

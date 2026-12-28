@@ -1,0 +1,14 @@
+{
+ "rows": [
+  {
+   "family": "events",
+   "scenario": "Event opcode 0xDA: event scripts read the Background Aspect Ratio step (zone 112 event 68 branches on it)",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu supplies the step nearest its window aspect; entry 67's identity is a static reading and no event run compares it.",
+   "bead": "kuluu-next-v9i9",
+   "evidence": "Static read of 30261102_0 (0x100b7c10, option table 0x10194322, Misc. 2 page handler 0x1019b3b5); docs/config-page-observations.md Misc. 2; no client run",
+   "identity": "november"
+  }
+ ]
+}
