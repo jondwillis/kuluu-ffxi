@@ -2139,6 +2139,9 @@ impl<'a> Keepalive<'a> {
                 let resolver = &mut self.ctx.sysmes_resolver;
                 self.local_menu
                     .furnishings_mut()
+                    .read_table(|| resolver.furnishing_table());
+                self.local_menu
+                    .furnishings_mut()
                     .classify(|item| resolver.item_type(item));
                 self.local_menu
                     .furnishings_mut()
