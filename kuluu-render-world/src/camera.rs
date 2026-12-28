@@ -260,7 +260,8 @@ pub struct ChaseCamera {
     /// zone-in seed under the floor, until the camera has tested that placement. A rig that
     /// seats with no history, on a [`Self::snap_to_anchor`] or during a zone-in, seats this far
     /// up, on the seed, as the reference does. The free eye then holds its height while the
-    /// focus follows the body down. A new placement or a zone switch clears it.
+    /// focus follows the body down. A new placement or leaving the zone clears it, and an arrival
+    /// inside a zone-line box leaves it at zero (docs/charts/zone-arrival-floor.md).
     pub seat_rise: f32,
 
     /// Yaw a Q/E turn has given the camera that it has yet to swing through:
