@@ -148,6 +148,26 @@ Stop (22.9, 82.5), zone 248, wall walk of `docs/camera-wall-stop-rest-distance-i
 
 The recorded shares (2 of 6 against 10 of 12) therefore compare different walks. They cannot show a rule difference. The replay is `artifacts/implement-d433-w285/selbina.py` and `selens.py`.
 
+### The bookshelf turn
+
+Held turns beside a Mog House bookshelf (`docs/furniture-camera-collision-strip-rule-observations-20261223.json`). The reference eye alternates between 0.6 and 2.9 because each frame ends at another azimuth.
+The 0.5 step and then the 0.2 step against the odd-place strip triangles give 1036 of 1045 recorded frames. Kuluu uses the same two steps in the same order.
+
+What is left comes after the last test. Kuluu solves on 30 Hz terrain frames and draws a blend of the two latest eyes. The reference draws the eye it solved.
+A blend of an eye at 2.3 and one at 0.6 is an eye at a distance that no test gave.
+
+Share of samples within 0.2 of a stored reference sample. The reference ran at 15 FPS, 4 ticks a frame.
+
+| Samples | -110 to -80 | -75 to -55 |
+| --- | --- | --- |
+| Kuluu, recorded at 15 FPS | 0.61 | 0.85 |
+| Replay: 30 Hz solves, drawn as a blend | 0.53 | 0.84 |
+| Replay: 30 Hz solves, newest drawn | 0.83 | 0.91 |
+| Replay: one solve of 4 ticks a frame | 0.90 | 0.95 |
+| Reference against itself | 0.82 | 0.94 |
+
+The blend keeps the camera beside a player who is drawn with the same blend, so it was not changed here. The replay is `artifacts/implement-d433-w285/shelf/`.
+
 ### Other open camera differences
 
 - Engaged lock after a server position change (West Ronfaure): explained, not a collision rule. See `docs/charts/camera-mounted-settle.md`, "A placement under a lock".
