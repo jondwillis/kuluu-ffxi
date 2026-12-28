@@ -285,13 +285,13 @@
    "owner_bead": "kuluu-next-1yjl.131",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
    "scorecard_rows": [
-    "slash-commands: /jump: own hop start after Enter, hop count and resend when the echo is late"
+    "/jump: own hop start after Enter, hop count and resend when the echo is late"
    ],
    "evidence": "artifacts/survey-b64a-w115/jump/"
   },
