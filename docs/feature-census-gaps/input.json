@@ -452,7 +452,7 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-27: paired; the reason class of the difference is undecided",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"

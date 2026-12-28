@@ -1136,11 +1136,12 @@
    "family": "input",
    "scenario": "Real window focus loss during a right-drag: whether camera motion stops",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "The reference port keeps turning until the release; Kuluu stops at the focus loss. Undecided: the port releases DirectInput state but posts no button release, native Windows is not observed, and keeping the Kuluu stop may be preferred.",
+   "reason_class": "intentional",
+   "reason": "The reference port keeps turning until the release, because it clears the DirectInput state but posts no button release. Kuluu stops at the focus loss. An unattended window that keeps turning helps no player, so Kuluu keeps its stop. Native Windows is not observed.",
    "bead": "kuluu-next-znnrh",
    "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "identity": "b64a-w100-29fae3e3a",
+   "intent": "reference-defect"
   },
   {
    "family": "input",

@@ -1191,10 +1191,13 @@ def focus_keys(current, target):
 
 
 # Preflight fields, in print order. Each side reads a field through an existing route or reports it unavailable.
-PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "clipping", "anon")
+PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "clipping", "keyboard", "anon")
 EFFECTS_OPTION = 0x92
 # Config Clipping Plane slider, 0 to 25 on both sides.
 CLIPPING_OPTION = 0x3E
+# Config Keyboard Size. A fresh reference USER folder starts at Compact 2; run-client.py seeds Full.
+KEYBOARD_OPTION = 0x42
+KEYBOARD_SIZES = {0: "Full", 1: "Compact 1", 2: "Compact 2"}
 # The reference projection value m22 is the focal over 192, so Kuluu view_focal equals m22 times this.
 FOCAL_PER_PROJECTION = 192.0
 
@@ -1267,8 +1270,15 @@ def ref_preflight(ref):
         rb.check_signature(pin(), reply["sig"])
         return int({int(k): v for k, v in reply["options"].items()}[CLIPPING_OPTION])
 
+    def keyboard():
+        reply = _ref_lua(ref, lambda p: rb.build_code(p, [KEYBOARD_OPTION]), pin())
+        rb.check_signature(pin(), reply["sig"])
+        value = int({int(k): v for k, v in reply["options"].items()}[KEYBOARD_OPTION])
+        return KEYBOARD_SIZES.get(value, value)
+
     return _read_all({
         "zone": zone, "focal": focal, "vana_hour": vana_hour, "effects": effects, "clipping": clipping,
+        "keyboard": keyboard,
         "weekday": _no_route("the scene clock holds ticks of one day only"),
         "anon": _no_route("no reference route reads the anon flag"),
     })
@@ -1313,6 +1323,7 @@ def kuluu_preflight(kuluu):
         "zone": zone, "focal": focal, "vana_hour": vana_hour, "clipping": clipping,
         "weekday": _no_route("no key-drive query reports the Vana'diel weekday"),
         "effects": _no_route("the config query has no Effects word"),
+        "keyboard": _no_route("no key-drive query reports the preset; run-client.py seeds Full unless --keyboard names another"),
         "anon": _no_route("no key-drive query reports the anon flag"),
     })
 
