@@ -1,0 +1,122 @@
+{
+ "title": "Stage 46 on-screen checks, L1, Kuluu only",
+ "actor": "implement-d433-w312",
+ "date": "2026-12-27",
+ "identity": {
+  "kuluu": "e4e3d7744 (kuluu-stage46b), sha256 5793a7fee6a7, run-client.py baseline, default 15 FPS, 1280x720",
+  "reference": "not run; stored frames and recorded numbers, pin 4cb22de1, game 30261102_0"
+ },
+ "server": "shared xi-trial, Surveyfoun (sv4nat1114)",
+ "runsheet": "docs/runsheets/stage46-checks-implement-d433-w286-20261227.md",
+ "results": {
+  "kuluu-next-ujbtu": {
+   "verdict": "passed",
+   "measured": "zone 78 entry from zone 230: eye (485.95,-227.24,-20), chase yaw -1.5708, forward +x; request yaw +1.5708 pitch 0 reads back 1.5708 with eye x 486.05. Frame shows the view of z78b_ref",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/cam/z78_h0_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z78_h0_kuluu.png",
+    "artifacts/implement-d433-w312/s46/cam/z78_yawreq_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z78_yawreq_kuluu.png"
+   ]
+  },
+  "kuluu-next-dwfc.27": {
+   "verdict": "matched",
+   "measured": "zone 256 (-84,18): heading 0 eye x -84.2 looking east, heading 128 eye x -83.8 looking west, 3 reads each; eye 1.71, 1.14 over the drawn actor height 2.85. West frame shows the hall, Task Delegator and Brenton; east frame is a wall face. The published self pose reads z 3.35 after a same-zone placement while the drawn actor stays at 2.85",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/cam/z256_h0_r1_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z256_h0_r2_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z256_h0_r3_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z256_h128_r1_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z256_h128_r2_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z256_h128_r3_cam.json",
+    "artifacts/implement-d433-w312/s46/cam/z256_h0_kuluu.png",
+    "artifacts/implement-d433-w312/s46/cam/z256_h128_kuluu.png"
+   ],
+   "golden": "docs/trial-goldens/camera-wall-plane-west-dwfc27.json (passes with the Hume model; the eye height follows the model)"
+  },
+  "kuluu-next-rvly.47": {
+   "verdict": "recorded pose matched; two rows not decided",
+   "measured": "pose 4,-1,-20: two NPC dots as p1_ref (no Door:House, Echo Hawk, Pavvke, Roh Latteh); full dot adds (0,76,19) against (0,77,24) expected, far dot strength about 0.45 against 0.42 expected and 0.39 in p1_ref. Pose -18,-3,-52: three dots",
+   "not_run": "height sweep at 3.5 and 4 yalm; two-town server-height count",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/compass/p1_kuluu.png",
+    "artifacts/implement-d433-w312/s46/compass/p1_compare.png",
+    "artifacts/implement-d433-w312/s46/compass/p2_kuluu.png",
+    "artifacts/implement-d433-w312/s46/compass/p2_compass.png"
+   ]
+  },
+  "kuluu-next-zdd.155": {
+   "verdict": "pan, zoom and brightness controls pass; default zoom waits for the user",
+   "measured": "open at 1x; numpad 8/2 pan top and bottom and clamp flush; 488 and 536 px/s from 0.5 and 0.25 s holds, 477 px/s horizontal from a 1 s hold; arrows change nothing at 4x (4 px above 8 percent fuzz); PageUp about 2x after 1 s, held to 4x, PageDown to fit; zoom stays across a page change and a reopen; left stick pans and right stick vertical zooms with character speed 0; character position unchanged",
+   "not_measured": "pan offset after a page change; camera still under the right stick; chat log over the page",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/primer/sheet.png",
+    "artifacts/implement-d433-w312/s46/primer/sheet2.png",
+    "artifacts/implement-d433-w312/s46/primer/sheet3.png",
+    "artifacts/implement-d433-w312/s46/primer/open_kuluu.png"
+   ]
+  },
+  "kuluu-next-zdd.157": {
+   "verdict": "matched",
+   "measured": "blank paper (129,125,105) at (900,480) against reference (125,121,103), within 4 percent; map pixel at (700,200) the same (120,104,69) before and after the primer",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/primer/open_kuluu.png",
+    "artifacts/implement-d433-w312/s46/compass/map230_kuluu.png",
+    "artifacts/implement-d433-w312/s46/primer/map_after_kuluu.png"
+   ]
+  },
+  "kuluu-next-fkzw9": {
+   "verdict": "matched",
+   "measured": "Trade window card for item 1449: '294. The engraving commemorates the' on one row, five body rows, in the list and after placing",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/trade/last_kuluu.png",
+    "artifacts/implement-d433-w312/s46/trade/placed_kuluu.png"
+   ]
+  },
+  "kuluu-next-i8s67": {
+   "verdict": "matched",
+   "measured": "claim Yes on Vanquish Multiple Enemies I: the detail window is gone in the next frame with no intermediate size; only the prompt draws a close effect, one frame later. Burst ran at 6.7 fps on a 15 FPS client, so the effect length is not measured",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/claim/burst_sheet.png",
+    "artifacts/implement-d433-w312/s46/claim/burst_9_10.png",
+    "artifacts/implement-d433-w312/s46/claim/burst/timestamps.json"
+   ]
+  },
+  "kuluu-next-fk50.221 (changed file)": {
+   "verdict": "holds",
+   "measured": "eye (-270,-5.94,-380)",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/rala/eye.json",
+    "artifacts/implement-d433-w312/s46/rala/r258_kuluu.png"
+   ]
+  },
+  "golden camera-seat-room-arrival-w192": {
+   "verdict": "passed at !pos -358 -3.15 -470 285",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/cam/feretory_cam.json"
+   ]
+  },
+  "kuluu-next-vca1u (dot colour)": {
+   "verdict": "note only",
+   "measured": "Wide Scan map dot: Kuluu (46,157,59) on every ground sampled; reference rwidescan_ref about (84,171,90), 2 px dots. Compass full dot over night ground adds (0,76,19); p1_ref adds about (0,85,32) over day ground",
+   "evidence": [
+    "artifacts/implement-d433-w312/s46/compass/widescan230_kuluu.png",
+    "artifacts/implement-084c-w749/rwidescan_ref.png"
+   ]
+  }
+ },
+ "at_risk": {
+  "claim a completable objective through its confirmation prompt": "holds: 1000 sparks and 100 accolades received",
+  "golden compass-vertical": "cannot check: zone.id and player.position.z read null on Kuluu; published pose is (-18,-52,-3)",
+  "golden menu-nov-hd-primer-w439": "differs: menu_stack.depth golden 1, Kuluu 3 at the page; cause not examined",
+  "augment page 2 and weapon description card rows": "not run"
+ },
+ "not_run": [
+  "L2, L3, L4",
+  "compass height sweep"
+ ],
+ "fixtures": {
+  "restored_by_update": "chars position (zone 102) and eminence blob, char_stats mjob 3 sjob 1 (75/37), char_points sparks 300 and accolades 0, char_exp limits 800; SQL in artifacts/implement-d433-w312/s46/restore.sql",
+  "changed_and_left": "item 1449 added then deleted. Zone 285 turned the character into its monstrosity form; !changejob WHM 75 reverted it. Effects 42 and 43 are present in char_effects (not read before the run). Character was found with main job WHM and GM mode on, and is left so"
+ }
+}
