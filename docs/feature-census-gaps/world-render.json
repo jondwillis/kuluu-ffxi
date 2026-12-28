@@ -5199,7 +5199,7 @@
     "The measured rate on screen",
     "How Kuluu behaves at run time: the difference was read from code, not run"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
