@@ -433,11 +433,15 @@
    "owner_bead": "kuluu-next-f6s0.32.1.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider"
-   }
+   },
+   "scorecard_rows": [
+    "lobby: Create Character after a refused character select (code 208): world list at the world stage, then Delete Character"
+   ],
+   "evidence": "artifacts/survey-b64a-w112/case1/"
   },
   {
    "family": "lobby",
