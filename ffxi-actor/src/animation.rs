@@ -565,7 +565,7 @@ impl SkeletonAnimationContext {
 pub enum AnimationRoleAdmission {
     #[default]
     ObservedSeven,
-    /// Retains the native eighth slot and its suffix-clamping behavior.
+    /// Kuluu's own eighth slot: docs/animation-role-eight-inventory-implement-2d89-w47-20261228.json
     NativeEight,
 }
 
