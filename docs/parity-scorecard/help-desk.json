@@ -203,11 +203,10 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk Config: the Cancel New Adventurer row greys on the open page after Yes",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference greys the row once the server word arrives and ignores Enter; Kuluu keeps it active until the menu is entered again.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8: the row greys on the open page after Yes; Enter on it opens no question.",
    "bead": "kuluu-next-zdd.154",
-   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/hd/question_kuluu.png; artifacts/implement-d433-w290/s45/hd/after_5s_kuluu.png; artifacts/implement-d433-w290/s45/hd/enter_again_kuluu.png; artifacts/implement-d433-w290/s45/hd/cursor_off_kuluu.png; reference docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
    "identity": "november"
   },
   {

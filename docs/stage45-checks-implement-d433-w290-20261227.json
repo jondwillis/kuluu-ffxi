@@ -1,0 +1,36 @@
+{
+ "title": "Stage 45 on-screen checks, Kuluu only",
+ "actor": "implement-d433-w290",
+ "date": "2026-12-27",
+ "identity": {"kuluu": "924ff2bb8 (branch implement-d433-w223), sha256 745edfb4fcd3, minimal-ui, baseline menu profile, --timing", "reference": "not run; stored readings only"},
+ "runsheet": "docs/runsheets/stage45-checks-implement-d433-w286-20261227.md",
+ "launches": {
+  "L1": {
+   "server": "shared xi-trial, Surveyfoun (sv4nat1114)",
+   "results": {
+    "kuluu-next-r5ksr": {"verdict": "matched", "measured": "list row 12 (Hare Meat) placed; empty slot 2 reopens on row 12; after Up x6, filled slot 1 reopens on row 6 (Rabbit Hide); new window after Cancel on row 0", "frames": "artifacts/implement-d433-w290/s45/trade/"},
+    "kuluu-next-f6s0.72.40": {"verdict": "matched", "measured": "with GM mode off: Casting Time pane at 16% stays under setFreezeFlag(true) (compass and clock hidden), gone 1 s after unlock, cast completes later", "frames": "artifacts/implement-d433-w290/s45/cast/"},
+    "kuluu-next-zdd.154": {"verdict": "matched", "measured": "Cancel row greys on the open Config page after Yes; Enter opens no question", "frames": "artifacts/implement-d433-w290/s45/hd/"},
+    "kuluu-next-fk50.221": {"verdict": "matched", "measured": "258 eye (-270,-5.94,-380) on visits 1, 2 and on visit 3 read after 21 s (-270.57,-7.47 at 16 s, still loading); chase pitch: 268 0.359, 130 -0.029 (sheet expected 0), 61 0.739, 7 -0.467, 50 0.359; no pose under a floor seen at 130, 61, 7", "frames": "artifacts/implement-d433-w290/s45/rala/"},
+    "kuluu-next-wws.16.3.1.1.1.4": {"verdict": "differs, not scored", "measured": "two entries with a motion trace from before the zone-in: Zon-Fobun starts idl? for about 22 frames and then wlk?, also on the entry where the server position was already advancing (entry2). Sheet expects wlk? from the first frame when moving, 11 idl? frames when standing. The first position update arrives about 16 frames after the body, so the load state (moving or standing) is not decidable from the trace", "frames": "artifacts/implement-d433-w290/s45/fobun/entry1.json, artifacts/implement-d433-w290/s45/fobun/entry2.json"},
+    "kuluu-next-fk50.226": {"verdict": "differs at 0.3, no row", "measured": "left_y 0.2: no movement; 0.3: walks 1.51-1.53 yalm/s (sheet and reference: none); 0.6 1.64; 0.85 1.63; 0.95 4.88; 1.0 5.33 (4 s holds)"},
+    "kuluu-next-zm81.27.2 case A": {"verdict": "no row; recorded", "measured": "cs 17: live stream ramp reaches -10000 mB 0.89 s after 0x5D (sheet 1.65 s). The run used master volume 0.001, so the logged level starts near -6000 mB and the floor clips the ramp; the sheet's figure is not decidable at this volume. db-linear fade step for the next switch goes from about -6000 to -9890 mB over 1.0 s (-38.9 dB, as expected); 159 starts 1.3 s after the request; 107 returns at event end", "log": "artifacts/implement-d433-w290/s45/event/cs17.log"}
+   },
+   "rows_at_risk": {
+    "npc NPC Trade window: item list keeps its position after placing an item": "holds",
+    "ui Casting bar open when a lock begins: the bar stays": "holds",
+    "help-desk long support pages scroll bar": "not reached (the pages opened were short)",
+    "golden menu-nov-helpdesk-config-w446": "check says menu_stack.top.title ref faqsub, kuluu Help Desk; whether it ever matched on Kuluu is not known",
+    "golden camera-seat-room-arrival-w192": "not run in L1"
+   },
+   "not_run": ["kuluu-next-zdd.155 (stage 46 replaces)", "kuluu-next-rvly.47 (stage 46 replaces)", "kuluu-next-zdd.156 (mouse route, time)", "kuluu-next-zm81.27.3 Mog House"],
+   "sheet_corrections": [
+    "Trade: after Commands > Trade one Enter opens the window; a second Enter on slot 1 opens the list; Down on the grid does not move the list.",
+    "castbar-lock: Surveyfoun has GM mode on, which makes casts instant and draws no pane; send !godmode first and again after. Send the lock and unlock lines by hand around captures; a typed /ma takes 3 to 8 s.",
+    "zon-fobun: start the trace after leaving 235 and add !pos -241 -2 58 after !zone 235; the zone entry point is out of his range.",
+    "zm81.27.2 case A: run with master volume 1 or drop the 1.65 s figure."
+   ],
+   "fixture_left": "Surveyfoun: zone 234 (117,0.99,-67.46) restored; main job left WHM75 (was not recorded before !changejob; MP was 0, so a non-mage job); GM mode back on; New Adventurer flag set and then cancelled by the check"
+  }
+ }
+}
