@@ -3272,7 +3272,9 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
 // (docs/runsheets/charge-time-reductions-survey-b64a-w51.md).
 fn decode_abil_charge_adjustments(data: &[u8]) -> Vec<(u16, i16)> {
     use ffxi_proto::decode::AbilRecast;
-    data.chunks_exact(AbilRecast::ENTRY_STRIDE)
+    data.as_chunks::<{ AbilRecast::ENTRY_STRIDE }>()
+        .0
+        .iter()
         .take(AbilRecast::ENTRY_COUNT)
         .filter_map(|entry| {
             let timer = u16::from_le_bytes([

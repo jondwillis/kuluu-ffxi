@@ -1919,8 +1919,8 @@ fn placement_rise(
 /// hit carries the eye past the look point, and the last test then meets the box's other face and
 /// brings the eye back (docs/charts/camera-ceiling-collision.md, "A placement inside a closed door").
 /// An eye still past the look point after that leaves the camera in front of the player, as the
-/// reference's does. That eye runs its frames as they are drawn. A seed above the floor runs its
-/// frames here too, while its look point sinks.
+/// reference's does. That eye runs its frames as they are drawn, and so does one whose look point
+/// stays where it is. A seed above the floor runs its frames here too, while its look point sinks.
 ///
 /// A low look point under the floor, with the eye over it, meets the floor from below on the first
 /// test, which folds the eye beside it. The reference does that and lets the eye come out again
@@ -1972,7 +1972,7 @@ fn settle_from_seat(
     let mut eye = finish_free_eye(Some(seat), met, low_look, world);
     let carried_past = (eye - low_look).dot(placement.offset) < 0.0;
     let mut touched = eye != seat;
-    if carried_past {
+    if carried_past || look.y == low_look.y {
         return touched.then_some((eye, 0.0));
     }
     let band = FreeBand {

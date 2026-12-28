@@ -310,11 +310,20 @@
   {
    "family": "hud",
    "scenario": "Compass and clock while these windows are open: Party Member List, GM tell window, fishing ranking board, Search area list with the chat log shown",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.118",
    "basis": "docs/compass-cover-by-window-survey-b64a-w39-20261227.json: no usable stored reference frame",
-   "reachability": "Party Member List: Commands > Party > Member List in a party. GM tell window: a kind-12 tell prompt to the character. Fishing ranking board: examine the ranking NPC or board and open a ranking. Search area list: chat log shown, then Commands > Search > Area."
+   "reachability": "Party Member List: Commands > Party > Member List in a party. GM tell window: a kind-12 tell prompt to the character. Fishing ranking board: examine the ranking NPC or board and open a ranking. Search area list: chat log shown, then Commands > Search > Area.",
+   "chart": "docs/charts/hud-compass-cover.md#windows-that-hide-the-compass-and-clock",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which menu is the Party Member List; its verdict is not settled",
+    "That the ranking menu is the fishing board",
+    "Parent windows left open behind each window",
+    "Other fade conditions"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "hud",
@@ -397,6 +406,22 @@
    "scorecard_rows": [
     "hud: Compass own pet, member and member pet dots in a town, and for observers without a monster-dot job"
    ]
+  },
+  {
+   "family": "hud",
+   "scenario": "Help caption under a busy animation: hint hidden and its wait held; a focus change to the same hint restarts the wait",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-sfv4.3",
+   "basis": "Residual of the caption scroll gap (survey-b64a-w100 paired the first hint and the hover only). implement-d433-w282 wrote points 1 and 2 of the fix on its branch, uncompiled.",
+   "reachability": "Search Results download with a long row hint; then two menu levels with the same long hint. Compare the caption clock in both clients after the fix lands.",
+   "confidence": "likely",
+   "chart": "docs/charts/hud-help-caption-scroll.md#first-long-hint-and-pointer-hover",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which menus besides the Search Results download raise the busy animation"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

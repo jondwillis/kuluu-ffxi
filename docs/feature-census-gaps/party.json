@@ -431,45 +431,68 @@
    "scenario": "Party menu Alliance > Dissolve: confirmation, request sent, lines and party list on both sides",
    "basis": "Reference request not observed (2026-12-24 static audit). Only /acmd breakup has a row.",
    "reachability": "Two parties in an alliance; leader picks Alliance then Dissolve; record packets, chat and lists on both clients.",
-   "owner_bead": "kuluu-next-zdd.6",
+   "owner_bead": "kuluu-next-zdd.6.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "lsb"
    },
-   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json",
+   "chart": "docs/charts/party-menu-actions.md#alliance-dissolve",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "row labels and greying for a non-alliance-leader",
+    "lines from other packet handlers after the server answer"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "party",
    "scenario": "Party menu Chg. Leader and Rmv. Member: the member pick result, request sent, lines and party list",
    "basis": "Member name label and help bar have rows; the pick outcome has none. Command forms (/pcmd) are covered separately.",
    "reachability": "Two-member party; leader picks each row then the member; record packets, chat and lists on both clients.",
-   "owner_bead": "kuluu-next-zdd.6",
+   "owner_bead": "kuluu-next-zdd.6.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/party-menu-observations.json"
+   "evidence": "docs/party-menu-observations.json",
+   "chart": "docs/charts/party-menu-actions.md#change-leader-and-remove-member",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "row labels, help and greying for a non-leader",
+    "lines from other packet handlers after the server answer",
+    "whether the command window closes on a later party role change"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "party",
    "scenario": "Party menu Autogroup row when solo: toggle result, chat line, row label and flag",
    "basis": "Row presence matched; the toggle from the menu was not paired (2026-12-24 static audit).",
    "reachability": "Solo character: Party > Autogroup twice; record packets, chat and icon on both clients.",
-   "owner_bead": "kuluu-next-zdd.6",
+   "owner_bead": "kuluu-next-zdd.6.17",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json",
+   "chart": "docs/charts/party-menu-actions.md#autogroup-when-solo",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "row label texts",
+    "dialog default row, Escape, and callback on No",
+    "name flag or icon for the auto party state"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "party",

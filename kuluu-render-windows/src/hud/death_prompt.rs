@@ -71,10 +71,6 @@ impl DeathPromptSelection {
         self.accept = accept;
     }
 
-    pub fn toggle(&mut self) {
-        self.accept = !self.accept;
-    }
-
     pub fn accepts_offer(&self) -> bool {
         self.accept
     }

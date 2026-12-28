@@ -1,0 +1,21 @@
+{
+ "observed_utc": "2026-12-28",
+ "bead": ["kuluu-next-dwfc.7.2", "kuluu-next-oloio", "kuluu-next-f6s0.22.13", "kuluu-next-f6s0.22.22"],
+ "identity": "b64a-w114-29fae3e3a (docs/parity-scorecard/_meta.json)",
+ "method": "Zone 100, Forest Hare 17186880 held. Player melee: Surveysixr (WAR99, Bronze Sword 16535) attacks; both clients census the same hits at about 12-19 Hz (reference_particle_census.py --elements --routines, Kuluu agent particle_census). Hare heading set by setPos rotation 128/0/64 with xi.behavior.NO_TURN. Ranged: RNG99, /ra from 10 yalms; census plus the reference sound log and the Kuluu 'sfx requested' lines.",
+ "melee_spark": {
+  "origin_offset_from_hare_xz_g010_g011": {"player_in_front_rot128": {"reference": [-0.34, 0.0], "kuluu": [-0.34, 0.0]}, "player_behind_rot0": {"reference": [-0.34, 0.0], "kuluu": [-0.34, 0.0]}, "player_to_the_side_rot64": {"reference": [-0.21, 0.21], "kuluu": [-0.21, 0.21]}},
+  "plain_damaging_hit_generators": "hit1 g010-g013 in both; the reference also runs damv dam0/dam1 (the damage number, which Kuluu draws as popup text)",
+  "critical_generators": "hit1 g140-g143 in both. Reference only: g144 and g14s, both with element alpha 0 (nothing visible; sound or light role not verified)",
+  "evidence": ["artifacts/survey-b64a-w114/spark/census_summary.txt", "artifacts/survey-b64a-w114/spark/sheet_ref.jpg", "artifacts/survey-b64a-w114/spark/sheet_kuluu.jpg"]
+ },
+ "ranged": {
+  "bow_reference_shooter": "reference: generators sho1 gs10-gs12, routines calg ldad lgot sho1 ls06 lc06, sounds se006095, se006097, se006098, se006096. Kuluu (observer): no generator, no sound request",
+  "gun_reference_shooter": "reference: sho1 gs10-gs12, sounds se006099, se006101, se204007, se006102, se006100. Kuluu (observer): no generator, no sound request",
+  "gun_kuluu_shooter": "Kuluu: sounds 204015 and 124010 only, no generator. Reference (observer): sho1 gs10-gs12",
+  "kuluu_session": "no request for se006095..006102 in the whole session",
+  "not_run": "chakram throw; side-camera burst of the muzzle flash",
+  "evidence": ["artifacts/survey-b64a-w114/ranged/"]
+ },
+ "not_run": ["monster special action of a class b family (kuluu-next-w7r7)", "flinch of a player hit during its own swing (kuluu-next-dwfc.7.4)", "K.O. sound cues with an early raise (kuluu-next-zm81.6)"]
+}

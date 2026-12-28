@@ -66,6 +66,15 @@ class ScanPatternTest(unittest.TestCase):
         self.assertFalse(hub_push.font_listed("kuluu-render/assets/fonts/A.png", data, sources))
         self.assertFalse(hub_push.font_listed("assets/fonts/A-Bold.ttf", data, sources))
 
+    def test_only_the_approved_steam_art_may_publish(self):
+        root = Path(hub_push.__file__).resolve().parents[1]
+        self.assertEqual(len(hub_push.APPROVED_ART), 4)
+        for path in hub_push.APPROVED_ART:
+            data = (root / path).read_bytes()
+            self.assertTrue(hub_push.art_approved(path, data), path)
+            self.assertFalse(hub_push.art_approved(path, data + b"x"), path)
+            self.assertFalse(hub_push.art_approved("kuluu/assets/branding/steam/other.png", data), path)
+
     def test_game_and_build_paths_are_blocked(self):
         for path in ["build/game-installs/x/ROM/0/0.DAT", "reference/xi-on-anything/generated/a.c",
                      "target-perf/debug/kuluu", ".beads/embeddeddolt/x", "local-login.json",

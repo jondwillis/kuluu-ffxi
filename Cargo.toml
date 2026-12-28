@@ -26,7 +26,7 @@ opt-level = 3
 opt-level = 0
 
 [workspace.package]
-version = "0.8.0"
+version = "0.9.0"
 edition = "2021"
 # Keep in step with the channel in rust-toolchain.toml.
 rust-version = "1.100"

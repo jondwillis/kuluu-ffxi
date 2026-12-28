@@ -690,12 +690,15 @@
    "owner_bead": "kuluu-next-zdd.9",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w108)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+   "evidence": "artifacts/survey-b64a-w108/joblevels/",
+   "scorecard_rows": [
+    "status: Job Levels with locked jobs and one newly unlocked job: rows, order and levels"
+   ]
   },
   {
    "family": "status",

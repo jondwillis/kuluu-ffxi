@@ -110,6 +110,7 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
    Without one, leave the gap open and note the conflict on the gap and the Bead.
 4. Set the state:
    `python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="charted <date>" chart=docs/charts/<file>.md#<section> chart_game=<version> 'chart_unknowns=json:["..."]' chart_kuluu=same`
+   `<version>` is the pin's form, such as `30261102_0`, not the date that `reference_function.py` prints.
    `<section>` is the heading in lower case with hyphens: `## Enter before s2c 0x08E` is `#enter-before-s2c-0x08e`.
 5. For `differs` or `missing`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation. Retitle the Bead to the fix.
    Add no scorecard row: no trial compared the clients. The gap keeps the Bead counted.
@@ -124,10 +125,11 @@ Put two lines in the prompt itself: the worktree command as the first step, and 
 - Make the worktree with `worker_worktree.py --actor <actor> --base <coordinator branch>` and commit there. The coordinator claimed the Bead, merges and pushes.
 - Follow the five steps above. Do not run `bd show`, or open Kuluu source, observations or the gap record, before the chart commit.
 - Print only the part of a listing that you need. Large dumps made earlier workers use twice their budget.
+- Give one worker one gap, or two gaps that share one mechanism. On 2026-12-27, nine workers with two or three gaps used 170K to 263K, and two of them left a gap unread.
 - Budget: 150K tokens for the whole task. On 2026-12-27, 34 workers used 107K to 270K. Stop at about 30K with no entry point, leave the gap open, and record what you searched on the Bead.
   Pipe each listing through `rg` or `sed -n` for the lines you need. Unfiltered listings caused most of the excess.
 - When the Bead owns other gaps, leave them open and keep their scope in the Bead. If Kuluu differs, give this gap a new child bug as its owner.
-- Give each new Bead a parent. Do not use the label `no-parity-row` on a Bead that owns a gap.
+- Give each new Bead a parent. When the old owner has none, take the epic of its feature area. Do not use the label `no-parity-row` on a Bead that owns a gap.
 - Before hand-back, `python3 scripts/parity_scorecard.py --check-census` must print no ERROR line, and the claim must be released.
 - Commit trailers: `Bead: <id>`, then the `Co-Authored-By:` line of your own harness, with no blank line between them.
 - Hand back once, in under 250 words: the rule in short, the unknowns, `chart_kuluu` with each point that differs, new Beads, commit hashes, and any fault in these rules or the tool.

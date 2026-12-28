@@ -3,12 +3,12 @@
   {
    "family": "ui-menus",
    "scenario": "Main menu Root help lines read from the menu help table (Map and the greyed rows included)",
-   "status": "unverified",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu reads the menu help DAT with its old literals as fallback; no paired frame since the change.",
+   "reason": "Map row: the reference shows menu help entry 40 'View map of current area.'; Kuluu reads entry 332 'View a map of the current area.'. Status, Trade, Search, Config, View House, Current Time and Missions match. No root row was greyed in this town state, so the greyed half is not observed.",
    "bead": "kuluu-next-zdd.125",
-   "evidence": "DAT 55651 entries 321-332, 468-479, 700, 816 of game 30261102_0; no client run",
-   "identity": "november"
+   "evidence": "artifacts/survey-b64a-w108/zdd125/help1.png, help3.png, cfg.png",
+   "identity": "b64a-w108-29fae3e3a"
   }
  ]
 }

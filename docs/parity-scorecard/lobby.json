@@ -1303,6 +1303,35 @@
    "bead": "kuluu-next-q1jfv",
    "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-registered-notice.jpg against artifacts/implement-084c-w336/registered_ref.png",
    "identity": "084c-w822-30935b64b"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character after a refused character select (code 208): world list at the world stage, then Delete Character",
+   "status": "matched",
+   "reason": "Paired through lobby_provider --select-error 208: both show FFXI-3208, OK returns to the title menu, Create Character reaches the world list (Kuluuone, Kuluutwo), and Delete Character runs Yes/No, hold-D, countdown and the unused-options notice; the provider logged a local 0x14 ok for each.",
+   "bead": "kuluu-next-f6s0.32.1.19",
+   "evidence": "artifacts/survey-b64a-w112/case1/",
+   "identity": "b64a-w112-29fae3e3a"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Delete Character: list state after a deletion (empty slot, cursor, info block, backdrop behind the notice)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the list behind the notice and leaves the slot empty under the cursor; Kuluu shows a title-scene backdrop, compacts the list and selects the first character.",
+   "bead": "kuluu-next-f6s0.32.1.21",
+   "evidence": "artifacts/survey-b64a-w112/case1/z2-ref-left-kuluu-right.png",
+   "identity": "b64a-w112-29fae3e3a"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Delete Character: Yes/No box highlight and chrome",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After Left the reference highlights Yes; Kuluu keeps No filled blue and outlines Yes. Kuluu's delete boxes lack the warning icon and the lobby confirm chrome.",
+   "bead": "kuluu-next-f6s0.32.1.22",
+   "evidence": "artifacts/survey-b64a-w112/case1/u-ref-left-kuluu-right.png",
+   "identity": "b64a-w112-29fae3e3a"
   }
  ]
 }
