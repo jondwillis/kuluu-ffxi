@@ -314,6 +314,26 @@ fn a_talk_from_the_side_steps_left_once() {
 }
 
 #[test]
+fn a_talk_turn_eases_by_the_routine_frames_of_the_update() {
+    let mut talk = Talk::new(SIDE);
+    talk.app.insert_resource(RoutineClock::paced());
+    let start = talk.drawn_heading();
+    let target = heading_towards(SIDE);
+    talk.look_at_player();
+    talk.frame();
+    assert!(signed_angle(talk.drawn_heading() - start).abs() < 1e-4);
+
+    talk.app
+        .world_mut()
+        .resource_mut::<RoutineClock>()
+        .advance(0.035);
+    talk.frame();
+    let left = signed_angle(target - talk.drawn_heading());
+    let two_ticks = signed_angle(target - start) * 0.875 * 0.875;
+    assert!((left - two_ticks).abs() < 1e-3, "{left} {two_ticks}");
+}
+
+#[test]
 fn a_talk_turn_eases_as_the_reference_does() {
     for (player, turn) in [(BEHIND, 3.1305), (SIDE, -1.5603)] {
         let mut talk = Talk::new(player);
