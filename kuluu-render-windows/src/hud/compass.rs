@@ -9,7 +9,10 @@ use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
-use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot, UiElementQuad};
+use kuluu_render_ui::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiBlend, ByteSpaceUiQuad};
+use kuluu_render_ui::ui_element_atlas::{
+    PreparedUiQuad, UiElementAtlas, UiElementDatRoot, UiElementQuad,
+};
 use kuluu_snapshot::{EntityKind, PartyMember};
 
 #[derive(Component)]
@@ -434,6 +437,77 @@ const PARTY_DOT_COLOR: Color = Color::srgb(1.0, 0.3, 0.8);
 const PET_DOT_COLOR: Color = Color::srgb(1.0, 1.0, 0.2);
 const MOB_DOT_COLOR: Color = Color::srgb_u8(233, 127, 123);
 
+/// The byte-space quad tint that leaves the loaded corner colour as it is.
+const DOT_NEUTRAL_TINT: u32 = 0x8080_8080;
+/// The corner byte that the byte-space stage doubles to a full channel.
+const DOT_HALF_CHANNEL: f32 = 127.5;
+const DOT_MASK_SIDE: u32 = 16;
+
+/// Coverage of a disc that fills a square `side` texels wide, as a white RGBA mask.
+fn disc_mask(side: u32) -> Vec<u8> {
+    const SAMPLES: u32 = 4;
+    let mut data = Vec::with_capacity((side * side * 4) as usize);
+    for y in 0..side {
+        for x in 0..side {
+            let mut hit = 0;
+            for sy in 0..SAMPLES {
+                for sx in 0..SAMPLES {
+                    let u = (x * SAMPLES + sx) as f32 + 0.5;
+                    let v = (y * SAMPLES + sy) as f32 + 0.5;
+                    let radius = (side * SAMPLES) as f32 * 0.5;
+                    if Vec2::new(u - radius, v - radius).length() <= radius {
+                        hit += 1;
+                    }
+                }
+            }
+            let alpha = (hit * 255 / (SAMPLES * SAMPLES)) as u8;
+            data.extend_from_slice(&[255, 255, 255, alpha]);
+        }
+    }
+    data
+}
+
+fn dot_mask_image() -> Image {
+    use bevy::asset::RenderAssetUsages;
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+    Image::new(
+        Extent3d {
+            width: DOT_MASK_SIDE,
+            height: DOT_MASK_SIDE,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        disc_mask(DOT_MASK_SIDE),
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::default(),
+    )
+}
+
+/// How a dot of `color` is drawn. With a `mask` it blends on the displayed bytes, as the
+/// reference blends its dots and as the dot colours and fades were measured. Without the
+/// byte-space pass the UI draws it, and a faded dot reads stronger.
+fn dot_paint(color: Color, mask: Option<&Handle<Image>>) -> (Color, Option<ByteSpaceUiQuad>) {
+    let Some(mask) = mask else {
+        return (color, None);
+    };
+    let stored = color.to_srgba();
+    let corner = [stored.red, stored.green, stored.blue, stored.alpha]
+        .map(|channel| (channel.clamp(0.0, 1.0) * DOT_HALF_CHANNEL).round() as u8);
+    let quad = ByteSpaceUiQuad {
+        prepared: PreparedUiQuad {
+            image: mask.clone(),
+            rect: Rect::from_center_size(Vec2::ZERO, Vec2::splat(DOT_DIAMETER_PX)),
+            rotation: Rot2::IDENTITY,
+            uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
+            loaded_colors: [corner; 4],
+            material: None,
+        },
+        tint_argb: DOT_NEUTRAL_TINT,
+        blend: ByteSpaceUiBlend::SourceAlphaOver,
+    };
+    (Color::NONE, Some(quad))
+}
+
 /// Jobs whose Compass draws monster dots: THF, BST, RNG, NIN, SMN and BLU.
 fn job_has_enemy_radar(job: u8) -> bool {
     matches!(
@@ -580,7 +654,16 @@ pub(super) fn update_compass_dots(
     scene: Res<SceneState>,
     input_mode: Option<Res<kuluu_render_ui::input_mode::InputMode>>,
     mut latch: ResMut<CompassMobLatch>,
-    mut dots: Query<(Entity, &CompassDot, &mut Node, &mut BackgroundColor)>,
+    byte_space: Option<Res<ByteSpaceUiAvailable>>,
+    images: Option<ResMut<Assets<Image>>>,
+    mut mask: Local<Option<Handle<Image>>>,
+    mut dots: Query<(
+        Entity,
+        &CompassDot,
+        &mut Node,
+        &mut BackgroundColor,
+        Option<&mut ByteSpaceUiQuad>,
+    )>,
 ) {
     let Ok(parent) = panel.single() else { return };
     let basis = camera
@@ -664,31 +747,53 @@ pub(super) fn update_compass_dots(
             );
         }
     }
-    for (entity, dot, mut node, mut color) in &mut dots {
+    let mask = images
+        .filter(|_| byte_space.is_some_and(|pass| pass.core_2d || pass.core_3d))
+        .map(|mut images| {
+            mask.get_or_insert_with(|| images.add(dot_mask_image()))
+                .clone()
+        });
+    for (entity, dot, mut node, mut color, shown) in &mut dots {
         if let Some((offset, fill)) = pending.remove(&dot.entity_id) {
             let position = centered_node(offset, Vec2::splat(DOT_DIAMETER_PX));
             if node.left != position.left || node.top != position.top {
                 node.left = position.left;
                 node.top = position.top;
             }
+            let (fill, quad) = dot_paint(fill, mask.as_ref());
             if color.0 != fill {
                 color.0 = fill;
+            }
+            match (quad, shown) {
+                (Some(quad), Some(mut shown)) => {
+                    if shown.prepared.loaded_colors != quad.prepared.loaded_colors {
+                        *shown = quad;
+                    }
+                }
+                (Some(quad), None) => {
+                    commands.entity(entity).insert(quad);
+                }
+                (None, _) => {}
             }
         } else {
             commands.entity(entity).despawn();
         }
     }
     for (entity_id, (offset, color)) in pending {
-        commands.spawn((
+        let (fill, quad) = dot_paint(color, mask.as_ref());
+        let mut dot = commands.spawn((
             CompassDot { entity_id },
             Node {
                 border_radius: BorderRadius::MAX,
                 ..centered_node(offset, Vec2::splat(DOT_DIAMETER_PX))
             },
-            BackgroundColor(color),
+            BackgroundColor(fill),
             bevy::picking::Pickable::IGNORE,
             ChildOf(parent),
         ));
+        if let Some(quad) = quad {
+            dot.insert(quad);
+        }
     }
 }
 
