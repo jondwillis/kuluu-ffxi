@@ -12436,6 +12436,233 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/lich.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family liza (model 328): signature mob skill tail_blow (skill 366): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/liza.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family m_po (model 412): signature mob skill double_ray (skill 520): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/m_po.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mame (model 300): signature mob skill head_butt (skill 300): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/mame.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mand (model 416): signature mob skill vicious_claw (skill 288): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/mand.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mico (model 376): signature mob skill frogkick (skill 308): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/mico.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family min (model 1775): signature mob skill mind_blast (skill 1963): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/min.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family moru (model 380): signature mob skill impale_bind (skill 316): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/moru.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ogre (model 320): signature mob skill whip_tongue (skill 486): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/ogre.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orks (model 1057): signature mob skill seismostomp (skill 1110): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.175"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Ready, leap, dust ring and damage line agree; the closing smoke column is light and translucent in the reference and dark with hard rectangular edges in Kuluu, in two runs.",
+   "bead": "kuluu-next-w7r7.175",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/orks.png artifacts/survey-b64a-w94/signature/orks_run1_smoke.png artifacts/survey-b64a-w94/signature/orks_run2_smoke.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family owm (model 428): signature mob skill burst (skill 635): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/owm.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family para (model 276): signature mob skill suction (skill 414): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/para.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family peng (model 1723): signature mob skill yawn (skill 1713): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/peng.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family raaz (model 2600): signature mob skill howl (skill 766): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.176"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Clip and lines agree; from about 3.3 s the Kuluu blue ground ring is about twice the reference width and yellow motes follow that the reference lacks, in two runs.",
+   "bead": "kuluu-next-w7r7.176",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/raaz.png artifacts/survey-b64a-w94/signature/raaz_run1.png artifacts/survey-b64a-w94/signature/raaz_ring.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sabo (model 372): signature mob skill needleshot (skill 321): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored. Kuluu printed the skill result line before a concurrent auto-attack line, the reference after it; not scored here.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/sabo.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family shad (model 421): signature mob skill flame_breath (skill 642): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/shad.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family shan (model 3110): signature mob skill final_exam (skill 3740): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.177"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Orbs, tendrils, light pillar and damage line agree; the reference lifts the body far above its name plate during the skill and Kuluu keeps it at standing height, in two runs.",
+   "bead": "kuluu-next-w7r7.177",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/shan.png artifacts/survey-b64a-w94/signature/shan_run1.png artifacts/survey-b64a-w94/signature/shan_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tige (model 308): signature mob skill roar (skill 270): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/tige.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tita (model 19): signature mob skill rock_throw (skill 849): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/tita.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family toad (model 1811): signature mob skill frog_song (skill 1957): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.174"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws expanding concentric gold rings and no bubble cloud; the reference draws the bubble cloud and no rings. Charm line and frog costume agree. Three runs, one with the roles swapped.",
+   "bead": "kuluu-next-w7r7.174",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/toad.png artifacts/survey-b64a-w94/signature/toad_run1.png artifacts/survey-b64a-w94/signature/toad_pair.png artifacts/survey-b64a-w94/signature/toad_swap_observer.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tren (model 388): signature mob skill drill_branch (skill 328): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/tren.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family vamp (model 1845): signature mob skill bloodrake (skill 2106): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/vamp.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family wyve (model 316): signature mob skill ripper_fang (skill 374): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/wyve.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hydr (model 1796): signature mob skill pyric_blast (skill 1828): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.173"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Ready and skill lines, cloud shape and size agree; the Kuluu breath cloud is far brighter (pink-white core pixels about four to seven times the reference), in two runs.",
+   "bead": "kuluu-next-w7r7.173",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/hydr.png artifacts/survey-b64a-w94/signature/hydr_run1_span.png artifacts/survey-b64a-w94/signature/hydr_run2_span.png",
+   "identity": "november"
   }
  ]
 }

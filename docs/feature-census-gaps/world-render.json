@@ -5315,13 +5315,39 @@
   {
    "family": "world-render",
    "scenario": "Monster-family signature actions not yet paired (queue from liza on, and hydr)",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w94): the queue from liza through wyve and hydr are paired, 18 matched and 5 needs-fix (kuluu-next-w7r7.173 to .177). Families with no scripted skill are a separate gap.",
    "priority": 1,
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
    "basis": "Residual of the 52-line queue docs/runsheet-scripts/signature-queue-survey-b64a-w33.tsv after 2026-12-27. Next queue line: liza, model 328, skill 366 (tail_blow). hydr (model 1796, pyric_blast) ran but the camera sat inside the mob, so it needs a farther or raised view.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D3; local server --why inject, synmob in zone 270, about 30 s for each family.",
-   "residual_of": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs"
+   "residual_of": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json",
+   "scorecard_rows": [
+    "world-render: Monster family liza (model 328): signature mob skill tail_blow (skill 366): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family m_po (model 412): signature mob skill double_ray (skill 520): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family mame (model 300): signature mob skill head_butt (skill 300): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family mand (model 416): signature mob skill vicious_claw (skill 288): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family mico (model 376): signature mob skill frogkick (skill 308): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family min (model 1775): signature mob skill mind_blast (skill 1963): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family moru (model 380): signature mob skill impale_bind (skill 316): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family ogre (model 320): signature mob skill whip_tongue (skill 486): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family orks (model 1057): signature mob skill seismostomp (skill 1110): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family owm (model 428): signature mob skill burst (skill 635): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family para (model 276): signature mob skill suction (skill 414): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family peng (model 1723): signature mob skill yawn (skill 1713): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family raaz (model 2600): signature mob skill howl (skill 766): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family sabo (model 372): signature mob skill needleshot (skill 321): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family shad (model 421): signature mob skill flame_breath (skill 642): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family shan (model 3110): signature mob skill final_exam (skill 3740): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family tige (model 308): signature mob skill roar (skill 270): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family tita (model 19): signature mob skill rock_throw (skill 849): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family toad (model 1811): signature mob skill frog_song (skill 1957): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family tren (model 388): signature mob skill drill_branch (skill 328): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family vamp (model 1845): signature mob skill bloodrake (skill 2106): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family wyve (model 316): signature mob skill ripper_fang (skill 374): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family hydr (model 1796): signature mob skill pyric_blast (skill 1828): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
@@ -5333,6 +5359,16 @@
    "residual_of": "world-render: Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
    "basis": "docs/charts/world-render-remote-player-appear.md: no fixed wait, then a 32-step fade; only model load time is left. One old trial saw no body in Kuluu after 14 s on a loaded host.",
    "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families with no scripted mob skill have no signature-action pair",
+   "state": "open",
+   "priority": 2,
+   "owner_bead": "kuluu-next-w7r7",
+   "basis": "signature_queue_survey_b64a_w33.py --unreachable lists 266 families (build/lsb-server) with no scripted skill, so !mobskill cannot drive them. The 52-line scripted queue is fully paired on 2026-12-27.",
+   "reachability": "python3 docs/runsheet-scripts/signature_queue_survey_b64a_w33.py --server build/lsb-server --unreachable. Needs an injected action packet (0x028 with the skill animation id), or a special-animation witness, per family.",
+   "confidence": "exists"
   }
  ]
 }
