@@ -192,8 +192,11 @@ def drag_events(start, dest, steps, locked):
     return out
 
 
-def right_drag(start, dest, steps, settle, locked=False, held_out=None):
-    """Drag with the right button held. The button always goes up, also on an error."""
+def right_drag(start, dest, steps, settle, locked=False, while_held=None):
+    """Drag with the right button held. The button always goes up, also on an error.
+
+    while_held is called once at the drag end, before the release.
+    """
     Q = quartz()
     post_move(start)
     time.sleep(0.2)
@@ -207,8 +210,8 @@ def right_drag(start, dest, steps, settle, locked=False, held_out=None):
             out["during"].append(cursor_location())
         time.sleep(settle)
         out["held"] = cursor_location()
-        if held_out:
-            subprocess.call(["screencapture", "-x", "-C", held_out])
+        if while_held:
+            while_held()
     finally:
         # The release carries the pointer's own position, so it does not move the pointer.
         post_right(Q.kCGEventRightMouseUp, cursor_location())
@@ -300,8 +303,9 @@ def run(args):
         if args.dry_run:
             return 0
         require_trusted()
+        shoot = (lambda: capture_with_cursor(win["bounds"], args.held_out)) if args.held_out else None
         print(json.dumps(right_drag(points[0], points[1], args.steps, args.settle,
-                                    locked=args.locked, held_out=args.held_out)))
+                                    locked=args.locked, while_held=shoot)))
         if args.out:
             return capture_with_cursor(win["bounds"], args.out)
         return 0
@@ -339,7 +343,7 @@ def main(argv=None):
             s.add_argument("--steps", type=int, default=10)
             s.add_argument("--locked", action="store_true",
                            help="post drag events as a dissociated pointer does: location at --from, motion in the deltas")
-            s.add_argument("--held-out", help="full-display picture with the OS pointer while the button is held")
+            s.add_argument("--held-out", help="picture of the window's screen area with the OS pointer while the button is held")
             s.add_argument("--settle", type=float, default=0.5, help="seconds held before, after and past the drag")
             s.add_argument("--out", help="picture of the window's screen area with the OS pointer, after the release")
         if name == "capture":
