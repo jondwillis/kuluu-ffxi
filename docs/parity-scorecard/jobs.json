@@ -778,11 +778,12 @@
     "kuluu-next-zdd.29.65.2"
    ],
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Reference shows Charge 0 and refuses the move until a recast 102 entry exists; Kuluu shows Charge 3 and sends it.",
+   "reason_class": "intentional",
+   "reason": "Until the server sends a recast entry for Ready, the reference shows Charge 0 and refuses the move. LSB sends no entry at login, so the refusal comes from missing server data. Kuluu treats no entry as full charges and lets the server decide.",
    "bead": "kuluu-next-zdd.29.65.2",
    "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "port-addition"
   }
  ]
 }
