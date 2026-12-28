@@ -3132,17 +3132,23 @@ const WEAPON_SKILL_RACE_ROWS: u8 = 9;
 /// The race byte a skeleton actor keys the weapon-skill table with, or `None` for an actor the
 /// reference does not build as a skeleton actor.
 ///
-/// The pinned reference reads the byte after the look's face byte. An equipped look carries the
-/// race there. A model look stores its model id in the same two bytes (little-endian), so the
-/// race byte is the model id's high byte. A Huge Wasp (model 272 = 0x0110) therefore keys row 1
-/// and plays the Hume dagger Wasp Sting effect for its category-3 Wasp Sting.
+/// An equipped look carries the race. For a model look the reference's entity update
+/// (0x1009b550) stores 0, or 3 for the models in [`ELVAAN_ROW_MODELS`], whatever the model id.
+/// Row 0 names the Hume male files, so a model 3007 Red Lotus Blade plays the Hume male effect.
 /// Kuluu treats only equipped and plain model looks as skeleton actors; doors, transports and
 /// the appearance variants take the shared non-skeleton base.
 #[cfg(not(target_arch = "wasm32"))]
 fn skeleton_race_byte(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
+    const ELVAAN_ROW_MODELS: std::ops::RangeInclusive<u16> = 0x213..=0x228;
     match look {
         kuluu_snapshot::EntityLook::Equipped { race, .. } => Some(*race),
-        kuluu_snapshot::EntityLook::Standard { modelid } => Some(modelid.to_le_bytes()[1]),
+        kuluu_snapshot::EntityLook::Standard { modelid } => {
+            Some(if ELVAAN_ROW_MODELS.contains(modelid) {
+                3
+            } else {
+                0
+            })
+        }
         _ => None,
     }
 }
@@ -6444,20 +6450,25 @@ mod tests {
         assert!(action_dat_file_id(16, Some(31), SKILL, Some(8), Some(&dll)).is_some());
     }
 
-    // A model look keeps its model id where an equipped look keeps face and race, so the race
-    // byte is the model id's high byte. Doors and transports are not skeleton actors.
+    // A model look takes row 0, or row 3 for one model block, never a byte of its model id.
+    // Doors and transports are not skeleton actors.
     #[test]
-    fn skeleton_race_byte_reads_the_model_id_high_byte() {
+    fn a_model_look_takes_a_fixed_race_row() {
         use kuluu_snapshot::EntityLook;
-        assert_eq!(
-            skeleton_race_byte(&EntityLook::Standard { modelid: 272 }),
-            Some(1),
-            "Huge Wasp model 0x0110"
-        );
-        assert_eq!(
-            skeleton_race_byte(&EntityLook::Standard { modelid: 0x0A05 }),
-            Some(0x0A)
-        );
+        for (modelid, race) in [
+            (272, 0),
+            (3007, 0),
+            (0x212, 0),
+            (0x213, 3),
+            (0x228, 3),
+            (0x229, 0),
+        ] {
+            assert_eq!(
+                skeleton_race_byte(&EntityLook::Standard { modelid }),
+                Some(race),
+                "model {modelid}"
+            );
+        }
         assert_eq!(
             skeleton_race_byte(&EntityLook::Door {
                 size: 0,
@@ -6533,8 +6544,8 @@ mod tests {
         );
     }
 
-    // Huge Wasp (model 272, race byte 1) finishing Wasp Sting (category 3, animation 31) plays
-    // the Hume dagger Wasp Sting file 0x81CB + 31, not the shared-base file 0xD67.
+    // Huge Wasp (model 272, row 0) finishing Wasp Sting (category 3, animation 31) plays the
+    // Hume dagger Wasp Sting file 0x81CB + 31, not the shared-base file 0xD67.
     #[test]
     fn installed_huge_wasp_sting_resolves_the_hume_weapon_skill_dat() {
         const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
@@ -7653,7 +7664,6 @@ mod tests {
             stage: SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
-                target_height: None,
                 routine_call: 0,
                 animation_mode: None,
                 hand: None,

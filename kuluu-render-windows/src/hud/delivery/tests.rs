@@ -30,9 +30,10 @@ fn the_item_pick_and_the_count_control_have_their_own_titles() {
     );
 }
 
-/// A parcel is staged, yet the grid's OK and Cancel name no state.
+/// A parcel is staged, yet the grid's OK and Cancel and the item list name
+/// no state.
 #[test]
-fn the_grid_buttons_read_a_bare_recipient() {
+fn the_grid_buttons_and_the_item_list_read_a_bare_recipient() {
     let mut d = status_of(None, RecipientStatus::Unset);
     d.slots = vec![None; GRID_SLOTS];
     d.slots[0] = Some(DeliverySlot {
@@ -40,9 +41,14 @@ fn the_grid_buttons_read_a_bare_recipient() {
         quantity: 1,
         ..Default::default()
     });
-    for focus in [DeliveryFocus::SendOk, DeliveryFocus::GridCancel] {
+    for focus in [
+        DeliveryFocus::SendOk,
+        DeliveryFocus::GridCancel,
+        DeliveryFocus::InvRow(0),
+    ] {
         let screen = DeliveryScreenState {
             focus,
+            pick_slot: Some(1),
             ..Default::default()
         };
         assert_eq!(recipient_label(&d, &screen), "Recipient");
@@ -170,7 +176,7 @@ fn receive_sender_is_a_label_with_a_yellow_name_below() {
         ..Default::default()
     };
     let value = |role, screen: &DeliveryScreenState| {
-        text_value(role, &d, screen, false, 0, false, &[], 0, 0, "", &[])
+        text_value(role, &d, screen, false, 0, false, &[], 0, "", &[])
     };
     assert_eq!(
         value(Role::RecipientLabel, &screen),
@@ -244,7 +250,7 @@ fn a_box_cell_counts_a_single_item_that_stacks() {
         };
         let screen = DeliveryScreenState::default();
         let role = Role::CellQty(0);
-        text_value(role, &d, &screen, false, 0, false, &[], 0, 0, "", &[]).0
+        text_value(role, &d, &screen, false, 0, false, &[], 0, "", &[]).0
     };
     assert_eq!(cell(FIRE_CRYSTAL, 1), "1");
     assert_eq!(cell(FIRE_CRYSTAL, 12), "12");
@@ -829,7 +835,6 @@ fn button_text(id: BtnId, button_art: bool) -> (String, bool) {
         button_art,
         &[],
         0,
-        0,
         "",
         &[],
     );
@@ -1379,7 +1384,6 @@ fn committed_names_are_coloured_and_edits_are_plain() {
             false,
             &[],
             0,
-            0,
             "",
             &[],
         )
@@ -1409,7 +1413,6 @@ fn the_label_reads_preparing_only_while_an_item_is_staged_unsent() {
             0,
             false,
             &[],
-            0,
             0,
             "",
             &[],
@@ -1504,9 +1507,30 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
         rows.iter().map(|r| r.dim).collect::<Vec<_>>(),
         vec![true, true, false]
     );
-    assert_eq!(inv_row_color(&rows[0], true), theme::FAINT);
-    assert_eq!(inv_row_color(&rows[1], false), theme::FAINT);
-    assert_eq!(inv_row_color(&rows[2], false), theme::TEXT);
+    let d = status_of(None, RecipientStatus::Unset);
+    let cursor_on_the_bright_row = DeliveryScreenState {
+        focus: DeliveryFocus::InvRow(2),
+        ..Default::default()
+    };
+    let color = |row| {
+        let screen = &cursor_on_the_bright_row;
+        text_value(
+            Role::InvRow(row),
+            &d,
+            screen,
+            true,
+            0,
+            false,
+            &rows,
+            0,
+            "",
+            &[],
+        )
+        .1
+    };
+    assert_eq!(color(0), theme::FAINT);
+    assert_eq!(color(1), theme::FAINT);
+    assert_eq!(color(2), theme::TEXT);
 }
 
 fn list_rows(len: u8) -> Vec<InvRow> {
@@ -1635,4 +1659,96 @@ fn the_card_name_of_a_worn_list_item_takes_the_worn_colour() {
     };
     assert_eq!(name_color(&mut app, 0), ItemNameTone::Equipped.color());
     assert_eq!(name_color(&mut app, 1), theme::TITLE);
+}
+
+/// The reference draws a sent parcel's icon opaque and darker, so the light
+/// cell does not show through it.
+#[test]
+fn a_sent_icon_is_darkened_and_stays_opaque() {
+    let tint = theme::SENT_ICON_TINT.to_srgba();
+    assert_eq!(tint.alpha, 1.0);
+    assert!(tint.red < 1.0 && tint.red == tint.green && tint.green == tint.blue);
+}
+
+#[test]
+fn the_recipient_field_follows_the_grid_cursor() {
+    use ffxi_proto::map::pbx::stat;
+    let mut d = status_of(None, RecipientStatus::Unset);
+    d.slots = vec![None; GRID_SLOTS];
+    d.slots[0] = Some(DeliverySlot {
+        item_no: 9,
+        quantity: 1,
+        counterpart: Some("Atti".into()),
+        stat: stat::SENT,
+        ..Default::default()
+    });
+    let at = |d: &DeliveryBoxState, focus| {
+        let screen = DeliveryScreenState {
+            focus,
+            recipient_draft: Some("Typed".into()),
+            ..Default::default()
+        };
+        (
+            recipient_value_text(d, &screen),
+            recipient_label(d, &screen),
+        )
+    };
+    assert_eq!(at(&d, DeliveryFocus::Slot(0)).0, "Atti");
+    assert_eq!(at(&d, DeliveryFocus::Slot(1)).0, "");
+    assert_eq!(at(&d, DeliveryFocus::GridCancel).0, "");
+    assert_eq!(at(&d, DeliveryFocus::Recipient).0, "Typed");
+
+    d.recipient_status = RecipientStatus::Ok {
+        same_account: false,
+    };
+    d.slots[0].as_mut().unwrap().stat = stat::STAGED;
+    assert_eq!(at(&d, DeliveryFocus::Slot(1)).0, "Typed");
+    assert_eq!(at(&d, DeliveryFocus::Slot(1)).1, "Recipient");
+    assert_eq!(
+        at(&d, DeliveryFocus::RecipientOk).1,
+        "Recipient (preparing)"
+    );
+}
+
+#[test]
+fn a_sent_parcel_takes_the_cancel_title_and_offers_the_cancel_button() {
+    use ffxi_proto::map::pbx::stat;
+    let mut d = status_of(
+        Some("Atti"),
+        RecipientStatus::Ok {
+            same_account: false,
+        },
+    );
+    d.slots = vec![None; GRID_SLOTS];
+    d.slots[0] = Some(DeliverySlot {
+        item_no: 9,
+        quantity: 1,
+        stat: stat::SENT,
+        ..Default::default()
+    });
+    let mut screen = DeliveryScreenState {
+        focus: DeliveryFocus::Slot(0),
+        ..Default::default()
+    };
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(CANCEL_DELIVERY_HELP)
+    );
+    assert!(cancel_button_shown(&d, &screen));
+    screen.offer_cancel(0);
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(CANCEL_DELIVERY_HELP)
+    );
+    assert!(cancel_button_shown(&d, &screen));
+    assert_eq!(recipient_label(&d, &screen), "Recipient (sent)");
+    assert_eq!(resting_slot(&screen, true), Some(0));
+
+    screen.leave_cancel_button();
+    d.slots[0].as_mut().unwrap().stat = stat::CANCELED;
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(CANCEL_DELIVERY_HELP)
+    );
+    assert!(!cancel_button_shown(&d, &screen));
 }

@@ -677,6 +677,7 @@ pub fn update_nameplate_billboards_system(
             Option<&kuluu_render_actors::despawn_sequence::ActorDespawnSequence>,
             Option<&kuluu_render_actors::actor_visibility::ActorVisibility>,
             Option<&kuluu_render_core::components::EventActorFields>,
+            Has<kuluu_render_core::components::BodylessLook>,
         ),
         Without<NameplateBillboard>,
     >,
@@ -718,9 +719,14 @@ pub fn update_nameplate_billboards_system(
     // Actors whose published visibility withholds the plate: a hidden peer, the own character
     // under Invisible, a character the running event withholds.
     let mut visibility_withheld = std::collections::HashSet::new();
+    // Actors whose look update left no body to name.
+    let mut bodyless = std::collections::HashSet::new();
     let mut event_colours = std::collections::HashMap::new();
     let seated = seated_status(&state.snapshot);
-    for (t, w, locator, visual, mounted, sequence, visibility, event_fields) in &world_q {
+    for (t, w, locator, visual, mounted, sequence, visibility, event_fields, no_body) in &world_q {
+        if no_body {
+            bodyless.insert(w.id);
+        }
         if let Some(fields) = event_fields {
             event_colours.insert(w.id, fields.name_colour);
         }
@@ -855,6 +861,7 @@ pub fn update_nameplate_billboards_system(
                         event_name_hidden.contains(&np.entity_id),
                     ))
         }) || sequence_ended.contains(&np.entity_id)
+            || bodyless.contains(&np.entity_id)
         {
             hidden_status += 1;
             vis.set_if_neq(Visibility::Hidden);
@@ -2486,6 +2493,19 @@ mod tests {
         );
         let position = app.world().get::<Transform>(plate).unwrap().translation;
         assert!((position.y - 3.5).abs() < 1e-5);
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(kuluu_render_core::components::BodylessLook);
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(plate),
+            Some(&Visibility::Hidden),
+            "a look with no body has no plate"
+        );
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<kuluu_render_core::components::BodylessLook>();
+        app.update();
         let ticks = |app: &App| {
             let plate = app.world().entity(plate);
             (

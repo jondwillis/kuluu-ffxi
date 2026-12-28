@@ -2,8 +2,8 @@
 //!
 //! Enter on a primer entry opens its page over the game view. The page image
 //! is the install's own 1024-square `cg_e` page (`ffxi_dat::primer::open_page`),
-//! drawn at the reference's scale and offset over the same dark scrim and
-//! half-alpha image treatment as the map window. The page sits under the chat
+//! drawn at the reference's scale and offset over the same dark scrim as the map
+//! window, at half the page's brightness. The page sits under the chat
 //! log and status sidebar; the list and help bar are hidden while it is open.
 //!
 //! The movement keys pan the page inside its bounds; the Help Desk input owner
@@ -23,7 +23,20 @@ use super::item_dat_root::ItemDatRoot;
 use super::item_screen::CoversCompassClock;
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::MenuNavigationSet;
-use super::style::{self, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
+use super::style::{self, MAP_BACKDROP_ALPHA};
+
+/// The reference shows the page's blank paper at half its stored bytes: (125, 121, 103) for a
+/// palette paper of (252, 244, 204). The UI blends in linear light, so half alpha alone
+/// reads about 1.5 times too bright. This linear tint brings the half-alpha image to half
+/// the bytes, and leaves the world showing through as under the map window.
+const PAGE_TINT_LINEAR: f32 = 0.43;
+const PAGE_IMAGE_ALPHA: f32 = 0.5;
+const PAGE_IMAGE_COLOR: Color = Color::linear_rgba(
+    PAGE_TINT_LINEAR,
+    PAGE_TINT_LINEAR,
+    PAGE_TINT_LINEAR,
+    PAGE_IMAGE_ALPHA,
+);
 
 /// The page image fills the viewport width and overhangs the top edge.
 const PAGE_SIDE: Val = Val::Vw(100.0);
@@ -298,7 +311,7 @@ fn spawn_page(commands: &mut Commands, image: &Handle<Image>, key: DrawKey) {
                 PageImage,
                 ImageNode {
                     image: image.clone(),
-                    color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
+                    color: PAGE_IMAGE_COLOR,
                     image_mode: NodeImageMode::Stretch,
                     ..default()
                 },
@@ -416,7 +429,7 @@ mod tests {
     }
 
     #[test]
-    fn an_installed_page_draws_under_the_chat_log_with_the_map_treatment() {
+    fn an_installed_page_draws_under_the_chat_log_at_half_brightness() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
@@ -445,7 +458,7 @@ mod tests {
         assert_eq!(z.0, style::WINDOW_Z - 3);
         let mut images = world.query::<(&ImageNode, &Node)>();
         let (image, image_node) = images.single(world).unwrap();
-        assert_eq!(image.color.alpha(), MAP_IMAGE_ALPHA);
+        assert_eq!(image.color, PAGE_IMAGE_COLOR);
         assert_eq!(image_node.width, PAGE_SIDE);
         assert_eq!(image_node.height, PAGE_SIDE);
         assert_eq!(image_node.top, PAGE_TOP);
@@ -465,5 +478,22 @@ mod tests {
         app.world_mut().resource_mut::<PrimerPageView>().close();
         app.update();
         assert_eq!(app.world().get(pane), Some(&Visibility::Inherited));
+    }
+
+    /// Blank paper over black, blended in linear light, shows the reference bytes.
+    #[test]
+    fn blank_paper_reads_as_on_the_reference() {
+        let image = PAGE_IMAGE_COLOR.to_linear();
+        for (stored, reference) in [(252, 125.0), (244, 121.0), (204, 103.0)] {
+            let paper = Color::srgb_u8(stored, stored, stored).to_linear().red;
+            let shown = Color::linear_rgb(paper * image.red * image.alpha, 0.0, 0.0)
+                .to_srgba()
+                .red
+                * 255.0;
+            assert!(
+                (shown - reference).abs() <= reference * 0.1,
+                "{stored}: {shown}"
+            );
+        }
     }
 }

@@ -19,10 +19,11 @@ use super::input::confirm;
 use super::model::{self, CreationStage};
 use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS};
 use super::CreationFlow;
+use crate::view_native::launcher_backdrop::nation::NationBackdrop;
 use crate::view_native::launcher_ui::char_create::{name_entry, NAME_MAX_LETTERS};
 use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
 use crate::view_native::launcher_ui::common::{CommitSendsEnter, DefaultFocusTarget};
-use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
+use crate::view_native::launcher_ui::lobby_dialog::{dialog_text, PendingLobbyNotice};
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
@@ -117,6 +118,53 @@ pub(super) fn despawn_root(mut commands: Commands, roots: Query<Entity, With<Cre
 #[derive(Component)]
 pub(super) struct ConfirmRoot;
 
+/// The crest kept over the registration's progress and notice.
+#[derive(Component)]
+pub(super) struct HeldCrestRoot;
+
+/// The top right corner that holds the chosen nation's crest.
+fn spawn_crest_corner(root: &mut ChildSpawnerCommands, nation: u8) {
+    root.spawn((
+        Node {
+            width: Val::Percent(100.0),
+            flex_grow: 1.0,
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            padding: UiRect::all(space::MARGIN.val()),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ))
+    .with_children(|corner| crest::spawn(corner, nation));
+}
+
+/// Keeps the chosen nation's crest up with its city: during the registration
+/// check, the sign-in after it and the registered notice.
+pub(super) fn spawn_held_crest(
+    mut commands: Commands,
+    state: Res<State<LauncherState>>,
+    backdrop: Res<NationBackdrop>,
+    notice: Option<Res<PendingLobbyNotice>>,
+) {
+    let registered = notice.is_some_and(|notice| notice.enters_world());
+    let held = *state.get() == LauncherState::CharCreateInFlight || registered;
+    let Some(nation) = backdrop.0.filter(|_| held) else {
+        return;
+    };
+    commands
+        .spawn((HeldCrestRoot, super::super::screen_root(), Pickable::IGNORE))
+        .with_children(|root| spawn_crest_corner(root, nation));
+}
+
+pub(super) fn despawn_held_crest(
+    mut commands: Commands,
+    roots: Query<Entity, With<HeldCrestRoot>>,
+) {
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+}
+
 /// The crest and help bar under the confirm's dialog, which takes the rows and
 /// text away.
 pub(super) fn spawn_confirm_chrome(
@@ -132,18 +180,7 @@ pub(super) fn spawn_confirm_chrome(
     commands
         .spawn((ConfirmRoot, super::super::screen_root(), Pickable::IGNORE))
         .with_children(|root| {
-            root.spawn((
-                Node {
-                    width: Val::Percent(100.0),
-                    flex_grow: 1.0,
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::FlexEnd,
-                    padding: UiRect::all(space::MARGIN.val()),
-                    ..default()
-                },
-                Pickable::IGNORE,
-            ))
-            .with_children(|corner| crest::spawn(corner, form.nation));
+            spawn_crest_corner(root, form.nation);
             help_bar::spawn(root, &line);
         });
 }

@@ -1,14 +1,13 @@
-use std::num::NonZero;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use bevy::asset::Asset;
-use bevy::audio::{AddAudioSource, AudioSink, AudioSinkPlayback, Decodable, Source as RodioSource};
+use bevy::audio::{AddAudioSource, AudioSink, AudioSinkPlayback};
+#[cfg(test)]
+use bevy::audio::{Decodable, Source as RodioSource};
 use bevy::prelude::*;
-use bevy::reflect::TypePath;
 use bevy::tasks::futures_lite::future;
-use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
+use ffxi_audio::{decode_file, find_audio, AudioKind};
 use ffxi_vocab::vana_time::is_night_music_hour;
 use kuluu_render_core::audio_state::TitleAudio;
 use kuluu_snapshot::ViewerEvent;
@@ -24,6 +23,8 @@ pub mod footstep;
 #[cfg(test)]
 mod message_sound_tests;
 mod party_cause;
+mod pcm;
+mod resume;
 pub mod se_mixer;
 mod slot_ramp;
 pub mod start_gate;
@@ -37,6 +38,9 @@ pub use bgm_switch::*;
 use event_gain::drive_event_sound_gains;
 pub use event_gain::{EventSoundGains, SoundGroup};
 pub use fade::*;
+pub use pcm::*;
+use resume::resume_on_switch;
+pub use resume::ZoneResume;
 pub use slot_ramp::*;
 pub use title_music::*;
 use voice::{update_sfx_voices, voice_mix, SfxVoice};
@@ -47,186 +51,6 @@ pub use kuluu_render_core::audio_state::{
     ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
 };
 pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
-
-#[derive(Asset, Debug, Clone, TypePath)]
-pub struct PcmAudio {
-    pub samples: std::sync::Arc<[f32]>,
-    pub sample_rate: u32,
-    pub channels: u16,
-    pub loop_start_sample: Option<usize>,
-
-    pub loop_count: Option<Arc<AtomicU64>>,
-
-    /// The sample index playback starts at.
-    pub start_sample: usize,
-
-    /// Gains of a panned cue. A mono file plays as stereo when set.
-    pub ear_gains: Option<EarGains>,
-}
-
-impl PcmAudio {
-    pub fn from_decoded(d: DecodedAudio) -> Self {
-        let channels = d.channels as usize;
-
-        let loop_start_sample = d.loop_start_sample.map(|frame| frame as usize * channels);
-        Self {
-            samples: d.samples.into(),
-            sample_rate: d.sample_rate as u32,
-            channels: d.channels as u16,
-            loop_start_sample,
-            loop_count: None,
-            start_sample: 0,
-            ear_gains: None,
-        }
-    }
-
-    /// Starts playback `secs` into the sound, with its loops counted in.
-    pub fn starting_after(mut self, secs: f32) -> Self {
-        let channels = usize::from(self.channels.max(1));
-        let elapsed = (secs.max(0.0) * self.sample_rate as f32) as usize * channels;
-        self.start_sample = match self.loop_start_sample {
-            Some(start) if elapsed >= self.samples.len() && start < self.samples.len() => {
-                start + (elapsed - start) % (self.samples.len() - start)
-            }
-            _ => elapsed.min(self.samples.len()),
-        };
-        self
-    }
-
-    pub fn with_loop(mut self, loop_start_sample: Option<usize>) -> Self {
-        self.loop_start_sample = loop_start_sample;
-        self
-    }
-
-    pub fn with_loop_counter(mut self, counter: Arc<AtomicU64>) -> Self {
-        self.loop_count = Some(counter);
-        self
-    }
-
-    /// A copy that shares the samples and plays through the given per-ear gains.
-    pub fn panned(&self, ear_gains: EarGains) -> Self {
-        Self {
-            ear_gains: Some(ear_gains),
-            ..self.clone()
-        }
-    }
-}
-
-pub struct PcmSource {
-    samples: std::sync::Arc<[f32]>,
-    sample_rate: u32,
-    channels: u16,
-    pos: usize,
-    loop_start_sample: Option<usize>,
-    loop_count: Option<Arc<AtomicU64>>,
-    ear_gains: Option<EarGains>,
-    // The right-ear sample of an upmixed mono frame, emitted after its left-ear sample.
-    pending_right: Option<f32>,
-}
-
-impl PcmSource {
-    fn upmixes_mono(&self) -> bool {
-        self.ear_gains.is_some() && self.channels == 1
-    }
-
-    fn output_channels(&self) -> u16 {
-        if self.upmixes_mono() {
-            2
-        } else {
-            self.channels
-        }
-    }
-}
-
-impl Iterator for PcmSource {
-    type Item = f32;
-    fn next(&mut self) -> Option<f32> {
-        if let Some(right) = self.pending_right.take() {
-            return Some(right);
-        }
-        let channel = if self.channels == 0 {
-            0
-        } else {
-            self.pos % self.channels as usize
-        };
-        let s = self.next_source_sample()?;
-        match self.ear_gains.as_ref().map(EarGains::get) {
-            Some([left, right]) if self.channels == 1 => {
-                self.pending_right = Some(s * right);
-                Some(s * left)
-            }
-            Some(gains) if self.channels == 2 => Some(s * gains[channel]),
-            _ => Some(s),
-        }
-    }
-}
-
-impl PcmSource {
-    fn next_source_sample(&mut self) -> Option<f32> {
-        if self.pos >= self.samples.len() {
-            let loop_to = self.loop_start_sample?;
-
-            if loop_to >= self.samples.len() {
-                return None;
-            }
-            self.pos = loop_to;
-            if let Some(c) = &self.loop_count {
-                c.fetch_add(1, Ordering::Relaxed);
-            }
-        }
-        let s = self.samples[self.pos];
-        self.pos += 1;
-        Some(s)
-    }
-}
-
-impl RodioSource for PcmSource {
-    fn current_span_len(&self) -> Option<usize> {
-        let left = self.samples.len().saturating_sub(self.pos);
-        let pending = usize::from(self.pending_right.is_some());
-        Some(if self.upmixes_mono() {
-            left * 2 + pending
-        } else {
-            left
-        })
-    }
-    // rodio 0.22 requires NonZero channel/rate; ffxi-audio decoders can in
-    // principle emit 0 for a corrupt container, so clamp rather than panic.
-    fn channels(&self) -> NonZero<u16> {
-        NonZero::new(self.output_channels()).unwrap_or(NonZero::<u16>::MIN)
-    }
-    fn sample_rate(&self) -> NonZero<u32> {
-        NonZero::new(self.sample_rate).unwrap_or(NonZero::<u32>::MIN)
-    }
-    fn total_duration(&self) -> Option<std::time::Duration> {
-        if self.loop_start_sample.is_some() {
-            return None;
-        }
-        if self.channels == 0 || self.sample_rate == 0 {
-            return None;
-        }
-        let frames = self.samples.len() / self.channels as usize;
-        Some(std::time::Duration::from_secs_f32(
-            frames as f32 / self.sample_rate as f32,
-        ))
-    }
-}
-
-impl Decodable for PcmAudio {
-    type Decoder = PcmSource;
-    fn decoder(&self) -> Self::Decoder {
-        PcmSource {
-            samples: self.samples.clone(),
-            sample_rate: self.sample_rate,
-            channels: self.channels,
-            pos: self.start_sample,
-            loop_start_sample: self.loop_start_sample,
-            loop_count: self.loop_count.clone(),
-            ear_gains: self.ear_gains.clone(),
-            pending_right: None,
-        }
-    }
-}
 
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::EventLog;
@@ -258,6 +82,11 @@ pub struct BgmSlots {
 
     pub bgm_loops_reported: u64,
 
+    /// Decoder position of the playing track.
+    pub bgm_cursor: Option<Arc<AtomicUsize>>,
+    /// Where the zone track continues after battle or fishing.
+    pub zone_resume: Option<ZoneResume>,
+
     pub stream: StreamStop,
 }
 
@@ -274,6 +103,8 @@ impl Default for BgmSlots {
             active_entity: None,
             bgm_loop_counter: None,
             bgm_loops_reported: 0,
+            bgm_cursor: None,
+            zone_resume: None,
             stream: StreamStop::default(),
         }
     }
@@ -563,8 +394,10 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
                 slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
                 slots.live_gain = UNITY_SLOT_GAIN;
                 slots.live_ramp = None;
+                slots.zone_resume = None;
             }
             ViewerEvent::MusicChanged { slot, track_id } => {
+                slots.zone_resume = None;
                 let s = *slot as usize;
                 if s < SLOT_COUNT {
                     let (name, composer) = ffxi_audio::music_catalog::lookup(*track_id)
@@ -652,7 +485,13 @@ pub fn apply_bgm_system(
         }
         slots.live_gain = UNITY_SLOT_GAIN;
         slots.live_ramp = None;
-        let ramp_in = is_return_to_field(slots.active, resolved);
+        let prev = slots.active;
+        let outgoing = slots
+            .bgm_cursor
+            .take()
+            .map(|cursor| cursor.load(Ordering::Relaxed))
+            .or_else(|| pending.as_ref().and_then(|due| due.resume_from));
+        let resume_from = resume_on_switch(&mut slots.zone_resume, prev, resolved, outgoing);
         slots.active = resolved;
         slots.bgm_loop_counter = None;
         slots.bgm_loops_reported = 0;
@@ -661,7 +500,7 @@ pub fn apply_bgm_system(
             start_at: bgm_start_time(now, *fade_clear_at),
             slot,
             track_id,
-            ramp_in,
+            resume_from,
             level: slot_gain(&slots, slot),
             decode: None,
             held: false,
@@ -697,8 +536,8 @@ pub fn apply_bgm_system(
         return;
     };
     let late_secs = if due.held { now - due.start_at } else { 0.0 };
-    let ramp_in = due.ramp_in && late_secs < BGM_RETURN_FADE_IN_SECS;
     let (slot, track_id, level) = (due.slot, due.track_id, due.level);
+    let resume_from = due.resume_from;
     *pending = None;
     let Some(DecodedBgm { mut pcm, frames }) = decoded else {
         slots.stream.failed = slots.active;
@@ -711,10 +550,14 @@ pub fn apply_bgm_system(
         pcm = pcm.with_loop(Some(0));
     }
     let loop_counter = Arc::new(AtomicU64::new(0));
+    let cursor = Arc::new(AtomicUsize::new(0));
     pcm = pcm
         .with_loop_counter(loop_counter.clone())
-        .starting_after(late_secs);
+        .starting_at_sample(resume_from.unwrap_or(0))
+        .starting_after(late_secs)
+        .with_cursor(cursor.clone());
     slots.bgm_loop_counter = Some(loop_counter);
+    slots.bgm_cursor = Some(cursor);
     let handle = pcm_assets.add(pcm);
     slots.live_gain = level;
     slots.live_ramp = None;
@@ -723,18 +566,11 @@ pub fn apply_bgm_system(
         .spawn((
             InGameEntity,
             AudioPlayer(handle),
-            PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(if ramp_in {
-                0.0
-            } else {
-                mute.bgm_gain() * slots.live_gain
-            })),
+            PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(
+                mute.bgm_gain() * slots.live_gain,
+            )),
         ))
         .id();
-    if ramp_in {
-        commands
-            .entity(entity)
-            .insert(AudioFade::fade_in(BGM_RETURN_FADE_IN_SECS));
-    }
     slots.active_entity = Some(entity);
     info!(
         "audio: bgm {track_id} started ({} frames @ {}Hz {}ch, loop_sample={:?})",
@@ -2274,6 +2110,7 @@ mod tests {
             loop_start_sample: Some(4),
             loop_count: None,
             start_sample: 0,
+            cursor: None,
             ear_gains: None,
         };
         let first = |secs: f32| pcm.clone().starting_after(secs).decoder().next();
@@ -2590,6 +2427,7 @@ mod tests {
             loop_start_sample: None,
             loop_count: None,
             start_sample: 0,
+            cursor: None,
             ear_gains: None,
         }
         .panned(EarGains::new([0.25, 1.0]));

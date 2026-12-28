@@ -1,3 +1,4 @@
+use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines};
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
@@ -869,6 +870,13 @@ pub(crate) fn detail_card_text(mark: impl Bundle) -> impl Bundle {
     )
 }
 
+/// A run of body rows of a description card: [`detail_card_text`] that keeps
+/// each authored line on one row. Its parent must be the column that sets its
+/// width.
+pub(crate) fn detail_body_text(mark: impl Bundle) -> impl Bundle {
+    (detail_card_text(mark), FitDetailLines)
+}
+
 /// The space an item description card keeps inside its frame.
 pub(crate) fn detail_card_padding() -> UiRect {
     UiRect::axes(pt(DETAIL_INSET_X), pt(3.0))
@@ -903,8 +911,10 @@ impl Plugin for DetailIconPlatePlugin {
     }
 }
 
-/// Adds [`DetailIconPlatePlugin`] unless another window already did.
+/// Adds [`DetailIconPlatePlugin`] unless another window already did, and the
+/// line fit that every such card takes.
 pub(crate) fn add_detail_icon_plates(app: &mut App) {
+    add_detail_line_fit(app);
     if !app.is_plugin_added::<DetailIconPlatePlugin>() {
         app.add_plugins(DetailIconPlatePlugin);
     }
@@ -1037,7 +1047,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                     });
                     for i in 0..style::DETAIL_ROWS {
                         c.spawn((
-                            detail_card_text(ItemText(ItemRole::DetailRow(i))),
+                            detail_body_text(ItemText(ItemRole::DetailRow(i))),
                             TintedText::default(),
                             Node {
                                 min_width: pt(0.0),

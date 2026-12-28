@@ -38,6 +38,10 @@ impl ServerLoginMyroom {
     /// (docs/charts/audio-event-and-zone-in-music.md). It is not a zone id.
     pub const MYROOM_OWN_MUSIC: u16 = 724;
 
+    /// The `MyroomMapNumber` whose arrival skips the `SendCount` wait
+    /// (docs/charts/zone-change-timing.md).
+    pub const MYROOM_UNGATED_ARRIVAL: u16 = 724;
+
     /// MyroomMapNumber sentinel "not in a Mog House" (0x00a_login.cpp non-MH branch).
     pub(crate) const MYROOM_NONE: u16 = 0x01FF;
 
@@ -137,6 +141,9 @@ pub struct ServerLogin {
     pub zone_sub_no: Option<u16>,
 
     pub zone_in_event: Option<ZoneInEvent>,
+    /// `SendCount`: the entity updates the reference waits for before its fade-in
+    /// (docs/charts/zone-change-timing.md). Zero when the body stops before it.
+    pub send_count: u16,
 
     /// The character's own appearance. LSB never sends a 0x00D CHAR_PC about a
     /// player to that player (vendor/server/src/map/zone_entities.cpp
@@ -443,9 +450,7 @@ impl ServerLogin {
                         .try_into()
                         .unwrap(),
                 ),
-                send_count: body
-                    .get(Self::SEND_COUNT_OFFSET..Self::SEND_COUNT_OFFSET + 2)
-                    .map_or(0, |bytes| u16::from_le_bytes([bytes[0], bytes[1]])),
+                send_count,
             })
             .filter(|event| event.event_num != 0);
         let dead_counter = (body.len() >= Self::DEAD_COUNTER_OFFSET + 4).then(|| {
@@ -473,6 +478,9 @@ impl ServerLogin {
                 offset_time: u32_at(Self::WEATHER_OFFSET_TIME_OFFSET),
             }
         });
+        let send_count = body
+            .get(Self::SEND_COUNT_OFFSET..Self::SEND_COUNT_OFFSET + 2)
+            .map_or(0, |bytes| u16::from_le_bytes([bytes[0], bytes[1]]));
         Ok(Self {
             voyage: ZoneInVoyage::decode(body),
             unique_no: pos_head.unique_no,
@@ -489,6 +497,7 @@ impl ServerLogin {
             map_number,
             zone_sub_no,
             zone_in_event,
+            send_count,
             look: LookData::decode_grap_id_tbl(body, Self::GRAP_ID_TBL_OFFSET),
             dead_counter,
             play_time,

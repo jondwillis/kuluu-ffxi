@@ -11,6 +11,12 @@ const FALL_GROWTH_PER_SIXTIETH: f32 = 0.040_833_335;
 const STEADY_DT: f32 = 2.0;
 /// An update interval longer than this runs as one hitch update, not several fixed ticks.
 const HITCH_SECONDS: f64 = FRAME_SECONDS * 1.5;
+/// A render frame longer than this runs its own single terrain update. A steady 30 Hz frame stays
+/// below it (docs/charts/movement-step-and-wall-correction.md).
+const LOW_RATE_SECONDS: f64 = FRAME_SECONDS + 0.0005;
+/// The longest time one update moves the actor: 20/60 s
+/// (docs/charts/movement-step-and-wall-correction.md).
+pub const MAX_FRAME_SECONDS: f64 = 20.0 / 60.0;
 /// Milliseconds of update interval that add one 1/60 s unit to the hitch frame delta.
 const HITCH_MS_PER_UNIT: f64 = 72.0;
 /// Actor updates, the hitch update included, that keep the elevated frame delta.
@@ -47,6 +53,8 @@ pub struct ReferenceMotion {
     stored: Option<Vec3>,
     clock: Option<FrameClock>,
     batch_key: Option<u128>,
+    /// The next advance is the single update of a frame below 30 FPS that is no stall.
+    low_rate_update: bool,
     /// Horizontal distance still to travel, applied whole by the next terrain frame.
     owed: Vec3,
     /// A lift deck holds the feet: a frame moves them horizontally and keeps their height, and
@@ -65,14 +73,22 @@ pub struct FrameClock {
     pub step: f64,
 }
 
+/// Lets the app clock advance a whole capped frame, past Bevy's default of 0.25 s.
+pub fn cap_frame_time(app: &mut App) {
+    app.init_resource::<Time<Virtual>>();
+    app.world_mut()
+        .resource_mut::<Time<Virtual>>()
+        .set_max_delta(std::time::Duration::from_secs_f64(MAX_FRAME_SECONDS));
+}
+
 /// What a fixed tick owes a frame that ran several of them back to back.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum CatchUp {
     /// An ordinary frame: the tick stands on its own.
     None,
-    /// The first tick of a hitch frame carries the whole frame's time and displacement.
+    /// The first tick of a frame below 30 FPS carries the whole frame's time and displacement.
     Lead { ticks: f32, seconds: f64 },
-    /// A later tick of the same hitch frame: the lead tick already did its share.
+    /// A later tick of the same frame: the lead tick already did its share.
     Follow,
 }
 impl Default for ReferenceMotion {
@@ -94,6 +110,7 @@ impl Default for ReferenceMotion {
             stored: None,
             clock: None,
             batch_key: None,
+            low_rate_update: false,
             owed: Vec3::ZERO,
             carried: false,
         }
@@ -137,14 +154,15 @@ impl ReferenceMotion {
         self.clock = clock;
     }
 
-    /// Splits a hitch frame's fixed ticks: the reference runs one actor update with a large
-    /// frame delta after a stall, but a fixed-step loop runs the owed ticks back to back, each
-    /// too short to read as a hitch. The first tick takes the frame's whole time instead.
+    /// Splits the fixed ticks of a frame below 30 FPS: the reference runs one actor update for
+    /// each rendered frame, with that frame's time, but a fixed-step loop runs the owed ticks back
+    /// to back, each too short to read as a long frame. The first tick takes the frame's whole
+    /// time instead.
     pub fn catch_up(&mut self) -> CatchUp {
         let Some(clock) = self.clock else {
             return CatchUp::None;
         };
-        if clock.delta <= HITCH_SECONDS || clock.step <= 0.0 || clock.delta < clock.step * 1.5 {
+        if clock.delta <= LOW_RATE_SECONDS || clock.step <= 0.0 || clock.delta < clock.step * 1.5 {
             self.batch_key = None;
             return CatchUp::None;
         }
@@ -154,10 +172,23 @@ impl ReferenceMotion {
             return CatchUp::Follow;
         }
         self.batch_key = Some(clock.key);
+        self.low_rate_update = clock.delta <= HITCH_SECONDS;
+        let seconds = clock.delta.min(MAX_FRAME_SECONDS);
         CatchUp::Lead {
-            ticks: (clock.delta / clock.step) as f32,
-            seconds: clock.delta,
+            ticks: (seconds / clock.step) as f32,
+            seconds,
         }
+    }
+
+    /// Whether the current render frame runs one update for all of its fixed ticks, so the frame
+    /// draws that update's pose.
+    pub fn one_update_per_frame(&self) -> bool {
+        self.batch_key.is_some()
+    }
+
+    /// Whether the next advance is the single update of a low-rate frame.
+    pub fn low_rate_update(&self) -> bool {
+        self.low_rate_update
     }
 
     /// Queues a move given as a distance, such as a knockback shove. The next terrain frame
@@ -229,27 +260,30 @@ impl ReferenceMotion {
         self.advanced = false;
         let mut remaining = seconds.max(0.0) as f64;
         let mut wall = false;
+        let low_rate = std::mem::take(&mut self.low_rate_update);
         while remaining > 1e-10 {
             // The reference runs one update with a large frame delta after a stall, so a long
             // interval is one update here, not a run of fixed ticks.
-            let hitch_interval = (self.elapsed + remaining > HITCH_SECONDS && seconds > 0.0)
-                .then_some(self.elapsed + remaining);
-            let slice = if hitch_interval.is_some() {
+            let hitch_interval =
+                (!low_rate && self.elapsed + remaining > HITCH_SECONDS && seconds > 0.0)
+                    .then_some(self.elapsed + remaining);
+            let whole = low_rate || hitch_interval.is_some();
+            let slice = if whole {
                 remaining
             } else {
                 remaining.min(FRAME_SECONDS - self.elapsed)
             };
-            let span = if hitch_interval.is_some() {
-                self.elapsed + slice
+            let span = if whole {
+                (self.elapsed + slice).min(MAX_FRAME_SECONDS)
             } else {
                 FRAME_SECONDS
             };
             self.elapsed += slice;
             remaining -= slice;
-            if hitch_interval.is_none() && self.elapsed + 1e-9 < FRAME_SECONDS {
+            if !whole && self.elapsed + 1e-9 < FRAME_SECONDS {
                 break;
             }
-            self.elapsed = if hitch_interval.is_some() {
+            self.elapsed = if whole {
                 0.0
             } else {
                 (self.elapsed - FRAME_SECONDS).max(0.0)
@@ -408,6 +442,71 @@ mod tests {
             Some(vec![])
         }
     }
+    fn clock(frame: u128, delta: f64) -> FrameClock {
+        FrameClock {
+            key: frame,
+            delta,
+            step: 1.0 / 60.0,
+        }
+    }
+
+    #[test]
+    fn a_frame_between_30_and_20_fps_is_one_update_with_its_own_time() {
+        for delta in [0.034, 0.040, 0.049] {
+            let mut motion = ReferenceMotion::default();
+            for frame in 0..10 {
+                motion.note_frame(Some(clock(frame, delta)));
+                let CatchUp::Lead { ticks, seconds } = motion.catch_up() else {
+                    panic!("{delta}: no lead");
+                };
+                assert!((f64::from(ticks) * (1.0 / 60.0) - delta).abs() < 1e-6);
+                let (feet, _, _) = motion.advance(
+                    &Empty,
+                    Vec3::ZERO,
+                    Vec3::X * 5.0 * seconds as f32,
+                    seconds as f32,
+                );
+                assert!(motion.advanced && motion.elapsed == 0.0);
+                assert!((f64::from(motion.span) - delta).abs() < 1e-6, "{delta}");
+                assert!((f64::from(feet.x) - 5.0 * delta).abs() < 1e-5, "{delta}");
+                assert_eq!(motion.catch_up(), CatchUp::Follow);
+            }
+        }
+    }
+
+    #[test]
+    fn a_long_frame_moves_a_third_of_a_second() {
+        let mut motion = ReferenceMotion::default();
+        motion.note_frame(Some(clock(1, 0.5)));
+        let CatchUp::Lead { seconds, .. } = motion.catch_up() else {
+            panic!("no lead");
+        };
+        assert!((seconds - MAX_FRAME_SECONDS).abs() < 1e-9);
+    }
+
+    /// At 30 FPS and above the frame clock changes no bit of the result.
+    #[test]
+    fn a_frame_clock_at_30_fps_and_above_changes_nothing() {
+        for hz in [30_u32, 45, 60, 144] {
+            let delta = std::time::Duration::from_secs_f64(1.0 / f64::from(hz)).as_secs_f64();
+            let mut plain = ReferenceMotion::default();
+            let mut clocked = ReferenceMotion::default();
+            let (mut a, mut b) = (Vec3::ZERO, Vec3::ZERO);
+            for frame in 0..90 {
+                clocked.note_frame(Some(clock(frame, delta)));
+                assert_eq!(clocked.catch_up(), CatchUp::None, "{hz}");
+                let step = Vec3::X * (5.0 * delta as f32);
+                a = plain.advance(&Empty, a, step, delta as f32).0;
+                b = clocked.advance(&Empty, b, step, delta as f32).0;
+                assert_eq!(
+                    a.to_array().map(f32::to_bits),
+                    b.to_array().map(f32::to_bits),
+                    "{hz}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn caller_cadence_preserves_displacement_and_fall() {
         let mut expected = None;

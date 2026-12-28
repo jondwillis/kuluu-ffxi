@@ -6416,6 +6416,45 @@ fn abil_recast_decodes_running_timers() {
 }
 
 #[test]
+fn abil_recast_charge_adjustment_reaches_the_viewer_snapshot() {
+    let mut data = vec![0u8; 8 * 31 + 8];
+    data[0..2].copy_from_slice(&116u16.to_le_bytes());
+    data[3] = 231;
+    data[4..6].copy_from_slice(&(-75i16).to_le_bytes());
+    data[8..10].copy_from_slice(&30u16.to_le_bytes());
+    data[11] = 5;
+    let mut state = crate::state::SessionState::default();
+    state.apply_event(&AgentEvent::AbilityRecastsUpdated {
+        recasts: super::decode_abil_recast(&data),
+        charge_adjustments: super::decode_abil_charge_adjustments(&data),
+    });
+    let snapshot = crate::wire_translate::state_to_snapshot(&state);
+    assert_eq!(snapshot.ability_charge_adjustments, vec![(231, -75)]);
+    assert_eq!(snapshot.ability_recasts.len(), 2);
+}
+
+/// A dictionary phrase that reads like an item name looks no item up; the
+/// item token does.
+#[test]
+fn a_received_item_token_reports_its_id_and_not_its_name() {
+    let mut data = vec![0u8; 4 + 15];
+    data.extend([0xFD, 0x07, 0x02, 0x40, 0x97, 0xFD]);
+    data.extend([0xFD, 0x02, 0x02, 0x01, 0x01, 0xFD]);
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    super::decode_chat_text(&data[4 + 15..], &names);
+    let (event_tx, mut rx) = tokio::sync::broadcast::channel(4);
+    super::report_item_lookups(&event_tx, [Some(&names.item_lookups)]);
+    let Ok(AgentEvent::ItemNamesLookedUp { ids }) = rx.try_recv() else {
+        panic!("no lookup report");
+    };
+    assert_eq!(ids, vec![0x4097]);
+    assert!(matches!(
+        crate::wire_translate::event_to_viewer_event(AgentEvent::ItemNamesLookedUp { ids }),
+        Some(kuluu_snapshot::ViewerEvent::ItemNamesLookedUp { .. })
+    ));
+}
+
+#[test]
 fn miscdata_status_icons_rejects_wrong_type() {
     let mut data = vec![0u8; 4 + 64 + 128];
     data[0..2].copy_from_slice(&0x0005u16.to_le_bytes());
@@ -10675,6 +10714,26 @@ fn login_form_dispatch_is_optional_self_qualified_and_follows_zone_invalidation(
 }
 
 #[test]
+fn a_login_send_count_is_published_until_the_named_king_npcs_arrive() {
+    use crate::state::SessionState;
+    use ffxi_proto::map::s2c;
+    const SEND_COUNT_AT: usize = 0xA8;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut body = login_fixture_body(7, [0.0; 3]);
+    body.resize(SEND_COUNT_AT + 2, 0);
+    body[SEND_COUNT_AT..].copy_from_slice(&2u16.to_le_bytes());
+    let events = sub_packet_events_for_actor(s2c::LOGIN, &body, &names, 7);
+    let mut state = SessionState {
+        arrival_entities_awaited: 9,
+        ..Default::default()
+    };
+    for event in &events {
+        state.apply_event(event);
+    }
+    assert_eq!(state.arrival_entities_awaited, 2);
+}
+
+#[test]
 fn blue_login_job_fields_require_accepted_self_and_follow_zone_invalidation() {
     use ffxi_proto::map::s2c;
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
@@ -14791,7 +14850,7 @@ fn party_language_packets_equal_the_reference_bytes() {
 }
 
 #[test]
-fn a_monipulators_own_defeat_line_names_the_species() {
+fn a_monipulators_own_battle_lines_name_the_species() {
     use ffxi_dat::client_profile::ITEM_BYTE_SHIFT;
     const SELF_ID: u32 = 7;
     const MON: Option<u8> = Some(ffxi_proto::monstrosity::MONSTROSITY_JOB);
@@ -14804,30 +14863,44 @@ fn a_monipulators_own_defeat_line_names_the_species() {
     }
     let mut own = OwnMonster::with_table(ffxi_dat::monipulator::MonipulatorTable::parse(record));
     let names = std::collections::HashMap::from([(SELF_ID, "Tester".to_string())]);
+    let other = SELF_ID + 1;
+    let line = |message_num, source_id, target_id| OwnLine {
+        message_num,
+        source_id,
+        target_id,
+    };
     let falls = battle_log_mode::MSG_FALLS_TO_GROUND;
     assert!(own
-        .defeat_names(falls, SELF_ID, SELF_ID, MON, &names)
+        .species_names(line(falls, other, SELF_ID), SELF_ID, MON, &names)
         .is_none());
     own.note_species(0);
-    let renamed = own
-        .defeat_names(falls, SELF_ID, SELF_ID, MON, &names)
-        .expect("the species is known");
-    assert_eq!(renamed.get(&SELF_ID).map(String::as_str), Some("Rabbit"));
-    let mut body = vec![0u8; 24];
-    body[0..4].copy_from_slice(&SELF_ID.to_le_bytes());
-    body[4..8].copy_from_slice(&SELF_ID.to_le_bytes());
-    body[20..22].copy_from_slice(&falls.to_le_bytes());
-    let line = decode_battle_message(&body, &renamed, &Default::default(), true).unwrap();
-    assert_eq!(line.text, "Rabbit falls to the ground.");
-    for (message, target, job) in [
-        (falls, SELF_ID + 1, MON),
-        (falls, SELF_ID, Some(1)),
-        (falls, SELF_ID, None),
-        (falls + 1, SELF_ID, MON),
+    for renamed_line in [
+        line(falls, other, SELF_ID),
+        line(battle_log_mode::MSG_STATUS_WEARS_OFF, SELF_ID, SELF_ID),
+        line(battle_log_mode::MSG_READIES, SELF_ID, other),
     ] {
-        assert!(own
-            .defeat_names(message, target, SELF_ID, job, &names)
-            .is_none());
+        let renamed = own
+            .species_names(renamed_line, SELF_ID, MON, &names)
+            .expect("the species is known");
+        assert_eq!(renamed.get(&SELF_ID).map(String::as_str), Some("Rabbit"));
+    }
+    let renamed = own
+        .species_names(line(falls, SELF_ID, SELF_ID), SELF_ID, MON, &names)
+        .expect("the species is known");
+    let mut message = vec![0u8; 24];
+    message[0..4].copy_from_slice(&SELF_ID.to_le_bytes());
+    message[4..8].copy_from_slice(&SELF_ID.to_le_bytes());
+    message[20..22].copy_from_slice(&falls.to_le_bytes());
+    let decoded = decode_battle_message(&message, &renamed, &Default::default(), true).unwrap();
+    assert_eq!(decoded.text, "Rabbit falls to the ground.");
+    for (unnamed, job) in [
+        (line(falls, SELF_ID, other), MON),
+        (line(falls, SELF_ID, SELF_ID), Some(1)),
+        (line(falls, SELF_ID, SELF_ID), None),
+        (line(battle_log_mode::MSG_READIES, other, SELF_ID), MON),
+        (line(falls + 1, SELF_ID, SELF_ID), MON),
+    ] {
+        assert!(own.species_names(unnamed, SELF_ID, job, &names).is_none());
     }
 }
 

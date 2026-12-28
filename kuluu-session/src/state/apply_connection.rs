@@ -133,6 +133,7 @@ impl SessionState {
                 self.mh_guest = None;
                 self.sub_area = None;
                 self.voyage = None;
+                self.arrival_entities_awaited = 0;
                 self.concierge_listing.clear();
 
                 self.logout_countdown = None;
@@ -319,6 +320,9 @@ impl SessionState {
                 true
             }
             AgentEvent::RoomLogin => !std::mem::replace(&mut self.room_login, true),
+            AgentEvent::ArrivalEntitiesAwaited { remaining } => {
+                std::mem::replace(&mut self.arrival_entities_awaited, *remaining) != *remaining
+            }
             AgentEvent::MogHouseMusic => !std::mem::replace(&mut self.mog_house_music, true),
             AgentEvent::ZoneAreaSynced { area_zone } => {
                 let changed = self.area_zone != Some(*area_zone);
@@ -391,6 +395,7 @@ impl SessionState {
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
             | AgentEvent::EventMusicRestart
+            | AgentEvent::ItemNamesLookedUp { .. }
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }

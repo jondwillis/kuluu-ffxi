@@ -35,6 +35,7 @@ pub(crate) fn require_owner(app: &App) {
 impl Plugin for ReferenceTerrainCollisionPlugin {
     fn build(&self, app: &mut App) {
         install(app, TerrainPolicy::Reference);
+        super::reference_motion::cap_frame_time(app);
         app.init_resource::<kuluu_render::scene::SelfMotionCadence>();
         app.add_systems(
             FixedUpdate,
@@ -64,7 +65,12 @@ fn publish_cadence(
     cadence.enabled = locals.walker.reference.active;
     cadence.advanced = locals.walker.reference.advanced;
     cadence.frames += u64::from(cadence.advanced);
-    cadence.elapsed = locals.walker.reference.elapsed as f32;
+    // A frame with one update draws that update, not a blend from the one before it.
+    cadence.elapsed = if locals.walker.reference.one_update_per_frame() {
+        super::reference_motion::FRAME_SECONDS as f32
+    } else {
+        locals.walker.reference.elapsed as f32
+    };
     cadence.period = super::reference_motion::FRAME_SECONDS as f32;
     cadence.span = locals.walker.reference.span;
 }
@@ -179,6 +185,11 @@ pub fn step(
     // let the frame land inside the contact radius. There the idle test kept spending the block
     // budget, and the walker went through after one short stop.
     let mut actor_blocked = false;
+    let contact_seconds = if state.reference.low_rate_update() {
+        dt
+    } else {
+        super::reference_motion::FRAME_SECONDS as f32
+    };
     let source = super::door_contact::GeometryWithDoors {
         geom,
         doors: &obstacles.doors,
@@ -192,7 +203,7 @@ pub fn step(
                     &obstacles.mobs,
                     obstacles.self_size,
                     from + requested,
-                    super::reference_motion::FRAME_SECONDS as f32,
+                    contact_seconds,
                     contact,
                 );
                 actor_blocked |= blocked;
