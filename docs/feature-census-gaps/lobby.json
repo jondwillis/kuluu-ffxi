@@ -488,6 +488,16 @@
     "Box rules assume a lobby error reply (command 4)"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character creation model: posed joints at one movie time against a live reference joint reading",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-7m8.27.1.8",
+   "basis": "All eight races render posed without a break; no joint of the reference was read.",
+   "reachability": "Creation screen in both clients at one held movie time; read the joint matrices of the reference model and compare with the ffxi-dat decoder.",
+   "confidence": "likely"
   }
  ]
 }

@@ -1191,7 +1191,7 @@ def focus_keys(current, target):
 
 
 # Preflight fields, in print order. Each side reads a field through an existing route or reports it unavailable.
-PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "clipping", "anon")
+PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "clipping", "keyboard", "anon")
 EFFECTS_OPTION = 0x92
 # Kuluu config keys in Effects row order; row n is bit n of option 0x92, and ON is the set bit
 # (docs/config-effects-toggles-research-20261202.md).
@@ -1200,6 +1200,9 @@ KULUU_EFFECT_KEYS = ("effect_all_effects_during_battle",) + tuple(
     for target in ("you", "monster", "party", "non_party_pc")) + ("effect_screen_shaking",)
 # Config Clipping Plane slider, 0 to 25 on both sides.
 CLIPPING_OPTION = 0x3E
+# Config Keyboard Size. A fresh reference USER folder starts at Compact 2; run-client.py seeds Full.
+KEYBOARD_OPTION = 0x42
+KEYBOARD_SIZES = {0: "Full", 1: "Compact 1", 2: "Compact 2"}
 # The reference projection value m22 is the focal over 192, so Kuluu view_focal equals m22 times this.
 FOCAL_PER_PROJECTION = 192.0
 
@@ -1272,8 +1275,15 @@ def ref_preflight(ref):
         rb.check_signature(pin(), reply["sig"])
         return int({int(k): v for k, v in reply["options"].items()}[CLIPPING_OPTION])
 
+    def keyboard():
+        reply = _ref_lua(ref, lambda p: rb.build_code(p, [KEYBOARD_OPTION]), pin())
+        rb.check_signature(pin(), reply["sig"])
+        value = int({int(k): v for k, v in reply["options"].items()}[KEYBOARD_OPTION])
+        return KEYBOARD_SIZES.get(value, value)
+
     return _read_all({
         "zone": zone, "focal": focal, "vana_hour": vana_hour, "effects": effects, "clipping": clipping,
+        "keyboard": keyboard,
         "weekday": _no_route("the scene clock holds ticks of one day only, and no pinned readback holds the date"),
         "anon": _no_route("no pinned readback or control field names the entity's anon bit"),
     })
@@ -1338,6 +1348,7 @@ def kuluu_preflight(kuluu):
     return _read_all({
         "zone": zone, "focal": focal, "vana_hour": vana_hour, "weekday": weekday, "effects": effects,
         "clipping": clipping, "anon": anon,
+        "keyboard": _no_route("no key-drive query reports the preset; run-client.py seeds Full unless --keyboard names another"),
     })
 
 
