@@ -542,16 +542,18 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         walker::debug::sync_field_debug_enabled.run_if(in_state(AppPhase::InGame)),
     );
 
-    // Bevy 0.19's GPU-driven mesh preprocessing is a large regression on Apple integrated GPUs
-    // (measured 2026-07: 12.8fps GPU path vs 34.3fps CPU path in the same scene; the GPU-path
-    // cost is resolution-independent — prp 53ms / rgraph 43ms stall on swapchain acquire and
-    // submit). Default to the CPU mesh-batching path (Bevy 0.18-style) on macOS;
-    // FFXI_GPU_PREPROCESS=1 opts back in. Two prongs are required to force the CPU path:
+    // GPU-driven mesh preprocessing measured 12.8 fps against 34.3 fps on the CPU path on an
+    // Apple integrated GPU (2026-07). Two prongs are required to force the CPU path:
     // (1) insert before dependent plugins' finish() bake their CPU-vs-GPU choice
     //     (the mesh renderer reads it in finish), and
     // (2) re-assert in RenderStartup because bevy_render's BatchingPlugin re-creates the
     //     resource there via init_gpu_resource.
-    if cfg!(target_os = "macos") && std::env::var_os("FFXI_GPU_PREPROCESS").is_none() {
+    let gpu_preprocessing = crate::platform::defaults::gpu_mesh_preprocessing(
+        crate::platform::PlatformProfile::current(),
+        std::env::var("FFXI_GPU_PREPROCESS").ok().as_deref(),
+    );
+    info!("mesh draw lists built on the GPU: {gpu_preprocessing}");
+    if !gpu_preprocessing {
         use bevy::render::batching::gpu_preprocessing::{
             GpuPreprocessingMode, GpuPreprocessingSupport,
         };

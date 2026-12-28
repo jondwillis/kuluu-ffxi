@@ -893,6 +893,23 @@ pub fn pick_mag(keyboard: f32, pad: f32) -> f32 {
     }
 }
 
+/// The unlocked first-person movement input, as shares of the run speed and of the turn rate.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+struct FirstPersonDrive {
+    forward: f32,
+    turn: f32,
+}
+
+/// The input has unit length, so a diagonal splits between running and turning
+/// (docs/first-person-turn-while-running-reference-20261228.json).
+fn first_person_drive(forward: f32, sideways: f32) -> FirstPersonDrive {
+    let unit = Vec2::new(sideways, forward).normalize_or_zero();
+    FirstPersonDrive {
+        forward: unit.y,
+        turn: unit.x,
+    }
+}
+
 /// [`pick_mag`] reduced to a sign, for the gates that ask whether an axis is
 /// held (locked-on strafe and backpedal, first-person forward).
 pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
@@ -2539,12 +2556,22 @@ pub fn dispatch_movement_system(
     }
     // In chase mode steer is always a camera-relative run component (solo A/D
     // runs sideways); only first person keeps the arrow-turn pivot.
-    // In first person A/D (and the stick's x axis) rotate the view; Q/E do nothing there.
-    let fp_rotate = if first_person {
-        pick_mag(resolved.steer as f32, pad_steer_x)
+    let light_stick = env.pad.movement != Vec2::ZERO
+        && pad_move != Vec2::ZERO
+        && pad_move.length() <= LIGHT_STICK_MAX
+        && !move_actions.iter().any(|a| bindings.pressed(*a, keys));
+    let first_person_input = if first_person && !locked {
+        first_person_drive(pf, pick_mag(resolved.steer as f32, pad_steer_x))
     } else {
-        0.0
+        FirstPersonDrive::default()
     };
+    // In first person A/D (and the stick's x axis) turn the body; Q/E do nothing there.
+    let fp_rotate = first_person_input.turn
+        * if light_stick {
+            kuluu_snapshot::speed::WALK_SPEED_SCALE
+        } else {
+            1.0
+        };
     // The body-rotate accumulator serves first person only; behind the player
     // Q/E turn through `qe` below.
     let fp_turn = (resolved.rotate_dir as f32 + fp_rotate) * f32::from(first_person);
@@ -2632,10 +2659,6 @@ pub fn dispatch_movement_system(
 
     let mounted = state.snapshot.self_mount.is_some();
     let run_yps = move_speed_yps(self_pos.speed, mounted);
-    let light_stick = env.pad.movement != Vec2::ZERO
-        && pad_move != Vec2::ZERO
-        && pad_move.length() <= LIGHT_STICK_MAX
-        && !move_actions.iter().any(|a| bindings.pressed(*a, keys));
     let walk_scale = if light_stick {
         kuluu_snapshot::speed::WALK_SPEED_SCALE
     } else {
@@ -2878,17 +2901,23 @@ pub fn dispatch_movement_system(
         }
     }
 
-    let turn_heading =
-        if fp_turn != 0.0 && !snapshot_driven && !locked && forward == 0 && strafe == 0 {
-            let heading = authored_facing
-                .or(previous_fp_facing)
-                .unwrap_or(self_pos.heading)
-                .wrapping_add(player_rotate_u8.rem_euclid(256) as u8);
-            locals.fp_facing = Some((heading, time.elapsed()));
-            Some(heading)
-        } else {
-            None
-        };
+    // The first-person aim eases the view after the body, so the body keeps its own facing. Without
+    // that plugin the view does not trail and a forward run takes its direction below.
+    let body_leads = env.first_person_aim.is_some();
+    let fp_running = first_person && forward != 0 && body_leads;
+    let turn_heading = if (fp_running || (fp_turn != 0.0 && forward == 0 && strafe == 0))
+        && !snapshot_driven
+        && !locked
+    {
+        let heading = authored_facing
+            .or(previous_fp_facing)
+            .unwrap_or(self_pos.heading)
+            .wrapping_add(player_rotate_u8.rem_euclid(256) as u8);
+        locals.fp_facing = Some((heading, time.elapsed()));
+        Some(heading)
+    } else {
+        None
+    };
 
     if forward == 0 && strafe == 0 && player_rotate_u8 == 0 && !steer_in_chase && !shoved {
         // Standing Q/E turns the body in place and the camera owes the same
@@ -2970,6 +2999,9 @@ pub fn dispatch_movement_system(
     // A hold (engage, knockback, chase steer) has zeroed both signs by now.
     let (travel_forward, travel_strafe) = match locked_axes {
         Some((f, s)) if forward != 0 || strafe != 0 => travel_direction(f, s),
+        _ if first_person && forward != 0 && first_person_input.forward != 0.0 => {
+            (first_person_input.forward, 0.0)
+        }
         _ => travel_direction(forward as f32, strafe as f32),
     };
     let (intent_forward, intent_strafe) =
@@ -2994,11 +3026,12 @@ pub fn dispatch_movement_system(
         Some(byte) => byte,
         None => self_pos.heading,
     };
-    if player_rotate_u8 != 0 {
-        let delta = player_rotate_u8.rem_euclid(256) as u8;
-        heading = turn_heading.unwrap_or_else(|| heading.wrapping_add(delta));
+    if let Some(facing) = turn_heading {
+        heading = facing;
+    } else if player_rotate_u8 != 0 {
+        heading = heading.wrapping_add(player_rotate_u8.rem_euclid(256) as u8);
     }
-    if forward != 0 && first_person {
+    if forward != 0 && first_person && !body_leads {
         heading = heading_for_yaw(chase.yaw);
     }
 
@@ -4929,6 +4962,49 @@ mod tests {
                 "numpad8 must walk in {mode:?}"
             );
         }
+    }
+
+    /// Holds a first-person stick for one second while the view stays where it was, as a
+    /// trailing or glancing view does. Returns the turn in heading units and the path length.
+    fn first_person_stick_second(stick: Vec2) -> (i32, f32) {
+        let mut drive = MoveDrive::new();
+        drive.app.insert_resource(CameraMode::FirstPerson);
+        drive
+            .app
+            .init_resource::<kuluu_render::first_person_aim::FirstPersonAimInput>();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .movement = stick;
+        let yaw = drive.camera_yaw();
+        let (mut heading, mut at) = drive.tick();
+        let (mut turn, mut path) = (0, 0.0);
+        for _ in 0..RETAIL_MOVE_TICKS_PER_SEC as usize {
+            drive.app.world_mut().resource_mut::<ChaseCamera>().yaw = yaw;
+            let (next, to) = drive.tick();
+            turn += i32::from(next.wrapping_sub(heading) as i8);
+            path += to.distance(at);
+            (heading, at) = (next, to);
+        }
+        (turn, path)
+    }
+
+    #[test]
+    fn a_first_person_diagonal_splits_between_running_and_turning() {
+        let units = |degrees: f32| degrees * 256.0 / 360.0;
+        let near = |turn: i32, degrees: f32| (turn as f32 - units(degrees)).abs() <= 2.0;
+        let (straight, run) = first_person_stick_second(Vec2::Y);
+        assert_eq!(straight, 0, "the view steered a straight run");
+        let (turn, path) = first_person_stick_second(Vec2::new(0.707, 0.707));
+        assert!(near(turn, 85.0), "{turn} units");
+        assert!((path / run - 0.707).abs() < 0.03, "{path} of {run}");
+        let (left, _) = first_person_stick_second(Vec2::new(-0.707, 0.707));
+        assert!(near(left, -85.0), "{left} units");
+        let (light, still) = first_person_stick_second(Vec2::new(0.6, 0.0));
+        assert!(near(light, 40.0) && still == 0.0, "{light} units, {still}");
+        let (full, _) = first_person_stick_second(Vec2::X);
+        assert!(near(full, 120.0), "{full} units");
     }
 
     #[test]

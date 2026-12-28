@@ -1,0 +1,31 @@
+{
+  "title": "First person: turn rate and run speed for the left stick and the movement keys, standing and running",
+  "date": "2026-12-28",
+  "identity": {
+    "reference": "pin 4cb22de1 with scripts/reference-patches/virtual-gamepad.patch (build/reference-vpad-4cb22de1), baseline profile, controller trial seed, 30 FPS, game 30261102_0",
+    "kuluu": "target/debug/kuluu of 2026-12-27 17:23, baseline menu profile, 30 FPS",
+    "server": "synthetic local slot 0, characters Surveythrr (reference) and Surveythrn (Kuluu), La Theine 369.8 51.4 296.8 and Valkurm 60.99 -151"
+  },
+  "method": "Virtual pad, right_thumb to first person, each input held 1.2 s. Reference view from FFXI_MOTIONLOG; Kuluu from world_input. Rate is the view turn from 0.5 s to release. Stick values are SDL (y down). Positive is right.",
+  "reference": {
+    "stick_standing_deg_per_s": {"0.4,0": 39.6, "0.6,0": 39.6, "0.8,0": 40.2, "1,0": 120.1, "-1,0": -120.2},
+    "stick_running_deg_per_s": {"0,-1": 0, "0.5,-1": 52.5, "1,-1": 80.5, "-1,-1": -82.5, "0.707,-0.707": [84.3, 81.8], "0.95,-0.3": 115.3, "0.4,-0.4": 27.5, "0.2,-0.6": 0, "1,1": 82.8},
+    "stick_run_speed_yps": {"0,-1": 5.1, "0.5,-1": 4.45, "0.707,-0.707": [3.55, 3.3], "0.4,-0.4": 1.17, "0.2,-0.6": 1.64, "1,1": 3.72},
+    "keys_deg_per_s": {"A": -120.6, "W": 0, "W+A": -87.5, "W+D": 84.6, "S+A": -86.9},
+    "glance_while_running": "Left stick up with right stick right: the view turns and the run keeps its straight line (5.97 yalms); the view returns on release."
+  },
+  "kuluu_before": {
+    "stick_standing_deg_per_s": {"0.4,0": 30.2, "0.6,0": 60.4, "0.8,0": 88.6, "1,0": 117.9},
+    "stick_running_deg_per_s": {"0.5,-1": 4.9, "1,-1": 12.4, "-1,-1": 12.9, "0.707,-0.707": 13.6, "0.95,-0.3": 16.8, "1,1": 12.3},
+    "glance_while_running": "The run follows the glance and the view keeps turning: 588 degrees in one case."
+  },
+  "kuluu_after": {
+    "build": "deck-gamepad 427f397d3 plus the change that adds this record, macOS debug build, same method and inputs, compared with the stored reference half",
+    "stick_running_deg_per_s": {"0,-1": 0, "1,-1": -70.9, "-1,-1": 86.0, "0.5,-1": -52.7, "0.707,-0.707": -83.2, "0.95,-0.3": -120.6, "0.4,-0.4": -25.9, "0.2,-0.6": 0, "1,1": -85.9},
+    "sign": "Kuluu yaw is opposite in sign to the reference heading.",
+    "glance_while_running": "The run keeps its straight line at 5.1 y/s and the view returns on release.",
+    "not_rerun": "The standing light stick (0.4 to 0.8, 0) and the keys were not run live after the change. Unit tests cover the light-stick factor."
+  },
+  "rule": "Normalise the movement input to unit length. The body turns at 120 deg/s times the sideways part and runs along its own facing at the run speed times the forward part. A stick deflected to 0.9 or less takes a third of both. The view eases after the body; it never steers it.",
+  "open": ["Reference sideways 0.95 with forward 0.3 did not move; the forward part is inside the axis dead zone, which this trial does not measure closely.", "The turn rate of the keyboard in walk mode."]
+}
