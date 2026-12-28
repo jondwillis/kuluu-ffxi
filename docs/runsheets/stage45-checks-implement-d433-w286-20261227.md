@@ -179,3 +179,15 @@ Why live: no stored reference half covers these.
 | fk50.223 lamp halos gap | the row "Port Bastok door-side lamp halos at night seen from (-40,-77.3): Kuluu halo against a plain lamp in the reference" closes with the L3 frames; no separate frame |
 
 wsj6g is not here: stage 46 replaces it. 1yjl.136 is closed.
+
+## Corrections from the run (implement-d433-w290, 2026-12-27)
+
+Record: `docs/stage45-checks-implement-d433-w290-20261227.json`.
+
+- Trade: after Commands > Trade, Enter on slot 1 opens the list. Down on the grid moves the grid cursor, not the list.
+- Cast pane: a fixture with GM mode on casts instantly and draws no pane. Send `!godmode` first, and again after.
+  A typed `/ma` takes 3 to 8 s, so send the lock and unlock lines by hand between captures.
+- Zon-Fobun: the 235 zone entry is out of his range. Trace from 230, then `!zone 235`, then `!pos -241 -2 58`.
+- zm81.27.2 case A: at master volume 0.001 the volume floor clips the ramp; the 1.65 s figure cannot be read.
+- L3 clock: `vana_step.py` takes 3 to 5 min for half a game day. Run it in the background with `python3 -u`.
+- Airship: at Vana 6:49 the berth was empty. The docked frame was taken at 19:10.
