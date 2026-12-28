@@ -303,7 +303,8 @@ pub(super) fn spawn_box_screen(
 }
 
 pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotice>) {
-    spawn_notice_screen(&mut commands, LobbyDialogRoot, &notice);
+    // Over the roster a deletion leaves drawn.
+    spawn_notice_screen(&mut commands, (LobbyDialogRoot, GlobalZIndex(10)), &notice);
 }
 
 /// A notice box on its screen: the box centred on the window and the help bar

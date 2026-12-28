@@ -8,6 +8,7 @@ use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::picking::events::PointerOver;
 use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
+use kuluu_session::lobby_client::CharSlot;
 
 use super::common::{
     chip_group, hint, row, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
@@ -451,6 +452,41 @@ impl DeleteStage {
 #[derive(Component)]
 pub(super) struct DeleteCountdownText;
 
+/// A deletion on its way back to the roster: the roster stays drawn behind
+/// it, and each remaining character keeps the slot it held.
+#[derive(Resource, Debug, Clone, PartialEq, Eq)]
+pub(crate) struct DeleteReturn {
+    /// The `(char_id, roster_index)` of each character before the deletion.
+    held: Vec<(u32, usize)>,
+}
+
+impl DeleteReturn {
+    pub(crate) fn of(chars: &[CharSlot]) -> Self {
+        Self {
+            held: chars.iter().map(|c| (c.char_id, c.roster_index)).collect(),
+        }
+    }
+
+    /// Puts each character of a fetched list back on the slot it held. A list
+    /// with a character the old one lacked keeps the server's slots.
+    pub(crate) fn restore_slots(&self, chars: &mut [CharSlot]) {
+        let held = |id: u32| self.held.iter().find(|(held, _)| *held == id);
+        if chars.iter().any(|c| held(c.char_id).is_none()) {
+            return;
+        }
+        for character in chars {
+            if let Some(&(_, slot)) = held(character.char_id) {
+                character.roster_index = slot;
+            }
+        }
+    }
+}
+
+/// Ends a deletion's return once a screen that is not part of it is up.
+pub(super) fn end_delete_return(mut commands: Commands) {
+    commands.remove_resource::<DeleteReturn>();
+}
+
 /// One answer button of the prompt: 0 is the confirming answer, 1 the
 /// cancelling one.
 #[derive(Component, Clone, Copy)]
@@ -660,6 +696,24 @@ mod tests {
         assert_eq!(answer_after_arrow(1, 2, &Key::ArrowUp), Some(0));
         assert_eq!(answer_after_arrow(0, 2, &Key::Enter), None);
         assert_eq!(answer_after_arrow(0, 0, &Key::ArrowLeft), None);
+    }
+
+    /// The reference left the deleted character's slot empty; a list the
+    /// server compacted moves back onto the old slots.
+    #[test]
+    fn a_deletion_keeps_the_other_characters_on_their_slots() {
+        let slot = |char_id: u32, roster_index: usize| CharSlot {
+            char_id,
+            roster_index,
+            ..Default::default()
+        };
+        let back = DeleteReturn::of(&[slot(1, 0), slot(2, 1), slot(3, 5)]);
+        let mut fetched = [slot(1, 0), slot(3, 1)];
+        back.restore_slots(&mut fetched);
+        assert_eq!(fetched.map(|c| c.roster_index), [0, 5]);
+        let mut other = [slot(3, 0), slot(9, 1)];
+        back.restore_slots(&mut other);
+        assert_eq!(other.map(|c| c.roster_index), [0, 1]);
     }
 
     #[test]

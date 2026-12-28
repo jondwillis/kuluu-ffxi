@@ -18,7 +18,7 @@ use super::model::{
     character_at, count_lines, list_cursor, InfoBlock, RosterCursor, SLOTS_PER_COLUMN, SLOT_COUNT,
 };
 use crate::view_native::launcher_ui::char_list::CharCursor;
-use crate::view_native::launcher_ui::char_preview::{entering_over_roster, keeping_roster};
+use crate::view_native::launcher_ui::char_preview::{entering_over_roster, over_roster};
 use crate::view_native::launcher_ui::common::OwnsPadDirections;
 use crate::view_native::launcher_ui::settings_mgmt::{
     focused_button_help, spawn_list_button_pills, ListButton, RosterOptions,
@@ -44,6 +44,10 @@ pub(super) struct RosterSlotName;
 
 #[derive(Component)]
 pub(super) struct RaceChangeMark;
+
+/// One of the count lines, by its place from the top.
+#[derive(Component)]
+pub(super) struct RosterCount(usize);
 
 /// Install names, read once per roster visit.
 #[derive(Resource, Default)]
@@ -84,12 +88,7 @@ pub(super) fn spawn_roster(
     commands.insert_resource(cursor);
     commands.insert_resource(CharCursor(list_cursor(&chars.0, cursor.0)));
     commands.insert_resource(RosterNameCache(RosterNames::load(dat.as_deref())));
-    let content_ids = opened
-        .0
-        .lock()
-        .ok()
-        .and_then(|slot| slot.handle.as_ref().map(|h| h.content_ids()))
-        .unwrap_or(SLOT_COUNT);
+    let content_ids = content_ids(&opened).unwrap_or(SLOT_COUNT);
     let counts = count_lines(content_ids, chars.0.len());
 
     commands
@@ -103,8 +102,8 @@ pub(super) fn spawn_roster(
                 ..default()
             })
             .with_children(|top| {
-                for line in counts {
-                    top.spawn((label(line), Pickable::IGNORE));
+                for (place, line) in counts.into_iter().enumerate() {
+                    top.spawn((RosterCount(place), label(line), Pickable::IGNORE));
                 }
                 // The reference Delete Character list has no Options panel.
                 if *mode == RosterMode::Play {
@@ -134,6 +133,38 @@ pub(super) fn spawn_roster(
             });
             help_bar::spawn(root, "");
         });
+}
+
+/// The content IDs of the open lobby, or `None` while it is signing in again.
+fn content_ids(opened: &OpenedLobby) -> Option<usize> {
+    opened
+        .0
+        .lock()
+        .ok()
+        .and_then(|slot| slot.handle.as_ref().map(|h| h.content_ids()))
+}
+
+/// Rewrites the count lines when the roster changes under an open screen, as
+/// a deletion does.
+pub(super) fn redraw_roster_counts_system(
+    chars: Res<CharListData>,
+    opened: Res<OpenedLobby>,
+    mut lines: Query<(&RosterCount, &mut Text)>,
+) {
+    if !chars.is_changed() {
+        return;
+    }
+    let Some(content_ids) = content_ids(&opened) else {
+        return;
+    };
+    let counts = count_lines(content_ids, chars.0.len());
+    for (line, mut text) in &mut lines {
+        if let Some(count) = counts.get(line.0) {
+            if text.0 != *count {
+                text.0.clone_from(count);
+            }
+        }
+    }
 }
 
 fn spawn_options(top: &mut ChildSpawnerCommands) {
@@ -259,8 +290,9 @@ fn spawn_slot(cells: &mut ChildSpawnerCommands, slot: usize, character: Option<&
         .observe(
             move |_: On<PointerOver>,
                   prompt: Res<super::super::LobbyPromptOpen>,
+                  state: Option<Res<State<LauncherState>>>,
                   mut cursor: ResMut<RosterCursor>| {
-                if prompt.0 {
+                if prompt.0 || behind_another_screen(state.as_deref()) {
                     return;
                 }
                 cursor.set_if_neq(RosterCursor(slot));
@@ -270,14 +302,21 @@ fn spawn_slot(cells: &mut ChildSpawnerCommands, slot: usize, character: Option<&
             move |_: On<PointerClick>,
                   mut cursor: ResMut<RosterCursor>,
                   prompt: Res<super::super::LobbyPromptOpen>,
+                  state: Option<Res<State<LauncherState>>>,
                   mut chosen: ChosenSlot| {
-                if prompt.0 {
+                if prompt.0 || behind_another_screen(state.as_deref()) {
                     return;
                 }
                 cursor.set_if_neq(RosterCursor(slot));
                 chosen.choose(slot);
             },
         );
+}
+
+/// Whether the roster is only drawn behind another screen, whose pointer
+/// events reach it.
+fn behind_another_screen(state: Option<&State<LauncherState>>) -> bool {
+    state.is_some_and(|state| *state.get() != LauncherState::CharList)
 }
 
 /// Shows the focused Load or Save hint, else the roster mode's help line.
@@ -319,7 +358,7 @@ pub(super) fn redraw_roster_slots_system(
     prompt: Res<super::super::LobbyPromptOpen>,
     added: Query<(), Added<RosterRoot>>,
 ) {
-    if added.is_empty() && !cursor.is_changed() && !prompt.is_changed() {
+    if added.is_empty() && !cursor.is_changed() && !prompt.is_changed() && !chars.is_changed() {
         return;
     }
     list_cursor_res.set_if_neq(CharCursor(list_cursor(&chars.0, cursor.0)));
@@ -442,7 +481,34 @@ pub(super) fn despawn_roster_after_prompt(
     commands: Commands,
     roots: Query<Entity, With<RosterRoot>>,
 ) {
-    if keeping_roster(&mut transitions) {
+    // Read once: a deletion keeps the roster as well as the screens over it.
+    let entered = transitions.read().last().and_then(|e| e.entered.clone());
+    if entered.is_some_and(|state| {
+        matches!(
+            state,
+            LauncherState::CharList | LauncherState::CharDeleteInFlight
+        ) || over_roster(&state)
+    }) {
+        return;
+    }
+    despawn_roster(commands, roots);
+}
+
+/// A deletion signs in again and shows its notice over the roster. Removes
+/// the roster when one of those steps leads anywhere else.
+pub(super) fn despawn_roster_after_delete(
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
+    commands: Commands,
+    roots: Query<Entity, With<RosterRoot>>,
+) {
+    if roots.is_empty() {
+        return;
+    }
+    let entered = transitions.read().last().and_then(|e| e.entered.clone());
+    if matches!(
+        entered,
+        Some(LauncherState::CharList | LauncherState::AuthInFlight | LauncherState::LobbyNotice)
+    ) {
         return;
     }
     despawn_roster(commands, roots);
@@ -475,6 +541,13 @@ mod tests {
             LauncherState::SettingsNotice,
         ] {
             app.add_systems(OnExit(state), despawn_roster_after_prompt);
+        }
+        for state in [
+            LauncherState::CharDeleteInFlight,
+            LauncherState::AuthInFlight,
+            LauncherState::LobbyNotice,
+        ] {
+            app.add_systems(OnExit(state), despawn_roster_after_delete);
         }
         app.world_mut()
             .resource_mut::<NextState<LauncherState>>()
@@ -525,11 +598,28 @@ mod tests {
         }
     }
 
+    /// The reference kept the list behind the deletion's notice.
     #[test]
-    fn roster_goes_when_the_prompt_leaves_the_roster() {
+    fn roster_stays_through_a_deletion_and_its_notice() {
+        let mut app = roster_app();
+        for state in [
+            LauncherState::CharDeleteConfirm,
+            LauncherState::CharDeleteInFlight,
+            LauncherState::AuthInFlight,
+            LauncherState::LobbyNotice,
+            LauncherState::CharList,
+        ] {
+            goto(&mut app, state.clone());
+            assert_eq!(roster_count(&mut app), 1, "{state:?}");
+        }
+    }
+
+    #[test]
+    fn roster_goes_when_a_deletion_fails() {
         let mut app = roster_app();
         goto(&mut app, LauncherState::CharDeleteConfirm);
         goto(&mut app, LauncherState::CharDeleteInFlight);
+        goto(&mut app, LauncherState::LoginError);
         assert_eq!(roster_count(&mut app), 0);
     }
 

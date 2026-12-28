@@ -1060,6 +1060,24 @@ pub(crate) fn register(
             OnExit(LauncherState::CharList),
             char_preview::despawn_preview_unless_prompting,
         )
+        // A deletion's notice stands over the roster scene and its models.
+        .add_systems(
+            OnEnter(LauncherState::LobbyNotice),
+            char_preview::spawn_preview.run_if(resource_exists::<char_list::DeleteReturn>),
+        )
+        .add_systems(
+            OnEnter(LauncherState::CharList),
+            char_list::end_delete_return,
+        )
+        .add_systems(
+            OnEnter(LauncherState::LoginError),
+            char_list::end_delete_return,
+        )
+        .add_systems(OnEnter(LauncherState::Login), char_list::end_delete_return)
+        .add_systems(
+            OnEnter(LauncherState::TitleMenu),
+            char_list::end_delete_return,
+        )
         .add_systems(
             OnExit(LauncherState::CharDeleteConfirm),
             char_preview::despawn_preview_after_prompt,

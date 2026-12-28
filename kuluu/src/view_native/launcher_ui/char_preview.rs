@@ -106,8 +106,13 @@ pub(in crate::view_native::launcher_ui) fn keeping_roster(
 /// The roster and the screens drawn over it share one scene.
 pub(in crate::view_native::launcher_ui) fn roster_scene_shown(
     state: Option<Res<State<LauncherState>>>,
+    deleting: Option<Res<super::char_list::DeleteReturn>>,
 ) -> bool {
-    state.is_some_and(|s| *s.get() == LauncherState::CharList || over_roster(s.get()))
+    state.is_some_and(|s| {
+        *s.get() == LauncherState::CharList
+            || over_roster(s.get())
+            || (*s.get() == LauncherState::LobbyNotice && deleting.is_some())
+    })
 }
 
 /// Leaves the models and camera subject in place behind a screen over the
