@@ -959,6 +959,16 @@
    "bead": "kuluu-next-zm81.62",
    "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
    "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "audio",
+   "scenario": "Cast voice end when the cast target is removed mid-cast",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the voice until the interrupt and fades it; Kuluu stops it at once with no fade when the target is removed.",
+   "bead": "kuluu-next-zm81.62",
+   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
   }
  ]
 }
