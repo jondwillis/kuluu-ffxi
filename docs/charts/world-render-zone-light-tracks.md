@@ -40,6 +40,8 @@ How does a light element sample a track on its power or range? Is the light cont
   The dark time is then `period - life` when the period is longer than the life.
 - When the life is longer than the period, two elements share one lamp for the overlap. The end of the old one blacks the lamp; the next draw of the new one writes it again.
 - The first drawn frame of each element registers the lamp with its colour and range but power 0. The sampled power arrives with the second drawn frame.
+- Colour can follow the life too. Op `0x2A` with updater `0x18` replaces the red byte by the sampled value times 255, with the same time base, first value and interpolation.
+  The lamp takes the element's current colour each drawn frame.
 - An element whose id is not in the zone file's light table lights nothing.
 
 ### Rule: start and end
@@ -55,13 +57,18 @@ How does a light element sample a track on its power or range? Is the light cont
 
 | Power or range track | Generators | Behaviour |
 |---|---|---|
-| continuous, auto-run, renewed | 494 | no gap, lit from zone load |
+| continuous, auto-run, renewed, not under `weat` | 474 | no gap, runs from zone load |
+| continuous, auto-run, renewed, under `weat` | 20 | no gap, runs with its weather |
 | continuous, renewed, not auto-run | 152 | dark until a routine |
 | burst, not auto-run | 56 | dark until a routine |
 | burst, auto-run, not renewed | 2 | the only pulsed ones at zone load |
 
 - Pulsed 1: `sizu` in `ROM2/12/120.DAT` (`d_ri/effe/mizu`). Life 121, period 420, so 299 dark frames. Linear power 0, 20 at 0.083, 0 at 1.
 - Pulsed 2: `l04b` in `ROM3/0/48.DAT` (`e_cr/effe/cry6`). Life 300, period 298: the elements overlap by 2 frames, so there is no authored dark time. Its track itself flashes 0 to 520.
+- Weather: the 20 are `plt1` to `plt7` in `ROM3/0/51.DAT`, under `weat/aura`, `weat/clod` and `weat/suny`. The three sets share ids, so they share lamps; range, power and life differ by weather.
+- Colour: all 146 track lights of `ROM3/0/8.DAT` also have a red track, `lp1r` (0.08 to 0.3) or `k000` (up to 1). They are not auto-run.
+- Zero factors: 18 auto-run lights in `ROM3/0/3.DAT` and `ROM3/5/7.DAT` have range add and power add -1. They stay black until something else changes the factors.
+- Routine bursts: each `0x02` stage found for these 56 lights has a duration of 0 or 1, so each start gives one element.
 - Ease: 504 of the 704 power tracks and 59 of the 60 range tracks. So a linear sampler is wrong for most of these lights.
 - Range example: `lt03` in `ROM3/0/13.DAT` (`d_cr/effe/z_wa`). Life 300, range 20, 30 at 0.5, 20 at 1; power 10 (the file says 20 at key 0), 20 at 0.5, 10 at 1. Both ease.
 - Key 0 example: `li11` in `ROM3/0/12.DAT` (`d_go/effe/poin`). Life 600, range 40, 20 at 0.5, 40 at 1. Key 0 of the range track holds 0 in the file and is not used.
@@ -75,6 +82,7 @@ How does a light element sample a track on its power or range? Is the light cont
 - Set-up ops, in `f_1004e8d0`: `0x58` at `0x10051519`, `0x7C` at `0x10050779`, `0x7D` at `0x100507b1` (start value from the element), life `0x10051469`.
 - Updaters, in `f_1004a980`: `0x5B` at `0x1004c793`, `0x5C` at `0x1004c7f8`, progress `0x0E` at `0x1004d6bd`, factor tracks `0x5D`, `0x5E` at `0x1004bf34`, `0x1004bf83`.
 - Samplers: linear `f_100544d0` over `f_10054500`; ease `f_100546f0`. Both swap the first value.
+- Red updater `0x1004bc69` with sampler `f_1004e4e0`.
 - Element frame `f_10044ae0`, expiration ops `f_1004e720` (`0x05` at `0x1004e799`), generator frame `f_100496f0` (`0x1004a5f7`-`0x1004a7a4`), continuous test `f_100539e0`.
 - Light element: class table `0x1032c758`, first and later draws `f_10056400`, destruction `f_10056390`. Registry `f_10179be0`, `f_10179b00`.
 - Draw gate `f_10045ae0`, `f_100458f0` (limit `0x1032aa18`). Start at resource build `f_10047ce0`, start `f_100531d0`, weather start `f_1018c020`.
