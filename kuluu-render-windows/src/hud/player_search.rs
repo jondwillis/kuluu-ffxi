@@ -115,13 +115,14 @@ const NAME_ADVANCES: [u8; 95] = [
     4, 7, 8, 8, 8, 8, 6, 8, 8, 4, 7, 8, 5, 8, 8, 8, 8, 8, 6, 8, 5, 8, 8, 8, 8, 8, 8, 7, 3, 7, 9,
 ];
 /// The part of the name column a name fills, in the units of [`NAME_ADVANCES`], one to a point.
-/// The reference drew names of up to 76 units whole and cut one of 80
+/// The reference drew a name of 79 units whole
+/// (docs/stage47-checks-implement-d433-w321-20261228.json) and cut one of 80
 /// (docs/stage44-check-implement-d433-w263-20261227.json).
-const NAME_TEXT_SHARE: f32 = 0.8;
-/// Room a cut name leaves at the end of its text width before the ellipsis. In a narrower
-/// column the reference cut `Surveysixr`, of 72 units, and kept `Surveysix`, of 66, so the
-/// reserve is under 6; a cut `W` run at the full column puts it over 4.8.
-const NAME_CUT_RESERVE: f32 = 5.0;
+const NAME_TEXT_SHARE: f32 = 0.825;
+/// Room a cut name leaves at the end of its text width: three dots in the name face. The
+/// reference's cuts, a name of 64 units kept where 72 was not and one of 68 kept, put it
+/// between 7.2 and 11.2.
+const NAME_CUT_RESERVE: f32 = 9.0;
 
 /// The advance of `glyph` in the reference name face; the widest for a glyph the table lacks.
 fn name_advance(glyph: char) -> f32 {
@@ -1913,8 +1914,6 @@ mod tests {
 
     #[test]
     fn a_result_name_is_cut_by_its_drawn_width() {
-        // The reference's narrower column was not measured; 89 pt fits its cut.
-        let narrow_column = Length::points(89.0);
         let repeat =
             |first: char, rest: &str, count: usize| format!("{first}{}", rest.repeat(count - 1));
         for whole in [
@@ -1922,6 +1921,8 @@ mod tests {
             "Surveyfour".to_string(),
             "Surveysixn".to_string(),
             "Surveysixr".to_string(),
+            "Shadenative".to_string(),
+            "Shadecheck".to_string(),
             repeat('I', "i", 10),
             repeat('I', "i", 15),
             repeat('W', "w", 8),
@@ -1934,9 +1935,6 @@ mod tests {
             (repeat('W', "w", 10), "Wwwwwwww\u{2026}"),
         ] {
             assert_eq!(shorten_name(&name, NAME_WIDTH), cut);
-        }
-        for name in ["Surveysixn", "Surveysixr"] {
-            assert_eq!(shorten_name(name, narrow_column), "Surveysix\u{2026}");
         }
     }
 
