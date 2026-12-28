@@ -1,0 +1,25 @@
+{
+  "title": "An event picture draws over the world and covers only its own sheet",
+  "actor": "implement-d433-w342",
+  "date": "2026-12-28",
+  "bead": "kuluu-next-f6s0.18.118",
+  "identity": "game 30261102_0, reference pin 4cb22de1; frames by survey-b64a-w110 at 1280x720, baseline",
+  "static": {
+    "note": "Read from the pinned reference generated C as evidence only; no code is copied. Guest addresses locate evidence.",
+    "map_window_draw": "The map window's draw entry (0x101FBFB0) draws the sheets (0x101F01A0), then its markers and labels. The sheet pass draws each loaded sheet at the view's position and zoom, with colour 0x40 in each channel. It draws no quad for the area outside a sheet.",
+    "script": "Zone 112 event 68: actor 17236388 opens a picture and sets the view (258.05, 19.98, zoom 0.48, rate 0). For each model group, actor 17236389 plays fdo2, the models change, then it plays fdi2 (DAT 30904, stage 0x0F to black and back, 120 frames). Stage 0x0F colours the world and not the windows, so a page keeps its painting while the model groups change. Stage 0x51 (fdos, fdis) covers the painting changes."
+  },
+  "observed": {
+    "frame": "artifacts/survey-b64a-w110/v9i9-event68-s1-s8-ref-left-kuluu-right.jpg",
+    "models": "On all eight reference pages the models stand right of the sheet with peak channel values of 255, and no painting pattern shows in them. The sheet ends at 49.8 % of the width.",
+    "background": "Beside the sheet and the models the reference is black (mean 0.0 to 0.3).",
+    "sheet": "Paper reads 123, 123, 114 in the reference and 125, 125, 117 in Kuluu, so the picture is opaque and its shade stays."
+  },
+  "rule": "The event picture is an opaque layer between the world and the windows, as large as its sheet at the current view. The world draws normally below it and shows beside the sheet. The stage 0x0F colour changes that world and not the picture.",
+  "inference": "The order of the picture over the world follows from the window draw and from paintings that stay lit through fdo2. No stored frame shows a model behind a sheet.",
+  "not_settled": [
+    "What makes the reference background black at the event position. The zone's weather records there are not black; the zone model was not read.",
+    "Whether Kuluu draws the same black there. The old backing hid it, and no build ran with this change.",
+    "Whether a Kuluu nameplate shows beside the sheet. The old backing hid any."
+  ]
+}

@@ -841,11 +841,41 @@ fn update_zone_material_lighting(
     }
 }
 
+/// The sorted ids whose light came, went or changed since `last`, which then takes the new
+/// lights. A pulsing light thus costs only the materials that bind it.
+fn changed_light_ids(
+    lights: &[crate::zone_point_lights::ZonePointLight],
+    last: &mut HashMap<ffxi_dat::mzb::LightId, ZonePointLighting>,
+) -> Vec<ffxi_dat::mzb::LightId> {
+    let mut now = HashMap::with_capacity(lights.len());
+    for light in lights {
+        now.entry(light.light_id).or_insert_with(|| {
+            let (positions, colors, attenuation) =
+                crate::zone_point_lights::pack_point_light_arrays(std::iter::once(light));
+            ZonePointLighting {
+                positions: std::array::from_fn(|i| positions[i]),
+                colors: std::array::from_fn(|i| colors[i]),
+                attenuation: std::array::from_fn(|i| attenuation[i]),
+            }
+        });
+    }
+    let mut changed: Vec<_> = now
+        .iter()
+        .filter(|(id, light)| last.get(*id) != Some(*light))
+        .map(|(id, _)| *id)
+        .chain(last.keys().filter(|id| !now.contains_key(*id)).copied())
+        .collect();
+    changed.sort_unstable();
+    *last = now;
+    changed
+}
+
 fn update_zone_point_lighting(
     active: Option<Res<crate::zone_point_lights::ActiveSceneLights>>,
     mut materials: ResMut<Assets<FfxiZoneMaterial>>,
     mut touched: ResMut<ZoneMaterialTouched>,
     mut events: MessageReader<AssetEvent<FfxiZoneMaterial>>,
+    mut last: Local<HashMap<ffxi_dat::mzb::LightId, ZonePointLighting>>,
 ) {
     let mut added = false;
     for event in events.read() {
@@ -858,8 +888,17 @@ fn update_zone_point_lighting(
         .as_deref()
         .map(|a| a.lights.as_slice())
         .unwrap_or_default();
+    let changed = changed_light_ids(lights, &mut last);
     let changes: Vec<_> = materials
         .iter()
+        .filter(|(_, mat)| {
+            added
+                || mat
+                    .light_bindings
+                    .iter()
+                    .flatten()
+                    .any(|id| changed.binary_search(id).is_ok())
+        })
         .filter_map(|(id, mat)| {
             let points = ZonePointLighting::from_authored(lights, &mat.light_bindings);
             (points != mat.point_lighting).then_some((id, points))
@@ -959,6 +998,7 @@ mod tests {
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
             fade: Default::default(),
+            life: None,
         };
         let ids = [Some(light.light_id), None, None, None];
         let packed = ZonePointLighting::from_authored(std::slice::from_ref(&light), &ids);
@@ -970,6 +1010,37 @@ mod tests {
             ZonePointLighting::from_authored(&[light], &[None; 4]),
             ZonePointLighting::default()
         );
+    }
+
+    #[test]
+    fn only_a_light_that_came_went_or_changed_is_reported() {
+        use crate::zone_point_lights::ZonePointLight;
+        let lamp = |id: &[u8; 4], attenuation| ZonePointLight {
+            light_id: u32::from_le_bytes(*id),
+            world_pos: Vec3::ONE,
+            color: Vec3::ONE,
+            range: 6.0,
+            attenuation,
+            theta_track: None,
+            theta_multiplier: 1.0,
+            color_tracks: Default::default(),
+            fade: Default::default(),
+            life: None,
+        };
+        let ids = |names: &[&[u8; 4]]| {
+            let mut ids: Vec<_> = names.iter().map(|n| u32::from_le_bytes(**n)).collect();
+            ids.sort_unstable();
+            ids
+        };
+        let mut last = HashMap::new();
+        let (still, pulse) = (lamp(b"pl00", 0.1), lamp(b"pl01", 0.1));
+        let start = changed_light_ids(&[still.clone(), pulse.clone()], &mut last);
+        assert_eq!(start, ids(&[b"pl00", b"pl01"]));
+        assert!(changed_light_ids(&[still.clone(), pulse], &mut last).is_empty());
+        let brighter = lamp(b"pl01", 0.05);
+        let changed = changed_light_ids(&[still.clone(), brighter], &mut last);
+        assert_eq!(changed, ids(&[b"pl01"]));
+        assert_eq!(changed_light_ids(&[still], &mut last), ids(&[b"pl01"]));
     }
 
     #[test]

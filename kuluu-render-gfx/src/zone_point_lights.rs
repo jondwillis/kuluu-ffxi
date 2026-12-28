@@ -3,14 +3,16 @@
 use bevy::{app::PluginGroupBuilder, prelude::*};
 use ffxi_dat::{
     chunk::{walk_tree, Chunk, ChunkNode},
-    generator::{Generator, PointLightFade},
+    generator::{Generator, PointLightDef, PointLightFade, PointLightTrack},
     kind::ChunkKind,
     mzb,
+    particle_gen::KeyFrameTrack,
 };
 use kuluu_snapshot::Vec3 as WireVec3;
 
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::coords::mzb_to_bevy;
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::ZoneViewCamera;
 
@@ -84,6 +86,82 @@ impl PluginGroup for ZoneLightingPlugins {
 /// ZoneRenderer.cpp ZoneRenderer::GetOrAllocateLight).
 pub const UNAUTHORED_LIGHT_ID: mzb::LightId = 0;
 
+/// Theta, range and position over the lives of the elements that carry a light, one element after
+/// another (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json,
+/// docs/zone-light-position-track-static-read-20261228.json).
+#[derive(Debug, Clone)]
+pub struct LightLife {
+    theta: std::sync::Arc<KeyFrameTrack>,
+    range: Option<std::sync::Arc<KeyFrameTrack>>,
+    position: [Option<std::sync::Arc<KeyFrameTrack>>; 3],
+    base_theta: f32,
+    base_range: f32,
+    range_multiplier: f32,
+    frames: f32,
+    repeat: Option<f32>,
+}
+
+impl LightLife {
+    /// None for a light without a life, or whose theta track `find` does not know.
+    pub fn new<'a>(
+        def: &PointLightDef,
+        find: impl Fn([u8; 4]) -> Option<&'a KeyFrameTrack>,
+    ) -> Option<Self> {
+        let life = def.life?;
+        let bind = |track: PointLightTrack| {
+            let mut keys = find(track.id)?.clone();
+            keys.curve = track.curve;
+            Some(std::sync::Arc::new(keys))
+        };
+        Some(Self {
+            theta: bind(life.theta)?,
+            range: life.range.and_then(bind),
+            position: life.position.map(|track| track.and_then(bind)),
+            base_theta: def.base_theta,
+            base_range: def.base_range,
+            range_multiplier: def.range_multiplier,
+            frames: life.frames,
+            repeat: life.repeat,
+        })
+    }
+
+    /// Theta and range before their multipliers, `age` routine frames after the first element
+    /// starts. None while no element lives. The authored value stands in for the first key of
+    /// its track in every life.
+    pub fn at(&self, age: f64) -> Option<(f32, f32)> {
+        let fraction = self.fraction(age)?;
+        let theta = self.theta.sample_from(fraction, Some(self.base_theta));
+        let range = self.range.as_ref().map_or(self.base_range, |track| {
+            track.sample_from(fraction, Some(self.base_range))
+        });
+        Some((theta, range))
+    }
+
+    /// How far the living element is from the authored position, in Bevy axes. The first key
+    /// of a position track reads as 0.
+    pub fn offset(&self, age: f64) -> Vec3 {
+        let Some(fraction) = self.fraction(age) else {
+            return Vec3::ZERO;
+        };
+        let [x, y, z] = std::array::from_fn(|axis| {
+            self.position[axis]
+                .as_ref()
+                .map_or(0.0, |track| track.sample_from(fraction, Some(0.0)))
+        });
+        mzb_to_bevy(WireVec3 { x, y, z })
+    }
+
+    /// The part of its life that the living element has passed.
+    fn fraction(&self, age: f64) -> Option<f32> {
+        let age = self.repeat.map_or(age, |r| age.rem_euclid(f64::from(r))) as f32;
+        (age < self.frames).then(|| age / self.frames)
+    }
+
+    pub fn ended(&self, age: f64) -> bool {
+        self.repeat.is_none() && age >= f64::from(self.frames)
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ZonePointLight {
     /// FourCC of the Generator chunk that defines this light — the `LightID` an
@@ -103,6 +181,8 @@ pub struct ZonePointLight {
     /// Time-of-day red, green and blue tracks; each replaces its channel of `color`.
     pub color_tracks: [Option<std::sync::Arc<ffxi_dat::particle_gen::KeyFrameTrack>>; 3],
     pub fade: PointLightFade,
+    /// Replaces theta and the range, and moves a light that runs from the load of its file.
+    pub life: Option<LightLife>,
 }
 
 #[derive(Resource, Default)]
@@ -128,7 +208,25 @@ pub struct RoutineDrivenLights {
     pub lights: Vec<ZonePointLight>,
 }
 
+/// The host time at which the auto-run lights of a zone file started.
+#[derive(Default)]
+pub struct LightsStart {
+    file_id: Option<u32>,
+    secs: f64,
+}
+
+impl LightsStart {
+    /// Routine frames since the lights of `file_id` started.
+    fn age(&mut self, file_id: Option<u32>, now: f64) -> f64 {
+        if self.file_id != file_id {
+            *self = Self { file_id, secs: now };
+        }
+        (now - self.secs) * f64::from(ROUTINE_FPS)
+    }
+}
+
 pub fn build_active_scene_lights(
+    (time, mut start): (Option<Res<bevy::time::Time>>, Local<LightsStart>),
     faithful: Res<ZonePointLights>,
     driven: Option<Res<RoutineDrivenLights>>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
@@ -138,6 +236,8 @@ pub fn build_active_scene_lights(
 ) {
     let eye = cameras.iter().next().map(GlobalTransform::translation);
     let day = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
+    let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
+    let age = start.age(faithful.file_id, now);
     let enabled = settings.dynamic_lights.faithful_enabled();
     let source = if enabled {
         faithful.lights.as_slice()
@@ -148,25 +248,25 @@ pub fn build_active_scene_lights(
         .as_deref()
         .filter(|_| enabled)
         .map_or(&[][..], |d| d.lights.as_slice());
+    // A zone can drive over a hundred lights, so each one is found by its id.
+    let mut driven_by_id = std::collections::HashMap::with_capacity(driven.len());
+    for light in driven {
+        driven_by_id.entry(light.light_id).or_insert(light);
+    }
+    let mut authored = std::collections::HashSet::new();
+    if !driven.is_empty() {
+        authored.extend(source.iter().map(|light| light.light_id));
+    }
     let merged = source
         .iter()
-        .map(|light| {
-            driven
-                .iter()
-                .find(|d| d.light_id == light.light_id)
-                .unwrap_or(light)
-        })
-        .chain(
-            driven
-                .iter()
-                .filter(|d| source.iter().all(|light| light.light_id != d.light_id)),
-        );
+        .map(|light| driven_by_id.get(&light.light_id).copied().unwrap_or(light))
+        .chain(driven.iter().filter(|d| !authored.contains(&d.light_id)));
     let mut changed = false;
     {
         let target = &mut active.bypass_change_detection().lights;
         let mut count = 0;
         for (index, light) in merged.enumerate() {
-            let evaluated = light.at_time(day).seen_from(eye);
+            let evaluated = light.evaluate(day, age, eye);
             if let Some(old) = target.get_mut(index) {
                 changed |= old.light_id != evaluated.light_id
                     || old.world_pos != evaluated.world_pos
@@ -189,6 +289,42 @@ pub fn build_active_scene_lights(
 }
 
 impl ZonePointLight {
+    /// A light behind its camera fade holds still at its authored position, so its tracks
+    /// touch no material.
+    fn evaluate(&self, day: f32, age: f64, eye: Option<Vec3>) -> Self {
+        let moved = self
+            .life
+            .as_ref()
+            .map_or(self.world_pos, |life| self.world_pos + life.offset(age));
+        if eye.is_some_and(|eye| self.fade.factor(eye.distance(moved)) <= 0.0) {
+            let mut light = self.clone();
+            light.set_theta(0.0);
+            return light;
+        }
+        let mut light = self.at_time(day).at_age(age);
+        light.world_pos = moved;
+        light.seen_from(eye)
+    }
+
+    fn at_age(mut self, age: f64) -> Self {
+        if let Some(life) = &self.life {
+            let (theta, range) = life.at(age).unwrap_or_default();
+            let range_multiplier = life.range_multiplier;
+            self.set_theta(theta * self.theta_multiplier);
+            self.range = (range * range_multiplier).max(0.0);
+        }
+        self
+    }
+
+    fn set_theta(&mut self, theta: f32) {
+        if theta > 0.0 {
+            self.attenuation = theta.recip();
+        } else {
+            self.color = Vec3::ZERO;
+            self.attenuation = 1.0;
+        }
+    }
+
     fn at_time(&self, day: f32) -> Self {
         let mut light = self.clone();
         for (channel, track) in self.color_tracks.iter().enumerate() {
@@ -197,13 +333,7 @@ impl ZonePointLight {
             }
         }
         if let Some(track) = &self.theta_track {
-            let theta = (track.sample(day).max(0.0) * self.theta_multiplier).max(0.0);
-            if theta > 0.0 {
-                light.attenuation = theta.recip();
-            } else {
-                light.color = Vec3::ZERO;
-                light.attenuation = 1.0;
-            }
+            light.set_theta(track.sample(day).max(0.0) * self.theta_multiplier);
         }
         light
     }
@@ -218,8 +348,7 @@ impl ZonePointLight {
         if factor > 0.0 {
             self.attenuation /= factor;
         } else {
-            self.color = Vec3::ZERO;
-            self.attenuation = 1.0;
+            self.set_theta(0.0);
         }
         self
     }
@@ -460,6 +589,12 @@ fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
             id.and_then(|id| by_dir.get(&(dir, id)).or_else(|| by_name.get(&id)))
                 .cloned()
         };
+        let life = LightLife::new(&pl, |id| {
+            by_dir
+                .get(&(dir, id))
+                .or_else(|| by_name.get(&id))
+                .map(|track| &**track)
+        });
         let world_pos = mzb_to_bevy(WireVec3 {
             x: pl.base_position[0],
             y: pl.base_position[1],
@@ -475,6 +610,7 @@ fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
             theta_multiplier: pl.theta_multiplier,
             color_tracks: pl.color_tracks.map(track),
             fade: pl.fade,
+            life: life.filter(|_| pl.life.is_some_and(|life| life.auto_run)),
         });
     });
     lights
@@ -572,14 +708,25 @@ fn animate_faithful_zone_lights(
     time: Res<bevy::time::Time>,
     settings: crate::graphics::enhanced::GraphicsLevers,
     flicker_policy: Option<Res<SyntheticLampFlicker>>,
-    mut q: Query<(&FaithfulZoneLight, &mut PointLight, &mut Visibility)>,
+    mut q: Query<(
+        &FaithfulZoneLight,
+        &mut PointLight,
+        &mut Visibility,
+        Option<&mut Transform>,
+    )>,
 ) {
     let enhanced = settings.point_shadows();
-    for (source, mut pl, mut vis) in &mut q {
+    for (source, mut pl, mut vis, transform) in &mut q {
         let Some(light) = active.lights.get(source.index) else {
             vis.set_if_neq(Visibility::Hidden);
             continue;
         };
+        // The point shadow lookup matches this translation to the packed light position.
+        if let Some(mut transform) = transform {
+            if transform.translation != light.world_pos {
+                transform.translation = light.world_pos;
+            }
+        }
         let peak = light.color.max_element();
         let hue = if peak > 0.0 {
             light.color / peak
@@ -975,6 +1122,7 @@ mod tests {
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
             fade: PointLightFade::default(),
+            life: None,
         };
         let lights = [make(FAR), make(NEAR)];
         let (positions, colors, attenuation) =
@@ -1167,7 +1315,125 @@ mod tests {
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
             fade: PointLightFade::default(),
+            life: None,
         }
+    }
+
+    /// Theta 10 at the start and end of a life of 600 frames, and 14 at its middle.
+    fn pulse(repeat: Option<f32>, range: Option<KeyFrameTrack>) -> LightLife {
+        LightLife {
+            theta: std::sync::Arc::new(track(vec![(0.0, 0.0), (0.5, 14.0), (1.0, 10.0)])),
+            range: range.map(std::sync::Arc::new),
+            position: Default::default(),
+            base_theta: 10.0,
+            base_range: 8.0,
+            range_multiplier: 1.0,
+            frames: 600.0,
+            repeat,
+        }
+    }
+
+    fn track(points: Vec<(f32, f32)>) -> KeyFrameTrack {
+        KeyFrameTrack {
+            points,
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+        }
+    }
+
+    #[test]
+    fn a_continuous_light_pulses_and_starts_again_at_the_end_of_its_life() {
+        let life = pulse(Some(600.0), Some(track(vec![(0.0, 0.0), (1.0, 12.0)])));
+        assert_eq!(life.at(0.0), Some((10.0, 8.0)));
+        assert_eq!(life.at(300.0), Some((14.0, 10.0)));
+        assert_eq!(life.at(600.0), life.at(0.0));
+        assert_eq!(life.at(900.0), life.at(300.0));
+        assert!(!life.ended(6000.0));
+    }
+
+    #[test]
+    fn a_light_with_an_emission_period_is_dark_between_its_elements() {
+        let life = pulse(Some(1000.0), None);
+        assert!(life.at(599.0).is_some());
+        assert_eq!(life.at(600.0), None);
+        assert_eq!(life.at(1300.0), Some((14.0, 8.0)));
+        let once = pulse(None, None);
+        assert_eq!(once.at(1300.0), None);
+        assert!(once.ended(600.0));
+    }
+
+    #[test]
+    fn only_a_light_with_a_life_changes_with_its_age() {
+        let lamp = ZonePointLight {
+            life: Some(pulse(Some(600.0), None)),
+            fade: PointLightFade {
+                near_far: Some([30.0, 50.0]),
+                band: None,
+            },
+            ..light(Vec3::ZERO, 8.0)
+        };
+        let theta = |age: f64| lamp.evaluate(0.0, age, None).attenuation.recip();
+        assert!((theta(0.0) - 10.0).abs() < 1e-4);
+        assert!((theta(300.0) - 14.0).abs() < 1e-4);
+
+        let far = |age: f64| {
+            let light = lamp.evaluate(0.0, age, Some(Vec3::X * 60.0));
+            (light.color, light.range, light.attenuation)
+        };
+        assert_eq!(far(0.0), (Vec3::ZERO, 8.0, 1.0));
+        assert_eq!(far(300.0), far(0.0));
+
+        let still = light(Vec3::ZERO, 8.0).evaluate(0.0, 300.0, None);
+        assert_eq!((still.attenuation, still.range), (0.25, 8.0));
+    }
+
+    #[test]
+    fn a_light_with_a_height_track_moves_from_its_authored_position() {
+        const AUTHORED: Vec3 = Vec3::new(3.0, 6.5, -2.0);
+        // DAT height is -Y up, and the first key is not read.
+        let height = track(vec![(0.0, 9.0), (0.5, -1.5), (1.0, 0.0)]);
+        let lamp = ZonePointLight {
+            life: Some(LightLife {
+                position: [None, Some(std::sync::Arc::new(height)), None],
+                ..pulse(Some(600.0), None)
+            }),
+            fade: PointLightFade {
+                near_far: Some([30.0, 50.0]),
+                band: None,
+            },
+            ..light(AUTHORED, 8.0)
+        };
+        let at = |age: f64| lamp.evaluate(0.0, age, None).world_pos;
+        assert_eq!(at(0.0), AUTHORED);
+        assert_eq!(at(150.0), AUTHORED + Vec3::Y * 0.75);
+        assert_eq!(at(300.0), AUTHORED + Vec3::Y * 1.5);
+        assert_eq!(at(900.0), at(300.0));
+
+        let far = lamp.evaluate(0.0, 300.0, Some(AUTHORED + Vec3::X * 60.0));
+        assert_eq!(far.world_pos, AUTHORED);
+    }
+
+    #[test]
+    fn a_light_with_no_authored_theta_is_dark_until_its_track_rises() {
+        let lamp = ZonePointLight {
+            life: Some(LightLife {
+                base_theta: 0.0,
+                theta: std::sync::Arc::new(track(vec![(0.0, 0.0), (0.5, 0.0), (1.0, 20.0)])),
+                ..pulse(Some(600.0), None)
+            }),
+            ..light(Vec3::ZERO, 8.0)
+        };
+        assert_eq!(lamp.evaluate(0.0, 200.0, None).color, Vec3::ZERO);
+        let lit = lamp.evaluate(0.0, 450.0, None);
+        assert_eq!(lit.color, lamp.color);
+        assert!((lit.attenuation - 0.1).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_light_age_restarts_with_the_zone_file() {
+        let mut start = LightsStart::default();
+        assert_eq!(start.age(Some(1), 5.0), 0.0);
+        assert_eq!(start.age(Some(1), 7.0), 120.0);
+        assert_eq!(start.age(Some(2), 9.0), 0.0);
     }
 
     #[test]

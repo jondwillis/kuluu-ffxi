@@ -1,0 +1,61 @@
+{
+ "worker": "implement-d433-w339",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-w7r7.187",
+  "kuluu-next-fk50.230"
+ ],
+ "identity": {
+  "kuluu": "f4a62b8ed (build kuluu-stage50)",
+  "server": "synthetic provider local slot 0",
+  "game": "30261102_0",
+  "launch": "--timing, RUST_LOG=info,kuluu_render_effects=debug",
+  "reference": "not launched; recomp C of pin 4cb22de1 read as evidence"
+ },
+ "model_2477": {
+  "fixture": "zone 270, !synmob hold 2477",
+  "g0y0": "spawns repeatedly (about every 0.17 s, the lpyu loop); live elements drawn, factor rgb 0.078, alpha blend. It draws a dark smoke puff above the model, not an orb.",
+  "orbs": "The two orbs are skinned meshes wep0 (two chunks in file 52772, 72 vertices each, joints 61 and 63). Mode 0: routine chain init, mse0, ids0, spof hides slot 0 (0x75), so no orbs. After the server set animation sub 1 (mse1, ids1, spon) Kuluu draws both orbs, bright.",
+  "reference_static": "Locomotion start 0x100C83C0, visibility block 0x100C874C..0x100C87E3: it shows slots 0 and 1 and hides slot 2 when actor byte +0xEE is 0 or 6; when it is 2 or 7 and entity word +0x120 bit 13 is set (bit 0 of s2c 0x00E packet byte 0x20, the status byte); and on other flags. Kuluu's restore_drawn_stance runs only for an engaged actor (model_slot_visibility.rs).",
+  "not_verified": "The reference must start the idle motion after spof's hide for the orbs to stay. No reading shows that order.",
+  "code_change": "none",
+  "next_value": "In the reference, for a spawned model 2477: the frame of the slot 0 hide (0x100D60E0) against the frame of the slot 0 show from the locomotion start (0x100C87CD)."
+ },
+ "water_spirit": {
+  "fixture": "zone 103 at (250,4,-158), SMN99, spell 293, pet released with despawnPet between summons",
+  "summons": [
+   {
+    "n": 1,
+    "ele0_handoff": true,
+    "delay_after_ele2_s": 2.05
+   },
+   {
+    "n": 2,
+    "ele0_handoff": true,
+    "delay_after_ele2_s": 2.11
+   },
+   {
+    "n": 3,
+    "ele0_handoff": false,
+    "dome_drawn": false
+   },
+   {
+    "n": 4,
+    "ele0_handoff": true,
+    "delay_after_ele2_s": 1.96
+   },
+   {
+    "n": 5,
+    "ele0_handoff": true,
+    "delay_after_ele2_s": 1.93
+   }
+  ],
+  "ele0_after_handoff": "one live element, alpha blend, factor (0.50,0.50,0.50,0.43), drawn; dome visible (summons 1 and 2)",
+  "achieved_fps": "about 12 (routine_clock: 2 to 10 routine frames for each update, mean 5)",
+  "clocks": "routine_clock total_frames/total_host_secs = 58.8; particle ages advance at 60 per host second",
+  "cause": "ele2 (life 124) can run out before stage 0x3F fires, so take_hand_off_elements finds no element and ele0 never starts.",
+  "fix": "1daf188ef (uncompiled, not run)",
+  "limit": "The fix covers elements that expired in the latest update. A drift larger than one update (models with longer lives at 60 FPS) is not covered."
+ },
+ "evidence": "artifacts/implement-d433-w339/"
+}

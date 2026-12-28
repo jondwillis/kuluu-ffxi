@@ -1,0 +1,56 @@
+{
+ "title": "Stellar Fulcrum event 17: the blue light is a point light whose intensity track runs over its element's life",
+ "actor": "implement-d433-w335",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-fk50.233",
+ "method": "Static read of game 30261102_0 (ROM2/0/16.DAT, file 279; event DAT of zone 179) and of the pinned reference translation. No client was launched and nothing was compiled. The survey's paired frame is not on this host, so no frame was viewed.",
+ "start": "Event 17 (block 21 of the zone's event DAT) runs opcode 0x2D with key evnt. evnt is d_de/door/_evt/tria/evnt.",
+ "light": {
+  "generator": "d_de/door/_evt/tria/p_tu, linked kind 0x47 (point light), started by the first 0x02 stages of evnt at frame 0, duration 1. It is not auto-run and not continuous.",
+  "position": [360.0, -68.004, -360.0],
+  "colour_rgb_bytes": [0, 128, 245],
+  "range": 500,
+  "authored_theta": 0,
+  "life_frames": 2000,
+  "theta_track": "lipw, bound by initializer 0x7C and updater 0x5B, 70 keys. Theta is 0 to life fraction 0.039, 20 from 0.046 to 0.162, then rises to 1000 at 0.175 and flickers between 740 and 1000 to 0.64, then between 540 and 600 to the end.",
+  "timing": "Fraction 0.162 to 0.175 is routine frame 324 to 350. The beam and flash stages of evnt are at frames 325 to 339.",
+  "chunks": "The MZB light table holds p_tu as its last entry. Exactly 27 placements bind it, all in the sky set round (360, -40, -360): tu_00 to tu_05, rn00 to rn02 and ri00 to ri01. Each binds no other light."
+ },
+ "other_generators_of_evnt": "mkb1 to mkb5, mkw1 to mkw8, mkh0 to mkh6, mkn1 to mkn3, km10, kzn1 to kzn4, mk0s to mk3s, hboh, pik2, vibe and piku are drawn meshes or sheets. hika, hik1, pika, pik1, tup1 to tup3 are routines that start more of them. Stage 0x72 adds a grey screen flash at frame 330. No other generator of evnt is a point light. mkb1, mkb2 and mkb3 are neutral grey, so they are not the blue source. mkh1 (rgb 38, 138, 178) and mkw1 (rgb 58, 88, 118) have a blue tint of their own; they are drawn meshes and light nothing. Whether Kuluu draws mkh0 to mkh6 like the reference was not checked.",
+ "reference_rule": [
+  "Initializer 0x7C binds a key-frame track to a point-light element and keeps the authored theta as the value of the track's first key. The low nibble of its flags word selects the eased sampler.",
+  "Updater 0x5B samples the track at the element's life fraction and stores the result as theta. Updater 0x49 with initializer 0x6C is the time-of-day form.",
+  "Theta then passes through the known light update: times the multiplier and the distance fade, attenuation 1 / theta, black at 0.",
+  "When the element is destroyed its light slot goes to theta 0, range 0 and black."
+ ],
+ "addresses": {
+  "initializer_0x7C": "0x10050779",
+  "updater_0x5B": "0x1004C793",
+  "updater_0x49": "0x1004D4F6",
+  "updater_0x0E_life_fraction": "0x1004D6BD",
+  "light_update": "0x10056400",
+  "light_element_destructor": "0x10056390"
+ },
+ "kuluu_before": [
+  "Generator::parse_point_light read only the time-of-day pair 0x6C and 0x49. p_tu has authored theta 0, so it was stored black.",
+  "routine_light.rs created a light only for the ramp stages 0x6F and 0x70. A 0x02 stage only removed one."
+ ],
+ "kuluu_now": "A 0x02 stage starts a light for a generator with 0x7C and 0x5B that is neither auto-run nor continuous. It follows the track over the element's life and ends with it, or at a 0x1E or 0x3F stage. Before the start the light is dark, whatever its authored theta. Not compiled.",
+ "reach": {
+  "generators_with_a_0x02_start": 55,
+  "zone_179": "p_tu (event 17) and _evt/hukt/p_e2 (routine siss; authored theta 0, so dark until then, as before)",
+  "zone_12": "36 door lights NNb1, NNb3 and reNN of _0cc to _0cn. NNb3 has authored theta 20 and was lit from zone load.",
+  "zone_14": "c01., c01a, c02., c02a, c03., c03a of effe/01sw to 03sw; were always dark",
+  "zone_192": "mj20 to mj24 of effe/j_3.; authored theta 6 or 12, lit from zone load before",
+  "zone_122": "_3e6/sha_/pl_c, routine upup; was always dark",
+  "zone_205": "effe/hunk/evl5: base range -1 with a range life track (0x7D, 0x5C), which is still not read, so it stays dark",
+  "other_files": "ee01 and ee02 of rock/krtu in ROM3/7/48.DAT and ROM3/7/93.DAT"
+ },
+ "not_covered": [
+  "151 continuous routine-started lights with 0x7C and 0x5B (zones 9, 170, 179 p_e4, 281) keep their authored theta.",
+  "496 auto-run lights with updater 0x5B keep their authored theta, so they do not pulse.",
+  "The range life track 0x7D with 0x5C.",
+  "Lights that a routine starts and that have neither 0x5B nor 0x49 are still lit from zone load.",
+  "The light is not ended when the event is released before its life ends."
+ ]
+}

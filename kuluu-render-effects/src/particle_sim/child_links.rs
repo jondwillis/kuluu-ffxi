@@ -137,6 +137,7 @@ pub(super) fn spawn_links(
         };
         linked.place_in(&BirthFrame::of(source).into());
         linked.take_zone_light(light);
+        linked.take_ground(sim.ground.as_ref());
         let index = sim.generators.len();
         sim.generators.push(linked);
         spawn_links(sim, index, draw.links, commands, meshes);
@@ -150,13 +151,14 @@ pub(super) fn emit_at_births(g: &mut LiveGenerator, births: &[Vec3]) -> Vec<Vec3
     for position in births {
         for _ in 0..emission_count(g) {
             let life = varied_life(g);
-            emit(g, life);
+            emit_unsettled(g, life);
             if let Some(particle) = g.particles.last_mut() {
                 if g.def.parent_position_copy {
                     particle.pos += *position;
                 }
-                emitted.push(particle.pos);
             }
+            ground_snap::settle_newborn(g);
+            emitted.extend(g.particles.last().map(|particle| particle.pos));
         }
     }
     emitted

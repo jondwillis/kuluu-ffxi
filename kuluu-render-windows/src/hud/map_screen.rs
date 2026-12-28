@@ -11,6 +11,7 @@ mod panel_list_tests;
 mod placed_marker;
 mod route_chart;
 mod self_marker;
+mod side_menu;
 use crate::hud::style::pt;
 pub(crate) use list_name::{list_name, party_list_name};
 pub(super) use marker_menu::update_map_marker_menu;
@@ -555,10 +556,13 @@ const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
 
 impl MapScreenState {
-    /// Reset to the default command submenu (Map open / logout). The zoom
-    /// stays: the reference reopens the map at the zoom it was closed with.
+    /// Reset to the command submenu (Map open and close). The zoom and the
+    /// command menu row stay: the reference reopens the map as it was closed.
     pub fn reset(&mut self) {
+        let row = self.command_row();
         *self = Self {
+            cursor: row,
+            command_cursor: row,
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
             opens: self.opens,
             ..Self::default()
@@ -2270,6 +2274,26 @@ mod tests {
         assert_eq!(regions[0].label, "Current Area");
         assert_eq!(regions[1].label, "San d'Oria");
         assert_eq!(regions[1].detail, "[4]");
+        // Counts paired against the reference with every map key item held
+        // (docs/map-auction-emote-rules-20261228.md).
+        if ffxi_dat::archive::is_retail_test_install(&root) {
+            for (name, count) in [
+                ("West Aht Urhgan", "[3]"),
+                ("The Adoulin Islands", "[4]"),
+                ("Ruins of Alzadaal", "[1]"),
+                ("The Norvallen Front", "[4]"),
+                ("The Gustaberg Front", "[3]"),
+                ("The Sarutabaruta Front", "[3]"),
+                ("Abyssea", "[9]"),
+                ("East Ulbuka Territory", "[15]"),
+                ("Ra'Kaznar", "[5]"),
+                ("Escha", "[2]"),
+                ("Far East", "[1]"),
+            ] {
+                let row = regions.iter().find(|row| row.label == name);
+                assert_eq!(row.map(|row| row.detail.as_str()), Some(count), "{name}");
+            }
+        }
         for region in &regions {
             let ChangeMapChoice::Region(index) = region.choice else {
                 continue;

@@ -515,8 +515,8 @@ impl FfxiRenderActor {
         .is_empty()
     }
 
-    /// Whether the baseline provider holds an idle selection, the provider's counterpart of the
-    /// native flinch admission in [`Self::is_pose_idle`].
+    /// Whether the baseline provider holds an idle selection, its part of
+    /// [`Self::is_pose_idle`]. A queued hit reaction does not ask for it.
     pub(super) fn baseline_pose_idle(&self) -> bool {
         self.baseline_motion.requested.is_some() && self.baseline_motion.idle
     }

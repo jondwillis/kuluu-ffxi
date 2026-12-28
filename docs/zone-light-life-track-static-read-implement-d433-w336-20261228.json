@@ -1,0 +1,111 @@
+{
+ "title": "Zone point lights: intensity and range tracks that run over an element's life, for auto-run and continuous generators",
+ "actor": "implement-d433-w336",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-fk50.235",
+ "method": "Static read of the pinned reference translation (instruction comments of generated/all) and of the DATs of game 30261102_0. No client was launched and nothing was compiled.",
+ "extends": "docs/stellar-fulcrum-blue-light-static-read-implement-d433-w335-20261228.json",
+ "census": {
+  "lights_with_theta_life_track": 708,
+  "auto_run_and_continuous": 494,
+  "auto_run_only": 2,
+  "continuous_only": 152,
+  "one_shot": 60,
+  "relife": "All 494 and all 152 carry the section-4 relife handler (0x05). The two auto-run-only lights do not.",
+  "source_window": "0 in all 708, so no emission window ends one.",
+  "range_track": "60 generators, all with the theta track too: 59 auto-run (zones 13 and 14) and one one-shot (zone 205 evl5, base range -1).",
+  "list": "artifacts/implement-d433-w336/life_lights.json"
+ },
+ "reference_rule": {
+  "start": "An auto-run light starts with the load of its file: the generator construct routine starts it, and the start code runs the generator once at once when its kind is 0x47. A light without the auto-run flag has no element until a routine stage 0x02 starts it, so its slot is dark.",
+  "life_of_a_continuous_light": "The generator holds one element and ignores its emission period, its range test and its view box. Every shipped one also has the relife handler: when less than one frame of life is left, the remaining life returns to the full life in the same update and the updaters run at fraction 0. The element is never destroyed, so the slot is never dark between lives. The period is the element life, not the emission period.",
+  "life_of_an_auto_run_only_light": "One element per emission period (header 0x66 plus 1, plus the variance at 0x64). The first comes at the start. When the element ends, its destructor sets the slot to theta 0, range 0 and black. ROM2/12/120 mizu/sizu: life 121, period 420. ROM3/0/48 cry6/l04b: life 300, period 298.",
+  "one_slot": "The slot is found by the light's four-character id, and a slot exists only for an id in the MZB light table. A second element with the same id takes the same slot; the last writer stays. A light in no chunk binding lights nothing.",
+  "between_elements": "Dark, from the destructor. This happens only for auto-run-only and one-shot lights.",
+  "first_update": "The first update of an element registers the slot with theta 0, which gives attenuation 1 with the full colour. The track value follows one update later. This occurs once per start and is not written in Kuluu.",
+  "routine_started_continuous": "The same loop. The stage duration is not applied. It ends at a dampen stage (0x1E), a hand-off (0x3F), a new start of the same generator, or with its owner. No routine in the DATs names one in a stop stage (0x2D).",
+  "theta": "The track is sampled at the life fraction. The authored theta stands in for the value of the first key, in every life. In the shipped tracks that first key is mostly 0 and the authored theta equals the last key, so the loop has no step. Both must be read this way: a sampler that uses the raw first key would dip to 0.",
+  "range": "Initializer 0x7D with updater 0x5C is the same rule for the range, with the authored range as the first key. The slot takes range times the range multiplier.",
+  "both_updaters": "Four lights (zones 4 and 44, fu1. and fu2.) have the time-of-day pair and the life pair. The life updater runs second, so its value stays."
+ },
+ "addresses": {
+  "generator_update": "0x100496F0; continuous branch 0x1004A605 to 0x1004A623; emission countdown 0x1004A62D to 0x1004A74E; window 0x1004A595",
+  "continuous_or_life_0_test": "0x100539E0",
+  "element_update_and_expiry": "0x10044AE0",
+  "relife_handler": "0x1004E799",
+  "start_runs_a_light_at_once": "0x100577E5 to 0x100577FB",
+  "initializer_0x7C": "0x10050779",
+  "initializer_0x7D": "0x100507B1",
+  "updater_0x5B": "0x1004C793",
+  "updater_0x5C": "0x1004C7F8",
+  "light_update": "0x10056400",
+  "light_destructor": "0x10056390",
+  "slot_register": "0x10179BE0",
+  "slot_write": "0x10179B00",
+  "slot_table": "0x106331F8, 256 slots of 0x70 bytes: +0x00 id, +0x0C colour r g b, +0x3C position, +0x54 range, +0x64 attenuation 1 / theta, +0x68 theta"
+ },
+ "kuluu_now": {
+  "parser": "PointLightLife holds the theta track, an optional range track, the life, the repeat interval (the life for a continuous generator, the emission period for an auto-run-only one, none for a one-shot) and the auto-run flag.",
+  "one_path": "LightLife in zone_point_lights.rs samples both tracks. The zone light feed uses it for auto-run lights and routine_light.rs uses it for lights that a routine starts.",
+  "clock": "60 frames per second from the load of the zone file. The lights of a sub-area interior share the main zone's start.",
+  "ramp": "A 0x6F or 0x70 ramp starts only a light that runs from load. A continuous light without the auto-run flag stays dark until its 0x02 stage.",
+  "zone_file": "A routine light that started before the zone light list loaded is no longer dropped when the list arrives.",
+  "status": "Not compiled."
+ },
+ "frame_cost": {
+  "basis": "Counted from the data and the code. Not measured.",
+  "zone_9_pso_xja": "256 lights in the file, 146 with a track (all started by routine lirp), 3034 chunks, 1448 chunks bind one. The camera fade is 16 to 22 yalms, so at most 5 of the 146 change in one frame and at most 67 chunks bind them.",
+  "per_frame": "146 track samples, 256 light copies and comparisons (as before this change), one 256-entry id map for the change list, one lookup scan of the zone materials, and a rewrite of the point-light uniform for the materials that bind a changed light. No light list and no other material is rebuilt. Estimate: below 0.2 ms.",
+  "largest_material_rewrite": "Zone 18 Promyvion-Dem: 10 lights inside their fade at one spot, 486 chunks.",
+  "how": "A light beyond its camera fade does not follow its track, so it changes nothing. The material update visits only materials that bind a changed id. Before, one changed light compared every material of the zone."
+ },
+ "paired_check": {
+  "zone": "251 Hall of the Gods",
+  "light": "wt_s/effe/ptli/pl01 at (0, 0, 310) and pl02 at (0, 0, 330)",
+  "why": "Auto-run, no fade opcode, no routine and no event needed, theta doubles, short period, small zone.",
+  "stand": "!pos 0 0 320 251, camera along the corridor (Z axis). Chunks be_turo_st01 at Z 315 and 325 and be_turo_ed01 at Z 300 and 340 bind the two lights.",
+  "expect": "Period 120 frames, 2.0 s, no dark gap. Theta 10 at the start, 20 at 0.98 s, 10 at 2.0 s, linear. Range 20, constant. The light's part of a wall pixel (colour times theta / distance squared) doubles and halves; colour (98, 78, 128). Kuluu before: theta 10, constant.",
+  "reference_read": "Find the slot whose first word is 'pl01' in the table at 0x106331F8 and read theta at +0x68 every 0.1 s for 10 s.",
+  "range_check": "Zone 13 Mine Shaft 2716, effe/poin/el06 at (19.93, -2.12, -27.84): period 600 frames, 10 s, theta 7.48 to 13.32, range 9.48 to 12.0.",
+  "phase": "Phase is not comparable: both clients count from their own zone load."
+ },
+ "scorecard_rows_at_risk": [
+  {
+   "row": "Pso'Xja scheduler brmn (!entityvisual brmn, b164 negative-life crhn generator): 12 s dense frames after the trigger draw no crhn or blmp effect in either client",
+   "light": "lirp/lb36, 5.4 yalms from the pose",
+   "check": "!pos 123.5 16 -288 9. LSB sends lirp after zone-in. The 700-frame (11.7 s) flicker shows, theta 0 to 64.8 instead of a constant 4."
+  },
+  {
+   "row": "Pso'Xja b164 generator census after !entityvisual brmn",
+   "light": "same pose",
+   "check": "Particle census only; the light is not in it. Repeat in the same launch."
+  },
+  {
+   "row": "s2c 0x039 !entityvisual pkid in Pso'Xja (zone 9) pne4/pkid: routine span and generator census",
+   "light": "any lirp light within 22 yalms",
+   "check": "Census only; look once that the room is lit after lirp."
+  },
+  {
+   "row": "Promathia zones draw: Carpenters' Landing, Tavnazian Safehold, Bibiki Bay, Lufaise Meadows",
+   "light": "54 lamps of zone 26, theta moves by 10 to 30 percent over 2.5 or 3.3 s, fades 10 to 40 and 40 to 70 yalms",
+   "check": "!pos 0 -23 30 26, one frame against the stored pair."
+  },
+  {
+   "row": "Monster family gorger, receptacle, wanderer and seether rows (Promyvion-Dem, zone 18), 8 rows",
+   "light": "52 lights, period 1000 frames (16.7 s), theta 0 to 38 around 20 to 25",
+   "check": "!pos -107.3 -1.32 with the stored Z in zone 18, one frame each 4 s for 17 s; the mob stays readable."
+  }
+ ],
+ "rows_not_at_risk": "Zone 16 door _0g1 rows (nearest tracked light 99.6 yalms, fade ends at 90). Zones 4 and 44 (multipliers 0 until a routine ramps them). Zones 179 and 205 (event lights only).",
+ "corrections": [
+  "LSB starts lirp for each player after zone-in to zone 9 (scripts/zones/PsoXja/Zone.lua, afterZoneIn), so the 146 lights do run on the trial server. docs/negative-life-generator-triggers-20261203.md says that only brmp is sent; that is no longer so."
+ ],
+ "open": [
+  "Value to read next in both clients: theta of slot 'pl01' in zone 251 over 10 s.",
+  "Whether a routine's dampen or start stage on an auto-run light reaches the element that zone load started (zone 18 se01 and se02; zones 14 and 293). In Kuluu the zone's own light comes back after a dampen. Read theta of slot 'se01' in zone 18 after routine wk0s.",
+  "218 of the lights also move: position tracks 0x21 and 0x22 with updaters 0x0F and 0x10, up to 1.6 yalms in height over a life (zones 16, 18, 20, 22, 38). Kuluu keeps them at the base position.",
+  "Lights born from a parent's element (zone 179 p_e4, zone 192 ee20 to ee24) take the parent's theta and range (initializers 0x7E and 0x7F). No routine starts them, so they stay dark in Kuluu. p_e4 was lit at a constant 80 before.",
+  "Lights that a routine starts and that have neither a life track nor a time-of-day track are still lit from zone load.",
+  "The 20 lights of ROM3/0/51 include lights under weat/ (weat/suny/poin/plt7). The reference starts those with their weather, not at load. Kuluu lights them from load, as before."
+ ]
+}

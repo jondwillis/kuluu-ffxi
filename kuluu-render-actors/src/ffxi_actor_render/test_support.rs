@@ -11,8 +11,8 @@ use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::SkeletonAnimation;
 
 use super::{
-    advance_actor_pose, empty_loaded_actor, make_render_actor, render_actor_stub, EngageMachine,
-    FfxiRenderActor, MotionSlot,
+    advance_actor_pose, empty_loaded_actor, make_render_actor, render_actor_stub, CompletionMotion,
+    EngageMachine, FfxiRenderActor, HalfFrames, MotionSlot,
 };
 
 /// A posed actor with no model behind it, for tests that need the pose/skeleton pair a particle
@@ -122,5 +122,25 @@ pub fn settle_baseline_idle_for_test(actor: &mut FfxiRenderActor, npc_default_mo
             frame_counter: 1,
         },
     });
+    advance_actor_pose_standalone_locked(actor, 1.0, false);
+}
+
+/// Puts a loaded `actor` that [`settle_baseline_idle_for_test`] settled into an action pose of
+/// `clip`, so its selection is no longer idle.
+pub fn hold_action_pose_for_test(actor: &mut FfxiRenderActor, clip: DatId) {
+    actor.begin_completion_motion(
+        clip,
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: 30.0,
+            max_loops: 1,
+            transition_in: HalfFrames::from_flinch_total(0.0),
+            transition_out: HalfFrames::from_flinch_total(0.0),
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        },
+    );
+    if let Some(publication) = actor.prepared_publication.as_mut() {
+        publication.sequence += 1;
+    }
     advance_actor_pose_standalone_locked(actor, 1.0, false);
 }

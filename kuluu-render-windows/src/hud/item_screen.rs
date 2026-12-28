@@ -899,6 +899,11 @@ pub(crate) fn detail_card_frame() -> (Node, BackgroundColor, (BorderColor, chrom
 #[derive(Component)]
 pub(crate) struct DetailIconPlate;
 
+/// On a card's icon: while true, the plate stays as an empty item slot with no
+/// art.
+#[derive(Component, Default, PartialEq, Eq)]
+pub(crate) struct KeptEmptyPlate(pub(crate) bool);
+
 /// Adds [`hide_empty_detail_plates`]. Each window with a card adds it through
 /// [`add_detail_icon_plates`].
 struct DetailIconPlatePlugin;
@@ -921,18 +926,20 @@ pub(crate) fn add_detail_icon_plates(app: &mut App) {
     }
 }
 
-/// Hides each plate whose icon shows no art. The reference draws an empty card
-/// while no item is focused (docs/storage-access-observations.json).
+/// Hides each plate whose icon shows no art, unless its [`KeptEmptyPlate`] asks
+/// for the empty slot. The reference draws an empty card while no item is
+/// focused (docs/storage-access-observations.json).
 fn hide_empty_detail_plates(
     mut plates: Query<(Entity, &mut Node), With<DetailIconPlate>>,
     children: Query<&Children>,
-    icons: Query<(&Node, &ImageNode), Without<DetailIconPlate>>,
+    icons: Query<(&Node, &ImageNode, Option<&KeptEmptyPlate>), Without<DetailIconPlate>>,
 ) {
     for (plate, mut node) in &mut plates {
         let shown = children.iter_descendants(plate).any(|child| {
-            icons
-                .get(child)
-                .is_ok_and(|(icon, art)| icon.display != Display::None && art.color.alpha() > 0.0)
+            icons.get(child).is_ok_and(|(icon, art, kept)| {
+                kept.is_some_and(|kept| kept.0)
+                    || (icon.display != Display::None && art.color.alpha() > 0.0)
+            })
         });
         set_display(&mut node, shown);
     }

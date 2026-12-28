@@ -125,6 +125,30 @@ fn hand_off_without_a_live_instance_starts_nothing() {
 
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
+fn hand_off_takes_elements_that_expired_in_the_latest_update() {
+    let mut app = particle_app();
+    let actor = hand_off_actor(&mut app, Vec3::ZERO);
+    start_replaced(&mut app, actor);
+    let past_life = synthetic_attached_def().max_life_frames;
+    {
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        for g in sim.generators.iter_mut() {
+            advance_generator(g, past_life);
+        }
+        assert!(generators_named(&sim, actor, REPLACED).all(|g| g.particles.is_empty()));
+        sim.record_expired_elements();
+    }
+
+    write_stage(&mut app, actor, hand_off_stage(REPLACED, REPLACEMENT));
+    let sim = app.world().resource::<ParticleSimulator>();
+    let owed: Vec<u32> = generators_named(sim, actor, REPLACEMENT)
+        .map(|g| g.hand_off_emissions)
+        .collect();
+    assert_eq!(owed, [REPLACED_EXTRA_ELEMENTS + 1]);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
 fn hand_off_takes_only_the_source_actors_instances() {
     let mut app = particle_app();
     let caster = hand_off_actor(&mut app, Vec3::ZERO);
