@@ -3409,8 +3409,9 @@ impl FfxiRenderActor {
         };
     }
 
-    /// Flinch admission: every legacy slot holds a low-priority clip, or the baseline provider
-    /// holds an idle selection. A rejected baseline actor never admits one.
+    /// Whether a reaction clip that replaces the whole pose may start: every legacy slot holds a
+    /// low-priority clip, or the baseline provider holds an idle selection. A rejected baseline
+    /// actor never admits one. A queued reaction does not ask ([`Self::request_reaction`]).
     /// Legacy provenance: research/xim EffectRoutineInterpolatedEffects.kt `currentlyIdle`.
     pub fn is_pose_idle(&self) -> bool {
         if self.baseline_rejection.is_some() {
@@ -22597,9 +22598,9 @@ mod baseline_motion_tests;
 pub mod test_support;
 #[cfg(any(test, feature = "test-support"))]
 pub use test_support::{
-    advance_actor_pose_standalone_locked, motionless_render_actor_for_test, render_actor_for_test,
-    render_actor_with_routines_for_test, render_actor_with_skeleton_clips,
-    set_weapon_effects_for_test, settle_baseline_idle_for_test,
+    advance_actor_pose_standalone_locked, hold_action_pose_for_test,
+    motionless_render_actor_for_test, render_actor_for_test, render_actor_with_routines_for_test,
+    render_actor_with_skeleton_clips, set_weapon_effects_for_test, settle_baseline_idle_for_test,
 };
 
 #[cfg(test)]

@@ -2244,11 +2244,34 @@ pub fn dispatch_motion_stages(
     }
 }
 
-// research/xim EffectRoutineInterpolatedEffects.kt FlinchAnimationInstance - the 0x21/0x25 flinch stage plays the
-// model's flinch clip ONCE (dfm? for PCs, dfi? otherwise), overwriting idle clips only and
-// skipping when the model is animation-locked. This is the visual half of a hit reaction: the
-// victim's `damg`/`ldam` routines are sound-only, so without this consumer a hit lands as SE +
-// attacker-side sparks while the victim stands still.
+/// Whether the status byte of the hit actor refuses the reaction of a `kind` stage. A mounted
+/// actor plays no reaction. A defeated actor plays no flinch; the guard and parry players do not
+/// test for it (docs/reaction-knockback-getup-static-read-implement-d433-w340-20261228.json).
+#[cfg(not(target_arch = "wasm32"))]
+fn reaction_barred_by_status(kind: StageKind, status: u8) -> bool {
+    use ffxi_proto::decode::animation;
+    let flinch = matches!(kind, StageKind::FlinchOnCaster | StageKind::FlinchOnTarget);
+    animation::is_mounted(status) || (flinch && animation::is_defeated(status))
+}
+
+/// The server animation byte of entity `id`; the self entity reads the self status.
+#[cfg(not(target_arch = "wasm32"))]
+fn server_animation(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<u8> {
+    if snap.self_char_id == Some(id) {
+        return Some(snap.self_server_status);
+    }
+    snap.entities
+        .iter()
+        .find(|e| e.id == id)
+        .map(|e| e.animation)
+}
+
+// The 0x21/0x25 flinch stage is the visual half of a hit reaction: the victim's `damg`/`ldam`
+// routines are sound-only, so without this consumer a hit lands as SE and attacker-side sparks
+// while the victim stands still. The reaction is refused by the status byte and by the animation
+// lock, not by the motion that plays: the prepared queue lays it over a cast or a swing
+// (docs/reaction-knockback-getup-static-read-implement-d433-w340-20261228.json). A clip that
+// replaces the whole pose still waits for an idle one.
 // The 0x5A/0x5B defend-pose stage of a PC's `gurd` (Guard), `gur1` (Block) and `pary` (Parry) routines is the same
 // reaction with the guard or parry clip. FFXiMain.dll retail-2026-09 sends both to one pose player (RVA 0xCD920):
 // the flinch through RVA 0xCDD60, the guard and parry poses through RVA 0xCDE70 and 0xCDF00. The defend
@@ -2291,9 +2314,14 @@ pub fn dispatch_flinch_stages(
         {
             continue;
         }
-        // retail skips the flinch when the model is animation-locked or not currentlyIdle
-        // (research/xim EffectRoutineInterpolatedEffects.kt) - a swing/cast/death clip owns the
-        // pose then, and overwriting it would fight the lock.
+        let status = state
+            .as_deref()
+            .zip(q_kind.get(host).ok())
+            .and_then(|(state, w)| server_animation(&state.snapshot, w.id));
+        if status.is_some_and(|status| reaction_barred_by_status(stage.kind, status)) {
+            tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-status {status:?}", host.index());
+            continue;
+        }
         if q_scheds.get(host).is_ok_and(|s| s.is_locked_now()) {
             tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-locked", host.index());
             continue;
@@ -2314,10 +2342,6 @@ pub fn dispatch_flinch_stages(
             );
             if flinch && actor.knockback_active() {
                 tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-knockback", host.index());
-                continue;
-            }
-            if !actor.is_pose_idle() {
-                tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-not-idle", host.index());
                 continue;
             }
             if actor.prepared_motions().is_some() {
@@ -2363,6 +2387,11 @@ pub fn dispatch_flinch_stages(
                     }
                     Some(_) => {}
                 }
+            }
+            // The clip below replaces the whole pose.
+            if !actor.is_pose_idle() {
+                tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-not-idle", host.index());
+                continue;
             }
             let (clip, anim_dur) = match stage.defend_pose {
                 Some(pose) => (actor.defend_clip(pose.motion, pc), pose.animation_duration),

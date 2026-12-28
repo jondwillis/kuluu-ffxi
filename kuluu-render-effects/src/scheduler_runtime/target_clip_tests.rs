@@ -177,6 +177,40 @@ fn a_flinch_stage_asks_only_for_the_battle_flinch() {
 }
 
 #[test]
+fn a_flinch_stage_reaches_an_actor_whose_pose_is_not_idle() {
+    use ffxi_proto::decode::animation;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let stage = stage_of(&main_routine(&root, FILE_200), StageKind::FlinchOnTarget);
+
+    for (status, want) in [
+        (animation::ATTACK, &["dfi6"][..]),
+        (animation::DEATH, &[][..]),
+        (animation::CHOCOBO, &[][..]),
+        (animation::MOUNT, &[][..]),
+    ] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_systems(Update, dispatch_flinch_stages);
+        let mut actor = tarutaru(&root, false);
+        kuluu_render_actors::ffxi_actor_render::hold_action_pose_for_test(
+            &mut actor,
+            ffxi_dat::datid::DatId::from_str("wlk?"),
+        );
+        assert!(!actor.is_pose_idle(), "the action owns the pose");
+        let (caster, target, child) = scene(&mut app, actor, 2.0);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .self_server_status = status;
+        fire(&mut app, caster, target, 0, stage);
+
+        assert_eq!(reaction_clips(&app, child), want, "status {status}");
+    }
+}
+
+#[test]
 fn a_requested_knockback_from_behind_plays_the_rear_clip_on_the_self_player() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;

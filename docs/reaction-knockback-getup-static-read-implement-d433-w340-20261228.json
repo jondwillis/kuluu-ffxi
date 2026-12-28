@@ -1,0 +1,21 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.7.14",
+  "kuluu-next-dwfc.7.15",
+  "kuluu-next-dwfc.7.16"
+ ],
+ "actor": "implement-d433-w340",
+ "date": "2026-12-28",
+ "method": "Static reading of reference pin 4cb22de (game 30261102_0, generated recomp read as evidence only) beside the paired observations in docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json. No client was launched and nothing was compiled.",
+ "reaction_admission": {
+  "rule": "A flinch starts when the hit actor's status byte is not 2 or 3 (defeated), not 5 (chocobo) and not 85 (mount), the reaction level is not 0, and the actor's animation lock count is 0. The guard and parry players apply the same tests without the defeated test. No test reads which motion plays, so a flinch lays over a cast pose and over the tail of a swing whose lock has lapsed.",
+  "addresses": {
+   "flinch_player": "VA 0x100CDD60: VA 0x10097A60 (status 2 or 3), level test, VA 0x10084350 -> 0x10095680 (status 5), VA 0x10084370 -> 0x100956A0 (status 0x55), then actor +0x80 == 0",
+   "guard_and_parry_players": "VA 0x100CDE70 and 0x100CDF00: actor +0x80 == 0, not status 5, not status 0x55",
+   "lock_count": "actor +0x80, raised and lowered at VA 0x100832D0 and 0x100832E0 (stages 0x07 and 0x59, docs/race-standing-swing-release-implement-1462-w65-20261222.json)"
+  },
+  "kuluu_before": "The stage also required an idle pose selection (skip-not-idle), so a casting or swinging actor played no flinch.",
+  "kuluu_rule": "Queued reactions ask the status and lock tests only. A defend pose or flinch that falls back to replacing the whole pose still waits for an idle pose.",
+  "open": "A parry pose, and a flinch on a model without prepared motion, still take the whole-pose path and keep the idle test. The reference queues both."
+ }
+}
