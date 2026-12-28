@@ -1,4 +1,4 @@
-//! When a list row under the pointer takes focus.
+//! When a list row or grid cell under the pointer takes focus.
 //!
 //! A row that appears under a resting pointer must not take focus from the
 //! row the list opened on, so hover counts only on a mouse movement.
@@ -27,10 +27,7 @@ impl ListHover<'_, '_> {
     /// list that scrolls to its cursor would otherwise run on under a pointer
     /// that stays on one row. Call it on every run, before any early return,
     /// so that movement made while the list is inactive is not replayed.
-    pub(crate) fn take(
-        &mut self,
-        rows: impl IntoIterator<Item = (Entity, bool)>,
-    ) -> Option<Entity> {
+    pub fn take(&mut self, rows: impl IntoIterator<Item = (Entity, bool)>) -> Option<Entity> {
         let mut moved = false;
         let mut rearm = false;
         if let Some(events) = self.pointer.as_deref() {
