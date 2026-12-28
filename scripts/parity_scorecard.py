@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the sharded scorecard in docs/parity-scorecard/ and print parity and Bead coverage per family.
 
-usage: parity_scorecard.py [--check-beads] [--check-census] [--summary] [register.json]
+usage: parity_scorecard.py [--check-beads] [--check-census] [--check-trials] [--summary] [register.json]
 
 The optional argument is a monolithic scorecard file or a shard directory. Loading goes through scorecard_store.
 
@@ -9,6 +9,7 @@ A row's status is the observation. Its reason_class is the decision about a diff
 A `different` row that is `intentional` is settled: it counts with matched rows, not as debt.
 With --check-beads, count re-trials for unsettled rows whose owning Bead, or every fix Bead in their needs, is closed.
 It also lists landed Beads: ones a commit cites that are still open and wait for their Kuluu check.
+The summary then counts what each open row waits for, with the same classes as the dashboard.
 With --check-trials, list matched rows whose paired trial ran on a build that lacks the newest client-source
 commit of the row's Bead. Each is a WARN line to re-trial; it does not fail the check.
 Only rows that went stale after the last automated review are listed. The review-ledger branch gives that time.
@@ -20,7 +21,9 @@ A `charted` gap has its reference rule read from the pinned binary and data, and
 survey work, and is never matched. It counts as open again when the pinned game version changes.
 The command exits nonzero while an ERROR or an open census gap remains.
 The SUMMARY block at the end holds the authoritative totals. --summary prints only that block.
+Its result line names the checks that ran, because a plain run checks the rows only.
 """
+import argparse
 import collections
 import functools
 import json
@@ -55,6 +58,11 @@ def settled(row):
 def is_open(row):
     """Report whether the row is in scope and needs work."""
     return not settled(row) and row.get('status') != 'excluded'
+
+
+def shown_status(row):
+    """Return the row status for reports, with a difference that is settled by decision as `intentional`."""
+    return 'intentional' if settled(row) and row['status'] != 'matched' else row['status']
 
 
 def validate(doc):
@@ -170,10 +178,10 @@ EVIDENCE_DATE = re.compile(r'(20\d\d)-(\d\d)-(\d\d)|(?<!\d)(20\d\d)(\d\d)(\d\d)(
 
 
 def latest_evidence_date(rows, bead):
-    """Return the newest `YYYY-MM-DD` date that the unsettled rows of `bead` cite in evidence or reason, or ''."""
+    """Return the newest `YYYY-MM-DD` date that the open rows of `bead` cite in evidence or reason, or ''."""
     found = []
     for row in rows:
-        if row.get('bead') != bead or settled(row):
+        if row.get('bead') != bead or not is_open(row):
             continue
         for match in EVIDENCE_DATE.finditer(f"{row.get('evidence', '')} {row.get('reason', '')}"):
             year, month, day = (match.group(1, 2, 3) if match.group(1) else match.group(4, 5, 6))
@@ -454,26 +462,6 @@ def census_errors(gaps, rows, states):
     return errors
 
 
-def open_breakdown(unresolved, records):
-    """Count open gaps by what they wait for: (reachable, lock bundle, other Bead, residual branches).
-
-    A gap waits while its `needs` names a Bead that is not closed. A `lock-bundle` Bead needs an isolated server.
-    An ephemeral local server can run one at once, so lock-bundle gaps are dispatchable work, not blocked work.
-    """
-    reachable = lock = other = 0
-    for gap in unresolved:
-        needs = gap.get('needs')
-        record = records.get(needs) if isinstance(needs, str) else None
-        if not needs or (record or {}).get('status') == 'closed':
-            reachable += 1
-        elif 'lock-bundle' in ((record or {}).get('labels') or []):
-            lock += 1
-        else:
-            other += 1
-    residual = sum(1 for gap in unresolved if gap.get('residual_of'))
-    return reachable, lock, other, residual
-
-
 def commit_at(since):
     """Return the commit of `since`: a revision, or the last one before a date such as `2026-12-04`. None without one."""
     for args in (['rev-parse', '--verify', '--quiet', f'{since}^{{commit}}'],
@@ -511,8 +499,7 @@ def top_counts(counter, limit=6):
 def summarize(doc):
     table = collections.defaultdict(collections.Counter)
     for row in doc['rows']:
-        intentional = row['status'] in ('different', 'missing') and row.get('reason_class') == 'intentional'
-        table[row['family']]['intentional' if intentional else row['status']] += 1
+        table[row['family']][shown_status(row)] += 1
         if row.get('reason_class') == 'undecided':
             table[row['family']]['undecided'] += 1
     total = collections.Counter()
@@ -620,24 +607,22 @@ def git_stale_trials(rows):
 
 
 def main(argv):
-    since = 'yesterday'
-    if '--since' in argv:
-        index = argv.index('--since')
-        since = argv[index + 1] if index + 1 < len(argv) else since
-        argv = argv[:index] + argv[index + 2:]
-    trials_since = None
-    if '--trials-since' in argv:
-        index = argv.index('--trials-since')
-        if index + 1 == len(argv):
-            sys.exit('--trials-since needs a revision or a date')
-        trials_since = argv[index + 1]
-        argv = argv[:index] + argv[index + 2:]
-    check_census = '--check-census' in argv
-    check_beads = '--check-beads' in argv or check_census
-    summary_only = '--summary' in argv
-    check_trials = '--check-trials' in argv
-    paths = [a for a in argv if not a.startswith('--')]
-    path = Path(paths[0] if paths else SCORECARD_PATH)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     allow_abbrev=False)
+    parser.add_argument('register', nargs='?', default=SCORECARD_PATH)
+    parser.add_argument('--check-beads', action='store_true')
+    parser.add_argument('--check-census', action='store_true', help='implies --check-beads')
+    parser.add_argument('--check-trials', action='store_true')
+    parser.add_argument('--summary', action='store_true')
+    parser.add_argument('--since', default='yesterday', metavar='REVISION_OR_DATE',
+                        help='start of the period for the census counts (default: yesterday)')
+    parser.add_argument('--trials-since', metavar='REVISION_OR_DATE')
+    parser.add_argument('--all-trials', action='store_true')
+    args = parser.parse_args(argv)
+    since, trials_since = args.since, args.trials_since
+    check_census, check_trials, summary_only = args.check_census, args.check_trials, args.summary
+    check_beads = args.check_beads or check_census
+    path = Path(args.register)
     doc = scorecard_store.load(path)
     errors = validate(doc)
     queue, landed = [], []
@@ -652,7 +637,7 @@ def main(argv):
     gaps, unresolved, warnings, dangling = [], [], [], []
     stale = git_stale_trials(doc['rows']) if check_trials else []
     listed = stale
-    if check_trials and '--all-trials' not in argv:
+    if check_trials and not args.all_trials:
         trials_since = trials_since or last_review_time()
         if trials_since:
             listed = git_newly_stale(stale, trials_since)
@@ -718,6 +703,8 @@ def main(argv):
         print(f'  matched rows to re-trial on a newer build: {len(stale)}{scope}')
     if check_beads:
         print(f'  re-trial queue {len(queue)} rows; {landed_line(landed)}')
+        waits = collections.Counter(row_waits(doc['rows'], states, {item['id'] for item in landed}).values())
+        print(f'  open rows by wait: {sum(waits.values())}; ' + ', '.join(f'{name} {waits[name]}' for name in ROW_WAITS))
     if check_census:
         resolved = collections.Counter(gap_disposition(gap) for gap in gaps
                                        if isinstance(gap, dict) and gap_disposition(gap) in RESOLVED_GAP_STATES)
@@ -731,7 +718,7 @@ def main(argv):
               + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}, {CHARTED} {len(charted_gaps(gaps))}')
         print(chart_summary(gaps))
         if unresolved:
-            _, _, _, residual = open_breakdown(unresolved, records)
+            residual = sum(1 for gap in unresolved if gap.get('residual_of'))
             counts = census_wait.wait_counts(unresolved, records, census_wait.load_bundles(),
                                              os.environ.get('BEADS_ACTOR', ''), census_wait.live_lease_owners())
             print('  open by wait: ' + ', '.join(f'{name} {counts[name]}' for name in census_wait.CLASSES)
@@ -739,14 +726,18 @@ def main(argv):
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
         print(f'  census warnings: {len(warnings)} (listed without --summary); dangling residual_of {len(dangling)}')
     incomplete = len(unresolved) if check_census else 0
+    checks = {'rows': True, 'Beads': check_beads, 'census': check_census, 'trials': check_trials}
+    ran = 'checked ' + ', '.join(name for name, on in checks.items() if on)
+    skipped = ', '.join(name for name, on in checks.items() if not on)
+    ran += f'; not checked: {skipped}' if skipped else ''
     if errors or incomplete:
         reasons = [f'{len(errors)} ERROR lines'] if errors else []
         reasons += [f'{incomplete} open census gaps'] if incomplete else []
-        print('  result: FAIL (' + ', '.join(reasons) + ')')
+        print(f"  result: FAIL ({', '.join(reasons)}; {ran})")
         if errors and summary_only:
             print('  rerun without --summary to list the ERROR lines')
         return 1
-    print('  result: PASS')
+    print(f'  result: PASS ({ran})')
     return 0
 
 if __name__ == '__main__':
