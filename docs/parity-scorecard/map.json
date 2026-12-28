@@ -932,12 +932,12 @@
   {
    "family": "map",
    "scenario": "Wide Scan map: NPC dot colour over light and dark ground",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a fixed (46,157,59). The reference runs from (78,164,84) to (85,173,95) with the ground under it. Two stored frames; the mob dot was not compared.",
+   "reason": "Stage 55: 17 NPC dots and 14 mob dots; each of 7 dot and ground pairs is within 6 levels of the reference pair (NPC (84,168,86) and (85,172,91); mob (177,80,55) and (179,82,58)).",
    "bead": "kuluu-next-scfv7",
-   "evidence": "artifacts/implement-084c-w749/rwidescan_ref.png",
-   "identity": "d433-e4e3d7744"
+   "evidence": "artifacts/implement-2d89/s55/checks/scfv7/sheet.png; artifacts/implement-2d89/s55/checks/scfv7/result.txt",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "map",
@@ -987,6 +987,16 @@
    "bead": "kuluu-next-rvly.61",
    "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
    "identity": "b64a-w136-f95938931"
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map region list with every map owned: last region, zone names and list faces",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference list ends at Far East and draws upright names with oblique tags. Kuluu adds a region of unnamed zones ('Zone #15 (none)') and draws oblique names with grey tags.",
+   "bead": "kuluu-next-rvly.64",
+   "evidence": "artifacts/implement-2d89/s55/checks/lastregion/sheet.png; artifacts/implement-2d89/s55/checks/rvly.58/area_kuluu.png",
+   "identity": "implement-2d89-62ce949ed"
   }
  ]
 }
