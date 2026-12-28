@@ -970,6 +970,7 @@ mod tests {
             main_weapon,
             sub_weapon,
             sub_model,
+            None,
             false,
         )
         .expect("race-1 look loads");
@@ -998,8 +999,9 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let galka = load_pc_with_motion_family(&root, 8, false, &[], None, None, None, None, true)
-            .expect("galka npc");
+        let galka =
+            load_pc_with_motion_family(&root, 8, false, &[], None, None, None, None, None, true)
+                .expect("galka npc");
         assert!(has_prefix(&galka.animations, "idl0"));
         assert!(!has_prefix(&galka.animations, "gdi"));
         assert!(galka.server_search.npc_default_motion);
@@ -1014,8 +1016,9 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let taru = load_pc_with_motion_family(&root, 5, false, &[], None, None, None, None, true)
-            .expect("taru npc");
+        let taru =
+            load_pc_with_motion_family(&root, 5, false, &[], None, None, None, None, None, true)
+                .expect("taru npc");
         let idle = taru.server_search.idle.as_ref().expect("idle set");
         let engaged = taru.server_search.engaged.as_ref().expect("engaged set");
         for key in [b"atb0", b"ati0", b"out0"] {

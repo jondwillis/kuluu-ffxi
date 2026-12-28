@@ -439,7 +439,7 @@
     "The button for another pad type or a changed assignment; the numbering is for XInput.",
     "A mouse or touch route into the box was not followed further."
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
    "chart_held": true,
    "scorecard_rows": [

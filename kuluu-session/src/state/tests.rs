@@ -3511,19 +3511,14 @@ fn apply_event_reports_real_mutations_only() {
     assert!(!s.apply_event(&AgentEvent::HumanReleased));
     assert!(!s.apply_event(&AgentEvent::FishingEnded));
 
-    // Scalar fields: first fold mutates, identical resend is a no-op.
-    assert!(s.apply_event(&AgentEvent::WeatherUpdated {
-        weather_number: 6,
-        transition_minutes: 0,
-    }));
-    assert!(!s.apply_event(&AgentEvent::WeatherUpdated {
-        weather_number: 6,
-        transition_minutes: 0,
-    }));
-    assert!(s.apply_event(&AgentEvent::WeatherUpdated {
-        weather_number: 7,
-        transition_minutes: 0,
-    }));
+    // A repeated weather packet is a new request, which the renderer must see.
+    for requests in 1..=2 {
+        assert!(s.apply_event(&AgentEvent::WeatherUpdated {
+            weather_number: 6,
+            transition_minutes: 0,
+        }));
+        assert_eq!(s.weather_requests, requests);
+    }
 
     assert!(s.apply_event(&AgentEvent::StageChanged {
         stage: Stage::Authenticating,

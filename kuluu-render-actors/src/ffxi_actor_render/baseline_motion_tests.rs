@@ -1476,3 +1476,54 @@ fn the_native_coordinator_registers_no_idle_in_the_settled_state() {
     }
     assert_no_native_layers(&actor);
 }
+
+/// An actor on the prepared queue whose held event gesture has been asked for.
+fn actor_holding_an_event_gesture() -> (FfxiRenderActor, u64) {
+    let mut actor = baseline_actor(&["idl0"], &[]);
+    let gesture = [(*clip("ges0")).clone()];
+    step(&mut actor, 1);
+    actor.begin_event_motion(
+        DatId::from_str("ges?"),
+        CompletionMotion {
+            local_clips: &gesture,
+            duration_frames: 600.0,
+            max_loops: 0,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        },
+    );
+    let mut sequence = 2;
+    for _ in 0..20 {
+        step(&mut actor, sequence);
+        sequence += 1;
+    }
+    assert_eq!(body_clips(&actor), ["ges0"]);
+    (actor, sequence)
+}
+
+#[test]
+fn the_event_end_blends_the_gait_pick_over_the_event_motion() {
+    let (mut actor, mut sequence) = actor_holding_an_event_gesture();
+    actor.hand_back_event_action();
+    step(&mut actor, sequence);
+    assert_eq!(body_clips(&actor), ["ges0", "idl0"]);
+    // The blend lasts 16 one-unit steps.
+    for _ in 0..14 {
+        sequence += 1;
+        step(&mut actor, sequence);
+    }
+    assert_eq!(body_clips(&actor), ["ges0", "idl0"]);
+    step(&mut actor, sequence + 1);
+    assert_eq!(body_clips(&actor), ["idl0"]);
+}
+
+#[test]
+fn a_zone_change_drops_the_event_motion_at_once() {
+    let (mut actor, sequence) = actor_holding_an_event_gesture();
+    actor.clear_cutscene_action();
+    assert!(!actor.has_action());
+    assert!(!actor.event_hand_back);
+    step(&mut actor, sequence);
+    assert_eq!(body_clips(&actor).last().map(String::as_str), Some("idl0"));
+}

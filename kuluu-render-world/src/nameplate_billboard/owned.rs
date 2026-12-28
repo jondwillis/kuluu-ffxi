@@ -179,6 +179,14 @@ pub(super) fn rasterize(
     }
     PlateImage {
         line_lift_px: -CELL_HEIGHT * t / 2.0,
+        name_region: PulseRegion::of_texels(
+            Vec2::new(origin.x + text_start * t - radius as f32, origin.y),
+            Vec2::new(
+                origin.x + pen + radius as f32,
+                origin.y + CELL_HEIGHT * t + radius as f32,
+            ),
+            UVec2::new(width, text_height + strip.rows()),
+        ),
         ..finish_plate(
             pixels,
             width,

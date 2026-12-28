@@ -93,6 +93,22 @@ pub const ACTION_ANIM_CHAIR_WAIST_OFFSET: u16 = 0x24;
 /// carrying `fsh*`. Pinned by `kuluu-render/tests/fishing_pose_clips.rs`.
 pub const ACTION_ANIM_FISHING_OFFSET: u16 = 0x01;
 
+/// The character fishing file of rod index [`SECOND_FISHING_ROD_INDEX`] (`FFXiMain.dll
+/// 30261102_0` `f_100d2a10`; docs/charts/craft-fishing-rod-removal.md).
+pub const ACTION_ANIM_SECOND_FISHING_OFFSET: u16 = 0x02;
+
+pub const SECOND_FISHING_ROD_INDEX: u16 = 12;
+
+/// The action animation offset of the character fishing file for `rod_index`, the low 12 bits of
+/// the ranged look word.
+pub fn fishing_animation_offset(rod_index: u16) -> u16 {
+    if rod_index == SECOND_FISHING_ROD_INDEX {
+        ACTION_ANIM_SECOND_FISHING_OFFSET
+    } else {
+        ACTION_ANIM_FISHING_OFFSET
+    }
+}
+
 /// The slash-command table: one 24-byte row per name the client accepts on the
 /// input line. `char name[20]` (leading `/`, NUL-padded) then the command id and
 /// a flag word. The run ends at the first row with an empty name, past which
@@ -857,6 +873,18 @@ mod tests {
     };
 
     const FALLBACK_WINDOW: Range<usize> = SCAN_START..SCAN_START + SCAN_WORDS * SCAN_STRIDE;
+
+    #[test]
+    fn only_rod_index_twelve_takes_the_second_fishing_file() {
+        for rod_index in 0..16 {
+            let want = if rod_index == 12 {
+                ACTION_ANIM_SECOND_FISHING_OFFSET
+            } else {
+                ACTION_ANIM_FISHING_OFFSET
+            };
+            assert_eq!(fishing_animation_offset(rod_index), want, "{rod_index}");
+        }
+    }
 
     #[test]
     fn find_offset_matches_big_endian_marker_word_aligned() {

@@ -508,3 +508,115 @@ fn a_look_point_on_a_wall_plane_rests_the_eye_behind_the_player() {
         }
     }
 }
+
+/// Seats the camera by a placement in the zone at the origin, `seed` over the feet, for a body whose
+/// look point stands `look` over them. With `near`, a wall holds the eye inside the inner distance
+/// until the placement, which leads to open ground. Frames last `ticks`. Returns the rested eye.
+fn rest_after_leaving_a_near_spot(look: f32, seed: f32, near: bool, ticks: u32) -> Vec3 {
+    let span = look / kuluu_render::nameplate_locator::ANCHOR_SPAN_SCALE;
+    let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        TEST_FRAME * ticks,
+    ));
+    app.world_mut().entity_mut(player).insert(BakedActor {
+        min_mesh_y: 0.0,
+        actor_height: span,
+        skeleton_span: Some(span),
+        riding_span: Some(span),
+    });
+    let ground = |walls: &[[Vec3; 3]]| {
+        let triangles = [walls, &level_slab(0.0)].concat();
+        ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(triangles)))
+    };
+    let wall = wall_behind(if near { 2.0 } else { 7.0 }, -1.0, 9.0);
+    app.insert_resource(ground(&wall));
+    let before = eye_after(&mut app, camera, 60);
+    assert_eq!(
+        Vec2::new(before.x, before.z).length() < 3.0,
+        near,
+        "{before}"
+    );
+    app.insert_resource(ground(&[]));
+    {
+        let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+        chase.seat_behind(kuluu_render::yaw_for_server_heading(0));
+        chase.snap_in_zone = true;
+        chase.seat_rise = seed;
+    }
+    let eye = eye_after(&mut app, camera, 90);
+    assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+    eye
+}
+
+/// The reference's placement keeps the height holdoff of the spot before, so the eye misses the
+/// first part of the look point's rise (docs/charts/camera-mounted-settle.md, "The height holdoff
+/// outlives the placement"). On foot at 15 FPS the recorded eye rests 2.202 up. The mounted eye, sent
+/// 0.17 under the floor, misses the whole rise and rests 1.83 up. From a spot at full distance both
+/// ride it.
+#[test]
+fn a_placement_from_a_near_spot_keeps_the_eye_off_the_rise_as_the_reference_does() {
+    const STANDING: f32 = 1.14;
+    const MOUNTED: f32 = 2.10;
+    for (look, seed, near, ticks, up) in [
+        (STANDING, 0.0, true, 4, 2.202),
+        (STANDING, 0.0, true, 2, 2.114),
+        (STANDING, 0.0, false, 4, 2.64),
+        (MOUNTED, -0.17, true, 2, 1.83),
+        (MOUNTED, -0.17, true, 4, 1.83),
+        (MOUNTED, -0.17, false, 2, 3.6),
+    ] {
+        let eye = rest_after_leaving_a_near_spot(look, seed, near, ticks);
+        assert!(
+            eye.distance(Vec3::new(-4.0, up, 0.0)) < 0.02,
+            "{eye} against {up} up for look {look}, near {near}, {ticks} ticks"
+        );
+    }
+}
+
+/// West Ronfaure (-202, 195) facing north with the locked rabbit 6.5 ahead, placed again on the same
+/// spot (docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json). The recorded
+/// reference eye rests 3.186 south and 1.77 up at pitch 11.1. A camera that first rode the look
+/// point's rise rested 2.32 up at 16.1.
+#[test]
+fn a_placement_under_a_lock_seats_the_locked_camera_low() {
+    const SEED: f32 = -0.07;
+    const LOOK: f32 = 0.507;
+    const RECORDED: Vec3 = Vec3::new(-0.022, 1.77, 3.186);
+    let target = Vec3::new(-0.5, 0.0, -6.5);
+    for ticks in [2, 4] {
+        let (mut app, player, camera) = lock_app(false, Vec3::ZERO, target);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            TEST_FRAME * ticks,
+        ));
+        let span = LOOK / kuluu_render::nameplate_locator::ANCHOR_SPAN_SCALE;
+        let body = BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: span,
+            skeleton_span: Some(span),
+            riding_span: None,
+        };
+        app.world_mut().entity_mut(player).insert(body);
+        let mut others = app
+            .world_mut()
+            .query_filtered::<Entity, With<kuluu_render::components::WorldEntity>>();
+        let rabbit = others.iter(app.world()).next().unwrap();
+        app.world_mut().entity_mut(rabbit).insert(body);
+        app.world_mut()
+            .resource_mut::<kuluu_render::lock_on::LockOn>()
+            .target_id = Some(7);
+        eye_after(&mut app, camera, 60);
+        {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.seat_behind(0.0);
+            chase.snap_in_zone = true;
+            chase.seat_rise = SEED;
+        }
+        let eye = eye_after(&mut app, camera, 90);
+        assert!(
+            eye.distance(RECORDED) < 0.05,
+            "{eye} against {RECORDED} at {ticks} ticks"
+        );
+        let pitch = -camera_of(&app, camera).forward().y.asin().to_degrees();
+        assert!((pitch - 11.1).abs() < 0.5, "{pitch} at {ticks} ticks");
+    }
+}

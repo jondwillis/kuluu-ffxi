@@ -14,10 +14,12 @@
 //! A zone change, a disconnect or leaving the game drops the pending query
 //! and closes the window.
 
+use super::search_link::SearchLink;
 use super::*;
 
 use ffxi_dat::search_regions::SearchAreas;
 use ffxi_proto::search::{SearchConditionSet, SearchCriterion, SearchReach};
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::menu_navigation::MenuRoute;
 use kuluu_render::hud::player_search::{
     self as view, AreaRow, AreaRowPressed, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea,
@@ -270,6 +272,8 @@ impl Plugin for PlayerSearchUiPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<PlayerSearchQueries>()
+            .init_resource::<SearchLink>()
+            .add_message::<SfxEvent>()
             .add_message::<PlayerSearchSubmit>()
             .add_message::<SearchRowConfirmed>()
             .add_message::<MuteRemovalRequest>()
@@ -297,7 +301,8 @@ impl Plugin for PlayerSearchUiPlugin {
     }
 }
 
-fn reset_player_search(mut queries: ResMut<PlayerSearchQueries>) {
+fn reset_player_search(mut queries: ResMut<PlayerSearchQueries>, mut link: ResMut<SearchLink>) {
+    link.search = false;
     queries.pending = None;
     queries.conditions = None;
 }
@@ -754,16 +759,34 @@ fn own_region(
     Some(table.query_zones(region))
 }
 
-fn submit_player_search(
+pub(super) fn submit_player_search(
     mut submits: MessageReader<PlayerSearchSubmit>,
     mut queries: ResMut<PlayerSearchQueries>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
     cmd_tx: Option<Res<CommandTx>>,
     mut mode: ResMut<InputMode>,
+    mut link: ResMut<SearchLink>,
+    sounds: Option<Res<SystemSfxTable>>,
+    mut sfx: MessageWriter<SfxEvent>,
 ) {
     let table = table.as_deref().and_then(|table| table.0.as_ref());
     for submit in submits.read() {
+        // A search started while the link is busy is dropped, not queued. A
+        // choice made on the result list is refused aloud.
+        if link.busy() {
+            let from_results = submit.origin != SearchOrigin::Command
+                && matches!(&*mode, InputMode::Menu(stack) if stack.search_results.is_some());
+            if let Some(se_id) = sounds
+                .as_deref()
+                .and_then(|table| table.ui_menu_error)
+                .filter(|_| from_results)
+            {
+                sfx.write(SfxEvent::new(se_id));
+            }
+            tracing::info!(?submit, "player search: the search server link is busy");
+            continue;
+        }
         let zones = match submit.scope {
             PlayerSearchScope::Region => {
                 let Some(zones) = own_region(table, &scene.snapshot) else {
@@ -796,6 +819,7 @@ fn submit_player_search(
                 stack.search_sent = true;
             }
         }
+        link.search = true;
         queries.last_revision = revision;
         queries.conditions = conditions;
         queries.pending = Some(PendingSearch {
@@ -924,6 +948,7 @@ fn reconcile_player_search(
     scene: Res<SceneState>,
     mut mode: ResMut<InputMode>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut link: ResMut<SearchLink>,
 ) {
     if let Some(mut pending) = queries.pending {
         match reconcile(pending, &scene.snapshot) {
@@ -956,6 +981,7 @@ fn reconcile_player_search(
             }
         }
     }
+    link.search = queries.pending.is_some();
     // A window whose answer is gone, after a zone change or a newer query,
     // closes as Escape would. A window that waits for its query stays.
     if queries.pending.is_none() && scene.snapshot.player_search.state != PlayerSearchState::Rows {
@@ -1123,6 +1149,8 @@ mod tests {
             app.add_message::<PlayerSearchSubmit>()
                 .init_resource::<PlayerSearchQueries>()
                 .init_resource::<SceneState>()
+                .init_resource::<SearchLink>()
+                .add_message::<SfxEvent>()
                 .insert_resource(CommandTx(tx))
                 .insert_resource(InputMode::Menu(search_stack()))
                 .add_systems(Update, submit_player_search);
@@ -1548,6 +1576,7 @@ mod tests {
             ..Default::default()
         };
         app.add_message::<CommandFeedbackEmitted>()
+            .init_resource::<SearchLink>()
             .insert_resource(queries)
             .insert_resource(scene)
             .insert_resource(InputMode::World)

@@ -1291,3 +1291,18 @@ pub(super) fn canonical_catalogues_project_real_rows_refuse_mp_and_preserve_targ
     );
     assert!(rx.try_recv().is_err());
 }
+
+#[test]
+fn the_window_key_leaves_the_magic_options_box_and_opens_none_on_an_empty_list() {
+    let list = MagicCategory::White.page();
+    let options = sort_page(MagicCategory::White, MagicSortPage::Options);
+    let window = |page, rows| sort_box_key(MenuRoute::Magic, page, false, true, rows);
+    assert_eq!(window(options, 2), Some(SortBoxKey::Cancel));
+    assert_eq!(window(list, 3), Some(SortBoxKey::Open));
+    assert_eq!(window(list, 0), Some(SortBoxKey::Ignored));
+    assert_eq!(
+        sort_box_key(MenuRoute::Magic, options, true, false, 2),
+        Some(SortBoxKey::Cancel)
+    );
+    assert_eq!(sort_box_key(MenuRoute::Magic, list, true, false, 3), None);
+}

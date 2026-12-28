@@ -22,6 +22,7 @@ fn load_with_dagger_sub(root: &DatRoot, race: u8) -> Option<LoadedActor> {
         Some(main),
         Some(sub),
         Some(DAGGER_SUB_WORD),
+        None,
     )
     .ok()
 }

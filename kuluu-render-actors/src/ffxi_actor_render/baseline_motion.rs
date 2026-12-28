@@ -275,8 +275,11 @@ pub(super) fn request_baseline_motion(
     let Some(prepared) = actor.prepared_motion.as_mut() else {
         return;
     };
+    let hand_back = std::mem::take(&mut actor.event_hand_back)
+        && matches!(selection.tier, PoseTier::Locomotion);
     let state = &mut actor.baseline_motion;
-    if state.requested == Some(key) && state.waist_gated == gated {
+    // The event end picks the clip afresh, also when the name is the one the queue holds.
+    if !hand_back && state.requested == Some(key) && state.waist_gated == gated {
         // A draw that ends on slot 1 keeps its last frame for the stance to blend from.
         if matches!(selection.tier, PoseTier::Locomotion)
             && !actor.engage_overlay_progress.shared_with_turn()
@@ -305,6 +308,19 @@ pub(super) fn request_baseline_motion(
             .then_some(usize::from(selection.shared_draw_ended));
         (request.incoming_duration, request.start) =
             base_pick_blend(&prepared.queue, selection.id, window_ended_from);
+    }
+    // The event end blends over the outgoing clip even when that clip has played out
+    // (docs/charts/movement-actor-first-pose.md#event-end-hand-back).
+    if hand_back {
+        request.incoming_duration = BASE_PICK_BLEND;
+        request.start = if starts_in_phase(selection.id) {
+            MotionStart::Aligned
+        } else {
+            MotionStart::KeyClock(0.0)
+        };
+        for &node in &state.nodes {
+            prepared.queue.set_outgoing_duration(node, BASE_PICK_BLEND);
+        }
     }
     // The queue counts in the routine units that stage 0x28 authors.
     if let Some(blend) = actor
@@ -383,6 +399,7 @@ pub(super) fn request_baseline_motion(
     }
     // A selection no source resolves keeps the previous pose, and asks again next frame.
     if outcome.attempted_roles == 0 {
+        actor.event_hand_back = hand_back;
         return;
     }
     state.requested = Some(key);

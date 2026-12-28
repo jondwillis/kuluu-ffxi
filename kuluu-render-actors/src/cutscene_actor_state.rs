@@ -274,8 +274,8 @@ pub(crate) fn release_actor_model(
 /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 4). A cue's place in the
 /// event log does not separate the two cases, because `stp0`'s cue precedes the end there too.
 /// So CutsceneEnded removes only the event routines that have run their last stage, and keeps a
-/// held pose only while the event routine that played it runs. A zone change or a disconnect
-/// removes every event routine and pose.
+/// held pose only while the event routine that played it runs. It hands that pose back to the gait
+/// pick under a blend. A zone change or a disconnect removes every event routine and pose at once.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn release_cutscene_actors(
     events: Res<kuluu_render_core::snapshot::EventLog>,
@@ -374,7 +374,7 @@ pub fn release_cutscene_actors(
     // A cutscene cast's Motion stage owns the caster's pose (the gate guard's
     // Signet arm-raise, research/XiEvents/OpCodes/0x0073.md, unverified). When
     // the event ends with its routine finished, the held action goes and the
-    // pose pass falls back to idle on its next run. This runs even when no
+    // pose pass blends to the gait pick on its next run. This runs even when no
     // entity was touched (the cast does not move the guard), so it precedes the
     // touched-only position reset below.
     for (entity, mut scheds) in q_scheds.iter_mut() {
@@ -407,7 +407,11 @@ pub fn release_cutscene_actors(
         if let Ok(children) = q_children.get(entity) {
             for &child in children {
                 if let Ok(mut actor) = q_actors.get_mut(child) {
-                    actor.clear_cutscene_action();
+                    if reset {
+                        actor.clear_cutscene_action();
+                    } else {
+                        actor.hand_back_event_action();
+                    }
                 }
             }
         }

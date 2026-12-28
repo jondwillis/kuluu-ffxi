@@ -1,13 +1,14 @@
 //! Publishes the loaded zone collision to the session, whose event VM grounds the
 //! actors of a running event on it. The VM stays the one owner of those heights.
 
+use super::walker::obstacles::ObstacleSet;
 use super::AppPhase;
 use bevy::prelude::*;
 use kuluu_render::dat_mzb::{MzbCollisionGeometry, RemoteGroundWindow};
 use kuluu_render::snapshot::effective_zone_file_id;
 use kuluu_render::SceneState;
 use kuluu_session::event_ground::{EventGround, EventGroundSlot};
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 /// The running session's floor query slot. The session bridge inserts it with each
 /// session.
@@ -32,10 +33,15 @@ impl Plugin for EventGroundPlugin {
     }
 }
 
+/// The columns that dynamic solids cover, such as doors and lift platforms: the (min, max)
+/// of each in Bevy x and z. The floor query does not read them.
+type Footprints = Arc<RwLock<Vec<(Vec2, Vec2)>>>;
+
 /// A snapshot of one zone's collision, in event coordinates.
 struct ZoneCollisionGround {
     collision: MzbCollisionGeometry,
     window: RemoteGroundWindow,
+    footprints: Footprints,
 }
 
 impl EventGround for ZoneCollisionGround {
@@ -45,6 +51,20 @@ impl EventGround for ZoneCollisionGround {
             .ground_remote_down(Vec2::new(x, -z), -ref_y, self.window)
             .map(|height| -height)
     }
+
+    /// A model with no triangles, or a column under a dynamic solid, cannot say that
+    /// there is no floor.
+    fn floorless(&self, x: f32, z: f32, ref_y: f32) -> bool {
+        let xz = Vec2::new(x, -z);
+        self.collision.tri_count() > 0
+            && !self
+                .footprints
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .iter()
+                .any(|(min, max)| xz.cmpge(*min).all() && xz.cmple(*max).all())
+            && self.ground(x, z, ref_y).is_none()
+    }
 }
 
 /// Follows the collision resource and the zone. `published` is the zone and model file
@@ -53,12 +73,21 @@ fn publish_event_ground(
     handle: Option<Res<EventGroundHandle>>,
     collision: Res<MzbCollisionGeometry>,
     scene: Res<SceneState>,
+    obstacles: Option<Res<ObstacleSet>>,
+    footprints: Local<Footprints>,
     mut published: Local<Option<(u16, u32)>>,
 ) {
     let Some(handle) = handle else {
         *published = None;
         return;
     };
+    if let Some(obstacles) = obstacles.filter(|set| set.is_changed()) {
+        *footprints.write().unwrap_or_else(PoisonError::into_inner) = obstacles
+            .doors
+            .iter()
+            .map(|door| (door.min.xz(), door.max.xz()))
+            .collect();
+    }
     let current = scene
         .snapshot
         .zone_id
@@ -74,6 +103,7 @@ fn publish_event_ground(
             Arc::new(ZoneCollisionGround {
                 collision: collision.clone(),
                 window: RemoteGroundWindow::for_zone(Some(zone)),
+                footprints: footprints.clone(),
             }),
         ),
         None => handle.0.clear(),
@@ -91,6 +121,7 @@ fn withdraw_event_ground(mut commands: Commands, handle: Option<Res<EventGroundH
 
 #[cfg(test)]
 mod tests {
+    use super::super::walker::obstacles::DoorObstacle;
     use super::*;
     use kuluu_render::dat_mzb::MzbCollisionBlock;
 
@@ -162,6 +193,40 @@ mod tests {
             None,
             "a floor 2.5 yalms over the actor is out of reach"
         );
+    }
+
+    #[test]
+    fn a_column_is_floorless_only_where_the_collision_can_tell() {
+        let slot = EventGroundSlot::default();
+        let mut app = app(&slot);
+        enter(&mut app, JUGNER_FOREST);
+        load(&mut app, JUGNER_FOREST);
+        let floorless = |z| {
+            slot.for_zone(JUGNER_FOREST)
+                .is_some_and(|ground| ground.floorless(16.0, z, 0.0))
+        };
+        assert!(!floorless(-14.0), "over the floor");
+        assert!(floorless(14.0), "past the floor's edge");
+
+        // A lift over that column, which the zone model does not hold.
+        app.insert_resource(ObstacleSet {
+            doors: vec![DoorObstacle {
+                tris: Vec::new(),
+                min: Vec3::new(15.0, -4.0, -15.0),
+                max: Vec3::new(17.0, -3.0, -13.0),
+                section: None,
+            }],
+            ..Default::default()
+        });
+        app.update();
+        assert!(!floorless(14.0));
+
+        let mut bare = MzbCollisionBlock::default();
+        bare.source_file_id = zone_file(JUGNER_FOREST);
+        app.insert_resource(MzbCollisionGeometry::from_block(bare));
+        app.insert_resource(ObstacleSet::default());
+        app.update();
+        assert!(!floorless(14.0), "a model with no triangles");
     }
 
     #[test]

@@ -35,6 +35,7 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use ffxi_dat::mzb::TerrainType;
+use kuluu_render_actors::actor_draw_budget::BudgetCulled;
 use kuluu_render_actors::actor_visibility::ActorVisibility;
 use kuluu_render_actors::ffxi_actor_render::{
     CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
@@ -856,10 +857,12 @@ fn update_character_shadows(
         (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
         With<FfxiActorMeshChild>,
     >,
-    (parents, render_actors, taken): (
+    (parents, render_actors, taken, over_limit): (
         Query<&ChildOf>,
         Query<&FfxiRenderActor>,
         Query<(), With<ShadowTakenByEvent>>,
+        // Marked after this frame's view pass, which runs later: the shadow lags it by one frame.
+        Query<(), With<BudgetCulled>>,
     ),
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
     others: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
@@ -968,6 +971,10 @@ fn update_character_shadows(
             || caster.is_some_and(|caster| caster.casts_nothing);
         if !shown.get()
             || switched_off
+            // The reference asks for a body's shadow inside its draw call, which a body over the
+            // Character Models Displayed limit never reaches
+            // (docs/charts/config-hidden-body-shadow.md#shadow-of-a-body-over-the-model-limit).
+            || over_limit.contains(entity)
             || (nothing_under_normal && !high)
             || body.is_some_and(FfxiRenderActor::body_without_motion)
         {
@@ -1600,6 +1607,24 @@ mod tests {
             [Visibility::Hidden, Visibility::Inherited]
         );
         assert_eq!(flat_quad_grays(&world).len(), QUAD_VERTICES);
+    }
+
+    #[test]
+    fn a_body_over_the_model_limit_lays_no_shadow() {
+        for setting in [SHADOWS_NORMAL, SHADOWS_HIGH] {
+            let mut world = floor_world(setting);
+            let (hidden, _) = mob_ahead(&mut world, 5.0);
+            world.entity_mut(hidden).insert(BudgetCulled);
+            run_ground_shadows(&mut world);
+            assert_eq!(live_silhouettes(&world), HashSet::new(), "{setting}");
+            assert_eq!(blob_and_quad(&world), [Visibility::Hidden; 2], "{setting}");
+
+            world.entity_mut(hidden).remove::<BudgetCulled>();
+            run_ground_shadows(&mut world);
+            let cast = !live_silhouettes(&world).is_empty()
+                || blob_and_quad(&world).contains(&Visibility::Inherited);
+            assert!(cast, "{setting}");
+        }
     }
 
     const SELF_ID: u32 = 7;

@@ -871,10 +871,23 @@ impl ProviderMenuBridge<'_> {
                 page,
             } = level.kind
             {
-                let is_sort = super::catalogue_menu::is_sort_page(route, page);
-                let cancel = bindings.matches_logical(Action::NavCancel, key) && is_sort;
-                let opens = bindings.matches_logical(Action::SelectActiveWindow, key)
-                    && super::catalogue_menu::sort_available(route, page)
+                let rows = self
+                    .providers
+                    .as_deref()
+                    .and_then(|providers| providers.projection(route, page))
+                    .map_or(0, |projection| projection.rows.len());
+                let asked = super::catalogue_menu::sort_box_key(
+                    route,
+                    page,
+                    bindings.matches_logical(Action::NavCancel, key),
+                    bindings.matches_logical(Action::SelectActiveWindow, key),
+                    rows,
+                );
+                if asked == Some(super::catalogue_menu::SortBoxKey::Ignored) {
+                    return Some(None);
+                }
+                let cancel = asked == Some(super::catalogue_menu::SortBoxKey::Cancel);
+                let opens = asked == Some(super::catalogue_menu::SortBoxKey::Open)
                     && super::catalogue_menu::group_sort_published(
                         self.providers.as_deref(),
                         route,

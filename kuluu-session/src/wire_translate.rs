@@ -89,6 +89,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         weather: s.current_weather.map(wire::Weather::from_lsb),
         weather_transition_minutes: s.current_weather_transition_minutes,
+        weather_requests: s.weather_requests,
 
         equipped: resolve_equipment(s),
         equipped_refs: s.equipment.map(|reference| {

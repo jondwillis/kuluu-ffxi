@@ -2768,11 +2768,10 @@ pub fn dispatch_movement_system(
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
             // This usually runs after the zone-in snap, while the zone is still loading. The
             // rig then seats on the seed until the zone is in (`resolve_camera`).
-            // A zone-in seed under the floor counts too, so a repeated zone-in tests the pose of
-            // that seed again and not one that stands on the floor.
+            // A seed under the floor counts too: the reference seats on the sent height, and a
+            // repeated zone-in tests the pose of that seed again.
             let drop = floor_z - basis_pos.z;
-            if drop > SAME_PLACEMENT_YALMS || (drop < -SAME_PLACEMENT_YALMS && !chase.snap_in_zone)
-            {
+            if drop.abs() > SAME_PLACEMENT_YALMS {
                 chase.seat_rise = drop;
             }
             // Wire space has height in z; the contact kernel takes Bevy space.
@@ -3797,12 +3796,15 @@ mod tests {
         assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.z, 0.0);
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, -UNDER);
 
-        // A placement inside the zone seats on the floor, as before.
+        // A placement inside the zone seats on the sent height too.
+        app.world_mut().resource_mut::<ChaseCamera>().seat_rise = 0.0;
         app.world_mut()
             .resource_mut::<LocalPlayerPrediction>()
             .server_reposition = Some((Vec3::new(0.0, 0.0, UNDER), 0));
         app.update();
-        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+        let chase = app.world().resource::<ChaseCamera>();
+        assert!(chase.snap_in_zone);
+        assert_eq!(chase.seat_rise, -UNDER);
     }
 
     /// A floor farther below the seed than `GROUND_SEED_FAR_DOWN_REACH` (64.85) does not

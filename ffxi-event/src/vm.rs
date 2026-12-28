@@ -1260,6 +1260,8 @@ struct ActorMovement {
     floor_snap_hold: bool,
     /// The last walk step asks the next ground pass to leave the height alone.
     skip_ground: bool,
+    /// The latest 0x1F step is over no floor and is not committed.
+    floorless_step: Option<scene::FloorlessStep>,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;

@@ -1,4 +1,7 @@
 mod owned;
+mod pulse;
+
+pub use pulse::{NameplatePulse, PulseRegion};
 
 use std::sync::Arc;
 
@@ -12,7 +15,7 @@ use kuluu_snapshot::{EntityKind, SceneSnapshot};
 
 use crate::camera::{plate_anchor, CameraMode, OperatorCamera};
 use crate::nameplate_icons::REFERENCE_LETTER;
-use kuluu_render_actors::scene::{NameplateLocator, Target};
+use kuluu_render_actors::scene::NameplateLocator;
 use kuluu_render_core::components::{InGameEntity, Nameplate, WorldEntity};
 use kuluu_render_core::nameplate_locator::chair_name_anchor;
 use kuluu_render_core::snapshot::SceneState;
@@ -68,11 +71,9 @@ const NAME_SCREEN_SCALE: f32 = 0.002_343_75;
 pub const NAME_LINE_HEIGHT_UNITS: f32 = 8.0;
 const NAME_LINE_SCREEN_FRACTION: f32 = NAME_SCREEN_SCALE * NAME_LINE_HEIGHT_UNITS;
 
-// Alpha pulse of the selected target's name, one step per 30 FPS frame. The
-// reference target name does pulse
-// (docs/config-targeting-paired-observations-20261202.json). Unverified: the
-// period, curve, amplitude and quantisation here, and which roles pulse. Check:
-// a per-frame luminance series of a targeted name on the reference.
+// Alpha pulse of the selected name, one step per reference frame
+// (docs/charts/nameplate-target-pulse.md, a static read). Unverified on screen:
+// the depth of the pulse. Check: a per-frame luminance series on the reference.
 const TARGET_PULSE_DEGREES_PER_FRAME: u32 = 16;
 const FULL_TURN_DEGREES: u32 = 360;
 const TARGET_PULSE_AMPLITUDE: f32 = 32.0;
@@ -263,7 +264,7 @@ pub struct NameplateBillboard {
 
     pub last_alpha: f32,
 
-    /// `pulse_frame` at or after which an off-screen plate's raster key is
+    /// Clock frame (`check_frame`) at or after which an off-screen plate's raster key is
     /// next allowed to be rechecked; see `OFFSCREEN_RASTER_CHECK_INTERVAL_FRAMES`.
     pub next_key_check_frame: u32,
 }
@@ -393,6 +394,7 @@ pub fn spawn_nameplate_billboard(
 /// SystemParam ceiling (the plate-existence ensure pass took the mesh-asset slot).
 #[derive(SystemParam)]
 pub struct RasterInputs<'w> {
+    pulse: Option<Res<'w, NameplatePulse>>,
     pub font: Res<'w, BillboardFont>,
     pub owned_font: Option<Res<'w, OwnedNameplateFont>>,
     pub name_colors: Res<'w, kuluu_render_ui::nameplate_color::NameColorTable>,
@@ -552,6 +554,10 @@ impl Plugin for NameplateBillboardPlugin {
     fn build(&self, app: &mut App) {
         // Without the icons plugin the plates draw with no icons.
         app.init_resource::<crate::nameplate_icons::NameplateIcons>();
+        app.init_resource::<NameplatePulse>().add_systems(
+            Update,
+            pulse::step_nameplate_pulse.before(update_nameplate_billboards_system),
+        );
         app.add_systems(
             Update,
             update_nameplate_billboards_system
@@ -618,10 +624,8 @@ fn seated_status(snapshot: &SceneSnapshot) -> std::collections::HashMap<u32, u8>
 /// skipped, but only those — the raster-key pass still runs for a hidden
 /// plate, because rastering is a fact about the actor, not about where the
 /// camera points; a plate that zones in behind the camera is already correct
-/// the frame it first becomes visible. The target pulse is time-driven
-/// (steps at RETAIL_FPS via pulse_frame; the last_alpha guard bounds writes
-/// to 30/s) and runs every frame. Premultiplied fade: the whole texel (color
-/// and coverage) scales together, or the pulse would turn additive.
+/// the frame it first becomes visible. [`NameplatePulse`] names the plate that
+/// pulses; only its [`PulseRegion`] takes the factor, in the final pass.
 ///
 /// A plate outside the view frustum only rechecks its raster key once every
 /// OFFSCREEN_RASTER_CHECK_INTERVAL_FRAMES: the raster is the hot path in a
@@ -657,7 +661,6 @@ pub fn update_nameplate_billboards_system(
     settings: Res<kuluu_render_gfx::graphics::settings::GraphicsSettings>,
     camera_mode: Res<CameraMode>,
     time: Res<Time>,
-    target: Res<Target>,
     cam_q: Query<
         (
             &Transform,
@@ -710,7 +713,9 @@ pub fn update_nameplate_billboards_system(
     let cam_forward = Vec3::from(cam_t.forward());
     let half_fov_tan = (perspective.fov * 0.5).tan();
     let drawn_aspect = drawn_aspect(perspective, camera);
-    let pulse_frame = (time.elapsed_secs() * RETAIL_FPS) as u32;
+    // Paces the off-screen raster checks.
+    let check_frame = (time.elapsed_secs() * RETAIL_FPS) as u32;
+    let pulse = raster.pulse.as_deref().copied().unwrap_or_default();
 
     let mut pos_by_id: std::collections::HashMap<u32, Option<Vec3>> =
         std::collections::HashMap::with_capacity(world_q.iter().len());
@@ -932,18 +937,13 @@ pub fn update_nameplate_billboards_system(
                     true,
                 );
 
-                let want_alpha = if target.id == Some(np.entity_id) {
-                    target_alpha_pulse(pulse_frame)
+                let want_alpha = if pulse.actor == Some(np.entity_id) {
+                    target_alpha_pulse(pulse.frame)
                 } else {
                     1.0
                 };
                 if want_alpha != np.last_alpha {
-                    if let Some(mut mat_data) = materials.get_mut(&mat.0) {
-                        mat_data.base_color = Color::LinearRgba(LinearRgba::new(
-                            want_alpha, want_alpha, want_alpha, want_alpha,
-                        ));
-                        np.last_alpha = want_alpha;
-                    }
+                    np.last_alpha = want_alpha;
                 }
             }
         }
@@ -953,12 +953,12 @@ pub fn update_nameplate_billboards_system(
         }
 
         let due_for_check =
-            legible.is_none() || on_screen || np.next_key_check_frame <= pulse_frame;
+            legible.is_none() || on_screen || np.next_key_check_frame <= check_frame;
         if !due_for_check {
             continue;
         }
         if legible.is_some() && !on_screen {
-            np.next_key_check_frame = pulse_frame + OFFSCREEN_RASTER_CHECK_INTERVAL_FRAMES;
+            np.next_key_check_frame = check_frame + OFFSCREEN_RASTER_CHECK_INTERVAL_FRAMES;
         }
 
         let Some(rec) = table.get(np.entity_id) else {
@@ -1074,6 +1074,7 @@ pub fn update_nameplate_billboards_system(
         aspect.line_lift_px = new_img.line_lift_px;
         aspect.window_shaped = new_img.window_shaped;
         mat_data.base_color_texture = Some(images.add(new_img.image));
+        commands.entity(ui_entity).try_insert(new_img.name_region);
         if np.rastered.is_none() {
             vis.set_if_neq(Visibility::Hidden);
         }
@@ -1436,6 +1437,7 @@ struct PlateImage {
     line_px: f32,
     line_lift_px: f32,
     window_shaped: bool,
+    name_region: PulseRegion,
 }
 
 /// Linkshell pearls keep their tint; retail forces every other icon to the
@@ -1467,6 +1469,7 @@ fn rasterize_shape_group_plate(
     if !marks.is_empty() {
         pen += icons.get(b' ')?.width_units;
     }
+    let name_start = pen;
     let mut letters = Vec::with_capacity(text.len());
     for code in text.bytes() {
         let glyph = icons.get(code)?;
@@ -1531,6 +1534,17 @@ fn rasterize_shape_group_plate(
         // measured on the local name and on two reduced NPC names. Marks rise
         // above it.
         line_lift_px: -cell.height_units / 2.0 * t,
+        name_region: PulseRegion::of_texels(
+            Vec2::new(
+                origin_x + (name_start - 1.0) * t,
+                origin_y + cell.y_offset_units * t,
+            ),
+            Vec2::new(
+                width as f32,
+                origin_y + (cell.y_offset_units + cell.height_units) * t,
+            ),
+            UVec2::new(width, height),
+        ),
         ..finish_plate(
             pixels,
             width,
@@ -1714,16 +1728,28 @@ fn rasterize_plate(
         }
     }
 
-    finish_plate(
-        pixels,
-        width,
-        text_height,
-        hp_pct,
-        LEGIBLE_HP_STRIP,
-        text_origin_y as f32 + line_h as f32 * 0.5,
-        line_h as f32,
-        false,
-    )
+    PlateImage {
+        // The box starts after the icons' separating space and spans the line
+        // with its outline.
+        name_region: PulseRegion::of_texels(
+            Vec2::new(
+                text_origin_x.saturating_sub(left_overhang + pad) as f32,
+                text_origin_y.saturating_sub(pad) as f32,
+            ),
+            Vec2::new(width as f32, (text_origin_y + line_h + pad) as f32),
+            UVec2::new(width, height),
+        ),
+        ..finish_plate(
+            pixels,
+            width,
+            text_height,
+            hp_pct,
+            LEGIBLE_HP_STRIP,
+            text_origin_y as f32 + line_h as f32 * 0.5,
+            line_h as f32,
+            false,
+        )
+    }
 }
 
 /// Adds the HP bar to a drawn text box and builds the plate texture. `pixels`
@@ -1809,6 +1835,7 @@ fn finish_plate(
         line_px,
         line_lift_px: strip.rows() as f32 * 0.5,
         window_shaped,
+        name_region: PulseRegion::default(),
     }
 }
 
@@ -2262,6 +2289,7 @@ mod icon_raster_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_actors::scene::Target;
 
     #[test]
     fn a_name_behind_a_loaded_scene_maps_default_camera_is_withheld() {
