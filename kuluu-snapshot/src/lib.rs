@@ -3017,6 +3017,14 @@ impl SceneSnapshot {
             || matches!(self.self_server_status, 6 | 38..=43 | 50..=53)
     }
 
+    /// Whether the own character wears a costume model (s2c 0x037 Costume). The reference's
+    /// `/heal` and `/sit` refuse then, with or without a status effect.
+    pub fn self_wears_costume(&self) -> bool {
+        self.self_char_id
+            .and_then(|id| self.entities.iter().find(|entity| entity.id == id))
+            .is_some_and(|own| own.costume.is_some())
+    }
+
     /// Whether the self player is inside their Mog House. The s2c 0x00A myroom
     /// cluster decides it alone; the party `in_mog_house` flag describes other
     /// members' display state, not ours. Mirrors
