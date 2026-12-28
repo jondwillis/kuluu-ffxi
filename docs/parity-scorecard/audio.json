@@ -835,6 +835,15 @@
    "bead": "kuluu-next-f6s0.66.27",
    "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone sound gain that follows the time-of-day volume track, zone 102 at Vana 00:00 and 12:00",
+   "status": "matched",
+   "reason": "Live pair at !pos -681 -22.59 2, silent reference audio. About 00:27: owl (se 2124, td02) base 127 and bird (se 2140, ta01) silent in both. About 11:52 to 12:21: bird base 127 and owl silent in both. Base gain only; distance placement was not compared.",
+   "bead": "kuluu-next-229m9",
+   "evidence": "artifacts/survey-b64a-w116/zone102_ref_volume.jsonl; artifacts/survey-b64a-w116/zone102_kuluu_volume.log",
+   "identity": "b64a-w116-29fae3e3a"
   }
  ]
 }

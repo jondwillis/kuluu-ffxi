@@ -11870,12 +11870,11 @@
   {
    "family": "world-render",
    "scenario": "Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "0x4000 alone has its own matched row. For batched 0x4001, Kuluu puts the sheet on the screen plane at two pitches, but no live reference draw of hi has been observed.",
+   "status": "matched",
+   "reason": "Live pair, eva1 on NPC 17396183. Batched 0x4001 hi: X and Y lie on the screen plane (view Z 0) and Z on view -Z in both clients at pitch 20.5 and 60 degrees. 0x4000 in10: Y is world vertical and Z is (0,0,0.4) in both; at pitch 56.7 Y is (0,-0.659,-1.003) in both. Generator hi2 was not observed.",
    "bead": "kuluu-next-fk50.151",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json; artifacts/survey-b64a-w116/in10d_pair.png",
+   "identity": "b64a-w116-29fae3e3a"
   },
   {
    "family": "world-render",
@@ -12061,10 +12060,10 @@
    "family": "world-render",
    "scenario": "Particle sheet orientation: setup word 0x4000 alone (Western Altepa in10) at two camera pitches",
    "status": "matched",
-   "reason": "Kuluu view axes at pitch 0.312 are Y (0,-1.142,0.369) and Z (0,0,0.4), equal to the recorded reference matrix. Level view agrees with the same rule.",
+   "reason": "Live pair at matched pitch 56.7 degrees: view Y (0,-0.659,-1.003) and Z (0,0,0.4) in both clients. The first pitch, 20.5 degrees, gives (0,-1.12,-0.42) in both.",
    "bead": "kuluu-next-fk50.151",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json; artifacts/survey-b64a-w116/in10d_pair.png",
+   "identity": "b64a-w116-29fae3e3a"
   },
   {
    "family": "world-render",
@@ -13203,6 +13202,15 @@
    "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/body4104_ref.png body4104_kuluu.png",
    "identity": "b64a-w113-29fae3e3a",
    "bead": "kuluu-next-dwfc.5.2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placements drawn on an upper and a lower floor (zone 230 !pos -133.33 -8.8 and -2 23.42, visibility list selection)",
+   "status": "matched",
+   "reason": "Placement draws matched by world translation. Every reference placement draw (181 upper, 103 lower) is in the Kuluu drawn set. The reference drew 84 of 105 upper-only placements from the upper floor and none of them from the lower floor. Frames match.",
+   "bead": "kuluu-next-fk50.157",
+   "evidence": "artifacts/survey-b64a-w116/draw_u230.log.gz; artifacts/survey-b64a-w116/lod_u230.json; artifacts/survey-b64a-w116/draw_l230.log.gz; artifacts/survey-b64a-w116/lod_l230.json; artifacts/survey-b64a-w116/v230c_pair.png; artifacts/survey-b64a-w116/v230d_pair.png",
+   "identity": "b64a-w116-29fae3e3a"
   }
  ]
 }
