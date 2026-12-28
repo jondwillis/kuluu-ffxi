@@ -88,8 +88,8 @@ pub struct TradeState {
     /// First list row drawn; it scrolls one row with the cursor and a page on Left/Right.
     pub list: crate::hud::list_view::ListViewport,
 
-    /// List row the cursor held when the list last closed; reopening an empty
-    /// slot starts there. Cleared with the rest of the pane state.
+    /// List row the cursor held when the list last closed; the next open
+    /// starts there. Cleared with the rest of the pane state.
     pub remembered_row: Option<usize>,
 
     /// The list window at that close; reopening restores it.
@@ -330,22 +330,17 @@ pub fn is_placed(state: &TradeState, inv_slot: u8) -> bool {
     state.slots.iter().flatten().any(|s| s.inv_slot == inv_slot)
 }
 
-/// Enter on a slot opens the list: on the slot's item when filled, otherwise
-/// on the row the list last closed on, or the first row of a new pane
-/// (docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json).
+/// Enter on a slot, empty or filled, opens the list on the row it last closed
+/// on, or on the first row of a new pane
+/// (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
 pub fn open_picker(state: &mut TradeState, rows: &[TradeItemRow]) {
-    let TradeFocus::Slot(slot) = state.focus else {
+    let TradeFocus::Slot(_) = state.focus else {
         return;
     };
-    let placed = state.slots[slot]
-        .and_then(|placed| rows.iter().position(|r| r.inv_slot == placed.inv_slot));
     let remembered = state.remembered_row.filter(|&row| row < rows.len());
-    let cursor = placed.or(remembered).unwrap_or(0);
+    let cursor = remembered.unwrap_or(0);
     state.picker = Some(cursor);
-    state.list = match (placed, remembered) {
-        (None, Some(_)) => state.remembered_list.unwrap_or_default(),
-        _ => Default::default(),
-    };
+    state.list = remembered.and(state.remembered_list).unwrap_or_default();
     state.list.follow(cursor, rows.len());
 }
 
@@ -2111,9 +2106,9 @@ mod tests {
     }
 
     /// Observed: Enter opens the list, a dim row is inert, a bright row
-    /// lands in the slot, Enter on the filled slot reopens on it, Escape keeps it.
+    /// lands in the slot, Escape keeps it.
     #[test]
-    fn item_list_places_and_reopens_on_the_placed_item() {
+    fn item_list_places_and_keeps_the_slot_on_escape() {
         let rows = rows();
         let mut s = TradeState::open(1);
         open_picker(&mut s, &rows);
@@ -2135,8 +2130,7 @@ mod tests {
         assert!(is_placed(&s, 5));
 
         open_picker(&mut s, &rows);
-        assert_eq!(s.picker, Some(1), "reopens on the placed item");
-        s.picker = None;
+        close_picker(&mut s);
         assert!(s.slots[0].is_some());
     }
 
@@ -2280,7 +2274,7 @@ mod tests {
     }
 
     #[test]
-    fn an_empty_slot_reopens_the_list_on_the_row_it_last_held() {
+    fn every_slot_reopens_the_list_on_the_row_it_last_held() {
         let rows: Vec<TradeItemRow> = (0..25)
             .map(|i| TradeItemRow {
                 inv_slot: i,
@@ -2304,6 +2298,15 @@ mod tests {
         close_picker(&mut s);
         open_picker(&mut s, &rows);
         assert_eq!((s.picker, s.list.start), (row, window), "after Escape");
+        close_picker(&mut s);
+        s.focus = TradeFocus::Slot(0);
+        assert_ne!(s.slots[0].map(|i| usize::from(i.inv_slot)), row);
+        open_picker(&mut s, &rows);
+        assert_eq!(
+            (s.picker, s.list.start),
+            (row, window),
+            "a filled slot keeps the list row, not its item's"
+        );
         assert_eq!(TradeState::open(1).remembered_row, None);
     }
 
