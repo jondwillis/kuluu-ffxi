@@ -18,7 +18,7 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use super::chrome::{self, apply_panel_chrome};
 use super::list_view;
 use super::menu::{self, DynamicMenu, DynamicMenuAction, DynamicMenuRow};
-use super::menu_list::{self, CursorRow, LeadingArt, MenuList, MenuListRow, MenuListSet};
+use super::menu_list::{self, CursorRow, LeadingArt, MenuList, MenuListRow, MenuListSet, RowText};
 use super::style::{self, space};
 
 /// Rows the reference window shows at once.
@@ -243,9 +243,9 @@ fn spawn_window(mut commands: Commands) {
             node.min_width = space::NARROW_LIST_WIDTH.val();
             // The reference marks the cursor emote with pink text and no bar.
             let mark = CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT);
-            root.spawn((EmoteRows, mark, list, node, fill, border))
+            root.spawn((EmoteRows, mark, RowText::List, list, node, fill, border))
                 .with_children(|pane| {
-                    menu_list::spawn_slots(pane, VISIBLE_ROWS, |_, _| {});
+                    menu_list::spawn_slots_in(pane, RowText::List, VISIBLE_ROWS, |_, _| {});
                     // Out of the column flow: the rail runs down the right
                     // edge beside the rows.
                     pane.spawn(Node {
