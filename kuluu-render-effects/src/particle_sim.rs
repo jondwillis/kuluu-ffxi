@@ -4398,7 +4398,7 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
         }
         return;
     }
-    let mut births = std::collections::HashMap::<Entity, Vec<Vec3>>::new();
+    let mut births = std::collections::HashMap::<Entity, Vec<AnchorState>>::new();
     let mut pending = Vec::new();
     for index in 0..sim.generators.len() {
         refresh_child(sim, index, frames);
@@ -4418,7 +4418,7 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
                             .len()
                             .saturating_sub((g.elements_emitted - before) as usize),
                     )
-                    .map(|p| p.pos)
+                    .map(|p| AnchorState::at_birth(g, p))
                     .collect(),
             );
         }
@@ -5895,12 +5895,6 @@ fn point_spawn_offset(g: &mut LiveGenerator) -> Vec3 {
 }
 
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
-    emit_unsettled(g, life_frames);
-    ground_snap::settle_newborn(g);
-}
-
-/// [`emit`] without the 0x42 trace, for a caller that still moves the element.
-fn emit_unsettled(g: &mut LiveGenerator, life_frames: f32) {
     // A batched sheet element skips the 0x06 spread but keeps the 0x07 one (FFXiMain.dll
     // 30261102_0 ElemGenerate VA 0x10051EA4 and 0x10051F53); its sub-particles carry the rest.
     let batched = is_batched_sheet(&g.def);
@@ -6172,6 +6166,7 @@ fn emit_unsettled(g: &mut LiveGenerator, life_frames: f32) {
         relight(&mut particle, g.environment_light);
     }
     g.particles.push(particle);
+    ground_snap::settle_newborn(g);
 }
 
 // CYyGenerator.cpp CYyGenerator::ElemDie case 5 — a relife generator resets an expiring element's
