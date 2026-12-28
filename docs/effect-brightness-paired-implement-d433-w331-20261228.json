@@ -1,0 +1,80 @@
+{
+ "record": "Effect brightness paired measurements: Red Lotus Blade smoke, pyric_blast cloud, final_exam flash",
+ "actor": "implement-d433-w331",
+ "date": "2026-12-28",
+ "identity": "implement-d433-w331-a428e09cc",
+ "setup": "Private local slot 0 (--why inject), zone 270, Shadecheck (reference) and Shadenative (Kuluu) at -180,30,-314/-316, !synmob hold, mob engaged by !exec engage/addEnmity. Lines sent by the reference; the other client gets !where. Reference: xi-ref-fog (draw log), baseline --timing. Kuluu: kuluu-stage49, baseline --timing. Quiet hold.",
+ "pacing": "Kuluu perf summaries: median 28.2 fps, max 29.0 (n=233; the low samples are loading). Window capture: reference 29 fps; Kuluu 10 to 13 fps in the Red Lotus burst b3007, 27.6 to 28.2 fps in b1796c, b1796d, bfe and bfek.",
+ "kuluu-next-w7r7.171": {
+  "verdict": "row stays different (needs-fix); cause identified",
+  "core_after_smoke": "Yes. In all three draw captures at the damage line (offsets -0.27, 0.00, +0.22 s) the reference draws 0211 (texture 00817228, additive 5/2, tf 80323233, g010) 8, 10 and 11 times after its last 0215 draw, over the same screen area. No 0214 element is alive at that time (g006 ends before the damage line). 13, 10 and 11 alpha-blended grey draws of texture 00811288 (generator not identified) also follow.",
+  "reference_smoke": "0215 = texture 008171a8 64x64; blend SRCALPHA/INVSRCALPHA, z write off; stage0 MODULATE2X(current,texture), stage1 MODULATE2X / alpha MODULATE4X(current,tfactor); vertex diffuse 128. TEXTUREFACTOR equals the element colour: g011 alpha 0x41 to 0x80 (0.25 to 0.50), never 0xFF; g003 alpha 0x04 to 0x4a. Unrotated quad side at 1280x720: g011 123 to 308 px, g003 87 to 205 px.",
+  "kuluu_smoke": "g011 blend, factor alpha up to 1.000 (15 elements at 1.000 in r3, 0.34 to 1.000 in r4); g003 0.061 at the damage line (max over casts 1.000). Quad side g011 127 to 301 px, g003 129 to 177 px: sizes agree. Max element alpha over 4 casts: g003 and g011 0.50 reference, 1.00 Kuluu.",
+  "code": "kuluu-render-effects/src/particle_sim.rs tfactor_alpha (line 727): a D3m element at blend byte 0x44 with alpha >= 0x7F gets TEXTUREFACTOR alpha 1.0. The reference quad draws here show 0x80 unpromoted, so Kuluu smoke is twice as opaque (about 4 x texture alpha against 2 x).",
+  "evidence": [
+   "artifacts/implement-d433-w331/q1_numbers.txt",
+   "artifacts/implement-d433-w331/r3/dl00_4.17.txt.gz",
+   "artifacts/implement-d433-w331/r4/dl00_3.69.txt.gz",
+   "artifacts/implement-d433-w331/r5/dl00_3.88.txt.gz",
+   "artifacts/implement-d433-w331/r4/kuluu.jsonl.gz",
+   "artifacts/implement-d433-w331/r4/ref.jsonl.gz",
+   "artifacts/implement-d433-w331/b3007/burst.json",
+   "artifacts/implement-d433-w331/b3007_sheet.png",
+   "artifacts/implement-d433-w331/scripts/q1b.py"
+  ]
+ },
+ "kuluu-next-w7r7.173": {
+  "verdict": "The 4 to 7 times brightness is not reproduced as a mean. Row stays different: cover and pink-core pixel count still differ in these captures.",
+  "method": "As docs/combined-build-checks-implement-d433-w283-20261227.json: added pixels over the pre-cast median, here B added > 15 and B-G added > 8 (purple cloud), crop 1280x592 below the title bar. top8 = the 8 frames with most cover. core = pixels with R and B > 200 inside the added mask (maximum over frames).",
+  "own_target": {
+   "note": "each client views the cast aimed at its own character (reference b1796c, Kuluu b1796d)",
+   "reference": "peak cover 0.978, top8 cover 0.880, added RGB in cloud top8 47.8,13.0,90.2, all cloud frames 31.3,9.4,61.1, core 79290 px",
+   "kuluu": "peak cover 0.516, top8 cover 0.466, added RGB in cloud top8 75.8,20.5,119.1, all cloud frames 38.2,8.3,66.8, core 122732 px"
+  },
+  "other_target": {
+   "note": "reference b1796d, Kuluu b1796c",
+   "reference": "peak cover 0.981, top8 0.642, top8 added 34.2,4.4,75.0, all 34.6,8.5,67.0, core 17221 px",
+   "kuluu": "peak cover 0.415, top8 0.341, top8 added 56.1,3.7,96.9, all 31.9,6.5,59.6, core 61231 px"
+  },
+  "census": "Live counts, element alpha, element colour and world quad sizes agree for bya0, fr20, fr21, km00, sh01 to sh06 (median sizes within about 15 percent). The reference census scale field excludes the 7x model fit; compare world_axes. No first differing element value found.",
+  "evidence": [
+   "artifacts/implement-d433-w331/cloud_c.txt",
+   "artifacts/implement-d433-w331/cloud_d.txt",
+   "artifacts/implement-d433-w331/b1796c/burst.json",
+   "artifacts/implement-d433-w331/b1796d/burst.json",
+   "artifacts/implement-d433-w331/b1796c_sheet.png",
+   "artifacts/implement-d433-w331/b1796d_sheet.png",
+   "artifacts/implement-d433-w331/s1796b/ref.jsonl.gz",
+   "artifacts/implement-d433-w331/s1796b/kuluu.jsonl.gz",
+   "artifacts/implement-d433-w331/scripts/cloud.py"
+  ]
+ },
+ "kuluu-next-w7r7.177": {
+  "verdict": "row stays different (needs-fix). Kuluu flash still brighter in symmetric views; the cause is not isolated.",
+  "luma": "Upper-half mean luma, own target: reference peak 0.602, top6 0.530, pixels >0.9 max 0.198; Kuluu 0.720, 0.655, 0.345. Other target: reference 0.541, 0.508, 0.207; Kuluu 0.594, 0.567, 0.348.",
+  "size_orientation": "World quad axes of itp1, snc1, htz1, ppz1, ppz2, pp02, tgr2, ghr1, ghr2, ghr3, ghr9, aur1, mhj1, mhj2 agree within about 10 percent; camera-facing axes are the same. No size or orientation difference.",
+  "first_differing_values": [
+   "htz1, ppz1, ppz2 world y: reference 30.0 (target feet), Kuluu 28.8 (1.2 yalms higher). itp1, snc1, pp02, ghr9, aur1 agree at 21.3/21.8. Effect on brightness not tested.",
+   "t1f1..t1w1 and tm01 (quads): TEXTUREFACTOR alpha 0x7b to 0x7f in the reference, factor alpha 1.00 in Kuluu. Same cause as w7r7.171; these are small elements and do not explain the column."
+  ],
+  "not_a_difference": "mhj1, mhj3 to mhj6 factor alpha 1.00 in Kuluu: the reference draws these meshes (008169f8, 00816a78, alpha arg diffuse x texture) with TEXTUREFACTOR alpha 0xFF in some frames, so promotion is correct on that draw path.",
+  "texel": "Texture handles and sizes are in the draw log; it has no UV values, so the sampled UV range was not read in either client.",
+  "next_check": "Fix the htz1/ppz attach height and the quad promotion, then repeat bfe/bfek. If the luma still differs, add UV output to scripts/reference-patches/fog-light-drawlog.patch, or hide one Kuluu generator at a time (ppz1, ppz2, itp1, aur1) and compare the luma.",
+  "evidence": [
+   "artifacts/implement-d433-w331/luma_bfe.txt",
+   "artifacts/implement-d433-w331/luma_bfek.txt",
+   "artifacts/implement-d433-w331/bfe/burst.json",
+   "artifacts/implement-d433-w331/bfek/burst.json",
+   "artifacts/implement-d433-w331/bfe_sheet.png",
+   "artifacts/implement-d433-w331/bfek_sheet.png",
+   "artifacts/implement-d433-w331/f1_census.txt",
+   "artifacts/implement-d433-w331/f1_axes.txt",
+   "artifacts/implement-d433-w331/f2_tf.txt",
+   "artifacts/implement-d433-w331/f1/dl00_6.79.txt.gz",
+   "artifacts/implement-d433-w331/f2/dl01_6.53.txt.gz",
+   "artifacts/implement-d433-w331/f1/kuluu.jsonl.gz",
+   "artifacts/implement-d433-w331/f1/ref.jsonl.gz"
+  ]
+ },
+ "shared_cause": "w7r7.171 and the t1*/tm01 alpha of w7r7.177 share the 0x44 TEXTUREFACTOR promotion on quad draws. w7r7.173 does not: its alphas agree."
+}
