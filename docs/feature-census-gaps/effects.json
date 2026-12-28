@@ -179,6 +179,36 @@
    "owner_bead": "kuluu-next-oloio",
    "confidence": "exists",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Particle death burst (section 4 op 0x01): burst copies the rotation, colour and scale of the dying particle (ROM/104/4.DAT ef_1/1081/g006)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.25",
+   "basis": "Static rule; the example effect was never triggered in a paired trial.",
+   "reachability": "Find what plays ROM/104/4.DAT ef_1/1081; element census of both clients at the death frame.",
+   "confidence": "likely"
+  },
+  {
+   "family": "effects",
+   "scenario": "Child particles after the parent particle dies: count per frame until they end (Curaga jus1 and jus2)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.27",
+   "basis": "Stage 15 samples at 0.1 s show Kuluu about 0.1 s later in the tail; the step is too coarse for the 2-frame limit.",
+   "reachability": "Curaga in both clients; element census each frame, or a routine trace, through the last parent's death.",
+   "confidence": "likely"
+  },
+  {
+   "family": "effects",
+   "scenario": "Melee hit spark on a monster struck by the player from its front, side and back: side of the body the spark stands on",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.7.2",
+   "basis": "Static rule for skeleton references 49 to 51; the player-as-victim cases matched, a monster as the victim was not tried.",
+   "reachability": "Held monster under a zone lease; hit it from the front, the side and the back; burst at the hit in both clients.",
+   "confidence": "likely"
   }
  ]
 }

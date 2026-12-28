@@ -4274,6 +4274,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::RoomLogin => (),
+        AgentEvent::MogHouseMusic => (),
         AgentEvent::PositionChanged { .. } => (),
         AgentEvent::SelfDrawnPositionChanged { .. } => (),
         AgentEvent::CharStatsUpdated { .. } => (),

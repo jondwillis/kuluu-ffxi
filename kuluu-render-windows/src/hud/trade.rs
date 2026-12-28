@@ -88,11 +88,11 @@ pub struct TradeState {
     /// First list row drawn; it scrolls one row with the cursor and a page on Left/Right.
     pub list: crate::hud::list_view::ListViewport,
 
-    /// List row the cursor last held when a count was cancelled; reopening an
-    /// empty slot starts there. Cleared with the rest of the pane state.
+    /// List row the cursor held when the list last closed; the next open
+    /// starts there. Cleared with the rest of the pane state.
     pub remembered_row: Option<usize>,
 
-    /// The list window at that cancel; reopening restores it.
+    /// The list window at that close; reopening restores it.
     pub remembered_list: Option<crate::hud::list_view::ListViewport>,
 
     /// A player trade: names, the partner section, and
@@ -330,21 +330,17 @@ pub fn is_placed(state: &TradeState, inv_slot: u8) -> bool {
     state.slots.iter().flatten().any(|s| s.inv_slot == inv_slot)
 }
 
-/// Enter on a slot opens the list: on the slot's item when
-/// filled, otherwise on the first row.
+/// Enter on a slot, empty or filled, opens the list on the row it last closed
+/// on, or on the first row of a new pane
+/// (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
 pub fn open_picker(state: &mut TradeState, rows: &[TradeItemRow]) {
-    let TradeFocus::Slot(slot) = state.focus else {
+    let TradeFocus::Slot(_) = state.focus else {
         return;
     };
-    let placed = state.slots[slot]
-        .and_then(|placed| rows.iter().position(|r| r.inv_slot == placed.inv_slot));
     let remembered = state.remembered_row.filter(|&row| row < rows.len());
-    let cursor = placed.or(remembered).unwrap_or(0);
+    let cursor = remembered.unwrap_or(0);
     state.picker = Some(cursor);
-    state.list = match (placed, remembered) {
-        (None, Some(_)) => state.remembered_list.unwrap_or_default(),
-        _ => Default::default(),
-    };
+    state.list = remembered.and(state.remembered_list).unwrap_or_default();
     state.list.follow(cursor, rows.len());
 }
 
@@ -403,7 +399,13 @@ pub fn picker_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
         count: 1,
         inv_slot: row.inv_slot,
     });
-    state.picker = None;
+    close_picker(state);
+}
+
+/// Closes the item list and keeps its row and window for the next open.
+pub fn close_picker(state: &mut TradeState) {
+    state.remembered_row = state.picker.take();
+    state.remembered_list = Some(state.list);
 }
 
 /// Help line while a stack's count is being set (observed 2026-11-15).
@@ -425,15 +427,14 @@ pub fn quantity_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
         count: u16::try_from(count.value).unwrap_or(u16::MAX),
         inv_slot: row.inv_slot,
     });
-    state.picker = None;
+    close_picker(state);
 }
 
 /// Escape from the count control: the list closes with nothing placed and the
-/// cursor returns to the offer slot. The row is kept for the next open.
+/// cursor returns to the offer slot.
 pub fn quantity_cancel(state: &mut TradeState) {
     state.quantity = None;
-    state.remembered_row = state.picker.take();
-    state.remembered_list = Some(state.list);
+    close_picker(state);
 }
 
 /// Escape never closes the reference pane; it only parks the cursor on Cancel.
@@ -2105,9 +2106,9 @@ mod tests {
     }
 
     /// Observed: Enter opens the list, a dim row is inert, a bright row
-    /// lands in the slot, Enter on the filled slot reopens on it, Escape keeps it.
+    /// lands in the slot, Escape keeps it.
     #[test]
-    fn item_list_places_and_reopens_on_the_placed_item() {
+    fn item_list_places_and_keeps_the_slot_on_escape() {
         let rows = rows();
         let mut s = TradeState::open(1);
         open_picker(&mut s, &rows);
@@ -2129,8 +2130,7 @@ mod tests {
         assert!(is_placed(&s, 5));
 
         open_picker(&mut s, &rows);
-        assert_eq!(s.picker, Some(1), "reopens on the placed item");
-        s.picker = None;
+        close_picker(&mut s);
         assert!(s.slots[0].is_some());
     }
 
@@ -2271,6 +2271,43 @@ mod tests {
         assert_eq!(count.value, 6);
         count.right();
         assert_eq!(count.value, 1, "Right returns to 1");
+    }
+
+    #[test]
+    fn every_slot_reopens_the_list_on_the_row_it_last_held() {
+        let rows: Vec<TradeItemRow> = (0..25)
+            .map(|i| TradeItemRow {
+                inv_slot: i,
+                item_no: 100,
+                quantity: 1,
+                selectable: true,
+            })
+            .collect();
+        let mut s = TradeState::open(1);
+        open_picker(&mut s, &rows);
+        picker_page(&mut s, &rows, true);
+        picker_down(&mut s, &rows);
+        let (row, window) = (s.picker, s.list.start);
+        picker_confirm(&mut s, &rows);
+        assert!(s.picker.is_none() && s.slots[0].is_some());
+        s.focus = TradeFocus::Slot(1);
+        open_picker(&mut s, &rows);
+        assert_eq!((s.picker, s.list.start), (row, window), "after a placement");
+        picker_down(&mut s, &rows);
+        let (row, window) = (s.picker, s.list.start);
+        close_picker(&mut s);
+        open_picker(&mut s, &rows);
+        assert_eq!((s.picker, s.list.start), (row, window), "after Escape");
+        close_picker(&mut s);
+        s.focus = TradeFocus::Slot(0);
+        assert_ne!(s.slots[0].map(|i| usize::from(i.inv_slot)), row);
+        open_picker(&mut s, &rows);
+        assert_eq!(
+            (s.picker, s.list.start),
+            (row, window),
+            "a filled slot keeps the list row, not its item's"
+        );
+        assert_eq!(TradeState::open(1).remembered_row, None);
     }
 
     #[test]

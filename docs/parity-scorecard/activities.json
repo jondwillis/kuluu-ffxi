@@ -902,34 +902,6 @@
   },
   {
    "family": "activities",
-   "scenario": "Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6",
-   "status": "unverified",
-   "reason_class": "needs-fix",
-   "reason": "Operand slots are a static reading and the cue carries them; no paired frame of the runners yet.",
-   "bead": "kuluu-next-f6s0.27.5.4",
-   "evidence": "Static read of 30261102_0 0x100b8d31 and 0x1009ac20; commits 19659ff50 and implement-084c-w806; no client run",
-   "identity": "november"
-  },
-  {
-   "family": "activities",
-   "scenario": "Elite Adventurer Training Program registration desk (events 694 and 695, synthetic provider): intro lines, the points query with its three rows, and the participate refusal",
-   "status": "matched",
-   "reason": "Same speakers and lines for event 694 (11 lines) and 695. synP0 3 shows \"Ask about which? (0 pt.)\" and synP0 1603 \"(100 pt.)\", same rows and default row 0. Participate prints the shaded moogle rod refusal. Actor 17740021 was placed, made targetable, shown and given model 82 by GM; with its own model 52 neither client drew it.",
-   "bead": "kuluu-next-f6s0.27.54",
-   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/root_menu_{ref,kuluu}.jpg",
-   "identity": "084c-w809-fec83f0f7"
-  },
-  {
-   "family": "activities",
-   "scenario": "Elite Adventurer Training Program prize list (15248, synthetic provider): prize rows, Back and the item help windows",
-   "status": "matched",
-   "reason": "\"Purchase which? (100 pt.)\": the sampled rows 0-2, 3-5, 8-10 and Back match in text, order and item colour; 11 prizes and Back. Help windows match for rows 0, 5 and 10. The long-row overrun has its own row.",
-   "bead": "kuluu-next-f6s0.27.54",
-   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/p1..p4_{ref,kuluu}.jpg",
-   "identity": "084c-w809-fec83f0f7"
-  },
-  {
-   "family": "activities",
    "scenario": "Chocobo race desk event 427: card lines, item list and help, free run preparations, paddock list, jockey orders, equipment, skip prompt, result line and 0x05B options (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.5",
@@ -982,6 +954,33 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow and grove first menu: Escape (furrow menu stays open, grove menu closes)",
+   "status": "matched",
+   "reason": "Synthetic overlay. Both clients keep the furrow query and close the grove query on Escape.",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove and vein result events 1033 and 1057: no text or event camera, HUD and control return (synthetic provider)",
+   "status": "matched",
+   "reason": "Synthetic overlay. Static end state only; motion not scored (Kuluu about 5 fps).",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove and vein node scenery after a harvest, from the harvest position (synthetic provider)",
+   "status": "matched",
+   "reason": "Neither client shows a change in one camera pose per node. Other angles and a zone reload not checked.",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
   },
   {
    "family": "activities",
@@ -1073,33 +1072,6 @@
   },
   {
    "family": "activities",
-   "scenario": "Mog Garden furrow and grove first menu: Escape (furrow menu stays open, grove menu closes)",
-   "status": "matched",
-   "reason": "Synthetic overlay. Both clients keep the furrow query and close the grove query on Escape.",
-   "bead": "kuluu-next-f6s0.24.15.2",
-   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
-   "identity": "d433-w246-1507a25b5"
-  },
-  {
-   "family": "activities",
-   "scenario": "Mog Garden grove and vein result events 1033 and 1057: no text or event camera, HUD and control return (synthetic provider)",
-   "status": "matched",
-   "reason": "Synthetic overlay. Static end state only; motion not scored (Kuluu about 5 fps).",
-   "bead": "kuluu-next-f6s0.24.15.2",
-   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
-   "identity": "d433-w246-1507a25b5"
-  },
-  {
-   "family": "activities",
-   "scenario": "Mog Garden grove and vein node scenery after a harvest, from the harvest position (synthetic provider)",
-   "status": "matched",
-   "reason": "Neither client shows a change in one camera pose per node. Other angles and a zone reload not checked.",
-   "bead": "kuluu-next-f6s0.24.15.2",
-   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
-   "identity": "d433-w246-1507a25b5"
-  },
-  {
-   "family": "activities",
    "scenario": "Chocobo race desk official race: preparations, paddock, race commentary lines and victory line (event 427, synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.5",
@@ -1164,24 +1136,35 @@
   },
   {
    "family": "activities",
+   "scenario": "Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Operand slots are a static reading and the cue carries them; no paired frame of the runners yet.",
+   "bead": "kuluu-next-f6s0.27.5.4",
+   "evidence": "Static read of 30261102_0 0x100b8d31 and 0x1009ac20; commits 19659ff50 and implement-084c-w806; no client run",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
    "scenario": "Harvest Festival town NPC standard look 47: drawn body after the swap",
    "needs": [
     "kuluu-next-f6s0.27.108"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the equipped body; Kuluu draws DAT 1347.",
+   "status": "matched",
+   "reason": "Synthetic provider. Both clients draw DAT 1347's body after the update, on Apairemant and on Machielle; the earlier 'reference keeps the old body' was not reproduced.",
    "bead": "kuluu-next-f6s0.27.108",
-   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
-   "identity": "survey-b64a-w89-dcaa04d5f"
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049"
   },
   {
    "family": "activities",
    "scenario": "Harvest Festival town NPC standard looks 49 and 50: drawn body and nameplate after the swap",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.105",
-   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
-   "identity": "survey-b64a-w89-dcaa04d5f"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.107",
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic provider. 50 agrees (nothing seen in both). For 49 the reference draws no body and no nameplate on Phamelise and on Pourette; Kuluu a6301f049 keeps the old body and nameplate. Fix 9bc6480d5 is uncompiled and not in the build."
   },
   {
    "family": "activities",
@@ -1190,6 +1173,24 @@
    "bead": "kuluu-next-f6s0.27.105",
    "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
    "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training Program registration desk (events 694 and 695, synthetic provider): intro lines, the points query with its three rows, and the participate refusal",
+   "status": "matched",
+   "reason": "Same speakers and lines for event 694 (11 lines) and 695. synP0 3 shows \"Ask about which? (0 pt.)\" and synP0 1603 \"(100 pt.)\", same rows and default row 0. Participate prints the shaded moogle rod refusal. Actor 17740021 was placed, made targetable, shown and given model 82 by GM; with its own model 52 neither client drew it.",
+   "bead": "kuluu-next-f6s0.27.54",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/root_menu_{ref,kuluu}.jpg",
+   "identity": "084c-w809-fec83f0f7"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training Program prize list (15248, synthetic provider): prize rows, Back and the item help windows",
+   "status": "matched",
+   "reason": "\"Purchase which? (100 pt.)\": the sampled rows 0-2, 3-5, 8-10 and Back match in text, order and item colour; 11 prizes and Back. Help windows match for rows 0, 5 and 10. The long-row overrun has its own row.",
+   "bead": "kuluu-next-f6s0.27.54",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/p1..p4_{ref,kuluu}.jpg",
+   "identity": "084c-w809-fec83f0f7"
   },
   {
    "family": "activities",

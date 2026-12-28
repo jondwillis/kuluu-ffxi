@@ -391,13 +391,14 @@ enum IconKind {
 }
 
 impl IconKind {
-    /// The icon of a Link List member's rank.
-    fn of_rank(rank: u8) -> Option<Self> {
+    /// The icon of a Link List member's rank. The reference gives a member
+    /// with no rank, or one above 3, the holder's icon,
+    /// as read from its Link List row code.
+    fn of_rank(rank: Option<u8>) -> Self {
         match rank {
-            1 => Some(Self::Shell),
-            2 => Some(Self::Sack),
-            3 => Some(Self::Pearl),
-            _ => None,
+            Some(2) => Self::Sack,
+            Some(3) => Self::Pearl,
+            _ => Self::Shell,
         }
     }
 
@@ -1162,21 +1163,15 @@ fn update_held_surface(
         );
     }
     for (icon, mut node) in &mut icons {
-        // A member row shows the member's rank, or the open shell's badge when the rank is unknown.
         let want = match icon.row {
             None => screen
                 .items
                 .get(cursor)
                 .is_some_and(|item| icon.kind.shows(&item.kind)),
-            Some(row) if members => screen.members.get(row).is_some_and(|member| {
-                match member.rank.and_then(IconKind::of_rank) {
-                    Some(kind) => kind == icon.kind,
-                    None => screen
-                        .items
-                        .get(cursor)
-                        .is_some_and(|item| icon.kind.shows(&item.kind)),
-                }
-            }),
+            Some(row) if members => screen
+                .members
+                .get(row)
+                .is_some_and(|member| IconKind::of_rank(member.rank) == icon.kind),
             Some(row) => screen
                 .items
                 .get(row)
@@ -1443,6 +1438,90 @@ mod tests {
             same_zone.zone, None,
             "a member in the player's zone has a blank cell"
         );
+    }
+
+    #[test]
+    fn a_member_without_a_known_rank_draws_the_holder_icon() {
+        use crate::hud::menu_navigation::{
+            MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuRowAction,
+            MenuRowId, MenuVerticalPolicy,
+        };
+        let ranks = [None, Some(0), Some(7), Some(2), Some(3)];
+        let members = ranks
+            .iter()
+            .map(|&linkshell_rank| {
+                let row = kuluu_snapshot::LinkshellRosterRow {
+                    linkshell_rank,
+                    ..roster_row("Surveytwor")
+                };
+                LinkshellMemberView::from_roster(&row, Some(100))
+            })
+            .collect();
+        let owner = MenuProviderId("test-linkshell");
+        let mut providers = MenuProviders::default();
+        providers.register(MenuRoute::Linkshell, owner).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Linkshell,
+                owner,
+                MenuPageId::ROOT,
+                MenuPageContent {
+                    title: "Linkshell".into(),
+                    rows: vec![MenuProviderRow {
+                        note: None,
+                        id: MenuRowId(1),
+                        label: "Linkpearl".into(),
+                        help: String::new(),
+                        enabled: true,
+                        action: MenuRowAction::ReadOnly,
+                    }],
+                    vertical: MenuVerticalPolicy::Clamp,
+                    presentation: MenuPresentation::default(),
+                },
+            )
+            .unwrap();
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(LinkshellPage::Root.kind());
+        stack.push(LinkshellPage::Members(0).kind());
+        let mut app = App::new();
+        app.insert_resource(providers)
+            .insert_resource(InputMode::Menu(stack))
+            .insert_resource(LinkshellScreen {
+                items: vec![LinkshellItemView {
+                    kind: "Linkpearl".into(),
+                    name: None,
+                    equipped: None,
+                    colour: None,
+                }],
+                members,
+            })
+            .add_systems(Update, update_held_surface);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<(usize, IconKind)> = world
+            .query::<(&HeldIcon, &Node)>()
+            .iter(world)
+            .filter(|(_, node)| node.display == Display::Flex)
+            .filter_map(|(icon, _)| icon.row.map(|row| (row, icon.kind)))
+            .collect();
+        for (row, kind) in [
+            IconKind::Shell,
+            IconKind::Shell,
+            IconKind::Shell,
+            IconKind::Sack,
+            IconKind::Pearl,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let shown: Vec<bool> = drawn
+                .iter()
+                .filter(|(at, _)| *at == row)
+                .map(|(_, shown)| *shown == kind)
+                .collect();
+            assert_eq!(shown, [true], "row {row}");
+        }
     }
 
     #[test]

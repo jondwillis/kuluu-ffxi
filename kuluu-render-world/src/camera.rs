@@ -256,7 +256,8 @@ pub struct ChaseCamera {
     /// after geometry there pushed the body aside. A [`Self::snap_in_zone`] seats on that position.
     pub seat_shift: Vec2,
 
-    /// How far the body dropped from its placement seed onto the floor, in yalms. A rig that
+    /// How far the body dropped from its placement seed onto the floor, in yalms. Negative after a
+    /// zone-in seed under the floor, until the camera has tested that placement. A rig that
     /// seats with no history, on a [`Self::snap_to_anchor`] or during a zone-in, seats this far
     /// up, on the seed, as the reference does. The free eye then holds its height while the
     /// focus follows the body down. A new placement or a zone switch clears it.

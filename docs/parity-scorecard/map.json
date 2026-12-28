@@ -770,50 +770,12 @@
   },
   {
    "family": "map",
-   "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
-   "status": "matched",
-   "reason": "Both clocks read (H-8) at the edge point. Off-sheet clamp is tracked in kuluu-next-l05qz.",
-   "bead": "kuluu-next-zdd.141",
-   "evidence": "artifacts/implement-084c-w770/zdd141/pair-h8_ref.png, pair-h8_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1, zone 248, both read (H-8)); edge table in docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "map",
    "scenario": "Map: Current Area scale at opening and after Change Map > Current Area",
    "status": "matched",
    "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): Bastok Mines, same grid pitch, marker position and fitted sheet.",
    "bead": "kuluu-next-rvly.7",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
-  },
-  {
-   "family": "map",
-   "scenario": "Grid cell label for a position off the map sheet",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Static rule only, no reading off the sheet: the reference does not clamp. Kuluu clamped to A-O and 1-15; fix written, not compiled. What the reference draws left of A or past Z is unobserved.",
-   "bead": "kuluu-next-l05qz",
-   "evidence": "docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json (map_cell)",
-   "identity": "november"
-  },
-  {
-   "family": "map",
-   "scenario": "Map: numpad and W/A/S/D pan and the arrow keys do not while a Markers, Wide Scan or Change Map list holds input",
-   "status": "matched",
-   "reason": "2026-12-27: held keys in all four map views move the map the same way on both clients; arrows never pan.",
-   "bead": "kuluu-next-rvly.18",
-   "evidence": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json",
-   "identity": "implement-084c-w816-fec83f0f7"
-  },
-  {
-   "family": "map",
-   "scenario": "Map: Change Map floor page rows for a zone with two maps (Windurst Waters)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-27: the reference lists the area name with [1] and [2]; Kuluu lists 'Floor 1' and 'Floor 2'.",
-   "bead": "kuluu-next-rvly.7",
-   "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
-   "identity": "implement-084c-w816-fec83f0f7"
   },
   {
    "family": "map",
@@ -854,22 +816,22 @@
   {
    "family": "map",
    "scenario": "Full Map draws the ZoneChange marker (category 5) in Windurst Walls",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a blue segmented ring at the category 5 table position; Kuluu draws none.",
+   "reason": "d5b13aeec, paired: blue ring with dot at the same place and colour (62,156,224 against 65,159,224).",
    "bead": "kuluu-next-rvly.52",
-   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/w239b_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "map",
    "scenario": "Full Map draws the Up and Down markers (categories 7 and 8) in Fort Ghelsba",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a teal up arrow and a teal down arrow at the category 7 and 8 positions; Kuluu draws none.",
+   "reason": "d5b13aeec, paired: both arrows at the table places in the same blue-teal; the thinner arrow is owned art inside the tolerance.",
    "bead": "kuluu-next-rvly.52",
-   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/w141_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "map",
@@ -886,6 +848,44 @@
    "bead": "kuluu-next-rvly.52",
    "evidence": "artifacts/implement-d433-w263/w141_ref.png",
    "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "map",
+   "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
+   "status": "matched",
+   "reason": "Both clocks read (H-8) at the edge point. Off-sheet clamp is tracked in kuluu-next-l05qz.",
+   "bead": "kuluu-next-zdd.141",
+   "evidence": "artifacts/implement-084c-w770/zdd141/pair-h8_ref.png, pair-h8_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1, zone 248, both read (H-8)); edge table in docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Grid cell label for a position off the map sheet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static rule only, no reading off the sheet: the reference does not clamp. Kuluu clamped to A-O and 1-15; fix written, not compiled. What the reference draws left of A or past Z is unobserved.",
+   "bead": "kuluu-next-l05qz",
+   "evidence": "docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json (map_cell)",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: numpad and W/A/S/D pan and the arrow keys do not while a Markers, Wide Scan or Change Map list holds input",
+   "status": "matched",
+   "reason": "2026-12-27: held keys in all four map views move the map the same way on both clients; arrows never pan.",
+   "bead": "kuluu-next-rvly.18",
+   "evidence": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Change Map floor page rows for a zone with two maps (Windurst Waters)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27: the reference lists the area name with [1] and [2]; Kuluu lists 'Floor 1' and 'Floor 2'.",
+   "bead": "kuluu-next-rvly.7",
+   "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7"
   }
  ]
 }

@@ -915,8 +915,8 @@ mod tests {
         e
     }
 
-    /// The 0x5D master volume is fanned across the music slots, so the count
-    /// here and the one the renderer indexes have to be the same number.
+    /// The session names music slots that the renderer indexes, so the two
+    /// counts have to be the same number.
     /// Lives here (not in kuluu-session) because it is the one assertion that
     /// needs both sides of the session/renderer boundary in scope.
     #[test]

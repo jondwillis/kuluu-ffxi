@@ -2816,15 +2816,6 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/targetbnpc with several monsters ahead: first pick and repeated use",
-   "status": "matched",
-   "reason": "Read from the existing record, no new run. With several monsters ahead both pick the nearest, and a repeat keeps it (case A2). The reference has no cycling order (case 0b).",
-   "bead": "kuluu-next-iyf3",
-   "evidence": "docs/targetbnpc-paired-observations-20261221.json cases A, A2 (other mobs ahead at 20.0 to 24.3 yalms) and reference-only cases 0, 0b; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
-   "identity": "november"
-  },
-  {
-   "family": "slash-commands",
    "scenario": "Layout view typed commands: words the reference answers with the here or usage lines Kuluu also prints (/assistj /assiste /party /linkshell /tell /magic /jobability /clock /map)",
    "status": "matched",
    "bead": "kuluu-next-1yjl.15",
@@ -2888,12 +2879,12 @@
   {
    "family": "slash-commands",
    "scenario": "Unmatched arguments to /playtime, /recast and /check",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints nothing for /playtime and /recast, and an error where the reference checks the target",
+   "reason": "09449686f: the replies agree with the stored reference lines; no target with /check gives the command error in both.",
    "bead": "kuluu-next-1yjl.136",
-   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
-   "identity": "survey-b64a-w50-fec83f0f7"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "slash-commands",
@@ -2971,6 +2962,15 @@
   },
   {
    "family": "slash-commands",
+   "scenario": "/targetbnpc with several monsters ahead: first pick and repeated use",
+   "status": "matched",
+   "reason": "Read from the existing record, no new run. With several monsters ahead both pick the nearest, and a repeat keeps it (case A2). The reference has no cycling order (case 0b).",
+   "bead": "kuluu-next-iyf3",
+   "evidence": "docs/targetbnpc-paired-observations-20261221.json cases A, A2 (other mobs ahead at 20.0 to 24.3 yalms) and reference-only cases 0, 0b; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
    "scenario": "/monsterskill with a skill and target as a Monstrosity character: request sent",
    "status": "matched",
    "bead": "kuluu-next-1yjl.11.5",
@@ -3020,9 +3020,9 @@
    "scenario": "Monstrosity Wild Oats: projectile glow and impact burst",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a large green glow to the target; Kuluu draws only small sparks.",
+   "reason": "Reference draws a large green glow and smoke at the impact; Kuluu draws neither: generators pou0 and smk0 never start. Checked with a synmob Mandragora on the same skill file.",
    "bead": "kuluu-next-1yjl.11.7",
-   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/monsterskill/",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/oats-pair-sheet.jpg",
    "identity": "november"
   }
  ]

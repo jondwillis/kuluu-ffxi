@@ -19,6 +19,11 @@
 //! cannot be removed (slots 53 to 62, Domain Invasion among them) open the
 //! detail with no prompt and no level; Enter on them does nothing.
 //!
+//! The start of an interaction lock closes the detail and sends nothing. No
+//! prompt can open while the player is locked, so the end of a lock has
+//! nothing to do here
+//! (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
+//!
 //! A completed hold writes [`RemoveObjectiveRequested`], and
 //! [`send_removal`] turns it into c2s 0x10D. The reference sends the packet
 //! only for a row whose count is below its required count; a completed row
@@ -34,6 +39,9 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::window::WindowFocused;
 use kuluu_render::audio_state::{MenuCueClaimed, SfxEvent, SystemSfxTable};
+use kuluu_render::hud::interaction_lock::{
+    InteractionLock, InteractionLockPlugin, InteractionLockSet,
+};
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPresentation, MenuProviderRow,
     MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
@@ -135,6 +143,9 @@ pub struct VanaboutRemovalPlugin;
 
 impl Plugin for VanaboutRemovalPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<InteractionLockPlugin>() {
+            app.add_plugins(InteractionLockPlugin);
+        }
         app.init_resource::<Removal>()
             .init_resource::<VanaboutDetailView>()
             .add_message::<ProviderMenuAction>()
@@ -148,6 +159,7 @@ impl Plugin for VanaboutRemovalPlugin {
                     publish_detail.in_set(MenuNavigationSet::Providers),
                     (apply_actions, tick_hold, send_removal, validate)
                         .chain()
+                        .after(InteractionLockSet)
                         .in_set(NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
@@ -320,6 +332,7 @@ impl HoldInput<'_, '_> {
 /// and sends nothing; a full hold requests the removal and closes the detail.
 fn tick_hold(
     time: Res<Time>,
+    lock: Res<InteractionLock>,
     mut input: HoldInput,
     mut mode: ResMut<InputMode>,
     mut removal: ResMut<Removal>,
@@ -327,6 +340,13 @@ fn tick_hold(
     mut cues: Cues,
 ) {
     let focus_lost = input.focus_lost();
+    if lock.started && removal.target.is_some() {
+        if let InputMode::Menu(stack) = &mut *mode {
+            stack.levels.retain(|level| level.kind != DETAIL_LEVEL);
+        }
+        removal.clear();
+        return;
+    }
     if removal.stage != Stage::Hold {
         removal.mouse_lead = None;
     } else if removal.held.is_none() && input.pressed_on_yes() {
@@ -613,6 +633,7 @@ mod tests {
             .init_state::<AppPhase>()
             .insert_resource(ProviderMenuInputAvailable)
             .insert_resource(SceneState::default())
+            .insert_resource(kuluu_render::EventLog::default())
             .insert_resource(InputMode::World)
             .insert_resource(ButtonInput::<KeyCode>::default())
             .insert_resource(ButtonInput::<MouseButton>::default())
@@ -622,7 +643,13 @@ mod tests {
                 MenuNavigationPlugin,
                 QuestsMenuPlugin,
                 VanaboutRemovalPlugin,
-            ));
+            ))
+            // As under the provider menu input owner: a frame draws the page it
+            // published before the feature owners act.
+            .configure_sets(
+                Update,
+                NativeProviderMenuSet::Effects.after(MenuNavigationSet::Providers),
+            );
         {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
             scene.snapshot.stage = ZoneStage::InZone;
@@ -650,6 +677,13 @@ mod tests {
         app
     }
 
+    /// Publishes what the last frame's action changed, without advancing time.
+    fn settle(app: &mut App) {
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+        app.update();
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(FRAME));
+    }
+
     /// Presses Enter on the list row of `slot` as the navigation core would.
     fn enter_list_row(app: &mut App, slot: u8) {
         let projection = app
@@ -674,6 +708,7 @@ mod tests {
             },
         });
         app.update();
+        settle(app);
     }
 
     fn set_cursor(app: &mut App, cursor: usize) {
@@ -699,6 +734,7 @@ mod tests {
             action: MenuActionId(id.0),
         });
         app.update();
+        settle(app);
     }
 
     fn top(app: &App) -> (MenuKind, usize) {
@@ -880,6 +916,50 @@ mod tests {
         assert!(requests(&mut app).is_empty());
     }
 
+    #[test]
+    fn a_lock_start_drops_a_held_yes_and_closes_the_prompt() {
+        let locks: [fn(&mut App); 4] = [
+            |app| {
+                app.world_mut()
+                    .resource_mut::<kuluu_render::EventLog>()
+                    .push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 1 });
+            },
+            |app| scene(app).self_frozen = true,
+            |app| scene(app).self_charmed = true,
+            |app| scene(app).self_server_status = 6,
+        ];
+        for lock in locks {
+            let mut app = hold_prompt();
+            hold_enter(&mut app, 0);
+            answer(&mut app, YES);
+            app.update();
+            assert!(gauge(&app) > 0.0);
+            lock(&mut app);
+            assert!(run_frames(&mut app, 40).is_empty());
+            assert_eq!(top(&app).0, LIST_LEVEL);
+            assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
+        }
+    }
+
+    /// The removal requests of `frames` updates, read each frame before the
+    /// message buffer drops them.
+    fn run_frames(app: &mut App, frames: usize) -> Vec<RemoveObjectiveRequested> {
+        let mut sent = Vec::new();
+        for _ in 0..frames {
+            app.update();
+            sent.extend(requests(app));
+        }
+        sent
+    }
+
+    fn scene(app: &mut App) -> &mut kuluu_snapshot::SceneSnapshot {
+        &mut app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .into_inner()
+            .snapshot
+    }
+
     fn hold_enter(app: &mut App, frames: usize) {
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
@@ -894,6 +974,7 @@ mod tests {
             .resource_mut::<ButtonInput<KeyCode>>()
             .release(KeyCode::Enter);
         app.update();
+        settle(app);
     }
 
     #[test]

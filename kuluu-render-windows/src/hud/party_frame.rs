@@ -22,6 +22,7 @@ use crate::hud::style::{self, theme, Length};
 use crate::hud::HudCursorArt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::Target;
+use kuluu_render_ui::input_mode::{PartyRowSpot, ALLIANCE_ROWS, PARTY_ROWS};
 use kuluu_render_ui::nameplate_color::{ncol, NameColorTable};
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
@@ -260,6 +261,30 @@ pub fn own_party_rows(party: &[kuluu_snapshot::PartyMember], self_id: Option<u32
         .collect()
 }
 
+/// The member ids by row for the `<stpt>` and `<stal>` cursor: the own party
+/// as drawn, then each allied window, six slots each. Row 0 is the player even
+/// before any group packet.
+pub fn party_cursor_rows(
+    party: &[kuluu_snapshot::PartyMember],
+    self_id: Option<u32>,
+    order: Option<&PartyRowOrder>,
+) -> [Option<u32>; ALLIANCE_ROWS] {
+    let mut windows = party_windows(party, self_id);
+    if let Some(order) = order {
+        windows[0].sort_by_key(|m| order.position(m.id));
+    }
+    let mut rows = [None; ALLIANCE_ROWS];
+    for (window, members) in windows.iter().enumerate() {
+        for (row, member) in members.iter().take(PARTY_ROWS).enumerate() {
+            rows[window * PARTY_ROWS + row] = Some(member.id);
+        }
+    }
+    if rows[0].is_none() {
+        rows[0] = self_id;
+    }
+    rows
+}
+
 /// Spawns the three window roots. Window A stands in the right column under
 /// the target panel. Windows B and C stand at the right edge at mid-height,
 /// untitled, as on the reference alliance window (kuluu-next-f6s0.26.3, live
@@ -361,6 +386,43 @@ pub struct PartyInviteIcon;
 #[derive(Component)]
 pub struct PartyRowPointer(pub u32);
 
+/// The [`PartyRowPointer`] id of the pet gauge's marker, lit while the party-row
+/// cursor is on the pet.
+const PET_ROW_POINTER: u32 = u32::MAX;
+
+/// The hidden marker the pet gauge carries.
+pub(crate) fn pet_row_pointer() -> impl Bundle {
+    (PartyRowPointer(PET_ROW_POINTER), row_pointer_node())
+}
+
+fn row_pointer_node() -> (Node, Visibility) {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: pt(ROW_POINTER_AT.x),
+            top: pt(ROW_POINTER_AT.y),
+            width: pt(ROW_POINTER_SIZE.x),
+            height: pt(ROW_POINTER_SIZE.y),
+            ..default()
+        },
+        Visibility::Hidden,
+    )
+}
+
+/// The marker id of a party-row cursor, also under a chat line opened over it.
+fn party_cursor_mark(mode: &kuluu_render_ui::input_mode::InputMode) -> Option<Option<u32>> {
+    use kuluu_render_ui::input_mode::InputMode;
+    let cursor = match mode {
+        InputMode::SubTarget(st) => st.party.as_ref(),
+        InputMode::Chat(buffer) => buffer.under_sub_target.as_ref()?.party.as_ref(),
+        _ => None,
+    }?;
+    Some(match cursor.spot() {
+        Some(PartyRowSpot::Pet) => Some(PET_ROW_POINTER),
+        _ => cursor.member(),
+    })
+}
+
 const ROW_POINTER_TEXTURE: &str = "anc     anc";
 /// The `anc     anc_l   ` frame cells in animation order, 32x20 texels each.
 const ROW_POINTER_CELLS: [[u16; 2]; 6] = [[0, 1], [0, 22], [0, 43], [32, 1], [32, 22], [32, 43]];
@@ -379,8 +441,8 @@ struct PartyArtProvider(HudCursorArt);
 
 /// Shows the row marker on the main target's row and steps it through the
 /// `anc_l` cycle. While the Party menu's member picker is open, the marker
-/// shows the picker's row instead, and a typed `<st>` cursor shows its
-/// candidate's row. The owned marker needs no installed art.
+/// shows the picker's row instead, and a typed `<st>`, `<stpt>` or `<stal>`
+/// cursor shows its own row. The owned marker needs no installed art.
 /// The comparison marker stays hidden without the UI DATs.
 fn update_party_row_pointer_system(
     mut commands: Commands,
@@ -422,7 +484,9 @@ fn update_party_row_pointer_system(
         }
         _ => None,
     };
+    let party_mark = mode.as_deref().and_then(party_cursor_mark);
     let marked = match mode.as_deref() {
+        _ if party_mark.is_some() => party_mark.flatten(),
         Some(kuluu_render_ui::input_mode::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
             stack.party_pick.as_ref().and_then(|pick| pick.member())
         }
@@ -977,18 +1041,7 @@ fn spawn_row_ref(
                 // Before the pointer, which draws over the mark.
                 pick_columns::spawn_pick_columns(line, m);
             }
-            line.spawn((
-                PartyRowPointer(m.id),
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: pt(ROW_POINTER_AT.x),
-                    top: pt(ROW_POINTER_AT.y),
-                    width: pt(ROW_POINTER_SIZE.x),
-                    height: pt(ROW_POINTER_SIZE.y),
-                    ..default()
-                },
-                Visibility::Hidden,
-            ));
+            line.spawn((PartyRowPointer(m.id), row_pointer_node()));
             let value = m.hp.to_string();
             style::spawn_outlined(
                 line,

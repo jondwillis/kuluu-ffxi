@@ -609,24 +609,6 @@
   },
   {
    "family": "hud",
-   "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
-   "status": "matched",
-   "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
-   "bead": "kuluu-next-zqlo.31.161",
-   "evidence": "artifacts/implement-084c-w703/s1.png, s4.png, s5.png vs artifacts/implement-084c-w653/t800_books_ref.png",
-   "identity": "084c-w703-3e710153b"
-  },
-  {
-   "family": "hud",
-   "scenario": "Equipment window candidate card: augment summary, continuation arrow and page lines",
-   "status": "matched",
-   "reason": "Kuluu 5434f66d7: the candidate cards show the bracketed summary under the job lines, the continuation arrow and the augment page on numpad minus; a card with a signature only shows no arrow. The page lines equal the stored reference card.",
-   "bead": "kuluu-next-zdd.139",
-   "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2/pair_ref.png",
-   "identity": "november"
-  },
-  {
-   "family": "hud",
    "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
    "status": "matched",
    "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
@@ -642,6 +624,24 @@
    "bead": "kuluu-next-cv60c",
    "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
    "identity": "d433-w174-shared"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
+   "status": "matched",
+   "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
+   "bead": "kuluu-next-zqlo.31.161",
+   "evidence": "artifacts/implement-084c-w703/s1.png, s4.png, s5.png vs artifacts/implement-084c-w653/t800_books_ref.png",
+   "identity": "084c-w703-3e710153b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Equipment window candidate card: augment summary, continuation arrow and page lines",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: the candidate cards show the bracketed summary under the job lines, the continuation arrow and the augment page on numpad minus; a card with a signature only shows no arrow. The page lines equal the stored reference card.",
+   "bead": "kuluu-next-zdd.139",
+   "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2/pair_ref.png",
+   "identity": "november"
   },
   {
    "family": "hud",
@@ -843,6 +843,44 @@
   },
   {
    "family": "hud",
+   "scenario": "Compass draws no NPC dot for an actor that keeps its server height (position bit 0x8000, such as Door:House)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Zone 234 !pos 4 -1 -20: Kuluu draws Door:House 17735847, the reference does not.",
+   "bead": "kuluu-next-rvly.47",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass draws no NPC dot 4 yalms or more above or below the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Reference draws at 1 to 3.5 yalm (faint at 3.5) and not at 4, 5, 7.5 or 8; Kuluu draws actors 8 yalm below.",
+   "bead": "kuluu-next-rvly.47",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/d4_ref.png, p1_kuluu.png",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass NPC dot at 23 yalm",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. The reference draws a faded dot for NPC Gelzerio at 23.4 yalm; Kuluu cuts at 22.",
+   "bead": "kuluu-next-rvly.53",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map after an unasked s2c 0x05E: map unchanged, then new markers after a request past 120 s",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.12",
+   "evidence": "artifacts/implement-d433-w263/c3_ref.png",
+   "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "hud",
    "scenario": "Compass dot of a party member",
    "needs": [
     "kuluu-next-rvly.53"
@@ -869,50 +907,21 @@
   },
   {
    "family": "hud",
-   "scenario": "Compass draws no NPC dot for an actor that keeps its server height (position bit 0x8000, such as Door:House)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Zone 234 !pos 4 -1 -20: Kuluu draws Door:House 17735847, the reference does not.",
-   "bead": "kuluu-next-rvly.47",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
-   "identity": "d433-w259-e5344e35b"
-  },
-  {
-   "family": "hud",
-   "scenario": "Compass draws no NPC dot 4 yalms or more above or below the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Reference draws at 1 to 3.5 yalm (faint at 3.5) and not at 4, 5, 7.5 or 8; Kuluu draws actors 8 yalm below.",
-   "bead": "kuluu-next-rvly.47",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/d4_ref.png, p1_kuluu.png",
-   "identity": "d433-w259-e5344e35b"
-  },
-  {
-   "family": "hud",
-   "scenario": "Compass NPC dot at 23 yalm",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. The reference draws a faded dot for NPC Gelzerio at 23.4 yalm; Kuluu cuts at 22.",
-   "bead": "kuluu-next-rvly.37",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
-   "identity": "d433-w259-e5344e35b"
-  },
-  {
-   "family": "hud",
-   "scenario": "Region Info Conquest map after an unasked s2c 0x05E: map unchanged, then new markers after a request past 120 s",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.23.12",
-   "evidence": "artifacts/implement-d433-w263/c3_ref.png",
-   "identity": "d433-w263-d5b13aeec"
-  },
-  {
-   "family": "hud",
    "scenario": "Compass own pet, member and member pet dots in a town, and for observers without a monster-dot job",
    "status": "matched",
    "reason": "Both draw the same three dots and no monster dot; the member tint difference is its own row.",
    "bead": "kuluu-next-rvly.37",
    "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/compass/",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Help caption scroll: one-second pause on the first long hint of a new process and on pointer hover, then 60 px/s",
+   "status": "matched",
+   "reason": "Within tolerance: reference 30 frames at 30 FPS to the first movement in both cases, Kuluu 1.07 s and 1.09 s; both scroll 60 px/s.",
+   "bead": "kuluu-next-sfv4.3",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
   }
  ]
 }

@@ -103,7 +103,7 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
    The input is the action that the scenario names. How the player reaches that screen is an unknown, unless the scenario asks it.
 3. Read the Kuluu code and the Bead. Set `chart_kuluu`. Do not edit the rule to agree with Kuluu; a conflict is a finding.
    Search `docs/*observations*` for the opcode, packet or function names too. A recorded trial can expose a call that you missed.
-   Set `differs` when any stated point differs, and list each point on the Bead. Say that the difference was read from code, not run.
+   Set `missing` when Kuluu has no code for the behaviour, and `differs` when any stated point differs. List each point on the Bead. Say that the difference was read from code, not run.
    Judge the code on `main`. When an unmerged branch holds a fix, name the branch and commit on the Bead.
    `same` covers the stated rule only. You may add an unknown here. Change a rule only for new reference evidence.
    If the rule contradicts a recorded observation, look for the cause in the host. With a cause, chart it and name the cause.
@@ -111,7 +111,7 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
 4. Set the state:
    `python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="charted <date>" chart=docs/charts/<file>.md#<section> chart_game=<version> 'chart_unknowns=json:["..."]' chart_kuluu=same`
    `<section>` is the heading in lower case with hyphens: `## Enter before s2c 0x08E` is `#enter-before-s2c-0x08e`.
-5. For `differs`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation. Retitle the Bead to the fix.
+5. For `differs` or `missing`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation. Retitle the Bead to the fix.
    Add no scorecard row: no trial compared the clients. The gap keeps the Bead counted.
    When the fix lands, set `chart_kuluu=same`. The gap stays `charted` until a trial scores it.
 
@@ -132,7 +132,10 @@ Put two lines in the prompt itself: the worktree command as the first step, and 
 - Commit trailers: `Bead: <id>`, then the `Co-Authored-By:` line of your own harness, with no blank line between them.
 - Hand back once, in under 250 words: the rule in short, the unknowns, `chart_kuluu` with each point that differs, new Beads, commit hashes, and any fault in these rules or the tool.
 
-A charted gap never justifies its own launch. `next_batch.py --mode survey` lists charted gaps by fixture group.
+A charted gap never justifies its own launch. `next_batch.py --mode survey` lists by fixture group the charted gaps that need no Kuluu fix.
+Do not trial a `differs` or `missing` gap before its fix. That trial repeats the chart's verdict, and the fix needs a trial again.
+On 2026-12-27, trials found a difference in 12 of 16 gaps charted `differs`, and one of the other four had been fixed in between.
+Trial it early only when the fix is large and the chart leaves the decisive point unknown.
 Give them to a paired worker that already has that fixture. Score the gap from that trial and set `chart_held`.
 
 ## Totals

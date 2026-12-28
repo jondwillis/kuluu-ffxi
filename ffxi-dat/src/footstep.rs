@@ -99,14 +99,12 @@ impl FootstepTables {
         self.dry.is_empty() && self.wet.is_empty()
     }
 
-    /// Sound id for a step, falling back to the dry table when the wet table
-    /// omits an entry the dry table has.
+    /// The sound id one table holds for a step. The tables do not stand in
+    /// for each other: the footstep routine reads only the one the weather
+    /// selects (docs/charts/audio-large-model-footsteps.md).
     pub fn sound_id(&self, id: &[u8; 4], wet: bool) -> Option<u32> {
-        if wet {
-            self.wet.get(id).or_else(|| self.dry.get(id)).copied()
-        } else {
-            self.dry.get(id).copied()
-        }
+        let table = if wet { &self.wet } else { &self.dry };
+        table.get(id).copied()
     }
 }
 

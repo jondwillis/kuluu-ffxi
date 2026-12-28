@@ -1,7 +1,7 @@
-//! The 0x5D music-volume ramp of an event script. The pinned reference logs the live stream
-//! volume in millibels (hundredths of a decibel) and moves it in even steps: song 126 fell
-//! from -650 to -10000 over 1.73 s for `fade_frames` 100 (kuluu-next-4srj, Port San d'Oria
-//! `!cs 17`). The ramp is linear in decibels, like the music-switch fade.
+//! The music-volume ramp of the playing stream (0x5D, 0x5C 0xA0, s2c 0x060). The pinned
+//! reference logs the live stream volume in millibels (hundredths of a decibel) and moves it
+//! in even steps: song 126 fell from -650 to -10000 over 1.73 s for `fade_frames` 100
+//! (Port San d'Oria `!cs 17`). The ramp is linear in decibels, like the music-switch fade.
 
 /// Event-script frames per second; `fade_frames` 100 gives 1.67 s against the 1.73 s observed.
 pub const FADE_FRAMES_PER_SEC: f32 = 60.0;
@@ -27,15 +27,6 @@ pub fn millibel_to_gain(millibel: f32) -> f32 {
 
 use super::*;
 
-/// The gain of the stream that plays now: its slot's gain, or unity with none, under the
-/// 0x060 level.
-pub fn active_slot_gain(slots: &BgmSlots) -> f32 {
-    slots.live_gain
-        * slots
-            .active
-            .map_or(UNITY_SLOT_GAIN, |(slot, _)| slot_gain(slots, slot))
-}
-
 /// A slot's gain. The title track has no wire slot and plays at unity.
 pub(super) fn slot_gain(slots: &BgmSlots, slot: u8) -> f32 {
     slots
@@ -45,8 +36,9 @@ pub(super) fn slot_gain(slots: &BgmSlots, slot: u8) -> f32 {
         .unwrap_or(UNITY_SLOT_GAIN)
 }
 
-/// Moves each running 0x5D or 0x060 ramp and applies the playing stream's gain. A switch
-/// fade owns its stream's volume while it runs, so a faded entity is left alone.
+/// Moves a running volume ramp and applies the playing stream's level. A change of a music
+/// volume setting ends the event or server level: the stream returns to the player's volume.
+/// A switch fade owns its stream's volume while it runs, so a faded entity is left alone.
 pub fn drive_slot_gain_system(
     time: Res<Time>,
     mute: Res<AudioMuteState>,
@@ -54,20 +46,16 @@ pub fn drive_slot_gain_system(
     fades: Query<(), With<AudioFade>>,
     mut sinks: Query<&mut bevy::audio::AudioSink>,
     mut applied: Local<Option<(Entity, f32)>>,
+    mut settings: Local<Option<(bool, f32, f32)>>,
 ) {
-    let dt = time.delta_secs();
-    for s in 0..SLOT_COUNT {
-        let Some(mut ramp) = slots.slot_ramp[s] else {
-            continue;
-        };
-        let (gain, done) = ramp.step(dt);
-        slots.slot_gain[s] = gain;
-        slots.slot_ramp[s] = (!done).then_some(ramp);
-        let millibel = gain_to_millibel(gain * mute.bgm_gain()).round() as i32;
-        info!(target: "audio::fade", slot = s, millibel, "slot gain ramp step");
+    let now = (mute.bgm, mute.master, mute.music);
+    if settings.replace(now).is_some_and(|before| before != now) {
+        slots.live_gain = UNITY_SLOT_GAIN;
+        slots.live_ramp = None;
+        *applied = None;
     }
     if let Some(mut ramp) = slots.live_ramp {
-        let (gain, done) = ramp.step(dt);
+        let (gain, done) = ramp.step(time.delta_secs());
         slots.live_gain = gain;
         slots.live_ramp = (!done).then_some(ramp);
         let millibel = gain_to_millibel(gain * mute.bgm_gain()).round() as i32;
@@ -77,7 +65,7 @@ pub fn drive_slot_gain_system(
         *applied = None;
         return;
     };
-    let gain = active_slot_gain(&slots);
+    let gain = slots.live_gain;
     if *applied == Some((entity, gain)) {
         return;
     }
@@ -87,9 +75,10 @@ pub fn drive_slot_gain_system(
     }
 }
 
-/// Applies a 0x5D volume to a slot, or a 0x060 volume to the live stream: a ramp over
-/// `fade_frames`, or at once for none.
-pub(super) fn start_slot_ramp(slots: &mut BgmSlots, slot: u8, volume: u8, fade_frames: u16) {
+/// Applies a music volume. On [`kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT`] the playing stream
+/// ramps over `fade_frames`, or changes at once for none. On a numbered slot it is the volume
+/// that slot's next stream starts at.
+pub(super) fn apply_music_volume(slots: &mut BgmSlots, slot: u8, volume: u8, fade_frames: u16) {
     let target = (f32::from(volume) / 127.0).clamp(0.0, 1.0);
     if slot == kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT {
         slots.live_ramp = SlotRamp::new(slots.live_gain, target, fade_frames);
@@ -98,17 +87,12 @@ pub(super) fn start_slot_ramp(slots: &mut BgmSlots, slot: u8, volume: u8, fade_f
         }
         return;
     }
-    let s = slot as usize;
-    if s >= SLOT_COUNT {
-        return;
-    }
-    slots.slot_ramp[s] = SlotRamp::new(slots.slot_gain[s], target, fade_frames);
-    if slots.slot_ramp[s].is_none() {
-        slots.slot_gain[s] = target;
+    if let Some(gain) = slots.slot_gain.get_mut(usize::from(slot)) {
+        *gain = target;
     }
 }
 
-/// One slot's gain moving between two levels, linear in millibels.
+/// A volume moving between two levels, linear in millibels.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SlotRamp {
     from_millibel: f32,
@@ -187,55 +171,6 @@ mod tests {
         assert_eq!(gain_to_millibel(0.0), SILENT_MILLIBEL);
     }
 
-    #[test]
-    fn a_0x5d_ramp_moves_the_slot_gain_over_its_frames() {
-        let mut app = App::new();
-        app.init_resource::<EventLog>()
-            .init_resource::<BgmSlots>()
-            .add_systems(Update, drain_music_events_system);
-        app.world_mut()
-            .resource_mut::<EventLog>()
-            .push(ViewerEvent::MusicVolumeChanged {
-                slot: 0,
-                volume: 0,
-                fade_frames: 100,
-            });
-        app.update();
-        let mut slots = app.world_mut().resource_mut::<BgmSlots>();
-        assert_eq!(slots.slot_gain[0], UNITY_SLOT_GAIN, "no jump at the event");
-        let mut ramp = slots.slot_ramp[0].expect("ramp started");
-        assert!(slots.slot_ramp[1].is_none(), "only the named slot");
-        let (mid, done) = ramp.step(0.8);
-        assert!(!done && mid > 0.0 && mid < 1.0);
-        assert_eq!(ramp.step(1.0), (0.0, true));
-        slots.slot_ramp[0] = None;
-    }
-
-    #[test]
-    fn a_song_change_records_the_gain_its_fade_starts_from() {
-        let mut app = App::new();
-        app.init_resource::<EventLog>()
-            .init_resource::<BgmSlots>()
-            .add_systems(Update, drain_music_events_system);
-        app.world_mut().resource_mut::<BgmSlots>().slot_gain[0] = 0.0;
-        {
-            let mut events = app.world_mut().resource_mut::<EventLog>();
-            events.push(ViewerEvent::MusicChanged {
-                slot: 0,
-                track_id: 159,
-            });
-            events.push(ViewerEvent::MusicVolumeChanged {
-                slot: 0,
-                volume: 127,
-                fade_frames: 0,
-            });
-        }
-        app.update();
-        let slots = app.world().resource::<BgmSlots>();
-        assert_eq!(slots.switch_from_gain, Some(0.0));
-        assert_eq!(slots.slot_gain[0], UNITY_SLOT_GAIN);
-    }
-
     fn live_volume_app(volume: u8, fade_frames: u16) -> App {
         let mut app = App::new();
         app.init_resource::<EventLog>()
@@ -273,7 +208,6 @@ mod tests {
         assert_eq!(slots.live_gain, 0.0);
         assert_eq!(slots.live_ramp, None);
         assert_eq!(slots.slot_gain, [UNITY_SLOT_GAIN; SLOT_COUNT]);
-        assert_eq!(active_slot_gain(slots), 0.0);
     }
 
     #[test]
@@ -293,7 +227,6 @@ mod tests {
                 slots.live_gain = 0.0;
                 slots.live_ramp = ramp;
                 slots.slot_gain[0] = 0.0;
-                slots.slot_ramp[0] = ramp;
             }
             {
                 let mut events = app.world_mut().resource_mut::<EventLog>();
@@ -314,7 +247,6 @@ mod tests {
             assert_eq!(slots.live_gain, gain, "zone {to}");
             assert_eq!(slots.live_ramp, in_flight, "zone {to}");
             assert_eq!(slots.slot_gain[0], gain, "zone {to}");
-            assert_eq!(slots.slot_ramp[0], in_flight, "zone {to}");
             assert_eq!(slots.active, Some((0, 152)));
             assert_eq!(slots.active_entity, Some(stream));
         }

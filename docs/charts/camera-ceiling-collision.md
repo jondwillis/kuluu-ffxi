@@ -1,0 +1,128 @@
+# Free camera collision charts
+
+Read from game 30261102_0 (`reference/xi-on-anything/generated`, `FFXiMain`, image base 0x10000000) and the camera triangles of zone DAT `ROM9/0/5.DAT` (file id 83893, zone 258).
+Axes are the game's own: y is negative upward, as in `!pos`.
+
+## Settled camera in the Rala Waterways corridor
+
+Scenario: `Rala Waterways corridor (258 !pos -267 -5 -380): settled chase camera pitch after !pos with no input`.
+
+### Question
+
+Which rule makes the reference camera rest at (-270, -5.94, -380), under its look point, where Kuluu rests at (-271, -8.41, -380)?
+
+### Answer
+
+It is not a ceiling rule. The corridor ceiling is at y -10.95, 2.5 above the highest eye, and no test reaches it.
+The sent point (y -5) is 0.767 under the floor (y -5.767), so the first look point is under the floor too.
+The first segment test then meets the floor from below and pulls the eye beside the look point. The eye comes out again only to 3.0, along the floor.
+This is the rule of the Whitegate berth (`docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json`).
+
+### Rule
+
+One frame of the free camera, in this order. All of it is in `f_1001ee60`.
+
+1. Look point: it follows the body in two stages. After a placement it starts 0.5 over the sent point.
+2. Distance band, once for each clock tick (`0x1001fa4f`-`0x1001fe88`). Under 3.0 from the look point, the eye moves out by 0.125 of the gap (`0x1001fd89`).
+   Under 3.0 on the ground, it also moves out level by 0.125 of that gap (`0x1001fe04`). From 6.0 it moves in (`0x1001fd32`).
+   An inner push also stops the height hold for some ticks.
+3. Height hold (`0x1001fe90`-`0x1001fee5`): an eye over the look point keeps at least its last height over it. An eye under the look point has no hold.
+4. Segment test (`0x1001ff29`, routine `0x10182b80`): one segment, no sphere, from the look point to the eye. Triangles stop it from both sides.
+   - Clear: the look point joins a trail of recent look points (`0x1001ff3f`).
+   - Hit, with no push running and at least 4 trail points: the eye stays and recovery along the trail starts (`0x1001ff49`-`0x1001ff65`).
+   - Other hit: the eye moves to the hit, then 0.5 more toward the look point (`0x1001ff74`-`0x1001fff5`).
+     There is no shortest distance and no clamp. A hit nearer than 0.5 puts the eye past the look point.
+5. Clearance, only when the eye moved more than 0.01 this frame (`0x1002079c`). Each of the three keeps 0.17:
+   - Floor: probe `0x101827e0`, reach 10, called at `0x100207d1`. The eye rises to 0.17 over it.
+   - Ceiling: probe `0x10182940`, reach 10, called at `0x10020818`, only if the floor did not lift the eye. The eye drops to 0.17 under it.
+   - Sides: two segments across 0.34 at the eye (`0x1002091e`, `0x10020947`).
+6. Last segment test, look point to eye (`0x10020a96`). A hit leaves the eye 0.2 in front of it (`0x10020aa3`-`0x10020b24`).
+7. An eye that moved less than 0.0001 goes back to its start (`0x10020b37`).
+
+No step sets the pitch. It is the direction from the eye to the look point.
+Under a real low ceiling the eye therefore comes in along its line (step 4), rests 0.17 under the ceiling (step 5) and goes out level to 3.0 (step 2).
+
+### Computed against measured
+
+Offline replay with the zone's own triangles. Distances are from the look point's ground position; "up" is over the floor at y -5.7675.
+
+| Frame | Measured reference eye (back, up) | Computed |
+| --- | --- | --- |
+| placement | 4.0, 1.23 | 4.0, 1.23 |
+| 1 | 0.245, -0.176 | 0.245, -0.176 |
+| 2 | 0.810, 0.330 | 0.816, 0.331 |
+| 3 | 1.656, 0.237 | 1.553, 0.245 |
+| rest | 3.000, 0.170 | 3.000, 0.170 |
+
+- Reference rest: measured (-270.0, -5.9375, -380), computed (-270.0, -5.9375, -380).
+- Kuluu rest: measured (-271, -8.407, -380). The same rules give (-271, -8.4075, -380) from a pose that stands on the floor.
+- The frame lengths used for rows 2 and 3 are a fit to the logged look heights. Row 1 and the rest need no fit.
+- The side on which the eye comes out depends on the frame lengths. Of 125 patterns of 2 to 6 ticks, 100 rest behind the player and 25 in front.
+  Kuluu's fixed pattern rests behind.
+
+### Where Kuluu parts
+
+Kuluu has steps 1 to 7 with these values, and its settle step gives the reference's eye from the right start.
+The first difference is before step 1: Kuluu starts from a pose that stands on the floor, not from the pose of the sent point.
+
+Cause 1, a repeated zone-in seats the camera again after the body landed:
+
+- The client can receive the zone-in packet more than once. Each one seats the camera.
+- Kuluu remembers the sent point only for a seed over the floor (`seat_rise` in `kuluu/src/view_native/input.rs`). For a seed under it, the second seat stands on the floor.
+- The recorded eye heights fit a seat on the floor at 1.68, 15.86 and 24.79 clock ticks after it, at 58.19, 58.48 and 58.75 s of `kuluu_v1.jsonl`. The height is final at 59.15 s.
+  The gap closes at the one-stage rate of a new seat. A body that only dropped to the floor would close it in two stages, and that needs more time than the log has.
+- The sent height is back in the snapshot at 58.19 s while the camera already stands on the floor.
+- The second packet itself was not logged.
+
+Cause 2, the collision tree of the zone left behind can use up the placement:
+
+- Kuluu keeps the placement until zone collision exists, then settles it (`settle_placement` in `kuluu/src/view_native/camera_collision.rs`).
+- The old tree stays until the new geometry was unchanged for 1 s (`kuluu/src/view_native/collision_bvh.rs`). It has nothing at the new place, so the test is clear and the placement counts as settled.
+- This follows from the code. The recorded run does not show whether the old tree was still there.
+
+Either cause gives Kuluu's measured eye. The change covers both:
+
+- A zone-in seed under the floor is remembered until the camera has tested it. A same-zone placement keeps its present seat.
+- The camera uses the tree only when it comes from the DAT of the zone the player is in.
+
+### Matched rows the change must keep
+
+At heading 0, "kept" is the replay from the sent point and "lost" from the floor. The change can only turn "lost" into "kept".
+
+| Row | Kept (x, up) | Lost | Recorded reference |
+| --- | --- | --- | --- |
+| `!pos -551 -4 -7.5 7` | 3.00, -0.28 | -4.00, 2.64 | in front, eye (-548, -4.27) |
+| `!pos -556 -4 -7.5 7` | 3.00, 0.24 | -4.00, 2.64 | in front |
+| `!pos -550 -4 -7.5 7` | -4.00, 2.64 | the same | behind |
+| `!pos -136.9 0 -65.58 234` | -0.52, 1.14 | the same | -0.52, 1.14 |
+| `!pos -89.688 6.585 -212.458 172` | -1.56, 1.14 | the same | -1.558 |
+| Zone-in at `123.4 0 82`, zone 230 | -3.00, 0.24 | -4.00, 2.64 | 3.0 back, 0.35 up |
+| Whitegate berth `!pos 20 2 152 50` | -3.00, 0.17 | -3.40, 2.41 | -3.00, 0.17 |
+| `!pos -41 -30 -19 268` (equal pitch 0.359) | -4.00, 2.64 | the same | pitch 0.359 |
+| `!pos -1 -55 -637 130` (equal pitch 0) | -1.26, 1.14 | the same | pitch 0 |
+
+Same-zone placements, walls, Mog House and furniture rows do not change zone, so the tree they use is the same as before.
+The zone-in rows with a seed over the floor (login, `!zone`, ferry and airship arrivals) keep their seat height. They were not replayed here, so check one after the build.
+
+### Other open camera differences
+
+- Engaged lock after a server position change (West Ronfaure): not explained. The locked branch (`0x100201e6`-`0x10020765`) has its own test, from 1.0 over the feet with a 0.2 standoff. The difference appears without a zone change.
+- Selbina wall stop (22.9, 82.5): not explained. The run stays in one zone, and the rest distance follows the eye direction.
+- Western Adoulin (-84, 18): not explained. An earlier replay of these rules from the sent point gives Kuluu's own result, 0.08 from the player.
+- North Gustaberg, sent y 9: the same rule, but not the same cause. Kuluu does start from the sent point there, and its frame lengths bring the eye out in front.
+- North Gustaberg, sent y 11.5: open. Kuluu gives (-4.0, 2.64) from the sent point and from the floor, so the readings cannot tell them apart.
+
+### Inputs
+
+- Body position, sent position, heading, frame time in ticks, camera triangles of the loaded zone, closed door boxes.
+
+### Where it was read
+
+- `f_1001ee60`; segment `f_10182b80`; floor `f_101827e0`; ceiling `f_10182940`.
+- Values: 0.5 at `0x1032aa08`, 3.0 at `0x1032ad38`, 6.0 at `0x1032b3e8`, 0.17 at `0x1032b398`, 0.2 at `0x1032b39c`, 0.01 at `0x1032aa18`, 0.0001 at `0x1032b1a8`.
+- Reference motion log: `artifacts/implement-d433-w259/rala/ref_motion_v1.log`. Replay and output: `artifacts/implement-d433-w266/`.
+
+### Unknowns
+
+- The reference pitch of 0.138 after a same-place `setPos`, read once in `docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json`. This chart does not cover it.
+- The new code was not compiled or run when this chart was written.

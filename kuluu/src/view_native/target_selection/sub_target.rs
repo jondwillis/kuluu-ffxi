@@ -8,6 +8,7 @@
 use bevy::prelude::*;
 use kuluu_render::{InputMode, SceneState};
 
+use super::party_cursor;
 use crate::view_native::input::heading_to_forward;
 use crate::view_native::text_input::push_system_chat_line;
 
@@ -158,6 +159,15 @@ pub(crate) fn open_typed_spell_sub_target(
     scene: &mut SceneState,
 ) -> Option<InputMode> {
     use kuluu_render::sub_target;
+    if let Some((narrow, span)) = party_cursor::span_of(narrow) {
+        return Some(party_cursor::open(
+            action,
+            narrow,
+            span,
+            current_target,
+            InputMode::World,
+        ));
+    }
     let flags = ffxi_vocab::valid_target::TargetFlags(TYPED_ST_KINDS);
     let ents = gather_filtered_sub_targets(scene, narrow.map(|n| n.0));
     let candidate = current_target
@@ -253,6 +263,15 @@ pub(crate) fn open_sub_target_narrowed(
     let Some(narrow) = narrow else {
         return open_sub_target(action, current_target, scene_state, return_to);
     };
+    if let Some((narrow, span)) = party_cursor::span_of(Some(narrow)) {
+        return Some(party_cursor::open(
+            action,
+            narrow,
+            span,
+            current_target,
+            return_to,
+        ));
+    }
     use kuluu_render::sub_target;
     let flags = sub_target::action_flags(action);
     let ents = gather_filtered_sub_targets(scene_state, Some(narrow.0));

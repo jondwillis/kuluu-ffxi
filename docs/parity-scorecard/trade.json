@@ -249,11 +249,10 @@
   {
    "family": "trade",
    "scenario": "Trade window: the item list row when it is reopened on the next empty slot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference reopens at the last row; Kuluu at row 0.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8: empty slot 2 reopens on the last list row (12), filled slot 1 on the last list row (6, not its item), a new window on row 0.",
    "bead": "kuluu-next-r5ksr",
-   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/trade/empty_slot_reopen_kuluu.png; artifacts/implement-d433-w290/s45/trade/filled_slot_reopen_kuluu.png; artifacts/implement-d433-w290/s45/trade/new_window_kuluu.png; reference artifacts/implement-d433-w272/trade/",
    "identity": "november"
   }
  ]

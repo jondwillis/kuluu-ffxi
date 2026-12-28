@@ -1820,16 +1820,6 @@
   },
   {
    "family": "communication",
-   "scenario": "Commands list on the player's own pet: no Chat row",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bbd6f612c on a local server, 2026-12-26: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items, as the stored reference 4cb22de1 list. The player's own list keeps Chat with and without a pet.",
-   "bead": "kuluu-next-44xxs",
-   "evidence": "artifacts/implement-084c-w742/save/p33_kuluu.png, p34_kuluu.png, p32_kuluu.png vs artifacts/implement-084c-w728/44xxs/pet_menus.png",
-   "identity": "084c-w742-bbd6f612c"
-  },
-  {
-   "family": "communication",
    "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1840,6 +1830,16 @@
   },
   {
    "family": "communication",
+   "scenario": "Commands list on the player's own pet: no Chat row",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu bbd6f612c on a local server, 2026-12-26: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items, as the stored reference 4cb22de1 list. The player's own list keeps Chat with and without a pet.",
+   "bead": "kuluu-next-44xxs",
+   "evidence": "artifacts/implement-084c-w742/save/p33_kuluu.png, p34_kuluu.png, p32_kuluu.png vs artifacts/implement-084c-w728/44xxs/pet_menus.png",
+   "identity": "084c-w742-bbd6f612c"
+  },
+  {
+   "family": "communication",
    "scenario": "Chat: key item obtained line for a name that opens with the music note (Chocobo companion)",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1847,6 +1847,14 @@
    "bead": "kuluu-next-07gbp",
    "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt | artifacts/implement-084c-w755/keyitem-note.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -1951,14 +1959,6 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
-  },
-  {
-   "family": "communication",
-   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
-   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -2105,6 +2105,15 @@
   },
   {
    "family": "communication",
+   "scenario": "Search Results: a character name wider than the name column ends in an ellipsis; a narrower name prints whole",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8: whole Surveyfoun, 15 narrow letters and 8 W; cut Surveyfou... and Wwwwwwww..., as the reference frames.",
+   "bead": "kuluu-next-5szd9",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/sea/Surveyfoun_kuluu.png; artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png; artifacts/implement-d433-w290/s45/sea/Iiiiiiiiiiiiiii_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwww_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwwwww_kuluu.png; reference artifacts/implement-d433-w263/sea1_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
    "scenario": "Search > Area region list: mouse hover and click open the region's zone list",
    "status": "different",
    "reason_class": "needs-fix",
@@ -2138,16 +2147,6 @@
    "bead": "kuluu-next-zdd.110",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
    "identity": "november"
-  },
-  {
-   "family": "communication",
-   "scenario": "Search Results: a character name wider than the name column ends in an ellipsis; a narrower name prints whole",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 44 cuts after 9 letters. The reference cuts by width: Surveyfoun, Surveysixn, 15 i and Wwwwwwww print whole; Surveyfounx and 10 W are cut.",
-   "bead": "kuluu-next-5szd9",
-   "evidence": "artifacts/implement-d433-w263/sea1_kuluu.png",
-   "identity": "d433-w263-d5b13aeec"
   }
  ]
 }

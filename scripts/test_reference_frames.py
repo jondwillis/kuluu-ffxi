@@ -3,6 +3,7 @@
 import contextlib
 import io
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -36,6 +37,36 @@ class ReferenceFramesTest(unittest.TestCase):
         entry = dict(ENTRY, **change)
         flags = [part for key, value in entry.items() for part in (f"--{key}", value)]
         return self.run_tool("add", "--surface", surface, *flags)
+
+    def test_merge_keeps_the_frames_of_both_sides(self):
+        def git(*argv, code=0):
+            result = subprocess.run(
+                ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *argv],
+                capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, code, result.stderr + result.stdout)
+
+        def commit(name):
+            git("add", "index.json")
+            git("commit", "-qm", name)
+
+        git("init", "-qb", "ours")
+        self.assertEqual(self.add()[0], 0)
+        commit("base")
+        self.assertNotEqual(self.run_tool("merge")[0], 0)
+        git("checkout", "-qb", "theirs")
+        self.add(path="artifacts/a-w2/theirs.png")
+        self.add("map/zone", path="artifacts/a-w2/map.png")
+        commit("theirs")
+        git("checkout", "-q", "ours")
+        self.add(path="artifacts/a-w3/ours.png")
+        commit("ours")
+        git("merge", "theirs", code=1)
+        self.assertEqual(self.run_tool("merge")[0], 0)
+        surfaces = reference_frames.load(self.index)
+        self.assertEqual(
+            [row["path"] for row in surfaces["lobby/title"]],
+            [ENTRY["path"], "artifacts/a-w3/ours.png", "artifacts/a-w2/theirs.png"])
+        self.assertEqual(len(surfaces["map/zone"]), 1)
 
     def test_find_without_an_entry_says_none_stored(self):
         self.assertEqual(self.run_tool("find", "lobby"), (0, "none stored\n"))

@@ -679,7 +679,7 @@
     "the loudness curve and real duration of the volume ramp",
     "whether a scene routine stage also changes music"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",
@@ -702,7 +702,7 @@
     "which Mog House uses model 724",
     "whether a job change without a zone change reapplies track 70"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",
@@ -771,6 +771,16 @@
     "Actor byte +0x17C, zone flag +0x1CF and actor word +0xB2 meanings"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (zone 79 event 29)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.4",
+   "basis": "Kuluu emits the volume cues since c12e9ec2b; no paired audio comparison.",
+   "reachability": "Zone 79, !cs 29: poll Kuluu query event_state sound.groups at 10 Hz; log volumes on the reference with FFXI_SOUND_LOG (build/reference-sound-log).",
+   "confidence": "likely"
   }
  ]
 }

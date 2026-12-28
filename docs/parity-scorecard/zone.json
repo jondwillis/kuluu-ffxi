@@ -251,23 +251,11 @@
   },
   {
    "family": "zone",
-   "scenario": "Ordinary zone line: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "2026-12-27: walked 230/100, reference 3.25-3.38 s and about 5.0-5.2 s black, Kuluu 2.14-2.41 s and about 4.0 s. Mog House entry 0x00B to 0x00A 4.06 s against 3.21 s. Needs the user's preference.",
-   "bead": "kuluu-next-yxn4.141",
-   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
-   "identity": "implement-084c-w795-fec83f0f7"
-  },
-  {
-   "family": "zone",
    "scenario": "Hazhalm Testing Grounds (zone 78) scene tint and geometry at the Entry Gate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Geometry matches at the same view; terrain is browner and darker in Kuluu (floor RGB ratio 0.74/0.75/0.60)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.9",
-   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
-   "identity": "d433-w270-d5b13aeec"
+   "evidence": "docs/combined-build-checks-implement-d433-w277-20261227.json",
+   "identity": "d433-w277-a6301f049"
   },
   {
    "family": "zone",
@@ -277,6 +265,17 @@
    "bead": "kuluu-next-f6s0.73",
    "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json case zone_sample; artifacts/survey-b64a-w56/zones/",
    "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Ordinary zone line: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Walked 230/100 on 2026-12-27: the reference takes 3.25 to 3.38 s and about 5.1 s of black, Kuluu 2.14 to 2.41 s and about 4.0 s. The order of steps is the same. The extra wait of the reference carries no information, so Kuluu keeps the shorter black screen, as decided for the login wait.",
+   "bead": "kuluu-next-yxn4.141",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7",
+   "intent": "port-addition"
   }
  ]
 }

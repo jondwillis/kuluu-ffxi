@@ -53,7 +53,7 @@ fn a_forced_move_reaches_the_viewer_as_a_self_reposition() {
     });
     assert!(matches!(
         event,
-        Some(wire::ViewerEvent::SelfRepositioned { pos, heading })
+        Some(wire::ViewerEvent::SelfRepositioned { pos, heading, reseat_camera: true })
             if pos.x == 10.19 && pos.y == -117.2 && heading == target_heading
     ));
 }

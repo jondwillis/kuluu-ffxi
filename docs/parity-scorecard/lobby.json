@@ -1277,6 +1277,16 @@
   },
   {
    "family": "lobby",
+   "scenario": "Create Character: scene behind the 'Player data registered.' notice is the chosen nation's city with its crest",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 30935b64b draws the title beach scene behind the notice; the reference keeps the chosen nation's city and shows its crest at the top right.",
+   "bead": "kuluu-next-q1jfv",
+   "evidence": "artifacts/implement-084c-w336/registered_ref.png, artifacts/implement-084c-w822/14-registered-notice.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Create Character: Escape from the race stage to the title menu stops the race movie and its song",
    "status": "matched",
    "reason": "Kuluu 30935b64b: Escape draws the title backdrop and the log moves from bgm 133 to the title schedule's song; the reference leaves the race menu for the title menu (census frame 33-back-out).",
@@ -1293,16 +1303,6 @@
    "bead": "kuluu-next-q1jfv",
    "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-registered-notice.jpg against artifacts/implement-084c-w336/registered_ref.png",
    "identity": "084c-w822-30935b64b"
-  },
-  {
-   "family": "lobby",
-   "scenario": "Create Character: scene behind the 'Player data registered.' notice is the chosen nation's city with its crest",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 30935b64b draws the title beach scene behind the notice; the reference keeps the chosen nation's city and shows its crest at the top right.",
-   "bead": "kuluu-next-q1jfv",
-   "evidence": "artifacts/implement-084c-w336/registered_ref.png, artifacts/implement-084c-w822/14-registered-notice.jpg",
-   "identity": "november"
   }
  ]
 }

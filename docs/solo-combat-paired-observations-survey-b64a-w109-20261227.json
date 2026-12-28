@@ -1,0 +1,103 @@
+{
+ "observed_utc": "2026-12-28",
+ "bead": [
+  "kuluu-next-dwfc.7.10",
+  "kuluu-next-dwfc.7.4",
+  "kuluu-next-f6s0.114"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "kuluu": "29fae3e3a (stage 40 build)",
+  "launch": "both --timing, baseline",
+  "server": "local lazy stack, private database, --why empty-zone, zone 100",
+  "characters": "Surveysixr (reference), Surveysixn (Kuluu), race set to 4 (Elvaan F), gmlevel 5",
+  "host_load_1m": "26 to 66 on 10 cores"
+ },
+ "knockback": {
+  "fixture": "Forest Hare 17186880 held; !exec GetMobByID(17186880):useMobAbility(skill,player); positions polled about every 70 ms",
+  "skill_1035_heavy_strike": {
+   "reference_yalm_seconds": [
+    [
+     1.571,
+     0.612
+    ],
+    [
+     1.573,
+     0.615
+    ],
+    [
+     1.573,
+     0.55
+    ],
+    [
+     1.573,
+     0.549
+    ]
+   ],
+   "kuluu_yalm_seconds": [
+    [
+     1.6,
+     0.555
+    ],
+    [
+     1.6,
+     0.576
+    ]
+   ],
+   "walk_held": "both: displacement during the shove equals the shove alone (reference 2 runs walking toward the hare and 2 sideways, Kuluu 3 sideways)"
+  },
+  "skill_2893_powder_keg_stock_level_0": {
+   "reference": "no movement",
+   "kuluu": "no movement"
+  },
+  "skill_2893_level_1": {
+   "label": "synthetic provider (not LSB-produced behaviour)",
+   "reference_yalm_seconds_away_from_mob": [
+    [
+     1.404,
+     0.89
+    ],
+    [
+     1.404,
+     0.822
+    ],
+    [
+     1.404,
+     0.888
+    ]
+   ],
+   "kuluu": "no movement in 3 runs"
+  },
+  "draw_in": "drawIn(player,0,0) warps both clients at once; the input lock was not tested (key sent after the warp)"
+ },
+ "flinch": {
+  "casting": "Hare setDamage(480,0); 8 hits. Reference dfi6 starts at every hit, including during mw00/mw20. Kuluu dfi6 only between casts.",
+  "monster_from_behind": "NO_TURN hare struck from behind: dbi0 5 times in both",
+  "monster_from_front": "dfi0 in both",
+  "player_from_front_idle": "dfi6 in both",
+  "player_swinging": "not decided: one reference hit landed in a swing and flinched; no Kuluu hit landed in a swing"
+ },
+ "raise": {
+  "name_colour_leaves_grey_s_after_std0_start": {
+   "reference": "3.52 to 3.77",
+   "kuluu": "at or before 1.84 (effect flashes hide 1.0 to 1.8)"
+  },
+  "std0_to_idl0_s": {
+   "reference": 4.41,
+   "kuluu": 3.3
+  },
+  "evidence": [
+   "artifacts/survey-b64a-w109/raise/nm_ref.jpg",
+   "artifacts/survey-b64a-w109/raise/nm_kul.jpg",
+   "artifacts/survey-b64a-w109/raise/raise-r.json",
+   "artifacts/survey-b64a-w109/raise/raise-k.json"
+  ]
+ },
+ "not_run": [
+  "flinch influence on Kuluu: the Kuluu motion trace records no joint or influence value",
+  "melee spark side and sword generators",
+  "ranged attack effects",
+  "K.O. cues on the sound-log reference"
+ ]
+}
