@@ -639,7 +639,7 @@
    "owner_bead": "kuluu-next-zm81.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-27 (survey-b64a-w97): different needs-fix kuluu-next-zm81.27.1; solo battle, West Ronfaure",
+   "state": "scored 2026-12-28 (implement-d433-w318): matched",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"

@@ -892,12 +892,12 @@
    "needs": [
     "kuluu-next-rvly.54"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws no dot for a party member 5.6 yalms away in height or for that member's pet; Kuluu draws both.",
+   "reason": "Paired 2026-12-28: at 3.4 yalms both fade the partner dot alike; at 6.5 neither draws the partner or partner-pet dot.",
    "bead": "kuluu-next-rvly.54",
-   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   },
   {
    "family": "hud",
