@@ -15,6 +15,36 @@ pub(super) struct AnchorOscillation {
     pub(super) heading: f32,
 }
 
+/// The attach record fields that pick the actor and the reference point a generator follows.
+#[derive(Clone, Copy)]
+pub(super) struct AttachSelector {
+    attach_type: ffxi_dat::particle_gen::AttachType,
+    mode: u8,
+    eid: u8,
+    target_reference: u8,
+}
+
+impl AttachSelector {
+    fn of(def: &ParticleGeneratorDef) -> Self {
+        AttachSelector {
+            attach_type: def.attach_type,
+            mode: def.attach_mode,
+            eid: def.attach_eid,
+            target_reference: def.attach_target_reference,
+        }
+    }
+
+    /// Makes `def` follow what the replaced generator followed. The first element of a stage 0x3F
+    /// replacement with sec2 0x45 does this after it took the replacement's own start frame
+    /// (docs/hand-off-parent-static-read-implement-2d89-w38-20261228.json, place).
+    pub(super) fn adopt(self, def: &mut ParticleGeneratorDef) {
+        def.attach_type = self.attach_type;
+        def.attach_mode = self.mode;
+        def.attach_eid = self.eid;
+        def.attach_target_reference = self.target_reference;
+    }
+}
+
 /// The parent element's state that the sec2 parent-copy blocks of a child read.
 #[derive(Clone, Copy)]
 pub(super) struct AnchorState {
@@ -32,18 +62,21 @@ pub(super) struct AnchorState {
     /// The parent element's colour and alpha after its life-progress tracks.
     pub(super) rgb: Vec3,
     pub(super) alpha: f32,
+    /// The parent element's scale after its life-progress tracks.
     pub(super) scale: Vec2,
     pub(super) scale_z: f32,
     /// The parent element's age in frames and its life.
     pub(super) age_frames: f32,
     pub(super) life_frames: f32,
     pub(super) oscillation: Option<AnchorOscillation>,
+    pub(super) attach: AttachSelector,
 }
 
 impl AnchorState {
     pub(super) fn from_particle(g: &LiveGenerator, p: &Particle, child_basis: Vec3) -> Self {
         let to_child = g.vel_basis * child_basis;
         let (rgb, alpha) = life_colour(g, p, particle_progress(p));
+        let (scale, track_scale_z) = life_scale(g, p, particle_progress(p));
         let frame = BirthFrame {
             origin: particle_origin(g, p),
             ..particle_frame(g, p)
@@ -57,15 +90,28 @@ impl AnchorState {
             rotation: p.rotation,
             rgb,
             alpha,
-            scale: p.scale,
-            scale_z: p.scale_z,
+            scale,
+            scale_z: track_scale_z.unwrap_or(p.scale_z),
             age_frames: p.age_frames,
             life_frames: p.life_frames,
             oscillation: p.osc.as_ref().map(|osc| AnchorOscillation {
                 amplitude_x: osc.amplitude[0],
                 heading: osc.heading,
             }),
+            attach: AttachSelector::of(&g.def),
         }
+    }
+
+    /// The state of an element that a stage 0x3F replaces. The replacement keeps its own frame, so
+    /// `local` also holds the setup position that a zone or auto-run start folds into the
+    /// generator origin.
+    pub(super) fn handed_off(g: &LiveGenerator, p: &Particle) -> Self {
+        let mut anchor = Self::from_particle(g, p, WORLD_PARTICLE_VEL_BASIS);
+        let folded = Vec3::from_array(g.def.base_position) - g.setup_position;
+        let folded = folded * WORLD_PARTICLE_VEL_BASIS;
+        anchor.local += folded;
+        anchor.frame.origin -= anchor.frame.rotation * (folded * anchor.frame.position_fit);
+        anchor
     }
 
     /// Applies the child's sec2 parent-copy blocks to a new element
