@@ -1,0 +1,201 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w107",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "platform": "macOS",
+  "profile": "baseline, --timing, 1280x720"
+ },
+ "kuluu": {
+  "binary": "build/implement-084c-stage40/bin/kuluu-29fae3e3a",
+  "sha256": "b963008827f07812ab39b237429f1b8bd7c9a6fa74067869bf6df6052c2981bf",
+  "commit": "29fae3e3a",
+  "profile": "run-client.py baseline, --timing"
+ },
+ "provenance": "synthetic provider (not LSB-produced behaviour): local server slot 1, --why inject, zone 270 (Cirdas Caverns) synmob held idle",
+ "fixture": "setPos(-180.5,30.03,-314,0), !synmob hold <model>; lines 19, 20, 21 viewed from 10 yalms farther back; lines 22-24, 28 and 29 from 2 yalms to the side. The reference targets the mob and sends the queue trigger. 10 fps frames on both sides.",
+ "packets": "s2c 0x028 (skills) and 0x038 (routines) recorded by reference_packet_tap.py and by the Kuluu map_packet trace.",
+ "limits": [
+  "10 fps frames, so flashes under 100 ms can be missed",
+  "onset offsets up to about 0.4 s between capture channels are not scored",
+  "sound not checked",
+  "the damage popup is red for the own character and pale for another character in both clients"
+ ],
+ "lines": {
+  "17": {
+   "family": "cgia",
+   "model": 433,
+   "kind": "skill",
+   "action": "420",
+   "trigger": "!exec target:injectActionPacket(player:getID(),11,420,0,0,185,676,5)",
+   "new_mechanisms": "op:54",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Ice Break: clip, purple ring, wind arcs, ice column, ground ring, spiral, damage number and combat line agree. Kuluu runs about 0.25 s later in this capture, which is not scored.",
+   "frames": "artifacts/survey-b64a-w107/17.jpg"
+  },
+  "18": {
+   "family": "skel",
+   "model": 569,
+   "kind": "skill",
+   "action": "222",
+   "trigger": "!exec target:injectActionPacket(player:getID(),11,222,0,0,185,478,5)",
+   "new_mechanisms": "gen:attach:a",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.185",
+   "observation": "Hell Slash: clip, sparks, ring, burst and combat line agree. After the burst the reference dust lies low at the target feet; Kuluu draws a cloud up and left of the target at shoulder height. Three runs, one with the other character as target.",
+   "frames": "artifacts/survey-b64a-w107/18_dust_crop.png"
+  },
+  "19": {
+   "family": "ryu_",
+   "model": 608,
+   "kind": "skill",
+   "action": "655",
+   "trigger": "!exec target:injectActionPacket(player:getID(),11,655,0,0,185,953,5)",
+   "new_mechanisms": "gen:s1:12",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.186",
+   "observation": "Dragon Breath: clip, impact and combat line agree. Kuluu draws a long fire stream from about 2.0 s; the reference draws a short one only from about 3.6 s. Two runs.",
+   "frames": "artifacts/survey-b64a-w107/19_breath.jpg"
+  },
+  "20": {
+   "family": "sand",
+   "model": 2027,
+   "kind": "skill",
+   "action": "1541",
+   "trigger": "!exec target:injectActionPacket(player:getID(),11,1541,0,0,185,2191,5)",
+   "new_mechanisms": "gen:attach:b",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Desiccation: clip, mist, closing ring, sphere, sparks, target tint and combat line agree; Kuluu runs about 0.25 s later, which is not scored.",
+   "frames": "artifacts/survey-b64a-w107/20.jpg"
+  },
+  "21": {
+   "family": "saku",
+   "model": 724,
+   "kind": "routine",
+   "action": "main",
+   "trigger": "!exec target:entityAnimationPacket('main')",
+   "new_mechanisms": "gen:s1:0a",
+   "status": "unverified",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine main: the 0x038 reaches both clients (tapped in both) and neither shows a change on the idle mob, seen from 14 yalms. The routine mechanisms are not exercised.",
+   "frames": "artifacts/survey-b64a-w107/21.jpg"
+  },
+  "22": {
+   "family": "tar",
+   "model": 1443,
+   "kind": "routine",
+   "action": "calg",
+   "trigger": "!exec target:entityAnimationPacket('calg')",
+   "new_mechanisms": "op:76",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.188",
+   "observation": "Routine calg: Kuluu raises the mob arm; the reference mob does not move. Two runs.",
+   "frames": "artifacts/survey-b64a-w107/22.png"
+  },
+  "23": {
+   "family": "tar",
+   "model": 1443,
+   "kind": "routine",
+   "action": "lc01",
+   "trigger": "!exec target:entityAnimationPacket('lc01')",
+   "new_mechanisms": "op:89",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine lc01: both clients move the right arm into the same held pose. One side-view run.",
+   "frames": "artifacts/survey-b64a-w107/23.png"
+  },
+  "24": {
+   "family": "tar",
+   "model": 1443,
+   "kind": "routine",
+   "action": "shlg",
+   "trigger": "!exec target:entityAnimationPacket('shlg')",
+   "new_mechanisms": "op:77",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.188",
+   "observation": "Routine shlg: Kuluu spreads both arms and returns; the reference mob does not move. Two runs.",
+   "frames": "artifacts/survey-b64a-w107/24.png"
+  },
+  "25": {
+   "family": "basi",
+   "model": 2015,
+   "kind": "routine",
+   "action": "ini1",
+   "trigger": "!exec target:entityAnimationPacket('ini1')",
+   "new_mechanisms": "gen:s3:53",
+   "status": "unverified",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle sway. The routine mechanisms are not exercised.",
+   "frames": "artifacts/survey-b64a-w107/25.jpg"
+  },
+  "26": {
+   "family": "eld2",
+   "model": 2477,
+   "kind": "routine",
+   "action": "sp00",
+   "trigger": "!exec target:entityAnimationPacket('sp00')",
+   "new_mechanisms": "op:ba",
+   "status": "unverified",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine sp00: the 0x038 reaches both clients and neither shows a change from the routine. The idle orbs differ and have their own row.",
+   "frames": "artifacts/survey-b64a-w107/26.jpg"
+  },
+  "27": {
+   "family": "hd",
+   "model": 2635,
+   "kind": "routine",
+   "action": "ini1",
+   "trigger": "!exec target:entityAnimationPacket('ini1')",
+   "new_mechanisms": "gen:s2:92",
+   "status": "unverified",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle motion. The routine mechanisms are not exercised.",
+   "frames": "artifacts/survey-b64a-w107/27.jpg"
+  },
+  "28": {
+   "family": "kiki",
+   "model": 2911,
+   "kind": "routine",
+   "action": "sp00",
+   "trigger": "!exec target:entityAnimationPacket('sp00')",
+   "new_mechanisms": "op:b5",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine sp00: arm clip, crouch, star sparkle at about 4.1 s and return to idle agree. Seen from a side step, because the player hides this small model from straight behind.",
+   "frames": "artifacts/survey-b64a-w107/28.png"
+  },
+  "29": {
+   "family": "shee",
+   "model": 2914,
+   "kind": "routine",
+   "action": "sp70",
+   "trigger": "!exec target:entityAnimationPacket('sp70')",
+   "new_mechanisms": "op:bc",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine sp70: the body leaves the ground, flies the same loop, lands and settles in both; Kuluu runs about 0.4 s later, which is not scored. Seen from a side step.",
+   "frames": "artifacts/survey-b64a-w107/29.png"
+  },
+  "30": {
+   "family": "h_ho",
+   "model": 2932,
+   "kind": "routine",
+   "action": "0bof",
+   "trigger": "!exec target:entityAnimationPacket('0bof')",
+   "new_mechanisms": "gen:s1:07",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "observation": "Routine 0bof: green motes, red ribbon and red cloud agree in two runs. Within tolerance: the Kuluu core is brighter.",
+   "frames": "artifacts/survey-b64a-w107/30.png"
+  }
+ },
+ "idle_2477": {
+  "status": "different",
+  "bead": "kuluu-next-w7r7.187",
+  "observation": "Model 2477 idle: the reference draws two glowing orbs above the mob from spawn; Kuluu draws none. Two spawns.",
+  "frames": "artifacts/survey-b64a-w107/26_orbs.png"
+ }
+}

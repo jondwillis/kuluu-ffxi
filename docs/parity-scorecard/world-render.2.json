@@ -13066,6 +13066,146 @@
    "bead": "kuluu-next-fk50.230",
    "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
    "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family cgia (model 433): unscripted action, mob skill animation 420 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Ice Break: clip, purple ring, wind arcs, ice column, ground ring, spiral, damage number and combat line agree. Kuluu runs about 0.25 s later in this capture, which is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/17.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skel (model 569): unscripted action, mob skill animation 222 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Hell Slash: clip, sparks, ring, burst and combat line agree. After the burst the reference dust lies low at the target feet; Kuluu draws a cloud up and left of the target at shoulder height. Three runs, one with the other character as target.",
+   "bead": "kuluu-next-w7r7.185",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/18_dust_crop.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ryu_ (model 608): unscripted action, mob skill animation 655 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Dragon Breath: clip, impact and combat line agree. Kuluu draws a long fire stream from about 2.0 s; the reference draws a short one only from about 3.6 s. Two runs.",
+   "bead": "kuluu-next-w7r7.186",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/19_breath.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sand (model 2027): unscripted action, mob skill animation 1541 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Desiccation: clip, mist, closing ring, sphere, sparks, target tint and combat line agree; Kuluu runs about 0.25 s later, which is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/20.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family saku (model 724): unscripted action, model routine main by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "unverified",
+   "reason": "Routine main: the 0x038 reaches both clients (tapped in both) and neither shows a change on the idle mob, seen from 14 yalms. The routine mechanisms are not exercised.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/21.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tar (model 1443): unscripted action, model routine calg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Routine calg: Kuluu raises the mob arm; the reference mob does not move. Two runs.",
+   "bead": "kuluu-next-w7r7.188",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/22.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tar (model 1443): unscripted action, model routine lc01 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine lc01: both clients move the right arm into the same held pose. One side-view run.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/23.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tar (model 1443): unscripted action, model routine shlg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Routine shlg: Kuluu spreads both arms and returns; the reference mob does not move. Two runs.",
+   "bead": "kuluu-next-w7r7.188",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/24.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family basi (model 2015): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "unverified",
+   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle sway. The routine mechanisms are not exercised.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/25.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family eld2 (model 2477): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "unverified",
+   "reason": "Routine sp00: the 0x038 reaches both clients and neither shows a change from the routine. The idle orbs differ and have their own row.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hd (model 2635): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "unverified",
+   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle motion. The routine mechanisms are not exercised.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/27.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family kiki (model 2911): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine sp00: arm clip, crouch, star sparkle at about 4.1 s and return to idle agree. Seen from a side step, because the player hides this small model from straight behind.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/28.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family shee (model 2914): unscripted action, model routine sp70 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine sp70: the body leaves the ground, flies the same loop, lands and settles in both; Kuluu runs about 0.4 s later, which is not scored. Seen from a side step.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/29.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family h_ho (model 2932): unscripted action, model routine 0bof by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine 0bof: green motes, red ribbon and red cloud agree in two runs. Within tolerance: the Kuluu core is brighter.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/30.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family eld2 (model 2477): idle effect of the held mob (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Model 2477 idle: the reference draws two glowing orbs above the mob from spawn; Kuluu draws none. Two spawns.",
+   "bead": "kuluu-next-w7r7.187",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26_orbs.png",
+   "identity": "b64a-w107-29fae3e3a"
   }
  ]
 }
