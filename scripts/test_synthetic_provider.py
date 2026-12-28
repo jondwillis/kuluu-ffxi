@@ -9,13 +9,16 @@ import math
 import os
 import re
 import shutil
+import socket
+import ssl
 import subprocess
 import sys
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from unittest import mock
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import census_gaps_store  # noqa: E402
@@ -67,6 +70,82 @@ def require_lua(case):
     if not cmd:
         case.skipTest('no Lua interpreter: need docker with the LSB server image, or a local luajit/lua5.1')
     return cmd
+
+
+class FakeAuth:
+    """A TLS auth server that answers every login with one result code, and a plain data port."""
+
+    def __init__(self, directory, result):
+        cert, key = directory / 'cert.pem', directory / 'key.pem'
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+                        '-subj', '/CN=localhost', '-keyout', str(key), '-out', str(cert)],
+                       check=True, capture_output=True)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+        self.requests = []
+        self.result = result
+        self.data = socket.create_server(('127.0.0.1', 0))
+        self.auth = socket.create_server(('127.0.0.1', 0))
+        self.context = context
+        self.thread = threading.Thread(target=self.serve, daemon=True)
+        self.thread.start()
+
+    def serve(self):
+        while True:
+            try:
+                raw, _ = self.auth.accept()
+                with self.context.wrap_socket(raw, server_side=True) as tls:
+                    self.requests.append(json.loads(tls.recv(4096)))
+                    tls.sendall(json.dumps({'result': self.result}).encode())
+            except (OSError, ValueError):
+                return
+
+    def close(self):
+        self.auth.close()
+        self.data.close()
+
+
+@unittest.skipUnless(shutil.which('openssl'), 'openssl makes the fake server certificate')
+class LoginProbe(unittest.TestCase):
+    def probe(self, result, credentials=True):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            if credentials:
+                (directory / provider.PROBE_CREDENTIALS[0]).write_text(
+                    json.dumps({'user': 'probeuser', 'password': 'probe-secret'}))
+            server = FakeAuth(directory, result)
+            out = io.StringIO()
+            try:
+                with mock.patch.object(provider, 'CREDENTIALS_ROOT', directory), \
+                        mock.patch.object(provider, 'resolve', lambda *_: directory / 'none'), \
+                        mock.patch.object(provider, 'survey_host', lambda: '127.0.0.1'), \
+                        mock.patch.object(provider, 'AUTH_PORT', server.auth.getsockname()[1]), \
+                        mock.patch.object(provider, 'DATA_PORT', server.data.getsockname()[1]), \
+                        redirect_stdout(out), redirect_stderr(out):
+                    passed = provider.login_probe(timeout=10)
+            finally:
+                server.close()
+            return passed, server.requests, out.getvalue()
+
+    def test_a_successful_login_passes_and_uses_the_private_account(self):
+        passed, requests, output = self.probe(provider.AUTH_LOGIN_SUCCESS)
+        self.assertTrue(passed)
+        self.assertEqual(requests[0]['command'], provider.AUTH_LOGIN_ATTEMPT)
+        self.assertEqual(requests[0]['username'], provider.ACCOUNT_PREFIX + 'probeuser')
+        self.assertEqual(requests[0]['version'], provider.XILOADER_VERSION)
+        self.assertNotIn('probe-secret', output)
+        self.assertNotIn('probeuser', output)
+
+    def test_a_rejected_login_fails_without_a_retry(self):
+        passed, requests, output = self.probe(2)
+        self.assertFalse(passed)
+        self.assertEqual(len(requests), 1)
+        self.assertNotIn('probe-secret', output)
+
+    def test_no_credential_file_fails(self):
+        passed, requests, _ = self.probe(provider.AUTH_LOGIN_SUCCESS, credentials=False)
+        self.assertFalse(passed)
+        self.assertEqual(requests, [])
 
 
 class PacketEncoding(unittest.TestCase):

@@ -49,6 +49,7 @@ impl Plugin for NavigationHudPlugin {
                 (
                     compass::update_compass,
                     compass::update_compass_dots,
+                    compass::paint_compass_face,
                     #[cfg(not(target_arch = "wasm32"))]
                     compass::assign_track_pointer_art,
                     #[cfg(not(target_arch = "wasm32"))]

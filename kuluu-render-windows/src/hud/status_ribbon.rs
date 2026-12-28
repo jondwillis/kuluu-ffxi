@@ -336,7 +336,7 @@ pub mod baseline_timer {
             },
             style::text_font(TIMER_FONT_PX),
             crate::hud::typography::CatalogueItalic,
-            TextColor(Color::WHITE),
+            TextColor(theme::STATUS_COUNTDOWN),
             style::text_outline(),
         ));
     }
@@ -427,6 +427,31 @@ pub mod baseline_timer {
                 .collect();
             by_slot.sort_by_key(|(slot, _)| *slot);
             by_slot.into_iter().map(|(_, label)| label).collect()
+        }
+
+        #[test]
+        fn the_countdown_is_italic_outlined_light_grey() {
+            let mut app = App::new();
+            app.init_resource::<Assets<Image>>();
+            app.world_mut()
+                .run_system_once(spawn_status_ribbon)
+                .unwrap();
+
+            let world = app.world_mut();
+            let faces: Vec<(Color, Option<TextShadow>)> = world
+                .query_filtered::<(&TextColor, Option<&TextShadow>), (
+                    With<BaselineChipTimer>,
+                    With<crate::hud::typography::CatalogueItalic>,
+                )>()
+                .iter(world)
+                .map(|(color, shadow)| (color.0, shadow.copied()))
+                .collect();
+
+            assert!(!faces.is_empty(), "every countdown takes the italic face");
+            for (color, shadow) in faces {
+                assert_eq!(color, theme::STATUS_COUNTDOWN);
+                assert_eq!(shadow, Some(style::text_outline()));
+            }
         }
 
         #[test]

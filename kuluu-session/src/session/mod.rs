@@ -4300,12 +4300,21 @@ async fn send_myroom_job(
     }
 }
 
-// Encode a self-targeted cursor as no head-look target.
-fn face_target_for(target_index: u16, self_act_index: Option<u16>) -> u16 {
-    if target_index == 0 || Some(target_index) == self_act_index {
-        0
-    } else {
+// The face target after a cursor change in `selection_zone`: the cursor's own index, also on
+// the player. The server resolves its cursor target from it (vendor/server/src/map/lua/
+// lua_base_entity.cpp getCursorTarget). The reference sends its own index after a self Cure
+// (docs/remote-caster-mw00-control-implement-084c-w332-20261224.json). A change from another
+// zone is stale.
+fn face_target_after_selection(
+    current: u16,
+    selection_zone: u16,
+    current_zone: u16,
+    target_index: u16,
+) -> u16 {
+    if selection_zone == current_zone {
         target_index
+    } else {
+        current
     }
 }
 

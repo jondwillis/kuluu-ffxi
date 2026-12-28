@@ -6,17 +6,25 @@
 //!
 //! Slot byte 0 holds the state in bits 0-1 (0 Keep, 1 item, 2 Remove) and the
 //! bag in bits 2-7; byte 1 is the bag index and bytes 2-3 the item id.
-//! Kuluu writes a changed page at once. The reference wrote the open page
-//! when the list turned a page or closed; the file contents are the same.
+//! The open page is written when the set list turns away from it or closes,
+//! as the reference wrote it (docs/charts/ui-menus-equipment-set-editor.md).
+//! Kuluu also writes unsaved pages at a zone change, at logout, at exit and
+//! before a character switch; whether the reference lost them there is unread.
 
 use std::path::Path;
 
 use anyhow::{bail, Result};
-use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Res, ResMut, Update};
+use bevy::prelude::{
+    in_state, App, AppExit, IntoScheduleConfigs, Last, MessageReader, OnExit, Plugin, Res, ResMut,
+    Resource, Update,
+};
 use kuluu_render::hud::equip_set::{EquipSet, EquipmentSets, SetPiece, SET_COUNT, SLOT_COUNT};
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
 use kuluu_render::hud::macro_menu::{PAGE_ROWS, SET_PAGES};
+use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_render::snapshot::SceneState;
+
+use crate::view_native::AppPhase;
 
 const HEADER_LEN: usize = 24;
 const NAME_LEN: usize = 16;
@@ -157,21 +165,54 @@ pub fn sync_equipment_sets(
     if sets.char_id == Some(id) {
         return;
     }
+    save_dirty(&dat_root, &mut sets);
     *sets = match dat_root.0.as_deref() {
         Some(root) => load_sets(&crate::macro_store::user_dir(root.root(), id), id),
         None => EquipmentSets::for_char(id),
     };
 }
 
-/// Write the pages the editor changed, atomically.
-pub fn save_dirty_pages(dat_root: Res<ItemDatRoot>, mut sets: ResMut<EquipmentSets>) {
-    if sets.dirty_pages.is_empty() {
-        return;
+/// The set list page last seen open, and the zone it was seen in.
+#[derive(Resource, Debug, Default)]
+pub struct SetListWatch {
+    page: Option<u8>,
+    zone: u64,
+}
+
+/// What a frame of the set list asks of the store.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct SetListStep {
+    /// The page the list turned away from or closed on, written even unchanged.
+    left: Option<u8>,
+    /// Whether to write the unsaved pages now.
+    write: bool,
+}
+
+impl SetListWatch {
+    fn observe(&mut self, open: Option<u8>, zone: u64) -> SetListStep {
+        let zoned = std::mem::replace(&mut self.zone, zone) != zone;
+        let left = std::mem::replace(&mut self.page, open).filter(|page| open != Some(*page));
+        SetListStep {
+            left,
+            write: open.is_none() || left.is_some() || zoned,
+        }
     }
-    let (Some(root), Some(id)) = (dat_root.0.as_deref(), sets.char_id) else {
-        return;
-    };
-    let dir = crate::macro_store::user_dir(root.root(), id);
+}
+
+/// The page of the set list in the menu, also under a chat line typed over it.
+fn set_list_page(mode: &InputMode) -> Option<u8> {
+    match mode {
+        InputMode::Menu(stack) => stack.levels.iter().find_map(|level| match level.kind {
+            MenuKind::EquipSets { page } => Some(page),
+            _ => None,
+        }),
+        InputMode::Chat(buffer) => buffer.under_menu.as_deref().and_then(set_list_page),
+        _ => None,
+    }
+}
+
+/// Write the unsaved pages into `dir`, atomically.
+fn write_dirty_pages(dir: &Path, sets: &mut EquipmentSets) {
     let all: Vec<EquipSet> = sets.iter().cloned().collect();
     for page in std::mem::take(&mut sets.dirty_pages) {
         let start = usize::from(page) * PAGE_ROWS;
@@ -190,18 +231,84 @@ pub fn save_dirty_pages(dat_root: Res<ItemDatRoot>, mut sets: ResMut<EquipmentSe
     }
 }
 
+fn save_dirty(dat_root: &ItemDatRoot, sets: &mut ResMut<EquipmentSets>) {
+    if sets.dirty_pages.is_empty() {
+        return;
+    }
+    let (Some(root), Some(id)) = (dat_root.0.as_deref(), sets.char_id) else {
+        return;
+    };
+    write_dirty_pages(&crate::macro_store::user_dir(root.root(), id), sets);
+}
+
+/// Write the page the set list leaves, and unsaved pages whenever no list is
+/// open or the zone changed.
+pub fn save_left_pages(
+    mode: Option<Res<InputMode>>,
+    scene_state: Res<SceneState>,
+    dat_root: Res<ItemDatRoot>,
+    mut sets: ResMut<EquipmentSets>,
+    mut watch: ResMut<SetListWatch>,
+) {
+    let open = mode.as_deref().and_then(set_list_page);
+    let step = watch.observe(open, scene_state.snapshot.zone_generation);
+    if let Some(page) = step.left {
+        sets.dirty_pages.insert(page);
+    }
+    if step.write {
+        save_dirty(&dat_root, &mut sets);
+    }
+}
+
+/// Leaving the game for the launcher: `/logout`, or a server that ended the
+/// session.
+fn save_on_leave(
+    dat_root: Res<ItemDatRoot>,
+    mut sets: ResMut<EquipmentSets>,
+    mut watch: ResMut<SetListWatch>,
+) {
+    watch.page = None;
+    save_dirty(&dat_root, &mut sets);
+}
+
+/// `/shutdown`, `/exit` and closing the window write `AppExit` while the game
+/// phase is still current, so the state exit never runs for them.
+fn save_on_app_exit(
+    mut exit: MessageReader<AppExit>,
+    dat_root: Res<ItemDatRoot>,
+    mut sets: ResMut<EquipmentSets>,
+) {
+    if exit.read().count() > 0 {
+        save_dirty(&dat_root, &mut sets);
+    }
+}
+
+fn has_dat_root(root: Option<Res<ItemDatRoot>>) -> bool {
+    root.is_some()
+}
+
 /// Host storage for equipment sets: the retail page files in the install's
 /// USER folder, which the reference reads for the same character.
 pub struct EquipmentSetStorePlugin;
 
 impl Plugin for EquipmentSetStorePlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<EquipmentSets>().add_systems(
-            Update,
-            (save_dirty_pages, sync_equipment_sets)
-                .chain()
-                .run_if(|root: Option<Res<ItemDatRoot>>| root.is_some()),
-        );
+        app.init_resource::<EquipmentSets>()
+            .init_resource::<SetListWatch>()
+            .add_systems(
+                Update,
+                (save_left_pages, sync_equipment_sets)
+                    .chain()
+                    .run_if(has_dat_root),
+            )
+            .add_systems(OnExit(AppPhase::InGame), save_on_leave.run_if(has_dat_root))
+            .add_systems(
+                Last,
+                save_on_app_exit
+                    .in_set(bevy::app::OnAppExitSystems)
+                    .run_if(in_state(AppPhase::InGame))
+                    .run_if(has_dat_root),
+            );
     }
 }
 
@@ -272,6 +379,55 @@ mod tests {
         let sets = load_sets(dir.path(), 8);
         assert!(sets.page_stored(20) && sets.page_stored(39));
         assert!(!sets.page_stored(0) && !sets.page_stored(40));
+    }
+
+    #[test]
+    fn the_set_list_writes_the_page_it_leaves() {
+        let mut watch = SetListWatch::default();
+        let step = |left, write| SetListStep { left, write };
+        assert_eq!(watch.observe(Some(0), 0), step(None, false));
+        assert_eq!(watch.observe(Some(0), 0), step(None, false));
+        assert_eq!(watch.observe(Some(1), 0), step(Some(0), true));
+        assert_eq!(watch.observe(None, 0), step(Some(1), true));
+        assert_eq!(watch.observe(None, 0), step(None, true));
+    }
+
+    #[test]
+    fn a_zone_change_writes_unsaved_pages_with_the_list_open() {
+        let mut watch = SetListWatch::default();
+        watch.observe(Some(2), 4);
+        assert_eq!(
+            watch.observe(Some(2), 5),
+            SetListStep {
+                left: None,
+                write: true
+            }
+        );
+    }
+
+    #[test]
+    fn a_chat_line_over_the_set_list_keeps_it_open() {
+        let mut stack = kuluu_render::input_mode::MenuStack::root();
+        stack.push(MenuKind::EquipSets { page: 3 });
+        stack.push(MenuKind::EquipSetOptions { set: 60 });
+        let menu = InputMode::Menu(stack);
+        assert_eq!(set_list_page(&menu), Some(3));
+        let mut line = kuluu_render::input_mode::ChatBuffer::from_world();
+        line.under_menu = Some(Box::new(menu));
+        assert_eq!(set_list_page(&InputMode::Chat(line)), Some(3));
+        assert_eq!(set_list_page(&InputMode::World), None);
+    }
+
+    #[test]
+    fn writing_stores_only_the_unsaved_pages() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut sets = EquipmentSets::for_char(8);
+        sets.rename(20, "Fishing".into());
+        write_dirty_pages(dir.path(), &mut sets);
+        assert!(sets.dirty_pages.is_empty());
+        assert!(!dir.path().join(page_file_name(0)).exists());
+        let loaded = load_sets(dir.path(), 8);
+        assert_eq!(loaded.get(20).map(|s| s.name.as_str()), Some("Fishing"));
     }
 
     /// Every page the reference wrote under the pinned install decodes, and

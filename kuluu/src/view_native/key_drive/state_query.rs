@@ -13,6 +13,7 @@ pub enum StateQuery {
     DistortionDraws,
     EffectDraws,
     SunScreen,
+    MoonScreen,
     ClockHold,
     EventActors,
     RoutineClock,

@@ -1,7 +1,6 @@
 pub mod adpcm;
 pub mod atrac3;
 pub mod header;
-pub mod music_catalog;
 pub mod path;
 pub mod pcm;
 pub mod stream;

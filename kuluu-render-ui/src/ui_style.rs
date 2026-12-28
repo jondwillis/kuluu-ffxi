@@ -873,6 +873,9 @@ pub mod theme {
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
 
+    /// The countdown digits under a status icon: the reference draws them light grey, not white.
+    pub const STATUS_COUNTDOWN: Color = Color::srgb_u8(208, 208, 208);
+
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);
     /// The race change mark left of a roster name.
@@ -885,9 +888,9 @@ pub mod theme {
     /// the entry under its cursor (kuluu-next-3l5b).
     pub const CHAT_DRAFT_PHRASE: Color = Color::Srgba(css::LIGHT_SKY_BLUE);
     pub const CHAT_DRAFT_PREVIEW: Color = Color::Srgba(css::LIMEGREEN);
-    /// The pink text of a list's cursor row where the reference draws no focus bar, as
-    /// the Currencies rows do.
-    pub const CURSOR_ROW_TEXT: Color = Color::srgb_u8(255, 102, 158);
+    /// The pink text of a list's cursor row where the reference draws no focus bar, sampled
+    /// from its Key Items, Emote List, Quests and Magic lists.
+    pub const CURSOR_ROW_TEXT: Color = Color::srgb_u8(255, 126, 186);
     /// A question the chat line asks, such as "Friend's Name:".
     pub const CHAT_PROMPT: Color = Color::srgb_u8(147, 206, 255);
     // Opaque FRAME_BG for map surfaces only: a translucent backing behind the
@@ -968,9 +971,8 @@ pub mod theme {
     pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
     /// The pink beastman stronghold names of the reference Campaign map.
     pub const STRONGHOLD_LABEL: Color = Color::srgb_u8(255, 156, 255);
-    /// The gold front names of the same map. The reference draws (190, 158, 66);
-    /// Kuluu's map sheet is lighter, so that gold does not read over it.
-    pub const FRONT_LABEL: Color = Color::srgb_u8(244, 212, 112);
+    /// The gold front names of the same map, sampled from the reference Campaign map.
+    pub const FRONT_LABEL: Color = Color::srgb_u8(190, 158, 66);
     /// The pale-blue item usage line, sampled from the reference Erudite
     /// reward card frame.
     pub const TIMER: Color = Color::srgb_u8(166, 255, 255);

@@ -107,6 +107,8 @@ pub struct DispatchLocals {
     /// A server seed not yet placed on its floor. The reference shows the player on the floor from
     /// the first frame after a zone-in, even when the server's point is above it.
     ground_seed: bool,
+    /// The seed came with a zone-in, not with a placement inside the zone.
+    zone_in_seed: bool,
     /// How long the placement has waited for a lift deck height under the player.
     deck_wait_secs: f32,
     /// The placement has floors only beyond the seed's reach above or below. The reference keeps
@@ -356,8 +358,8 @@ pub fn reset_interaction_flags_on_zone_change(
     mut mog_house_pose: Local<Option<(f32, f32)>>,
     // The door menu's exit request left and its zone-in has not been seated yet.
     mut mog_exit_requested: Local<bool>,
-    // A camera reseat waiting for the new zone's position; true once the zone id changed.
-    mut reseat: Local<Option<bool>>,
+    // A camera reseat waiting for the new zone's position.
+    mut reseat: Local<bool>,
     mut autorun: ResMut<AutoRun>,
     mut lock_on: ResMut<LockOn>,
     mut target: ResMut<Target>,
@@ -366,6 +368,11 @@ pub fn reset_interaction_flags_on_zone_change(
 ) {
     let zone = state.snapshot.zone_id;
     let switched = matches!(*prev_zone, Some(p) if p != zone);
+    // The seat of a placement ends with its zone. It is not cleared at the arrival: in a zone whose
+    // collision is still loaded, the movement step can ground the new placement before this runs.
+    if matches!(*prev_zone, Some(Some(_))) && switched {
+        chase.seat_rise = 0.0;
+    }
     *prev_zone = Some(zone);
     // Every zone-in reports ZoneChanged, including a re-entry into the same zone, which leaves
     // zone_id unchanged.
@@ -397,7 +404,7 @@ pub fn reset_interaction_flags_on_zone_change(
         lock_on.target_id = None;
         target.id = None;
         *rest = kuluu_render::combat_stance::RestStance::default();
-        *reseat = Some(switched || *reseat == Some(true));
+        *reseat = true;
     }
     // The zone change empties the entity table before the new self record arrives, and until then
     // `self_pos` is the default pose (kuluu-next-f302).
@@ -405,18 +412,18 @@ pub fn reset_interaction_flags_on_zone_change(
         .snapshot
         .self_char_id
         .is_none_or(|id| state.snapshot.entities.iter().any(|e| e.id == id));
-    let Some(zone_changed) = *reseat else {
+    if !*reseat {
         if in_mog_house {
             *mog_house_pose = Some((chase.yaw - facing_yaw, chase.distance));
         } else if zone.is_some() {
             *mog_house_pose = None;
         }
         return;
-    };
+    }
     if zone.is_none() || !positioned {
         return;
     }
-    *reseat = None;
+    *reseat = false;
     // Leaving a Mog House by its door menu keeps the camera's turn from the character and its
     // standoff; a floor change and every other zone-in, a GM zone change out of the house
     // included, do not
@@ -446,10 +453,6 @@ pub fn reset_interaction_flags_on_zone_change(
     }
     chase.snap_to_anchor = true;
     chase.snap_in_zone = false;
-    // A repeated zone-in to the same zone keeps the seat of the placement it repeats.
-    if zone_changed {
-        chase.seat_rise = 0.0;
-    }
 }
 
 /// `/automove` was submitted. [`automove_latch_system`] answers it.
@@ -2798,6 +2801,8 @@ pub fn dispatch_movement_system(
             chase.seat_rise = 0.0;
         }
         prediction.pos = snap_pos;
+        // The zone change emptied the entity table, which ended the prediction.
+        locals.zone_in_seed = !prediction.initialized && server_reposition.is_none();
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = true;
@@ -2903,7 +2908,21 @@ pub fn dispatch_movement_system(
             // repeated zone-in tests the pose of that seed again.
             let drop = floor_z - basis_pos.z;
             if drop.abs() > SAME_PLACEMENT_YALMS {
-                chase.seat_rise = drop;
+                if locals.zone_in_seed
+                    && env.collision.arrival_starts_on_floor(
+                        basis_pos.x,
+                        basis_pos.y,
+                        basis_pos.z,
+                        floor_z,
+                    )
+                {
+                    // The reference seats this arrival on the floor. A rig that already stands on
+                    // the seed seats again, or its height hold would keep it up there.
+                    chase.seat_rise = 0.0;
+                    chase.snap_to_anchor |= matches!(*camera_mode, CameraMode::Chase);
+                } else {
+                    chase.seat_rise = drop;
+                }
             }
             // Wire space has height in z; the contact kernel takes Bevy space.
             let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
@@ -3915,6 +3934,54 @@ mod tests {
             .initialized = false;
         app.update();
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+    }
+
+    /// An arrival inside a zone-line box starts on the floor, and a placement inside the zone at the
+    /// same point does not (docs/charts/zone-arrival-floor.md).
+    #[test]
+    fn a_zone_in_seed_inside_a_zone_line_box_seats_the_rig_on_the_floor() {
+        use ffxi_dat::zone_interaction::{ZoneInteraction, RECT_CLASS_HIT_CHECKED};
+        const SEED_Z: f32 = -2.25;
+        let (mut app, _commands) = movement_app();
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos.z = SEED_Z;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        let mut block = zone_slab_collision(0.0, file_id)
+            .block(kuluu_render::dat_mzb::ZONE_SLOT_MAIN)
+            .clone();
+        block.zone_line_boxes = vec![ZoneInteraction {
+            position: [0.0, SEED_Z, 0.0],
+            rect_class: RECT_CLASS_HIT_CHECKED,
+            orientation: [0.0; 3],
+            size: [2.0, 7.0, 12.0],
+            source_id: ffxi_dat::datid::DatId(*b"z2t3"),
+            dest_id: None,
+            param: 0,
+            terrain_flags: 0,
+            map_id: 0,
+            elevator_bottom_y: 0.0,
+            elevator_top_y: 0.0,
+        }];
+        app.insert_resource(kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(
+            block,
+        ));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.update();
+        assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.z, 0.0);
+        let chase = app.world().resource::<ChaseCamera>();
+        assert_eq!(chase.seat_rise, 0.0);
+        assert!(chase.snap_to_anchor);
+
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, SEED_Z), 0));
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, -SEED_Z);
     }
 
     /// Rala Waterways `!pos -267 -5 -380 258` (docs/charts/camera-ceiling-collision.md): the seed
@@ -7426,6 +7493,25 @@ mod tests {
             .zone_id = Some(SELBINA + 1);
         app.update();
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+
+        // A re-entry with the collision still loaded: the movement step grounds the new placement
+        // before this system sees the zone, and the seat stays.
+        let set_zone = |app: &mut App, zone: Option<u16>| {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .zone_id = zone;
+        };
+        app.world_mut().resource_mut::<ChaseCamera>().seat_rise = 1.0;
+        set_zone(&mut app, None);
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+        app.world_mut().resource_mut::<ChaseCamera>().seat_rise = 3.0;
+        set_zone(&mut app, Some(SELBINA + 1));
+        app.update();
+        let chase = app.world().resource::<ChaseCamera>();
+        assert_eq!(chase.seat_rise, 3.0);
+        assert!(chase.snap_to_anchor);
     }
 
     // The zone-in snapshot arrives before the new self record, with a default heading.

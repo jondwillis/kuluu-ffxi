@@ -670,3 +670,34 @@ fn a_placement_under_a_lock_seats_the_locked_camera_low() {
         assert!((pitch - 11.1).abs() < 0.5, "{pitch} at {ticks} ticks");
     }
 }
+
+#[test]
+fn a_body_put_on_its_floor_after_the_seat_takes_the_rig_down() {
+    // The East Ronfaure gate, sent 3.0 over the floor: the reference rests 2.64 over the feet
+    // (docs/charts/zone-arrival-floor.md). The rig already stands on the seed here.
+    let (mut app, player, camera) = lock_app(false, Vec3::Y * 3.0, Vec3::Z * 50.0);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        TEST_FRAME * 2,
+    ));
+    app.world_mut().entity_mut(player).insert(BakedActor {
+        min_mesh_y: 0.0,
+        actor_height: 1.9,
+        skeleton_span: Some(1.9),
+        riding_span: None,
+    });
+    app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    for _ in 0..5 {
+        app.update();
+    }
+    app.world_mut()
+        .get_mut::<Transform>(player)
+        .unwrap()
+        .translation = Vec3::ZERO;
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    for _ in 0..90 {
+        app.update();
+    }
+    let eye = camera_of(&app, camera).translation;
+    assert!((eye.y - 2.64).abs() < 0.05, "eye={eye:?}");
+}

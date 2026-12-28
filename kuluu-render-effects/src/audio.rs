@@ -422,16 +422,11 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
                 slots.zone_resume = None;
                 let s = *slot as usize;
                 if s < SLOT_COUNT {
-                    let (name, composer) = ffxi_audio::music_catalog::lookup(*track_id)
-                        .map(|(_, n, c)| (n, c))
-                        .unwrap_or(("?", "?"));
                     info!(
-                        "audio: 0x05F slot={} ({}) track={} — \"{}\" by {}",
+                        "audio: 0x05F slot={} ({}) track={}",
                         slot,
                         slot_name(*slot),
                         track_id,
-                        name,
-                        composer,
                     );
                     slots.tracks[s] = Some(*track_id);
                 }
@@ -606,18 +601,12 @@ pub fn apply_bgm_system(
 }
 
 fn now_playing_toast(slot: u8, track_id: u16) -> kuluu_render_core::snapshot::ToastEvent {
-    let (track_name, composer) = ffxi_audio::music_catalog::lookup(track_id)
-        .map(|(_, n, c)| (n, c))
-        .unwrap_or(("?", "?"));
     kuluu_render_core::snapshot::ToastEvent::debug(format!(
-        "Now playing: \"{}\" by {} [track #{}, slot={}]",
-        track_name,
-        composer,
+        "Now playing: track #{} [slot={}]",
         track_id,
         slot_name(slot),
     ))
 }
-
 pub fn report_bgm_loops_system(
     mut slots: ResMut<BgmSlots>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
@@ -1294,13 +1283,8 @@ mod tests {
 
     #[test]
     fn now_playing_toast_is_devhud_only_and_ascii() {
-        let track_id = ffxi_audio::music_catalog::MUSIC_CATALOG[0].0;
-        let (_, name, composer) = ffxi_audio::music_catalog::lookup(track_id).unwrap();
-        let toast = now_playing_toast(0, track_id);
-        assert_eq!(
-            toast.line.text,
-            format!("Now playing: \"{name}\" by {composer} [track #{track_id}, slot=ZoneDay]")
-        );
+        let toast = now_playing_toast(0, 101);
+        assert_eq!(toast.line.text, "Now playing: track #101 [slot=ZoneDay]");
         assert!(toast.line.text.is_ascii(), "{}", toast.line.text);
         assert!(!kuluu_render_core::snapshot::chat_line_visible(
             toast.line.channel,

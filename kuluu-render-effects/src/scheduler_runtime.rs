@@ -717,6 +717,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, key: u32) -> ParsedActi
         keep_job_directory(&mut tree, job);
     }
     let (schedulers, mut assets, report, cameras) = parse_action_tree_reporting(&tree);
+    ffxi_dat::motion_prepare::prepare_clips(file_id, &bytes, &mut assets.animations);
     let auto_starts = if ffxi_dat::zone_dat::is_zone_model_file(file_id)
         || ffxi_dat::zone_dat::is_moghouse_model_file(file_id)
     {
@@ -5726,7 +5727,7 @@ pub fn dispatch_particle_dampen_stages(
 // 0x19 SpellEffect: the spell animation index resolves to the effect DAT at the spell
 // file-table offset plus the index; its `main` routine runs on the actor as a child
 // sequence (research/xim EffectRoutineInstance.kt handleSpellEffect). The shipped DATs
-// carry it only in the summon deploy/pop routines, which no trigger fires yet.
+// carry it only in the summon deploy/pop routines, an arrival's `spop` among them.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_spell_effect_stages(
     mut events: MessageReader<SchedulerStageEvent>,

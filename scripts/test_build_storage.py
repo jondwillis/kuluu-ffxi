@@ -417,6 +417,42 @@ class StoragePolicy(unittest.TestCase):
         with lease.locked_state(self.leases) as state:
             lease.grant(state, [resource], 'fixture-builder', ttl, 'verification sequence')
 
+    def test_a_running_test_keeps_its_outputs_under_emergency_pressure(self):
+        kept = self.profile('target/idx-kept/debug')
+        removed = self.profile('target/idx-other/debug')
+        binary = kept / 'build/fixture/out/value'
+        self.config['min_free_gib'] = 10**9
+        with storage.pin_outputs(self.root / 'target/idx-kept', self.root):
+            result = self.sweep()
+            self.assertTrue(result['emergency_pressure'])
+            self.assertTrue(binary.exists())
+            self.assertFalse((removed / 'deps/libfixture.rlib').exists())
+            entry = next(e for e in result['profiles'] if e['path'] == str(kept))
+            self.assertIn('A test run uses', entry['skipped'])
+        self.sweep()
+        self.assertFalse(binary.exists())
+
+    def test_the_pin_of_a_killed_test_run_protects_nothing(self):
+        profile = self.profile()
+        code = ('import sys, time; sys.path.insert(0, sys.argv[1]); import build_storage\n'
+                'with build_storage.pin_outputs(sys.argv[2], sys.argv[3]):\n'
+                "    print('held', flush=True); time.sleep(60)\n")
+        process = subprocess.Popen([sys.executable, '-c', code, str(Path(__file__).parent), str(self.root / 'target'),
+                                    str(self.root)], stdout=subprocess.PIPE, text=True)
+        self.addCleanup(process.stdout.close)
+        self.addCleanup(process.kill)
+        self.assertEqual(process.stdout.readline().strip(), 'held')
+        self.sweep()
+        self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+        process.kill()
+        process.wait(5)
+        pins = self.leases / storage.RUNNING_TESTS
+        self.sweep(apply=False)
+        self.assertEqual(len(list(pins.iterdir())), 1)
+        self.sweep()
+        self.assertFalse((profile / 'deps/libfixture.rlib').exists())
+        self.assertEqual(list(pins.iterdir()), [])
+
     def test_live_build_lease_preserves_matching_profile_but_keeps_its_accounting(self):
         kept = self.profile('target/idx-kept/debug')
         removed = self.profile('target/idx-other/debug')

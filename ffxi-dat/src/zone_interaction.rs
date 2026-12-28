@@ -129,6 +129,12 @@ impl ZoneInteraction {
         self.source_id.starts_with("z") && self.dest_id.is_none()
     }
 
+    /// The entries that the reference's zone-line tests read: a tag that starts with `z` or `Z`,
+    /// with or without a destination (docs/charts/zone-arrival-floor.md).
+    pub fn has_zone_line_tag(&self) -> bool {
+        self.source_id.starts_with("z") || self.source_id.starts_with("Z")
+    }
+
     pub fn is_door(&self) -> bool {
         self.source_id.starts_with("_")
     }

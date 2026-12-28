@@ -368,7 +368,7 @@ fn a_spell_waits_past_the_swing_fallback_for_its_callback() {
 }
 
 #[test]
-fn a_ranged_finish_shows_at_its_impact_delay() {
+fn a_ranged_finish_waits_for_its_shots_damage_callback() {
     let mut pending = PendingCombatPopups::default();
     pending.park(
         PLAYER,
@@ -377,10 +377,25 @@ fn a_ranged_finish_shows_at_its_impact_delay() {
         1.0,
     );
     let mut out = Vec::new();
-    pending.expire(1.0 + RANGED_RELEASE_SECS - 0.01, &mut out);
-    assert!(out.is_empty());
-    pending.expire(1.0 + RANGED_RELEASE_SECS, &mut out);
+    pending.expire(1.0 + CALLBACK_FALLBACK_SECS - 0.01, &mut out);
+    assert!(out.is_empty(), "no fixed delay releases a shot");
+    pending.hit(PLAYER, 2.0, &mut out);
     assert_eq!(out, vec![damage(HARE, 70)]);
+}
+
+#[test]
+fn a_ranged_finish_without_a_callback_shows_after_the_fallback() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        HARE,
+        ffxi_proto::melee::CATEGORY_RANGED_FINISH,
+        &[miss(PLAYER)],
+        1.0,
+    );
+    let mut out = Vec::new();
+    pending.expire(1.0 + CALLBACK_FALLBACK_SECS, &mut out);
+    assert_eq!(out, vec![miss(PLAYER)]);
+    assert!(pending.is_empty());
 }
 
 #[test]

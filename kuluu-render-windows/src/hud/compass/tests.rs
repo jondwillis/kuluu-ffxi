@@ -731,7 +731,7 @@ fn baseline_draws_owned_rose_and_text_cardinals_without_loading_an_image() {
         .unwrap()
         .iter()
         .collect();
-    assert_eq!(children.len(), ROSE_SPIKES.len());
+    assert_eq!(children.len(), 1, "the hub; the face is one mask");
     for id in &children {
         assert!(world.get::<ImageNode>(*id).is_none());
     }
@@ -775,13 +775,81 @@ fn reentry_recreates_one_compass_without_duplicate_rose_or_labels() {
         assert_eq!(world.query::<&CompassPanel>().iter(&world).count(), 1);
         assert_eq!(world.query::<&CompassRose>().iter(&world).count(), 1);
         assert_eq!(world.query::<&CompassLabel>().iter(&world).count(), 4);
-        let spikes = world
+        let hubs = world
             .query_filtered::<&Children, With<CompassRose>>()
             .single(&world)
             .unwrap()
             .len();
-        assert_eq!(spikes, ROSE_SPIKES.len());
+        assert_eq!(hubs, 1);
     }
+}
+
+/// The mean sRGB bytes of the disc inside nine tenths of its radius over a flat `ground`.
+fn disc_mean(palette: &face::FacePalette, ground: [f32; 3], linear: bool) -> [f32; 3] {
+    let texels = face::face_texels(palette);
+    let side = face::FACE_SIDE;
+    let to_linear = |byte: f32| Color::srgb(byte / 255.0, 0.0, 0.0).to_linear().red;
+    let to_byte = |value: f32| Color::linear_rgb(value, 0.0, 0.0).to_srgba().red * 255.0;
+    let mut sum = [0.0; 3];
+    let mut count = 0.0;
+    for y in 0..side {
+        for x in 0..side {
+            let at = (UVec2::new(x, y).as_vec2() + Vec2::splat(0.5)) / (side as f32 * 0.5);
+            if (at - Vec2::ONE).length() >= 0.9 {
+                continue;
+            }
+            let texel = &texels[((y * side + x) * 4) as usize..][..4];
+            let alpha = f32::from(texel[3]) / 255.0;
+            for channel in 0..3 {
+                let (under, over) = (ground[channel], f32::from(texel[channel]));
+                sum[channel] += if linear {
+                    to_byte(to_linear(under) * (1.0 - alpha) + to_linear(over) * alpha)
+                } else {
+                    under * (1.0 - alpha) + over * alpha
+                };
+            }
+            count += 1.0;
+        }
+    }
+    sum.map(|total| total / count)
+}
+
+/// The ground under the reference disc and its measured mean: snow at zone 112, then two
+/// views of the dark ground at zone 101.
+const REFERENCE_DISC: [([f32; 3], [f32; 3]); 3] = [
+    ([255.0, 255.0, 255.0], [209.5, 210.6, 215.8]),
+    ([128.7, 128.6, 114.6], [128.2, 128.2, 123.1]),
+    ([114.2, 113.3, 105.3], [119.3, 121.2, 113.0]),
+];
+
+#[test]
+fn rose_face_tint_and_alpha_match_the_reference_disc_in_both_blends() {
+    assert_eq!(face::BYTE_FACE.alpha, 0.35);
+    assert_eq!(face::BYTE_FACE.face, [133, 136, 148]);
+    assert_eq!(face::LINEAR_FACE.alpha, 0.435);
+    assert_eq!(face::LINEAR_FACE.face, [130, 132, 139]);
+    for (palette, linear) in [(&face::BYTE_FACE, false), (&face::LINEAR_FACE, true)] {
+        for (ground, reference) in REFERENCE_DISC {
+            let mean = disc_mean(palette, ground, linear);
+            for (got, want) in mean.into_iter().zip(reference) {
+                assert!(
+                    (got - want).abs() <= want * 0.05,
+                    "{mean:?} vs {reference:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn rose_spokes_are_darker_than_the_face() {
+    let texels = face::face_texels(&face::BYTE_FACE);
+    let side = face::FACE_SIDE;
+    let red = |x: u32, y: u32| texels[((y * side + x) * 4) as usize];
+    let quarter = side / 4;
+    assert!(red(side / 2, quarter) < face::BYTE_FACE.face[0]);
+    assert!(red(side / 2, side - quarter) < face::BYTE_FACE.face[0]);
+    assert_eq!(red(quarter + 6, quarter - 2), face::BYTE_FACE.face[0]);
 }
 
 #[test]

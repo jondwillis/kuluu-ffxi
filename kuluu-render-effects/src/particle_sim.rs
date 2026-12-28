@@ -1,7 +1,9 @@
 mod census;
 mod child_frame;
 mod child_links;
-use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
+use child_frame::{
+    rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
+};
 mod distortion_mesh;
 mod emit_gate;
 mod ground_snap;
@@ -1166,6 +1168,8 @@ struct LiveGenerator {
     /// The parent generator whose live frame places this child's elements, also after the parent
     /// element dies. Set for a 0x44 child that copies the parent position.
     frame_owner: Option<Entity>,
+    /// Set for a sec2 0x9B child, which sits in the frame of its own attach record.
+    own_attach: Option<OwnAttach>,
     frame_trail: FrameTrail,
     // This def's child bindings, resolved at spawn (research/xim ParticleInitializers.kt
     // ChildGeneratorSetup + sec4 EmitChildHandler).
@@ -1558,6 +1562,7 @@ impl LiveGenerator {
             anchor: None,
             child_placement: ChildPlacement::Generator,
             frame_owner: None,
+            own_attach: None,
             frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
@@ -4290,6 +4295,8 @@ pub fn tick_particle_simulator(
     mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
     mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
     ground: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
+    attach: AttachQueries,
+    q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
 ) {
     // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
     // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
@@ -4311,6 +4318,7 @@ pub fn tick_particle_simulator(
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     sim.ground = ground.as_deref().cloned();
     sim.sample_mean_frames(frames);
+    rebuild_own_frames(&mut sim, &attach);
     advance_simulator(&mut sim, frames);
     sim.record_expired_elements();
     detach_expired_parent_children(&mut sim);
@@ -4322,6 +4330,8 @@ pub fn tick_particle_simulator(
         while instantiate_child_generators(
             sim,
             frames,
+            &attach,
+            &q_action_target,
             &mut commands,
             &mut meshes,
             tracing,
@@ -4706,6 +4716,8 @@ fn take_spawn_requests(sim: &mut ParticleSimulator) -> Vec<SpawnReq> {
 fn instantiate_child_generators(
     sim: &mut ParticleSimulator,
     frames: f32,
+    attach: &AttachQueries<'_, '_>,
+    q_action_target: &Query<&crate::scheduler_runtime::ActionTarget>,
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     tracing: bool,
@@ -4882,13 +4894,26 @@ fn instantiate_child_generators(
                     retire_live_resource(sim, expiry_origin);
                 }
                 let new_idx = sim.generators.len();
-                let in_parent_frame = r.anchor.is_some() && d.def.parent_position_copy;
-                let setup_position = if r.owner.is_some() || in_parent_frame {
+                let scope = sim.generators[r.factory_owner].scope;
+                let own_attach = lineage
+                    .filter(|_| r.owner.is_some() || r.anchor.is_some())
+                    .and_then(|o| {
+                        let target = AttachTarget {
+                            entity: stage_target.or_else(|| q_action_target.get(o.owner).ok()?.0),
+                            scope,
+                        };
+                        OwnAttach::build(&d.def, o.owner, target, attach)
+                    });
+                let in_parent_frame =
+                    r.anchor.is_some() && d.def.parent_position_copy && own_attach.is_none();
+                let setup_position = if r.owner.is_some() || in_parent_frame || own_attach.is_some()
+                {
                     Vec3::from_array(d.def.base_position)
                 } else {
                     Vec3::ZERO
                 };
                 let mut child = LiveGenerator {
+                    own_attach,
                     expiry_origin,
                     stage_target,
                     setup_position,
@@ -4913,6 +4938,8 @@ fn instantiate_child_generators(
                 };
                 if in_parent_frame {
                     child.sit_in_parent_frame(&sim.generators[r.factory_owner]);
+                } else if let Some(own) = own_attach {
+                    child.place_in(&own.frame);
                 } else {
                     child.place_in(&r.frame);
                 }
@@ -4922,6 +4949,7 @@ fn instantiate_child_generators(
                     child.view_depth_axis = owner.view_depth_axis;
                     child.frame_owner = (placement == ChildPlacement::Generator
                         && child.def.parent_position_copy
+                        && child.own_attach.is_none()
                         && !owner.def.camera_attached_base)
                         .then_some(owner.entity);
                 }
@@ -6161,7 +6189,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     // the point moves the element after all of them and steers no velocity.
     pos += point_offset;
     // A 0x45 child with its own frame copy takes the parent element's frame, not its generator's.
-    let birth = match g.anchor.filter(|_| g.def.parent_position_copy) {
+    // A 0x9B child keeps the frame of its own attach record.
+    let copies_frame = g.def.parent_position_copy && g.own_attach.is_none();
+    let birth = match g.anchor.filter(|_| copies_frame) {
         Some(a) if g.def.birth_frame || a.element_frame => Some(a.frame),
         _ => g.def.birth_frame.then(|| BirthFrame::of(g)),
     };
@@ -6211,7 +6241,8 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         birth,
     };
     if let Some(a) = g.anchor {
-        a.copy_into(&g.def, &mut particle);
+        let own = g.own_attach.map(|_| BirthFrame::of(g));
+        a.copy_into(&g.def, own.as_ref(), &mut particle);
     }
     if g.def.environment_relit {
         particle.unlit_rgb = Some(particle.rgb);
@@ -8282,6 +8313,7 @@ mod tests {
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,
+            parent_attach_frame: false,
             parent_velocity: None,
             child_generator: None,
             immediate_generators: [None; ffxi_dat::particle_gen::MAX_IMMEDIATE_GENERATORS],
@@ -8556,6 +8588,7 @@ mod tests {
             anchor: None,
             child_placement: ChildPlacement::Generator,
             frame_owner: None,
+            own_attach: None,
             frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
@@ -20054,6 +20087,64 @@ mod tests {
         assert_eq!(cp.rotation, p.rotation);
         assert_eq!(cp.rgb, p.rgb);
         assert_eq!(cp.scale, Vec2::new(0.3, 0.4));
+    }
+
+    // sec2 0x9B: the child keeps its own attach axes under a turned parent and its element
+    // starts at the parent element's world point.
+    #[test]
+    fn an_own_frame_child_keeps_its_axes_and_starts_at_the_parent_point() {
+        const PARENT_ORIGIN: Vec3 = Vec3::new(11.0, 4.0, -7.0);
+        const OWN_ORIGIN: Vec3 = Vec3::new(1.0, 2.0, 3.0);
+        let mut pd = def(60.0, 30.0, 0);
+        pd.init_velocity = [0.0; 3];
+        let mut parent = live(pd, f32::MAX);
+        parent.entity = Entity::from_bits(1);
+        parent.origin = PARENT_ORIGIN;
+        parent.frame_rot = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        prime(&mut parent);
+        let mut sim = ParticleSimulator {
+            generators: vec![parent],
+            ..default()
+        };
+        advance_simulator(&mut sim, 1.0);
+        let parent_id = sim.generators[0].particles[0].id;
+
+        let mut cd = def(60.0, 30.0, 0);
+        cd.base_position = [0.0; 3];
+        cd.init_velocity = [0.0; 3];
+        cd.parent_attach_frame = true;
+        let mut child = live(cd, f32::MAX);
+        child.entity = Entity::from_bits(2);
+        child.parent = Some((0, parent_id));
+        child.own_attach = Some(OwnAttach {
+            owner: Entity::from_bits(3),
+            target: AttachTarget::default(),
+            frame: AttachFrame {
+                position_fit: Vec3::new(2.0, 1.0, 1.0),
+                ..AttachFrame::at(OWN_ORIGIN)
+            },
+        });
+        prime(&mut child);
+        sim.generators.push(child);
+        advance_simulator(&mut sim, 1.0);
+
+        let (parent, child) = (&sim.generators[0], &sim.generators[1]);
+        assert_eq!(child.origin, OWN_ORIGIN);
+        assert_eq!(child.frame_rot, Quat::IDENTITY);
+        let drawn = particle_draw(child, &child.particles[0], &sim.clock).world;
+        assert!(drawn.abs_diff_eq(particle_world(parent, &parent.particles[0]), 1e-4));
+    }
+
+    #[test]
+    fn a_point_in_an_own_frame_divides_only_x_by_the_position_fit() {
+        let frame = BirthFrame {
+            origin: Vec3::ONE,
+            rotation: Quat::IDENTITY,
+            position_fit: Vec3::new(2.0, 3.0, 1.0),
+            model_fit: Vec3::ONE,
+        };
+        let local = super::child_frame::point_in_own_frame(&frame, Vec3::new(5.0, 7.0, 6.0));
+        assert_eq!(local, Vec3::new(2.0, 6.0, 5.0));
     }
 
     fn child_factory_with(cd: ParticleGeneratorDef, on_expiry: bool) -> ChildFactory {

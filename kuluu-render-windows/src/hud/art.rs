@@ -67,6 +67,7 @@ impl Plugin for ClientDatArtPlugin {
                 (
                     super::gil_panel::load_comparison_coins,
                     super::compass::update_compass_art
+                        .after(super::compass::paint_compass_face)
                         .run_if(
                             resource_exists::<kuluu_render_ui::ui_element_atlas::UiElementAtlas>,
                         )

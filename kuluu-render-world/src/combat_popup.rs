@@ -86,15 +86,13 @@ const FADE_IN_ALPHA: f32 = 0.45;
 /// The last fully opaque frame. Opacity falls linearly to zero at [`LIFETIME_FRAMES`].
 const FADE_OUT_START: f32 = 13.0;
 
-/// How long a basic attack's swings wait for the attacker's damage callback. An actor without a
-/// running routine releases its results here.
+/// How long a basic attack's swings and a ranged finish wait for the attacker's damage callback.
+/// An actor without a running routine releases its results here. A shot's callback is in the
+/// `ldad` that the `ls??` routine started by `shlg` calls (docs/charts/combat-thrown-weapon.md).
 const CALLBACK_FALLBACK_SECS: f32 = 3.0;
 /// The same wait for every other category. A weapon skill reaches its callback about two seconds
 /// after its 0x028, Stone about 4.6 s; the reference shows Stone's number about 4.8 s after it.
 const ACTION_CALLBACK_FALLBACK_SECS: f32 = 8.0;
-/// A ranged finish runs no routine with a damage callback here, so its results show this long
-/// after the 0x028: the reference number fades in with the impact spark about 0.9 s after it.
-const RANGED_RELEASE_SECS: f32 = 0.9;
 /// Delay from the attacker's additional-effect stage to the skillchain number (reference:
 /// chain ring at frame 90, its number at frame 117).
 const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
@@ -706,8 +704,9 @@ fn follow_delay(result: &CombatPopupResult) -> Option<f32> {
 /// its results show anyway.
 fn callback_wait(action_kind: u8) -> f32 {
     match action_kind {
-        ffxi_proto::melee::CATEGORY_BASIC_ATTACK => CALLBACK_FALLBACK_SECS,
-        ffxi_proto::melee::CATEGORY_RANGED_FINISH => RANGED_RELEASE_SECS,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK | ffxi_proto::melee::CATEGORY_RANGED_FINISH => {
+            CALLBACK_FALLBACK_SECS
+        }
         _ => ACTION_CALLBACK_FALLBACK_SECS,
     }
 }
