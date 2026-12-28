@@ -14,10 +14,10 @@ What shows, and does the wait have a limit?
 
 ### Rule
 
-- The delivery box menu is the one sender. After the name entry closes with a valid name, it sends one 0x04D with command 0x0C (Query) and the name.
+- The delivery box menu is the one sender. When the name entry accepts a valid name, it sends one 0x04D with command 0x0C (Query) and the name.
 - A valid name has 3 to 15 characters, all letters. The first is upper-cased and the rest lower-cased.
   An invalid name sends nothing: an error sound plays and the entry stays.
-- While it waits, the menu reads no name entry and holds the name window disabled. So a second name is neither sent nor queued.
+- While it waits, the menu reads no name entry. So a second name is neither sent nor queued.
 - No waiting text is drawn.
 - The reply is the s2c 0x04B for command 0x0C. Its `Result` byte decides:
   - 1: the name window closes and the send flow continues. `ResParam1` 1 is kept as a flag.
@@ -49,7 +49,8 @@ What shows, and does the wait have a limit?
 
 ### Unknowns
 
-- Whether the Cancel key closes the disabled name window during the wait.
+- The menu sets byte `+0x5d` of the name window for the wait. Its effect on input was not read, nor whether Cancel closes the window then.
+- Which key or button makes the name entry accept. A recorded route is Enter on the text, then the OK button below it.
 - That table 7 is 70.DAT rests on a recorded medium-confidence finding (`docs/login-refusal-research-20261202.md`).
 - The host truncates the frame delta to whole sixtieths. An odd delta could step over 0, and then this wait has no limit. The original delta was not read.
 
@@ -91,6 +92,7 @@ What repeats an unanswered c2s 0x102: the reliable datagram layer, or a sender o
 
 - The "remove all" and set-equipment callers (`f_100fd250`, `f_100fd380`, `f_100fd520`) were not followed past their call of `f_100fd200`.
 - A server that acknowledges but never answers was not followed to any later refresh of the set list.
+- The timer is tested once per frame, so the sent intervals are expected in whole frames. This was not measured here.
 
 ## Map login before the session exists
 
