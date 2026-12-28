@@ -522,7 +522,9 @@ impl Reactor {
                         goal: snapshot_goal(&self.goal),
                     });
                 }
-                (Goal::Engaging { .. } | Goal::Engaged { .. }, None) => {
+                (Goal::Engaging { .. } | Goal::Engaged { .. }, None)
+                    if !self.state.battle_target_stands() =>
+                {
                     self.goal = Goal::Idle;
                     out.push(AgentEvent::ReactorGoalChanged {
                         goal: snapshot_goal(&self.goal),

@@ -1,0 +1,40 @@
+{
+ "actor": "implement-2d89",
+ "date": "2026-12-28",
+ "identities": {
+  "kuluu": "kuluu-stage52, commit 1674b0b21, baseline, 30 FPS cap",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 30 FPS",
+  "server": "local slot 0, zone 102, !pos 0 0 0 102, !cs 225, Enter each 8 s"
+ },
+ "evidence": "artifacts/implement-2d89/s52/ev225/b (kul at 3.8 fps, r at 5.0 fps), edges.png",
+ "host": "Mac mini, builds running, so times carry about 0.3 s of error in Kuluu and 0.2 s in the reference",
+ "times_from_fade_start_s": {
+  "reference": {
+   "black": 1.2,
+   "chat_box_starts_to_return": 2.8,
+   "scene_fade_in_starts": 4.6
+  },
+  "kuluu": {
+   "black": 0.9,
+   "picture_visible_again": 1.2,
+   "chat_box_starts_to_return": 1.2,
+   "scene_fade_in_starts": 3.2
+  }
+ },
+ "reference": "Picture, chat box and HUD fade to black together. About 1.6 s of full black follow. Then the chat box fades in over black, and the scene fades in.",
+ "kuluu": "Picture, chat box and HUD fade to black together. The fade releases at once: one frame shows the picture again at a quarter of its brightness, the chat box returns, and the scene fades in about 1.4 s sooner after the start of the fade.",
+ "checks": [
+  {
+   "case": "No world at any edge before, during or after the picture",
+   "result": "passed in Kuluu"
+  },
+  {
+   "case": "Entry: black, then the picture fades in",
+   "result": "Kuluu frame 239 shows the picture for one frame at whole-picture framing before the authored view (80, -80, zoom 1.5) applies; reference frame 304 is too dark to tell"
+  },
+  {
+   "case": "Exit timing and order",
+   "result": "different"
+  }
+ ]
+}

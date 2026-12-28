@@ -479,22 +479,22 @@
   {
    "family": "nameplate",
    "scenario": "Chocobo rider nameplate height, remote and own, at a matched camera",
-   "status": "different",
-   "reason": "The reference name takes the rider's own scale while riding (Galka M 0.96, about 0.16 yalm lower); Kuluu fec83f0f7 used 1.0. Hume M is 1.0 in both. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "status": "matched",
+   "reason": "Matched on b6d61345e: own view Galka M chocobo name bright rows 29..41 equal to the reference 29..41 (x 607..725 vs 606..728). Remote view (observer Trialdk at z 680, headless Trialdr on GM !mount 0 at z 685, zone 102): remote name rows 56..64 vs reference 58..63 and own observer name 205..218 vs 206..218, within 2 px; terrain aligns. The remote name sits at screen x 589..697 vs 785..870 in the stored reference frame: a fixture or camera-yaw difference not resolved.",
    "bead": "kuluu-next-wg4z6",
-   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
-   "identity": "november",
+   "evidence": "artifacts/implement-5f9d-w1/kuluu/own_chocobo_kuluu.png; own_chocobo_720.png; w786_remote_chocobo_kuluu.png; ref/w786/seat/own-ref-final_ref.png; ref/w786/seat/pair-remote-chocobo.png",
+   "identity": "implement-5f9d-w1-b6d61345e",
    "reason_class": "needs-fix"
   },
   {
    "family": "nameplate",
    "scenario": "Chocobo rider seat height on the chocobo (local and remote)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference keeps the rider's own scale while riding (Galka M 0.96, hip 2.20); Kuluu fec83f0f7 used 1.0. Hume M is 1.0 in both. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "reason": "Matched on b6d61345e: own Galka M chocobo rider hat top 126 vs reference 130 (4 px, within the pass) and name rows 29..41 equal; mount height equal. Remote view: the mounted partner on GM !mount 0 draws the rider on the chocobo at the reference size and the remote name rows 56..64 vs 58..63 (within 2 px); the remote rider head is not separately measured.",
    "bead": "kuluu-next-mthoy",
-   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w1/kuluu/own_chocobo_kuluu.png; own_chocobo_720.png; blend_chocobo.png; w786_remote_chocobo_kuluu.png; ref/w786/seat/own-ref-final_ref.png; ref/w786/seat/pair-remote-chocobo.png",
+   "identity": "implement-5f9d-w1-b6d61345e"
   },
   {
    "family": "nameplate",
@@ -546,20 +546,20 @@
    "family": "nameplate",
    "scenario": "Target name label pulse period",
    "status": "matched",
-   "reason": "Within tolerance: main target NPC, reference period 0.758 s and Kuluu 0.750 s, dim level 0.83 and 0.84 of peak. The reference holds full brightness longer than the Kuluu sine.",
+   "reason": "Within tolerance: main target NPC, Kuluu b6d61345e pulse period 22.5 rendered frames (0.750 s at 30 FPS; reference 0.758 s), solid top 13 frames of 22.5, one dip per cycle, glyph fill 0.74 of peak (stored reference fill 0.80, ratio 0.93). The flat top now matches the reference's longer hold.",
    "bead": "kuluu-next-f6s0.37.9",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/pulse; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "nameplate",
    "scenario": "Own nameplate height on a Raptor, Galka rider",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference name moves with the seat (0.43 to 0.49 yalm lower) and takes the rider scale; Kuluu fec83f0f7 did neither. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "reason": "Matched on b6d61345e: Galka M own view, zone 102 (-559,0,680) heading 192, default camera. Raptor name bright rows 115..122 across 8 frames (idle bob); at the matching bob phase name top 115 vs reference 114 (rap1_ref) and 112 (raptr_ref), hat top 200 vs 201 and 200: within 1 to 3 px (0.02 yalm).",
    "bead": "kuluu-next-q1fov",
-   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w1/kuluu/own_raptor_kuluu.png; own_raptor_720.png; rseq1_kuluu.png..rseq8_kuluu.png; ref/w786/seat/raptr_ref.png; ref/w786/seat/rap1_ref.png",
+   "identity": "implement-5f9d-w1-b6d61345e"
   },
   {
    "family": "nameplate",
@@ -600,12 +600,11 @@
   {
    "family": "nameplate",
    "scenario": "Target name label pulse moves to the sub-target candidate while a sub-target is open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "During /wave <stnpc> with the candidate moved off the main target, the reference pulses the candidate name and holds the main target steady. Kuluu pulses the main target and holds the candidate steady.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28: with /wave <stnpc> and the candidate moved off the main target (main Melledanne, candidate Gizel), Kuluu b6d61345e pulses the candidate name (period 22.5 frames, solid top 13, fill 0.77 of peak; reference candidate Authere 0.79) and holds the main target steady (1.000; reference Blendare steady). After Escape the pulse returns to the main target (0.78) and the other name holds.",
    "bead": "kuluu-next-f6s0.37.9",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/pulse; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "nameplate",
@@ -622,10 +621,10 @@
    "scenario": "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu plate is lower than the reference: about 0.15 yalm on mount 37 and 0.1-0.2 on mount 1 (pose 6); mount 29 and pose 3 not measured",
-   "bead": "kuluu-next-f6s0.115",
-   "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/s37-2_ref.png k37-2_kuluu.png",
-   "identity": "b64a-w113-29fae3e3a"
+   "reason": "Fresh b6d61345e Elvaan F frames at the w127 fixture (zone 103, !pos 61 -2.75 -150 103) and reference-eye camera_pose: mount 29 name at (550,575) top view and (376,55) side view, same as 29fae3e3a (563,572)/(383,54); reference top-view name at (503,675), about 100 px higher because the rider and mount are offset about 0.5 yalm (kuluu-next-fk50.239). Mount 3 (pose 3) name rows 155..167 vs reference 111..127; rider head and name about 0.25 yalm lower, name to head within about 0.07 yalm. Mount 37 and mount 1 (pose 6) agree within 0.07 yalm in the paired w306 frames (same code). The name-rise rule holds; the remaining difference is the rider/mount offset owned by kuluu-next-fk50.239.",
+   "bead": "kuluu-next-fk50.239",
+   "evidence": "artifacts/implement-5f9d-w1/kuluu/w127_m29_top_kuluu.png; w127_m29_side_kuluu.png; w127_m3_kuluu.png; w127_stand_kuluu.png; artifacts/survey-b64a-w127/m29b_ref.png; s1_ref.png; m3_ref.png; stand_ref.png; artifacts/implement-5f9d-w1/ref/w306/mount/own_m37_ref.png; own_m37_kuluu.png; own_m1_ref.png; own_m1_kuluu.png",
+   "identity": "implement-5f9d-w1-b6d61345e"
   },
   {
    "family": "nameplate",
@@ -639,12 +638,11 @@
   {
    "family": "nameplate",
    "scenario": "Target pulse on another player's name: the icons hold while the letters pulse",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Both pulse at about 0.75 s. Kuluu pulses the icon too; the reference icon holds.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28: hard-targeted another player (Trialfr), Kuluu b6d61345e pulses the name letters (189 to 255, 0.74 of peak; reference 0.73), period 22.5 frames, solid top 13, and holds the icon constant (R 207.0 to 207.1, B 80.6 to 80.7 over 90 frames; reference icon mean blue 148 to 149). The Kuluu icon is the red New Adventurer '?' marker in this fixture.",
    "bead": "kuluu-next-f6s0.37.9",
-   "evidence": "docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
-   "identity": "b64a-w122-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/pulse; docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "nameplate",

@@ -1,0 +1,54 @@
+{
+ "worker": "implement-5f9d-w4",
+ "date": "2026-12-28",
+ "scope": "Landed bazaar checks for kuluu-next-f6s0.28.28, kuluu-next-f6s0.28.29 and kuluu-next-f6s0.28.30 against the stored reference half artifacts/survey-b64a-w30/d3/ (docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json).",
+ "build": "Kuluu b6d61345e, /Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-b6d61345e (native window, baseline menu profile, 15 FPS default). No rebuild.",
+ "server": "shared xi-trial, Southern San d'Oria (230), host laptop.",
+ "fixture": "Pool pair svnat1111/Surveynat (charid 10, seller) and svref1111/Surveyref (charid 9, buyer). Pre-trial snapshot build/implement-5f9d-w4/fixture/before.sql. Deleted Beastmen's Seal (slot 26) and Ice Crystal x5 (slot 27) with !delitem, then !additem 1488 1 (A Egg, slot 26) and !additem 16385 1 (Cesti, slot 27). Set both prices to 3 gil through Set Prices. Restored after the check: slots 26/27 rows and Surveyref position match before.sql; only playtime, last_logout, lastupdate and recast timestamps moved.",
+ "cases": [
+  {
+   "id": "bazaar-set-prices-card",
+   "bead": "kuluu-next-f6s0.28.28",
+   "inputs": "Commands > Bazaar > Set Prices with A Egg and Cesti last in the 35-row list; focus A Egg, then Down to Cesti; Enter on A Egg, Up x3, Enter for the Sell/Cancel card.",
+   "reference": "A Egg card: Alt badge at the top right, also on the Sell/Cancel card. Cesti card: '(Hand-to-Hand)All Races', DMG line, 'Lv.1 WAR/MNK/RDM/THF/PLD/DRK/BST/' 'RNG/DNC', no badge.",
+   "kuluu": "A Egg card: round Alt badge at the top right and the description text; the same badge on the Sell/Cancel card and on the price-entry card. Cesti card: '(Hand-to-Hand)All Races', 'DMG:+1 Delay:+48 Accuracy+3', 'Lv.1 WAR/MNK/RDM/THF/PLD/DRK/BST/' 'RNG/DNC', no badge.",
+   "result": "matched",
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/setprices_aegg_kuluu.png, setprices_aegg_priceentry_kuluu.png, setprices_aegg_sellconfirm_kuluu.png, setprices_cesti_kuluu.png; reference frames artifacts/implement-5f9d-w4/ref/setprices_aegg_ref.png, wares_cesti_pair.png (copies of artifacts/survey-b64a-w30/d3/)"
+  },
+  {
+   "id": "bazaar-browse-card",
+   "bead": "kuluu-next-f6s0.28.28",
+   "inputs": "Headless Kuluu seller Surveynat (b6d61345e) with A Egg and Cesti at 3 gil; Kuluu buyer Surveyref targets Surveynat (Tab), Commands > Check > View Wares; focus A Egg, then Down to Cesti.",
+   "reference": "Rows A Egg 3 G, Cesti 3 G. A Egg card: Alt badge. Cesti card: '(Hand-to-Hand)All Races', DMG line, 'Lv.1 WAR/MNK/RDM/THF/PLD/DRK/BST/RNG/DNC'.",
+   "kuluu": "Rows \"A\" Egg 3 G, Cesti 3 G. A Egg card: Alt badge and description. Cesti card: '(Hand-to-Hand)All Races', 'DMG:+1 Delay:+48 Accuracy+3', 'Lv.1 WAR/MNK/RDM/THF/PLD/DRK/BST/' 'RNG/DNC', no badge.",
+   "result": "matched",
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/wares_aegg_kuluu.png, wares_cesti_kuluu.png; reference frames artifacts/implement-5f9d-w4/ref/wares_aegg_ref.png, wares_cesti_pair.png (copies of artifacts/survey-b64a-w30/d3/)"
+  },
+  {
+   "id": "bazaar-set-prices-paging",
+   "bead": "kuluu-next-f6s0.28.29",
+   "inputs": "Set Prices list of 35 rows (initial fixture: slots 1..35 with 35 items). Start cursor 0 Lizard Egg; Right, Right, Down x9, Left.",
+   "reference": "Right moved two pages keeping the view row; Down x9 ended on row 30; Left returns a page.",
+   "kuluu": "Start cursor 0 Lizard Egg; Right -> cursor 10 Wind Crystal; Right -> cursor 20 Judge's Bow; Down x9 -> cursor 29 Rabbit Hide (row 30, third page visible rows Judge's Bow..Rabbit Hide); Left -> cursor 19 Maple Log (second page visible rows Wind Crystal..Maple Log). Each step captured.",
+   "result": "matched",
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/setprices_paging_1_start_kuluu.png, setprices_paging_2_right1_kuluu.png, setprices_paging_3_right2_kuluu.png, setprices_paging_4_down9_kuluu.png, setprices_paging_5_left1_kuluu.png"
+  },
+  {
+   "id": "bazaar-set-prices-order",
+   "bead": "kuluu-next-f6s0.28.30",
+   "inputs": "With the client in zone, !delitem 1126 (slot 26) and !delitem 4097 x5 (slot 27), then !additem 1488 1 (A Egg, slot 26) and !additem 16385 1 (Cesti, slot 27); open Set Prices; sweep all rows; compare with the Items menu sweep.",
+   "reference": "New items gained in the session list last, after Wolf Hide, Willow Fish. Rod, Little Worm and Rabbit Hide: A Egg, Cesti.",
+   "kuluu": "Set Prices sweep rows 0..32 keep the old order (Troll Gun, 98 Bronze Bullet, Rabbit Hide, ... Wolf Hide, Willow Fish. Rod, 12 Little Worm, Rabbit Hide), row 33 A Egg, row 34 Cesti. Items menu sweep lists the same order with A Egg and Cesti last.",
+   "result": "matched",
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/setprices_order_sweep.jsonl, items_menu_order_sweep.jsonl"
+  }
+ ],
+ "rows_scored": [
+  "Bazaar Set Prices and View Wares detail cards: Alt badge on a flag 0x0010 item -> matched",
+  "Bazaar View Wares detail card: equipment type, race, level and job lines -> matched",
+  "Bazaar Set Prices list: Right and Left page the list -> matched",
+  "Bazaar Set Prices list: order of items gained in the session -> matched"
+ ],
+ "scorecard_edits": "docs/parity-scorecard/bazaar.json four rows to matched; docs/parity-scorecard/_meta.json adds identity implement-5f9d-w4-b6d61345e.",
+ "notes": "Set Prices price entry accepts Up/Down on the digit; typed main-row and numpad digits left the value at 0. Check > View Wares needs a visible Kuluu buyer; the seller ran headless on the shared ports."
+}

@@ -1,0 +1,44 @@
+{
+  "title": "Gamepad in combat: D-pad Up and Down, main menu button, macro palettes, and the target after a kill",
+  "date": "2026-12-28",
+  "reference": {
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "build": "build/reference-vpad-4cb22de1 (virtual-gamepad.patch)",
+    "profile": "baseline",
+    "pacing": "30 FPS",
+    "pad": "virtual XInput pad, controller trial seed"
+  },
+  "server": "local slot 2 (LSB), zone 270, `!synmob` level 1 mobs (model 285)",
+  "cases": {
+    "dpad_up_down": {
+      "steps": "At rest, no target: Up, Up, B, Down, Down, B. Then with a mob selected by Right: Up; again with a mob: Down.",
+      "reference": "Up and Down each select the own character, from no target and from a mob. Pressed again they keep it. B clears it.",
+      "kuluu_before": "Up and Down do nothing.",
+      "kuluu_after": "Up and Down each select the own character, from a mob. Baseline profile."
+    },
+    "main_menu_button_in_combat": {
+      "steps": "Engaged with the combat list (playermo) open: X, X, B, B, X.",
+      "reference": "X opens the main menu (menuwind) over the combat list and a second X its second page (socialme). B returns to the combat list. B on the combat list leaves it open.",
+      "kuluu_before": "X does nothing over the combat list. After a kill dropped the fight state, it opened the main menu from the field.",
+      "kuluu_after": "X, X, B, B, X gives the reference result at each press. Enhanced menu profile only."
+    },
+    "palette_in_combat": {
+      "steps": "Engaged, combat list open: pull and release LT, D-pad Right, Left, Down, Up, left stick right, A on an empty button; LT then RT; LT over the main menu. Then at rest in zone 103: LT held with Up, Down, Down; released with Down, Right; RT held with Up; B; the left stick with a palette open.",
+      "reference": "LT opens the Ctrl palette and RT the Alt palette over the combat list; they stay after the release. D-pad Left and Right move the cursor. With LT or RT held, Up and Down change the macro set with wrap (10, 9, 10, 1); after the release they do nothing. The left stick walks the character and does not move the cursor. A closes the palette on an empty button. RT replaces an open Ctrl palette. B closes the palette and shows the combat list. A pull over the main menu does nothing.",
+      "kuluu_before": "The triggers do nothing over the combat list. In the field a palette opens, but the D-pad and A do not act on it.",
+      "see": "docs/charts/macros-gamepad-trigger-palette.md",
+      "capture_note": "A reference screenshot can show the frame before the last input; the second run took each frame twice.",
+      "kuluu_after": "Over the combat list, baseline profile: LT opens Ctrl and RT Alt, and they stay after the release; Right moves the cursor; LT held with Up and Down changes the set; Down after the release does nothing; B closes; A runs a filled button and closes. A second LT pull closes the palette. Not run live: the empty button, RT over an open Ctrl palette, and the one-second reopen of a held trigger (unit test only)."
+    },
+    "retarget_after_kill": {
+      "steps": "Engaged with one mob while others attack; the mob gets 1 HP and dies to a melee hit. Three kills.",
+      "packets_in": "One 0x058 with the next mob, then one 0x058 with server id 0, 0.3 ms apart. 0x037 status stays 1 in every packet before and after.",
+      "packets_out": "No 0x01A between the kill and the next fight.",
+      "reference": "The fight goes on with the next mob: status 1, the target box moves to it and stays locked, and the combat list stays open with Switch Target.",
+      "kuluu_before": "The zero ended the engage: goal idle and status 0. On the Steam Deck (HorizonXI, 2026-12-28 17:18:32 UTC) the next status byte 1 then arrived with no goal, for 10 s, and the list showed Attack.",
+      "not_covered": "A kill by `setHP(0)` from a GM line ends the fight in both clients.",
+      "kuluu_after": "One melee kill with a second attacker, baseline profile: the two 0x058 arrive 0.04 ms apart, status stays 1, the target box moves to the next mob and stays locked, and the list stays on Switch Target."
+    }
+  }
+}

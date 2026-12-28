@@ -1751,10 +1751,10 @@
    "scenario": "Chat log window height on the black screen after the chocobo race (event 427)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference shows only the new event lines; Kuluu keeps the tall history block.",
+   "reason": "Re-checked on b6d61345e with RUST_LOG=chat_log=debug. On the black screen after the official race the reference drops to 2-3 rows (blackscreen_after_ref, blackscreen_signoff_ref); Kuluu keeps 9-10 rows (blackscreen_after_kuluu, blackscreen_signoff_kuluu). log hold lines: kind=Social, event_open=false; protected_rows climbs 1 to 14 as 13 ambient broadcast lines arrive during the cutscene wait, then falls to 0/1 at the next line and shown_rows decays about one row per 5 s. Cause: the waited cutscene line protects later rows (protected_rows keeps the waited message and later rows).",
    "bead": "kuluu-next-5ezze",
-   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json; artifacts/survey-b64a-w92/race/blackscreen-log-ref-kuluu.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w2/race/blackscreen_race_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_race_kuluu.png, artifacts/implement-5f9d-w2/race/blackscreen_wait_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_wait_kuluu.png, artifacts/implement-5f9d-w2/race/blackscreen_after_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_after_kuluu.png, artifacts/implement-5f9d-w2/race/blackscreen_signoff_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_signoff_kuluu.png",
+   "identity": "implement-5f9d-w2-b6d61345e"
   },
   {
    "family": "chat",
