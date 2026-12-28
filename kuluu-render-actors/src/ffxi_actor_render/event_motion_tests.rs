@@ -127,3 +127,44 @@ fn real_dat_a_counted_event_motion_is_not_an_unlimited_hold() {
     assert!(!actor.holds_unlimited_motion());
     assert!(!actor.release_unlimited_motion());
 }
+
+#[test]
+fn real_dat_the_event_end_blends_on_the_native_layers() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let loaded = load_pc(&root, 1, false, &[], None, None, None).expect("load Hume M");
+    let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+    advance(&mut actor, STEP_FRAMES);
+    actor.begin_event_motion(
+        DatId::from_str("mw2?"),
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: 600.0,
+            max_loops: 2,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        },
+    );
+    advance(&mut actor, 10.0 * STEP_FRAMES);
+    actor.hand_back_event_action();
+    advance_actor_pose_standalone_locked(&mut actor, 1.0, false);
+
+    let blends: Vec<f32> = actor
+        .coordinator
+        .animations
+        .iter()
+        .flatten()
+        .filter_map(|a| a.transition.as_ref())
+        .map(|t| t.transition_duration)
+        .collect();
+    assert!(
+        !blends.is_empty(),
+        "the outgoing layer stays under the gait"
+    );
+    assert!(
+        blends.iter().all(|&d| d == LOCOMOTION_XFADE_IN),
+        "{blends:?}"
+    );
+}

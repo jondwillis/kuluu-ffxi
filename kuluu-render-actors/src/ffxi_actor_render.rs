@@ -2521,6 +2521,8 @@ pub struct FfxiRenderActor {
     base_pick: Option<DatId>,
     base_replay: base_replay::BaseReplay,
     event_idle: Option<DatId>,
+    /// The event end gave an event motion back and no pose pass has picked the gait clip since.
+    event_hand_back: bool,
     action_clips: Vec<SkeletonAnimation>,
 
     head_look: HeadLook,
@@ -2931,6 +2933,18 @@ impl FfxiRenderActor {
         self.action = None;
         self.action_clips.clear();
         self.coordinator.clear();
+        self.current_clip = None;
+        self.event_hand_back = false;
+    }
+
+    /// The event end gives a finished or held event motion back and keeps its layers. The next pose
+    /// pass picks the gait clip afresh and blends it over them, in step with the outgoing clip
+    /// (docs/charts/movement-actor-first-pose.md#event-end-hand-back).
+    pub fn hand_back_event_action(&mut self) {
+        self.event_hand_back |= self.action.is_some() || self.event_idle.is_some();
+        self.event_idle = None;
+        self.action = None;
+        self.action_clips.clear();
         self.current_clip = None;
     }
 
@@ -4987,6 +5001,7 @@ pub fn make_render_actor(
         base_pick: None,
         base_replay: Default::default(),
         event_idle: None,
+        event_hand_back: false,
         action_clips: Vec::new(),
         head_look: HeadLook::of_new_model(),
         event_head_look: EventHeadLook::default(),
@@ -6004,6 +6019,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.current_clip = None;
     actor.registered_slots = [None; 8];
     actor.pending_idle_registrations = [None; 8];
+    actor.event_hand_back = false;
     actor.side_step_latch = actor_state::SideStepFlipLatch::default();
     advance_actor_pose(
         actor,
@@ -6095,6 +6111,7 @@ fn advance_native_layers(
         last_clip,
         last_frame,
         model_dat,
+        event_hand_back,
         ..
     } = actor;
     let animations: &[SkeletonAnimation] = animations;
@@ -6214,7 +6231,7 @@ fn advance_native_layers(
         }
 
         if let Some(rate) =
-            presentation_playback.filter(|_| matches!(selected_tier, PoseTier::Locomotion))
+            live_retarget_rate(*presentation_playback, event_hand_back, selected_tier)
         {
             let layers = NativeLayers {
                 coordinator: &mut *coordinator,
@@ -22292,8 +22309,8 @@ mod native_layers;
 mod pop_routine;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};
 use native_layers::{
-    register_idle_layers, register_presentation_locomotion, register_selected_layers,
-    trace_stale_layers, NativeLayers,
+    live_retarget_rate, register_idle_layers, register_presentation_locomotion,
+    register_selected_layers, trace_stale_layers, NativeLayers,
 };
 
 #[cfg(test)]
