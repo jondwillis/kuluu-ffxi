@@ -843,6 +843,14 @@
    "owner_bead": "kuluu-next-f6s0.135",
    "basis": "implement-d433-w299 2026-12-27, West Ronfaure gate, server weather 6: Kuluu 8b6a342ba played se101014 (wet table); the reference environment stayed suny and opened no new footstep file (docs/stage45-checks-implement-d433-w299-20261227.json). Reference sound id not measured.",
    "reachability": "xi-trial or local --why weather; reference with FFXI_SOUND_LOG and Kuluu audio::footstep=debug, one walk at the West Ronfaure gate under weather 6."
+  },
+  {
+   "family": "audio",
+   "scenario": "Cast sound when the caster or its target despawns mid-cast or the zone changes (actor freed)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zm81.62",
+   "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead."
   }
  ]
 }

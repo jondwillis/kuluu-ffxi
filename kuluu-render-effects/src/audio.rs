@@ -20,6 +20,8 @@ mod readout;
 pub use readout::{publish_music_readout_system, EventMusicReadout};
 mod fade;
 pub mod footstep;
+#[cfg(not(target_arch = "wasm32"))]
+mod freed_actor;
 #[cfg(test)]
 mod message_sound_tests;
 mod party_cause;
@@ -1037,6 +1039,9 @@ pub fn play_sfx_system(
         if let Some(source) = ev.source {
             player.insert(source);
         }
+        if let Some(actor) = ev.aimed_at {
+            player.insert(SfxAimedAt(actor));
+        }
 
         let now = std::time::Instant::now();
         let dup = matches!(
@@ -1067,6 +1072,11 @@ fn stop_sfx_voices(
         }
     }
 }
+
+/// [`SfxEvent::aimed_at`] of a playing voice.
+#[derive(Component)]
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+struct SfxAimedAt(Entity);
 
 #[derive(Resource, Default)]
 pub struct SystemSfxCursor {
@@ -1203,6 +1213,8 @@ impl Plugin for AudioPlugin {
             // Bevy adds the sink after queuing the decoded source.
             app.add_observer(log_sfx_sink_added);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        freed_actor::register(app);
         app.add_audio_source::<PcmAudio>();
         app.add_plugins(voice_pool::SeVoicePoolPlugin);
         app.init_resource::<BgmSlots>()

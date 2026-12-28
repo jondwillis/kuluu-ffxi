@@ -616,6 +616,26 @@ impl ActiveScheduler {
         Self::from_area_action_routine(lookup, name, action_result, ActionTargets::default())
     }
 
+    /// [`Self::from_action_routine`] with its Motion stages played or suppressed as `motion`
+    /// says. An empty `action_result` compiles as [`Self::from_routine`] or
+    /// [`Self::effects_only`] do.
+    pub fn from_action_routine_with_motion(
+        lookup: &RoutineLookup,
+        name: &[u8; 4],
+        motion: MotionStages,
+        action_result: ActionResultFields,
+    ) -> Option<Self> {
+        Self::compile(
+            lookup,
+            name,
+            motion,
+            None,
+            false,
+            action_result,
+            ActionTargets::default(),
+        )
+    }
+
     /// [`Self::from_action_routine`] for an action on `targets`.
     pub fn from_area_action_routine(
         lookup: &RoutineLookup,
@@ -1589,6 +1609,15 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.motion_suppressed)
+    }
+
+    /// The action result that routine instance `instance` reads, empty for one that no action
+    /// started. A routine that one of its stages starts on the same actor reads the same one.
+    pub fn routine_action_result(&self, instance: u64) -> ActionResultFields {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .map_or_else(ActionResultFields::default, |r| r.current_result())
     }
 
     /// The reaction level the flinch stages of routine instance `instance` play at. An area

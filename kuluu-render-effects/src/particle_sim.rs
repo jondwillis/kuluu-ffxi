@@ -2536,6 +2536,7 @@ fn generator_sound_origin(
 fn play_generator_sound(
     se_id: u32,
     source: Option<crate::audio::SfxSource>,
+    aimed_at: Option<Entity>,
     near: f32,
     far: f32,
     vertical_weight: f32,
@@ -2545,6 +2546,7 @@ fn play_generator_sound(
     // sec2 0x4C AudioRangeSetup: full inside near, linear to silence at far.
     sfx_writer.write(crate::audio::SfxEvent {
         source,
+        aimed_at,
         ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
     });
 }
@@ -2753,10 +2755,12 @@ pub fn spawn_particle_generators(
                         owner: ev.actor,
                         generator: gen_id,
                     });
+                    let aimed_at = target.entity;
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
                         Some(origin) => play_generator_sound(
                             se_id,
                             source,
+                            aimed_at,
                             sound.near,
                             sound.far,
                             sound_vertical_weight(sound),
@@ -2766,6 +2770,7 @@ pub fn spawn_particle_generators(
                         None => {
                             sfx_writer.write(crate::audio::SfxEvent {
                                 source,
+                                aimed_at,
                                 ..crate::audio::SfxEvent::new(se_id)
                             });
                         }
@@ -4684,9 +4689,16 @@ fn instantiate_child_generators(
                     info!("animationtest trace: {line}");
                     trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
                 }
+                // The child's sound answers to the generator its parent hangs from, as its haze
+                // field does. Unverified: play a child-bound sound and dampen that generator.
+                let source = lineage.map(|o| crate::audio::SfxSource {
+                    owner: o.owner,
+                    generator: o.gen_id,
+                });
                 play_generator_sound(
                     *se_id,
-                    None,
+                    source,
+                    stage_target,
                     *near,
                     *far,
                     *vertical_weight,
@@ -19763,6 +19775,52 @@ mod tests {
         assert_eq!(msgs.len(), 2);
         for ev in msgs.iter_current_update_messages() {
             assert_eq!(ev.se_id, 5008);
+        }
+    }
+
+    // The child's voice ends with the actor and the generator that the routine started.
+    #[test]
+    fn sound_child_is_owned_by_the_generator_its_parent_hangs_from() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
+        parent.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"gn1s",
+            routine: *b"cawh",
+        });
+        prime(&mut parent);
+        parent.child_factories.push(ChildFactory {
+            name: *b"g14s",
+            on_expiry: false,
+            placement: ChildPlacement::Generator,
+            payload: ChildPayload::Sound {
+                se_id: 5008,
+                near: 0.0,
+                far: 30.0,
+                vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
+            },
+            children: Vec::new(),
+        });
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS);
+
+        let msgs = world.resource::<bevy::ecs::message::Messages<crate::audio::SfxEvent>>();
+        let sources: Vec<_> = msgs
+            .iter_current_update_messages()
+            .map(|e| e.source)
+            .collect();
+        assert!(!sources.is_empty());
+        for source in sources {
+            assert_eq!(
+                source,
+                Some(crate::audio::SfxSource {
+                    owner,
+                    generator: *b"gn1s",
+                })
+            );
         }
     }
 
