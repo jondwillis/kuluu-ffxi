@@ -4987,7 +4987,7 @@
    "owner_bead": "kuluu-next-n3hr",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27; zone-in branch paired 2026-12-27 (survey-b64a-w98), s2c 0x057 change branch not paired",
+   "state": "scored 2026-12-28 (implement-d433-w321)",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "lsb"

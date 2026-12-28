@@ -13229,6 +13229,15 @@
    "bead": "kuluu-next-fk50.233",
    "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
    "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine drawn weather against the s2c 0x057 weather id on one server tick",
+   "status": "matched",
+   "reason": "After one !setweather both clients draw the same weather tag and objects and fade linearly. Kuluu lasts offset x 2.4 s; the reference ran 1.11-1.13 times longer under host load (frame-counted).",
+   "bead": "kuluu-next-n3hr",
+   "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
+   "identity": "implement-d433-w321-ca1ee1116"
   }
  ]
 }
