@@ -41,7 +41,10 @@ A scan of every routine chunk in the 30261102_0 install (304287 routines):
 - `0xB1`: none.
 - `0xB2`: 9 stages in 7 files, all 2 words, for example `ROM/11/2.DAT` `sub0` and `ROM/155/119.DAT` `main`.
 
-A blocked colour stage also ends the running colour task in `f_1005f6c0`, so the colour may stay where it was. No client run has checked this.
+A new colour stage ends the running colour task in `f_1005f6c0`, blocked or not, so a blocked stage leaves the colour where it was.
+The blocked stage's own task writes nothing: `f_1005f820` ends it on its first update.
+The destructor `f_1005f990` writes a final value only for tasks built with its restore flag, which `0x29` and `0x2A` do not set.
+Only a lock present when a stage starts blocks it; a task that already runs is not checked again. No client run has checked this.
 
 ### Routine `clor` (file 51103, `ROM/185/73.DAT`)
 

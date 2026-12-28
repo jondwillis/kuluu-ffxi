@@ -40,7 +40,9 @@ impl Plugin for CombatPosePlugin {
             Update,
             (
                 track_entity_motion_system.before(tick_live_ffxi_actors),
-                reconcile_self_rest_stance_system.before(tick_live_ffxi_actors),
+                reconcile_self_rest_stance_system
+                    .after(crate::self_battle_status::SelfBattleStatusSet)
+                    .before(tick_live_ffxi_actors),
                 dispatch_action_overlay.before(tick_live_ffxi_actors),
                 tick_live_ffxi_actors
                     .in_set(ActorMotionSystems::Pose)

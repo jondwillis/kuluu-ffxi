@@ -2598,9 +2598,9 @@ pub struct FfxiRenderActor {
     /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
     engage_observed: bool,
 
-    /// The applied engaged status of an observed player
-    /// ([`crate::self_battle_status::BattleStatusGate`]).
-    observed_battle: crate::self_battle_status::BattleStatusGate,
+    /// The applied status of an observed player
+    /// ([`crate::self_battle_status::ActorStatusGate`]).
+    observed_battle: crate::self_battle_status::ActorStatusGate,
 
     knockback: Option<KnockbackPlayback>,
     /// The motion of the running knockback, which outlasts or ends before its clips.
@@ -10349,11 +10349,18 @@ pub fn tick_live_ffxi_actors(
             let sample = motion.sample(motion_id).unwrap_or_default();
 
             // Only a player's status is gated: monsters, NPCs, pets and trusts take the wire byte.
+            let observed_status = snap
+                .filter(|s| !is_self && s.pc_speed_base.is_some())
+                .map(|player| {
+                    let busy = observed_busy.get(&world_id).copied().unwrap_or(0);
+                    actor
+                        .observed_battle
+                        .step(player.animation, busy, player.dead, dt)
+                });
             let engaged = if is_self {
                 self_server_engaged
-            } else if let Some(player) = snap.filter(|s| s.pc_speed_base.is_some()) {
-                let busy = observed_busy.get(&world_id).copied().unwrap_or(0);
-                actor.observed_battle.step(player.engaged, busy, player.dead, dt)
+            } else if let Some(status) = observed_status {
+                status == ffxi_proto::decode::animation::ATTACK
             } else {
                 snap.map(|s| s.engaged).unwrap_or(false)
             };
@@ -10392,7 +10399,10 @@ pub fn tick_live_ffxi_actors(
             let rest_kind = if is_self {
                 self_rest_kind
             } else {
-                snap.map(|s| s.rest).unwrap_or(RestKind::None)
+                observed_status
+                    .map(observed_rest_kind)
+                    .or_else(|| snap.map(|s| s.rest))
+                    .unwrap_or(RestKind::None)
             };
 
             let (forward_vel, strafe_vel) = if drives_from_self_input {

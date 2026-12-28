@@ -1254,6 +1254,9 @@ const RATE_INTERVAL_MAX: u32 = 32767;
 const RATE_COUNT_MASK: u32 = 0x1FF;
 /// Sampled rates are per second of 60 clock frames.
 const RATE_FRAMES_PER_SECOND: f32 = 60.0;
+/// The reference clamps its frame delta to this many frames
+/// (docs/charts/combat-low-frame-rate-clocks.md, "Shared clock").
+const REFERENCE_FRAME_DELTA_LIMIT_FRAMES: f32 = 20.0;
 /// A particle enters expiry once its remaining life falls below one frame.
 const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
 
@@ -4864,6 +4867,11 @@ fn instantiate_child_generators(
                 // single-element expiry child once before it stops it.
                 if r.owner.is_some() || single {
                     let first = frames.min(REFERENCE_TICK_FRAMES);
+                    let clock = if r.owner.is_some() {
+                        child_clock_frames(frames)
+                    } else {
+                        first
+                    };
                     refresh_child(sim, new_idx, 0.0);
                     if let (None, Some(cam_rot)) = (r.owner, sim.camera_rot) {
                         let child = &mut sim.generators[new_idx];
@@ -4873,7 +4881,7 @@ fn instantiate_child_generators(
                     let light = sim.clock.environment_light;
                     sim.generators[new_idx].take_zone_light(light);
                     sim.generators[new_idx].take_ground(sim.ground.as_ref());
-                    advance_generator(&mut sim.generators[new_idx], first);
+                    advance_generator_clocked(&mut sim.generators[new_idx], clock, first);
                     child_links::emit_linked_births(sim, new_idx);
                     sim.generators[new_idx].stopped |= single || r.one_update;
                     updated = true;
@@ -5359,8 +5367,8 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
 // The reference draws no element before its first update. An element of a routine generator gets
 // that update in its birth frame. So do the elements of a child generator that is born with such
 // an element, and the parent's update then drives the child generator a second time. Zone,
-// weather and later child elements wait for the next frame. The step is at most one reference
-// update, so a long frame cannot end an element that nothing has drawn
+// weather and later child elements wait for the next frame. An element's step is at most one
+// reference update, so a long frame cannot end an element that nothing has drawn
 // (docs/particle-newborn-first-update-static-read-implement-084c-w661-20261226.json).
 fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f32) {
     if frames <= 0.0 {
@@ -5376,7 +5384,7 @@ fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f3
             update_newborns(&mut sim.generators[index], step);
         } else if index >= first_new_child && parent_updated == Some(true) {
             refresh_child(sim, index, step);
-            advance_generator(&mut sim.generators[index], step);
+            advance_generator_clocked(&mut sim.generators[index], child_clock_frames(frames), step);
             child_links::emit_linked_births(sim, index);
         }
     }
@@ -5391,7 +5399,25 @@ fn update_newborns(g: &mut LiveGenerator, step: f32) {
     }
 }
 
+/// The frame delta that a child generator adds to its age and emission countdown in an update
+/// inside its parent element's birth, so that its births do not depend on the frame rate
+/// (docs/charts/combat-low-frame-rate-clocks.md, "Particle element ages"). A frame near one
+/// reference tick counts as that tick.
+fn child_clock_frames(frames: f32) -> f32 {
+    if frames <= REFERENCE_TICK_FRAMES + ORDINARY_TICK_JITTER_FRAMES {
+        frames.min(REFERENCE_TICK_FRAMES)
+    } else {
+        frames.min(REFERENCE_FRAME_DELTA_LIMIT_FRAMES)
+    }
+}
+
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
+    advance_generator_clocked(g, frames, frames);
+}
+
+/// One update of `g`. Its age and emission clock advance by `frames`, and its live elements by
+/// `element_frames`.
+fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames: f32) {
     g.first_newborn_id = g.next_particle_id;
     g.expired_in_update = 0;
     if g.hidden {
@@ -5486,7 +5512,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         }
     }
 
-    update_elements(g, 0..pre_emit_len, frames);
+    update_elements(g, 0..pre_emit_len, element_frames);
     // Elements born this tick wait for their first update: a negative-life element stays
     // live until the next tick's pre-emit sweep ends it (dwfc.5.3).
     reap_expired_within(g, pre_emit_len);

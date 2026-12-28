@@ -103,6 +103,40 @@ fn a_childs_link_emits_with_the_childs_first_update() {
     );
 }
 
+/// A child born in a long frame counts that whole frame on its emission clock in both of its
+/// birth updates, as at 30 FPS it counts one tick in each.
+#[test]
+fn a_childs_births_in_its_birth_frame_follow_the_frame_delta() {
+    for (frames, births) in [(2.0, 4), (8.0, 16)] {
+        let mut parent = synthetic_attached_def();
+        parent.child_generator = Some(CHILD);
+        let mut child = synthetic_attached_def();
+        child.frames_per_emission = 1.0;
+        let mut assets = synthetic_assets(parent, PARENT);
+        assets.particle_defs.insert(CHILD, child);
+        let mut app = ticking_app();
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let actor = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::ZERO);
+        app.world_mut().entity_mut(actor).insert(assets);
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage: particle_stage(PARENT),
+            scheduler: *b"main",
+        });
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(frames / ROUTINE_FPS));
+        app.update();
+        let sim = app.world().resource::<ParticleSimulator>();
+        let children = named(sim, CHILD);
+        assert_eq!(children.len(), 1);
+        assert_eq!(children[0].elements_emitted, births, "{frames} frames");
+    }
+}
+
 /// Mandragora's Wild Oats: `ben0` flies to the target and expires into `hit1`, which links the
 /// glow `pou0`, whose elements each start the smoke `smk0`.
 #[test]
@@ -163,6 +197,48 @@ fn real_wild_oats_draws_its_impact_glow_and_smoke() {
     );
     let glows: u32 = named(sim, GLOW).iter().map(|g| g.elements_emitted).sum();
     assert_eq!(named(sim, SMOKE).len(), glows as usize);
+}
+
+/// Blade: Ten: the routine starts `g00c`, whose child `g0cc` bears `g008`, and every element of
+/// `g008` emits its link `g009`.
+#[test]
+fn real_blade_ten_emits_the_link_of_a_grandchild_generator() {
+    const BLADE_TEN_FILE: u32 = 35689;
+    const SEED: [u8; 4] = *b"g00c";
+    const GLOW: [u8; 4] = *b"g008";
+    const LINKED: [u8; 4] = *b"g009";
+    // Past several `g008` periods and before its first element expires.
+    const TICKS: usize = 20;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let Ok(loc) = root.resolve(BLADE_TEN_FILE) else {
+        return;
+    };
+    let bytes = std::fs::read(loc.path_under(&root)).unwrap();
+    let (schedulers, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+    let stage = schedulers
+        .iter()
+        .flat_map(|s| &s.stages)
+        .find(|t| t.stage.kind == StageKind::Particle && t.stage.id == SEED)
+        .copied()
+        .expect("a routine starts g00c");
+
+    let mut app = ticking_app();
+    let skeleton = synthetic_skeleton();
+    let pose = synthetic_pose(&skeleton);
+    let caster = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::ZERO);
+    let target = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::new(4.0, 0.0, 0.0));
+    app.world_mut().entity_mut(caster).insert(assets);
+    app.world_mut().write_message(SchedulerStageEvent {
+        identity: Default::default(),
+        actor: caster,
+        target: Some(target),
+        stage,
+        scheduler: *b"main",
+    });
+    run(&mut app, TICKS);
+    assert_linked(app.world().resource::<ParticleSimulator>(), GLOW, LINKED);
 }
 
 /// The Strange Apparatus monitor of zone 190: each child generator of its effect directory links
