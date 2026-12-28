@@ -1,0 +1,28 @@
+{
+ "id": "event36-clip-loop-paired-survey-b64a-w128-20261228",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w128",
+ "beads": [
+  "kuluu-next-f6s0.67.86",
+  "kuluu-next-f6s0.67.132",
+  "kuluu-next-f6s0.67.133"
+ ],
+ "identity": {
+  "kuluu": "29fae3e3a, --fps-cap 20 (19.7 samples/s)",
+  "reference": "4cb22de1, game 30261102_0, --fps-divisor 3 (19.86 samples/s)",
+  "server": "shared xi-trial; laptop, 3 client pairs running, load about 15 (not a quiet host)",
+  "characters": "Trialck (Kuluu), Trialcr (reference)"
+ },
+ "inputs": "!zone 261, !hp 9999, walk 2 s, motion_trace on 17846780-787 and 796 in both (KULUU_PACING_GUARD=0, the tool refuses 20 FPS), replay-keys docs/trial-goldens/event-36-ceizak-keys.json --side both --anchor mark --no-setup; one run",
+ "result": {
+  "doubled_actor": "none: no repeated actor id in 13665 reference and 13571 Kuluu samples; 8 sampled frame pairs show none",
+  "sequences": "differ: looping gestures aak0 (781), aau0 (780), adm0 (782) outlast the reference's return to idle; 781 abw0 73 s vs 0.2 s (reference 20 FPS walk floor, known); 785 0.05 s idl0 inside run0 and 786 0.05 s run0 before wlk0 (known); 780 abf0 while hidden (known)",
+  "loops": "differ: Kuluu looping clips advance about 9% slower (ad40 13.58 vs 14.94 frames/s; dft0 9.17 vs 10.0; aak0 13.74 vs 14.92; per 50 ms frame Kuluu 0.75 on 77% and 0.5 on 23%, reference 0.75 on 99.6%)"
+ },
+ "evidence": [
+  "artifacts/survey-b64a-w128/ev36/",
+  "artifacts/survey-b64a-w128/f6s0.67.86-segments.json",
+  "artifacts/survey-b64a-w128/f6s0.67.86-analysis.txt",
+  "artifacts/survey-b64a-w128/f6s0.67.86-ref-left-kuluu-right.png"
+ ]
+}
