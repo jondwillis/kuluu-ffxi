@@ -1,0 +1,92 @@
+{
+ "record": "transport-ferry-departure-music-implement-5f9d-w24-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w24",
+ "bead": "kuluu-next-zm81.58",
+ "identity": {
+  "host": "laptop (Apple M1 Max, 10 cores), other workers' clients running",
+  "reference": "build/reference-sound-log (pin 4cb22de1 plus silent-sound-diagnostics and silent-sound-volume-log patches), game 30261102_0, baseline, --timing --silent-audio, FFXI_SOUND_LOG=1",
+  "kuluu": "build/implement-5f9d-w17/kuluu-13afa9a8d (main 13afa9a8d), --menu-profile baseline --timing --sound --master-volume 0, RUST_LOG=info,audio=info",
+  "server": "private local slot 1, --why transport (full); ports 57441,57440,57011 (Kuluu 57442); vana_step.py to Vana 15:40",
+  "accounts": "Surveysixr (xssv6ref1114) and Surveysixn (xssv6nat1114), GM-staged to zone 248 at 10 -2.4 -68 with !addkeyitem 101",
+  "clock": "reference sound log uses epoch ms; dual_tap.py read at 23:14:23 converted with time.time() - time.monotonic(); agrees with the reference log's own stream events to within 0.05 s"
+ },
+ "ferry_departure": {
+  "method": "Paired Selbina to Mhaura departure. dual_tap.py on the reference control port records s2c 0x00A and 0x00B and c2s 0x05B; both sound logs are stored in artifacts/implement-5f9d-w24/ferry/.",
+  "reference": {
+   "c2s_0x05B_event_end": 1798499652804,
+   "stream_112_first_fade_step": {"epoch_ms": 1798499653471, "vol": -726},
+   "stream_112_last_fade_step": {"epoch_ms": 1798499654529, "vol": -4656},
+   "stream_112_stop": 1798499654532,
+   "s2c_0x00B_zone_out": 1798499653832,
+   "s2c_0x00A_zone_in_221": 1798499656974,
+   "music_106_play": 1798499658774,
+   "fade_duration_s": 1.058,
+   "fade_start_after_event_end_s": 0.667,
+   "fade_start_before_0x00A_s": 3.503,
+   "0x00A_to_106_play_s": 1.800
+  },
+  "kuluu": {
+   "cutscene_200_closed": 1798499652410,
+   "s2c_0x00B_zone_out": 1798499653482,
+   "bgm_transition_112_to_None": 1798499654024,
+   "stream_112_first_fade_step": 1798499654026,
+   "stream_112_last_fade_step": 1798499654987,
+   "stream_112_stop_after_fade": 1798499654990,
+   "s2c_0x00A_zone_in_221": 1798499655520,
+   "bgm_transition_None_to_106": 1798499655530,
+   "music_106_started": 1798499666831,
+   "fade_duration_s": 0.961,
+   "fade_start_after_event_end_s": 1.616,
+   "fade_start_before_0x00A_s": 1.494,
+   "0x00A_to_106_start_s": 1.311,
+   "note": "The fade steps log millibel -10000 throughout because --master-volume 0 drives the sink gain to zero; the step timestamps and the transition lines give the fade start, length and stop."
+  },
+  "comparison": "Both clients fade 112 out at the zone-out half, stop it before the cabin 0x00A, stay silent, and start 106 at the cabin. Fade start relative to the event end differs by 0.95 s (Kuluu 0.54 s reconnect delay after 0x00B); fade length 1.06 s against 0.96 s; 106 start after 0x00A differs by 0.49 s. The reference's own event-end-to-fade interval was 0.48 s and 0.67 s in two runs and 8.3 s when a zone-out stall delayed it (implement-5f9d-w17).",
+  "row": "Ferry departure: Selbina field music at the end of the boarding event -> matched"
+ },
+ "zone_change_regression": {
+  "method": "After the ferry run, with the same two clients and build, pair_drive chat '!zone 100' then '!zone 230' on both sides with dual_tap.py on the reference (s2c 0x00A/0x00B). Logs and taps are in artifacts/implement-5f9d-w24/zonechange/.",
+  "paired_100_to_230": {
+   "reference": {
+    "s2c_0x00B_zone_out": 1798500247072,
+    "s2c_0x00A_zone_in_230": 1798500250288,
+    "stream_109_fade_base_step": 1798500250905,
+    "stream_109_fade_last_step": {"epoch_ms": 1798500251828, "vol": -4595},
+    "stream_109_stop": 1798500251831,
+    "music_107_play": 1798500252082,
+    "fade_start_after_0x00A_s": 0.617,
+    "fade_start_after_0x00B_s": 3.833,
+    "fade_start_to_107_play_s": 1.157
+   },
+   "kuluu": {
+    "s2c_0x00B_zone_out": 1798500247039,
+    "bgm_transition_109_to_None": 1798500247568,
+    "stream_109_first_fade_step": 1798500247571,
+    "stream_109_last_fade_step": 1798500248541,
+    "s2c_0x00A_zone_in_230": 1798500249072,
+    "bgm_transition_None_to_107": 1798500249078,
+    "music_107_started": 1798500249986,
+    "fade_start_before_0x00A_s": 1.501,
+    "0x00A_to_107_start_s": 0.914
+   },
+   "finding": "For a normal zone change the reference keeps 109 playing through the zone-out and starts its fade 0.62 s after the cabin 0x00A. Kuluu 13afa9a8d fades 109 at the zone-out and is silent about 2.4 s before 107 starts. The landed clear-on-both-halves change therefore differs on ordinary zone changes."
+  },
+  "kuluu_same_track_220_to_221": {
+   "note": "Kuluu only, GM !zone 220 then !zone 221 (both track 106).",
+   "s2c_0x00B_zone_out": 1798500205860,
+   "bgm_transition_106_to_None": 1798500206385,
+   "stream_106_fade_steps": [1798500206387, 1798500207355],
+   "s2c_0x00A_zone_in_221": 1798500207891,
+   "bgm_transition_None_to_106": 1798500207926,
+   "music_106_restarted": 1798500208179,
+   "finding": "A same-track zone change now fades the track out and starts a new stream for the same track. The stored reference halves show the reference keeps the same track playing with no stop or play (airship 128 through the cabin; docs/music-live-level-zone-change-paired-implement-d433-w26-20261225.json same-track)."
+  }
+ },
+ "rows": {
+  "Ferry departure: Selbina field music at the end of the boarding event": "matched (implement-5f9d-w24-13afa9a8d)",
+  "Airship scheduled crossing music: Port Jeuno dock, boarding change, cabin and Port San d'Oria arrival (track ids and order)": "moved to different, needs-fix: ids and order unchanged, but 128 now fades out at the cabin zone-out and restarts at the cabin zone-in",
+  "Zone change: music fade-out and new-track start": "moved to different, needs-fix: reference keeps the old track through the zone-out and fades at arrival; Kuluu now fades at the zone-out",
+  "Zone change after a s2c 0x060 volume change: the next zone's music is audible again": "moved to different, needs-fix: same-track zone change now stops and restarts the stream"
+ }
+}

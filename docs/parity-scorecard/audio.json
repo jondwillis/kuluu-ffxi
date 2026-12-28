@@ -43,7 +43,7 @@
    "bead": "kuluu-next-zm81.8",
    "evidence": "artifacts/zm81.7-c7a1/n1; artifacts/zm81.8-c7a1/t1/sfx-excerpt.txt; artifacts/parity-survey-61fc/w18/notes.md; artifacts/parity-survey-e366/g5/notes.md",
    "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches — same ids and order as the reference w18/g5 notes."
+   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches \u2014 same ids and order as the reference w18/g5 notes."
   },
   {
    "family": "audio",
@@ -798,12 +798,11 @@
   {
    "family": "audio",
    "scenario": "Ferry departure: Selbina field music at the end of the boarding event",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference fades 112 out near the end of event 200 and is silent until the cabin zone-in; Kuluu keeps 112 until the zone-in (two departures).",
+   "status": "matched",
+   "reason": "Paired Selbina to Mhaura departure 2026-12-28 (Kuluu 13afa9a8d, reference 4cb22de1 sound log): both fade 112 out before the cabin zone-in and start 106 at the cabin. Reference fade 112 -726 to -4656 mB in 1.06 s, starting 0.67 s after the c2s 0x05B event end and 3.50 s before the cabin 0x00A; Kuluu fade 1.0 s starting 1.62 s after the event end (0.54 s after 0x00B) and 1.49 s before the cabin 0x00A; 106 starts 1.80 s after 0x00A in the reference and 1.31 s in Kuluu. Residual: Kuluu fade starts 0.95 s later relative to the event end (0.5 s reconnect delay after 0x00B); the reference interval was 0.48 and 0.67 s in two runs and 8.3 s under a zone-out stall.",
    "bead": "kuluu-next-zm81.58",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "artifacts/implement-5f9d-w24/ferry/kuluu.log; artifacts/implement-5f9d-w24/ferry/reference.log; artifacts/implement-5f9d-w24/ferry/tap.json; docs/landed-checks-implement-5f9d-w24-20261228.json",
+   "identity": "implement-5f9d-w24-13afa9a8d"
   },
   {
    "family": "audio",

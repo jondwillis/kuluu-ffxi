@@ -1,0 +1,23 @@
+{
+ "record": "landed-checks-implement-5f9d-w24-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w24",
+ "base": "3291cfcfc",
+ "beads": ["kuluu-next-zm81.58"],
+ "checks": {
+  "build": "not rebuilt; used /Users/jon/src/kuluu/build/implement-5f9d-w17/kuluu-13afa9a8d from main commit 13afa9a8d",
+  "paired_ferry_departure": "local slot 1 --why transport, reference build/reference-sound-log FFXI_SOUND_LOG=1 --silent-audio --timing, Kuluu 13afa9a8d --sound --master-volume 0 --timing RUST_LOG=info,audio=info; one departure at Vana 16:00. Kuluu fades 112 at the zone-out and starts 106 at the cabin; reference does the same.",
+  "paired_zone_change": "same session, !zone 100 then !zone 230 on both clients with a reference packet tap. Reference keeps 109 through the zone-out and fades at arrival; Kuluu fades at the zone-out.",
+  "kuluu_same_track_zone_change": "Kuluu only !zone 220 then !zone 221 (both track 106): Kuluu fades 106 at the zone-out and restarts it at arrival; stored reference halves show no stop or restart for a same-track zone change.",
+  "golden": "none: the deciding state is the sound log (track transition and fade times), which pair_state has no path for"
+ },
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w17/kuluu-13afa9a8d",
+ "rows": {
+  "Ferry departure: Selbina field music at the end of the boarding event": "matched, identity implement-5f9d-w24-13afa9a8d",
+  "Airship scheduled crossing music: Port Jeuno dock, boarding change, cabin and Port San d'Oria arrival (track ids and order)": "different, needs-fix (same-track zone change now stops and restarts 128)",
+  "Zone change: music fade-out and new-track start": "different, needs-fix (Kuluu fades at the zone-out; reference fades at arrival)",
+  "Zone change after a s2c 0x060 volume change: the next zone's music is audible again": "different, needs-fix (same-track zone change now starts a new stream)"
+ },
+ "evidence": "docs/transport-ferry-departure-music-implement-5f9d-w24-20261228.json; artifacts/implement-5f9d-w24/ferry/; artifacts/implement-5f9d-w24/zonechange/",
+ "next_check": "Rework 13afa9a8d so the zone-out clear applies only to the ferry/transport departure and not to ordinary zone changes or same-track zone changes, then repeat the paired ferry departure, paired !zone 100 to 230 and Kuluu same-track 220 to 221 checks. For the ferry row alone, the next Kuluu-only check is the same Selbina to Mhaura departure with a sound log, compared against the stored reference half in artifacts/implement-5f9d-w24/ferry/reference.log."
+}
