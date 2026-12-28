@@ -2153,12 +2153,22 @@
   {
    "family": "communication",
    "scenario": "Link List: the menu shown after Cancel",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "One cancel: the reference returns to the linkshell item list; Kuluu returns to the Link List submenu.",
    "bead": "kuluu-next-mwmc.13",
-   "evidence": "docs/survey-b64a-w129-observations-20261228.json",
-   "identity": "b64a-w129-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s54/l567.png",
+   "identity": "implement-2d89-fb542443e"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell and Link List: item row and window body while its command menu is open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference removes the red cursor bar from the list row and draws the list window with the translucent unfocused body while the command menu has input. Kuluu keeps the bar and the opaque body on both pages.",
+   "bead": "kuluu-next-mwmc.13",
+   "evidence": "artifacts/implement-2d89/s54/l12.png; artifacts/implement-2d89/s54/l8.png",
+   "identity": "implement-2d89-fb542443e"
   }
  ]
 }

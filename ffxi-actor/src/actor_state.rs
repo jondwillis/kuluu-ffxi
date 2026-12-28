@@ -303,7 +303,7 @@ pub struct ActorAnimInputs {
     pub mount_or_chocobo: bool,
     pub static_npc: bool,
 
-    /// Model variant 2 names the actor's own idle, walk and run `dft `, `ark ` and `shr `, and its
+    /// Model variant 2 names the actor's own idle, walk and run `dft `, `ark ` and `hsr `, and its
     /// second idle `df1 ` (docs/model-variant-two-motion-names-static-implement-d433-w162-20261226.json).
     pub variant_two: bool,
 
@@ -602,7 +602,7 @@ pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<Da
         Direction::Left => vec![DatId::from_str("mvl?")],
         Direction::Right => vec![DatId::from_str("mvr?")],
         Direction::None | Direction::Forward if inputs.variant_two => {
-            vec![DatId::from_str("shr?")]
+            vec![DatId::from_str("hsr?")]
         }
         Direction::None | Direction::Forward => {
             animation_mode_variant(DatId::from_str("run?"), inputs.running_mode, "un")
@@ -1298,11 +1298,11 @@ mod tests {
             movement_animation(&inputs, inputs.travel())
         };
         assert_eq!(gait(true, 1.0), vec![DatId::from_str("ark?")]);
-        assert_eq!(gait(false, 1.0), vec![DatId::from_str("shr?")]);
+        assert_eq!(gait(false, 1.0), vec![DatId::from_str("hsr?")]);
         assert_eq!(gait(false, -1.0), vec![DatId::from_str("mvb?")]);
         assert_eq!(
             motion_name_table(&still).map(|id| id.as_str()),
-            ["idl?", "si1?", "wlk?", "run?", "ci1?", "dft?", "dft?", "df1?", "ark?", "shr?"]
+            ["idl?", "si1?", "wlk?", "run?", "ci1?", "dft?", "dft?", "df1?", "ark?", "hsr?"]
         );
         let engaged = ActorAnimInputs {
             engage_state: EngageAnimationState::Engaged,

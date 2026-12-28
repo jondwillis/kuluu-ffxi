@@ -391,7 +391,7 @@ pub fn emit_motion_footsteps(
         let Some(terrain) = geometry.terrain_nearest(position.xz(), position.y) else {
             continue;
         };
-        let player = entity.kind == kuluu_snapshot::EntityKind::Pc;
+        let player = is_self || entity.kind == kuluu_snapshot::EntityKind::Pc;
         let running = actor.inputs.moving && !actor.inputs.walking;
         let info = actor_foot_info(
             look,
@@ -404,8 +404,9 @@ pub fn emit_motion_footsteps(
             eye_yalms: camera.map(|c| c.eye().distance(position)),
             footstep_group: info.map_or(0, |info| info.material),
             directory_loaded: tables.file_id.is_some(),
+            flying: actor.movement_type() == MovementType::Flying,
         };
-        if crate::footmark::landing_is_drawn(is_self, player, terrain, step) {
+        if crate::footmark::landing_is_drawn(player, step) {
             landings.write(crate::footmark::FootLanded {
                 position,
                 terrain,

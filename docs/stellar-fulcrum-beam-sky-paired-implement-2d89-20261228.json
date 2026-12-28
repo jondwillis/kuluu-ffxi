@@ -1,0 +1,17 @@
+{
+ "title": "Stellar Fulcrum event 17: beam scene and sky section, paired",
+ "date": "2026-12-28", "actor": "implement-2d89", "host": "Mac mini, load 14 to 37",
+ "kuluu": "177e491ab (stage 53)", "reference_pin": "4cb22de1", "game": "30261102_0",
+ "scenario": "zone 179, !cs 17, Enter at each page; frames each step and generator census on both clients",
+ "evidence": ["artifacts/implement-2d89/s53/ev17l", "artifacts/implement-2d89/s53/ev17m", "artifacts/implement-2d89/s53/ev17m/sheet_r.png", "artifacts/implement-2d89/s53/ev17m/sheet_k.png"],
+ "observed": {
+  "orange room": "From 'It... It cannot be!' to 'Gate of the Gods...' the reference walls and arches are orange-brown; Kuluu draws them dark blue. Reference frames r014 to r019, Kuluu k021 to k025.",
+  "light order": "Reference point light hukt/p_e2 has a live element only from 79 s to 86 s of the log, just before the sky section. p_e4 is live in all samples; this was a second play in one zone visit.",
+  "crystal": "The spiked crystal over the platform is pink in the reference (r009) and blue in Kuluu (k026).",
+  "platform ring": "Reference r010 shows a bright orange-white ring round the platform; Kuluu k018 shows only the yellow spokes. The frames are not at one moment, so this is not decided.",
+  "fortress pods": "Both draw blue light on the underside of the pods (r013, k020).",
+  "sky section": "From mkw1 and pika on, both clients play the same generators with near equal counts. Before that Kuluu has no samples for 13.8 s, so mkh0 to mkh6, mkb1 to mkb5, mkn1 to mkn3, pik2 and piku are not decided."
+ },
+ "not_decided": ["blue rings round the core at the start of the sky section", "platform ring"],
+ "next_check": "Stage 55 build, fresh entry to zone 179, !cs 17 once. Read Kuluu point_lights and particle_census on one connection with no screenshots from 'Stop! What are you doing to her!?' to 'It... It cannot be!'; then a second play for frames."
+}

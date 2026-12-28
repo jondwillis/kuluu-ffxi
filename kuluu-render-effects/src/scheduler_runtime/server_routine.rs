@@ -393,7 +393,9 @@ fn dispatch_chocobo_dig_motion(
 /// `lc10`, whose `stgh` and `negh` the reference draws during the cast (r04-indi in
 /// docs/solo-combat-paired-observations-20261128.json). A spell finish plays its motion, so the
 /// `shge` it links reaches `ls10` with its `eigh` burst and raised-arm clip. The ranged actions
-/// run no effect routine and reach these stages only through the pose selector.
+/// run `calg` and `shlg` the same way as a cast start
+/// ([`super::ranged::dispatch_ranged_action_started`]). The named routine reads its caller's
+/// action result.
 pub fn dispatch_equipment_motion_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     q_children: Query<&Children>,
@@ -415,6 +417,7 @@ pub fn dispatch_equipment_motion_stages(
         let Ok(parent) = q_active.get(ev.actor) else {
             continue;
         };
+        let action_result = parent.routine_action_result(ev.identity.routine_instance);
         let motion = if parent.routine_motion_suppressed(ev.identity.routine_instance) {
             MotionStages::Suppress
         } else {
@@ -434,6 +437,7 @@ pub fn dispatch_equipment_motion_stages(
             ev.actor,
             &name.0,
             motion,
+            action_result,
             DEFAULT_FLINCH_LEVEL,
             ev.target,
             &q_children,

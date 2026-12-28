@@ -88,7 +88,6 @@ pub struct MoveEnvParams<'w, 's> {
 #[derive(Default)]
 pub struct PadEdges {
     move_active: bool,
-    back_active: bool,
 }
 
 #[derive(Resource, Default)]
@@ -305,13 +304,14 @@ const LOCKED_SIDE_STEP_DIVISOR_MOUNTED: f32 = 8.0;
 const LOCKED_BACK_STEP_DIVISOR: f32 = 60.0;
 const LOCKED_BACK_STEP_DIVISOR_MOUNTED: f32 = 30.0;
 
-// A stick pulled this far toward the camera cancels autorun, like a tapped S;
-// gentler deflections only carve (retail autorun is steerable, unverified).
-const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.33;
+/// The backward share of a third-person stick that ends auto-run. The reference keeps the run at
+/// 0.83 and ends it at 0.91 (docs/autorun-stick-steer-reference-20261228.json).
+const THIRD_PERSON_BACK_CANCEL_SHARE: f32 = 0.87;
 
-/// The backward share of an unlocked stick that ends auto-run. The reference keeps the run at 0.83
-/// and ends it at 0.91 (docs/autorun-stick-steer-reference-20261228.json).
-const PAD_BACK_CANCEL_SHARE: f32 = 0.87;
+/// The cosines between stick and run direction below which the stick ends auto-run in first person
+/// and locked on (docs/charts/movement-gamepad-autorun-steering.md).
+const FIRST_PERSON_AUTORUN_CANCEL_COS: f32 = -0.5;
+const LOCKED_AUTORUN_CANCEL_COS: f32 = 0.3;
 
 const PREDICTION_RESYNC_YALMS: f32 = 5.0;
 
@@ -898,6 +898,30 @@ fn autorun_steer_input(key: i32, stick: Vec2, light: bool) -> f32 {
         1.0
     };
     -stick_share(stick).x * scale
+}
+
+/// Which rule reads the movement stick while auto-run is on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AutorunView {
+    ThirdPerson,
+    FirstPerson,
+    Locked,
+}
+
+/// Whether the movement stick ends auto-run. `stick` and `run` are unit vectors in one frame, with
+/// +y the camera forward in third person and the body facing in first person. The third-person
+/// rule reads the stick alone.
+fn stick_ends_autorun(view: AutorunView, stick: Vec2, run: Vec2) -> bool {
+    match view {
+        AutorunView::ThirdPerson => stick.y < -THIRD_PERSON_BACK_CANCEL_SHARE,
+        AutorunView::FirstPerson => stick.dot(run) < FIRST_PERSON_AUTORUN_CANCEL_COS,
+        AutorunView::Locked => stick.dot(run) < LOCKED_AUTORUN_CANCEL_COS,
+    }
+}
+
+/// The wire-space ground direction of a chase-yaw run direction.
+fn run_direction(yaw: f32) -> Vec2 {
+    Vec2::new(-yaw.sin(), yaw.cos())
 }
 
 /// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
@@ -2196,10 +2220,6 @@ pub fn dispatch_movement_system(
     };
     let pad_move_started = pad_move != Vec2::ZERO && !locals.pad_edges.move_active;
     locals.pad_edges.move_active = pad_move != Vec2::ZERO;
-    let pad_back = pad_move.y < -PAD_BACK_CANCEL_DEFLECTION
-        && (lock_on.held_target().is_some() || stick_share(pad_move).y < -PAD_BACK_CANCEL_SHARE);
-    let pad_back_started = pad_back && !locals.pad_edges.back_active;
-    locals.pad_edges.back_active = pad_back;
 
     let (pitch_lo, pitch_hi) = match *camera_mode {
         CameraMode::Chase => (ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX),
@@ -2495,18 +2515,40 @@ pub fn dispatch_movement_system(
         return;
     }
 
-    let backward_just_pressed =
-        bindings.just_pressed(Action::MoveBackward, keys) || pad_back_started;
-    if backward_just_pressed {
+    if bindings.just_pressed(Action::MoveBackward, keys) {
         autorun.phantom_forward = false;
+    }
+    // Locked on, an auto-run heads for the target, in either view.
+    let lock_run_yaw = lock_on.held_target().and_then(|id| {
+        let target = state.snapshot.entities.iter().find(|e| e.id == id)?;
+        let to = Vec2::new(target.pos.x - self_pos.pos.x, target.pos.y - self_pos.pos.y);
+        (to != Vec2::ZERO).then(|| (-to.x).atan2(to.y))
+    });
+    if autorun.phantom_forward && pad_move != Vec2::ZERO {
+        let unit = stick_share(pad_move);
+        let (view, stick, run) = match lock_run_yaw {
+            Some(run_yaw) => {
+                let yaw = camera_relative_motion_yaw(chase.yaw, chase.pitch, unit.y, unit.x);
+                (
+                    AutorunView::Locked,
+                    run_direction(yaw),
+                    run_direction(run_yaw),
+                )
+            }
+            None if first_person => (AutorunView::FirstPerson, unit, Vec2::Y),
+            None => (AutorunView::ThirdPerson, unit, Vec2::Y),
+        };
+        if stick_ends_autorun(view, stick, run) {
+            autorun.phantom_forward = false;
+            locals.autorun_steer = None;
+            locals.steer_latch = None;
+        }
     }
 
     // Neither turn family cancels auto-run: A/D and the unlocked stick steer its stored direction
-    // and Q/E turn it. A held strafe, or the locked stick's, leaves the aimed run behind, so that
-    // cancels after a grace.
-    let any_strafe = bindings.pressed(Action::StrafeLeft, keys)
-        || bindings.pressed(Action::StrafeRight, keys)
-        || ((locked || pointer_walks) && pad_move.x != 0.0);
+    // and Q/E turn it. A held strafe key leaves the aimed run behind, so that cancels after a grace.
+    let any_strafe =
+        bindings.pressed(Action::StrafeLeft, keys) || bindings.pressed(Action::StrafeRight, keys);
     if any_strafe {
         let now = Instant::now();
         let started = *autorun.strafe_held_since.get_or_insert(now);
@@ -2529,6 +2571,8 @@ pub fn dispatch_movement_system(
         key => f32::from(key),
     };
     if autorun.phantom_forward
+        && !first_person
+        && !locked
         && locals
             .autorun_steer
             .is_some_and(|yaw| steer_key_ends_autorun(yaw, chase.yaw, steer_input))
@@ -2537,6 +2581,15 @@ pub fn dispatch_movement_system(
         locals.autorun_steer = None;
         locals.steer_latch = None;
     }
+
+    // While the run stays on, the stick adds no strafe, no forward part and no light-stick speed.
+    let stick_in_run = autorun.phantom_forward && pad_move != Vec2::ZERO;
+    let stick_forward = if stick_in_run { 0.0 } else { pad_move.y };
+    let stick_strafe = if stick_in_run && locked {
+        0.0
+    } else {
+        pad_steer_x
+    };
 
     let mut resolved = resolve_move_inputs(
         bindings.pressed_except(Action::MoveForward, keys, reel_only),
@@ -2581,7 +2634,7 @@ pub fn dispatch_movement_system(
     // `pf`/`ps` keep the stick's direction ratio for the camera-relative run, and
     // `locked_axes` keeps it for the locked walk. Unverified lead: does the
     // reference resolve them this way?
-    let pf = pick_mag(forward as f32, pad_move.y);
+    let pf = pick_mag(forward as f32, stick_forward);
     let ps = if first_person || locked {
         0.0
     } else {
@@ -2589,15 +2642,15 @@ pub fn dispatch_movement_system(
     };
     let locked_axes = locked.then(|| {
         (
-            pick_mag(forward as f32, pad_move.y),
-            pick_mag(strafe as f32, pad_steer_x),
+            pick_mag(forward as f32, stick_forward),
+            pick_mag(strafe as f32, stick_strafe),
         )
     });
     if locked {
-        forward = merge_dir(forward, pad_move.y);
-        strafe = merge_dir(strafe, pad_steer_x);
+        forward = merge_dir(forward, stick_forward);
+        strafe = merge_dir(strafe, stick_strafe);
     } else if first_person {
-        forward = merge_dir(forward, pad_move.y);
+        forward = merge_dir(forward, stick_forward);
     }
     // In chase mode steer is always a camera-relative run component (solo A/D
     // runs sideways); only first person keeps the arrow-turn pivot.
@@ -2606,7 +2659,15 @@ pub fn dispatch_movement_system(
         && pad_move.length() <= LIGHT_STICK_MAX
         && !move_actions.iter().any(|a| bindings.pressed(*a, keys));
     let first_person_input = if first_person && !locked {
-        first_person_drive(pf, pick_mag(resolved.steer as f32, pad_steer_x))
+        if stick_in_run && resolved.steer == 0 {
+            // The stick only steers the run, which keeps its full speed.
+            FirstPersonDrive {
+                forward: 1.0,
+                turn: stick_share(pad_move).x,
+            }
+        } else {
+            first_person_drive(pf, pick_mag(resolved.steer as f32, pad_steer_x))
+        }
     } else {
         FirstPersonDrive::default()
     };
@@ -2705,7 +2766,8 @@ pub fn dispatch_movement_system(
     let mounted = state.snapshot.self_mount.is_some();
     let run_yps = move_speed_yps(self_pos.speed, mounted);
     // A light stick steers an auto-run without slowing it.
-    let walk_scale = if light_stick && !autorun_steers {
+    let light_walks = light_stick && !stick_in_run;
+    let walk_scale = if light_walks {
         kuluu_snapshot::speed::WALK_SPEED_SCALE
     } else {
         walk_mode.scale()
@@ -3060,7 +3122,7 @@ pub fn dispatch_movement_system(
         forward: intent_forward,
         strafe: intent_strafe,
         locked,
-        light_stick,
+        light_stick: light_walks,
         ..default()
     };
 
@@ -5070,7 +5132,17 @@ mod tests {
     /// Holds a first-person stick for one second while the view stays where it was, as a
     /// trailing or glancing view does. Returns the turn in heading units and the path length.
     fn first_person_stick_second(stick: Vec2) -> (i32, f32) {
+        let (_, turn, path) = first_person_second(stick, false);
+        (turn, path)
+    }
+
+    /// [`first_person_stick_second`], with auto-run on first when `autorun` is set. Also returns
+    /// whether auto-run is still on.
+    fn first_person_second(stick: Vec2, autorun: bool) -> (bool, i32, f32) {
         let mut drive = MoveDrive::new();
+        if autorun {
+            drive.engage_autorun();
+        }
         drive.app.insert_resource(CameraMode::FirstPerson);
         drive
             .app
@@ -5090,7 +5162,103 @@ mod tests {
             path += to.distance(at);
             (heading, at) = (next, to);
         }
-        (turn, path)
+        (drive.autorun_engaged(), turn, path)
+    }
+
+    #[test]
+    fn the_stick_end_test_has_one_limit_for_each_view() {
+        let at = |degrees: f32| {
+            let (sin, cos) = degrees.to_radians().sin_cos();
+            Vec2::new(sin, cos)
+        };
+        for (view, kept, ended) in [
+            (AutorunView::ThirdPerson, 145.0, 155.0),
+            (AutorunView::FirstPerson, 119.0, 121.0),
+            (AutorunView::Locked, 72.0, 73.0),
+        ] {
+            for side in [1.0, -1.0] {
+                assert!(
+                    !stick_ends_autorun(view, at(side * kept), Vec2::Y),
+                    "{view:?} {kept}"
+                );
+                assert!(
+                    stick_ends_autorun(view, at(side * ended), Vec2::Y),
+                    "{view:?} {ended}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_first_person_auto_run_turns_at_full_speed_until_the_stick_points_back() {
+        let units = |degrees: f32| degrees * 256.0 / 360.0;
+        let (kept, _, run) = first_person_second(Vec2::ZERO, true);
+        assert!(kept);
+        for (stick, degrees) in [
+            (Vec2::X, 120.0),
+            (Vec2::NEG_X, -120.0),
+            (Vec2::new(0.707, 0.707), 85.0),
+            (Vec2::new(0.9, -0.4), 110.0),
+            (Vec2::new(0.5, 0.0), 40.0),
+        ] {
+            let (kept, turn, path) = first_person_second(stick, true);
+            assert!(kept, "{stick} ended the run");
+            assert!(
+                (turn as f32 - units(degrees)).abs() <= 2.0,
+                "{stick} turned {turn} units"
+            );
+            assert!((path / run - 1.0).abs() < 0.03, "{stick}: {path} of {run}");
+        }
+        for stick in [Vec2::new(0.7, -0.7), Vec2::NEG_Y] {
+            assert!(!first_person_second(stick, true).0, "{stick} kept the run");
+        }
+    }
+
+    /// Runs half a second of auto-run locked on a target straight ahead of the camera, with `stick`
+    /// held. Returns whether auto-run is still on and the ground moved.
+    fn locked_autorun_half_second(stick: Vec2) -> (bool, Vec2) {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(ent(7, 0.0, 40.0));
+        drive.app.world_mut().resource_mut::<LockOn>().target_id = Some(7);
+        drive.app.world_mut().resource_mut::<ChaseCamera>().yaw = 0.0;
+        drive.engage_autorun();
+        drive.run(SETTLE_TICKS);
+        let (_, from) = drive.tick();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .movement = stick;
+        let mut to = from;
+        for _ in 0..RETAIL_MOVE_TICKS_PER_SEC as usize / 2 {
+            drive.app.world_mut().resource_mut::<ChaseCamera>().yaw = 0.0;
+            (_, to) = drive.tick();
+        }
+        (drive.autorun_engaged(), to - from)
+    }
+
+    #[test]
+    fn a_locked_auto_run_takes_no_strafe_and_ends_past_the_side_limit() {
+        let (kept, run) = locked_autorun_half_second(Vec2::ZERO);
+        assert!(kept && run.y > 1.0, "{run}");
+        for stick in [
+            Vec2::new(0.707, 0.707),
+            Vec2::new(-0.707, 0.707),
+            Vec2::new(0.0, 0.5),
+        ] {
+            let (kept, moved) = locked_autorun_half_second(stick);
+            assert!(kept, "{stick} ended the run");
+            assert!(moved.distance(run) < 0.2, "{stick}: {moved} against {run}");
+        }
+        for stick in [Vec2::X, Vec2::NEG_X, Vec2::new(0.707, -0.707), Vec2::NEG_Y] {
+            assert!(!locked_autorun_half_second(stick).0, "{stick} kept the run");
+        }
     }
 
     #[test]
@@ -5141,6 +5309,29 @@ mod tests {
             free.last().expect("ticks").1,
             free.first().expect("ticks").1
         );
+    }
+
+    #[test]
+    fn an_open_primer_page_holds_the_camera_under_the_right_stick() {
+        let mut drive = MoveDrive::new();
+        let mut page = kuluu_render::hud::help_desk_page::PrimerPageView::default();
+        page.show(1, 1);
+        drive.app.insert_resource(page);
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .camera = Vec2::ONE;
+        let yaw = drive.camera_yaw();
+        drive.run(SETTLE_TICKS);
+        assert_eq!(drive.camera_yaw(), yaw, "the camera turned behind the page");
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::hud::help_desk_page::PrimerPageView>()
+            .close();
+        drive.run(SETTLE_TICKS);
+        assert_ne!(drive.camera_yaw(), yaw);
     }
 
     /// A rider's held keys and auto-run do nothing until its chocobo has left.

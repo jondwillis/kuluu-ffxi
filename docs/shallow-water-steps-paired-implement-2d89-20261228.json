@@ -1,0 +1,12 @@
+{
+ "title": "Steps in shallow water at Valkurm (ground material 8): splash and footprint, each client alone",
+ "date": "2026-12-28", "actor": "implement-2d89", "host": "Mac mini, load 21 to 30 beside a test build",
+ "kuluu": "fb542443e (stage 54)", "reference_pin": "4cb22de1", "game": "30261102_0",
+ "scenario": "zone 103, !pos 250 4 -158 103, run along +X for 4.5 to 6 s, Footstep Effects ON; the other character in zone 230",
+ "evidence": ["artifacts/implement-2d89/s54/valk_ref", "artifacts/implement-2d89/s54/valk_kul", "artifacts/implement-2d89/s54/valk_pair.png", "artifacts/implement-2d89/s54/valkb/sheet.png"],
+ "max_live_reference_kuluu": {"0800": [2, 2], "a801": [13, 11], "a802": [2, 2], "a803": [11, 14], "a804": [1, 1]},
+ "footprint": "fmrk of fbib in both; oldest age 179 and 180 sixtieths. Steps are about 17 frames apart in the reference and 25 in Kuluu, which misses foot contacts below about 5 updates per second.",
+ "frames": "Droplets, a white ring and a dark mark follow the runner in both.",
+ "also": "w800 ran in both clients in the first run with both characters (artifacts/implement-2d89/s54/valk).",
+ "not_decided": ["count of live footprints at 30 FPS on a quiet host"]
+}

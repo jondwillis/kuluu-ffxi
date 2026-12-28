@@ -2598,9 +2598,9 @@ pub struct FfxiRenderActor {
     /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
     engage_observed: bool,
 
-    /// The applied engaged status of an observed player
-    /// ([`crate::self_battle_status::BattleStatusGate`]).
-    observed_battle: crate::self_battle_status::BattleStatusGate,
+    /// The applied status of an observed player
+    /// ([`crate::self_battle_status::ActorStatusGate`]).
+    observed_battle: crate::self_battle_status::ActorStatusGate,
 
     knockback: Option<KnockbackPlayback>,
     /// The motion of the running knockback, which outlasts or ends before its clips.
@@ -10136,15 +10136,21 @@ pub fn tick_live_ffxi_actors(
     }
     let mount_attach_by_rider: &HashMap<u32, RiderSeat> = mount_attach_scratch;
 
-    // World ids whose running routine currently holds an AnimationLock (scheduler_runtime.rs
-    // is_locked_now): while locked the pose pass does not release the routine's Motion clip - a
+    // World ids that a running routine currently holds an AnimationLock on, their own or as its target
+    // (routine_timeline.rs is_locked_now, locked_targets_now): while locked the pose pass does not release the routine's Motion clip - a
     // one-shot pins its end frame in the coordinator, so this is what holds buried/emerged poses
     // until the lock lapses. Built serially before the parallel pass; the set is read-only
     // inside it.
+    let locked_targets: std::collections::HashSet<Entity> = q_scheds
+        .iter()
+        .flat_map(|s| s.locked_targets_now())
+        .collect();
     let animation_locked: std::collections::HashSet<u32> = tracked
         .by_id
         .iter()
-        .filter(|(_id, e)| q_scheds.get(**e).is_ok_and(|s| s.is_locked_now()))
+        .filter(|(_id, e)| {
+            locked_targets.contains(*e) || q_scheds.get(**e).is_ok_and(|s| s.is_locked_now())
+        })
         .map(|(id, _)| *id)
         .collect();
 
@@ -10343,11 +10349,18 @@ pub fn tick_live_ffxi_actors(
             let sample = motion.sample(motion_id).unwrap_or_default();
 
             // Only a player's status is gated: monsters, NPCs, pets and trusts take the wire byte.
+            let observed_status = snap
+                .filter(|s| !is_self && s.pc_speed_base.is_some())
+                .map(|player| {
+                    let busy = observed_busy.get(&world_id).copied().unwrap_or(0);
+                    actor
+                        .observed_battle
+                        .step(player.animation, busy, player.dead, dt)
+                });
             let engaged = if is_self {
                 self_server_engaged
-            } else if let Some(player) = snap.filter(|s| s.pc_speed_base.is_some()) {
-                let busy = observed_busy.get(&world_id).copied().unwrap_or(0);
-                actor.observed_battle.step(player.engaged, busy, player.dead, dt)
+            } else if let Some(status) = observed_status {
+                status == ffxi_proto::decode::animation::ATTACK
             } else {
                 snap.map(|s| s.engaged).unwrap_or(false)
             };
@@ -10386,7 +10399,10 @@ pub fn tick_live_ffxi_actors(
             let rest_kind = if is_self {
                 self_rest_kind
             } else {
-                snap.map(|s| s.rest).unwrap_or(RestKind::None)
+                observed_status
+                    .map(observed_rest_kind)
+                    .or_else(|| snap.map(|s| s.rest))
+                    .unwrap_or(RestKind::None)
             };
 
             let (forward_vel, strafe_vel) = if drives_from_self_input {
@@ -10433,7 +10449,13 @@ pub fn tick_live_ffxi_actors(
             // (actor_motion::locomotion_for_motion_speed). A seen PC takes the same from the speed
             // filter, and from its motion speed where no filter frame exists yet.
             // An event's 0x91 animation speed replaces every other speed base of its actor. An actor
-            // that the event moves without one takes the event default, never its wire speed bytes.
+            // that the event moves without one takes its base speed byte, never its current one.
+            let speed_base = if is_self {
+                state.snapshot.self_pos.speed_base
+            } else {
+                snap.and_then(|s| s.pc_speed_base.or(s.wire_gait.map(|(_, base)| base)))
+                    .unwrap_or(0)
+            };
             let event_locomotion = context
                 .cutscene
                 .as_ref()
@@ -10442,6 +10464,7 @@ pub fn tick_live_ffxi_actors(
                         crate::actor_motion::default_event_animation_speed(
                             cutscene.is_touched(world_id),
                             drives_from_self_input,
+                            speed_base,
                         )
                     })
                 })
@@ -13317,8 +13340,8 @@ mod pose_resolution_tests {
     }
 
     /// Zone 261 event 36: the event moves 17846780 and 17846785 at 4.0 yalms per second in the
-    /// Flying model 2702 and the Sliding model 277. The reference plays run0 at rate 1.0, whatever
-    /// the wire speed bytes say
+    /// Flying model 2702 and the Sliding model 277, on the server's base speed byte of 50. The
+    /// reference plays run0 at rate 1.0, whatever the current speed byte says
     /// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
     #[test]
     fn an_event_moved_actor_of_any_movement_type_runs_at_its_ground_speed() {
@@ -13375,7 +13398,7 @@ mod pose_resolution_tests {
                 position_update: None,
                 claim_id: 0,
                 speed: 40,
-                speed_base: 40,
+                speed_base: 50,
                 look: None,
                 animation: 0,
                 animationsub: 0,

@@ -62,11 +62,8 @@ pub(super) fn handle(
                     }
                     return true;
                 }
-                if op == s2c::CHAR_NPC
-                    && !kind_cache.contains_key(&head.unique_no)
-                    && !decode::PosHead::creates_char_npc(sub.data)
-                {
-                    pending_actor_requests.insert(head.act_index);
+                let held = kind_cache.contains_key(&head.unique_no);
+                if !held && !may_create(op, sub.data, &head, self_char_id, pending_actor_requests) {
                     return true;
                 }
                 let kind = update_entity_kind(op, sub.data, &head, kind_cache);
@@ -304,6 +301,28 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Whether an update may create an entity the session does not hold. A refused NPC update queues
+/// an actor request for its index. A refused player update asks for nothing
+/// (docs/charts/world-render-remote-player-appear.md#remote-player-appear).
+fn may_create(
+    op: u16,
+    body: &[u8],
+    head: &decode::PosHead,
+    self_char_id: u32,
+    pending_actor_requests: &mut std::collections::BTreeSet<u16>,
+) -> bool {
+    if op == s2c::CHAR_PC {
+        // The own character is held from the zone-in LOGIN, and its self update also seeds the
+        // position when it arrives first.
+        return head.unique_no == self_char_id || decode::PosHead::creates_char_pc(head.send_flag);
+    }
+    let creates = decode::PosHead::creates_char_npc(body);
+    if !creates {
+        pending_actor_requests.insert(head.act_index);
+    }
+    creates
 }
 
 /// The look an update carries. An equipped NPC look is gated on the look block by its decoder;
@@ -631,6 +650,49 @@ mod tests {
         assert_eq!(feed(&mut ctx, 0x20), 0);
         assert_eq!(feed(&mut ctx, 0x01), 0);
         assert!(ctx.pending_actor_requests.contains(&INDEX));
+    }
+
+    /// Only a packet with all five blocks creates another player, both at first and after a
+    /// despawn; a held player takes partial updates, and the own character needs no full one.
+    #[test]
+    fn a_partial_update_creates_no_player_that_is_not_held() {
+        const ID: u32 = 0x0100_0046;
+        const SELF_ID: u32 = 1;
+        const FULL: u8 = 0x1F;
+        const DESPAWN: u8 = 0x20;
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+        let mut ctx = MapConnectionContext::for_test(tx, SELF_ID);
+        let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+        let mut feed = |ctx: &mut MapConnectionContext, id: u32, send_flag: u8| {
+            let mut body = [0u8; 96];
+            body[..4].copy_from_slice(&id.to_le_bytes());
+            body[4..6].copy_from_slice(&0x400u16.to_le_bytes());
+            body[6] = send_flag;
+            handle(
+                &framing::SubPacket {
+                    opcode: s2c::CHAR_PC,
+                    sequence: 0,
+                    data: &body,
+                },
+                ctx,
+                &names,
+                &mut ChatReceiptScope::new(false),
+            );
+            std::iter::from_fn(|| rx.try_recv().ok())
+                .filter(|event| matches!(event, AgentEvent::EntityUpserted { .. }))
+                .count()
+        };
+
+        for missing_one in [0x1E, 0x1D, 0x1B, 0x17, 0x0F] {
+            assert_eq!(feed(&mut ctx, ID, missing_one), 0, "{missing_one:#04x}");
+        }
+        assert!(ctx.pending_actor_requests.is_empty());
+        assert_eq!(feed(&mut ctx, ID, FULL), 1);
+        assert_eq!(feed(&mut ctx, ID, UPDATE_POS), 1);
+        assert_eq!(feed(&mut ctx, ID, DESPAWN), 0);
+        assert_eq!(feed(&mut ctx, ID, UPDATE_POS), 0);
+        assert_eq!(feed(&mut ctx, ID, FULL), 1);
+        assert_eq!(feed(&mut ctx, SELF_ID, UPDATE_POS), 1);
     }
 
     /// A first update with no position caches no heading. Only a positioned

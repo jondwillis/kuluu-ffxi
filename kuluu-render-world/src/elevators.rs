@@ -28,8 +28,8 @@ use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_core::vana_time::{VanaClock, EARTH_EPOCH_UNIX};
 use kuluu_render_effects::scheduler_runtime::{enqueue_routine, ActionAssets, ActiveScheduler};
 pub use kuluu_render_gfx::zone_lifts::{
-    load_shafts, platform_height, routine_for, shafts, LiftLegs, LiftRider, Shaft, ShaftDir,
-    ZoneElevators, RIDE_CAPTURE_YALMS,
+    load_lifts, load_shafts, platform_height, routine_for, shafts, LiftLegs, LiftRider, Shaft,
+    ShaftDir, ZoneElevators, RIDE_CAPTURE_YALMS,
 };
 
 pub fn sync_zone_elevators(
@@ -47,7 +47,7 @@ pub fn sync_zone_elevators(
         if let Some(file_id) = current {
             let root = root.clone();
             lifts.load =
-                Some(AsyncComputeTaskPool::get().spawn(async move { load_shafts(&root, file_id) }));
+                Some(AsyncComputeTaskPool::get().spawn(async move { load_lifts(&root, file_id) }));
         }
     }
     let Some(task) = &mut lifts.load else { return };
@@ -57,9 +57,9 @@ pub fn sync_zone_elevators(
     info!(
         "elevators: DAT {:?} -> {} lift shaft(s)",
         lifts.source_file_id,
-        data.len()
+        data.0.len()
     );
-    lifts.shafts = data;
+    (lifts.shafts, lifts.boxes) = data;
     lifts.load = None;
 }
 

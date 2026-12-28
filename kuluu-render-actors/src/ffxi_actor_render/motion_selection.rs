@@ -1122,7 +1122,7 @@ fn is_gait_clip(id: DatId) -> bool {
     name.get(1..3)
         .is_some_and(|stem| matches!(stem, "lk" | "un" | "vb"))
         || name.starts_with("mv")
-        || matches!(name.get(..3), Some("ark" | "shr"))
+        || matches!(name.get(..3), Some("ark" | "hsr"))
 }
 
 /// The clip an actor keeps when its chosen locomotion clip is missing: the first idle of its

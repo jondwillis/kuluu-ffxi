@@ -177,6 +177,9 @@ impl LiftLegs {
     }
 }
 
+/// The shafts of a zone and every `@` box it holds.
+pub type ZoneLiftData = (HashMap<u32, Shaft>, Vec<ZoneInteraction>);
+
 #[derive(Resource, Default)]
 pub struct ZoneElevators {
     /// Scopes the state to one zone DAT the way `ZoneDoors::source_file_id` does:
@@ -189,13 +192,17 @@ pub struct ZoneElevators {
     /// Floor each platform's current leg ends at.
     pub destinations: HashMap<u32, f32>,
     pub legs: LiftLegs,
-    pub load: Option<Task<HashMap<u32, Shaft>>>,
+    /// Every `@` box of the zone, also one with no routine directory, which
+    /// `shafts` leaves out.
+    pub boxes: Vec<ZoneInteraction>,
+    pub load: Option<Task<ZoneLiftData>>,
 }
 
 impl ZoneElevators {
     pub fn from_dat(bytes: &[u8]) -> Self {
         Self {
             shafts: shafts(bytes),
+            boxes: elevator_boxes(bytes),
             ..Self::default()
         }
     }
@@ -263,6 +270,18 @@ impl ZoneElevators {
         })
     }
 
+    /// Whether `wire` is anywhere in a lift box, whatever the deck's height or
+    /// whether one is known: the reference's "on an elevator"
+    /// (docs/charts/map-refusal-on-carriers.md). `wire` is (x, y, z) with z the
+    /// vertical.
+    pub fn in_elevator_box(&self, wire: [f32; 3]) -> bool {
+        let native = [wire[0], wire[2], wire[1]];
+        self.boxes
+            .iter()
+            .chain(self.shafts.values().map(|shaft| &shaft.rect))
+            .any(|rect| rect.contains(native))
+    }
+
     /// Where a rider's feet go this tick, or `None` when the player is not on a
     /// lift. A player boards when their feet are within [`RIDE_CAPTURE_YALMS`] of
     /// the deck, then stands on it until they leave the shaft box. `wire` is
@@ -314,6 +333,7 @@ impl ZoneElevators {
         self.heights.clear();
         self.destinations.clear();
         self.legs.0.clear();
+        self.boxes.clear();
         self.load = None;
     }
 }
@@ -391,15 +411,22 @@ pub fn shaft_dirs(bytes: &[u8]) -> HashMap<u32, ShaftDir> {
     out
 }
 
+/// Every `@`-tagged RID entry of a zone DAT.
+pub fn elevator_boxes(bytes: &[u8]) -> Vec<ZoneInteraction> {
+    zone_interaction::from_dat(bytes)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(ZoneInteraction::is_elevator)
+        .collect()
+}
+
 /// Every lift in a zone DAT: an `@`-tagged RID entry joined to the routine
 /// directory of the same FourCC. A shaft with either half missing has no
 /// motion the client can play, so it is left out.
 pub fn shafts(bytes: &[u8]) -> HashMap<u32, Shaft> {
     let mut dirs = shaft_dirs(bytes);
-    zone_interaction::from_dat(bytes)
-        .unwrap_or_default()
+    elevator_boxes(bytes)
         .into_iter()
-        .filter(ZoneInteraction::is_elevator)
         .filter_map(|rect| {
             let dir = dirs.remove(&rect.rect_id())?;
             Some((rect.rect_id(), Shaft { rect, dir }))
@@ -408,10 +435,15 @@ pub fn shafts(bytes: &[u8]) -> HashMap<u32, Shaft> {
 }
 
 pub fn load_shafts(root: &DatRoot, file_id: u32) -> HashMap<u32, Shaft> {
+    load_lifts(root, file_id).0
+}
+
+/// Both halves of [`ZoneLiftData`], from one read of the DAT.
+pub fn load_lifts(root: &DatRoot, file_id: u32) -> ZoneLiftData {
     let bytes = root
         .resolve(file_id)
         .ok()
         .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
         .unwrap_or_default();
-    shafts(&bytes)
+    (shafts(&bytes), elevator_boxes(&bytes))
 }

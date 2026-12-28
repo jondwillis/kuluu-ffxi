@@ -1,5 +1,4 @@
-//! A player's applied battle status: the wire status, held back while an action names
-//! the player.
+//! A player's applied status: the wire status, held back while an action names the player.
 //!
 //! FFXiMain.dll 30261102_0 keeps two copies of an actor's status. The wire copy takes each
 //! 0x037 at once. The applied copy takes the wire copy only while the actor's busy count is zero
@@ -12,13 +11,18 @@
 //! zone track. So after a kill both wait for the killing swing's busy stages to end, not for the
 //! defeat line or a timer. A melee swing counts by its busy stages
 //! ([`crate::routine_timeline::RoutineBusy::Stages`]); other action routines still count until
-//! they end. [`SelfBattleStatus`] is that applied copy for the local player. The
-//! sheathe in [`crate::ffxi_actor_render`] and the battle music read it, so they change together.
+//! they end. An engage, a sit and a rest wait the same way. [`SelfBattleStatus`] is that applied
+//! copy for the local player. The sheathe in [`crate::ffxi_actor_render`], the own rest pose and
+//! the battle music read it, so they change together.
 //!
 //! An observed player has the same two copies. The reference held the applied status of a third
 //! player's sword kill until the swing's busy hold ended
-//! (docs/battle-end-sword-observer-trace-implement-3417-w25-20261223.json), so the pose pass keeps a
-//! [`BattleStatusGate`] for each observed player.
+//! (docs/battle-end-sword-observer-trace-implement-3417-w25-20261223.json), so the pose pass keeps an
+//! [`ActorStatusGate`] for each observed player.
+//!
+//! The reference rule covers every status change
+//! (docs/charts/audio-battle-music-return.md, "Defeat slot"). Only the idle, engaged, sit and
+//! rest statuses wait here. The effects of the other statuses in Kuluu are not established.
 
 use bevy::prelude::*;
 use ffxi_dat::scheduler::BusyHold;
@@ -27,54 +31,103 @@ use ffxi_dat::scheduler::BusyHold;
 /// at 60 ticks per second.
 pub const BUSY_SAFETY_SECS: f32 = 30.0;
 
-/// The busy gate between the player's wire status and the status the client acts on.
-///
-/// Only a fall from the engaged status waits. An engage applies at once, and a fall applies at
-/// once on K.O. or zone change, so those cancel a pending hold.
+/// The busy count of one actor and how long it has stayed unchanged.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+struct BusyTimer {
+    count: usize,
+    age: f32,
+}
+
+impl BusyTimer {
+    fn step(&mut self, count: usize, dt: f32) {
+        if count == self.count {
+            self.age += dt;
+        } else {
+            self.count = count;
+            self.age = 0.0;
+        }
+    }
+
+    fn busy(&self) -> bool {
+        self.count > 0 && self.age < BUSY_SAFETY_SECS
+    }
+}
+
+/// The busy gate of a state that waits only to end. It rises at once, and a fall applies at once
+/// on a cancel. [`crate::revive_hold`] holds a defeat with it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct BattleStatusGate {
     applied: bool,
-    busy_count: usize,
-    busy_age: f32,
+    busy: BusyTimer,
 }
 
 impl BattleStatusGate {
-    /// Steps the gate by `dt` seconds. `wire_engaged` is the latest wire status, `busy_count`
-    /// the running action routines that name the player, and `cancel` a K.O. or zone change.
-    /// Returns the applied engaged status.
-    pub fn step(&mut self, wire_engaged: bool, busy_count: usize, cancel: bool, dt: f32) -> bool {
-        if busy_count == self.busy_count {
-            self.busy_age += dt;
-        } else {
-            self.busy_count = busy_count;
-            self.busy_age = 0.0;
-        }
-        self.applied = wire_engaged || (self.applied && !cancel && self.busy());
+    /// Steps the gate by `dt` seconds. `wire` is the latest wire state, `busy_count` the running
+    /// action routines that hold the actor, and `cancel` ends a pending hold. Returns the applied
+    /// state.
+    pub fn step(&mut self, wire: bool, busy_count: usize, cancel: bool, dt: f32) -> bool {
+        self.busy.step(busy_count, dt);
+        self.applied = wire || (self.applied && !cancel && self.busy.busy());
         self.applied
+    }
+}
+
+/// Whether a change between these two status bytes waits for the actor's busy count.
+fn change_waits(from: u8, to: u8) -> bool {
+    use ffxi_proto::decode::animation::{ATTACK, HEALING, NONE, SIT};
+    let gated = |status| matches!(status, NONE | ATTACK | SIT | HEALING);
+    from != to && gated(from) && gated(to)
+}
+
+/// The busy gate between a player's wire status byte and the status the client acts on.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct ActorStatusGate {
+    /// `None` until the first step, which takes the wire byte.
+    applied: Option<u8>,
+    busy: BusyTimer,
+}
+
+impl ActorStatusGate {
+    /// Steps the gate by `dt` seconds. `wire` is the latest status byte, `busy_count` the running
+    /// action routines that name the player, and `cancel` a K.O. or zone change. Returns the
+    /// applied status byte.
+    pub fn step(&mut self, wire: u8, busy_count: usize, cancel: bool, dt: f32) -> u8 {
+        self.busy.step(busy_count, dt);
+        let held = self
+            .applied
+            .filter(|&applied| !cancel && self.busy.busy() && change_waits(applied, wire));
+        let applied = held.unwrap_or(wire);
+        self.applied = Some(applied);
+        applied
     }
 
     /// Whether an action routine that names the player still runs, within the safety timer.
     pub fn busy(&self) -> bool {
-        self.busy_count > 0 && self.busy_age < BUSY_SAFETY_SECS
+        self.busy.busy()
     }
 
-    /// The applied engaged status.
-    pub fn applied(&self) -> bool {
+    /// The applied status byte, or `None` before the first step.
+    pub fn applied(&self) -> Option<u8> {
         self.applied
     }
 }
 
-/// The local player's applied battle status, stepped once per frame before the pose pass and the
+/// The local player's applied status, stepped once per frame before the pose pass and the
 /// music selector read it.
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct SelfBattleStatus {
-    gate: BattleStatusGate,
+    gate: ActorStatusGate,
     zone_generation: u64,
 }
 
 impl SelfBattleStatus {
     /// Whether the applied status is engaged.
     pub fn engaged(&self) -> bool {
+        self.gate.applied() == Some(ffxi_proto::decode::animation::ATTACK)
+    }
+
+    /// The applied status byte, or `None` before the first step.
+    pub fn status(&self) -> Option<u8> {
         self.gate.applied()
     }
 
@@ -173,7 +226,6 @@ pub fn update_self_battle_status(
     mut status: ResMut<SelfBattleStatus>,
 ) {
     let snap = &state.snapshot;
-    let wire_engaged = snap.self_server_status == ffxi_proto::decode::animation::ATTACK;
     let busy_count = snap
         .self_char_id
         .and_then(|id| tracked.by_id.get(&id).copied())
@@ -183,17 +235,21 @@ pub fn update_self_battle_status(
     let zone_changed = status.zone_generation != snap.zone_generation;
     status.zone_generation = snap.zone_generation;
     let cancel = zone_changed || kuluu_render_core::snapshot::self_knocked_out(snap);
-    if busy_count != status.gate.busy_count {
+    if busy_count != status.gate.busy.count {
         debug!(target: "self_battle_status", busy_count, "self busy count changed");
     }
     let was = status.gate.applied();
-    let now = status
-        .gate
-        .step(wire_engaged, busy_count, cancel, time.delta_secs());
-    if was != now {
+    let now = status.gate.step(
+        snap.self_server_status,
+        busy_count,
+        cancel,
+        time.delta_secs(),
+    );
+    if was != Some(now) {
         info!(
             target: "self_battle_status",
-            applied_engaged = now,
+            applied_status = now,
+            applied_engaged = status.engaged(),
             wire_status = snap.self_server_status,
             busy_count,
             "self battle status applied"
@@ -339,6 +395,25 @@ pub(crate) mod tests {
         }
     }
 
+    /// The Raise III effect locks its target for 320 routine frames from the start of its routine, past the
+    /// end of the get-up it calls. The lock is the target's, so the caster stays unlocked.
+    #[test]
+    fn a_target_lock_stage_locks_the_target_until_it_ends() {
+        use crate::routine_timeline::ActiveSchedulers;
+        use ffxi_dat::scheduler::StageKind;
+        let raised = Entity::from_bits(1 << 32 | 2);
+        let raise_at = |frame: f32| {
+            let mut raise = routine_of(&[(0, StageKind::TargetAnimationLock, 0x08, 320)])
+                .with_target(Some(raised));
+            raise.elapsed = frame / kuluu_render_core::frame_clock::ROUTINE_FPS;
+            ActiveSchedulers::one(raise)
+        };
+        let held = raise_at(319.5);
+        assert!(!held.is_locked_now());
+        assert_eq!(held.locked_targets_now().collect::<Vec<_>>(), [raised]);
+        assert_eq!(raise_at(321.0).locked_targets_now().count(), 0);
+    }
+
     /// Hume M's unarmed `bti1`: the 0x59 lock holds the swinging player for 56 routine frames and
     /// the 0x20 stage holds the mob for 44. The 0x07 lock and the routine's later stages hold
     /// nobody, so the player's hold ends at frame 56 at either swing tempo.
@@ -432,6 +507,35 @@ pub(crate) mod tests {
         let counts = busy_counts([(player, &self_cast), (player, &swing)]);
         assert_eq!(counts.get(&player), Some(&2));
         assert_eq!(counts.get(&mob), Some(&1));
+    }
+
+    #[test]
+    fn an_engage_a_sit_and_a_rest_wait_for_the_busy_count_to_clear() {
+        use ffxi_proto::decode::animation::{ATTACK, HEALING, NONE, SIT};
+        for (from, to) in [
+            (NONE, ATTACK),
+            (NONE, SIT),
+            (NONE, HEALING),
+            (ATTACK, NONE),
+            (HEALING, NONE),
+            (SIT, NONE),
+        ] {
+            let mut gate = ActorStatusGate::default();
+            assert_eq!(gate.step(from, 0, false, FRAME), from);
+            assert_eq!(gate.step(to, 1, false, FRAME), from, "{from} to {to}");
+            assert_eq!(gate.step(to, 0, false, FRAME), to);
+        }
+    }
+
+    #[test]
+    fn a_first_status_a_defeat_and_a_cancel_apply_while_busy() {
+        use ffxi_proto::decode::animation::{ATTACK, DEATH, HEALING, NONE};
+        let mut gate = ActorStatusGate::default();
+        assert_eq!(gate.step(HEALING, 1, false, FRAME), HEALING);
+        assert_eq!(gate.step(DEATH, 1, false, FRAME), DEATH);
+        let mut gate = ActorStatusGate::default();
+        gate.step(ATTACK, 1, false, FRAME);
+        assert_eq!(gate.step(NONE, 1, true, FRAME), NONE);
     }
 
     #[test]

@@ -2327,6 +2327,16 @@ fn zone_line_speaker_absent(
             .is_some_and(|cached| cached.act_index == t.act_index)
 }
 
+/// Drops each sub-packet whose number is not above the last accepted datagram's, the one before
+/// this datagram. The reference skips them: FFXiMain retail-2026-11 RVA 0xFA8BB. `None` keeps all,
+/// for the first datagram and for the first one of a restarted server sequence.
+fn drop_already_taken_sub_packets(
+    subs: &mut Vec<framing::SubPacket<'_>>,
+    previous_datagram: Option<u16>,
+) {
+    subs.retain(|sub| crate::net_health::is_fresh_server_seq(previous_datagram, sub.sequence));
+}
+
 /// Drops the zone lines of one datagram that came before their speaker's own packet. The reference
 /// handles sub-packets in arrival order, so such a speaker is not loaded yet. It runs before
 /// [`battle_log_mode::log_order`], which puts the lines behind the entity packets.

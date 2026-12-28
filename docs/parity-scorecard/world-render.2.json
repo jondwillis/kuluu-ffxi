@@ -13013,22 +13013,22 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks in shallow water (ground material 8)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Reference draws fmrk on material 8 (scale 0.15, 0.19 on Galka and Tarutaru); Kuluu draws none.",
    "bead": "kuluu-next-uv3r",
-   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
-   "identity": "b64a-w106-29fae3e3a"
+   "evidence": "docs/shallow-water-steps-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-fb542443e"
   },
   {
    "family": "world-render",
    "scenario": "Footstep step splash generators on shallow water (ground material 8)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Reference runs 0800, w800 and a801 to a804 behind a runner; Kuluu draws none.",
    "bead": "kuluu-next-fk50.231",
-   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
-   "identity": "b64a-w106-29fae3e3a"
+   "evidence": "docs/shallow-water-steps-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-fb542443e"
   },
   {
    "family": "world-render",
@@ -13337,12 +13337,12 @@
   {
    "family": "world-render",
    "scenario": "Zone point light child particles: the glowing orb beside a Promyvion light (zone 18 se25, kod1 to kod4)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "The reference draws a green orb that swells and fades twice in 100 s. Kuluu draws none, and its particle census lists no kod1 to kod4 element.",
    "bead": "kuluu-next-fk50.243",
-   "evidence": "docs/zone-light-life-track-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-1674b0b21"
+   "evidence": "docs/promyvion-orb-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
   },
   {
    "family": "world-render",
@@ -13382,6 +13382,26 @@
    "bead": "kuluu-next-fk50.254",
    "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
    "identity": "b64a-w145-f95938931"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light child particles: number of child orbs at each kso1 and kso2 light (zone 18)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws two kod1 children for each live parent light, Kuluu one; the orb is a little larger and brighter in the reference.",
+   "bead": "kuluu-next-fk50.247",
+   "evidence": "docs/promyvion-orb-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Pso'Xja room light with server weather fine (zone 9, !pos 123.5 16 -288 9)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference loads no weather object there and lights the room warm (150,130,109); Kuluu applies fine weather and draws it blue-green (45,72,86).",
+   "bead": "kuluu-next-fk50.248",
+   "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
   }
  ]
 }

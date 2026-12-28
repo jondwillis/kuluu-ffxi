@@ -262,6 +262,51 @@ pub fn encode_within(text: &str, max: usize) -> (Vec<u8>, usize) {
     (out, chars)
 }
 
+const IDEOGRAPHIC_SPACE: char = '\u{3000}';
+const HALF_WIDTH_KATAKANA_FIRST: char = '\u{FF61}';
+/// The full-width character for each half-width katakana byte 0xA1..=0xDF, in
+/// byte order (retail FFXiMain 30261102_0, table 0x1036F3F0). Voicing marks
+/// stay separate characters.
+const FULL_WIDTH_KATAKANA: &str =
+    "。「」、・ヲァィゥェォャュョッーアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン゛゜";
+
+/// The draft characters for text an input method committed, as the reference
+/// stores its Shift-JIS bytes (docs/charts/chat-ime-text.md). A two-byte
+/// character becomes its raw-byte pair, so [`encode`] returns those bytes.
+/// Typed text does not take this route.
+pub fn compose_ime(committed: &str) -> String {
+    let mut out = String::with_capacity(committed.len() * 2);
+    for c in committed.chars().filter(|c| !c.is_control()) {
+        let c = match c {
+            IDEOGRAPHIC_SPACE => ' ',
+            _ => u32::from(c)
+                .checked_sub(u32::from(HALF_WIDTH_KATAKANA_FIRST))
+                .and_then(|index| FULL_WIDTH_KATAKANA.chars().nth(index as usize))
+                .unwrap_or(c),
+        };
+        let mut utf8 = [0u8; 4];
+        let (bytes, _, unmappable) = encoding_rs::SHIFT_JIS.encode(c.encode_utf8(&mut utf8));
+        match (unmappable, &*bytes) {
+            (false, &[lead, trail]) => out.extend([lead, trail].map(raw_byte_char)),
+            (false, &[b]) if b.is_ascii_graphic() || b == b' ' => out.push(char::from(b)),
+            (false, _) => {}
+            // What the system code page gives the reference for a character
+            // it does not hold.
+            (true, _) => out.push(char::from(UNCODED)),
+        }
+    }
+    out
+}
+
+/// The byte length of a readable line with its auto-translate phrases written
+/// out, which the reference's line limit also counts.
+pub fn written_len(text: &str) -> usize {
+    display(text)
+        .chars()
+        .map(|c| if c.is_ascii() { 1 } else { 2 })
+        .sum()
+}
+
 /// A stored or drafted line as the player reads it: each raw-byte run shows its
 /// auto-translate phrase or double-byte characters, and so does a draft token.
 pub fn display(text: &str) -> String {
@@ -350,6 +395,29 @@ mod tests {
         assert_eq!(encode("\u{65e5}\u{672c}"), b"??");
         assert_eq!(encode("\u{80}\u{20ac}"), b"??");
         assert_eq!(as_sent("caf\u{e9}+\u{65e5}\u{672c}"), "caf\u{e9}+??");
+    }
+
+    #[test]
+    fn committed_kana_and_kanji_store_their_shift_jis_pairs() {
+        let draft = compose_ime("\u{304b}\u{306a}\u{6f22}\u{5b57}a");
+        assert_eq!(encode(&draft), b"\x82\xA9\x82\xC8\x8A\xBF\x8E\x9Aa");
+        assert_eq!(display(&draft), "\u{304b}\u{306a}\u{6f22}\u{5b57}a");
+        assert_eq!(last_unit_len(&draft[..draft.len() - 1]), 6);
+    }
+
+    #[test]
+    fn committed_spaces_and_half_width_katakana_take_their_stored_form() {
+        assert_eq!(encode(&compose_ime("a\u{3000}b")), b"a b");
+        assert_eq!(
+            encode(&compose_ime("\u{ff61}\u{ff76}\u{ff9e}\u{ff9f}")),
+            b"\x81\x42\x83\x4A\x81\x4A\x81\x4B"
+        );
+        assert_eq!(FULL_WIDTH_KATAKANA.chars().count(), 0xDF - 0xA1 + 1);
+    }
+
+    #[test]
+    fn committed_text_without_a_code_becomes_a_question_mark() {
+        assert_eq!(encode(&compose_ime("\u{1f600}\n")), b"?");
     }
 
     #[test]

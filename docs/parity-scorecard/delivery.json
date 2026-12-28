@@ -486,12 +486,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery send: sent-slot help title, red Cancel button and two-step cancel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu cancels on one Enter with no Cancel button and keeps the Deliveries title.",
+   "status": "matched",
+   "reason": "2026-12-28 implement-2d89-w29 desk comparison: Kuluu e4e3d7744 cancel_focus_kuluu against reference e8_side, e6_side and f1_side. The help title scrolls in its box in both. Help text, red Cancel in place of OK and the side pointer match. Enter Enter cancels and Escape returns (w313 check).",
    "bead": "kuluu-next-f6s0.28.34",
-   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
-   "identity": "b64a-w90-dcaa04d5f"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/dbox/cancel_focus_kuluu.png; artifacts/survey-b64a-w90/delivery/e8_side.png",
+   "identity": "2d89-w29-desk-e4e3d7744"
   },
   {
    "family": "delivery",

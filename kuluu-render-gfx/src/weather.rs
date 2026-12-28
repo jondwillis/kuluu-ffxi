@@ -741,25 +741,17 @@ fn capture_default_clear_color(
 // on the with-record path, so the painted horizon leaked across zone lines
 // into weatherless zones).
 //
-// Retail derives no lighting from the skybox — ambient/sun/fog are
-// independently authored channels of the same weather keyframe
-// (XiArea.cpp XiArea::ApplyWeatherCondition UpdateLightingColorsFromWeather vs XiZone.cpp DrawSky
-// DrawSky). The one sky->scene coupling is this backdrop: outdoors it is the
-// interpolated horizon slice SkyPalette[0] (XiZone.cpp DrawSky
-// SetBackColor(bsarr[0]); xim EnvironmentManager.kt getClearColor), indoors the
-// record's own background color, which is all a windowless interior ever
-// clears to. Fog deliberately stays a touch darker than the horizon band in
-// the authored data, so terrain fading to `fog_landscape` meets a brighter
-// sky. A record whose sky is not drawn clears to its own background color even
-// outdoors. With no record (weatherless zone, wasm, mid-zone-line) the startup
-// default is restored.
+// The band count alone selects the colour, indoors and outdoors: a drawn sky gives its first
+// ring, and no sky gives the record's background colour
+// (docs/charts/world-render-indoor-sky.md#indoor-background-colour). With no record
+// (weatherless zone, wasm, mid-zone-line) the startup default is restored.
 pub(crate) fn zone_clear_color(rec: Option<&WeatherRecord>, default: Color) -> Color {
     match rec {
         Some(rec) => {
-            let [r, g, b, _] = if rec.indoors || !rec.draws_sky() {
-                rec.background_color
-            } else {
+            let [r, g, b, _] = if rec.draws_sky() {
                 rec.skybox_colors[0]
+            } else {
+                rec.background_color
             };
             Color::srgb(r, g, b)
         }
@@ -1057,17 +1049,21 @@ mod tests {
     }
 
     #[test]
-    fn a_record_indoors_or_without_a_sky_paints_its_own_background_color() {
-        // xim EnvironmentManager.kt getClearColor — indoors never sees the dome, so
-        // the backdrop is the record's background color (@76), not the sky.
-        for (indoors, sky_bands) in [(true, 10), (false, 0)] {
+    fn the_band_count_alone_selects_the_clear_color() {
+        let background = [0.05, 0.04, 0.06];
+        let ring = [0.8, 0.7, 0.6];
+        for (indoors, sky_bands, want) in [
+            (true, 10, ring),
+            (true, 0, background),
+            (false, 0, background),
+        ] {
             let mut rec = rec_with_fog([0.5, 0.6, 0.7, 1.0]);
             rec.indoors = indoors;
             rec.sky_bands = sky_bands;
             rec.background_color = [0.05, 0.04, 0.06, 1.0];
             rec.skybox_colors[0] = [0.8, 0.7, 0.6, 1.0];
-            let got = zone_clear_color(Some(&rec), DEFAULT);
-            assert_color_close(got, Color::srgb(0.05, 0.04, 0.06));
+            let [r, g, b] = want;
+            assert_color_close(zone_clear_color(Some(&rec), DEFAULT), Color::srgb(r, g, b));
         }
     }
 

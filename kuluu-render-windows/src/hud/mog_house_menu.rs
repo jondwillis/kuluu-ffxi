@@ -264,8 +264,7 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
             MogHouseMenuWindow,
             // The reference draws no compass or clock while this menu shows.
             crate::hud::item_screen::CoversCompassClock,
-            // The window stands on the chat log and follows its top edge. It
-            // comes first in the row, left of the Sow seeds? question.
+            // The window stands on the chat log and follows its top edge.
             HudPlace::at(HudRegion::AboveChat).order(-1),
             menu_list::frame(),
             GlobalZIndex(style::WINDOW_Z),
@@ -372,6 +371,21 @@ struct Presentation {
     /// The two columns of the job grid.
     grid: Option<[MenuList; JOB_GRID_COLUMNS]>,
     help: Option<(String, String)>,
+    /// The shared Yes | No window draws over `lower`, so `lower` takes no
+    /// place in the row and the question box stands in its own column.
+    under_question: bool,
+}
+
+/// The width and right margin of the lower list's window. Under a question the
+/// margin takes back the panel width and the row gap, so the window holds no
+/// place in the row.
+fn list_footprint(under_question: bool) -> (Val, Val) {
+    if under_question {
+        let width = style::space::PANEL_WIDTH;
+        (width.val(), (-width.plus(style::space::GUTTER)).val())
+    } else {
+        (Val::Auto, Val::ZERO)
+    }
 }
 
 /// What a frame at `level` draws. `list_title` is the help title of the
@@ -522,6 +536,7 @@ fn presentation(
         MogHouseMenuLevel::GardeningSowConfirm => Presentation {
             lower: Some(pill_rows(sow_rows(), Some(PLANT_SEEDS), false)),
             help: Some((String::new(), String::new())),
+            under_question: true,
             ..Presentation::default()
         },
         MogHouseMenuLevel::GardeningCrystalSafe => Presentation {
@@ -533,6 +548,7 @@ fn presentation(
         MogHouseMenuLevel::GardeningFeedConfirm => Presentation {
             lower: Some(pill_rows(feed_rows(), Some(FEED_CRYSTAL), false)),
             help: Some((String::new(), String::new())),
+            under_question: true,
             ..Presentation::default()
         },
         // The reference drew no pot menu behind the Empty, Dry and Harvest
@@ -559,6 +575,7 @@ fn presentation(
             lower: Some(remodel_rows(REMODEL_ROWS.into_iter(), None, |row| {
                 row == PATIO_ROW && !patio_plan
             })),
+            under_question: true,
             ..Presentation::default()
         },
     }
@@ -796,6 +813,7 @@ fn update_mog_house_menu(
         chooser,
         mut grid,
         help: want_help,
+        under_question,
     } = frame
         .and_then(|dialog| Some((dialog.mog_house_menu_level()?, dialog)))
         .map(|(level, dialog)| {
@@ -828,7 +846,12 @@ fn update_mog_house_menu(
         &mut lower,
         &mut opening,
     );
+    let (width, right) = list_footprint(under_question);
     for (mut node, mut list) in &mut windows {
+        if (node.width, node.margin.right) != (width, right) {
+            node.width = width;
+            node.margin.right = right;
+        }
         menu_list::present(&mut node, &mut list, lower.clone());
     }
     for (mut node, mut list) in &mut choosers {
@@ -896,6 +919,30 @@ mod tests {
         );
         assert!(question.help.is_none());
         assert!(question.lower.is_some(), "the style list stays");
+        assert!(question.under_question, "the question box covers the list");
+    }
+
+    #[test]
+    fn only_the_list_under_a_question_leaves_the_row() {
+        use MogHouseMenuLevel::{
+            GardeningFeedConfirm, GardeningPot, GardeningSowConfirm, RemodelConfirm, RemodelStyles,
+        };
+        let under = |level| {
+            presentation(level, &[], &[], None, true, None, ["", ""], |_| None, false)
+                .under_question
+        };
+        for level in [RemodelConfirm, GardeningSowConfirm, GardeningFeedConfirm] {
+            assert!(under(level), "{level:?}");
+        }
+        for level in [RemodelStyles, GardeningPot] {
+            assert!(!under(level), "{level:?}");
+        }
+
+        let (width, right) = list_footprint(true);
+        let (Val::Rem(width), Val::Rem(right)) = (width, right) else {
+            panic!("a fixed width and margin");
+        };
+        assert!((width + right + style::space::GUTTER.rem()).abs() < 1e-5);
     }
 
     #[test]

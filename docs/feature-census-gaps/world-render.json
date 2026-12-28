@@ -5125,36 +5125,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
-   "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
-   "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
-   "owner_bead": "kuluu-next-16kj.2",
-   "priority": 3,
-   "confidence": "exists",
-   "state": "scored 2026-12-27",
-   "triage": {
-    "fixture_group": "solo-event-scene",
-    "provider": "lsb"
-   },
-   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
-   "scorecard_rows": [
-    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
-   ],
-   "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
-   "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "what shows while running, or for a variant name the model lacks",
-    "whether a packet-only variant change re-selects names without a model reload",
-    "one register gate in the 0x00E handler before the status block",
-    "witness actor model and what starts event 10188",
-    "that the 0x95 actor field is the block actor",
-    "effects of variants 1 and 3"
-   ],
-   "chart_kuluu": "differs",
-   "chart_held": true
-  },
-  {
-   "family": "world-render",
    "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
    "basis": "2026-12-02 user recording. 2026-12-25 Kuluu-only burst at 13.1 fps saw none under midday light; reference not observed.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section T1.",
@@ -5786,6 +5756,36 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)",
+   "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
+   "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
+   "owner_bead": "kuluu-next-16kj.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-27",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   },
+   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
+   "scorecard_rows": [
+    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)"
+   ],
+   "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "what shows while running, or for a variant name the model lacks",
+    "whether a packet-only variant change re-selects names without a model reload",
+    "one register gate in the 0x00E handler before the status block",
+    "witness actor model and what starts event 10188",
+    "that the 0x95 actor field is the block actor",
+    "effects of variants 1 and 3"
+   ],
+   "chart_kuluu": "differs",
+   "chart_held": true
   }
  ]
 }
