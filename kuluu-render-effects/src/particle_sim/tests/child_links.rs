@@ -21,11 +21,15 @@ fn ticking_app() -> App {
 
 fn run(app: &mut App, ticks: usize) {
     for _ in 0..ticks {
-        app.world_mut()
-            .resource_mut::<Time>()
-            .advance_by(Duration::from_secs_f32(TICK_SECS));
-        app.update();
+        run_frame(app, TICK_SECS);
     }
+}
+
+fn run_frame(app: &mut App, secs: f32) {
+    app.world_mut()
+        .resource_mut::<Time>()
+        .advance_by(Duration::from_secs_f32(secs));
+    app.update();
 }
 
 fn named(sim: &ParticleSimulator, name: [u8; 4]) -> Vec<&LiveGenerator> {
@@ -281,24 +285,16 @@ fn real_apparatus_monitor_children_draw_their_mmb_meshes() {
     }
 }
 
-/// Promyvion-Dem's glowing orbs: the zone generator `oy22` beside the light `se25` starts the
-/// `kod1` of its own directory, an MMB, and that one's chain down to `kod4`. Other directories
-/// of the file hold other generators with these ids.
-#[test]
-fn real_promyvion_orb_binds_the_child_chain_of_its_own_directory() {
-    const PROMYVION_DEM: u16 = 18;
-    const DIRECTORY: [u8; 4] = *b"khu1";
-    const PARENT: [u8; 4] = *b"oy22";
-    const CHAIN: [[u8; 4]; 4] = [*b"kod1", *b"kod2", *b"kod3", *b"kod4"];
-    let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(PROMYVION_DEM).unwrap();
-    let (Some(zone), Some(global)) = (
-        retail_assets(file_id),
-        retail_assets(kuluu_render_gfx::action_assets::GLOBAL_EFFECT_DIR_FILE_ID),
-    ) else {
-        return;
-    };
-    let def = zone.particle_defs_by_dir[&(DIRECTORY, PARENT)];
-    let mut app = particle_app();
+const PROMYVION_DEM: u16 = 18;
+
+/// An app that ticks the zone generator `name` of Promyvion-Dem's `directory`, in camera range.
+/// `None` without an install.
+fn promyvion_dem_generator(directory: [u8; 4], name: [u8; 4]) -> Option<App> {
+    let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(PROMYVION_DEM)?;
+    let zone = retail_assets(file_id)?;
+    let global = retail_assets(kuluu_render_gfx::action_assets::GLOBAL_EFFECT_DIR_FILE_ID)?;
+    let def = zone.particle_defs_by_dir[&(directory, name)];
+    let mut app = ticking_app();
     app.world_mut()
         .run_system_once(
             move |mut meshes: ResMut<Assets<Mesh>>,
@@ -312,7 +308,7 @@ fn real_promyvion_orb_binds_the_child_chain_of_its_own_directory() {
                     Some(&global),
                     Vec3::ZERO,
                     ZoneGeneratorOptions {
-                        directory: DIRECTORY,
+                        directory,
                         ..Default::default()
                     },
                     &mut meshes,
@@ -321,10 +317,26 @@ fn real_promyvion_orb_binds_the_child_chain_of_its_own_directory() {
                     &mut sim,
                     &mut commands,
                 )
-                .expect("oy22 draws its mesh");
+                .expect("the generator draws its mesh");
+                // The camera range test runs in the mesh sync, which this app does not have.
+                sim.generators[0].emit_culled = false;
             },
         )
         .unwrap();
+    Some(app)
+}
+
+/// Promyvion-Dem's glowing orbs: the zone generator `oy22` beside the light `se25` starts the
+/// `kod1` of its own directory, an MMB, and that one's chain down to `kod4`. Other directories
+/// of the file hold other generators with these ids.
+#[test]
+fn real_promyvion_orb_binds_the_child_chain_of_its_own_directory() {
+    const DIRECTORY: [u8; 4] = *b"khu1";
+    const PARENT: [u8; 4] = *b"oy22";
+    const CHAIN: [[u8; 4]; 4] = [*b"kod1", *b"kod2", *b"kod3", *b"kod4"];
+    let Some(app) = promyvion_dem_generator(DIRECTORY, PARENT) else {
+        return;
+    };
     let sim = app.world().resource::<ParticleSimulator>();
     let mut factories = &sim.generators[0].child_factories;
     for name in CHAIN {
@@ -341,4 +353,43 @@ fn real_promyvion_orb_binds_the_child_chain_of_its_own_directory() {
         factories = &factory.children;
     }
     assert!(factories.is_empty());
+}
+
+/// `o105` of `kso1` renews its light each 1998 frames and the light lives 2000. The child `kod1`
+/// has the same period and life, so each child generator bears a second orb just before its light
+/// ends, and that orb stays beside the next light's own. A stalled frame does not change this.
+#[test]
+fn real_promyvion_overlapping_light_shows_two_orbs() {
+    const STALL_SECS: f32 = 14.0 / 60.0;
+    for stalled in [false, true] {
+        let Some(mut app) = promyvion_dem_generator(*b"kso1", *b"o105") else {
+            return;
+        };
+        let live = |app: &App| {
+            let sim = app.world().resource::<ParticleSimulator>();
+            let orbs: usize = named(sim, *b"kod1").iter().map(|g| g.particles.len()).sum();
+            (sim.generators[0].particles.len(), orbs)
+        };
+        run(&mut app, 500);
+        assert_eq!(live(&app), (1, 1), "the first light has one orb");
+        if stalled {
+            run_frame(&mut app, STALL_SECS);
+        }
+        run(&mut app, 520);
+        assert_eq!(live(&app), (1, 2), "stalled: {stalled}");
+    }
+}
+
+/// `oyk2` of `kdnr` lives 300 frames and the period of its `kod1` is 338, so each child generator
+/// gives one burst, of two orbs.
+#[test]
+fn real_promyvion_short_light_gives_one_burst_of_orbs() {
+    let Some(mut app) = promyvion_dem_generator(*b"kdnr", *b"oyk2") else {
+        return;
+    };
+    run(&mut app, 200);
+    let sim = app.world().resource::<ParticleSimulator>();
+    let children = named(sim, *b"kod1");
+    assert!(children.len() > 1);
+    assert!(children.iter().all(|g| g.elements_emitted == 2));
 }

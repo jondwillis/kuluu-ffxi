@@ -250,6 +250,11 @@ impl ChildPlace {
 /// whose parent element is gone keeps its last anchor-free state, emits no more and drains; if it
 /// sits in the parent generator's frame, it keeps following that generator. A 0x44 child of an
 /// element that lingers at the end of its life (op 0x01 bit 29) also emits no more.
+///
+/// A child on the ordinary clock whose parent element expired in this same update still takes the
+/// update, at its last place. A long frame can step over both a burst that was due before the
+/// parent's end and that end. The child's window, which is the parent's life, holds back later
+/// bursts, and `detach_expired_parent_children` detaches the child after the update.
 pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f32) {
     let child = &sim.generators[index];
     let basis = child.vel_basis;
@@ -277,6 +282,12 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
         );
         Some((place, p.lingering))
     });
+    let takes_last_update = frames > 0.0
+        && matches!(child.emission, EmissionClock::Ordinary(_))
+        && sim
+            .generators
+            .get(parent)
+            .is_some_and(|parent| parent.detached_child_gens.contains(&index));
     let child = &mut sim.generators[index];
     child.frame_trail.advance(frames);
     match place {
@@ -284,6 +295,7 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
             child.stopped |= lingering && child.child_placement == ChildPlacement::Generator;
             child.take_place(&place);
         }
+        None if takes_last_update => {}
         None => detach_child(Some(child)),
     }
 }

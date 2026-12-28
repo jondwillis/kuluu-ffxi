@@ -13363,6 +13363,16 @@
    "bead": "kuluu-next-fk50.245",
    "evidence": "artifacts/implement-2d89/s53/ev17b/00.png; artifacts/implement-2d89/s53/ev17b/01.png; docs/zone-light-start-rule-static-read-implement-2d89-w28-20261228.json",
    "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone generator that comes into camera range: its first burst waits for the running period (zone 18 kso1 and kso2 lights in one phase)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired census: the 10 live kso1 lights have one age in the reference. In Kuluu two groups of kso1 orbs start 11 s apart. The reference countdown runs on out of camera range and skips only the burst; the Kuluu clock stops.",
+   "bead": "kuluu-next-fk50.249",
+   "evidence": "docs/child-generator-long-frame-births-static-read-implement-2d89-w32-20261228.json",
+   "identity": "implement-2d89-1674b0b21"
   }
  ]
 }
