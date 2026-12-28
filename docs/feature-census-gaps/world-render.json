@@ -5730,7 +5730,10 @@
    "reachability": "After kuluu-next-f6s0.30.34 is fixed: La Theine pair, /mount, burst_capture both views 10 s, period of the mount region.",
    "confidence": "exists",
    "alias_sample": "world-render: Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player",
-   "reason": "One idle loop mechanism; three mounts have paired periods and every id has a paired view."
+   "reason": "One idle loop mechanism; three mounts have paired periods and every id has a paired view.",
+   "scorecard_rows": [
+    "world-render: Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player"
+   ]
   }
  ]
 }
