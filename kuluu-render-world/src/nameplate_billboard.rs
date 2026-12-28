@@ -1,6 +1,7 @@
 mod owned;
 mod pulse;
 
+use pulse::pulse_alpha;
 pub use pulse::{NameplatePulse, PulseRegion};
 
 use std::sync::Arc;
@@ -71,9 +72,9 @@ const NAME_SCREEN_SCALE: f32 = 0.002_343_75;
 pub const NAME_LINE_HEIGHT_UNITS: f32 = 8.0;
 const NAME_LINE_SCREEN_FRACTION: f32 = NAME_SCREEN_SCALE * NAME_LINE_HEIGHT_UNITS;
 
-// Alpha pulse of the selected name, one step per reference frame
-// (docs/charts/nameplate-target-pulse.md, a static read). Unverified on screen:
-// the depth of the pulse. Check: a per-frame luminance series on the reference.
+// Vertex factor of the selected name's pulse, one step per reference frame
+// (docs/charts/nameplate-target-pulse.md, a static read). `pulse::pulse_alpha` turns it into the
+// plate's opacity.
 const TARGET_PULSE_DEGREES_PER_FRAME: u32 = 16;
 const FULL_TURN_DEGREES: u32 = 360;
 const TARGET_PULSE_AMPLITUDE: f32 = 32.0;
@@ -938,7 +939,7 @@ pub fn update_nameplate_billboards_system(
                 );
 
                 let want_alpha = if pulse.actor == Some(np.entity_id) {
-                    target_alpha_pulse(pulse.frame)
+                    pulse_alpha(pulse.frame)
                 } else {
                     1.0
                 };
