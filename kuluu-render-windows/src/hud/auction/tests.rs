@@ -223,6 +223,18 @@ fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
 }
 
 #[test]
+fn sales_status_with_no_listing_shows_an_empty_slot_card() {
+    let state = AuctionScreenState {
+        screen: AhScreen::SalesStatus { cursor: 0 },
+        ..AuctionScreenState::default()
+    };
+    let inv = AuctionSellInventory::default();
+    let model = frame_model(&state, &SceneSnapshot::default(), &inv, None);
+    assert_eq!(model.card, Some(CardPlace::BelowList));
+    assert!(model.empty_slot && model.detail.is_none());
+}
+
+#[test]
 fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
     let asking = confirm_list(&ConfirmModel {
         text: "Pay the fee?".into(),

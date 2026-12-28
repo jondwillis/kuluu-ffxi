@@ -47,3 +47,12 @@ Locators: `FFXiMain.dll` close `0x1015fcb0` to `0x10119cc0` (store `0x1011c7f0`)
 Menu manager teardown `0x1015efb0`, called from the client teardown `0x100108b0`.
 
 The zone change half is a static reading and has no trial.
+
+## Sales Status card with an empty slot
+
+Paired observation: `artifacts/survey-b64a-w111/maa-ref-sales-empty.png` and `maa-kuluu-sales-empty.png` (other host).
+
+Rule, from the observation only:
+
+- With no listing under the cursor, the card below the list holds one empty item slot and no text.
+- The observation covers the screen with no listings at all. Kuluu applies it to any empty slot under the cursor.
