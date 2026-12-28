@@ -2961,6 +2961,25 @@
    "bead": "kuluu-next-f6s0.22.22",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
    "identity": "b64a-w114-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch admission for a player hit during a melee swing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference flinches on hits in the last quarter of the swing clip; Kuluu only after the clip ends. Neither flinches earlier in the swing. Kuluu seen for a remote player only.",
+   "bead": "kuluu-next-dwfc.7.17",
+   "evidence": "artifacts/survey-b64a-w120/flinch_summary.txt, artifacts/survey-b64a-w120/flinch_ref.json.gz, artifacts/survey-b64a-w120/flinch_kuluu.json.gz",
+   "identity": "b64a-w114-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "/help while engaged with /blockhelp on",
+   "status": "matched",
+   "reason": "Both clients print the blocked line at /blockhelp on, and a typed /help still calls for help on a claimed Forest Hare (reference sends c2s 0x01A category 5; both show the calls-for-help line).",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/survey-b64a-w120/blockhelp_ref.png, artifacts/survey-b64a-w120/blockhelp_kuluu.png, artifacts/survey-b64a-w120/blockhelp_kuluu_blocked.png",
+   "identity": "b64a-w114-29fae3e3a"
   }
  ]
 }
