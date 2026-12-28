@@ -165,6 +165,48 @@ fn real_wild_oats_draws_its_impact_glow_and_smoke() {
     assert_eq!(named(sim, SMOKE).len(), glows as usize);
 }
 
+/// Blade: Ten: the routine starts `g00c`, whose child `g0cc` bears `g008`, and every element of
+/// `g008` emits its link `g009`.
+#[test]
+fn real_blade_ten_emits_the_link_of_a_grandchild_generator() {
+    const BLADE_TEN_FILE: u32 = 35689;
+    const SEED: [u8; 4] = *b"g00c";
+    const GLOW: [u8; 4] = *b"g008";
+    const LINKED: [u8; 4] = *b"g009";
+    // Past several `g008` periods and before its first element expires.
+    const TICKS: usize = 20;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let Ok(loc) = root.resolve(BLADE_TEN_FILE) else {
+        return;
+    };
+    let bytes = std::fs::read(loc.path_under(&root)).unwrap();
+    let (schedulers, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+    let stage = schedulers
+        .iter()
+        .flat_map(|s| &s.stages)
+        .find(|t| t.stage.kind == StageKind::Particle && t.stage.id == SEED)
+        .copied()
+        .expect("a routine starts g00c");
+
+    let mut app = ticking_app();
+    let skeleton = synthetic_skeleton();
+    let pose = synthetic_pose(&skeleton);
+    let caster = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::ZERO);
+    let target = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::new(4.0, 0.0, 0.0));
+    app.world_mut().entity_mut(caster).insert(assets);
+    app.world_mut().write_message(SchedulerStageEvent {
+        identity: Default::default(),
+        actor: caster,
+        target: Some(target),
+        stage,
+        scheduler: *b"main",
+    });
+    run(&mut app, TICKS);
+    assert_linked(app.world().resource::<ParticleSimulator>(), GLOW, LINKED);
+}
+
 /// The Strange Apparatus monitor of zone 190: each child generator of its effect directory links
 /// an MMB of the enclosing directory, and the glyph ones take the 4-bit texture `ji`.
 #[test]
