@@ -13,8 +13,8 @@ Rules:
 - The wait loop adds no time or byte term. Each frame it copies the network object's progress value and its status line.
   A stage starts with that value at 0, so the fill steps from stage to stage unless the network code raises it.
 - After the last stage the fill is set to 100%, held for 10 frames, and the bar closes.
-- Stage weights by state number: 1 = 21, 3 = 22, 4 = 10, 5 = 2, 19 = 4, 20 = 10, 22 = 10, 23 = 2.
-- Stages by operation type. State 19 runs only when the caller sets its flag, and then adds 4 to the total.
+- Stage weights by state number: 1 = 21, 2 = 4, 3 = 22, 4 = 10, 5 = 2, 19 = 4, 20 = 10, 22 = 10, 23 = 2.
+- Stages by operation type. A caller's flag adds one more state 19 stage after state 1, and 4 to the total.
 
 | Type | Stages after state 1 | Total without flag |
 |---|---|---|
@@ -25,8 +25,6 @@ Rules:
 | 4 | 20 | 31 |
 | 5 | 22, 19, 2 | 39 |
 | 6 | 23, 19, 2, 3 | 53 |
-
-The weight of state 2 is 4 in the table above's totals.
 
 - Example: a type 1 wait shows 0%, then 49% after state 1, then 100%.
 
