@@ -1,5 +1,6 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+mod area_light;
 mod model_ready;
 mod npc;
 mod prop;
@@ -2598,6 +2599,9 @@ pub struct FfxiRenderActor {
 
     point_light_selection: Option<ActorPointLightSelection>,
 
+    area_light: area_light::EasedAreaLight,
+    last_ground: area_light::LastGround,
+
     /// Toward the point light that beats the area's directional light, for the ground shadow.
     shadow_point_light: Option<Vec3>,
 
@@ -5013,6 +5017,8 @@ pub fn make_render_actor(
         weapon_effects: loaded.weapon_effects.clone(),
         ranged_info: loaded.ranged_info,
         point_light_selection: None,
+        area_light: Default::default(),
+        last_ground: Default::default(),
         shadow_point_light: None,
         fixed_light: loaded.fixed_light,
         outline: loaded.outline.clone(),
@@ -10869,7 +10875,11 @@ pub fn update_ffxi_render_actor_lighting(
             Without<kuluu_render_gfx::sun_moon::IsSun>,
         ),
     >,
-    q_actors: Query<(&FfxiRenderActor, &GlobalTransform)>,
+    (mut q_actors, parts): (
+        Query<(&mut FfxiRenderActor, &GlobalTransform)>,
+        Query<(&FfxiInstanceSlot, &ViewVisibility)>,
+    ),
+    time: Res<Time>,
     (collision, mut ground_memo): (
         Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
         Local<kuluu_render_gfx::dat_mzb::GroundLightingMemo>,
@@ -10991,11 +11001,20 @@ pub fn update_ffxi_render_actor_lighting(
         .or(weather.current)
         .map_or(Vec4::ZERO, |record| entity_fog(&record));
     let fixed_light_on = blur_effect_on(config.as_deref());
-    for (actor, transform) in &q_actors {
+    let elapsed_frames = time.delta_secs() * FRAME_RATE;
+    // `PostUpdate` writes the visibility, so here it tells what the last frame drew.
+    let drawn_slots: std::collections::HashSet<u32> = parts
+        .iter()
+        .filter(|(_, visibility)| visibility.get())
+        .map(|(slot, _)| slot.0)
+        .collect();
+    for (mut actor, transform) in &mut q_actors {
         let mut lighting = lighting.clone();
         lighting.fog_range = zone_fog;
-        if let Some(record) = ground_memo
-            .lighting_at(&collision, transform.translation())
+        let found = ground_memo.lighting_at(&collision, transform.translation());
+        if let Some(record) = actor
+            .last_ground
+            .resolve(collision.source_file_id(), found)
             .and_then(|ground| weather.sample_for_area(ground.area, minutes))
         {
             lighting.fog_range = entity_fog(&record);
@@ -11007,6 +11026,11 @@ pub fn update_ffxi_render_actor_lighting(
             lighting.dir1_dir = Vec4::ZERO;
             lighting.dir1_color = Vec4::ZERO;
         }
+        let drawn = actor
+            .instance_slots
+            .iter()
+            .any(|slot| drawn_slots.contains(slot));
+        actor.area_light.apply(&mut lighting, drawn, elapsed_frames);
         if let Some(fixed) = actor.fixed_light.filter(|_| fixed_light_on) {
             apply_fixed_light(&mut lighting, fixed);
         }
@@ -11089,7 +11113,13 @@ pub fn update_ffxi_actor_point_lights(
         }
         return;
     }
-    let count = settings.model_light_count as usize;
+    // The baseline takes an actor's lamps from the floor only
+    // (docs/charts/world-render-actor-light-and-shadow.md, "Rule: actor draw").
+    let count = if settings.point_shadows() {
+        settings.model_light_count as usize
+    } else {
+        0
+    };
     let fixed_light_on = blur_effect_on(config.as_deref());
     for (mut actor, gt) in &mut q_actors {
         actor.shadow_point_light = None;
@@ -11097,7 +11127,8 @@ pub fn update_ffxi_actor_point_lights(
             continue;
         }
         let pos = gt.translation();
-        let ground = ground_memo.lighting_at(&collision, pos);
+        let found = ground_memo.lighting_at(&collision, pos);
+        let ground = actor.last_ground.resolve(collision.source_file_id(), found);
         let cached_valid = actor
             .point_light_selection
             .as_ref()

@@ -63,7 +63,10 @@ chosen, and what range and falloff does each point light get?
 - A candidate counts only when `d` is at most its range. Of those, the one with the largest `p / d²` wins; the others are ignored.
 - A light whose 4-character id ends in `lgb` (bytes 2 to 4) is never given to an actor.
 - The point light follows position at once. The directional light's colour and direction ease toward the new value by
-  `0.4` per elapsed frame (capped at 1), except in one actor state that copies them.
+  `0.4` per elapsed frame (capped at 1), each channel and axis apart. An actor that was not drawn takes the new value at once
+  on its next draw: a new actor, or one that was out of view or had no model.
+- The ambient does not ease. The ground shadow uses the new directional value, not the eased one.
+- A ground query that finds no collision object changes nothing. The actor keeps the lamp list and area of its last successful query.
 - One actor resource state clears all lights and uses a flat ambient of `0x70` grey.
 - Some actor paths copy all five light sources and the ambient from a linked parent actor.
 
@@ -98,6 +101,9 @@ chosen, and what range and falloff does each point light get?
   Device set and enable: `f_1002a3b0`, `f_1002dc10`, wrapper `f_1000bf30`, colour factor `f_1000be50`.
 - Actor sources: ground query result `f_1016a510` (bytes from `f_1016a980`), lamp resolve `f_10183070`, applied in `f_100a4ed0`
   (setter `f_100aaf70`, converter `f_100aafb0`). Directional: `f_100a57f0`, `f_1018cf70`, `f_1018a270`, setter `f_100aaf50`.
+- Ease: `0x100cb740`-`0x100cb7bf`, factor `0x1032ef40` (0.4). Copy state: byte `+0xB0` with word `+0xB2` clear (`0x100cb6e9`).
+  `+0xB0` is set where the draw is refused (`0x10082ec0`, `0x100ccf50`, `0x100cbe3c`, `0x100cc6a7`) and cleared after a draw (`0x100cce02`).
+  Shadow light pointer: `0x100cb8bd`. Lamp list set on success only: `0x100a5331`-`0x100a53c9`, `0x100a542f`-`0x100a54c3`.
 - Parent copy: `f_100c9330` and its siblings.
 - Zone draw: `f_1017df90` (per object), directional setup in `f_1017cae0`, device indices `f_10179570`.
 - Zone load: `f_1017aa00` (object records), `f_1017bca0` (light table), `f_10169520` (collision bytes).
