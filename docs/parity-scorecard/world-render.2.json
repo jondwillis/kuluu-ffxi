@@ -13343,6 +13343,26 @@
    "bead": "kuluu-next-fk50.243",
    "evidence": "docs/zone-light-life-track-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-1674b0b21"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: tint of the crystal core (specular elements cry1 to cry3)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired: the crystal is pink-violet in the reference and blue in Kuluu. Kuluu read the environment layer colour with red and blue swapped.",
+   "bead": "kuluu-next-fk50.246",
+   "evidence": "artifacts/implement-2d89/s53/ev17/20.png; artifacts/implement-2d89/s53/ev17/21.png",
+   "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: orange room light in the beam scene, from 'It... It cannot be!' to 'Gate of the Gods...'",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired: the reference lights the room orange (light p_e4, born from p_e2) and Kuluu leaves it dark blue.",
+   "bead": "kuluu-next-fk50.245",
+   "evidence": "artifacts/implement-2d89/s53/ev17b/00.png; artifacts/implement-2d89/s53/ev17b/01.png; docs/zone-light-start-rule-static-read-implement-2d89-w28-20261228.json",
+   "identity": "implement-2d89-177e491ab"
   }
  ]
 }
