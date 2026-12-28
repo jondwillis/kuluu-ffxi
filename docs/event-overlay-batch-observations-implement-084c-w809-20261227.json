@@ -1,0 +1,61 @@
+{
+ "worker": "implement-084c-w809",
+ "date": "2026-12-27",
+ "identity": "084c-w809-fec83f0f7",
+ "runsheet": "docs/runsheets/paired-groups-implement-084c-w807-20261227.md sheet 6",
+ "not_run": [
+  "6c Erudite Moogle R1-R4 (worker context limit)",
+  "6d trade of the required item 1449",
+  "frame timing (loaded host)"
+ ],
+ "observations": [
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training Program registration desk (events 694 and 695, synthetic provider): intro lines, the points query with its three rows, and the participate refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.54",
+   "reading": "Same speakers and lines for event 694 (11 lines) and 695. synP0 3 shows \"Ask about which? (0 pt.)\" and synP0 1603 \"(100 pt.)\", same rows and default row 0. Participate prints the shaded moogle rod refusal. Actor 17740021 was placed, made targetable, shown and given model 82 by GM; with its own model 52 neither client drew it.",
+   "frames": "artifacts/implement-084c-w809/6a/root_menu_{ref,kuluu}.jpg"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training Program prize list (15248, synthetic provider): prize rows, Back and the item help windows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.54",
+   "reading": "\"Purchase which? (100 pt.)\": the sampled rows 0-2, 3-5, 8-10 and Back match in text, order and item colour; 11 prizes and Back. Help windows match for rows 0, 5 and 10. The long-row overrun has its own row.",
+   "frames": "artifacts/implement-084c-w809/6a/p1..p4_{ref,kuluu}.jpg"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.54",
+   "reading": "Injected 0x02A lines read the same in both clients, chat mode 142, with the parameters substituted.",
+   "frames": "artifacts/implement-084c-w809/6a/trap_lines_state.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event query window: a long item row stays inside the frame and clear of the scrollbar",
+   "status": "different",
+   "bead": "kuluu-next-4x80e",
+   "reading": "Reference: the longest prize row ends inside the frame. Kuluu: \"Pinch of pungent powder III x 12: 10 pt.\" runs past the frame and over the scrollbar.",
+   "frames": "artifacts/implement-084c-w809/6a/p2_{ref,kuluu}.jpg"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: trade without a moogle iris (event 1058, p0 0): explanation lines and the first view of the weapon preview query (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.55",
+   "reading": "One Fire Crystal trade: the same lines in the same order up to \"Your reforged weapon will look something like this, kupo.\", then \"View which?\" with Ice brand., Flametongue., Dragon fangs. and the same help window on row 0. Later rows not sampled.",
+   "frames": "artifacts/implement-084c-w809/6b/preview_{ref,kuluu}.jpg and {refS1,kS1,kS1b}.txt"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle: a trade of an unrelated item starts event 1061 with its greeting, item list and help window, and takes nothing (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.19",
+   "reading": "One Fire Crystal trade: the same greeting, then \"Which would you like?\" with Shadescale talon., Vial of cagebeast blood., Shadescale heart. and the same help window. Escape ends it; the server bag keeps the crystals, whiteshell and claw. The overlay grants no reward, and the required-item trade was not sent.",
+   "frames": "artifacts/implement-084c-w809/6d/list_{ref,kuluu}.jpg"
+  }
+ ]
+}

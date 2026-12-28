@@ -4673,8 +4673,8 @@
    "reason_class": "intentional",
    "reason": "After the end Kuluu draws the Green Thumb Moogle and the furrow plants; the reference draws neither, because doors and ships fill its 50-actor limit. The user chose no actor limit in the baseline profile, with a configurable limit as an optional plugin (kuluu-next-f6s0.18.11.8.12.2, 2026-12-25).",
    "bead": "kuluu-next-f6s0.18.11.8.12",
-   "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json other_differences; artifacts/implement-084c-w343/garden/; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
-   "identity": "084c-w343-d7bf330db",
+   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/garden/ | docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
+   "identity": "d433-w283-a6301f049",
    "intent": "reference-defect"
   },
   {
@@ -5304,10 +5304,10 @@
    "scenario": "Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws no body and no nameplate; Kuluu keeps the old body and nameplate.",
+   "reason": "Reference draws no body and no nameplate, on any of the four actors tried; Kuluu a6301f049 keeps the old body and nameplate. Fix 9bc6480d5 is uncompiled and not in the build.",
    "bead": "kuluu-next-f6s0.27.107",
-   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049"
   },
   {
    "family": "npc",
@@ -5388,6 +5388,46 @@
    "reason": "Kuluu 176b6a6db held every event line. Commit 275028e62 lets older lines leave about every 5 s under a waited message, which fits the stored frames; confirm-to-capture times are not recorded. Needs a timed paired reading.",
    "bead": "kuluu-next-f6s0.27.102",
    "evidence": "artifacts/survey-b64a-w15/z236-*; artifacts/survey-b64a-w11/fame/line2_*, craft/recipe2_*; docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event query window: a long item row stays inside the frame and clear of the scrollbar",
+   "needs": [
+    "kuluu-next-4x80e"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the longest prize row ends inside the frame. Kuluu: \"Pinch of pungent powder III x 12: 10 pt.\" runs past the frame and over the scrollbar.",
+   "bead": "kuluu-next-4x80e",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/p2_{ref,kuluu}.jpg",
+   "identity": "084c-w809-fec83f0f7"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: trade without a moogle iris (event 1058, p0 0): explanation lines and the first view of the weapon preview query (synthetic provider)",
+   "status": "matched",
+   "reason": "One Fire Crystal trade: the same lines in the same order up to \"Your reforged weapon will look something like this, kupo.\", then \"View which?\" with Ice brand., Flametongue., Dragon fangs. and the same help window on row 0. Later rows not sampled.",
+   "bead": "kuluu-next-f6s0.27.55",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6b/preview_{ref,kuluu}.jpg and {refS1,kS1,kS1b}.txt",
+   "identity": "084c-w809-fec83f0f7"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535 after a delivery-box send and cancel: Enter advances every line",
+   "status": "matched",
+   "reason": "Both clients ran the event to its end with Enter twice after a send and cancel, and twice more without a new one; the stall seen once did not repeat.",
+   "bead": "kuluu-next-f6s0.24.49",
+   "evidence": "docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/event/first_line.png",
+   "identity": "b64a-w95-dcaa04d5f"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category with no current guild and with guild 4: six pages of reward rows and counts",
+   "status": "matched",
+   "reason": "Paired at guild absent and 4: the same six pages, rows, order and counts. Long-row overflow is its own row (kuluu-next-4x80e).",
+   "bead": "kuluu-next-f6s0.27.106",
+   "evidence": "docs/pell-guild-flowerpot-paired-observations-survey-b64a-w99-20261227.json",
    "identity": "november"
   }
  ]

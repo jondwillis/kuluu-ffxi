@@ -1161,23 +1161,16 @@ fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String 
     )
 }
 
-/// Rows the hide mask leaves visible. The mask is 32 bits wide. A script
-/// that arms any hide bit has chosen its visible rows, so a row past the
-/// mask's width stays hidden: the Burning Circle entry menu draws its
-/// trailing "." filler row (id 32) in Kuluu but not in the reference
-/// (kuluu-next-yxn4.3, yxn4.97). The reference's rule for rows past bit 31
-/// is inferred from those pairs, not observed directly. A zero mask hides
-/// nothing, so a long list keeps every row.
+/// Rows the hide mask leaves visible. The mask is 32 bits wide, and a row id
+/// past 31 follows bit 31. Paired trials observed both sides: the Burning
+/// Circle entry menu (7611, bit 31 set) hides its row 32 in the reference,
+/// and the race desk item list (8984, bit 31 clear) shows its row 32,
+/// "Return.". A sign-extending right shift of the mask would give this; the
+/// shift is inferred, not read from the reference. A zero mask hides nothing.
 fn shown_rows(options: Vec<(u32, String)>, hide_mask: u32) -> Vec<(u32, String)> {
     options
         .into_iter()
-        .filter(|(id, _)| {
-            if *id >= u32::BITS {
-                hide_mask == 0
-            } else {
-                hide_mask & (1 << id) == 0
-            }
-        })
+        .filter(|(id, _)| hide_mask & (1 << (*id).min(u32::BITS - 1)) == 0)
         .collect()
 }
 
@@ -1221,6 +1214,7 @@ fn choice_text(
 #[cfg(test)]
 mod tests {
     mod input_tests;
+    mod menu_mask_tests;
 
     fn finish_after_input(
         runner: &mut super::DialogRunner,

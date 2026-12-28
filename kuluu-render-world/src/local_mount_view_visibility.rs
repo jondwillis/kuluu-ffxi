@@ -76,9 +76,7 @@ mod tests {
 
     use crate::camera::{CameraMode, FirstPersonEntry, OperatorCamera};
     use kuluu_render_actors::ffxi_actor_render::FfxiActorMeshChild;
-    use kuluu_render_actors::scene::{
-        mount_actor_id, EntityMaterials, EntityMesh, TrackedEntities,
-    };
+    use kuluu_render_actors::scene::{mount_actor_id, EntityMesh, TrackedEntities};
     use kuluu_render_core::components::{IsSelf, WorldEntity};
     use kuluu_render_core::entity_table::EntityTable;
     use kuluu_render_core::snapshot::SceneState;
@@ -173,18 +171,6 @@ mod tests {
         .init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
         .init_resource::<kuluu_render_gfx::dat_mzb::LoadMzbInFlight>()
         .insert_resource(EntityMesh)
-        .insert_resource(EntityMaterials {
-            pc: Handle::default(),
-            self_pc: Handle::default(),
-            npc: Handle::default(),
-            mob: Handle::default(),
-            pet: Handle::default(),
-            other: Handle::default(),
-            aggro: Handle::default(),
-            mob_claimed_self: Handle::default(),
-            mob_claimed_other: Handle::default(),
-            invis_orb: Handle::default(),
-        })
         .insert_resource(CameraMode::FirstPerson)
         .insert_resource(FirstPersonEntry::Done)
         .init_resource::<crate::cutscene::CutsceneMode>()

@@ -410,11 +410,15 @@
    "owner_bead": "kuluu-next-rvly.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "map-markers",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
+   "scorecard_rows": [
+    "map: Map: Change Map floor page rows for a zone with two maps (Windurst Waters)"
+   ]
   },
   {
    "family": "map",

@@ -1,0 +1,45 @@
+{
+ "bead": "kuluu-next-1yjl.131",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w825",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of build/reference-november/generated plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "Does the own /jump hop start at the command, what delays the send, does the hop play without an answer, and does the own echo start a second hop?",
+ "rule": [
+  "/jump marks the own character with a hop request. It does so only at status 0 or 1; other statuses give a command error.",
+  "The next character update turns the request into a hop start and, for the own character, queues c2s 0x11D in the same step. The hop does not wait for the server.",
+  "The packet leaves with the next periodic datagram. That wait is the measured gap between hop and send.",
+  "The hop has started before any answer, so it plays when the server refuses or never answers.",
+  "s2c 0x11E sets the same request on the character it names, the own character included.",
+  "A hop start runs a guard of 32 units (0.533 s). A start that arrives inside the guard is consumed and dropped. A start after it plays the hop again.",
+  "So an echo within 0.533 s of the hop does nothing, and a later echo plays a second hop. The echo also tries to send 0x11D again; the general rule that refuses a packet id for 1000 ms after it was accepted stops that.",
+  "A second /jump within 1000 ms hops again if the guard has ended, but sends no packet."
+ ],
+ "confidence": "Certain for the order, the guard and the echo path. Likely for the periodic datagram as the cause of the delay: the queue was read, the flush time was not.",
+ "read": {
+  "command": "0x1007c4f0",
+  "request to start, and send": "0x1008b410",
+  "packet builder": "0x100a2720",
+  "s2c 0x11E": "0x100a2760",
+  "hop guard": "0x100c63d0 (timer 32.0, restart below 0.0)",
+  "packet id interval": "0x100fc510, set to 1000 ms for every id in 0x100f9a80",
+  "server": "build/lsb-server 0x11d_jump.cpp sends 0x11E to the jumper too, and only a message in prison"
+ },
+ "stored_evidence": {
+  "source": "artifacts/implement-084c-w601/og2l r-jump*.json with r-tap*.json, read again",
+  "hop_before_send_s": [
+   0.17,
+   0.309,
+   0.306,
+   0.268,
+   0.063
+  ],
+  "note": "In r-jump2 the third jump shows jmp clips for 1.40 s against 0.79 s for the others, with one c2s 0x11D. That is the late echo. The two hops noted on kuluu-next-og2l are therefore not special to chat_send; a slow echo can cause them for a typed line too."
+ },
+ "kuluu_before": "The hop started only on s2c 0x11E, so a refused jump did not move.",
+ "kuluu_now": "The session starts the own hop at the command. One guard of 32/60 s per character drops the echo. 0x11D uses the 1000 ms packet id gate. Kuluu does not send on an echo.",
+ "live_check_only": [
+  "The Kuluu delay from Enter to the hop, against the reference within 0.1 s.",
+  "The echo delay in Kuluu: above 0.533 s the hop plays twice, as in the reference.",
+  "The hop when the server refuses (prison)."
+ ]
+}

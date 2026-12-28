@@ -200,6 +200,10 @@ pub struct SceneState {
     /// `/attack` and `/lockon` refuse while it is set.
     pub sub_target_open: bool,
 
+    /// Set by the Gardening plugin. Without it the Mog Menu's Gardening row and
+    /// `/garden` do nothing.
+    pub gardening_menu: bool,
+
     /// Set by the client option commands; every cursor selection reads it.
     pub cursor_ignores: crate::target_state::CursorIgnores,
 
@@ -340,6 +344,14 @@ pub fn debug_chat_line(text: String) -> ChatLine {
 }
 
 impl SceneState {
+    /// Drops everything of the ended session. What a plugin set at startup stays.
+    pub fn end_session(&mut self) {
+        *self = Self {
+            gardening_menu: self.gardening_menu,
+            ..Self::default()
+        };
+    }
+
     pub fn push_local_toast(&mut self, mut line: ChatLine) {
         if is_local_stub_line(&line) {
             tracing::debug!(text = %line.text, "local stub line kept out of the chat log");

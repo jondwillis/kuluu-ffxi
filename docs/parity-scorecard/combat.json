@@ -2826,12 +2826,27 @@
   {
    "family": "combat",
    "scenario": "Playback rate of event, death and swing clips whose stage duration differs from the clip length",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: ae20 1.25, ae30 1.8095, blu0 1.0526, dd00 1.3043, at00 0.8182. Kuluu source played these at rate 1. Fixed in ff8e75424, not compiled; no Kuluu check yet.",
+   "status": "unverified",
+   "reason": "Event clips checked on a6301f049: ae20 loop 1.69 s (predicted 1.6, natural 2.0), ae30 1.50 s (predicted 1.4, natural 2.53). Death (dd00) and swing (at00) not checked in Kuluu.",
    "bead": "kuluu-next-iu3jg",
-   "evidence": "artifacts/implement-084c-w182/event30/r104.json, artifacts/implement-084c-w182/event30/r124.json, artifacts/implement-e757-r79/riz1600_motion.json",
-   "identity": "november"
+   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/motion/",
+   "identity": "d433-w283-a6301f049"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gamepad at K.O.: D-pad Left and Right move the 'Return to Home Point?' cursor and step no target",
+   "status": "matched",
+   "bead": "kuluu-next-ppdv2",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gamepad at K.O.: confirm opens 'Return to Home Point?', cancel closes it and confirm on Yes returns home",
+   "status": "matched",
+   "bead": "kuluu-next-ppdv2",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
   }
  ]
 }

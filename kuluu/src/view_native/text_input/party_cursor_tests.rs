@@ -19,6 +19,7 @@ const ALLY: u32 = 0x0100_0004;
 const PET: u32 = 0x0300_0001;
 const AWAY_INDEX: u16 = 3;
 const PET_INDEX: u16 = 5;
+const MAGIC_COMMAND_ID: u16 = 0x25;
 
 fn member(id: u32, act_index: u16, zone_no: u16, party_no: u8) -> PartyMember {
     PartyMember {
@@ -43,12 +44,28 @@ fn member(id: u32, act_index: u16, zone_no: u16, party_no: u8) -> PartyMember {
     }
 }
 
+/// `/ma` is an alias of the install's command table.
+fn spell_command_surface() -> crate::view_native::command_surface::CommandSurface {
+    let entries = ["magic", "ma"]
+        .into_iter()
+        .map(|name| ffxi_dat::main_dll::ClientCommand {
+            name: name.into(),
+            id: MAGIC_COMMAND_ID,
+            flags: 0,
+        })
+        .collect();
+    crate::view_native::command_surface::CommandSurface::new(
+        ffxi_dat::main_dll::CommandTable::from_entries(entries),
+    )
+}
+
 /// Self, a member in view, a member in another zone, one allied member and the
 /// own pet, with the member in view targeted.
 fn party_app() -> (App, Receiver<AgentCommand>) {
     let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel(16);
     let mut app = super::cs_input_lock_tests::gate_app(cmd_tx);
     app.insert_resource(InputMode::World)
+        .insert_resource(spell_command_surface())
         .add_plugins(StatesPlugin)
         .init_state::<AppPhase>()
         .init_resource::<ButtonInput<KeyCode>>()

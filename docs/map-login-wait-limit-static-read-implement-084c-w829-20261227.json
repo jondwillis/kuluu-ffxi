@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-b6ax",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w829",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of build/reference-november/generated plus ROM/165/70.DAT. No client was launched and nothing was compiled.",
+ "question": "Does the reference send the map login 0x00A again when the server has no pending session, at what interval, and when does it give up?",
+ "rule": [
+  "Yes. The connection queues the login again on every tick until the server answers. The first copy has the retry word at 0, later copies at 1.",
+  "One datagram leaves per send interval. A new connection starts with five times the 400 ms base, so 2000 ms. The ladder that changes the interval runs only after the answer.",
+  "The connection itself never gives up on an unanswered login: its 90 s silence limit applies only after the answer.",
+  "The step that logs a character in counts its own frames from its start and gives up at 3600. At the reference's 30 FPS that is 120 s, so 1 + 60 datagrams.",
+  "It then shows FFXI-3001 and ends the login. The sentences are those of FFXI-4001: 'No response from the FINAL FANTASY XI server. Connection timed out. Press OK to shut down.'"
+ ],
+ "confidence": "Certain for the interval, the retry word, the 3600 frames and the number. The live server logs in docs/map-login-retry-observation-20261215.json agree: 61 datagrams in about 121 s.",
+ "read": {
+  "connection tick and 90 s limit after the answer": "0x100fa2d0",
+  "login builder, first and later copies": "0x100fb980",
+  "send interval ladder": "0x100fab40",
+  "connection open (2000 ms, 90000 ms)": "0x100fa000",
+  "login step and its give-up": "0x100ef220",
+  "frame counter": "0x100edff0",
+  "message": "70.DAT entry 169; number table in docs/login-refusal-research-20261202.md"
+ },
+ "kuluu_before": "The resend was already in place (2 s, 60 copies). Kuluu gave up 60 s after the zone-in drain, about 68 s in all, and showed FFXI-4001.",
+ "kuluu_now": "Kuluu waits 120 s from the first login datagram and shows FFXI-3001.",
+ "not_established": "A zone change opens its connection from another step (0x100f03f0). No limit on an unanswered login was found there. Kuluu uses the same 120 s.",
+ "live_check_only": [
+  "The FFXI-3001 box in the reference: hold the map server with docker pause before Select Character, then time the notice in both clients."
+ ]
+}

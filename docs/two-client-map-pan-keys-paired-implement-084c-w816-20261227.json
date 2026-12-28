@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "actor": "implement-084c-w816",
+  "host": "MacBook, load 30-40",
+  "server": "shared xi-trial",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline", "character": "Surveyfivr"},
+  "kuluu": {"binary": "fec83f0f7", "menu_profile": "baseline", "character": "Surveyfivn"},
+  "bead": "kuluu-next-rvly.18",
+  "method": "West Ronfaure map at its opening zoom. Each key held 0.5 s on each client, with a frame before and after. Moved = mean difference of the left map area above 7; still = below 1.1.",
+  "keys": {"pan": ["numpad8", "numpad2", "numpad4", "numpad6", "w", "s", "a", "d"], "no_pan": ["up", "down", "left", "right"]},
+  "observations": [
+    {"view": "plain map view", "reference": "pan keys move the map; arrows do not", "kuluu": "same"},
+    {"view": "Markers list", "reference": "pan keys move the map and leave the list cursor; arrows move the cursor or page only", "kuluu": "same"},
+    {"view": "Wide Scan list (no targets)", "reference": "pan keys move the map; arrows do not", "kuluu": "same"},
+    {"view": "Change Map region list", "reference": "pan keys move the map and leave the list cursor; arrows move the cursor or page only", "kuluu": "same"}
+  ],
+  "side_observation": "A held up arrow on the first row of the Change Map list left the reference cursor there; Kuluu wrapped to the last page. In the Markers list a held up arrow stopped 5 rows from the end on the reference and on the last row in Kuluu. One reading each.",
+  "not_observed": "Pad stick and d-pad input in any view. Pan speed (loaded host).",
+  "frames": "artifacts/implement-084c-w816/pan/{plain,plain_arrows,markers,wide,change}/",
+  "readings": "artifacts/implement-084c-w816/pan/{plain,plain_arrows,markers,wide,change}.json"
+}

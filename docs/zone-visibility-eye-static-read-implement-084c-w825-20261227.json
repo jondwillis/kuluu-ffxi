@@ -1,0 +1,47 @@
+{
+ "bead": "kuluu-next-fk50.157",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w825",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of build/reference-november/generated plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "Is the zone visibility list chosen under the player or under the camera, and what happens on a second floor?",
+ "rule": [
+  "Under the camera eye. The scene step probes the collision map at the main camera's eye, and stores the hit object's list. The world pass reads only that stored value.",
+  "The probe runs down from 0.51 yalm above the eye to 100 below it. On a miss it runs up from 0.51 below the eye to 15 above it. The hit nearest the start wins.",
+  "On a second floor the eye is above the upper floor, so the upper floor's list is used. Below it, the lower floor's list is used. The player's own floor has no part in it.",
+  "No hit, or an object without a list, draws without a list.",
+  "Other probes (feet, place code, dig) write the same scratch field, but the scene step copies it straight after its own probe, so they do not change the drawn list."
+ ],
+ "confidence": "Certain. It agrees with docs/cutscene-timing-specs-implement-8d80-w9-20261223.json and closes the open point there about probe order.",
+ "read": {
+  "scene step": "0x10013ad0 and 0x10014390",
+  "probe": "0x101829c0",
+  "copy": "0x1017a960",
+  "world pass": "0x1017cae0 at 0x1017d6b5"
+ },
+ "kuluu": "Matches since 1c2a5355f: update_active_zone_visibility reads ZoneViewCamera, visibility_list_at uses the same two segments. No code change.",
+ "second_floor_poses_zone_230": [
+  {
+   "x_z": [
+    -133.33,
+    23.42
+   ],
+   "upper_floor": -8.8,
+   "upper_list": "0x2d644, 308 placements",
+   "lower_floor": -2.0,
+   "lower_list": "0x2e0b4, 224 placements"
+  },
+  {
+   "x_z": [
+    -185.47,
+    81.78
+   ],
+   "upper_floor": -8.8,
+   "upper_list": "0x2e7dc, 231 placements",
+   "lower_floor": -2.2,
+   "lower_list": "0x2eb7c, 159 placements"
+  }
+ ],
+ "live_check_only": [
+  "The drawn placements of both clients at one pose above and one below the upper floor. The eye trails the player, so read the eye and look up its floor."
+ ]
+}

@@ -1129,6 +1129,8 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     let mut state = SubTargetState::open(SubTargetAction::HeldLine, 0, InputMode::World);
     state.party = Some(cursor);
     app.insert_resource(InputMode::SubTarget(state));
+    // The first frame installs the owned marker art; the next one shows it.
+    app.update();
     app.update();
     let shown = |app: &App, e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited;
     assert!(shown(&app, row) && !shown(&app, targeted) && !shown(&app, pet));

@@ -3980,10 +3980,70 @@
    "scenario": "Rendezvous Point event 779 with Talk parameter 0 = zone id: camera route per fellow race after Yes (synthetic provider)",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "The script starts a route of DAT 30739 only when parameter 0 is a zone id; every paired run sent 0.",
-   "bead": "kuluu-next-f6s0.27.15.5",
-   "evidence": "docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json",
+   "reason": "One fellow race was paired at 243, 231, 236, 238 and 50 and its camera routes matched; the other races are not paired.",
+   "bead": "kuluu-next-f6s0.27.15.10",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779: camera route after Yes for Talk parameter 0 = 243, 231, 236, 238 and 50 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.6",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779: fellow position and facing after the camera route for Talk parameter 0 = 243, 236 and 50 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Over no floor the reference walk step is never committed: she stays one step from the place, facing along the walk. Kuluu walks her to the goal.",
+   "bead": "kuluu-next-f6s0.27.15.10",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: random first line of Promyvion fellow event 54",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion-Holla fellow events 55 to 58 lines, Head back? menu and default",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea campaign chest lid: closed, open and close animation during event 362 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.26",
+   "evidence": "docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json chest; artifacts/survey-b64a-w91/chest/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Garden grove and vein node model after a harvest result event with harvests remaining (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Neither client changes the grove plants or the vein rock after the harvest result event. A depleted-node model was not observed in either client.",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json garden_nodes; artifacts/survey-b64a-w91/garden/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield: orb trade after a loss exit without re-zoning",
+   "status": "matched",
+   "reason": "Both clients: after the Charming Trio loss warp, raise and walk back with no re-zone, the first trade is admitted and prints the cracked-orb line.",
+   "bead": "kuluu-next-f6s0.27.11",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
   }
  ]
 }

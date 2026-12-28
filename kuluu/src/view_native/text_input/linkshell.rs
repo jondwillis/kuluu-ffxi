@@ -253,6 +253,8 @@ struct RosterRow {
     key: u32,
     view: LinkshellMemberView,
     name: String,
+    /// The member wears the listed shell in linkshell slot No.2.
+    worn_second: bool,
     /// The player's own row has no member menu.
     is_self: bool,
 }
@@ -278,6 +280,7 @@ fn roster_rows(snapshot: &SceneSnapshot, query: Option<ActiveQuery>) -> Vec<Rost
             key: member_key(row.id, position),
             view: LinkshellMemberView::from_roster(row, snapshot.zone_id),
             name: row.name.clone(),
+            worn_second: row.worn_second,
             is_self: row.id.is_some() && row.id == snapshot.self_char_id,
         })
         .collect()
@@ -348,22 +351,30 @@ const TO_PEARL_HELP: &str = "Remove administrator privileges and return to norma
 const KICK_HELP: &str = "Remove this member from linkshell group.";
 
 /// The member menu rows and whether each is enabled, by the viewer's item and
-/// the member's rank (reference rank matrix, kuluu-next-mwmc.3.1.1). Rank and
-/// kick rows appear only for linkshell No.1; No.2 is unobserved.
+/// the member's rank. A Linkshell holder keeps the rank rows on both lists:
+/// a No.2 list dims them, and No.1 dims To Sack for a member who wears the
+/// shell in slot No.2. A sack or pearl holder's No.2 list offers Tell only.
 fn member_actions(viewer: &HeldRow, member: &RosterRow) -> Vec<(MemberAction, bool)> {
     let mut rows = vec![(MemberAction::Tell, true)];
-    if viewer.equipped != Some(0) || viewer.broken {
+    let Some(slot) = viewer.equipped else {
+        return rows;
+    };
+    if viewer.broken {
         return rows;
     }
+    let first = slot == 0;
     let rank = MemberRank::of(member);
     match (viewer.kind, member.is_self, rank) {
         (HeldKind::Shell, false, Some(MemberRank::Pearl)) => {
-            rows.extend([(MemberAction::ToSack, true), (MemberAction::Kick, true)]);
+            rows.extend([
+                (MemberAction::ToSack, first && !member.worn_second),
+                (MemberAction::Kick, first),
+            ]);
         }
         (HeldKind::Shell, false, Some(MemberRank::Sack)) => {
-            rows.extend([(MemberAction::ToPearl, true), (MemberAction::Kick, true)]);
+            rows.extend([(MemberAction::ToPearl, first), (MemberAction::Kick, first)]);
         }
-        (HeldKind::Sack, is_self, rank) => {
+        (HeldKind::Sack, is_self, rank) if first => {
             // A sack holder sees Kick on every row; only a pearl holder can be removed.
             rows.push((
                 MemberAction::Kick,
@@ -2147,6 +2158,7 @@ mod tests {
             key,
             view: LinkshellMemberView::from_roster(&row, Some(100)),
             name: "Member".into(),
+            worn_second: false,
             is_self,
         }
     }
@@ -2190,9 +2202,30 @@ mod tests {
         for (key, rank, own) in [(1, 1, false), (2, 2, false), (3, 3, true)] {
             assert_eq!(menu(&pearl, &member(key, rank, own)), [(Tell, true)]);
         }
-        // Linkshell No.2 is unobserved, so its list offers Tell only.
         let second = row(6, HeldKind::Shell, 5, Some(1));
-        assert_eq!(menu(&second, &member(4, 3, false)), [(Tell, true)]);
+        assert_eq!(
+            menu(&second, &member(4, 3, false)),
+            [(Tell, true), (ToSack, false), (Kick, false)]
+        );
+        assert_eq!(
+            menu(&second, &member(3, 2, false)),
+            [(Tell, true), (ToPearl, false), (Kick, false)]
+        );
+        assert_eq!(menu(&second, &member(1, 1, true)), [(Tell, true)]);
+        for kind in [HeldKind::Sack, HeldKind::Pearl] {
+            let second = row(6, kind, 5, Some(1));
+            assert_eq!(menu(&second, &member(4, 3, false)), [(Tell, true)]);
+        }
+        let mut wears_second = member(4, 3, false);
+        wears_second.worn_second = true;
+        assert_eq!(
+            menu(&shell, &wears_second),
+            [(Tell, true), (ToSack, false), (Kick, true)]
+        );
+        assert_eq!(
+            menu(&second, &wears_second),
+            [(Tell, true), (ToSack, false), (Kick, false)]
+        );
         let mut unranked = member(4, 3, false);
         unranked.view.rank = None;
         assert_eq!(menu(&shell, &unranked), [(Tell, true)]);
@@ -2203,6 +2236,16 @@ mod tests {
         let shell = row(6, HeldKind::Shell, 5, Some(0));
         let sack = row(6, HeldKind::Sack, 5, Some(0));
         let pearl_member = member(4, 3, false);
+        let second = row(6, HeldKind::Shell, 5, Some(1));
+        for action in [MemberAction::ToSack, MemberAction::KickYes] {
+            assert_eq!(member_request(action, &second, &pearl_member), None);
+        }
+        let mut wears_second = member(4, 3, false);
+        wears_second.worn_second = true;
+        assert_eq!(
+            member_request(MemberAction::ToSack, &shell, &wears_second),
+            None
+        );
         assert_eq!(
             member_request(MemberAction::ToSack, &shell, &pearl_member),
             Some(AgentCommand::LinkshellSetRank {

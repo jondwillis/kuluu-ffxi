@@ -1347,6 +1347,9 @@ pub struct LinkshellRosterRow {
     /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
     #[serde(default)]
     pub linkshell_rank: Option<u8>,
+    /// The member wears the listed shell in linkshell slot No.2.
+    #[serde(default)]
+    pub worn_second: bool,
     /// The member is in a party, of any leader.
     #[serde(default)]
     pub in_party: bool,
@@ -3898,6 +3901,9 @@ pub enum MogHouseMenuLevel {
     GardeningDryConfirm,
     /// The Yes / No question before the plant is picked.
     GardeningHarvestConfirm,
+    /// The second question of Remove All, asked when a flowerpot that it would
+    /// clear holds a plant.
+    LayoutDisposeGrowing,
 }
 
 /// Text colour run codes of the Change Jobs frames. The job grid marks the
@@ -3923,7 +3929,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 28] = [
+    pub const ALL: [Self; 29] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -3952,6 +3958,7 @@ impl MogHouseMenuLevel {
         Self::GardeningFeedConfirm,
         Self::GardeningDryConfirm,
         Self::GardeningHarvestConfirm,
+        Self::LayoutDisposeGrowing,
     ];
 
     pub fn prompt(self) -> &'static str {
@@ -3984,6 +3991,7 @@ impl MogHouseMenuLevel {
             Self::GardeningFeedConfirm => "Mog Gardening Feed",
             Self::GardeningDryConfirm => "Mog Gardening Dry",
             Self::GardeningHarvestConfirm => "Mog Gardening Harvest",
+            Self::LayoutDisposeGrowing => "Mog Layout Dispose Growing",
         }
     }
 
@@ -4027,6 +4035,7 @@ impl MogHouseMenuLevel {
                 | Self::LayoutPlacing
                 | Self::LayoutItem
                 | Self::LayoutRemoveAll
+                | Self::LayoutDisposeGrowing
         )
     }
 
@@ -4039,12 +4048,15 @@ impl MogHouseMenuLevel {
     }
 
     /// The Layout levels with no menu window, where the reference draws the
-    /// compass: placement, the view with no menu, and the Remove All question
+    /// compass: placement, the view with no menu, and the Remove All questions
     /// over it (docs/mog-layout-reference-observations-20261216.json).
     pub fn shows_layout_compass(self) -> bool {
         matches!(
             self,
-            Self::LayoutPlace | Self::LayoutPlacing | Self::LayoutRemoveAll
+            Self::LayoutPlace
+                | Self::LayoutPlacing
+                | Self::LayoutRemoveAll
+                | Self::LayoutDisposeGrowing
         )
     }
 }
@@ -4366,6 +4378,7 @@ impl DialogState {
                         | MogHouseMenuLevel::GardeningFeedConfirm
                         | MogHouseMenuLevel::GardeningDryConfirm
                         | MogHouseMenuLevel::GardeningHarvestConfirm
+                        | MogHouseMenuLevel::LayoutDisposeGrowing
                 )
             )
     }
@@ -5532,7 +5545,7 @@ pub enum ViewerEvent {
         sender: String,
     },
 
-    /// s2c 0x11E: `actor_id` jumps once.
+    /// `actor_id` jumps once: its own `/jump`, or s2c 0x11E.
     EntityJumped {
         actor_id: u32,
     },

@@ -1,0 +1,59 @@
+{
+  "question": "Which selector, signed offset and fallback pick a player's skirt motion files and equipment model files, and which cases can a real equipped item reach?",
+  "beads": ["kuluu-next-dwfc.5.2"],
+  "actor": "implement-084c-w826",
+  "date": "2026-12-27",
+  "method": "static reading of the pinned reference, plus a read of the installed game files. Nothing was compiled, tested or launched.",
+  "reference": {
+    "pin": "4cb22de1",
+    "game_version": "30261102_0",
+    "unpacked_dll_sha256_prefix": "9ffe724c",
+    "functions": {
+      "battle_file_id_reader": "0x100d2d70",
+      "single_wield_loader": "0x100d16c0",
+      "dual_wield_loader": "0x100d1970",
+      "waist_loader": "0x100d14c0"
+    },
+    "tables": {
+      "single_wield_waist": "0x1035e768",
+      "dual_wield_main_waist": "0x1035e7d8",
+      "dual_wield_off_waist": "0x1035e7a0"
+    }
+  },
+  "rule": {
+    "battle_waist_file": "Each table holds two file ids per race. Waist type 1 or lower takes the first, waist type 2 takes the second. The weapon's motion type is then added.",
+    "waist_type": "The signed waist type byte of the worn body model's Info chunk. The locomotion waist file reads the same byte.",
+    "locomotion_waist_file": "Race config file + max(waist type, 1) + 2.",
+    "tables_by_hand": "One weapon reads the single-wield table. Two weapons read the main-hand table with the main weapon's type and also the off-hand table with the sub weapon's type.",
+    "unset_weapon_type": "A negative weapon motion type loads no file.",
+    "equipment_index": "A model id whose high nibble does not name its slot gets the slot's nibble. An index at or past the slot's model count is logged and falls back to model 0 of the slot."
+  },
+  "table_values_hume_m": {
+    "single_wield": [9800, 9928],
+    "dual_wield_main": [40943, 41071],
+    "dual_wield_off": [40559, 40687]
+  },
+  "confidence": "certain",
+  "kuluu_before": {
+    "battle_waist_file": "Always read the second file (waist type 2) and never read the off-hand table.",
+    "locomotion_waist_file": "Matched for every shipped body. An unset byte was treated as 255 instead of a value below 1.",
+    "equipment_index": "Matched in the world (kuluu-render-actors look_resolver equipment_dat_id)."
+  },
+  "change": "The battle waist column now follows the worn body's signed waist type, and a dual wielder also loads the off-hand waist block.",
+  "reachable_by_real_items": {
+    "waist_type_1": "Yes. About 283 to 333 body models per race. All of them read the wrong battle waist file before this change.",
+    "waist_type_2": "Yes. About 325 to 377 body models per race.",
+    "waist_type_0": "Yes, the bare body (model 0). It takes the first file.",
+    "waist_type_3_or_more": "No. No shipped body model has it.",
+    "unset_waist_type": "No body with an Info chunk leaves it unset. 24 race 6 body models have no Info chunk; Kuluu reads them as 0, which takes the first file.",
+    "off_hand_table": "Yes, by every dual wielder.",
+    "wrong_slot_nibble": "Yes. 36 server items (21993, 21994, 19320, 19321 and 23837 to 23852 among them) already store the slot nibble, and the server adds the slot base again.",
+    "index_past_model_count": "No. No item in the server item table exceeds its slot's count."
+  },
+  "clips": "The first and second files hold waist-slot clips of the same families with different data. Every waist-slot clip in all six Hume M series keys joints 38 to 47 only, so the held-weapon anchor joints are not affected.",
+  "not_checked": [
+    "The launcher character preview picks the slot from the model id nibble. It does not replace a wrong nibble.",
+    "The caller of mount offset 5 and the source of the chocobo row were not traced."
+  ],
+  "live_check_only": "Whether the hip cloth looks the same in both clients: Hume M engaged with a waist type 1 body and with a waist type 2 body, with one weapon and with two."
+}

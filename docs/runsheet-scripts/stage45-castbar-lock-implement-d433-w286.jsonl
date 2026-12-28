@@ -1,0 +1,18 @@
+# f6s0.72.40. Kuluu only. Restore with !changejob afterwards.
+{"do":"chat","line":"!changejob WHM 75"}
+{"do":"sleep","s":3}
+{"do":"chat","line":"!addspell 122"}
+{"do":"sleep","s":2}
+{"do":"chat","line":"!mp 9999"}
+{"do":"sleep","s":2}
+{"do":"chat","line":"!exec player:timer(6000,function(p) p:setFreezeFlag(true) end)"}
+{"do":"sleep","s":2}
+{"do":"chat","line":"!exec player:timer(10000,function(p) p:setFreezeFlag(false) end)"}
+{"do":"chat","line":"/ma \"Teleport-Holla\" <me>"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s45/cast","name":"locked"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s45/cast","name":"unlocked_1s"}
+{"do":"sleep","s":12}
+{"do":"state","path":"zone_id"}
+{"do":"note","text":"cast completed: zone changed (La Theine side of Teleport-Holla)"}

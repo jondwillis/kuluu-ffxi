@@ -643,7 +643,13 @@ mod tests {
                 MenuNavigationPlugin,
                 QuestsMenuPlugin,
                 VanaboutRemovalPlugin,
-            ));
+            ))
+            // As under the provider menu input owner: a frame draws the page it
+            // published before the feature owners act.
+            .configure_sets(
+                Update,
+                NativeProviderMenuSet::Effects.after(MenuNavigationSet::Providers),
+            );
         {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
             scene.snapshot.stage = ZoneStage::InZone;
@@ -671,6 +677,13 @@ mod tests {
         app
     }
 
+    /// Publishes what the last frame's action changed, without advancing time.
+    fn settle(app: &mut App) {
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+        app.update();
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(FRAME));
+    }
+
     /// Presses Enter on the list row of `slot` as the navigation core would.
     fn enter_list_row(app: &mut App, slot: u8) {
         let projection = app
@@ -695,6 +708,7 @@ mod tests {
             },
         });
         app.update();
+        settle(app);
     }
 
     fn set_cursor(app: &mut App, cursor: usize) {
@@ -720,6 +734,7 @@ mod tests {
             action: MenuActionId(id.0),
         });
         app.update();
+        settle(app);
     }
 
     fn top(app: &App) -> (MenuKind, usize) {
@@ -959,6 +974,7 @@ mod tests {
             .resource_mut::<ButtonInput<KeyCode>>()
             .release(KeyCode::Enter);
         app.update();
+        settle(app);
     }
 
     #[test]

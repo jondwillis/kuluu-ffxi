@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-27",
+  "actor": "implement-084c-w816",
+  "host": "MacBook, load 20-40",
+  "server": "shared xi-trial",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline", "character": "Surveyfivr"},
+  "kuluu": {"binary": "fec83f0f7", "menu_profile": "baseline", "character": "Surveyfivn"},
+  "setup": "West Ronfaure (100). Observer and rider 4 yalms apart. Both clients had a fresh login. The reference observer read the rider's s2c 0x00D with scripts/reference_packet_tap.py --ids 0x00D --payload and Render.Flags0 by lua. Mount index = bits 4..11 of the dword at packet 0x44; kind = bits 5..7 of the dword at 0x20.",
+  "observations": [
+    {
+      "id": "reference-observes-kuluu-rider",
+      "bead": "kuluu-next-qefrj",
+      "steps": [
+        {"step": "GM !mount 2, no /mount since the rider's login", "mount_index": 0, "kind": 3, "status": 85, "flags0": "0x43000200", "drawn": "nothing: no rider, mount or nameplate at 15 s and 30 s"},
+        {"step": "!deleffect 252, then /mount Raptor", "mount_index": 2, "kind": 3, "status": 85, "flags0": "0x43000600", "drawn": "mount and nameplate, no rider body; side view, still so after about 100 s"},
+        {"step": "!deleffect 252, then GM !mount 2", "mount_index": 2, "kind": 3, "status": 85, "flags0": "0x43000600", "drawn": "rider, mount and nameplate"},
+        {"step": "!deleffect 252, then /mount Raptor again", "mount_index": 2, "flags0": "0x43000600", "drawn": "rider, mount and nameplate"},
+        {"step": "observer re-zoned (new 0x00D spawn, mask 0x1f), then /mount Raptor", "mount_index": 2, "flags0": "0x43000600", "drawn": "rider, mount and nameplate in the first capture after the command"}
+      ],
+      "kuluu_own_view": "The Kuluu rider drew itself on the Raptor on the index 0 GM mount.",
+      "frames": ["artifacts/implement-084c-w816/s0/foot_ref.png", "artifacts/implement-084c-w816/q/gm1_30s_ref.png", "artifacts/implement-084c-w816/q/gm1_30s_kuluu.png", "artifacts/implement-084c-w816/q/cmd_side_late_ref.png", "artifacts/implement-084c-w816/q/gm2_15s_ref.png", "artifacts/implement-084c-w816/q/cmd2_6s_ref.png", "artifacts/implement-084c-w816/q/cmd3_fresh_a_ref.png"],
+      "packet_logs": ["artifacts/implement-084c-w816/tap5.json"]
+    },
+    {
+      "id": "kuluu-observes-reference-rider",
+      "bead": "kuluu-next-qefrj",
+      "steps": [
+        {"step": "GM !mount 2 before any /mount (mount index 0 by the server source; Kuluu has no packet tap)", "drawn": "rider, mount and nameplate"},
+        {"step": "/mount Raptor (rider raised to WAR30 for the level 20 rule, then restored)", "drawn": "rider, mount and nameplate in the first capture after the command"},
+        {"step": "!deleffect 252, then GM !mount 2 (index kept)", "drawn": "rider, mount and nameplate in the first capture after the command"}
+      ],
+      "frames": ["artifacts/implement-084c-w816/k/gm_index0_kuluu.png", "artifacts/implement-084c-w816/k/cmd3_a_kuluu.png", "artifacts/implement-084c-w816/k/gm_kept_kuluu.png"]
+    }
+  ],
+  "verdict": "The deciding input is the mount index in s2c 0x00D. With index 0 the reference draws nothing; a /mount sets the index and both clients draw rider, mount and nameplate at once. A first /mount that follows an index 0 mount in the same spawn drew no rider body on the reference; one reading in this run and one in implement-084c-w795. Only GM !mount sends index 0 on the trial server."
+}
