@@ -556,6 +556,16 @@
    "bead": "kuluu-next-ujbtu",
    "evidence": "artifacts/implement-d433-w312/s46/cam/z78_h0_kuluu.png",
    "identity": "implement-d433-w312-e4e3d7744"
+  },
+  {
+   "family": "camera",
+   "scenario": "Zone arrival with the sent position above the floor: chase camera height and pitch",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference eye 2.64 above the feet, pitch 0.359, for seeds 0 to 5 yalms over the floor at the East Ronfaure gate; Kuluu keeps the seed's height (3.14 to 6.34).",
+   "bead": "kuluu-next-wws.40",
+   "evidence": "artifacts/implement-2d89/s54/eng.png; artifacts/implement-2d89/s54/drop_3.json; artifacts/implement-2d89/s54/drop_5.json",
+   "identity": "implement-2d89-fb542443e"
   }
  ]
 }

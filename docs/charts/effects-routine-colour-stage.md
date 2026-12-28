@@ -116,3 +116,89 @@ Without the replacing stages, a full `(3,2,7)` would give `(3,2,7)` with no dire
 - A recorded draw log shows a player back at neutral after a spell whose file has no restore stage. `f_100973f0` is a possible cause.
 - Status states that write the stored colour were not surveyed.
 - The measured colour on screen.
+
+## Routine colour stage 0xA1
+
+Scenario: `Routine colour stage 0xA1 (file 61548 clor): the target's first black dip and the jump to the final colour when the fade is cut`.
+
+### Question
+
+What does stage `0xA1` do to the target, which action plays the one shipped use, and when does its flag change the result?
+
+### Rule
+
+- `0xA1` runs the colour task of stage `0x2A` on the target's main colour, with the finish-on-end flag set. `0xA0` does the same on the source.
+- The fade is the `0x2A` fade: linear from the current value to the stage colour over the stage duration.
+- When the task is destroyed, a flagged task writes the stage colour. So a replaced fade ends on its final colour first.
+- A flagged task under a foreign lock writes the stage colour too, when its first update destroys it.
+- File 61548 is the Elvaan male weapon skill effect for result animation 257 (second per-race table, base 61547).
+  No other race has `0xA0` or `0xA1` at animations 256 to 271.
+- Its `main` runs `tgt1` for each target at 166/60 s. `tgt1` runs `clor` 25/60 s later, so `clor` starts at about 191/60 s.
+- `clor` is `0x2A` stages with one `0xA1`: light grey-cyan at 0 (8), black by `0xA1` at 8 (8), cyan at 16 (8), black at 24 (8),
+  cyan at 32 (6), black at 38 (6), grey-green at 42 (6), black at 48 (6), neutral at 54 (30). Units are 1/60 s.
+- Each stage of this routine starts when the one before it ends or later, except black at 38. That stage runs 6 and is replaced at 42.
+  So in this file the flag changes nothing when updates are exact: `0xA1` has reached black when the next stage starts.
+
+### Inputs
+
+Result category 3, result animation 257, actor race byte 3, the action's targets, lock tasks on the target.
+
+### Where it was read
+
+Stage handlers `0x1005B2EE` (`0xA0`) and `0x1005B34C` (`0xA1`) in `f_10057fb0`. Colour task `f_1005f6c0`, `f_1005f820`,
+`f_1005f990`. DAT `ROM/199/85.DAT` routines `main`, `tgt1`, `clor`. Per-race table in `FFXiMain.dll`.
+
+### Unknowns
+
+- Which server action sends category 3 animation 257. LSB's weapon skill animation column holds 0 to 255.
+- Whether an update lands between the end of `0xA1` and the next stage, so that the flag changes a frame.
+- The measured colour on screen.
+
+## Routine colour lock against overlay stages
+
+Scenario: `Routine colour lock 0x88 against overlay colour stages 0x46 and 0x47 of another routine`.
+
+### Question
+
+Does a `0x88` lock block the overlay colour stages of another routine, and does a shipped pair overlap on one actor?
+
+### Rule
+
+- `0x46` and `0x47` start the colour task on the overlay channel of the source or target, for `CXiSkeletonActor` only.
+- A new overlay task first ends the running overlay task. Then a lock of another routine task on that actor blocks it.
+- So a blocked stage leaves the overlay colour where it is. It also stops a running overlay fade.
+- "Another routine" means another routine task. A routine started by stage `0x03` is its own task.
+  So a lock in a parent routine blocks the colour stages of its sub-routine.
+- `0x88` locks the source actor only. The lock restores only the main colour when it ends.
+- Overlay textures, offsets and UV stages are not blocked.
+
+### Shipped pairs
+
+Scan of the routine chunks of all 51578 FTABLE files of game 30261102_0 (292043 routines): 173 files hold `0x88`,
+483 hold `0x46` or `0x47`, and 24 hold both. Files where the two are in different routine tasks of one action:
+
+| File | Result (category 11) | Lock | Overlay stages in the sub-routine |
+|---|---|---|---|
+| 51111 `ROM/186/72.DAT` | animation 1464 | `main` at 0 for 100 | `cst0`, `0x46` at 0, 16 and 48 (colour `57 80 80 44` over 30 from 16) |
+| 87023 `ROM/308/93.DAT` | animation 2280 | `cst0` at 0 for 270 | `ctx0`, `0x46` from 16 |
+| 87010 `ROM/306/119.DAT` | animation 2267 | `main` at 0 for 170 | `tgt0` (called at 131), `0x47` at 3 and 7; same actor only on a self target |
+
+Any two actions can also overlap on one actor. The pairs above need one action only.
+The scan did not cover pairs across two files, and it did not check the caller graph of the other 21 files with care:
+in most of them the lock and the overlay stages sit in one routine, which its own lock does not block.
+
+### Inputs
+
+The actor's lock tasks, the routine task of each stage, the actor class.
+
+### Where it was read
+
+Lock stage `f_10057fb0` `0x1005B1DE`, lock task `f_1005f320`, `f_1005f3f0`. Overlay stages `0x1005B22B`, `0x1005B2A4`.
+Colour task `f_1005f6c0` (owner compare on task field `+0x10`), set by `f_100747d0`. Routine start `f_10056bb0`, `f_10056ce0`.
+
+### Unknowns
+
+- No client run. The sub-routine case rests on the owner compare alone; a trial of file 51111 decides it.
+- The default overlay colour of an actor, so what a fully blocked file 51111 shows on the body.
+- How the overlay colour and texture reach the screen.
+

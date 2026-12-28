@@ -1,0 +1,61 @@
+{
+ "record": "transport-ferry-departure-music-implement-5f9d-w17-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w17",
+ "bead": "kuluu-next-zm81.58",
+ "identity": {
+  "host": "laptop (Apple M1 Max, 10 cores), other workers' clients and builds running",
+  "reference": "build/reference-sound-log (pin 4cb22de1 plus silent-sound-diagnostics and silent-sound-volume-log patches), game 30261102_0, baseline, --timing --silent-audio, FFXI_SOUND_LOG=1",
+  "kuluu": "build/implement-5f9d/bin/kuluu-c39b6f376 (main c39b6f376), --menu-profile baseline --timing --sound --master-volume 0, RUST_LOG=info,audio=info",
+  "server": "local slot 1, --why transport, ports 57441,57440,57011; Vana clock moved with !addtime on the local server only",
+  "accounts": "local copies of sv6ref1114 (Surveysixr, reference) and sv6nat1114 (Surveysixn, Kuluu); both staged in zone 248 at 10 -2.4 -68 with key item 101",
+  "clock": "reference sound log uses epoch ms; the dual packet tap uses xi.clock converted to epoch with time.time() - time.monotonic() measured at read; run 1 and run 2 both agree with the Kuluu log's own epoch times for s2c 0x032 within 50 ms (run 1) and 0.40 s (run 2, load)"
+ },
+ "method": "A local script (artifacts/implement-5f9d-w17/ferry/dual_tap.py) installs two reference packet taps at once: s2c all ids in run 2 (selected ids in run 1) and c2s all ids. Each departure: !addtime on the local server to Vana 15:50 (24 s before the 16:00 departure), both clients wait inside cuboid 485 for event 200. Sound logs and taps are stored under artifacts/implement-5f9d-w17/ferry/.",
+ "run1": {
+  "note": "Kuluu had no Ferry Ticket (the agent chat command sent during its zone load did not apply), so Kuluu got event 204 and stayed in Selbina. Only the reference departure was recorded.",
+  "reference": {
+   "s2c_0x032_transport_event": 1798492721081,
+   "c2s_0x05B_event_end": 1798492765410,
+   "c2s_0x05B_to_fade_start_s": 0.480,
+   "stream_112_first_fade_step": {"epoch_ms": 1798492765890, "vol": -726},
+   "stream_112_last_fade_step": {"epoch_ms": 1798492766885, "vol": -4656},
+   "stream_112_stop": {"epoch_ms": 1798492766887, "vol": -4656},
+   "s2c_0x00B_zone_out": 1798492765992,
+   "s2c_0x00A_zone_in_221": 1798492768276,
+   "music_106_play": 1798492770046,
+   "fade_start_to_0x00A_s": -2.386,
+   "0x00A_to_106_play_s": 1.770,
+   "s2c_0x05F_or_0x060_or_0x05C": "none"
+  }
+ },
+ "run2": {
+  "kuluu": {
+   "cutscene_200_opened": 1798492888432,
+   "cutscene_200_closed": 1798492932531,
+   "s2c_0x00B_zone_out": 1798492932900,
+   "s2c_0x00A_zone_in_221": 1798492934923,
+   "bgm_transition_112_to_106": 1798492934957,
+   "music_106_started": 1798492936168,
+   "fade_at_event_end_or_zone_out": "none: 112 plays until the 221 zone-in, then fades at the 0x00A transition"
+  },
+  "reference": {
+   "s2c_0x032_transport_event": 1798492888831,
+   "c2s_0x05B_event_end": 1798492935109,
+   "s2c_0x00B_zone_out": 1798492936136,
+   "s2c_0x00A_zone_in_221": 1798492942842,
+   "stream_112_first_fade_step": {"epoch_ms": 1798492943426, "vol": -726},
+   "stream_112_last_fade_step": {"epoch_ms": 1798492944428, "vol": -4417},
+   "stream_112_stop": {"epoch_ms": 1798492944431, "vol": -10000},
+   "music_106_play": 1798492944622,
+   "fade_start_to_0x00A_s": 0.584,
+   "fade_duration_s": 1.005,
+   "0x00A_to_106_play_s": 1.780,
+   "s2c_0x05F_or_0x060_or_0x05C": "none; the s2c tap kept all ids (707 records)"
+  },
+  "stall": "After s2c 0x00B the reference sent no datagram for 6.57 s (c2s 0x00A at 1798492942703) and logged one 153 ms frame at 1798492943400; the fade began right after that frame. The main loop was blocked during the zone load."
+ },
+ "conclusion": "The ferry boarding event 200 has no music cue (no 0x05F/0x060/0x5C; stage 49 read). The reference's fade of stream 112 is a 1.0 s dB-linear fade from the track's -643 base to about -4656 hundredths dB followed by a stop, then silence until 106. Run 1 puts its start 0.48 s after the client's own c2s event end and 0.10 s before the tapped s2c 0x00B, 2.39 s before the cabin 0x00A; run 2 puts it 7.29 s after 0x00B and 0.58 s after the cabin 0x00A because the main loop stalled in the zone-out teardown. In both runs 106 starts 1.77 to 1.78 s after s2c 0x00A. The fade therefore belongs to the zone-out half of the zone change, not the event script and not the new zone's MusicNum at the 0x00A; the tap's 0x00B stamp can lag the socket by the addon dispatch delay (the tap stamps handler execution).",
+ "kuluu_change": "drain_music_events_system clears the music slots on both halves of ViewerEvent::ZoneChanged, so the zone-out half fades the old track out and stops it before the new zone's 0x00A refills the slots. Unit test zone_out_clears_the_old_track_before_the_arrival.",
+ "limits": "Run 1 Kuluu did not board. The paired verification after the change is the next check. A same-track zone change (airship 128 through the cabin zone change) now fades and restarts the track at the arrival; the stored airship row compares track ids and order, not stream continuity, and was not re-run."
+}

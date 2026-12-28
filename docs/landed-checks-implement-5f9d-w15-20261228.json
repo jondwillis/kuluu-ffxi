@@ -1,0 +1,115 @@
+{
+ "title": "Landed checks for camera policy extraction and environment sampling split",
+ "actor": "implement-5f9d-w15",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-7m8.17",
+  "kuluu-next-7m8.22"
+ ],
+ "identity": {
+  "kuluu": "main c39b6f376, /Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-c39b6f376 (native-window, debug optimized), run-client.py --menu-profile baseline (minimal-ui 15 FPS), Standard keys",
+  "before_weather": "kuluu-fec83f0f7 (git fec83f0f7, Dec 26 23:06 -0800; ancestor of e9351d2e2, 5 commits before it; no weather/sky file changed between it and e9351d2e2)",
+  "mid_weather": "kuluu-30935b64b (git 30935b64b, Dec 27 04:11; stage 39 after e9351d2e2 merged at e91907b17; contains e9351d2e2, not 364789584)",
+  "reference": "not launched; stored goldens docs/trial-goldens/camera-yaw-pos-bastok-mines-wall-w43.json and camera-yaw-pos-open-230-w348.json (pin 4cb22de1, game 30261102_0)",
+  "server": "shared xi-trial for the camera checks (account sv4nat1114, Surveyfoun charid 16); local synthetic provider slot 2 then slot 0, --why weather (full), for the weather frames (character Shadenative, charid 8, jw-nat private login)",
+  "host": "laptop",
+  "evidence_root": "artifacts/implement-5f9d-w15/"
+ },
+ "kuluu-next-7m8.17": {
+  "result": "landed extraction verified on unit tests and on screen; acceptance item 'exactly one final transform/FOV owner' still open; Ready to close: no",
+  "unit_tests": [
+   {"command": "python3 scripts/cargo.py test -p kuluu-render --lib world_presentation_tests", "result": "ok. 4 passed; 0 failed; 46 filtered out", "exit": 0},
+   {"command": "python3 scripts/cargo.py test -p kuluu --lib view_native::camera_plugins", "result": "ok. 2 passed; 0 failed; 3288 filtered out", "exit": 0},
+   {"command": "python3 scripts/cargo.py test -p kuluu --lib view_native::composition_tests", "result": "ok. 3 passed; 0 failed; 3287 filtered out", "exit": 0},
+   {"command": "python3 scripts/cargo.py test -p kuluu-render --lib", "result": "ok. 50 passed; 0 failed; 0 filtered out", "exit": 0},
+   {"command": "python3 scripts/cargo.py check --workspace --tests", "result": "Finished dev profile", "exit": 0}
+  ],
+  "on_screen": {
+   "golden_bastok_mines_wall": "camera-yaw-pos-bastok-mines-wall-w43 --require-match: match true, diffs [] (zone 234 !pos -136.9 0 -65.58; chase_yaw -1.5707964; eye [-137.4189, 1.1399, 65.58], pulled 0.52 behind the player)",
+   "golden_open_230": "camera-yaw-pos-open-230-w348 --require-match: match true, diffs [] (from zone 7 !pos 11 1.7 -30.5 230; chase_yaw -1.5707964; eye [9.0206, -0.5589, 30.5])",
+   "first_person": "numpad5 in zone 230: chase_distance 4.0 to 0.0, eye at [10.4912, -0.0559, 30.5], yaw unchanged; numpad5 back: 4.0, eye [9.0204, -0.5059, 30.5]. No snap.",
+   "orbit_wall": "zone 234 wall pose, hold left 1.5 s, left 1.5 s, right 3.0 s: chase_yaw -1.5708, 1.0262, 3.6232, -1.4591; eye stays pulled near the wall (0.5 to 3.3 from player against 4.0 nominal). No snap or stuck camera.",
+   "event_open_close": "zone 230 !cs 30023: cutscene session opened (event_id 1078599), event program resolved (event_id 30023), input_mode dialog, event camera at [-0.143, -8.907, 2.044]; agent end_event: CameraLock false, CameraSeat at_end true, cutscene_ended, event_ended; player returned to (11, 1.7, -30.5); chase restored to yaw -1.5708, pitch -0.0017, distance 4.0, eye [9.021, -0.563, 30.5]; open-230 golden matched again after exit.",
+   "zone_entry": "zone changes 32 -> 234, 234 -> 7, 7 -> 230, 230 -> 234, 234 -> 230 all kept a stable chase camera"
+  },
+  "not_run": [
+   "camera-seat-mog-door-exit-8mtd7 (needs Mog House door staging)",
+   "window resize on screen",
+   "lock-on on screen (camera set ordering only covered by unit tests)"
+  ],
+  "open_acceptance": "Exactly one final transform/FOV owner is not established: CameraFinalViewPlugin only places MogLayoutCameraSet in CameraSet::FinalView, and chase_camera_system, firstperson_camera_system, resolve_camera, the cutscene camera and scene map views still write the camera pose (kuluu/src/view_native/camera_plugins.rs header and CameraViewPlugin). Optional smoothing is not a separate explicit policy plugin.",
+  "evidence": [
+   "artifacts/implement-5f9d-w15/camera/camera-checks.json",
+   "artifacts/implement-5f9d-w15/camera/wall_kuluu.png",
+   "artifacts/implement-5f9d-w15/camera/open230_kuluu.png",
+   "artifacts/implement-5f9d-w15/camera/firstperson_kuluu.png",
+   "artifacts/implement-5f9d-w15/camera/back_third_kuluu.png",
+   "artifacts/implement-5f9d-w15/camera/orbit_wall_a_kuluu.png",
+   "artifacts/implement-5f9d-w15/camera/orbit_wall_b_kuluu.png",
+   "artifacts/implement-5f9d-w15/camera/event_dialog_kuluu.png",
+   "artifacts/implement-5f9d-w15/camera/event_end_restored_kuluu.png",
+   "artifacts/implement-5f9d-w15/tests/landed-cargo-tests.log"
+  ],
+  "next_check": "Mog House staging for camera-seat-mog-door-exit-8mtd7, then on-screen window resize and lock-on camera; single final transform/FOV owner remains a design change, not verified",
+  "ready_to_close": "no: two stored goldens match, first/third person, orbit against a wall, zone entry and event camera open/close are stable on screen, but the single final transform/FOV owner is not established and camera-seat-mog-door-exit-8mtd7, resize and lock-on were not run"
+ },
+ "kuluu-next-7m8.22": {
+  "result": "split composition verified on unit tests and on screen; layered ambient/fog writers remain; Ready to close: no",
+  "unit_tests": [
+   {"command": "python3 scripts/cargo.py test -p kuluu-render-world --lib environment", "result": "ok. 2 passed; 0 failed; 789 filtered out", "exit": 0},
+   {"command": "python3 scripts/cargo.py test -p kuluu-render --lib", "result": "ok. 50 passed; 0 failed; 0 filtered out", "exit": 0},
+   {"command": "python3 scripts/cargo.py check --workspace --tests", "result": "Finished dev profile", "exit": 0}
+  ],
+  "wasm": "ci_gate stamp for stage wasm at c39b6f376 exists (computed stage_key; PASSED), so the full wasm viewer build was not rerun",
+  "tests_cover": [
+   "each_consumer_is_the_one_owner_of_its_systems_and_can_be_omitted_alone: FogAndAmbientPlugin, SunAndMoonPlugin, SkyboxPlugin, CelestialParticlesPlugin, WeatherParticlesPlugin, ZoneCloudsPlugin each own their systems and can be disabled alone; sampling stays at 1",
+   "the_sample_resolves_with_no_consumer_and_a_zone_change_drops_it: EnvironmentSamplePlugin alone resolves ZoneWeather and clears records/current/area on a zone change"
+  ],
+  "native_frames": {
+   "method": "HUD hidden (ScrollLock), baseline minimal-ui 15 FPS; !addtime to Vana 12:00 (actual Vana 12:02 to 12:04 at capture, within 30 Vana seconds between before and after), !pos to town Southern San d'Oria 230 (11, 1.7, -30.5), field La Theine 102 (470, 69, 235), cave Gusgen Mines 196 (45, 0, -340), then sky-pitched La Theine suny(1) to rain(6) series at 0.5, 4, 8, 12, 16, 20, 32, 44, 60 s after the send. Before and after used the same local server stack procedure; mid binary was captured on a fresh slot 0 with the same script.",
+   "no_stored_before_frames": "no before frame artifact exists for e9351d2e2; an ancestor binary fec83f0f7 (7 minutes before the commit, no weather/sky change between) was launched instead, and a post-split stage 39 binary 30935b64b was added to separate the split from later mainline commits",
+   "static_third_person_before_vs_after": {
+    "cave.png": {"mean_abs": 0.052, "pct_over4": 0.18, "note": "Gusgen Mines, dark"},
+    "town.png": {"mean_abs": 5.596, "pct_over4": 14.84, "note": "differences localised to the drifting cloud layer and the idle character plus nameplate; lit stone walls and ground are identical"},
+    "field.png": {"mean_abs": 4.056, "pct_over4": 29.47, "note": "differences localised to drifting clouds, the idle character and animated grass and flowers"}
+   },
+   "static_first_person_before_vs_after": {
+    "cave_fp.png": {"mean_abs": 0.0, "note": "black frame in both"},
+    "town_fp.png": {"mean_abs": 8.17, "pct_over4": 28.87, "note": "no player body; differences in the upper-left cloud layer, small elsewhere"},
+    "field_fp.png": {"mean_abs": 5.795, "pct_over4": 34.86, "note": "rain weather; same scene, low-amplitude differences across grass, cliffs and rain"}
+   },
+   "sky_transition_sky_box_luma_mean_sd": {
+    "box_2560x1440": [0, 0, 1300, 620],
+    "before_fec83f0f7": {"pre": [164.78, 37.37], "t0.5": [163.64, 37.11], "t4": [151.93, 32.99], "t8": [137.98, 27.04], "t12": [126.16, 22.38], "t16": [115.2, 18.99], "t20": [107.73, 15.89], "t32": [94.8, 12.26], "t44": [96.83, 12.92], "t60": [96.12, 12.59]},
+    "mid_30935b64b_after_split": {"pre": [163.78, 36.64], "t0.5": [161.64, 35.94], "t4": [150.45, 31.04], "t8": [136.54, 26.14], "t12": [125.76, 22.28], "t16": [114.75, 18.61], "t20": [111.58, 15.31], "t32": [101.6, 13.6], "t44": [98.92, 12.28], "t60": [93.78, 13.62]},
+    "after_c39b6f376": {"pre": [171.13, 40.18], "t0.5": [170.72, 40.07], "t4": [165.71, 38.33], "t8": [157.45, 35.52], "t12": [148.66, 32.24], "t16": [140.49, 28.79], "t20": [135.79, 25.9], "t32": [124.15, 22.94], "t44": [111.49, 17.38], "t60": [95.89, 15.04]},
+    "reading": "mid (stage 39, right after e9351d2e2) follows the before curve within about 7 luma at every point; c39b6f376 fades slower and reaches the rain sky near t60 instead of t32. Between 30935b64b and c39b6f376 the weather/sky files changed in 364789584 (Bead dwfc.8.12: blends the sky band count byte 94 over time and across a weather change, and selects the clear colour by band count), 4ea08bb77 (gear highlights from the area light) and daf36bde5 (clipping plane halving in zones past 500). e9351d2e2 itself moves plugin registration only (git show: no system body, constant or run condition changed). The transition difference is therefore from later mainline work, not from the environment split.",
+    "cloud_drift_note": "sky cloud phase depends on real time; pixel diffs in cloud regions are nonzero even between the two pre-364789584 binaries (sky box mean abs 7 to 11 luma), so the fade curve comparison is the measure"
+   }
+  },
+  "open_acceptance": [
+   "Layered ambient/fog writers remain: apply_zone_weather (DAT 0x2F base), apply_zone_atmosphere_system (zone seed), apply_weather_to_ambient_and_fog_system (weather modulation), suppress_distance_fog_when_overridden and apply_weather_to_sun_system (lightning scales ambient). FogAndAmbientPlugin groups them but there is no single EnvironmentResolve writer as the acceptance asks.",
+   "Unordered pairs from the worker note remain (apply_zone_weather vs apply_weather_to_sun_system; update_weather_modifier_system vs apply_weather_to_ambient_and_fog_system is chained inside FogAndAmbientPlugin; readers of GlobalAmbientLight vs its writers).",
+   "Missing-DAT fallback and baseline/enhanced authority over shared time/weather have no dedicated test in environment::tests."
+  ],
+  "evidence": [
+   "artifacts/implement-5f9d-w15/weather/weather-analysis.json",
+   "artifacts/implement-5f9d-w15/weather/before/record-before.json",
+   "artifacts/implement-5f9d-w15/weather/after/record-after.json",
+   "artifacts/implement-5f9d-w15/weather/before/record-sky-before.json",
+   "artifacts/implement-5f9d-w15/weather/after/record-sky-after.json",
+   "artifacts/implement-5f9d-w15/weather/mid/record-sky-mid.json",
+   "artifacts/implement-5f9d-w15/weather/before/",
+   "artifacts/implement-5f9d-w15/weather/mid/",
+   "artifacts/implement-5f9d-w15/weather/after/",
+   "artifacts/implement-5f9d-w15/weather/compare/",
+   "artifacts/implement-5f9d-w15/weather/scripts/",
+   "artifacts/implement-5f9d-w15/tests/landed-cargo-tests.log"
+  ],
+  "next_check": "Introduce one EnvironmentResolve writer for ambient and fog (and reconcile the sun lightning ambient write), add missing-DAT fallback and baseline/enhanced authority tests, then repeat python3 scripts/cargo.py test -p kuluu-render-world --lib environment and the La Theine suny to rain frame series on one local --why weather slot",
+  "ready_to_close": "no: the split composition passes environment tests and the post-split binary matches the pre-split sky fade curve, but the acceptance's no-double ambient/fog/sun writer check is not met (layered writers remain), and missing-DAT fallback and baseline/enhanced time/weather authority have no test"
+ },
+ "fixture_restore": "Shared xi-trial: Surveyfoun char 16 restored with !pos -140 -23.348 -446 32 and read back at zone 32 (-140, -23.348, -446), heading 0; client stopped with stop_client.py --key-drive 56988 (pid 26797 exited). Local slots 2 and 0 released (local server removed); no database kept.",
+ "clients_stopped": ["pid 26797 key-drive 56988 (shared)", "pid 46448 key-drive 57668 (before)", "pid 58505 key-drive 58030 (after)", "pid 83978 key-drive 58977 (before, sky)", "pid 4010 key-drive 59786 (mid)"],
+ "next_step": "Coordinator merges this record; both Beads stay open with the next checks above."
+}

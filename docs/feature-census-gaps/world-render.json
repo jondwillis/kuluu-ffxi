@@ -5138,7 +5138,7 @@
    },
    "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
    "scorecard_rows": [
-    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)"
+    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
    ],
    "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
    "chart_game": "30261102_0",
@@ -5802,6 +5802,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.254",
    "basis": "Static read of 0x1004FFF0; 361 shipped generators; no trial"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks with the camera at its farthest zoom",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-uv3r",
+   "basis": "Open part (d) of kuluu-next-uv3r; not compared.",
+   "reachability": "Any sand or snow zone: run with the camera fully out (eye below 30 yalms) and compare live footmark count in both censuses."
   }
  ]
 }
