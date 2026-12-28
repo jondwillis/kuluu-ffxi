@@ -1338,12 +1338,12 @@
   {
    "family": "targeting",
    "scenario": "After an F1 self target the server holds the player as its cursor target (GM commands that act on the cursor target)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Seen once: '!injectaction 6 158' worked from the reference; Kuluu got 'No valid target found'. Outbound packet not logged.",
+   "reason": "Stage 56, paired: F1, then '!injectaction 6 158' typed in each client acts on the sender in both ('uses Final Heaven', 1 point of damage), with no refusal line.",
    "bead": "kuluu-next-n2df.30",
-   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/kul-no-target.png",
-   "identity": "b64a-w145-f95938931"
+   "evidence": "artifacts/implement-2d89/s56/checks/n2df.30/result.txt; artifacts/implement-2d89/s56/checks/n2df.30/sheet.png",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }

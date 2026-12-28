@@ -3800,17 +3800,6 @@
    "host": "laptop",
    "date": "2026-12-28"
   },
-  "b64a-w148-c2bbe071a": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "run-reference.py baseline, --timing",
-   "kuluu_commit": "c2bbe071a",
-   "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
-   "server": "local lazy server (inject)",
-   "host": "laptop",
-   "date": "2026-12-28"
-  },
   "b64a-w145-f95938931": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -3861,6 +3850,28 @@
    "kuluu_commit": "0ce960bca",
    "kuluu_profile": "run-client.py --menu-profile baseline --graphics-profile minimal-ui --timing (30 FPS), KULUU_WINDOW_HIDDEN=1, debug optimized native-window build/implement-5f9d-w20/kuluu-0ce960bca, RUST_LOG kuluu_render::self_facing=trace",
    "server": "private local slot (--why db): slot 2 zone 230 Mog House (chars 9/10 moghouse=charid, pos_zone=230, 0,0,0, rot 165); slot 1 zone 232 Port San d'Oria booth bay",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-2d89-d5fd880d0": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "d5fd880d0",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage56",
+   "server": "private local slot 0, lazy",
+   "host": "mini, one pair, builds running beside it",
+   "date": "2026-12-28"
+  },
+  "b64a-w148-c2bbe071a": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "c2bbe071a",
+   "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
+   "server": "local lazy server (inject)",
    "host": "laptop",
    "date": "2026-12-28"
   },

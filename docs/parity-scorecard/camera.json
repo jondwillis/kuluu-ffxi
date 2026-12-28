@@ -562,10 +562,10 @@
    "scenario": "Zone arrival with the sent position above the floor: chase camera height and pitch",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference eye 2.64 above the feet, pitch 0.359, for seeds 0 to 5 yalms over the floor at the East Ronfaure gate; Kuluu keeps the seed's height (3.14 to 6.34).",
+   "reason": "Stage 56: arrivals in a zone-line box match (2.64, pitch 0.359, 7 of 7). After a 3 yalm drop outside a box the reference always rests at 5.0, pitch 0.768; Kuluu rests at 4.76 to 5.62 and equal runs differ.",
    "bead": "kuluu-next-wws.40",
-   "evidence": "artifacts/implement-2d89/s54/eng.png; artifacts/implement-2d89/s54/drop_3.json; artifacts/implement-2d89/s54/drop_5.json",
-   "identity": "implement-2d89-fb542443e"
+   "evidence": "artifacts/implement-2d89/s56/checks/wws.40/",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }

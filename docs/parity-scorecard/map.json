@@ -993,7 +993,7 @@
    "scenario": "Change Map region list with every map owned: last region, zone names and list faces",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference list ends at Far East and draws upright names with oblique tags. Kuluu adds a region of unnamed zones ('Zone #15 (none)') and draws oblique names with grey tags.",
+   "reason": "On the Abyssea page Kuluu stage 55 names zones 15, 45 and 132 from the old name tables ('Zone #15 (none)'), draws oblique names with grey tags, and an upright grid label. The reference names them and draws upright names with oblique white tags. An earlier reading of an extra region was wrong.",
    "bead": "kuluu-next-rvly.64",
    "evidence": "artifacts/implement-2d89/s55/checks/lastregion/sheet.png; artifacts/implement-2d89/s55/checks/rvly.58/area_kuluu.png",
    "identity": "implement-2d89-62ce949ed"
