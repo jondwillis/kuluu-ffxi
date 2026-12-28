@@ -379,6 +379,42 @@ pub(in super::super) fn is_sort_page(route: MenuRoute, page: MenuPageId) -> bool
         _ => false,
     }
 }
+/// What a key asks of the sort box on a Magic or Abilities page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in super::super) enum SortBoxKey {
+    /// Back from a sort page.
+    Cancel,
+    /// Into the Options box.
+    Open,
+    /// The window key on an empty Magic List, which does nothing.
+    Ignored,
+}
+
+/// The sort box's reading of a press on `page`, whose list holds `rows` rows. The window key
+/// leaves the Magic Options box as Cancel does
+/// (docs/charts/input-gamepad-options-box.md).
+pub(in super::super) fn sort_box_key(
+    route: MenuRoute,
+    page: MenuPageId,
+    cancel: bool,
+    window: bool,
+    rows: usize,
+) -> Option<SortBoxKey> {
+    let is_sort = is_sort_page(route, page);
+    let magic_options = route == MenuRoute::Magic
+        && matches!(magic_sort_page(page), Some((_, MagicSortPage::Options)));
+    if (cancel && is_sort) || (window && magic_options) {
+        return Some(SortBoxKey::Cancel);
+    }
+    if !window || !sort_available(route, page) {
+        return None;
+    }
+    if route == MenuRoute::Magic && !is_sort && rows == 0 {
+        return Some(SortBoxKey::Ignored);
+    }
+    Some(SortBoxKey::Open)
+}
+
 /// Whether the sort key acts on this kind of page. A group list also needs
 /// `group_sort_published`.
 pub(in super::super) fn sort_available(route: MenuRoute, page: MenuPageId) -> bool {
