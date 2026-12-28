@@ -257,15 +257,23 @@ pub fn server_rest_kind(server_status: u8) -> RestKind {
     }
 }
 
-/// Poses the own character's rest from the server status, and from nothing else. The reference
+/// Poses the own character's rest from the server status, and from nothing else. The status is
+/// the applied one ([`crate::self_battle_status`]), so a rest waits for a busy action. The reference
 /// starts and ends a rest at the status update, with no pose at the send
 /// (docs/play-clip-sequences-paired-implement-084c-w316-20261224.json). The answer can take
 /// several seconds, so a pose drawn at the send plays its clips twice.
-pub fn reconcile_self_rest_stance_system(state: Res<SceneState>, mut rest: ResMut<RestStance>) {
+pub fn reconcile_self_rest_stance_system(
+    state: Res<SceneState>,
+    applied: Option<Res<crate::self_battle_status::SelfBattleStatus>>,
+    mut rest: ResMut<RestStance>,
+) {
     if !matches!(state.snapshot.stage, kuluu_snapshot::Stage::InZone) {
         return;
     }
-    let kind = server_rest_kind(state.snapshot.self_server_status);
+    let status = applied
+        .and_then(|applied| applied.status())
+        .unwrap_or(state.snapshot.self_server_status);
+    let kind = server_rest_kind(status);
     if kind == rest.kind {
         return;
     }
