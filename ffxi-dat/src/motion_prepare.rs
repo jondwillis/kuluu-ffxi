@@ -78,11 +78,12 @@ impl<'a> Channel<'a> {
 
     /// The stored key values the client reads, which leave out the last key.
     /// `None` for a constant channel.
-    fn keys(&self, frames: usize) -> Option<impl Iterator<Item = f32> + '_> {
+    fn keys(&self, frames: usize) -> Option<impl Iterator<Item = f32> + use<'a>> {
+        let data = self.data;
         let base = (self.offset != 0).then(|| POOL_START + self.offset as usize * 4)?;
         Some(
             (0..frames.saturating_sub(1))
-                .map(move |f| f32::from_bits(read_u32_le_zero_fill(self.data, base + f * 4))),
+                .map(move |f| f32::from_bits(read_u32_le_zero_fill(data, base + f * 4))),
         )
     }
 }
