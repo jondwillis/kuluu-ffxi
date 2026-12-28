@@ -12280,12 +12280,13 @@
   {
    "family": "world-render",
    "scenario": "Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-vxne.6.14",
-   "evidence": "docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json (survey-131d-w365 2026-12-08; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/debug/kuluu at 16efc9ecf plus later main, xi-trial; scripts/reference_model_draws.py, key-drive model_draws; scratch build/survey-131d-w365/)",
-   "reason_class": null,
-   "reason": "Reference NPCs with an actor reach 34.7 yalms and none from 35.4 out to 48.4 has one. Kuluu now submits no NPC beyond 35 yalms (idx 48, 62, 71, 125-127, 195 no longer submitted, 17-20, 50, 190 never); its actor list keeps them with 0 visible meshes. Remaining set differences (21, 22, 45, 47, 58) lie inside 35 yalms and belong to the view-call and Models budget rows.",
-   "identity": "november-instrumented-modeldraw"
+   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json",
+   "reason_class": "intentional",
+   "reason": "The reference has no radius: it gives bodies to the 50 nearest actors, and in Lower Jeuno that list was full at about 35 yalms. By the user's decision of 2026-12-25 the Kuluu baseline has no actor limit; ActorLimitPlugin offers it as an option.",
+   "identity": "november-instrumented-modeldraw",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",
