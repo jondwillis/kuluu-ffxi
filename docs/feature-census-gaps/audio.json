@@ -834,6 +834,15 @@
    "owner_bead": "kuluu-next-zm81.61",
    "basis": "User report 2026-12-28: in Kuluu it goes on until the enemy dies. Reference not observed; Kuluu cause not confirmed.",
    "reachability": "A casting mob near the leased pair (fixture kuluu-next-xxef), one full cast and one interrupted cast; reference with FFXI_SOUND_LOG=1, Kuluu audio::sfx log lines."
+  },
+  {
+   "family": "audio",
+   "scenario": "Footstep wet or dry table when the server weather is rain but the drawn zone environment stays sunny",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.129",
+   "basis": "implement-d433-w299 2026-12-27, West Ronfaure gate, server weather 6: Kuluu 8b6a342ba played se101014 (wet table); the reference environment stayed suny and opened no new footstep file (docs/stage45-checks-implement-d433-w299-20261227.json). Reference sound id not measured.",
+   "reachability": "xi-trial or local --why weather; reference with FFXI_SOUND_LOG and Kuluu audio::footstep=debug, one walk at the West Ronfaure gate under weather 6."
   }
  ]
 }
