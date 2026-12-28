@@ -24,17 +24,28 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
-   "1bba-w10-6ce364a52": {
-    "reference_commit": "4cb22de",
-    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-    "game": "30261102_0",
-    "reference_profile": "baseline, --timing (30 FPS)",
-    "kuluu_commit": "6ce364a52",
-    "kuluu_profile": "run-client.py baseline --timing, kuluu-stage51",
-    "server": "local slot 0 (--why weather)",
-    "host": "laptop",
-    "date": "2026-12-28"
-   },
+  "implement-5f9d-w4-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (stored survey-b64a-w30 reference frames)",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "shared xi-trial, Southern San d'Oria (230)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "1bba-w10-6ce364a52": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (30 FPS)",
+   "kuluu_commit": "6ce364a52",
+   "kuluu_profile": "run-client.py baseline --timing, kuluu-stage51",
+   "server": "local slot 0 (--why weather)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
   "b64a-w124-29fae3e3a": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -3579,6 +3590,61 @@
    "kuluu_profile": "run-client.py baseline, --timing, --sound --master-volume 0.001; build kuluu-stage51",
    "server": "shared xi-trial, natural time and weather",
    "host": "mini",
+   "date": "2026-12-28"
+  },
+  "implement-2d89-1674b0b21": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "1674b0b21",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage52",
+   "server": "private local slot 0, lazy",
+   "host": "mini, one pair, builds running beside it",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w1-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames from pin 4cb22de1, game 30261102_0, baseline",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, 15 FPS, kuluu-b6d61345e",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w5-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline 15 FPS (stored reference frames survey-b64a-w8)",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, minimal-ui 15 FPS; build kuluu-b6d61345e (native-window, debug optimized)",
+   "server": "private local slot 0 (--why inject), zones 230 and 104, synthetic provider fixtures",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w6-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference traces at pin 4cb22de for flinch and gun (artifacts/implement-084c-w790, artifacts/implement-084c-w775, docs/melee-reaction-motion-20261217.json); paired reference launch for lzfe9: run-reference.py --reference-profile baseline --timing, pin 4cb22de1, game 30261102_0, character Trialadr on local slot 3, routine trace, 0x028 tap and particle census",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py --executable build/implement-5f9d/bin/kuluu-b6d61345e --menu-profile baseline --fps-cap 60 (minimal-ui Reference Minimum 60 FPS; paced routine clock 58.8 frames/s)",
+   "server": "private local slot 3 (--why inject), zone 100, xi-trial synmob 17188867; Kuluu Trialer (48) and reference Trialadr (102) on the same slot; category 3 0x028 injected for the lzfe9 checks",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w2-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --accept-agreement",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, build implement-5f9d kuluu-b6d61345e (native-window, debug optimized)",
+   "server": "private local slot 1 (--why overlay), synthetic provider fixtures",
+   "host": "laptop",
    "date": "2026-12-28"
   }
  },

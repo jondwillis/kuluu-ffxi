@@ -825,6 +825,15 @@
    "scorecard_rows": [
     "audio: Event opcode 0x6A with mask 15: zone sound step to silence and back (Arrapago Reef event 12)"
    ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Enemy spell cast sound: when it stops after a completed cast and after an interrupted cast",
+   "state": "open",
+   "priority": 2,
+   "owner_bead": "kuluu-next-zm81.61",
+   "basis": "User report 2026-12-28: in Kuluu it goes on until the enemy dies. Reference not observed; Kuluu cause not confirmed.",
+   "reachability": "A casting mob near the leased pair (fixture kuluu-next-xxef), one full cast and one interrupted cast; reference with FFXI_SOUND_LOG=1, Kuluu audio::sfx log lines."
   }
  ]
 }

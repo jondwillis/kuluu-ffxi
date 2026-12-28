@@ -1,0 +1,41 @@
+{
+ "actor": "implement-2d89",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-fk50.235",
+  "kuluu-next-fk50.236"
+ ],
+ "identities": {
+  "kuluu": "kuluu-stage52, commit 1674b0b21, baseline, 30 FPS cap",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 30 FPS",
+  "server": "local slot 0, lazy",
+  "host": "Mac mini; builds ran beside the trial, load 18 to 30, so both clients ran below their caps"
+ },
+ "evidence": "artifacts/implement-2d89/s52/l1/",
+ "cases": [
+  {
+   "case": "zone 251 light pl01, !pos 0 0 320 251",
+   "reference": "theta 10.00 to 19.86, range 20, period 2.12 s (ref-pl01.json, scripts/reference_light_slots.py)",
+   "kuluu": "scene brightness is a triangle wave of period 2.02 s (z251/)",
+   "result": "matched, period ratio 0.95"
+  },
+  {
+   "case": "zone 18 light se25, !pos 306 0 -2 18",
+   "reference": "height -6.50 to -7.82, x 312.12 to 317.82, theta 19.6 to 33.0, range 15; period 18.6 s on the loaded host (ref-se25.json)",
+   "kuluu": "the first principal component of the scene brightness has period 16.7 s, the authored value (z18/). Per cell of a 64 by 22 grid over the frame: mean 63.7 against 63.4, 5th percentile map correlation 0.995, 95th 0.973, mean range 11.7 against 12.2 (z18ref/)",
+   "result": "matched",
+   "limit": "Kuluu has no light position readback. Its height comes from the unit test of the track plus the brightness maps."
+  },
+  {
+   "case": "Pso'Xja !pos 123.5 16 -288 9",
+   "kuluu": "lit, brightness flickers between 49.4 and 54.7 (psoxja/)",
+   "result": "regression check passed; red life track of these lights is not read yet (kuluu-next-fk50.235 point 2)"
+  },
+  {
+   "case": "zone 18 orb by the light se25",
+   "reference": "a green glowing orb swells and fades twice in 100 s; census: kod1 to kod4 under khu1, khu3, kdnr, kso1 and kso2 hold live elements beside the light generators",
+   "kuluu": "no orb in 92 s; census lists none of these ids",
+   "result": "different, kuluu-next-fk50.243"
+  }
+ ]
+}

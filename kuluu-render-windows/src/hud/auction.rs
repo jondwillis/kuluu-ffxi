@@ -27,7 +27,7 @@ use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_name_tone::{self, EquipNeeds, ItemNameTone, Wearer};
 use crate::hud::item_screen::{
     add_detail_icon_plates, detail_body_text, detail_card_text, detail_columns_frame,
-    spawn_detail_columns, CoversCompassClock, DETAIL_WIDTH_PX,
+    spawn_detail_columns, CoversCompassClock, KeptEmptyPlate, DETAIL_WIDTH_PX,
 };
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -1785,7 +1785,11 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
 /// update fills whichever is shown.
 fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     p.spawn((AhDetailBadges, DetailBadges::node()));
-    let icon = (AhIcon(IconId::Detail), ImageNode::new(placeholder));
+    let icon = (
+        AhIcon(IconId::Detail),
+        ImageNode::new(placeholder),
+        KeptEmptyPlate::default(),
+    );
     spawn_detail_columns(p, icon, |text| {
         text.spawn(detail_card_text(AhText(Role::DetailName)));
         for i in 0..style::DETAIL_ROWS_COMPACT {
@@ -1828,6 +1832,8 @@ struct FrameModel {
     /// Where the card stands; `None` hides it. A screen that names a
     /// `detail` and no place gets the card below the list.
     card: Option<CardPlace>,
+    /// The card shows an empty item slot and no text.
+    empty_slot: bool,
     price: Option<PriceModel>,
     confirm: Option<ConfirmModel>,
 }
@@ -1939,6 +1945,7 @@ fn frame_model(
         detail: None,
         detail_slot: None,
         card: None,
+        empty_slot: false,
         price: None,
         confirm: None,
     };
@@ -2160,8 +2167,9 @@ fn sell_list_model(
 }
 
 /// Sales Status, a listing's side menu and the Stop Sale question. The list
-/// keeps every slot row and the card below it, empty for an empty slot; only
-/// the list screen itself shows the cursor bar.
+/// keeps every slot row and the card below it, which holds only an empty item
+/// slot for an empty listing slot; only the list screen itself shows the cursor
+/// bar.
 fn sales_status_model(
     model: &mut FrameModel,
     state: &AuctionScreenState,
@@ -2209,6 +2217,7 @@ fn sales_status_model(
         .collect();
     model.detail = sale_in_slot(snap, cursor).map(|s| s.item_no);
     model.card = Some(CardPlace::BelowList);
+    model.empty_slot = model.detail.is_none();
     match &state.screen {
         AhScreen::SaleMenu { slot, .. } => {
             if let Some(dock) = model.dock.as_mut() {
@@ -2524,7 +2533,12 @@ fn update_auction_screen(
         ),
     >,
     mut icon_q: Query<
-        (&AhIcon, &mut Node, &mut ImageNode),
+        (
+            &AhIcon,
+            &mut Node,
+            &mut ImageNode,
+            Option<&mut KeptEmptyPlate>,
+        ),
         (
             Without<AuctionScreenRoot>,
             Without<AhText>,
@@ -2595,13 +2609,17 @@ fn update_auction_screen(
     let snap = &state.snapshot;
     page.set_if_neq(model.list.page);
 
-    let (detail_name, detail_rows) = item_ui::focus_detail(
-        model.detail,
-        model.detail_slot,
-        snap,
-        &dat_root,
-        &mut icon_cache,
-    );
+    let (detail_name, detail_rows) = if model.empty_slot {
+        Default::default()
+    } else {
+        item_ui::focus_detail(
+            model.detail,
+            model.detail_slot,
+            snap,
+            &dat_root,
+            &mut icon_cache,
+        )
+    };
     let badge_input = item_ui::with_slot(
         item_ui::badge_input(model.detail, &dat_root, &mut icon_cache),
         model.detail_slot,
@@ -2664,7 +2682,10 @@ fn update_auction_screen(
     }
 
     // Icons.
-    for (tag, mut node, mut image) in icon_q.iter_mut() {
+    for (tag, mut node, mut image, kept) in icon_q.iter_mut() {
+        if let Some(mut kept) = kept {
+            kept.set_if_neq(KeptEmptyPlate(model.empty_slot));
+        }
         let item_no = match tag.0 {
             IconId::ListRow(i) => model
                 .list

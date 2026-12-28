@@ -1,0 +1,51 @@
+{
+ "actor": "implement-2d89",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-fk50.230",
+ "identities": {
+  "kuluu": "kuluu-stage52, commit 1674b0b21, baseline, 30 FPS cap",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 30 FPS",
+  "server": "local slot 0, Valkurm Dunes (103), !pos 100 -8 100, SMN 99"
+ },
+ "evidence": "artifacts/implement-2d89/s52/spirit/",
+ "kuluu": "5 of 5 logged summons: ele0 is alive within 0.5 to 4.5 s of the cast result and stays to the end of each 16 s sample. An earlier summon also drew the dome (kul1.png was overwritten by summon 1 of the logged run).",
+ "reference": "ele0 holds 1 live element (ref1.png/pair_ref.png)",
+ "frames": "pair-ref-kul3-kul5.png and sand-pair.png: same translucent blue dome, highlights, bubbles and changing height",
+ "same_moment_ground_rgb": {
+  "reference": [
+   [
+    249,
+    224,
+    199
+   ],
+   [
+    242,
+    214,
+    190
+   ],
+   [
+    233,
+    205,
+    182
+   ]
+  ],
+  "kuluu": [
+   [
+    248,
+    223,
+    198
+   ],
+   [
+    242,
+    215,
+    191
+   ],
+   [
+    234,
+    207,
+    183
+   ]
+  ]
+ },
+ "result": "matched"
+}

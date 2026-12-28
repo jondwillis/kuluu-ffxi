@@ -4,6 +4,10 @@
 //! bar, grid label or self marker. The event pans and zooms the picture with
 //! the map window's view command
 //! (docs/event-picture-view-implement-b978-w36-20261223.json).
+//!
+//! The picture draws over the world and covers only its own sheet. The world
+//! stays in view beside a sheet smaller than the window, so an event can stand
+//! its actors there (docs/event-picture-over-world-implement-d433-w342-20261228.json).
 
 use bevy::prelude::*;
 use ffxi_dat::main_dll::ZoneMapRecord;
@@ -232,7 +236,6 @@ fn spawn_picture(
                 overflow: Overflow::clip(),
                 ..default()
             },
-            BackgroundColor(Color::BLACK),
             ZIndex(style::WINDOW_Z - 3),
         ))
         .with_children(|root| {
@@ -325,6 +328,48 @@ mod tests {
             rate_milli: rate,
             curve,
         }
+    }
+
+    /// Zone 112 event 68 stands its actors beside a half-width picture.
+    #[test]
+    fn no_backing_covers_the_world_beside_the_sheet() {
+        let mut app = App::new();
+        app.insert_resource(EventPicture {
+            shown: Some(ZoneMapRecord {
+                area_index: 0,
+                zone_id: (-242i16) as u16,
+                sub_zone_id: 0,
+                file_id: 54_437,
+                key_item: None,
+                size: 0,
+                x_offset: 0,
+                y_offset: 0,
+            }),
+            ..default()
+        })
+        .add_systems(Update, spawn_picture);
+        app.update();
+        let world = app.world_mut();
+        let root = world
+            .query_filtered::<Entity, With<PictureRoot>>()
+            .single(world)
+            .expect("one picture root");
+        let backing = world
+            .get::<BackgroundColor>(root)
+            .map_or(0.0, |color| color.0.alpha());
+        assert_eq!(backing, 0.0);
+        assert!(world.get::<ImageNode>(root).is_none());
+    }
+
+    /// The view that zone 112 event 68 sets. The reference draws the sheet
+    /// from 1.8 % to 49.8 % of the window width.
+    #[test]
+    fn the_storybook_view_ends_left_of_the_window_centre() {
+        let mut view = PictureView::default();
+        view.command(command(258_050, 19_980, 480, 0, 1));
+        let [left, _, width, _] = picture_rect(view.pose(), 0.5625, 1.0);
+        assert!((left - 1.8).abs() < 0.1, "{left}");
+        assert!((left + width - 49.8).abs() < 0.1, "{width}");
     }
 
     /// Event 225 of zone 102: an immediate view, then a linear pan to the

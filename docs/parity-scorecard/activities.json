@@ -947,12 +947,11 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk item confirmation list: 'Return.' row after 'Quit.' (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu omits the 'Return.' row that the reference lists last.",
+   "status": "matched",
+   "reason": "Paired trial on b6d61345e (fix 5b82b1051): Alangriche event 427, main row 'Item confirmation.' opens query 8984 'We currently hold for you:' on both clients; the bottom page shows 'A set of chocobo blinkers.', 'Quit.', 'Return.' in the same order and colour, with the cursor on 'Return.' on both. Top page rows and help text agree.",
    "bead": "kuluu-next-f6s0.27.8.9",
-   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/R4",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w2/race/q8984_bottom_ref.png, artifacts/implement-5f9d-w2/race/q8984_bottom_kuluu.png, artifacts/implement-5f9d-w2/race/q8984_top_ref.png, artifacts/implement-5f9d-w2/race/q8984_top_kuluu.png, artifacts/implement-5f9d-w2/race/main_row2_ref.png, artifacts/implement-5f9d-w2/race/main_row2_kuluu.png; synthetic provider, not LSB-produced behaviour; reference pin 4cb22de1 baseline; Kuluu b6d61345e",
+   "identity": "implement-5f9d-w2-b6d61345e"
   },
   {
    "family": "activities",

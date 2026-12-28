@@ -10,7 +10,7 @@
   "characters": "Surveysixr (reference), Surveysixn (Kuluu), private slot accounts",
   "host_load": "49-104 on 10 cores; no timing claims"
  },
- "method": "Keys sent to both clients; menu cursor compared per step; rows and lines read from paired frames (Kuluu left in stacked sheets); c2s 0x05B payload from the reference packet tap and the Kuluu map_packet trace, compared after the 4-byte header. Frames in artifacts/survey-b64a-w55/.",
+ "method": "Keys sent to both clients; menu cursor compared per step; rows and lines read from paired frames (Kuluu left in stacked sheets); c2s 0x05B payload from the reference packet tap and the Kuluu map_packet trace, compared after the 4-byte header. The frames named below were not kept (found 2026-12-28). artifacts/survey-b64a-w55/ holds the client logs, the step data and one stacked sheet (s.png); the goldens hold the state paths.",
  "sections": {
   "adoulin-task-delegator-report": {
    "result": "equal",

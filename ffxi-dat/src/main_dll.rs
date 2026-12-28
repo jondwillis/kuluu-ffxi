@@ -276,6 +276,8 @@ const ZONE_MAP_NEGATIVE_KEY_ITEM: u16 = 0x17F;
 pub struct ZoneMapRecord {
     pub zone_id: u16,
     pub sub_zone_id: u8,
+    /// Byte 3 of the row. The Change Map list reads only rows where it is not 0.
+    pub area_index: u8,
     /// The map image's own DAT file id. Carrying it here is what lets a caller
     /// take the image and the calibration below from one row, instead of
     /// cross-referencing a table keyed on a different index.
@@ -497,6 +499,17 @@ impl MainDll {
             }
         });
         keys
+    }
+
+    /// Zone id to the map key item that puts the zone in the Change Map list: the
+    /// item of the zone's first row with a non-zero [`ZoneMapRecord::area_index`].
+    /// A zone with no such row, or whose row names no key item or
+    /// `ZONE_MAP_NEGATIVE_KEY_ITEM`, is absent
+    /// (docs/map-auction-emote-rules-20261228.md).
+    pub fn zone_area_key_items(&self) -> BTreeMap<u16, u16> {
+        let mut rows = Vec::new();
+        self.for_each_zone_map(|rec| rows.push(rec));
+        area_key_items(rows)
     }
 
     /// The Change Map region rows, in the client's order. Empty when the table
@@ -807,12 +820,26 @@ fn parse_zone_map(rec: &[u8]) -> Option<ZoneMapRecord> {
     Some(ZoneMapRecord {
         zone_id: u16::from_le_bytes([rec[0], rec[1]]),
         sub_zone_id: rec[2],
+        area_index: rec[3],
         file_id,
         key_item: zone_map_key_item(rec[4] >> ZONE_MAP_KEY_ITEM_BASE_SHIFT, rec[6] as i8),
         size: ZONE_MAP_SIZE_NUMERATOR / u16::from(divisor),
         x_offset: i16::from_le_bytes([rec[10], rec[11]]),
         y_offset: i16::from_le_bytes([rec[12], rec[13]]),
     })
+}
+
+fn area_key_items(rows: impl IntoIterator<Item = ZoneMapRecord>) -> BTreeMap<u16, u16> {
+    let mut first: BTreeMap<u16, Option<u16>> = BTreeMap::new();
+    for rec in rows {
+        if rec.zone_id as i16 >= 0 && rec.area_index != 0 {
+            first.entry(rec.zone_id).or_insert(rec.key_item);
+        }
+    }
+    first
+        .into_iter()
+        .filter_map(|(zone, key)| Some((zone, key.filter(|&k| k != ZONE_MAP_NEGATIVE_KEY_ITEM)?)))
+        .collect()
 }
 
 fn zone_map_key_item(high_nibble: u8, byte6: i8) -> Option<u16> {
@@ -890,6 +917,27 @@ mod tests {
     };
 
     const FALLBACK_WINDOW: Range<usize> = SCAN_START..SCAN_START + SCAN_WORDS * SCAN_STRIDE;
+
+    #[test]
+    fn a_zone_takes_the_key_item_of_its_first_list_row() {
+        let row = |zone: u16, area_index: u8, key_byte: u8| {
+            let mut rec = [0u8; ZONE_MAP_STRIDE];
+            rec[..2].copy_from_slice(&zone.to_le_bytes());
+            rec[3] = area_index;
+            rec[5] = 1;
+            rec[6] = key_byte;
+            parse_zone_map(&rec).unwrap()
+        };
+        let keys = area_key_items([
+            row(72, 0, 2),
+            row(72, 1, 3),
+            row(72, 2, 4),
+            row(73, 0, 3),
+            row(74, 1, 0),
+            row(75, 1, 0xFF),
+        ]);
+        assert_eq!(keys, BTreeMap::from([(72, ZONE_MAP_KEY_ITEM_BASES[0] + 3)]));
+    }
 
     #[test]
     fn the_waist_byte_picks_the_action_companion() {

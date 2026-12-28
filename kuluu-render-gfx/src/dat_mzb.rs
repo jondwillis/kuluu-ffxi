@@ -4346,6 +4346,44 @@ pub mod ground_tests {
         }
     }
 
+    /// One floor face at height 0 under the origin, in contact cell (16, 16) of a 32 x 32 grid.
+    pub fn probe_floor(contact_valid: bool) -> MzbCollisionGeometry {
+        let sub = MzbSubMesh {
+            positions: vec![[-5.0, 0.0, -5.0], [5.0, 0.0, -5.0], [0.0, 0.0, 5.0]],
+            indices: vec![0, 1, 2],
+            tri_terrain: vec![0],
+            tri_normal: vec![[0.0, 1.0, 0.0]],
+            tri_camera_transparent: vec![false],
+            tri_contact_valid: vec![contact_valid],
+            flags: 0,
+        };
+        let instance = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: Mat4::IDENTITY,
+                normal_transform: Mat3::IDENTITY,
+                reverse_winding: false,
+                deferred: false,
+                object_index: Some(0),
+                source_cell: (16, 16),
+                vertical_bounds: [-1.0, 1.0],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+                map_number: 0,
+                place_code: false,
+            }),
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[instance], None))
+    }
+
     /// [`slab_block`] with every face on terrain nibble 9 and one water surface per slab.
     #[cfg(test)]
     fn water_slabs(slabs: &[(f32, Option<f32>)]) -> MzbCollisionGeometry {
@@ -6904,7 +6942,7 @@ mod poll_change_detection_tests {
 
 #[cfg(test)]
 mod terrain_contact_metadata_tests {
-    use super::ground_tests::slab_block;
+    use super::ground_tests::{probe_floor, slab_block};
     use super::*;
 
     #[test]
@@ -6972,44 +7010,6 @@ mod terrain_contact_metadata_tests {
             .terrain_contact_candidates(center, center)
             .is_none());
         assert_eq!(geometry.ground_nearest(Vec2::splat(0.2), 0.0), Some(0.0));
-    }
-
-    /// One floor face at height 0 under the origin, in contact cell (16, 16) of a 32 x 32 grid.
-    fn probe_floor(contact_valid: bool) -> MzbCollisionGeometry {
-        let sub = MzbSubMesh {
-            positions: vec![[-5.0, 0.0, -5.0], [5.0, 0.0, -5.0], [0.0, 0.0, 5.0]],
-            indices: vec![0, 1, 2],
-            tri_terrain: vec![0],
-            tri_normal: vec![[0.0, 1.0, 0.0]],
-            tri_camera_transparent: vec![false],
-            tri_contact_valid: vec![contact_valid],
-            flags: 0,
-        };
-        let instance = MzbInstance {
-            submesh_idx: 0,
-            bevy_transform: Transform::IDENTITY,
-            water_height_bevy: None,
-            lighting: None,
-            sub_area_link: 0,
-            contact: Some(TerrainContactPlacement {
-                source_order_supported: true,
-                world_transform: Mat4::IDENTITY,
-                normal_transform: Mat3::IDENTITY,
-                reverse_winding: false,
-                deferred: false,
-                object_index: Some(0),
-                source_cell: (16, 16),
-                vertical_bounds: [-1.0, 1.0],
-                grid: TerrainContactGrid {
-                    width: 32,
-                    depth: 32,
-                    extended: false,
-                },
-                map_number: 0,
-                place_code: false,
-            }),
-        };
-        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[instance], None))
     }
 
     /// One flat face in contact cell `cell` of a square grid `width` cells wide.

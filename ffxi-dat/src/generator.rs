@@ -1,7 +1,9 @@
 use crate::particle_gen::{
-    selects_specular_element_class, DrawDistanceBand, GENERATOR_HEADER_LEN, LINKED_DATA_SOUND,
-    OPCODE_END, OPCODE_STANDARD_SETUP, SEC3_OPCODE_DRAW_DISTANCE, SEC3_OPCODE_DRAW_DISTANCE_BAND,
-    SIZE_WORDS_MASK,
+    selects_specular_element_class, DrawDistanceBand, KeyFrameCurve, GENERATOR_HEADER_LEN,
+    GEN_FLAGS_OFFSET, GEN_FLAG_AUTO_RUN, GEN_FLAG_CONTINUOUS, LINKED_DATA_SOUND, OPCODE_END,
+    OPCODE_STANDARD_SETUP, SEC2_OPCODE_POSITION_X_TRACK, SEC2_OPCODE_POSITION_Z_TRACK,
+    SEC3_OPCODE_DRAW_DISTANCE, SEC3_OPCODE_DRAW_DISTANCE_BAND, SEC3_OPCODE_POSITION_X_APPLIER,
+    SEC3_OPCODE_POSITION_Z_APPLIER, SIZE_WORDS_MASK,
 };
 use crate::{DatError, Result};
 
@@ -103,6 +105,33 @@ impl PointLightFade {
     }
 }
 
+/// A key-frame track by name, with the sampler its initializer selects.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PointLightTrack {
+    pub id: [u8; 4],
+    pub curve: KeyFrameCurve,
+}
+
+/// The tracks of a light that one element carries. They run over the element's life, not over
+/// the time of day (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PointLightLife {
+    /// Initializer 0x7C with updater 0x5B.
+    pub theta: PointLightTrack,
+    /// Initializer 0x7D with updater 0x5C.
+    pub range: Option<PointLightTrack>,
+    /// x, y and z offsets from `base_position`, in DAT axes: initializers 0x21..0x23 with
+    /// updaters 0x0F..0x11 (docs/zone-light-position-track-static-read-20261228.json).
+    pub position: [Option<PointLightTrack>; 3],
+    /// The element's life in routine frames.
+    pub frames: f32,
+    /// Routine frames from the start of one element to the start of the next. None for a
+    /// generator that emits once for each start.
+    pub repeat: Option<f32>,
+    /// The light runs from the load of its file. Without this a routine must start it.
+    pub auto_run: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PointLightDef {
     pub range: f32,
@@ -122,6 +151,8 @@ pub struct PointLightDef {
     pub base_theta: f32,
     pub range_multiplier: f32,
     pub fade: PointLightFade,
+    /// A light that waits for its routine has no element at load, so its `color` is black.
+    pub life: Option<PointLightLife>,
 }
 
 // research/xim ParticleGeneratorAttachment.kt updateAssociatedPosition — the StandardParticleSetup
@@ -608,6 +639,12 @@ impl Generator {
 const POINT_LIGHT_COLOR_SCALE: f32 = 1.0 / 128.0;
 const POINT_LIGHT_THETA_TRACK_SETUP: u8 = 0x6C;
 const POINT_LIGHT_THETA_CLOCK_UPDATE: u8 = 0x49;
+const POINT_LIGHT_THETA_LIFE_TRACK_SETUP: u8 = 0x7C;
+const POINT_LIGHT_THETA_LIFE_UPDATE: u8 = 0x5B;
+const POINT_LIGHT_RANGE_LIFE_TRACK_SETUP: u8 = 0x7D;
+const POINT_LIGHT_RANGE_LIFE_UPDATE: u8 = 0x5C;
+/// The header's emission period, stored one frame short.
+const EMISSION_PERIOD_OFFSET: usize = 0x66;
 const POINT_LIGHT_RED_TRACK_SETUP: u8 = 0x60;
 const POINT_LIGHT_BLUE_TRACK_SETUP: u8 = 0x62;
 const POINT_LIGHT_RED_CLOCK_UPDATE: u8 = 0x3C;
@@ -637,6 +674,10 @@ impl Generator {
         let mut theta_track = None;
         let mut color_tracks = [None; 3];
         let mut color_driven = [false; 3];
+        let mut life_frames = 0i16;
+        let mut theta_life_track = None;
+        let mut range_life_track = None;
+        let mut position_life_tracks = [None; 3];
         let mut params: Option<(f32, f32, f32, f32)> = None;
 
         while cursor + 4 <= body.len() {
@@ -665,6 +706,9 @@ impl Generator {
                     if payload + 30 <= body.len() {
                         is_point_light = body[payload + 29] == Self::LINKED_DATA_POINT_LIGHT;
                     }
+                    if payload + 32 <= body.len() {
+                        life_frames = i16::from_le_bytes([body[payload + 30], body[payload + 31]]);
+                    }
                 }
                 0x16 => {
                     if payload + 4 <= body.len() {
@@ -687,6 +731,18 @@ impl Generator {
                 POINT_LIGHT_THETA_TRACK_SETUP if payload + 12 <= cursor + block_len => {
                     theta_track = clock_track_id(body, payload + 4);
                 }
+                POINT_LIGHT_THETA_LIFE_TRACK_SETUP if payload + 12 <= cursor + block_len => {
+                    theta_life_track = life_track(body, payload);
+                }
+                POINT_LIGHT_RANGE_LIFE_TRACK_SETUP if payload + 12 <= cursor + block_len => {
+                    range_life_track = life_track(body, payload);
+                }
+                SEC2_OPCODE_POSITION_X_TRACK..=SEC2_OPCODE_POSITION_Z_TRACK
+                    if payload + 12 <= cursor + block_len =>
+                {
+                    position_life_tracks[usize::from(opcode - SEC2_OPCODE_POSITION_X_TRACK)] =
+                        life_track(body, payload);
+                }
                 POINT_LIGHT_RED_TRACK_SETUP..=POINT_LIGHT_BLUE_TRACK_SETUP
                     if payload + 8 <= cursor + block_len =>
                 {
@@ -705,6 +761,9 @@ impl Generator {
             return Ok(None);
         };
         let mut clock_driven = false;
+        let mut theta_life_driven = false;
+        let mut range_life_driven = false;
+        let mut position_driven = [false; 3];
         let mut fade = PointLightFade::default();
         let tick_offset = u32_le(body, 0x78) as usize;
         if tick_offset >= 16 {
@@ -716,6 +775,13 @@ impl Generator {
                     break;
                 }
                 clock_driven |= opcode == POINT_LIGHT_THETA_CLOCK_UPDATE;
+                theta_life_driven |= opcode == POINT_LIGHT_THETA_LIFE_UPDATE;
+                range_life_driven |= opcode == POINT_LIGHT_RANGE_LIFE_UPDATE;
+                if (SEC3_OPCODE_POSITION_X_APPLIER..=SEC3_OPCODE_POSITION_Z_APPLIER)
+                    .contains(&opcode)
+                {
+                    position_driven[usize::from(opcode - SEC3_OPCODE_POSITION_X_APPLIER)] = true;
+                }
                 let payload = cursor + 4;
                 let payload_len = len - 4;
                 if opcode == SEC3_OPCODE_DRAW_DISTANCE && payload_len >= 8 {
@@ -731,10 +797,39 @@ impl Generator {
                 cursor += len;
             }
         }
+        let flags = u32_le(body, GEN_FLAGS_OFFSET);
+        let auto_run = flags & GEN_FLAG_AUTO_RUN != 0;
+        let frames = f32::from(life_frames);
+        // A continuous generator holds one element and ignores its emission period.
+        let repeat = if flags & GEN_FLAG_CONTINUOUS != 0 {
+            Some(frames)
+        } else {
+            let period = [
+                body[EMISSION_PERIOD_OFFSET],
+                body[EMISSION_PERIOD_OFFSET + 1],
+            ];
+            auto_run.then(|| f32::from(u16::from_le_bytes(period)) + 1.0)
+        };
+        let life = theta_life_track
+            .filter(|_| theta_life_driven && life_frames > 0)
+            .map(|theta| PointLightLife {
+                theta,
+                range: range_life_track.filter(|_| range_life_driven),
+                position: std::array::from_fn(|i| {
+                    position_life_tracks[i].filter(|_| position_driven[i])
+                }),
+                frames,
+                repeat,
+                auto_run,
+            });
         let authored_color = color;
         let denom = (theta.max(0.0) * theta_mult).max(0.0);
         let attenuation = if denom > 0.0 { 1.0 / denom } else { 1.0 };
-        if denom <= 0.0 && (!clock_driven || theta_track.is_none()) {
+        let dark_at_load = life.map_or(
+            denom <= 0.0 && (!clock_driven || theta_track.is_none()),
+            |life| !life.auto_run,
+        );
+        if dark_at_load {
             color[..3].fill(0.0);
             color_driven = [false; 3];
         }
@@ -742,7 +837,8 @@ impl Generator {
             range: range * range_mult,
             attenuation,
             theta_multiplier: theta_mult,
-            theta_track: theta_track.filter(|_| clock_driven),
+            // The life updater comes after the time-of-day one, so its value stays.
+            theta_track: theta_track.filter(|_| clock_driven && life.is_none()),
             color,
             color_tracks: std::array::from_fn(|i| color_tracks[i].filter(|_| color_driven[i])),
             base_position,
@@ -751,8 +847,16 @@ impl Generator {
             base_theta: theta,
             range_multiplier: range_mult,
             fade,
+            life,
         }))
     }
+}
+
+fn life_track(body: &[u8], payload: usize) -> Option<PointLightTrack> {
+    Some(PointLightTrack {
+        id: clock_track_id(body, payload + 4)?,
+        curve: KeyFrameCurve::from_flags(u32_le(body, payload + 8)),
+    })
 }
 
 #[inline]
@@ -1068,6 +1172,110 @@ mod tests {
             (50.0, 0.0),
         ] {
             assert_eq!(fade.factor(distance), want, "at {distance}");
+        }
+    }
+
+    // The shape of zone 179 `_evt/tria/p_tu`: range 500, authored theta 0, life 2000 frames.
+    fn one_shot_light(theta: f32) -> Vec<u8> {
+        life_light(theta, &[])
+    }
+
+    fn life_light(theta: f32, more_updaters: &[u8]) -> Vec<u8> {
+        let mut body = make_body();
+        let mut setup = vec![0u8; 32];
+        setup[29] = Generator::LINKED_DATA_POINT_LIGHT;
+        setup[30..32].copy_from_slice(&2000u16.to_le_bytes());
+        push_block(&mut body, 0x01, 9, &setup);
+        push_block(&mut body, 0x16, 2, &[0, 128, 245, 128]);
+        let params: Vec<_> = [500.0f32, theta, 0.0, 0.0]
+            .into_iter()
+            .flat_map(f32::to_le_bytes)
+            .collect();
+        push_block(&mut body, 0x58, 5, &params);
+        body.extend(clock_block(POINT_LIGHT_THETA_LIFE_TRACK_SETUP, b"lipw"));
+        body.extend(clock_block(POINT_LIGHT_RANGE_LIFE_TRACK_SETUP, b"ltrg"));
+        body.extend(clock_block(SEC2_OPCODE_POSITION_X_TRACK, b"ppp1"));
+        body.extend(clock_block(SEC2_OPCODE_POSITION_X_TRACK + 1, b"pppp"));
+        body.extend([0; 4]);
+        let tick_offset = body.len() as u32 + 16;
+        body[0x78..0x7C].copy_from_slice(&tick_offset.to_le_bytes());
+        push_block(&mut body, POINT_LIGHT_THETA_LIFE_UPDATE, 1, &[]);
+        for &updater in more_updaters {
+            push_block(&mut body, updater, 1, &[]);
+        }
+        body.extend([0; 4]);
+        body
+    }
+
+    #[test]
+    fn a_life_driven_light_keeps_its_track_and_starts_dark() {
+        for theta in [0.0, 12.0] {
+            let light = Generator::parse_point_light(&one_shot_light(theta))
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                light.life,
+                Some(PointLightLife {
+                    theta: PointLightTrack {
+                        id: *b"lipw",
+                        curve: KeyFrameCurve::Linear,
+                    },
+                    range: None,
+                    position: [None; 3],
+                    frames: 2000.0,
+                    repeat: None,
+                    auto_run: false,
+                })
+            );
+            assert_eq!(light.theta_track, None);
+            assert_eq!(light.color[..3], [0.0; 3]);
+            assert_eq!(light.authored_color[..3], [0.0, 1.0, 245.0 / 128.0]);
+        }
+    }
+
+    #[test]
+    fn the_flags_decide_when_a_life_driven_light_starts_and_repeats() {
+        const PERIOD: u16 = 419;
+        let life = |flags: u32, theta: f32| {
+            let mut body = one_shot_light(theta);
+            body[GEN_FLAGS_OFFSET..GEN_FLAGS_OFFSET + 4].copy_from_slice(&flags.to_le_bytes());
+            body[EMISSION_PERIOD_OFFSET..EMISSION_PERIOD_OFFSET + 2]
+                .copy_from_slice(&PERIOD.to_le_bytes());
+            let light = Generator::parse_point_light(&body).unwrap().unwrap();
+            let life = light.life.unwrap();
+            (life.auto_run, life.repeat, light.color[1])
+        };
+        let both = GEN_FLAG_AUTO_RUN | GEN_FLAG_CONTINUOUS;
+        assert_eq!(life(both, 12.0), (true, Some(2000.0), 1.0));
+        assert_eq!(life(both, 0.0), (true, Some(2000.0), 1.0));
+        assert_eq!(life(GEN_FLAG_AUTO_RUN, 0.0), (true, Some(420.0), 1.0));
+        assert_eq!(life(GEN_FLAG_CONTINUOUS, 12.0), (false, Some(2000.0), 0.0));
+    }
+
+    #[test]
+    fn a_position_life_track_needs_the_updater_of_its_axis() {
+        let height = SEC3_OPCODE_POSITION_X_APPLIER + 1;
+        let body = life_light(10.0, &[height, SEC3_OPCODE_POSITION_Z_APPLIER]);
+        let life = Generator::parse_point_light(&body)
+            .unwrap()
+            .unwrap()
+            .life
+            .unwrap();
+        assert_eq!(
+            life.position.map(|track| track.map(|track| track.id)),
+            [None, Some(*b"pppp"), None]
+        );
+    }
+
+    #[test]
+    fn a_range_life_track_needs_its_updater() {
+        for (updater, want) in [(POINT_LIGHT_RANGE_LIFE_UPDATE, true), (0x0E, false)] {
+            let mut body = life_light(10.0, &[updater]);
+            body[GEN_FLAGS_OFFSET..GEN_FLAGS_OFFSET + 4]
+                .copy_from_slice(&GEN_FLAG_AUTO_RUN.to_le_bytes());
+            let light = Generator::parse_point_light(&body).unwrap().unwrap();
+            let range = light.life.unwrap().range.map(|track| track.id);
+            assert_eq!(range, want.then_some(*b"ltrg"));
         }
     }
 

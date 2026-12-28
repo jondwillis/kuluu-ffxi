@@ -449,12 +449,11 @@
   {
    "family": "instances",
    "scenario": "Ballista self action menu: Quarry with Scout (PetraCount 3) or Sprint (PetraCount 0) in place of Trade under allegiance 3 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference swaps Trade for Quarry and Scout or Sprint by PetraCount; Kuluu keeps Trade and offers neither.",
+   "status": "matched",
+   "reason": "Kuluu b6d61345e, local slot 0 (--why inject, zone 104 at -594 -7.76 -442, !setallegiance 3, ballista-0x0e6-mode2-petra3 then petra0, /target self, Enter): PetraCount 3 menu Chat, Magic, Abilities, Trust, Items, Quarry, Scout, Check; PetraCount 0 menu Chat, Magic, Abilities, Trust, Items, Quarry, Sprint, Check; control !setallegiance 0 with petra3 menu Chat, Magic, Abilities, Trust, Items, Trade, Check. Help: Quarry 'Search the area at your feet for a Petra.', Sprint 'Temporarily increases movement speed.'; Scout 'Obtain information on the location of the nearest Rook.' (reference half not recorded). Enter sent c2s 0x01A action 0x17 on Scout, 0x16 on Sprint (action byte matches the recorded reference packets; target id and actor index differ as expected), 0x15 on Quarry (reference packet not recorded). Solo run: no second party member.",
    "bead": "kuluu-next-f6s0.27.2.40",
-   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case B; artifacts/survey-b64a-w8/B/; Kuluu 176b6a6db",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w5/B3-self_kuluu.png, artifacts/implement-5f9d-w5/B3-quarry_kuluu.png, artifacts/implement-5f9d-w5/B3-scout_kuluu.png, artifacts/implement-5f9d-w5/B0-self_kuluu.png, artifacts/implement-5f9d-w5/B0-quarry_kuluu.png, artifacts/implement-5f9d-w5/B0-sprint_kuluu.png, artifacts/implement-5f9d-w5/Bctl-self_kuluu.png, artifacts/implement-5f9d-w5/ballista-0x01a-trace.txt; reference half artifacts/survey-b64a-w8/B/B3-self_ref.png, B0-self_ref.png, B0-quarry_ref.png, B0-sprint_ref.png, Bctl2_ref.png; Kuluu b6d61345e local slot 0",
+   "identity": "implement-5f9d-w5-b6d61345e"
   },
   {
    "family": "instances",

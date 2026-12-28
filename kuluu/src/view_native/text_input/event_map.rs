@@ -275,6 +275,7 @@ mod tests {
                 Some((
                     0,
                     ZoneMapRecord {
+                        area_index: 0,
                         zone_id: zone,
                         sub_zone_id: 0,
                         file_id: if zone as i16 >= 0 { 5481 } else { 0xD417 + 141 },
@@ -430,6 +431,7 @@ mod tests {
         let mut mode = InputMode::World;
         let mut map = MapScreenState::default();
         let floor_zero = ZoneMapRecord {
+            area_index: 0,
             zone_id: 234,
             sub_zone_id: 0,
             file_id: 5481,

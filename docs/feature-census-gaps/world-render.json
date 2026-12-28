@@ -5660,6 +5660,30 @@
   },
   {
    "family": "world-render",
+   "scenario": "Zone point lights with a life intensity track: period and range of one auto-run light over 10 s",
+   "state": "scored 2026-12-28",
+   "priority": 2,
+   "owner_bead": "kuluu-next-fk50.235",
+   "basis": "Static read 2026-12-28 (implement-d433-w335): 496 auto-run and 152 continuous lights bind the track; Kuluu keeps them constant.",
+   "reachability": "Stand beside one such light in a zone of the census list; read the light's theta in both clients for 10 s, and record one 30 fps burst.",
+   "confidence": "exists",
+   "evidence": "docs/stellar-fulcrum-blue-light-static-read-implement-d433-w335-20261228.json",
+   "existing_row": "world-render: Zone point light with a life intensity track: pulse period and range (Hall of the Gods pl01, !pos 0 0 320 251)"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point lights with position tracks: height of one moving light over its period",
+   "state": "scored 2026-12-28",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.236",
+   "basis": "Static read 2026-12-28 (implement-d433-w336): 218 lights bind position tracks; Kuluu keeps them still.",
+   "reachability": "Zone 18: read one named light's position in both clients over one period.",
+   "confidence": "exists",
+   "evidence": "docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json",
+   "existing_row": "world-render: Zone point light on position tracks: pulse and movement over one period (Promyvion-Dem se25, !pos 306 0 -2 18)"
+  },
+  {
+   "family": "world-render",
    "scenario": "Remote mount idle: the full reference view of ids 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
    "state": "scored 2026-12-28 survey-b64a-w132",
    "priority": 3,
@@ -5687,7 +5711,7 @@
   {
    "family": "world-render",
    "scenario": "Zone point light with a life intensity or range track: intensity over one period, the dark time between elements, and its start at zone load",
-   "state": "charted 2026-12-28",
+   "state": "charted 2026-12-28; the period is scored, the dark time between elements and the start at zone load are not paired",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.235",
    "confidence": "likely",
@@ -5703,12 +5727,12 @@
     "Whether generator updates stop for a far or undrawn area",
     "On-screen brightness of a sampled power"
    ],
-   "chart_kuluu": "missing"
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
    "scenario": "Zone point light that moves on position tracks: drawn position over one period and the chunks it lights",
-   "state": "charted 2026-12-28",
+   "state": "charted 2026-12-28; the period and brightness are scored, the chunks each light reaches are not paired",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.236",
    "confidence": "likely",
@@ -5721,7 +5745,7 @@
     "Whether the lamp update precedes the zone chunk draw of the same frame",
     "Light lists in the other zone draw variants"
    ],
-   "chart_kuluu": "missing"
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
