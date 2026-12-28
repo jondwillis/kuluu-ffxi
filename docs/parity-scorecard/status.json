@@ -1497,6 +1497,14 @@
    "bead": "kuluu-next-f6s0.35.13",
    "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Levels with locked jobs and one newly unlocked job: rows, order and levels",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9",
+   "evidence": "artifacts/survey-b64a-w108/joblevels/",
+   "identity": "b64a-w108-29fae3e3a"
   }
  ]
 }

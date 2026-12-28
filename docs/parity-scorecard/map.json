@@ -85,10 +85,12 @@
   {
    "family": "map",
    "scenario": "Markers: placement cursor, Enter fixes the marker, then name entry",
-   "status": "matched",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-h, mp-i vs nat-sh50/mp-o ; Kuluu scratchpad map/08-markers-row.png, 09-fix.png",
-   "reason": "Re-trial: the empty-slot menu's Markers row starts a pink placement bead that arrows move; Enter fixes it and opens name entry in the slot row, as the reference mp-h/mp-i. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
-   "identity": "november"
+   "status": "different",
+   "evidence": "artifacts/survey-b64a-w108/marker/",
+   "reason": "Movement keys move the reference cursor; in Kuluu they pan the map and only arrows move it. After a pan the cursor starts at a different point. Enter and name entry match.",
+   "identity": "b64a-w108-29fae3e3a",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-rvly.56"
   },
   {
    "family": "map",
@@ -153,11 +155,12 @@
   {
    "family": "map",
    "scenario": "Map: Change Map picker (Search by Area region list)",
-   "status": "matched",
-   "bead": "kuluu-next-rvly.3",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/chmap_65063.png, chmap2_65088.png); Kuluu a86cde91 artifacts/rvly.3-c7a1/s2/b-regions.png, c-scrolled.png, s3/d-areas.png",
-   "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-11-23 after a86cde91: Change Map lists Current Area then the owned-map regions with counts (San d'Oria [4], Ronfaure [2], Zulkheim [3], Norvallen [1], ...) in the reference order, then the region's areas with short names; choosing returns to the Map menu with Change Map focused."
+   "status": "different",
+   "bead": "kuluu-next-rvly.55",
+   "evidence": "artifacts/survey-b64a-w108/mapall/",
+   "identity": "b64a-w108-29fae3e3a",
+   "reason": "All maps owned: Kuluu lacks The Adoulin Islands, Abyssea, East Ulbuka Territory, Ra'Kaznar, Escha and Far East, and five region counts differ. Partial ownership matches.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "map",
@@ -886,6 +889,32 @@
    "bead": "kuluu-next-rvly.52",
    "evidence": "artifacts/implement-d433-w263/w141_ref.png",
    "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map region list with part of the maps owned: regions, counts, order and a region's zone list",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.7",
+   "evidence": "artifacts/survey-b64a-w108/mapcursor/regions_partial.png, artifacts/survey-b64a-w108/mapcursor/zk2_ref.png, zk2_kuluu.png",
+   "identity": "b64a-w108-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: rename and deletion kept across a relog",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.25",
+   "evidence": "artifacts/survey-b64a-w108/marker/after0_*.png, after1_*.png, del_*.png, ren1_*.png",
+   "identity": "b64a-w108-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: side menu keeps its row across close and reopen",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens on the last row; Kuluu reopens on Markers.",
+   "bead": "kuluu-next-rvly.57",
+   "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png, reopen_kuluu.png",
+   "identity": "b64a-w108-29fae3e3a"
   }
  ]
 }
