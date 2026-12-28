@@ -13241,6 +13241,15 @@
    "bead": "kuluu-next-fk50.227",
    "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/lamps/",
    "identity": "implement-d433-w319-c3e188f29"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine drawn weather against the s2c 0x057 weather id on one server tick",
+   "status": "matched",
+   "reason": "After one !setweather both clients draw the same weather tag and objects and fade linearly. Kuluu lasts offset x 2.4 s; the reference ran 1.11-1.13 times longer under host load (frame-counted).",
+   "bead": "kuluu-next-n3hr",
+   "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
+   "identity": "implement-d433-w321-ca1ee1116"
   }
  ]
 }

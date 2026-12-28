@@ -2144,6 +2144,16 @@
    "bead": "kuluu-next-5szd9",
    "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/sea/Surveyfoun_kuluu.png; artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png; artifacts/implement-d433-w290/s45/sea/Iiiiiiiiiiiiiii_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwww_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwwwww_kuluu.png; reference artifacts/implement-d433-w263/sea1_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options comment reply delayed until after the Options box closes or a new search replaces the results: whether and when the lines print",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Busy state, post-close print, header and lines agree within 5 s. Kuluu drops a reply after its 5 s search timeout; the reference printed replies delayed 8 s and 20 s.",
+   "bead": "kuluu-next-zdd.7.4",
+   "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
+   "identity": "implement-d433-w321-ca1ee1116"
   }
  ]
 }

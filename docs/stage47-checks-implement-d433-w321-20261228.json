@@ -1,0 +1,98 @@
+{
+ "title": "Stage 47 checks, launch L2 (zdd.7.4, zdd.99, n3hr)",
+ "actor": "implement-d433-w321",
+ "date": "2026-12-28",
+ "identity": {
+  "kuluu": "kuluu-stage47 (ca1ee1116, on the hub as d100e4310), run-client.py baseline, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing; zdd.7.4 and zdd.99 launch: patched root xi-ref-chatwin (34d136d); n3hr: instrumented root xi-ref-audio, silent audio, FFXI_SOUND_LOG=1",
+  "server": "private local slot 2 (--why weather), search port advertised through scripts/fault_proxy.py",
+  "host": "Mac mini"
+ },
+ "search_port": "The reference answered /sea all through the search port that the login reply advertised (the proxy port 57122, forwarding to 57022). The proxy counted its request.",
+ "zdd.7.4": {
+  "method": "fault_proxy.py s2c delay on the search TCP port. Reference: Shadecheck opens Options on Shadenative; Kuluu: the reverse. Times are from the case logs.",
+  "reference": [
+   "delay 8 s: Options closed after 1.5 s; lines printed at 9.15 s",
+   "second Options opening while pending: the box opened, no second request (proxy c2s +1 in total)",
+   "/sea typed with the list open: 'You must close the currently open window to use that command.'",
+   "/sea after closing the list, while pending: no request and no result line; the comment still printed",
+   "delay 20 s: lines printed at 20.9 s after both windows closed"
+  ],
+  "kuluu": [
+   "delay 8 s: no line at all (SEARCH_TIMEOUT is 5 s in kuluu-session/src/search_client.rs)",
+   "delay 3.5 s: second Options opening sends nothing (c2s +1), a refusal sound, lines print after the box closes",
+   "delay 4.8 s: /sea while pending is dropped (c2s +1), lines print",
+   "empty comment: no line"
+  ],
+  "result": "Busy state, post-close print, header and lines agree. Difference: Kuluu gives up after 5 s; the reference printed a 20 s reply.",
+  "also_seen": "Kuluu cuts the 10-character name Shadecheck to 'Shadechec...' in the search result row; the reference draws the 11-character name Shadenative whole.",
+  "not_compared": "Which sound the reference plays on the refused Options opening (this reference root has no sound log).",
+  "evidence": [
+   "artifacts/implement-d433-w321/zdd74/a_ref.jsonl",
+   "artifacts/implement-d433-w321/zdd74/b_ref.jsonl",
+   "artifacts/implement-d433-w321/zdd74/c_ref.jsonl",
+   "artifacts/implement-d433-w321/zdd74/d_ref.jsonl",
+   "artifacts/implement-d433-w321/zdd74/a_k.jsonl",
+   "artifacts/implement-d433-w321/zdd74/b_k.jsonl",
+   "artifacts/implement-d433-w321/zdd74/c2_k.jsonl",
+   "artifacts/implement-d433-w321/zdd74/empty_k.jsonl",
+   "artifacts/implement-d433-w321/zdd74/proxy.log",
+   "artifacts/implement-d433-w321/zdd74/d_after_ref.png",
+   "artifacts/implement-d433-w321/zdd74/k_base_opt_kuluu.png",
+   "artifacts/implement-d433-w321/zdd74/ref_results_ref.png",
+   "artifacts/implement-d433-w321/zdd74/k_results_kuluu.png",
+   "artifacts/implement-d433-w321/zdd74/case.py"
+  ]
+ },
+ "zdd.99": {
+  "method": "Kuluu only, keyboard Numpad + (the same command code 8) and arrows, against the recorded reference halves of survey-b64a-w101 and w105. No pad input was sent: zdd.158 is not in this build.",
+  "kuluu": [
+   "Items: Numpad + focuses the Options box; Left stays in the box; Numpad + returns to the list",
+   "Magic List with spells: Numpad + focuses the box, Left stays, Numpad + returns to the list",
+   "empty Magic List: Numpad + opens no box"
+  ],
+  "result": "The three zdd.99 code differences are gone on the keyboard path.",
+  "evidence": [
+   "artifacts/implement-d433-w321/zdd99/items_box_kuluu.png",
+   "artifacts/implement-d433-w321/zdd99/items_box_left_kuluu.png",
+   "artifacts/implement-d433-w321/zdd99/items_box_out_kuluu.png",
+   "artifacts/implement-d433-w321/zdd99/magic_box_left_kuluu.png",
+   "artifacts/implement-d433-w321/zdd99/magic_empty_add_kuluu.png"
+  ]
+ },
+ "n3hr": {
+  "method": "env.weather sampled on both clients every 0.4 s after one !setweather in La Theine (102); emitter counts from the Kuluu log.",
+  "fade": [
+   {
+    "change": "rain to wind, offset 11 (26.4 s)",
+    "kuluu_s": 26.57,
+    "reference_s": 29.59,
+    "host_load": "about 19"
+   },
+   {
+    "change": "wind to rain, offset 14 (33.6 s)",
+    "kuluu_s": 33.54,
+    "reference_s": 38.04,
+    "host_load": "about 30"
+   }
+  ],
+  "result": "Same weather id, tag and objects; linear fades on both. Kuluu lasts offset x 2.4 s. The reference lasted 1.11 to 1.13 times that under load; it counts frames and logged slow frames.",
+  "emitters": "La Theine has no weather-scoped placed emitter in Kuluu (only the 190 zone ones), so the sheet input cannot show the despawn. Phanauet Channel (zone 1) places 2 in weat/thdr, but Kuluu logs neither their one-shot cues nor the despawn. NOT measured live.",
+  "evidence": [
+   "artifacts/implement-d433-w321/n3hr/fade_rain.jsonl",
+   "artifacts/implement-d433-w321/n3hr/fade_wind.jsonl",
+   "artifacts/implement-d433-w321/n3hr/fade_rain2.jsonl",
+   "artifacts/implement-d433-w321/n3hr/kuluu_weather_excerpt.log",
+   "artifacts/implement-d433-w321/n3hr/ref_sound_excerpt.log",
+   "artifacts/implement-d433-w321/n3hr/start_kuluu.png",
+   "artifacts/implement-d433-w321/n3hr/start_ref.png"
+  ]
+ },
+ "not_run": [
+  "f6s0.29.4.1",
+  "agai.1",
+  "wws.16.3.1.1.1.5",
+  "sfv4.3",
+  "f6s0.37.9"
+ ]
+}
