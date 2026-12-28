@@ -1044,12 +1044,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic list: text colour of the row under the cursor",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference core (255,130,187), constant over time; Kuluu (253,96,127). The Quests lists agree at (255,123,183).",
+   "reason": "Stage 56, White Magic: row under the cursor core (249,124,182) against the reference (255,130,187); dim rows (154,153,195) against (153,153,195); enabled rows white.",
    "bead": "kuluu-next-zqlo.31.183",
-   "evidence": "artifacts/implement-2d89/s54/wm_pair.png; artifacts/survey-b64a-w138/wm01_ref.png",
-   "identity": "implement-2d89-fb542443e"
+   "evidence": "artifacts/implement-2d89/s56/checks/zqlo.31.183/list_kuluu.png; artifacts/implement-2d89/s56/checks/zqlo.31.183/list.png",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }

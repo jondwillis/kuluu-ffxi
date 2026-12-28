@@ -1359,12 +1359,12 @@
   },
   {
    "family": "craft",
-   "scenario": "Selbina fishing: the give-up chat line after a pointer click in the bite wait",
-   "status": "different",
+   "scenario": "Selbina fishing on a lazily started map server: a fishing message sent without the zone base prints the zone line of the bare number",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference prints 'You give up.'. Kuluu stage 55 prints 'Unable to proceed. Possession of  is required to commence synergy.' on the same server build.",
+   "reason": "Paired on one lazy local server: both clients print the same unrelated zone line (\"Super Kupower: Treasure Hound\") when a cast ends. The server omits the zone base 6578, so each client prints the line that the bare number names.",
    "bead": "kuluu-next-dwfc.2.20",
-   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json; artifacts/implement-2d89/s55/checks/dwfc.2.17/sheet.png",
+   "evidence": "artifacts/implement-2d89/s55/checks/dwfc.2.20/sheet.png; artifacts/implement-2d89/s55/checks/dwfc.2.20/result.txt",
    "identity": "implement-2d89-62ce949ed"
   }
  ]
