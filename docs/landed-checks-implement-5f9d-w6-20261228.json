@@ -1,0 +1,108 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w6",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing, 29.2 to 29.3 fps host (2 routine frames per host frame, 58.4 to 58.7 frames/s); launched for lzfe9 as character Trialadr (id 102) on private local slot 3, control port 54301, routine trace, 0x028 tap and particle census. flinch and gun compare against stored reference traces at the same pin (docs/melee-reaction-motion-20261217.json, artifacts/implement-084c-w775, artifacts/implement-084c-w790)."
+ },
+ "kuluu": {
+  "commit": "b6d61345e",
+  "binary": "build/implement-5f9d/bin/kuluu-b6d61345e",
+  "profile": "run-client.py --menu-profile baseline --fps-cap 60 (minimal-ui Reference Minimum 60 FPS; paced routine clock 58.8 frames/s; element age is wall time x 60)"
+ },
+ "server": "private local slot 3 (--why inject), zone 100, xi-trial synmob 17188867; Kuluu Trialer (id 48, Elvaan F NIN99/WHM49) and reference Trialadr (id 102) on the same slot",
+ "characters": "Trialer (Kuluu, charid 48), Trialadr (reference, charid 102)",
+ "beads": {
+  "kuluu-next-2sv12": {
+   "result": "matched",
+   "ready_to_close": true,
+   "rows": [
+    "combat: Flinch strength on a player by hit size: how far a light, medium and heavy hit moves the body -> matched"
+   ],
+   "measured": "Kuluu b6d61345e, Trialer (1719 HP), Synmob setDamage(N,0) on 60 FPS: 10 to 14 pt hits (0.6 to 0.8% HP) play no slot 5 dfi6 layer; a 159 pt (9.25%) light hit turns joint 5 by 7.8 deg; 172 to 338 pt (10.0 to 19.7%) medium hits 17.9 to 18.0 deg; 359 to 586 pt (20.9 to 34.1%) heavy hits 33.2 to 36.0 deg. Reference peaks at joint 5: 0, 7.8, 17.6, 33.5 deg. Joints 11, 12 and 14 agree within 0.2 to 1.0 deg at each level. Kuluu/ reference ratios 1.00 to 1.02.",
+   "not_covered": "joint weights and influences are not in the motion trace; the comparison is joint rotation peaks. The character died on the fourth heavy hit; hits 1 to 3 (alive) gave 33.6 to 36.0 deg.",
+   "evidence": [
+    "artifacts/implement-5f9d-w6/flinch_summary.json",
+    "artifacts/implement-5f9d-w6/flinch_analysis.txt",
+    "artifacts/implement-5f9d-w6/flinch_analyze.py",
+    "artifacts/implement-5f9d-w6/flinch_30_motion.json",
+    "artifacts/implement-5f9d-w6/flinch_480_motion.json",
+    "artifacts/implement-5f9d-w6/flinch_550_motion.json",
+    "artifacts/implement-5f9d-w6/flinch_650_motion.json",
+    "artifacts/implement-5f9d-w6/flinch_900_motion.json",
+    "docs/melee-reaction-motion-20261217.json"
+   ]
+  },
+  "kuluu-next-y2h02": {
+   "result": "matched",
+   "ready_to_close": true,
+   "rows": [
+    "combat: Ranged attack with a gun: loop period of the aim hold clip gu10 -> matched"
+   ],
+   "measured": "Kuluu b6d61345e, Elvaan F with Arquebus and Bullet: gu10 starts 2.258 s and wraps once at 3.694 s, period 1.436 s (15 frames at 10.417 clip frames/s). Stored reference gu10 periods 1.436 and 1.475 s (two runs, gun_ref and gun2_ref). Kuluu/reference ratio 0.988, inside the 0.9 to 1.1 acceptance.",
+   "evidence": [
+    "artifacts/implement-5f9d-w6/gun_summary.json",
+    "artifacts/implement-5f9d-w6/gun_trace2.json",
+    "artifacts/implement-084c-w775/gun_ref.json",
+    "artifacts/implement-084c-w775/gun2_ref.json"
+   ]
+  },
+  "kuluu-next-lzfe9": {
+   "result": "matched (multi-hit row, paired); area row unchanged, matched by survey-1bba-w8",
+   "ready_to_close": false,
+   "rows": [
+    "effects: Multi-hit weapon skill on one target: effect routine runs at 0.7 of the authored delays -> matched (paired, this check)",
+    "effects: Area weapon skill with an additional effect: the effect plays on each target it hits -> unchanged, matched by survey-1bba-w8 (evidence docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json)"
+   ],
+   "rule_c": "The static reading (docs/action-result-loop-implement-d433-w218-20261227.json, rule c) says the reference plays the additional effect once, on the first target only; the row title premise and the second acceptance clause are wrong as written. survey-1bba-w8 matched the row on that rule.",
+   "packets": "artifacts/implement-5f9d-w6/lzfe9_packets.txt, encoder artifacts/implement-5f9d-w6/lzfe9_mk_b2.py; four category 3 0x028 packets (combo1, combo2, cb1, cb2) injected with !inject synthetic/<file> in both clients",
+   "paired_measurements": {
+    "reference_clock": "host frame 0.0341 to 0.0342 s; routine 2.0 frames per host frame; element ages advance 58.5 to 58.6 frames/s",
+    "combo_one_result": {"reference_main_secs": 2.3872, "reference_mdam_secs": 1.6391, "reference_g005_spawn_secs": 1.2284, "kuluu_main_secs": 2.378, "kuluu_mdam_secs": 1.7013, "kuluu_g005_spawn_secs": 1.3149},
+    "combo_two_results": {"reference_main_secs": 1.671, "reference_mdam_secs": 1.1236, "reference_g005_spawn_secs": 0.8174, "kuluu_main_secs": 1.6643, "kuluu_mdam_secs": 1.1746, "kuluu_g005_spawn_secs": 0.9139},
+    "combo_ratio_two_vs_one": {"reference_main": 0.7, "kuluu_main": 0.7, "reference_mdam": 0.686, "kuluu_mdam": 0.69, "reference_g005": 0.665, "kuluu_g005": 0.695},
+    "circle_blade_one_result": {"reference_main_secs": 3.1362, "reference_hit1_secs": 1.5, "reference_mdam_secs": 1.9778, "reference_proc_secs": 1.9428, "reference_g060_spawn_secs": 1.432, "kuluu_main_secs": 3.1337, "kuluu_hit1_secs": 1.5366, "kuluu_mdam_secs": 1.9773, "kuluu_proc_secs": 2.0456, "kuluu_g060_spawn_secs": 1.5022},
+    "circle_blade_two_results": {"reference_main_secs": 2.217, "reference_hit1_secs": [1.023, 1.0573], "reference_mdam_secs": [1.3636, 1.398], "reference_proc_secs": 1.3636, "reference_g060_spawn_secs": [0.9546, 0.9887], "kuluu_main_secs": 2.2645, "kuluu_hit1_secs": [1.088, 1.156], "kuluu_mdam_secs": [1.3859, 1.4816], "kuluu_proc_secs": 1.4816, "kuluu_g060_spawn_secs_first": 1.0175},
+    "circle_blade_ratio_two_vs_one": {"reference_main": 0.707, "kuluu_main": 0.723, "reference_hit1_first": 0.682, "kuluu_hit1_first": 0.708, "reference_mdam_first": 0.689, "kuluu_mdam_first": 0.701, "reference_proc": 0.702, "kuluu_proc": 0.724, "reference_g060_first": 0.667, "kuluu_g060_first": 0.677},
+    "agreement": "main, mdam, proc and hit1 stage times agree within 1.00 to 1.09 of the reference. eis1 is 0.10 s reference against 0.12 s Kuluu (17 ms). The combo g005 spawn estimate is 1.07 to 1.12 of the reference, whose spawn estimate is early by up to 0.034 s census read latency.",
+    "difference": "the second result's hit1 and mdam tasks follow 34 ms (1 host frame) after the first in the reference and 68 to 96 ms (2 paced updates) in Kuluu; the two g060 elements on the mob are 34 ms apart in the reference and 60 ms (3.58 age frames) in Kuluu. The reference also quantizes odd waits up to host frames, which explains the few-frame absolute offsets (e.g. proc 114 frames reference against 120 Kuluu for one result).",
+    "generators": "g005 on Combo and g060 on Circle Blade play at the same origin on the mob (Kuluu [147.69, -50.05, 116.0]); g060 plays twice on the mob with two results in both clients; element life g005 60 frames, g060 15 frames reference"
+   },
+   "open_points": [
+    "point 1 (no owning Bead): a category 3, 14 or 15 finish with one target absent or not loaded: the reference drops main, Kuluu plays it (static reading only, not trialled)",
+    "point 2: Kuluu shows the popups of all results of a finish at the first 0x2B; the reference shows one entry per 0x2B -> kuluu-next-u1a63",
+    "point 3 (no owning Bead): Kuluu prints further results of an action on several targets; the reference keeps the first of each (static reading only, not trialled)"
+   ],
+   "next_check": "paired --timing on local slot 3 (--why inject): (1) inject a category 3 0x028 whose target is absent or not loaded and compare whether main starts (reference drops main, Kuluu plays it); (3) inject a category 3 0x028 on several targets with more than one result on a later target and compare the log lines (reference keeps the first result of each target, Kuluu prints every result). File a Bead for each open point or close this Bead with them recorded as separate questions.",
+   "evidence": [
+    "artifacts/implement-5f9d-w6/lzfe9_summary.json",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_summary.json",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_combo1.routines.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_combo1.tap.json",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_combo1.census.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_combo2.routines.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_combo2.tap.json",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_combo2.census.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_cb1.routines.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_cb1.tap.json",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_cb1.census.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_cb2.routines.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_cb2.tap.json",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_cb2.census.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_ref_run.py",
+    "artifacts/implement-5f9d-w6/lzfe9_combo1.json",
+    "artifacts/implement-5f9d-w6/lzfe9_combo1.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_combo2.json",
+    "artifacts/implement-5f9d-w6/lzfe9_combo2.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_cb1.json",
+    "artifacts/implement-5f9d-w6/lzfe9_cb1.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_cb2.json",
+    "artifacts/implement-5f9d-w6/lzfe9_cb2.jsonl",
+    "artifacts/implement-5f9d-w6/lzfe9_packets.txt",
+    "artifacts/implement-5f9d-w6/lzfe9_mk_b2.py",
+    "docs/action-result-loop-implement-d433-w218-20261227.json"
+   ]
+  }
+ }
+}

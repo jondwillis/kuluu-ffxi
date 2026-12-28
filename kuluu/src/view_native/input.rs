@@ -1717,6 +1717,18 @@ impl SubmittedSwitch {
     }
 }
 
+/// Whether the enemy of the current fight is still a living entity.
+fn fought_is_alive(state: &SceneState) -> bool {
+    match state.snapshot.current_goal {
+        Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => state
+            .snapshot
+            .entities
+            .iter()
+            .any(|e| e.id == target_id && e.is_targetable()),
+        _ => true,
+    }
+}
+
 pub fn dispatch_target_change_system(
     target: Res<Target>,
     state: Res<SceneState>,
@@ -1756,6 +1768,9 @@ pub fn dispatch_target_change_system(
 
             None => return,
         },
+        // A dead target is the server's to replace. A zero sent now would clear
+        // the next enemy it has just chosen; the reference sends nothing here.
+        None if !fought_is_alive(&state) => return,
         None => (0, 0),
     };
 

@@ -1,0 +1,138 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w2",
+ "scope": "Check and score four landed synthetic-provider event Beads on build b6d61345e: f6s0.27.100, 4x80e, f6s0.27.8.9 and 5ezze.",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "run-reference.py baseline, 1280x720, 15 FPS; --accept-agreement"
+ },
+ "kuluu": {
+  "commit": "b6d61345e",
+  "binary": "build/implement-5f9d/bin/kuluu-b6d61345e",
+  "profile": "run-client.py baseline, 2560x1440, 15 FPS, native-window, debug optimized"
+ },
+ "server": "private local slot 1 (--why overlay --zones 231,235,70), synthetic provider fixtures; not LSB-produced behaviour",
+ "characters": "Surveythrn (Kuluu), Surveythrr (reference); private slot accounts",
+ "identity": "implement-5f9d-w2-b6d61345e",
+ "evidence_root": "artifacts/implement-5f9d-w2/",
+ "beads": {
+  "kuluu-next-f6s0.27.100": {
+   "result": "matched",
+   "ready_to_close": true,
+   "fix_commit": "1c9cf946e",
+   "fixture": "zone 231, actor 17723820 Phantom gems Box, event 3002; synP0=7, synP1=3",
+   "rows": [
+    {
+     "row": "Event query title: a key item name draws in the key item colour (Phantom Gems confirmation, synthetic provider)",
+     "status": "matched",
+     "reason_class": ""
+    },
+    {
+     "row": "Phantom gems Box event 3002: key item name colour in the confirmation title (synthetic provider, not LSB-produced behaviour)",
+     "status": "matched",
+     "reason_class": ""
+    }
+   ],
+   "measure": "Paired E1-confirm frames show 'Receive the Shadow Lord phantom gem?' with 'Shadow Lord' in blue-violet key item colour on both clients, plain text around it, Yes/No rows and default cursor on No; list rows, intro and after frames agree.",
+   "evidence": [
+    "artifacts/implement-5f9d-w2/phantom/E1-intro-p1_ref.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-intro-p1_kuluu.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-list_ref.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-list_kuluu.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-confirm_ref.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-confirm_kuluu.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-yes_ref.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-yes_kuluu.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-after_ref.png",
+    "artifacts/implement-5f9d-w2/phantom/E1-after_kuluu.png"
+   ]
+  },
+  "kuluu-next-4x80e": {
+   "result": "matched",
+   "ready_to_close": true,
+   "fix_commit": "bc6982d76",
+   "fixture": "zone 235, actor 17740021 elite training desk, event 695 prize list (15248); actor staged with setPos(-292,-12,-76,0), setUntargetable(false), setStatus(0), setModelId(82)",
+   "rows": [
+    {
+     "row": "Event query window: a long item row stays inside the frame and clear of the scrollbar",
+     "status": "matched",
+     "reason_class": "",
+     "needs_cleared": "kuluu-next-4x80e"
+    }
+   ],
+   "measure": "Paired p3to5 frames: the longest row ('...powder III' / voucher rows) ends x=347 Kuluu vs x=356 reference on the 1280 scale, inside the frame and clear of the scrollbar near x=378. ink_metrics widths: title 199 vs 202 px, III row 301 vs 311 px, voucher 243 vs 241 px (within 5%). Root query and rows 0 to 2 agree.",
+   "evidence": [
+    "artifacts/implement-5f9d-w2/elite/root_menu_ref.png",
+    "artifacts/implement-5f9d-w2/elite/root_menu_kuluu.png",
+    "artifacts/implement-5f9d-w2/elite/p1_ref.png",
+    "artifacts/implement-5f9d-w2/elite/p1_kuluu.png",
+    "artifacts/implement-5f9d-w2/elite/p2_ref.png",
+    "artifacts/implement-5f9d-w2/elite/p2_kuluu.png",
+    "artifacts/implement-5f9d-w2/elite/p3_ref.png",
+    "artifacts/implement-5f9d-w2/elite/p3_kuluu.png",
+    "artifacts/implement-5f9d-w2/elite/p3to5_ref.png",
+    "artifacts/implement-5f9d-w2/elite/p3to5_kuluu.png",
+    "artifacts/implement-5f9d-w2/elite/p4_ref.png",
+    "artifacts/implement-5f9d-w2/elite/p4_kuluu.png"
+   ]
+  },
+  "kuluu-next-f6s0.27.8.9": {
+   "result": "matched",
+   "ready_to_close": true,
+   "fix_commit": "5b82b1051",
+   "fixture": "zone 70, actor 17063941 Alangriche, event 427 with synE=427, synBal=1001; main row 'Item confirmation.' opens query 8984",
+   "rows": [
+    {
+     "row": "Chocobo race desk item confirmation list: 'Return.' row after 'Quit.' (synthetic provider, not LSB-produced behaviour)",
+     "status": "matched",
+     "reason_class": ""
+    }
+   ],
+   "measure": "Paired q8984_bottom frames show 'A set of chocobo blinkers.', 'Quit.', 'Return.' in that order and colour, cursor on 'Return.' on both clients. q8984_top rows and help text agree; main row 'Item confirmation.' agrees.",
+   "evidence": [
+    "artifacts/implement-5f9d-w2/race/main_row2_ref.png",
+    "artifacts/implement-5f9d-w2/race/main_row2_kuluu.png",
+    "artifacts/implement-5f9d-w2/race/q8984_top_ref.png",
+    "artifacts/implement-5f9d-w2/race/q8984_top_kuluu.png",
+    "artifacts/implement-5f9d-w2/race/q8984_bottom_ref.png",
+    "artifacts/implement-5f9d-w2/race/q8984_bottom_kuluu.png"
+   ]
+  },
+  "kuluu-next-5ezze": {
+   "result": "different; cause found",
+   "ready_to_close": false,
+   "diagnostic_commit": "46cc8a29c",
+   "fixture": "zone 70, Alangriche event 427 official race (synE=427, synBal=1001, synStage default), RUST_LOG=info,chat_log=debug",
+   "rows": [
+    {
+     "row": "Chat log window height on the black screen after the chocobo race (event 427)",
+     "status": "different",
+     "reason_class": "needs-fix"
+    }
+   ],
+   "measure": "On the black screen after the official race the reference log drops to 2-3 rows (blackscreen_after_ref 3 rows, blackscreen_signoff_ref 2 rows); Kuluu keeps 9-10 rows with the earlier ambient broadcast lines (blackscreen_after_kuluu 9 rows, blackscreen_signoff_kuluu 10 rows). Right after the race (blackscreen_race) both show 7 rows; while the cutscene waits (blackscreen_wait) both show 10 rows of the same announcements, one line apart in arrival.",
+   "log_hold": "kind=Social, event_open=false for the whole cutscene. protected_rows stays 1 while only the waited cutscene line is present, then climbs 1 to 14 as 13 ambient broadcast lines (mode 161) arrive during the wait (18:15:23 to 18:15:54); shown_rows 8 to 10. At the Enter that advances the line (18:16:37) protected_rows falls to 0/1 and shown_rows decays about one row per 5 s (9 at 18:16:37 to 3 at 18:17:25).",
+   "cause": "event_open is false, so no open selection holds the rows. protected_rows > 1 is the cause: the waited cutscene line protects itself and the later ambient broadcast rows, so they stay about 60 to 75 s longer than the reference row lifetime and the log window stays tall on the black screen. The reference keeps the waited line and drops the later rows at its normal decay.",
+   "next_check": "Repeat zone 70 event 427 official race with RUST_LOG=chat_log=debug; at the black screen after the race wait until the reference shows 2-3 rows, capture a paired frame, and confirm Kuluu shows the same visible lines with protected_rows staying 1 while the cutscene waits and the later ambient rows decaying at the reference rate.",
+   "evidence": [
+    "artifacts/implement-5f9d-w2/race/blackscreen_race_ref.png",
+    "artifacts/implement-5f9d-w2/race/blackscreen_race_kuluu.png",
+    "artifacts/implement-5f9d-w2/race/blackscreen_wait_ref.png",
+    "artifacts/implement-5f9d-w2/race/blackscreen_wait_kuluu.png",
+    "artifacts/implement-5f9d-w2/race/blackscreen_after_ref.png",
+    "artifacts/implement-5f9d-w2/race/blackscreen_after_kuluu.png",
+    "artifacts/implement-5f9d-w2/race/blackscreen_signoff_ref.png",
+    "artifacts/implement-5f9d-w2/race/blackscreen_signoff_kuluu.png"
+   ]
+  }
+ },
+ "fixtures": {
+  "changed": [
+   "private slot 1: chars position and local vars synE/synP0/synP1/synBal; zone 235 actor 17740021 setPos, untargetable false, status 0, model 82"
+  ],
+  "restored": [
+   "private slot database removed by the lock release"
+  ]
+ }
+}

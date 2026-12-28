@@ -424,6 +424,15 @@
    "bead": "kuluu-next-zdd.20.7",
    "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/m3b_kuluu.png, artifacts/implement-d433-w300/frames/mgrid3_kuluu.png",
    "identity": "implement-d433-w300-8b6a342ba"
+  },
+  {
+   "family": "macros",
+   "scenario": "Pad macro palettes over the combat list: LT and RT open, D-pad moves, held trigger with Up or Down changes the set, Cancel closes",
+   "status": "matched",
+   "reason": "Same result at each step in both clients. Kuluu baseline profile.",
+   "bead": "kuluu-next-kva4.26",
+   "evidence": "docs/pad-combat-reference-20261228.json",
+   "identity": "deck-pad-494e8133a"
   }
  ]
 }

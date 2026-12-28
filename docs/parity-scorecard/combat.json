@@ -2653,12 +2653,11 @@
   {
    "family": "combat",
    "scenario": "Flinch strength on a player by hit size: how far a light, medium and heavy hit moves the body",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 2026-12-27: influence 0.25, 0.5 and 1 at reaction levels 1, 2 and 3; joint 5 turns 7.8, 17.6 and 33.5 degrees. Kuluu 176b6a6db to stage 39 played every level at 1. Fixed in ebe45617a, not compiled; no Kuluu check yet.",
+   "status": "matched",
+   "reason": "Kuluu b6d61345e, Elvaan F (Trialer, 1719 HP), 60 FPS, Synmob setDamage: 10 to 14 pt hits (0.6 to 0.8% HP) play no slot 5 dfi6 layer; a 159 pt (9.25%) light hit turns joint 5 7.8 deg; 172 to 338 pt (10.0 to 19.7%) medium hits 17.9 to 18.0 deg; 359 to 586 pt (20.9 to 34.1%) heavy hits 33.2 to 36.0 deg. Reference: 0, 7.8, 17.6, 33.5 deg. Joints 11, 12 and 14 are within 0.2 to 1.0 deg of the reference at each level.",
    "bead": "kuluu-next-2sv12",
-   "evidence": "artifacts/implement-084c-w790/flinch_480.json, artifacts/implement-084c-w790/flinch_900.json, artifacts/implement-084c-w775/cmp_body.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w6/flinch_summary.json, artifacts/implement-5f9d-w6/flinch_analysis.txt, artifacts/implement-5f9d-w6/flinch_480_motion.json, artifacts/implement-5f9d-w6/flinch_550_motion.json, artifacts/implement-5f9d-w6/flinch_650_motion.json, artifacts/implement-5f9d-w6/flinch_900_motion.json, docs/melee-reaction-motion-20261217.json",
+   "identity": "implement-5f9d-w6-b6d61345e"
   },
   {
    "family": "combat",
@@ -2681,12 +2680,11 @@
   {
    "family": "combat",
    "scenario": "Ranged attack with a gun: loop period of the aim hold clip gu10",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (implement-084c-w775, Kuluu 176b6a6db, Elvaan female, Musketoon, 2 runs each): gu10 loops every 1.43 to 1.47 s in the reference and 2.15 to 2.31 s in Kuluu. The shot timing matches.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28 against the stored reference traces (pin 4cb22de): Kuluu b6d61345e, Elvaan F, Arquebus and Bullet, gu10 starts 2.26 s and loops once at 3.69 s, period 1.436 s (15 frames at 10.42 clip frames/s); the reference gu10 loops every 1.436 to 1.475 s over two runs. Ratio 0.988.",
    "bead": "kuluu-next-y2h02",
-   "evidence": "artifacts/implement-084c-w775/gun_ref.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w6/gun_summary.json, artifacts/implement-5f9d-w6/gun_trace2.json, artifacts/implement-084c-w775/gun_ref.json, artifacts/implement-084c-w775/gun2_ref.json",
+   "identity": "implement-5f9d-w6-b6d61345e"
   },
   {
    "family": "combat",
@@ -2854,10 +2852,10 @@
    "scenario": "Battle log: the Skillchain line prints with the chain effect, about 1 s after the weapon skill line",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'Skillchain: Impaction.' 1.0 to 1.2 s after the 'uses' line. Kuluu 29fae3e3a prints both at the same moment.",
+   "reason": "Reference prints 'Skillchain: Impaction.' 1.0 to 1.2 s after the 'uses' line. Kuluu b6d61345e prints it 0.07 s after: the held line releases on the AdditionalEffect (0x80) stage, which runs in the same frame as the weapon skill's DamageCallback stage that releases 'uses' (+78 to 84 us). The chain's damage number is already scheduled 0.9 s after that stage.",
    "bead": "kuluu-next-ptu4.41",
-   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
-   "identity": "b64a-w105-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/ptu441; docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "combat",
@@ -3010,6 +3008,15 @@
    "bead": "kuluu-next-u1a63",
    "evidence": "docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json",
    "identity": "survey-1bba-w8-6ce364a52"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee kill with a second attacker: the fight, the target and the combat list move to the next enemy",
+   "status": "matched",
+   "reason": "Both clients get 0x058 with the next mob and then 0x058 with zero. Status stays 1, the target box stays locked on the next mob, and the list stays on Switch Target.",
+   "bead": "kuluu-next-tbfg5",
+   "evidence": "docs/pad-combat-reference-20261228.json",
+   "identity": "deck-pad-494e8133a"
   }
  ]
 }

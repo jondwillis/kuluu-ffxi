@@ -1,0 +1,55 @@
+{
+ "worker": "implement-5f9d-w3",
+ "date": "2026-12-28",
+ "scope": "Landed checks on main b6d61345e for kuluu-next-zdd.7.4, kuluu-next-ptu4.41 and kuluu-next-f6s0.37.9.",
+ "identity": {
+  "kuluu": "kuluu-b6d61345e (build/implement-5f9d/bin/kuluu-b6d61345e), run-client.py baseline, --timing (30 FPS)",
+  "reference": "stored reference halves: docs/stage47-checks-implement-d433-w321-20261228.json (zdd.7.4), docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json (ptu4.41), docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json and docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json (f6s0.37.9); pin 4cb22de, game 30261102_0",
+  "server": "zdd.7.4: private local slot 0 (--why time) with scripts/fault_proxy.py on the search port; ptu4.41 and f6s0.37.9: shared xi-trial",
+  "host": "laptop"
+ },
+ "rows_checked": [
+  {
+   "row": "Search result Options comment reply delayed until after the Options box closes or a new search replaces the results: whether and when the lines print",
+   "bead": "kuluu-next-zdd.7.4",
+   "status": "matched",
+   "decision": "Rerun on a fresh local slot 0 after the 09:11 PST map-server restart notice. s2c delay 8 s: header and comment print at 8.17 s (reference 9.15 s); delay 20 s: 20.17 s (reference 20.9 s); the box closed about 1.1 s after opening in both cases. A second Options opening while the reply is pending sends no new request (proxy c2s +1 in total) and the first reply prints at 8.11 s. Kuluu prints 0.7 to 1.0 s earlier because it sends the request at Options open.",
+   "evidence": "artifacts/implement-5f9d-w3/zdd74/delay8000_run2.json, delay20000.json, delay8000_reopen.json, proxy.log, k_*.png; docs/stage47-checks-implement-d433-w321-20261228.json"
+  },
+  {
+   "row": "Battle log: the Skillchain line prints with the chain effect, about 1 s after the weapon skill line",
+   "bead": "kuluu-next-ptu4.41",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "decision": "FAIL. Solo Impaction (Ash Club 17024, Brainshaker then Shining Strike on an unkillable Forest Hare) at 30 FPS: chat_log poll sees 'Trialfk uses Shining Strike.' at seq 679 and 'Skillchain: Impaction.' at seq 680, 0.069 s apart (about 2 frames). Reference prints the Skillchain line 1.0 to 1.2 s after 'uses'. Cause: the held line releases on the AdditionalEffect (0x80) stage, which runs in the same frame as the weapon skill's DamageCallback stage that releases 'uses' (+78 to 84 us); the chain's damage number is already scheduled 0.9 s after that stage (SKILLCHAIN_DELAY_SECS). Next: release the held line at stage plus about 0.9 s, or on the chain's own damage stage, and re-measure 'uses' to 'Skillchain' with the chat_log poll (expect about 1.0 s).",
+   "evidence": "artifacts/implement-5f9d-w3/ptu441/chain_timing.txt, chain_chat_poll.json, chain_log_excerpt.txt, chain_poll.out; docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json"
+  },
+  {
+   "row": "Target name label pulse period",
+   "bead": "kuluu-next-f6s0.37.9",
+   "status": "matched",
+   "decision": "Hard-targeted NPC Aubejart in zone 230, 90 consecutive rendered frames at 28.8 FPS. Glyph fill dips at frames 4, 26, 49, 71 (dip starts 22, 23, 22 frames apart; 22.5-frame period = 0.750 s at 30 FPS; reference 0.758 s), solid top 13 frames of 22.5, one dip per cycle, fill trough 188.5 of 255 (0.74 of peak; stored reference fill 0.80, ratio 0.93). The flat top now matches the reference's longer hold; the dim depth is unchanged from the old build.",
+   "evidence": "artifacts/implement-5f9d-w3/pulse/pulse_series.json, crop_aubejart_hard_target.png, frame_npc_bright.png, frame_npc_dim.png; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json"
+  },
+  {
+   "row": "Target name label pulse moves to the sub-target candidate while a sub-target is open",
+   "bead": "kuluu-next-f6s0.37.9",
+   "status": "matched",
+   "decision": "/wave <stnpc> with main target Melledanne and the candidate cycled to Gizel: the candidate name pulses (dips at frames 10, 32, 55, 77; fill 196.5 of 255, 0.77 of peak; reference candidate Authere 0.79) and the main target holds steady (255 flat over 90 frames; reference Blendare steady). After Escape the pulse returns to the main target (0.78) and Gizel holds steady.",
+   "evidence": "artifacts/implement-5f9d-w3/pulse/pulse_series.json, crop_subtarget_melledanne_gizel.png, frame_subtarget_bright.png, frame_subtarget_candidate_dim.png, frame_after_escape_main_dim.png; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json"
+  },
+  {
+   "row": "Target pulse on another player's name: the icons hold while the letters pulse",
+   "bead": "kuluu-next-f6s0.37.9",
+   "status": "matched",
+   "decision": "Hard-targeted another player (Trialfr, red New Adventurer '?' icon and white name). Over 90 consecutive rendered frames the name letters pulse (255 to 189, 0.74 of peak; reference 0.73), period 22.5 frames, solid top 13, and the icon holds constant (mean R 207.0 to 207.1, G 84.0, B 80.6 to 80.7; reference icon mean blue 148 to 149). The old build pulsed the icon with the letters.",
+   "evidence": "artifacts/implement-5f9d-w3/pulse/pulse_series.json, crop_player_trialfr_letters_icon.png, frame_player_bright.png, frame_player_dim.png; docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json"
+  }
+ ],
+ "fixtures": {
+  "ptu4.41": "Trialfk NIN99/WHM49 in zone 234 at (117, -70.951, 0.994), no Ash Club, Beastmen's Seal 1, free=0, main hand empty; Forest Hare 17186880 despawned. The character registry entry says NIN/THF in Valkurm Dunes, which is stale.",
+  "f6s0.37.9": "Trialfk moved in zone 230 to (-33.44, 37.76, 0) with a camera_pose override; partner Trialfr moved to (-32.3, 0, 35.0). Zone 230 is shared-server zone work limited to leased characters and GM !pos."
+ },
+ "scorecard_edits": "communication.json (zdd.7.4 row matched), combat.json (ptu4.41 row different), nameplate.json (3 f6s0.37.9 rows matched); docs/parity-scorecard/_meta.json identity implement-5f9d-w3-b6d61345e",
+ "beads_touched": "kuluu-next-zdd.7.4 (Ready to close: yes), kuluu-next-ptu4.41 (Ready to close: no; cause recorded, next check on the Bead), kuluu-next-f6s0.37.9 (Ready to close: yes)"
+}

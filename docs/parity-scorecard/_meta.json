@@ -3602,6 +3602,94 @@
    "server": "private local slot 0, lazy",
    "host": "mini, one pair, builds running beside it",
    "date": "2026-12-28"
+  },
+  "implement-5f9d-w4-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (stored survey-b64a-w30 reference frames)",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "shared xi-trial, Southern San d'Oria (230)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w1-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames from pin 4cb22de1, game 30261102_0, baseline",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, 15 FPS, kuluu-b6d61345e",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w5-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline 15 FPS (stored reference frames survey-b64a-w8)",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, minimal-ui 15 FPS; build kuluu-b6d61345e (native-window, debug optimized)",
+   "server": "private local slot 0 (--why inject), zones 230 and 104, synthetic provider fixtures",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w6-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference traces at pin 4cb22de for flinch and gun (artifacts/implement-084c-w790, artifacts/implement-084c-w775, docs/melee-reaction-motion-20261217.json); paired reference launch for lzfe9: run-reference.py --reference-profile baseline --timing, pin 4cb22de1, game 30261102_0, character Trialadr on local slot 3, routine trace, 0x028 tap and particle census",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py --executable build/implement-5f9d/bin/kuluu-b6d61345e --menu-profile baseline --fps-cap 60 (minimal-ui Reference Minimum 60 FPS; paced routine clock 58.8 frames/s)",
+   "server": "private local slot 3 (--why inject), zone 100, xi-trial synmob 17188867; Kuluu Trialer (48) and reference Trialadr (102) on the same slot; category 3 0x028 injected for the lzfe9 checks",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w2-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --accept-agreement",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, build implement-5f9d kuluu-b6d61345e (native-window, debug optimized)",
+   "server": "private local slot 1 (--why overlay), synthetic provider fixtures",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "deck-pad-494e8133a": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing, live, --virtual-gamepad; root reference-vpad-4cb22de1",
+   "kuluu_commit": "494e8133a",
+   "kuluu_profile": "run-client.py baseline, --timing, from the uncommitted tree of this commit before the Main Menu button change; the Main Menu button row ran on the final tree with the enhanced profile and saved graphics",
+   "server": "private local slot 2",
+   "host": "MacBook",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w3-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference halves from survey-b64a-w100 and survey-b64a-w122 (pin 4cb22de, baseline, --timing); zdd.7.4 and ptu4.41 compare with recorded reference observations from implement-d433-w321 and earlier checks",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline --timing (30 FPS); zdd.7.4 on local slot 0 through fault_proxy, ptu4.41 and f6s0.37.9 on shared xi-trial; build kuluu-b6d61345e",
+   "server": "shared xi-trial (ptu4.41, f6s0.37.9); local slot 0 (zdd.7.4)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w8-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (stored reference halves: w319 monster kill chat, w370/w283 garden readings)",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, native-window debug optimized build kuluu-b6d61345e",
+   "server": "local slot (--why inject --full, synthetic provider)",
+   "host": "laptop",
+   "date": "2026-12-28"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

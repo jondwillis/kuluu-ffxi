@@ -4674,10 +4674,10 @@
    "scenario": "Mog Garden event 2044 end: which NPC models remain drawn (Green Thumb Moogle, furrows)",
    "status": "different",
    "reason_class": "intentional",
-   "reason": "After the end Kuluu draws the Green Thumb Moogle and the furrow plants; the reference draws neither, because doors and ships fill its 50-actor limit. The user chose no actor limit in the baseline profile, with a configurable limit as an optional plugin (kuluu-next-f6s0.18.11.8.12.2, 2026-12-25).",
+   "reason": "Baseline unchanged by design (user decision 2026-12-25): Kuluu draws the Green Thumb Moogle and furrows after event 2044; the reference draws none because 1 player + 33 ships + 20 doors fill its 50-actor limit. Optional ActorLimitPlugin (KULUU_ACTOR_LIMIT=on, off in both profiles) meets the reference drawn NPC set: Kuluu b6d61345e, local slot 1 --full, 116 entity records at the furrow, after !release event_actors drawn=true lists only player 13; model_draws rows 29, 30, 125 absent and all 59 NPC rows have 0 visible and inherited meshes (32-34 present, 0).",
    "bead": "kuluu-next-f6s0.18.11.8.12",
-   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/garden/ | docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
-   "identity": "d433-w283-a6301f049",
+   "evidence": "artifacts/implement-5f9d-w8/garden/after_event.json, artifacts/implement-5f9d-w8/garden/before_event.json, artifacts/implement-5f9d-w8/garden/during_event.json, docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json, docs/combined-build-checks-implement-d433-w283-20261227.json",
+   "identity": "implement-5f9d-w8-b6d61345e",
    "intent": "reference-defect"
   },
   {
@@ -5290,15 +5290,11 @@
   {
    "family": "npc",
    "scenario": "Event query window: a long item row stays inside the frame and clear of the scrollbar",
-   "needs": [
-    "kuluu-next-4x80e"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: the longest prize row ends inside the frame. Kuluu: \"Pinch of pungent powder III x 12: 10 pt.\" runs past the frame and over the scrollbar.",
+   "status": "matched",
+   "reason": "Paired trial on b6d61345e (fix bc6982d76): reference and Kuluu draw the 15248 prize list rows 3-5 with the same text and item colour; the longest row 'Pinch of pungent powder III x 12: 10 pt.' ends at x=347 (Kuluu) vs x=356 (reference) on the 1280 scale, inside the frame and clear of the scrollbar near x=378. ink_metrics widths: title 199 vs 202 px, III row 301 vs 311 px, voucher row 243 vs 241 px, each within 5 percent. Root query, rows 0-2 and Back pages match.",
    "bead": "kuluu-next-4x80e",
-   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/p2_{ref,kuluu}.jpg",
-   "identity": "084c-w809-fec83f0f7"
+   "evidence": "artifacts/implement-5f9d-w2/elite/p3to5_ref.png, artifacts/implement-5f9d-w2/elite/p3to5_kuluu.png (Kuluu 2560x1440, halved to 1280 for ink_metrics), artifacts/implement-5f9d-w2/elite/root_menu_ref.png, artifacts/implement-5f9d-w2/elite/root_menu_kuluu.png, artifacts/implement-5f9d-w2/elite/p1_ref.png, artifacts/implement-5f9d-w2/elite/p1_kuluu.png, artifacts/implement-5f9d-w2/elite/p4_ref.png, artifacts/implement-5f9d-w2/elite/p4_kuluu.png; synthetic provider, not LSB-produced behaviour; reference pin 4cb22de1 baseline; Kuluu b6d61345e",
+   "identity": "implement-5f9d-w2-b6d61345e"
   },
   {
    "family": "npc",
