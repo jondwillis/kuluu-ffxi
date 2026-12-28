@@ -15,7 +15,8 @@ The floor under the camera eye selects the list. The player's position is not an
 2. With no hit, it casts again from 0.51 below the point to 15 above it.
 3. The hit nearest to the segment start wins (1016b8a0). The winning collision transform carries a reference to a placement list (offset 0xA8).
    The client keeps that reference for the frame (1016d720, then 1017a960 copies it into the draw state).
-   A grid entry with flag 0x800 can be a hit but does not give a list.
+   Each grid cell entry starts with a section word. A section with 0x2000 is skipped by the cast.
+   A section with 0x800 does not take part in the nearest-hit choice, so it never gives the list.
 4. The draw pass (1017cae0) has two geometry slots: the zone and the sub-area interior. For the first slot:
    - With a list, and a zone that carries visibility data (slot offset 0x34, set at load when the data count is not zero),
      it draws exactly the placements in the list. The list applies to this slot only.
