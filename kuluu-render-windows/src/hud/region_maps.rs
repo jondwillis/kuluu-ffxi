@@ -28,14 +28,15 @@ use kuluu_render_ui::ui_element_atlas::UiElementDatRoot;
 use super::conquest_cursor::{MapView, MAP_SIDE};
 use super::conquest_map::load_map_image;
 use super::conquest_presenter::{
-    held_direction, map_panel_frame, panel_text, place_anchor, place_map, points_box_frame,
-    spawn_crest, spawn_cursor, Crest, CursorNode, MapNode,
+    held_direction, map_panel_frame, panel_text, panel_text_width, place_anchor, place_map,
+    points_box_frame, region_sheet, region_sheet_scrim, sized_panel_text, spawn_crest,
+    spawn_cursor, Crest, CursorNode, MapNode, PANEL_TEXT_ROOM, PANEL_TEXT_SIZE,
 };
 use super::gauge::{Gauge, GaugeKind, GaugePaint};
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::region_map_markers::RegionMarkerSet;
-use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
+use super::style::Length;
 use super::{chrome, style};
 use crate::hud::window_effect::WindowIdentity;
 
@@ -442,8 +443,8 @@ fn sync_surface(
     spawn_points(&mut commands, &key);
 }
 
-/// The map over the Map screen's scrim and with its image alpha, so the page
-/// covers the scene and the world HUD as the Map screen does.
+/// The map sheet over its scrim, so the page covers the scene and the world
+/// HUD as the Map screen does.
 fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSet, view: &MapView) {
     let root = commands
         .spawn((
@@ -466,7 +467,7 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSe
                 height: Val::Percent(100.0),
                 ..default()
             },
-            BackgroundColor(Color::BLACK.with_alpha(MAP_BACKDROP_ALPHA)),
+            region_sheet_scrim(),
         ))
         .id();
     let Some(image) = key.image.clone() else {
@@ -481,39 +482,46 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSe
     place_map(&mut node, view);
     let candescence = key.besieged.map(|besieged| besieged.astral_candescence);
     commands.entity(root).with_children(|root| {
-        root.spawn((
-            MapNode,
-            ImageNode {
-                image,
-                image_mode: NodeImageMode::Stretch,
-                color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
-                ..default()
-            },
-            node,
-        ))
-        .with_children(|map| {
-            markers.spawn(
-                map,
-                key.map,
-                key.selected,
-                candescence,
-                key.unavailable,
-                key.campaign.as_ref(),
-            );
-            spawn_cursor(map, view.cursor.position, key.selected.is_some());
-        });
+        root.spawn((MapNode, region_sheet(image), node))
+            .with_children(|map| {
+                markers.spawn(
+                    map,
+                    key.map,
+                    key.selected,
+                    candescence,
+                    key.unavailable,
+                    key.campaign.as_ref(),
+                );
+                spawn_cursor(map, view.cursor.position, key.selected.is_some());
+            });
     });
 }
 
 fn line(panel: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color, indent: bool) {
-    let margin = if indent {
-        UiRect::left(style::space::GUTTER.val())
+    line_in(panel, text, color, indent, PANEL_TEXT_ROOM);
+}
+
+/// [`line`] for a line that has `room` of the panel's width.
+fn line_in(
+    panel: &mut ChildSpawnerCommands,
+    text: impl Into<String>,
+    color: Color,
+    indent: bool,
+    room: Length,
+) {
+    let (margin, room) = if indent {
+        (
+            UiRect::left(style::space::GUTTER.val()),
+            Length::points(room.pt() - style::space::GUTTER.pt()),
+        )
     } else {
-        UiRect::ZERO
+        (UiRect::ZERO, room)
     };
-    panel.spawn(panel_text(
+    panel.spawn(sized_panel_text(
         text,
         color,
+        PANEL_TEXT_SIZE,
+        room,
         Node {
             margin,
             ..default()
@@ -663,6 +671,10 @@ fn pair_row(
     value: impl Into<String>,
     indent: bool,
 ) {
+    let value = value.into();
+    let label_room = Length::points(
+        PANEL_TEXT_ROOM.pt() - style::space::GUTTER.pt() - panel_text_width(&value).pt(),
+    );
     panel
         .spawn(Node {
             justify_content: JustifyContent::SpaceBetween,
@@ -670,7 +682,7 @@ fn pair_row(
             ..default()
         })
         .with_children(|row| {
-            line(row, label, style::theme::TEXT, indent);
+            line_in(row, label, style::theme::TEXT, indent, label_room);
             line(row, value, style::theme::TEXT, false);
         });
 }
@@ -915,9 +927,12 @@ fn nation_rows(panel: &mut ChildSpawnerCommands, index: usize, nation: CampaignN
                 ..default()
             })
             .with_children(|lines| {
-                line(lines, side, title, false);
+                let room = Length::points(
+                    PANEL_TEXT_ROOM.pt() - OWNER_EMBLEM.pt() - style::space::GUTTER.pt(),
+                );
+                line_in(lines, side, title, false, room);
                 let name = NATION_NAMES.get(index).copied().unwrap_or_default();
-                line(lines, name, title, false);
+                line_in(lines, name, title, false, room);
             });
         });
     line(panel, "Reconnaissance:", title, false);
@@ -974,9 +989,13 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
         .with_children(|panel| {
             // One size below the panel text keeps "Imperial Standing" on one
             // line inside the party-width column, as on the reference.
-            panel
-                .spawn(panel_text(label, style::theme::TITLE, Node::default()))
-                .insert(style::text_font(POINTS_LABEL_SIZE));
+            panel.spawn(sized_panel_text(
+                label,
+                style::theme::TITLE,
+                POINTS_LABEL_SIZE,
+                PANEL_TEXT_ROOM,
+                Node::default(),
+            ));
             if let Some(value) = value {
                 panel.spawn(panel_text(
                     value,
@@ -1272,6 +1291,35 @@ mod tests {
                 "{text}: {shown:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_coalition_name_tightens_to_keep_its_rank_inside_the_panel() {
+        use crate::hud::typography::MenuLabelFace;
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::LetterSpacing;
+        use kuluu_render_ui::ui_font::menu_text_width_px;
+        let mut ecs = World::new();
+        ecs.run_system_once(|mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|panel| pair_row(panel, "Peacekeepers'", ": 1", true));
+        })
+        .unwrap();
+        let width: f32 = ecs
+            .query_filtered::<(&Text, &LetterSpacing), With<MenuLabelFace>>()
+            .iter(&ecs)
+            .map(|(text, spacing)| {
+                let LetterSpacing::Px(tracking) = *spacing else {
+                    panic!("{}: spacing in pixels", text.0);
+                };
+                menu_text_width_px(&text.0, PANEL_TEXT_SIZE.pt())
+                    + tracking * text.0.chars().count() as f32
+            })
+            .sum();
+        // The indent and the gap take the rest of the panel.
+        let gaps = 2.0 * style::space::GUTTER.pt();
+        assert!(width + gaps <= PANEL_TEXT_ROOM.pt() + 1e-3, "{width}");
     }
 
     #[test]
