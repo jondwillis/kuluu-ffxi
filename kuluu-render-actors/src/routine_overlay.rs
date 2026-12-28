@@ -14,6 +14,9 @@
 //! shades the body again to add the overlay in gamma space. A detach despawns the draws, and
 //! they despawn with their part.
 //! The state ends when the wire entity despawns, as on a zone change.
+//!
+//! The `0x88` lock of another routine ([`RoutineColourLock`]) blocks the colour stages `0x46`
+//! and `0x47`, but not the texture and offset stages (docs/charts/effects-routine-colour-stage.md).
 
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::ecs::system::SystemParam;
@@ -27,6 +30,7 @@ use kuluu_render_gfx::skinned_ffxi_material::{
 };
 
 use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
+use crate::routine_colour::RoutineColourLock;
 use crate::routine_timeline::{stage_dat_assets, ActiveSchedulers, SchedulerStageEvent};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 
@@ -158,6 +162,11 @@ impl RoutineBodyOverlay {
             frames,
             elapsed_frames: 0.0,
         });
+    }
+
+    /// Ends a running colour move. The colour stays where the move had taken it.
+    pub fn stop_colour(&mut self) {
+        self.colour_ramp = None;
     }
 
     /// Starts an offset move on `axis` from the current offset. A stage with 0 frames sets the
@@ -292,12 +301,14 @@ fn overlay_owner(ev: &SchedulerStageEvent) -> Option<Entity> {
     }
 }
 
-/// Applies each overlay stage to the routine's actor or target, as the stage kind selects.
+/// Applies each overlay stage to the routine's actor or target, as the stage kind selects. A
+/// colour stage that another routine's lock blocks only ends the running colour move.
 pub fn dispatch_routine_overlay_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut commands: Commands,
     mut overlays: Query<&mut RoutineBodyOverlay>,
     roots: Query<(), With<FfxiRenderRoot>>,
+    locks: Query<&RoutineColourLock>,
     mut sources: OverlayTextureSources,
 ) {
     let mut started: Vec<(Entity, RoutineBodyOverlay)> = Vec::new();
@@ -315,7 +326,11 @@ pub fn dispatch_routine_overlay_stages(
             }
         };
         let overlay = &mut started[index].1;
+        let locked = locks
+            .get(owner)
+            .is_ok_and(|lock| lock.routine_instance != ev.identity.routine_instance);
         match (stage.kind, stage.overlay) {
+            (_, Some(OverlayStage::Colour(_))) if locked => overlay.stop_colour(),
             (_, Some(OverlayStage::Colour(to))) => {
                 overlay.start_colour(to, stage.duration_u16());
             }
@@ -733,6 +748,60 @@ mod tests {
             overlay.advance(50.0);
             assert_eq!(overlay.offset(), [0.0, 0.5]);
         }
+    }
+
+    /// The rig's stages run as routine instance 1.
+    #[test]
+    fn a_foreign_lock_ends_the_colour_move_and_blocks_the_new_one() {
+        let (mut app, caster, _) = dispatch_rig();
+        send_stages(
+            &mut app,
+            caster,
+            None,
+            &[stage_bytes(0x46, 20, [200, 0, 0, 0])],
+        );
+        app.world_mut()
+            .get_mut::<RoutineBodyOverlay>(caster)
+            .unwrap()
+            .advance(10.0);
+        app.world_mut()
+            .entity_mut(caster)
+            .insert(RoutineColourLock {
+                routine_instance: 2,
+                remaining_frames: 60.0,
+            });
+        send_stages(
+            &mut app,
+            caster,
+            None,
+            &[
+                stage_bytes(0x46, 0, [50, 50, 50, 50]),
+                stage_bytes(0x43, 0, 0.5f32.to_le_bytes()),
+            ],
+        );
+        let overlay = app.world().get::<RoutineBodyOverlay>(caster).unwrap();
+        assert_eq!(overlay.colour(), [0, 0, 100, 0], "held half way");
+        assert_eq!(overlay.colour_ramp, None);
+        assert_eq!(overlay.offset(), [0.0, 0.5], "offsets are not locked");
+    }
+
+    #[test]
+    fn a_lock_does_not_block_its_own_routines_overlay_colour() {
+        let (mut app, caster, _) = dispatch_rig();
+        app.world_mut()
+            .entity_mut(caster)
+            .insert(RoutineColourLock {
+                routine_instance: 1,
+                remaining_frames: 60.0,
+            });
+        send_stages(
+            &mut app,
+            caster,
+            None,
+            &[stage_bytes(0x46, 0, [100, 128, 128, 16])],
+        );
+        let overlay = app.world().get::<RoutineBodyOverlay>(caster).unwrap();
+        assert_eq!(overlay.colour(), [128, 128, 100, 16]);
     }
 
     #[test]
