@@ -38,7 +38,7 @@ fn ends_wait(status: u8) -> bool {
 struct Held {
     target_id: u32,
     release_at: Instant,
-    /// Only a target present on arrival ends the wait when it leaves.
+    /// Only the long wait ends when its target leaves. The one second wait just counts down.
     watch_target: bool,
     events: Vec<AgentEvent>,
 }
@@ -68,7 +68,7 @@ impl LevelUpHold {
         self.held.push(Held {
             target_id,
             release_at: now + wait,
-            watch_target: target_present,
+            watch_target: wait == PRESENT_HOLD,
             events,
         });
     }
@@ -89,10 +89,12 @@ impl LevelUpHold {
             .filter(|held| held.target_id == entity_id)
         {
             held.release_at = held.release_at.min(now + ABSENT_HOLD);
+            held.watch_target = false;
         }
     }
 
-    /// Sends every held presentation whose wait is over or whose target has left.
+    /// Sends every held presentation whose wait is over, or whose target has left during the
+    /// long wait.
     ///
     /// `is_present` reports whether an entity id is still present in the zone.
     pub(crate) fn release(
@@ -178,6 +180,19 @@ mod tests {
         hold.release(start + Duration::from_millis(100), |_| true, &tx);
         assert!(drain(&mut rx).is_empty());
         hold.release(start + Duration::from_millis(200), |_| false, &tx);
+        assert_eq!(drain(&mut rx).len(), 1);
+    }
+
+    #[test]
+    fn a_target_that_leaves_during_the_short_wait_does_not_release_early() {
+        let (tx, mut rx) = EventSender::channel(8);
+        let start = Instant::now();
+        let mut hold = LevelUpHold::default();
+        hold.hold(start, DEFEATED_MOB, true, level_up(LEVELLER));
+        hold.note_status(start, DEFEATED_MOB, KO);
+        hold.release(start + Duration::from_millis(500), |_| false, &tx);
+        assert!(drain(&mut rx).is_empty());
+        hold.release(start + ABSENT_HOLD, |_| false, &tx);
         assert_eq!(drain(&mut rx).len(), 1);
     }
 

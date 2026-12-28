@@ -1234,7 +1234,8 @@
    },
    "scorecard_rows": [
     "combat: Order of the own and another player's 'attains level' lines from one experience award, both party orders"
-   ]
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "combat",

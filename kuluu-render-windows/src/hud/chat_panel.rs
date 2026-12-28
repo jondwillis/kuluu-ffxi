@@ -56,6 +56,16 @@ pub const ROW_HIDE_SECS: f32 = row_hide_secs(DEFAULT_RESIZE_LEVEL);
 /// 2 px on each of 8 frames at 30 FPS
 /// (docs/chat-row-slide-timing-paired-implement-d433-w3-20261225.json).
 pub const ROW_STEP_SECS: f32 = 8.0 / 30.0;
+/// The wait between two lines that arrive together: each added line costs the log this
+/// long (docs/charts/combat-level-up-line-spacing.md#the-scroll-step).
+pub const LINE_SCROLL_SECS: f32 = 20.0 / 60.0;
+/// Past this many waiting lines the log enters them [`QUEUE_HURRY_RATE`] times faster.
+const QUEUE_HURRY_LINES: usize = 4;
+const QUEUE_HURRY_RATE: f32 = 20.0;
+/// Past this many waiting lines they all enter at once.
+const QUEUE_FLUSH_LINES: usize = 64;
+/// Float slack on the entry test, so a line due exactly now enters now.
+const QUEUE_SLACK_SECS: f32 = 1e-4;
 /// Padding plus border, top and bottom.
 const PANEL_CHROME_PX: f32 = 6.0;
 /// Row height before the first layout pass.
@@ -235,6 +245,12 @@ pub struct ChatPanelDecay {
     pub window: LogWindowSettings,
     /// The view this panel last drew under; a change redraws it.
     pub seen_view: Option<PanelView>,
+    /// Counted lines that have not entered the log yet, newest last.
+    pub waiting: usize,
+    /// Scroll time still owed to the lines added so far.
+    pub scroll_secs: f32,
+    /// A waiting line is on a Hold channel.
+    pub waiting_held: bool,
 }
 
 impl ChatPanelDecay {
@@ -242,6 +258,48 @@ impl ChatPanelDecay {
     fn count_seen(&mut self, state: &SceneState) {
         self.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
         self.seen_toasts = state.local_toasts_pushed;
+    }
+
+    /// Queues `arrived` new lines and advances the queue by `dt`. Returns how many lines
+    /// enter the log now: lines added together enter one at a time,
+    /// [`LINE_SCROLL_SECS`] apart. `at_once` takes them all, as does a panel that has not
+    /// drawn yet, whose lines are its history.
+    pub fn queue_lines(&mut self, arrived: usize, dt: f32, at_once: bool) -> usize {
+        self.waiting += arrived;
+        self.scroll_secs += arrived as f32 * LINE_SCROLL_SECS;
+        if at_once || self.seen_view.is_none() || self.waiting > QUEUE_FLUSH_LINES {
+            self.scroll_secs = 0.0;
+            return std::mem::take(&mut self.waiting);
+        }
+        let rate = if self.waiting > QUEUE_HURRY_LINES {
+            QUEUE_HURRY_RATE
+        } else {
+            1.0
+        };
+        self.scroll_secs = (self.scroll_secs - dt * rate).max(0.0);
+        let before = self.waiting;
+        while self.waiting > 0
+            && self.scroll_secs <= self.waiting as f32 * LINE_SCROLL_SECS + QUEUE_SLACK_SECS
+        {
+            self.waiting -= 1;
+        }
+        before - self.waiting
+    }
+
+    /// Queues one frame's arrivals, a line count and whether one is on a Hold channel, and
+    /// returns how many lines enter the log now.
+    fn take_arrivals(&mut self, arrived: Option<(usize, bool)>, dt: f32, at_once: bool) -> usize {
+        let (lines, held) = arrived.unwrap_or_default();
+        self.waiting_held |= held;
+        self.queue_lines(lines, dt, at_once)
+    }
+
+    /// Shows the rows of the lines that just entered.
+    fn enter_lines(&mut self, entered: usize, cap: usize, now: f32) {
+        if entered > 0 {
+            self.lines_arrived(entered, self.waiting_held, cap, now);
+            self.waiting_held &= self.waiting > 0;
+        }
     }
 
     /// New lines show one more row each, up to `cap`, and wait at least one
@@ -1299,9 +1357,8 @@ pub fn update_chat_panel(
                 && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
         };
         let arrived = refill.then(|| new_panel_lines(&state, &decay, holds, accepts));
-        if let Some((arrived, _)) = arrived {
-            shift_measured_rows(&mut row_px, arrived);
-        }
+        let entered = decay.take_arrivals(arrived, dt, chat_expanded || scroll_offset != 0);
+        shift_measured_rows(&mut row_px, entered);
         let view = log.panel_view(panel.kind, hud.chat_layout);
         let compact_height_limit =
             height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
@@ -1331,10 +1388,10 @@ pub fn update_chat_panel(
             cap = 1;
         }
         decay.view(view, cap, now);
-        if let Some((arrived, arrived_held)) = arrived {
+        if arrived.is_some() {
             decay.count_seen(&state);
-            decay.lines_arrived(arrived, arrived_held, cap, now);
         }
+        decay.enter_lines(entered, cap, now);
         let shows_say = log.panel_accepts(panel.kind, ChatChannel::Say, hud.chat_layout);
         if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| shows_say) {
             decay.zone_entered(entry, cap, now);
@@ -1348,7 +1405,8 @@ pub fn update_chat_panel(
             // one row dropped 5 s after the close and the other 5 s later.
             decay.keep(now);
         }
-        decay.protected_rows = waited_rows(&mut all, &state, held, accepts);
+        decay.protected_rows =
+            waited_rows(&mut all, &state, held, accepts).saturating_sub(decay.waiting);
         let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
         decay.tick(cap, now, dt, lines_of);
         let uncovered: usize = (0..rows_that_fit(&row_px, compact_limit - speaker_rows_px).max(1))
@@ -1381,16 +1439,17 @@ pub fn update_chat_panel(
         } else {
             drawn_slots
         };
-        if !refill && decay.filled_rows == filled_rows {
+        if !refill && entered == 0 && decay.filled_rows == filled_rows {
             continue;
         }
         decay.filled_rows = filled_rows;
-        let filtered: Vec<&ChatLine> = all
+        let mut filtered: Vec<&ChatLine> = all
             .get_or_insert_with(|| rendered_chat(&state))
             .iter()
             .copied()
             .filter(|l| accepts(l))
             .collect();
+        filtered.truncate(filtered.len().saturating_sub(decay.waiting));
         let marked: Option<&ChatLine> = held.and_then(|held| {
             filtered
                 .iter()
@@ -3811,7 +3870,7 @@ mod tests {
                 });
             }
         }
-        for _ in 0..10 {
+        for _ in 0..40 {
             app.update();
         }
         let world = app.world_mut();
@@ -3954,7 +4013,8 @@ mod tests {
             })
             .collect();
         }
-        for _ in 0..60 {
+        // Long enough for the lines to enter one at a time.
+        for _ in 0..240 {
             app.update();
         }
         app
@@ -5460,6 +5520,57 @@ mod tests {
         assert!(decay.drawn_lines > 3.0 && decay.drawn_lines < 4.0);
         decay.tick(8, 0.1, ROW_STEP_SECS, |_| 1);
         assert_eq!(decay.drawn_lines, 4.0);
+    }
+
+    /// A panel that has drawn once, so later lines queue.
+    fn drawn_panel() -> ChatPanelDecay {
+        let settings = LogWindowSettings::default();
+        let mut decay = ChatPanelDecay::default();
+        decay.view(
+            ChatLogSettings::default().panel_view(ChatKind::Social, ChatLayout::default()),
+            8,
+            0.0,
+        );
+        assert_eq!(decay.window, settings);
+        decay
+    }
+
+    #[test]
+    fn lines_added_together_enter_one_at_a_time() {
+        let dt = 1.0 / 60.0;
+        let mut decay = drawn_panel();
+        assert_eq!(
+            decay.queue_lines(2, dt, false),
+            1,
+            "the first enters at once"
+        );
+        let mut frames = 1;
+        while decay.queue_lines(0, dt, false) == 0 {
+            frames += 1;
+        }
+        assert!((19..=21).contains(&frames), "20/60 s later: {frames}");
+        assert_eq!(decay.waiting, 0);
+    }
+
+    #[test]
+    fn a_single_line_enters_on_its_own_frame() {
+        let mut decay = drawn_panel();
+        assert_eq!(decay.queue_lines(1, 0.0, false), 1);
+        assert_eq!(decay.queue_lines(1, 0.5, false), 1);
+    }
+
+    #[test]
+    fn a_long_queue_hurries_and_a_very_long_one_enters_at_once() {
+        let dt = 1.0 / 60.0;
+        let mut decay = drawn_panel();
+        let mut entered = decay.queue_lines(10, dt, false);
+        for _ in 0..5 {
+            entered += decay.queue_lines(0, dt, false);
+        }
+        assert_eq!(entered, 6, "one line a frame while more than four wait");
+        assert_eq!(drawn_panel().queue_lines(65, dt, false), 65);
+        assert_eq!(drawn_panel().queue_lines(3, dt, true), 3);
+        assert_eq!(ChatPanelDecay::default().queue_lines(3, dt, false), 3);
     }
 
     #[test]
