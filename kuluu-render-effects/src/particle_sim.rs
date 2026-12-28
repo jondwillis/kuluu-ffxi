@@ -998,9 +998,9 @@ struct LiveGenerator {
     origin_routine: Option<RoutineOrigin>,
     /// The routine call that started this generator, whose position proxies place it.
     scope: Option<RoutineScope>,
-    /// The target of the stage that started the generator, for an action on several targets.
-    /// `None` follows the owner's [`crate::scheduler_runtime::ActionTarget`].
-    area_target: Option<Entity>,
+    /// The target of the routine that started the generator. `None` follows the owner's
+    /// [`crate::scheduler_runtime::ActionTarget`].
+    stage_target: Option<Entity>,
     /// For a sec4 0x01 expiry child: the owner and routine of the generator that expired into
     /// it, with the child's own name as `gen_id`. Stop, dampen and owner stages reach the child
     /// by the resource they name, not by its parent (rule B of
@@ -1435,7 +1435,7 @@ impl LiveGenerator {
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
             scope: None,
-            area_target: None,
+            stage_target: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,
@@ -2471,6 +2471,7 @@ fn arm_rumble_effect(
     envelope: ffxi_dat::particle_gen::KeyFrameTrack,
     scale: ffxi_dat::particle_gen::RumbleScale,
     caster: Option<Entity>,
+    target: Option<Entity>,
     near: f32,
     far: f32,
     camera_factor: f32,
@@ -2495,7 +2496,8 @@ fn arm_rumble_effect(
             camera_factor,
             life_frames,
         )
-        .with_scale_rule(scale, caster),
+        .with_scale_rule(scale, caster)
+        .with_scale_target(target),
     ));
 }
 
@@ -2582,13 +2584,12 @@ pub fn spawn_particle_generators(
         {
             sim.event_stages.insert(message.id);
         }
-        let area_target = ev.target.filter(|_| {
-            q_scheds
-                .get(ev.actor)
-                .is_ok_and(|s| s.is_area_action(ev.identity.routine_instance))
-        });
+        // The routine's own target first: the actor's ActionTarget keeps its first writer, so a
+        // self-target skill that starts during an auto-attack would draw on the victim
+        // (docs/paired-effect-readings-implement-d433-w295-20261227.json, howl).
+        let stage_target = ev.target;
         let target = AttachTarget {
-            entity: area_target.or_else(|| q_action_target.get(ev.actor).ok()?.0),
+            entity: stage_target.or_else(|| q_action_target.get(ev.actor).ok()?.0),
             scope: Some(RoutineScope::of(ev)),
         };
         let Ok((actor_xf, entity_assets, zone_routine)) = q_actors.get(ev.actor) else {
@@ -2710,7 +2711,7 @@ pub fn spawn_particle_generators(
                                     routine: ev.scheduler,
                                 },
                                 scope: RoutineScope::of(ev),
-                                area_target,
+                                stage_target,
                                 duration: ev.stage.stage.duration_u16(),
                                 message: message.id,
                             },
@@ -2754,7 +2755,7 @@ pub fn spawn_particle_generators(
                                 routine: ev.scheduler,
                             },
                             scope: RoutineScope::of(ev),
-                            area_target,
+                            stage_target,
                             duration: ev.stage.stage.duration_u16(),
                             message: message.id,
                         },
@@ -2851,6 +2852,7 @@ pub fn spawn_particle_generators(
                 def.rumble_scale
                     .unwrap_or(ffxi_dat::particle_gen::RumbleScale::FULL),
                 Some(ev.actor),
+                stage_target,
                 near,
                 far,
                 camera_factor,
@@ -2981,7 +2983,7 @@ pub fn spawn_particle_generators(
                 routine: ev.scheduler,
             }),
             scope: Some(RoutineScope::of(ev)),
-            area_target,
+            stage_target,
             def_directory: def_dir,
             child_factories,
             setup_position: Vec3::from_array(def.base_position),
@@ -4108,7 +4110,7 @@ pub fn track_attached_origins(
         }
         let target = AttachTarget {
             entity: g
-                .area_target
+                .stage_target
                 .or_else(|| q_action_target.get(origin_routine.owner).ok()?.0),
             scope: g.scope,
         };
@@ -4574,6 +4576,7 @@ fn instantiate_child_generators(
         // A child's field answers to the generator holding its factory, so a dampen on that generator
         // takes the haze with the rest of the effect instead of only its particles.
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
+        let stage_target = sim.generators[r.factory_owner].stage_target;
         let lineage = lineage_origin(&sim.generators, r.factory_owner);
         match &f.payload {
             ChildPayload::Sound {
@@ -4668,6 +4671,7 @@ fn instantiate_child_generators(
                     envelope.clone(),
                     *scale,
                     factory_origin.map(|o| o.owner),
+                    stage_target,
                     *near,
                     *far,
                     *camera_factor,
@@ -4727,6 +4731,7 @@ fn instantiate_child_generators(
                 };
                 let mut child = LiveGenerator {
                     expiry_origin,
+                    stage_target,
                     setup_position,
                     emission,
                     emit_window_frames: r.window,
@@ -7900,6 +7905,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     #[cfg(not(target_arch = "wasm32"))]
+    mod routine_target;
+    #[cfg(not(target_arch = "wasm32"))]
     mod sandoria_lamp_tracks;
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
@@ -8262,7 +8269,7 @@ mod tests {
             vel_basis: Vec3::ONE,
             origin_routine: None,
             scope: None,
-            area_target: None,
+            stage_target: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,

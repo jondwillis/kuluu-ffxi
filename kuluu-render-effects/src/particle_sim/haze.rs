@@ -165,8 +165,8 @@ pub(super) struct HazeStage {
     pub origin: RoutineOrigin,
     /// See [`LiveGenerator::scope`].
     pub scope: RoutineScope,
-    /// See [`LiveGenerator::area_target`].
-    pub area_target: Option<Entity>,
+    /// See [`LiveGenerator::stage_target`].
+    pub stage_target: Option<Entity>,
     pub duration: u16,
     /// The starting message id.
     pub message: usize,
@@ -194,7 +194,7 @@ pub(super) fn start_camera_space_haze(
         emit_window_frames: routine_emit_window(&dist.generator_view, stage.duration),
         origin_routine: Some(stage.origin),
         scope: Some(stage.scope),
-        area_target: stage.area_target,
+        stage_target: stage.stage_target,
         def_directory: stage.directory,
         start_stage: Some(stage.message),
         ..camera_space_haze_generator(dist, tracks, mesh, entity)
@@ -235,7 +235,7 @@ pub(super) fn start_world_haze(
         emit_window_frames: routine_emit_window(&def, stage.duration),
         origin_routine: Some(stage.origin),
         scope: Some(stage.scope),
-        area_target: stage.area_target,
+        stage_target: stage.stage_target,
         def_directory: stage.directory,
         start_stage: Some(stage.message),
         setup_position: Vec3::from_array(def.base_position),
@@ -811,7 +811,7 @@ mod tests {
                     routine: *b"str0",
                 },
                 scope: RoutineScope::default(),
-                area_target: None,
+                stage_target: None,
                 duration: 0,
                 message: 1,
             },

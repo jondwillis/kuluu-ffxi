@@ -37,6 +37,9 @@ pub struct RumbleSource {
     /// The rule that sets `generator_scale` from the caster and its action target on the
     /// first update. The reference fixes the base value when the generator spawns.
     pub scale_rule: Option<(RumbleScale, Option<Entity>)>,
+    /// The target of the routine that started the effect. `None` reads the caster's
+    /// `ActionTarget`.
+    pub scale_target: Option<Entity>,
     /// Seconds of source life elapsed, counted in whole 60 Hz ticks per rendered frame.
     pub age_secs: f32,
     pub duration_secs: f32,
@@ -57,15 +60,22 @@ impl RumbleSource {
             camera_factor,
             generator_scale: 1.0,
             scale_rule: None,
+            scale_target: None,
             age_secs: 0.0,
             duration_secs: (life_frames / ROUTINE_FPS).max(1.0 / ROUTINE_FPS),
         }
     }
 
     /// Sets the base value from `rule` on the first update. `caster` is the actor that runs the
-    /// effect; its `ActionTarget` is the target.
+    /// effect; its `ActionTarget` is the target unless [`Self::with_scale_target`] names one.
     pub fn with_scale_rule(mut self, rule: RumbleScale, caster: Option<Entity>) -> Self {
         self.scale_rule = Some((rule, caster));
+        self
+    }
+
+    /// Names the target that the scale rule reads.
+    pub fn with_scale_target(mut self, target: Option<Entity>) -> Self {
+        self.scale_target = target;
         self
     }
 
