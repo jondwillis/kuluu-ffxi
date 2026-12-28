@@ -87,6 +87,22 @@ The eye seats on the sent height, not on the ground under the feet. A placement 
 Kuluu's look-at has no still frame, so Kuluu takes that frame's ticks off the count at once. The results are equal.
 The replay is `artifacts/implement-d433-w285/`.
 
+### A placement under a lock
+
+The reset does not touch the lock. The next frame runs the locked branch (`0x100201E6`-`0x10020765`) from the seat: eye 4.0 behind and 2.0 up, look-at 0.5 up.
+The locked branch has no height hold. The look-at rises, and the eye only moves out into the distance band along its present line. The eye therefore ends lower than after a lock from the settled free camera.
+
+West Ronfaure, player (-202, 195), rabbit (-202.5, 201.5), eye from the player. The sent height is not in the record (it says 50.3). The replay uses 50.366, which fits both clients:
+
+| | South | Up | Pitch |
+| --- | --- | --- | --- |
+| Reference, recorded | 3.186 | 1.77 | 11.1 down |
+| Replay from the seat | 3.178 | 1.773 | 11.1 down |
+| Kuluu, recorded | 3.052 | 2.32 | 16.1 down |
+| Replay with the look-at already risen | 3.051 | 2.30 | 15.9 down |
+
+Kuluu started the look-at on the player's full height when a lock was held, and the eye rode that rise: 0.64 too high on the first frame.
+
 ### Where read
 
 - 0x05B handler: `f_1009ee40`, `f_1009ee60` (mode table at 0x1009F29C); position apply `f_1009ecc0`, `f_10092c20`.

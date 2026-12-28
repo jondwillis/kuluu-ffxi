@@ -1288,7 +1288,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let ticks = dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let mut seat_hold = 0.0;
     let (lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
-        _ if lock_on.held_target().is_some() => (player_anchor, player_anchor),
+        // The placement comes before the lock: the reference moves its one camera to the seat, and a
+        // lock then carries on from there.
         _ if in_zone => {
             let frame = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
             follow_focus(
@@ -1298,6 +1299,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 dt.max(frame),
             )
         }
+        _ if lock_on.held_target().is_some() => (player_anchor, player_anchor),
         _ if chase.snap_to_anchor => {
             seat_hold = (SEAT_HOLD_TICKS - ticks).max(0.0);
             follow_focus(
@@ -1335,7 +1337,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let lock_target = lock_on
         .held_target()
         .and_then(|id| target_q.iter().find(|(we, ..)| we.id == id))
-        .filter(|_| !chase.snap_to_anchor);
+        .filter(|_| in_zone || !chase.snap_to_anchor);
     let locked_view = match lock_target {
         Some((target_we, target_t, target_baked, target_children)) => {
             let target_feet = target_t.translation;
@@ -1355,7 +1357,12 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             };
             // A lock begins from the camera as it stands: the eye where it rendered, the look point where
             // it looked. A new target carries on from wherever the last one left the camera.
+            // A placement in the zone moves the locked camera to its seat, with no turn or tilt owed.
             let held = match leash_state.locked {
+                _ if in_zone => LockedCamera {
+                    eye: placed_look + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
+                    look: placed_look,
+                },
                 Some(lock) => lock.view,
                 None => LockedCamera {
                     eye: cam_t.translation,
@@ -1382,7 +1389,11 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             } else {
                 (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC
             };
-            let turned = held.orbit(orbit).lift(rise);
+            let turned = if in_zone {
+                held
+            } else {
+                held.orbit(orbit).lift(rise)
+            };
             let mut carry = leash_state.locked.map_or(0.0, |lock| lock.carry);
             let (mut view, mut drawn) = turned.advance(&world, dt, &mut carry);
             // Retail's wall test runs from just above the player's feet to the eye and keeps the eye
@@ -1624,7 +1635,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 0.0
             };
             let risen = seated + Vec3::Y * rise;
-            match terrain {
+            match terrain.filter(|_| !locked) {
                 Some(terrain) => {
                     meet_terrain(seated, risen, pivot, left, false, &mut trail, &terrain)
                 }

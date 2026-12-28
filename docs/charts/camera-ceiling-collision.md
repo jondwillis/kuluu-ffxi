@@ -136,7 +136,7 @@ The reference record is `docs/open-world-leftovers-paired-observations-survey-b6
 
 ### Other open camera differences
 
-- Engaged lock after a server position change (West Ronfaure): not explained. The locked branch (`0x100201e6`-`0x10020765`) has its own test, from 1.0 over the feet with a 0.2 standoff. The difference appears without a zone change.
+- Engaged lock after a server position change (West Ronfaure): explained, not a collision rule. See `docs/charts/camera-mounted-settle.md`, "A placement under a lock".
 - Selbina wall stop (22.9, 82.5): not explained. The run stays in one zone, and the rest distance follows the eye direction.
 - North Gustaberg, sent y 9: the same rule, but not the same cause. Kuluu does start from the sent point there, and its frame lengths bring the eye out in front.
 - North Gustaberg, sent y 11.5: open. Kuluu gives (-4.0, 2.64) from the sent point and from the floor, so the readings cannot tell them apart.

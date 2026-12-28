@@ -572,3 +572,51 @@ fn a_placement_from_a_near_spot_keeps_the_eye_off_the_rise_as_the_reference_does
         );
     }
 }
+
+/// West Ronfaure (-202, 195) facing north with the locked rabbit 6.5 ahead, placed again on the same
+/// spot (docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json). The recorded
+/// reference eye rests 3.186 south and 1.77 up at pitch 11.1. A camera that first rode the look
+/// point's rise rested 2.32 up at 16.1.
+#[test]
+fn a_placement_under_a_lock_seats_the_locked_camera_low() {
+    const SEED: f32 = -0.07;
+    const LOOK: f32 = 0.507;
+    const RECORDED: Vec3 = Vec3::new(-0.022, 1.77, 3.186);
+    let target = Vec3::new(-0.5, 0.0, -6.5);
+    for ticks in [2, 4] {
+        let (mut app, player, camera) = lock_app(false, Vec3::ZERO, target);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            TEST_FRAME * ticks,
+        ));
+        let span = LOOK / kuluu_render::nameplate_locator::ANCHOR_SPAN_SCALE;
+        let body = BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: span,
+            skeleton_span: Some(span),
+            riding_span: None,
+        };
+        app.world_mut().entity_mut(player).insert(body);
+        let mut others = app
+            .world_mut()
+            .query_filtered::<Entity, With<kuluu_render::components::WorldEntity>>();
+        let rabbit = others.iter(app.world()).next().unwrap();
+        app.world_mut().entity_mut(rabbit).insert(body);
+        app.world_mut()
+            .resource_mut::<kuluu_render::lock_on::LockOn>()
+            .target_id = Some(7);
+        eye_after(&mut app, camera, 60);
+        {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.seat_behind(0.0);
+            chase.snap_in_zone = true;
+            chase.seat_rise = SEED;
+        }
+        let eye = eye_after(&mut app, camera, 90);
+        assert!(
+            eye.distance(RECORDED) < 0.05,
+            "{eye} against {RECORDED} at {ticks} ticks"
+        );
+        let pitch = -camera_of(&app, camera).forward().y.asin().to_degrees();
+        assert!((pitch - 11.1).abs() < 0.5, "{pitch} at {ticks} ticks");
+    }
+}
