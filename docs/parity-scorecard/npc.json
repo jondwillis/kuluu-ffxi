@@ -5309,6 +5309,14 @@
    "bead": "kuluu-next-f6s0.27.105",
    "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535: Moogle pompom visibility with the head tilted back",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.41",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
   }
  ]
 }
