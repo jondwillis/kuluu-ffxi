@@ -190,7 +190,7 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.25",
    "basis": "Static rule; the example effect was never triggered in a paired trial.",
-   "reachability": "Find what plays ROM/104/4.DAT ef_1/1081; element census of both clients at the death frame.",
+   "reachability": "ROM/104/4.DAT is file 35689 = the Elvaan female weapon-skill base 35531 (FFXiMain.dll table, race 4) + animation 158, which LSB gives to Blade: Ten. An Elvaan female with a katana uses Blade: Ten on a held hare; element census of both clients at the death frame of g006, then a frame.",
    "confidence": "likely"
   },
   {
