@@ -32,6 +32,7 @@ use crate::event_bus::EventSender;
 use tokio::sync::{broadcast, mpsc};
 
 use crate::fishing::{FishingMachine, FishingOut};
+use crate::session::rest_send_gate;
 use crate::state::{
     ground_correction_matches, model_radius, ActionKind, AgentCommand, AgentEvent, ChatChannel,
     ChatLine, EntityKind, ReactorGoalSnapshot, SessionState, Vec3, CONTACT_GAP,
@@ -304,6 +305,9 @@ pub struct Reactor {
     /// Whether the client last reported an applied engaged status. A host that
     /// reports nothing never holds an engage.
     applied_engaged: bool,
+    /// The applied status byte the client last reported. `None` leaves `/heal` and `/sit` to the
+    /// session's test of the server's byte.
+    applied_status: Option<u8>,
     /// Time since the player's killing blow, while the applied status is still engaged.
     battle_end_hold: Option<Duration>,
 
@@ -347,6 +351,7 @@ impl Reactor {
             follow_leader_seen: false,
             engage_wait: Duration::ZERO,
             applied_engaged: false,
+            applied_status: None,
             battle_end_hold: None,
             chair_off: None,
             fishing: FishingMachine::new(automates_player_input),
@@ -800,11 +805,29 @@ impl Reactor {
                     },
                 }],
             },
-            AgentCommand::BattleStatusApplied { engaged } => {
-                self.applied_engaged = engaged;
-                if !engaged {
+            AgentCommand::BattleStatusApplied { status } => {
+                self.applied_status = Some(status);
+                self.applied_engaged = status == ffxi_proto::decode::animation::ATTACK;
+                if !self.applied_engaged {
                     self.battle_end_hold = None;
                 }
+                CommandRouting::default()
+            }
+            // The reference's handlers test the applied byte, which trails the server's
+            // while an action holds the player. A refused request is dropped, not queued
+            // (docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json).
+            AgentCommand::Heal { .. }
+                if self
+                    .applied_status
+                    .is_some_and(|status| !rest_send_gate::camp_admitted_at(status)) =>
+            {
+                CommandRouting::default()
+            }
+            AgentCommand::Sit { .. }
+                if self
+                    .applied_status
+                    .is_some_and(|status| !rest_send_gate::sit_admitted_at(status)) =>
+            {
                 CommandRouting::default()
             }
             AgentCommand::Engage { target_id } => {

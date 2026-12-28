@@ -2658,7 +2658,9 @@ fn engaged_reactor_reporting(applied_reported: bool) -> Reactor {
         target_id: HOLD_MOB,
     });
     if applied_reported {
-        r.handle_command(AgentCommand::BattleStatusApplied { engaged: true });
+        r.handle_command(AgentCommand::BattleStatusApplied {
+            status: ffxi_proto::decode::animation::ATTACK,
+        });
     }
     r
 }
@@ -2686,7 +2688,9 @@ fn engage_waits_from_the_killing_blow_until_battle_end() {
     });
     r.observe_event(&self_swing(ffxi_proto::melee::INFO_DEFEATED));
     assert!(engage_held(&mut r));
-    r.handle_command(AgentCommand::BattleStatusApplied { engaged: false });
+    r.handle_command(AgentCommand::BattleStatusApplied {
+        status: ffxi_proto::decode::animation::NONE,
+    });
     assert!(!engage_held(&mut r));
 }
 
@@ -2742,4 +2746,20 @@ fn entities_are_filtered_and_listed_nearest_first() {
     assert_eq!(ids(r#"{"cmd":"entities","max_distance":3}"#), [1, 40, 20]);
     assert_eq!(ids(r#"{"cmd":"entities","id":30}"#), [30]);
     assert_eq!(ids(r#"{"cmd":"entities","name":"absent"}"#), [0; 0]);
+}
+
+#[test]
+fn a_rest_request_is_dropped_while_the_applied_status_refuses_it() {
+    use ffxi_proto::decode::animation::{ATTACK, HEALING, NONE};
+    let heal = || AgentCommand::Heal {
+        mode: crate::state::HealMode::Toggle,
+    };
+    let sent = |r: &mut Reactor| r.handle_command(heal()).forward.is_some();
+    let mut r = Reactor::new(step_test_cfg());
+    r.observe_event(&connected(HOLD_SELF));
+    assert!(sent(&mut r), "no applied status is reported");
+    for (status, admitted) in [(ATTACK, false), (NONE, true), (HEALING, true)] {
+        r.handle_command(AgentCommand::BattleStatusApplied { status });
+        assert_eq!(sent(&mut r), admitted, "applied status {status}");
+    }
 }
