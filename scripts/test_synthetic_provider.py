@@ -4657,8 +4657,11 @@ class SynmobDynamicMob(unittest.TestCase):
             "local function mk() local m={} "
             "m.setAggressive=function(_,on) out[#out+1]='aggressive '..tostring(on) end "
             "m.setMobMod=function(_,mod,v) out[#out+1]='mobmod '..mod..' '..v end "
-            "for _,n in ipairs({'setSpawn','setDropID','spawn','clearPath','setPos'}) do m[n]=function() out[#out+1]=n end end "
-            "m.isSpawned=function() return false end "
+            "for _,n in ipairs({'setSpawn','setDropID','clearPath','setPos'}) do m[n]=function() out[#out+1]=n end end "
+            "local up=false m.spawn=function() up=true out[#out+1]='spawn' end "
+            "m.isSpawned=function() return up end "
+            "m.setTP=function(_,tp) out[#out+1]='tp '..tp end "
+            "m.useMobAbility=function(_,id,target) out[#out+1]='skill '..id..(target and ' on player' or '') end "
             "m.setModelId=function(_,id,slot) out[#out+1]='model '..id..(slot and ' slot '..slot or '') end "
             "m.addEnmity=function(_,p,a,b) out[#out+1]='enmity '..a..' '..b end "
             "m.getID=function() return 900002 end return m end "
@@ -4685,7 +4688,7 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertIn('despawn 900002', out)
         self.assertEqual(out[-1], 'Despawned 1 mobs.')
         self.assertTrue(any('returned nil' in line for line in self.run_synmob([''], insert_nil=True)))
-        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>|hold [model]|r<race>[,<gear word>...]]')
+        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off|<model>|hold [model]|skill <id>|r<race>[,<gear word>...]]')
 
     def test_race_argument_dresses_the_zone_mob_before_the_spawn(self):
         out = self.run_synmob(['r3,1036,2005,3066,4066,5066,610c', 'off'])
@@ -4715,6 +4718,15 @@ class SynmobDynamicMob(unittest.TestCase):
         out = self.run_synmob(['368'])
         self.assertIn('enmity 1 1', out)
         self.assertNotIn('aggressive false', out)
+
+    def test_skill_makes_a_held_mob_use_it_on_the_player_without_enmity(self):
+        out = self.run_synmob(['hold', 'skill 257'])
+        self.assertLess(out.index('tp 1000'), out.index('skill 257 on player'))
+        self.assertEqual(out[-1], 'Asked 1 mobs to use skill 257.')
+        self.assertNotIn('enmity 1 1', out)
+        self.assertEqual(self.run_synmob(['skill 257'])[-1], 'Asked 0 mobs to use skill 257.')
+        for bad in ('skill', 'skill x', 'skill 70000', 'hold skill'):
+            self.assertNotIn('Asked', '|'.join(self.run_synmob(['hold', bad])))
 
     def test_lua_syntax(self):
         luac = shutil.which('luac')
