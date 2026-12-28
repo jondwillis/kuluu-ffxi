@@ -784,12 +784,26 @@
   {
    "family": "audio",
    "scenario": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (zone 79 event 29)",
+   "state": "scored 2026-12-28 (survey-b64a-w134): 0x6A on Ceizak event 29; 0x69 split off.",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.4",
+   "basis": "0x6A paired on Ceizak event 29: ramp and restore times match, floor differs by 2.8 dB (kuluu-next-dwfc.3.19).",
+   "reachability": "Zone 79, !cs 29: poll Kuluu query event_state sound.groups at 10 Hz; log volumes on the reference with FFXI_SOUND_LOG (build/reference-sound-log).",
+   "confidence": "likely",
+   "scorecard_rows": [
+    "audio: Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (Ceizak event 29)"
+   ],
+   "evidence": "docs/event-volume-ramp-paired-survey-b64a-w134-20261228.json"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcode 0x69: immediate zone sound mute and restore (Northern San d'Oria event 535)",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.4",
-   "basis": "Kuluu emits the volume cues since c12e9ec2b; no paired audio comparison.",
-   "reachability": "Zone 79, !cs 29: poll Kuluu query event_state sound.groups at 10 Hz; log volumes on the reference with FFXI_SOUND_LOG (build/reference-sound-log).",
-   "confidence": "likely"
+   "confidence": "likely",
+   "basis": "Kuluu seen 2026-12-25 (artifacts/implement-084c-w575/); no paired audio comparison of opcode 0x69.",
+   "reachability": "Zone 231, !cs 535 on both (mask 5): poll Kuluu query event_state sound.groups; log reference volumes with build/reference-sound-log and FFXI_SOUND_LOG=1."
   }
  ]
 }
