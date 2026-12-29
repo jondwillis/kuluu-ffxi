@@ -348,10 +348,8 @@ fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)
     if d3m.vertices.is_empty() {
         return None;
     }
-    if d3m.material_count == 0 {
-        for v in &mut d3m.vertices {
-            v.color = untextured_d3m_vertex_color(v.color);
-        }
+    for v in &mut d3m.vertices {
+        v.color = d3m_vertex_color_as_mmb(v.color);
     }
     let half_xz = d3m
         .vertices
@@ -362,11 +360,11 @@ fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)
     Some((mesh, half_xz, (!name.is_empty()).then_some(name)))
 }
 
-/// The colour of an untextured D3m vertex in the units of an MMB copy, which the sky sheet
-/// shader reads. The reference doubles a D3m's vertex colours once and clamps them at 1
+/// The colour of a D3m vertex in the units of an MMB copy, which the sky sheet shader reads,
+/// with a texture or without. The reference doubles a D3m's vertex colours once and clamps them at 1
 /// (docs/charts/world-render-lf-glow-sheets.md). `color` is already doubled; an MMB copy carries
 /// that alpha twice as large ([`mmb::VERTEX_ALPHA_DIVISOR`]).
-fn untextured_d3m_vertex_color(color: [f32; 4]) -> [f32; 4] {
+fn d3m_vertex_color_as_mmb(color: [f32; 4]) -> [f32; 4] {
     let [r, g, b, a] = color.map(|c| c.min(1.0));
     [r, g, b, a * D3M_TO_MMB_ALPHA]
 }
@@ -1344,12 +1342,53 @@ mod tests {
     }
 
     #[test]
-    fn an_untextured_d3m_vertex_reads_as_its_mmb_copy_does() {
+    fn a_d3m_vertex_reads_as_its_mmb_copy_does() {
         assert_eq!(
-            untextured_d3m_vertex_color([1.5, 0.5, 0.25, 0.484375]),
+            d3m_vertex_color_as_mmb([1.5, 0.5, 0.25, 0.484375]),
             [1.0, 0.5, 0.25, 0.96875]
         );
-        assert_eq!(untextured_d3m_vertex_color([0.0, 0.0, 0.0, 1.5])[3], 2.0);
+        assert_eq!(d3m_vertex_color_as_mmb([0.0, 0.0, 0.0, 1.5])[3], 2.0);
+    }
+
+    // Reisenjima's `suny` sheets are textured D3m meshes with no MMB copy.
+    #[test]
+    fn a_textured_d3m_only_link_builds_its_colours_in_mmb_units() {
+        use bevy::mesh::VertexAttributeValues;
+        const DIRECTORY: u8 = ChunkKind::Rmp as u8;
+        const LINK: [u8; 4] = *b"suny";
+        fn chunk(name: [u8; 4], kind: u8, body: &[u8]) -> Vec<u8> {
+            let units = 1 + body.len().div_ceil(16) as u32;
+            let mut out = name.to_vec();
+            out.extend_from_slice(&((units << 7) | u32::from(kind)).to_le_bytes());
+            out.resize(16, 0);
+            out.extend_from_slice(body);
+            out.resize(units as usize * 16, 0);
+            out
+        }
+
+        let mut body = vec![0u8; ffxi_dat::d3m::D3M_VERTEX_OFFSET];
+        body[0..4].copy_from_slice(&ffxi_dat::d3m::D3M_MAGIC.to_le_bytes());
+        body[0x04] = 1;
+        body[0x06..0x08].copy_from_slice(&1u16.to_le_bytes());
+        for _ in 0..3 {
+            let mut vertex = [0u8; ffxi_dat::d3m::D3M_VERTEX_STRIDE];
+            vertex[24..28].copy_from_slice(&0x30C0_4020u32.to_le_bytes());
+            body.extend_from_slice(&vertex);
+        }
+        let mut dat = chunk(*b"weat", DIRECTORY, &[]);
+        dat.extend(chunk(*b"suny", DIRECTORY, &[]));
+        dat.extend(chunk(LINK, ChunkKind::D3m as u8, &body));
+        dat.extend(chunk(*b"end ", ChunkKind::Terminate as u8, &[]));
+        dat.extend(chunk(*b"end ", ChunkKind::Terminate as u8, &[]));
+
+        let tree = ffxi_dat::chunk::walk_tree(&dat);
+        let set = ffxi_dat::weather::find_weat_set(&tree, *b"suny").expect("weat/suny");
+        let (mesh, _, _) = link_mesh(&set, LINK).expect("the D3m link builds");
+        let Some(VertexAttributeValues::Float32x4(colors)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("vertex colours");
+        };
+        assert_eq!(colors[0], [1.0, 0.5, 0.25, 0.75]);
     }
 
     #[test]

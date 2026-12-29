@@ -6243,6 +6243,23 @@
     "provider": "lock-server"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Textured D3m-only weather sky sheet vertex alpha and colour clamp",
+   "feature_id": "world-render.textured-d3m-only-weather-sky-sheet-vert-e20330",
+   "state": "open: fix committed uncompiled on branch implement-2d89-w229, no paired check",
+   "priority": 3,
+   "basis": "Static D3m vertex doubling plus kuluu-next-fk50.162 paired layer contribution (reference about twice Kuluu at weather 1); Kuluu passed D3m colour unchanged into MMB units",
+   "existing_row": null,
+   "reachability": "Local server --why weather: zone 291 weather 1 at the open-sky pose; capture with and without the four suny layers in both clients",
+   "owner_bead": "kuluu-next-fk50.270",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "weather-sky",
+    "provider": "lock-server"
+   },
+   "scorecard_rows": []
   }
  ]
 }
