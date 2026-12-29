@@ -12,4 +12,6 @@ pub mod party_cursor;
 pub mod plugin;
 pub mod sub_target;
 
+#[cfg(test)]
+pub(crate) use plugin::add_target_assign;
 pub use plugin::{SubTargetStartSet, TargetSelectionPlugin, TargetSelectionSet};
