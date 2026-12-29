@@ -13,6 +13,7 @@ pub use kuluu_render_actors::actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::actor_pose;
 pub use kuluu_render_actors::combat_stance;
+pub use kuluu_render_actors::remote_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_core::audio_state;
 pub use kuluu_render_core::battle_tables;
@@ -500,6 +501,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let core = core.with_motion_producer(self.motion_producer);
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(core)
+            .add_group(remote_motion::RemoteMotionPlugins)
             .add(entity_typography::EntityTypographyPlugin::default())
             .add(ui_font::GameTextFoldPlugin)
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
@@ -585,7 +587,8 @@ fn omit_graphics_enhancements(
 
 /// Shared viewer services. Use `ViewerPlugins` for the default lighting composition.
 /// A host that adds this plugin alone also adds [`graphics::plugins::GraphicsPlugins`],
-/// or no graphics setting reaches the renderer.
+/// or no graphics setting reaches the renderer, and [`remote_motion::RemoteMotionPlugins`],
+/// or snapshot sync has no motion state to write.
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -702,46 +705,6 @@ fn tolerate_command_entity_despawn(
     }
 
     bevy::ecs::error::panic(error, ctx);
-}
-
-/// Registers remote rider transform writers and the mount pin that copies them.
-///
-/// Prediction moves each remote entity along its tween. On native targets,
-/// grounding then replaces Y with the collision height. LSB's POS Y is a Detour
-/// waypoint height (pathfind.cpp `CPathFind::StepTo`), not the render surface.
-/// Both run in [`combat_stance::RemoteTransformSet`], after snapshot sync and
-/// before motion tracking reads the result.
-///
-/// The mount pin runs after every rider transform writer: that set for remote
-/// riders and the yaw smoother for self. The native floor snap runs after the
-/// pin, so it sees rider and mount already agreeing.
-fn add_rider_transform_systems(app: &mut App) {
-    #[cfg(not(target_arch = "wasm32"))]
-    app.add_systems(
-        Update,
-        (
-            combat_stance::predict_entities_system,
-            combat_stance::ground_remote_movers_system,
-            combat_stance::ground_mount_actors_system,
-        )
-            .chain()
-            .in_set(combat_stance::RemoteTransformSet)
-            .after(sync_entities_system)
-            .before(combat_stance::track_entity_motion_system),
-    );
-    #[cfg(target_arch = "wasm32")]
-    app.add_systems(
-        Update,
-        combat_stance::predict_entities_system
-            .in_set(combat_stance::RemoteTransformSet)
-            .after(sync_entities_system),
-    );
-    app.add_systems(
-        Update,
-        scene::pin_mount_actors_system
-            .after(combat_stance::RemoteTransformSet)
-            .after(scene::self_visual_yaw_system),
-    );
 }
 
 impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mutable>> Plugin
@@ -944,7 +907,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 .after(zone_point_lights::build_active_scene_lights),
         );
 
-        app.init_resource::<combat_stance::EntityMotion>();
         app.configure_sets(
             Update,
             (
@@ -957,8 +919,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             ),
         );
 
-        app.init_resource::<combat_stance::EntityPrediction>();
-        app.insert_resource(combat_stance::MotionProbe::init());
         app.init_resource::<combat_stance::RestStance>();
         app.init_resource::<combat_stance::AnimationBlends>();
         app.init_resource::<combat_stance::WalkMode>();
@@ -966,7 +926,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<camera::CameraTransition>();
 
         app.add_plugins(scene::SelfFacingPlugin);
-        add_rider_transform_systems(app);
         // The other pose feeds and the advancement are `actor_pose::CombatPosePlugin`'s.
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
@@ -1045,7 +1004,11 @@ mod rider_transform_tests {
             .insert_resource(MzbCollisionGeometry::from_block(
                 crate::dat_mzb::ground_tests::slab_block(&[(COLLISION_HEIGHT, Vec3::Y)]),
             ));
-        add_rider_transform_systems(&mut app);
+        app.add_plugins(
+            remote_motion::RemoteMotionPlugins
+                .build()
+                .disable::<remote_motion::MotionPublicationPlugin>(),
+        );
 
         let rider = world_entity(&mut app, RIDER_ID);
         let mount = world_entity(&mut app, mount_actor_id(RIDER_ID));

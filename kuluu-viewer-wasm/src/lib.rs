@@ -56,6 +56,7 @@ pub fn run() {
     .add_plugins(kuluu_render::hud::command_menu::CommandMenuPlugins)
     .add_plugins((
         ViewerCorePlugin::<WasmSource>::default(),
+        kuluu_render::remote_motion::RemoteMotionPlugins,
         kuluu_render::entity_typography::EntityTypographyPlugin::default(),
         kuluu_render::WorldPresentationPlugins,
         kuluu_render::ViewerFeaturePlugins,
