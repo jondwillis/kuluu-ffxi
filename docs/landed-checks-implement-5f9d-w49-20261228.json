@@ -1,0 +1,87 @@
+{
+ "id": "landed-checks-implement-5f9d-w49-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w49",
+ "base": "456694b63",
+ "beads": [
+  "kuluu-next-f6s0.141",
+  "kuluu-next-f6s0.27"
+ ],
+ "changes": {
+  "kuluu-next-f6s0.141": "No Rust source change. Paired observation of Logging with a full inventory (East Ronfaure Logging Point 17191530) on reference pin 4cb22de1 baseline against Kuluu 456694b63. Observation record docs/gathering-full-inventory-observations-implement-5f9d-w49-20261228.json; added one matched scorecard row in family craft.",
+  "kuluu-next-f6s0.27": "No Rust source change. Server reachability register docs/instanced-regional-reachability-implement-5f9d-w49-20261228.json from read-only probes of the deployed xi-trial image and live GM/zone probes. No row and no gap filed: no paired client difference was observed."
+ },
+ "identity": {
+  "reference_commit": "4cb22de",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "run-reference.py --reference-profile baseline (15 FPS), control port 54300, launch manifest baseline-vdriwiph",
+  "kuluu_commit": "456694b63",
+  "kuluu_profile": "run-client.py --menu-profile baseline (minimal-ui 15 FPS), executable build/implement-5f9d-w49/kuluu-456694b63",
+  "server": "shared xi-trial, characters Surveyfour charid 15 (sv4ref1114) and Surveyfoun charid 16 (sv4nat1114), gmlevel 5; zone 101 East Ronfaure Logging Point 17191530",
+  "host": "laptop",
+  "date": "2026-12-29"
+ },
+ "commit": "456694b63",
+ "build": "/Users/jon/src/kuluu/build/implement-5f9d-w49/kuluu-456694b63",
+ "build_sha256": "4a6b24d2f4b259f72bfc5f1df2bfa9cf3cc0c7c2523e43c9a651c3dd4cf7d890",
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window finished in 1m34s; binary copied to build/implement-5f9d-w49/kuluu-456694b63 sha256 4a6b24d2f4b259f72bfc5f1df2bfa9cf3cc0c7c2523e43c9a651c3dd4cf7d890",
+  "test": "not run: no Rust source changed",
+  "clippy": "not run: no Rust source change",
+  "source_shape": "check-source-shape.py passed",
+  "ci_gate_for_diff": "docs-only diff: no gate stage is needed"
+ },
+ "rows": {
+  "craft: Logging with a full inventory: full-bag result line, no item obtained and point stays": {
+   "bead": "kuluu-next-f6s0.141",
+   "result": "fixed+verified",
+   "row": "added matched, identity implement-5f9d-w49-456694b63",
+   "fixture": "Both bags full (80 item slots in slots 1..80, 81 char_inventory rows with gil at slot 0): Surveyfour and Surveyfoun, Hatchet 1021 quantity 1 at slot 79; Surveyfour slot 80 ash log 698 from the setup trade, Surveyfoun slot 80 brass dagger 16449. Logging Point 17191530 at (310.26, 113.88), East Ronfaure 101.",
+   "reference": "reference_trade.py --index 618 --slot 78: result line 'You cannot carry any more items. Your inventory is full.' (chat_log seq 14 mode 151, seq 15/16 mode 190). char_inventory unchanged (Hatchet 1, no new item). Point not relocated.",
+   "kuluu": "agent npc_trade target 17191530 index 618 offer [[79,1]]: chat_line mode 190 and event 901 prompt 'You cannot carry any more items. Your inventory is full.'; event nums [698,0,1,0,0,0,0,1021] (itemID 698, broke 0, full 1, refs 1021). char_inventory unchanged (Hatchet 1, no new item). Point stayed at (310.26, 113.88).",
+   "decision": "Matched: same line, item not awarded in both, hatchet kept in both, point unchanged in both. Reference chat_log mode 151/190 duplication is the known harness view difference (docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json).",
+   "evidence": [
+    "docs/gathering-full-inventory-observations-implement-5f9d-w49-20261228.json",
+    "artifacts/implement-5f9d-w49/kuluu-full-trade-transcript.jsonl",
+    "artifacts/implement-5f9d-w49/ref-chat-full-trade.txt",
+    "artifacts/implement-5f9d-w49/ref-full-trade.log",
+    "artifacts/implement-5f9d-w49/ref-full-before.tsv",
+    "artifacts/implement-5f9d-w49/ref-full-after.tsv",
+    "artifacts/implement-5f9d-w49/kuluu-full-before.tsv",
+    "artifacts/implement-5f9d-w49/kuluu-full-after.tsv",
+    "artifacts/implement-5f9d-w49/cap-pre-ok/ref/f000002.jpg"
+   ]
+  }
+ },
+ "gaps": {
+  "filed": [],
+  "note": "kuluu-next-f6s0.27 register only; no new paired client difference observed, so no gap and no scorecard row."
+ },
+ "reference_frames": {
+  "added": [
+   "trade/logging-point-hatchet-full-bag: artifacts/implement-5f9d-w49/cap-pre-ok/ref/f000002.jpg"
+  ]
+ },
+ "fixtures": {
+  "changed": [
+   "shared xi-trial char_inventory charid 15 location 0 slots 57..79 (brass dagger 16449, Hatchet 1021 at slot 79) and slot 80 (ash log 698 added by the setup trade); charid 16 location 0 slots 65..79 (brass dagger 16449, Hatchet 1021 at slot 79) and slot 80 (brass dagger 16449)",
+   "shared xi-trial chars position columns for charid 15 and 16 during !gotoid, !pos and !zone probes",
+   "shared xi-trial char_effects rows written on logout for charid 15 and 16 (gear effects 44 to 522, GESTATION 575 on charid 16)"
+  ],
+  "restored": [
+   "deleted the inserted char_inventory rows; fixture-restored-inventory.tsv equals fixture-before-inventory.tsv (sha256 9ab0b15cf5749eaebdb28b8d374bdebfbf8c14886324e90b28e509c933a5b211)",
+   "restored chars pos_zone, pos_prevzone, pos_prevzonelineid, pos_rot, pos_x, pos_y, pos_z; fixture-restored-chars.tsv equals fixture-before-chars.tsv (sha256 afc403d745261968cfb04d407160db93bf6a4463ab34a90003b7d95cd1de4f7d)",
+   "deleted char_effects rows added on logout, keeping food effects 42 and 43",
+   "clients stopped with stop_client.py: Kuluu pid 29977 --key-drive 55810 exited; reference pid 29218 --reference-port 54300 exited; no accounts_sessions rows remained for charid 15 or 16; no client of this binary remained in host_capacity.running_clients()",
+   "no local server held",
+   "leases released with lease.py release --all",
+   "reservation released with host_capacity.py release --actor implement-5f9d-w49"
+  ],
+  "left": []
+ },
+ "next_checks": {
+  "kuluu-next-f6s0.141": "none: row matched on 456694b63",
+  "kuluu-next-f6s0.27": "none: reachability register recorded; child Beads carry the remaining paired observations"
+ }
+}
