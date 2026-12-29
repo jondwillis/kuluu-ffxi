@@ -924,22 +924,20 @@
   {
    "family": "vendor",
    "scenario": "Guild shop count and confirm steps: the arrow keys leave the camera still",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The Kuluu camera tilts on Up and turns on Left while the window is open; the reference camera stays still.",
+   "status": "matched",
+   "reason": "Up and Left turn neither camera in the count step or the confirm box.",
    "bead": "kuluu-next-f6s0.142",
-   "evidence": "artifacts/implement-2d89/s59/gb8v.b/",
-   "identity": "implement-2d89-58080cd07"
+   "evidence": "artifacts/implement-2d89/s62/guildkeys/sheet.png; artifacts/implement-2d89/s62/guildkeys/result.txt",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "vendor",
    "scenario": "Guild shop confirm box: Left leaves the cursor on Cancel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference ignores Left; Kuluu moves to Buy.",
+   "status": "matched",
+   "reason": "After Left, Enter buys nothing in both clients; the cursor stays on Cancel.",
    "bead": "kuluu-next-f6s0.143",
-   "evidence": "artifacts/implement-2d89/s59/gb8v.b/",
-   "identity": "implement-2d89-58080cd07"
+   "evidence": "artifacts/implement-2d89/s62/guildkeys/sheet.png; artifacts/implement-2d89/s62/guildkeys/result.txt",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "vendor",
@@ -949,6 +947,16 @@
    "bead": "kuluu-next-dwfc.9",
    "evidence": "artifacts/implement-2d89/s60/q_shop_zone/sheet.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop count and confirm steps: colour of the picked row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the picked name orange; Kuluu draws it white.",
+   "bead": "kuluu-next-zqlo.31.191",
+   "evidence": "artifacts/implement-2d89/s62/guildkeys/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
   }
  ]
 }
