@@ -421,6 +421,50 @@ mod tests {
         );
     }
 
+    /// The dispatch and the auto-retarget share the death frame: only the new pick is sent.
+    #[test]
+    fn a_target_death_sends_one_change_target() {
+        let (mut app, mut rx) = retarget_app();
+        app.init_resource::<kuluu_render::LockOn>()
+            .init_resource::<crate::view_native::input::SubmittedSwitch>()
+            .add_systems(
+                bevy::prelude::Update,
+                (
+                    kuluu_render::scene::auto_clear_target_system,
+                    crate::view_native::input::dispatch_target_change_system,
+                )
+                    .chain()
+                    .before(auto_attack_retarget_system),
+            );
+        death_frame_scene(&mut app, ffxi_proto::decode::animation::ATTACK);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: MOB_A,
+            attack_issued: false,
+        });
+        app.world_mut().resource_mut::<Target>().id = Some(MOB_A);
+        app.update();
+        while rx.try_recv().is_ok() {}
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .hp_pct = Some(0);
+        app.update();
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: MOB_B,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
+        assert!(rx.try_recv().is_err());
+    }
+
     /// The 0x058 assist committed a new main target instead of clearing the
     /// slot (vendor/server/src/map/packets/s2c/0x058_assist.cpp): the
     /// retarget stays suppressed.

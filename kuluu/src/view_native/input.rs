@@ -7926,6 +7926,51 @@ mod tests {
         ));
     }
 
+    /// A server push and a local pick in the same frame leave one ChangeTarget for the final
+    /// target, whichever is applied last.
+    #[test]
+    fn a_server_and_a_local_retarget_in_one_frame_send_one_change_target() {
+        fn pick_locally(mut target: ResMut<Target>, mut done: Local<bool>) {
+            if !std::mem::replace(&mut *done, true) {
+                target.id = Some(11);
+            }
+        }
+        for local_last in [false, true] {
+            let (mut app, mut commands) = target_dispatch_app();
+            if local_last {
+                app.add_systems(
+                    Update,
+                    pick_locally
+                        .after(kuluu_render::scene::apply_server_retarget_system)
+                        .before(dispatch_target_change_system),
+                );
+            } else {
+                app.add_systems(
+                    Update,
+                    pick_locally.before(kuluu_render::scene::apply_server_retarget_system),
+                );
+            }
+            app.world_mut()
+                .resource_mut::<kuluu_render::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                    target_id: Some(22),
+                });
+            app.update();
+
+            let expected = if local_last { 11 } else { 22 };
+            assert_eq!(app.world().resource::<Target>().id, Some(expected));
+            assert!(matches!(
+                commands.try_recv(),
+                Ok(AgentCommand::Action {
+                    target_id,
+                    kind: ActionKind::ChangeTarget,
+                    ..
+                }) if target_id == expected
+            ));
+            assert!(commands.try_recv().is_err());
+        }
+    }
+
     fn ent(id: u32, x: f32, y: f32) -> WireEntity {
         ent_xyz(id, x, y, 0.0)
     }
