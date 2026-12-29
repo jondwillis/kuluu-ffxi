@@ -3733,11 +3733,10 @@
   {
    "family": "config",
    "scenario": "Area spell cursor on a monster (Banishga <stnpc>): when the ring and disc are drawn",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "With Area Display ON the reference drew no ring on the monster in five runs and drew it in one earlier run of the same day; Kuluu draws it every time. The condition is not named yet.",
+   "status": "matched",
+   "reason": "Both clients draw the ring for a spell that the character knows and its job can use, also with no MP or on recast, and draw none for an unknown spell or a wrong job (six cases, stage 69; the tint agrees within 6 levels). The earlier difference was the fixture: the reference's character did not know Banishga.",
    "bead": "kuluu-next-vxne.23.5",
-   "evidence": "artifacts/implement-2d89/s69/area-disc/result.txt; artifacts/implement-2d89/s69/area-disc/area-display-on.png; artifacts/implement-2d89/s68/area-disc/sheet.png",
+   "evidence": "artifacts/implement-2d89/s69/area-ring-castable/sheet.png; artifacts/implement-2d89/s69/area-ring-castable/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
   }
  ]

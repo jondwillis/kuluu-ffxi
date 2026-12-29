@@ -1360,6 +1360,16 @@
    "bead": "kuluu-next-ptu4.47",
    "evidence": "artifacts/implement-2d89/s69/sub-target-keys/target-windows.png; artifacts/implement-2d89/s69/sub-target-keys/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Typed /ma with <stnpc> for a spell the player does not know or the job cannot use: cursor and command error",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the target cursor on the monster and prints nothing yet; Kuluu prints the command error at once and opens no cursor.",
+   "bead": "kuluu-next-ptu4.49",
+   "evidence": "artifacts/implement-2d89/s69/area-ring-castable/sheet.png; artifacts/implement-2d89/s69/area-ring-castable/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
