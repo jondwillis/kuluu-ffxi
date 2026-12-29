@@ -5389,7 +5389,7 @@
    "family": "world-render",
    "scenario": "Batched particle sheets with setup word 0x0004 or 0x0000 (Ifrit's Cauldron rain sheet, crab water tm05): quad orientation at two camera yaws",
    "feature_id": "world-render.batched-particle-sheets-with-setup-word-9918aa",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 3,
    "basis": "Reference half recorded in Jugner Forest rain (implement-084c-w766): batched ~1ra (0x0004) and ~1h (0x0000) quads stay fixed in the world at three pitches and several yaws. Kuluu drew them on the screen basis; the fix is written, uncompiled, not compared",
    "reachability": "Zone 104 at -97 4 385 under forced weather 6; compare Kuluu particle_census view_axes and world_axes with artifacts/implement-084c-w766/jugner-rain-edges.txt",
@@ -5402,7 +5402,10 @@
     "DAT setup words of the two sheets not decoded",
     "Parent link source for 0x0000 not followed"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch"
+   ]
   },
   {
    "family": "world-render",
@@ -5443,7 +5446,7 @@
    "family": "world-render",
    "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
    "feature_id": "world-render.event-death-and-swing-motion-stages-with-af512b",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
    "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded.",
@@ -5458,7 +5461,10 @@
     "The measured rate on screen",
     "How Kuluu behaves at run time: the difference was read from code, not run"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "combat: Playback rate of event, death and swing clips whose stage duration differs from the clip length"
+   ]
   },
   {
    "family": "world-render",
@@ -5536,7 +5542,7 @@
    "family": "world-render",
    "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
    "feature_id": "world-render.own-character-shadow-direction-at-night-4949d7",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.222",
    "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
@@ -5550,7 +5556,10 @@
     "whether zone 238 replaces the computed sun and moon direction",
     "which actors the straight-overhead test matches"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Own character night shadow direction under zone lamps (Windurst Waters 238)"
+   ]
   },
   {
    "family": "world-render",
@@ -6113,10 +6122,13 @@
    "family": "world-render",
    "scenario": "Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness and fog",
    "feature_id": "world-render.clipping-plane-25-12-and-0-inside-the-mo-bf2b60",
-   "state": "open",
+   "state": "scored 2026-12-29 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.39",
-   "basis": "Matched Clipping Plane rows are outdoors or Northern San d'Oria fog ends at 13. Check: build/implement-2d89/checks/fk50.39.py Q1."
+   "basis": "Matched Clipping Plane rows are outdoors or Northern San d'Oria fog ends at 13. Check: build/implement-2d89/checks/fk50.39.py Q1.",
+   "scorecard_rows": [
+    "world-render: Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness"
+   ]
   },
   {
    "family": "world-render",

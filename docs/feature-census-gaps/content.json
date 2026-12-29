@@ -3334,6 +3334,30 @@
     "when script words 0x1100 and 0x1108 are cleared"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Nazar grisly trinket exchange: event menu and result lines (messages 7634-7641)",
+   "feature_id": "content.escha-nazar-grisly-trinket-exchange-even-5acb0e",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "basis": "Static only (docs/geas-fete-research-20261202.md). Neither client observed. No other row or gap names it (checked 2026-12-29).",
+   "reachability": "Local overlay hold in zone 288: find the event and NPC that print 7634-7641 in the zone DAT event block, start it with synthetic parameters, compare lines in both clients.",
+   "confidence": "exists",
+   "evidence": "docs/geas-fete-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Affi/Dremi/Shiftrix alternate menu 7560 with Elvorseal teleport and area blessing rows",
+   "feature_id": "content.escha-affi-dremi-shiftrix-alternate-menu-a047fd",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "basis": "Static only (docs/geas-fete-research-20261202.md). Neither client observed (checked 2026-12-29).",
+   "reachability": "Local overlay hold, zones 288, 289, 291: start the Affi, Dremi or Shiftrix event with parameters that select menu 7560; compare rows and lines in both clients.",
+   "confidence": "exists",
+   "evidence": "docs/geas-fete-research-20261202.md"
   }
  ]
 }

@@ -1451,7 +1451,7 @@
    "family": "combat",
    "scenario": "Visible spacing of two 'attains level' lines from one experience award",
    "feature_id": "combat.visible-spacing-of-two-attains-level-lin-840ee8",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 4,
    "owner_bead": "kuluu-next-ptu4.33",
    "confidence": "exists",
@@ -1467,7 +1467,10 @@
     "status 2 and 3 as dead states (inferred)",
     "sender +0x210 word and the 904 effect variant"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "combat: Visible spacing of two 'attains level' lines from one experience award"
+   ]
   },
   {
    "family": "combat",

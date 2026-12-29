@@ -613,6 +613,9 @@ def wait_until(getter, expr, timeout, interval=0.5, pids=(), clock=time.monotoni
 # --- frames ------------------------------------------------------------------------------------
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+PNG_END = b"\0\0\0\0IEND\xaeB`\x82"
+# A PNG is complete when it ends in its IEND chunk; another file is complete when its size holds this long.
+SCREENSHOT_POLL, SCREENSHOT_QUIET = 0.02, 0.15
 CHANNELS = {0: 1, 2: 3, 4: 2, 6: 4}
 
 
@@ -638,6 +641,60 @@ def _unfilter(kind, line, prev, ch):
         else:
             raise DriveError(f"bad PNG filter {kind}")
     return row
+
+
+def _unfilter_numpy(raw, height, stride, ch):
+    """Every unfiltered row as one bytes-like object, or None without numpy.
+
+    A pixel depends on its left and upper neighbours, so all pixels of one anti-diagonal are solved together.
+    """
+    try:
+        import numpy as np
+    except ImportError:
+        return None
+    width = stride // ch
+    scan = np.frombuffer(raw, np.uint8, height * (stride + 1)).reshape(height, stride + 1)
+    kinds = scan[:, 0]
+    ys = np.arange(height)[:, None]
+    waves = ys + np.arange(width)  # the anti-diagonal of each pixel
+    filtered = np.zeros((width + height - 1, height, ch), np.int16)
+    filtered[waves, ys] = scan[:, 1:].reshape(height, width, ch)
+    # skew[x + y + 2, y + 1] is pixel (x, y), so each neighbour of a wave is a slice. Unwritten cells stay zero.
+    skew = np.zeros((width + height + 1, height + 1, ch), np.int16)
+    for wave in range(width + height - 1):
+        low, high = max(0, wave - width + 1), min(height, wave + 1)
+        left, up, corner = skew[wave + 1, low + 1:high + 1], skew[wave + 1, low:high], skew[wave, low:high]
+        pa, pb = up - corner, left - corner
+        pc = np.abs(pa + pb)
+        pa, pb = np.abs(pa), np.abs(pb)
+        pred = np.where((pa <= pb) & (pa <= pc), left, np.where(pb <= pc, up, corner))  # Paeth
+        kind = kinds[low:high][:, None]
+        np.copyto(pred, left, where=kind == 1)
+        np.copyto(pred, up, where=kind == 2)
+        np.copyto(pred, (left + up) >> 1, where=kind == 3)
+        np.copyto(pred, 0, where=kind == 0)
+        skew[wave + 2, low + 1:high + 1] = (filtered[wave, low:high] + pred) & 255
+    rows = skew[waves + 2, ys + 1].astype(np.uint8).reshape(height, stride)
+    return [memoryview(row) for row in rows]
+
+
+def _unfiltered_rows(raw, height, stride, ch):
+    """Yield the unfiltered rows of the inflated IDAT stream in order."""
+    kinds = raw[:height * (stride + 1):stride + 1]
+    for kind in kinds:
+        if kind > 4:
+            raise DriveError(f"bad PNG filter {kind}")
+    # Sub, Average and Paeth need a per-byte loop, which takes seconds on a 1280x720 frame in plain Python.
+    if any(kind in (1, 3, 4) for kind in kinds):
+        rows = _unfilter_numpy(raw, height, stride, ch)
+        if rows is not None:
+            yield from rows
+            return
+    prev = bytearray(stride)
+    for y in range(height):
+        base = y * (stride + 1)
+        prev = _unfilter(raw[base], raw[base + 1:base + 1 + stride], prev, ch)
+        yield prev
 
 
 def png_stats(data, col_step=8, row_step=4):
@@ -668,12 +725,9 @@ def png_stats(data, col_step=8, row_step=4):
         raise DriveError(f"truncated PNG data: {err}")
     if len(raw) < height * (stride + 1):
         raise DriveError("truncated PNG data")
-    prev = bytearray(stride)
     total = count = 0
     low, high = 255.0, 0.0
-    for y in range(height):
-        base = y * (stride + 1)
-        prev = _unfilter(raw[base], raw[base + 1:base + 1 + stride], prev, ch)
+    for y, prev in enumerate(_unfiltered_rows(raw, height, stride, ch)):
         if y % row_step:
             continue
         for x in range(0, width, col_step):
@@ -726,6 +780,18 @@ def reference_capture_path():
 def xif_to_png(xif_path, png_path):
     png = find_xi_mcp().frame_png(str(xif_path), 0)[0]
     Path(png_path).write_bytes(png)
+
+
+def _screenshot_head_tail(path):
+    """(size, first bytes, last bytes) of the file, or zeros while it does not exist."""
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(len(PNG_MAGIC))
+            size = fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, size - len(PNG_END)))
+            return size, head, fh.read()
+    except FileNotFoundError:
+        return 0, b"", b""
 
 
 def inspect_frame(path):
@@ -1111,13 +1177,17 @@ class Kuluu:
         path = Path(png_path).absolute()
         path.unlink(missing_ok=True)
         self.drive([{"screenshot": str(path)}])
-        end, size = clock() + wait, -1
+        end, size, since = clock() + wait, -1, 0.0
         while clock() < end:
-            now = path.stat().st_size if path.exists() else 0
-            if now and now == size:
+            now, head, tail = _screenshot_head_tail(path)
+            if now != size:
+                size, since = now, clock()
+            if head == PNG_MAGIC:
+                if tail == PNG_END:
+                    return png_path
+            elif now and clock() - since >= SCREENSHOT_QUIET:
                 return png_path
-            size = now
-            sleep(0.15)
+            sleep(SCREENSHOT_POLL)
         raise DriveError(f"no screenshot file at {path} after {wait:g}s")
 
 
@@ -1449,6 +1519,7 @@ class Pair:
         self.sent_mono = {}
         self.last_hash = {}
         self.audio_capture = None
+        self.capture_timing = {}
         self.held = {}
         self.enter_pending = False
 
@@ -2023,11 +2094,14 @@ class Pair:
         """
         Path(out_dir).mkdir(parents=True, exist_ok=True)
         delay = self.last_send + (SETTLE_AFTER_SEND if settle is None else settle) - self.clock()
+        # Where this call's seconds went, for trial_timing; retries add up.
+        spent = self.capture_timing = {"settle_s": max(0.0, delay), "shot_ref_s": 0.0, "shot_kuluu_s": 0.0,
+                                       "inspect_s": 0.0, "attempts": 0}
         if delay > 0:
             self.sleep(delay)
         report = {"name": name, "attempts": 0, "sides": {}}
         for attempt in range(retries + 1):
-            report["attempts"] = attempt + 1
+            report["attempts"] = spent["attempts"] = attempt + 1
             problems, times = [], {}
             for side, client in self.sides("both"):
                 png = str(Path(out_dir) / f"{name}_{side}.png")
@@ -2035,6 +2109,8 @@ class Pair:
                 client.screenshot(png) if side == "ref" else client.screenshot(png, clock=self.clock, sleep=self.sleep)
                 t1 = self.clock()
                 info = inspect_frame(png)
+                spent[f"shot_{side}_s"] += t1 - t0
+                spent["inspect_s"] += self.clock() - t1
                 times[side] = (t0 + t1) / 2
                 info.update(path=png, t_start=t0, t_done=t1, latency=t1 - t0, t_mid=times[side])
                 if t1 - t0 > MAX_CAPTURE_LATENCY:
@@ -2281,7 +2357,8 @@ def _run_steps(pair, lines, emit):
             result = {"step": number, "do": step.get("do"), "ok": False, "error": str(err)}
             code = error_code(err)
         result["dt"] = round(time.monotonic() - t0, 3)
-        trial_timing.record("step", result["dt"], verb=result.get("do") or "-", ok=result["ok"])
+        spent = _timing_fields(pair.capture_timing) if result.get("do") == "capture" else {}
+        trial_timing.record("step", result["dt"], verb=result.get("do") or "-", ok=result["ok"], **spent)
         emit(json.dumps(result))
         if not result["ok"] and not step.get("optional"):
             trial_timing.record("script", time.monotonic() - started, steps=steps, ok=False)
@@ -2576,7 +2653,12 @@ def main(argv=None):
     finally:
         # A single-verb call is the usual worker path. Script mode records its own steps and total.
         if args.verb != "script":
-            trial_timing.record("call", time.monotonic() - started, verb=args.verb)
+            trial_timing.record("call", time.monotonic() - started, verb=args.verb,
+                                **_timing_fields(getattr(args, "capture_timing", None)))
+
+
+def _timing_fields(spent):
+    return {name: round(value, 3) for name, value in (spent or {}).items()}
 
 
 def _run_verb(args):
@@ -2605,6 +2687,7 @@ def _run_verb(args):
             print(json.dumps(pair.wait(args.expr, args.side, args.timeout, args.interval, args.pid)))
         elif args.verb == "capture":
             report = pair.capture(args.out, args.name, args.settle, args.expect_change, max_skew=args.max_skew)
+            args.capture_timing = pair.capture_timing
             print(json.dumps(report))
             if not report["ok"]:
                 print("pair_drive: " + "; ".join(report["problems"]), file=sys.stderr)

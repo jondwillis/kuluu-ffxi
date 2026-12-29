@@ -13486,12 +13486,11 @@
   {
    "family": "world-render",
    "scenario": "Bastok Mines house interior (sub-area 266): floor without a rug",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a large rug on the floor of the house; the reference shows bare planks. The neighbour house 265 has the rug in both.",
+   "status": "matched",
+   "reason": "Bare planks at the same place in both clients; the rest of the room looks alike.",
    "bead": "kuluu-next-fk50.259",
-   "evidence": "artifacts/implement-2d89/s59/fk50.257.c/mines2_in_ref.png; artifacts/implement-2d89/s59/fk50.257.c/mines2_in_kuluu.png",
-   "identity": "implement-2d89-58080cd07"
+   "evidence": "artifacts/implement-2d89/s62/fk50.259/mines2_in_ref.png; artifacts/implement-2d89/s62/fk50.259/mines2_in_kuluu.png; artifacts/implement-2d89/s62/fk50.259/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "world-render",
@@ -13522,6 +13521,15 @@
    "evidence": "docs/event-clock-hold-release-static-implement-2d89-w165-20261229.json; artifacts/implement-2d89/s60/bright/result.txt; artifacts/implement-2d89/s60/clockfree/result.txt",
    "identity": "implement-2d89-84192ebdf",
    "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness",
+   "status": "matched",
+   "reason": "Wall brightness at 12 and 0 is 0.905 and 0.67 of the value at 25 in both clients, with the camera equal.",
+   "bead": "kuluu-next-fk50.39",
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/result.txt; artifacts/implement-2d89/s60/fk50.39/mog.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

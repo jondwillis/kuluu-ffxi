@@ -1044,12 +1044,11 @@
   {
    "family": "items",
    "scenario": "Item detail card of a signed item: signature line below the job list, right-aligned in brackets",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a right-aligned [signature] line at the card bottom in Items and Equipment; Kuluu draws none",
+   "status": "matched",
+   "reason": "Kuluu ends the Lauan Shield card with a right-aligned [Shadecrafter] line, as the stored reference frame a5.jpg does. The reference wraps the job list to a second line because its letters are wider.",
    "bead": "kuluu-next-zy7y",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/a5.jpg, a9.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s62/zy7y/sheet.png; artifacts/survey-b64a-w36/a5.jpg",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "items",

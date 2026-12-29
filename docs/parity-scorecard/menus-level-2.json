@@ -1050,6 +1050,16 @@
    "bead": "kuluu-next-zqlo.31.183",
    "evidence": "artifacts/implement-2d89/s56/checks/zqlo.31.183/list_kuluu.png; artifacts/implement-2d89/s56/checks/zqlo.31.183/list.png",
    "identity": "implement-2d89-d5fd880d0"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Command menu rows with a submenu: size of the side triangle",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference triangle on Magic and Disengage is about 9 x 10 px; Kuluu's is about 6 x 5 px at 1280x720.",
+   "bead": "kuluu-next-zqlo.31.193",
+   "evidence": "artifacts/implement-2d89/s62/audit196/engaged_locked_f1_ref.png; artifacts/implement-2d89/s62/audit196/engaged_locked_f1_kuluu.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

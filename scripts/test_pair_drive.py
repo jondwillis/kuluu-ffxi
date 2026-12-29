@@ -2,6 +2,7 @@ import argparse
 import io
 import json
 import os
+import random
 import shutil
 import socket
 import struct
@@ -59,6 +60,64 @@ def make_png(width=16, height=16, pixel=lambda x, y: (40 + x * 10, 120, 40 + y *
 
     return (pd.PNG_MAGIC + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+class PngRebuildTest(unittest.TestCase):
+    def filtered(self, width, height, ch, seed=7):
+        """An inflated IDAT stream of seeded bytes that uses every filter type."""
+        rng = random.Random(seed)
+        stride = width * ch
+        raw = b"".join(bytes([y % 5]) + bytes(rng.randrange(256) for _ in range(stride)) for y in range(height))
+        return raw, stride
+
+    def test_the_numpy_rows_equal_the_per_byte_rows(self):
+        for width, height, ch in ((13, 11, 3), (4, 17, 4), (1, 6, 3), (9, 1, 1)):
+            raw, stride = self.filtered(width, height, ch)
+            rows = pd._unfilter_numpy(raw, height, stride, ch)
+            if rows is None:
+                self.skipTest("no numpy")
+            prev, plain = bytearray(stride), []
+            for y in range(height):
+                base = y * (stride + 1)
+                prev = pd._unfilter(raw[base], raw[base + 1:base + 1 + stride], prev, ch)
+                plain.append(bytes(prev))
+            self.assertEqual([bytes(row) for row in rows], plain, (width, height, ch))
+
+    def test_an_unknown_filter_is_an_error(self):
+        with self.assertRaisesRegex(pd.DriveError, "bad PNG filter 9"):
+            list(pd._unfiltered_rows(bytes([1, 0, 9, 0]), 2, 1, 1))
+
+
+class ScreenshotWaitTest(unittest.TestCase):
+    def shoot(self, writes):
+        """Run Kuluu.screenshot with `writes`, the file content after each poll."""
+        client = pd.Kuluu(key_port=1)
+        clock = [0.0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "shot.png"
+
+            def sleep(seconds):
+                clock[0] += seconds
+                if writes:
+                    path.write_bytes(writes.pop(0))
+
+            with mock.patch.object(client, "drive"):
+                client.screenshot(path, clock=lambda: clock[0], sleep=sleep)
+            return path.read_bytes(), clock[0]
+
+    def test_a_png_is_returned_only_with_its_end_chunk_however_long_it_stalls(self):
+        png = make_png()
+        got, _ = self.shoot([png[:30]] * 40 + [png])
+        self.assertEqual(got, png)
+
+    def test_a_complete_png_is_returned_on_the_next_poll(self):
+        got, waited = self.shoot([make_png()])
+        self.assertLessEqual(waited, pd.SCREENSHOT_POLL * 2)
+
+    def test_another_file_is_returned_when_its_size_holds(self):
+        got, waited = self.shoot([b"frame"])
+        self.assertEqual(got, b"frame")
+        self.assertGreaterEqual(waited, pd.SCREENSHOT_QUIET)
 
 
 class FakeReference:
@@ -548,6 +607,16 @@ class CaptureTest(Base):
         self.assertTrue(report["ok"], report)
         self.assertEqual(sorted(report["sides"]), ["kuluu", "ref"])
         self.assertTrue(Path(report["sides"]["kuluu"]["path"]).is_file())
+
+    def test_capture_keeps_where_its_seconds_went(self):
+        self.pair.chat("!x")
+        report = self.capture()
+        spent = self.pair.capture_timing
+        self.assertEqual(spent["attempts"], report["attempts"])
+        self.assertGreater(spent["settle_s"], 0)
+        self.assertEqual(spent["shot_ref_s"], report["sides"]["ref"]["latency"])
+        self.assertEqual(spent["shot_kuluu_s"], report["sides"]["kuluu"]["latency"])
+        self.assertIn("inspect_s", spent)
 
     def test_capture_waits_after_a_send(self):
         self.pair.chat("!x")
