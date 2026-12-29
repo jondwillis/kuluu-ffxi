@@ -1,0 +1,97 @@
+{
+ "id": "landed-checks-implement-5f9d-w36-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w36",
+ "base": "98e6f88a3",
+ "beads": [
+  "kuluu-next-f6s0.67.86.11"
+ ],
+ "changes": {
+  "kuluu-next-f6s0.67.86.11": "Event placement during an event run no longer ends the walk or clears the moving flag. kuluu-render-actors/src/event_walk.rs: EventWalk::place and EventWalks::place move the drawn and scripted points to the place, zero the scripted speed and keep the filtered velocity; a long ActorTransform step uses the same rule; EventWalkMotion carries placed. kuluu-render-actors/src/cutscene_actor_state.rs: record_placement no longer ends the walk. kuluu-render-effects/src/scheduler_runtime.rs: the ActorPlace cue calls walks_mut().place. kuluu-render-actors/src/combat_stance.rs: a placement with an active moving walk anchors the short placement hold (0.1 s) so the clip holds through the placement and the next scripted step; a placement with no walk still ends the walk at once. Unit tests: event_walk::tests::a_placement_keeps_the_walk_velocity_and_moves_both_points, a_placement_of_an_actor_without_a_walk_starts_none, combat_stance::tests::a_placement_during_an_event_run_keeps_the_run_clip."
+ },
+ "identities": {
+  "kuluu": "commit 98e6f88a3, cargo.py build -p kuluu --features native-window (1m25s), binary build/implement-5f9d-w36/kuluu-98e6f88a3, run-client.py --menu-profile baseline --timing (30 FPS), character Surveyfoun (sv4nat1114, charid 16)",
+  "reference": "stored reference half from implement-5f9d-w35: reference/xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-profile baseline --timing --accept-agreement (30 FPS), traces artifacts/implement-5f9d-w35/ev36/ref-seg1..3.json.gz",
+  "server": "shared xi-trial",
+  "host": "laptop"
+ },
+ "scenario": {
+  "setup": "replay-keys docs/trial-goldens/event-36-ceizak-keys.json --side kuluu --anchor mark: !zone 261, sleep 20, !hp 9999, sleep 3, numpad8 2.0 s, sleep 5, then !cs 36 and the 87 stored keys. Mark 'playing detective' at +20.44 s after the start send (w35 reference +50.658 s: the early load wait differs per run). All 87 keys late by 0.01 s or less; exit 0.",
+  "trace": "motion_trace.py kuluu --socket S start --ids 17846780..17846787,17846796 --capacity 8192 before the replay. seg1 read at replay t 388 s (8192 samples, event 102-381 s under the landmark zero); seg2 read after the replay (4999 samples); stop reports dropped 4098. Kuluu log has no errors.",
+  "event_time": "The reference zero 33.93 s is the w35 landmark alignment (actor 17846781 aak0 end at 123.36 s). The Kuluu zero 610587.738994457 is set so the same aak0 end lands at 123.36 s. The placement jump then lands at 169.384 s (reference 169.496 s): the event ran 0.112 s early relative to the landmark. The placement-aligned comparison adds 0.112 s to Kuluu times (placement jump 169.496 s)."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished in 1m25s, binary build/implement-5f9d-w36/kuluu-98e6f88a3",
+  "test": "cargo.py test -p kuluu-render-actors --lib combat_stance: 83 passed, 0 failed; --lib event_walk: 11 passed, 0 failed; cargo.py test -p kuluu-render-effects --lib scheduler_runtime: 379 passed, 0 failed",
+  "clippy": "cargo.py clippy -p kuluu-render-actors --all-targets -- -D warnings -A clippy::disallowed_methods: passed; same for kuluu-render-effects: passed",
+  "source_shape": "check-source-shape.py passed",
+  "ci_gate_for_diff": "ci_gate.py --for-diff lists fmt, clippy, wasm; wasm command (cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown) passed; crate clippy stands in for workspace clippy",
+  "evidence": "artifacts/implement-5f9d-w36/{kuluu-seg1.json.gz,kuluu-seg2.json.gz,kuluu.log,replay.log,compare.py,compare.txt}"
+ },
+ "result": {
+  "kuluu-next-f6s0.67.86.11": {
+   "placement": "ActorPlace cue (master opcode 0xBA at pc 3885, followed by REQSET tag 19 = actor 17846785 walk subroutine at offset 188) at 169.384 s landmark-aligned; drawn jumps from 266.525,228.342 to 288.510,248.070 in one frame in both clients.",
+   "kuluu_slot0": "run0 alone from before the placement through the walk end: frames 8.60 (jump frame), 8.86, 9.15, 9.47, 9.80, wrap 0.15, 0.52, 0.89, 1.26, 1.65, 2.03, 2.42, 2.72, 2.95, 3.17 (wlk0 fade in), 3.40, 3.62, 3.85, 4.07, 4.30, 4.52 (run0 end), then wlk0 alone to 5.11 and idl0 9.70..13.70. No idl0 layer and no wlk0 layer before the walk end; no three-layer overlap; no frame jump (reference run0 advances 0.28-0.33 frames per frame; Kuluu 0.27-0.33).",
+   "transitions_landmark_aligned": {
+    "reference": {
+     "wlk0_start": 170.043,
+     "idl0_start": 170.179,
+     "run0_end": 170.281,
+     "wlk0_end": 170.421
+    },
+    "kuluu": {
+     "wlk0_start": 169.859,
+     "idl0_start": 170.112,
+     "run0_end": 170.112,
+     "wlk0_end": 170.336
+    },
+    "delta_s": {
+     "wlk0_start": -0.184,
+     "idl0_start": -0.067,
+     "run0_end": -0.169,
+     "wlk0_end": -0.085
+    }
+   },
+   "transitions_placement_aligned": {
+    "reference_after_jump_s": {
+     "wlk0_start": 0.547,
+     "idl0_start": 0.683,
+     "run0_end": 0.785,
+     "wlk0_end": 0.925
+    },
+    "kuluu_after_jump_s": {
+     "wlk0_start": 0.476,
+     "idl0_start": 0.728,
+     "run0_end": 0.728,
+     "wlk0_end": 0.953
+    },
+    "delta_s": {
+     "wlk0_start": -0.071,
+     "idl0_start": 0.045,
+     "run0_end": -0.057,
+     "wlk0_end": 0.028
+    }
+   },
+   "other_actor_regression_check": "17846781 at its 296.8 s placement: wlk0 stays on the placement frame and the next, idl0 fades in 2 frames after the jump (reference 1 frame), wlk0 ends 7 frames after the fade start (reference 7). No 0.4 s walk tail.",
+   "remaining_timing_note": "The event-walk gait speed decays faster than the reference rate. Reference run0 rate after the walk end: 0.85, 0.82, 0.76, 0.68, 0.60, 0.51 (about 0.87 per frame, tau ~0.25 s); Kuluu EventWalk velocity keeps 0.766 per frame (same share as the drawn filter), so wlk0 starts about 2 frames earlier relative to the last step and 0.07 s earlier relative to the placement. idl0 is 0.045 s later relative to the placement. Both are inside the 0.15 s tolerance relative to the placement; the landmark-aligned absolute wlk0 is 0.184 s early, of which 0.112 s is event-time drift. Not changed here: the velocity filter also sets the lead-in/lead-out of event walks covered by existing tests; it needs its own observation."
+  }
+ },
+ "rows": {
+  "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787": "different, needs-fix; .86.11 fixed on 98e6f88a3; remaining .86.12, .86.13, 780 abf0 hidden residue (.67.120), and the gait-rate timing note above. Row stays owned by kuluu-next-f6s0.67.133; needs kuluu-next-f6s0.67.86.12, kuluu-next-f6s0.67.86.13. No pair_drive golden applies: the deciding state is a motion-trace window, checked by the recorded replay."
+ },
+ "next_checks": {
+  "kuluu-next-f6s0.67.86.11": "After merge, paired event 36 30 FPS run (replay-keys with anchor mark, motion_trace on 17846785) and read slot 0 at 169.4-170.6 s: run0 alone through the placement, one wlk0 fade and one idl0 fade, no run0 frame jump."
+ },
+ "fixtures": {
+  "changed": [
+   "shared xi-trial character Surveyfoun (sv4nat1114) moved to zone 261 by !zone 261; !hp 9999; event 36 played client-side"
+  ],
+  "restored": [
+   "client stopped with stop_client.py --key-drive 50827 (pid 1877 exited)",
+   "local servers: none",
+   "leases released with lease.py release --all",
+   "reservation released with host_capacity.py release --actor implement-5f9d-w36"
+  ],
+  "left": []
+ }
+}

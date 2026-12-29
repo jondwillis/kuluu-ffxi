@@ -747,6 +747,11 @@ const EVENT_SNAP_YPS: f32 = 60.0;
 /// event walk (docs/cs955-player-and-move-speed-20261221.json).
 pub const EVENT_WALK_TAIL_SECS: f32 = 0.4;
 
+/// Seconds that a placed walk reads as moving after the placement when no walk step follows it.
+/// The reference keeps the clip through the placement frame and ends a placed walk on the next
+/// frame; a new scripted walk starts within two event steps of its placement.
+const EVENT_PLACEMENT_HOLD_SECS: f32 = 0.1;
+
 /// Smallest one-frame ground displacement of a cutscene-moved actor that counts as an event step.
 /// The reference times the tail from the last position change, and an event walk's final step is
 /// the remainder of its distance, often a few thousandths of a yalm. The floor sits well above f32
@@ -891,13 +896,19 @@ pub fn track_entity_motion_system(
 
         // An event walk sets the reference moving flag on its first step and holds the walk a
         // fixed time past its last step, so neither end follows the smoothed speed.
-        // A placement ends the walk at once
-        // (docs/event36-player-clips-cause-implement-084c-w247-20261225.json placement_rule).
+        // A placement ends a walk at once (docs/event36-player-clips-cause-implement-084c-w247-
+        // 20261225.json placement_rule). A walk in progress moves to the place instead and keeps
+        // the run clip through the placement frame; it holds only until the next scripted step
+        // or the placement hold ends it (zone 261 event 36, 17846785 at 169.62 s).
+        let now = time.elapsed_secs();
         if placed {
-            last_event_step.remove(&world.id);
+            if walk.is_some() && prev.moving {
+                last_event_step.insert(world.id, now);
+            } else {
+                last_event_step.remove(&world.id);
+            }
         }
         let moving = if cutscene_owned {
-            let now = time.elapsed_secs();
             let stepped = walk.map_or_else(
                 || (dx * dx + dz * dz).sqrt() > EVENT_STEP_MIN_YALM,
                 |walk| walk.stepped,
@@ -905,9 +916,14 @@ pub fn track_entity_motion_system(
             if stepped {
                 last_event_step.insert(world.id, now);
             }
+            let hold = if walk.is_some_and(|walk| walk.placed) {
+                EVENT_PLACEMENT_HOLD_SECS
+            } else {
+                EVENT_WALK_TAIL_SECS
+            };
             last_event_step
                 .get(&world.id)
-                .is_some_and(|step| now - step < EVENT_WALK_TAIL_SECS)
+                .is_some_and(|step| now - step < hold)
         } else {
             EntityMotion::apply_move_hysteresis(prev.moving, speed)
         };
@@ -3938,6 +3954,183 @@ mod tests {
             FRAME_SECS,
             PLACED + STEP
         ));
+    }
+
+    fn event_walk_sampler_app() -> (App, Entity) {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>()
+            .init_resource::<EntityMotion>()
+            .init_resource::<crate::scene::TrackedEntities>();
+        app.world_mut().insert_resource(MotionProbe::init());
+        app.add_systems(
+            Update,
+            (
+                crate::event_walk::ease_event_walks,
+                track_entity_motion_system,
+            )
+                .chain(),
+        );
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 9,
+                    act_index: 31,
+                    kind: EntityKind::Npc,
+                },
+                Transform::default(),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(9, actor);
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .touch(9);
+        (app, actor)
+    }
+
+    fn advance_frame(app: &mut App, secs: f32) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(secs));
+    }
+
+    /// The gait pick of the event actor: (moving flag, ground speed, gait, selected base clip).
+    fn event_pick(
+        app: &App,
+    ) -> (
+        bool,
+        f32,
+        crate::npc_presentation_motion::LocomotionGait,
+        String,
+    ) {
+        use crate::npc_presentation_motion::locomotion_for_motion_speed;
+        const ANIMATION_SPEED: f32 = crate::actor_motion::DEFAULT_EVENT_ANIMATION_SPEED_YPS;
+        let motion = app.world().resource::<EntityMotion>();
+        let moving = motion.is_moving(9);
+        let speed = motion.sample(9).map_or(0.0, |sample| sample.speed);
+        let (gait, _) = locomotion_for_motion_speed(crate::actor_motion::event_motion_speed(
+            speed,
+            ANIMATION_SPEED,
+        ));
+        let inputs = ffxi_actor::actor_state::ActorAnimInputs {
+            moving,
+            walking: gait == crate::npc_presentation_motion::LocomotionGait::Walk,
+            ..Default::default()
+        };
+        let pick = ffxi_actor::actor_state::selected_animation(
+            &inputs,
+            ffxi_actor::actor_state::Direction::Forward,
+        )
+        .id;
+        (moving, speed, gait, pick.as_str().to_owned())
+    }
+
+    // Zone 261 event 36, actor 17846785 at 169.62 s: the script places the running actor 30 yalm
+    // away and starts a new walk two frames later. The reference keeps run0 through the
+    // placement; Kuluu used to pick idl0 then wlk0 and restart run0's phase.
+    #[test]
+    fn a_placement_during_an_event_run_keeps_the_run_clip() {
+        use crate::npc_presentation_motion::LocomotionGait;
+        const FRAME_SECS: f32 = 1.0 / 30.0;
+        const SPEED: f32 = 4.0;
+        const STEP: f32 = SPEED * FRAME_SECS;
+        let (mut app, actor) = event_walk_sampler_app();
+        let mut goal = 0.0_f32;
+        let mut from = 0.0_f32;
+        for _ in 0..30 {
+            advance_frame(&mut app, FRAME_SECS);
+            goal += STEP;
+            app.world_mut()
+                .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+                .walks_mut()
+                .step(9, Vec3::new(from, 0.0, 0.0), Vec3::new(goal, 0.0, 0.0));
+            app.update();
+            from = app.world().get::<Transform>(actor).unwrap().translation.x;
+        }
+        let (moving, speed, gait, pick) = event_pick(&app);
+        assert!(moving, "speed {speed}");
+        assert_eq!(gait, LocomotionGait::Run, "speed {speed}");
+        assert_eq!(pick, "run?");
+
+        // The placement frame: both points move 30 yalm; no scripted step arrives.
+        let placed = Vec3::new(300.0, 0.0, 0.0);
+        advance_frame(&mut app, FRAME_SECS);
+        {
+            let mut state = app
+                .world_mut()
+                .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>();
+            state.walks_mut().place(9, placed);
+            state.record_placement(9);
+        }
+        app.update();
+        let (moving, speed, gait, pick) = event_pick(&app);
+        assert!(
+            moving,
+            "the placement frame must keep moving, speed {speed}"
+        );
+        assert_eq!(gait, LocomotionGait::Run, "speed {speed}");
+        assert_eq!(pick, "run?");
+        assert_eq!(
+            app.world().get::<Transform>(actor).unwrap().translation,
+            placed
+        );
+
+        // One frame with no step still holds the clip; the next scripted step lands two frames
+        // after the placement and carries the walk on.
+        advance_frame(&mut app, FRAME_SECS);
+        app.update();
+        let (moving, speed, gait, pick) = event_pick(&app);
+        assert!(moving, "speed {speed}");
+        assert_eq!(gait, LocomotionGait::Run, "speed {speed}");
+        assert_eq!(pick, "run?");
+
+        advance_frame(&mut app, FRAME_SECS);
+        goal = placed.x + STEP;
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .walks_mut()
+            .step(9, placed, Vec3::new(goal, 0.0, 0.0));
+        app.update();
+        let (moving, speed, gait, pick) = event_pick(&app);
+        assert!(moving, "speed {speed}");
+        assert_eq!(gait, LocomotionGait::Run, "speed {speed}");
+        assert_eq!(pick, "run?");
+        assert!(app.world().get::<Transform>(actor).unwrap().translation.x > placed.x);
+
+        // A placement with no following step ends the walk after the short hold, not the 0.4 s
+        // walk tail.
+        let ended = Vec3::new(400.0, 0.0, 0.0);
+        advance_frame(&mut app, FRAME_SECS);
+        {
+            let mut state = app
+                .world_mut()
+                .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>();
+            state.walks_mut().place(9, ended);
+            state.record_placement(9);
+        }
+        app.update();
+        let mut idle_frame = None;
+        for frame in 1..=4 {
+            advance_frame(&mut app, FRAME_SECS);
+            app.update();
+            let (moving, _, _, pick) = event_pick(&app);
+            if !moving {
+                idle_frame = Some(frame);
+                assert_eq!(pick, "idl?");
+                break;
+            }
+        }
+        let idle_frame = idle_frame.expect("a placed walk with no step must end");
+        assert!(
+            idle_frame <= 4,
+            "ended {idle_frame} frames after the placement"
+        );
     }
 
     // cs 955: the reference starts Amaura's wlk0 0.04 s after her first event step at 1.06
