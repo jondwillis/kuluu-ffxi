@@ -26,3 +26,23 @@ This register ties each scenario to that evidence. Scorecard: `docs/parity-score
   Running it here would duplicate f6s0.24.10, so it stays with that child.
 - Fixture restore and client shutdown: no character or client was touched in this pass. Earlier restores are recorded
   in the cited files and in the Bead notes (survey-e1c4-zz39, w74/w76).
+
+## Update 2026-12-28 (implement-5f9d-w44 paired trial)
+
+Fresh paired trial: reference pin 4cb22de1 baseline (game 30261102_0, 1280x720, 15 FPS) against Kuluu 53b383361 baseline menu profile, shared xi-trial, own Mog House 1F (chars Trialyr 88 / Trialyk 89), then Northern San d'Oria zone 231 for the Porter Moogle.
+Record: `docs/mog-house-services-observations-implement-5f9d-w44-20261228.json`. Check: `docs/landed-checks-implement-5f9d-w44-20261228.json`. Frames: `artifacts/implement-5f9d-w44/{mog,porter}/`.
+
+| Scenario | Outcome | Frames | Owner of any difference |
+|---|---|---|---|
+| Moogle menu (myroom rows and help) | matched | `mog/02_moogle_menu_{ref,kuluu}.png` | none |
+| Mog Locker without a lease; with unlockMogLocker | matched (server refuses even with lease; bag contents unreachable) | `mog/05_locker_refused_*`, `mog/06_locker_leased_*` | none |
+| Storage: Mog Safe view, deposit Hume Slacks, withdraw it | different (list scroll offset only) | `mog/07_mogsafe_view_*` to `mog/12_move_withdrawn_settled_*` | kuluu-next-f6s0.24.52 |
+| Layout: open, chooser, list, placement grid, rejected cells, place Maple Table, placed-item menu, exit | matched | `mog/14_layout_view_*` to `mog/32_layout_placed2_*`, `mog/38_after_layout_exit_*` | kuluu-next-f6s0.24.51 (chase distance 4.0 after exit; reference standoff has no readback) |
+| Layout: Remove placed Maple Table | different (camera ease only) | `mog/36_layout_removed_ok_*`, `mog/37_layout_removed_settled_kuluu.png` | kuluu-next-f6s0.24.53 |
+| Gardening: chooser, pot list and camera, pot menu, seed list, sow, result line | matched | `mog/39_garden_chooser_*` to `mog/44_garden_seedlist_*`, `mog/47_garden_sown_*` | none |
+| Gardening: Sow seeds? question | different (empty Help bar) | `mog/45_garden_sow_confirm_*` | kuluu-next-f6s0.24.54 |
+| Porter Moogle: greeting, root menu, buy slip 01, deposit Ares' Mask, stored-slip menu, retrieve list and retrieval | matched | `porter/01_porter_greeting_*` to `porter/18_retrieve_select_*` | none |
+
+Not observed in this pass: Mog Locker bag contents, Mog Safe 2, 2F room, Gardening Feed Crystal / Empty Pot / Dry Flowers / Harvest question frames, Layout Remove All Yes branch and mannequin flow.
+Open children after this pass: kuluu-next-f6s0.24.29 (gardening plugin ownership), .31 (mature flowerpot glow), .51 (chase distance after Layout), .15.3 (Mog Garden event VM), and the new .52, .53, .54.
+Fixture restore: `build/implement-5f9d-w44/restore.sql`; re-dump compared row by row with `before.sql`, 0 differences. Clients stopped with `scripts/stop_client.py`; sessions clear.
