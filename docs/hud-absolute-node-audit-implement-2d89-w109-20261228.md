@@ -9,7 +9,7 @@ Classes:
 - **screen anchor**: the place of a window, prompt or debug overlay on the screen or beside its parent window.
 - **content placement**: rows, columns, labels or values placed by offsets. These move to flex or grid.
 
-Totals: 251 nodes; 187 decoration, 49 screen anchor, 15 content placement.
+Totals: 251 nodes; 193 decoration, 49 screen anchor, 9 content placement.
 The count of 251 includes minimap and debug nodes that the Bead's figure of about 141 did not.
 
 ## The Items list over the detail title
@@ -29,8 +29,8 @@ Paths are relative to kuluu-render-windows/src.
 | file | line | class | replacement |
 |---|---|---|---|
 | hud/alter_ego_panel.rs | 130 | screen anchor |  |
-| hud/auction.rs | 1642 | content placement | the empty-list message placed by percent offsets: a flex child of the list box, padded with `space` tokens |
-| hud/automaton_equipment.rs | 791 | content placement | element cost icons over the row: a trailing flex child of the row (`margin-left: auto`) |
+| hud/auction.rs | 1642 | decoration | reclassified: the empty-list line covers the drawn slot rows; in flow it would push them down |
+| hud/automaton_equipment.rs | 791 | content placement | CONVERTED (kuluu-next-eww3.16): a title line with the icons at its end |
 | hud/blacklist.rs | 78 | screen anchor |  |
 | hud/blacklist.rs | 109 | screen anchor |  |
 | hud/cast_bar.rs | 109 | screen anchor |  |
@@ -78,7 +78,7 @@ Paths are relative to kuluu-render-windows/src.
 | hud/equip_set/view.rs | 334 | screen anchor |  |
 | hud/equip_set/view.rs | 349 | decoration |  |
 | hud/equipment_screen.rs | 446 | decoration |  |
-| hud/equipment_screen.rs | 464 | content placement | storage badge text: a flex child of the header row |
+| hud/equipment_screen.rs | 464 | decoration | reclassified: a badge on the header slot plate, stacked over it; in flow it would move the title |
 | hud/equipment_screen.rs | 528 | decoration |  |
 | hud/equipment_screen.rs | 628 | decoration |  |
 | hud/equipment_screen.rs | 730 | decoration |  |
@@ -121,7 +121,7 @@ Paths are relative to kuluu-render-windows/src.
 | hud/help_desk_list.rs | 585 | decoration |  |
 | hud/help_desk_list.rs | 706 | decoration |  |
 | hud/help_desk_list.rs | 729 | decoration |  |
-| hud/help_desk_page.rs | 352 | content placement | page image at a fixed top: a flex column, heading then image |
+| hud/help_desk_page.rs | 352 | decoration | reclassified: a zoomed art layer in a clipped full screen, placed by the view; there is no heading sibling |
 | hud/item_grid.rs | 180 | decoration |  |
 | hud/item_grid/count_art.rs | 136 | decoration |  |
 | hud/item_grid/count_art.rs | 153 | decoration |  |
@@ -131,7 +131,7 @@ Paths are relative to kuluu-render-windows/src.
 | hud/linkshell.rs | 620 | decoration |  |
 | hud/linkshell.rs | 663 | decoration |  |
 | hud/linkshell.rs | 689 | decoration |  |
-| hud/linkshell.rs | 727 | content placement | empty member cell placed by the icon offset: a flex row slot like the filled rows |
+| hud/linkshell.rs | 727 | decoration | reclassified: it shares the row icon slot with the held-item icons, which are overlays in the row leading inset |
 | hud/linkshell.rs | 1108 | screen anchor |  |
 | hud/linkshell_concierge.rs | 109 | screen anchor |  |
 | hud/linkshell_concierge.rs | 143 | screen anchor |  |
@@ -260,16 +260,16 @@ Paths are relative to kuluu-render-windows/src.
 | hud/trust_ascension_panel.rs | 171 | screen anchor |  |
 | hud/unity_info.rs | 328 | screen anchor |  |
 | hud/unity_info.rs | 550 | decoration |  |
-| hud/unity_info.rs | 574 | content placement | orb column placed by offset: a leading flex or grid column |
+| hud/unity_info.rs | 574 | content placement | CONVERTED (kuluu-next-eww3.16): a leading flex column in each setting row |
 | hud/vanabout_detail.rs | 350 | screen anchor |  |
 | hud/vanabout_list.rs | 476 | screen anchor |  |
 | hud/vanabout_list.rs | 639 | decoration |  |
 | hud/vanabout_list.rs | 664 | decoration |  |
-| hud/vanabout_list.rs | 748 | content placement | row gauge placed from the right edge: a trailing grid column |
+| hud/vanabout_list.rs | 748 | decoration | reclassified: the gauge straddles the row lower edge under the name; a column would narrow the name |
 | hud/vanabout_list.rs | 763 | decoration |  |
 | hud/view_house.rs | 364 | screen anchor |  |
 | hud/weather_icon.rs | 140 | decoration |  |
-| hud/weather_icon.rs | 165 | content placement | element icon row placed inside the compass cluster: a flex row in the cluster column |
+| hud/weather_icon.rs | 165 | decoration | reclassified: icons over the compass art upper edge, outside the panel box |
 | hud/weather_icon.rs | 269 | decoration |  |
 | hud/window_effect.rs | 271 | decoration |  |
 | hud/window_effect.rs | 284 | decoration |  |

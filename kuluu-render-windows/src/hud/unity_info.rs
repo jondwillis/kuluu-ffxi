@@ -370,7 +370,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                 let selected = setting && index == cursor;
                 if ranking {
                     panel
-                        .spawn(row_bundle(index, row, projection, SETTING_INSET.val()))
+                        .spawn(row_bundle(index, row, projection))
                         .with_children(|line| {
                             spawn_orb(line, false);
                             line.spawn(text(&row.label, selected));
@@ -381,11 +381,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
                     min_height: ROW_HEIGHT.val(),
-                    padding: UiRect::left(if setting {
-                        SETTING_INSET.val()
-                    } else {
-                        TEXT_INSET.val()
-                    }),
+                    padding: UiRect::left(if setting { Val::ZERO } else { TEXT_INSET.val() }),
                     ..default()
                 });
                 if setting {
@@ -442,18 +438,14 @@ fn text(label: &str, selected: bool) -> impl Bundle {
 }
 
 /// A pointer row of a ranking page.
-fn row_bundle(
-    index: usize,
-    row: &MenuProviderRow,
-    projection: &MenuProjection,
-    inset: Val,
-) -> impl Bundle {
+/// A row that takes the cursor. Its [`spawn_orb`] column starts it.
+fn row_bundle(index: usize, row: &MenuProviderRow, projection: &MenuProjection) -> impl Bundle {
     (
         Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
             min_height: ROW_HEIGHT.val(),
-            padding: UiRect::left(inset).with_right(TEXT_INSET.val()),
+            padding: UiRect::right(TEXT_INSET.val()),
             ..default()
         },
         Row {
@@ -518,7 +510,7 @@ fn spawn_list(
                 let selected = index == cursor;
                 let (rank, points) = columns.get(index).cloned().unwrap_or_default();
                 panel
-                    .spawn(row_bundle(index, row, projection, SETTING_INSET.val()))
+                    .spawn(row_bundle(index, row, projection))
                     .with_children(|line| {
                         spawn_orb(line, false);
                         line.spawn((
@@ -562,31 +554,46 @@ fn spawn_list(
         });
 }
 
-/// The owned vector orb: a lit orb with a gold rim marks the current
-/// setting, a small dim one marks the other.
+/// The orb's column, which ends where a row's text starts.
+#[derive(Component)]
+struct OrbColumn;
+
+/// The owned vector orb in its column: a lit orb with a gold rim marks the
+/// current setting, a small dim one marks the other.
 fn spawn_orb(line: &mut ChildSpawnerCommands, lit: bool) {
     let (diameter, centre) = if lit {
         (ORB_LIT, ORB_LIT_CENTRE)
     } else {
         (ORB_DIM, ORB_DIM_CENTRE)
     };
-    let mut orb = line.spawn(Node {
-        position_type: PositionType::Absolute,
-        left: ORB_LEFT.val(),
-        width: diameter.val(),
-        height: diameter.val(),
-        border: UiRect::all(if lit {
-            Length::points(2.0).val()
-        } else {
-            Val::ZERO
-        }),
-        border_radius: BorderRadius::all(Val::Percent(50.0)),
-        ..default()
+    let column = (
+        OrbColumn,
+        Node {
+            width: SETTING_INSET.val(),
+            flex_shrink: 0.0,
+            align_items: AlignItems::Center,
+            padding: UiRect::left(ORB_LEFT.val()),
+            ..default()
+        },
+    );
+    line.spawn(column).with_children(|column| {
+        let mut orb = column.spawn(Node {
+            width: diameter.val(),
+            height: diameter.val(),
+            flex_shrink: 0.0,
+            border: UiRect::all(if lit {
+                Length::points(2.0).val()
+            } else {
+                Val::ZERO
+            }),
+            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            ..default()
+        });
+        orb.insert(BackgroundColor(centre));
+        if lit {
+            orb.insert(BorderColor::all(ORB_LIT_RIM));
+        }
     });
-    orb.insert(BackgroundColor(centre));
-    if lit {
-        orb.insert(BorderColor::all(ORB_LIT_RIM));
-    }
 }
 
 fn pointer_intents(
@@ -872,5 +879,69 @@ mod tests {
             list_view::drawn_bar_width(app.world_mut(), list_view::list_bar_colors().1),
             Some(space::SCROLL_BAR_WIDTH.val())
         );
+    }
+
+    /// Each setting row keeps its orb column before its label at each UI Scale,
+    /// inside the panel and in row order; at scale 1 the orb and label keep
+    /// their old places.
+    #[test]
+    fn the_orb_column_keeps_the_orb_and_label_places() {
+        use bevy::ui::UiGlobalTransform;
+        for scale in [1.0, 1.5, 2.0] {
+            let fixture = self::app();
+            let mode = fixture.world().resource::<InputMode>().clone();
+            let provider = fixture.world().resource::<DynamicMenu>().provider.clone();
+            let mut app = crate::hud::icon_cell::tests::layout_app();
+            app.insert_resource(mode)
+                .insert_resource(DynamicMenu {
+                    provider,
+                    ..default()
+                })
+                .init_resource::<UnityInfoView>()
+                .insert_resource(UiScale(scale))
+                .add_systems(Update, update_surface);
+            for _ in 0..4 {
+                app.update();
+            }
+            let world = app.world_mut();
+            let columns: Vec<(Entity, Entity)> = world
+                .query_filtered::<(Entity, &ChildOf), With<OrbColumn>>()
+                .iter(world)
+                .map(|(column, row)| (column, row.parent()))
+                .collect();
+            assert_eq!(columns.len(), 2);
+            let rect = |entity: Entity| {
+                let computed = world.get::<ComputedNode>(entity).expect("laid out");
+                let transform = world.get::<UiGlobalTransform>(entity).expect("laid out");
+                Rect::from_center_size(transform.translation / scale, computed.size() / scale)
+            };
+            let mut rows = Vec::new();
+            for (column, row) in columns {
+                let label = world
+                    .get::<Children>(row)
+                    .expect("row parts")
+                    .iter()
+                    .find(|child| world.get::<Text>(*child).is_some())
+                    .expect("a label");
+                let orb = world.get::<Children>(column).expect("an orb")[0];
+                let panel = rect(world.get::<ChildOf>(row).expect("panel").parent());
+                let (row, orb, label) = (rect(row), rect(orb), rect(label));
+                assert!(orb.max.x <= label.min.x + 0.5, "scale {scale}");
+                for part in [orb, label] {
+                    assert!(
+                        panel.contains(part.min) && panel.contains(part.max),
+                        "scale {scale}: {part:?} outside {panel:?}"
+                    );
+                }
+                if scale == 1.0 {
+                    assert!((orb.min.x - row.min.x - ORB_LEFT.pt()).abs() <= 1.0);
+                    assert!((label.min.x - row.min.x - SETTING_INSET.pt()).abs() <= 1.0);
+                    assert!((orb.center().y - row.center().y).abs() <= 1.0);
+                }
+                rows.push(row);
+            }
+            rows.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
+            assert!(rows[1].min.y >= rows[0].max.y - 0.5, "scale {scale}");
+        }
     }
 }

@@ -309,12 +309,11 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 244
+    "kuluu-render-windows": 242
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
     "kuluu-render-windows/src/hud/auction.rs": 1,
-    "kuluu-render-windows/src/hud/automaton_equipment.rs": 1,
     "kuluu-render-windows/src/hud/blacklist.rs": 2,
     "kuluu-render-windows/src/hud/cast_bar.rs": 1,
     "kuluu-render-windows/src/hud/casting_time.rs": 1,
@@ -414,7 +413,7 @@
     "kuluu-render-windows/src/hud/treasure_roll.rs": 2,
     "kuluu-render-windows/src/hud/treasure_window.rs": 1,
     "kuluu-render-windows/src/hud/trust_ascension_panel.rs": 1,
-    "kuluu-render-windows/src/hud/unity_info.rs": 3,
+    "kuluu-render-windows/src/hud/unity_info.rs": 2,
     "kuluu-render-windows/src/hud/vanabout_detail.rs": 1,
     "kuluu-render-windows/src/hud/vanabout_list.rs": 5,
     "kuluu-render-windows/src/hud/view_house.rs": 1,
