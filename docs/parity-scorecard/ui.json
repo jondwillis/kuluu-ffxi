@@ -1184,6 +1184,16 @@
    "bead": "kuluu-next-f6s0.130",
    "evidence": "artifacts/implement-d433-w307/hold/prompt_kuluu.png artifacts/implement-d433-w307/hold/locked_menu_key_kuluu.png artifacts/implement-d433-w307/hold/list_after_kuluu.png",
    "identity": "d433-w307-8b6a342ba"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: ordinary list and panel text colour",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference list rows peak at (255,255,255) in Items and Auction lists, small panel text at about (217,216,217); Kuluu draws both with theme::TEXT (232,235,242).",
+   "bead": "kuluu-next-zqlo.31.195",
+   "evidence": "artifacts/implement-2d89-w195/t2.png",
+   "identity": "november"
   }
  ]
 }
