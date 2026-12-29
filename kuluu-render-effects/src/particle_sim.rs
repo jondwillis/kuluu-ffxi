@@ -47,7 +47,7 @@ use ffxi_dat::ChunkKind;
 
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::scheduler_runtime::{
-    assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh,
+    assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh, RoutineClock,
     SchedulerStageEvent, ROUTINE_FPS,
 };
 use ffxi_dat::scheduler::{ProxySide, StageKind, NO_LOCAL_DIR};
@@ -4367,6 +4367,7 @@ pub fn tick_particle_simulator(
     ground: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     attach: AttachQueries,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
+    routine_clock: Option<Res<RoutineClock>>,
 ) {
     // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
     // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
@@ -4384,7 +4385,14 @@ pub fn tick_particle_simulator(
             &mut commands,
         );
     }
-    let frames = time.delta_secs() * ROUTINE_FPS;
+    // Element lives and generator ages count the routine frames of the update, as the reference's
+    // do (docs/charts/combat-low-frame-rate-clocks.md). A frame with no paced update is no
+    // generator update: nothing born in the last one is shown before its first.
+    let frames = match routine_clock.as_deref() {
+        Some(clock) if clock.is_paced() && clock.frames() <= 0.0 => return,
+        Some(clock) => clock.frames(),
+        None => time.delta_secs() * ROUTINE_FPS,
+    };
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     sim.ground = ground.as_deref().cloned();
     sim.sample_mean_frames(frames);
@@ -9548,6 +9556,36 @@ mod tests {
         // ppe=1 emits two per period (authored count plus retail's closing iteration).
         assert_eq!(ambient.particles.len(), (frames * 2.0) as usize);
         assert_eq!(ambient.particles.len(), routine.particles.len());
+    }
+
+    #[test]
+    fn a_generator_ages_by_the_routine_frames_of_the_update() {
+        use bevy::ecs::system::RunSystemOnce;
+        use std::time::Duration;
+
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(live(def(600.0, 1.0, 1), f32::MAX));
+        let mut time = Time::<()>::default();
+        time.advance_by(Duration::from_secs_f32(0.25));
+        let mut world = World::new();
+        world.insert_resource(time);
+        world.insert_resource(bevy::ecs::message::Messages::<crate::audio::SfxEvent>::default());
+        world.insert_resource(bevy::ecs::message::Messages::<
+            crate::scheduler_runtime::ParticleSpawnTrace,
+        >::default());
+        world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.insert_resource(sim);
+        world.insert_resource(RoutineClock::paced());
+
+        world.run_system_once(tick_particle_simulator).unwrap();
+        let age = |world: &World| world.resource::<ParticleSimulator>().generators[0].age_frames;
+        assert_eq!(age(&world), 0.0);
+
+        world.resource_mut::<RoutineClock>().advance(0.035);
+        world.run_system_once(tick_particle_simulator).unwrap();
+        assert_eq!(age(&world), 2.0);
     }
 
     // La Theine's `~1ra` curtain is followCamera with a pure-Y base, which stays in world axes.

@@ -214,7 +214,7 @@ fn step_for_turn(from: f32, to: f32) -> Option<[u8; 4]> {
 /// Runs after the prediction and the event end wrote the frame's transforms, because it replaces
 /// their yaw, and before the NPC presentation reads the predicted heading.
 pub fn drive_event_actor_turns(
-    time: Res<Time>,
+    (time, routine_clock): (Res<Time>, Option<Res<RoutineClock>>),
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     global: Option<Res<GlobalEffectDir>>,
@@ -240,7 +240,10 @@ pub fn drive_event_actor_turns(
     if turns.by_id.is_empty() && turns.awaiting.is_empty() {
         return;
     }
-    let ticks = time.delta_secs() * kuluu_render_core::frame_clock::ROUTINE_FPS;
+    // The reference's actor update runs one easing step for each routine frame of the update
+    // (docs/charts/combat-low-frame-rate-clocks.md).
+    let ticks = routine_delta_secs(&time, routine_clock.as_deref())
+        * kuluu_render_core::frame_clock::ROUTINE_FPS;
     let share_left = TURN_LEFT_PER_TICK.powf(ticks);
     let mut steps = Vec::new();
     turns.by_id.retain(|&id, turn| {
