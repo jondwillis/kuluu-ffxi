@@ -370,6 +370,20 @@ fn a_0x1f_step_over_no_floor_is_not_committed() {
     assert!(vm.scene.as_ref().unwrap().motion.is_none());
 }
 
+/// A climb can leave the floor more than the probe's 2 yalms over the goal height, as
+/// on the third leg of Ceizak event 36 actor 17846781.
+#[test]
+fn a_0x1f_walk_climbs_far_over_its_goal_height() {
+    let floor = Ramp::new((0.0, -0.5));
+    let mut vm = grounded(walker(&[], OP_MOVE, REFS), &floor);
+    let drawn = frames(&mut vm, WHOLE_WALK);
+    assert_eq!(
+        drawn.iter().flatten().last(),
+        Some(&(REFS[1] as i32, REFS[3] as i32))
+    );
+    assert!(vm.scene.as_ref().unwrap().motion.is_none());
+}
+
 /// Only a floor query that knows of no floor holds a walk.
 #[test]
 fn a_0x1f_walk_arrives_where_the_floor_cannot_decide() {

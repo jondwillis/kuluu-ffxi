@@ -1273,6 +1273,8 @@ struct ActorMovement {
     skip_ground: bool,
     /// The latest 0x1F step is over no floor and is not committed.
     floorless_step: Option<scene::FloorlessStep>,
+    /// The latest committed-walk step, for the ground pass of the next frame.
+    step_origin: Option<scene::StepOrigin>,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
