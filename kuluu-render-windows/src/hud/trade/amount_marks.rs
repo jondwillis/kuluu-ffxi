@@ -1,19 +1,24 @@
 //! The text marks of the trade amount counter, laid out over the moneyctr art.
 
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 
 use super::*;
 
+const MARK_TEXT: f32 = 12.0;
+
 /// The amount counter's marks as the counter layer's column: the plus line,
 /// the amount line, then the minus and cap line. Each mark stands at the place
-/// of its box in the moneyctr art.
+/// of its box in the moneyctr art, and its line is as tall as the art's step from
+/// the unit to the cap.
 pub(super) fn spawn_amount_marks(layer: &mut ChildSpawnerCommands) {
     let mark = |s| TradeText(TradeRole::Spinner(s));
     let text = |text: &'static str, node: Node| {
         (
             node,
             Text::new(text),
-            style::text_font(12.0),
+            style::text_font(MARK_TEXT),
+            LineHeight::RelativeToFont((MONEY_CAP.1 - MONEY_UNIT.1) / MARK_TEXT),
             TextColor(theme::TEXT),
             TextLayout::no_wrap(),
         )
@@ -158,7 +163,9 @@ mod tests {
             .find(|(_, role)| matches!(role.0, TradeRole::Spinner(SpinnerSlot::Cell(_))))
             .expect("a digit cell")
             .0;
-        let field = world.get::<ChildOf>(digit).expect("field").parent();
+        // The digit row sits right-aligned inside the field and is as wide as its digits.
+        let row = world.get::<ChildOf>(digit).expect("digit row").parent();
+        let field = world.get::<ChildOf>(row).expect("field").parent();
         let rect = |entity: Entity| {
             let computed = world.get::<ComputedNode>(entity).expect("laid out");
             let transform = world.get::<UiGlobalTransform>(entity).expect("laid out");

@@ -400,6 +400,14 @@ mod tests {
         }
     }
 
+    /// The default uniform carries a lit `dir0`; this one holds no light.
+    fn unlit() -> FfxiLightingUniform {
+        FfxiLightingUniform {
+            dir0_color: Vec4::ZERO,
+            ..Default::default()
+        }
+    }
+
     fn chunk<'a>(
         placement: Option<&str>,
         lights: &[ZonePointLight],
@@ -464,7 +472,7 @@ mod tests {
             lighting.point_color,
             lighting.point_atten,
         ) = actor_directional_point_light(Vec3::ZERO, &active.lights, &candidates);
-        let environment = FfxiLightingUniform::default();
+        let environment = unlit();
         let out = response(
             &active,
             CAPS,
@@ -501,7 +509,7 @@ mod tests {
 
     #[test]
     fn a_draw_with_no_lights_reports_zero() {
-        let lighting = FfxiLightingUniform::default();
+        let lighting = unlit();
         let out = response(
             &ActiveSceneLights { lights: Vec::new() },
             CAPS,

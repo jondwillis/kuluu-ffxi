@@ -364,6 +364,13 @@ pub(crate) mod tests {
         kill_the_target(&mut app, &mut rx);
         assert!(sent_targets(&mut rx).is_empty());
 
+        // The engage goal pins the target until the server ends the engagement.
+        tap(&mut app, KeyCode::F1);
+        assert_eq!(app.world().resource::<Target>().id, None);
+        let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        snapshot.self_server_status = 0;
+        snapshot.current_goal = None;
+
         tap(&mut app, KeyCode::F1);
         assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
 

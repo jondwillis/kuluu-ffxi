@@ -2264,6 +2264,7 @@ mod tests {
                 .add_systems(Update, update_results_window);
             for cursor in [1, MAX_ROWS, 1] {
                 let mut stack = MenuStack::root();
+                stack.push(MenuKind::Search);
                 stack.search_results = Some(SearchResultsFocus {
                     cursor,
                     ..Default::default()

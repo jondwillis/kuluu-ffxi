@@ -2783,7 +2783,7 @@ pub(crate) mod card_checks {
         let mut at = part;
         while let Some(parent) = world.get::<ChildOf>(at).map(ChildOf::parent) {
             at = parent;
-            if world.get::<BackgroundColor>(at).is_some() {
+            if world.get::<chrome::PanelChrome>(at).is_some() {
                 break;
             }
         }
