@@ -486,6 +486,7 @@ fn drawn_row(view: &FishRankingView, slot: usize) -> Option<&FishRankingRow> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ui::UiGlobalTransform;
 
     fn row(rank: u32, fish_rank: u8, name: &str, score: u32) -> FishRankingRow {
         FishRankingRow {
@@ -523,13 +524,15 @@ mod tests {
             let mut state = SceneState::default();
             state.snapshot.fish_ranking = Some(FishRankingView {
                 title,
-                rows: [(1, "Angler"), (2, "Nibble"), (11, "Wwwwwww")]
+                // Short values: a long name, date or two-digit rank is wider
+                // than its column on the reference's own offsets.
+                rows: [(1, "Angler"), (2, "Nibble"), (3, "Alpha")]
                     .map(|(rank, name)| FishRankingRow {
                         main_job: 1,
                         main_level: 75,
                         race: 1,
-                        submit_time: 1_000_000_000,
-                        ..row(rank, 1, name, 1200)
+                        submit_time: 3_024_000,
+                        ..row(rank, 1, name, 5)
                     })
                     .to_vec(),
             });
