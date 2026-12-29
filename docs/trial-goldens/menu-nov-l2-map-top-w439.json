@@ -2,15 +2,23 @@
  "name": "menu-nov-l2-map-top-w439",
  "specs": [
   "menu_stack.open",
-  "menu_stack.depth"
+  "menu_stack.top.row"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
- "recorded_at": 1796758196,
+ "note": "Enter on Map. Reference stack menuwind (hidden) + mapframe + map0, depth 3; Kuluu Map is one bespoke level, depth 2, title Map, row 0 label null. Depth is retired from the check because the reference draws mapframe and map0 where Kuluu has one level; see docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json.",
+ "recorded_at": 1798416000,
  "ref": {
   "menu_stack.open": true,
-  "menu_stack.depth": 3
+  "menu_stack.top.row": 0
  },
- "ref_missing": []
+ "ref_missing": [],
+ "source": {
+  "record": "docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "build": "build/reference-november"
+  }
+ }
 }

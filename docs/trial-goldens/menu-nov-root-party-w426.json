@@ -2,15 +2,23 @@
  "name": "menu-nov-root-party-w426",
  "specs": [
   "menu_stack.open",
-  "menu_stack.depth"
+  "menu_stack.top.row"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
- "recorded_at": 1796752488,
+ "note": "Re-recorded 2026-12-28 from a fresh reference capture (kuluu-next-piwg): Enter on Party from Commands opens prty1 on the reference (depth 1, row 0) and Party on Kuluu (depth 2, row 0, label Seek Party). Depth and title are omitted because the reference window stack and Kuluu input-mode levels use different title/depth schema; see docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json. The earlier golden held open false depth 0, which was stale.",
+ "recorded_at": 1798416000,
  "ref": {
-  "menu_stack.open": false,
-  "menu_stack.depth": 0
+  "menu_stack.open": true,
+  "menu_stack.top.row": 0
  },
- "ref_missing": []
+ "ref_missing": [],
+ "source": {
+  "record": "docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "build": "build/reference-november"
+  }
+ }
 }
