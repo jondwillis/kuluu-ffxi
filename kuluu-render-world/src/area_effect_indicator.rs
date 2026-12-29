@@ -262,7 +262,7 @@ fn pulse_area_actors_system(
     let Some(mut registry) = registry else {
         return;
     };
-    let members = &marks.area;
+    let members: Vec<u32> = marks.area_pulse_actors().collect();
     let phase = pulse_phase(time.elapsed_secs());
     for actor in &actors {
         let id = actor.world_id;
@@ -277,7 +277,7 @@ fn pulse_area_actors_system(
             registry.instance_mut(slot).area_pulse = value;
         }
     }
-    lit.clone_from(members);
+    *lit = members;
 }
 
 #[cfg(test)]
