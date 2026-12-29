@@ -602,12 +602,12 @@
   },
   {
    "family": "targeting",
-   "scenario": "F7 to F10 while a sub-target cursor is up",
+   "scenario": "F1 to F12 over the <stpt>/<stal> row cursor and over the Trade target pick",
    "feature_id": "targeting.f7-to-f10-while-a-sub-target-cursor-is-u-e46b25",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-ptu4.47",
-   "basis": "Static read of game 30261102_0: F7 to F10 share the key dispatcher 0x10159DC0 with F1; their codes (0x12 to 0x15) start nearest-actor searches under the cursor's valid-target flags, and the code of each key was not identified. Also unsurveyed: F1 to F12 over the <stpt>/<stal> row cursor and over the Trade target pick. No trial."
+   "basis": "F1 to F12 under an actor sub-target cursor are implemented from kuluu-next-ptu4.47. Still unsurveyed: these keys over the <stpt>/<stal> row cursor and over the Trade pick; Kuluu leaves both unchanged. Also unobserved: the reference's first F8/F10 search pass uses a fixed enemy/NPC mask (0x10083F20), not the prompt's flags, so under an enemy-only spell it may take an NPC; Kuluu filters by the prompt's flags."
   }
  ]
 }

@@ -46,7 +46,7 @@ use super::{
 use crate::view_native::slash_commands::{in_conflict, SlashOutcome};
 use crate::view_native::target_selection::{
     party_cursor,
-    sub_target::{party_key_over_cursor, sync_sub_target_open},
+    sub_target::{sync_sub_target_open, target_key_over_cursor},
 };
 use kuluu_session::state::AgentCommand;
 
@@ -237,12 +237,8 @@ fn held_line_pick_system(
         let InputMode::SubTarget(state) = &mut *mode else {
             return;
         };
-        let order = slash_writers
-            .party_order
-            .as_deref()
-            .cloned()
-            .unwrap_or_default();
-        if party_key_over_cursor(state, key_code, &bindings, &scene_state, &order) {
+        let sources = slash_writers.pick_sources();
+        if target_key_over_cursor(state, key_code, &bindings, &scene_state, &sources) {
             continue;
         }
         let ents = gather_filtered_sub_targets(&scene_state, state.candidate_filter);

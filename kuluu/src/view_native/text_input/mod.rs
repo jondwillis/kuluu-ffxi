@@ -15,13 +15,13 @@ use super::debug_heights::DebugHeightsRequest;
 use crate::view_native::target_selection::ground_target;
 
 use crate::view_native::target_selection::party_cursor;
-use crate::view_native::target_selection::sub_target::party_key_over_cursor;
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
 pub(super) use crate::view_native::target_selection::sub_target::{
     gather_filtered_sub_targets, gather_sub_target_entities, open_held_line_sub_target,
     open_sub_target, open_sub_target_narrowed, open_typed_spell_sub_target,
 };
+use crate::view_native::target_selection::sub_target::{target_key_over_cursor, CursorPickSources};
 
 mod ability_groups;
 mod catalogue_menu;
@@ -789,8 +789,8 @@ pub(crate) fn text_input_system(
                 if ground_target::consumes(state, &ev.logical_key, events.held.as_deref()) {
                     continue;
                 }
-                let order = &slash_writers.party_order;
-                let keys = (&key_assignments, &*bindings, &events.held, order);
+                let sources = slash_writers.pick_sources();
+                let keys = (&key_assignments, &*bindings, &events.held, sources);
                 if cursor_step_key(state, &scene_state, keys, ev) {
                     continue;
                 }
@@ -1172,6 +1172,16 @@ fn nearest_of(
         camera,
         camera_transform,
     )
+}
+
+impl SlashWriters<'_, '_> {
+    fn pick_sources(&self) -> CursorPickSources<'_> {
+        CursorPickSources {
+            order: self.party_order.as_deref(),
+            actor_order: self.actor_order.as_deref(),
+            camera: self.operator_camera.single().ok(),
+        }
+    }
 }
 
 /// The order Party > Rearrange gave the own party's list, empty without one.
@@ -2375,15 +2385,15 @@ fn ground_offset(
     ground_target::offset(at, origin)
 }
 
-/// The key bindings, held keys and party row order a cursor step reads.
+/// The key bindings, held keys and targeting sources a cursor step reads.
 type CursorStepInputs<'a, 'w> = (
     &'a Option<Res<'w, KeybindsStateRes>>,
     &'a Bindings,
     &'a Option<Res<'w, ButtonInput<KeyCode>>>,
-    &'a Option<Res<'w, kuluu_render::hud::party_menu::PartyRowOrder>>,
+    CursorPickSources<'a>,
 );
 
-/// Steps the cursor for one key: a party key on any cursor it reaches, else a
+/// Steps the cursor for one key: a targeting key on any cursor it reaches, else a
 /// typed spell cursor's own keys. Bound Target Cursor Up/Down keys
 /// walk the party list, and bound Left/Right keys and Tab walk the actors
 /// left to right on screen. Returns whether the key was
@@ -2391,11 +2401,10 @@ type CursorStepInputs<'a, 'w> = (
 fn cursor_step_key(
     state: &mut kuluu_render::input_mode::SubTargetState,
     scene: &SceneState,
-    (key_assignments, bindings, held, order): CursorStepInputs,
+    (key_assignments, bindings, held, sources): CursorStepInputs,
     ev: &KeyboardInput,
 ) -> bool {
-    let order = order.as_deref().cloned().unwrap_or_default();
-    if party_key_over_cursor(state, ev.key_code, bindings, scene, &order) {
+    if target_key_over_cursor(state, ev.key_code, bindings, scene, &sources) {
         return true;
     }
     let key = &ev.logical_key;
@@ -5985,10 +5994,16 @@ mod sub_target_pick_tests {
     }
 
     #[test]
-    fn a_party_key_moves_a_spell_cursor_only_to_a_member_the_spell_takes() {
+    fn a_targeting_key_moves_a_spell_cursor_only_to_an_actor_the_spell_takes() {
         let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
         let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
-        let press = |spell: u16, key: KeyCode| {
+        let mut camera = Camera::default();
+        camera.computed.clip_from_view = bevy::math::proj::perspective(1.0, 16.0 / 9.0, 0.1, 100.0);
+        let eye = bevy::prelude::Transform::from_xyz(-5.0, 1.0, 0.0).looking_at(
+            bevy::prelude::Vec3::new(10.0, 1.0, 0.0),
+            bevy::prelude::Vec3::Y,
+        );
+        let press = |spell: u16, key: KeyCode, flags: Option<u16>| {
             let mut scene = battle_scene();
             let mode = open_sub_target(
                 SubTargetAction::Spell(spell),
@@ -5999,24 +6014,36 @@ mod sub_target_pick_tests {
             let Some(InputMode::SubTarget(mut st)) = mode else {
                 panic!("expected the sub-target picker");
             };
-            if spell == cure {
-                st.candidate = Some(MOB2_ID);
-            }
-            let taken = party_key_over_cursor(
-                &mut st,
-                key,
-                &Bindings::default(),
-                &scene,
-                &Default::default(),
-            );
+            st.candidate = Some(MOB2_ID);
+            st.flags = flags.unwrap_or(st.flags);
+            let sources = CursorPickSources {
+                order: None,
+                actor_order: None,
+                camera: Some((&camera, &eye)),
+            };
+            let taken =
+                target_key_over_cursor(&mut st, key, &Bindings::default(), &scene, &sources);
             (taken, st.candidate)
         };
-        assert_eq!(press(cure, KeyCode::F1), (true, Some(SELF_ID)));
-        assert_eq!(press(cure, KeyCode::F2), (true, Some(PARTY_ID)));
-        assert_eq!(press(cure, KeyCode::F3), (true, Some(MOB2_ID)), "empty row");
-        assert_eq!(press(dia, KeyCode::F1), (true, Some(MOB_ID)));
-        assert_eq!(press(dia, KeyCode::F2), (true, Some(MOB_ID)));
-        assert_eq!(press(cure, KeyCode::Tab), (false, Some(MOB2_ID)));
+        let moved = |spell, key| press(spell, key, None);
+        assert_eq!(moved(cure, KeyCode::F1), (true, Some(SELF_ID)));
+        assert_eq!(moved(cure, KeyCode::F2), (true, Some(PARTY_ID)));
+        assert_eq!(moved(cure, KeyCode::F3), (true, Some(MOB2_ID)), "empty row");
+        assert_eq!(moved(cure, KeyCode::F7), (true, Some(SELF_ID)));
+        assert_eq!(moved(cure, KeyCode::F8), (true, Some(MOB_ID)));
+        assert_eq!(moved(cure, KeyCode::F9), (true, Some(PARTY_ID)));
+        assert_eq!(moved(cure, KeyCode::F10), (true, Some(MOB_ID)));
+        assert_eq!(moved(dia, KeyCode::F1), (true, Some(MOB2_ID)));
+        assert_eq!(moved(dia, KeyCode::F2), (true, Some(MOB2_ID)));
+        assert_eq!(moved(dia, KeyCode::F7), (true, Some(MOB2_ID)));
+        assert_eq!(moved(dia, KeyCode::F8), (true, Some(MOB_ID)));
+        assert_eq!(moved(cure, KeyCode::Tab), (false, Some(MOB2_ID)));
+        let party_only = Some(ffxi_vocab::valid_target::TargetFlags::PLAYER_PARTY);
+        assert_eq!(
+            press(cure, KeyCode::F1, party_only),
+            (true, Some(MOB2_ID)),
+            "the player needs the self flag"
+        );
     }
 
     /// The retail "confirm on the current target" rule stays for actions:
