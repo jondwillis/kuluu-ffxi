@@ -1506,12 +1506,11 @@
   {
    "family": "status",
    "scenario": "Engaged: the first status icon starts at the same x as unengaged, right of the HP/MP/TP panel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-29 implement-2d89-w201, stored pairs at 84192ebdf: engaged, the first icon starts at x 152 in the reference and x 282 in Kuluu; unengaged x 152 in both.",
+   "status": "matched",
+   "reason": "Fresh pair on stage 65: the first icon's red pixels start at x 152 in the reference and 151 in Kuluu, unengaged and engaged, right of the HP/MP/TP panel.",
    "bead": "kuluu-next-zdd.164",
-   "evidence": "artifacts/implement-2d89-w201/status_icons_locked_f1_kuluu.png",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s65/server-engage-lock/status-icon.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_ref.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_kuluu.png",
+   "identity": "implement-2d89-23a9fc28e"
   }
  ]
 }
