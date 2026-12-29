@@ -99,6 +99,7 @@ T.h1 = xi.events.on('frame', function()
         local actor = rd(task + @R_LINKS@ + @LINK_FIRST@)
         local tgt = rd(task + @R_LINKS@ + @LINK_SECOND@)
         local offs = {}
+        local cmds = {}
         local pos = first
         local guard = 0
         while pos ~= 0 and guard < 3000 do
@@ -106,6 +107,9 @@ T.h1 = xi.events.on('frame', function()
           local len = math.floor(w / 256) % 32
           if len == 0 then break end
           if w % 256 == 0x2B then offs[#offs + 1] = (pos - first) / 4 end
+          if len > 1 then
+            cmds[#cmds + 1] = { step = (pos - first) / 4, op = w % 256, delay = rd(pos + 4) % 65536 }
+          end
           pos = pos + len * 4
           guard = guard + 1
         end
@@ -115,7 +119,7 @@ T.h1 = xi.events.on('frame', function()
         push({ f = T.frame, ev = 'new', task = task, id = nm, dir = dir,
                caster = rd(rd(actor + @ACTOR_RECORD@) + @RECORD_SID@),
                target = rd(rd(tgt + @ACTOR_RECORD@) + @RECORD_SID@),
-               cb = offs, step = step, el = m.read_float(task + @R_ELAPSED@) })
+               cb = offs, cmds = cmds, step = step, el = m.read_float(task + @R_ELAPSED@) })
       end
       if s.step ~= step then
         push({ f = T.frame, ev = 'step', task = task, step = step, op = op,
@@ -124,8 +128,8 @@ T.h1 = xi.events.on('frame', function()
         s.op = op
       end
       if @PER_FRAME@ >= 1 and (@PER_FRAME@ == 2 or string.sub(s.id, 1, 3) == 'ati' or s.id == 'dada') then
-        push({ f = T.frame, ev = 'el', task = task, id = s.id, step = step,
-               el = m.read_float(task + @R_ELAPSED@) })
+        push({ f = T.frame, ev = 'el', task = task, id = s.id, step = step, pos = n,
+               el = m.read_float(task + @R_ELAPSED@), wait = m.read_float(task + @R_WAIT@) })
       end
     end
     n = n + 1

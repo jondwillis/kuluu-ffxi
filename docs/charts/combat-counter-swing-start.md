@@ -82,8 +82,27 @@ Not compiled or compared live yet.
 - A counter has two links in a row: `dcnt` to `damg` to `chit` (ROM/0/0.DAT). Two link passes run in one update.
 - The monster's `dada` is already on the reference's update: 14, 13 and 11 after its swing starts.
 - The player's `dada` is one update late: 16 and 14 against 15 and 13 (`ati0`, `ati1`).
-  In the reference, the wait after the `0x57` call of `skaz` in the player's `ati?` (ROM/32/15.DAT) is the authored delay minus 2.
-  The counter routine `cni0` makes the same call and keeps its delay. The cause is not read, so no rule is written.
+
+## Waits after a call
+
+Stage 69 records. `wait` is the balance left after the stage that follows a call. Authored delays are from ROM/32/21.DAT.
+
+| Call | Authored delay | Reference `wait` |
+| --- | --- | --- |
+| `ati0` to `skaz` (`0x57`) | 4 | 2 |
+| `ati1` to `skaz` (`0x57`) | 6 | 4 |
+| `cni0` to `skaz` (`0x57`) | 8 | 6 |
+| `cni0` to `dcnt` (`0x03`) | 58 | 56 |
+| `ati?` to `dada` (`0x03`) | 42 to 62 | 12 less |
+
+- In each case the caller's elapsed also gains 2 more than the frames give.
+- So each of these calls takes one update from the caller. `dada` comes at 15 and 13, `dcnt` at 18 after `cni0`.
+  Kuluu reads 16, 14 and about 19.
+- ROM/32/15.DAT has the same `ati0` and `ati1`, but a `cni0` with 6 and 46. The records fit ROM/32/21.DAT.
+- The walker (`0x10057E10`) changes a wait only by the frame step, a stage delay and its own deficit.
+  The `0x57` and `0x03` handlers start the child through `0x10056BB0` and `0x100748C0`. Neither writes the caller's wait.
+- The code read does not give the mechanism, so Kuluu has no rule for it.
+  `scripts/reference_routine_trace.py` now records the authored delays and each frame's `wait` for the next reading.
 
 ## Not measured
 
