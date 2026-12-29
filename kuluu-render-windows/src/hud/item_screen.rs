@@ -7,6 +7,7 @@ use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
+use bevy::ui::UiGlobalTransform;
 use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
 
@@ -58,9 +59,24 @@ const TREASURE_DONE: &str = "Done";
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ItemScreenContainer(pub u8);
 
-/// The Items window's page offset.
+/// The Items window's page offset, and the rows its page draws when the window
+/// is too short for a full page.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct ItemListViewport(pub crate::hud::list_view::ListViewport);
+pub struct ItemListViewport(pub crate::hud::list_view::ListViewport, pub Option<usize>);
+
+impl ItemListViewport {
+    /// Rows the list draws.
+    pub fn visible_rows(&self) -> usize {
+        self.1.unwrap_or(list_view::LIST_ROWS)
+    }
+
+    /// Left/Right by the drawn page, in place of the full page of
+    /// [`ListViewport::page_keeping_row`].
+    pub fn page_keeping_row(&mut self, cursor: usize, total: usize, forward: bool) -> usize {
+        let rows = self.visible_rows();
+        self.0.page_rows_keeping_row(cursor, total, rows, forward)
+    }
+}
 
 impl std::ops::Deref for ItemListViewport {
     type Target = crate::hud::list_view::ListViewport;
@@ -148,7 +164,11 @@ impl Plugin for ItemsWindowPlugin {
                         update_item_list_input,
                     )
                         .in_set(ItemsWindowSet::Layout),
-                    (reconcile_item_list_cursor, drag_item_list_grip)
+                    (
+                        fit_item_list_rows,
+                        reconcile_item_list_cursor,
+                        drag_item_list_grip,
+                    )
                         .chain()
                         .in_set(ItemsWindowSet::Cursor),
                     update_item_screen.in_set(ItemsWindowSet::Rows),
@@ -516,7 +536,7 @@ pub(crate) struct ItemCompanionBox;
 pub(crate) struct CompanionRowBar;
 
 #[derive(Component)]
-pub(crate) struct CompanionRowTag;
+pub(crate) struct CompanionRowTag(usize);
 
 #[derive(Component)]
 pub(crate) struct CompanionIcon(usize);
@@ -599,13 +619,89 @@ fn items_cursor(mode: &InputMode) -> usize {
 /// cursor stays on a row. When the page must move up to stay full, a cursor
 /// on that page keeps its drawn row. The reference did this when a Potion
 /// use removed a row near the end (docs/items-window-observations.md).
-pub fn reconciled_list_cursor(start: usize, cursor: usize, total: usize) -> (usize, usize) {
+pub fn reconciled_list_cursor(
+    start: usize,
+    cursor: usize,
+    total: usize,
+    rows: usize,
+) -> (usize, usize) {
     let last = total.saturating_sub(1);
-    let max_start = list_view::ListViewport::max_start(total);
+    let max_start = total.saturating_sub(rows);
     if start > max_start && cursor >= start {
         return (max_start, (max_start + (cursor - start)).min(last));
     }
     (start.min(max_start), cursor.min(last))
+}
+
+/// The space the window keeps between its list and the dock row under it.
+const WINDOW_ROW_GAP_PX: f32 = 6.0;
+/// The list box's height around its rows: its border and padding.
+const LIST_CHROME_PX: f32 = 10.0;
+
+/// The whole rows that fit a list box of `height` points.
+fn rows_that_fit(height: f32) -> usize {
+    let rows = ((height - LIST_CHROME_PX) / list_view::ROW_HEIGHT_PX + 0.01).floor();
+    (rows.max(1.0) as usize).min(list_view::LIST_ROWS)
+}
+
+/// The top edge of a laid-out node, in points.
+fn top_of(node: &ComputedNode, at: &UiGlobalTransform) -> f32 {
+    (at.translation.y - node.size().y / 2.0) * node.inverse_scale_factor()
+}
+
+/// The list and the item card share the left column with the chat log. The list
+/// grows down from the top and the card stands on the log, so in a short window
+/// the list draws fewer rows. A card too tall to leave room for one row is cut
+/// at its foot.
+fn fit_item_list_rows(
+    mode: Res<InputMode>,
+    logs: Query<(&ComputedNode, &UiGlobalTransform), With<crate::hud::BottomLeftStack>>,
+    boxes: Query<(&ComputedNode, &UiGlobalTransform), With<ItemListBox>>,
+    mut cards: Query<(&mut Node, &ComputedNode), With<ItemDetailCard>>,
+    mut viewport: ResMut<ItemListViewport>,
+    mut rows: Query<(&mut Node, AnyOf<(&ItemListRow, &CompanionRowTag)>), Without<ItemDetailCard>>,
+) {
+    if item_screen_mode(&mode).is_none() {
+        return;
+    }
+    let (Ok((log, log_at)), Ok((list, list_at))) = (logs.single(), boxes.single()) else {
+        return;
+    };
+    if list.size().y <= 0.0 {
+        return;
+    }
+    let list_top = top_of(list, list_at);
+    // The bottom of the space the list and the card share.
+    let floor = top_of(log, log_at) - super::BOTTOM_LEFT_ROW_GAP_PX - WINDOW_ROW_GAP_PX;
+    let card_room = (floor - list_top - LIST_CHROME_PX - list_view::ROW_HEIGHT_PX).max(0.0);
+    let mut card_height = 0.0;
+    if let Ok((mut node, computed)) = cards.single_mut() {
+        let drawn = computed.size().y * computed.inverse_scale_factor();
+        card_height = drawn.min(card_room);
+        let room = pt(card_room);
+        if node.max_height != room {
+            node.max_height = room;
+        }
+        let overflow = if drawn > 0.0 && drawn >= card_room - 0.5 {
+            Overflow::clip_y()
+        } else {
+            Overflow::visible()
+        };
+        if node.overflow != overflow {
+            node.overflow = overflow;
+        }
+    }
+    let visible = rows_that_fit(floor - card_height - list_top);
+    let want = (visible < list_view::LIST_ROWS).then_some(visible);
+    if viewport.1 != want {
+        viewport.1 = want;
+    }
+    for (mut node, (row, companion)) in &mut rows {
+        let Some(index) = row.map(|row| row.0).or(companion.map(|row| row.0)) else {
+            continue;
+        };
+        set_display(&mut node, index < visible);
+    }
 }
 
 /// Keeps the item list cursor on a row when rows leave the list, such as a
@@ -632,7 +728,8 @@ pub(crate) fn reconcile_item_list_cursor(
     else {
         return;
     };
-    let (start, cursor) = reconciled_list_cursor(viewport.start, level.cursor, total);
+    let (start, cursor) =
+        reconciled_list_cursor(viewport.start, level.cursor, total, viewport.visible_rows());
     if viewport.start != start {
         viewport.start = start;
     }
@@ -666,7 +763,7 @@ fn drag_item_list_grip(
     else {
         return;
     };
-    let page = list_view::LIST_ROWS;
+    let page = viewport.visible_rows();
     if let Some((start, cursor)) = drag.page_for(thumb, viewport.start, level.cursor, total, page) {
         viewport.start = start;
         level.cursor = cursor;
@@ -707,7 +804,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             Node {
                 align_items: AlignItems::FlexStart,
                 flex_direction: FlexDirection::Column,
-                row_gap: pt(6.0),
+                row_gap: pt(WINDOW_ROW_GAP_PX),
                 display: Display::None,
                 ..default()
             },
@@ -1082,7 +1179,7 @@ fn spawn_companion_box(pair: &mut ChildSpawnerCommands, placeholder: Handle<Imag
                 list_view::spawn_compact_item_row(
                     list,
                     placeholder.clone(),
-                    CompanionRowTag,
+                    CompanionRowTag(i),
                     CompanionRowBar,
                     CompanionIcon(i),
                     CompanionBadge(i),
@@ -1363,7 +1460,8 @@ pub(crate) fn update_item_screen(
     }
     let total = rows.len();
     let cursor = items_cursor(&mode);
-    viewport.follow(cursor, total);
+    let page_rows = viewport.visible_rows();
+    viewport.follow_rows(cursor, total, page_rows);
     let start = viewport.start;
 
     let now_vana = crate::hud::item_meta::now_vana_ts();
@@ -1397,7 +1495,7 @@ pub(crate) fn update_item_screen(
         .map(|(idx, row)| {
             screen_mode == ItemScreenMode::Inventory
                 && idx != cursor
-                && (start..start + list_view::LIST_ROWS).contains(&idx)
+                && (start..start + page_rows).contains(&idx)
                 && item_ui::focus_flags(row.action.item_no(), &dat_root, &mut icon_cache)
                     & ffxi_dat::item_dat::ITEM_FLAG_USABLE
                     != 0
@@ -1434,6 +1532,7 @@ pub(crate) fn update_item_screen(
         instance,
     );
     let has_second_page = card_page.continues;
+    let detail_rows = card_page.rows_under_arrow();
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
     }
@@ -1497,7 +1596,7 @@ pub(crate) fn update_item_screen(
             cursor,
             start,
             &detail_name,
-            &card_page.rows,
+            &detail_rows,
             &sort_label,
             &focus,
             &dim,
@@ -1800,7 +1899,8 @@ pub(crate) fn update_item_scrollbar(
     };
     let total = list_rows(&state.snapshot, screen_mode, active_bag.0, &sort).len();
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
-        list_view::apply_scrollbar(&mut track, &mut thumb, viewport.start, total);
+        let page = viewport.visible_rows();
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, viewport.start, total, page);
     }
 }
 
@@ -2335,7 +2435,7 @@ mod tests {
         cursor = v.page_keeping_row(cursor, total, true);
         assert_eq!((v.start, cursor), (10, 10));
 
-        let mut v = ItemListViewport(list_view::ListViewport { start: 1 });
+        let mut v = ItemListViewport(list_view::ListViewport { start: 1 }, None);
         let mut cursor = 10;
         for expect in [(11, 20), (21, 30), (31, 40), (41, 50), (49, 58), (49, 58)] {
             cursor = v.page_keeping_row(cursor, total, true);
@@ -2378,7 +2478,7 @@ mod tests {
 
     #[test]
     fn short_lists_never_scroll() {
-        let mut v = ItemListViewport(list_view::ListViewport { start: 3 });
+        let mut v = ItemListViewport(list_view::ListViewport { start: 3 }, None);
         v.follow(4, 5);
         assert_eq!(v.start, 0);
         assert_eq!(v.page_keeping_row(2, 5, true), 4);
@@ -2398,14 +2498,14 @@ mod tests {
         // 30 rows drawn from row 20; the cursor on row 28 (the first of two
         // Potions) is the ninth drawn row. A used-up row leaves 29 rows, the
         // page moves up to row 19, and the cursor stays the ninth drawn row.
-        assert_eq!(reconciled_list_cursor(20, 28, 29), (19, 27));
+        assert_eq!(reconciled_list_cursor(20, 28, 29, ITEM_LIST_ROWS), (19, 27));
         // The last row leaving clamps the cursor to the new last row.
-        assert_eq!(reconciled_list_cursor(0, 4, 4), (0, 3));
+        assert_eq!(reconciled_list_cursor(0, 4, 4, ITEM_LIST_ROWS), (0, 3));
         // A cursor above a stale page keeps its row; the page follows it later.
-        assert_eq!(reconciled_list_cursor(20, 0, 15), (5, 0));
+        assert_eq!(reconciled_list_cursor(20, 0, 15, ITEM_LIST_ROWS), (5, 0));
         // An unchanged list keeps both.
-        assert_eq!(reconciled_list_cursor(20, 28, 30), (20, 28));
-        assert_eq!(reconciled_list_cursor(3, 2, 0), (0, 0));
+        assert_eq!(reconciled_list_cursor(20, 28, 30, ITEM_LIST_ROWS), (20, 28));
+        assert_eq!(reconciled_list_cursor(3, 2, 0, ITEM_LIST_ROWS), (0, 0));
     }
 
     pub(super) fn snapshot_with_bags(caps: &[(u8, u16)]) -> kuluu_snapshot::SceneSnapshot {

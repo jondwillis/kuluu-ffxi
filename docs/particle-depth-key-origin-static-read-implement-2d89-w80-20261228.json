@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-28",
+  "worker": "implement-2d89-w80",
+  "beads": [
+    "kuluu-next-fk50.255"
+  ],
+  "identity": {
+    "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+    "dat": "ROM2/0/16.DAT (zone 179)"
+  },
+  "method": "Static reading of the pinned recomp, plus an offline layer sum from the DAT meshes, textures and the recorded reference element census. No client was launched and nothing was compiled.",
+  "question": "What does the reference sort a depth-sorted particle element by?",
+  "rule": [
+    "The element update transforms the element's own origin (its position, placed by the attach frame) into view space.",
+    "The draw key is the element's offset (op 0x30 or 0x72) minus the view z of that origin. In front of the camera, view z is negative, so the key is the view depth plus the offset.",
+    "The mesh extent, the scale and the other elements of the generator take no part in the key.",
+    "Each element enters the draw table by itself, so elements of two generators can draw in turns."
+  ],
+  "read": [
+    {
+      "what": "Origin of the element in world space",
+      "va": "0x10044c40"
+    },
+    {
+      "what": "View transform of the origin and the key",
+      "va": "0x10044f10, key stored at 0x10045138 to 0x10045141"
+    },
+    {
+      "what": "Hand-over of the key to the draw table",
+      "va": "0x100458f0"
+    },
+    {
+      "what": "Table insert, sorted by the raw key",
+      "va": "0x100553c0"
+    }
+  ],
+  "kuluu_before": "One mesh for each generator, sorted by Bevy at the centre of the mesh box. For hks1 and hks2, whose sheets are up to several hundred yalms high, that key was 39.4 and 32.3; the origins give 14.9 to 15.1 and 15.0 to 15.4. Kuluu drew every source-alpha hks1 layer first, under all additive layers.",
+  "offline_sum": {
+    "moment": "Event 17 at 'It... It cannot be!'; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_census_hukt.json and beam_census_defo.json, frames beamc_ref.png and beamc_kuluu.png",
+    "fitted": "Focal length in pixels (720 to 740) and the flat colour behind the beam. Zone depth was not modelled.",
+    "layers": "The same for both orders. Only the draw order changes.",
+    "white_width_px_min_channel_245": {
+      "row_270": {
+        "reference_frame": 34,
+        "reference_order": 32,
+        "kuluu_frame": 46,
+        "kuluu_order": 80,
+        "per_generator_origin_order": [
+          24,
+          26
+        ]
+      },
+      "row_300": {
+        "reference_frame": 34,
+        "reference_order": [
+          34,
+          36
+        ],
+        "kuluu_frame": 74,
+        "kuluu_order": [
+          82,
+          84
+        ],
+        "per_generator_origin_order": 26
+      }
+    },
+    "stripes": "The reference order gives the darker coloured stripes beside the core. The Kuluu order gives none."
+  },
+  "inferred": [
+    "One draw per generator, sorted at its origins, is not enough: it puts all hks1 layers over all hks2 layers and makes the core too narrow."
+  ],
+  "open": [
+    "Generators with more than 12 live elements, sprite sheets, ring meshes and meshes with several textures keep one draw in Kuluu, sorted at the centre of their origins.",
+    "No paired frame was taken after the change."
+  ]
+}

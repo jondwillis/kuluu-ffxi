@@ -5,7 +5,7 @@
  "question": "How does the reference resolve the attach references 49, 50 and 51 of a particle generator?",
  "rule": [
   "The generator attach code resolves a reference through a switch before it asks the skeleton's locator table. Numbers outside 48..60 go to the table unchanged.",
-  "49 and 50: the reference compares ring references 13 to 20 of the attached actor, each at its posed world position plus an optional offset that the caller passes, turned by the actor's facing, with the other actor's position. It keeps the ring entry with the smallest 3D distance. On a tie the lower number stays. 49 and 50 share one branch, so they do not differ here.",
+  "49 and 50: the reference compares ring references 13 to 20 of the attached actor, each at its posed world position plus an optional offset that the caller passes, turned by the actor's facing, with the other actor's position. It keeps the ring entry with the smallest 3D distance. A point replaces the best only when its distance (f64 on the translated x87 path) is strictly below the best kept as f32. So of two equal distances the later number wins when that f32 rounding went up (corrected by implement-2d89-w101, kuluu-next-w7r7.178). 49 and 50 share one branch, so they do not differ here.",
   "51: the same search, measured from the camera eye instead of the other actor.",
   "48: the point where a ground trace below the actor hits, from 1 yalm above locator 0 to 6 yalms below it.",
   "52 and 53: two points that the actor stores, its last floor contact and its last water surface point.",
@@ -13,7 +13,7 @@
   "49 and 50 with no other actor, or any reference with no attached actor, give the world origin."
  ],
  "confidence": "certain: the switch table and each branch were read, and one function serves every attach mode.",
- "kuluu": "Matches. reference_point (kuluu-render-effects particle_sim.rs) passes the other actor for 49 and 50 and the camera eye for 51 to attach_joint_position, which picks the nearest of 13..=20 and keeps the first on a tie. resolve_reference_alias covers 54 to 60. Only the comments changed.",
+ "kuluu": "Matches. reference_point (kuluu-render-effects particle_sim.rs) passes the other actor for 49 and 50 and the camera eye for 51 to attach_joint_position, which picks the nearest of 13..=20 with the same world-space comparison and f32 best (kuluu-next-w7r7.178, uncompiled). resolve_reference_alias covers 54 to 60. Only the comments changed.",
  "small_differences": [
   "The reference adds the caller's optional offset before it measures; Kuluu measures the bare ring point. Which generators pass an offset was not read. The choice can differ only when the offset is large against the ring radius.",
   "48 gives Kuluu the table entry (the actor root) instead of the ground hit. The two agree for an actor on the ground.",

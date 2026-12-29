@@ -135,6 +135,9 @@ impl SessionState {
                 self.voyage = None;
                 self.arrival_entities_awaited = 0;
                 self.concierge_listing.clear();
+                // The reference empties its Blacklist on module init (0x100e0560);
+                // the zone-in s2c 0x041 of a short list carries no reset bit.
+                self.blacklist.clear();
 
                 self.logout_countdown = None;
                 self.death_homepoint_secs = None;

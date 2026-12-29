@@ -247,7 +247,8 @@
     "kuluu-render-windows/src/hud/casting_time/tests.rs": 1,
     "kuluu-render-windows/src/hud/chat_panel.rs": 7,
     "kuluu-render-windows/src/hud/chrome.rs": 5,
-    "kuluu-render-windows/src/hud/compass.rs": 3,
+    "kuluu-render-windows/src/hud/compass.rs": 2,
+    "kuluu-render-windows/src/hud/compass/tests.rs": 1,
     "kuluu-render-windows/src/hud/delivery.rs": 2,
     "kuluu-render-windows/src/hud/digit_spinner.rs": 1,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 1,
@@ -308,7 +309,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 249
+    "kuluu-render-windows": 247
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -349,7 +350,6 @@
     "kuluu-render-windows/src/hud/event_query.rs": 2,
     "kuluu-render-windows/src/hud/event_subtitle.rs": 1,
     "kuluu-render-windows/src/hud/exchange_panes.rs": 2,
-    "kuluu-render-windows/src/hud/fish_ranking.rs": 2,
     "kuluu-render-windows/src/hud/friend_list.rs": 4,
     "kuluu-render-windows/src/hud/gauge.rs": 2,
     "kuluu-render-windows/src/hud/graphics_debug.rs": 2,

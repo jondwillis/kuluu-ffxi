@@ -132,6 +132,10 @@ pub fn constant_key_distance(key: f32, birth_rank: usize) -> f32 {
 const NEAR_PLANE_FADE_DEPTH: f32 = 32.0;
 // The near-plane move per yalm of offset at the eye, as a fraction of the camera's near plane.
 const NEAR_PLANE_SHIFT_GAIN: f32 = 0.3;
+// The reference adds 0.0003 to the near and far planes of every alpha-blended draw, over an opaque
+// near of 0.1. An element then passes the depth test against geometry 0.3 percent of its view depth
+// nearer than itself.
+const BLENDED_NEAR_SCALE: f32 = 1.003;
 
 /// The factor that an element's near plane, and so its reverse-Z clip depth, takes for
 /// `near_shift` (minus the element's offset) at view depth `view_depth`. A positive shift passes
@@ -140,7 +144,7 @@ const NEAR_PLANE_SHIFT_GAIN: f32 = 0.3;
 /// Reference observation: `docs/particle-depth-offset-observations-20261221.json`.
 pub fn near_plane_scale(near_shift: f32, view_depth: f32) -> f32 {
     let fade = (1.0 - view_depth / NEAR_PLANE_FADE_DEPTH).max(0.0);
-    1.0 + NEAR_PLANE_SHIFT_GAIN * near_shift * fade.powi(3)
+    BLENDED_NEAR_SCALE + NEAR_PLANE_SHIFT_GAIN * near_shift * fade.powi(3)
 }
 
 /// Stable pinned-priority order for the lamp glow sheets: depth-sorted halos re-sort against

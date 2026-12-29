@@ -3475,6 +3475,41 @@ fn the_blacklist_keeps_no_more_than_the_client_holds() {
 }
 
 #[test]
+fn the_zone_in_blacklist_without_a_reset_bit_replaces_the_old_zones_list() {
+    use ffxi_proto::blacklist::{BlacklistEntry, BlacklistList};
+    let entry = |id: u32, name: &str| BlacklistEntry {
+        id,
+        name: name.into(),
+    };
+    let page = |entries: Vec<BlacklistEntry>, last| AgentEvent::BlacklistListed {
+        list: BlacklistList {
+            entries,
+            reset: false,
+            last,
+        },
+    };
+    let zone = |to| AgentEvent::ZoneChanged {
+        from: None,
+        to,
+        myroom: None,
+        mog_zone_flag: false,
+    };
+    let peer = entry(8, "Shadenative");
+    let offline = entry(9, "Shadecheck");
+    let mut s = SessionState::default();
+    for to in [247, 230] {
+        s.apply_event(&zone(kuluu_snapshot::ZONE_UNKNOWN));
+        s.apply_event(&zone(to));
+        s.apply_event(&page(vec![peer.clone()], false));
+        s.apply_event(&page(vec![offline.clone()], true));
+        assert_eq!(s.blacklist, [peer.clone(), offline.clone()]);
+    }
+    // Within one zone the client appends and replaces nothing (0x100e0680).
+    s.apply_event(&page(vec![peer.clone()], true));
+    assert_eq!(s.blacklist, [peer.clone(), offline, peer]);
+}
+
+#[test]
 fn a_blacklisted_speaker_leaves_no_chat_line_until_deleted() {
     use ffxi_proto::blacklist::{BlacklistOp, BlacklistOutcome, BlacklistResult};
     let say = |channel| AgentEvent::ChatLine {

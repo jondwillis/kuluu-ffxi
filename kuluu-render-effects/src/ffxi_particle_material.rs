@@ -20,7 +20,7 @@ use bevy::shader::ShaderRef;
 
 use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
-use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath, ParticleSimulator};
+use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath, ParticleSimulator, SortPoint};
 use kuluu_render_core::element_sort::{
     chunk_order_key, constant_key_distance, transparent_sort_bias,
 };
@@ -441,6 +441,11 @@ impl FfxiParticleMaterial {
         self.constant_key.filter(|_| !self.sky_sorted)
     }
 
+    /// Whether the element sorts by its view depth plus `sort_bias`.
+    fn depth_keyed(&self) -> bool {
+        !self.sky_sorted && self.constant_key.is_none()
+    }
+
     /// Gives the element of a zone routine the key of a zone chunk's element, so a wave sheet
     /// draws under the sky. An element without a constant key keeps its order.
     /// Reference observation:
@@ -707,6 +712,47 @@ const ZONE_ROUTINE_OFFSET: usize = 1;
 #[derive(Resource, Default)]
 struct ConstantSortKeys(HashMap<MainEntity, f32>);
 
+/// Render-world sort points and biases of the elements that sort by the view depth of their
+/// origin. Bevy would take the centre of the mesh box instead.
+#[derive(Resource, Default)]
+struct DepthSortPoints(HashMap<MainEntity, (Vec3, f32)>);
+
+fn extract_depth_sort_points(
+    mut points: ResMut<DepthSortPoints>,
+    draws: Extract<
+        Query<(
+            Entity,
+            &MeshMaterial3d<FfxiParticleMaterial>,
+            Option<&ChildOf>,
+        )>,
+    >,
+    materials: Extract<Res<Assets<FfxiParticleMaterial>>>,
+    sim: Extract<Option<Res<ParticleSimulator>>>,
+) {
+    points.0.clear();
+    let origins: HashMap<Entity, SortPoint> =
+        sim.iter().flat_map(|sim| sim.depth_sort_points()).collect();
+    if origins.is_empty() {
+        return;
+    }
+    points
+        .0
+        .extend(draws.iter().filter_map(|(entity, material, parent)| {
+            let material = materials.get(&material.0)?;
+            if !material.depth_keyed() {
+                return None;
+            }
+            // A later part of an element mesh sorts with its generator's draw.
+            let point = origins
+                .get(&entity)
+                .or_else(|| origins.get(&parent?.parent()))?;
+            Some((
+                MainEntity::from(entity),
+                (point.at, material.sort_bias + point.tie),
+            ))
+        }));
+}
+
 fn extract_constant_sort_keys(
     mut distances: ResMut<ConstantSortKeys>,
     draws: Extract<
@@ -752,6 +798,26 @@ pub(crate) fn constant_distances<D: Copy>(
         .map(move |&(draw, key, birth)| (draw, constant_key_distance(key, ranks[&birth])))
 }
 
+/// Places each depth-sorted element at the view depth of its origin, wherever its mesh reaches.
+fn place_depth_sort_points(
+    points: Res<DepthSortPoints>,
+    mut phases: ResMut<ViewSortedRenderPhases<Transparent3d>>,
+) {
+    if points.0.is_empty() {
+        return;
+    }
+    for phase in phases.values_mut() {
+        for item in phase.items.values_mut() {
+            if let Some(&(mesh_center, depth_bias)) = points.0.get(&item.entity.1) {
+                item.sorting_info = TransparentSortingInfo3d::Sorted {
+                    mesh_center,
+                    depth_bias,
+                };
+            }
+        }
+    }
+}
+
 /// Places each constant-key element at its distance, whatever the depth of its mesh.
 fn pin_constant_sort_keys(
     distances: Res<ConstantSortKeys>,
@@ -789,10 +855,14 @@ impl Plugin for FfxiParticleMaterialPlugin {
         };
         render
             .init_resource::<ConstantSortKeys>()
-            .add_systems(ExtractSchedule, extract_constant_sort_keys)
+            .init_resource::<DepthSortPoints>()
+            .add_systems(
+                ExtractSchedule,
+                (extract_constant_sort_keys, extract_depth_sort_points),
+            )
             .add_systems(
                 Render,
-                pin_constant_sort_keys
+                (place_depth_sort_points, pin_constant_sort_keys)
                     .in_set(RenderSystems::PhaseSort)
                     .before(sort_phase_system::<Transparent3d>),
             );
@@ -814,24 +884,18 @@ mod tests {
         assert_eq!(halo_depth_shift(&ParticleGeneratorDef::default()), 0.0);
     }
 
-    // The reference near planes in docs/particle-depth-offset-observations-20261221.json, less the
-    // 0.0003 that every blended draw adds, over the camera near of 0.1.
+    // The reference near planes in docs/particle-depth-offset-observations-20261221.json over the
+    // opaque near of 0.1.
     #[test]
     fn the_near_plane_scale_matches_the_reference_draws() {
         use kuluu_render_core::element_sort::near_plane_scale;
         let close = |actual: f32, expected: f32| (actual - expected).abs() < 2.0e-4;
         // A gate lamp glow (-0.4) at view depth 3.05: near 0.109185.
-        assert!(close(
-            near_plane_scale(0.4, 3.05),
-            (0.109185 - 0.0003) / 0.1
-        ));
+        assert!(close(near_plane_scale(0.4, 3.05), 0.109185 / 0.1));
         // Selbina lt11 (-3.0) at 15.76: near 0.112058.
-        assert!(close(
-            near_plane_scale(3.0, 15.76),
-            (0.112058 - 0.0003) / 0.1
-        ));
+        assert!(close(near_plane_scale(3.0, 15.76), 0.112058 / 0.1));
         // Selbina lt10 (-3.0) at 35.05: near 0.1003, no offset term past 32 yalms.
-        assert_eq!(near_plane_scale(3.0, 35.05), 1.0);
+        assert!(close(near_plane_scale(3.0, 35.05), 0.1003 / 0.1));
     }
 
     // Potion kir0 and kira carry sec2 0x72 projection bias -1.0, so the torso around the star's

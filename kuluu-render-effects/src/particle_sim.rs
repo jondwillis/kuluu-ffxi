@@ -5,10 +5,13 @@ use child_frame::{
     rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
 };
 mod distortion_mesh;
+mod element_draws;
 mod emit_gate;
 mod ground_snap;
 mod mesh_parts;
 pub mod position_proxy;
+pub use element_draws::attach_particle_element_draws;
+pub(crate) use element_draws::SortPoint;
 pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
@@ -44,7 +47,7 @@ use ffxi_dat::ChunkKind;
 
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::scheduler_runtime::{
-    assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh,
+    assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh, RoutineClock,
     SchedulerStageEvent, ROUTINE_FPS,
 };
 use ffxi_dat::scheduler::{ProxySide, StageKind, NO_LOCAL_DIR};
@@ -1049,6 +1052,7 @@ struct LiveGenerator {
     mesh: Handle<Mesh>,
     // The meshes of `template.parts` after the first, which `mesh` draws.
     part_meshes: Vec<Handle<Mesh>>,
+    element_draws: element_draws::ElementDraws,
     entity: Entity,
     // An auto-run generator has no emit window. It emits until a stop or dampen stage
     // addresses it (see `auto_owner` and `origin_routine`). An actor auto-run generator also
@@ -1520,6 +1524,7 @@ impl LiveGenerator {
             emit_window_frames: 0.0,
             mesh,
             part_meshes: Vec::new(),
+            element_draws: Default::default(),
             entity,
             auto_run: false,
             birth_ordered: false,
@@ -2057,12 +2062,12 @@ fn posed_reference_point(
     } else {
         other
     };
-    let toward = toward_world.map(|w| pose.root.inverse().transform_point3(w));
     ffxi_actor::skeleton_instance::attach_joint_position(
         pose.pose,
         pose.skeleton,
         reference,
-        toward,
+        toward_world,
+        pose.root,
     )
     .map(|local| pose.root.transform_point3(local))
     .unwrap_or(actor.world)
@@ -3298,6 +3303,7 @@ fn spawn_immediate_links(
             let mut linked = parent.clone();
             linked.emission = EmissionClock::Legacy;
             linked.hand_off_anchors.clear();
+            linked.element_draws = Default::default();
             linked.immediate_parent = Some(parent.entity);
             linked.linked_id = Some(id);
             linked.def_directory = dir;
@@ -4397,6 +4403,7 @@ pub fn tick_particle_simulator(
     ground: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     attach: AttachQueries,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
+    routine_clock: Option<Res<RoutineClock>>,
 ) {
     // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
     // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
@@ -4414,7 +4421,14 @@ pub fn tick_particle_simulator(
             &mut commands,
         );
     }
-    let frames = time.delta_secs() * ROUTINE_FPS;
+    // Element lives and generator ages count the routine frames of the update, as the reference's
+    // do (docs/charts/combat-low-frame-rate-clocks.md). A frame with no paced update is no
+    // generator update: nothing born in the last one is shown before its first.
+    let frames = match routine_clock.as_deref() {
+        Some(clock) if clock.is_paced() && clock.frames() <= 0.0 => return,
+        Some(clock) => clock.frames(),
+        None => time.delta_secs() * ROUTINE_FPS,
+    };
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     sim.ground = ground.as_deref().cloned();
     sim.sample_mean_frames(frames);
@@ -6680,9 +6694,12 @@ pub fn sync_particle_meshes(
             if needs_rebuild(&g.built_key, &key) {
                 mesh_parts::allocate(g, &mut meshes);
                 let mut part_meshes = None;
+                let mut element_meshes = Vec::new();
+                let was_later = g.element_draws.later_draws();
                 if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
                     rebuild_mesh(g, view, &clock, &mut mesh);
                     part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
+                    element_meshes = element_draws::split(g, view, &clock, &mut mesh);
                     g.built_key = key;
                     if trace_rebuilds {
                         let row = trace
@@ -6696,6 +6713,7 @@ pub fn sync_particle_meshes(
                 if let Some(split) = part_meshes {
                     mesh_parts::store(g, split, &mut meshes);
                 }
+                element_draws::store(g, element_meshes, was_later, &mut meshes);
             }
         } else if trace_rebuilds {
             trace.gated += 1;
@@ -8266,6 +8284,7 @@ mod tests {
     mod clock_emission_rate;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
+    mod element_draw_order;
     #[cfg(not(target_arch = "wasm32"))]
     mod expiry_cleanup;
     mod generator_hand_off;
@@ -8676,6 +8695,7 @@ mod tests {
             emit_window_frames: window,
             mesh: Handle::default(),
             part_meshes: Vec::new(),
+            element_draws: Default::default(),
             entity: Entity::PLACEHOLDER,
             auto_run: false,
             birth_ordered: false,
@@ -9572,6 +9592,36 @@ mod tests {
         // ppe=1 emits two per period (authored count plus retail's closing iteration).
         assert_eq!(ambient.particles.len(), (frames * 2.0) as usize);
         assert_eq!(ambient.particles.len(), routine.particles.len());
+    }
+
+    #[test]
+    fn a_generator_ages_by_the_routine_frames_of_the_update() {
+        use bevy::ecs::system::RunSystemOnce;
+        use std::time::Duration;
+
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(live(def(600.0, 1.0, 1), f32::MAX));
+        let mut time = Time::<()>::default();
+        time.advance_by(Duration::from_secs_f32(0.25));
+        let mut world = World::new();
+        world.insert_resource(time);
+        world.insert_resource(bevy::ecs::message::Messages::<crate::audio::SfxEvent>::default());
+        world.insert_resource(bevy::ecs::message::Messages::<
+            crate::scheduler_runtime::ParticleSpawnTrace,
+        >::default());
+        world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.insert_resource(sim);
+        world.insert_resource(RoutineClock::paced());
+
+        world.run_system_once(tick_particle_simulator).unwrap();
+        let age = |world: &World| world.resource::<ParticleSimulator>().generators[0].age_frames;
+        assert_eq!(age(&world), 0.0);
+
+        world.resource_mut::<RoutineClock>().advance(0.035);
+        world.run_system_once(tick_particle_simulator).unwrap();
+        assert_eq!(age(&world), 2.0);
     }
 
     // La Theine's `~1ra` curtain is followCamera with a pure-Y base, which stays in world axes.
