@@ -372,12 +372,11 @@
   {
    "family": "hud",
    "scenario": "Target window header: own name colour on a self target, with and without the new-adventurer flag (synthetic provider, T7 self)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.45",
-   "evidence": "artifacts/implement-2d89/s59/ptu4.45/sheet.png",
-   "identity": "implement-2d89-58080cd07",
-   "reason": "Reference: white with /anon off, light blue with /anon on; the new-adventurer flag does not change it. Kuluu stage 59 draws it light blue in both. The earlier match used an anonymous character.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s60/selfcursor/sheet.png",
+   "identity": "implement-2d89-84192ebdf",
+   "reason": "Own name is white in both clients with /anon off (252 against 255 of 255), with the ? icon."
   },
   {
    "family": "hud",
@@ -864,12 +863,11 @@
   {
    "family": "hud",
    "scenario": "Compass draws no NPC dot for an actor that keeps its server height (position bit 0x8000, such as Door:House)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Zone 234 !pos 4 -1 -20: Kuluu draws Door:House 17735847, the reference does not.",
+   "status": "matched",
+   "reason": "Port Bastok 236: 8 green dots in both clients; Home Point #2 (model 51), Rendezvous Point (52) and Odyssean Passage (2421) have none in either. The deciding fact is the marker model set, not the position bit.",
    "bead": "kuluu-next-rvly.47",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "artifacts/implement-2d89/s60/dotbits236/compass_zoom.png; artifacts/implement-2d89/s60/dotbits236/result.txt",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "hud",

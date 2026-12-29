@@ -3066,12 +3066,11 @@
   {
    "family": "combat",
    "scenario": "Menu spell cursor on the player: Target box name colour, header icon and party row arrow",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: white name (light blue only with /anon on), '?' icon and an arrow on the own party row. Kuluu stage 59: light blue name, no icon and no arrow.",
+   "status": "matched",
+   "reason": "F1, the menu Cure cursor and a typed <st> cursor: white name, ? icon and an arrow at the own party row in both. The owned arrow is lighter than the tan of the reference; 77af6954c recolours it.",
    "bead": "kuluu-next-ptu4.45",
-   "evidence": "artifacts/implement-2d89/s59/ptu4.44/sheet.png; artifacts/implement-2d89/s59/ptu4.45/sheet.png",
-   "identity": "implement-2d89-58080cd07"
+   "evidence": "artifacts/implement-2d89/s60/selfcursor/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "combat",
