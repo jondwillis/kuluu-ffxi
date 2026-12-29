@@ -5868,7 +5868,7 @@ pub fn dispatch_target_routine_stages(
                 .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0)),
         };
         let (host, flipped_target) = target_link_context(ev.actor, linked);
-        match run_routine_on(
+        match run_child_routine_on(
             host,
             &ev.stage.stage.id,
             flipped_target,
@@ -12144,6 +12144,65 @@ mod tests {
             });
             assert_eq!(fired, Some(expected), "dada called at {call}");
         }
+    }
+
+    /// The melee chain's `damg` links `chit` back onto the attacker with a 0x09 stage, and the
+    /// reference runs a started routine's first update inside the start call
+    /// (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_target_link_from_a_reaction_runs_in_the_update_of_its_stage() {
+        const CHIT_OWNER: u32 = 8;
+        let routines: HashMap<_, _> = [make_scheduler(
+            *b"chit",
+            vec![stage(0, StageKind::Particle, 0x02, *b"g012")],
+        )]
+        .into_iter()
+        .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
+        .collect();
+        let damg = vec![make_scheduler(
+            *b"damg",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"chit")],
+        )];
+
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .add_systems(
+                Update,
+                (
+                    tick_started_routines,
+                    dispatch_target_routine_stages,
+                    tick_started_routines,
+                    capture_stages,
+                )
+                    .chain(),
+            );
+        let attacker = app.world_mut().spawn_empty().id();
+        app.world_mut().spawn((
+            ChildOf(attacker),
+            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                CHIT_OWNER, routines,
+            ),
+        ));
+        let reaction =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&damg), b"damg")
+                .expect("damg flattens")
+                .ticking_this_update()
+                .with_target(Some(attacker));
+        app.world_mut()
+            .spawn(ActiveSchedulers::many(vec![reaction]));
+
+        app.update();
+
+        let captured = &app.world().resource::<CapturedStages>().0;
+        assert!(
+            captured
+                .iter()
+                .any(|ev| ev.actor == attacker && ev.stage.stage.kind == StageKind::Particle),
+            "the linked routine's generator stage is written in the first update"
+        );
     }
 
     #[test]

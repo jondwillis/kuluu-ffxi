@@ -74,10 +74,19 @@ Not compiled or compared live yet.
   (`docs/melee-0x2b-frame-after-call-implement-ad37-w35-20261216.json`).
   They count from the packet stamp, which is one frame before the routines start. So they are also 14, 13, 11 updates after the start.
 
+## Melee hit spark (stage 69, `artifacts/implement-2d89/s69/counter-number/melee*`)
+
+- In the reference `dada`, `damg`, `chit` and `hit1` are first seen in one frame.
+- In Kuluu, on its own clock, `chit` started one update after `dada`, because a target link waited for the next update.
+  A target link now runs its first tick in the update of its stage. Not compiled or compared live yet.
+- The monster's `dada` is already on the reference's update: 14, 13 and 11 after its swing starts.
+- The player's `dada` is one update late: 16 and 14 against 15 and 13 (`ati0`, `ati1`).
+  In the reference, the wait after the `0x57` call of `skaz` in the player's `ati?` (ROM/32/15.DAT) is the authored delay minus 2.
+  The counter routine `cni0` makes the same call and keeps its delay. The cause is not read, so no rule is written.
+
 ## Not measured
 
 - Spell, item, ability, event, NPC turn and death starts. They keep the old timing.
-- Target links (`0x09`) from a running reaction still first run in the next update.
 - The swing speed 0.7 of a multi-swing round, and other frame rates than 30 FPS.
 
 ## Unknowns
