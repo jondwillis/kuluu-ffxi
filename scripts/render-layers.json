@@ -182,6 +182,7 @@
   "pose_update_gate": "actors",
   "processed_frame_order": "core",
   "ranged_motion": "actors",
+  "remote_motion": "actors",
   "rest_stance": "core",
   "riding_camera": "actors",
   "revive_hold": "actors",

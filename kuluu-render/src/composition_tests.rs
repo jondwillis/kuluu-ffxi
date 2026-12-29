@@ -1624,3 +1624,95 @@ mod graphics_owners {
         assert_eq!(app.world().get::<Bloom>(rebuilt).unwrap().intensity, 0.0);
     }
 }
+
+fn update_system_count(app: &mut App, name: &str) -> usize {
+    app.world_mut().schedule_scope(Update, |world, schedule| {
+        schedule.initialize(world).expect("schedule builds");
+        schedule
+            .systems()
+            .unwrap()
+            .filter(|(_, system)| system.name().as_string().ends_with(name))
+            .count()
+    })
+}
+
+#[test]
+fn each_remote_motion_output_has_one_owner() {
+    let mut app = App::new();
+    app.add_plugins((
+        crate::ViewerCorePlugin::<()>::default().actor_pose_plugins(),
+        crate::remote_motion::RemoteMotionPlugins,
+    ));
+    for name in [
+        "predict_entities_system",
+        "ground_remote_movers_system",
+        "ground_mount_actors_system",
+        "pin_mount_actors_system",
+        "track_entity_motion_system",
+    ] {
+        assert_eq!(update_system_count(&mut app, name), 1, "{name}");
+    }
+}
+
+#[test]
+fn omitting_remote_grounding_leaves_predicted_transforms() {
+    use crate::combat_stance::EntityPrediction;
+    use crate::remote_motion::{RemoteGroundingPlugin, RemoteMotionPlugins};
+    use crate::scene::{mount_actor_id, TrackedEntities};
+
+    const RIDER_ID: u32 = 0x0100_0042;
+    const COLLISION_HEIGHT: f32 = 2.0;
+    const WIRE_HEIGHT: f32 = 1.5;
+
+    let mut app = App::new();
+    app.init_resource::<Time>()
+        .init_resource::<crate::snapshot::SceneState>()
+        .init_resource::<crate::scheduler_runtime::CutsceneActorState>()
+        .init_resource::<TrackedEntities>()
+        .insert_resource(crate::dat_mzb::MzbCollisionGeometry::from_block(
+            crate::dat_mzb::ground_tests::slab_block(&[(COLLISION_HEIGHT, Vec3::Y)]),
+        ))
+        .add_plugins(
+            RemoteMotionPlugins
+                .build()
+                .disable::<RemoteGroundingPlugin>(),
+        );
+    assert_eq!(
+        update_system_count(&mut app, "ground_remote_movers_system"),
+        0
+    );
+
+    let [rider, mount] = [RIDER_ID, mount_actor_id(RIDER_ID)].map(|id| {
+        let entity = app
+            .world_mut()
+            .spawn((
+                crate::components::WorldEntity {
+                    id,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                Transform::default(),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(id, entity);
+        entity
+    });
+    app.world_mut().resource_mut::<EntityPrediction>().observe(
+        RIDER_ID,
+        Vec3::new(0.0, WIRE_HEIGHT, 0.0),
+        0,
+        40,
+        40,
+    );
+    app.world_mut()
+        .resource_mut::<Time>()
+        .advance_by(std::time::Duration::from_secs_f32(1.0 / 60.0));
+    app.update();
+
+    let rider_tf = *app.world().get::<Transform>(rider).unwrap();
+    assert!((rider_tf.translation.y - WIRE_HEIGHT).abs() < 1e-4);
+    assert_eq!(*app.world().get::<Transform>(mount).unwrap(), rider_tf);
+}
