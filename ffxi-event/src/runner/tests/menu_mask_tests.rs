@@ -37,3 +37,36 @@ fn installed_race_desk_list_shows_its_row_32() {
         [(31, "Quit.".to_string()), (32, "Return.".to_string())]
     );
 }
+
+/// An outbox line that opens a message marker, then a query: the marker
+/// must not keep the answered query on screen. Expansion entry prompts
+/// (Seekers event 878) log their system line through an outbox MESSAGE
+/// before arming the query, and the reference closes the query at once
+/// when the player answers it.
+#[test]
+fn an_answered_query_closes_after_an_outbox_message() {
+    let strings = strings_with(&[b"sys line\x00", b"Start?\x0bYes.\x07No.\x00"]);
+    let data = vec![
+        OP_MESSAGE,
+        0x00,
+        0x80,
+        OP_QUERY,
+        0x01,
+        0x80,
+        0x02,
+        0x80,
+        0x00,
+        0x80,
+        OP_QUERYWAIT,
+        OP_END,
+    ];
+    let block = one_event_block(data, vec![0, 1, 0]);
+    let mut r = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+    let DialogStep::Frame(query) = r.advance(None, &strings) else {
+        panic!("the query should be the frame");
+    };
+    assert_eq!(query.choices, ["Yes.", "No."]);
+    assert!(r.frame_displayed(), "the query waits on its choice");
+    assert_eq!(r.advance(Some(0), &strings), DialogStep::Waiting);
+    assert!(!r.frame_displayed(), "the answered query closes the window");
+}
