@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-29",
+ "worker": "implement-5f9d-w31",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline (recorded reference half survey-b64a-w22; the frame file artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg is not on this host)",
+  "record": "docs/effects-paired-observations-survey-b64a-w22-20261227.json"
+ },
+ "kuluu": {
+  "commit": "9fa3777b7",
+  "binary": "build/implement-5f9d-w31/kuluu-9fa3777b7",
+  "profile": "run-client.py baseline, 15 FPS, 1280x720 logical (2560x1440 capture)"
+ },
+ "server": "local slot 2 --why time --from trial, synthetic provider synmob zone 270 model 388, Vana 19:45 after !addtime 895, released after the check",
+ "character": "Shadenative (local copy xsjwnat1102, charid 8)",
+ "fixture": "!godmode, native zone 270 mobs despawned, !synmob hold 388 spawned at player -223 30.25 111 so the mob stands at -219 30.25 111, player moved with !exec player:setPos(-213,30.25,105,192), camera pitch 0.7 yaw 0.785398 (looking from the south, pitched down), /localsettings shadows high",
+ "golden": "none: the row is decided by frames and covered-ground ratio, not by state paths",
+ "beads": {
+  "kuluu-next-ctw2.3.1.5": {
+   "result": "fixed+verified; row moved to matched",
+   "row": "Shadows High: ground silhouette of a mob with cut-out textures (Walking Tree, model 388) is solid",
+   "row_status": "matched",
+   "measure": "High vs Off at the same pose: canopy shadow is solid cards with straight edges and the recorded large gaps between cards, no small holes and no frayed edge (on_crop.png). Covered-ground luminance ratio median 0.469 on the dark cave floor, within the 5/255 encoded fit of the 0.498 covered keep; 223 enclosed non-shadow pixels of 381452 mask pixels (0.06 percent), the largest a card gap. Normal at the same pose still draws the player's solid silhouette (normal_crop.png). The capture material compiled as opaque_mesh_pipeline [embedded://kuluu_render_gfx/skinned_ffxi.wesl]; no shader or pipeline errors in the client log.",
+   "evidence": [
+    "artifacts/implement-5f9d-w31/high_on.png/on_kuluu.png",
+    "artifacts/implement-5f9d-w31/on_crop.png",
+    "artifacts/implement-5f9d-w31/high_off.png/off_kuluu.png",
+    "artifacts/implement-5f9d-w31/off_crop.png",
+    "artifacts/implement-5f9d-w31/normal.png/normal_kuluu.png",
+    "artifacts/implement-5f9d-w31/normal_crop.png"
+   ],
+   "unit_tests": "cargo.py test -p kuluu-render-world --lib character_shadow: 64 passed; cargo.py test -p kuluu-render-gfx --lib skinned_ffxi_material: 38 passed",
+   "checks": [
+    "cargo.py check --workspace --tests: passed",
+    "cargo.py clippy -p kuluu-render-gfx -p kuluu-render-world -p kuluu-render-actors --all-targets -- -D warnings -A clippy::disallowed_methods: passed",
+    "scripts/check-source-shape.py: passed (baseline lowered)",
+    "scripts/ci_gate.py --for-diff: fmt, clippy and wasm check passed"
+   ],
+   "build": "build/implement-5f9d-w31/kuluu-9fa3777b7",
+   "next_check": "BEADS_ACTOR=<actor> python3 scripts/synthetic_provider.py local any lock acquire --why time --from trial --note kuluu-next-ctw2.3.1.5; local N synmob --zone 270 --model 388; local N creds jw-nat-login.json <abs>/nat.json; BEADS_ACTOR=<actor> python3 scripts/run-client.py --executable build/implement-5f9d-w31/kuluu-9fa3777b7 --credentials <abs>/nat.json --character Shadenative --server-ports <printed> --menu-profile baseline; GM lines: !godmode, !zone 270, !addtime 895, !zone 271, !zone 270, !pos -223 30.25 111 270, !synmob hold 388, !exec player:setPos(-213,30.25,105,192), /localsettings shadows high, despawn native mobs; key-drive camera {\"camera\":{\"pitch\":0.7,\"yaw\":0.785398}}; capture with pair_drive.py capture --side kuluu --out <dir>; compare with artifacts/implement-5f9d-w31/on_crop.png and artifacts/implement-5f9d-w31/high_off.png/off_kuluu.png",
+   "ready_to_close": true
+  }
+ },
+ "fixtures": {
+  "changed": [
+   "local slot 2 database from --from trial; private xs account copy only"
+  ],
+  "restored": [
+   "client stopped with stop_client.py --key-drive 51749 (pid 72717 exited)",
+   "local slot 2 released (synthetic_provider.py local 2 lock release)",
+   "leases released with lease.py release --all"
+  ],
+  "left": []
+ }
+}

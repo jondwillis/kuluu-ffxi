@@ -523,7 +523,7 @@
     "kuluu-render-gfx": 7,
     "kuluu-render-ui": 22,
     "kuluu-render-windows": 70,
-    "kuluu-render-world": 12,
+    "kuluu-render-world": 11,
     "kuluu-session": 74,
     "kuluu-snapshot": 3
    },
@@ -639,7 +639,6 @@
     "kuluu-render-windows/src/hud/status_sidebar.rs": 1,
     "kuluu-render-windows/src/hud/view_house.rs": 1,
     "kuluu-render-world/src/camera.rs": 2,
-    "kuluu-render-world/src/character_shadow.rs": 1,
     "kuluu-render-world/src/cutscene.rs": 2,
     "kuluu-render-world/src/mog_house.rs": 1,
     "kuluu-render-world/src/nameplate_billboard.rs": 2,
