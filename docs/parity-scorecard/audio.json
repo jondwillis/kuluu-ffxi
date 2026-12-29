@@ -923,12 +923,11 @@
   {
    "family": "audio",
    "scenario": "Enemy and player cast sound ends at the finish and at an interrupt",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference fades the 5015/5032 cast voice over about 0.5 s and stops it 0.54-0.78 s after the finish or interrupt packet. Kuluu plays the whole 25 s clip.",
+   "status": "matched",
+   "reason": "Stage 64, both clients, 25 casts (own, other player and mob; Cure IV, Blaze Spikes, mob Fire IV; finish and stun): each cast has one voice that fades in about 0.5 s and stops. Kuluu minus reference, mean per sound: start -0.08 and +0.11 s, stop -0.05 and -0.04 s, length +0.02 and -0.15 s. One cast differs by up to 0.55 s; each client reads the server about every 0.4 s.",
    "bead": "kuluu-next-zm81.61",
-   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json case cast-sound-end",
-   "identity": "b64a-w142-f95938931"
+   "evidence": "artifacts/implement-2d89/s64/zm81.61/pairs.txt; artifacts/implement-2d89/s64/zm81.61/result.txt",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "audio",
@@ -949,22 +948,20 @@
   {
    "family": "audio",
    "scenario": "Cast voice end when the caster is removed or dies mid-cast, or the listener zones",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference fades in 25 steps; Kuluu stops at once on death and zone, and plays the whole clip after a removal.",
+   "status": "matched",
+   "reason": "Stage 64, mob Fire IV, two runs each: caster death, caster removal and listener zone each release the voice 0.4 to 1.3 s after the command over 0.5 s (last step -4043 to -4244 mB), then stop. The reference fades the same way (25 steps to -4459 mB).",
    "bead": "kuluu-next-zm81.62",
-   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s64/zm81.62-caster/result.txt",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "audio",
    "scenario": "Cast voice end when the cast target is removed mid-cast",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the voice until the interrupt and fades it; Kuluu stops it at once with no fade when the target is removed.",
+   "status": "matched",
+   "reason": "Stage 64, mob Fire IV, two runs: after the target is removed Kuluu keeps the voice until the server's interrupt, 0.71 and 0.82 s later, then fades it over 0.5 s, as the recorded reference (0.6 to 1.8 s).",
    "bead": "kuluu-next-zm81.62",
-   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s64/zm81.62-target/result.txt",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }
