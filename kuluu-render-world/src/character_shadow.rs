@@ -35,6 +35,7 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use ffxi_dat::mzb::TerrainType;
+use kuluu_render_actors::actor_arrival::{body_draws_nothing, WholeActorFade};
 use kuluu_render_actors::actor_draw_budget::BudgetCulled;
 use kuluu_render_actors::actor_visibility::ActorVisibility;
 use kuluu_render_actors::ffxi_actor_render::{
@@ -850,6 +851,7 @@ fn update_character_shadows(
             Option<&WorldEntity>,
             Option<&RoutineActorColour>,
             Option<&CutsceneOpacity>,
+            Option<&WholeActorFade>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -939,6 +941,7 @@ fn update_character_shadows(
         world_entity,
         colour,
         event_opacity,
+        whole_fade,
     ) in &mut actors
     {
         let model = root.map_or(entity, |root| root.0);
@@ -1009,9 +1012,11 @@ fn update_character_shadows(
                 SHADOW_FLOOR_PROBE_REACH,
             )
         };
-        // No shadow thins with the body: it is full until a routine colour's alpha byte is 0
-        // (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json).
-        if colour.is_some_and(RoutineActorColour::hides_body)
+        // No shadow thins with the body: it is full until the body draws nothing
+        // (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). An attached
+        // actor is tested by its own draw. Under Normal the player holds the mount's silhouette,
+        // so a player who draws nothing takes it too.
+        if body_draws_nothing(whole_fade, colour, event_opacity)
             || floor_casts_no_shadow(zone, terrain)
         {
             continue;
@@ -1819,6 +1824,122 @@ mod tests {
             }
             other => panic!("unexpected colours: {other:?}"),
         }
+    }
+
+    /// A ground shadow is requested only by a body draw, which the reference skips at actor
+    /// colour alpha 0 (docs/charts/config-hidden-body-shadow.md). Under Normal the player casts
+    /// a silhouette and the other actor a blob.
+    #[test]
+    fn a_body_at_alpha_zero_lays_no_blob_and_no_silhouette() {
+        use kuluu_render_actors::actor_arrival::{WholeActorFadeKind, CORPSE_FADE_SECS};
+        const LONG_PAST: f32 = CORPSE_FADE_SECS * 10.0;
+        fn fade(kind: WholeActorFadeKind, elapsed: f32) -> WholeActorFade {
+            WholeActorFade {
+                elapsed,
+                actor_root: Entity::PLACEHOLDER,
+                kind,
+            }
+        }
+        fn routine(alpha: u8) -> RoutineActorColour {
+            RoutineActorColour::starting([128.0; 4], [128, 128, 128, alpha], 0, false)
+        }
+        type Apply = fn(&mut EntityWorldMut);
+        let hidden: [Apply; 5] = [
+            |actor| {
+                actor.insert(CutsceneOpacity(0.0));
+            },
+            |actor| {
+                actor.insert(routine(0));
+            },
+            |actor| {
+                actor.insert(fade(WholeActorFadeKind::Withheld, 0.0));
+            },
+            |actor| {
+                actor.insert(fade(WholeActorFadeKind::Departure, LONG_PAST));
+            },
+            |actor| {
+                actor.insert(fade(
+                    WholeActorFadeKind::Dismissal { frames: 30 },
+                    LONG_PAST,
+                ));
+            },
+        ];
+        let translucent: [Apply; 4] = [
+            |actor| {
+                actor.insert(CutsceneOpacity(0.375));
+            },
+            |actor| {
+                actor.insert(routine(1));
+            },
+            |actor| {
+                actor.insert(fade(WholeActorFadeKind::Arrival, 0.0));
+            },
+            |actor| {
+                actor.insert(fade(WholeActorFadeKind::Departure, CORPSE_FADE_SECS * 0.5));
+            },
+        ];
+        for setting in [SHADOWS_NORMAL, SHADOWS_HIGH] {
+            let mut world = floor_world(setting);
+            let player = actor_at_origin(&mut world, SELF_ID, 1.0).0;
+            world.entity_mut(player).insert(IsSelf);
+            let mob = mob_ahead(&mut world, 5.0).0;
+            run_ground_shadows(&mut world);
+            let full = (live_silhouettes(&world), blob_and_quad(&world));
+            assert!(full.0.contains(&player), "{setting}");
+            assert!(
+                full.0.contains(&mob) || full.1.contains(&Visibility::Inherited),
+                "{setting}"
+            );
+
+            for (states, casts) in [(&hidden[..], false), (&translucent[..], true)] {
+                for (case, apply) in states.iter().enumerate() {
+                    for actor in [player, mob] {
+                        apply(&mut world.entity_mut(actor));
+                    }
+                    run_ground_shadows(&mut world);
+                    let laid = (live_silhouettes(&world), blob_and_quad(&world));
+                    let case = format!("setting {setting} casts {casts} case {case}");
+                    if casts {
+                        assert_eq!(laid, full, "{case}");
+                    } else {
+                        assert_eq!(laid, (HashSet::new(), [Visibility::Hidden; 2]), "{case}");
+                    }
+                    for actor in [player, mob] {
+                        world.entity_mut(actor).remove::<(
+                            CutsceneOpacity,
+                            RoutineActorColour,
+                            WholeActorFade,
+                        )>();
+                    }
+                }
+            }
+        }
+    }
+
+    /// Each attached actor has a body draw of its own, so under High it keeps its silhouette
+    /// while it draws. Under Normal the mount casts in the player's silhouette and goes with it.
+    #[test]
+    fn an_attached_actor_casts_by_its_own_draw_while_the_owner_draws_nothing() {
+        use kuluu_render_actors::chair_seat::chair_actor_id;
+        let hidden_owner = |setting: u16, attached: u32| {
+            let mut world = floor_world(setting);
+            let player = actor_at_origin(&mut world, SELF_ID, 1.0).0;
+            world
+                .entity_mut(player)
+                .insert((IsSelf, CutsceneOpacity(0.0)));
+            let attached = actor_at_origin(&mut world, attached, 0.5).0;
+            run_ground_shadows(&mut world);
+            (live_silhouettes(&world), attached)
+        };
+
+        let (live, chair) = hidden_owner(SHADOWS_HIGH, chair_actor_id(SELF_ID));
+        assert_eq!(live, HashSet::from([chair]));
+
+        let mount_id = kuluu_render_actors::scene::mount_actor_id(SELF_ID);
+        let (live, mount) = hidden_owner(SHADOWS_HIGH, mount_id);
+        assert_eq!(live, HashSet::from([mount]));
+        let (live, _) = hidden_owner(SHADOWS_NORMAL, mount_id);
+        assert_eq!(live, HashSet::new());
     }
 
     #[test]
