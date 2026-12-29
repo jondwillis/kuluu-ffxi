@@ -7,7 +7,8 @@ use ffxi_dat::blue_magic_set_costs::{
 };
 use ffxi_dat::spell_catalog::SpellId;
 use kuluu_render::hud::blue_spell_editor::{
-    self as editor, BlueSpellView, ChoiceLine, Cursor, Data, Detail, Edit, Focus, Row, ViewData,
+    self as editor, BlueSpellPage, BlueSpellView, ChoiceLine, Cursor, Data, Detail, Edit, Focus,
+    Row, ViewData,
 };
 use kuluu_render::hud::catalogue_menu::MagicCategory;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
@@ -351,6 +352,7 @@ pub(super) struct EditorData<'w> {
     view: ResMut<'w, BlueSpellView>,
     cmd_tx: Res<'w, CommandTx>,
     status_text: Option<Res<'w, StatusText>>,
+    page: Option<Res<'w, BlueSpellPage>>,
 }
 
 fn editor_is_open(mode: &InputMode) -> bool {
@@ -389,6 +391,7 @@ pub(super) fn editor_system(
         view,
         cmd_tx,
         status_text,
+        page,
     } = &mut data;
     // OriginalSpellCatalogPlugin owns the catalog; without it the editor has no spells to show.
     let Some(catalog) = catalog.as_deref() else {
@@ -425,6 +428,7 @@ pub(super) fn editor_system(
         view.0 = None;
         return;
     };
+    state.cursor.shown_rows = page.as_deref().map(|page| page.0);
     state.cursor.clamp(data.slots, data.rows().len());
     for key in keys {
         let result = editor_key(&key, &bindings, &mut state.cursor, &data);

@@ -32,7 +32,8 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::monster_grid::{MonsterCombat, MonsterGrid, MonsterGridModel, GRID_SLOTS};
 use kuluu_render::hud::monster_list::{
-    MonsterDetail, MonsterList, MonsterListModel, MonsterListRow, MonsterRowKind, MONSTER_LIST_ROWS,
+    MonsterDetail, MonsterList, MonsterListModel, MonsterListPage, MonsterListRow, MonsterRowKind,
+    MONSTER_LIST_ROWS,
 };
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
@@ -105,6 +106,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .init_resource::<WordCursor>()
             .init_resource::<PageOpen>()
             .init_resource::<MonsterList>()
+            .init_resource::<MonsterListPage>()
             .init_resource::<OwnNameplateText>()
             .init_resource::<MonsterNameplateText>()
             .init_resource::<YesNoPrompt>()
@@ -169,8 +171,7 @@ impl WordCursor {
     /// Follows the menu cursor. A step past the window scrolls one row; a jump
     /// of a whole window moves the window with it, so the cursor keeps its
     /// screen row.
-    fn follow(&mut self, cursor: usize, total: usize) {
-        let rows = usize::from(MONSTER_LIST_ROWS);
+    fn follow(&mut self, cursor: usize, total: usize, rows: usize) {
         let jumped = cursor.abs_diff(self.cursor) == rows
             && !(self.start..self.start + rows).contains(&cursor);
         if jumped {
@@ -192,8 +193,7 @@ impl WordCursor {
     /// the cursor takes. A page moves the window as far as the list allows with
     /// the cursor on the same screen row; with the window already at that end,
     /// the cursor goes to the end row.
-    fn follow_paged(&mut self, cursor: usize, total: usize) -> usize {
-        let rows = usize::from(MONSTER_LIST_ROWS);
+    fn follow_paged(&mut self, cursor: usize, total: usize, rows: usize) -> usize {
         // A step of one row scrolls; a longer move out of the window is a page.
         let paged =
             cursor.abs_diff(self.cursor) > 1 && !(self.start..self.start + rows).contains(&cursor);
@@ -209,15 +209,21 @@ impl WordCursor {
                 return self.cursor;
             }
         }
-        self.follow(cursor, total);
+        self.follow(cursor, total, rows);
         cursor
     }
+}
+
+/// The rows the list windows show, which is also their page step.
+fn page_rows(page: Option<Res<MonsterListPage>>) -> usize {
+    page.map_or_else(MonsterListPage::default, |page| *page).0
 }
 
 fn sync_word_cursor(
     providers: Res<MenuProviders>,
     mode: Option<ResMut<InputMode>>,
     dynamic: Option<ResMut<DynamicMenu>>,
+    page_size: Option<Res<MonsterListPage>>,
     mut words: ResMut<WordCursor>,
 ) {
     let (Some(mut mode), Some(mut dynamic)) = (mode, dynamic) else {
@@ -250,8 +256,9 @@ fn sync_word_cursor(
                 level.cursor = words.cursor;
             }
         }
-    } else if words.cursor != cursor {
-        words.follow(cursor, total);
+    } else {
+        // Also keeps the cursor in view when the window loses rows.
+        words.follow(cursor, total, page_rows(page_size));
     }
     if dynamic.paged_start != words.start {
         dynamic.paged_start = words.start;
@@ -310,6 +317,7 @@ fn sync_page_open(
     scene: Option<Res<SceneState>>,
     providers: Res<MenuProviders>,
     edit: Option<Res<MonsterEdit>>,
+    page_size: Option<Res<MonsterListPage>>,
     mode: Option<ResMut<InputMode>>,
     dynamic: Option<ResMut<DynamicMenu>>,
     mut open: ResMut<PageOpen>,
@@ -383,7 +391,8 @@ fn sync_page_open(
         }
     }
     let total = projection.rows.len();
-    let last_start = total.saturating_sub(usize::from(MONSTER_LIST_ROWS));
+    let rows = page_rows(page_size);
+    let last_start = total.saturating_sub(rows);
     let from_cursor = WordCursor {
         cursor,
         start: cursor.min(last_start),
@@ -401,7 +410,7 @@ fn sync_page_open(
                 *list = from_cursor;
             } else {
                 // Also follows a filter that shortens the list under the cursor.
-                let paged = list.follow_paged(cursor, total);
+                let paged = list.follow_paged(cursor, total, rows);
                 if let (true, InputMode::Menu(stack)) = (paged != cursor, &mut *mode) {
                     if let Some(level) = stack.current_mut() {
                         level.cursor = paged;
@@ -528,6 +537,7 @@ fn list_model(
     records: &InstinctData,
     (page, cursor, opened): (MenuPageId, Option<usize>, Option<usize>),
     start: usize,
+    page_size: usize,
 ) -> Option<MonsterListModel> {
     let route = MenuRoute::Customization;
     let projection = providers.projection(route, page)?;
@@ -536,7 +546,7 @@ fn list_model(
         .rows
         .iter()
         .skip(start)
-        .take(usize::from(MONSTER_LIST_ROWS))
+        .take(page_size)
         .map(|row| MonsterListRow {
             kind: row_kind(page, row.id),
             id: row.id,
@@ -579,8 +589,10 @@ fn project_list(
     open: Res<PageOpen>,
     scene: Option<Res<SceneState>>,
     edit: Option<Res<MonsterEdit>>,
+    page_size: Option<Res<MonsterListPage>>,
     mut list: ResMut<MonsterList>,
 ) {
+    let rows = page_rows(page_size);
     let model = mode.zip(dynamic).and_then(|(mode, dynamic)| {
         let shown = shown_list(&mode)?;
         let grid = match &*mode {
@@ -599,7 +611,7 @@ fn project_list(
             FACULTIES_PAGE => open.faculties.start,
             _ => words.start,
         };
-        let mut model = list_model(&providers, &dynamic, &records, shown, start)?;
+        let mut model = list_model(&providers, &dynamic, &records, shown, start, rows)?;
         if let (FACULTIES_PAGE, Some(scene), Some(edit)) =
             (shown.0, scene.as_deref(), edit.as_deref())
         {
@@ -1187,6 +1199,7 @@ fn publish(
     instincts: Res<InstinctData>,
     filters: Res<InstinctFilter>,
     text: Option<Res<StatusText>>,
+    page_size: Option<Res<MonsterListPage>>,
     mode: Option<ResMut<InputMode>>,
     mut providers: ResMut<MenuProviders>,
 ) {
@@ -1260,11 +1273,21 @@ fn publish(
             ),
         )
     });
+    let rows = page_rows(page_size);
     for (page, content) in pages.into_iter().chain(word_lists) {
+        let content = paged_by(content, rows);
         providers
             .publish_presented(MenuRoute::Customization, OWNER, page, content)
             .expect("Customization owns its pages");
     }
+}
+
+/// `content` with its Left and Right page step set to the `rows` shown.
+fn paged_by(mut content: MenuPageContent, rows: usize) -> MenuPageContent {
+    if let MenuVerticalPolicy::Paged(step) = &mut content.vertical {
+        *step = u8::try_from(rows).unwrap_or(*step);
+    }
+    content
 }
 
 fn customization_on_stack(mode: &InputMode) -> bool {
@@ -1480,15 +1503,15 @@ mod tests {
     #[test]
     fn a_page_move_keeps_the_screen_row_and_clamps_without_wrap() {
         let mut words = WordCursor::default();
-        words.follow(3, 249);
-        words.follow(14, 249);
+        words.follow(3, 249, 11);
+        words.follow(14, 249, 11);
         assert_eq!((words.cursor, words.start), (14, 11));
-        words.follow(3, 249);
+        words.follow(3, 249, 11);
         assert_eq!((words.cursor, words.start), (3, 0));
-        words.follow(0, 249);
+        words.follow(0, 249, 11);
         assert_eq!(words.start, 0);
         for cursor in 1..=11 {
-            words.follow(cursor, 249);
+            words.follow(cursor, 249, 11);
         }
         assert_eq!(words.start, 1);
         words = WordCursor {
@@ -1496,7 +1519,7 @@ mod tests {
             start: 238,
             page: None,
         };
-        words.follow(248, 249);
+        words.follow(248, 249, 11);
         assert_eq!(words.start, 238);
     }
 
@@ -1840,6 +1863,7 @@ mod tests {
             &InstinctData::default(),
             (DESCRIPTOR_PAGES[1], Some(14), Some(1)),
             11,
+            11,
         )
         .expect("list");
         assert_eq!(model.rows.len(), 11);
@@ -1885,6 +1909,7 @@ mod tests {
                 &data,
                 (FACULTIES_PAGE, cursor, None),
                 0,
+                11,
             )
             .expect("list")
             .detail
@@ -2251,6 +2276,40 @@ mod tests {
     }
 
     /// Publishes an instinct list of the three fixed rows and 30 instincts.
+    /// Scale 1 shows the full page of 11 rows; scale 2 over the log shows fewer.
+    #[test]
+    fn left_and_right_page_by_the_rows_the_window_shows() {
+        for rows in [usize::from(MONSTER_LIST_ROWS), 6] {
+            let mut app = menu_app(FACULTIES_GRID_PAGE);
+            app.insert_resource(MonsterListPage(rows));
+            publish_long_instinct_list(&mut app);
+            let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+            let projection = providers
+                .projection(MenuRoute::Customization, FACULTIES_PAGE)
+                .unwrap();
+            let content = MenuPageContent {
+                title: projection.title.clone(),
+                rows: projection.rows.clone(),
+                vertical: projection.vertical,
+                presentation: projection.presentation.clone(),
+            };
+            providers
+                .publish_presented(
+                    MenuRoute::Customization,
+                    OWNER,
+                    FACULTIES_PAGE,
+                    paged_by(content, rows),
+                )
+                .unwrap();
+            confirm(&mut app);
+            let shown = |app: &App| (at(app).1, app.world().resource::<DynamicMenu>().paged_start);
+            right(&mut app);
+            assert_eq!(shown(&app), (rows, rows));
+            left(&mut app);
+            assert_eq!(shown(&app), (0, 0));
+        }
+    }
+
     fn publish_long_instinct_list(app: &mut App) {
         let data = InstinctData {
             records: (3..33)
@@ -2467,6 +2526,7 @@ mod tests {
                 &data,
                 (FACULTIES_PAGE, Some(0), None),
                 0,
+                11,
             )
             .expect("list");
             dim_unaffordable(
