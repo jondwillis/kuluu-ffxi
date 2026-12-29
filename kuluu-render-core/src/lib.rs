@@ -55,6 +55,7 @@ pub mod snapshot;
 pub mod source;
 pub mod source_receipts;
 pub mod spell_catalog;
+pub mod target_request;
 pub mod target_state;
 pub mod term_filter;
 #[cfg(any(test, feature = "test-support"))]
