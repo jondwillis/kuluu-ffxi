@@ -2288,6 +2288,7 @@ fn dynamic_action_for(
         S::PickSub | S::TypedAttack => unreachable!("PickSub is resolved before dispatch"),
         S::Trade { .. } => unreachable!("Trade is resolved by handle_trade_pick_key"),
         S::HeldLine => unreachable!("TextTokenPlugin confirms a held line"),
+        S::Check => unreachable!("handle_sub_target_key sends the check"),
     }
 }
 
@@ -2671,6 +2672,22 @@ fn handle_sub_target_key(
             state.pending_since = Some(std::time::Instant::now());
             *confirmed = true;
             return None;
+        }
+        if state.action == SubTargetAction::Check {
+            let Some(ent) = entities.iter().find(|e| e.id == id) else {
+                push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
+                return None;
+            };
+            if let Err(err) = cmd_tx.try_send(AgentCommand::CheckTarget {
+                target_id: id,
+                target_index: ent.act_index,
+                kind: CheckKind::Check,
+            }) {
+                push_system_chat_line(scene_state, format!("[menu] Check dispatch dropped: {err}"));
+                return None;
+            }
+            *confirmed = true;
+            return Some((*state.return_to).clone());
         }
         let ground_offset = ground_offset(state, id, &scene_state.snapshot);
         let submitted = dispatch_dynamic_menu_action(
