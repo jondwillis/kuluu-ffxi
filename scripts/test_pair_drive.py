@@ -256,6 +256,20 @@ class FakeClock:
         self.now += s
 
 
+class QueryRetryTest(unittest.TestCase):
+    def client(self, *statuses):
+        client = pd.Kuluu(key_port=1)
+        replies = iter(statuses)
+        client.drive = lambda lines, read=0: [{"query": lines[0]["query"], "status": next(replies)}]
+        return client
+
+    def test_a_busy_queue_is_asked_again(self):
+        self.assertEqual(self.client("queue_unavailable", "ok").query("chat_log")["status"], "ok")
+
+    def test_a_queue_that_stays_busy_is_reported(self):
+        self.assertEqual(self.client(*["queue_unavailable"] * 5).query("chat_log")["status"], "queue_unavailable")
+
+
 class KeyNamesTest(unittest.TestCase):
     def test_aliases_resolve_to_each_sides_spelling(self):
         self.assertEqual(pd.ref_key("ArrowDown"), "down")
