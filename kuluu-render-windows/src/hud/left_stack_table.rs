@@ -119,7 +119,13 @@ const WINDOWS: &[(&str, Clearance)] = &[
         ),
     ),
     ("map_screen.rs", FIXED),
-    ("maze_monger.rs", Owned("kuluu-next-eww3.18")),
+    (
+        "maze_monger.rs",
+        Tested(
+            "maze_monger.rs",
+            "the_window_stays_clear_of_the_log_at_each_size_and_scale",
+        ),
+    ),
     (
         "mog_layout_list.rs",
         Tested(

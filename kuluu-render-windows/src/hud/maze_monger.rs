@@ -2,12 +2,17 @@
 //! list, the 5x5 tabula grid, the description panel and the shape filter. It
 //! draws [`MazePickerView`]; the client's `MazeMongerPlugin` owns the keys and
 //! the state. Without this plugin the picker takes keys and shows nothing.
+//!
+//! Where the room above the chat log is shorter than the window, the
+//! description stands beside the list and the grid, and the list draws the rows
+//! that fit, scrolled to the cursor.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::ecs::system::SystemParam;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, Button};
+use kuluu_render_ui::row_budget::{BudgetFrame, RowBudget};
 
 use crate::hud::chrome::menu_frame;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -16,6 +21,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view;
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
 use crate::hud::menu_list;
+use crate::hud::mog_layout_list::page_top;
 use crate::hud::style::{space, Length, WINDOW_Z};
 use crate::hud::tinted_text::{add_tinted_text, TintedText};
 use crate::hud::window_effect::WindowIdentity;
@@ -35,6 +41,23 @@ const HEADER_ICON: Length = Length::points(28.0);
 const CELL: Length = Length::points(24.0);
 const FILTER_CELL: Length = Length::points(5.0);
 const DETAIL_HEIGHT: Length = Length::points(80.0);
+/// Both sides of the window frame's one-point border.
+const BORDERS: Length = Length::points(2.0);
+/// The height of the window with its description under a full list page.
+const TALL_HEIGHT: Length = ROW_HEIGHT
+    .times(LIST_ROWS as f32)
+    .plus(space::GUTTER.times(2.0))
+    .plus(BORDERS)
+    .plus(DETAIL_HEIGHT);
+/// The grid pane in the short layout: no wider than its cells.
+const SHORT_GRID_WIDTH: Length = CELL
+    .times(SIDE as f32)
+    .plus(space::BADGE_OVERLAP.times(SIDE as f32 - 1.0))
+    .plus(space::GUTTER.times(2.0))
+    .plus(BORDERS);
+/// The description beside the panes: the rest of the left column at UI Scale 2
+/// on a 1280x720 window.
+const SIDE_DETAIL_WIDTH: Length = Length::points(188.0);
 const FONT: f32 = 11.0;
 
 /// How a list row is drawn: the current voucher and attached runes are
@@ -187,6 +210,7 @@ fn spawn_roots(mut commands: Commands) {
     commands.spawn((
         InGameEntity,
         PickerRoot,
+        RowBudget::new(LIST_ROWS, ROW_HEIGHT.pt()),
         GlobalZIndex(WINDOW_Z),
         HudPlace::at(HudRegion::LeftStack),
         Node {
@@ -241,8 +265,13 @@ fn draw(
     mut icons: IconSource,
     mut root: Query<(Entity, &mut Node), (With<PickerRoot>, Without<FilterRoot>)>,
     mut filter_root: Query<(Entity, &mut Node), (With<FilterRoot>, Without<PickerRoot>)>,
+    budgets: Query<Ref<RowBudget>, With<PickerRoot>>,
+    mut first: Local<usize>,
 ) {
-    if !view.is_changed() {
+    let Ok(budget) = budgets.single() else {
+        return;
+    };
+    if !view.is_changed() && !budget.is_changed() {
         return;
     }
     let (Ok((root, mut node)), Ok((filter_root, mut filter_node))) =
@@ -253,11 +282,26 @@ fn draw(
     commands.entity(root).despawn_children();
     commands.entity(filter_root).despawn_children();
     let Some(window) = &view.window else {
+        *first = 0;
         node.display = Display::None;
         filter_node.display = Display::None;
         return;
     };
     node.display = Display::Flex;
+    let short = budget.room().is_some_and(|room| room < TALL_HEIGHT.pt());
+    node.flex_direction = if short {
+        FlexDirection::Row
+    } else {
+        FlexDirection::Column
+    };
+    let visible = budget.visible();
+    *first = page_top(
+        *first,
+        window.cursor.unwrap_or(*first),
+        window.rows.len(),
+        visible,
+    );
+    let first = *first;
     let mut icon = |item_no: u16| {
         icons
             .cache
@@ -278,10 +322,10 @@ fn draw(
             ..default()
         })
         .with_children(|top| {
-            build_list(top, window, &row_icons);
-            build_grid(top, window, header_icon);
+            build_list(top, window, &row_icons, first, visible);
+            build_grid(top, window, header_icon, short);
         });
-        build_detail(root, &window.detail);
+        build_detail(root, &window.detail, short);
     });
     match window.filter {
         Some(cursor) => {
@@ -318,15 +362,28 @@ fn icon_node(handle: Option<Handle<Image>>, size: Length) -> impl Bundle {
     )
 }
 
-fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Option<Handle<Image>>]) {
+/// Draws `visible` rows of the page from row `first`.
+fn build_list(
+    parent: &mut ChildSpawnerCommands,
+    window: &Window,
+    icons: &[Option<Handle<Image>>],
+    first: usize,
+    visible: usize,
+) {
     let (mut node, background, border) = panel(LIST_WIDTH);
     node.min_height = ROW_HEIGHT
-        .times(LIST_ROWS as f32)
+        .times(visible as f32)
         .plus(space::GUTTER.times(2.0))
         .val();
     node.flex_direction = FlexDirection::Row;
     parent
-        .spawn((WindowIdentity::new("maze-list"), node, background, border))
+        .spawn((
+            WindowIdentity::new("maze-list"),
+            BudgetFrame,
+            node,
+            background,
+            border,
+        ))
         .with_children(|pane| {
             pane.spawn(Node {
                 flex_direction: FlexDirection::Column,
@@ -334,7 +391,7 @@ fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Optio
                 ..default()
             })
             .with_children(|list| {
-                for (slot, row) in window.rows.iter().enumerate() {
+                for (slot, row) in window.rows.iter().enumerate().skip(first).take(visible) {
                     let cursor = window.cursor == Some(slot);
                     // The filter window takes the pointer while it is open.
                     let pointer = if cursor && window.filter.is_none() {
@@ -384,9 +441,9 @@ fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Optio
                     ..default()
                 },
                 (Color::NONE, theme::MUTED),
-                window.top,
+                window.top + first,
                 window.total,
-                LIST_ROWS,
+                visible,
             );
         });
 }
@@ -404,8 +461,19 @@ fn spawn_cursor_bar(line: &mut ChildSpawnerCommands, row: &ListRow, cursor: bool
     }
 }
 
-fn build_grid(parent: &mut ChildSpawnerCommands, window: &Window, icon: Option<Handle<Image>>) {
-    let (mut node, background, border) = panel(GRID_PANE_WIDTH);
+/// In the `short` layout the voucher header is no taller than a row icon.
+fn build_grid(
+    parent: &mut ChildSpawnerCommands,
+    window: &Window,
+    icon: Option<Handle<Image>>,
+    short: bool,
+) {
+    let (width, header_size) = if short {
+        (SHORT_GRID_WIDTH, ICON)
+    } else {
+        (GRID_PANE_WIDTH, HEADER_ICON)
+    };
+    let (mut node, background, border) = panel(width);
     node.align_items = AlignItems::Center;
     node.row_gap = space::GUTTER.val();
     parent
@@ -413,19 +481,22 @@ fn build_grid(parent: &mut ChildSpawnerCommands, window: &Window, icon: Option<H
         .with_children(|pane| {
             pane.spawn(Node {
                 width: Val::Percent(100.0),
-                height: HEADER_ICON.val(),
+                height: header_size.val(),
                 align_items: AlignItems::Center,
                 column_gap: space::GUTTER.val(),
                 ..default()
             })
             .with_children(|header| {
                 let empty = window.voucher.is_none();
-                let mut slot = header.spawn(icon_node(icon, HEADER_ICON));
+                let mut slot = header.spawn(icon_node(icon, header_size));
                 if empty {
                     slot.insert(BackgroundColor(Color::srgb_u8(168, 168, 176)));
                 }
                 if let Some((_, name)) = &window.voucher {
-                    header.spawn(text(name.clone(), RowTone::Current.color()));
+                    header.spawn((
+                        text(name.clone(), RowTone::Current.color()),
+                        TextLayout::no_wrap(),
+                    ));
                 }
             });
             build_cells(pane, window);
@@ -487,8 +558,15 @@ fn build_cells(parent: &mut ChildSpawnerCommands, window: &Window) {
         });
 }
 
-fn build_detail(parent: &mut ChildSpawnerCommands, lines: &[String]) {
-    let (mut node, background, border) = panel(LIST_WIDTH.plus(GRID_PANE_WIDTH));
+/// Under the panes, or beside them in the `short` layout.
+fn build_detail(parent: &mut ChildSpawnerCommands, lines: &[String], short: bool) {
+    let width = if short {
+        SIDE_DETAIL_WIDTH
+    } else {
+        LIST_WIDTH.plus(GRID_PANE_WIDTH)
+    };
+    let (mut node, background, border) = panel(width);
+    node.min_width = Val::ZERO;
     node.min_height = DETAIL_HEIGHT.val();
     parent
         .spawn((WindowIdentity::new("maze-detail"), node, background, border))
@@ -594,7 +672,7 @@ mod tests {
         app.add_systems(Startup, |mut commands: Commands| {
             let line = format!("{}+1", ffxi_dat::dmsg::ELEMENT_ICON_BASE);
             commands.spawn(Node::default()).with_children(|parent| {
-                build_detail(parent, &[line]);
+                build_detail(parent, &[line], false);
             });
         });
         app.update();
@@ -683,7 +761,7 @@ mod tests {
                 ..default()
             };
             commands.spawn(Node::default()).with_children(|parent| {
-                build_list(parent, &window, &vec![None; LIST_ROWS]);
+                build_list(parent, &window, &vec![None; LIST_ROWS], 0, LIST_ROWS);
             });
         });
         app.update();
@@ -734,5 +812,62 @@ mod tests {
             list_view::drawn_bar_width(app.world_mut(), theme::MUTED),
             Some(space::SCROLL_BAR_WIDTH.val())
         );
+    }
+
+    /// The window stays clear of the log with the cursor's row drawn; at scale
+    /// 1 its description is under a full page.
+    #[test]
+    fn the_window_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{
+            app, assert_fixed, assert_rows_clear, cases, rects, settle,
+        };
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .add_plugins(MazeMongerUiPlugin::new(Startup));
+            for cursor in [0, LIST_ROWS - 1, 0] {
+                let mut rows = vec![ListRow::Filter];
+                rows.extend((1..LIST_ROWS as u16).map(|item_no| ListRow::Item {
+                    item_no,
+                    label: format!("Maze Rune {item_no}"),
+                    tone: RowTone::Plain,
+                }));
+                laid.insert_resource(MazePickerView {
+                    window: Some(Window {
+                        rows,
+                        cursor: Some(cursor),
+                        total: LIST_ROWS * 2,
+                        voucher: Some((1, "Maze Voucher 01".into())),
+                        detail: vec!["A rune description line of about fifty letters.".into(); 5],
+                        ..default()
+                    }),
+                    help: String::new(),
+                });
+                settle(&mut laid);
+                let case = format!("{window} x{scale} cursor {cursor}");
+                assert_fixed::<PickerRoot>(&mut laid, window, scale, false, &case);
+                let frame = rects::<With<PickerRoot>>(&mut laid)[0];
+                let drawn = rects::<With<RowButton>>(&mut laid);
+                assert_rows_clear(&mut laid, frame, &drawn, ROW_HEIGHT.pt() * scale, &case);
+                let slots: Vec<usize> = laid
+                    .world_mut()
+                    .query::<&RowButton>()
+                    .iter(laid.world())
+                    .map(|row| row.0)
+                    .collect();
+                assert!(slots.contains(&cursor), "{case}: {slots:?}");
+                if scale == 1.0 {
+                    assert_eq!(slots.len(), LIST_ROWS, "{case}");
+                    let direction = laid
+                        .world_mut()
+                        .query_filtered::<&Node, With<PickerRoot>>()
+                        .single(laid.world())
+                        .unwrap()
+                        .flex_direction;
+                    assert_eq!(direction, FlexDirection::Column, "{case}");
+                }
+            }
+        }
     }
 }
