@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "actor": "implement-5f9d-w46",
+ "date": "2026-12-28",
+ "mode": "observe",
+ "beads": ["kuluu-next-f6s0.28"],
+ "children_filed": ["kuluu-next-f6s0.28.40", "kuluu-next-f6s0.28.41", "kuluu-next-f6s0.28.42"],
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, manifest build/reference-november/build/milestone-evidence/launches/baseline-i5ghudyv/runtime/reference-profile.json (live_verified false), 15 FPS, control port 54302",
+  "kuluu": "commit 78faf72da, build/implement-5f9d-w46/kuluu-78faf72da sha256 6fcd5bceac95797cbbf14456f33abada44bdf00ee98eced38170cfcd2dea6636, --menu-profile baseline, key-drive 50234",
+  "server": "xi-trial shared",
+  "characters": "Surveythrr charid 13 (reference, sv3ref1114), Surveythrn charid 14 (Kuluu, sv3nat1114), own Mog House zone 230"
+ },
+ "record": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json",
+ "evidence_dir": "artifacts/implement-5f9d-w46/delivery-return-drop/",
+ "scorecard": {
+  "matched": [
+   "Delivery box Return: question wording, default No, return chat line and parcel removal"
+  ],
+  "different_needs_fix": [
+   {"row": "Delivery box Drop: 'Dispose of this item?' question, default No, dispose chat line and parcel removal", "bead": "kuluu-next-f6s0.28.40"},
+   {"row": "Delivery box Return on an AH-Jeuno parcel: dimmed Return is inert on Enter", "bead": "kuluu-next-f6s0.28.41"},
+   {"row": "Delivery box item card: Linkshell parcel draws no inventory signature footer", "bead": "kuluu-next-f6s0.28.42"}
+  ]
+ },
+ "checks": {
+  "cargo": "python3 scripts/cargo.py build -p kuluu --features native-window, commit 78faf72da; no source change so no test or Clippy run",
+  "trial": "Paired reference and Kuluu on xi-trial; frames under artifacts/implement-5f9d-w46/delivery-return-drop/; chat logs chat-logs.json; DB readback db-after.json",
+  "cleanup": "Both clients stopped with scripts/stop_client.py (Kuluu pid 79639, reference pid 79637); delivery_box rows for charids 13 and 14 deleted; chars position and moghouse restored; no inventory change; leases and host reservation released"
+ },
+ "ready_to_close": "yes",
+ "next_check": "Paired re-trial of the three fix Beads against the stored reference frames; close kuluu-next-f6s0.28 after the coordinator merge and push."
+}
