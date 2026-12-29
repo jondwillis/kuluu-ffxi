@@ -2630,6 +2630,9 @@ pub struct FfxiRenderActor {
     /// The applied status of a seen actor
     /// ([`crate::self_battle_status::ActorStatusGate`]).
     observed_battle: crate::self_battle_status::ActorStatusGate,
+    /// The model battle routine that this frame's change of the applied status owes, and whether
+    /// the change is a death ([`applied_battle_routine`]).
+    battle_routine_due: Option<([u8; 4], bool)>,
 
     knockback: Option<KnockbackPlayback>,
     /// The motion of the running knockback, which outlasts or ends before its clips.
@@ -5221,6 +5224,7 @@ pub fn make_render_actor(
         turn_due: false,
         engage_observed: false,
         observed_battle: Default::default(),
+        battle_routine_due: None,
         knockback: None,
         shove: None,
         action: None,
@@ -6227,6 +6231,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.turn_due = false;
     actor.engage_observed = false;
     actor.observed_battle = Default::default();
+    actor.battle_routine_due = None;
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
     actor.shove = None;
@@ -9191,6 +9196,8 @@ pub struct SnapshotActorState {
     face_target: u16,
     /// The record's own model variant 2; a PC record authors none.
     motion_variant_two: bool,
+    /// Every entity but a player starts its model's battle routines.
+    battle_routines: bool,
     // Engaged combat stance is the server's animation byte (ANIMATION_ATTACK),
     // set on every entity at engage and broadcast in the General block — see LSB
     // CBattleEntity::OnEngage, vendor/server/src/map/entities/battle_entity.h. The
@@ -9253,6 +9260,7 @@ impl SnapshotActorState {
             animation: ffxi_proto::decode::animation::NONE,
             face_target: 0,
             motion_variant_two: false,
+            battle_routines: false,
             engaged: false,
             dead: false,
             disappeared: false,
@@ -9321,8 +9329,7 @@ pub struct FrameScratch {
     /// Engaged actors that died and whose `bton` has not started yet. Cross-frame memory: see
     /// [`take_due_death_routines`].
     dying_routines: Vec<u32>,
-    /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`] and
-    /// [`settled_state_routine`].
+    /// The animation byte last observed per non-PC entity, for [`settled_state_routine`].
     prev_animation: HashMap<u32, u8>,
     /// The actor root each entity's model-ready step last ran on. Cross-frame memory like
     /// `special_mem`, pruned to the same live ids and cleared while the entity is hidden. See
@@ -9563,6 +9570,54 @@ fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4
     }
 }
 
+/// The battle routine owed when an actor's applied status goes from `before` to `applied`, and
+/// whether that change is a death. The reference (30261102_0) starts `ntob` and `bton` inside the
+/// status change that waits for the actor's busy count, so both start with the applied status, not
+/// the received one (docs/charts/world-render-monster-engaged-motion.md).
+fn applied_battle_routine(before: Option<u8>, applied: Option<u8>) -> Option<([u8; 4], bool)> {
+    let applied = applied?;
+    battle_transition_routine(before, applied)
+        .map(|routine| (routine, applied == ffxi_proto::decode::animation::DEATH))
+}
+
+/// Queues a model routine on the entity, resolved against the model it comes from.
+fn start_model_routine(
+    commands: &mut Commands,
+    wire_e: Entity,
+    actor_root: Entity,
+    actor: &FfxiRenderActor,
+    global: Option<&[Scheduler]>,
+    routine: &[u8; 4],
+    at_death: bool,
+) -> bool {
+    crate::routine_timeline::end_routines(commands, wire_e, routines_ended_by(routine));
+    let lookup = model_routine_lookup(actor.routines(), routine, global);
+    let Some(active) = model_routine_timeline(&lookup, routine, at_death) else {
+        return false;
+    };
+    // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
+    // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
+    // retail; each carries the StopRoutine that stops the other, so the overlap resolves
+    // through StopRoutine. The push path leaves the first writer's ActionAssets/ActionTarget
+    // alone.
+    // The model routine resolves its generators and sounds against the model DAT it came
+    // from. The wire entity's ActionAssets keeps its first writer, so a rebuilt look would
+    // otherwise resolve the new model's `init` in the old model's directory.
+    crate::routine_timeline::enqueue_routine(
+        commands,
+        wire_e,
+        active
+            .with_target(Some(wire_e))
+            .with_assets(actor.action_assets_arc())
+            .with_model_root(actor_root),
+    );
+    commands
+        .entity(wire_e)
+        .try_insert_if_new(actor.action_assets().clone())
+        .try_insert_if_new(crate::routine_timeline::ActionTarget(None));
+    true
+}
+
 /// The model routine a built actor starts when its animation byte enters or leaves
 /// [`SETTLED_STATE_ANIMATION`]. Only an idle actor enters it with a routine, and only the listed
 /// bytes leave it with one: a change to attack or death runs that state's own routine instead.
@@ -9784,13 +9839,6 @@ pub fn tick_live_ffxi_actors(
             }
             if e.kind != kuluu_snapshot::EntityKind::Pc {
                 let previous = frame_scratch.prev_animation.insert(e.id, e.animation);
-                if let Some(routine) = battle_transition_routine(previous, e.animation) {
-                    if e.animation == ffxi_proto::decode::animation::DEATH {
-                        frame_scratch.dying_routines.push(e.id);
-                    } else {
-                        special_routines.push((e.id, routine));
-                    }
-                }
                 let built_before = previous
                     .filter(|_| frame_scratch.init_roots.contains_key(&e.id) && !step.pose.hidden);
                 if let Some(routine) = settled_state_routine(built_before, e.animation) {
@@ -9832,6 +9880,7 @@ pub fn tick_live_ffxi_actors(
                     face_target: e.face_target,
                     motion_variant_two: e.kind != kuluu_snapshot::EntityKind::Pc
                         && e.char_flags.motion_variant_two,
+                    battle_routines: e.kind != kuluu_snapshot::EntityKind::Pc,
                     engaged: e.animation == ffxi_proto::decode::animation::ATTACK,
                     dead: reads_dead,
                     disappeared: e.status == kuluu_snapshot::status_type::DISAPPEAR,
@@ -9879,6 +9928,7 @@ pub fn tick_live_ffxi_actors(
                         animation: e.animation,
                         face_target: 0,
                         motion_variant_two: false,
+                        battle_routines: false,
                         engaged: false,
                         dead: false,
                         disappeared: false,
@@ -10108,21 +10158,22 @@ pub fn tick_live_ffxi_actors(
         else {
             continue;
         };
-        crate::routine_timeline::end_routines(&mut commands, wire_e, routines_ended_by(&routine));
-        let lookup = model_routine_lookup(
-            actor.routines(),
-            &routine,
+        let started = start_model_routine(
+            &mut commands,
+            wire_e,
+            actor_root,
+            actor,
             context
                 .global_effects
                 .as_ref()
                 .map(|global| global.schedulers.as_slice()),
+            &routine,
+            at_death,
         );
-        let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
-            continue;
-        };
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
         // caster fade stages then fade it in. With no `spop` to run, the model stays visible.
-        if routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE
+        if started
+            && routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE
             && state
                 .snapshot
                 .entities
@@ -10133,26 +10184,6 @@ pub fn tick_live_ffxi_actors(
                 .entity(wire_e)
                 .try_insert(crate::routine_colour::RoutineActorColour::transparent());
         }
-        // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
-        // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
-        // retail; each carries the StopRoutine that stops the other, so the overlap resolves
-        // through StopRoutine. The push path leaves the first writer's ActionAssets/ActionTarget
-        // alone.
-        // The model routine resolves its generators and sounds against the model DAT it came
-        // from. The wire entity's ActionAssets keeps its first writer, so a rebuilt look would
-        // otherwise resolve the new model's `init` in the old model's directory.
-        crate::routine_timeline::enqueue_routine(
-            &mut commands,
-            wire_e,
-            active
-                .with_target(Some(wire_e))
-                .with_assets(actor.action_assets_arc())
-                .with_model_root(actor_root),
-        );
-        commands
-            .entity(wire_e)
-            .try_insert_if_new(actor.action_assets().clone())
-            .try_insert_if_new(crate::routine_timeline::ActionTarget(None));
     }
     crate::routine_timeline::flush_active_scheduler_inserts(
         &mut frame_scratch.pending_routine_inserts,
@@ -10482,6 +10513,7 @@ pub fn tick_live_ffxi_actors(
                 .decide(pose_gate, is_self || drives_from_self_input);
             let sample = motion.sample(motion_id).unwrap_or_default();
 
+            let applied_before = actor.observed_battle.applied();
             let observed_status = snap.and_then(|seen| {
                 crate::self_battle_status::step_seen_status(
                     &mut actor.observed_battle,
@@ -10493,6 +10525,9 @@ pub fn tick_live_ffxi_actors(
                     dt,
                 )
             });
+            if snap.is_some_and(|seen| seen.battle_routines) {
+                actor.battle_routine_due = applied_battle_routine(applied_before, observed_status);
+            }
             let engaged = if is_self {
                 self_server_engaged
             } else if let Some(status) = observed_status {
@@ -10912,6 +10947,30 @@ pub fn tick_live_ffxi_actors(
             }
         },
     );
+
+    for (actor_root, mut actor, _, _, _) in &mut q_actors {
+        // Read before writing, so an actor that owes nothing is not marked changed.
+        let Some((routine, at_death)) = actor.battle_routine_due else {
+            continue;
+        };
+        actor.battle_routine_due = None;
+        if at_death {
+            frame_scratch.dying_routines.push(actor.world_id);
+        } else if let Some(&wire_e) = tracked.by_id.get(&actor.world_id) {
+            start_model_routine(
+                &mut commands,
+                wire_e,
+                actor_root,
+                &actor,
+                context
+                    .global_effects
+                    .as_ref()
+                    .map(|global| global.schedulers.as_slice()),
+                &routine,
+                false,
+            );
+        }
+    }
 
     for (_, actor, _, _, _) in &q_actors {
         if actor.pose_schedule.holds() {

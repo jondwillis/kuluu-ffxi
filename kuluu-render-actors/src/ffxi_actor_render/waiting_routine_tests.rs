@@ -204,6 +204,30 @@ fn engage_and_disengage_start_the_model_battle_routines() {
 }
 
 #[test]
+fn the_battle_routines_start_with_the_applied_status() {
+    use crate::self_battle_status::ActorStatusGate;
+    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
+    const FRAME: f32 = 1.0 / 60.0;
+    let mut gate = ActorStatusGate::default();
+    let mut step = |wire: u8, busy: usize| {
+        let before = gate.applied();
+        applied_battle_routine(before, Some(gate.step(wire, busy, false, FRAME)))
+    };
+    assert_eq!(step(NONE, 0), None, "a first observation starts nothing");
+    assert_eq!(step(ATTACK, 1), None, "an engage waits for the hold");
+    assert_eq!(step(ATTACK, 0), Some((*b"ntob", false)));
+    assert_eq!(step(NONE, 1), None, "a disengage waits for the hold");
+    assert_eq!(step(NONE, 0), Some((*b"bton", false)));
+    assert_eq!(step(ATTACK, 0), Some((*b"ntob", false)));
+    assert_eq!(step(NONE, 1), None);
+    assert_eq!(
+        step(DEATH, 1),
+        Some((*b"bton", true)),
+        "a death does not wait, and the actor was still engaged"
+    );
+}
+
+#[test]
 fn entering_and_leaving_the_settled_state_start_its_routines() {
     use ffxi_proto::decode::animation::{ATTACK, DEATH, HEALING, NONE};
     const SETTLED: u8 = SETTLED_STATE_ANIMATION;

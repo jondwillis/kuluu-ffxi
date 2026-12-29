@@ -6226,6 +6226,23 @@
     "provider": "client-local"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster ntob and bton start time while an action holds the monster",
+   "feature_id": "world-render.monster-ntob-and-bton-start-time-while-a-8d8f6a",
+   "state": "open: fix committed uncompiled on branch implement-2d89-w229, no paired check",
+   "priority": 3,
+   "basis": "Static: the reference runs both inside the busy-gated status change (0x1008ec50 to 0x1008c6c0); Kuluu started them on the received byte (code read, implement-2d89-w229)",
+   "existing_row": null,
+   "reachability": "Local server: a model that ships bton with motion (model 2671 or 2336); disengage it while a second character's swing holds it; compare the routine start with the swing end in both clients with --timing",
+   "owner_bead": "kuluu-next-fk50.269",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "combat-synmob",
+    "provider": "lock-server"
+   },
+   "scorecard_rows": []
   }
  ]
 }
