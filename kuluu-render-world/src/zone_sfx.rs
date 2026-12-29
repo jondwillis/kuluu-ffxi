@@ -22,7 +22,7 @@ use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_effects::audio::voice_pool::{SeVoice, SeVoicePool};
 use kuluu_render_effects::audio::{
     se_mixer, sfx_attenuation_calc3d, AudioMuteState, BgmSlots, EventSoundGains, PcmAudio,
-    SfxCache, SoundGroup, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
+    SfxCache, SfxCameraEar, SoundGroup, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
 };
 use kuluu_render_effects::particle_sim::{ActorAutoRunEffects, ParticleSimulator};
 use kuluu_render_effects::scheduler_runtime::ActionAssets;
@@ -30,6 +30,14 @@ use kuluu_render_effects::scheduler_runtime::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_effects::weather_particles::WEAT_DIR;
 use kuluu_render_gfx::weather_transition::WeatherTransition;
 use kuluu_render_gfx::zone_dat::{require_zone_dats, MainThreadWork, ZoneDatSet, ZoneDats};
+
+/// A voice that an emitter started and that may still play.
+#[derive(Debug, Clone, Copy)]
+struct ZoneVoice {
+    cue: Entity,
+    /// The volume index last applied to the voice, before the user's setting.
+    placed: u8,
+}
 
 /// What an emitter's origin is fixed to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,7 +56,8 @@ enum SoundAnchor {
 /// `OnPlayUpdate` re-runs Calc3D every frame; a looping cue is stopped rather than
 /// destroyed when the listener leaves `far`, so it can start again on the way back. A clock
 /// volume of 0 stops the cue in the same way, and the next one starts from its beginning
-/// (docs/zone-sound-volume-track-reference-implement-084c-w511-20261225.json).
+/// (docs/zone-sound-volume-track-reference-implement-084c-w511-20261225.json). Every live voice
+/// takes the volume of each frame; a stopped timed one-shot does not start again.
 #[derive(Component, Debug)]
 pub struct ZonePlacedSfx {
     se_id: u32,
@@ -71,7 +80,8 @@ pub struct ZonePlacedSfx {
     /// The sound's volume by the Vana'diel clock. Without one the sound is at full volume.
     volume_track: Option<KeyFrameTrack>,
     rng: u64,
-    audio: Option<Entity>,
+    /// The live voices. A timed one-shot can overlap itself; a loop or a singleton holds one.
+    voices: Vec<ZoneVoice>,
     /// The distance and the clock volume leave something to hear, muted or not.
     in_range: bool,
 }
@@ -339,7 +349,7 @@ fn emitter(
         clock_rate: tracks.clock_rate,
         volume_track: tracks.volume,
         rng,
-        audio: None,
+        voices: Vec::new(),
         in_range: false,
     }
 }
@@ -541,21 +551,30 @@ fn sync_zone_sfx(
     }
 }
 
-/// Gives a playing cue its new gain, or ends it at 0. Returns the cue while it plays.
+/// Gives a playing voice the volume of this frame. A volume of 0 before the user's setting
+/// stops it; the setting alone only silences it
+/// (docs/zone-sound-volume-track-reference-implement-084c-w511-20261225.json, rules 5 and 6).
+/// Returns whether the voice still plays.
 fn follow_gain(
-    cue: Entity,
+    se_id: u32,
+    voice: &mut ZoneVoice,
+    placed: u8,
     gain: f32,
     sinks: &mut Query<&mut bevy::audio::AudioSink>,
     commands: &mut Commands,
-) -> Option<Entity> {
-    if gain <= 0.0 {
-        commands.entity(cue).try_despawn();
-        return None;
+) -> bool {
+    if placed == 0 {
+        commands.entity(voice.cue).try_despawn();
+        return false;
     }
-    if let Ok(mut sink) = sinks.get_mut(cue) {
+    if let Ok(mut sink) = sinks.get_mut(voice.cue) {
         sink.set_volume(bevy::audio::Volume::Linear(gain));
     }
-    Some(cue)
+    if voice.placed != placed {
+        voice.placed = placed;
+        debug!(target: "audio::sfx", se_id, placed, "zone voice volume");
+    }
+    true
 }
 
 fn update_zone_sfx(
@@ -583,29 +602,37 @@ fn update_zone_sfx(
     // Calc3D measures from `CameraManager::CachedEyePosition` (CYySepRes.cpp CYySepRes::Calc3D), not from
     // the player — unlike the entity-swing cues, whose cutoff is LSB's player-measured
     // streaming radius (see `sfx_attenuation`).
-    let Some(eye) = listener.iter().next().map(|t| t.translation()) else {
+    let Some(camera) = listener.iter().next().map(|xf| SfxCameraEar::new(xf, None)) else {
         return;
     };
+    let eye = camera.eye();
     let seconds = time.delta_secs();
     let voyage_frame = voyage.map_or(Mat4::IDENTITY, |voyage| voyage.frame);
     let day_fraction = sim.map_or(0.0, |sim| sim.clock().day_fraction);
     let event_gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Zone));
 
-    // The playing cue is a CHILD of its emitter: despawn is recursive, so a zone warp or an
+    // A playing cue is a CHILD of its emitter: despawn is recursive, so a zone warp or an
     // OnExit(InGame) that reaps the emitter cannot leave a waterfall looping in the void.
     for (emitter, mut em, xf) in emitters.iter_mut() {
         let (origin, vertical_weight) = em.source(xf, voyage_frame);
-        // The SE mixer indexes the falloff through the reference curve. Beds stay centred
-        // and in front: their pan and behind-camera factor are unobserved.
+        // The SE mixer indexes the falloff through the reference curve. Zone sounds stay
+        // centred: their pan is unobserved.
+        let (behind, _) = camera.place(origin);
         let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
         let base = em.base_volume(day_fraction);
         let effects = mute.effects_level() * event_gain;
-        let index = se_mixer::volume_index(base, falloff, false, effects);
+        let placed = se_mixer::volume_index(base, falloff, behind, 1.0);
+        let index = se_mixer::volume_index(base, falloff, behind, effects);
         let gain = if mute.sfx {
             0.0
         } else {
             se_mixer::index_amplitude(index, se_mixer::CENTRE_PAN) * mute.master
         };
+        let se_id = em.se_id;
+        em.voices.retain_mut(|voice| {
+            playing.contains(voice.cue)
+                && follow_gain(se_id, voice, placed, gain, &mut sinks, &mut commands)
+        });
 
         if em.loops {
             // A muted run still records each loop, so a silent verification run keeps its log.
@@ -613,50 +640,38 @@ fn update_zone_sfx(
                 em.in_range = index > 0;
                 info!(target: "audio::sfx", se_id = em.se_id, in_range = em.in_range, index, base, "zone loop");
             }
-            match em.audio {
-                Some(a) => em.audio = follow_gain(a, gain, &mut sinks, &mut commands),
-                None if gain > 0.0 => {
-                    let se_id = em.se_id;
-                    if let Some(handle) = cache
-                        .handle(&install, &mut pcm_assets, se_id, true)
-                        .filter(|_| pool.claim())
-                    {
-                        em.audio = Some(
-                            commands
-                                .spawn((
-                                    ChildOf(emitter),
-                                    SeVoice,
-                                    AudioPlayer(handle),
-                                    PlaybackSettings::ONCE
-                                        .with_volume(bevy::audio::Volume::Linear(gain)),
-                                ))
-                                .id(),
-                        );
-                    }
+            if em.voices.is_empty() && gain > 0.0 {
+                if let Some(handle) = cache
+                    .handle(&install, &mut pcm_assets, se_id, true)
+                    .filter(|_| pool.claim())
+                {
+                    let cue = commands
+                        .spawn((
+                            ChildOf(emitter),
+                            SeVoice,
+                            AudioPlayer(handle),
+                            PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(gain)),
+                        ))
+                        .id();
+                    em.voices.push(ZoneVoice { cue, placed });
                 }
-                None => {}
             }
             continue;
         }
 
         if em.singleton {
-            em.audio = em.audio.filter(|a| playing.contains(*a));
-            if let Some(cue) = em.audio {
-                if em.volume_track.is_some() {
-                    em.audio = follow_gain(cue, gain, &mut sinks, &mut commands);
-                }
+            if !em.voices.is_empty() {
                 continue;
             }
         } else if !em.cue_due(seconds, day_fraction) {
             continue;
         } else if em.clock_rate_track.is_some() && index > 0 {
             // As for a loop, a muted run still records the call.
-            info!(target: "audio::sfx", se_id = em.se_id, day_fraction, index, "zone clock call");
+            info!(target: "audio::sfx", se_id, day_fraction, index, "zone clock call");
         }
         if gain <= 0.0 {
             continue;
         }
-        let se_id = em.se_id;
         if let Some(handle) = cache
             .handle(&install, &mut pcm_assets, se_id, false)
             .filter(|_| pool.claim())
@@ -672,9 +687,7 @@ fn update_zone_sfx(
             if em.volume_track.is_some() {
                 info!(target: "audio::sfx", se_id, day_fraction, index, base, "zone clock volume");
             }
-            if em.singleton {
-                em.audio = Some(cue);
-            }
+            em.voices.push(ZoneVoice { cue, placed });
         }
     }
 }
@@ -1066,9 +1079,7 @@ mod tests {
         );
     }
 
-    /// Runs one update of an emitter that already plays a cue, with the camera on the emitter
-    /// and the clock at midnight. Returns whether the cue still plays.
-    fn cue_plays_on(mut em: ZonePlacedSfx) -> bool {
+    fn zone_sfx_app() -> App {
         let mut app = App::new();
         app.init_resource::<Time>()
             .init_resource::<AudioMuteState>()
@@ -1080,19 +1091,97 @@ mod tests {
                 ..Default::default()
             })
             .add_systems(Update, update_zone_sfx);
+        app
+    }
+
+    /// Spawns an emitter that already plays `count` voices at full volume.
+    fn playing_emitter(app: &mut App, mut em: ZonePlacedSfx, count: usize) -> Entity {
+        let world = app.world_mut();
+        em.voices = (0..count)
+            .map(|_| ZoneVoice {
+                cue: world.spawn(AudioPlayer(Handle::<PcmAudio>::default())).id(),
+                placed: se_mixer::FULL_INDEX,
+            })
+            .collect();
+        world.spawn(em).id()
+    }
+
+    /// The volume index of each voice that the emitter still holds.
+    fn voice_volumes(app: &App, emitter: Entity) -> Vec<u8> {
+        let em = app.world().get::<ZonePlacedSfx>(emitter).expect("emitter");
+        em.voices.iter().map(|voice| voice.placed).collect()
+    }
+
+    #[test]
+    fn a_running_one_shot_follows_the_listener_and_stops_out_of_range() {
+        let timed = SoundGeneratorDef {
+            near: 5.0,
+            far: 25.0,
+            max_life_frames: 800.0,
+            ..Default::default()
+        };
+        let singleton = SoundGeneratorDef {
+            max_life_frames: 0.0,
+            ..timed
+        };
+        let mut app = zone_sfx_app();
+        let camera = app
+            .world_mut()
+            .spawn((OperatorCamera, GlobalTransform::IDENTITY))
+            .id();
+        let mut overlapping = untracked(&timed, &test_sep());
+        assert!(!overlapping.singleton);
+        overlapping.countdown_frames = f32::MAX;
+        let held = untracked(&singleton, &test_sep());
+        assert!(held.singleton && held.volume_track.is_none());
+        let overlapping = playing_emitter(&mut app, overlapping, 2);
+        let held = playing_emitter(&mut app, held, 1);
+        let cues: Vec<Entity> = [overlapping, held]
+            .iter()
+            .flat_map(|e| &app.world().get::<ZonePlacedSfx>(*e).unwrap().voices)
+            .map(|voice| voice.cue)
+            .collect();
+
+        // The camera looks down -Z, so at a negative z the emitter is behind it.
+        for (z, volume) in [(0.0, 127), (15.0, 63), (-15.0, 41), (20.0, 31)] {
+            *app.world_mut().get_mut::<GlobalTransform>(camera).unwrap() =
+                GlobalTransform::from_xyz(0.0, 0.0, z);
+            app.update();
+            assert_eq!(voice_volumes(&app, overlapping), [volume; 2], "z {z}");
+            assert_eq!(voice_volumes(&app, held), [volume], "z {z}");
+        }
+
+        // The user's setting silences a voice and keeps it.
+        app.world_mut().resource_mut::<AudioMuteState>().effects = 0.0;
+        app.update();
+        assert_eq!(voice_volumes(&app, overlapping), [31; 2]);
+        assert!(cues.iter().all(|cue| app.world().get_entity(*cue).is_ok()));
+
+        *app.world_mut().get_mut::<GlobalTransform>(camera).unwrap() =
+            GlobalTransform::from_xyz(0.0, 0.0, 30.0);
+        app.update();
+        assert!(voice_volumes(&app, overlapping).is_empty());
+        assert!(voice_volumes(&app, held).is_empty());
+        assert!(cues.iter().all(|cue| app.world().get_entity(*cue).is_err()));
+    }
+
+    /// Runs one update of an emitter that already plays a cue, with the camera on the emitter
+    /// and the clock at midnight. Returns whether the cue still plays.
+    fn cue_plays_on(mut em: ZonePlacedSfx) -> bool {
+        let mut app = zone_sfx_app();
         let world = app.world_mut();
         world.spawn((OperatorCamera, GlobalTransform::IDENTITY));
         let cue = world.spawn(AudioPlayer(Handle::<PcmAudio>::default())).id();
-        em.audio = Some(cue);
+        em.voices = vec![ZoneVoice {
+            cue,
+            placed: se_mixer::FULL_INDEX,
+        }];
         let emitter = world.spawn(em).id();
         world.entity_mut(cue).insert(ChildOf(emitter));
         app.update();
-        let held = app
-            .world()
-            .get::<ZonePlacedSfx>(emitter)
-            .and_then(|em| em.audio);
-        assert_eq!(held.is_some(), app.world().get_entity(cue).is_ok());
-        held.is_some()
+        let held = !voice_volumes(&app, emitter).is_empty();
+        assert_eq!(held, app.world().get_entity(cue).is_ok());
+        held
     }
 
     #[test]
