@@ -3127,6 +3127,14 @@ impl FfxiRenderActor {
         &self.instance_slots
     }
 
+    /// The lamps of the last point-light selection, as indices into
+    /// [`kuluu_render_gfx::zone_point_lights::ActiveSceneLights`].
+    pub fn point_light_candidates(&self) -> &[u32] {
+        self.point_light_selection
+            .as_ref()
+            .map_or(&[], |selection| &selection.indices)
+    }
+
     /// The `lc??` or `ls??` routine an equipment-motion stage (opcode 0x76 or 0x77, selection
     /// `mode`) names for this model's ranged Info byte, `None` when it names nothing.
     pub fn equipment_motion_routine(&self, opcode: u8, mode: u32) -> Option<DatId> {

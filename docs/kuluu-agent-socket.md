@@ -185,6 +185,22 @@ The reply is `{"query":"point_lights","status":"ok","lights":[{"id","directory",
 - `age_frames` is null for a light without a track over its life. A light that waits for a stage is listed dark.
 - Pair it with `scripts/reference_light_slots.py`, which reads the same values from the reference.
 
+### Draw lights
+
+`{"query":"draw_lights"}` reads the lights in the uniforms of each drawn actor and zone chunk. It reads only.
+Optional `"id":"<entity id>"` keeps one actor. Optional `"placement":"<name>"` keeps the chunks of one placement. With one filter, the other list is empty.
+The reply is `{"query":"draw_lights","status":"ok","sources":{"actors","chunks"},"caps":{"actor_point","chunk_point","model_light_count","point_shadows"},"actors":[{"id","position","lights","enabled","candidates"}],"chunks":[{"placement","position","area","meshes","lights","enabled","bound"}]}`.
+
+- `lights` counts `enabled`, the directional and point lights with a non-black colour or a point range. It matches the `lights <n>` line of the reference draw log.
+- An `enabled` row is `{"slot","type","diffuse","dir","position","range","attenuation","generator"}`. `type` 1 is point and 3 is directional, as in the draw log. `slot` is Kuluu's uniform slot, not a D3D index.
+- `dir` is the direction the light travels. `dir` and `position` use guest axes, as in the draw log and `point_lights`.
+- The actor point lamp in the reference mode is a type 3 row with a `generator`. `candidates` lists the lamps the last selection chose from.
+- `chunks` reads each material's point uniform and its area's two directionals. The shader still drops a point light for a vertex past its range.
+- `placement` is null for a placement with one mesh variant; identify it by `position`.
+- `caps` holds the limits in force: `actor_point` is 1, or `model_light_count` with point shadows. `chunk_point` is 4.
+- "Drawn" means visible to any view in the last frame.
+- Pair it with the reference draw log (`scripts/reference-patches/fog-light-drawlog.patch`). That log has no point position or range.
+
 ### Fog range
 
 `{"query":"fog_range"}` reads the linear fog start and end Kuluu applies. It reads only.
