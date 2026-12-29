@@ -2020,6 +2020,23 @@
    "reachability": "LSB: !cs 225 in zone 102; !cs 191 in zone 210",
    "owner_bead": "kuluu-next-dwfc.3.11",
    "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB4 case 1 after s2c 0x059: the work string is the last staged event string, not the World Pass text",
+   "feature_id": "npc.event-opcode-0xb4-case-1-after-s2c-0x059-d96bb1",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.6",
+   "basis": "Static read by implement-5f9d-w58 and survey-2c21",
+   "reachability": "Local server: event block with 0x87 or 0x88, injected s2c 0x059, then 0xB4 case 1",
+   "chart": "docs/charts/npc-event-string-tables.md#event-string-read-after-a-world-pass-reply",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether an installed event runs case 1 after a World Pass reply",
+    "What the event dialog prints from each table"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
