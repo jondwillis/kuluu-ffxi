@@ -3046,10 +3046,10 @@
    "scenario": "Ranged attack hit: add-effect spark, damage splash and critical effect on the target, own and observed PC",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference plays hit3, damv and hit1 about 0.3-0.4 s after the shot; Kuluu plays only the sho1 arrow effect.",
+   "reason": "Forced critical gun shot on synmob 268, own and observed: the add-effect spark (g030 to g033) and the critical generators g140 to g143 now run in Kuluu in the update of the damage line. Still missing in Kuluu: the generators dam0 and dam1 of the damage splash and g144 of the critical, which the reference starts with the others.",
    "bead": "kuluu-next-f6s0.22.22",
-   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s68/ranged-hit/result.txt",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
