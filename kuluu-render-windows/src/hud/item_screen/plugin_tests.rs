@@ -455,11 +455,12 @@ fn a_two_page_card_holds_its_parts_at_each_ui_scale() {
     }
     const ROWS: usize = 4;
     for scale in [1.0, 1.5, 2.0] {
-        let mut app = crate::hud::icon_cell::tests::layout_app();
+        let mut app = crate::hud::icon_cell::tests::open_layout_app(UVec2::new(1280, 720));
         app.insert_resource(UiScale(scale))
             .add_plugins(crate::hud::detail_badges::DetailBadgesPlugin)
             .add_systems(Startup, spawn_card);
         add_detail_icon_plates(&mut app);
+        crate::hud::icon_cell::tests::finish_plugins(&mut app);
         app.update();
         let world = app.world_mut();
         let card = world
