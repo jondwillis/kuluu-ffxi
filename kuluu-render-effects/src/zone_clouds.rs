@@ -1258,6 +1258,36 @@ mod tests {
         assert_eq!(layers.iter().filter(|l| !l.star).count(), 4, "{alphas:?}");
     }
 
+    /// Both `fine` sheets of Reisenjima take fog, and only `cld2` adds, so only `cld2` fogs to
+    /// black (zone_ffxi.wesl blend_fog).
+    #[test]
+    fn real_dat_reisenjima_fine_haze_is_a_fogged_additive_sheet() {
+        use kuluu_render_gfx::ffxi_zone_material::ZONE_FLAG_FOGGED;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(291), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"fine").expect("fine");
+        let mut meshes = Assets::<Mesh>::default();
+        let mut images = Assets::<Image>::default();
+        let mut materials = Assets::<FfxiZoneMaterial>::default();
+        let layers = build_cloud_layers(set, &mut meshes, &mut images, &mut materials);
+        for (name, chain) in [
+            (b"cld1", SkyCanopyChain::Blend),
+            (b"cld2", SkyCanopyChain::Add),
+        ] {
+            let layer = layers.iter().find(|l| &l.name == name).expect("layer");
+            let material = materials.get(&layer.material).expect("material");
+            assert_eq!(material.render_key.sky_canopy, chain);
+            assert_eq!(material.material_flags.flags.z, ZONE_FLAG_FOGGED);
+        }
+    }
+
     /// The reference draws Riverne B01's `map1` with a reverse subtract over its night sky.
     #[test]
     fn real_dat_riverne_map1_subtracts_from_the_sky() {

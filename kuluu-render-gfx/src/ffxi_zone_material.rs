@@ -1295,6 +1295,28 @@ mod tests {
         );
     }
 
+    // Reisenjima's additive haze sheet lies past the fog end, so the zone fog colour there
+    // replaced its own colour and brightened the sky behind it.
+    #[test]
+    fn an_additive_sky_sheet_fogs_to_black() {
+        let src = include_str!("zone_ffxi.wesl");
+        let body = |gate: String| {
+            let start = src
+                .find(&format!("{gate}\nfn blend_fog"))
+                .unwrap_or_else(|| panic!("no blend_fog under {gate}"));
+            let len = src[start..].find("\n}").expect("unterminated function");
+            &src[start..start + len]
+        };
+        let additive = body(format!("@if(DISTANCE_FOG && {SKY_CANOPY_ADD_DEF})"));
+        assert!(
+            additive.contains("fog.base_color = vec4<f32>(0.0, 0.0, 0.0, zone.base_color.a);"),
+            "{additive}"
+        );
+        let other = body(format!("@if(DISTANCE_FOG && !{SKY_CANOPY_ADD_DEF})"));
+        assert!(other.contains("return zone;"), "{other}");
+        assert!(src.contains("let fog_params = blend_fog("));
+    }
+
     // The reference's table fog mixes stored bytes. Bevy's fog functions mix whatever
     // they are given, so each shader that fogs must hand them encoded colours and decode
     // the result; one raw call puts that material back on a linear mix, which lifts dark
