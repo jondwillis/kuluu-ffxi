@@ -6141,10 +6141,18 @@
    "family": "world-render",
    "scenario": "Mount Zhayolm lf02 sun-glow sheet texture-stage colour and alpha at dusk (reference draw log)",
    "feature_id": "world-render.mount-zhayolm-lf02-sun-glow-sheet-textur-e4593d",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
-   "owner_bead": "kuluu-next-fk50.172",
-   "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py."
+   "owner_bead": "kuluu-next-fk50.267",
+   "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py.",
+   "chart": "docs/charts/world-render-lf-glow-sheets.md#mount-zhayolm-lf02-glow-sheets",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No draw log of these sheets was taken",
+    "How much the change moves the matched dusk sky bands",
+    "Where the client rounds the colours to bytes"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -6167,10 +6175,18 @@
    "family": "world-render",
    "scenario": "Mog House pot view with the own character between the fixed camera and the pot",
    "feature_id": "world-render.mog-house-pot-view-with-the-own-characte-aa23d5",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.147",
-   "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed"
+   "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed",
+   "chart": "docs/charts/world-render-mog-view-own-body.md#own-character-in-the-pot-view",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial had the character in front of the camera in the pot or dress view",
+    "Whether the shadow goes away too",
+    "What mode 2 is"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",

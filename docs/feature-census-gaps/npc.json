@@ -2007,7 +2007,7 @@
    "priority": 3,
    "basis": "implement-2d89-w111 2026-12-28 static read of pin 4cb22de1: 0x71 0x50 opens the roll, 0x52 sets its seconds, 0x53 holds until the last line has scrolled by (advances when none is open), 0x51 closes. Kuluu draws no roll and passes 0x53 at once. One shipped event walk (zone 291 event 9).",
    "reachability": "LSB: !cs 9 in zone 291",
-   "owner_bead": "kuluu-next-dwfc.3.11",
+   "owner_bead": "kuluu-next-dwfc.3.23",
    "confidence": "exists",
    "chart": "docs/charts/npc-event-text-roll.md#event-opcode-0x71-cases-0x50-to-0x55",
    "chart_game": "30261102_0",
