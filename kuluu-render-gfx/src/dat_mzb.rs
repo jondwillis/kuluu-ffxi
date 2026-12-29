@@ -11,6 +11,7 @@ use bevy::tasks::futures_lite::future;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use ffxi_dat::mmb::MmbHeader;
 use ffxi_dat::mzb::AreaResourceId;
+use ffxi_dat::zone_draw_order::{self, PlacementBounds, PlacementTriangles};
 use ffxi_dat::zone_interaction::ZoneInteraction;
 use ffxi_dat::{mmb, mzb, sub_area, walk, ChunkKind, DatRoot};
 
@@ -2794,6 +2795,64 @@ impl ZoneMeshLod {
     }
 }
 
+/// [`zone_draw_order::overdrawn_decals`] over the meshes the placements resolve to. `mesh`
+/// answers a mesh index of `meshes` with its local bounds and its MMB chunk.
+fn overdrawn_placements<'a>(
+    placements: &[mzb::MmbPlacement],
+    ranks: &[Option<u32>],
+    drawn: &[bool],
+    meshes: &[Option<usize>],
+    mesh: impl Fn(usize) -> (Option<([f32; 3], [f32; 3])>, &'a [u8]),
+) -> Vec<usize> {
+    if ranks.is_empty() {
+        return Vec::new();
+    }
+    let transforms: Vec<Mat4> = placements
+        .iter()
+        .map(|p| {
+            placement_bevy_transform(
+                Vec3::from_array(p.scale),
+                Vec3::from_array(p.rot),
+                Vec3::from_array(p.trans),
+            )
+        })
+        .collect();
+    let bounds: Vec<Option<PlacementBounds>> = meshes
+        .iter()
+        .zip(&transforms)
+        .map(|(local, &transform)| {
+            let (min, max) = mesh((*local)?).0?;
+            let (min, max) = world_bounds_from_local(transform, min, max);
+            let (min, max) = ffxi_bounds_from_bevy(min, max);
+            Some(PlacementBounds { min, max })
+        })
+        .collect();
+    zone_draw_order::overdrawn_decals(placements, ranks, drawn, &bounds, |i| {
+        let mut out = PlacementTriangles::default();
+        let Some(Ok(plain)) = meshes[i].map(|local| mmb::decrypt(mesh(local).1)) else {
+            return out;
+        };
+        for model in mmb::parse_models(&plain) {
+            let side = if model.render_state.blend_enabled {
+                &mut out.blended
+            } else {
+                &mut out.opaque
+            };
+            for corners in model.indices.as_chunks::<3>().0 {
+                let point = |k: usize| {
+                    let v = model.vertices.get(usize::from(corners[k]))?;
+                    let w = transforms[i].transform_point3(Vec3::from_array(v.pos));
+                    Some([w.x, -w.y, -w.z])
+                };
+                if let (Some(a), Some(b), Some(c)) = (point(0), point(1), point(2)) {
+                    side.push([a, b, c]);
+                }
+            }
+        }
+        out
+    })
+}
+
 /// World matrix of one MZB placement, from the TRS the record carries.
 ///
 /// Retail composes Identity -> scale -> RotateX -> RotateY -> RotateZ ->
@@ -2946,7 +3005,7 @@ pub fn build_zone_mmb_spawns(
     let placements = mzb::parse_mmb_placements(&plain, &header)
         .map_err(|e| format!("MZB parse_mmb_placements: {e}"))?;
 
-    let drawn_flags = mzb::drawn_placements(&placements, active_sub_area);
+    let mut drawn_flags = mzb::drawn_placements(&placements, active_sub_area);
     let visibility = mzb::collision_object_visibility_lists(&plain, &header).unwrap_or_else(|e| {
         warn!("MZB {file_id}: visibility lists unreadable ({e}); every placement stays listed");
         mzb::CollisionVisibilityLists::default()
@@ -2975,6 +3034,25 @@ pub fn build_zone_mmb_spawns(
             "MZB {file_id}: placement sub-area links {undeclared:?} have no trigger rect; \
              retail could never swap those shells either"
         );
+    }
+
+    // A visibility list replaces the quadtree walk with its own order, which follows the floor
+    // under the eye, so the draw-order rule is applied only to files without one.
+    if visibility.lists.is_empty() {
+        let ranks = zone_draw_order::quadtree_draw_ranks(&plain, &header);
+        let meshes: Vec<Option<usize>> = placements
+            .iter()
+            .map(|p| {
+                let id = p.id_str().trim_end_matches('\0').trim_end();
+                name_to_locals.get(id).and_then(|l| l.first().copied())
+            })
+            .collect();
+        let hidden = overdrawn_placements(&placements, &ranks, &drawn_flags, &meshes, |local| {
+            (mmb_bounds[local], chunks[mmb_indices[local]].data)
+        });
+        for i in hidden {
+            drawn_flags[i] = false;
+        }
     }
 
     let mut rr_cursor: HashMap<String, usize> = HashMap::new();
@@ -3113,7 +3191,7 @@ pub fn build_zone_mmb_spawns(
     if gated > 0 || unresolved > 0 {
         info!(
             "MZB {file_id}: RenderType gate skipped {gated}/{} placements (zone-line stand-ins, \
-             event geometry, sub-area placeholders), {unresolved} resolved to no mesh block; \
+             event geometry, sub-area placeholders, sheets the floor paints over), {unresolved} resolved to no mesh block; \
              {} spawned across {lod_families} multi-LOD families",
             placements.len(),
             out.len()
@@ -4548,6 +4626,32 @@ pub mod ground_tests {
             lists: vec![vec![1, 2], vec![2, 3]],
         });
         MzbCollisionGeometry::from_block(block)
+    }
+
+    /// Sub-area 266 authors no rug drawn last, so the floor paints over the two that its walk
+    /// meets first; the same rugs of 265, and the third rug of 266, stay.
+    #[test]
+    fn the_floor_of_a_mines_house_paints_over_its_early_rugs() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let rugs = |file| {
+            let spawns = build_zone_mmb_spawns(&root, file, None, None)
+                .unwrap()
+                .spawns;
+            let mut rugs: Vec<u32> = spawns
+                .iter()
+                .filter_map(|s| s.lod.as_ref())
+                .filter(|lod| lod.placement.starts_with(b"min_carpet"))
+                .map(|lod| lod.placement_index)
+                .collect();
+            rugs.sort_unstable();
+            rugs.dedup();
+            rugs
+        };
+        assert_eq!(rugs(365), [6, 7, 24]);
+        assert_eq!(rugs(366), [23]);
     }
 
     /// Al Zahbi: a scene eye far from the player takes its own list, not the player's.
