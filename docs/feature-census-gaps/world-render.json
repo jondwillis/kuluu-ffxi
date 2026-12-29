@@ -6093,19 +6093,37 @@
    "family": "world-render",
    "scenario": "Bee (model 272) idle wing flap rate at frame resolution",
    "feature_id": "world-render.bee-model-272-idle-wing-flap-rate-at-fra-38475c",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1."
+   "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1.",
+   "chart": "docs/charts/world-render-bee-clips.md#bee-idle-clips-and-wing-flap-rate",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the client skips the actor update for a far or undrawn bee",
+    "Whether the capture sees every game frame; slower sampling shows a false lower rate",
+    "How the first 16-tick cross-fade changes the wings",
+    "The exact game FPS at a divisor: 34 ms per update at divisor 2 gives 14.7 loops per second"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
    "scenario": "Bee (model 272) death clip to corpse clip length at frame resolution",
    "feature_id": "world-render.bee-model-272-death-clip-to-corpse-clip-a1a3a4",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2."
+   "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2.",
+   "chart": "docs/charts/world-render-bee-clips.md#bee-death-clip-and-corpse-clip",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The value that routine dead tests to choose ded0 or corp",
+    "The delay from the packet or last hit to the start of dead",
+    "The exact pace of an update: 34 ms at divisor 2 gives 1.80 s",
+    "How much of the last death frames is seen as movement"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
