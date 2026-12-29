@@ -29,7 +29,7 @@ Actor:
 Source:
 - Implement from the recorded observation and DAT data. Read recomp C only as evidence. Never copy it into Kuluu.
 - Build with `python3 scripts/cargo.py ...` and keep the feature flags. Never run cargo directly.
-- Format only your own files with `python3 scripts/rust_format.py --fix`. Never run cargo fmt.
+- Format only your own files with `python3 scripts/rust_format.py --fix PATH...`. Never run cargo fmt.
 - While you edit, use `cargo.py check -p <crate>`. Run one filtered `cargo.py test -p <crate> --lib <filter>` before you commit.
   Filter by the module you changed, not by your new test names. An older test in the same module can fail.
   Use `--test <file>` for an integration test. Without `--lib`, Cargo builds every integration test binary of the crate first.

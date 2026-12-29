@@ -85,7 +85,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
-   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu refuses at x38, x41, x44 and accepts at (46,-47.5), as the reference does.",
+   "reason": "On the Selbina transect at z \u221244.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu refuses at x38, x41, x44 and accepts at (46,-47.5), as the reference does.",
    "identity": "november"
   },
   {
@@ -1379,12 +1379,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Static November read (pin 4cb22de, unpacked DLL 9ffe724c): /fish sets the fishing busy flag after the action send. With actor status 0 and no 0x052 type 4 the flag persists with no timeout, and a repeat /fish is silent with no packet. Kuluu FishingMachine abandons Casting at 6.0 s, clears snapshot self_fishing and sends a second fish action on /fish; while Casting it prints the Busy refusal line. Follow-up kuluu-next-dwfc.2.21; live paired missing-confirmation trial not yet run.",
+   "status": "matched",
+   "reason": "Paired local trial at Selbina shallows (44.5, -44.5, height 1.04142, heading 64) through fault_proxy.py s2c blackhole 30 s, with server c2s packet log: both clients sent one 0x01A Fish action, a second /fish at 7.5 s and a third /fish after the blackhole cleared with actor status 0 were silent with no chat line and no second 0x01A. An injected s2c 0x052 type 4 cleared the busy flag on both and a following /fish sent a second 0x01A. Kuluu cast-pending persisted past 6 s, status 0, and network restore; rod phase cleared exactly at 0x052.",
    "bead": "kuluu-next-dwfc.2.21",
-   "evidence": "artifacts/implement-5f9d-w54/fishing-cast-busy-contract.json | docs/fishing-cast-busy-observations.md",
-   "identity": "implement-5f9d-w54-a31ccfff0"
+   "evidence": "artifacts/implement-5f9d-w57/summary.json; artifacts/implement-5f9d-w57/map-ref-scenario2.log; artifacts/implement-5f9d-w57/map-kuluu-scenario.log; artifacts/implement-5f9d-w57/ref-trial2.log; artifacts/implement-5f9d-w57/kuluu-trial.log; artifacts/implement-5f9d-w57/kuluu-fishing-log-lines.txt; artifacts/implement-5f9d-w57/fault-proxy.jsonl",
+   "identity": "implement-5f9d-w57-31128107f"
   },
   {
    "family": "craft",

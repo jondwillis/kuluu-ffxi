@@ -64,6 +64,21 @@ class RustFormatTest(unittest.TestCase):
         self.assertEqual((self.repo / "a.rs").read_text(), CLEAN)
         self.assertEqual(self.status(), "")
 
+    def test_fix_without_paths_takes_only_the_files_that_differ_from_the_hub(self):
+        for name in ("old.rs", "vendor/v.rs"):
+            self.write(name, MESSY)
+        sh(self.repo, "add", ".")
+        sh(self.repo, "commit", "-q", "--no-verify", "-m", "hub")
+        sh(self.repo, "update-ref", "refs/remotes/origin/kuluu-main", "HEAD")
+        self.write("committed.rs", MESSY)
+        sh(self.repo, "add", "committed.rs")
+        sh(self.repo, "commit", "-q", "--no-verify", "-m", "branch")
+        self.write("untracked.rs", MESSY)
+        self.assertEqual(rust_format.fix([]), ["committed.rs", "untracked.rs"])
+        self.assertEqual((self.repo / "old.rs").read_text(), MESSY)
+        self.assertEqual(rust_format.fix([], every=True), ["old.rs"])
+        self.assertEqual((self.repo / "vendor/v.rs").read_text(), MESSY)
+
     def test_commit_all_holds_the_layout(self):
         self.write("a.rs", CLEAN)
         sh(self.repo, "add", "a.rs")

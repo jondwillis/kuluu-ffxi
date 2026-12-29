@@ -599,12 +599,18 @@ pub mod delivery {
     pub const SLOT_AUCTION_PROCEEDS_COUNTED: usize = 199;
     /// `You take the <amount> gil out of <box> slot <n>.`
     pub const TAKE_GIL: usize = 190;
+    /// `You dispose of the <amount> gil in <box> slot <n>.`
+    pub const DISPOSE_GIL: usize = 191;
     /// `You return the <amount> gil in <box> slot <n> to its sender.`
     pub const RETURN_GIL: usize = 192;
     /// `You take the <item> out of <box> slot <n>.`
     pub const TAKE_ITEM: usize = 193;
     /// `You take the <count> <items> out of <box> slot <n>.`
     pub const TAKE_ITEMS: usize = 194;
+    /// `You dispose of the <item> in <box> slot <n>.`
+    pub const DISPOSE_ITEM: usize = 195;
+    /// `You dispose of the <count> <items> in <box> slot <n>.`
+    pub const DISPOSE_ITEMS: usize = 196;
     /// `You return the <item> in <box> slot <n> to its sender.`
     pub const RETURN_ITEM: usize = 197;
 
@@ -640,11 +646,20 @@ pub mod delivery {
             slot: u8,
             gil: u32,
         },
+        DisposeGil {
+            slot: u8,
+            gil: u32,
+        },
         ReturnGil {
             slot: u8,
             gil: u32,
         },
         TakeItem {
+            slot: u8,
+            item: ItemNames<'a>,
+            count: u32,
+        },
+        DisposeItem {
             slot: u8,
             item: ItemNames<'a>,
             count: u32,
@@ -690,25 +705,28 @@ pub mod delivery {
                         SLOT_AUCTION_PROCEEDS
                     }
                 }
-                Self::TakeGil { slot, gil } | Self::ReturnGil { slot, gil } => {
+                Self::TakeGil { slot, gil }
+                | Self::DisposeGil { slot, gil }
+                | Self::ReturnGil { slot, gil } => {
                     params.b_numbers[0] = i64::from(slot);
                     params.b_numbers[2] = i64::from(gil);
                     params.strings[2] = Some(BOX_NAME);
-                    if matches!(self, Self::TakeGil { .. }) {
-                        TAKE_GIL
-                    } else {
-                        RETURN_GIL
+                    match self {
+                        Self::TakeGil { .. } => TAKE_GIL,
+                        Self::DisposeGil { .. } => DISPOSE_GIL,
+                        _ => RETURN_GIL,
                     }
                 }
-                Self::TakeItem { slot, item, count } => {
+                Self::TakeItem { slot, item, count } | Self::DisposeItem { slot, item, count } => {
                     params.b_numbers[0] = i64::from(slot);
                     params.b_numbers[2] = i64::from(count);
                     params.strings[2] = Some(BOX_NAME);
                     name_item(1, item, &mut params);
-                    if count > 1 {
-                        TAKE_ITEMS
-                    } else {
-                        TAKE_ITEM
+                    match (self, count > 1) {
+                        (Self::TakeItem { .. }, false) => TAKE_ITEM,
+                        (Self::TakeItem { .. }, true) => TAKE_ITEMS,
+                        (_, false) => DISPOSE_ITEM,
+                        (_, true) => DISPOSE_ITEMS,
                     }
                 }
                 Self::ReturnItem { slot, item } => {

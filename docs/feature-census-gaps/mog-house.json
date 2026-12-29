@@ -572,7 +572,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "mog-house: Mog House mannequin: a second gear change within 1 s leaves the menu showing what the server holds"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "mog-house",

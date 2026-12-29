@@ -24,8 +24,8 @@
   "by_disposition": {
    "alias": 283,
    "excluded": 362,
-   "gap": 13,
-   "observed": 936,
+   "gap": 8,
+   "observed": 941,
    "shared-mechanism": 258,
    "unresolved": 3
   }
@@ -20658,7 +20658,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:\u00d7)' mark",
+       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
        "status": "missing"
       },
       {
@@ -32047,7 +32047,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.lockstyle",
       "command.lockstyleset",
@@ -32107,7 +32107,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.pet",
       "command.bstpet",
@@ -32156,7 +32156,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.layout",
       "command.layoutctrl",
@@ -32239,7 +32239,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.befriend",
       "command.friendlist",
@@ -32292,7 +32292,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.makelinkshell",
       "command.breaklinkshell",
@@ -32339,7 +32339,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.dig",
       "command.quarry",
@@ -34287,7 +34287,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -34312,7 +34312,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
+       "ref": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
        "status": "matched"
       },
       {
@@ -34428,7 +34428,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
        "status": "matched"
       },
       {
@@ -36573,7 +36573,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
+       "ref": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -37231,7 +37231,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -38074,7 +38074,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
        "status": "matched"
       }
      ],
@@ -40439,7 +40439,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       }
      ],
@@ -40468,7 +40468,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -43404,12 +43404,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -43452,7 +43452,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -43470,12 +43470,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -43541,7 +43541,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -44115,7 +44115,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -44538,7 +44538,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -44895,7 +44895,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -45111,7 +45111,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -49237,7 +49237,7 @@
       "vendor.interaction-pair-npc-shop-window-or-a-pl-230621"
      ],
      "label": "Event, fishing or K.O. begins with a general menu or list open: the window closes",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
        "kind": "scorecard_row",
@@ -49257,7 +49257,7 @@
       {
        "kind": "scorecard_row",
        "ref": "vendor: Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
-       "status": "different"
+       "status": "matched"
       },
       {
        "kind": "census_gap",
@@ -49270,9 +49270,24 @@
        "ref": "ui: Interaction pair: fishing begins (rod cast at a fishing spot) while the main menu or Items list is open (general menus close)",
        "owner_bead": "kuluu-next-f6s0.72.33",
        "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: engaged with the engaged command menu when a playable event starts (!cs 324): menu and target window close",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "items: Interaction pair: Item list with the item information card open when fishing begins: list, Options box and card close and do not reopen at lock end",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "ui: Interaction pair: fishing begins (/fish cast) while the main menu is open: the menu closes at the lock",
+       "status": "matched"
       }
      ],
-     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class general-menus: close. K.O. branch scored by the K.O. pair rows. Event branch observed in artifacts/yxn4.35-c7a1 with no row; fishing branch unobserved.",
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class general-menus: close. K.O. branch scored by the K.O. pair rows. Event branch observed in artifacts/yxn4.35-c7a1 with no row; fishing branch unobserved. Re-read survey-2c21 2026-12-29 (desk): every linked gap is scored. K.O., event and fishing branches each have a matched row.",
      "category": "reference matrix",
      "owner_bead": "kuluu-next-f6s0.72.33"
     },
@@ -49283,7 +49298,7 @@
       "ui.interaction-pair-fishing-begins-rod-cast-ecaf26"
      ],
      "label": "Event or fishing begins while engaged: command menu and battle gauge close",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
        "kind": "census_gap",
@@ -49296,9 +49311,14 @@
        "ref": "ui: Interaction pair: fishing begins (rod cast at a fishing spot) while the main menu or Items list is open (general menus close)",
        "owner_bead": "kuluu-next-f6s0.72.33",
        "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: engaged with the engaged command menu when a playable event starts (!cs 324): menu and target window close",
+       "status": "matched"
       }
      ],
-     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class battle-gauge, command-menu-field, command-menu-monstrosity, target-window: close (target window only without [0x10481674] bit 0). No row opens an event or fishing lock while engaged. K.O. while engaged is scored indirectly by the K.O. rows.",
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class battle-gauge, command-menu-field, command-menu-monstrosity, target-window: close (target window only without [0x10481674] bit 0). No row opens an event or fishing lock while engaged. K.O. while engaged is scored indirectly by the K.O. rows. Re-read survey-2c21 2026-12-29 (desk): every linked gap is scored. The event branch has a matched row. Fishing cannot begin while engaged.",
      "category": "reference matrix",
      "owner_bead": "kuluu-next-f6s0.72.33"
     },
@@ -49434,19 +49454,30 @@
     {
      "id": "pair.ref.engage.general-menus",
      "feature_ids": [
+      "combat.interaction-pair-engagement-begins-from-7e14db",
       "combat.interaction-pair-engagement-begins-from-c5b451"
      ],
      "label": "Engagement begins with a general menu, list or target prompt open: the window closes",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
        "kind": "census_gap",
        "ref": "combat: Interaction pair: engagement begins from a typed /attack or a macro while the main menu or Item list is open (lists close; command menu, Target window and battle gauge open)",
        "owner_bead": "kuluu-next-f6s0.72.33",
        "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: Item list open (target kept) when the player engages a mob: the list closes",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: NPC shop window open when the player engages a mob: the shop closes and the engaged command menu opens",
+       "status": "matched"
       }
      ],
-     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt engage, class general-menus, target-select, spell-target: close. Rows cover engaging from the world or the command menu only.",
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt engage, class general-menus, target-select, spell-target: close. Rows cover engaging from the world or the command menu only. Re-read survey-2c21 2026-12-29 (desk): every linked gap is scored. The Item list and NPC shop branches have matched rows; the main menu branch was paired in the same trial (gap state).",
      "category": "reference matrix",
      "owner_bead": "kuluu-next-f6s0.72.33"
     },
@@ -49520,19 +49551,25 @@
     {
      "id": "pair.ref.disengage.spell-target",
      "feature_ids": [
+      "targeting.interaction-pair-engaged-target-dies-whi-9e4eb7",
       "targeting.interaction-pair-target-despawns-or-goes-b3f116"
      ],
      "label": "Disengagement with the spell target prompt open: the prompt closes",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
        "kind": "census_gap",
        "ref": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt is open (prompt closes)",
        "owner_bead": "kuluu-next-f6s0.72.33",
        "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
+       "status": "matched"
       }
      ],
-     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt disengage, class spell-target: close. No row disengages with the spell target prompt open.",
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt disengage, class spell-target: close. No row disengages with the spell target prompt open. Re-read survey-2c21 2026-12-29 (desk): every linked gap is scored. The death of the engaged target ends the engagement with the prompt open; that row is matched. A voluntary disengage needs a command that the open prompt does not accept.",
      "category": "reference matrix",
      "owner_bead": "kuluu-next-f6s0.72.33"
     },
@@ -49541,10 +49578,11 @@
      "feature_ids": [
       "targeting.interaction-pair-engaged-target-dies-whi-9e4eb7",
       "targeting.interaction-pair-target-despawns-or-goes-1c99e5",
+      "targeting.interaction-pair-target-despawns-or-goes-61036e",
       "targeting.interaction-pair-target-despawns-or-goes-b3f116"
      ],
      "label": "Target is lost with a target prompt or the NPC trade window open: the window closes",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
        "kind": "scorecard_row",
@@ -49559,7 +49597,7 @@
       {
        "kind": "scorecard_row",
        "ref": "targeting: Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
-       "status": "different"
+       "status": "matched"
       },
       {
        "kind": "census_gap",
@@ -49572,9 +49610,34 @@
        "ref": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the NPC trade window is open (window closes)",
        "owner_bead": "kuluu-next-f6s0.72.33",
        "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: spell target prompt (Magic > Dia) open when the target despawns: the prompt closes",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: spell target prompt open when the target moves beyond 50 yalms: the prompt closes",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: ability target prompt (Abilities > Job Abilities > Provoke) open when the target despawns: the prompt closes",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: NPC trade window open when the NPC moves beyond 50 yalms: the window closes to the Commands menu",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: NPC trade window open when the NPC despawns (status disappear): the window closes to the Commands menu",
+       "status": "matched"
       }
      ],
-     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt target_lost, class target-select, spell-target: close. Death branch scored; the Magic list staying open matches the table (general menus do not react). Despawn, distance and NPC trade branches unobserved.",
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt target_lost, class target-select, spell-target: close. Death branch scored; the Magic list staying open matches the table (general menus do not react). Despawn, distance and NPC trade branches unobserved. Re-read survey-2c21 2026-12-29 (desk): every linked gap is scored. Despawn, distance, NPC trade and death branches all have matched rows.",
      "category": "reference matrix",
      "owner_bead": "kuluu-next-f6s0.72.33"
     },
@@ -49714,8 +49777,7 @@
    "counts_by_disposition": {
     "alias": 2,
     "excluded": 2,
-    "gap": 5,
-    "observed": 30,
+    "observed": 35,
     "shared-mechanism": 3,
     "unresolved": 3
    },

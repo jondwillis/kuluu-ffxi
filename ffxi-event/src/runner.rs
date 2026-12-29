@@ -728,17 +728,23 @@ impl DialogRunner {
         self.vm.apply_ranking_reply(reply);
     }
 
-    /// s2c PENDINGSTR's four strings into the VM's event string table; lands
-    /// before the next step even while a tag is held, like
+    /// s2c PENDINGSTR's four strings into both of the VM's string tables;
+    /// lands before the next step even while a tag is held, like
     /// [`Self::apply_pending_num`].
     pub fn apply_pending_str(&mut self, strings: &[[u8; 16]; 4]) {
         self.vm.apply_pending_str(strings);
     }
 
-    /// The event string table as the program left it; the host carries it into
+    /// Restore both string tables from the host's saved copies at event start.
+    pub fn restore_strings(&mut self, event: &[[u8; 16]; 4], pending: &[[u8; 16]; 4]) {
+        self.vm.set_event_strings(event);
+        self.vm.set_pending_strings(pending);
+    }
+
+    /// Both string tables as the program left them; the host carries them into
     /// the next event.
-    pub fn event_strings(&self) -> [[u8; 16]; 4] {
-        self.vm.event_strings()
+    pub fn string_tables(&self) -> ([[u8; 16]; 4], [[u8; 16]; 4]) {
+        (self.vm.event_strings(), self.vm.pending_strings())
     }
 
     pub fn set_registration_result(&mut self, result: u16) {

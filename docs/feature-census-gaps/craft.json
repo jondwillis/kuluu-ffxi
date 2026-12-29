@@ -1234,7 +1234,8 @@
    "reason": "Settled by the matched row: removal agrees within 0.2 s of about 2.3 s, inside the 0.9 tolerance. The chart reads the Kuluu rule as the same. A finer sample cannot change the status.",
    "scorecard_rows": [
     "craft: Fishing give-up release, Galka M Bamboo rod: rod pulled back and removed about 2.3 s after status 62, within 0.2 s"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "craft",
@@ -1262,19 +1263,30 @@
    "family": "craft",
    "scenario": "Gathering with a full inventory: result line and lost item",
    "feature_id": "craft.gathering-with-a-full-inventory-result-l-c07f2e",
-   "state": "open",
+   "state": "scored 2026-12-29: logging paired (implement-5f9d-w49); the other three points are in the residual gap",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.141",
-   "basis": "Named as uncovered in the tool break and point depletion gap (2026-12-22); no row or gap covers it"
+   "basis": "Named as uncovered in the tool break and point depletion gap (2026-12-22); no row or gap covers it",
+   "scorecard_rows": [
+    "craft: Logging with a full inventory: full-bag result line, no item obtained and point stays"
+   ]
   },
   {
    "family": "craft",
    "scenario": "/fish with no rod or no bait sends the action before the server refuses",
    "feature_id": "craft.fish-with-no-rod-or-no-bait-sends-the-ac-b9153b",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.9.5",
-   "basis": "docs/fishing-gap-research-20261202.md item 2 static rule (implement-2d89-w136)"
+   "basis": "docs/fishing-gap-research-20261202.md item 2 static rule (implement-2d89-w136)",
+   "chart": "docs/charts/craft-fish-without-rod-or-bait.md#fish-command-without-a-rod-or-bait",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "When the client clears the waiting flag after a server refusal",
+    "What the flag in check 3 means",
+    "The refusal text of a server that is not LSB"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "craft",
@@ -1287,6 +1299,42 @@
    "scorecard_rows": [
     "craft: Fishing: ground shadow with a rod equipped and not cast (rod tip at the right hand)"
    ]
+  },
+  {
+   "family": "craft",
+   "scenario": "Harvesting, mining and excavation with a full inventory: result line",
+   "feature_id": "craft.harvesting-mining-and-excavation-with-a-7452bc",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.141",
+   "residual_of": "craft: Gathering with a full inventory: result line and lost item",
+   "basis": "Static read of the event scripts of six points; the logging branch is paired",
+   "chart": "docs/charts/craft-gathering-full-inventory.md#harvesting-mining-and-excavation-with-a-full-inventory",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial ran a harvesting, mining or excavation point with a full bag",
+    "The break on a full bag was not seen on screen",
+    "Zones outside the chart table were not read",
+    "What a retail server sends for a broken tool on a full bag"
+   ],
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "craft",
+   "scenario": "/fish in zone 211 is refused with the location line before anything is sent",
+   "feature_id": "craft.fish-in-zone-211-is-refused-with-the-loc-7f04a3",
+   "state": "charted 2026-12-29",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.9.7",
+   "basis": "Static read, docs/fishing-gap-research-20261202.md item 2",
+   "reachability": "Local server, zone 211",
+   "chart": "docs/charts/craft-fish-without-rod-or-bait.md#fish-command-without-a-rod-or-bait",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial ran /fish in zone 211",
+    "Whether the water test alone would pass there"
+   ],
+   "chart_kuluu": "missing"
   }
  ]
 }

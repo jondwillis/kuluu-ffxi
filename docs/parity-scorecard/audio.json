@@ -43,7 +43,7 @@
    "bead": "kuluu-next-zm81.8",
    "evidence": "artifacts/zm81.7-c7a1/n1; artifacts/zm81.8-c7a1/t1/sfx-excerpt.txt; artifacts/parity-survey-61fc/w18/notes.md; artifacts/parity-survey-e366/g5/notes.md",
    "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches \u2014 same ids and order as the reference w18/g5 notes."
+   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches — same ids and order as the reference w18/g5 notes."
   },
   {
    "family": "audio",
@@ -827,12 +827,11 @@
   {
    "family": "audio",
    "scenario": "Server-triggered s2c 0x038 lc01 and lc02 on a player character: sound effect ids played or silence",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens se021001 and se021002; Kuluu receives the packets and requests neither.",
+   "status": "matched",
+   "reason": "Stage 64: Kuluu requests se 21001 1.15 s after the lc01 packet and se 21002 1.43 s after the lc02 packet; the reference opened se021001 1 s and se021002 1.7 s after them.",
    "bead": "kuluu-next-f6s0.66.27",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "artifacts/implement-2d89/s64/f6s0.66.27/kuluu-log.txt; docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "audio",
@@ -872,12 +871,11 @@
   {
    "family": "audio",
    "scenario": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (Ceizak event 29)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Ceizak event 29 (0x6A level 100 over 500, mask 6): ramp 8.33 s against about 8.6 s and restore 1.0 s match; the muted floor is 22.8 dB down in the reference and 20 dB down in Kuluu",
+   "status": "matched",
+   "reason": "Stage 64, Ceizak event 29: the muted zone bed is 0.0716 of its start level (-22.9 dB; the reference record drops 22.8 dB), the ramp takes 8.26 s (reference about 8.6 s) and the restore 1.04 s (1.0 s).",
    "bead": "kuluu-next-dwfc.3.19",
-   "evidence": "docs/event-volume-ramp-paired-survey-b64a-w134-20261228.json",
-   "identity": "b64a-w134-18601b48a"
+   "evidence": "artifacts/implement-2d89/s64/dwfc.3.19/result.txt",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "audio",
@@ -890,12 +888,11 @@
   {
    "family": "audio",
    "scenario": "Event opcode 0x6A with mask 15: zone sound step to silence and back (Arrapago Reef event 12)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference puts the zone bed at the target in one write. Kuluu ramps over 1.0 s. A new fade ends the running one at its target, and mask bit 8 starts a second fade for each group.",
+   "status": "matched",
+   "reason": "Arrapago Reef event 12: the zone, effects and system groups step to 0 and back to 0.999 in one sample, as the reference puts the target in one write; no 1.0 s ramp remains.",
    "bead": "kuluu-next-dwfc.3.20",
-   "evidence": "docs/event-zone-mute-paired-survey-b64a-w137-20261228.json; artifacts/survey-b64a-w137/dwfc.3.19-z54-ref-sound.log.gz",
-   "identity": "b64a-w137-f95938931"
+   "evidence": "artifacts/implement-2d89/s64/dwfc.3.20/result.txt",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "audio",

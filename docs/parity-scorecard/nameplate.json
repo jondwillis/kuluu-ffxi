@@ -709,6 +709,15 @@
    "bead": "kuluu-next-fk50.263",
    "evidence": "artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_kuluu.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_base_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.6_ref.png",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Bazaar sack in place of the linkshell pearl on the seller's plate, own and remote, while a priced item is up",
+   "status": "matched",
+   "reason": "Stage 64, both clients, both characters: the seller's plate shows the sack in the pearl's place on its own client and on the other client; the other player keeps the pearl, and both plates keep their three stars.",
+   "bead": "kuluu-next-fk50.91",
+   "evidence": "artifacts/implement-2d89/s64/fk50.91/sheet.png",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }

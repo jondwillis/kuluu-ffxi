@@ -509,7 +509,7 @@ pub fn focused_tooltip(
     let item = state.slots[i]?;
     Some(item_meta::compose_item_detail(
         item.item_no,
-        None,
+        item_meta::ItemInstance::InventoryItem,
         snapshot,
         dat_lookup(item.item_no),
     ))
@@ -1432,7 +1432,7 @@ pub(crate) fn update_trade_window(
         Some(_) => {
             let (name, card, _) = crate::hud::item_ui::focus_card(
                 shown,
-                shown_slot,
+                crate::hud::item_ui::ItemInstance::from_slot(shown_slot),
                 snap,
                 &dat_root,
                 &mut icon_cache,

@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-29",
+ "actor": "survey-2c21",
+ "bead": "kuluu-next-6fme",
+ "method": "Desk reading of the stored paired trial survey-b64a-w105. No client was launched.",
+ "question": "Is the Impaction level difference (reference 17812, Kuluu 20312) a different rule or a different camera distance?",
+ "source": "artifacts/survey-b64a-w105/vibration-timeline.txt; docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json; docs/charts/input-controller-vibration.md#skillchain-vibration",
+ "reasoning": "Critical hits and Impaction use the same distance factor (near 2, far 10). The full critical hit level is 40000 and the full Impaction level is 23748, so each peak gives the factor at that moment.",
+ "reference": {
+  "critical_hit_peaks_322_to_422_s": [30936, 30000, 29684, 30936, 30312, 30936],
+  "critical_hit_factor": "0.742 to 0.773",
+  "impaction_peak_at_396.95_s": 17812,
+  "impaction_factor": 0.750
+ },
+ "kuluu": {
+  "critical_hit_peaks_338_to_424_s": [34372, 34372, 33124, 34372, 34372, 34060, 33124, 34372, 34372, 34060],
+  "critical_hit_factor": "0.828 to 0.859",
+  "impaction_peak_at_396.83_s": 20312,
+  "impaction_factor": 0.855
+ },
+ "result": "In each client the Impaction factor lies inside the band of its own critical hits from the same stance. Both clients apply the charted level rule. The absolute difference is the camera distance, about 4.0 yalms in the reference and 3.2 in Kuluu.",
+ "limit": "The critical hit full level of 40000 is inferred from the Kuluu peaks at the measured camera distance; the reference camera was not read. Before 300 s the reference critical hits peak at 34372 to 34684, so its camera stood as near as Kuluu's then."
+}

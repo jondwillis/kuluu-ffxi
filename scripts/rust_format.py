@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep committed Rust files in rustfmt layout.
 
-usage: rust_format.py --fix [PATH...]
+usage: rust_format.py --fix [PATH...] [--all]
        rust_format.py --check [BASE [TIP]]
        rust_format.py --pre-commit
        rust_format.py --merge-driver BASE OURS THEIRS PATH
@@ -9,7 +9,9 @@ usage: rust_format.py --fix [PATH...]
 The layout is the output of the pinned toolchain's `rustfmt --edition 2021` with default options.
 Files under vendor/ are patched copies of other projects and keep their own layout.
 
-  --fix           format working files: the named paths, or every tracked Rust file outside vendor/
+  --fix           format working files: the named paths, or the Rust files that differ from the hub branch
+                  --all takes every tracked Rust file outside vendor/. It starts rustfmt once for each file,
+                  which stalls a live client on the same host for about 20 s.
   --check         list the Rust files that TIP changes since BASE and that are not formatted at TIP
                   (default: origin/kuluu-main and HEAD); exit 1 when it lists any
   --pre-commit    format the staged Rust files in the index; .githooks/pre-commit calls this
@@ -65,9 +67,25 @@ def names(output):
     return [path for path in output.decode().split("\0") if path and wanted(path)]
 
 
-def fix(paths):
+def changed_paths(base="origin/kuluu-main"):
+    """Return the Rust files that the branch or the working tree changes since its merge base with base.
+
+    Return every tracked Rust file when the clone has no such base.
+    """
+    since = git("merge-base", base, "HEAD", check=False)
+    if since.returncode:
+        return names(git("ls-files", "-z", "--", "*.rs").stdout)
+    found = git("diff", "--name-only", "--diff-filter=ACMR", "--no-renames", "--relative", "-z",
+                since.stdout.decode().strip(), "--", "*.rs").stdout
+    return sorted({*names(found), *names(git("ls-files", "-o", "--exclude-standard", "-z", "--", "*.rs").stdout)})
+
+
+def fix(paths, every=False):
     """Format working files in place. Return the paths that changed."""
-    paths = [path for path in paths if wanted(path)] or names(git("ls-files", "-z", "--", "*.rs").stdout)
+    if paths:
+        paths = [path for path in paths if wanted(path)]
+    else:
+        paths = names(git("ls-files", "-z", "--", "*.rs").stdout) if every else changed_paths()
 
     def one(path):
         try:
@@ -164,6 +182,7 @@ def main(argv=None):
     mode.add_argument("--check", nargs="*", metavar="REF")
     mode.add_argument("--pre-commit", action="store_true")
     mode.add_argument("--merge-driver", nargs=4, metavar=("BASE", "OURS", "THEIRS", "PATH"))
+    parser.add_argument("--all", action="store_true")
     args = parser.parse_args(argv)
     if args.merge_driver:
         return merge_driver(*args.merge_driver)
@@ -171,7 +190,7 @@ def main(argv=None):
         install_driver()
         return pre_commit()
     if args.fix is not None:
-        changed = fix(args.fix)
+        changed = fix(args.fix, args.all)
         print(f"rustfmt: formatted {len(changed)} files" + "".join(f"\n  {path}" for path in changed))
         return 0
     if len(args.check) > 2:

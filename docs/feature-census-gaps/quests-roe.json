@@ -524,7 +524,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "quests-roe: Records of Eminence: No and Escape on the second Remove objective confirmation"
-   ]
+   ],
+   "chart_held": true
   }
  ]
 }

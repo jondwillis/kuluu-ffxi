@@ -60,8 +60,7 @@ pub enum DeliveryFocus {
     Exit,
     /// Take the focused incoming parcel (Accept→Get).
     TakeBtn,
-    /// The Receive window's Drop button. It takes the cursor and shows its
-    /// help; its action was not observed, so Enter on it does nothing.
+    /// Dispose the focused incoming parcel (Clear).
     DropBtn,
     /// Return the focused incoming parcel to its sender.
     RejectBtn,
@@ -79,7 +78,7 @@ impl Default for DeliveryFocus {
 /// OK and Cancel.
 /// Send box with a confirmed recipient: an empty slot.
 /// Receive box: every slot and each of Take, Drop and Return. The bar stays
-/// drawn but empty while the Return question is open.
+/// drawn but empty while a Return or Drop question is open.
 /// `None` for every other state.
 pub fn help_bar_content(
     state: &DeliveryScreenState,
@@ -97,7 +96,7 @@ pub fn help_bar_content(
     }
     let empty = |slot: usize| delivery_box.slots.get(slot).is_some_and(Option::is_none);
     if delivery_box.box_no == DeliveryBoxNo::Incoming {
-        if state.return_question.is_some() {
+        if state.parcel_prompt.is_some() {
             return Some(("", ""));
         }
         // The title stays "Delivery Box" on every slot and button. A dimmed
@@ -180,9 +179,50 @@ pub const CANCEL_DELIVERY_MODE_LINE: &str = "Entering cancel delivery mode.";
 
 /// The question Enter on Return asks, in the shared Yes | No window.
 pub const RETURN_QUESTION: &str = "Return this item to sender?";
-/// [`DeliveryScreenState::return_question`] choices.
-pub const RETURN_YES: usize = 0;
-pub const RETURN_NO: usize = 1;
+/// The question Enter on Drop asks, in the shared Yes | No window.
+pub const DROP_QUESTION: &str = "Dispose of this item?";
+/// [`ParcelPrompt::choice`] values shared by both parcel questions.
+pub const QUESTION_YES: usize = 0;
+pub const QUESTION_NO: usize = 1;
+
+/// Which Receive-button question is open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParcelQuestion {
+    Return,
+    Drop,
+}
+
+impl ParcelQuestion {
+    /// The question text the shared Yes | No window shows.
+    pub fn text(self) -> &'static str {
+        match self {
+            Self::Return => RETURN_QUESTION,
+            Self::Drop => DROP_QUESTION,
+        }
+    }
+
+    /// Whether `text` belongs to one of the parcel questions.
+    pub fn owns_text(text: &str) -> bool {
+        text == RETURN_QUESTION || text == DROP_QUESTION
+    }
+}
+
+/// An open parcel question and its highlighted choice: [`QUESTION_YES`] or
+/// [`QUESTION_NO`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ParcelPrompt {
+    pub question: ParcelQuestion,
+    pub choice: usize,
+}
+
+impl ParcelPrompt {
+    fn new(question: ParcelQuestion) -> Self {
+        Self {
+            question,
+            choice: QUESTION_NO,
+        }
+    }
+}
 
 /// The only auction-house sender name observed. The reference dims Return
 /// for it and words its gil as auction proceeds. Whether another name, or
@@ -267,9 +307,9 @@ pub struct DeliveryScreenState {
     pub last_out_slot: usize,
     pub last_in_slot: usize,
     pub last_inv_row: usize,
-    /// The highlighted choice of the open "Return this item to sender?"
-    /// question: 0 = Yes, 1 = No. `None` while no question is open.
-    pub return_question: Option<usize>,
+    /// The open Return or Drop question and its highlighted choice. `None`
+    /// while no question is open.
+    pub parcel_prompt: Option<ParcelPrompt>,
     /// The Send grid was left from its OK button, which keeps the grid cursor
     /// there while the Recipient pane has focus.
     pub resting_send_ok: bool,
@@ -333,17 +373,22 @@ impl DeliveryScreenState {
     }
 
     /// Back to the grid cell the Take/Drop/Return buttons were acting on.
-    /// Take and Return consume the parcel, so staying on the button would
-    /// leave the cursor on a control aimed at an empty slot.
+    /// Take, Drop and Return consume the parcel, so staying on the button
+    /// would leave the cursor on a control aimed at an empty slot.
     pub fn leave_parcel_actions(&mut self) {
-        self.return_question = None;
+        self.parcel_prompt = None;
         self.focus = DeliveryFocus::Slot(clamp_slot(self.last_in_slot));
     }
 
     /// Enter on Return asks "Return this item to sender?" with No
     /// highlighted, as the reference does.
     pub fn ask_return(&mut self) {
-        self.return_question = Some(RETURN_NO);
+        self.parcel_prompt = Some(ParcelPrompt::new(ParcelQuestion::Return));
+    }
+
+    /// Enter on Drop asks "Dispose of this item?" with No highlighted.
+    pub fn ask_drop(&mut self) {
+        self.parcel_prompt = Some(ParcelPrompt::new(ParcelQuestion::Drop));
     }
 
     /// Enter on a sent parcel: the cursor goes to the red Cancel button.
@@ -805,7 +850,7 @@ pub enum BtnId {
     CancelSent,
     Exit,
     Take,
-    /// It takes the cursor and shows its help; no Drop action is observed.
+    /// Dispose the focused incoming parcel.
     Drop,
     Reject,
 }
@@ -1532,9 +1577,29 @@ pub(crate) fn update_delivery_screen(
             .map(|r| (ffxi_proto::map::container::LOC_INVENTORY, r.inv_slot)),
         _ => None,
     };
+    // A delivery parcel is not an inventory slot: its card must not borrow
+    // the signature, help line or charges of an inventory item of that type.
+    let detail_instance = match focus {
+        DeliveryFocus::InvRow(i) => inv
+            .rows
+            .get(i)
+            .map_or(item_ui::ItemInstance::Detached, |r| {
+                item_ui::ItemInstance::Slot {
+                    container: ffxi_proto::map::container::LOC_INVENTORY,
+                    index: r.inv_slot,
+                }
+            }),
+        _ => item_ui::ItemInstance::Detached,
+    };
     // The reference leaves the strip empty with no item under the cursor.
     let (detail_name, detail_rows) = match focus_item {
-        Some(_) => item_ui::focus_detail(focus_item, focus_slot, snap, &dat_root, &mut icon_cache),
+        Some(_) => item_ui::focus_detail(
+            focus_item,
+            detail_instance,
+            snap,
+            &dat_root,
+            &mut icon_cache,
+        ),
         None => Default::default(),
     };
     // The reference draws the card name of a worn item in the worn colour.

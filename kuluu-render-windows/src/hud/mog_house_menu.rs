@@ -531,11 +531,11 @@ fn presentation(
             help: safe_help(),
             ..Presentation::default()
         },
-        // The questions are in the shared Yes | No window. The help bar is
-        // blank.
+        // The question is in the shared Yes | No window, and the reference
+        // draws no help bar. The other gardening questions were not captured
+        // and keep the blank bar.
         MogHouseMenuLevel::GardeningSowConfirm => Presentation {
             lower: Some(pill_rows(sow_rows(), Some(PLANT_SEEDS), false)),
-            help: Some((String::new(), String::new())),
             under_question: true,
             ..Presentation::default()
         },
@@ -1143,7 +1143,10 @@ mod tests {
             None,
         );
         assert_eq!(sow.lower.unwrap().cursor, Some(1));
-        assert_eq!(sow.help, blank);
+        assert!(
+            sow.help.is_none(),
+            "the Sow seeds? question draws no help bar"
+        );
         let empty = at(
             MogHouseMenuLevel::GardeningEmptyConfirm,
             &yes_no,

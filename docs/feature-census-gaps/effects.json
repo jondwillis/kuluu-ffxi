@@ -382,6 +382,23 @@
     "Whether a colour track of the child replaces the draw in a later update.",
     "Kuluu adds the draw after the copy whatever the record order; the scan of shipped data by implement-2d89-w38 found no generator with 0x17 before 0x48."
    ]
+  },
+  {
+   "family": "effects",
+   "scenario": "Event SCHEDULOR (0x2C) and s2c 0x038 on a standard-look NPC search the global Scheduler tree; other model classes do not",
+   "feature_id": "effects.event-schedulor-0x2c-and-s2c-0x038-on-a-2ed96a",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-uku6f",
+   "basis": "docs/s2c-038-routine-lookup-research-20261206.md; implement-5f9d-w56 paired event 148 on an unmerged build",
+   "reachability": "Local server, zone 52, !cs 148",
+   "chart": "docs/charts/effects-event-scheduler-lookup.md#global-scheduler-search-by-model-class",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No build of main was compared; the paired run used an unmerged build",
+    "No trial ran a door or transport actor with a global-only routine"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

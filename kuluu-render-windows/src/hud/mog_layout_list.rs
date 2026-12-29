@@ -437,9 +437,13 @@ pub(super) fn update_layout_list(
     }
     let focused = items.get(cursor).map(|row| row.item);
     let (name, lines, footer) = match focused {
-        Some(item) => {
-            item_ui::focus_detail_with_footer(Some(item), None, snap, &art.root, &mut art.cache)
-        }
+        Some(item) => item_ui::focus_detail_with_footer(
+            Some(item),
+            item_ui::ItemInstance::InventoryItem,
+            snap,
+            &art.root,
+            &mut art.cache,
+        ),
         None => (String::new(), Vec::new(), None),
     };
     for (CardLine(line), mut text, mut node, mut layout) in &mut card.lines {

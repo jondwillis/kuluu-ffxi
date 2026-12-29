@@ -22,7 +22,7 @@ impl Plugin for DeliveryUiPlugin {
                         .after(crate::view_native::input::handle_input_system)
                         .before(super::text_input_system),
                     follow_recipient_check_system.after(delivery_input_system),
-                    publish_return_question.after(delivery_input_system),
+                    publish_parcel_question.after(delivery_input_system),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -110,19 +110,19 @@ fn open_from_command(
     }
 }
 
-/// Shows the open Return question in the shared Yes | No window, and clears
-/// only that question when it closes.
-fn publish_return_question(
+/// Shows the open Return or Drop question in the shared Yes | No window, and
+/// clears only a parcel question when it closes.
+fn publish_parcel_question(
     screen: Res<kuluu_render::hud::delivery::DeliveryScreenState>,
     prompt: Option<ResMut<kuluu_render::hud::yes_no_prompt::YesNoPrompt>>,
 ) {
-    use kuluu_render::hud::delivery::RETURN_QUESTION;
+    use kuluu_render::hud::delivery::ParcelQuestion;
     let Some(mut prompt) = prompt else {
         return;
     };
     let want = screen
-        .return_question
-        .map(|choice| (RETURN_QUESTION.to_owned(), choice));
+        .parcel_prompt
+        .map(|open| (open.question.text().to_owned(), open.choice));
     match want {
         Some(want) => {
             if prompt.0.as_ref() != Some(&want) {
@@ -133,7 +133,7 @@ fn publish_return_question(
             if prompt
                 .0
                 .as_ref()
-                .is_some_and(|(text, _)| text == RETURN_QUESTION)
+                .is_some_and(|(text, _)| ParcelQuestion::owns_text(text))
             {
                 prompt.0 = None;
             }
@@ -346,33 +346,41 @@ fn handle_spinner_key(
     }
 }
 
-/// Keys for the Return question, the side-by-side `comyn` box.
-/// Yes returns the parcel; No and Escape close the question on Return.
-fn handle_return_question_key(
+/// Keys for a Return or Drop question, the side-by-side `comyn` box: it moves
+/// between Yes and No. Yes sends the action for that question; No and Escape
+/// close it.
+fn handle_parcel_question_key(
     key: &Key,
     bindings: &Bindings,
     screen: &mut kuluu_render::hud::delivery::DeliveryScreenState,
     send: &dyn Fn(kuluu_session::state::DeliveryBoxOp),
 ) {
-    use kuluu_render::hud::delivery::{RETURN_NO, RETURN_YES};
-    let Some(choice) = screen.return_question else {
+    use kuluu_render::hud::delivery::{ParcelQuestion, QUESTION_NO, QUESTION_YES};
+    let Some(mut open) = screen.parcel_prompt else {
         return;
     };
-    let yes = choice == RETURN_YES;
+    let yes = open.choice == QUESTION_YES;
     let to = ConfirmShape::SideBySide.yes_after_key(yes, bindings, key);
     if to != yes {
-        screen.return_question = Some(if to { RETURN_YES } else { RETURN_NO });
+        open.choice = if to { QUESTION_YES } else { QUESTION_NO };
+        screen.parcel_prompt = Some(open);
     } else if bindings.matches_logical(Action::NavConfirm, key) {
-        if choice == RETURN_YES {
-            send(kuluu_session::state::DeliveryBoxOp::Reject {
-                slot: screen.last_in_slot as u8,
-            });
+        if open.choice == QUESTION_YES {
+            let slot = screen.last_in_slot as u8;
+            let op = match open.question {
+                ParcelQuestion::Return => kuluu_session::state::DeliveryBoxOp::Reject { slot },
+                ParcelQuestion::Drop => kuluu_session::state::DeliveryBoxOp::Clear {
+                    box_no: kuluu_session::state::DeliveryBoxNo::Incoming,
+                    slot,
+                },
+            };
+            send(op);
             screen.leave_parcel_actions();
         } else {
-            screen.return_question = None;
+            screen.parcel_prompt = None;
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
-        screen.return_question = None;
+        screen.parcel_prompt = None;
     }
 }
 
@@ -493,9 +501,9 @@ pub(super) fn handle_delivery_key(
         return Handled;
     }
 
-    // 2a. The Return question owns every key while it is open.
-    if screen.return_question.is_some() {
-        handle_return_question_key(key, bindings, screen, &send);
+    // 2a. A Return or Drop question owns every key while it is open.
+    if screen.parcel_prompt.is_some() {
+        handle_parcel_question_key(key, bindings, screen, &send);
         return Handled;
     }
 
@@ -705,11 +713,15 @@ pub(super) fn handle_delivery_key(
             });
             screen.leave_parcel_actions();
         }
-        // Not observed: what Drop does.
-        DeliveryFocus::DropBtn => {}
-        // The reference asks before it returns the parcel. Enter on a
-        // dimmed Return was not observed; it asks the same question.
-        DeliveryFocus::RejectBtn => screen.ask_return(),
+        // The reference asks "Dispose of this item?" before it disposes.
+        DeliveryFocus::DropBtn => screen.ask_drop(),
+        // The reference asks before it returns the parcel. A dimmed Return
+        // (an auction-house parcel) consumes Enter as a no-op.
+        DeliveryFocus::RejectBtn => {
+            if !delivery::return_dimmed(&d, screen) {
+                screen.ask_return();
+            }
+        }
     }
     Handled
 }
@@ -1306,7 +1318,8 @@ mod plugin_tests {
     }
 
     /// The Receive buttons: Right steps Take, Drop, Return and wraps; Up and
-    /// Down stay; Drop does nothing on Enter; Escape returns to the slot.
+    /// Down stay; Enter on Drop opens its question; Escape unwinds the
+    /// question and then returns to the slot.
     #[test]
     fn the_receive_buttons_cycle_without_an_exit() {
         use kuluu_render::hud::delivery::DeliveryFocus;
@@ -1329,7 +1342,16 @@ mod plugin_tests {
         press(&mut app, Key::ArrowDown);
         assert_eq!(focus(&app), DeliveryFocus::DropBtn);
         press(&mut app, Key::Enter);
-        assert!(drain(&mut rx).is_empty(), "Drop has no observed action");
+        assert!(drain(&mut rx).is_empty(), "Drop only opens its question");
+        assert_eq!(
+            app.world().resource::<DeliveryScreenState>().parcel_prompt,
+            Some(kuluu_render::hud::delivery::ParcelPrompt {
+                question: kuluu_render::hud::delivery::ParcelQuestion::Drop,
+                choice: kuluu_render::hud::delivery::QUESTION_NO,
+            })
+        );
+        press(&mut app, Key::Escape);
+        assert_eq!(focus(&app), DeliveryFocus::DropBtn);
         press(&mut app, Key::Escape);
         assert_eq!(focus(&app), DeliveryFocus::Slot(2));
     }
@@ -1339,7 +1361,9 @@ mod plugin_tests {
     /// the shared Yes | No window only while it is open.
     #[test]
     fn return_asks_before_it_sends() {
-        use kuluu_render::hud::delivery::{DeliveryFocus, RETURN_NO, RETURN_QUESTION, RETURN_YES};
+        use kuluu_render::hud::delivery::{
+            DeliveryFocus, ParcelPrompt, ParcelQuestion, QUESTION_NO, QUESTION_YES, RETURN_QUESTION,
+        };
         use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
         let (mut app, mut rx) = app(true);
         app.init_resource::<YesNoPrompt>();
@@ -1352,17 +1376,26 @@ mod plugin_tests {
             s.focus = DeliveryFocus::RejectBtn;
         }
         press(&mut app, Key::Enter);
-        assert_eq!(screen(&app).return_question, Some(RETURN_NO));
-        assert_eq!(prompt(&app), Some((RETURN_QUESTION.to_owned(), RETURN_NO)));
+        let asked = |choice| {
+            Some(ParcelPrompt {
+                question: ParcelQuestion::Return,
+                choice,
+            })
+        };
+        assert_eq!(screen(&app).parcel_prompt, asked(QUESTION_NO));
+        assert_eq!(
+            prompt(&app),
+            Some((RETURN_QUESTION.to_owned(), QUESTION_NO))
+        );
         press(&mut app, Key::Enter);
         assert!(drain(&mut rx).is_empty(), "No returns nothing");
-        assert_eq!(screen(&app).return_question, None);
+        assert_eq!(screen(&app).parcel_prompt, None);
         assert_eq!(screen(&app).focus, DeliveryFocus::RejectBtn);
         assert_eq!(prompt(&app), None);
 
         press(&mut app, Key::Enter);
         press(&mut app, Key::ArrowLeft);
-        assert_eq!(screen(&app).return_question, Some(RETURN_YES));
+        assert_eq!(screen(&app).parcel_prompt, asked(QUESTION_YES));
         press(&mut app, Key::Enter);
         assert!(matches!(
             drain(&mut rx).as_slice(),
@@ -1372,6 +1405,101 @@ mod plugin_tests {
         ));
         assert_eq!(screen(&app).focus, DeliveryFocus::Slot(2));
         assert_eq!(prompt(&app), None);
+    }
+
+    /// Enter on Drop asks "Dispose of this item?" with No highlighted. No
+    /// keeps the parcel and returns to Drop; Yes sends the Clear and returns
+    /// the cursor to the slot.
+    #[test]
+    fn drop_asks_before_it_disposes() {
+        use kuluu_render::hud::delivery::{
+            DeliveryFocus, ParcelPrompt, ParcelQuestion, DROP_QUESTION, QUESTION_NO, QUESTION_YES,
+        };
+        use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
+        let (mut app, mut rx) = app(true);
+        app.init_resource::<YesNoPrompt>();
+        open_incoming_box_with_a_parcel(&mut app);
+        let screen = |app: &App| app.world().resource::<DeliveryScreenState>().clone();
+        let prompt = |app: &App| app.world().resource::<YesNoPrompt>().0.clone();
+        {
+            let mut s = app.world_mut().resource_mut::<DeliveryScreenState>();
+            s.last_in_slot = 2;
+            s.focus = DeliveryFocus::DropBtn;
+        }
+        press(&mut app, Key::Enter);
+        let asked = |choice| {
+            Some(ParcelPrompt {
+                question: ParcelQuestion::Drop,
+                choice,
+            })
+        };
+        assert_eq!(screen(&app).parcel_prompt, asked(QUESTION_NO));
+        assert_eq!(prompt(&app), Some((DROP_QUESTION.to_owned(), QUESTION_NO)));
+        press(&mut app, Key::Enter);
+        assert!(drain(&mut rx).is_empty(), "No keeps the parcel");
+        assert_eq!(screen(&app).parcel_prompt, None);
+        assert_eq!(screen(&app).focus, DeliveryFocus::DropBtn);
+        assert_eq!(prompt(&app), None);
+
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowLeft);
+        assert_eq!(screen(&app).parcel_prompt, asked(QUESTION_YES));
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::DeliveryBox {
+                op: kuluu_session::state::DeliveryBoxOp::Clear {
+                    box_no: kuluu_session::state::DeliveryBoxNo::Incoming,
+                    slot: 2
+                }
+            }]
+        ));
+        assert_eq!(screen(&app).focus, DeliveryFocus::Slot(2));
+        assert_eq!(prompt(&app), None);
+    }
+
+    /// Enter on a dimmed Return (an auction-house parcel) is a no-op: no
+    /// question opens and nothing is sent.
+    #[test]
+    fn dimmed_return_ignores_enter() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
+        let (mut app, mut rx) = app(true);
+        app.init_resource::<YesNoPrompt>();
+        open_incoming_box_with_a_parcel(&mut app);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.delivery_box.as_mut().unwrap().slots[2] =
+                Some(kuluu_snapshot::DeliverySlot {
+                    item_no: 65535,
+                    quantity: 5,
+                    counterpart: Some("AH-Jeuno".into()),
+                    ..Default::default()
+                });
+        }
+        {
+            let mut s = app.world_mut().resource_mut::<DeliveryScreenState>();
+            s.last_in_slot = 2;
+            s.focus = DeliveryFocus::RejectBtn;
+        }
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            app.world().resource::<DeliveryScreenState>().parcel_prompt,
+            None
+        );
+        assert_eq!(
+            app.world()
+                .resource::<YesNoPrompt>()
+                .0
+                .as_ref()
+                .map(|(text, _)| text.as_str()),
+            None
+        );
+        assert!(drain(&mut rx).is_empty());
+        assert_eq!(
+            app.world().resource::<DeliveryScreenState>().focus,
+            DeliveryFocus::RejectBtn
+        );
     }
 
     #[test]
@@ -1426,24 +1554,33 @@ mod plugin_tests {
 #[cfg(test)]
 mod return_question_tests {
     use super::*;
-    use kuluu_render::hud::delivery::{DeliveryScreenState, RETURN_NO, RETURN_YES};
+    use kuluu_render::hud::delivery::{
+        DeliveryScreenState, ParcelPrompt, ParcelQuestion, QUESTION_NO, QUESTION_YES,
+    };
 
     #[test]
     fn left_and_right_move_the_return_question_and_up_and_down_do_not() {
         let bindings = Bindings::default();
         let mut screen = DeliveryScreenState {
-            return_question: Some(RETURN_NO),
+            parcel_prompt: Some(ParcelPrompt {
+                question: ParcelQuestion::Return,
+                choice: QUESTION_NO,
+            }),
             ..Default::default()
         };
         for (key, want) in [
-            (Key::ArrowUp, RETURN_NO),
-            (Key::ArrowDown, RETURN_NO),
-            (Key::ArrowLeft, RETURN_YES),
-            (Key::ArrowLeft, RETURN_NO),
-            (Key::ArrowRight, RETURN_YES),
+            (Key::ArrowUp, QUESTION_NO),
+            (Key::ArrowDown, QUESTION_NO),
+            (Key::ArrowLeft, QUESTION_YES),
+            (Key::ArrowLeft, QUESTION_NO),
+            (Key::ArrowRight, QUESTION_YES),
         ] {
-            handle_return_question_key(&key, &bindings, &mut screen, &|_| panic!("no request"));
-            assert_eq!(screen.return_question, Some(want), "{key:?}");
+            handle_parcel_question_key(&key, &bindings, &mut screen, &|_| panic!("no request"));
+            assert_eq!(
+                screen.parcel_prompt.map(|p| p.choice),
+                Some(want),
+                "{key:?}"
+            );
         }
     }
 }

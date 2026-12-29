@@ -1181,10 +1181,29 @@ fn every_receive_focus_has_its_help() {
     }
     screen.focus = DeliveryFocus::RejectBtn;
     screen.ask_return();
-    assert_eq!(screen.return_question, Some(RETURN_NO));
+    assert_eq!(
+        screen.parcel_prompt,
+        Some(ParcelPrompt {
+            question: ParcelQuestion::Return,
+            choice: QUESTION_NO,
+        })
+    );
     assert_eq!(help_bar_content(&screen, Some(&d)), Some(("", "")));
     screen.leave_parcel_actions();
-    assert_eq!(screen.return_question, None);
+    assert_eq!(screen.parcel_prompt, None);
+
+    screen.focus = DeliveryFocus::DropBtn;
+    screen.ask_drop();
+    assert_eq!(
+        screen.parcel_prompt,
+        Some(ParcelPrompt {
+            question: ParcelQuestion::Drop,
+            choice: QUESTION_NO,
+        })
+    );
+    assert_eq!(help_bar_content(&screen, Some(&d)), Some(("", "")));
+    screen.leave_parcel_actions();
+    assert_eq!(screen.parcel_prompt, None);
 }
 
 /// Return dims for an auction-house parcel while the cursor is on the

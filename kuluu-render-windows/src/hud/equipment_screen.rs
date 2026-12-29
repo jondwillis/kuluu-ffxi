@@ -1206,7 +1206,13 @@ fn equipment_detail_card(
     icon_cache: &mut ItemIconCache,
     turn: &mut ItemDetailPage,
 ) -> (String, CardPage) {
-    let (mut name, card, _) = item_ui::focus_card(focused_item, None, snap, dat_root, icon_cache);
+    let (mut name, card, _) = item_ui::focus_card(
+        focused_item,
+        item_ui::ItemInstance::InventoryItem,
+        snap,
+        dat_root,
+        icon_cache,
+    );
     if focused_item.is_none() {
         name.clear();
     }

@@ -541,10 +541,13 @@ fn preserve_cursor(previous: &[InventoryItem], cursor: usize, next: &[InventoryI
         .unwrap_or_else(|| cursor.min(next.len().saturating_sub(1)))
 }
 
-fn clamp_start(cursor: usize, start: usize) -> usize {
+/// The first row of a pane that keeps `cursor` visible in `total` rows, with
+/// no blank row below the last one. A list that shrank scrolls back up.
+fn clamp_start(cursor: usize, start: usize, total: usize) -> usize {
     start
         .min(cursor)
         .max(cursor.saturating_sub(VISIBLE_ROWS - 1))
+        .min(total.saturating_sub(VISIBLE_ROWS))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -642,8 +645,16 @@ fn reconcile(
                 previous.inventory_cursor,
                 &next.inventory,
             );
-            next.storage_start = clamp_start(next.storage_cursor, previous.storage_start);
-            next.inventory_start = clamp_start(next.inventory_cursor, previous.inventory_start);
+            next.storage_start = clamp_start(
+                next.storage_cursor,
+                previous.storage_start,
+                next.storage.len(),
+            );
+            next.inventory_start = clamp_start(
+                next.inventory_cursor,
+                previous.inventory_start,
+                next.inventory.len(),
+            );
             // A picked item that left the pane drops the pick, not the mode.
             if let Some(moving) = next.manual {
                 let (rows, _, _) = next.rows(next.focused);
@@ -1209,7 +1220,7 @@ fn step_pane_cursor(view: &mut StorageView, key: &bevy::input::keyboard::Key, bi
     if bindings.matches_logical(Action::NavDown, key) {
         *cursor = (*cursor + 1).min(rows.len().saturating_sub(1));
     }
-    *start = clamp_start(*cursor, *start);
+    *start = clamp_start(*cursor, *start, rows.len());
 }
 
 /// What a key did in a bank window's transfer step.
@@ -1672,7 +1683,7 @@ fn select_pointer(screen: &mut ViewHouseScreen, selection: ViewHouseRowSelection
     }
     if *cursor != selection.row {
         *cursor = selection.row;
-        *start = clamp_start(*cursor, *start);
+        *start = clamp_start(*cursor, *start, rows.len());
         bump(screen);
     }
 }
@@ -3958,6 +3969,61 @@ mod tests {
         };
         assert_eq!(stack.current().unwrap().kind, MenuKind::Items);
         assert!(app.world().resource::<WorldKeyClaims>().0.is_empty());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn clamp_start_keeps_the_cursor_visible_without_blank_trailing_rows() {
+        assert_eq!(clamp_start(9, 1, 10), 0, "withdrawing row 11 of 11");
+        assert_eq!(clamp_start(10, 1, 11), 1, "row 11 of 11 at the bottom");
+        assert_eq!(clamp_start(3, 0, 3), 0, "a list shorter than a page");
+        assert_eq!(clamp_start(0, 4, 4), 0, "a short list never keeps a start");
+        assert_eq!(clamp_start(12, 3, 20), 3, "inside a long list");
+    }
+
+    /// Withdrawing the last row of a full Mog Safe page scrolls the pane back
+    /// to row 1 instead of leaving a blank trailing row.
+    #[test]
+    fn withdrawing_the_last_safe_row_scrolls_the_pane_to_the_top() {
+        let (mut app, path, _rx) = moogle_app();
+        app.init_resource::<StorageOrders>();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            let safe = scene
+                .snapshot
+                .containers
+                .iter_mut()
+                .find(|bag| bag.id == 1)
+                .unwrap();
+            safe.items = (1..=11)
+                .map(|slot| item(slot, 20 + u16::from(slot)))
+                .collect();
+        }
+        app.update();
+        set_cursor(&mut app, 0);
+        app.update();
+        queue_container(&mut app, 1);
+        app.update();
+        drain_feedback(&mut app);
+        for _ in 0..10 {
+            press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        }
+        let view = window(&app);
+        assert_eq!((view.storage_cursor, view.storage_start), (10, 1));
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            let safe = scene
+                .snapshot
+                .containers
+                .iter_mut()
+                .find(|bag| bag.id == 1)
+                .unwrap();
+            safe.items.pop();
+        }
+        app.update();
+        let view = window(&app);
+        assert_eq!(view.storage.len(), 10);
+        assert_eq!((view.storage_cursor, view.storage_start), (9, 0));
         std::fs::remove_dir_all(path).unwrap();
     }
 }

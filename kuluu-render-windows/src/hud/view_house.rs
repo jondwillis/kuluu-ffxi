@@ -1144,7 +1144,10 @@ fn update_detail(
     let (name, lines, footer) = if let (Some(item), Some(scene)) = (item, scene.as_ref()) {
         item_ui::focus_detail_with_footer(
             Some(item.item_no),
-            Some((item.container, item.index)),
+            item_ui::ItemInstance::Slot {
+                container: item.container,
+                index: item.index,
+            },
             &scene.snapshot,
             &root,
             &mut cache,

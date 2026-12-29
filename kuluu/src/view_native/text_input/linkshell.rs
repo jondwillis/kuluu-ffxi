@@ -106,11 +106,14 @@ fn clear_own_prompt(prompt: &mut YesNoPrompt) {
 }
 
 /// Shows the open discard, switch or kick question in the shared Yes | No window.
+/// It clears only a prompt it published: the delivery box asks "Dispose of
+/// this item?" too, and another owner's prompt must survive.
 fn publish_prompt(
     mode: Option<Res<InputMode>>,
     scene: Option<Res<SceneState>>,
     query: Option<Res<RosterQuery>>,
     prompt: Option<ResMut<YesNoPrompt>>,
+    mut published: Local<bool>,
 ) {
     let Some(mut prompt) = prompt else {
         return;
@@ -138,8 +141,13 @@ fn publish_prompt(
             if prompt.0.as_ref() != Some(&want) {
                 prompt.0 = Some(want);
             }
+            *published = true;
         }
-        None => clear_own_prompt(&mut prompt),
+        None if *published => {
+            clear_own_prompt(&mut prompt);
+            *published = false;
+        }
+        None => {}
     }
 }
 
@@ -1822,6 +1830,23 @@ mod tests {
         app.world_mut().resource_mut::<YesNoPrompt>().0 = Some(("Stop?".into(), 0));
         app.update();
         assert!(app.world().resource::<YesNoPrompt>().0.is_some());
+    }
+
+    /// The delivery box asks "Dispose of this item?" with the same words as
+    /// the linkshell discard question. An unpublishing linkshell menu must not
+    /// clear that prompt.
+    #[test]
+    fn a_prompt_linkshell_did_not_publish_survives() {
+        let mut app = App::new();
+        app.init_resource::<YesNoPrompt>()
+            .insert_resource(InputMode::World)
+            .add_systems(Update, publish_prompt);
+        app.world_mut().resource_mut::<YesNoPrompt>().0 = Some((DROP_QUESTION.to_owned(), 1));
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((DROP_QUESTION.to_owned(), 1))
+        );
     }
 
     #[test]
