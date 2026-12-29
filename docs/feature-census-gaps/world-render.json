@@ -5850,7 +5850,7 @@
   {
    "family": "world-render",
    "scenario": "auto-run effects of town interiors (sub-area files: shops, guilds), generator list in both clients",
-   "state": "scored",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.257",
    "basis": "Measured for sub-area 485 only (Selbina ferry deck): the reference runs its four lamp generators, Kuluu ran none. Other interiors were not compared.",

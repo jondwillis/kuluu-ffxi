@@ -13483,6 +13483,16 @@
    "bead": "kuluu-next-fk50.244",
    "evidence": "artifacts/implement-2d89/s59/fk50.244.c/result.txt; artifacts/implement-2d89/s59/fk50.244.c/sheet.png",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bastok Mines house interior (sub-area 266): floor without a rug",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a large rug on the floor of the house; the reference shows bare planks. The neighbour house 265 has the rug in both.",
+   "bead": "kuluu-next-fk50.259",
+   "evidence": "artifacts/implement-2d89/s59/fk50.257.c/mines2_in_ref.png; artifacts/implement-2d89/s59/fk50.257.c/mines2_in_kuluu.png",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }
