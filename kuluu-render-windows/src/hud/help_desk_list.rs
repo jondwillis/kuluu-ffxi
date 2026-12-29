@@ -32,6 +32,7 @@ use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::row_budget::{BudgetFixed, RowBudget};
 use kuluu_render_ui::ui_element_atlas::spawn_element_quads;
+use kuluu_render_ui::ui_layout::HudLayoutSet;
 
 /// The arrows at both ends of an entry list's header.
 const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));
@@ -251,7 +252,12 @@ impl Plugin for HelpDeskListPlugin {
             .add_systems(PostUpdate, scroll_wrapped.after(UiSystems::Layout))
             .add_systems(
                 Update,
-                (update_surface, animate_hand)
+                (
+                    // A redraw despawns the old window before the layout can queue a move
+                    // for it, and the layout places the new one before it is measured.
+                    update_surface.before(HudLayoutSet),
+                    animate_hand,
+                )
                     .chain()
                     .after(MenuNavigationSet::Presentation)
                     .before(chrome::apply_panel_chrome),
@@ -1010,7 +1016,7 @@ mod tests {
                 .insert_resource(world.remove_resource::<DynamicMenu>().unwrap())
                 .insert_resource(world.remove_resource::<InputMode>().unwrap())
                 .init_resource::<ListWindow>()
-                .add_systems(Update, update_surface);
+                .add_systems(Update, update_surface.before(HudLayoutSet));
             for cursor in [0, ROWS - 1, 0] {
                 let InputMode::Menu(stack) = &mut *laid.world_mut().resource_mut::<InputMode>()
                 else {

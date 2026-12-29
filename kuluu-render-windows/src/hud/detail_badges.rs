@@ -747,9 +747,10 @@ mod tests {
     const BORDER: f32 = 1.0;
 
     fn title_card(scale: f32, inset: TitleInset, title: &str, input: BadgeInput) -> Card {
-        let mut app = crate::hud::icon_cell::tests::layout_app();
+        let mut app = crate::hud::icon_cell::tests::open_layout_app(UVec2::new(1280, 720));
         app.insert_resource(UiScale(scale))
             .add_plugins(DetailBadgesPlugin);
+        crate::hud::icon_cell::tests::finish_plugins(&mut app);
         let world = app.world_mut();
         let card = world
             .spawn(Node {

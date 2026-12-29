@@ -1685,6 +1685,22 @@ mod tests {
         app
     }
 
+    /// Makes the probe's log the chat log that the foot card's anchor reads.
+    fn show_chat_log(
+        mut commands: Commands,
+        logs: Query<Entity, With<crate::hud::BottomLeftStack>>,
+    ) {
+        use crate::hud::chat_panel::{ChatKind, ChatPanel, ChatPanelGroup};
+        for log in &logs {
+            commands.entity(log).insert((
+                ChatPanelGroup,
+                ChatPanel {
+                    kind: ChatKind::Social,
+                },
+            ));
+        }
+    }
+
     /// Both panes draw whole rows clear of the detail strip and the log and keep
     /// the cursor's row drawn; at scale 1 they draw their full page.
     #[test]
@@ -1696,6 +1712,10 @@ mod tests {
                 let mut laid = app(window, scale);
                 laid.add_plugins(ViewHousePresentationPlugin::new(Startup));
                 insert_state(&mut laid, true);
+                // A read-only window's strip stands on the log only while the log shows.
+                laid.world_mut()
+                    .spawn((Window::default(), bevy::window::PrimaryWindow));
+                laid.add_systems(PostStartup, show_chat_log);
                 for cursor in [0, LISTED - 1, 0] {
                     {
                         let mut screen = laid.world_mut().resource_mut::<ViewHouseScreen>();
