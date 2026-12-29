@@ -1,0 +1,612 @@
+{
+ "title": "menu_stack title and depth schema: reference window stack against Kuluu input-mode levels",
+ "actor": "implement-5f9d-w45",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-piwg",
+  "kuluu-next-i2wnk"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "build": "build/reference-november",
+  "launched": true,
+  "character": "Surveyfour (sv4ref1114, charid 15, GEO99), zone 230 Southern San d'Oria",
+  "profile": "run-reference.py baseline, 1280x720, 15 FPS, control port 54301",
+  "note": "Moved from zone 32 Sealion's Den with !zone 230 for the menu capture."
+ },
+ "kuluu": {
+  "commit": "57178fcc758ba09174c0539b0ec0f2edadf19143",
+  "binary": "/Users/jon/src/kuluu/.claude/worktrees/implement-5f9d-w40/build/implement-5f9d-w40/kuluu-57178fcc7",
+  "profile": "run-client.py baseline menu profile, minimal-ui, 15 FPS, key-drive 65150",
+  "character": "Surveyfoun (sv4nat1114, charid 16, WHM75/WAR37), zone 261 West Ronfaure"
+ },
+ "evidence": {
+  "reference_levels": "artifacts/implement-5f9d-w45/reference_levels.jsonl",
+  "kuluu_menu_stack": "artifacts/implement-5f9d-w45/kuluu_menu_stack.jsonl"
+ },
+ "schema": {
+  "reference": "reference_menu.py walks the window manager: hidden candidate windows below a shown level stay in the stack, and shown unfocused sort overlays are not levels. Reference titles are window resource names (menuwind, prty1, abimenu, ability, inventor, equip, mapframe, map0).",
+  "kuluu": "key_drive menu_stack reports InputMode menu levels with display titles (Commands, Party, Abilities, Equipment, Map). Event, log, GM tell and monipulator levels are reference-named; main menu levels are not.",
+  "decision": "Kuluu keeps its input-mode schema. Goldens that compare a menu level use shared paths (menu_stack.open, menu_stack.top.row) or values recorded in Kuluu vocabulary with the reference reading in the note. Depth and title paths are kept only where both schemas agree."
+ },
+ "harness_defect": {
+  "window": "abisortw",
+  "cause": "reference_menu.py OVERLAYS held only mgcsortw and itmsort2, so the unfocused abisortw sort overlay shown beside the ability list counted as a stack level and read depth 4 instead of 3.",
+  "fix": "OVERLAYS now lists the six sort overlay windows of ROM/119/51.DAT: abisortw, blusortw, emosortw, itmsort2, itmsortw, mgcsortw. A focused overlay is still the top level.",
+  "evidence": "abilities_row1_job_abil and abilities_row2_weapon_skl raw_windows show abisortw shown (state 0) while the list window holds focus; the fixed reader returns depth 3."
+ },
+ "scenarios": {
+  "closed": {
+   "reference": {
+    "levels": [],
+    "focus": 0,
+    "raw_windows": []
+   },
+   "kuluu": {
+    "status": "no_menu",
+    "levels": [],
+    "top": null
+   },
+   "note": "No menu open on either side."
+  },
+  "root": {
+   "reference": {
+    "levels": [
+     {
+      "title": "menuwind",
+      "row": 4,
+      "label": "Abilities",
+      "length": 15
+     }
+    ],
+    "focus": 10296120,
+    "raw_windows": [
+     {
+      "name": "menu    menuwind",
+      "state": 0,
+      "cursor": 5,
+      "length": 15,
+      "title": "Abilities",
+      "flags": 2
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 11,
+      "label": "Map",
+      "length": 24
+     }
+    ],
+    "top": {
+     "title": "Commands",
+     "row": 11,
+     "label": "Map",
+     "length": 24
+    }
+   },
+   "note": "Commands open: reference menuwind depth 1, Kuluu Commands depth 1."
+  },
+  "party_enter": {
+   "reference": {
+    "levels": [
+     {
+      "title": "prty1",
+      "row": 0,
+      "label": null,
+      "length": 8
+     }
+    ],
+    "focus": 10297800,
+    "raw_windows": [
+     {
+      "name": "menu    prty1",
+      "state": 0,
+      "cursor": 1,
+      "length": 8,
+      "title": null,
+      "flags": 2228224
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 6,
+      "label": "Party",
+      "length": 24
+     },
+     {
+      "title": "Party",
+      "row": 0,
+      "label": "Seek Party",
+      "length": 7
+     }
+    ],
+    "top": {
+     "title": "Party",
+     "row": 0,
+     "label": "Seek Party",
+     "length": 7
+    }
+   },
+   "note": "Enter on Party from Commands. Reference replaces menuwind with prty1 (depth 1, row 0, length 8). Kuluu keeps Commands below Party (depth 2, title Party, row 0, label Seek Party, length 7). Same visible Party window; schema differs."
+  },
+  "abilities_top": {
+   "reference": {
+    "levels": [
+     {
+      "title": "menuwind",
+      "row": 4,
+      "label": "Abilities",
+      "length": 15
+     },
+     {
+      "title": "abimenu",
+      "row": 5,
+      "label": null,
+      "length": 7
+     }
+    ],
+    "focus": 10297800,
+    "raw_windows": [
+     {
+      "name": "menu    menuwind",
+      "state": 14,
+      "cursor": 5,
+      "length": 15,
+      "title": "Abilities",
+      "flags": 2
+     },
+     {
+      "name": "menu    abimenu",
+      "state": 0,
+      "cursor": 6,
+      "length": 7,
+      "title": null,
+      "flags": 538968064
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 5,
+      "label": "Abilities",
+      "length": 24
+     },
+     {
+      "title": "Abilities",
+      "row": 2,
+      "label": "Weapon Skl.",
+      "length": 6
+     }
+    ],
+    "top": {
+     "title": "Abilities",
+     "row": 2,
+     "label": "Weapon Skl.",
+     "length": 6
+    }
+   },
+   "note": "Enter on Abilities: reference menuwind hidden under abimenu (depth 2), Kuluu Commands + Abilities (depth 2)."
+  },
+  "abilities_row0_job_traits": {
+   "reference": {
+    "levels": [
+     {
+      "title": "menuwind",
+      "row": 4,
+      "label": "Abilities",
+      "length": 15
+     },
+     {
+      "title": "abimenu",
+      "row": 0,
+      "label": null,
+      "length": 7
+     },
+     {
+      "title": "ability",
+      "row": 0,
+      "label": null,
+      "length": 12
+     }
+    ],
+    "focus": 10297560,
+    "raw_windows": [
+     {
+      "name": "menu    menuwind",
+      "state": 14,
+      "cursor": 5,
+      "length": 15,
+      "title": "Abilities",
+      "flags": 2
+     },
+     {
+      "name": "menu    abimenu",
+      "state": 0,
+      "cursor": 1,
+      "length": 7,
+      "title": null,
+      "flags": 538968064
+     },
+     {
+      "name": "menu    ability",
+      "state": 0,
+      "cursor": 1,
+      "length": 12,
+      "title": null,
+      "flags": 536875010
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 5,
+      "label": "Abilities",
+      "length": 24
+     },
+     {
+      "title": "Abilities",
+      "row": 0,
+      "label": null,
+      "length": 0
+     },
+     {
+      "title": "Abilities",
+      "row": 0,
+      "label": "Attack Bonus",
+      "length": 12
+     }
+    ],
+    "top": {
+     "title": "Abilities",
+     "row": 0,
+     "label": "Attack Bonus",
+     "length": 12
+    }
+   },
+   "note": "Enter on Abilities row 0 (Job Traits on Kuluu WHM75; ability list on reference GEO99): depth 3, top row 0 on both."
+  },
+  "abilities_row1_job_abil": {
+   "reference": {
+    "levels": [
+     {
+      "title": "menuwind",
+      "row": 4,
+      "label": "Abilities",
+      "length": 15
+     },
+     {
+      "title": "abimenu",
+      "row": 1,
+      "label": null,
+      "length": 7
+     },
+     {
+      "title": "ability",
+      "row": 0,
+      "label": null,
+      "length": 12
+     }
+    ],
+    "focus": 10297320,
+    "raw_windows": [
+     {
+      "name": "menu    menuwind",
+      "state": 14,
+      "cursor": 5,
+      "length": 15,
+      "title": "Abilities",
+      "flags": 2
+     },
+     {
+      "name": "menu    abimenu",
+      "state": 14,
+      "cursor": 2,
+      "length": 7,
+      "title": null,
+      "flags": 538968064
+     },
+     {
+      "name": "menu    abisortw",
+      "state": 0,
+      "cursor": 1,
+      "length": 1,
+      "title": "Manual Sort",
+      "flags": 524290
+     },
+     {
+      "name": "menu    ability",
+      "state": 0,
+      "cursor": 1,
+      "length": 12,
+      "title": null,
+      "flags": 536875010
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 5,
+      "label": "Abilities",
+      "length": 24
+     },
+     {
+      "title": "Abilities",
+      "row": 1,
+      "label": null,
+      "length": 0
+     },
+     {
+      "title": "Abilities",
+      "row": 0,
+      "label": "Benediction",
+      "length": 8
+     }
+    ],
+    "top": {
+     "title": "Abilities",
+     "row": 0,
+     "label": "Benediction",
+     "length": 8
+    }
+   },
+   "note": "Enter on Abilities row 1 (Job Abil. on Kuluu, Benediction row 0). Reference raw windows include the unfocused abisortw overlay (Manual Sort) beside ability; with abisortw in OVERLAYS reference depth is 3, top row 0, matching Kuluu depth 3, top row 0. Before the fix the same state read depth 4."
+  },
+  "abilities_row2_weapon_skl": {
+   "reference": {
+    "levels": [
+     {
+      "title": "menuwind",
+      "row": 4,
+      "label": "Abilities",
+      "length": 15
+     },
+     {
+      "title": "abimenu",
+      "row": 2,
+      "label": null,
+      "length": 7
+     },
+     {
+      "title": "ability",
+      "row": 0,
+      "label": null,
+      "length": 12
+     }
+    ],
+    "focus": 10297320,
+    "raw_windows": [
+     {
+      "name": "menu    menuwind",
+      "state": 14,
+      "cursor": 5,
+      "length": 15,
+      "title": "Abilities",
+      "flags": 2
+     },
+     {
+      "name": "menu    abimenu",
+      "state": 14,
+      "cursor": 3,
+      "length": 7,
+      "title": null,
+      "flags": 538968064
+     },
+     {
+      "name": "menu    abisortw",
+      "state": 0,
+      "cursor": 1,
+      "length": 1,
+      "title": "Manual Sort",
+      "flags": 524290
+     },
+     {
+      "name": "menu    ability",
+      "state": 0,
+      "cursor": 1,
+      "length": 12,
+      "title": null,
+      "flags": 536875010
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 5,
+      "label": "Abilities",
+      "length": 24
+     },
+     {
+      "title": "Abilities",
+      "row": 2,
+      "label": null,
+      "length": 0
+     },
+     {
+      "title": "Abilities",
+      "row": 0,
+      "label": "Combo",
+      "length": 3
+     }
+    ],
+    "top": {
+     "title": "Abilities",
+     "row": 0,
+     "label": "Combo",
+     "length": 3
+    }
+   },
+   "note": "Enter on Abilities row 2 (Weapon Skl. on Kuluu, Combo row 0). Reference raw windows include the unfocused abisortw overlay; with the fix reference depth is 3, top row 0, matching Kuluu depth 3, top row 0. Before the fix the same state read depth 4."
+  },
+  "equip_opened": {
+   "reference": {
+    "levels": [
+     {
+      "title": "menuwind",
+      "row": 1,
+      "label": "Equipment",
+      "length": 15
+     },
+     {
+      "title": "inventor",
+      "row": 0,
+      "label": null,
+      "length": 10
+     },
+     {
+      "title": "equip",
+      "row": 0,
+      "label": null,
+      "length": 16
+     }
+    ],
+    "focus": 10297080,
+    "raw_windows": [
+     {
+      "name": "menu    menuwind",
+      "state": 14,
+      "cursor": 2,
+      "length": 15,
+      "title": "Equipment",
+      "flags": 2
+     },
+     {
+      "name": "menu    inventor",
+      "state": 0,
+      "cursor": 1,
+      "length": 10,
+      "title": null,
+      "flags": 196610
+     },
+     {
+      "name": "menu    equip",
+      "state": 0,
+      "cursor": 1,
+      "length": 16,
+      "title": null,
+      "flags": 131074
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 1,
+      "label": "Equipment",
+      "length": 24
+     },
+     {
+      "title": "Equipment",
+      "row": 0,
+      "label": "Main",
+      "length": 16
+     }
+    ],
+    "top": {
+     "title": "Equipment",
+     "row": 0,
+     "label": "Main",
+     "length": 16
+    }
+   },
+   "note": "Enter on Equipment: reference stack is menuwind (hidden) + inventor + equip (two shown windows, depth 3); Kuluu Equipment is one level (Commands + Equipment, depth 2). Top row 0 on both."
+  },
+  "map_opened": {
+   "reference": {
+    "levels": [
+     {
+      "title": "menuwind",
+      "row": 11,
+      "label": "Map",
+      "length": 15
+     },
+     {
+      "title": "mapframe",
+      "row": null,
+      "label": null,
+      "length": null
+     },
+     {
+      "title": "map0",
+      "row": 0,
+      "label": null,
+      "length": 4
+     }
+    ],
+    "focus": 10297320,
+    "raw_windows": [
+     {
+      "name": "menu    menuwind",
+      "state": 14,
+      "cursor": 12,
+      "length": 15,
+      "title": "Map",
+      "flags": 2
+     },
+     {
+      "name": "menu    mapframe",
+      "state": 0,
+      "cursor": -1,
+      "length": 0,
+      "title": null,
+      "flags": 131138
+     },
+     {
+      "name": "menu    map0",
+      "state": 0,
+      "cursor": 1,
+      "length": 4,
+      "title": null,
+      "flags": 2228226
+     }
+    ]
+   },
+   "kuluu": {
+    "status": "ok",
+    "levels": [
+     {
+      "title": "Commands",
+      "row": 11,
+      "label": "Map",
+      "length": 24
+     },
+     {
+      "title": "Map",
+      "row": 0,
+      "label": null,
+      "length": 0
+     }
+    ],
+    "top": {
+     "title": "Map",
+     "row": 0,
+     "label": null,
+     "length": 0
+    }
+   },
+   "note": "Enter on Map: reference stack is menuwind (hidden) + mapframe + map0 (depth 3); Kuluu Map is one bespoke level (Commands + Map, depth 2). Top row 0 on both."
+  }
+ }
+}
