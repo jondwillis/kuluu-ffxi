@@ -202,6 +202,7 @@ mod tests {
             .entity_mut(caster)
             .insert(kuluu_render_core::components::WorldEntity {
                 id: CASTER,
+                act_index: 1,
                 kind: kuluu_snapshot::EntityKind::Mob,
             });
         let target = app.world_mut().spawn_empty().id();
