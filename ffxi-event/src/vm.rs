@@ -33,14 +33,15 @@ use ffxi_dat::event_dat::EventBlock;
 
 use crate::cancel_enable::CancelEnable;
 use crate::cue::{
-    dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorFieldChange,
-    ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, QueryConfirm,
-    EMOTE_ANIMATION_KEY, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG,
-    MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT,
-    SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_SPECIAL_CHAT, STATUS_EVENT_CHOCOBO,
-    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2, STATUS_EVENT_DOOR_OPEN,
-    STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
-    TURN_HOLD_KEY,
+    dat_id_helper, event_motion_dat_id, is_routine_hold_key, scheduler_twin_base,
+    tpc_motion_packages, ActorFieldChange, ActorLookup, EventActorFlag, EventCue,
+    ExtSchedulerMotion, FourCc, QueryConfirm, EMOTE_ANIMATION_KEY,
+    LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MAP_CLOSE_HOLD_KEY,
+    MOUNT_HOLD_KEY, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
+    SCHEDULER_DURATION_FROM_DAT, SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_SPECIAL_CHAT,
+    STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2,
+    STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
+    STATUS_EVENT_MOUNT, TURN_HOLD_KEY,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -703,9 +704,8 @@ const STOP_TAG_SPACES: FourCc = *b"    ";
 /// The sub-table cases whose reference handler advances and then yields:
 /// 0xB4 cases 0, 1 and 0x13, and 0xB5 case 0
 /// (docs/reference-citation-events-vm3-contracts.json). 0xB4 case 0x15 yields
-/// too: its reference handler (FFXiMain retail-2026-11 RVA 0xB1062) stays while
-/// the map window is still there and yields once it is gone. Kuluu closes the
-/// window at 0x8A, so the one yield is all of it.
+/// too: it waits in place while the event map window is still there, and yields
+/// once it is gone (docs/reference-citation-events-vm2-contracts.json).
 fn sub_yields(op: u8, sub: u8) -> bool {
     matches!(
         (op, sub),
@@ -928,12 +928,14 @@ const CHOCOBO_CASE_OFS: usize = 1; // 0x007E
 const CHOCOBO_TARGET_OFS: usize = 2;
 const CHOCOBO_MOUNT_ID_OFS: usize = 6;
 /// 0x7E cases that write a `StatusEvent`, by the value they write
-/// (research/XiEvents/OpCodes/0x007E.md). Case 2 is deliberately absent — see
-/// its arm in [`EventVm::step`] — as is case 4, which writes nothing.
+/// (research/XiEvents/OpCodes/0x007E.md). Case 2 writes nothing: it waits for the
+/// mount model. Case 4 writes nothing either.
 const CHOCOBO_CASES_IDLE: [u8; 2] = [0, 5];
 const CHOCOBO_CASES_CHOCOBO: [u8; 3] = [1, 3, 6];
 const CHOCOBO_CASE_MOUNT: u8 = 7;
 const CHOCOBO_CASE_UNMOUNT: u8 = 8;
+/// Waits until the actor's mount model is resident.
+const CHOCOBO_CASE_MOUNT_WAIT: u8 = 2;
 /// `entity->MountId = getworkofs(6) + 1` — the id is stored biased by one.
 const CHOCOBO_MOUNT_ID_BIAS: u16 = 1;
 const CHOCOBO_UNMOUNT_ID: u16 = 0;
@@ -2883,11 +2885,11 @@ impl EventVm {
             || self.entity_in_pool(actor.0)
     }
 
-    /// Lets a 0x70 or 0x76 of this pass see the turn of `actor` before the host arms its hold
+    /// Lets a wait of this pass see the state `key` of `actor` before the host arms its hold
     /// from the cue.
-    fn start_turn(&mut self, actor: ActorLookup) {
+    fn start_hold(&mut self, actor: ActorLookup, key: FourCc) {
         let actor = self.resolve_hold_actor(actor);
-        self.pending_action_starts.push((actor, TURN_HOLD_KEY));
+        self.pending_action_starts.push((actor, key));
     }
 
     /// True while any host-armed or this-pass started action holds the event
@@ -2895,7 +2897,7 @@ impl EventVm {
     /// (research/XiEvents/OpCodes/0x009B.md), not a routine slot.
     fn entity_animation_running(&self) -> bool {
         let actor = self.resolve_hold_actor(ActorLookup::EVENT_ENTITY);
-        let animates = |a: &ActorLookup, k: &FourCc| *a == actor && *k != TURN_HOLD_KEY;
+        let animates = |a: &ActorLookup, k: &FourCc| *a == actor && is_routine_hold_key(*k);
         self.action_holds.iter().any(|h| animates(&h.actor, &h.key))
             || self
                 .pending_action_holds
@@ -4200,6 +4202,13 @@ impl EventVm {
                 // drop emits nothing.
                 OP_KILL_LAST_ACTION => {
                     let actor = ActorLookup(self.eventgetcode2(KILL_LAST_ACTION_ACTOR_OFS));
+                    // The stop waits in place for the actor's model, as 0x80 does.
+                    if self.actor_resolved(self.resolve_member_lookup(actor))
+                        && self.actor_model_loading(actor)
+                    {
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
+                    }
                     if self.actor_resolved(actor) {
                         self.cues
                             .push(EventCue::ActorStopAction { actor, key: None });
@@ -4543,7 +4552,7 @@ impl EventVm {
                     let actor = ActorLookup(self.eventgetcode2(YAW_ACTOR_OFS));
                     let heading = self.getworkofs(YAW_HEADING_OFS, 0);
                     self.set_work_heading(actor, heading);
-                    self.start_turn(actor);
+                    self.start_hold(actor, TURN_HOLD_KEY);
                     self.cues.push(EventCue::ActorTurn { actor, heading });
                     self.advance(op);
                 }
@@ -4797,6 +4806,7 @@ impl EventVm {
                 }
                 OP_CLOSE_MAP => {
                     self.cues.push(EventCue::MapClose);
+                    self.start_hold(ActorLookup::ZONE, MAP_CLOSE_HOLD_KEY);
                     self.advance(op);
                 }
                 // 0xD4 MAP_QUERY: cases 0 and 2 run the 0x24 query and park on
@@ -5101,6 +5111,17 @@ impl EventVm {
                     else {
                         return StepResult::Unimplemented(op);
                     };
+                    if self.byte_at(CHOCOBO_CASE_OFS) == CHOCOBO_CASE_MOUNT_WAIT {
+                        let actor = self.resolve_member_lookup(ActorLookup(
+                            self.eventgetcode2(CHOCOBO_TARGET_OFS),
+                        ));
+                        if self.actor_resolved(actor) {
+                            if self.mount_wait_holds(actor) {
+                                return StepResult::Waiting;
+                            }
+                            return self.advance_and_yield(width as usize);
+                        }
+                    }
                     self.emit_mount_cue();
                     self.exec_pointer += width as usize;
                 }
@@ -5652,6 +5673,13 @@ impl EventVm {
                         // 0x75 case 0: the work operand at +2 names the
                         // sub-area interior to open. Case 1 waits for it;
                         // this VM does not model the load, so it passes.
+                        (OP_WINDOW, MAP_CLOSE_WAIT) => {
+                            self.parked_on_action_hold =
+                                self.action_running(ActorLookup::ZONE, MAP_CLOSE_HOLD_KEY);
+                            if self.parked_on_action_hold {
+                                return StepResult::Waiting;
+                            }
+                        }
                         (OP_LOADROOM, 0x00) => {
                             self.cues.push(EventCue::SceneSubArea {
                                 sub_area: self.getworkofs(2, 0) as u16,
@@ -5920,9 +5948,7 @@ impl EventVm {
     }
 
     /// The `StatusEvent` write 0x7E's case performs, as a cue
-    /// (research/XiEvents/OpCodes/0x007E.md). Case 2 writes nothing: it
-    /// re-executes every frame until the target's mount attachment reports
-    /// ready, a signal no host of ours has, so it advances instead of spinning.
+    /// (research/XiEvents/OpCodes/0x007E.md).
     fn emit_mount_cue(&mut self) {
         let case = self.byte_at(CHOCOBO_CASE_OFS);
         let target = ActorLookup(self.eventgetcode2(CHOCOBO_TARGET_OFS));
@@ -5941,6 +5967,10 @@ impl EventVm {
         } else {
             return;
         };
+        if status_event != STATUS_EVENT_IDLE {
+            let rider = self.resolve_member_lookup(target);
+            self.start_hold(rider, MOUNT_HOLD_KEY);
+        }
         self.cues.push(EventCue::Mount {
             target,
             status_event,
@@ -12459,9 +12489,39 @@ mod tests {
         );
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.take_cues(), [EventCue::MapClose]);
-        assert_eq!(e.exec_pointer(), 3);
+        assert_eq!(e.exec_pointer(), 1);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 3, "a host with no window passes");
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.take_cues(), [EventCue::MapClose]);
+    }
+
+    #[test]
+    fn a_map_close_wait_holds_while_the_host_still_shows_the_window() {
+        let mut e = vm(
+            vec![OP_CLOSE_MAP, OP_WINDOW, MAP_CLOSE_WAIT, OP_END],
+            vec![],
+        );
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.take_cues(), [EventCue::MapClose]);
+        e.hold_action_pending(ActorLookup::ZONE, MAP_CLOSE_HOLD_KEY);
+        for _ in 0..3 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), 1);
+        }
+        e.release_action_hold(ActorLookup::ZONE, MAP_CLOSE_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 3);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn a_cancelled_event_ends_a_map_close_wait() {
+        let mut e = vm(vec![OP_WINDOW, MAP_CLOSE_WAIT, OP_END], vec![]);
+        e.hold_action_pending(ActorLookup::ZONE, MAP_CLOSE_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.force_cancel();
+        assert_eq!(e.step(), StepResult::Cancelled);
     }
 
     /// `OP_HIDE_HUD`/`OP_SHOW_HUD` stage the whole-HUD hide/show; the hide

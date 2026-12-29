@@ -6,6 +6,7 @@ use ffxi_dat::main_dll::ZoneMapRecord;
 use kuluu_render::hud::event_picture::EventPicture;
 use kuluu_render::hud::map_screen::{EventMapSelection, MapMarker, MapMarkers, MapScreenState};
 use kuluu_render::minimap::retail::{event_marker_world, MapCalibration, MinimapDatRoot};
+use kuluu_render::scheduler_runtime::{CutsceneMotionDone, MAP_CLOSE_HOLD_KEY};
 
 /// Applies event map requests in the order published by the VM.
 pub fn event_map_sync_system(
@@ -18,8 +19,9 @@ pub fn event_map_sync_system(
     mut picture: ResMut<EventPicture>,
     root: Option<Res<MinimapDatRoot>>,
     mut calibration: Option<ResMut<MapCalibration>>,
+    mut motion_done: MessageWriter<CutsceneMotionDone>,
 ) {
-    apply_event_maps(
+    let closed = apply_event_maps(
         state.snapshot.zone_id,
         &events,
         &mut cursor,
@@ -33,6 +35,14 @@ pub fn event_map_sync_system(
                 .event_record(root.as_deref()?, zone, submap)
         },
     );
+    // Each close takes the window off the screen in this frame, and the event's map close wait
+    // holds until it hears so.
+    for _ in 0..closed {
+        motion_done.write(CutsceneMotionDone {
+            actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+            key: MAP_CLOSE_HOLD_KEY,
+        });
+    }
 }
 
 fn apply_event_maps(
@@ -44,7 +54,8 @@ fn apply_event_maps(
     markers: &mut impl DerefMut<Target = MapMarkers>,
     picture: &mut EventPicture,
     mut record: impl FnMut(u16, i16) -> Option<(u8, ZoneMapRecord)>,
-) {
+) -> usize {
+    let mut closed = 0;
     let total = events.pushed_total;
     let len = events.recent.len() as u64;
     let first_global = total - len;
@@ -100,6 +111,7 @@ fn apply_event_maps(
                 }
             }
             kuluu_snapshot::ViewerEvent::MapClosed => {
+                closed += 1;
                 picture.close();
                 close_event_map(mode, map_state);
             }
@@ -122,6 +134,7 @@ fn apply_event_maps(
         }
     }
     *cursor = total;
+    closed
 }
 
 /// The event opens the Markers list and keeps the live surface for its main floor.
@@ -320,6 +333,7 @@ mod tests {
             .init_resource::<MapMarkers>()
             .init_resource::<EventPicture>()
             .init_resource::<Changed>()
+            .add_message::<CutsceneMotionDone>()
             .add_systems(
                 Update,
                 (

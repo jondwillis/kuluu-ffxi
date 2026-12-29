@@ -26,6 +26,8 @@ use ffxi_dat::scheduler::{
 use ffxi_dat::sep::Sep;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_event::vm::scene::{EVENT_ANIMATION_SPEED_SCALE, EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
+/// The hold the client releases when the event map window is off the screen.
+pub use ffxi_event::MAP_CLOSE_HOLD_KEY;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::knockback_shove::KnockbackShove;
 #[cfg(not(target_arch = "wasm32"))]
@@ -52,9 +54,10 @@ mod geo_indi;
 pub use geo_indi::GeoIndiAuraPlugin;
 mod job_change;
 pub use job_change::JobChangeEffectPlugin;
+#[cfg(not(target_arch = "wasm32"))]
+mod event_mount;
 #[cfg(test)]
 mod event_routine_tests;
-#[cfg(not(target_arch = "wasm32"))]
 mod event_turn;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod event_turn_tests;
@@ -6231,6 +6234,7 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<kuluu_render_actors::rotation_drives::SelfAuthoredHeading>();
             app.init_resource::<kuluu_render_actors::ffxi_actor_render::SelfKnockback>();
             app.add_systems(Startup, load_global_effect_dir);
+            app.add_systems(Update, event_mount::report_event_mounts);
             app.add_systems(
                 Update,
                 follow_up_swing::release_follow_up_swings
