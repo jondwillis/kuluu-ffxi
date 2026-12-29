@@ -500,13 +500,17 @@ pub(crate) fn spawn_macro_grid(mut commands: Commands) {
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
                 display: Display::None,
+                // At a large UI Scale the cells share the width that is left.
+                min_width: Val::ZERO,
                 ..default()
             },
             GlobalZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|grid| {
             for row in [MacroRow::Ctrl, MacroRow::Alt] {
-                grid.spawn((GridStrip, menu_field::strip()))
+                let (mut node, fill, border) = menu_field::strip();
+                node.min_width = Val::ZERO;
+                grid.spawn((GridStrip, node, fill, border))
                     .with_children(|cells| {
                         for col in 0..SLOTS_PER_ROW {
                             spawn_grid_cell(cells, row, col);
@@ -557,6 +561,8 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
     let slot = row.base() + usize::from(col);
     let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Plate);
     node.width = grid_cell_size(MacroPaletteSize::default()).0.val();
+    node.min_width = Val::ZERO;
+    node.flex_shrink = 1.0;
     node.height = menu_field::PLATE_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
     node.align_items = AlignItems::Stretch;
