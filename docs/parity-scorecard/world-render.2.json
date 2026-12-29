@@ -13398,12 +13398,11 @@
   {
    "family": "world-render",
    "scenario": "Routine stage 0x3F generator replacement: the replacement starts at the replaced element's colour, place and rotation",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Devotion nj00 to nj02: Kuluu replacement 1.00 yalm lower and about 10 percent larger; reference 100 and 220 frame fades on the zone 190 monitor not comparable in Kuluu (fk50.242).",
+   "status": "matched",
+   "reason": "Devotion nj00 to nj02: the replacement starts at the same place (jump 0), size (ratio 1.00 to 1.009), colour (within 1/255) and axes in both clients. Zone 190 monitor, both facing it: the text goes first and the frame lingers, and both are gone from the picture 2.5 s (reference) and 2.65 s (Kuluu) after Enter, on the same curve.",
    "bead": "kuluu-next-fk50.252",
-   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
-   "identity": "b64a-w145-f95938931"
+   "evidence": "artifacts/implement-2d89/s68/fk50.252/monitor-egg.png; artifacts/implement-2d89/s68/fk50.252/monitor-fade.png; artifacts/implement-2d89/s68/fk50.252/monitor-result.txt; artifacts/implement-2d89/s68/fk50.252/result.txt; artifacts/implement-2d89/s68/fk50.252/sheet-egg.png; artifacts/implement-2d89/s68/fk50.252/sheet-fade.png",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "world-render",
