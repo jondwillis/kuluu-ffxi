@@ -220,7 +220,7 @@ mod tests {
             .init_resource::<kuluu_render_core::snapshot::SceneState>()
             .init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
-            .add_plugins(super::super::SchedulerRuntimePlugin);
+            .add_plugins(super::super::SchedulerPlugins);
         if with_chain_effects {
             app.add_plugins(SkillchainEffectPlugin);
         }

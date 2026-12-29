@@ -503,7 +503,7 @@ fn popup_app_with(
         .init_resource::<SceneState>()
         .init_resource::<EventLog>()
         .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
-        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerRuntimePlugin);
+        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerPlugins);
     app.add_plugins(configure(CombatPresentationPlugins.build()));
     app.world_mut()
         .resource_mut::<SceneState>()

@@ -58,6 +58,7 @@ pub fn run() {
         ViewerCorePlugin::<WasmSource>::default(),
         kuluu_render::remote_motion::RemoteMotionPlugins,
         kuluu_render::ActorScenePlugins,
+        kuluu_render::scheduler_runtime::SchedulerPlugins,
         kuluu_render::entity_typography::EntityTypographyPlugin::default(),
         kuluu_render::WorldPresentationPlugins,
         kuluu_render::ViewerFeaturePlugins,

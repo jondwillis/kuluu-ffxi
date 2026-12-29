@@ -528,6 +528,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(core)
             .add_group(remote_motion::RemoteMotionPlugins)
             .add_group(ActorScenePlugins)
+            .add_group(scheduler_runtime::SchedulerPlugins)
             .add(entity_typography::EntityTypographyPlugin::default())
             .add(ui_font::GameTextFoldPlugin)
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
@@ -615,8 +616,8 @@ fn omit_graphics_enhancements(
 /// Shared viewer services. Use `ViewerPlugins` for the default lighting composition.
 /// A host that adds this plugin alone also adds [`graphics::plugins::GraphicsPlugins`],
 /// or no graphics setting reaches the renderer, [`ActorScenePlugins`], or the snapshot spawns
-/// no entity, and [`remote_motion::RemoteMotionPlugins`], or snapshot sync has no motion state
-/// to write.
+/// no entity, [`remote_motion::RemoteMotionPlugins`], or snapshot sync has no motion state
+/// to write, and [`scheduler_runtime::SchedulerPlugins`], or no routine runs.
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -771,7 +772,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
 
         app.add_plugins((
-            scheduler_runtime::SchedulerRuntimePlugin,
             kuluu_render_actors::item_use_presentation::ItemUsePresentationPlugin,
             scheduler_runtime::ServerActorRoutinePlugin,
             scheduler_runtime::SynthesisEffectPlugin,
