@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-pub use kuluu_render_actors::scene::third_person_anchor_y;
+pub use kuluu_render_actors::scene::{first_person_eye, first_person_eye_y, third_person_anchor_y};
 use kuluu_render_actors::scene::{BakedActor, StandingCameraLocator};
 use kuluu_render_core::components::IsSelf;
 pub use kuluu_render_core::coords::{heading_for_yaw, yaw_for_heading, yaw_for_server_heading};
@@ -50,10 +50,6 @@ pub fn reset_camera_follow(
     *follow = AnchorFollow::default();
     *step = CameraStepSmoothing::default();
 }
-
-const FIRST_PERSON_EYE_SCALE: f32 = 0.91;
-// Preserve the previous loading fallback until missing-locator behavior is observed.
-const FIRST_PERSON_FALLBACK_EYE_Y: f32 = 2.116;
 
 pub fn first_person_default_pitch() -> f32 {
     -0.25_f32.atan2(5.0)
@@ -188,24 +184,6 @@ pub enum FirstPersonEntry {
     Easing,
     /// The eye has arrived once.
     Done,
-}
-
-#[inline]
-pub fn first_person_eye_y(locator: Option<&StandingCameraLocator>) -> f32 {
-    locator
-        .and_then(|locator| locator.rise)
-        .map(|rise| rise * FIRST_PERSON_EYE_SCALE)
-        .unwrap_or(FIRST_PERSON_FALLBACK_EYE_Y)
-}
-
-/// Eye placement follows the rendered body, independently of the viewing direction.
-pub fn first_person_eye(
-    body: &Transform,
-    locator: Option<&StandingCameraLocator>,
-    step_offset: f32,
-) -> Vec3 {
-    body.translation - body.rotation * Vec3::X * 0.5
-        + Vec3::Y * (first_person_eye_y(locator) * body.scale.y - step_offset)
 }
 
 pub fn first_person_pose(
@@ -1166,6 +1144,7 @@ pub fn toggle_camera_mode(mode: &mut CameraMode, chase: &mut ChaseCamera) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_actors::scene::{FIRST_PERSON_EYE_SCALE, FIRST_PERSON_FALLBACK_EYE_Y};
     use kuluu_render_core::nameplate_locator::NameplateLocator;
 
     /// Reference eye rise after a 0.5 curb riser, per 30 Hz frame from the frame before the riser.

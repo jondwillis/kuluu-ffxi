@@ -558,6 +558,8 @@ mod tests {
         let chase = kuluu_render_effects::cutscene_camera::default_chase_endpoint(
             &Transform::default(),
             None,
+            None,
+            None,
             false,
         );
         kuluu_render_effects::cutscene_camera::CutsceneCameraTask::start(

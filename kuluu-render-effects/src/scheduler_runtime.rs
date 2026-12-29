@@ -35,9 +35,11 @@ use kuluu_render_actors::rotation_drives::{
     heading_of, ActorAirborne, ActorRotationDrive, PendingTurn, PlanTurn, SelfAuthoredHeading,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use kuluu_render_actors::scene::BakedActor;
+use kuluu_render_actors::scene::{BakedActor, StandingCameraLocator};
 #[cfg(not(target_arch = "wasm32"))]
-use kuluu_render_core::components::{IsSelf, WorldEntity};
+use kuluu_render_core::components::{IsSelf, MountedRider, WorldEntity};
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_core::nameplate_locator::{nameplate_anchor, NameplateLocator};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_core::view_camera::OperatorCamera;
 #[cfg(not(target_arch = "wasm32"))]
@@ -1197,6 +1199,18 @@ fn scale_shot_dissolves(
     }
 }
 
+/// What a camera route reads of the local player for its default chase endpoint.
+#[cfg(not(target_arch = "wasm32"))]
+type ChaseSubject = (
+    &'static Transform,
+    Option<&'static BakedActor>,
+    Option<&'static NameplateLocator>,
+    Option<&'static StandingCameraLocator>,
+    Has<MountedRider>,
+);
+#[cfg(not(target_arch = "wasm32"))]
+type ChaseSubjectFilter = (With<IsSelf>, Without<OperatorCamera>);
+
 // A CameraRoute stage drives the operator camera instead of the skeleton (research/XIClient
 // Game/Scheduler/Tags/0x04.cpp HandleTag0x04): one task per such stage, each scaled by the 0x45
 // duration operand against the routine's authored end frame - the same ratio kuluu-session
@@ -1211,7 +1225,7 @@ fn start_cutscene_camera_tasks(
     active: &ActiveScheduler,
     duration_override: u16,
     q_cam: &Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: &Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: &Query<ChaseSubject, ChaseSubjectFilter>,
     mode: &kuluu_render_core::view_camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     actor_entity: Entity,
@@ -1286,7 +1300,7 @@ fn start_cutscene_camera_tasks(
 fn start_camera_route(
     route: &crate::cutscene_camera::QueuedCameraRoute,
     q_cam: &Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: &Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: &Query<ChaseSubject, ChaseSubjectFilter>,
     mode: &kuluu_render_core::view_camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     self_attach: Transform,
@@ -1325,16 +1339,23 @@ fn start_camera_route(
         );
         return;
     };
-    let Some(default_chase) = q_self.single().ok().map(|(self_t, baked)| {
-        crate::cutscene_camera::default_chase_endpoint(
-            self_t,
-            baked,
-            matches!(
-                *mode,
-                kuluu_render_core::view_camera::CameraMode::FirstPerson
-            ),
-        )
-    }) else {
+    let Some(default_chase) =
+        q_self
+            .single()
+            .ok()
+            .map(|(self_t, baked, locator, standing, mounted)| {
+                crate::cutscene_camera::default_chase_endpoint(
+                    self_t,
+                    baked,
+                    nameplate_anchor(self_t, locator, mounted),
+                    standing,
+                    matches!(
+                        *mode,
+                        kuluu_render_core::view_camera::CameraMode::FirstPerson
+                    ),
+                )
+            })
+    else {
         tracing::debug!(
             target: "kuluu_render::scheduler_runtime",
             routine = %fourcc(route.routine),
@@ -1450,7 +1471,7 @@ pub fn fire_queued_camera_routes(
     routine_clock: Option<Res<RoutineClock>>,
     mut tasks: ResMut<CutsceneCameraTasks>,
     q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: Query<ChaseSubject, ChaseSubjectFilter>,
     q_attach: Query<
         &Transform,
         (
@@ -1647,7 +1668,7 @@ pub fn poll_action_dat_tasks(
     global: Option<Res<GlobalEffectDir>>,
     mut tasks: ResMut<CutsceneCameraTasks>,
     q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: Query<ChaseSubject, ChaseSubjectFilter>,
     q_attach: Query<
         &Transform,
         (
