@@ -812,8 +812,8 @@ mod tests {
     #[test]
     fn minimum_is_the_cheapest_preset_on_every_lever() {
         let m = GraphicsSettings::for_preset(QualityPreset::Minimum);
-        assert_eq!(m.dynamic_lights, DynamicLights::Off);
-        assert_eq!(m.shadowed_lights, 0);
+        assert_eq!(m.dynamic_lights, DynamicLights::Vanilla);
+        assert_eq!(m.shadowed_lights, DEFAULT_SHADOWED_LIGHTS);
         assert!(!m.light_flicker);
         assert_eq!(m.model_light_count, MIN_MODEL_LIGHT_COUNT);
         assert!(!m.realistic_character_lighting);
@@ -930,7 +930,7 @@ mod tests {
     fn cycling_a_lever_marks_preset_custom() {
         let mut s = GraphicsSettings::default();
         assert_eq!(s.preset, QualityPreset::Low);
-        s.cycle(GraphicsField::ShadowMapSize, 1);
+        s.cycle(GraphicsField::TextureFiltering, 1);
         assert_eq!(s.preset, QualityPreset::Custom);
 
         let mut s = GraphicsSettings::default();
@@ -976,52 +976,69 @@ mod tests {
     }
 
     #[test]
-    fn tuning_a_light_knob_marks_custom_only_in_enhanced() {
+    fn the_shadowed_lamp_count_acts_only_with_lamp_shadows() {
         let mut s = GraphicsSettings::default();
-        assert_eq!(
-            s.value_label(GraphicsField::DynamicLights),
-            "Lamps (Vanilla)"
-        );
+        assert_eq!(s.value_label(GraphicsField::DynamicLights), "Off (Vanilla)");
+        assert_eq!(s.value_label(GraphicsField::ShadowedLights), "N/A");
+        let before = s.clone();
         s.cycle(GraphicsField::ShadowedLights, 1);
-        assert_eq!(
-            s.value_label(GraphicsField::DynamicLights),
-            "Lamps (Vanilla)",
-            "the shadow count is inert in Vanilla, so the mode label must not read Custom"
-        );
-        assert_eq!(s.preset, QualityPreset::Low, "light knob ⟂ quality tier");
+        assert_eq!(s, before);
 
         s.cycle(GraphicsField::DynamicLights, 1);
-        assert_eq!(s.dynamic_lights, DynamicLights::Enhanced);
-        assert_eq!(
-            s.preset,
-            QualityPreset::Custom,
-            "the light mode is preset-owned, so leaving it marks Custom"
-        );
-        assert!(
-            s.lights_fine_is_default(),
-            "mode cycle reset the fine knobs"
-        );
-        assert_eq!(
-            s.value_label(GraphicsField::DynamicLights),
-            "Lamps + Shadows (Enhanced)"
-        );
+        assert_eq!(s.value_label(GraphicsField::DynamicLights), "On (Enhanced)");
+        assert_eq!(s.preset, QualityPreset::Custom);
+        for _ in 0..2 * SHADOWED_LIGHTS_SLOTS.len() {
+            s.cycle(GraphicsField::ShadowedLights, 1);
+            assert!((1..=4).contains(&s.shadowed_lights));
+        }
+    }
 
-        s.cycle(GraphicsField::ShadowedLights, 1);
+    #[test]
+    fn the_sun_map_rows_act_only_with_a_sun_caster() {
+        let rows = [
+            GraphicsField::ShadowMapSize,
+            GraphicsField::ShadowCascadeCount,
+            GraphicsField::ShadowMaxDistance,
+        ];
+        let mut s = GraphicsSettings::default();
+        for field in rows {
+            assert_eq!(s.value_label(field), "N/A", "{field:?}");
+            let before = s.clone();
+            s.cycle(field, 1);
+            assert_eq!(s, before, "{field:?}");
+        }
+        for field in [
+            GraphicsField::CharacterShadowCast,
+            GraphicsField::ZoneShadowCast,
+        ] {
+            let mut s = GraphicsSettings::default();
+            s.cycle(field, 1);
+            for row in rows {
+                assert_ne!(s.value_label(row), "N/A", "{field:?} {row:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn no_preset_or_row_stores_a_lamp_free_value() {
+        for &preset in PRESET_CYCLE {
+            for fidelity in [FidelityMode::Reference, FidelityMode::Enhanced] {
+                let s = GraphicsSettings::for_level(preset, fidelity);
+                assert!(s.shadowed_lights >= 1, "{preset:?}");
+                assert_eq!(s.lighting_rows, LIGHTING_ROWS, "{preset:?}");
+            }
+        }
         assert_eq!(
-            s.value_label(GraphicsField::DynamicLights),
-            "Custom (Enhanced)"
+            DYNAMIC_LIGHTS_CYCLE,
+            &[DynamicLights::Vanilla, DynamicLights::Enhanced]
         );
-        assert_eq!(
-            s.dynamic_lights,
-            DynamicLights::Enhanced,
-            "mode unchanged by knob tuning"
-        );
+        let stored: DynamicLights = serde_json::from_str("\"Off\"").unwrap();
+        assert_eq!(stored, DynamicLights::Vanilla);
     }
 
     #[test]
     fn light_defaults_are_slot_aligned() {
         assert!(SHADOWED_LIGHTS_SLOTS.contains(&DEFAULT_SHADOWED_LIGHTS));
-        assert!(MODEL_LIGHT_COUNT_SLOTS.contains(&DEFAULT_MODEL_LIGHT_COUNT));
     }
 
     #[test]
@@ -1052,56 +1069,36 @@ mod tests {
     }
 
     #[test]
-    fn dynamic_lights_cycles_off_vanilla_enhanced() {
+    fn lamp_shadows_cycle_off_and_on() {
         let mut s = GraphicsSettings::default();
-        assert_eq!(s.dynamic_lights, DynamicLights::Vanilla);
-        assert!(s.dynamic_lights.faithful_enabled());
         assert!(!s.dynamic_lights.point_shadows_enabled());
-
         s.cycle(GraphicsField::DynamicLights, 1);
-        assert_eq!(s.dynamic_lights, DynamicLights::Enhanced);
+        assert!(s.dynamic_lights.point_shadows_enabled());
         assert_eq!(
             s.preset,
             QualityPreset::Custom,
             "the light mode is a quality lever"
         );
-        assert!(s.dynamic_lights.faithful_enabled());
-        assert!(s.dynamic_lights.point_shadows_enabled());
-
-        s.cycle(GraphicsField::DynamicLights, 1);
-        assert_eq!(s.dynamic_lights, DynamicLights::Off, "wrapped");
-        assert!(!s.dynamic_lights.faithful_enabled());
-        assert!(!s.dynamic_lights.point_shadows_enabled());
-
         s.cycle(GraphicsField::DynamicLights, 1);
         assert_eq!(s.dynamic_lights, DynamicLights::Vanilla, "full cycle");
-    }
-
-    #[test]
-    fn preset_cycle_applies_the_preset_light_mode() {
-        let mut s = GraphicsSettings::default();
-        s.cycle(GraphicsField::DynamicLights, -1);
-        assert_eq!(s.dynamic_lights, DynamicLights::Off);
-        s.cycle(GraphicsField::Preset, 1);
-        assert_eq!(s.preset, QualityPreset::Low);
-        assert_eq!(s.dynamic_lights, DynamicLights::Vanilla, "Low pins Vanilla");
-        s.cycle(GraphicsField::Preset, -1);
-        assert_eq!(s.preset, QualityPreset::Minimum);
-        assert_eq!(s.dynamic_lights, DynamicLights::Off, "Minimum pins Off");
     }
 
     #[test]
     fn presets_pin_dynamic_lights_per_tier_and_preset_cycle_drops_carry_over() {
         for &preset in PRESET_CYCLE {
             let want = match preset {
-                QualityPreset::Minimum => DynamicLights::Off,
                 QualityPreset::Ultra | QualityPreset::Maximum => DynamicLights::Enhanced,
                 _ => DynamicLights::Vanilla,
             };
+            let cell = GraphicsSettings::for_preset(preset);
             assert_eq!(
-                GraphicsSettings::for_preset(preset).dynamic_lights,
-                want,
+                cell.dynamic_lights, want,
                 "preset {preset:?} light mode drifted"
+            );
+            assert_eq!(cell.light_flicker, want.point_shadows_enabled());
+            assert_eq!(
+                cell.lamp_glow == LampGlow::Soft,
+                want.point_shadows_enabled()
             );
         }
         let mut s = GraphicsSettings::default();
@@ -1118,12 +1115,11 @@ mod tests {
 
     #[test]
     fn legacy_dynamic_lights_strings_load_as_vanilla() {
-        for legacy in ["\"Few\"", "\"Many\""] {
+        for legacy in ["\"Off\"", "\"Few\"", "\"Many\""] {
             let v: DynamicLights = serde_json::from_str(legacy).unwrap();
             assert_eq!(v, DynamicLights::Vanilla, "legacy {legacy} maps to Vanilla");
         }
         for (json, want) in [
-            ("\"Off\"", DynamicLights::Off),
             ("\"Vanilla\"", DynamicLights::Vanilla),
             ("\"Enhanced\"", DynamicLights::Enhanced),
         ] {
@@ -1135,7 +1131,10 @@ mod tests {
 
     #[test]
     fn cycle_wraps_in_both_directions() {
-        let mut s = GraphicsSettings::default();
+        let mut s = GraphicsSettings {
+            character_shadow_cast: true,
+            ..Default::default()
+        };
 
         s.cycle(GraphicsField::ShadowMapSize, -1);
         assert_eq!(s.shadow_map_size, 4096, "wrapped past 1024");
@@ -1161,6 +1160,7 @@ mod tests {
             shadow_map_size: 2048,
             shadow_cascade_count: 3,
             shadow_max_distance: 400.0,
+            character_shadow_cast: true,
             volumetric_fog: true,
             fov_deg: 90.0,
             ..Default::default()
@@ -1174,40 +1174,26 @@ mod tests {
     }
 
     #[test]
-    fn model_shadows_default_on_for_all_presets_above_minimum() {
-        for &preset in PRESET_CYCLE {
-            if preset == QualityPreset::Minimum {
-                continue;
-            }
-            assert!(
-                GraphicsSettings::for_preset(preset).faithful_shadow_receive,
-                "preset {preset:?} should default to receiving shadows"
-            );
-        }
-        assert!(GraphicsSettings::default().faithful_shadow_receive);
-    }
-
-    #[test]
-    fn model_shadows_toggle_is_orthogonal() {
-        let mut s = GraphicsSettings::default();
-        assert_eq!(
-            s.value_label(GraphicsField::CharacterShadowReceive),
-            "On (Vanilla)"
+    fn actor_shadow_receipt_follows_the_real_casters() {
+        let owners = kuluu_render_core::graphics_settings::EnhancedGraphicsOwners::all();
+        let mut s = GraphicsSettings {
+            faithful_shadow_receive: true,
+            ..Default::default()
+        };
+        assert!(!owners.actors_receive_shadows(&s), "no caster");
+        s.dynamic_lights = DynamicLights::Enhanced;
+        assert!(owners.actors_receive_shadows(&s), "lamp shadows");
+        s.dynamic_lights = DynamicLights::Vanilla;
+        s.character_shadow_cast = true;
+        assert!(owners.actors_receive_shadows(&s), "character sun shadows");
+        s.character_shadow_cast = false;
+        s.zone_shadow_cast = true;
+        assert!(owners.actors_receive_shadows(&s), "scenery sun shadows");
+        s.faithful_shadow_receive = false;
+        assert!(
+            owners.actors_receive_shadows(&s),
+            "the stored key is unused"
         );
-        s.cycle(GraphicsField::CharacterShadowReceive, 1);
-        assert!(!s.faithful_shadow_receive);
-        assert_eq!(
-            s.value_label(GraphicsField::CharacterShadowReceive),
-            "Off (Reduced)"
-        );
-        assert_eq!(
-            s.preset,
-            QualityPreset::Low,
-            "shadow receipt ⟂ quality tier"
-        );
-
-        s.cycle(GraphicsField::Preset, 1);
-        assert!(!s.faithful_shadow_receive, "preset cycle kept receipt off");
     }
 
     #[test]
@@ -1359,7 +1345,7 @@ mod tests {
             .copied()
             .filter(|f| f.is_advanced())
             .collect();
-        assert_eq!(advanced.len(), 3, "advanced set drifted: {advanced:?}");
+        assert_eq!(advanced.len(), 2, "advanced set drifted: {advanced:?}");
         // Every advanced field is an indented child row ("  …"); no basic field is.
         for f in graphics_fields() {
             assert_eq!(
@@ -1884,6 +1870,8 @@ mod tests {
             "{context}"
         );
         assert!(!s.realistic_character_lighting, "{context}");
+        assert_eq!(s.lamp_glow, LampGlow::Authored, "{context}");
+        assert!(!s.light_flicker, "{context}");
         assert!(!s.character_shadow_cast, "{context}");
         assert!(!s.zone_shadow_cast, "{context}");
         assert!(!s.depth_of_field, "{context}");
@@ -1946,7 +1934,7 @@ mod tests {
         // zone cast, DoF, volumetric fog, shadow map, model lights, receive)
         #[rustfmt::skip]
         let table = [
-            (QualityPreset::Minimum, L::Off, Off, T::Vanilla, 0.0, 0.5, false, false, false, false, 1024, 4, false),
+            (QualityPreset::Minimum, L::Vanilla, Off, T::Vanilla, 0.0, 0.5, false, false, false, false, 1024, 4, false),
             (QualityPreset::Low, L::Vanilla, Off, T::Vanilla, 0.0, 1.0, false, false, false, false, 1024, 8, true),
             (QualityPreset::Medium, L::Vanilla, Msaa4, T::Aniso2x, 0.04, 1.0, false, false, false, false, 2048, 8, true),
             (QualityPreset::High, L::Vanilla, Msaa4, T::Aniso4x, 0.08, 1.0, true, false, false, false, 2048, 8, true),
@@ -2033,7 +2021,7 @@ mod tests {
 
         // A cost lever or a reference Config field keeps the Reference axis.
         let mut s = reference.clone();
-        s.cycle(GraphicsField::ShadowMapSize, 1);
+        s.cycle(GraphicsField::FogStepCount, 1);
         assert_eq!(
             (s.preset, s.fidelity),
             (QualityPreset::Custom, FidelityMode::Reference)
@@ -2041,14 +2029,13 @@ mod tests {
         let mut s = reference.clone();
         s.cycle(GraphicsField::DrawDistanceScale, -1);
         assert_eq!(s.fidelity, FidelityMode::Reference);
-        let mut s = reference.clone();
-        s.cycle(GraphicsField::CharacterShadowReceive, 1);
-        assert_eq!(s.fidelity, FidelityMode::Reference);
 
         // Enhancements and reductions leave it.
         for (field, delta) in [
             (GraphicsField::DynamicLights, 1),
             (GraphicsField::DynamicLights, -1),
+            (GraphicsField::LightFlicker, 1),
+            (GraphicsField::LampGlow, 1),
             (GraphicsField::DrawDistanceScale, 1),
             (GraphicsField::AntiAliasing, 1),
             (GraphicsField::TextureFiltering, 1),
@@ -2068,7 +2055,7 @@ mod tests {
 
         // A direct write is reconciled the same way.
         let mut s = reference.clone();
-        s.dynamic_lights = DynamicLights::Off;
+        s.dynamic_lights = DynamicLights::Enhanced;
         s.reconcile_fidelity();
         assert_eq!(s.fidelity, FidelityMode::Enhanced);
 

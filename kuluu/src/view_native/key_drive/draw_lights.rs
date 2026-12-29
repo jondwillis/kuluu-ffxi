@@ -126,7 +126,7 @@ pub(super) fn reading(controls: &super::HostControlRequests, filter: Filter) -> 
         return unavailable();
     };
     let caps = Caps {
-        model_light_count: graphics.model_light_count,
+        model_light_count: ffxi_dat::mzb::LIGHT_REFERENCE_COUNT as u32,
         point_shadows: EnhancedGraphicsOwners::of(scene.owners.as_deref()).point_shadows(graphics),
     };
     let drawn: HashSet<u32> = scene
@@ -566,7 +566,7 @@ mod tests {
     }
 
     #[test]
-    fn point_shadows_raise_the_actor_cap_to_the_configured_count() {
+    fn point_shadows_raise_the_actor_cap_to_the_light_count() {
         let caps = Caps {
             model_light_count: 64,
             point_shadows: true,

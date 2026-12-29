@@ -183,7 +183,7 @@ pub(crate) const DIAGNOSTICS_COMMANDS: &[Command] = &[
                 names: &["lights", "lanterns"],
                 set: CommandSet::Dev,
                 usage: "[on|off | shadowed N | flicker on|off]",
-                summary: "Enhanced dynamic lights: shadow maps from the N nearest DAT lamps; bare `\u{002F}\u{002F}lights` lists state",
+                summary: "Lamp Shadows: shadow maps from the N nearest DAT lamps; bare `\u{002F}\u{002F}lights` lists state",
                 handler: |c| parse_lights(c.rest),
             },
 ];

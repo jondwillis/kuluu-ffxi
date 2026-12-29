@@ -690,11 +690,11 @@ fn update_lamp_glow_blending(
 ) {
     let owners =
         kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners::of(owners.as_deref());
-    let enhanced = settings.is_some_and(|s| owners.point_shadows(&s));
+    let soft = settings.is_some_and(|s| owners.soft_lamp_glow(&s));
     let changes: Vec<_> = materials
         .iter()
         .filter_map(|(id, material)| {
-            let soft_glow = enhanced && material.lamp_glow;
+            let soft_glow = soft && material.lamp_glow;
             (material.soft_glow != soft_glow).then_some((id, soft_glow))
         })
         .collect();
@@ -1105,8 +1105,8 @@ mod tests {
     }
 
     #[test]
-    fn enhanced_glow_tracks_settings_and_new_materials() {
-        use kuluu_render_core::graphics_settings::{DynamicLights, GraphicsSettings};
+    fn soft_glow_tracks_its_own_setting_and_new_materials() {
+        use kuluu_render_core::graphics_settings::{DynamicLights, GraphicsSettings, LampGlow};
 
         let mut app = App::new();
         app.init_resource::<Assets<FfxiParticleMaterial>>()
@@ -1135,27 +1135,31 @@ mod tests {
                 materials.add(make_material(false)),
             )
         };
-        for mode in [
-            DynamicLights::Enhanced,
-            DynamicLights::Vanilla,
-            DynamicLights::Off,
+        for (lamps, glow) in [
+            (DynamicLights::Vanilla, LampGlow::Soft),
+            (DynamicLights::Enhanced, LampGlow::Authored),
+            (DynamicLights::Enhanced, LampGlow::Soft),
+            (DynamicLights::Vanilla, LampGlow::Authored),
         ] {
-            app.world_mut()
-                .resource_mut::<GraphicsSettings>()
-                .dynamic_lights = mode;
+            let mut settings = app.world_mut().resource_mut::<GraphicsSettings>();
+            settings.dynamic_lights = lamps;
+            settings.lamp_glow = glow;
             let new_lamp = app
                 .world_mut()
                 .resource_mut::<Assets<FfxiParticleMaterial>>()
                 .add(make_material(true));
+            let count = app.world().resource::<Assets<FfxiParticleMaterial>>().len();
             app.update();
             let materials = app.world().resource::<Assets<FfxiParticleMaterial>>();
             for handle in [&lamp, &new_lamp] {
                 assert_eq!(
                     materials.get(handle).unwrap().soft_glow,
-                    mode.point_shadows_enabled()
+                    glow == LampGlow::Soft,
+                    "{lamps:?} {glow:?}"
                 );
             }
             assert!(!materials.get(&effect).unwrap().soft_glow);
+            assert_eq!(materials.len(), count, "no second sprite");
         }
     }
 

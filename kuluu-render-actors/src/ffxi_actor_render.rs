@@ -2700,6 +2700,7 @@ pub struct FfxiRenderActor {
 
     /// Toward the point light that beats the area's directional light, for the ground shadow.
     shadow_point_light: Option<Vec3>,
+    shadow_lamp: Option<usize>,
 
     /// The model's fixed-ambient rule ([`LoadedActor::fixed_light`]), applied by
     /// [`update_ffxi_render_actor_lighting`] and [`update_ffxi_actor_point_lights`].
@@ -2753,6 +2754,11 @@ impl FfxiRenderActor {
     /// Toward the point light that lights this actor more than the area's directional light does.
     pub fn shadow_point_light(&self) -> Option<Vec3> {
         self.shadow_point_light
+    }
+
+    /// The index in `ActiveSceneLights` of the lamp behind [`Self::shadow_point_light`].
+    pub fn shadow_lamp(&self) -> Option<usize> {
+        self.shadow_lamp
     }
 
     /// The main-hand weapon's Info byte 0x03 this model loaded with, None with no main-hand weapon.
@@ -5058,7 +5064,7 @@ pub fn apply_character_shadow_cast(
     >,
 ) {
     let cam_pos = q_cam.iter().next().map(|t| t.translation());
-    let cast_enabled = levers.character_shadow_cast();
+    let cast_enabled = levers.actors_cast_shadows();
     for (e, tf, blocked) in &q_all {
         let want_cast = cam_pos.is_some_and(|cam| {
             shadow_cast_wanted(cast_enabled, blocked, tf.translation().distance(cam))
@@ -5226,6 +5232,7 @@ pub fn make_render_actor(
         area_light: Default::default(),
         last_ground: Default::default(),
         shadow_point_light: None,
+        shadow_lamp: None,
         fixed_light: loaded.fixed_light,
         outline: loaded.outline.clone(),
     }
@@ -7324,6 +7331,40 @@ mod shadow_cast_scope_tests {
         let in_band = MAX;
         assert!(shadow_cast_wanted(true, false, in_band));
         assert!(!shadow_cast_wanted(true, true, in_band));
+    }
+
+    #[test]
+    fn lamp_shadows_make_actors_casters_and_the_reference_does_not() {
+        use kuluu_render_core::graphics_settings::{
+            DynamicLights, EnhancedGraphicsOwners, GraphicsSettings,
+        };
+        let mut app = App::new();
+        app.insert_resource(EnhancedGraphicsOwners::all())
+            .init_resource::<GraphicsSettings>()
+            .add_systems(Update, apply_character_shadow_cast);
+        app.world_mut().spawn((
+            kuluu_render_core::view_camera::OperatorCamera,
+            GlobalTransform::default(),
+        ));
+        let mesh = app
+            .world_mut()
+            .spawn((FfxiActorMeshChild, GlobalTransform::default()))
+            .id();
+        let blocked = |app: &mut App| {
+            app.update();
+            app.world()
+                .get::<bevy::light::NotShadowCaster>(mesh)
+                .is_some()
+        };
+        assert!(blocked(&mut app), "Reference");
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .dynamic_lights = DynamicLights::Enhanced;
+        assert!(!blocked(&mut app), "lamp shadows, both casting rows off");
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .dynamic_lights = DynamicLights::Vanilla;
+        assert!(blocked(&mut app));
     }
 }
 
@@ -11262,7 +11303,7 @@ pub fn update_ffxi_render_actor_lighting(
         0.0
     };
 
-    let receive = if settings.faithful_shadow_receive {
+    let receive = if settings.actors_receive_shadows() {
         1.0
     } else {
         0.0
@@ -11410,6 +11451,7 @@ pub fn update_ffxi_actor_point_lights(
         for (mut actor, _) in &mut q_actors {
             if actor.shadow_point_light.is_some() {
                 actor.shadow_point_light = None;
+                actor.shadow_lamp = None;
             }
         }
         return;
@@ -11417,13 +11459,14 @@ pub fn update_ffxi_actor_point_lights(
     // The baseline takes an actor's lamps from the floor only
     // (docs/charts/world-render-actor-light-and-shadow.md, "Rule: actor draw").
     let count = if settings.point_shadows() {
-        settings.model_light_count as usize
+        ffxi_dat::mzb::LIGHT_REFERENCE_COUNT
     } else {
         0
     };
     let fixed_light_on = blur_effect_on(config.as_deref());
     for (mut actor, gt) in &mut q_actors {
         actor.shadow_point_light = None;
+        actor.shadow_lamp = None;
         if fixed_light_on && actor.fixed_light.is_some_and(|fixed| !fixed.keeps_lights) {
             continue;
         }
@@ -11476,8 +11519,14 @@ pub fn update_ffxi_actor_point_lights(
                     best.light.light_id,
                 )
             })
-        })
-        .map(|best| best.direction);
+        });
+        let shadow_lamp = shadow_point_light.and_then(|best| {
+            active
+                .lights
+                .iter()
+                .position(|light| std::ptr::eq(light, best.light))
+        });
+        let shadow_point_light = shadow_point_light.map(|best| best.direction);
         let (point_pos, point_color, point_atten) = if settings.point_shadows() {
             kuluu_render_gfx::zone_point_lights::point_light_arrays_for(
                 &active.lights,
@@ -11493,6 +11542,7 @@ pub fn update_ffxi_actor_point_lights(
 
         registry.set_skin_point_lights(actor.skin_slot, point_pos, point_color, point_atten);
         actor.shadow_point_light = shadow_point_light;
+        actor.shadow_lamp = shadow_lamp;
     }
 }
 

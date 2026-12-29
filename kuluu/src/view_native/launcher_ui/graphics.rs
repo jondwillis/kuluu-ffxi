@@ -19,7 +19,7 @@ use super::common::{
 use super::{GraphicsReturn, LauncherState, ServerInfo};
 
 /// Compact metrics for the graphics list. [`LABEL_WIDTH`]/[`ROW_FONT_SIZE`] are
-/// sized so the longest label ("Model Shadow Receiving") stays on one line -
+/// sized so the longest label ("Character Sun Shadows") stays on one line -
 /// wrapped labels were what made the list overflow the window.
 const ROW_FONT_SIZE: f32 = 13.0;
 const LABEL_WIDTH: f32 = 172.0;

@@ -314,8 +314,8 @@ pub use graphics::enhanced::{
 };
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
-    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, ParityValue, QualityPreset,
-    TextureFiltering, ZoneLineDisplay,
+    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, LampGlow, ParityValue,
+    QualityPreset, TextureFiltering, ZoneLineDisplay,
 };
 pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
 pub use hud_settings::{ChatLayout, HudField, HudSettings, MinimapRadar};
@@ -392,7 +392,7 @@ impl<S> ViewerPlugins<S> {
     /// [`graphics::enhanced::EnhancedGraphicsPlugins`], no lamp flicker, no point
     /// shadows and no arrival dissolve. Every enhancement lever then acts at its
     /// reference value. Its menu row reads N/A, or skips the enhanced value on the
-    /// shared Dynamic Lights row. The baseline arrival fade stays.
+    /// shared Lamp Shadows row. The baseline arrival fade stays.
     pub fn reference() -> Self {
         Self {
             enhanced_graphics: false,
@@ -581,6 +581,7 @@ fn omit_graphics_enhancements(
     let group = group
         .disable::<zone_point_lights::EnhancedLampFlickerPlugin>()
         .disable::<zone_point_lights::EnhancedPointShadowsPlugin>()
+        .disable::<zone_point_lights::EnhancedSoftGlowPlugin>()
         .disable::<actor_arrival::EnhancedActorArrivalPlugin>();
     group
 }
@@ -904,7 +905,8 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             Update,
             ffxi_actor_render::update_ffxi_actor_point_lights
                 .after(ffxi_actor_render::update_ffxi_render_actor_lighting)
-                .after(zone_point_lights::build_active_scene_lights),
+                .after(zone_point_lights::build_active_scene_lights)
+                .after(zone_point_lights::LampModulation),
         );
 
         app.configure_sets(
