@@ -12898,9 +12898,8 @@ mod tests {
         );
     }
 
-    /// 0x7E's mount cases, and the one that must not stage anything: case 2
-    /// re-runs in retail until a mount attachment reports ready, a signal this
-    /// VM has no source for, so it advances silently instead of spinning.
+    /// 0x7E's mount cases, and case 2, which stages nothing: with no mount
+    /// model loading it advances and ends its update.
     #[test]
     fn mount_opcode_emits_per_case_status_events() {
         let player = ActorLookup::LOCAL_PLAYER.0.to_le_bytes();
@@ -12927,7 +12926,15 @@ mod tests {
                 "0x7E case {sub}"
             );
         }
-        assert!(cues_of(OP_CHOCOBO, &case(2), vec![]).is_empty());
+        let mut wait = vec![OP_CHOCOBO];
+        wait.extend(case(CHOCOBO_CASE_MOUNT_WAIT));
+        let width = wait.len();
+        wait.push(OP_END);
+        let mut e = vm(wait, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), width);
+        assert!(e.take_cues().is_empty());
+        assert_eq!(e.step(), StepResult::Done);
 
         // Case 7's mount id is its work operand biased by one.
         const MOUNT_WORK: u32 = 3;
