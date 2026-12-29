@@ -2997,12 +2997,11 @@
   {
    "family": "combat",
    "scenario": "Area weapon skill: damage numbers release one per target in turn, the skillchain number after its effect",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Three runs with both clients filmed: the first damage number and the chain flash agree within 0.1 s. The skillchain number shows 0.36 to 0.41 s after the flash in the reference and in the flash's own frame in Kuluu.",
+   "status": "matched",
+   "reason": "Three runs with both clients filmed on stage 69: the skillchain number follows the chain flash by 0.36, 0.39 and 0.39 s in the reference and by 0.45, 0.38 and 0.39 s in Kuluu. The first damage number agreed within 0.1 s on stage 68. The one-frame turn between the two targets is not visible in Kuluu's films, because a pillar covers them; it is under one film frame.",
    "bead": "kuluu-next-u1a63",
-   "evidence": "artifacts/implement-2d89/s68/skillchain-number/result.txt; artifacts/implement-2d89/s68/skillchain-number/chain0.png; artifacts/implement-2d89/s68/skillchain-number/ref-run1.png; artifacts/implement-2d89/s68/skillchain-number/runs1-2.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/skillchain-number/run1-flash-and-number.png; artifacts/implement-2d89/s69/skillchain-number/run2-flash-and-number.png; artifacts/implement-2d89/s69/skillchain-number/chain0.png; artifacts/implement-2d89/s69/skillchain-number/result.txt; artifacts/implement-2d89/s68/skillchain-number/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
