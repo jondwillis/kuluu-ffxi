@@ -1363,3 +1363,64 @@ fn the_shadow_quality_initial_value_is_the_misc_page_value() {
     use crate::hud::config_page::ConfigKeyExt;
     assert_eq!(SHADOW_QUALITY_KEY.initial(), SHADOW_QUALITY_INITIAL);
 }
+
+/// The party list sits in the HUD and the target apply step in the world.
+#[test]
+fn a_party_row_press_targets_its_member_in_the_same_update() {
+    use bevy::camera::NormalizedRenderTarget;
+    use bevy::picking::{
+        backend::HitData,
+        events::{Pointer, PointerPress},
+        pointer::{Location, PointerButton, PointerId},
+    };
+
+    use crate::audio::SfxEvent;
+    use crate::hud::party_frame::{PartyFramePlugin, PartyRowTarget};
+    use crate::target_state::Target;
+
+    const ENEMY: u32 = 0x0100_1001;
+    const MEMBER: u32 = 0x0100_0002;
+    for owned in [true, false] {
+        let mut app = App::new();
+        app.add_plugins(PartyFramePlugin::new(Startup))
+            .add_message::<PointerPress>()
+            .add_message::<SfxEvent>()
+            .insert_resource(crate::audio::SystemSfxTable::reference_baseline())
+            .init_resource::<crate::nameplate_color::NameColorTable>()
+            .init_resource::<Time>()
+            .init_resource::<crate::SceneState>()
+            // A row press moves a locked target too.
+            .insert_resource(crate::LockOn {
+                target_id: Some(ENEMY),
+                ..default()
+            });
+        if owned {
+            app.add_plugins(crate::target_apply::TargetAssignPlugin);
+        }
+        app.update();
+        app.world_mut().resource_mut::<Target>().id = Some(ENEMY);
+        let row = app.world_mut().spawn(PartyRowTarget(MEMBER)).id();
+        app.world_mut().write_message(PointerPress {
+            entity: row,
+            pointer: Pointer::new(
+                PointerId::Mouse,
+                Location {
+                    target: NormalizedRenderTarget::None {
+                        width: 1,
+                        height: 1,
+                    },
+                    position: Vec2::ZERO,
+                },
+            ),
+            button: PointerButton::Primary,
+            hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+            count: 1,
+        });
+        app.update();
+        assert_eq!(
+            app.world().resource::<Target>().id,
+            Some(if owned { MEMBER } else { ENEMY })
+        );
+        assert!(app.world().resource::<Messages<SfxEvent>>().is_empty());
+    }
+}

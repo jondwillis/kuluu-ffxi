@@ -21,6 +21,7 @@ use crate::hud::party_menu::PartyRowOrder;
 use crate::hud::style::{self, theme, Length};
 use crate::hud::HudCursorArt;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_core::target_request::{TargetAssign, TargetAssignSet, TargetAssigner};
 use kuluu_render_core::target_state::Target;
 use kuluu_render_ui::input_mode::{
     CommandRange, CommandReach, CommandSpan, ALLIANCE_ROWS, PARTY_ROWS,
@@ -123,8 +124,7 @@ pub struct PartyFrameSet;
 ///
 /// [`PartyFrameSettings`] and [`ZoneShortNames`] stay with the HUD's shared
 /// state, because the option commands and the linkshell window read them
-/// too. A row click still selects its member as the target here; moving that
-/// to the targeting owner is separate work.
+/// too. A row click asks the target selection owner for its member.
 pub struct PartyFramePlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
 }
@@ -151,7 +151,7 @@ impl Plugin for PartyFramePlugin {
                     update_party_invite_icon_system,
                     update_party_row_pointer_system.after(update_party_frame_system),
                     pick_columns::update_party_pick_columns_system.after(update_party_frame_system),
-                    party_row_click_system,
+                    party_row_click_system.before(TargetAssignSet),
                 )
                     .in_set(PartyFrameSet),
             );
@@ -180,8 +180,7 @@ pub struct PartyRowsHost {
     pub party_no: u8,
 }
 
-/// Clickable member row: click sets Res<Target> to this entity
-///.
+/// Clickable member row: a click targets this entity.
 #[derive(Component)]
 pub struct PartyRowTarget(pub u32);
 
@@ -1326,18 +1325,17 @@ fn short_zone(zone_no: u16, resolver: Option<&crate::hud::zone_flash::ZoneNameRe
     }
 }
 
-/// Clicking a member row targets that entity — same path as world picking.
+/// Clicking a member row targets that entity. Unlike a world click, it also moves a target that an
+/// engage or a lock-on pins; what the reference does there is not observed.
 pub fn party_row_click_system(
     q: Query<&PartyRowTarget>,
-    mut target: ResMut<Target>,
+    mut assigner: TargetAssigner,
     mut presses: MessageReader<PointerPress>,
     parents: Query<&ChildOf>,
 ) {
     let pressed_rows = super::primary_pressed_rows(&mut presses, &q, &parents);
     for row_target in pressed_rows {
-        {
-            target.id = Some(row_target.0);
-        }
+        assigner.assign(TargetAssign::silent(Some(row_target.0)));
     }
 }
 
