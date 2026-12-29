@@ -8854,12 +8854,13 @@ mod tests {
         assert!(running.contains(b"lop0"), "{running:?}");
     }
 
-    // Stage 0x73 starts the routine it names as a looping entry that restarts at its end
-    // frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
+    // Stage 0x73 starts the routine it names as a looping entry that restarts two reference
+    // updates after its end frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
     // rules 4 and 6). The name resolves through the entity's routine tree here.
     #[test]
     fn looping_start_stage_repeats_its_routine_until_stopped() {
-        const PERIOD: u32 = 10;
+        const END_FRAME: u32 = 10;
+        const PERIOD: u32 = END_FRAME + 4;
         const PASSES: u32 = 4;
         let mut app = App::new();
         app.add_message::<SchedulerStageEvent>()
@@ -8888,7 +8889,7 @@ mod tests {
                 *b"lton",
                 vec![
                     stage(0, StageKind::Particle, 0x02, *b"RR09"),
-                    stage(PERIOD, StageKind::Unknown, 0x00, [0; 4]),
+                    stage(END_FRAME, StageKind::Unknown, 0x00, [0; 4]),
                 ],
             ),
         );
