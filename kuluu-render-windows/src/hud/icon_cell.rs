@@ -356,6 +356,11 @@ pub(crate) mod tests {
 
     /// A UI app that lays text out with the bundled font, at scale 1.
     pub(crate) fn layout_app() -> App {
+        layout_app_sized(UVec2::new(1280, 720))
+    }
+
+    /// [`layout_app`] in a window of `physical` pixels.
+    pub(crate) fn layout_app_sized(physical: UVec2) -> App {
         use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
         let mut app = App::new();
         app.add_plugins((
@@ -376,7 +381,6 @@ pub(crate) mod tests {
                 PostUpdate,
                 kuluu_render_ui::ui_font::apply_ui_font.before(bevy::ui::UiSystems::Prepare),
             );
-        let physical = UVec2::new(1280, 720);
         app.world_mut().spawn((
             Camera2d,
             Camera {
