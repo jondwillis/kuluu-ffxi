@@ -5287,6 +5287,35 @@ fn resolved_offhand_context(
 #[cfg(not(target_arch = "wasm32"))]
 const MELEE_VOICE_ROUTINE: [u8; 4] = *b"atk0";
 
+// The global routine that shows the main and sub weapons and hides the ranged one with 0x75 stages.
+#[cfg(not(target_arch = "wasm32"))]
+const HAND_WEAPON_ROUTINE: [u8; 4] = *b"hwat";
+
+/// The routines one swing of a round starts. The reference's `atk0` loops over the round's results
+/// (0x32), and each pass calls `hwat` before it starts that result's swing
+/// (docs/charts/combat-light-shot-weapon-swap.md). Kuluu starts `atk0` once per round, so a
+/// follow-up swing takes the `hwat` link alone.
+#[cfg(not(target_arch = "wasm32"))]
+fn swing_start_routines(lookup: &RoutineLookup, swing: [u8; 4], follow_up: bool) -> Vec<[u8; 4]> {
+    if !follow_up {
+        return vec![MELEE_VOICE_ROUTINE, swing];
+    }
+    let shows_hands = lookup.get(&MELEE_VOICE_ROUTINE).is_some_and(|voice| {
+        voice.stages.iter().any(|t| {
+            matches!(
+                t.stage.kind,
+                StageKind::SubRoutine | StageKind::BlockingSubRoutine
+            ) && t.stage.id == HAND_WEAPON_ROUTINE
+        })
+    });
+    if shows_hands {
+        // The swing first: the merged timeline takes its name from the first routine.
+        vec![swing, HAND_WEAPON_ROUTINE]
+    } else {
+        vec![swing]
+    }
+}
+
 /// KULUU_COMBAT_LOG=1 - live trace of which BATTLE2 results reach the
 /// render, what gets armed on the attacker, whether the DamageCallback fires and where the
 /// victim's reaction routine resolves. Read-only; no state, no behaviour change (same pattern
@@ -5492,11 +5521,7 @@ pub fn dispatch_melee_action_started(
             })
             .unwrap_or(*b"ati0");
         // The voice routine starts once per round, with its first swing.
-        let merged: &[[u8; 4]] = if follow_ups.is_follow_up(event_index) {
-            &[swing]
-        } else {
-            &[MELEE_VOICE_ROUTINE, swing]
-        };
+        let merged = swing_start_routines(&lookup, swing, follow_ups.is_follow_up(event_index));
         let offhand_context = resolved_offhand_context(
             lookup.get(&swing).map(|routine| routine.name),
             q_look.get(actor_entity).ok().map(|look| &look.0),
@@ -5510,7 +5535,7 @@ pub fn dispatch_melee_action_started(
             let swing_secs = follow_up_swing::swing_duration_secs(swing_only.end_frame(), speed);
             follow_ups.swing_armed(actor_id, time.elapsed_secs() + swing_secs);
         }
-        let Some(active) = ActiveScheduler::effects_only_merged(&lookup, merged)
+        let Some(active) = ActiveScheduler::effects_only_merged(&lookup, &merged)
             .map(|active| active.at_speed(speed))
         else {
             tracing::debug!(target: "combat", "COMBAT_DROP actor={} merged-none swing={}",
@@ -10535,6 +10560,25 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_follow_up_swing_takes_the_voice_routines_hand_weapon_show() {
+        let call = |id| stage(0, StageKind::SubRoutine, 0x03, id);
+        let swing = *b"bti0";
+        let dat = [make_scheduler(*b"atk0", vec![call(*b"hwat")])];
+        let lookup = RoutineLookup::new().with_dat(&dat);
+        assert_eq!(
+            swing_start_routines(&lookup, swing, false),
+            [*b"atk0", swing]
+        );
+        assert_eq!(
+            swing_start_routines(&lookup, swing, true),
+            [swing, *b"hwat"]
+        );
+        let silent = [make_scheduler(*b"atk0", vec![call(*b"vatk")])];
+        let lookup = RoutineLookup::new().with_dat(&silent);
+        assert_eq!(swing_start_routines(&lookup, swing, true), [swing]);
     }
 
     // effects_only_merged names the merged timeline after the first routine that resolved, which

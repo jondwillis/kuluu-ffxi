@@ -63,3 +63,28 @@ Unknowns:
 Later static read (implement-2d89-w184, 2026-12-29): the `gu21` scale keys do differ by race.
 Hume male joint 89 reaches zero at key 33 and Mithra joint 89 at key 22.
 See `docs/light-shot-gu21-scale-keys-static-implement-2d89-w184-20261229.json`.
+
+## A melee swing during Light Shot
+
+Question: a swing starts while the routine hides main and sub. What shows them again?
+
+Static read, same game. Observed once: Bead `kuluu-next-dwfc.4.50`, another player's character in the reference.
+
+- No swing routine (`ati?`, `bti?`) holds a 0x75 or 0xA3 command. The actor update is held off by the 0x59 lock.
+- 1752 of 1878 `atk0` voice routines call `hwat`. A sample holds `hwat`, voice `vatk`, command 0x24, command 0x32.
+- `hwat` (`ROM/0/0.DAT`) holds three 0x75 commands: show slot 0, show slot 1, hide slot 2.
+- 0x24 selects the swing routine of the current result and starts it with an end lead of 10 frames.
+- 0x32 with no 0x31 before it advances to the next result and restarts `atk0` at its first command.
+
+Rules:
+
+- Each swing of a round starts with `hwat`, so main and sub show from the first frame of every swing.
+- The rule reads the attacking actor only. It does not test for the client's own player.
+- A later command wins. The end of the tick 0 to 15 ranged hide still shows the gun after `hwat` hid it.
+- A swing that starts after tick 15 hides the gun. No trial has filmed this case.
+- A command writes its slot once. A routine that ends does not restore an earlier command of another routine.
+
+Read: 0x24 at 0x1005a95e (swing choice 0x100d6850, lead 0x1005e540), 0x32 at 0x1005d8dd (next result 0x1018e3e0, 0x1018dff0).
+
+Unknown: the command that holds `atk0` until the next swing is due is taken to be 0x24. Its wait path was not read.
+
