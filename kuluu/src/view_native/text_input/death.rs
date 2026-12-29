@@ -97,21 +97,14 @@ fn death_input_system(
         let key = &ev.logical_key;
         let offer = scene_state.snapshot.death_menu_offer;
         selection.sync(offer);
-        let toggles = [
-            Action::NavUp,
-            Action::NavDown,
-            Action::NavLeft,
-            Action::NavRight,
-        ]
-        .into_iter()
-        .any(|a| bindings.matches_logical(a, key));
+        let toggles = confirm_box::arrow(&bindings, key).is_some();
         let Some(offer) = offer else {
             if scene_state.snapshot.is_monipulator() {
-                if bindings.matches_logical(Action::NavUp, key) {
-                    selection.choose_retry(true);
-                    claims.claim(key);
-                } else if bindings.matches_logical(Action::NavDown, key) {
-                    selection.choose_retry(false);
+                // Retry stands over Cancel (`mp_dead`).
+                let retry = selection.retries();
+                let to = ConfirmShape::Stacked.yes_after_key(retry, &bindings, key);
+                if to != retry {
+                    selection.choose_retry(to);
                     claims.claim(key);
                 } else if bindings.matches_logical(Action::NavConfirm, key) {
                     let command = monster_ko_command(&scene_state.snapshot, selection.retries());
@@ -140,11 +133,11 @@ fn death_input_system(
                 }
                 continue;
             }
-            // The side-by-side Yes/No moves on Left and Right only; Up and
-            // Down do nothing (kuluu-next-ewrr.1).
-            let yes = bindings.matches_logical(Action::NavLeft, key);
-            if yes || bindings.matches_logical(Action::NavRight, key) {
-                selection.choose(yes);
+            // "Return to Home Point?" is the side-by-side `comyn` box.
+            let yes = selection.accepts_offer();
+            let to = ConfirmShape::SideBySide.yes_after_key(yes, &bindings, key);
+            if to != yes {
+                selection.choose(to);
                 claims.claim(key);
             } else if toggles {
                 claims.claim(key);
@@ -165,15 +158,16 @@ fn death_input_system(
             }
             continue;
         };
-        // Raise stacks its choices and Tractor lays them side by side, so each
-        // moves on its own axis; the other arrows and Escape do nothing
-        // (kuluu-sem-20261101 r05, r06, r11-r13).
-        let (yes, no) = match offer {
-            DeathMenuOffer::Raise => (Action::NavUp, Action::NavDown),
-            DeathMenuOffer::Tractor => (Action::NavLeft, Action::NavRight),
+        // Raise stacks its choices (`resynus`) and Tractor lays them side by side (`comyn`);
+        // the other arrows and Escape do nothing (kuluu-sem-20261101 r05, r06, r11-r13).
+        let shape = match offer {
+            DeathMenuOffer::Raise => ConfirmShape::Stacked,
+            DeathMenuOffer::Tractor => ConfirmShape::SideBySide,
         };
-        if bindings.matches_logical(yes, key) || bindings.matches_logical(no, key) {
-            selection.choose(bindings.matches_logical(yes, key));
+        let yes = selection.accepts_offer();
+        let to = shape.yes_after_key(yes, &bindings, key);
+        if to != yes {
+            selection.choose(to);
             claims.claim(key);
             continue;
         }
@@ -333,6 +327,19 @@ mod plugin_tests {
         );
     }
 
+    #[test]
+    fn left_and_right_leave_the_raise_cursor_on_its_row() {
+        let (mut app, mut rx) = app(true);
+        offer(&mut app, Some(DeathMenuOffer::Raise));
+        press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::ArrowRight);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            sent(&mut rx),
+            [death_menu_response_command(DeathMenuOffer::Raise, true)]
+        );
+    }
+
     /// A replacement offer starts on its own default: a Raise selection does
     /// not carry over to Tractor.
     #[test]
@@ -364,13 +371,18 @@ mod plugin_tests {
         assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
     }
 
-    /// A held Left repeats, so a second Left must not move back to No.
+    /// Left and Right wrap between Yes and No
+    /// (docs/pad-input-paired-observations-survey-b64a-w101-20261227.json `ko_pad_home_point`).
     #[test]
-    fn a_repeated_left_in_the_homepoint_confirm_stays_on_yes() {
+    fn a_second_left_in_the_homepoint_confirm_returns_to_no() {
         let (mut app, mut rx) = app(true);
         press(&mut app, Key::Enter);
         press(&mut app, Key::ArrowLeft);
         press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::Enter);
+        assert!(sent(&mut rx).is_empty());
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowRight);
         press(&mut app, Key::Enter);
         assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
     }
@@ -397,8 +409,12 @@ mod plugin_tests {
         press(&mut app, Key::Enter);
         assert_eq!(sent(&mut rx), [monster_answer(KO_ANSWER_RETRY)]);
         press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowLeft);
         press(&mut app, Key::Enter);
         assert_eq!(sent(&mut rx), [monster_answer(KO_ANSWER_CANCEL)]);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [monster_answer(KO_ANSWER_RETRY)], "wraps");
         assert!(!app.world().resource::<DeathPromptSelection>().confirming());
     }
 

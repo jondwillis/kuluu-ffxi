@@ -528,11 +528,10 @@ fn handle_confirm_key(
         decline(screen);
         return;
     }
-    for action in [Action::NavUp, Action::NavDown] {
-        if bindings.matches_logical(action, key) {
-            screen.confirm_yes = !screen.confirm_yes;
-            return;
-        }
+    let yes = ConfirmShape::Stacked.yes_after_key(screen.confirm_yes, bindings, key);
+    if yes != screen.confirm_yes {
+        screen.confirm_yes = yes;
+        return;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
         answer_confirm(screen, scene_state, cmd_tx);

@@ -26,6 +26,7 @@ use kuluu_render::{Action, Bindings, InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
+use super::confirm_box::ConfirmShape;
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::gamepad_input::PadKeyEvent;
@@ -343,10 +344,14 @@ fn press_price(entry: &mut Option<PriceEntry>, key: NavKey) -> Option<AgentComma
         // The answers open on Cancel.
         (None, NavKey::Confirm) => open.answer = Some(PriceAnswer::Cancel),
         (None, NavKey::Cancel) => *entry = None,
-        (Some(answer), NavKey::Up | NavKey::Down) => {
-            open.answer = Some(match answer {
-                PriceAnswer::Sell => PriceAnswer::Cancel,
-                PriceAnswer::Cancel => PriceAnswer::Sell,
+        (Some(answer), NavKey::Up | NavKey::Down | NavKey::Left | NavKey::Right) => {
+            // Sell stands over Cancel, the `shopsell` box.
+            let vertical = matches!(key, NavKey::Up | NavKey::Down);
+            let forward = matches!(key, NavKey::Down | NavKey::Right);
+            let row = usize::from(answer == PriceAnswer::Cancel);
+            open.answer = Some(match ConfirmShape::Stacked.step(row, vertical, forward) {
+                0 => PriceAnswer::Sell,
+                _ => PriceAnswer::Cancel,
             });
         }
         (Some(PriceAnswer::Sell), NavKey::Confirm) => {
@@ -359,7 +364,6 @@ fn press_price(entry: &mut Option<PriceEntry>, key: NavKey) -> Option<AgentComma
         }
         (Some(PriceAnswer::Cancel), NavKey::Confirm) => *entry = None,
         (Some(_), NavKey::Cancel) => *entry = None,
-        (Some(_), NavKey::Left | NavKey::Right) => {}
     }
     None
 }
@@ -772,6 +776,9 @@ mod tests {
         let mut back = entry;
         assert!(press_price(&mut back, NavKey::Cancel).is_none());
         assert!(back.is_none());
+        press_price(&mut entry, NavKey::Left);
+        press_price(&mut entry, NavKey::Right);
+        assert_eq!(entry.unwrap().answer, Some(PriceAnswer::Cancel));
         press_price(&mut entry, NavKey::Up);
         assert_eq!(entry.unwrap().answer, Some(PriceAnswer::Sell));
         assert_eq!(

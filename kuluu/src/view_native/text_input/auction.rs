@@ -393,6 +393,9 @@ fn nav_vertical(
     inv: &AuctionSellInventory,
     up: bool,
 ) {
+    if step_confirm(&mut screen.screen, true, !up) {
+        return;
+    }
     let snap = &scene_state.snapshot;
     let catalog_len = auction::catalog_rows(screen, snap).len();
     let sort_len = screen
@@ -430,11 +433,11 @@ fn nav_vertical(
             }
         }
         AhScreen::SellList { cursor } => *cursor = wrap(*cursor, inv.rows.len()),
-        AhScreen::FeeConfirm { cursor, .. }
-        | AhScreen::BidConfirm { cursor, .. }
-        | AhScreen::SellConfirm { cursor, .. }
-        | AhScreen::PlaceConfirm { cursor, .. }
-        | AhScreen::StopSaleConfirm { cursor, .. } => *cursor = cursor.toggled(),
+        AhScreen::FeeConfirm { .. }
+        | AhScreen::BidConfirm { .. }
+        | AhScreen::SellConfirm { .. }
+        | AhScreen::PlaceConfirm { .. }
+        | AhScreen::StopSaleConfirm { .. } => {}
         AhScreen::SalesStatus { cursor } => *cursor = wrap(*cursor, auction::SALES_SLOTS),
         // The cursor rests on a dim row too; Enter on it does nothing.
         AhScreen::SaleMenu { cursor, .. } => *cursor = wrap(*cursor, auction::SALE_MENU_LEN),
@@ -442,7 +445,7 @@ fn nav_vertical(
 }
 
 /// Left/Right: page in item lists (Left = page up, Right = page down, no
-/// wrap), the Bid list keeping the cursor's row on the page; move the digit column in a price spinner; toggle a Yes/No.
+/// wrap), the Bid list keeping the cursor's row on the page; move the digit column in a price spinner; move a side-by-side Yes/No.
 fn nav_horizontal(
     screen: &mut AuctionScreenState,
     scene_state: &SceneState,
@@ -450,6 +453,9 @@ fn nav_horizontal(
     forward: bool,
 ) {
     use kuluu_render::hud::menu::page_cursor;
+    if step_confirm(&mut screen.screen, false, forward) {
+        return;
+    }
     let snap = &scene_state.snapshot;
     let catalog_len = auction::catalog_rows(screen, snap).len();
     let rows = screen.rows();
@@ -465,13 +471,26 @@ fn nav_horizontal(
                 spinner.left();
             }
         }
-        AhScreen::FeeConfirm { cursor, .. }
-        | AhScreen::BidConfirm { cursor, .. }
-        | AhScreen::SellConfirm { cursor, .. }
-        | AhScreen::PlaceConfirm { cursor, .. }
-        | AhScreen::StopSaleConfirm { cursor, .. } => *cursor = cursor.toggled(),
         _ => {}
     }
+}
+
+/// Applies one arrow to the open two-choice box and says whether one is open. The reference asks
+/// Sell or Cancel in its `shopsell` box and every auction question in `comyn`.
+fn step_confirm(screen: &mut AhScreen, vertical: bool, forward: bool) -> bool {
+    let (shape, cursor) = match screen {
+        AhScreen::SellConfirm { cursor, .. } => (ConfirmShape::Stacked, cursor),
+        AhScreen::FeeConfirm { cursor, .. }
+        | AhScreen::BidConfirm { cursor, .. }
+        | AhScreen::PlaceConfirm { cursor, .. }
+        | AhScreen::StopSaleConfirm { cursor, .. } => (ConfirmShape::SideBySide, cursor),
+        _ => return false,
+    };
+    let row = usize::from(*cursor == YesNo::No);
+    if shape.step(row, vertical, forward) != row {
+        *cursor = cursor.toggled();
+    }
+    true
 }
 
 /// Esc: back out one level, retail-style; `Some(World)` only when closing the
@@ -1741,6 +1760,63 @@ mod tests {
         assert!(rx.try_recv().is_err(), "exactly one cancel");
         assert_eq!(screen.screen, AhScreen::SalesStatus { cursor: 2 });
         assert!(scene.local_toasts.is_empty(), "no log line");
+    }
+
+    #[test]
+    fn each_auction_question_moves_along_its_box_only() {
+        let (mut screen, scene, inv, _tx, _rx) = sales_fixture(SOUTHERN_SANDORIA);
+        let sell = SellPick {
+            inv_slot: 1,
+            item_no: 4570,
+            quantity: 1,
+        };
+        let spinner = DigitSpinner::new(100);
+        let cursor = YesNo::No;
+        let side_by_side = [
+            AhScreen::BidConfirm {
+                item_no: 4570,
+                stack: false,
+                spinner,
+                cursor,
+            },
+            AhScreen::FeeConfirm {
+                sell,
+                stack: false,
+                price: 5,
+                cursor,
+            },
+            AhScreen::PlaceConfirm {
+                sell,
+                stack: false,
+                price: 5,
+                cursor,
+            },
+            AhScreen::StopSaleConfirm { slot: 2, cursor },
+        ];
+        for question in side_by_side {
+            screen.screen = question.clone();
+            nav_vertical(&mut screen, &scene, &inv, true);
+            nav_vertical(&mut screen, &scene, &inv, false);
+            assert_eq!(screen.screen, question, "Up and Down do nothing");
+            nav_horizontal(&mut screen, &scene, &inv, false);
+            assert_ne!(screen.screen, question);
+            nav_horizontal(&mut screen, &scene, &inv, false);
+            assert_eq!(screen.screen, question, "wraps");
+        }
+        let question = AhScreen::SellConfirm {
+            sell,
+            stack: false,
+            price: 5,
+            cursor,
+        };
+        screen.screen = question.clone();
+        nav_horizontal(&mut screen, &scene, &inv, false);
+        nav_horizontal(&mut screen, &scene, &inv, true);
+        assert_eq!(screen.screen, question, "Left and Right do nothing");
+        nav_vertical(&mut screen, &scene, &inv, true);
+        assert_ne!(screen.screen, question);
+        nav_vertical(&mut screen, &scene, &inv, true);
+        assert_eq!(screen.screen, question, "wraps");
     }
 
     #[test]

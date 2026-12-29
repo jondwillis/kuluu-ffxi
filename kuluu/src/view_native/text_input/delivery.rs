@@ -346,7 +346,7 @@ fn handle_spinner_key(
     }
 }
 
-/// Keys for the Return question: Left and Right move between Yes and No.
+/// Keys for the Return question, the side-by-side `comyn` box.
 /// Yes returns the parcel; No and Escape close the question on Return.
 fn handle_return_question_key(
     key: &Key,
@@ -358,14 +358,10 @@ fn handle_return_question_key(
     let Some(choice) = screen.return_question else {
         return;
     };
-    if bindings.matches_logical(Action::NavLeft, key)
-        || bindings.matches_logical(Action::NavRight, key)
-    {
-        screen.return_question = Some(if choice == RETURN_YES {
-            RETURN_NO
-        } else {
-            RETURN_YES
-        });
+    let yes = choice == RETURN_YES;
+    let to = ConfirmShape::SideBySide.yes_after_key(yes, bindings, key);
+    if to != yes {
+        screen.return_question = Some(if to { RETURN_YES } else { RETURN_NO });
     } else if bindings.matches_logical(Action::NavConfirm, key) {
         if choice == RETURN_YES {
             send(kuluu_session::state::DeliveryBoxOp::Reject {
@@ -1403,6 +1399,31 @@ mod plugin_tests {
             *app.world().resource::<InputMode>(),
             InputMode::DeliveryBox
         ));
+    }
+}
+
+#[cfg(test)]
+mod return_question_tests {
+    use super::*;
+    use kuluu_render::hud::delivery::{DeliveryScreenState, RETURN_NO, RETURN_YES};
+
+    #[test]
+    fn left_and_right_move_the_return_question_and_up_and_down_do_not() {
+        let bindings = Bindings::default();
+        let mut screen = DeliveryScreenState {
+            return_question: Some(RETURN_NO),
+            ..Default::default()
+        };
+        for (key, want) in [
+            (Key::ArrowUp, RETURN_NO),
+            (Key::ArrowDown, RETURN_NO),
+            (Key::ArrowLeft, RETURN_YES),
+            (Key::ArrowLeft, RETURN_NO),
+            (Key::ArrowRight, RETURN_YES),
+        ] {
+            handle_return_question_key(&key, &bindings, &mut screen, &|_| panic!("no request"));
+            assert_eq!(screen.return_question, Some(want), "{key:?}");
+        }
     }
 }
 

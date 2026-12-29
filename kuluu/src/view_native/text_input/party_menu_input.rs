@@ -198,16 +198,8 @@ fn autogroup_question_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack)
         stack.autogroup_question = None;
     } else if bindings.matches_logical(Action::NavConfirm, key) {
         question.answered = true;
-    } else if [
-        Action::NavUp,
-        Action::NavDown,
-        Action::NavLeft,
-        Action::NavRight,
-    ]
-    .into_iter()
-    .any(|action| bindings.matches_logical(action, key))
-    {
-        question.choice = 1 - question.choice.min(1);
+    } else {
+        question.choice = ConfirmShape::SideBySide.after_key(question.choice, bindings, key);
     }
 }
 
@@ -303,6 +295,24 @@ mod tests {
     use kuluu_render::hud::party_menu::{
         PartyMemberPick, PartyMemberPickRows, PartyPickAction, PartyRole, PartyRowOrder,
     };
+
+    #[test]
+    fn the_request_history_question_moves_with_left_and_right_only() {
+        let bindings = Bindings::default();
+        let mut stack = MenuStack::root();
+        stack.autogroup_question = Some(kuluu_render::hud::party_menu::AutoGroupQuestion::new(0));
+        for (key, want) in [
+            (Key::ArrowUp, 1),
+            (Key::ArrowDown, 1),
+            (Key::ArrowLeft, 0),
+            (Key::ArrowLeft, 1),
+            (Key::ArrowRight, 0),
+        ] {
+            autogroup_question_key(&key, &bindings, &mut stack);
+            let question = stack.autogroup_question.expect("question up");
+            assert_eq!(question.choice, want, "{key:?}");
+        }
+    }
 
     fn member(id: u32, leader: bool) -> kuluu_snapshot::PartyMember {
         kuluu_snapshot::PartyMember {

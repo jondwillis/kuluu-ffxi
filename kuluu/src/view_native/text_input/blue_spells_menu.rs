@@ -232,8 +232,10 @@ fn editor_key(key: &Key, bindings: &Bindings, cursor: &mut Cursor, data: &Data) 
         match (cursor.focus, cursor.prompt) {
             (Focus::Slots, _) if dy != 0 => cursor.move_slot(dy, data.slots),
             (Focus::Slots, _) => cursor.page_slot(dx > 0, data.slots),
-            (Focus::Choices, Some(_)) if dx != 0 => cursor.prompt = Some(dx < 0),
-            (Focus::Choices, Some(_)) => {}
+            // The side-by-side `comyn` box.
+            (Focus::Choices, Some(yes)) => {
+                cursor.prompt = Some(ConfirmShape::SideBySide.yes_after_key(yes, bindings, key));
+            }
             (Focus::Choices, None) if dy != 0 => cursor.move_row(dy, rows.len()),
             (Focus::Choices, None) => cursor.page_rows(dx > 0, rows.len()),
         }
@@ -648,6 +650,26 @@ mod tests {
 
     fn press(cursor: &mut Cursor, data: &Data, key: Key) -> KeyResult {
         editor_key(&key, &Bindings::default(), cursor, data)
+    }
+
+    #[test]
+    fn the_remove_all_question_moves_with_left_and_right_only() {
+        let data = data(&[(0, 1)]);
+        let mut cursor = Cursor {
+            focus: Focus::Choices,
+            prompt: Some(false),
+            ..Default::default()
+        };
+        for (key, want) in [
+            (Key::ArrowUp, false),
+            (Key::ArrowDown, false),
+            (Key::ArrowLeft, true),
+            (Key::ArrowLeft, false),
+            (Key::ArrowRight, true),
+        ] {
+            press(&mut cursor, &data, key.clone());
+            assert_eq!(cursor.prompt, Some(want), "{key:?}");
+        }
     }
 
     #[test]
