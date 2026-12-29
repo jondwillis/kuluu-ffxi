@@ -839,8 +839,8 @@ pub(super) fn select_motion(
         ..
     } = actor;
     // The draw is the later Motion stage, so it replaces the turn's clip instead of waiting for it.
-    // The pose of a new status replaces the clip of a spell finish the same way: the status has
-    // already waited for the busy stages of the finish.
+    // The pose of a new status replaces the clip of a swing or a spell finish the same way: the
+    // status has already waited for the busy stages of that routine.
     let draws = matches!(*engage, EngageMachine::Drawing { .. });
     let sheathes = matches!(*engage, EngageMachine::Sheathing { .. });
     let overlay_starts = (draws || sheathes) && engage_overlay_progress.starts_motion();

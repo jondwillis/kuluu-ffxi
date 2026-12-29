@@ -3591,11 +3591,14 @@ impl FfxiRenderActor {
 
     /// Starts a Motion stage of a melee swing routine. It plays to its end unless the base pick
     /// changes after the actor's animation lock lapses, which replaces it
-    /// (docs/race-standing-swing-release-implement-1462-w65-20261222.json).
+    /// (docs/race-standing-swing-release-implement-1462-w65-20261222.json), or a new status brings
+    /// its own pose: the sheathe after a killing swing starts before the swing's clip has played out
+    /// (docs/kill-swing-sheathe-kneel-implement-2d89-20261229.json).
     pub fn begin_swing_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.begin_completion_motion(clip_id, motion);
         if let Some(action) = self.action.as_mut() {
             action.yields_to_pick = true;
+            action.yields_to_status = true;
         }
     }
 
@@ -4585,7 +4588,7 @@ struct ActionPlayback {
     holds_through_replay: bool,
 
     /// Whether the pose of a newly applied status ends this playback
-    /// ([`FfxiRenderActor::begin_spell_finish_motion`]).
+    /// ([`FfxiRenderActor::begin_spell_finish_motion`], [`FfxiRenderActor::begin_swing_motion`]).
     yields_to_status: bool,
 
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
@@ -20511,6 +20514,49 @@ mod pose_resolution_tests {
             let expected = if engaged { "otd?" } else { "ind?" };
             assert_eq!(clip(&actor).as_deref(), Some(expected));
         }
+    }
+
+    /// docs/kill-swing-sheathe-kneel-implement-2d89-20261229.json: the sheathe replaces the killing swing's clip and
+    /// plays in full before another pose follows.
+    #[test]
+    fn a_sheathe_replaces_the_clip_of_a_swing_and_plays_to_its_end() {
+        const SHEATHE_FRAMES: usize = 30;
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 20),
+            keyed_test_anim(b"otd0", 1, SHEATHE_FRAMES),
+            keyed_test_anim(b"at00", 1, 40),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+        for _ in 0..40 {
+            drive_engage(&mut actor, true);
+        }
+        actor.begin_swing_motion(
+            DatId::from_str("at0?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 80.0,
+                max_loops: 1,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        let clip = |actor: &FfxiRenderActor| actor.current_clip_id().map(|id| id.as_str());
+        for _ in 0..20 {
+            drive_engage(&mut actor, true);
+            assert_eq!(clip(&actor).as_deref(), Some("at0?"));
+        }
+        let mut sheathed = 0;
+        for _ in 0..2 * SHEATHE_FRAMES {
+            drive_engage(&mut actor, false);
+            assert_ne!(clip(&actor).as_deref(), Some("at0?"));
+            sheathed += usize::from(clip(&actor).as_deref() == Some("otd?"));
+        }
+        assert!(
+            sheathed >= SHEATHE_FRAMES - 1,
+            "the sheathe showed for {sheathed} frames"
+        );
     }
 
     /// With no hold or busy stage in its routines, a hand takes its weapon as the draw starts and keeps it through the
