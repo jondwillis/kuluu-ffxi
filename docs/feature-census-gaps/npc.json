@@ -2003,12 +2003,22 @@
    "family": "npc",
    "scenario": "Event scrolling text window: event 0x71 cases 0x50-0x54 show a timed text roll and the script waits for its last line",
    "feature_id": "npc.event-scrolling-text-window-event-0x71-c-423ed5",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "basis": "implement-2d89-w111 2026-12-28 static read of pin 4cb22de1: 0x71 0x50 opens the roll, 0x52 sets its seconds, 0x53 holds until the last line has scrolled by (advances when none is open), 0x51 closes. Kuluu draws no roll and passes 0x53 at once. One shipped event walk (zone 291 event 9).",
    "reachability": "LSB: !cs 9 in zone 291",
    "owner_bead": "kuluu-next-dwfc.3.11",
-   "confidence": "exists"
+   "confidence": "exists",
+   "chart": "docs/charts/npc-event-text-roll.md#event-opcode-0x71-cases-0x50-to-0x55",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Text brightness, outline and exact glyph widths, and the glyphs of the 0x85xx codes",
+    "What opcode 0x67 does to the message windows on screen, and whether event mode hides the rest of the HUD here",
+    "Whether the player can cancel event 9 as a whole; the 0x71 cases read no input",
+    "Whether the 16 picture effects add waiting time before the backdrop becomes full-screen",
+    "0x50 with an id that has no file or on a finished roll, and 0x52 with 0 seconds; no script does these"
+   ],
+   "chart_kuluu": "missing"
   },
   {
    "family": "npc",
