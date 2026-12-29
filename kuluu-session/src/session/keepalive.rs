@@ -935,10 +935,7 @@ impl<'a> Keepalive<'a> {
         }
         // The server takes this state only while the event is still open, so it
         // goes before the tick that can end the event.
-        for sub_area in self.dialog_session.take_sub_area_reports() {
-            self.send_sub_area_report(ffxi_proto::map::submap::state::EVENT, sub_area)
-                .await;
-        }
+        self.send_event_sub_area_reports().await;
         // Carry a scene holding on a timed wait (0x1C/0x6F). Without
         // this the VM runs a ctx.cutscene to its end in the tick the player
         // answers, and every cue lands on one frame.
@@ -1029,12 +1026,14 @@ impl<'a> Keepalive<'a> {
         // A Query without a reply closes the box, as the reference does.
         if let Some(name) = self.recipient_lookup.expire(std::time::Instant::now()) {
             tracing::warn!(%name, "no reply to the delivery recipient Query");
-            let line = self
-                .ctx
-                .sysmes_resolver
-                .delivery_refusal(crate::delivery_box::DeliveryRefusal::Congested);
-            let _ = self.event_tx.send(AgentEvent::ChatLine { line });
-            self.dbox.abandon_box();
+            // A box closed or left since the Query has nothing to abandon.
+            if self.dbox.abandon_box() {
+                let line = self
+                    .ctx
+                    .sysmes_resolver
+                    .delivery_refusal(crate::delivery_box::DeliveryRefusal::Congested);
+                let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+            }
         }
 
         // Advance the cast bar and clear the action lock when it expires.

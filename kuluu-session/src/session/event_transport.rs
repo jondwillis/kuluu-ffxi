@@ -362,6 +362,18 @@ pub(super) fn prepare(
             *sequence = sequence.wrapping_add(1);
         }
     }
+    if matches!(advance, Advance::Ended { .. }) {
+        // The server takes the EVENT state only while the event is open, so a
+        // report queued by the step that ends it goes ahead of EVENT_END.
+        for sub_area in dialog.take_sub_area_reports() {
+            payload.extend(super::build_subpacket_submapchange(
+                *sequence,
+                ffxi_proto::map::submap::state::EVENT,
+                sub_area,
+            ));
+            *sequence = sequence.wrapping_add(1);
+        }
+    }
     if let Advance::Ended { end_para, .. } = &advance {
         if pending.contains(&(actor, index, event)) {
             // vendor/server/src/map/map_networking.cpp MapNetworking::parse dispatches in payload order.
