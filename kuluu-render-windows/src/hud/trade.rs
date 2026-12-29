@@ -31,7 +31,7 @@ pub const TRADE_COLS: usize = 4;
 pub const TRADE_ROWS: usize = 2;
 pub const TRADE_SLOTS: usize = TRADE_COLS * TRADE_ROWS;
 
-pub const PLACED_TINT: Color = Color::srgb(0.85, 0.35, 0.10);
+pub const LOCKED_NAME_TINT: Color = Color::srgb(0.85, 0.35, 0.10);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TradeSlotItem {
@@ -987,7 +987,7 @@ fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
 /// The name colour: orange while that player's OK lock holds (a/16, b/16).
 fn name_color(locked: bool) -> Color {
     if locked {
-        PLACED_TINT
+        LOCKED_NAME_TINT
     } else {
         theme::TEXT
     }
@@ -1492,7 +1492,7 @@ pub(crate) fn update_trade_window(
             TradeRole::RowName(i) => match rows.get(start + i) {
                 Some(item) => {
                     let color = if is_placed(&trade, item.inv_slot) {
-                        PLACED_TINT
+                        theme::TRADE_PLACED_NAME
                     } else if !item.selectable {
                         theme::MUTED
                     } else {
@@ -2635,6 +2635,19 @@ mod tests {
             .map(|(_, text, _)| text.0.clone())
             .collect();
         assert_eq!(shown, ["12"]);
+
+        world.resource_mut::<TradeState>().slots[0] = Some(TradeSlotItem {
+            item_no: 4358,
+            count: 1,
+            inv_slot: 1,
+        });
+        world.run_system_once(update_trade_window).unwrap();
+        let row = world
+            .query::<(&TradeText, &TextColor)>()
+            .iter(&world)
+            .find(|(tag, _)| matches!(tag.0, TradeRole::RowName(0)))
+            .map(|(_, color)| color.0);
+        assert_eq!(row, Some(theme::TRADE_PLACED_NAME), "an offered row");
     }
 
     #[test]

@@ -950,6 +950,10 @@ pub mod theme {
     /// The name of a list row that something further acts on: a row whose child step is open, a
     /// row Manual move picked, or a lot already cast.
     pub const PICKED_NAME: Color = Color::srgb_u8(255, 140, 102);
+    /// The name of a list row whose item is in a synthesis cell.
+    pub const SYNTH_PLACED_NAME: Color = Color::srgb_u8(255, 172, 116);
+    /// The name of a list row whose item is in a trade cell, pinker than the synthesis one.
+    pub const TRADE_PLACED_NAME: Color = Color::srgb_u8(255, 168, 150);
     /// The pet's name over its gauge, sampled from the reference pet box.
     pub const PET_NAME: Color = Color::srgb_u8(194, 255, 255);
     /// The disc of an unfocused Online Status choice, sampled from the reference chooser.

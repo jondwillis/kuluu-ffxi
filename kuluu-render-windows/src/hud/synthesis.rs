@@ -27,7 +27,6 @@ use super::menu_cell_art::{self, MenuCellArt, MenuCellCursor, MenuCellFocus};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::stack_count::{self, StackCount, StackCountPart};
 use super::style::{self, space, text_size, theme, Length};
-use super::trade::PLACED_TINT;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -1517,7 +1516,7 @@ fn update_window(
                     item_no: Some(row.item_no),
                     count: stack_label(row.item_no, row.quantity),
                     color: if grid.is_placed(row.index) {
-                        PLACED_TINT
+                        theme::SYNTH_PLACED_NAME
                     } else if grid.selectable(row) {
                         theme::TEXT
                     } else {
@@ -2160,6 +2159,12 @@ mod tests {
             "the window and its Options box"
         );
         let world = app.world_mut();
+        let placed_name = world
+            .query::<(&SynthText, &TextColor)>()
+            .iter(world)
+            .find(|(role, _)| matches!(role, SynthText::RowName(2)))
+            .map(|(_, color)| color.0);
+        assert_eq!(placed_name, Some(theme::SYNTH_PLACED_NAME));
         let word: Vec<String> = world
             .query::<(&SynthText, &Text)>()
             .iter(world)
