@@ -18,10 +18,7 @@ fn fence(radius: f32, blue: bool) -> ObjectiveFenceView {
 
 fn app() -> App {
     let mut app = App::new();
-    app.init_resource::<Assets<Mesh>>()
-        .init_resource::<Assets<StandardMaterial>>()
-        .init_resource::<Assets<Image>>()
-        .init_resource::<SceneState>()
+    app.init_resource::<SceneState>()
         .add_plugins(ObjectiveFencePlugin);
     app
 }
@@ -269,81 +266,18 @@ fn a_forward_along_game_z_takes_the_earlier_start() {
     assert_eq!(first_pillar_place(Vec2::new(0.0, -1.0)), 15);
 }
 
+/// docs/fence-gap-colour-paired-implement-2d89-20261229.json: the reference adds
+/// one level of blue at most between two pillars.
 #[test]
-fn a_faint_curtain_hangs_only_between_drawn_neighbours() {
-    let mut app = app();
-    set(&mut app, Some(fence(3.0, true)));
-    look(&mut app, CENTRE + Vec2::new(0.0, 8.0), 91.0);
-    let curtains = app
-        .world_mut()
-        .query_filtered::<&Visibility, (With<Mesh3d>, Without<ObjectiveFencePillar>)>()
-        .iter(app.world())
-        .filter(|visibility| **visibility != Visibility::Hidden)
-        .count();
-    assert_eq!(curtains, 7);
-}
-
-#[test]
-fn the_fence_blends_over_the_scene_and_never_adds_light() {
-    let mut app = app();
-    for blue in [false, true] {
-        set(&mut app, Some(fence(3.0, blue)));
-        let handles: Vec<Handle<StandardMaterial>> = app
-            .world_mut()
-            .query::<&MeshMaterial3d<StandardMaterial>>()
-            .iter(app.world())
-            .map(|material| material.0.clone())
-            .collect();
-        assert!(!handles.is_empty());
-        let materials = app.world().resource::<Assets<StandardMaterial>>();
-        for handle in handles {
-            assert_eq!(materials.get(&handle).unwrap().alpha_mode, AlphaMode::Blend);
-        }
-    }
-}
-
-/// The texture of `M`'s material, as rows of texels from the top.
-fn texture_rows<M: Component>(app: &mut App) -> Vec<Vec<[u8; 4]>> {
-    let material = app
-        .world_mut()
-        .query_filtered::<&MeshMaterial3d<StandardMaterial>, With<M>>()
-        .iter(app.world())
-        .next()
-        .unwrap()
-        .0
-        .clone();
-    let materials = app.world().resource::<Assets<StandardMaterial>>();
-    let texture = materials
-        .get(&material)
-        .unwrap()
-        .base_color_texture
-        .clone()
-        .expect("the curtain is a texture");
-    let image = app
-        .world()
-        .resource::<Assets<Image>>()
-        .get(&texture)
-        .unwrap();
-    let width = image.width() as usize;
-    image
-        .data
-        .as_ref()
-        .unwrap()
-        .chunks_exact(width * 4)
-        .map(|row| row.as_chunks::<4>().0.to_vec())
-        .collect()
-}
-
-/// The w439 check record, `curtain`: the reference frames show no curtain
-/// edge.
-#[test]
-fn the_curtain_is_barely_visible_and_has_no_top_edge() {
+fn the_fence_draws_nothing_between_its_pillars() {
     let mut app = app();
     set(&mut app, Some(fence(6.0, true)));
-    let rows = texture_rows::<ObjectiveFenceCurtain>(&mut app);
-    assert!(rows[0].iter().all(|texel| texel[3] == 0));
-    assert!(rows.iter().flatten().all(|texel| texel[3] <= 16));
-    assert!(rows.last().unwrap().iter().all(|texel| texel[3] > 0));
+    let ring = fences(&mut app)[0];
+    let children = app.world().get::<Children>(ring).unwrap();
+    assert_eq!(children.len(), PILLAR_COUNT);
+    for child in children {
+        assert!(app.world().get::<ObjectiveFencePillar>(*child).is_some());
+    }
 }
 
 /// docs/fence-pillar-model-effects-static-20261225.md: each pillar runs the
