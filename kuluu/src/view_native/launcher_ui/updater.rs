@@ -273,16 +273,21 @@ fn despawn_banner(mut commands: Commands, q: Query<Entity, With<UpdateBanner>>) 
     }
 }
 
-pub(super) fn register(app: &mut App) {
-    app.init_resource::<UpdateStatus>()
-        .add_systems(OnEnter(AppPhase::Launcher), start_update_check)
-        .add_systems(OnExit(AppPhase::Launcher), despawn_banner)
-        .add_systems(
-            Update,
-            (poll_update_check, sync_update_banner)
-                .chain()
-                .run_if(in_state(AppPhase::Launcher)),
-        );
+/// The launcher's own release check and its banner.
+pub(crate) struct UpdaterPlugin;
+
+impl Plugin for UpdaterPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<UpdateStatus>()
+            .add_systems(OnEnter(AppPhase::Launcher), start_update_check)
+            .add_systems(OnExit(AppPhase::Launcher), despawn_banner)
+            .add_systems(
+                Update,
+                (poll_update_check, sync_update_banner)
+                    .chain()
+                    .run_if(in_state(AppPhase::Launcher)),
+            );
+    }
 }
 
 #[cfg(test)]

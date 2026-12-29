@@ -8,7 +8,7 @@
     "ffxi-dat": 1,
     "ffxi-event": 1,
     "ffxi-vocab": 1,
-    "kuluu": 5,
+    "kuluu": 4,
     "kuluu-render": 2,
     "kuluu-render-actors": 1,
     "kuluu-render-effects": 1,
@@ -35,7 +35,6 @@
     "kuluu-render/tests/nameplate_capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 1,
     "kuluu/src/view_native/input/local_movement.rs": 1,
-    "kuluu/src/view_native/launcher_ui/mod.rs": 1,
     "kuluu/src/view_native/mod.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 1
    }

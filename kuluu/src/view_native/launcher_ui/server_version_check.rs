@@ -188,10 +188,15 @@ fn poll_check(
     commands.remove_resource::<VersionCheckSlot>();
 }
 
-pub(super) fn register(app: &mut App) {
-    app.init_resource::<ServerVersionStatus>()
-        .add_systems(OnEnter(LauncherState::Login), reset_on_enter)
-        .add_systems(Update, poll_check.run_if(in_state(LauncherState::Login)));
+/// Asks the chosen server which client versions it accepts.
+pub(crate) struct ServerVersionCheckPlugin;
+
+impl Plugin for ServerVersionCheckPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ServerVersionStatus>()
+            .add_systems(OnEnter(LauncherState::Login), reset_on_enter)
+            .add_systems(Update, poll_check.run_if(in_state(LauncherState::Login)));
+    }
 }
 
 #[cfg(test)]

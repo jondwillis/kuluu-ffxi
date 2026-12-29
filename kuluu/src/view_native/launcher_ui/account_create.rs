@@ -6,16 +6,61 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
+use super::async_work;
 use super::common::{
     form_hint, row, screen_root, spawn_breadcrumb, spawn_labeled_text_field, spawn_panel, title,
     Crumb, DefaultFocusTarget,
 };
+use super::composition::{offer_workflow, LauncherWorkflow};
 use crate::view_native::widgets::text_field::TextFieldSubmitted;
 use crate::view_native::widgets::TextFieldProps;
 
 use super::{
     CreateAccountErrorMsg, CreateAccountField, CreateAccountForm, LauncherState, ServerInfo,
 };
+
+/// Account creation: the form, its request and its error box.
+pub(crate) struct AccountCreationPlugin;
+
+impl Plugin for AccountCreationPlugin {
+    fn build(&self, app: &mut App) {
+        offer_workflow(app, LauncherWorkflow::CreateAccount);
+        app.init_resource::<CreateAccountForm>()
+            .init_resource::<CreateAccountErrorMsg>();
+
+        app.add_systems(OnEnter(LauncherState::CreateAccount), spawn_ui)
+            .add_systems(OnExit(LauncherState::CreateAccount), despawn_ui)
+            .add_systems(
+                Update,
+                (keyboard_input_system, redraw_form_system)
+                    .run_if(in_state(LauncherState::CreateAccount)),
+            );
+
+        app.add_systems(
+            OnEnter(LauncherState::CreateAccountInFlight),
+            (
+                async_work::spawn_account_create_task,
+                async_work::spawn_account_create_ui,
+            ),
+        )
+        .add_systems(
+            OnExit(LauncherState::CreateAccountInFlight),
+            async_work::despawn_account_create_ui,
+        )
+        .add_systems(
+            Update,
+            async_work::poll_account_create_system
+                .run_if(in_state(LauncherState::CreateAccountInFlight)),
+        );
+
+        app.add_systems(OnEnter(LauncherState::CreateAccountError), spawn_error_ui)
+            .add_systems(OnExit(LauncherState::CreateAccountError), despawn_error_ui)
+            .add_systems(
+                Update,
+                error_keyboard_system.run_if(in_state(LauncherState::CreateAccountError)),
+            );
+    }
+}
 
 #[derive(Component)]
 pub(super) struct CreateAccountRoot;

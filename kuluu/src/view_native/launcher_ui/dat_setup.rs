@@ -19,9 +19,39 @@ use super::client_job::{self, ClientJob, JobKind, JobLaneBar, JobStageLabel, Job
 use super::common::{
     hint, screen_root, spawn_panel, title, DefaultFocusTarget, PANEL_BORDER_COLOR,
 };
+use super::composition::{provide_step, LauncherStep};
 use super::{DatGateDone, DatSetupReturn, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
+
+/// The screen that finds or installs the game files.
+pub(crate) struct InstallSetupPlugin;
+
+impl Plugin for InstallSetupPlugin {
+    fn build(&self, app: &mut App) {
+        provide_step(app, LauncherStep::InstallSetup);
+        app.init_resource::<DatSetupForm>()
+            .init_resource::<DatSetupUiDirty>()
+            .init_resource::<DatSetupReturn>()
+            .init_resource::<ManualInstallPick>();
+
+        app.add_systems(
+            OnEnter(LauncherState::DatSetup),
+            (enter_prefill, spawn_ui).chain(),
+        )
+        .add_systems(OnExit(LauncherState::DatSetup), despawn_ui)
+        .add_systems(
+            Update,
+            (
+                keyboard_input_system,
+                client_job::poll_system,
+                rebuild_ui_system,
+            )
+                .chain()
+                .run_if(in_state(LauncherState::DatSetup)),
+        );
+    }
+}
 
 pub(super) const OK_COLOR: Color = Color::srgb(0.35, 0.85, 0.40);
 const ERR_COLOR: Color = Color::srgb(0.95, 0.35, 0.30);

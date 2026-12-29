@@ -6,9 +6,11 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
+use super::async_work;
 use super::common::{
     form_hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
 };
+use super::composition::{offer_workflow, LauncherWorkflow};
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
 
@@ -85,6 +87,7 @@ pub(super) struct CompactCharCreatePlugin;
 
 impl Plugin for CompactCharCreatePlugin {
     fn build(&self, app: &mut App) {
+        offer_workflow(app, LauncherWorkflow::CreateCharacter);
         app.add_systems(OnEnter(LauncherState::CharCreate), spawn_ui)
             .add_systems(OnExit(LauncherState::CharCreate), despawn_ui)
             .add_systems(
@@ -93,6 +96,45 @@ impl Plugin for CompactCharCreatePlugin {
                     .run_if(in_state(LauncherState::CharCreate)),
             );
         super::char_create_preview::register(app, super::char_create_preview::PreviewStyle::FORM);
+    }
+}
+
+/// The creation form's choices, its request and its error box. The baseline stages and the one-page
+/// form both send through it; without either it is idle.
+pub(crate) struct CharacterCreationRequestsPlugin;
+
+impl Plugin for CharacterCreationRequestsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CharCreateForm>()
+            .init_resource::<CharCreateError>();
+
+        app.add_systems(
+            OnEnter(LauncherState::CharCreateInFlight),
+            (
+                async_work::spawn_char_create_task,
+                async_work::spawn_char_create_ui,
+            ),
+        )
+        .add_systems(
+            OnExit(LauncherState::CharCreateInFlight),
+            async_work::despawn_char_create_ui,
+        )
+        .add_systems(
+            Update,
+            (
+                async_work::drive_char_create_ui,
+                async_work::poll_char_create_system,
+            )
+                .chain()
+                .run_if(in_state(LauncherState::CharCreateInFlight)),
+        );
+
+        app.add_systems(OnEnter(LauncherState::CharCreateError), spawn_error_ui)
+            .add_systems(OnExit(LauncherState::CharCreateError), despawn_error_ui)
+            .add_systems(
+                Update,
+                error_keyboard_system.run_if(in_state(LauncherState::CharCreateError)),
+            );
     }
 }
 

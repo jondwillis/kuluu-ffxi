@@ -9,6 +9,7 @@ use super::view::{
     redraw_roster_names_system, redraw_roster_slots_system, spawn_roster,
 };
 use crate::view_native::launcher_ui::char_list::DeleteReturn;
+use crate::view_native::launcher_ui::composition::{provide_step, LauncherStep};
 use crate::view_native::launcher_ui::LauncherState;
 
 /// The reference character roster in `LauncherState::CharList`: the info
@@ -19,6 +20,7 @@ pub(crate) struct CharacterRosterPlugin;
 
 impl Plugin for CharacterRosterPlugin {
     fn build(&self, app: &mut App) {
+        provide_step(app, LauncherStep::CharacterList);
         app.add_systems(OnEnter(LauncherState::CharList), spawn_roster)
             .add_systems(
                 OnExit(LauncherState::CharList),

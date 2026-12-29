@@ -90,7 +90,12 @@ pub(super) fn spawn_brand_mark(parent: &mut ChildSpawnerCommands, mark: &BrandMa
         });
 }
 
-pub(super) fn register(app: &mut App) {
-    let mark = upload_brand_mark(app);
-    app.insert_resource(mark);
+/// Uploads the brand mark the sign-in form and the title menu draw.
+pub(crate) struct BrandPlugin;
+
+impl Plugin for BrandPlugin {
+    fn build(&self, app: &mut App) {
+        let mark = upload_brand_mark(app);
+        app.insert_resource(mark);
+    }
 }

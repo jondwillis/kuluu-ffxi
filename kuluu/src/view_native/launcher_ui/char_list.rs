@@ -10,10 +10,12 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 use kuluu_session::lobby_client::CharSlot;
 
+use super::async_work;
 use super::common::{
     chip_group, hint, row, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
     DefaultFocusTarget,
 };
+use super::composition::{provide_step, LauncherStep};
 use super::lobby::{cursor_row, question_box, screen_root as lobby_screen_root, warning_mark};
 use super::lobby_dialog::{dialog_text, spawn_answer};
 use super::{
@@ -77,6 +79,7 @@ pub(crate) struct CompactCharListPlugin;
 
 impl Plugin for CompactCharListPlugin {
     fn build(&self, app: &mut App) {
+        provide_step(app, LauncherStep::CharacterList);
         app.add_systems(OnEnter(LauncherState::CharList), spawn_char_list_ui)
             .add_systems(OnExit(LauncherState::CharList), despawn_char_list_ui)
             .add_systems(
@@ -409,6 +412,52 @@ pub(super) fn sync_cursor_to_focus_system(
 }
 
 pub(super) fn handle_click_system() {}
+
+/// The delete question with its hold gate and countdown, and the request it sends.
+pub(crate) struct CharacterDeletionPlugin;
+
+impl Plugin for CharacterDeletionPlugin {
+    fn build(&self, app: &mut App) {
+        provide_step(app, LauncherStep::CharacterDeletion);
+        app.add_systems(
+            OnEnter(LauncherState::CharDeleteConfirm),
+            spawn_delete_confirm_ui,
+        )
+        .add_systems(
+            OnExit(LauncherState::CharDeleteConfirm),
+            despawn_delete_confirm_ui,
+        )
+        .add_systems(
+            Update,
+            (
+                delete_stage_ui_system,
+                delete_countdown_system,
+                (
+                    delete_confirm_keyboard_system,
+                    super::lobby_dialog::light_focused_answer,
+                )
+                    .chain(),
+            )
+                .run_if(in_state(LauncherState::CharDeleteConfirm)),
+        );
+
+        app.add_systems(
+            OnEnter(LauncherState::CharDeleteInFlight),
+            (
+                async_work::spawn_char_delete_task,
+                async_work::spawn_char_delete_ui,
+            ),
+        )
+        .add_systems(
+            OnExit(LauncherState::CharDeleteInFlight),
+            async_work::despawn_char_delete_ui,
+        )
+        .add_systems(
+            Update,
+            async_work::poll_char_delete_system.run_if(in_state(LauncherState::CharDeleteInFlight)),
+        );
+    }
+}
 
 #[derive(Component)]
 pub(super) struct DeleteConfirmRoot;
