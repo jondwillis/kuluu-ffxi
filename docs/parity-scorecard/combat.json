@@ -3094,12 +3094,11 @@
   {
    "family": "combat",
    "scenario": "HUD panels while engaged: self gauge in a fight that the server started",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "GM player:engage with no client /attack: the reference shows the HP/MP/TP panel, Kuluu does not.",
+   "status": "matched",
+   "reason": "Both clients show the HP/MP/TP panel at the top left after a GM player:engage with no client /attack.",
    "bead": "kuluu-next-f6s0.146",
-   "evidence": "artifacts/implement-2d89/s60/mt6g/server_engage_pair.png",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s62/f6s0146/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
   }
  ]
 }
