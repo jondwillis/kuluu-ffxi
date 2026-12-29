@@ -1446,12 +1446,11 @@
   {
    "family": "movement",
    "scenario": "Placement at a point inside a solid stone pillar (zone 230, !pos -40 0 0): the character is pushed out beside it",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference stands at x -39.64, z -0.71 on the grass beside the pillar; Kuluu stays at the requested point inside the stone and looks out through it.",
+   "status": "matched",
+   "reason": "Five starts at and within 0.01 yalm of the pillar corner: both clients settle on the same point, 0.000 yalm apart, at the same height.",
    "bead": "kuluu-next-wws.42",
-   "evidence": "artifacts/implement-2d89/s68/placement-in-pillar/result.txt; artifacts/implement-2d89/s68/placement-in-pillar/sheet.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/wws.42/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
