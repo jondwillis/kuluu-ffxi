@@ -27,11 +27,13 @@ pub(super) fn apply_game_outcome(
                     }));
             } else if let Some(message) = gate.refusal() {
                 push_system_chat_line(scene_state, message.to_string());
-            } else if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
-                push_system_chat_line(
-                    scene_state,
-                    format!("command dropped (channel issue): {err}"),
-                );
+            } else if gate == kuluu_render::fishing_spot::FishingGate::Ready {
+                if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
+                    push_system_chat_line(
+                        scene_state,
+                        format!("command dropped (channel issue): {err}"),
+                    );
+                }
             }
         }
         // The reference refuses to rest from a sit and stays seated.
