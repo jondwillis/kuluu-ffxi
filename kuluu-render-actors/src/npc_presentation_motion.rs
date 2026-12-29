@@ -11,6 +11,19 @@ pub const MAX_MOTION_SPEED: f32 = 3.0;
 /// The fastest motion speed that plays the walk clip.
 pub const WALK_MOTION_SPEED_LIMIT: f32 = 0.5;
 
+/// Upper bound on the motion speed of an actor that carries monstrosity flags.
+pub const MONSTROSITY_MOTION_SPEED_LIMIT: f32 = 1.0;
+
+/// What the server says about one actor that bounds its motion speed
+/// (docs/charts/movement-patrol-npc-gait.md). The default bounds it by the measured travel alone.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct GaitSpeedRule {
+    /// The current speed is 0, so travel counts as no speed and the value decays.
+    pub server_stopped: bool,
+    /// The monstrosity flags word is not 0.
+    pub monstrosity: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ActorMotionIdentity {
     pub world_id: u32,
@@ -104,6 +117,7 @@ pub enum NpcMotionInput {
         arrival_position: Vec3,
         game_ticks: f32,
         animation_base_speed: f32,
+        speed_rule: GaitSpeedRule,
         heading_radians: f32,
     },
     /// Ends the pose frames of an actor that stays in the filter, so its drawn point does not jump.
@@ -118,6 +132,7 @@ pub enum NpcMotionInput {
         arrival_position: Vec3,
         game_ticks: f32,
         animation_base_speed: f32,
+        speed_rule: GaitSpeedRule,
     },
 }
 
@@ -206,6 +221,7 @@ impl RenderMotionState {
         arrival_position: Vec3,
         game_ticks: f32,
         animation_base_speed: f32,
+        speed_rule: GaitSpeedRule,
     ) -> ActorMotionPresentation {
         // A warp places the filtered point too, so the actor stands still after it.
         if arrival_position.distance(self.previous_arrival) > NPC_ARRIVAL_WARP_YALMS {
@@ -220,8 +236,17 @@ impl RenderMotionState {
         self.normalized_speed = if distance <= 0.01 {
             0.0
         } else {
-            let speed = distance / (animation_base_speed * game_ticks / 60.0);
-            (0.75 * self.normalized_speed + 0.25 * speed).min(MAX_MOTION_SPEED)
+            let speed = if speed_rule.server_stopped {
+                0.0
+            } else {
+                distance / (animation_base_speed * game_ticks / 60.0)
+            };
+            let limit = if speed_rule.monstrosity {
+                MONSTROSITY_MOTION_SPEED_LIMIT
+            } else {
+                MAX_MOTION_SPEED
+            };
+            (0.75 * self.normalized_speed + 0.25 * speed).min(limit)
         };
         self.presentation()
     }
@@ -254,6 +279,7 @@ impl PresentationHistory {
         arrival_position: Vec3,
         game_ticks: f32,
         animation_base_speed: f32,
+        speed_rule: GaitSpeedRule,
     ) -> Option<(Vec3, ActorMotionPresentation)> {
         if self.zone_generation != Some(zone_generation)
             || !arrival_position.is_finite()
@@ -272,9 +298,12 @@ impl PresentationHistory {
             *entry = (actor, RenderMotionState::seed(arrival_position));
         }
         let previous_position = entry.1.render_position;
-        let sample = entry
-            .1
-            .advance(arrival_position, game_ticks, animation_base_speed);
+        let sample = entry.1.advance(
+            arrival_position,
+            game_ticks,
+            animation_base_speed,
+            speed_rule,
+        );
         Some((previous_position, sample))
     }
 }
@@ -380,6 +409,7 @@ fn publish_motion(
                 arrival_position,
                 game_ticks,
                 animation_base_speed,
+                speed_rule,
             } => {
                 if let Some((_, sample)) = history.advance(
                     zone_generation,
@@ -387,6 +417,7 @@ fn publish_motion(
                     arrival_position,
                     game_ticks,
                     animation_base_speed,
+                    speed_rule,
                 ) {
                     motion
                         .presentations
@@ -401,6 +432,7 @@ fn publish_motion(
                 arrival_position,
                 game_ticks,
                 animation_base_speed,
+                speed_rule,
                 heading_radians,
             } => {
                 if !heading_radians.is_finite() {
@@ -419,6 +451,7 @@ fn publish_motion(
                     arrival_position,
                     game_ticks,
                     animation_base_speed,
+                    speed_rule,
                 ) else {
                     continue;
                 };
@@ -509,6 +542,7 @@ mod tests {
                     Vec3::from_array(frame.arrival),
                     frame.ticks,
                     frame.base_speed,
+                    GaitSpeedRule::default(),
                 );
                 assert!(
                     sample
@@ -527,6 +561,53 @@ mod tests {
         assert_eq!(checked_steps, 45);
     }
 
+    /// Steps a filter at a steady 0.3 yalm per update, a run at base speed 5.
+    fn walk_on(
+        state: &mut RenderMotionState,
+        updates: usize,
+        speed_rule: GaitSpeedRule,
+    ) -> ActorMotionPresentation {
+        let mut sample = state.presentation();
+        for _ in 0..updates {
+            let arrival = state.previous_arrival + Vec3::X * 0.3;
+            sample = state.advance(arrival, 2.0, 5.0, speed_rule);
+        }
+        sample
+    }
+
+    #[test]
+    fn a_stopped_server_speed_gives_a_ratio_of_zero_that_is_smoothed() {
+        let stopped = GaitSpeedRule {
+            server_stopped: true,
+            ..Default::default()
+        };
+        let mut resting = RenderMotionState::seed(Vec3::ZERO);
+        assert_eq!(walk_on(&mut resting, 30, stopped).normalized_speed, 0.0);
+
+        let mut moving = RenderMotionState::seed(Vec3::ZERO);
+        let before = walk_on(&mut moving, 30, GaitSpeedRule::default()).normalized_speed;
+        let after = walk_on(&mut moving, 1, stopped);
+        assert!(before > WALK_MOTION_SPEED_LIMIT);
+        assert!((after.normalized_speed - 0.75 * before).abs() < 1e-6);
+    }
+
+    #[test]
+    fn monstrosity_flags_hold_the_motion_speed_at_one() {
+        let mut plain = RenderMotionState::seed(Vec3::ZERO);
+        let unbounded = walk_on(&mut plain, 30, GaitSpeedRule::default()).normalized_speed;
+        assert!(unbounded > MONSTROSITY_MOTION_SPEED_LIMIT);
+
+        let mut monipulator = RenderMotionState::seed(Vec3::ZERO);
+        let rule = GaitSpeedRule {
+            monstrosity: true,
+            ..Default::default()
+        };
+        let sample = walk_on(&mut monipulator, 30, rule);
+        assert_eq!(sample.normalized_speed, MONSTROSITY_MOTION_SPEED_LIMIT);
+        assert_eq!(sample.gait, LocomotionGait::Run);
+        assert_eq!(sample.playback_rate, MONSTROSITY_MOTION_SPEED_LIMIT);
+    }
+
     fn input(actor: ActorMotionIdentity, generation: u64, x: f32) -> NpcMotionInput {
         NpcMotionInput::Frame {
             zone_generation: generation,
@@ -534,6 +615,7 @@ mod tests {
             arrival_position: Vec3::new(x, 0.0, 0.0),
             game_ticks: 2.0,
             animation_base_speed: 5.0,
+            speed_rule: GaitSpeedRule::default(),
             heading_radians: 0.0,
         }
     }
@@ -748,6 +830,7 @@ mod tests {
                     arrival_position: Vec3::new(position, 0.0, 0.0),
                     game_ticks: ticks,
                     animation_base_speed: speed,
+                    speed_rule: GaitSpeedRule::default(),
                     heading_radians: 0.0,
                 }],
             );
