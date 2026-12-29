@@ -1143,7 +1143,7 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
         let mut fills = app.world_mut().query::<&BackgroundColor>();
         fills
             .iter(app.world())
-            .any(|fill| fill.0 == theme::SUB_TARGET_ARROW)
+            .any(|fill| fill.0 == PARTY_CURSOR_LIGHT)
     };
 
     let mut rows = [None; ALLIANCE_ROWS];
