@@ -1635,7 +1635,7 @@ const EVENT_WALKAWAY_YALMS: f32 = 2.0;
 
 const NAME_MISS_BODY_HEX_CAP: usize = 96;
 
-/// Marker the auto-release chat line carries. The live event tests assert its
+/// Marker the auto-release diagnostic line carries. The live event tests assert its
 /// absence to prove the event played rather than being skipped, so a silent
 /// reword here would turn every one of them permanently green.
 pub const EVENT_AUTO_SKIPPED_MARKER: &str = "auto-skipped";
@@ -1892,28 +1892,16 @@ fn report_undriveable_event(
     if zone_id == 0 && event_id == 0 && stopped_op.is_none() {
         return;
     }
+    let detail = match stopped_op {
+        Some(op) => format!("unimplemented opcode 0x{op:02X}"),
+        None => reason.as_str().to_owned(),
+    };
     let _ = event_tx.send(AgentEvent::ChatLine {
-        line: ChatLine {
-            spans: Vec::new(),
-            channel: ChatChannel::System,
-            sender: "client".into(),
-            text: match stopped_op {
-                Some(op) => format!(
-                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} (unimplemented opcode 0x{op:02X})"
-                ),
-                None => format!(
-                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({})",
-                    reason.as_str()
-                ),
-            },
-            server_ts: 0,
-            relation: None,
-            result: None,
-            battle: None,
-        },
+        line: ChatLine::client_diagnostic(format!(
+            "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({detail})"
+        )),
     });
-    // The error line the player sees: the auto-skip system line above
-    // is the operator's marker, this is the cancel reason.
+    // The skip line above is the operator's marker, this is the cancel reason.
     let _ = event_tx.send(AgentEvent::Error {
         message: crate::event_dialog::cutscene_error_line(
             event_id,
@@ -2652,20 +2640,22 @@ fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state:
     out
 }
 
+/// The vocabulary wording for a system message the install does not word. An
+/// id neither table knows has no line to show, so it becomes a diagnostic.
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
-    let text = match ffxi_vocab::msg_system::lookup(m.message_id) {
-        Some(raw) => substitute_system_placeholders(raw, m.para, m.para2),
-        None => format!("[system] msg #{} para={},{}", m.message_id, m.para, m.para2),
-    };
-    ChatLine {
-        spans: Vec::new(),
-        channel: ChatChannel::System,
-        sender: "<server>".into(),
-        text,
-        server_ts: 0,
-        relation: None,
-        result: None,
-        battle: None,
+    match ffxi_vocab::msg_system::lookup(m.message_id) {
+        Some(raw) => ChatLine::plain(
+            ChatChannel::System,
+            "<server>",
+            substitute_system_placeholders(raw, m.para, m.para2),
+        ),
+        None => {
+            tracing::warn!(msg_id = m.message_id, "system message without a known text");
+            ChatLine::client_diagnostic(format!(
+                "[system] msg #{} para={},{}",
+                m.message_id, m.para, m.para2
+            ))
+        }
     }
 }
 

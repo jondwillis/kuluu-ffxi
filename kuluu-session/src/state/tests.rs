@@ -9469,3 +9469,13 @@ fn connected_before_login_leaves_the_zone_unknown() {
     state.apply_event(&connected(230));
     assert_eq!(state.zone_id, Some(230));
 }
+
+#[test]
+fn a_client_error_stays_out_of_the_baseline_chat_log() {
+    let mut state = SessionState::default();
+    state.apply_event(&AgentEvent::Error {
+        message: "[delivery] Recipient check still pending.".into(),
+    });
+    let line = state.chat.last().expect("the error is kept");
+    assert_eq!(line.channel, ChatChannel::Debug);
+}

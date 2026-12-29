@@ -91,6 +91,15 @@ class Ratchet(unittest.TestCase):
         )
         self.assertEqual(self.run_check(), 0)
 
+    def test_new_tagged_line_outside_a_diagnostic_sink_fails(self):
+        path = "kuluu/src/ui.rs"
+        self.write(path, 'fn a() {}\n')
+        self.assertEqual(self.run_check("--update"), 0)
+        self.write(path, 'fn a() { push_debug_chat_line(s, "[trade] no".into()); }\n')
+        self.assertEqual(self.run_check(), 0)
+        self.write(path, 'fn a() { push_system_chat_line(s, "[trade] no".into()); }\n')
+        self.assertEqual(self.run_check(), 1)
+
     def write(self, path, text):
         file = self.root / path
         file.parent.mkdir(parents=True, exist_ok=True)
