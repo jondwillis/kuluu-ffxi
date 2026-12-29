@@ -1114,9 +1114,9 @@ fn stop_sfx_voices(
     )>,
     mut commands: Commands,
 ) {
-    for SfxStop(source) in stops.read() {
-        for (entity, _, sound, ramp) in voices.iter().filter(|(_, owner, ..)| *owner == source) {
-            release::end_voice(&mut commands, entity, sound.0, source.generator, ramp);
+    for stop in stops.read() {
+        for (entity, _, sound, ramp) in voices.iter().filter(|(_, voice, ..)| stop.ends(voice)) {
+            release::end_voice(&mut commands, entity, sound.0, stop.0.generator, ramp);
         }
     }
 }
@@ -2966,6 +2966,7 @@ mod tests {
         let source = |owner, generator: &[u8; 4]| SfxSource {
             owner,
             generator: *generator,
+            target: None,
         };
         let hum = app
             .world_mut()

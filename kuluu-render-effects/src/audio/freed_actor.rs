@@ -123,6 +123,7 @@ mod tests {
         let source = |owner| SfxSource {
             owner,
             generator: *b"gn1s",
+            target: None,
         };
         let [own, gone, kept] = [despawned, disappeared, bystander].map(|owner| {
             app.world_mut()
@@ -165,6 +166,7 @@ mod tests {
                 SfxSource {
                     owner,
                     generator: *b"gn1s",
+                    target: None,
                 },
                 SfxAimedAt(aimed_at),
                 OneShotSfxId(5015),
@@ -290,6 +292,7 @@ mod tests {
                 SfxSource {
                     owner: caster,
                     generator: *b"gn1s",
+                    target: None,
                 },
                 OneShotSfxId(5015),
             ))

@@ -45,6 +45,22 @@ pub struct SfxEvent {
 pub struct SfxSource {
     pub owner: Entity,
     pub generator: [u8; 4],
+    /// The target of the routine that made the voice, or that stops it. `None` on a voice lets a
+    /// stop of any target end it; `None` on a stop ends the voices of every target.
+    pub target: Option<Entity>,
+}
+
+impl SfxStop {
+    /// Whether this stop ends the voice of `voice`.
+    pub fn ends(&self, voice: &SfxSource) -> bool {
+        let stop = &self.0;
+        voice.owner == stop.owner
+            && voice.generator == stop.generator
+            && voice
+                .target
+                .zip(stop.target)
+                .is_none_or(|(voiced, stopped)| voiced == stopped)
+    }
 }
 
 /// Ends the voices of one sound generator. A routine's 0x1E dampen stage deletes the generator's live elements,

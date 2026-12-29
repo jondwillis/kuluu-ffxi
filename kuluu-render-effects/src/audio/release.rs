@@ -158,7 +158,33 @@ mod tests {
         SfxSource {
             owner: app.world_mut().spawn_empty().id(),
             generator: *b"gn1s",
+            target: None,
         }
+    }
+
+    #[test]
+    fn a_stop_for_one_target_keeps_the_voice_of_another() {
+        let mut app = App::new();
+        app.add_message::<SfxStop>()
+            .add_systems(Update, stop_sfx_voices);
+        let [caster, a, b] = std::array::from_fn(|_| app.world_mut().spawn_empty().id());
+        let source = |target| SfxSource {
+            owner: caster,
+            generator: *b"kr00",
+            target,
+        };
+        let [aimed_a, aimed_b, unbound] = [Some(a), Some(b), None].map(|target| {
+            app.world_mut()
+                .spawn((source(target), OneShotSfxId(5015)))
+                .id()
+        });
+
+        app.world_mut().write_message(SfxStop(source(Some(b))));
+        app.update();
+
+        assert!(app.world().get_entity(aimed_a).is_ok());
+        assert!(app.world().get_entity(aimed_b).is_err());
+        assert!(app.world().get_entity(unbound).is_err());
     }
 
     #[test]
