@@ -3102,22 +3102,20 @@
   {
    "family": "combat",
    "scenario": "Own engaged character, locked on and moving sideways: swing clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 12 of 12 swings are the side swing of the movement (aml, amr). Kuluu: 7 of 12; 4 are standing swings and 1 is the back swing, all with the key held.",
+   "status": "matched",
+   "reason": "Stage 64: 17 of 17 Kuluu swings with the key held are side swings (aml, amr). Reference: 7 of 7 swings with the moving byte set are side swings; its one standing swing started one frame before the movement.",
    "bead": "kuluu-next-dwfc.7.18",
-   "evidence": "artifacts/implement-2d89/s62/dwfc.7.18/result.txt",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s64/dwfc.7.18-swings.txt",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "combat",
    "scenario": "Another player who strafes while engaged and locked on: swing clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 12 of 12 swings in the strafe spans are standing swings, and the moving byte is 0 on all 29 swings of the other player. Kuluu: 17 of 18 are side swings (aml, amr).",
+   "status": "matched",
+   "reason": "Stage 64: 14 of 14 swings of the strafing player are standing swings in Kuluu, as 17 of 17 are in the reference.",
    "bead": "kuluu-next-dwfc.7.18",
-   "evidence": "artifacts/implement-2d89/s62/dwfc.7.18/result.txt",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s64/dwfc.7.18-swings.txt",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }
