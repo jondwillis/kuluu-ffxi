@@ -36,10 +36,7 @@ use bevy::shader::ShaderRef;
 
 use ffxi_dat::mzb::TerrainType;
 use kuluu_render_actors::actor_draw_budget::BudgetCulled;
-use kuluu_render_actors::actor_visibility::ActorVisibility;
-use kuluu_render_actors::ffxi_actor_render::{
-    CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
-};
+use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
 use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
@@ -51,8 +48,9 @@ use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
 use kuluu_render_gfx::weather::ZoneViewCamera;
 use kuluu_render_gfx::weather::{ZoneDirectionalLighting, ZoneWeather};
 use silhouette_pool::{
-    draw_silhouette_slots, mark_hidden_body_shadows, own_silhouette_texels, spawn_silhouette_slots,
-    tag_silhouette_meshes, SilhouetteFrame, SilhouettePool, SilhouetteReach, SilhouetteRequest,
+    draw_silhouette_slots, mark_hidden_body_shadows, own_silhouette_texels,
+    place_silhouette_casters, spawn_silhouette_slots, SilhouetteCasterMaterial, SilhouetteFrame,
+    SilhouettePool, SilhouetteReach, SilhouetteRequest,
 };
 
 #[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
@@ -75,14 +73,16 @@ impl RosterShadow {
 /// `system  kage_tex`, the radial blob, alone in ROM/27/81.DAT.
 const KAGE_FILE_ID: u32 = 7052;
 
-/// Vertex gray `0x60 - 48 * |dy|` in byte units, clamped at 0 (`DrawTerrainShadow`).
-const GRAY_AT_FEET: f32 = 96.0;
-const GRAY_LOSS_PER_YALM: f32 = 48.0;
-/// The reference silhouette keeps half of the ground colour at the feet, which is a
-/// darkening of 0x80 against the vertex gray 0x60. Measured in four reference frames by day
-/// and night (kuluu-next-u7y1). The stage that supplies the gain is not identified; the blob's
-/// stage doubles, so a silhouette texel of two thirds would give it.
-const SILHOUETTE_DARKENING_GAIN: f32 = 128.0 / GRAY_AT_FEET;
+/// The blob's vertex gray `0x60 - 48 * |dy|` in byte units, clamped at 0 (`DrawTerrainShadow`).
+const BLOB_GRAY_AT_FEET: f32 = 96.0;
+const BLOB_GRAY_LOSS_PER_YALM: f32 = 48.0;
+/// The silhouette's vertex gray `0x40 - 32 * |dy|` in byte units, clamped at 0.
+const SILHOUETTE_GRAY_AT_FEET: f32 = 64.0;
+const SILHOUETTE_GRAY_LOSS_PER_YALM: f32 = 32.0;
+/// The shadow stage doubles texel times vertex gray for the silhouette and the blob, so a
+/// silhouette keeps `1 - 2 * 64 / 255 = 0.498` of the ground at the feet
+/// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, `strength`).
+const SILHOUETTE_DARKENING_GAIN: f32 = 2.0;
 /// The blob's stage doubles texel times gray, so its centre keeps about 26% of the ground
 /// (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
 const BLOB_DARKENING_GAIN: f32 = 2.0;
@@ -146,6 +146,7 @@ impl Plugin for CharacterShadowPlugin {
         app.add_plugins(MaterialPlugin::<CharacterShadowMaterial>::default())
             .init_resource::<CharacterShadowAssets>()
             .init_resource::<SilhouettePool>()
+            .init_resource::<SilhouetteCasterMaterial>()
             .add_systems(
                 PostUpdate,
                 (
@@ -155,7 +156,7 @@ impl Plugin for CharacterShadowPlugin {
                     spawn_silhouette_slots,
                     draw_silhouette_slots,
                     mark_hidden_body_shadows,
-                    tag_silhouette_meshes,
+                    place_silhouette_casters,
                 )
                     .chain()
                     .after(bevy::transform::TransformSystems::Propagate)
@@ -175,7 +176,7 @@ pub struct CharacterShadowMaterial {
     pub texture: Handle<Image>,
     /// x = 1 to read coverage from alpha (the silhouette), 0 to read the blob's red.
     /// y = gain on the darkening.
-    /// z = gain on the silhouette alpha before it is read as coverage; 0 reads as 1.
+    /// z unused.
     /// w = 1 to take no coverage outside the texture, 0 to carry its edge texels on.
     #[uniform(2)]
     pub params: Vec4,
@@ -323,9 +324,14 @@ fn takes_flat_quad(corners: &[Vec3; 8], eye: Vec3, forward: Vec3) -> bool {
         .any(|corner| (*corner - eye).dot(forward) >= FLAT_QUAD_DEPTH)
 }
 
-/// Vertex gray as a 0..1 factor for a surface `dy` yalms above or below the feet.
+/// Blob vertex gray as a 0..1 factor for a surface `dy` yalms above or below the feet.
 pub fn shadow_gray(dy: f32) -> f32 {
-    (GRAY_AT_FEET - (dy.abs() * GRAY_LOSS_PER_YALM).trunc()).max(0.0) / 255.0
+    (BLOB_GRAY_AT_FEET - (dy.abs() * BLOB_GRAY_LOSS_PER_YALM).trunc()).max(0.0) / 255.0
+}
+
+/// Silhouette vertex gray as a 0..1 factor for a surface `dy` yalms above or below the feet.
+fn silhouette_gray(dy: f32) -> f32 {
+    (SILHOUETTE_GRAY_AT_FEET - (dy.abs() * SILHOUETTE_GRAY_LOSS_PER_YALM).trunc()).max(0.0) / 255.0
 }
 
 #[derive(Default)]
@@ -420,7 +426,7 @@ fn push_terrain_triangles(
 ) {
     let half = Vec2::splat(half_span);
     let around = (feet.xz() - half, feet.xz() + half);
-    push_ground_triangles(geom, feet, around, |_| true, uv_of, out);
+    push_ground_triangles(geom, feet, around, |_| true, uv_of, shadow_gray, out);
 }
 
 /// [`push_terrain_triangles`] for the triangles near the box from `min` to `max` in x and z that
@@ -431,13 +437,14 @@ fn push_ground_triangles(
     (min, max): (Vec2, Vec2),
     keep: impl Fn(&[Vec3; 3]) -> bool,
     uv_of: impl Fn(Vec3) -> Vec2,
+    gray_of: impl Fn(f32) -> f32,
     out: &mut ShadowMeshData,
 ) {
     geom.for_each_triangle_near(min, max, |tri, normal, mesh_flags| {
         if normal.y < 0.0 || mesh_flags != 0 || !keep(&tri) {
             return;
         }
-        let gray = tri.map(|v| shadow_gray(v.y - feet.y));
+        let gray = tri.map(|v| gray_of(v.y - feet.y));
         if gray.iter().all(|g| *g <= 0.0) {
             return;
         }
@@ -449,7 +456,7 @@ fn push_ground_triangles(
 
 /// `DrawSystemShadow`: the blob as one quad at the feet, `±span` wide, gray 0x60.
 fn push_flat_quad(feet: Vec3, span: f32, out: &mut ShadowMeshData) {
-    let gray = GRAY_AT_FEET / 255.0;
+    let gray = BLOB_GRAY_AT_FEET / 255.0;
     let corner = |sx: f32, sz: f32| feet + Vec3::new(sx * span, FLAT_QUAD_LIFT, sz * span);
     let quad = [
         (corner(-1.0, 1.0), Vec2::new(0.0, 0.0)),
@@ -844,12 +851,10 @@ fn update_character_shadows(
             Has<IsSelf>,
             Option<&RosterShadow>,
             Option<&mut ShadowLight>,
-            Option<&ActorVisibility>,
             Option<&ShadowCaster>,
             Option<&FfxiRenderRoot>,
             Option<&WorldEntity>,
             Option<&RoutineActorColour>,
-            Option<&CutsceneOpacity>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -933,12 +938,10 @@ fn update_character_shadows(
         is_self,
         roster,
         shadow_light,
-        visibility,
         caster,
         root,
         world_entity,
         colour,
-        event_opacity,
     ) in &mut actors
     {
         let model = root.map_or(entity, |root| root.0);
@@ -1044,20 +1047,12 @@ fn update_character_shadows(
             blobs.lay(&cast, &mut ground_memo);
             continue;
         }
-        // The body draws translucent under Invisible, an event fade or a routine colour, but
-        // its shadow keeps full coverage.
-        let coverage_gain = if roster.is_none() || is_self {
-            silhouette_coverage_gain(visibility.copied(), event_opacity.copied(), colour.copied())
-        } else {
-            1.0
-        };
         let reach = if high {
             SilhouetteReach::FeetCells
         } else {
             SilhouetteReach::Frame
         };
-        if let Some(frame) = SilhouetteFrame::lay(&geom, feet, dir, &corners, reach, coverage_gain)
-        {
+        if let Some(frame) = SilhouetteFrame::lay(&geom, feet, dir, &corners, reach) {
             silhouettes.push(SilhouetteRequest {
                 holder: entity,
                 members: if is_self && !high {
@@ -1146,29 +1141,6 @@ fn highlight_direction(eased: Option<Vec3>, toward_light: impl FnOnce() -> Vec3)
     eased.unwrap_or_else(|| ShadowLight::default().advance(toward_light(), f32::MAX))
 }
 
-/// The gain that restores full silhouette coverage from a body drawn at a partial opacity, by the
-/// visibility decision, the event's opacity or a routine colour. The reference keeps the player's
-/// shadow as dark under its translucent preview body as under the opaque one
-/// (docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json), and while a routine colour
-/// fades the body (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json), a death
-/// routine's colour included. A body at opacity 0 leaves no coverage to restore.
-fn silhouette_coverage_gain(
-    visibility: Option<ActorVisibility>,
-    event: Option<CutsceneOpacity>,
-    routine: Option<RoutineActorColour>,
-) -> f32 {
-    let drawn = visibility
-        .filter(|v| v.translucent())
-        .map_or(1.0, ActorVisibility::body_opacity)
-        * event.map_or(1.0, CutsceneOpacity::blend_alpha)
-        * routine.map_or(1.0, |colour| colour.drawn_opacity());
-    if drawn > 0.0 {
-        1.0 / drawn
-    } else {
-        1.0
-    }
-}
-
 fn set_shown(visibility: &mut Query<&mut Visibility>, entity: Entity, shown: bool) {
     if let Ok(mut v) = visibility.get_mut(entity) {
         v.set_if_neq(if shown {
@@ -1182,74 +1154,14 @@ fn set_shown(visibility: &mut Query<&mut Visibility>, entity: Entity, shown: boo
 #[cfg(test)]
 mod tests {
     use super::silhouette_pool::{
-        SilhouetteDraw, SILHOUETTE_DISTANCE_PER_MSS, SILHOUETTE_SLOT_LIMIT,
+        SilhouetteCaster, SilhouetteDraw, SILHOUETTE_DISTANCE_PER_MSS, SILHOUETTE_SLOT_LIMIT,
     };
     use super::*;
     use bevy::camera::visibility::RenderLayers;
     use bevy::ecs::system::RunSystemOnce;
-
-    #[test]
-    fn a_translucent_body_keeps_its_shadow_at_full_coverage() {
-        for visibility in [
-            ActorVisibility::SelfTranslucent,
-            ActorVisibility::SelfTranslucentNamed,
-        ] {
-            let body = visibility.body_opacity();
-            assert!(
-                (body * silhouette_coverage_gain(Some(visibility), None, None) - 1.0).abs() < 1e-6
-            );
-        }
-        assert_eq!(
-            silhouette_coverage_gain(Some(ActorVisibility::Shown), None, None),
-            1.0
-        );
-        assert_eq!(silhouette_coverage_gain(None, None, None), 1.0);
-    }
-
-    #[test]
-    fn an_event_fade_keeps_the_shadow_at_the_opaque_coverage() {
-        assert_eq!(
-            silhouette_coverage_gain(None, Some(CutsceneOpacity(1.0)), None),
-            1.0
-        );
-        // The Ancestry Moogle's translucent display modes fade the player to 48 of 128.
-        let faded = CutsceneOpacity(48.0 / 128.0);
-        for visibility in [None, Some(ActorVisibility::SelfTranslucent)] {
-            let body = faded.blend_alpha() * visibility.map_or(1.0, ActorVisibility::body_opacity);
-            assert!(body < 1.0);
-            let gain = silhouette_coverage_gain(visibility, Some(faded), None);
-            assert!((body * gain - 1.0).abs() < 1e-6);
-        }
-        assert_eq!(
-            silhouette_coverage_gain(None, Some(CutsceneOpacity(0.0)), None),
-            1.0
-        );
-    }
-
-    /// The routine colour `elapsed` frames into the Survival Guide departure: alpha 128 to 0
-    /// over 30 frames (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json).
-    fn departing_colour(elapsed: f32, set_while_dead: bool) -> RoutineActorColour {
-        let mut colour =
-            RoutineActorColour::starting([128.0; 4], [128, 128, 128, 0], 30, set_while_dead);
-        colour.elapsed_frames = elapsed;
-        colour
-    }
-
-    #[test]
-    fn a_routine_colour_fade_keeps_the_player_shadow_until_the_body_is_gone() {
-        for elapsed in [0.0, 6.0, 15.0, 27.0, 29.0] {
-            let colour = departing_colour(elapsed, false);
-            assert!(!colour.hides_body(), "frame {elapsed}");
-            let coverage = silhouette_coverage_gain(None, None, Some(colour));
-            assert!(
-                (colour.drawn_opacity() * coverage - 1.0).abs() < 1e-5,
-                "frame {elapsed}: {coverage}"
-            );
-        }
-        let gone = departing_colour(30.0, false);
-        assert!(gone.hides_body());
-        assert_eq!(silhouette_coverage_gain(None, None, Some(gone)), 1.0);
-    }
+    use bevy::mesh::MeshTag;
+    use kuluu_render_actors::actor_visibility::ActorVisibility;
+    use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinnedMaterial;
 
     /// The reference's blob does not thin with the body
     /// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json), for a death
@@ -1284,20 +1196,6 @@ mod tests {
                 );
                 assert_eq!(flat_quad_grays(&world), [96.0 / 255.0; 6], "{case}");
             }
-        }
-    }
-
-    /// The silhouette is drawn from the lit body, so a death routine's fade must not reach it
-    /// either.
-    #[test]
-    fn a_death_colour_fade_restores_the_silhouette_coverage() {
-        for elapsed in [0.0, 15.0, 27.0, 29.0] {
-            let dying = departing_colour(elapsed, true);
-            let coverage = silhouette_coverage_gain(None, None, Some(dying));
-            assert!(
-                (dying.drawn_opacity() * coverage - 1.0).abs() < 1e-5,
-                "frame {elapsed}: {coverage}"
-            );
         }
     }
 
@@ -1412,12 +1310,19 @@ mod tests {
         assert!(on(&world, chair_mesh, &chair_layers));
         assert!(!on(&world, chair_mesh, &player_layers));
         for mesh in [player_mesh, chair_mesh] {
-            assert!(
-                on(&world, mesh, &RenderLayers::layer(0)),
-                "still in the world"
-            );
+            assert_eq!(world.get::<RenderLayers>(mesh), None, "still in the world");
+            assert!(!on(&world, mesh, &RenderLayers::layer(0)));
+            let caster = caster_of(&world, mesh).expect("a capture draw");
+            let material = world
+                .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(caster)
+                .expect("capture material");
+            assert!(world
+                .resource::<Assets<FfxiSkinnedMaterial>>()
+                .get(&material.0)
+                .is_some_and(|material| material.silhouette_caster));
         }
         assert_eq!(world.get::<RenderLayers>(other_chair_mesh), None);
+        assert_eq!(caster_of(&world, other_chair_mesh), None);
     }
 
     /// The mounted player's silhouette is the mount's alone under Normal, framed by the mount's
@@ -1479,6 +1384,7 @@ mod tests {
         assert!(on(&world, player_mesh, &silhouette_layers(&world, player)));
         for (_, mesh) in mobs {
             assert_eq!(world.get::<RenderLayers>(mesh), None);
+            assert_eq!(caster_of(&world, mesh), None);
         }
         assert_eq!(blob_and_quad(&world), [Visibility::Inherited; 2]);
         assert_eq!(flat_quad_grays(&world).len(), 2 * QUAD_VERTICES);
@@ -1563,10 +1469,15 @@ mod tests {
             assert_eq!(active_cameras(&world), 0);
             assert!(live_silhouettes(&world).is_empty());
             let layered = world
-                .query_filtered::<(), (With<FfxiActorMeshChild>, With<RenderLayers>)>()
+                .query_filtered::<(), (With<SilhouetteCaster>,)>()
                 .iter(&world)
                 .count();
             assert_eq!(layered, 0);
+            let parts = world
+                .query_filtered::<(), (With<FfxiActorMeshChild>, With<RenderLayers>)>()
+                .iter(&world)
+                .count();
+            assert_eq!(parts, 0);
         }
     }
 
@@ -1645,7 +1556,7 @@ mod tests {
         world.run_system_once(update_character_shadows).unwrap();
         world.run_system_once(spawn_silhouette_slots).unwrap();
         world.run_system_once(draw_silhouette_slots).unwrap();
-        world.run_system_once(tag_silhouette_meshes).unwrap();
+        world.run_system_once(place_silhouette_casters).unwrap();
     }
 
     /// The actors whose silhouettes show. A ground mesh shows only while its camera runs, and a
@@ -1696,9 +1607,20 @@ mod tests {
         world.get::<RenderLayers>(camera).unwrap().clone()
     }
 
-    fn on(world: &World, mesh: Entity, layers: &RenderLayers) -> bool {
+    /// The capture draw of an actor mesh part, when it has one.
+    fn caster_of(world: &World, part: Entity) -> Option<Entity> {
         world
-            .get::<RenderLayers>(mesh)
+            .get::<Children>(part)
+            .into_iter()
+            .flatten()
+            .copied()
+            .find(|child| world.get::<SilhouetteCaster>(*child).is_some())
+    }
+
+    /// Whether the capture draw of `part` is on `layers`.
+    fn on(world: &World, part: Entity, layers: &RenderLayers) -> bool {
+        caster_of(world, part)
+            .and_then(|caster| world.get::<RenderLayers>(caster))
             .is_some_and(|own| own.intersects(layers))
     }
 
@@ -1745,6 +1667,8 @@ mod tests {
             .id();
         let mesh = world
             .spawn((
+                Mesh3d(Handle::default()),
+                MeshTag::new(0),
                 FfxiActorMeshChild,
                 Aabb::from_min_max(Vec3::splat(-half), Vec3::splat(half)),
                 at,
@@ -1797,6 +1721,8 @@ mod tests {
             ))
             .id();
         world.spawn((
+            Mesh3d(Handle::default()),
+            MeshTag::new(0),
             FfxiActorMeshChild,
             Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
             GlobalTransform::from(at),
@@ -1921,7 +1847,9 @@ mod tests {
         world.init_resource::<Assets<CharacterShadowMaterial>>();
         world.init_resource::<MzbCollisionGeometry>();
         world.init_resource::<Assets<Image>>();
+        world.init_resource::<Assets<FfxiSkinnedMaterial>>();
         world.init_resource::<SilhouettePool>();
+        world.init_resource::<SilhouetteCasterMaterial>();
         let mut meshes = world.resource_mut::<Assets<Mesh>>();
         let [blob_mesh, quad_mesh] = std::array::from_fn(|_| meshes.add(shadow_mesh()));
         world.spawn((
@@ -2342,6 +2270,48 @@ mod tests {
         assert_eq!(shadow_gray(-1.0), 48.0 / 255.0);
         assert_eq!(shadow_gray(2.0), 0.0);
         assert_eq!(shadow_gray(5.0), 0.0);
+    }
+
+    /// The silhouette's own gray, 64 less 32 a yalm, doubled, gives the same darkening as the
+    /// earlier 96 less 48 a yalm with gain 4/3 at the feet and at 1 yalm
+    /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, part E).
+    #[test]
+    fn the_silhouette_gray_with_gain_two_matches_the_old_gain() {
+        assert_eq!(silhouette_gray(0.0), 64.0 / 255.0);
+        assert_eq!(silhouette_gray(-1.0), 32.0 / 255.0);
+        assert_eq!(silhouette_gray(2.0), 0.0);
+        let old_gain = 128.0 / 96.0;
+        assert!((2.0_f32 * 64.0 / 255.0 - 96.0 / 255.0 * old_gain).abs() < 1e-6);
+        assert!((SILHOUETTE_DARKENING_GAIN * silhouette_gray(1.0) - 64.0 / 255.0).abs() < 1e-6);
+        for dy in [0.0_f32, 0.5, 1.0, 1.5] {
+            let old = shadow_gray(dy) * old_gain;
+            let new = silhouette_gray(dy) * SILHOUETTE_DARKENING_GAIN;
+            assert!((old - new).abs() < 1e-6, "{dy}: {old} against {new}");
+        }
+    }
+
+    /// A translucent body still casts an opaque capture draw: the silhouette is not scaled by
+    /// the body's opacity.
+    #[test]
+    fn a_translucent_body_casts_an_opaque_capture_draw() {
+        for visibility in [
+            ActorVisibility::SelfTranslucent,
+            ActorVisibility::SelfTranslucentNamed,
+        ] {
+            let mut world = floor_world(SHADOWS_NORMAL);
+            let (player, mesh) = actor_at_origin(&mut world, SELF_ID, 1.0);
+            world.entity_mut(player).insert((IsSelf, visibility));
+            run_ground_shadows(&mut world);
+            let caster = caster_of(&world, mesh).expect("a capture draw");
+            let material = world
+                .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(caster)
+                .expect("capture material");
+            let materials = world.resource::<Assets<FfxiSkinnedMaterial>>();
+            let material = materials.get(&material.0).expect("capture material asset");
+            assert!(material.silhouette_caster);
+            assert_eq!(material.alpha_mode(), AlphaMode::Opaque);
+            assert!(!material.fading);
+        }
     }
 
     #[test]
