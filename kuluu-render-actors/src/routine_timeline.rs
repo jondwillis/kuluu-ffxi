@@ -1859,6 +1859,13 @@ pub struct SchedulerStageEvent {
     pub scheduler: [u8; 4],
 }
 
+impl SchedulerStageEvent {
+    /// The routine's target object. A routine that names no target acts on its own actor.
+    pub fn routine_target(&self) -> Entity {
+        self.target.unwrap_or(self.actor)
+    }
+}
+
 /// The routine-DAT asset tier for `ev`: the emitting routine's own effect DAT assets when it
 /// carries them, else the entity's [`ActionAssets`].
 pub fn stage_dat_assets<'a>(
@@ -2240,7 +2247,7 @@ const CALL_START_OPCODES: [u8; 2] = [0x03, START_SUBROUTINE_OPCODE];
 /// at elapsed 6 in the frame after its call, so it ran 4 ticks (two frames of the 2-tick clock)
 /// in the call frame. With 4, Kuluu's melee 0x2B frame matches the reference on every measured
 /// player and Forest Hare row (docs/melee-0x2b-steady30-implement-ad37-w36-20261216.json).
-const CALL_BIRTH_TICKS: u32 = 4;
+pub(crate) const CALL_BIRTH_TICKS: u32 = 4;
 
 /// Opcode 0x57 starts its named routine as a child task with the caller's caster and target, and
 /// the caller continues on the same frame. The child evaluates its own conditions against that

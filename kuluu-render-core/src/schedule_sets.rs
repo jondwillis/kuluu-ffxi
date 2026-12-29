@@ -12,6 +12,42 @@ pub enum ActorPresentationSet {
     Attachments,
 }
 
+/// The stages from the server's retarget to the systems that follow the synced
+/// entities, chained by [`configure_entity_scene_order`]. All are in `Update`.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EntitySceneSet {
+    /// Server retarget and stale-target clear.
+    Targets,
+    /// Entity sync and the per-entity state written with it.
+    Entities,
+    /// Look publication and look-change handling.
+    Looks,
+    /// Mount model requests.
+    Mounts,
+    /// Camera mode transitions.
+    Camera,
+    /// Aggro marks, nameplate data and zone line markers.
+    Followers,
+}
+
+/// The one ordering of [`EntitySceneSet`]. Each plugin that fills a stage calls it.
+/// `Looks` also precedes `Camera` directly, because `Mounts` is empty on wasm.
+pub fn configure_entity_scene_order(app: &mut App) {
+    app.configure_sets(
+        Update,
+        (
+            EntitySceneSet::Targets,
+            EntitySceneSet::Entities,
+            EntitySceneSet::Looks,
+            EntitySceneSet::Mounts,
+            EntitySceneSet::Camera,
+            EntitySceneSet::Followers,
+        )
+            .chain(),
+    )
+    .configure_sets(Update, EntitySceneSet::Looks.before(EntitySceneSet::Camera));
+}
+
 /// The camera stages in `Update`. `Intent` settles what the player asks of the camera and
 /// precedes `Follow`, which places the chase and first-person views. `Solve` plays event routes
 /// and resolves collision, and precedes `FinalView`, where a view that replaces the pose writes

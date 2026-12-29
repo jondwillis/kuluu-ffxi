@@ -159,6 +159,21 @@ pub const EMOTE_ANIMATION_KEY: FourCc = *b"emot";
 /// no animation, so 0x9B does not wait for it.
 pub const TURN_HOLD_KEY: FourCc = *b"turn";
 
+/// The hold key of the event map window that 0x8A closes, on [`ActorLookup::ZONE`]: the host
+/// releases it when the window is off the screen. 0xB4 case 0x15 polls it. The leading NUL keeps
+/// it apart from every routine name a DAT carries.
+pub const MAP_CLOSE_HOLD_KEY: FourCc = *b"\0map";
+
+/// The hold key of a mount model: the host arms it for a cue that mounts an actor and releases
+/// it when that mount's model is resident. 0x7E case 2 polls it.
+pub const MOUNT_HOLD_KEY: FourCc = *b"\0mnt";
+
+/// Whether a hold under `key` waits for a routine the actor plays. The other hold keys name a
+/// state, which no routine stop ends and no animation wait sees.
+pub fn is_routine_hold_key(key: FourCc) -> bool {
+    ![TURN_HOLD_KEY, MAP_CLOSE_HOLD_KEY, MOUNT_HOLD_KEY].contains(&key)
+}
+
 /// `GameStatus` values opcode 0x7E writes to the target's `StatusEvent`
 /// (research/XIClient/src/XIClient/include/World/Actor/GameStatus.h; the case-to-value mapping is
 /// research/XiEvents/OpCodes/0x007E.md).

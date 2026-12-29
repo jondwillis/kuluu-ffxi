@@ -568,6 +568,34 @@
    "bead": "kuluu-next-f6s0.28.42",
    "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w50/22-linkshell-card_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_ref.png",
    "identity": "implement-5f9d-w50-5a972f659"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box: taking a Rare item that the character already holds: both lines, order and colour",
+   "status": "matched",
+   "reason": "Both print the one-item line in mode 123, then the possession line in mode 121, and the parcel stays.",
+   "bead": "kuluu-next-zdd.162",
+   "evidence": "artifacts/implement-2d89/s62/zdd.6.2.4/result.txt; artifacts/implement-2d89/s62/zdd.6.2.4/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box: taking a parcel (one crystal): chat line and slot cleared",
+   "status": "matched",
+   "reason": "Both clients print 'You take the fire crystal out of delivery slot 1.' with mode 121 after two presses, and the parcel is gone.",
+   "bead": "kuluu-next-zdd.6.2.4",
+   "evidence": "artifacts/implement-2d89/s59/zdd.6.2.4.d/result.txt; artifacts/implement-2d89/s59/zdd.6.2.4.d/sheet.png",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box detail card and sender block: lettering face, card name colour and sender indent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the card name, description and sender block fixed pitch, tints the card name (200,223,250), starts the sender name flush with its label and draws it (203,187,5); the reference is proportional, white, indented and (238,231,99).",
+   "bead": "kuluu-next-zqlo.31.192",
+   "evidence": "artifacts/implement-2d89/s62/audit196/delivery_rare_1_ref.png; artifacts/implement-2d89/s62/audit196/delivery_rare_1_kuluu.png",
+   "identity": "implement-2d89-f8d468baf"
   }
  ]
 }

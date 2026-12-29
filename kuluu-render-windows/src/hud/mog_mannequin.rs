@@ -7,18 +7,21 @@
 //! module only draws.
 
 use bevy::prelude::*;
-use bevy::text::LineHeight;
 use kuluu_snapshot::{
     MannequinFrame, MannequinRow, MannequinRowState, MogHouseMenuLevel, MANNEQUIN_CELLS,
     MANNEQUIN_UNEQUIP_ALL,
 };
 
 use super::chrome::menu_frame;
+use super::detail_line_fit::FitDetailTitle;
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::exchange_panes::{self, CELL_PX};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_grid::slot_name_style;
-use super::item_screen::CoversCompassClock;
+use super::item_screen::{
+    detail_body_text, detail_card_text, detail_columns_frame, spawn_detail_columns,
+    CoversCompassClock, KeptEmptyPlate,
+};
 use super::item_ui::{self, text_font, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
@@ -232,54 +235,29 @@ fn spawn_list(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
 }
 
 fn spawn_card(parent: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
-    let (mut card, fill, border) = menu_frame();
+    let (mut card, fill, border) = detail_columns_frame();
     card.width = pt(CARD_WIDTH);
-    card.min_height = pt(56.0);
-    card.padding = UiRect::axes(pt(7.0), pt(3.0));
-    card.flex_direction = FlexDirection::Row;
-    card.column_gap = pt(11.0);
+    card.display = Display::Flex;
+    let line_node = || Node {
+        display: Display::None,
+        ..default()
+    };
     parent.spawn((card, fill, border)).with_children(|card| {
-        let (plate, mut node, fill, border) = list_view::slot_plate();
-        node.width = pt(32.0);
-        node.height = pt(32.0);
-        node.margin = UiRect::top(pt(8.0));
-        card.spawn((plate, node, fill, border))
-            .with_children(|plate| {
-                plate.spawn((
-                    CardIcon,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: pt(-1.0),
-                        top: pt(-2.0),
-                        width: pt(32.0),
-                        height: pt(32.0),
-                        ..default()
-                    },
-                    ImageNode::new(placeholder),
-                ));
-            });
-        card.spawn(Node {
-            flex_direction: FlexDirection::Column,
-            flex_grow: 1.0,
-            flex_basis: pt(0.0),
-            min_width: pt(0.0),
-            ..default()
-        })
-        .with_children(|text| {
-            for line in 0..=CARD_LINES {
+        spawn_detail_columns(
+            card,
+            (CardIcon, ImageNode::new(placeholder), KeptEmptyPlate(true)),
+            |text| {
                 text.spawn((
-                    CardLine(line),
-                    Text::new(""),
-                    text_font(13.0),
-                    LineHeight::Px(16.0),
-                    TextColor(theme::TEXT),
-                    Node {
-                        display: Display::None,
-                        ..default()
-                    },
+                    detail_card_text(CardLine(0)),
+                    FitDetailTitle,
+                    TextLayout::no_wrap(),
+                    line_node(),
                 ));
-            }
-        });
+                for line in 1..=CARD_LINES {
+                    text.spawn((detail_body_text(CardLine(line)), line_node()));
+                }
+            },
+        );
     });
 }
 
@@ -401,7 +379,7 @@ pub(super) fn update_mannequin_window(
         }
         return;
     };
-    *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len());
+    *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len(), ROWS);
     let listed = |slot: usize| shown.rows.get(*top + slot);
     for (Cell(cell), mut focus, mut pointer) in &mut nodes.p1() {
         let here = shown.cell == Some(*cell);
@@ -585,5 +563,53 @@ mod tests {
         assert!(all.unequip_all && all.cell.is_none());
         let list = view(MogHouseMenuLevel::MannequinPick, frame(Some(6)), 0);
         assert_eq!((list.cell, list.card), (Some(14), Some(16806)));
+    }
+
+    /// The window stays on the target and clear of the log, except at UI Scale
+    /// 2 on the 720-line window, and draws its whole list.
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        use crate::hud::row_budget_probe::{app, assert_fixed, cases, rects};
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, SceneSnapshot, MOG_MENU_NPC_ID};
+        let level = MogHouseMenuLevel::MannequinEquip;
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .insert_resource(SceneState {
+                    snapshot: SceneSnapshot {
+                        dialog: Some(DialogState {
+                            npc_id: MOG_MENU_NPC_ID,
+                            prompt: Some(level.prompt().into()),
+                            nums: frame(None).to_nums(),
+                            ..Default::default()
+                        }),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                })
+                .insert_resource(MogHouseMenuOwned)
+                // An empty cell, so the card holds its least height.
+                .insert_resource(InputMode::Dialog(DialogCursor {
+                    cursor: 4,
+                    ..Default::default()
+                }))
+                .add_plugins(menu_list::MenuListPlugin)
+                .add_systems(Startup, spawn_mannequin_window)
+                .add_systems(
+                    Update,
+                    update_mannequin_window.before(menu_list::MenuListSet),
+                );
+            let case = format!("{window} x{scale}");
+            assert_fixed::<MogMannequinWindow>(&mut laid, window, scale, Some(2.0), &case);
+            let frame = rects::<With<MogMannequinWindow>>(&mut laid)[0];
+            let rows = rects::<With<ListRow>>(&mut laid);
+            assert_eq!(rows.len(), ROWS, "{case}");
+            assert!(
+                rows.iter().all(|row| row.max.y <= frame.max.y + 0.5),
+                "{case}: {rows:?}"
+            );
+        }
     }
 }

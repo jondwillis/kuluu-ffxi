@@ -12,7 +12,9 @@ pub use kuluu_render_actors::actor_draw_budget;
 pub use kuluu_render_actors::actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::actor_pose;
+pub use kuluu_render_actors::actor_scene;
 pub use kuluu_render_actors::combat_stance;
+pub use kuluu_render_actors::remote_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_core::audio_state;
 pub use kuluu_render_core::battle_tables;
@@ -147,6 +149,7 @@ pub use kuluu_render_core::snapshot;
 pub use kuluu_render_core::source;
 pub use kuluu_render_core::source_receipts;
 pub use kuluu_render_core::spell_catalog;
+pub use kuluu_render_core::target_request;
 pub use kuluu_render_core::target_state;
 pub use kuluu_render_core::term_filter;
 pub use kuluu_render_core::vana_time;
@@ -243,6 +246,7 @@ pub use kuluu_render_world::cursor;
 pub use kuluu_render_world::cutscene;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::elevators;
+pub use kuluu_render_world::entity_followers;
 pub use kuluu_render_world::environment;
 pub use kuluu_render_world::event_target;
 pub use kuluu_render_world::first_person_aim;
@@ -277,6 +281,7 @@ pub use kuluu_render_world::shot_dissolve;
 pub use kuluu_render_world::sub_target;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::system_sound;
+pub use kuluu_render_world::target_apply;
 pub use kuluu_render_world::target_cursor;
 pub use kuluu_render_world::target_ring;
 #[cfg(not(target_arch = "wasm32"))]
@@ -311,8 +316,8 @@ pub use graphics::enhanced::{
 };
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
-    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, ParityValue, QualityPreset,
-    TextureFiltering, ZoneLineDisplay,
+    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, LampGlow, ParityValue,
+    QualityPreset, TextureFiltering, ZoneLineDisplay,
 };
 pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
 pub use hud_settings::{ChatLayout, HudField, HudSettings, MinimapRadar};
@@ -389,7 +394,7 @@ impl<S> ViewerPlugins<S> {
     /// [`graphics::enhanced::EnhancedGraphicsPlugins`], no lamp flicker, no point
     /// shadows and no arrival dissolve. Every enhancement lever then acts at its
     /// reference value. Its menu row reads N/A, or skips the enhanced value on the
-    /// shared Dynamic Lights row. The baseline arrival fade stays.
+    /// shared Lamp Shadows row. The baseline arrival fade stays.
     pub fn reference() -> Self {
         Self {
             enhanced_graphics: false,
@@ -422,6 +427,27 @@ impl<S> ViewerPlugins<S> {
     pub fn with_motion_producer(mut self, producer: actor_pose::MotionProducer) -> Self {
         self.motion_producer = producer;
         self
+    }
+}
+
+/// The actor scene: target upkeep, entity lifecycle and looks in the
+/// [`schedule_sets::EntitySceneSet`] stages, the systems that follow the
+/// entities, and the lighting and bounds of skinned actors (native). A member
+/// can be disabled or replaced alone.
+pub struct ActorScenePlugins;
+
+impl PluginGroup for ActorScenePlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        let group = bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(actor_scene::TargetUpkeepPlugin)
+            .add(actor_scene::EntityLifecyclePlugin)
+            .add(actor_scene::ActorLookPlugin)
+            .add(entity_followers::EntityFollowerPlugin);
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group
+            .add(actor_scene::ActorLightingPlugin)
+            .add(actor_scene::ActorBoundsPlugin);
+        group
     }
 }
 
@@ -498,12 +524,15 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let core = core.with_motion_producer(self.motion_producer);
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(core)
+            .add_group(remote_motion::RemoteMotionPlugins)
+            .add_group(ActorScenePlugins)
             .add(entity_typography::EntityTypographyPlugin::default())
             .add(ui_font::GameTextFoldPlugin)
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)
             .add_group(environment::EnvironmentPlugins)
+            .add_group(graphics::plugins::GraphicsPlugins)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -576,11 +605,16 @@ fn omit_graphics_enhancements(
     let group = group
         .disable::<zone_point_lights::EnhancedLampFlickerPlugin>()
         .disable::<zone_point_lights::EnhancedPointShadowsPlugin>()
+        .disable::<zone_point_lights::EnhancedSoftGlowPlugin>()
         .disable::<actor_arrival::EnhancedActorArrivalPlugin>();
     group
 }
 
 /// Shared viewer services. Use `ViewerPlugins` for the default lighting composition.
+/// A host that adds this plugin alone also adds [`graphics::plugins::GraphicsPlugins`],
+/// or no graphics setting reaches the renderer, [`ActorScenePlugins`], or the snapshot spawns
+/// no entity, and [`remote_motion::RemoteMotionPlugins`], or snapshot sync has no motion state
+/// to write.
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -699,46 +733,6 @@ fn tolerate_command_entity_despawn(
     bevy::ecs::error::panic(error, ctx);
 }
 
-/// Registers remote rider transform writers and the mount pin that copies them.
-///
-/// Prediction moves each remote entity along its tween. On native targets,
-/// grounding then replaces Y with the collision height. LSB's POS Y is a Detour
-/// waypoint height (pathfind.cpp `CPathFind::StepTo`), not the render surface.
-/// Both run in [`combat_stance::RemoteTransformSet`], after snapshot sync and
-/// before motion tracking reads the result.
-///
-/// The mount pin runs after every rider transform writer: that set for remote
-/// riders and the yaw smoother for self. The native floor snap runs after the
-/// pin, so it sees rider and mount already agreeing.
-fn add_rider_transform_systems(app: &mut App) {
-    #[cfg(not(target_arch = "wasm32"))]
-    app.add_systems(
-        Update,
-        (
-            combat_stance::predict_entities_system,
-            combat_stance::ground_remote_movers_system,
-            combat_stance::ground_mount_actors_system,
-        )
-            .chain()
-            .in_set(combat_stance::RemoteTransformSet)
-            .after(sync_entities_system)
-            .before(combat_stance::track_entity_motion_system),
-    );
-    #[cfg(target_arch = "wasm32")]
-    app.add_systems(
-        Update,
-        combat_stance::predict_entities_system
-            .in_set(combat_stance::RemoteTransformSet)
-            .after(sync_entities_system),
-    );
-    app.add_systems(
-        Update,
-        scene::pin_mount_actors_system
-            .after(combat_stance::RemoteTransformSet)
-            .after(scene::self_visual_yaw_system),
-    );
-}
-
 impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mutable>> Plugin
     for ViewerCorePlugin<S>
 {
@@ -773,9 +767,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         ));
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(graphics::render_scale::RenderScalePlugin);
 
         app.add_plugins((
             scheduler_runtime::SchedulerRuntimePlugin,
@@ -837,9 +828,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             ))
             .init_resource::<ZoneLineState>()
             .add_plugins(client_settings::ClientSettingsPlugin)
-            .init_resource::<graphics::settings::FullscreenOverride>()
-            .init_resource::<graphics::settings::MsaaCaps>()
-            .add_systems(PreStartup, graphics::settings::init_msaa_caps_system)
             .init_resource::<atmosphere::ZoneAtmosphereProvider>()
             .init_resource::<atmosphere::LastAtmosphereZone>()
             .init_resource::<sun_moon::VanaSky>()
@@ -877,75 +865,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 vana_time::ingest_vana_time.after(ingest_system::<S>),
             )
             .add_systems(
-                Update,
-                (
-                    (
-                        sync_entities_system,
-                        kuluu_render_actors::riding_camera::sync_riding_camera_span,
-                    )
-                        .chain(),
-                    scene::apply_invis_flag_system,
-                    sync_entity_looks_system,
-                    scene::ensure_self_lookcomp_system,
-                    scene::ensure_self_render_pos_system,
-                    process_entity_look_changes,
-                    camera_transition_system,
-                    sync_aggro_system,
-                    nameplate::update_nameplates_system,
-                    sync_zone_lines_system,
-                )
-                    .chain()
-                    .run_if(resource_exists::<EntityMesh>),
-            )
-            .add_systems(
                 bevy::prelude::RunFixedMainLoop,
                 scene::interpolate_self_transform_system
                     .in_set(bevy::prelude::RunFixedMainLoopSystems::AfterFixedMainLoop),
             );
 
-        // Native only: mount dispatch feeds the dat_mmb mesh loader, which the
-        // wasm build does not carry. Slotted where it sat in the chained tuple:
-        // after look changes it consumes, before the cameras.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            look_resolver::dispatch_mount_models
-                .after(process_entity_look_changes)
-                .before(camera_transition_system)
-                .run_if(resource_exists::<EntityMesh>),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            (
-                ffxi_actor_render::update_ffxi_render_actor_lighting
-                    .after(sun_moon::sun_moon_system),
-                ffxi_actor_render::track_joint_nameplate_offsets
-                    .in_set(ActorPresentationSet::Attachments)
-                    .before(nameplate_billboard::update_nameplate_billboards_system),
-            ),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(Update, ffxi_actor_render::apply_character_shadow_cast);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            PostUpdate,
-            ffxi_actor_render::update_actor_mesh_aabbs
-                .in_set(bevy::camera::visibility::VisibilitySystems::CalculateBounds),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            ffxi_actor_render::update_ffxi_actor_point_lights
-                .after(ffxi_actor_render::update_ffxi_render_actor_lighting)
-                .after(zone_point_lights::build_active_scene_lights),
-        );
-
-        app.init_resource::<combat_stance::EntityMotion>();
         app.configure_sets(
             Update,
             (
@@ -958,8 +882,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             ),
         );
 
-        app.init_resource::<combat_stance::EntityPrediction>();
-        app.insert_resource(combat_stance::MotionProbe::init());
         app.init_resource::<combat_stance::RestStance>();
         app.init_resource::<combat_stance::AnimationBlends>();
         app.init_resource::<combat_stance::WalkMode>();
@@ -967,49 +889,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<camera::CameraTransition>();
 
         app.add_plugins(scene::SelfFacingPlugin);
-        add_rider_transform_systems(app);
-        // The other pose feeds and the advancement are `actor_pose::CombatPosePlugin`'s.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            ffxi_actor_render::feed_event_mouth.before(ffxi_actor_render::tick_live_ffxi_actors),
-        );
-
-        app.add_systems(
-            Update,
-            (
-                scene::apply_server_retarget_system,
-                scene::auto_clear_target_system,
-            )
-                .chain()
-                .before(sync_entities_system),
-        );
-
-        app.add_systems(
-            Update,
-            (
-                graphics::settings::apply_shadow_map_size_system,
-                graphics::settings::apply_cascade_config_system,
-                graphics::settings::apply_projection_system,
-                graphics::settings::apply_vsync_system,
-                graphics::settings::apply_fullscreen_system,
-                graphics::settings::apply_anti_aliasing_system,
-                graphics::settings::apply_tonemapping_system,
-            )
-                .chain()
-                .run_if(resource_changed::<GraphicsSettings>),
-        );
-
-        app.add_systems(Update, graphics::settings::apply_ui_scale_system);
-
-        // Runs every frame (not gated on settings changes) so the DepthPrepass
-        // self-heals across the AA camera despawn/respawn.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            graphics::settings::apply_camera_prepass_system
-                .after(graphics::settings::apply_anti_aliasing_system),
-        );
     }
 }
 
@@ -1072,7 +951,11 @@ mod rider_transform_tests {
             .insert_resource(MzbCollisionGeometry::from_block(
                 crate::dat_mzb::ground_tests::slab_block(&[(COLLISION_HEIGHT, Vec3::Y)]),
             ));
-        add_rider_transform_systems(&mut app);
+        app.add_plugins(
+            remote_motion::RemoteMotionPlugins
+                .build()
+                .disable::<remote_motion::MotionPublicationPlugin>(),
+        );
 
         let rider = world_entity(&mut app, RIDER_ID);
         let mount = world_entity(&mut app, mount_actor_id(RIDER_ID));

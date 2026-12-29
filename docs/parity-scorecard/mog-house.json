@@ -1812,6 +1812,15 @@
    "bead": "kuluu-next-f6s0.24.54",
    "evidence": "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_ref.png; artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_kuluu.png",
    "identity": "implement-5f9d-w44-53b383361"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Layout: camera distance after the Layout view closes and after the exit",
+   "status": "matched",
+   "reason": "Both clients hold 4.0 yalms after the Layout view closes and still after a zone change; neither returns to its distance before it. The distances before it differ (reference 4.75, Kuluu 3.0) inside the 3 to 6 yalm band in which the chase camera does not move.",
+   "bead": "kuluu-next-f6s0.24.51",
+   "evidence": "artifacts/implement-2d89/s60/f6s0.24.51/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

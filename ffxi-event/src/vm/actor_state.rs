@@ -6,7 +6,7 @@
 //! VM does not test that.
 
 use super::{EventVm, ENDSCHEDULOR_TAG_OFS};
-use crate::cue::{ActorLookup, EventCue, FourCc, TURN_HOLD_KEY};
+use crate::cue::{ActorLookup, EventCue, FourCc, MOUNT_HOLD_KEY, TURN_HOLD_KEY};
 
 /// Where the routine opcodes keep their two actors and the routine key, from the opcode byte.
 /// Every one of them needs both actors.
@@ -68,6 +68,15 @@ impl EventVm {
         self.parked_on_action_hold
     }
 
+    /// Whether 0x7E case 2 holds in this update: the host still loads the mount model of
+    /// `actor`. The host arms the hold from the mounting cue. An actor that this event did not
+    /// mount never holds. The reference would wait for a mount model there; Kuluu does not, so
+    /// that a missing model cannot strand the player.
+    pub(super) fn mount_wait_holds(&mut self, actor: ActorLookup) -> bool {
+        self.parked_on_action_hold = self.action_running(actor, MOUNT_HOLD_KEY);
+        self.parked_on_action_hold
+    }
+
     /// Whether 0x70 or 0x76 holds in this update: `actor` still turns to its event heading. The
     /// host arms the hold from the turn cue. It ends on the renderer's report, which comes at once
     /// for an actor that is not drawn, on the host's deadline, or with the event.
@@ -82,10 +91,10 @@ impl EventVm {
 mod tests {
     use super::*;
     use crate::vm::{
-        scene::EventPosition, StepResult, OP_END, OP_ENDLOADSCHEDULER_MAIN,
-        OP_ENDLOADSCHED_TWIN_A1, OP_ENDSCHEDULOR, OP_MAPSCHEDULOR, OP_MESSAGE_ACTOR_PAIR,
-        OP_MESSAGE_UNNAMED_ACTOR, OP_SLEEP, OP_TURNWAIT, OP_WAITLOADSCHEDULER,
-        OP_WAITLOADSCHED_TWIN_A0, OP_WAITSCHEDULOR,
+        scene::EventPosition, ModelResidency, StepResult, OP_CHOCOBO, OP_END,
+        OP_ENDLOADSCHEDULER_MAIN, OP_ENDLOADSCHED_TWIN_A1, OP_ENDSCHEDULOR, OP_KILL_LAST_ACTION,
+        OP_MAPSCHEDULOR, OP_MESSAGE_ACTOR_PAIR, OP_MESSAGE_UNNAMED_ACTOR, OP_SLEEP, OP_TURNWAIT,
+        OP_WAITLOADSCHEDULER, OP_WAITLOADSCHED_TWIN_A0, OP_WAITSCHEDULOR,
     };
     use ffxi_dat::event_dat::{EventBlock, EventDat};
     use std::collections::HashMap;
@@ -288,6 +297,118 @@ mod tests {
                 );
             }
         }
+    }
+
+    const MOUNT_WAIT_CASE: u8 = 2;
+    const UNMOUNT_CASE: u8 = 8;
+    const IDLE_CASE: u8 = 0;
+
+    fn mount_op(case: u8, actor: u32) -> Vec<u8> {
+        let mut program = vec![OP_CHOCOBO, case];
+        program.extend(actor.to_le_bytes());
+        program
+    }
+
+    fn mount_wait(actor: u32) -> (EventVm, usize) {
+        let mut program = mount_op(MOUNT_WAIT_CASE, actor);
+        let width = program.len();
+        program.push(OP_END);
+        let mut vm = event(program);
+        vm.set_actor_types(&HashMap::from([(NPC, 2)]));
+        (vm, width)
+    }
+
+    #[test]
+    fn a_mount_wait_holds_until_the_mount_model_is_resident() {
+        let (mut vm, width) = mount_wait(NPC);
+        vm.hold_action_pending(ActorLookup(NPC), MOUNT_HOLD_KEY);
+        for _ in 0..3 {
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.exec_pointer(), 0);
+        }
+        vm.release_action_hold(ActorLookup(NPC), MOUNT_HOLD_KEY);
+        assert_eq!(vm.step(), StepResult::Waiting, "the pass still yields");
+        assert_eq!(vm.exec_pointer(), width);
+    }
+
+    #[test]
+    fn a_mount_wait_passes_an_actor_that_does_not_resolve() {
+        let (mut vm, width) = mount_wait(ABSENT);
+        vm.hold_action_pending(ActorLookup(ABSENT), MOUNT_HOLD_KEY);
+        vm.step();
+        assert_eq!(vm.exec_pointer(), width);
+    }
+
+    #[test]
+    fn a_cancelled_event_ends_a_mount_wait() {
+        let (mut vm, _) = mount_wait(NPC);
+        vm.hold_action_pending(ActorLookup(NPC), MOUNT_HOLD_KEY);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        vm.force_cancel();
+        assert_eq!(vm.step(), StepResult::Cancelled);
+    }
+
+    /// The mount ends its own pass, and names a start that a wait of another
+    /// script sees in that pass. An idle write names none.
+    #[test]
+    fn a_mounting_case_ends_its_pass_and_names_its_start() {
+        for (case, starts) in [(UNMOUNT_CASE, false), (IDLE_CASE, false), (1, true)] {
+            let mut program = mount_op(case, NPC);
+            let width = program.len();
+            program.extend(mount_op(MOUNT_WAIT_CASE, NPC));
+            program.push(OP_END);
+            let mut vm = event(program);
+            vm.set_actor_types(&HashMap::from([(NPC, 2)]));
+            assert_eq!(vm.step(), StepResult::Waiting, "case {case}");
+            assert_eq!(vm.exec_pointer(), width, "case {case}");
+            let named = vm
+                .pending_action_starts
+                .iter()
+                .any(|(_, key)| *key == MOUNT_HOLD_KEY);
+            assert_eq!(named, starts, "case {case}");
+        }
+    }
+
+    const STOP_ACTOR_WIDTH: usize = 5;
+
+    fn kill_last_action(actor: u32) -> EventVm {
+        let mut program = vec![OP_KILL_LAST_ACTION];
+        program.extend(actor.to_le_bytes());
+        program.push(OP_END);
+        let mut vm = event(program);
+        vm.set_actor_types(&HashMap::from([(NPC, 2)]));
+        vm
+    }
+
+    fn loading(actor: u32) -> ModelResidency {
+        ModelResidency::Loading {
+            actors: [ActorLookup(actor)].into_iter().collect(),
+            every_actor: false,
+        }
+    }
+
+    #[test]
+    fn a_stop_of_the_last_action_waits_for_the_actor_model() {
+        let mut vm = kill_last_action(NPC);
+        vm.set_model_residency(loading(NPC));
+        for _ in 0..3 {
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.exec_pointer(), 0);
+            assert!(vm.take_cues().is_empty());
+        }
+        vm.set_model_residency(ModelResidency::default());
+        vm.step();
+        assert_eq!(vm.exec_pointer(), STOP_ACTOR_WIDTH);
+        assert_eq!(vm.take_cues().len(), 1);
+    }
+
+    #[test]
+    fn a_stop_of_the_last_action_passes_an_actor_that_does_not_resolve() {
+        let mut vm = kill_last_action(ABSENT);
+        vm.set_model_residency(loading(ABSENT));
+        vm.step();
+        assert_eq!(vm.exec_pointer(), STOP_ACTOR_WIDTH);
+        assert!(vm.take_cues().is_empty());
     }
 
     #[test]

@@ -8,7 +8,7 @@
 //!   settings onto the operator camera as the extracted marker component
 //!   [`NrEnabled`];
 //! - extraction into the render world happens via
-//!   `ExtractComponentPlugin::<NrEnabled>` (registered by ViewerCorePlugin);
+//!   `ExtractComponentPlugin::<NrEnabled>` (registered by [`register`]);
 //! - [`prepare_nr`] (Render schedule, PrepareViews) lazily loads + inits the
 //!   runtime once per process and creates/recreates the 0x12 feature at full
 //!   window resolution when the size changes;
@@ -646,8 +646,8 @@ pub fn preserve_main_after_flip(
     );
 }
 
-/// Registers the NR systems on a Bevy app. Called from ViewerCorePlugin under
-/// the `dlss` feature:
+/// Registers the NR systems on a Bevy app. `EnhancedNeuralUpliftPlugin` calls
+/// it on builds with the `enhanced-neural-uplift` feature:
 /// - main world: the apply system (mirrors settings onto the operator camera,
 ///   every frame) + component extraction plugin (adds its own ExtractSchedule
 ///   system to the RenderApp sub-app and wires removal propagation);

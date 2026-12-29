@@ -1,0 +1,95 @@
+{
+ "bead": "kuluu-next-f6s0.27.59.3",
+ "actor": "implement-2d89-w184",
+ "kind": "static DAT research",
+ "client_launched": false,
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "question": "Which event file and event shows zone 261 messages 8008, 8022 and 8025?",
+ "answer": "None in the installed game. Ceizak's string table holds the three prompts, but no event of any event file that reads that table references or reaches them.",
+ "method": "String tables of zones 0-299 and 1000-1999 searched for the three prompt texts (u32 size header, offset table XOR 0x80808080, text XOR 0x80; file id rule in ffxi-dat/src/zone_dat.rs string_dat_file_id). Each zone's event reference tables checked for that zone's own ids. Every event entry walked with the Kuluu width table and the successor rules of scripts/event_dat_flag_scan.py; operands of message opcodes 0x1D, 0x24, 0x2B, 0x48 and 0x49 resolved.",
+ "zone_261": {
+  "event_dat": "ROM9/5/58.DAT",
+  "event_dat_sha256_16": "82e3f54442cdd744",
+  "string_dat": "ROM9/5/106.DAT",
+  "string_dat_sha256_16": "b9fba44d695aec66",
+  "blocks": 108,
+  "reference_table_hits_for_8008_8022_8025": 0,
+  "work_variable_message_operands": 2,
+  "work_variable_note": "block 94 (actor 17846760) event 101; its reference table has no value near 8008"
+ },
+ "same_prompts_in_other_zones": {
+  "columns": "message ids are [ready, consume, enter] in that zone's own table",
+  "258": {
+   "event_dat": "ROM9/5/55.DAT",
+   "ids": [
+    8083,
+    8097,
+    8100
+   ],
+   "ready": "block 32 actor 17834295 event 5502",
+   "enter": "block 12 actor 17834192 event 5515"
+  },
+  "263": {
+   "event_dat": "ROM9/5/60.DAT",
+   "ids": [
+    7865,
+    7879,
+    7882
+   ],
+   "ready": "block 33 actor 17855011 event 5502",
+   "enter": "block 0 (zone actor) event 5515"
+  },
+  "270": {
+   "event_dat": "ROM9/5/67.DAT",
+   "ids": [
+    7759,
+    7773,
+    7776
+   ],
+   "ready": "block 18 actor 17883909 event 5502",
+   "enter": "block 0 (zone actor) event 5515"
+  },
+  "274": {
+   "event_dat": "ROM9/5/71.DAT",
+   "ids": [
+    7777,
+    7791,
+    7794
+   ],
+   "ready": "block 13 actor 17900002 event 5502"
+  },
+  "276": {
+   "event_dat": "ROM9/5/73.DAT",
+   "ids": [
+    7747,
+    7761,
+    7764
+   ],
+   "consume": "block 0 (zone actor) event 5517",
+   "enter": "block 0 (zone actor) event 5515"
+  },
+  "281": {
+   "event_dat": "ROM/315/104.DAT",
+   "ids": [
+    7391,
+    7405,
+    7408
+   ],
+   "enter": "block 43 actor 17928254 event 5515"
+  },
+  "262,265,266,267,272,273": "the table holds the prompts; no event reaches them"
+ },
+ "false_positive_note": "Many older zones reference the value 8008, 8022 or 8025; their own tables hold other text at those ids.",
+ "parameters": "Not established: the sibling events were not decoded beyond their message operands.",
+ "observable_rule": "A Ceizak client event cannot show these three prompts with this install's event DAT. The Skirmish entry events 5502, 5515 and 5517 exist only in other zones.",
+ "coverage_limits": [
+  "A message id that the server sends in a zone message packet, or passes as an event parameter, is not visible to a DAT scan.",
+  "Zone files with no parsable event container were skipped; none of them is zone 261."
+ ],
+ "kuluu": {
+  "differs": false,
+  "why": "Kuluu runs whatever event the server starts and resolves ids in the zone's string table (kuluu-session/src/event_dialog.rs:5900, ffxi-dat/src/zone_dat.rs:129). No client change."
+ },
+ "fixture": "No overlay fixture: no Ceizak event to start."
+}

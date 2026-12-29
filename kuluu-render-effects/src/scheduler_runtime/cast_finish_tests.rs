@@ -127,3 +127,77 @@ fn a_finish_that_plays_no_clip_ends_the_cast_clip() {
         0
     )));
 }
+
+// The reference runs both cast routines with the caster as target. So the stored stop ends the
+// casting sound of a spell on another actor, where the `shwh` of the spell's `main` does not.
+#[test]
+fn a_finish_of_a_spell_on_another_actor_ends_the_casting_sound() {
+    const OTHER: u32 = 2;
+    let mut app = App::new();
+    app.init_resource::<EventLog>()
+        .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+        .init_resource::<crate::particle_sim::ParticleSimulator>()
+        .init_resource::<SpellSuffixCache>()
+        .init_resource::<ActorDatRoot>()
+        .add_message::<crate::audio::SfxStop>()
+        .add_systems(Update, dispatch_cast_routine_started);
+    let caster = app.world_mut().spawn_empty().id();
+    let other = app.world_mut().spawn_empty().id();
+    app.world_mut().spawn((
+        ChildOf(caster),
+        render_actor_with_routines_for_test(
+            CASTER,
+            routine_table(vec![
+                scheduler(
+                    *b"cawh",
+                    vec![record(StageKind::SoundOnCaster, 0x53, *b"gn2s", 0), end()],
+                ),
+                scheduler(
+                    *b"stwh",
+                    vec![record(StageKind::ParticleDampen, 0x1E, *b"gn2s", 0), end()],
+                ),
+            ]),
+        ),
+    ));
+    let mut tracked = app
+        .world_mut()
+        .resource_mut::<kuluu_render_actors::scene::TrackedEntities>();
+    tracked.by_id.insert(CASTER, caster);
+    tracked.by_id.insert(OTHER, other);
+    let receive = |app: &mut App, action_kind: u8, action_id: u32| {
+        app.world_mut().resource_mut::<EventLog>().push(
+            kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: CASTER,
+                action_id,
+                action_kind,
+                target_id: Some(OTHER),
+                result: None,
+                animation: None,
+                outcome: None,
+                first_value: None,
+                first_resolution: None,
+            },
+        );
+        app.update();
+    };
+
+    receive(&mut app, MAGIC_START_CATEGORY, u32::from_le_bytes(*b"cawh"));
+    let scheds = app.world().get::<ActiveSchedulers>(caster).unwrap();
+    assert!(scheds.routines.iter().all(|r| r.target == Some(caster)));
+
+    receive(&mut app, ffxi_proto::melee::CATEGORY_MAGIC_FINISH, CURE);
+    let stops: Vec<_> = app
+        .world()
+        .resource::<Messages<crate::audio::SfxStop>>()
+        .iter_current_update_messages()
+        .map(|stop| stop.0)
+        .collect();
+    assert_eq!(
+        stops,
+        [crate::audio::SfxSource {
+            owner: caster,
+            generator: *b"gn2s",
+            target: Some(caster),
+        }]
+    );
+}

@@ -1708,7 +1708,7 @@ fn the_card_name_of_a_worn_list_item_takes_the_worn_colour() {
             .unwrap()
     };
     assert_eq!(name_color(&mut app, 0), ItemNameTone::Equipped.color());
-    assert_eq!(name_color(&mut app, 1), theme::TITLE);
+    assert_eq!(name_color(&mut app, 1), theme::TEXT);
 }
 
 /// The reference draws a sent parcel's icon opaque and darker, so the light

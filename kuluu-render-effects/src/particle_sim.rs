@@ -5,10 +5,14 @@ use child_frame::{
     rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
 };
 mod distortion_mesh;
+mod draw_runs;
+mod element_draws;
 mod emit_gate;
 mod ground_snap;
 mod mesh_parts;
 pub mod position_proxy;
+pub use element_draws::attach_particle_element_draws;
+pub(crate) use element_draws::SortPoint;
 pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
@@ -44,7 +48,7 @@ use ffxi_dat::ChunkKind;
 
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::scheduler_runtime::{
-    assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh,
+    assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh, RoutineClock,
     SchedulerStageEvent, ROUTINE_FPS,
 };
 use ffxi_dat::scheduler::{ProxySide, StageKind, NO_LOCAL_DIR};
@@ -329,7 +333,7 @@ impl ParticleSimulator {
     // research/xim EffectRoutineParser.kt parseSection2 StopParticleGeneratorRoutine — emission ceases
     // but the already-live particles play out their lifetime.
     pub fn stop_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
-        self.stop_generator_before(owner, gen_id, usize::MAX);
+        self.stop_generator_before(owner, None, gen_id, usize::MAX);
     }
 
     /// [`Self::stop_generator`] for the stop stage with message id `stage`: generators that a
@@ -338,9 +342,15 @@ impl ParticleSimulator {
     /// An element with life 0 has no lifetime to play out, so the stop ends it.
     /// No reference observation covers a stop on such an element yet; ending it keeps a
     /// dur=0 cast aura from standing after its `stbk` stop.
-    pub fn stop_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
+    pub fn stop_generator_before(
+        &mut self,
+        owner: Entity,
+        target: Option<Entity>,
+        gen_id: [u8; 4],
+        stage: usize,
+    ) {
         for g in &mut self.generators {
-            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
+            if g.reached_by(owner, target, gen_id) && g.started_before(stage) {
                 g.stopped = true;
                 g.drop_endless_elements(false);
             }
@@ -351,15 +361,21 @@ impl ParticleSimulator {
     // unlike StopParticle the already-live particles are force-expired at once (their audio
     // fades out there; this engine's particle generators carry no audio).
     pub fn dampen_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
-        self.dampen_generator_before(owner, gen_id, usize::MAX);
+        self.dampen_generator_before(owner, None, gen_id, usize::MAX);
     }
 
     /// [`Self::dampen_generator`] for the dampen stage with message id `stage`. A routine that
     /// dampens a generator's leftovers and then restarts it in the same frame keeps the new
     /// instance.
-    pub fn dampen_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
+    pub fn dampen_generator_before(
+        &mut self,
+        owner: Entity,
+        target: Option<Entity>,
+        gen_id: [u8; 4],
+        stage: usize,
+    ) {
         for g in &mut self.generators {
-            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
+            if g.reached_by(owner, target, gen_id) && g.started_before(stage) {
                 g.stopped = true;
                 g.particles.clear();
             }
@@ -633,6 +649,8 @@ impl ParticleSimulator {
 #[derive(Clone, Copy)]
 struct RoutineOrigin {
     owner: Entity,
+    // The target object of the routine; `None` for an actor auto-run start, which has no routine.
+    target: Option<Entity>,
     gen_id: [u8; 4],
     routine: [u8; 4],
 }
@@ -1049,6 +1067,7 @@ struct LiveGenerator {
     mesh: Handle<Mesh>,
     // The meshes of `template.parts` after the first, which `mesh` draws.
     part_meshes: Vec<Handle<Mesh>>,
+    element_draws: element_draws::ElementDraws,
     entity: Entity,
     // An auto-run generator has no emit window. It emits until a stop or dampen stage
     // addresses it (see `auto_owner` and `origin_routine`). An actor auto-run generator also
@@ -1520,6 +1539,7 @@ impl LiveGenerator {
             emit_window_frames: 0.0,
             mesh,
             part_meshes: Vec::new(),
+            element_draws: Default::default(),
             entity,
             auto_run: false,
             birth_ordered: false,
@@ -1596,6 +1616,21 @@ impl LiveGenerator {
         self.stage_origin()
             .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
             || self.auto_owner == Some((owner, gen_id))
+    }
+
+    /// Whether a 0x2D stop or 0x1E dampen stage of `owner`'s routine on `target` ends this
+    /// generator. `None` is a stop with no routine, which ends every target's.
+    fn reached_by(&self, owner: Entity, target: Option<Entity>, gen_id: [u8; 4]) -> bool {
+        if !self.addressed_by(owner, gen_id) {
+            return false;
+        }
+        let def = &self.def;
+        stage_reaches_every_target(def.attach_mode, def.continuous, def.max_life_frames)
+            || self
+                .stage_origin()
+                .and_then(|o| o.target)
+                .zip(target)
+                .is_none_or(|(started, stopped)| started == stopped)
     }
 
     /// The owner and name by which a stage 0x3F finds this generator.
@@ -2057,12 +2092,12 @@ fn posed_reference_point(
     } else {
         other
     };
-    let toward = toward_world.map(|w| pose.root.inverse().transform_point3(w));
     ffxi_actor::skeleton_instance::attach_joint_position(
         pose.pose,
         pose.skeleton,
         reference,
-        toward,
+        toward_world,
+        pose.root,
     )
     .map(|local| pose.root.transform_point3(local))
     .unwrap_or(actor.world)
@@ -2840,9 +2875,15 @@ pub fn spawn_particle_generators(
                 }
                 let global_assets = global.as_ref().map(|g| &g.assets);
                 if let Some(se_id) = generator_se_id(sound_assets, global_assets, &sound.sep_id) {
+                    let every_target = stage_reaches_every_target(
+                        sound.attach_mode,
+                        sound.continuous,
+                        sound.max_life_frames,
+                    );
                     let source = Some(crate::audio::SfxSource {
                         owner: ev.actor,
                         generator: gen_id,
+                        target: (!every_target).then(|| ev.routine_target()),
                     });
                     let aimed_at = target.entity;
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
@@ -2904,6 +2945,7 @@ pub fn spawn_particle_generators(
                                 directory: local_dir,
                                 origin: RoutineOrigin {
                                     owner: ev.actor,
+                                    target: Some(ev.routine_target()),
                                     gen_id,
                                     routine: ev.scheduler,
                                 },
@@ -2948,6 +2990,7 @@ pub fn spawn_particle_generators(
                             directory: local_dir,
                             origin: RoutineOrigin {
                                 owner: ev.actor,
+                                target: Some(ev.routine_target()),
                                 gen_id,
                                 routine: ev.scheduler,
                             },
@@ -3191,6 +3234,7 @@ pub fn spawn_particle_generators(
             emission: ordinary.map_or(EmissionClock::Legacy, EmissionClock::Ordinary),
             origin_routine: Some(RoutineOrigin {
                 owner: ev.actor,
+                target: Some(ev.routine_target()),
                 gen_id,
                 routine: ev.scheduler,
             }),
@@ -3298,6 +3342,7 @@ fn spawn_immediate_links(
             let mut linked = parent.clone();
             linked.emission = EmissionClock::Legacy;
             linked.hand_off_anchors.clear();
+            linked.element_draws = Default::default();
             linked.immediate_parent = Some(parent.entity);
             linked.linked_id = Some(id);
             linked.def_directory = dir;
@@ -4242,9 +4287,9 @@ fn track_event_participants(
 }
 
 /// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
-/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]), an
-/// [`kuluu_snapshot::Entity::is_invisible`] one, one a player option withholds and one over the
-/// optional actor limit. A sparkle, or the model of a crate or a blade,
+/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]), a
+/// [`kuluu_render_core::entity_table::EntityRecord::hidden_by_server`] one, one a player option
+/// withholds and one over the optional actor limit. A sparkle, or the model of a crate or a blade,
 /// is often a routine-started generator, which no hidden model root covers. A status that
 /// brings the actor back shows the same generators again. An actor taking part in the running
 /// event keeps its effects even when its record draws no model.
@@ -4266,7 +4311,7 @@ pub fn hide_effects_of_actorless_records(
             .and_then(|table| table.get(world.id))
             .is_some_and(|record| {
                 record.disappeared_without_actor()
-                    || record.entity.is_invisible()
+                    || record.hidden_by_server()
                     || record.over_actor_limit()
                     || record.withheld()
             });
@@ -4397,6 +4442,7 @@ pub fn tick_particle_simulator(
     ground: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     attach: AttachQueries,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
+    routine_clock: Option<Res<RoutineClock>>,
 ) {
     // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
     // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
@@ -4414,7 +4460,14 @@ pub fn tick_particle_simulator(
             &mut commands,
         );
     }
-    let frames = time.delta_secs() * ROUTINE_FPS;
+    // Element lives and generator ages count the routine frames of the update, as the reference's
+    // do (docs/charts/combat-low-frame-rate-clocks.md). A frame with no paced update is no
+    // generator update: nothing born in the last one is shown before its first.
+    let frames = match routine_clock.as_deref() {
+        Some(clock) if clock.is_paced() && clock.frames() <= 0.0 => return,
+        Some(clock) => clock.frames(),
+        None => time.delta_secs() * ROUTINE_FPS,
+    };
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     sim.ground = ground.as_deref().cloned();
     sim.sample_mean_frames(frames);
@@ -4716,6 +4769,7 @@ fn lineage_origin(generators: &[LiveGenerator], mut index: usize) -> Option<Rout
         if let Some((owner, gen_id)) = g.auto_owner {
             return Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id,
                 routine: [0; 4],
             });
@@ -4844,6 +4898,12 @@ fn instantiate_child_generators(
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
         let stage_target = sim.generators[r.factory_owner].stage_target;
         let lineage = lineage_origin(&sim.generators, r.factory_owner);
+        let factory = &sim.generators[r.factory_owner].def;
+        let every_target = stage_reaches_every_target(
+            factory.attach_mode,
+            factory.continuous,
+            factory.max_life_frames,
+        );
         match &f.payload {
             ChildPayload::Sound {
                 se_id,
@@ -4868,6 +4928,7 @@ fn instantiate_child_generators(
                 let source = lineage.map(|o| crate::audio::SfxSource {
                     owner: o.owner,
                     generator: o.gen_id,
+                    target: o.target.filter(|_| !every_target),
                 });
                 play_generator_sound(
                     *se_id,
@@ -5368,6 +5429,14 @@ fn zone_draw_distance(draw: Option<&kuluu_render_gfx::dat_mzb::DrawDistance>) ->
 
 // A continuous or life-0 generator emits without testing its range (rule A of
 // docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json).
+/// Whether a 0x1E or 0x2D stage ends the generator for every target: an unattached continuous or
+/// life-0 one. Any other generator loses only the instance whose caster and target are the
+/// routine's (docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json
+/// rule_B).
+fn stage_reaches_every_target(attach_mode: u8, continuous: bool, max_life_frames: f32) -> bool {
+    attach_mode == 0 && (continuous || max_life_frames == 0.0)
+}
+
 fn range_exempt(def: &ParticleGeneratorDef) -> bool {
     def.continuous || def.max_life_frames == 0.0
 }
@@ -6556,6 +6625,7 @@ pub fn sync_particle_meshes(
     let parents: std::collections::HashSet<_> = sim.generators.iter().map(|g| g.entity).collect();
     let mut reap = std::collections::BTreeSet::new();
     let mut despawned = Vec::new();
+    let mut drawn = Vec::new();
     for (i, g) in sim.generators.iter_mut().enumerate() {
         // The mesh entity despawns with its actor (auto-run generators are
         // children of the actor root) or its zone set; reap the simulator entry when
@@ -6676,27 +6746,7 @@ pub fn sync_particle_meshes(
             });
         }
         if drawable {
-            let key = mesh_key(g, view, &clock);
-            if needs_rebuild(&g.built_key, &key) {
-                mesh_parts::allocate(g, &mut meshes);
-                let mut part_meshes = None;
-                if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
-                    rebuild_mesh(g, view, &clock, &mut mesh);
-                    part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
-                    g.built_key = key;
-                    if trace_rebuilds {
-                        let row = trace
-                            .per_generator
-                            .entry(String::from_utf8_lossy(&g.def.mesh_id).into_owned())
-                            .or_default();
-                        row.0 += 1;
-                        row.1 = g.particles.len() * g.template.positions.len();
-                    }
-                }
-                if let Some(split) = part_meshes {
-                    mesh_parts::store(g, split, &mut meshes);
-                }
-            }
+            drawn.push(i);
         } else if trace_rebuilds {
             trace.gated += 1;
         }
@@ -6709,6 +6759,45 @@ pub fn sync_particle_meshes(
         if done {
             reap.insert(i);
         }
+    }
+
+    // After the loop above, so the runs and the meshes hold the same elements at the same places.
+    let run_view = has_camera.then_some(draw_runs::RunView {
+        cam: CameraView {
+            rot: cam_rot,
+            pos: cam_pos,
+        },
+        cot_half_fov: scene_cot,
+    });
+    draw_runs::plan(&mut sim.generators, &drawn, run_view, &clock);
+    for i in drawn {
+        let g = &mut sim.generators[i];
+        let view = element_view(g, cam_rot, cam_pos);
+        let key = mesh_key(g, view, &clock);
+        if !needs_rebuild(&g.built_key, &key) && !g.element_draws.needs_split() {
+            continue;
+        }
+        mesh_parts::allocate(g, &mut meshes);
+        let mut part_meshes = None;
+        let mut element_meshes = Vec::new();
+        if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
+            rebuild_mesh(g, view, &clock, &mut mesh);
+            part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
+            element_meshes = element_draws::split(g, view, &clock, &mut mesh);
+            g.built_key = key;
+            if trace_rebuilds {
+                let row = trace
+                    .per_generator
+                    .entry(String::from_utf8_lossy(&g.def.mesh_id).into_owned())
+                    .or_default();
+                row.0 += 1;
+                row.1 = g.particles.len() * g.template.positions.len();
+            }
+        }
+        if let Some(split) = part_meshes {
+            mesh_parts::store(g, split, &mut meshes);
+        }
+        element_draws::store(g, element_meshes, &mut meshes);
     }
 
     remove_dead_generators(&mut sim, &mut commands, reap);
@@ -6729,6 +6818,16 @@ pub fn sync_particle_meshes(
         );
         trace.gated = 0;
         trace.since_secs = time.elapsed_secs();
+    }
+}
+
+// Where a time-of-day track is sampled: `repeats` passes over the Vana'diel day, or one when 0
+// (`ffxi_dat::particle_gen::tod_repeat_count`).
+fn tod_progress(day_fraction: f32, repeats: u16) -> f32 {
+    if repeats == 0 {
+        day_fraction
+    } else {
+        (day_fraction * f32::from(repeats)).rem_euclid(1.0)
     }
 }
 
@@ -6842,11 +6941,13 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     let (Vec2 { x: sx, y: sy }, track_scale_z) = life_scale(g, p, progress);
     // sec2 0x64..0x66 time-of-day scale tracks, armed by sec3 0x40..0x42: the track sampled
     // at the day fraction replaces the axis outright, after the life-progress tracks above.
-    let tod_scale = g
-        .tracks
-        .tod_scale
-        .each_ref()
-        .map(|t| t.as_ref().map(|t| t.sample(clock.day_fraction)));
+    let tod_scale: [Option<f32>; ffxi_dat::particle_gen::TOD_SCALE_AXES] =
+        std::array::from_fn(|axis| {
+            let progress = tod_progress(clock.day_fraction, g.def.tod_scale_track_repeats[axis]);
+            g.tracks.tod_scale[axis]
+                .as_ref()
+                .map(|t| t.sample(progress))
+        });
     let sx = tod_scale[0].unwrap_or(sx);
     let sy = tod_scale[1].unwrap_or(sy);
     // sec3 0x5A replaces all three axes from the element's ordering key, after the tracks.
@@ -6864,7 +6965,10 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         let Some(track) = track.as_ref().filter(|_| g.def.tod_color_driven[channel]) else {
             continue;
         };
-        let v = track.sample(clock.day_fraction);
+        let v = track.sample(tod_progress(
+            clock.day_fraction,
+            g.def.tod_color_track_repeats[channel],
+        ));
         match channel {
             TOD_ALPHA_CHANNEL => tod_alpha *= v,
             _ => rgb[channel] = v,
@@ -7260,6 +7364,12 @@ fn template_bound_radius(template: &SpriteTemplate, sprite_frames: &[SpriteTempl
         .fold(0.0f32, |acc, p| acc.max(p.length()))
 }
 
+/// The distance from an element's centre to its farthest vertex, before the actor fit.
+fn element_reach(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
+    let depth = depth_scale(g, axial, draw).abs();
+    g.bound_radius * draw.scale.abs().max_element().max(depth)
+}
+
 /// The live particle set's bounds in the frame `rebuild_mesh` writes positions in
 /// (entity-local for an actor-local generator, Bevy world space otherwise), so the caller
 /// supplies the entity transform. `None` when nothing is alive to draw.
@@ -7281,15 +7391,12 @@ fn generator_bounds(
         g.model_fit.abs().max_element() * g.footprint.as_ref().map_or(1.0, |f| f.reach());
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
-        let sz = depth_scale(g, axial, &draw);
         let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
         let cloud_reach = p
             .cloud
             .iter()
             .fold(0.0f32, |acc, s| acc.max(s.at(p.age_frames, accel).length()));
-        let r =
-            g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit
-                + cloud_reach;
+        let r = element_reach(g, axial, &draw) * model_fit + cloud_reach;
         let drops = g
             .footprint
             .as_ref()
@@ -8266,6 +8373,7 @@ mod tests {
     mod clock_emission_rate;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
+    mod element_draw_order;
     #[cfg(not(target_arch = "wasm32"))]
     mod expiry_cleanup;
     mod generator_hand_off;
@@ -8371,10 +8479,12 @@ mod tests {
             tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_color_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
                 ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+            tod_color_track_repeats: [0; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_scale_tracks: [None; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             tod_scale_driven: [false; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             tod_scale_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
                 ffxi_dat::particle_gen::TOD_SCALE_AXES],
+            tod_scale_track_repeats: [0; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             moon_phase_sprite: false,
             attach_mode: ffxi_dat::particle_gen::attach_mode::SOURCE,
             attach_eid: 0,
@@ -8676,6 +8786,7 @@ mod tests {
             emit_window_frames: window,
             mesh: Handle::default(),
             part_meshes: Vec::new(),
+            element_draws: Default::default(),
             entity: Entity::PLACEHOLDER,
             auto_run: false,
             birth_ordered: false,
@@ -8756,6 +8867,7 @@ mod tests {
         let mut generator = live(def(1.0, 1.0, 1), 1.0);
         generator.origin_routine = Some(RoutineOrigin {
             owner: mob,
+            target: None,
             gen_id: *b"fls2",
             routine: *b"main",
         });
@@ -8833,6 +8945,7 @@ mod tests {
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gr01",
             routine: *b"cate",
         });
@@ -9554,7 +9667,7 @@ mod tests {
         world.insert_resource(bevy::ecs::message::Messages::<
             crate::scheduler_runtime::ParticleSpawnTrace,
         >::default());
-        // tick reads the Dynamic Lights setting (Default = Vanilla, texture path).
+        // tick reads the Lamp Shadows setting (Default = Vanilla, texture path).
         world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
         world.insert_resource(Assets::<Mesh>::default());
         world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
@@ -9572,6 +9685,36 @@ mod tests {
         // ppe=1 emits two per period (authored count plus retail's closing iteration).
         assert_eq!(ambient.particles.len(), (frames * 2.0) as usize);
         assert_eq!(ambient.particles.len(), routine.particles.len());
+    }
+
+    #[test]
+    fn a_generator_ages_by_the_routine_frames_of_the_update() {
+        use bevy::ecs::system::RunSystemOnce;
+        use std::time::Duration;
+
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(live(def(600.0, 1.0, 1), f32::MAX));
+        let mut time = Time::<()>::default();
+        time.advance_by(Duration::from_secs_f32(0.25));
+        let mut world = World::new();
+        world.insert_resource(time);
+        world.insert_resource(bevy::ecs::message::Messages::<crate::audio::SfxEvent>::default());
+        world.insert_resource(bevy::ecs::message::Messages::<
+            crate::scheduler_runtime::ParticleSpawnTrace,
+        >::default());
+        world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
+        world.insert_resource(Assets::<Mesh>::default());
+        world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
+        world.insert_resource(sim);
+        world.insert_resource(RoutineClock::paced());
+
+        world.run_system_once(tick_particle_simulator).unwrap();
+        let age = |world: &World| world.resource::<ParticleSimulator>().generators[0].age_frames;
+        assert_eq!(age(&world), 0.0);
+
+        world.resource_mut::<RoutineClock>().advance(0.035);
+        world.run_system_once(tick_particle_simulator).unwrap();
+        assert_eq!(age(&world), 2.0);
     }
 
     // La Theine's `~1ra` curtain is followCamera with a pure-Y base, which stays in world axes.
@@ -12425,6 +12568,7 @@ mod tests {
         let mut g = live(def(LIFE_FRAMES, 1.0, 1), LONG_WINDOW_FRAMES);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"cabk",
         });
@@ -12475,6 +12619,7 @@ mod tests {
         let mut g = live(d, 0.0);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"cabk",
         });
@@ -12518,6 +12663,7 @@ mod tests {
             let mut g = live(d, 0.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id: *b"gn10",
                 routine: *b"cabk",
             });
@@ -12691,6 +12837,7 @@ mod tests {
             let mut g = live(def(0.0, 1.0, 1), 0.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id: *b"tm00",
                 routine: *b"efon",
             });
@@ -12734,6 +12881,7 @@ mod tests {
         let mut g = live(orb, routine_emit_window(&orb, 0));
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"cba1",
             routine: *b"cst1",
         });
@@ -12757,6 +12905,7 @@ mod tests {
             let mut g = live(def(life, 1.0, 1), 0.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id: *b"gn1s",
                 routine: *b"ner1",
             });
@@ -12818,6 +12967,7 @@ mod tests {
             let mut g = live(def(4.0, 1.0, 1), 600.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner: o,
+                target: None,
                 gen_id: *gen_id,
                 routine: *b"cabk",
             });
@@ -12874,6 +13024,7 @@ mod tests {
             let mut model = live(def(0.0, 1.0, 1), 0.0);
             model.origin_routine = Some(RoutineOrigin {
                 owner: wire,
+                target: None,
                 gen_id: *b"gl06",
                 routine: *b"init",
             });
@@ -12881,6 +13032,7 @@ mod tests {
             let mut action = live(def(4.0, 1.0, 1), 600.0);
             action.origin_routine = Some(RoutineOrigin {
                 owner: wire,
+                target: None,
                 gen_id: *b"cba1",
                 routine: *b"cba1",
             });
@@ -12937,6 +13089,7 @@ mod tests {
         let mut parent = live(def(4.0, 1.0, 1), 600.0);
         parent.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"open",
         });
@@ -12967,6 +13120,7 @@ mod tests {
         let mut g = live(d, 600.0);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"hik0",
             routine: *b"open",
         });
@@ -14676,6 +14830,30 @@ mod tests {
             dusk > dawn,
             "red channel must follow the day fraction: {dawn} -> {dusk}"
         );
+    }
+
+    #[test]
+    fn a_repeating_time_of_day_track_runs_once_in_each_repeat_of_the_day() {
+        const HOURLY: u16 = 24;
+        let mut def = def(1.0, 1.0, 1);
+        def.tod_color_driven = [false, false, false, true];
+        let mut g = celestial(def);
+        g.tracks.tod_color[TOD_ALPHA_CHANNEL] = Some(ramp(0.0, 1.0));
+        let at = |g: &LiveGenerator, day_fraction: f32| {
+            let clock = CelestialClock {
+                day_fraction,
+                ..Default::default()
+            };
+            particle_draw(g, &g.particles[0], &clock).fade / g.alpha_scale
+        };
+
+        assert!(
+            (at(&g, 0.25) - 0.25).abs() < 1e-5,
+            "count 0: the day fraction"
+        );
+        g.def.tod_color_track_repeats[TOD_ALPHA_CHANNEL] = HOURLY;
+        assert!(at(&g, 0.25).abs() < 1e-5);
+        assert!((at(&g, 0.26) - 0.24).abs() < 1e-5);
     }
 
     // sec3 0x5A replaces the element scale from its ordering key: grw1's wash (init scale 1,
@@ -17813,6 +17991,7 @@ mod tests {
         let mut g = live(def(100.0, 1.0, 1), 5.0);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"box0",
             routine: *b"init",
         });
@@ -17895,6 +18074,7 @@ mod tests {
             g.auto_run = auto_run;
             g.origin_routine = Some(RoutineOrigin {
                 owner: who,
+                target: None,
                 gen_id: *b"rr00",
                 routine: *b"efon",
             });
@@ -17918,6 +18098,7 @@ mod tests {
             let mut g = live(def(100.0, 1.0, 1), 5.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner: who,
+                target: None,
                 gen_id: *b"isi0",
                 routine: *b"init",
             });
@@ -19844,7 +20025,7 @@ mod tests {
         >::default());
         world.insert_resource(Time::<()>::default());
         world.insert_resource(Assets::<Mesh>::default());
-        // tick reads the Dynamic Lights setting for its enhance-mode suppression (Default =
+        // tick reads the Lamp Shadows setting for its enhance-mode suppression (Default =
         // Vanilla, so these tests exercise the retail texture path).
         world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
         world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
@@ -19956,6 +20137,60 @@ mod tests {
     // The production spawn path primes the accumulator to one full period; `live()` does not.
     fn prime(g: &mut LiveGenerator) {
         g.emit_accum = g.def.frames_per_emission;
+    }
+
+    /// One generator name of one owner, live once for each of two targets.
+    fn cast_twice(continuous: bool) -> (ParticleSimulator, Entity, [Entity; 2]) {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let targets = [8, 9].map(|i| Entity::from_raw_u32(i).unwrap());
+        let mut sim = ParticleSimulator::default();
+        for target in targets {
+            let mut pd = def(60.0, 30.0, 1);
+            if continuous {
+                pd.continuous = true;
+                pd.attach_mode = 0;
+            }
+            let mut g = live(pd, f32::MAX);
+            g.origin_routine = Some(RoutineOrigin {
+                owner,
+                target: Some(target),
+                gen_id: *b"kr00",
+                routine: *b"sub1",
+            });
+            prime(&mut g);
+            sim.generators.push(g);
+        }
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS);
+        let sim = world.remove_resource::<ParticleSimulator>().unwrap();
+        assert!(sim.generators.iter().all(|g| !g.particles.is_empty()));
+        (sim, owner, targets)
+    }
+
+    #[test]
+    fn a_dampen_stage_for_one_target_leaves_the_elements_of_another() {
+        let (mut sim, owner, [_, b]) = cast_twice(false);
+        sim.dampen_generator_before(owner, Some(b), *b"kr00", usize::MAX);
+        assert!(!sim.generators[0].stopped && !sim.generators[0].particles.is_empty());
+        assert!(sim.generators[1].stopped && sim.generators[1].particles.is_empty());
+    }
+
+    #[test]
+    fn a_stop_stage_for_one_target_leaves_another_emitting() {
+        let (mut sim, owner, [_, b]) = cast_twice(false);
+        sim.stop_generator_before(owner, Some(b), *b"kr00", usize::MAX);
+        assert!(!sim.generators[0].stopped);
+        assert!(sim.generators[1].stopped);
+    }
+
+    #[test]
+    fn a_dampen_stage_ends_an_unattached_continuous_generator_for_every_target() {
+        let (mut sim, owner, [_, b]) = cast_twice(true);
+        sim.dampen_generator_before(owner, Some(b), *b"kr00", usize::MAX);
+        assert!(sim
+            .generators
+            .iter()
+            .all(|g| g.stopped && g.particles.is_empty()));
     }
 
     // research/xim ParticleInitializers.kt ChildGeneratorSetup — each parent particle gets its own
@@ -20209,6 +20444,7 @@ mod tests {
         let mut g = live(d, routine_emit_window(&d, 0));
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"b164",
             routine: *b"brmn",
         });
@@ -20383,6 +20619,7 @@ mod tests {
         let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
         parent.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn1s",
             routine: *b"cawh",
         });
@@ -20417,6 +20654,7 @@ mod tests {
                 Some(crate::audio::SfxSource {
                     owner,
                     generator: *b"gn1s",
+                    target: None,
                 })
             );
         }
@@ -20946,6 +21184,7 @@ mod tests {
         let owner = Entity::from_raw_u32(7).unwrap();
         let origin = RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"open",
         };

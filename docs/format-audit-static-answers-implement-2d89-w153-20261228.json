@@ -1,0 +1,93 @@
+{
+ "title": "dwfc.5 format audit: static answers to the top ten open installed-file format entries",
+ "actor": "implement-2d89-w153",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-dwfc.5",
+ "method": "Stored evidence first, then static reads of the pinned reference (behaviour only), read-only scans of the install, and reads of Kuluu main. No build, no client launch, no live observation.",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+ },
+ "answers": [
+  {
+   "rank": 1,
+   "topic": "Info chunk (0x45) weapon fields: is_shield, range-type gaps, movement and footstep-size consumers (dat Q6; cib.rs)",
+   "rule": "The actor holds the merged Info bytes. A PC whose weapon motion-class test is not 1 takes the upper-body motion file at base + signed is_shield + 1 (reader 0x100D2E30). Stages 0x76/0x77 name the charge and release routines from the range byte as a number, so gap values such as 8 need no table. Movement 2 with footstep size 2 selects the leg-pair ground fit (0x100D6760).",
+   "kuluu": "agrees (ffxi_actor_render.rs upper-body load, ranged_motion.rs, ground_tilt.rs)",
+   "limit": "The reader of the standard-joint byte (+6) was not found beyond its load-time stores."
+  },
+  {
+   "rank": 2,
+   "topic": "Spell MagicType to cast clip 'ca' + suffix (spell_info.rs; unresolved caller)",
+   "rule": "No suffix string table or cawh/cabk literal exists in the unpacked DLL.",
+   "kuluu": "the server action FourCC names the routine; the spell-record suffix is only a fallback for a packet without one, so no player difference with LSB",
+   "limit": "The negative is a literal search, not a trace of record byte +2."
+  },
+  {
+   "rank": 3,
+   "topic": "Weather resource table 2 (fin1..dar1) selection",
+   "rule": "Scheduler stage 0xAE: u32 at stage+8 equal to 1 selects the '1'-suffixed table, any other value the plain table; the weather index is kept and the record is re-applied with a blend from the f32 at stage+0xC. Zone load selects the plain table (handler 0x1005D01F, setter 0x1018D0B0).",
+   "installed": "28 stages in ROM4/0/11, 12, 26-30 (zones 58, 59, 73-77), all under door entities named Weather. Zone 59 _1n6 closed selects table 1; the other six select it when open.",
+   "kuluu": "differs: runs the door routines but has no 0xAE stage",
+   "bead": "kuluu-next-dwfc.5.64"
+  },
+  {
+   "rank": 4,
+   "topic": "Spell record cast byte unit (+0x0C)",
+   "rule": "Byte x 20 is the Casting Time gauge total in 60 Hz frame ticks (timer 0x1012D5D0, menu casttime, drained by the frame tick count), so the gauge is not byte x 0.25 s of wall time.",
+   "evidence": "docs/spell-preparation-budget-observations.json",
+   "kuluu": "agrees (session state.rs gauge_ms_for_cast_ms; 20 units per scalar, 2 units per 34.2 ms frame)"
+  },
+  {
+   "rank": 5,
+   "topic": "Camera route attach modes and special locators (dat Q5, camera.rs)",
+   "installed": "82,665 kind 0x06 chunks: modes 0, 1, 2, 3, 6 and 15; one mode-9 hit (ROM/21/43.DAT) declares 253 points in 64 bytes and is not a route. No route uses a locator index of 48 or more.",
+   "rule": "No installed file uses a locator of 48 or more; not traced further.",
+   "kuluu": "modes are covered by kuluu-next-dwfc.5.1 and dwfc.5.1.2"
+  },
+  {
+   "rank": 6,
+   "topic": "Footstep and body-fall sound name composition (footstep.rs, stage 0x78)",
+   "rule": "Name is '0', terrain digit, material in base 36, then footstep size + 1; stage 0x78 fixes terrain 'a'. A negative material or size plays nothing (handler 0x1005BF72).",
+   "kuluu": "agrees"
+  },
+  {
+   "rank": 7,
+   "topic": "UI quad (0x31) flip and blend bytes",
+   "installed": "Flip byte takes only 0, 1, 2, 3 (136897, 954, 282, 622 components).",
+   "kuluu": "agrees: handles all four; blend tuples were settled by kuluu-next-dwfc.9.1"
+  },
+  {
+   "rank": 8,
+   "topic": "Sound element loop flag (sep.rs)",
+   "rule": "Bit 31 of the word at body +0x0C makes the cue loop (reader vtable slot 0x10036770, from reference-citation-formats-misc-contracts.json).",
+   "kuluu": "agrees (sep.rs loops, zone_sfx.rs)",
+   "limit": "Loop timing was not paired here."
+  },
+  {
+   "rank": 9,
+   "topic": "Spell record decoder negative remainder",
+   "installed": "0 of 1024 spell records reach it (FM-C5 scan).",
+   "rule": "No installed file uses the value; stopped."
+  },
+  {
+   "rank": 10,
+   "topic": "Sub-area id band starting at 600",
+   "installed": "No shipped id lies in 600..624 (FM-C5 scan).",
+   "rule": "No installed file uses the value; stopped."
+  }
+ ],
+ "not_answered": [
+  "MMB piece bits 30 and 28 (stored at +0x22 and +0x26): consumers untraced, install use not counted",
+  "sprite-sheet moon-phase modulate order",
+  "source window float at generator body +0x60 and sound fields +0x1B0/+0x1B4"
+ ],
+ "settled_by_earlier_beads": [
+  "weather 0x2F diffuse, ambient and clear colour (kuluu-next-dwfc.8.3, 8.11)",
+  "event prompt codes (kuluu-next-f6s0.18.54)",
+  "op 0x01 payload+4 versus +8 (FM-C2 Q2)",
+  "zone string resolver bands (kuluu-next-dwfc.5.15)",
+  "MZB second-word 0x4000 (no shipped triangle in zones 0-300, kuluu-next-0cy)"
+ ]
+}

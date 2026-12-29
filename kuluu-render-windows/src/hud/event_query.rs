@@ -83,9 +83,11 @@ pub(crate) const LINE_PX: f32 = 16.0;
 const TITLE_AT: Vec2 = Vec2::new(6.0, 7.0);
 /// Left edge of the row labels from the window's outer corner.
 const ROW_LEFT_PX: f32 = 28.0;
-/// Top of each row slot's line box. The reference rows sit 20, 41 and 61 px
-/// below the title: a 20.5 px pitch on whole pixels.
-const ROW_TOPS_PX: [f32; QUERY_SLOTS] = [27.0, 48.0, 68.0, 89.0];
+/// Top of the first row's line box from the window's outer corner.
+const FIRST_ROW_TOP_PX: f32 = 27.0;
+/// The reference rows sit 20, 41 and 61 px below the title: a 20.5 px pitch on
+/// whole pixels.
+const ROW_PITCH_PX: f32 = 20.5;
 /// The row's pointer target stops short of the scrollbar column. A longer label
 /// draws in full, past the window's right border, as the reference neither
 /// clips nor narrows a row (retail FFXiMain 30261102_0, f_1014f7f0).
@@ -385,6 +387,32 @@ fn publish_exit_confirm(
     }
 }
 
+/// Top of row `slot`'s line box from the window's outer corner.
+fn row_top(slot: usize) -> f32 {
+    FIRST_ROW_TOP_PX + slot as f32 * ROW_PITCH_PX
+}
+
+/// The column of the title and the rows. Its width is the window's content,
+/// and its rows draw over the scrollbar when a label runs past it.
+fn body_node() -> Node {
+    Node {
+        flex_direction: FlexDirection::Column,
+        flex_grow: 1.0,
+        flex_shrink: 0.0,
+        ..default()
+    }
+}
+
+fn rows_node() -> Node {
+    Node {
+        flex_direction: FlexDirection::Column,
+        align_items: AlignItems::FlexStart,
+        row_gap: pt(ROW_PITCH_PX - LINE_PX),
+        margin: UiRect::left(pt(ROW_LEFT_PX - BORDER_PX)),
+        ..default()
+    }
+}
+
 fn at(offset: Vec2) -> Node {
     Node {
         position_type: PositionType::Absolute,
@@ -394,8 +422,8 @@ fn at(offset: Vec2) -> Node {
     }
 }
 
-/// The title is the window's one child in flow besides the scrollbar, so its measured width sizes
-/// the window and leaves the scrollbar its own column.
+/// The title stands in the window's flow, so its measured width sizes the window and leaves the
+/// scrollbar its own column. An empty title keeps its line.
 fn title_node() -> Node {
     let inset = TITLE_AT - BORDER_PX;
     Node {
@@ -403,10 +431,10 @@ fn title_node() -> Node {
             left: pt(inset.x),
             right: pt(inset.x),
             top: pt(inset.y),
-            bottom: Val::ZERO,
+            bottom: pt(FIRST_ROW_TOP_PX - TITLE_AT.y - LINE_PX),
         },
         align_self: AlignSelf::FlexStart,
-        flex_grow: 1.0,
+        height: pt(LINE_PX),
         flex_shrink: 0.0,
         ..default()
     }
@@ -423,6 +451,72 @@ fn line_text(text_px: f32) -> impl Bundle {
         TextColor(theme::TEXT),
         TextLayout::no_wrap(),
     )
+}
+
+/// The title line and the row slots.
+fn spawn_query_body(body: &mut ChildSpawnerCommands) {
+    body.spawn((EventQueryTitle, line_text(TEXT_PX), title_node()))
+        .with_children(|title| {
+            for segment in 1..TITLE_SEGMENTS {
+                title.spawn((
+                    EventQueryTitleSpan(segment),
+                    TextSpan::default(),
+                    style::text_font(TEXT_PX),
+                    list_row_face(),
+                    TextColor(theme::TEXT),
+                ));
+            }
+        });
+    body.spawn(rows_node()).with_children(|rows| {
+        for slot in 0..QUERY_SLOTS {
+            rows.spawn((
+                EventQueryRow { slot },
+                DialogChoiceButton {
+                    choice: slot as u32,
+                },
+                Button,
+                Hovered::default(),
+                Node {
+                    width: pt(ROW_WIDTH_PX),
+                    height: pt(LINE_PX),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+            ))
+            .with_children(|row| {
+                row.spawn((EventQueryRowText { slot }, line_text(TEXT_PX)))
+                    .with_children(|label| {
+                        label.spawn((
+                            EventQueryRowSpan::ItemName(slot),
+                            TextSpan::default(),
+                            style::text_font(TEXT_PX),
+                            list_row_face(),
+                            TextColor(crate::hud::event_item_help::item_name_color()),
+                        ));
+                        label.spawn((
+                            EventQueryRowSpan::Rest(slot),
+                            TextSpan::default(),
+                            style::text_font(TEXT_PX),
+                            list_row_face(),
+                            TextColor(theme::TEXT),
+                        ));
+                        label.spawn((
+                            EventQueryRowMark { slot },
+                            StateMarkCell::default(),
+                            style::text_font(TEXT_PX),
+                            list_row_face(),
+                        ));
+                        label.spawn((
+                            EventQueryRowSpan::AfterMark(slot),
+                            TextSpan::default(),
+                            style::text_font(TEXT_PX),
+                            list_row_face(),
+                            TextColor(theme::TEXT),
+                        ));
+                    });
+            });
+        }
+    });
 }
 
 pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
@@ -449,67 +543,8 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
         ))
         .with_children(|window| {
             window
-                .spawn((EventQueryTitle, line_text(TEXT_PX), title_node(), ZIndex(1)))
-                .with_children(|title| {
-                    for segment in 1..TITLE_SEGMENTS {
-                        title.spawn((
-                            EventQueryTitleSpan(segment),
-                            TextSpan::default(),
-                            style::text_font(TEXT_PX),
-                            list_row_face(),
-                            TextColor(theme::TEXT),
-                        ));
-                    }
-                });
-            for (slot, top) in ROW_TOPS_PX.into_iter().enumerate() {
-                window
-                    .spawn((
-                        EventQueryRow { slot },
-                        DialogChoiceButton {
-                            choice: slot as u32,
-                        },
-                        Button,
-                        Hovered::default(),
-                        Node {
-                            width: pt(ROW_WIDTH_PX),
-                            height: pt(LINE_PX),
-                            ..at(Vec2::new(ROW_LEFT_PX, top) - BORDER_PX)
-                        },
-                        ZIndex(1),
-                    ))
-                    .with_children(|row| {
-                        row.spawn((EventQueryRowText { slot }, line_text(TEXT_PX)))
-                            .with_children(|label| {
-                                label.spawn((
-                                    EventQueryRowSpan::ItemName(slot),
-                                    TextSpan::default(),
-                                    style::text_font(TEXT_PX),
-                                    list_row_face(),
-                                    TextColor(crate::hud::event_item_help::item_name_color()),
-                                ));
-                                label.spawn((
-                                    EventQueryRowSpan::Rest(slot),
-                                    TextSpan::default(),
-                                    style::text_font(TEXT_PX),
-                                    list_row_face(),
-                                    TextColor(theme::TEXT),
-                                ));
-                                label.spawn((
-                                    EventQueryRowMark { slot },
-                                    StateMarkCell::default(),
-                                    style::text_font(TEXT_PX),
-                                    list_row_face(),
-                                ));
-                                label.spawn((
-                                    EventQueryRowSpan::AfterMark(slot),
-                                    TextSpan::default(),
-                                    style::text_font(TEXT_PX),
-                                    list_row_face(),
-                                    TextColor(theme::TEXT),
-                                ));
-                            });
-                    });
-            }
+                .spawn((body_node(), ZIndex(1)))
+                .with_children(spawn_query_body);
             window.spawn((
                 EventQueryPointer,
                 at(Vec2::ZERO),
@@ -972,7 +1007,7 @@ fn update_event_query_window(
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
-        let corner = Vec2::new(ROW_LEFT_PX, ROW_TOPS_PX[slot]) + POINTER_AT - BORDER_PX;
+        let corner = Vec2::new(ROW_LEFT_PX, row_top(slot)) + POINTER_AT - BORDER_PX;
         let (left, top) = (pt(corner.x), pt(corner.y));
         if (node.left, node.top) != (left, top) {
             node.left = left;
@@ -1145,7 +1180,7 @@ mod tests {
     }
 
     fn slot_top(slot: usize) -> f32 {
-        ROW_TOPS_PX[slot] + POINTER_AT.y - BORDER_PX
+        row_top(slot) + POINTER_AT.y - BORDER_PX
     }
 
     #[test]
@@ -1381,6 +1416,103 @@ mod tests {
         assert_eq!(&label[range.end..], " fewell (12).");
         assert_eq!(color, theme::element_icon(ElementIcon::Water));
         assert_eq!(element_run("Yes."), None);
+    }
+
+    /// The query window alone, laid out with the bundled font.
+    fn laid_out(scale: f32, dialog: DialogState) -> App {
+        let mut app = crate::hud::icon_cell::tests::layout_app();
+        let mut state = SceneState::default();
+        state.snapshot.dialog = Some(dialog);
+        app.insert_resource(state)
+            .insert_resource(UiScale(scale))
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .init_resource::<EventQueryViewport>()
+            .add_systems(Startup, spawn_event_query_window)
+            .add_systems(Update, update_event_query_window);
+        for _ in 0..4 {
+            app.update();
+        }
+        app
+    }
+
+    /// The title's and then each drawn row's rectangle, and the window's, in
+    /// logical points from the window's corner.
+    fn query_rects(app: &mut App, scale: f32) -> (Rect, Vec<Rect>) {
+        let world = app.world_mut();
+        let window = world
+            .query_filtered::<Entity, With<EventQueryWindow>>()
+            .single(world)
+            .expect("one window");
+        let title = world
+            .query_filtered::<Entity, With<EventQueryTitle>>()
+            .single(world)
+            .expect("one title");
+        let mut rows: Vec<(usize, Entity)> = world
+            .query::<(Entity, &EventQueryRow, &Node)>()
+            .iter(world)
+            .filter(|(_, _, node)| node.display != Display::None)
+            .map(|(entity, row, _)| (row.slot, entity))
+            .collect();
+        rows.sort_by_key(|row| row.0);
+        let rect = |entity: Entity| {
+            let computed = world.get::<ComputedNode>(entity).expect("laid out");
+            let transform = world
+                .get::<bevy::ui::UiGlobalTransform>(entity)
+                .expect("laid out");
+            Rect::from_center_size(transform.translation / scale, computed.size() / scale)
+        };
+        let panel = rect(window);
+        let lines = std::iter::once(title)
+            .chain(rows.into_iter().map(|(_, entity)| entity))
+            .map(|entity| {
+                let line = rect(entity);
+                Rect::from_corners(line.min - panel.min, line.max - panel.min)
+            })
+            .collect();
+        (Rect::from_corners(Vec2::ZERO, panel.size()), lines)
+    }
+
+    #[test]
+    fn the_title_and_rows_hold_at_each_ui_scale() {
+        for scale in [1.0, 1.5, 2.0] {
+            let mut app = laid_out(scale, selection("Where to?", &MENU));
+            let (panel, lines) = query_rects(&mut app, scale);
+            assert_eq!(lines.len(), 1 + QUERY_VISIBLE_ROWS);
+            for line in &lines {
+                assert!(
+                    panel.contains(line.min) && panel.contains(line.max),
+                    "scale {scale}: {line:?} outside {panel:?}"
+                );
+            }
+            for pair in lines.windows(2) {
+                assert!(
+                    pair[1].min.y >= pair[0].max.y - 0.5,
+                    "scale {scale}: {pair:?}"
+                );
+            }
+        }
+    }
+
+    /// The title and row corners the fixed offsets gave at UI Scale 1.
+    #[test]
+    fn the_title_and_rows_keep_their_reference_places() {
+        let mut app = laid_out(1.0, selection("Where to?", &MENU));
+        let (panel, lines) = query_rects(&mut app, 1.0);
+        assert_eq!(panel.size(), WINDOW_SIZE);
+        let old = [
+            Vec2::new(6.0, 7.0),
+            Vec2::new(28.0, 27.0),
+            Vec2::new(28.0, 48.0),
+            Vec2::new(28.0, 68.0),
+        ];
+        for (line, old) in lines.iter().zip(old) {
+            assert!(line.min.abs_diff_eq(old, 1.0), "{line:?} was at {old:?}");
+        }
+        for row in &lines[1..] {
+            assert!(row
+                .size()
+                .abs_diff_eq(Vec2::new(ROW_WIDTH_PX, LINE_PX), 1.0));
+        }
     }
 
     /// A 15-row item list (Dremi temporary items) takes the same three-row

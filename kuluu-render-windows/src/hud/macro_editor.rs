@@ -500,13 +500,17 @@ pub(crate) fn spawn_macro_grid(mut commands: Commands) {
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
                 display: Display::None,
+                // At a large UI Scale the cells share the width that is left.
+                min_width: Val::ZERO,
                 ..default()
             },
             GlobalZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|grid| {
             for row in [MacroRow::Ctrl, MacroRow::Alt] {
-                grid.spawn((GridStrip, menu_field::strip()))
+                let (mut node, fill, border) = menu_field::strip();
+                node.min_width = Val::ZERO;
+                grid.spawn((GridStrip, node, fill, border))
                     .with_children(|cells| {
                         for col in 0..SLOTS_PER_ROW {
                             spawn_grid_cell(cells, row, col);
@@ -557,6 +561,8 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
     let slot = row.base() + usize::from(col);
     let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Plate);
     node.width = grid_cell_size(MacroPaletteSize::default()).0.val();
+    node.min_width = Val::ZERO;
+    node.flex_shrink = 1.0;
     node.height = menu_field::PLATE_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
     node.align_items = AlignItems::Stretch;
@@ -1569,5 +1575,41 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+    }
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    fn open(window: UVec2, scale: f32, top: MenuKind) -> App {
+        let mut laid = app(window, scale);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroBooks { page: 0 });
+        stack.push(MenuKind::MacroEditor { book: 0, set: 0 });
+        if top != (MenuKind::MacroEditor { book: 0, set: 0 }) {
+            stack.push(top);
+        }
+        laid.insert_resource(InputMode::Menu(stack))
+            .add_plugins(MacroEditorPlugin::new(Startup));
+        laid
+    }
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            let case = format!("{window} x{scale}");
+            let mut grid = open(window, scale, MenuKind::MacroEditor { book: 0, set: 0 });
+            assert_fixed::<MacroGridRoot>(&mut grid, window, scale, None, &case);
+            let edit = MenuKind::MacroEdit {
+                book: 0,
+                set: 0,
+                slot: 0,
+            };
+            let mut laid = open(window, scale, edit);
+            assert_fixed::<EditWindowRoot>(&mut laid, window, scale, Some(2.0), &case);
+        }
     }
 }

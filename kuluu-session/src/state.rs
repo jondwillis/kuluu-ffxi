@@ -756,7 +756,7 @@ pub struct SessionState {
     /// Total play time in seconds and the local Unix second it was read at.
     pub play_time: Option<(u32, u32)>,
 
-    /// The Blacklist the server sent, as (id, name).
+    /// The Blacklist the server sent, as (id, name), emptied on a zone change.
     pub blacklist: Vec<ffxi_proto::blacklist::BlacklistEntry>,
     /// The edit request awaiting its s2c 0x042 answer.
     pub blacklist_pending: Option<ffxi_proto::blacklist::BlacklistOp>,
@@ -1538,11 +1538,9 @@ pub struct WidescanEntry {
     /// Entity minus self position in server units.
     pub rel_x: i16,
     pub rel_z: i16,
-    /// Server sName, or — when sent empty (0x0f4_tracking_list.cpp TODO) — the
-    /// zone NPC-name DAT name for `act_index`, resolved at decode like retail
-    /// (research/XiPackets world/server/0x00F4). The viewer still falls back to
-    /// the local entity name.
-    /// The retail fallback is unverified (docs/reference-citation-protocol-session-contracts.json).
+    /// A character's server sName; an NPC's or creature's name from the zone
+    /// NPC-name DAT for `act_index`. Empty when that source has none, and then
+    /// the viewer lists no row.
     pub name: String,
 }
 
@@ -3149,6 +3147,7 @@ impl SessionState {
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
             | AgentEvent::EntityJumped { .. }
+            | AgentEvent::ActorNameRewritten { .. }
             | AgentEvent::HumanInControl { .. }
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
@@ -3724,6 +3723,10 @@ pub enum AgentEvent {
         /// crown above the player's own nameplate.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         job_master_display: Option<bool>,
+        /// Self bazaar flag out of 0x037 `Flags1.BazaarFlag`; it selects the bazaar sack on
+        /// the player's own nameplate.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bazaar: Option<bool>,
         /// Self linkshell flag and pearl colour out of 0x037, the self counterpart of
         /// 0x0D's flag and `Flags2.r/g/b`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4903,6 +4906,11 @@ pub enum AgentEvent {
         id: u32,
         tenths: u8,
     },
+
+    /// A server update wrote the name of actor `id` again after an event's 0xB5 rename.
+    ActorNameRewritten {
+        id: u32,
+    },
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;
@@ -5155,10 +5163,11 @@ pub enum AgentCommand {
 
     EndEvent,
 
-    /// The viewer finished streaming the zone it just entered. A player-driven session holds the
-    /// zone-in event of a 0x00A LOGIN, and an event that follows it during the load, until this
-    /// arrives, so the cutscene starts when the reference's does: after the load, not under it. A
-    /// session without a viewer never waits.
+    /// The viewer's arrival no longer holds events: it finished streaming the zone it just
+    /// entered, or its screen keeps an event's black and waits for the next event's own fade. A
+    /// player-driven session holds the zone-in event of a 0x00A LOGIN, and an event that follows
+    /// it during the load, until this arrives, so the cutscene starts when the reference's does:
+    /// after the load, not under it. A session without a viewer never waits.
     ZoneArrivalReady,
 
     /// The viewer's zone load waits for a position that only the held zone-in event can set. The

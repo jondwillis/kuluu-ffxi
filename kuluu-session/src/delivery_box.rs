@@ -44,6 +44,11 @@ pub enum DeliveryRefusal {
     ServiceUnavailable,
     /// A recipient check that had no reply in [`RECIPIENT_REPLY_TIMEOUT`].
     Congested,
+    /// A Receive-box Get refused with [`pbx::result::INVENTORY_FULL`].
+    InventoryFull,
+    /// A Receive-box Get refused with [`pbx::result::TAKE_FAILED`], which LSB
+    /// answers for a Rare item already held.
+    RareHeld,
 }
 
 /// The install table a [`DeliveryRefusal`] is read from.
@@ -68,6 +73,8 @@ impl DeliveryRefusal {
             Self::TryLater => (RefusalTable::Notices, TRY_LATER_ENTRY),
             Self::ServiceUnavailable => (RefusalTable::Errors, SERVICE_UNAVAILABLE_ENTRY),
             Self::Congested => (RefusalTable::Errors, CONGESTED_ENTRY),
+            Self::InventoryFull => (RefusalTable::Errors, INVENTORY_FULL_ENTRY),
+            Self::RareHeld => (RefusalTable::Errors, RARE_HELD_ENTRY),
         }
     }
 
@@ -78,6 +85,8 @@ impl DeliveryRefusal {
             Self::TryLater => "Please try again in a little while.",
             Self::ServiceUnavailable => "(The delivery service is currently unavailable.)",
             Self::Congested => "Communications seem to be congested.",
+            Self::InventoryFull => "Your inventory is full.",
+            Self::RareHeld => "You can only hold one item of that type.",
         }
     }
 
@@ -100,6 +109,10 @@ const NOTICE_LOG_MODE: u8 = 121;
 const TRY_LATER_ENTRY: usize = 45;
 const CONGESTED_ENTRY: usize = 133;
 const SERVICE_UNAVAILABLE_ENTRY: usize = 185;
+// The Receive window's refused Get (static read, FFXiMain 0x1014EF00: result
+// 0xB9 prints error entry 136 and 0xBA entry 137, both in mode 123).
+const INVENTORY_FULL_ENTRY: usize = 136;
+const RARE_HELD_ENTRY: usize = 137;
 
 /// Letters a recipient name may hold.
 pub const RECIPIENT_NAME_LENGTH: std::ops::RangeInclusive<usize> = 3..=15;
@@ -561,6 +574,18 @@ impl DeliveryBoxSession {
         if r.command == pbx::command::SEND && r.state.is_some() {
             let slot = r.post_work_no.max(0) as u8;
             self.set_slot(box_no, slot, item_of(r), out);
+        }
+        if r.command == pbx::command::GET && box_no == DeliveryBoxNo::Incoming {
+            let refusal = match r.result {
+                pbx::result::INVENTORY_FULL => Some(DeliveryRefusal::InventoryFull),
+                pbx::result::TAKE_FAILED => Some(DeliveryRefusal::RareHeld),
+                _ => None,
+            };
+            if let Some(refusal) = refusal {
+                out.refusals.push(refusal);
+                out.settled = true;
+                return;
+            }
         }
         if r.result == pbx::result::RECIPIENT_FULL {
             out.refusals.push(DeliveryRefusal::RecipientFull);
@@ -1114,7 +1139,7 @@ mod tests {
         assert!(out.notices.is_empty() && out.parcel_lines.is_empty());
     }
 
-    /// Inventory-full Get (0xB9) keeps the slot and surfaces the error (unverified lead: wording not observed on the pinned executable).
+    /// Inventory-full Get (0xB9) keeps the slot and prints the error table line.
     #[test]
     fn get_inventory_full_keeps_slot() {
         let mut s = DeliveryBoxSession::default();
@@ -1135,7 +1160,9 @@ mod tests {
         get.post_work_no = 0;
         let out = s.on_result(&get);
         assert!(s.slots()[0].is_some(), "error keeps the item in the box");
-        assert!(out.notices.iter().any(|n| n.contains("inventory is full")));
+        assert_eq!(out.refusals, vec![DeliveryRefusal::InventoryFull]);
+        assert_eq!(out.refusals[0].log_mode(), REFUSAL_LOG_MODE);
+        assert!(out.notices.is_empty());
         assert!(out.settled);
         assert_eq!(
             out.sends,
@@ -1159,10 +1186,13 @@ mod tests {
         );
         get.post_work_no = 1;
         let out = s.on_result(&get);
+        assert_eq!(out.refusals, vec![DeliveryRefusal::RareHeld]);
+        assert_eq!(out.refusals[0].log_mode(), REFUSAL_LOG_MODE);
         assert_eq!(
-            out.notices,
-            vec!["You can only hold one item of that type.".to_string()]
+            out.refusals[0].table_entry(),
+            (RefusalTable::Errors, RARE_HELD_ENTRY)
         );
+        assert!(out.notices.is_empty());
         assert_eq!(
             out.sends,
             vec![vec![DeliveryBoxOp::Work {

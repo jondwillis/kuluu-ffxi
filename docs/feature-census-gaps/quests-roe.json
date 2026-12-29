@@ -509,7 +509,7 @@
    "family": "quests-roe",
    "scenario": "Records of Eminence reset confirmation: No and Escape on the second prompt",
    "feature_id": "quests-roe.records-of-eminence-reset-confirmation-n-6a5164",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.122",
    "confidence": "exists",
@@ -521,7 +521,10 @@
     "How the held list looks",
     "Sounds of No and Escape on the second prompt"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: No and Escape on the second Remove objective confirmation"
+   ]
   }
  ]
 }

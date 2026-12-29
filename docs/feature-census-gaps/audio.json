@@ -938,6 +938,18 @@
    "scorecard_rows": [
     "audio: Cast voice end when the cast target is removed mid-cast"
    ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Volume of a running one-shot zone sound while the listener moves (zone 100 bird calls, Vana 12:00)",
+   "feature_id": "audio.volume-of-a-running-one-shot-zone-sound-bd42ac",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.8.13",
+   "confidence": "exists",
+   "basis": "Static: the reference recomputes distance volume of every sound element each update; Kuluu follows it only for loops and tracked singletons (implement-2d89-w144).",
+   "reachability": "Zone 100, clear weather, Vana 12:00: walk away from a f_ro/effe/aose emitter while its call plays.",
+   "evidence": "docs/environment-audit-static-answers-implement-2d89-w144-20261228.json"
   }
  ]
 }

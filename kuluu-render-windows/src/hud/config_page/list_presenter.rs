@@ -25,6 +25,7 @@ use crate::hud::menu_list::{LABEL_SIZE as TITLE_SIZE, ROW_HEIGHT};
 use crate::hud::style::{self, space, text_size, theme, Length};
 use crate::hud::typography::{MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::input_mode::InputMode;
+use kuluu_render_ui::row_budget::RowBudget;
 
 pub(super) const HEADING_INDENT: Length = Length::points(8.0);
 const HAIRLINE: Length = Length::points(1.0);
@@ -110,6 +111,13 @@ struct ListSoundMark(usize);
 #[derive(Component)]
 struct ListThumb;
 
+#[derive(Component, Clone, Copy)]
+struct ListSlot(usize);
+
+/// The rows' column, which holds the window's row budget.
+#[derive(Component)]
+struct ListRows;
+
 /// The text of a row in a Config page or colour list: the item list role,
 /// whose size the reference draws these rows at.
 pub(in crate::hud) fn row_label(text: &str, color: Color) -> impl Bundle {
@@ -164,10 +172,14 @@ fn spawn_list_window(mut commands: Commands) {
                 .with_children(|column| {
                     spawn_title(column, ListTitle);
                     column
-                        .spawn(Node {
-                            flex_direction: FlexDirection::Column,
-                            ..default()
-                        })
+                        .spawn((
+                            ListRows,
+                            RowBudget::new(VISIBLE_ROWS, ROW_HEIGHT.pt()),
+                            Node {
+                                flex_direction: FlexDirection::Column,
+                                ..default()
+                            },
+                        ))
                         .with_children(|rows| {
                             for slot in 0..VISIBLE_ROWS {
                                 spawn_row(rows, slot);
@@ -247,13 +259,16 @@ pub(in crate::hud) fn spawn_title_text(
 }
 
 fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
-    rows.spawn(Node {
-        height: ROW_HEIGHT.val(),
-        flex_direction: FlexDirection::Row,
-        align_items: AlignItems::Center,
-        padding: UiRect::left(POINTER_COLUMN.val()),
-        ..default()
-    })
+    rows.spawn((
+        ListSlot(slot),
+        Node {
+            height: ROW_HEIGHT.val(),
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            padding: UiRect::left(POINTER_COLUMN.val()),
+            ..default()
+        },
+    ))
     .with_children(|row| {
         // The pointer hangs from the icon's left edge, so the row keeps the
         // pointer column inside the window.
@@ -392,13 +407,15 @@ struct RowParts<'w, 's> {
     icons: Query<'w, 's, (&'static ListIcon, &'static mut BackgroundColor)>,
     icon_texts: Query<'w, 's, (&'static ListIconText, &'static mut Text), Without<ListLabel>>,
     marks: Query<'w, 's, (&'static ListSoundMark, &'static mut Visibility)>,
-    thumb: Query<'w, 's, &'static mut Node, With<ListThumb>>,
+    thumb: Query<'w, 's, &'static mut Node, (With<ListThumb>, Without<ListSlot>)>,
+    slots: Query<'w, 's, (&'static ListSlot, &'static mut Node), Without<ListThumb>>,
+    budgets: Query<'w, 's, &'static RowBudget, With<ListRows>>,
 }
 
 fn style_list_rows(
     mode: Res<InputMode>,
     values: Res<ConfigFieldValues>,
-    cursors: Res<ListPageCursors>,
+    mut cursors: ResMut<ListPageCursors>,
     mut parts: RowParts,
 ) {
     let Some((page, list)) = open_list(&mode) else {
@@ -409,8 +426,29 @@ fn style_list_rows(
         }
         return;
     };
-    let cursor = cursors.get(page);
-    let row_at = |slot: usize| list.row(cursor.top + slot);
+    let visible = parts
+        .budgets
+        .single()
+        .map_or(VISIBLE_ROWS, RowBudget::visible);
+    if cursors.page_rows() != visible {
+        cursors.set_page_rows(visible);
+    }
+    let mut cursor = cursors.get(page);
+    cursor.reveal_rows(list.rows.len(), visible);
+    if cursor != cursors.get(page) {
+        *cursors.get_mut(page) = cursor;
+    }
+    for (slot, mut node) in &mut parts.slots {
+        let want = if slot.0 < visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let row_at = |slot: usize| list.row(cursor.top + slot).filter(|_| slot < visible);
     for (pointer, mut cell) in &mut parts.pointers {
         let here = cursor.top + pointer.0 == cursor.row && row_at(pointer.0).is_some();
         let want = if here {
@@ -459,7 +497,7 @@ fn style_list_rows(
         }
     }
     if let Ok(mut thumb) = parts.thumb.single_mut() {
-        let (top, height) = thumb_extent(cursor, list.rows.len());
+        let (top, height) = thumb_extent(cursor, list.rows.len(), visible);
         if thumb.top != top || thumb.height != height {
             thumb.top = top;
             thumb.height = height;
@@ -468,11 +506,11 @@ fn style_list_rows(
 }
 
 /// The scroll thumb's top and height as shares of the track.
-pub(super) fn thumb_extent(cursor: ListCursor, count: usize) -> (Val, Val) {
-    let count = count.max(VISIBLE_ROWS) as f32;
+pub(super) fn thumb_extent(cursor: ListCursor, count: usize, rows: usize) -> (Val, Val) {
+    let count = count.max(rows) as f32;
     (
         Val::Percent(cursor.top as f32 * 100.0 / count),
-        Val::Percent(VISIBLE_ROWS as f32 * 100.0 / count),
+        Val::Percent(rows as f32 * 100.0 / count),
     )
 }
 
@@ -496,7 +534,7 @@ fn publish_list_help(
 #[cfg(test)]
 mod tests {
     use super::super::list_pages::CHAT_FILTERS;
-    use super::super::{ConfigKey, ConfigPagePresenterPlugin};
+    use super::super::{ConfigKey, ConfigPagePresenterPlugin, PageKey};
     use super::*;
     use ffxi_dat::MenuTextTable;
     use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
@@ -610,6 +648,68 @@ mod tests {
             .find(|child| *child != track && world.get::<Children>(*child).is_some())
             .expect("the title and rows column");
         assert_eq!(world.get::<Node>(column).unwrap().min_width, Val::ZERO);
+    }
+
+    /// The window draws whole rows clear of the log, pages by them and keeps
+    /// the cursor's row drawn; at scale 1 it draws fourteen.
+    #[test]
+    fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.add_plugins(ConfigPagePresenterPlugin::new(Startup));
+            let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+            stack.push(MenuKind::ConfigPage(ConfigPageId::ChatFilters));
+            laid.insert_resource(InputMode::Menu(stack));
+            settle(&mut laid);
+            let list = ConfigPageId::ChatFilters.list().expect("a list page");
+            let mut keys = vec![None];
+            keys.extend([Some(PageKey::Right); 60]);
+            keys.extend([Some(PageKey::Left); 60]);
+            for key in keys {
+                if let Some(key) = key {
+                    let mut cursors = laid.world_mut().resource_mut::<ListPageCursors>();
+                    let rows = cursors.page_rows();
+                    let values = ConfigFieldValues::default();
+                    cursors
+                        .get_mut(ConfigPageId::ChatFilters)
+                        .press_rows(list, &values, key, rows);
+                }
+                settle(&mut laid);
+                let case = format!("{window} x{scale} {key:?}");
+                let frame = rects::<With<ListWindow>>(&mut laid)[0];
+                let rows = rects::<With<ListSlot>>(&mut laid);
+                assert_rows_clear(&mut laid, frame, &rows, ROW_HEIGHT.pt() * scale, &case);
+                let cursors = laid.world().resource::<ListPageCursors>();
+                let cursor = cursors.get(ConfigPageId::ChatFilters);
+                let drawn = cursor.top..cursor.top + rows.len();
+                assert!(drawn.contains(&cursor.row), "{case}: {cursor:?}");
+                if scale == 1.0 {
+                    assert_eq!(rows.len(), VISIBLE_ROWS, "{case}");
+                }
+            }
+            // A cut list at its end, then a smaller UI Scale: the page fills.
+            let rows = laid.world().resource::<ListPageCursors>().page_rows();
+            for _ in 0..60 {
+                let values = ConfigFieldValues::default();
+                laid.world_mut()
+                    .resource_mut::<ListPageCursors>()
+                    .get_mut(ConfigPageId::ChatFilters)
+                    .press_rows(list, &values, PageKey::Down, rows);
+            }
+            settle(&mut laid);
+            laid.insert_resource(UiScale(1.0));
+            settle(&mut laid);
+            let cursor = laid
+                .world()
+                .resource::<ListPageCursors>()
+                .get(ConfigPageId::ChatFilters);
+            let page = laid.world().resource::<ListPageCursors>().page_rows();
+            assert!(
+                cursor.top + page <= list.rows.len().max(page),
+                "{window} x{scale}: {cursor:?} {page}"
+            );
+        }
     }
 
     #[test]

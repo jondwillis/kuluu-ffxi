@@ -24,6 +24,7 @@ pub mod actor_motion;
 pub mod actor_outline;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_pose;
+pub mod actor_scene;
 pub mod actor_visibility;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod chair_seat;
@@ -74,6 +75,7 @@ pub mod npc_presentation_adapter;
 pub mod npc_presentation_motion;
 pub mod pose_update_gate;
 mod ranged_motion;
+pub mod remote_motion;
 pub mod revive_hold;
 pub mod riding_camera;
 #[cfg(not(target_arch = "wasm32"))]

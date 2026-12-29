@@ -29,6 +29,8 @@ use crate::hud::menu_list::ROW_HEIGHT;
 use crate::hud::pixel_shape;
 use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::list_cursor::ListViewport;
+use kuluu_render_ui::row_budget::{BudgetFixed, RowBudget};
 
 const INDENT: Length = Length::points(8.0);
 const ROW_GAP: Length = Length::points(1.0);
@@ -123,13 +125,17 @@ pub struct ConfigListWindow;
 #[derive(Component)]
 struct LogPanel;
 
+/// The Font Colors rows' frame, which holds their row budget.
+#[derive(Component)]
+struct ColorListFrame;
+
 #[derive(Component)]
 pub struct LogTitle;
 
 /// One Log row. Rows past the open group's last stay hidden.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
-struct LogLine {
-    row: usize,
+pub struct LogLine {
+    pub row: usize,
 }
 
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
@@ -245,7 +251,13 @@ fn spawn_list_window(mut commands: Commands) {
             // Every group stands in the same pane, whatever its row count.
             node.min_height = space::LIST_PANE_HEIGHT.val();
             window
-                .spawn((LogPanel, node, background, border))
+                .spawn((
+                    LogPanel,
+                    RowBudget::new(most_log_rows(), ROW_HEIGHT.pt()),
+                    node,
+                    background,
+                    border,
+                ))
                 .with_children(spawn_log_panel);
             window
                 .spawn((
@@ -260,9 +272,19 @@ fn spawn_list_window(mut commands: Commands) {
         });
 }
 
+/// Rows of the longest Log group.
+fn most_log_rows() -> usize {
+    RowGroup::ALL
+        .into_iter()
+        .map(|group| group.rows().len())
+        .max()
+        .unwrap_or(0)
+}
+
 fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
     panel
         .spawn((
+            BudgetFixed(space::GUTTER.pt()),
             Node {
                 padding: UiRect::axes(INDENT.val(), HAIRLINE.val()),
                 margin: UiRect::bottom(space::GUTTER.val()),
@@ -287,12 +309,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
             );
             pixel_shape::spawn_page_arrow(strip, Node::default(), false);
         });
-    let most_rows = RowGroup::ALL
-        .into_iter()
-        .map(|group| group.rows().len())
-        .max()
-        .unwrap_or(0);
-    for row in 0..most_rows {
+    for row in 0..most_log_rows() {
         panel
             .spawn((
                 LogLine { row },
@@ -373,7 +390,9 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                 .with_children(spawn_editor);
             });
     });
-    panel.spawn(list_frame()).with_children(|frame| {
+    let budget = RowBudget::new(COLOR_LIST_ROWS, COLOR_ROW_HEIGHT.pt());
+    let mut list = panel.spawn((ColorListFrame, budget, list_frame()));
+    list.with_children(|frame| {
         frame
             .spawn(Node {
                 flex_direction: FlexDirection::Row,
@@ -579,12 +598,30 @@ fn spawn_reset_box(mut commands: Commands) {
         });
 }
 
-/// Places the cursors when a list opens, before it is drawn.
-fn follow_open_list(mode: Res<InputMode>, mut cursors: ResMut<ConfigListCursors>) {
+/// Places the cursors when a list opens, before it is drawn, and scrolls the
+/// colour list until the rows its budget allows hold the cursor.
+fn follow_open_list(
+    mode: Res<InputMode>,
+    budgets: Query<&RowBudget, With<ColorListFrame>>,
+    mut cursors: ResMut<ConfigListCursors>,
+) {
     let list = open_list(&mode);
     if cursors.shown() != list {
         cursors.follow(list);
     }
+    if let Some(ConfigListId::FontColors(group)) = list {
+        let mut viewport = ListViewport {
+            start: cursors.colors.top,
+        };
+        viewport.follow_rows(cursors.colors.row, group.rows().len(), color_rows(&budgets));
+        if cursors.colors.top != viewport.start {
+            cursors.colors.top = viewport.start;
+        }
+    }
+}
+
+fn color_rows(budgets: &Query<&RowBudget, With<ColorListFrame>>) -> usize {
+    budgets.single().map_or(COLOR_LIST_ROWS, RowBudget::visible)
 }
 
 fn style_reset_box(
@@ -618,7 +655,7 @@ type ListNodes<'w, 's> = ParamSet<
     's,
     (
         Query<'static, 'static, &'static mut Node, With<ConfigListWindow>>,
-        Query<'static, 'static, &'static mut Node, With<LogPanel>>,
+        Query<'static, 'static, (&'static mut Node, &'static RowBudget), With<LogPanel>>,
         Query<'static, 'static, &'static mut Node, With<ColorPanel>>,
         Query<'static, 'static, &'static mut Node, With<ColorEditorGroup>>,
         Query<'static, 'static, (&'static EditorFill, &'static mut Node)>,
@@ -689,6 +726,8 @@ fn style_list_window(
     mut nodes: ListNodes,
     mut texts: ListTexts,
     mut cells: ListCells,
+    color_budgets: Query<&RowBudget, With<ColorListFrame>>,
+    mut log_view: Local<ListViewport>,
 ) {
     let list = open_list(&mode);
     let log = match list {
@@ -702,8 +741,19 @@ fn style_list_window(
     for mut node in &mut nodes.p0() {
         set!(node.display, shown(log.is_some() || colors.is_some()));
     }
-    for mut node in &mut nodes.p1() {
+    let mut log_rows = most_log_rows();
+    for (mut node, budget) in &mut nodes.p1() {
         set!(node.display, shown(log.is_some()));
+        log_rows = budget.visible();
+        // A cut list gives up the shared pane height, which would not fit.
+        set!(
+            node.min_height,
+            if log_rows < most_log_rows() {
+                Val::Auto
+            } else {
+                space::LIST_PANE_HEIGHT.val()
+            },
+        );
     }
     for mut node in &mut nodes.p2() {
         set!(node.display, shown(colors.is_some()));
@@ -761,9 +811,11 @@ fn style_list_window(
         for mut text in &mut texts.p0() {
             set!(text.0, format!("Log Settings ({})", window.label()));
         }
+        log_view.follow_rows(cursors.log_row, rows.len(), log_rows);
+        let drawn = log_view.start..(log_view.start + log_rows).min(rows.len());
         for (mut node, line, _) in &mut nodes.p6() {
             if let Some(line) = line {
-                set!(node.display, shown(line.row < rows.len()));
+                set!(node.display, shown(drawn.contains(&line.row)));
             }
         }
         for (chip, mut text) in &mut texts.p1() {
@@ -781,7 +833,8 @@ fn style_list_window(
     let Some((colors, rows)) = colors else {
         return;
     };
-    style_color_list(&colors, rows, &values, &mut texts, &mut nodes);
+    let visible = color_rows(&color_budgets);
+    style_color_list(&colors, rows, visible, &values, &mut texts, &mut nodes);
 }
 
 fn shown(on: bool) -> Display {
@@ -795,6 +848,7 @@ fn shown(on: bool) -> Display {
 fn style_color_list(
     colors: &ColorListCursor,
     list: &[LogRow],
+    visible: usize,
     values: &ConfigFieldValues,
     texts: &mut ListTexts,
     nodes: &mut ListNodes,
@@ -821,8 +875,8 @@ fn style_color_list(
     for (mut node, line, slot) in &mut nodes.p6() {
         let on = match (line, slot) {
             (Some(_), _) => continue,
-            (None, Some(slot)) => colors.top + slot.slot < list.len(),
-            (None, None) => list.len() > COLOR_LIST_ROWS,
+            (None, Some(slot)) => slot.slot < visible && colors.top + slot.slot < list.len(),
+            (None, None) => list.len() > visible,
         };
         set!(node.display, shown(on));
     }
@@ -838,7 +892,7 @@ fn style_color_list(
         set!(node.top, Val::Percent(colors.top as f32 * 100.0 / rows),);
         set!(
             node.height,
-            Val::Percent(COLOR_LIST_ROWS as f32 * 100.0 / rows),
+            Val::Percent(visible.min(list.len()) as f32 * 100.0 / rows),
         );
     }
 }

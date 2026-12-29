@@ -619,12 +619,11 @@
   {
    "family": "nameplate",
    "scenario": "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Fresh b6d61345e Elvaan F frames at the w127 fixture (zone 103, !pos 61 -2.75 -150 103) and reference-eye camera_pose: mount 29 name at (550,575) top view and (376,55) side view, same as 29fae3e3a (563,572)/(383,54); reference top-view name at (503,675), about 100 px higher because the rider and mount are offset about 0.5 yalm (kuluu-next-fk50.239). Mount 3 (pose 3) name rows 155..167 vs reference 111..127; rider head and name about 0.25 yalm lower, name to head within about 0.07 yalm. Mount 37 and mount 1 (pose 6) agree within 0.07 yalm in the paired w306 frames (same code). The name-rise rule holds; the remaining difference is the rider/mount offset owned by kuluu-next-fk50.239.",
+   "status": "matched",
+   "reason": "At the same eye point, rear, top and side views of mounts 29, 3, 37 and 8 place mount, rider and own name within about 5 px of the reference at 1280x720 (stages 59 and 60).",
    "bead": "kuluu-next-fk50.239",
-   "evidence": "artifacts/implement-5f9d-w1/kuluu/w127_m29_top_kuluu.png; w127_m29_side_kuluu.png; w127_m3_kuluu.png; w127_stand_kuluu.png; artifacts/survey-b64a-w127/m29b_ref.png; s1_ref.png; m3_ref.png; stand_ref.png; artifacts/implement-5f9d-w1/ref/w306/mount/own_m37_ref.png; own_m37_kuluu.png; own_m1_ref.png; own_m1_kuluu.png",
-   "identity": "implement-5f9d-w1-b6d61345e"
+   "evidence": "artifacts/implement-2d89/s60/fk50.239b/sheet.png; artifacts/implement-2d89/s59/fk50.239b",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "nameplate",
@@ -647,22 +646,20 @@
   {
    "family": "nameplate",
    "scenario": "Overhead name: width of the dark outline and solidity of the letters",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "User report. Kuluu's band was half as wide and every name was 75 percent opaque. Now the band under 14 px capitals is 2.04 px in both and names are solid, but beside the capitals Kuluu's band is 2.7 px against 2.1 to 2.5 in the reference.",
+   "status": "matched",
+   "reason": "Paired frames of the own name on pale ground at 84192ebdf: the outline is about 2 px beside and below the letters in both clients, and the letters are solid. The outline colour has its own row.",
    "bead": "kuluu-next-vca1u",
-   "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
-   "identity": "d433-e4e3d7744"
+   "evidence": "artifacts/implement-2d89/s60/outline/enlarged.png; artifacts/implement-2d89/s60/outline/result.txt",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "nameplate",
    "scenario": "Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Rider seat offset 0.25 to 0.5 yalm; the name follows the rider",
+   "status": "matched",
+   "reason": "Stage 59, Elvaan woman, same eye in both clients, mounts 29 and 3 in three views each: rider head and own name agree within about 5 px at 1280x720.",
    "bead": "kuluu-next-fk50.239",
-   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
-   "identity": "b64a-w127-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s59/fk50.239b/sheet.png; artifacts/implement-2d89/s59/fk50.239b/result.txt",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "nameplate",
@@ -682,6 +679,36 @@
    "bead": "kuluu-next-r023.1",
    "evidence": "artifacts/implement-2d89/s55/checks/r023.1/sheet.png; artifacts/implement-2d89/s55/checks/r023.1/name_kuluu.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Overhead name: colour of the outline around the letters",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "White name on pale ground: the reference outline is dark grey (38,38,38), Kuluu's is black.",
+   "bead": "kuluu-next-vca1u",
+   "evidence": "artifacts/implement-2d89/s60/outline/enlarged.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Job master stars above the own name: distance of the side stars from the big star",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Side star centres stand 33 px from the big star in the reference and 39 px in Kuluu at 1280x720.",
+   "bead": "kuluu-next-fk50.262",
+   "evidence": "artifacts/implement-2d89/s60/fk50.92/720_ref_plate.png; artifacts/implement-2d89/s60/fk50.92/720_kuluu_plate.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Sub-target candidate name: size while the cursor's arrow is in range",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With the sub-target cursor on an in-range candidate at 20.2 to 21.2 yalms the reference draws the name at full size (231 px); Kuluu keeps the distance size (58 px). Out of range and with no cursor both draw it small.",
+   "bead": "kuluu-next-fk50.263",
+   "evidence": "artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_kuluu.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_base_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.6_ref.png",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }

@@ -4,7 +4,7 @@ use crate::actor_motion::{
     ActorMotionClockPlugin, ActorMotionSystems, MotionPublication, PlatformMotionClockPlugin,
     SharedMotionClock,
 };
-use crate::combat_stance::{reconcile_self_rest_stance_system, track_entity_motion_system};
+use crate::combat_stance::reconcile_self_rest_stance_system;
 use crate::ffxi_actor_render::{dispatch_action_overlay, tick_live_ffxi_actors, SpellSuffixCache};
 use crate::scene::apply_invis_flag_system;
 use bevy::app::PluginGroupBuilder;
@@ -27,8 +27,9 @@ impl PluginGroup for ActorPosePlugins {
     }
 }
 
-/// The one owner of the combat pose pipeline: the motion and rest stance feeds, the action overlay
-/// dispatch and the live pose advancement. It needs the world's actor resources, so
+/// The one owner of the combat pose pipeline: the rest stance feed, the action overlay dispatch and
+/// the live pose advancement. The motion feed is [`crate::remote_motion::MotionPublicationPlugin`]'s.
+/// It needs the world's actor resources, so
 /// [`ActorPosePlugins`] ships it disabled and the viewer enables it.
 pub struct CombatPosePlugin;
 
@@ -39,7 +40,6 @@ impl Plugin for CombatPosePlugin {
         app.init_resource::<SpellSuffixCache>().add_systems(
             Update,
             (
-                track_entity_motion_system.before(tick_live_ffxi_actors),
                 reconcile_self_rest_stance_system
                     .after(crate::self_battle_status::SelfBattleStatusSet)
                     .before(tick_live_ffxi_actors),
@@ -322,8 +322,7 @@ mod tests {
 
     #[test]
     fn the_combat_pose_owner_is_a_selectable_constituent() {
-        const OWNED: [&str; 4] = [
-            "track_entity_motion_system",
+        const OWNED: [&str; 3] = [
             "reconcile_self_rest_stance_system",
             "dispatch_action_overlay",
             "tick_live_ffxi_actors",

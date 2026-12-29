@@ -26,6 +26,8 @@ use ffxi_dat::scheduler::{
 use ffxi_dat::sep::Sep;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_event::vm::scene::{EVENT_ANIMATION_SPEED_SCALE, EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
+/// The hold the client releases when the event map window is off the screen.
+pub use ffxi_event::MAP_CLOSE_HOLD_KEY;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::knockback_shove::KnockbackShove;
 #[cfg(not(target_arch = "wasm32"))]
@@ -33,9 +35,11 @@ use kuluu_render_actors::rotation_drives::{
     heading_of, ActorAirborne, ActorRotationDrive, PendingTurn, PlanTurn, SelfAuthoredHeading,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use kuluu_render_actors::scene::BakedActor;
+use kuluu_render_actors::scene::{BakedActor, StandingCameraLocator};
 #[cfg(not(target_arch = "wasm32"))]
-use kuluu_render_core::components::{IsSelf, WorldEntity};
+use kuluu_render_core::components::{IsSelf, MountedRider, WorldEntity};
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_core::nameplate_locator::{nameplate_anchor, NameplateLocator};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_core::view_camera::OperatorCamera;
 #[cfg(not(target_arch = "wasm32"))]
@@ -52,6 +56,8 @@ mod geo_indi;
 pub use geo_indi::GeoIndiAuraPlugin;
 mod job_change;
 pub use job_change::JobChangeEffectPlugin;
+#[cfg(not(target_arch = "wasm32"))]
+mod event_mount;
 #[cfg(test)]
 mod event_routine_tests;
 #[cfg(not(target_arch = "wasm32"))]
@@ -1193,6 +1199,18 @@ fn scale_shot_dissolves(
     }
 }
 
+/// What a camera route reads of the local player for its default chase endpoint.
+#[cfg(not(target_arch = "wasm32"))]
+type ChaseSubject = (
+    &'static Transform,
+    Option<&'static BakedActor>,
+    Option<&'static NameplateLocator>,
+    Option<&'static StandingCameraLocator>,
+    Has<MountedRider>,
+);
+#[cfg(not(target_arch = "wasm32"))]
+type ChaseSubjectFilter = (With<IsSelf>, Without<OperatorCamera>);
+
 // A CameraRoute stage drives the operator camera instead of the skeleton (research/XIClient
 // Game/Scheduler/Tags/0x04.cpp HandleTag0x04): one task per such stage, each scaled by the 0x45
 // duration operand against the routine's authored end frame - the same ratio kuluu-session
@@ -1207,7 +1225,7 @@ fn start_cutscene_camera_tasks(
     active: &ActiveScheduler,
     duration_override: u16,
     q_cam: &Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: &Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: &Query<ChaseSubject, ChaseSubjectFilter>,
     mode: &kuluu_render_core::view_camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     actor_entity: Entity,
@@ -1282,7 +1300,7 @@ fn start_cutscene_camera_tasks(
 fn start_camera_route(
     route: &crate::cutscene_camera::QueuedCameraRoute,
     q_cam: &Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: &Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: &Query<ChaseSubject, ChaseSubjectFilter>,
     mode: &kuluu_render_core::view_camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     self_attach: Transform,
@@ -1321,16 +1339,23 @@ fn start_camera_route(
         );
         return;
     };
-    let Some(default_chase) = q_self.single().ok().map(|(self_t, baked)| {
-        crate::cutscene_camera::default_chase_endpoint(
-            self_t,
-            baked,
-            matches!(
-                *mode,
-                kuluu_render_core::view_camera::CameraMode::FirstPerson
-            ),
-        )
-    }) else {
+    let Some(default_chase) =
+        q_self
+            .single()
+            .ok()
+            .map(|(self_t, baked, locator, standing, mounted)| {
+                crate::cutscene_camera::default_chase_endpoint(
+                    self_t,
+                    baked,
+                    nameplate_anchor(self_t, locator, mounted),
+                    standing,
+                    matches!(
+                        *mode,
+                        kuluu_render_core::view_camera::CameraMode::FirstPerson
+                    ),
+                )
+            })
+    else {
         tracing::debug!(
             target: "kuluu_render::scheduler_runtime",
             routine = %fourcc(route.routine),
@@ -1446,7 +1471,7 @@ pub fn fire_queued_camera_routes(
     routine_clock: Option<Res<RoutineClock>>,
     mut tasks: ResMut<CutsceneCameraTasks>,
     q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: Query<ChaseSubject, ChaseSubjectFilter>,
     q_attach: Query<
         &Transform,
         (
@@ -1643,7 +1668,7 @@ pub fn poll_action_dat_tasks(
     global: Option<Res<GlobalEffectDir>>,
     mut tasks: ResMut<CutsceneCameraTasks>,
     q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
-    q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: Query<ChaseSubject, ChaseSubjectFilter>,
     q_attach: Query<
         &Transform,
         (
@@ -4697,13 +4722,51 @@ fn stop_generator_sound(
     stops: &mut Option<ResMut<Messages<crate::audio::SfxStop>>>,
     owner: Entity,
     generator: [u8; 4],
+    target: Option<Entity>,
 ) {
     if let Some(stops) = stops.as_mut() {
         stops.write(crate::audio::SfxStop(crate::audio::SfxSource {
             owner,
             generator,
+            target,
         }));
     }
+}
+
+/// Ends the voices that the cast stop `st??` or interrupt `sp??` routine `stop` of `actor`
+/// dampens. Kuluu plays neither routine for a spell.
+#[cfg(not(target_arch = "wasm32"))]
+fn stop_cast_sounds(
+    actor: Entity,
+    stop: [u8; 4],
+    q_children: &Query<&Children>,
+    q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    global: Option<&GlobalEffectDir>,
+    sound_stops: &mut Option<ResMut<Messages<crate::audio::SfxStop>>>,
+) {
+    let Some(actor_routines) = actor_render_routines(actor, q_children, q_render) else {
+        return;
+    };
+    let mut lookup = RoutineLookup::new().with_actor(actor_routines);
+    if let Some(g) = global {
+        lookup = lookup.with_dat(&g.schedulers);
+    }
+    let Some(active) = ActiveScheduler::effects_only(&lookup, &stop) else {
+        return;
+    };
+    for timed in &active.stages {
+        if timed.stage.kind == StageKind::ParticleDampen {
+            // A cast routine runs with its actor as caster and target.
+            stop_generator_sound(sound_stops, actor, timed.stage.id, Some(actor));
+        }
+    }
+}
+
+/// The stop routine the reference runs for a stored cast routine `ca??`: `st??`.
+#[cfg(not(target_arch = "wasm32"))]
+fn cast_stop_routine(cast: [u8; 4]) -> Option<[u8; 4]> {
+    let [c, a, school @ ..] = cast;
+    ([c, a] == *b"ca").then(|| [b's', b't', school[0], school[1]])
 }
 
 /// Ends a cast routine: drops its pending stages, so none spawns a generator afterwards, and stops
@@ -4814,7 +4877,6 @@ pub fn dispatch_cast_routine_started(
                 if let Some(actor_routines) =
                     actor_render_routines(actor_entity, &q_children, &q_render)
                 {
-                    let target = target_id.and_then(|id| tracked.by_id.get(&id).copied());
                     let mut lookup = RoutineLookup::new().with_actor(actor_routines);
                     if let Some(g) = global.as_ref() {
                         lookup = lookup.with_dat(&g.schedulers);
@@ -4824,7 +4886,7 @@ pub fn dispatch_cast_routine_started(
                             enqueue_routine(
                                 &mut commands,
                                 actor_entity,
-                                active.with_target(target),
+                                active.with_target(Some(actor_entity)),
                             );
                         }
                     }
@@ -4851,6 +4913,20 @@ pub fn dispatch_cast_routine_started(
                 .remove(&actor_entity)
                 .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine));
             if let Some(cast) = started {
+                // FFXiMain.dll 30261102_0 finish load callback (VA 0x100A8FE7) runs the stored
+                // `st??` with the caster as target (VA 0x10085450). The spell's own `main` links
+                // the same routine with the spell's target, which reaches no cast effect when
+                // that is another actor.
+                if let Some(stop) = cast_stop_routine(cast) {
+                    stop_cast_sounds(
+                        actor_entity,
+                        stop,
+                        &q_children,
+                        &q_render,
+                        global.as_deref(),
+                        &mut sound_stops,
+                    );
+                }
                 end_cast_routine(
                     actor_entity,
                     cast,
@@ -4866,22 +4942,14 @@ pub fn dispatch_cast_routine_started(
         // an interrupt on the same category (interrupts.cpp MagicInterrupt) and must tear the cast down.
         let magic = ffxi_vocab::magic::magic_start_routine(action_id);
         if let Some(interrupt) = magic.filter(|m| m.interrupt) {
-            // Kuluu does not play the `sp??` routine; take from it the sounds it dampens.
-            if let Some(actor_routines) =
-                actor_render_routines(actor_entity, &q_children, &q_render)
-            {
-                let mut lookup = RoutineLookup::new().with_actor(actor_routines);
-                if let Some(g) = global.as_ref() {
-                    lookup = lookup.with_dat(&g.schedulers);
-                }
-                if let Some(active) = ActiveScheduler::effects_only(&lookup, &interrupt.id) {
-                    for timed in &active.stages {
-                        if timed.stage.kind == StageKind::ParticleDampen {
-                            stop_generator_sound(&mut sound_stops, actor_entity, timed.stage.id);
-                        }
-                    }
-                }
-            }
+            stop_cast_sounds(
+                actor_entity,
+                interrupt.id,
+                &q_children,
+                &q_render,
+                global.as_deref(),
+                &mut sound_stops,
+            );
             let cast = started_now
                 .remove(&actor_entity)
                 .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine));
@@ -4924,10 +4992,36 @@ pub fn dispatch_cast_routine_started(
         let Some(active) = ActiveScheduler::effects_only(&lookup, &name) else {
             continue;
         };
+        // A start stops a cast that no finish or interrupt ended (VA 0x10085450).
+        if let Some(previous) = started_now
+            .remove(&actor_entity)
+            .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine))
+        {
+            if let Some(stop) = cast_stop_routine(previous) {
+                stop_cast_sounds(
+                    actor_entity,
+                    stop,
+                    &q_children,
+                    &q_render,
+                    global.as_deref(),
+                    &mut sound_stops,
+                );
+            }
+            end_cast_routine(
+                actor_entity,
+                previous,
+                &q_children,
+                &q_render,
+                &mut sim,
+                &mut commands,
+            );
+        }
+        // The reference starts a cast routine with the caster as its target, whatever the
+        // spell's target is (VA 0x1009E5A8).
         enqueue_routine(
             &mut commands,
             actor_entity,
-            active.with_target(target_id.and_then(|id| tracked.by_id.get(&id).copied())),
+            active.with_target(Some(actor_entity)),
         );
         started_now.insert(actor_entity, name);
         commands
@@ -5790,7 +5884,8 @@ pub fn dispatch_stop_particle_stages(
         if ev.stage.stage.kind != StageKind::StopParticle {
             continue;
         }
-        sim.stop_generator_before(ev.actor, ev.stage.stage.id, message.id);
+        let target = Some(ev.routine_target());
+        sim.stop_generator_before(ev.actor, target, ev.stage.stage.id, message.id);
     }
 }
 
@@ -5811,9 +5906,10 @@ pub fn dispatch_particle_dampen_stages(
         if ev.stage.stage.kind != StageKind::ParticleDampen {
             continue;
         }
-        sim.dampen_generator_before(ev.actor, ev.stage.stage.id, message.id);
+        let target = Some(ev.routine_target());
+        sim.dampen_generator_before(ev.actor, target, ev.stage.stage.id, message.id);
         distortion.dampen_owned_by(ev.actor, ev.stage.stage.id);
-        stop_generator_sound(&mut sound_stops, ev.actor, ev.stage.stage.id);
+        stop_generator_sound(&mut sound_stops, ev.actor, ev.stage.stage.id, target);
     }
 }
 
@@ -6235,6 +6331,7 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<kuluu_render_actors::rotation_drives::SelfAuthoredHeading>();
             app.init_resource::<kuluu_render_actors::ffxi_actor_render::SelfKnockback>();
             app.add_systems(Startup, load_global_effect_dir);
+            app.add_systems(Update, event_mount::report_event_mounts);
             app.add_systems(
                 Update,
                 follow_up_swing::release_follow_up_swings
@@ -6381,7 +6478,10 @@ impl Plugin for SchedulerRuntimePlugin {
             register_event_model_hidden(app);
             app.add_systems(
                 Update,
-                crate::particle_sim::attach_particle_mesh_parts
+                (
+                    crate::particle_sim::attach_particle_mesh_parts,
+                    crate::particle_sim::attach_particle_element_draws,
+                )
                     .after(crate::particle_sim::sync_particle_meshes),
             );
             // The sec3 0x60 elements' screen flash, from the generators this frame placed.

@@ -4,6 +4,7 @@
 use super::*;
 use crate::hud::list_view::ScrollGripDrag;
 use kuluu_render_core::pointer_state::MousePointer;
+use kuluu_render_ui::row_budget::BudgetSlot;
 
 #[derive(Component)]
 pub(super) struct AhScrollTrack;
@@ -42,6 +43,7 @@ fn spawn_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>)
         (AhText(Role::ListRowMark(i)), BackgroundColor(Color::NONE)),
         AhText(Role::ListRowText(i)),
     )
+    .insert(BudgetSlot(i))
     .with_children(|row| {
         row.spawn(list_view::row_value(AhText(Role::ListRowCount(i))));
     });
@@ -49,6 +51,7 @@ fn spawn_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>)
 
 pub(super) fn update_scrollbar(
     page: Res<AhListPage>,
+    screen: Res<AuctionScreenState>,
     mut tracks: Query<&mut Node, (With<AhScrollTrack>, Without<AhScrollThumb>)>,
     mut thumbs: Query<&mut Node, (With<AhScrollThumb>, Without<AhScrollTrack>)>,
 ) {
@@ -58,7 +61,7 @@ pub(super) fn update_scrollbar(
             &mut thumb,
             page.start,
             page.total,
-            CATALOG_ROWS,
+            screen.rows(),
         );
     }
 }
@@ -91,7 +94,7 @@ fn drag_bid_grip(
     }
     let total = catalog_rows(&screen, &state.snapshot).len();
     let top = screen.catalog_top(cursor, total);
-    let Some((start, row)) = drag.page_for(thumb, top, cursor, total, CATALOG_ROWS) else {
+    let Some((start, row)) = drag.page_for(thumb, top, cursor, total, screen.rows()) else {
         return;
     };
     screen.catalog_view.start = start;

@@ -33,6 +33,7 @@ pub(super) fn handle(
         spell_recasts,
         zoneline_spawn_fallback,
         pending_actor_requests,
+        cutscene,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -57,6 +58,7 @@ pub(super) fn handle(
                     claim_cache.remove(&head.unique_no);
                     kind_cache.remove(&head.unique_no);
                     let _ = event_tx.send(AgentEvent::EntityRemoved { id: head.unique_no });
+                    cutscene.server_wrote_name(&head, self_char_id, event_tx);
                     if head.unique_no == self_char_id {
                         spell_recasts.invalidate(std::time::Instant::now());
                     }
@@ -229,6 +231,7 @@ pub(super) fn handle(
                     send_general_block_facts(event_tx, op, head.unique_no, sub.data);
                 }
                 let pos_present = send_flag & UPDATE_POS != 0;
+                let writes_name = name.is_some();
                 let _ = event_tx.send(AgentEvent::EntityUpserted {
                     entity: Entity {
                         id: head.unique_no,
@@ -295,6 +298,10 @@ pub(super) fn handle(
                     },
                     pos_present,
                 });
+                // After the record, so the new name is there when the event's one goes.
+                if writes_name {
+                    cutscene.server_wrote_name(&head, self_char_id, event_tx);
+                }
                 send_pc_extras(event_tx, op, sub.data, &head, self_char_id);
             }
         }
@@ -603,6 +610,71 @@ mod tests {
             flags3: 0,
             bt_target_id: 0,
         }
+    }
+
+    /// An event's 0xB5 name stays until a server update writes the name again: any accepted
+    /// update of a static actor does, but a player needs a name block.
+    #[test]
+    fn a_name_bearing_update_ends_an_event_rename() {
+        const PC: u32 = 0x0100_0046;
+        const NPC: u32 = 0x0100_0045;
+        const NAME_START: usize = 0x56;
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+        let mut ctx = MapConnectionContext::for_test(tx.clone(), 1);
+        let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+        let mut feed = |ctx: &mut MapConnectionContext,
+                        opcode: u16,
+                        id: u32,
+                        index: u16,
+                        send_flag: u8,
+                        name: &[u8]| {
+            let mut body = [0u8; 96];
+            body[..4].copy_from_slice(&id.to_le_bytes());
+            body[4..6].copy_from_slice(&index.to_le_bytes());
+            body[6] = send_flag;
+            body[NAME_START..NAME_START + name.len()].copy_from_slice(name);
+            handle(
+                &framing::SubPacket {
+                    opcode,
+                    sequence: 0,
+                    data: &body,
+                },
+                ctx,
+                &names,
+                &mut ChatReceiptScope::new(false),
+            );
+            std::iter::from_fn(|| rx.try_recv().ok())
+                .filter_map(|event| match event {
+                    AgentEvent::ActorNameRewritten { id } => Some(id),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let rename = |ctx: &mut MapConnectionContext, server_id: u32| {
+            ctx.cutscene.push(
+                crate::event_dialog::ResolvedCue::Scene(crate::state::CutsceneCue::EntityName {
+                    actor: crate::state::CutsceneActor::Entity { server_id },
+                    name: *b"Sajj'aka\0\0\0\0\0\0\0\0",
+                }),
+                &tx,
+            );
+        };
+
+        feed(&mut ctx, s2c::CHAR_PC, PC, 0x400, 0x1F, b"Friend");
+        feed(&mut ctx, s2c::CHAR_NPC, NPC, 0x45, 0x0F, b"");
+        rename(&mut ctx, PC);
+        rename(&mut ctx, NPC);
+
+        assert!(feed(&mut ctx, s2c::CHAR_PC, PC, 0x400, UPDATE_POS, b"").is_empty());
+        assert_eq!(
+            feed(&mut ctx, s2c::CHAR_PC, PC, 0x400, 0x09, b"Friend"),
+            [PC]
+        );
+        assert!(feed(&mut ctx, s2c::CHAR_PC, PC, 0x400, 0x09, b"Friend").is_empty());
+        assert_eq!(
+            feed(&mut ctx, s2c::CHAR_NPC, NPC, 0x45, UPDATE_POS, b""),
+            [NPC]
+        );
     }
 
     /// A partial update for an actor the table does not hold publishes nothing and queues one

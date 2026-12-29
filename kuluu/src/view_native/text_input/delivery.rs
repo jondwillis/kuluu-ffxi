@@ -346,8 +346,9 @@ fn handle_spinner_key(
     }
 }
 
-/// Keys for a Return or Drop question: Left and Right move between Yes and
-/// No. Yes sends the action for that question; No and Escape close it.
+/// Keys for a Return or Drop question, the side-by-side `comyn` box: it moves
+/// between Yes and No. Yes sends the action for that question; No and Escape
+/// close it.
 fn handle_parcel_question_key(
     key: &Key,
     bindings: &Bindings,
@@ -358,14 +359,10 @@ fn handle_parcel_question_key(
     let Some(mut open) = screen.parcel_prompt else {
         return;
     };
-    if bindings.matches_logical(Action::NavLeft, key)
-        || bindings.matches_logical(Action::NavRight, key)
-    {
-        open.choice = if open.choice == QUESTION_YES {
-            QUESTION_NO
-        } else {
-            QUESTION_YES
-        };
+    let yes = open.choice == QUESTION_YES;
+    let to = ConfirmShape::SideBySide.yes_after_key(yes, bindings, key);
+    if to != yes {
+        open.choice = if to { QUESTION_YES } else { QUESTION_NO };
         screen.parcel_prompt = Some(open);
     } else if bindings.matches_logical(Action::NavConfirm, key) {
         if open.choice == QUESTION_YES {
@@ -1530,6 +1527,31 @@ mod plugin_tests {
             *app.world().resource::<InputMode>(),
             InputMode::DeliveryBox
         ));
+    }
+}
+
+#[cfg(test)]
+mod return_question_tests {
+    use super::*;
+    use kuluu_render::hud::delivery::{DeliveryScreenState, RETURN_NO, RETURN_YES};
+
+    #[test]
+    fn left_and_right_move_the_return_question_and_up_and_down_do_not() {
+        let bindings = Bindings::default();
+        let mut screen = DeliveryScreenState {
+            return_question: Some(RETURN_NO),
+            ..Default::default()
+        };
+        for (key, want) in [
+            (Key::ArrowUp, RETURN_NO),
+            (Key::ArrowDown, RETURN_NO),
+            (Key::ArrowLeft, RETURN_YES),
+            (Key::ArrowLeft, RETURN_NO),
+            (Key::ArrowRight, RETURN_YES),
+        ] {
+            handle_return_question_key(&key, &bindings, &mut screen, &|_| panic!("no request"));
+            assert_eq!(screen.return_question, Some(want), "{key:?}");
+        }
     }
 }
 

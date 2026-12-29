@@ -1,36 +1,56 @@
-//! What the auction menus remember: the Bid list's page, the row of each
+//! What the auction menus remember: the list's page and row budget, the row of each
 //! category menu, and the state of the item menu's one-step Sort row.
 
 use super::{
-    is_equipment_category, AhScreen, AuctionScreenState, HELP_ITEM_SORT, HELP_ITEM_SORT_RESET,
-    ITEM_MENU_SORT, SORT_RESET,
+    catalog_rows, is_equipment_category, AhScreen, AuctionScreenRoot, AuctionScreenState,
+    CATALOG_ROWS, HELP_ITEM_SORT, HELP_ITEM_SORT_RESET, ITEM_MENU_SORT, SALES_SLOTS, SORT_RESET,
 };
-use crate::hud::list_view::step_cursor;
+use crate::hud::list_view::{step_cursor, ListViewport};
+use bevy::prelude::*;
+use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::row_budget::RowBudget;
 
 impl AuctionScreenState {
+    /// Rows the item list draws and pages by.
+    pub fn rows(&self) -> usize {
+        self.page_rows.unwrap_or(CATALOG_ROWS)
+    }
+
+    /// The first drawn row of the Sales Status list, whose slots fit a full
+    /// page.
+    pub(super) fn sales_top(&self, cursor: usize) -> usize {
+        let mut view = ListViewport::default();
+        view.follow_rows(cursor, SALES_SLOTS, self.rows());
+        view.start
+    }
+
     /// The first drawn row of the Bid list.
     pub fn catalog_top(&self, cursor: usize, total: usize) -> usize {
         let mut view = self.catalog_view;
-        view.follow(cursor, total);
+        view.follow_rows(cursor, total, self.rows());
         view.start
     }
 
     /// Up/Down in the Bid list: one row, stopping at both ends. The page moves
     /// only when the cursor leaves it.
     pub fn step_catalog(&mut self, total: usize, down: bool) {
+        let rows = self.rows();
         if let AhScreen::Catalog { cursor, .. } = &mut self.screen {
-            self.catalog_view.follow(*cursor, total);
+            self.catalog_view.follow_rows(*cursor, total, rows);
             *cursor = step_cursor(*cursor, total, down);
-            self.catalog_view.follow(*cursor, total);
+            self.catalog_view.follow_rows(*cursor, total, rows);
         }
     }
 
-    /// Left/Right in the Bid list: the page moves ten rows and the cursor keeps
+    /// Left/Right in the Bid list: the page moves a page and the cursor keeps
     /// its row on it. A page that cannot move sends the cursor to that end.
     pub fn page_catalog(&mut self, total: usize, forward: bool) {
+        let rows = self.rows();
         if let AhScreen::Catalog { cursor, .. } = &mut self.screen {
-            self.catalog_view.follow(*cursor, total);
-            *cursor = self.catalog_view.page_keeping_row(*cursor, total, forward);
+            self.catalog_view.follow_rows(*cursor, total, rows);
+            *cursor = self
+                .catalog_view
+                .page_rows_keeping_row(*cursor, total, rows, forward);
         }
     }
 
@@ -68,4 +88,37 @@ impl AuctionScreenState {
             HELP_ITEM_SORT
         }
     }
+}
+
+/// Takes the page from the window's row budget and keeps the Bid list's cursor
+/// row on it.
+pub(super) fn follow_auction_budget(
+    state: Res<SceneState>,
+    mut screen: ResMut<AuctionScreenState>,
+    budgets: Query<&RowBudget, With<AuctionScreenRoot>>,
+) {
+    let Ok(budget) = budgets.single() else {
+        return;
+    };
+    let rows = budget.visible();
+    let mut view = screen.catalog_view;
+    if let AhScreen::Catalog { cursor, .. } = screen.screen {
+        let total = catalog_rows(&screen, &state.snapshot).len();
+        view.follow_rows(cursor, total, rows);
+    }
+    if screen.page_rows != Some(rows) || screen.catalog_view != view {
+        screen.page_rows = Some(rows);
+        screen.catalog_view = view;
+    }
+}
+
+/// First row of the viewport window that keeps `cursor` visible in a
+/// `rows`-tall list (same centering as the delivery/inventory lists).
+pub fn viewport_start(cursor: usize, total: usize, rows: usize) -> usize {
+    if total <= rows {
+        return 0;
+    }
+    let half = rows / 2;
+    let max_start = total - rows;
+    cursor.saturating_sub(half).min(max_start)
 }

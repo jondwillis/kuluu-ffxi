@@ -81,7 +81,7 @@ struct SurfaceKey {
     zone_generation: u64,
 }
 
-/// What the panel shows. A target switch is not part of it.
+/// What the panel shows.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Shown {
     hp_percent: f32,

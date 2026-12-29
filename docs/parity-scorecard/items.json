@@ -1044,12 +1044,11 @@
   {
    "family": "items",
    "scenario": "Item detail card of a signed item: signature line below the job list, right-aligned in brackets",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a right-aligned [signature] line at the card bottom in Items and Equipment; Kuluu draws none",
+   "status": "matched",
+   "reason": "Kuluu ends the Lauan Shield card with a right-aligned [Shadecrafter] line, as the stored reference frame a5.jpg does. The reference wraps the job list to a second line because its letters are wider.",
    "bead": "kuluu-next-zy7y",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/a5.jpg, a9.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s62/zy7y/sheet.png; artifacts/survey-b64a-w36/a5.jpg",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "items",
@@ -1100,12 +1099,11 @@
   {
    "family": "items",
    "scenario": "Item detail card: page arrow on a page with no item level, usage or signature row (Brewer's escutcheon, page 2)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference gives the arrow a row of its own below the text. Kuluu stage 58 draws it over the last letter of the last line.",
+   "status": "matched",
+   "reason": "Stage 60: the arrow has a row of its own below the text in Items and in Equipment, as in the stored reference frames.",
    "bead": "kuluu-next-zdd.161",
-   "evidence": "artifacts/implement-2d89/s58/cards/sheet.png",
-   "identity": "implement-2d89-1ce1e85da"
+   "evidence": "artifacts/implement-2d89/s60/cards/sheet.png; artifacts/survey-b64a-w143/items",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

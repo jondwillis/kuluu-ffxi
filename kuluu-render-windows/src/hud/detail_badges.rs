@@ -7,6 +7,7 @@ use bevy::color::palettes::css;
 use bevy::prelude::*;
 
 use crate::hud::item_detail::flag;
+use crate::hud::item_screen::DETAIL_INSET_X;
 use crate::hud::{style, HudCursorArt};
 use ffxi_proto::decode::AugmentBadges;
 use kuluu_render_ui::ui_element_atlas::{
@@ -18,6 +19,35 @@ const BADGE_PX: f32 = 16.0;
 /// The first run badge ends 36 px inside the card's right edge, 3 px below its top.
 const RIGHT_PX: f32 = 36.0;
 const TOP_PX: f32 = 3.0;
+/// The room between the title and the badge row.
+const TITLE_GAP_PX: f32 = 2.0;
+
+/// The space between a card's inner edge and its title row, from which the badge row's place
+/// is measured.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct TitleInset {
+    right: f32,
+    top: f32,
+}
+
+impl TitleInset {
+    /// A card with the item card's padding.
+    pub(crate) const CARD: Self = Self {
+        right: DETAIL_INSET_X,
+        top: 3.0,
+    };
+    /// A card that keeps the menu window frame's padding.
+    pub(crate) const MENU: Self = Self {
+        right: 10.0,
+        top: 8.0,
+    };
+    /// A card column with no padding of its own. The badges stand level with the title, clear
+    /// of the row under it.
+    pub(crate) const BARE: Self = Self {
+        right: 0.0,
+        top: TOP_PX,
+    };
+}
 
 /// Item flag 0x0010: an item the account may send to its other characters.
 const FLAG_ALT: u16 = 0x0010;
@@ -99,6 +129,7 @@ impl BadgeRow {
     }
 
     /// Cells in the row, including a reserved empty Ex slot.
+    #[cfg(test)]
     fn cell_count(&self) -> usize {
         self.run.len() + usize::from(self.alt)
     }
@@ -153,62 +184,81 @@ pub fn badge_row(input: &BadgeInput) -> BadgeRow {
     BadgeRow { alt, run }
 }
 
-/// Badge row distance from the card's right edge and its width. The run starts
-/// at a fixed point and grows rightward; Alt adds one cell to the left.
-fn layout(row: &BadgeRow) -> Option<(f32, f32)> {
+/// Badge row distance from the card's right edge. The run starts at a fixed point and grows
+/// rightward, up to that edge; Alt adds one cell to the left.
+fn right_edge(row: &BadgeRow) -> Option<f32> {
     if row.is_empty() {
         return None;
     }
     let step = BADGE_PX - style::space::BADGE_OVERLAP.pt();
-    let cells = row.cell_count() as f32;
-    let width = cells * BADGE_PX - (cells - 1.0) * style::space::BADGE_OVERLAP.pt();
     let right = if row.run.is_empty() {
         RIGHT_PX + step
     } else {
         RIGHT_PX - (row.run.len() - 1) as f32 * step
     };
-    Some((right, width))
-}
-
-/// Title space a badge row reserves from the card's right edge.
-pub fn title_inset(input: &BadgeInput) -> f32 {
-    let row = badge_row(input);
-    let Some((right, width)) = layout(&row) else {
-        return 0.0;
-    };
-    right + width + 2.0
+    Some(right.max(0.0))
 }
 
 /// The badge row of one detail card; its owner writes the focused item's inputs.
 #[derive(Component, Default)]
 pub struct DetailBadges {
     pub input: BadgeInput,
+    inset: TitleInset,
     drawn: Option<(BadgeInput, HudCursorArt, bool)>,
 }
 
 impl DetailBadges {
-    /// Reserves title space for badge art and text fallbacks.
-    pub fn title_right_inset(&self, computed: &ComputedNode) -> f32 {
-        let row = badge_row(&self.input);
-        let Some((right, width)) = layout(&row) else {
-            return 0.0;
-        };
-        let measured = computed.size().x * computed.inverse_scale_factor();
-        right + measured.max(width) + 2.0
-    }
-
-    pub fn node() -> impl Bundle {
+    fn node(inset: TitleInset) -> impl Bundle {
+        // The negative bottom margin keeps a row that sits below the title's top from
+        // making the title line taller.
+        let top = TOP_PX - inset.top;
         (
-            DetailBadges::default(),
+            DetailBadges { inset, ..default() },
             Node {
-                position_type: PositionType::Absolute,
-                top: pt(TOP_PX),
-                right: pt(RIGHT_PX),
                 flex_direction: FlexDirection::Row,
+                flex_shrink: 0.0,
+                margin: UiRect {
+                    top: pt(top),
+                    bottom: pt(-top),
+                    ..default()
+                },
+                display: Display::None,
                 ..default()
             },
         )
     }
+}
+
+/// The title line of an item card: `title` takes the room the badge row leaves, and the badge
+/// row follows it. Returns the badge row, which carries `badges`.
+pub(crate) fn spawn_title_row(
+    parent: &mut ChildSpawnerCommands,
+    inset: TitleInset,
+    badges: impl Bundle,
+    title: impl FnOnce(&mut ChildSpawnerCommands),
+) -> Entity {
+    let mut row_badges = Entity::PLACEHOLDER;
+    parent
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::FlexStart,
+            column_gap: pt(TITLE_GAP_PX),
+            min_width: pt(0.0),
+            ..default()
+        })
+        .with_children(|row| {
+            row.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                flex_basis: pt(0.0),
+                min_width: pt(0.0),
+                overflow: Overflow::clip_x(),
+                ..default()
+            })
+            .with_children(title);
+            row_badges = row.spawn((badges, DetailBadges::node(inset))).id();
+        });
+    row_badges
 }
 
 pub struct DetailBadgesPlugin;
@@ -241,16 +291,21 @@ fn draw_detail_badges(
         state.drawn = Some(key);
         commands.entity(row).despawn_children();
         let badge_row = badge_row(&state.input);
-        let Some((right, _)) = layout(&badge_row) else {
-            let right_val = pt(RIGHT_PX);
-            if node.right != right_val {
-                node.right = right_val;
-            }
+        let right = right_edge(&badge_row);
+        let display = if right.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        let Some(right) = right else {
             continue;
         };
-        let right_val = pt(right);
-        if node.right != right_val {
-            node.right = right_val;
+        let margin = pt(right - state.inset.right);
+        if node.margin.right != margin {
+            node.margin.right = margin;
         }
         let mut cells = Vec::new();
         if badge_row.alt {
@@ -358,6 +413,7 @@ fn spawn_owned_badge(parent: &mut ChildSpawnerCommands, badge: Badge, margin: Ui
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ui::UiGlobalTransform;
 
     fn item(item_no: u16, item_type: u8, flags: u16) -> BadgeInput {
         BadgeInput {
@@ -471,15 +527,19 @@ mod tests {
             [Badge::Alt, Badge::Rare, Badge::Ex]
         );
         // Alt-only and Alt-plus-run rows start one badge width left of the nominal start.
+        let width =
+            |row: &BadgeRow| row.cell_count() as f32 * step + style::space::BADGE_OVERLAP.pt();
         let alt_only = badge_row(&item(1488, 0, 0x3050));
-        let (alt_right, alt_width) = layout(&alt_only).unwrap();
-        let (right, width) = layout(&row).unwrap();
-        assert_eq!(alt_right + alt_width, RIGHT_PX + BADGE_PX + step);
-        assert_eq!(right + width, alt_right + alt_width);
+        let alt_left = right_edge(&alt_only).unwrap() + width(&alt_only);
+        assert_eq!(alt_left, RIGHT_PX + BADGE_PX + step);
+        assert_eq!(right_edge(&row).unwrap() + width(&row), alt_left);
         // A run without Alt starts at the nominal start.
         input.flags = flag::RARE | flag::EX;
-        let (plain_right, plain_width) = layout(&badge_row(&input)).unwrap();
-        assert_eq!(plain_right + plain_width, RIGHT_PX + BADGE_PX);
+        let plain = badge_row(&input);
+        assert_eq!(
+            right_edge(&plain).unwrap() + width(&plain),
+            RIGHT_PX + BADGE_PX
+        );
     }
 
     #[test]
@@ -509,7 +569,10 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
             .add_plugins(DetailBadgesPlugin);
-        let row = app.world_mut().spawn(DetailBadges::node()).id();
+        let row = app
+            .world_mut()
+            .spawn(DetailBadges::node(TitleInset::CARD))
+            .id();
         app.world_mut().get_mut::<DetailBadges>(row).unwrap().input = item(17008, 0, 0x7850);
         app.update();
         let count = |app: &App| app.world().get::<Children>(row).map_or(0, |c| c.len());
@@ -525,7 +588,10 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
             .add_plugins(DetailBadgesPlugin);
-        let row = app.world_mut().spawn(DetailBadges::node()).id();
+        let row = app
+            .world_mut()
+            .spawn(DetailBadges::node(TitleInset::CARD))
+            .id();
         app.world_mut().get_mut::<DetailBadges>(row).unwrap().input =
             item(86, 0, flag::RARE | flag::EX);
         app.update();
@@ -620,7 +686,10 @@ mod tests {
             .init_resource::<UiElementAtlas>()
             .init_resource::<HudCursorArt>()
             .add_plugins(DetailBadgesPlugin);
-        let row = app.world_mut().spawn(DetailBadges::node()).id();
+        let row = app
+            .world_mut()
+            .spawn(DetailBadges::node(TitleInset::CARD))
+            .id();
         app.world_mut().get_mut::<DetailBadges>(row).unwrap().input = item(5431, 0, 63040);
         app.update();
         let owned = |app: &App| {
@@ -658,5 +727,166 @@ mod tests {
             .world()
             .get::<Children>(row)
             .is_none_or(|c| c.is_empty()));
+    }
+
+    /// The laid-out rectangle in target pixels.
+    fn rect(world: &World, entity: Entity) -> Rect {
+        let computed = world.get::<ComputedNode>(entity).expect("laid out");
+        let transform = world.get::<UiGlobalTransform>(entity).expect("laid out");
+        Rect::from_center_size(transform.translation, computed.size())
+    }
+
+    struct Card {
+        card: Rect,
+        slot: Rect,
+        badges: Rect,
+        cells: Vec<Rect>,
+        below: Rect,
+    }
+
+    const CARD_WIDTH: f32 = 366.0;
+    const BORDER: f32 = 1.0;
+
+    fn title_card(scale: f32, inset: TitleInset, title: &str, input: BadgeInput) -> Card {
+        let mut app = crate::hud::icon_cell::tests::open_layout_app(UVec2::new(1280, 720));
+        app.insert_resource(UiScale(scale))
+            .add_plugins(DetailBadgesPlugin);
+        crate::hud::icon_cell::tests::finish_plugins(&mut app);
+        let world = app.world_mut();
+        let card = world
+            .spawn(Node {
+                width: pt(CARD_WIDTH),
+                flex_direction: FlexDirection::Column,
+                border: UiRect::all(pt(BORDER)),
+                padding: UiRect::axes(pt(inset.right), pt(inset.top)),
+                ..default()
+            })
+            .id();
+        let (mut badges, mut slot, mut below) = (
+            Entity::PLACEHOLDER,
+            Entity::PLACEHOLDER,
+            Entity::PLACEHOLDER,
+        );
+        let title = title.to_string();
+        let mut commands = world.commands();
+        commands.entity(card).with_children(|card| {
+            badges = spawn_title_row(card, inset, (), |t| {
+                slot = t.target_entity();
+                t.spawn((Text::new(title), style::text_font(13.0)));
+            });
+            below = card
+                .spawn((Text::new("Below"), style::text_font(12.0)))
+                .id();
+        });
+        world.flush();
+        world.get_mut::<DetailBadges>(badges).unwrap().input = input;
+        for _ in 0..4 {
+            app.update();
+        }
+        let world = app.world();
+        let cells = world
+            .get::<Children>(badges)
+            .map(|cells| cells.iter().map(|cell| rect(world, cell)).collect())
+            .unwrap_or_default();
+        Card {
+            card: rect(world, card),
+            slot: rect(world, slot),
+            badges: rect(world, badges),
+            cells,
+            below: rect(world, below),
+        }
+    }
+
+    const LONG_TITLE: &str = "An item whose name runs on well past the end of one line of its card";
+
+    /// The most badges one row holds: with Alt, and with Tmp.
+    fn full_rows() -> [BadgeInput; 2] {
+        let mut alt = item(20505, 5, 0x7851 | flag::RARE);
+        alt.augment = [0x02, 0x03];
+        let mut temporary = alt;
+        temporary.temporary = true;
+        [alt, temporary]
+    }
+
+    #[test]
+    fn the_title_and_badges_hold_their_order_at_each_ui_scale() {
+        let [alt, temporary] = full_rows();
+        let inputs = [
+            BadgeInput::default(),
+            item(86, 0, flag::RARE),
+            alt,
+            temporary,
+        ];
+        for scale in [1.0, 1.5, 2.0] {
+            for inset in [TitleInset::CARD, TitleInset::MENU, TitleInset::BARE] {
+                for title in ["Ring", LONG_TITLE] {
+                    for input in inputs {
+                        let drawn = title_card(scale, inset, title, input);
+                        let case = format!("scale {scale} {inset:?} {title} {input:?}");
+                        let slack = 0.5 * scale;
+                        let inside = |part: Rect| {
+                            part.min.x >= drawn.card.min.x - slack
+                                && part.min.y >= drawn.card.min.y - slack
+                                && part.max.x <= drawn.card.max.x + slack
+                                && part.max.y <= drawn.card.max.y + slack
+                        };
+                        assert!(inside(drawn.slot), "{case}: title {:?}", drawn.slot);
+                        assert!(inside(drawn.below), "{case}: below {:?}", drawn.below);
+                        assert!(drawn.below.min.y >= drawn.slot.max.y - slack, "{case}");
+                        for (index, &cell) in drawn.cells.iter().enumerate() {
+                            assert!(inside(cell), "{case}: badge {cell:?}");
+                            assert!(cell.min.x >= drawn.slot.max.x - slack, "{case}");
+                            assert!(cell.max.y <= drawn.below.min.y + slack, "{case}");
+                            if let Some(next) = drawn.cells.get(index + 1) {
+                                assert!(next.min.x > cell.min.x, "{case}: order");
+                            }
+                        }
+                        assert_eq!(drawn.cells.is_empty(), badge_row(&input).is_empty());
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_long_title_wraps_in_the_room_the_badges_leave() {
+        let input = item(86, 0, flag::RARE);
+        let short = title_card(1.0, TitleInset::CARD, "Ring", input);
+        let long = title_card(1.0, TitleInset::CARD, LONG_TITLE, input);
+        assert!(long.slot.height() > short.slot.height() * 1.5);
+        assert_eq!(long.badges, short.badges);
+    }
+
+    /// The badge row stands where it stood over the title: its right edge `right_edge` in from
+    /// the card's inner edge and its top 3 below it, with the title ending 2 short of it.
+    #[test]
+    fn the_badge_row_keeps_its_place_at_scale_one() {
+        let mut augmented = item(12448, 5, flag::RARE);
+        augmented.augment = [0x02, 0x03];
+        for inset in [TitleInset::CARD, TitleInset::MENU, TitleInset::BARE] {
+            // Rare and Ex, then Aug before them: the run grows rightward.
+            for (input, right, width) in [
+                (item(86, 0, flag::RARE | flag::EX), 21.0, 31.0),
+                (augmented, 6.0, 46.0),
+            ] {
+                let drawn = title_card(1.0, inset, "Ring", input);
+                let inner_right = drawn.card.max.x - BORDER;
+                let inner_top = drawn.card.min.y + BORDER;
+                let case = format!("{inset:?} {input:?} {:?}", drawn.badges);
+                assert!(
+                    (drawn.badges.max.x - (inner_right - right)).abs() <= 1.0,
+                    "{case}"
+                );
+                assert!(
+                    (drawn.badges.min.y - (inner_top + TOP_PX)).abs() <= 1.0,
+                    "{case}"
+                );
+                assert!((drawn.badges.width() - width).abs() <= 1.0, "{case}");
+                assert!(
+                    (drawn.slot.max.x - (drawn.badges.min.x - TITLE_GAP_PX)).abs() <= 1.0,
+                    "{case}"
+                );
+            }
+        }
     }
 }

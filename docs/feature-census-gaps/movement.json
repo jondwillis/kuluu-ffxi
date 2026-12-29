@@ -663,8 +663,7 @@
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
-   "feature_id": "movement.patrolling-npc-motion-first-pose-after-a-1cbb40",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (implement-2d89): look change matched in two paired runs; zone entry standing start agreed (6 frames, w290/w272); the event-end handoff belongs to kuluu-next-wws.16.3.1.1.1.5",
    "priority": 3,
    "owner_bead": "kuluu-next-wws.16.3.1.1.1.4",
    "confidence": "exists",
@@ -684,7 +683,11 @@
     "Load duration and whether a patrol moves during it at zone entry",
     "Which entity states delay a rebuild"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "Patrolling NPC: first clip after a body model change while it walks its route (Zon-Fobun)"
+   ],
+   "feature_id": "movement.patrolling-npc-motion-first-pose-after-a-1cbb40"
   },
   {
    "family": "movement",
@@ -771,6 +774,23 @@
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "/follow on a marker-class NPC (Home Point, Auction Counter, house door model) is refused, and a running follow ends when the target turns hidden",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.66",
+   "basis": "static read of pin 4cb22de1: /follow handler 0x1007e190 and movement update 0x100a6240 call actor test 0x10098210; Kuluu resolve_follow_target applies no such test; needs a paired trial"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run on at logout or a dropped connection: state after the next login",
+   "feature_id": "movement.auto-run-on-at-logout-or-a-dropped-conne-8fbfb4",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.35.18",
+   "basis": "Kuluu keeps AutoRun over a disconnect (read in code 2026-12-28); reference not observed"
   }
  ]
 }

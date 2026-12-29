@@ -1,0 +1,9 @@
+{
+  "bead": "kuluu-next-dwfc.9.6",
+  "date": "2026-12-29",
+  "setup": "Reference pin 4cb22de1, game 30261102_0, zone 104, event 901 (event-opened map with one marker), the 0x67 hide bytes set and then cleared",
+  "frame": "artifacts/implement-2d89/s60/q_eventmap_0x67/sheet.png (map, hide mode, restored)",
+  "stays_in_hide_mode": ["map sheet", "marker on the sheet and its label"],
+  "hides_in_hide_mode": ["chat window", "top help line", "Markers list", "party window"],
+  "after_the_mode_ends": "All the hidden windows return."
+}

@@ -31,9 +31,19 @@ class SourceIdentity(unittest.TestCase):
         with patch.object(provenance.subprocess, "run", return_value=response) as run:
             _, roots, packages = provenance.metadata(arguments, root)
         self.assertEqual(roots, sorted([root / "target/output", root / "target/build-cache"]))
-        self.assertEqual(packages, ["fixture"])
+        # The patched vendor crates are not workspace members; only the lockfile names them here.
+        self.assertLessEqual({"fixture", "cab", "bevy_framepace", "recastnavigation-rs"}, set(packages))
         self.assertEqual(run.call_args.args[0], ["cargo", "+stable", "metadata", "--no-deps",
                          "--format-version", "1", "--locked", "--offline", "--config", "build.jobs=2"])
+
+    def test_locked_local_packages_are_those_without_a_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            lockfile = Path(directory) / "Cargo.lock"
+            self.assertEqual(provenance.locked_local_packages(lockfile), set())
+            lockfile.write_text('version = 4\n\n[[package]]\nname = "patched"\nversion = "1.0.0"\n\n'
+                                '[[package]]\nname = "remote"\nversion = "1.0.0"\nsource = "registry+x"\n\n'
+                                '[[patch.unused]]\nname = "unused"\nversion = "1.0.0"\n')
+            self.assertEqual(provenance.locked_local_packages(lockfile), {"patched"})
 
     def test_git_bytes_added_deleted_and_old_timestamps(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -705,8 +715,28 @@ class ScopedCargoIntegration(unittest.TestCase):
     def test_nonmember_path_packages_are_local(self):
         layout = provenance.layout(self.arguments(), self.source, self.source)
         self.assertIn("vendor/extra", layout.roots)
-        _, _, members = provenance.metadata(self.arguments(), self.source)
-        self.assertNotIn("extra", members)
+        _, _, packages = provenance.metadata(self.arguments(), self.source)
+        self.assertIn("extra", packages)
+
+    def test_old_vendored_edit_rebuilds_without_resolved_metadata(self):
+        with patch.object(provenance, "layout", return_value=None):
+            (self.target / ".kuluu-provenance.json").unlink()
+            self.build()
+            self.write("vendor/extra/src/lib.rs", "pub fn extra() -> u32 { 4 }\n", old=True)
+            self.assertIn("extra", self.compiled(self.build()))
+
+    def test_old_edit_outside_the_workspace_rebuilds_its_package(self):
+        self.write("../outside/Cargo.toml", '[package]\nname = "outside"\nversion = "0.1.0"\nedition = "2021"\n')
+        self.write("../outside/src/lib.rs", "pub fn value() -> u32 { 1 }\n")
+        manifest = self.source / "app/Cargo.toml"
+        self.write("app/Cargo.toml", manifest.read_text() + 'outside = { path = "../../outside" }\n')
+        self.write("app/src/main.rs", 'fn main() { println!("{}", outside::value()); }\n')
+        subprocess.run(["cargo", "generate-lockfile", "--offline"], cwd=self.source, check=True,
+                       env=self.environment, capture_output=True)
+        self.build()
+        self.write("../outside/src/lib.rs", "pub fn value() -> u32 { 2 }\n", old=True)
+        self.build()
+        self.assertEqual(self.run_binary("app"), "2")
 
     def test_layout_query_is_locked_and_offline(self):
         response = subprocess.CompletedProcess([], 0, stdout="{}")

@@ -19,6 +19,7 @@ pub mod combat_popup;
 pub mod cursor;
 pub mod cutscene;
 pub mod elevators;
+pub mod entity_followers;
 pub mod environment;
 pub mod event_target;
 pub mod first_person_aim;
@@ -62,6 +63,7 @@ pub mod static_look_model;
 pub mod sub_target;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod system_sound;
+pub mod target_apply;
 pub mod target_cursor;
 pub mod target_ring;
 #[cfg(not(target_arch = "wasm32"))]

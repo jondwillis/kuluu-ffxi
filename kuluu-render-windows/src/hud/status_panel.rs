@@ -2038,3 +2038,29 @@ mod tests {
         assert_eq!(PRIMARY_ATTRS[6], "CHR");
     }
 }
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            for page in [StatusPageOpen::Profile, StatusPageOpen::JobLevels] {
+                let mut laid = app(window, scale);
+                laid.insert_resource(page)
+                    .init_resource::<SceneState>()
+                    .init_resource::<ActiveOverlay>()
+                    .add_systems(Startup, spawn_status_page_panel)
+                    .add_systems(Update, update_status_page_panel);
+                laid.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .job_levels = vec![99; 23];
+                let case = format!("{window} x{scale} {page:?}");
+                assert_fixed::<StatusPagePanel>(&mut laid, window, scale, Some(2.0), &case);
+            }
+        }
+    }
+}

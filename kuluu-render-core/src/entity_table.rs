@@ -65,7 +65,7 @@ impl EntityRecord {
     /// to `CUTSCENE_ONLY` leaves it drawn until it despawns. A running event's
     /// show or hide cue replaces that rule; see [`EntityTable::set_cutscene_shown`].
     pub fn is_invisible(&self) -> bool {
-        self.withheld || self.entity.is_invisible() || !self.is_revealed()
+        self.withheld || self.hidden_by_server() || !self.is_revealed()
     }
 
     /// `Flags1.InvisFlag` (bit 29), PCs only — see [`Entity::invis_flag`] on the
@@ -97,6 +97,17 @@ impl EntityRecord {
         !self.over_limit && self.revealed_by_status_or_event()
     }
 
+    /// [`Entity::is_invisible`], except that an event's show cue draws a
+    /// [`Entity::hidden_unless_shown`] actor. The reference hides an event participant only by
+    /// the event's own hide bit
+    /// (docs/event-scene-map-actor-rule-implement-084c-w723-20261226.json).
+    pub fn hidden_by_server(&self) -> bool {
+        let shown_over_status = self.cutscene_shown == Some(true)
+            && self.entity.hidden_unless_shown()
+            && !self.entity.visibility_gated();
+        self.entity.is_invisible() && !shown_over_status
+    }
+
     fn revealed_by_status_or_event(&self) -> bool {
         self.cutscene_shown.unwrap_or(
             !self.left_out_by_scene_map()
@@ -119,7 +130,7 @@ impl EntityRecord {
     /// [`Self::is_invisible`] without the actor limit: whether the server, an event or a
     /// player option hides this record.
     pub fn hidden_apart_from_actor_limit(&self) -> bool {
-        self.withheld || self.entity.is_invisible() || !self.revealed_by_status_or_event()
+        self.withheld || self.hidden_by_server() || !self.revealed_by_status_or_event()
     }
 
     /// Whether an event end removed this spawn's model. The reference frees the
@@ -683,6 +694,24 @@ mod tests {
             !t.get(moogle.id).unwrap().is_invisible(),
             "a normal status draws it"
         );
+    }
+
+    #[test]
+    fn a_status_seven_actor_is_drawn_only_while_an_event_shows_it() {
+        let npc = Entity {
+            kind: kuluu_snapshot::EntityKind::Npc,
+            status: status_type::STATUS_7,
+            ..ent(1, 0.0)
+        };
+        let mut t = EntityTable::default();
+        t.upsert(&npc);
+        assert!(t.get(1).unwrap().is_invisible());
+
+        t.set_cutscene_shown(1, true);
+        assert!(!t.get(1).unwrap().is_invisible());
+
+        t.clear_cutscene_shown();
+        assert!(t.get(1).unwrap().is_invisible(), "the event end hides it");
     }
 
     #[test]

@@ -7,7 +7,8 @@ use ffxi_dat::blue_magic_set_costs::{
 };
 use ffxi_dat::spell_catalog::SpellId;
 use kuluu_render::hud::blue_spell_editor::{
-    self as editor, BlueSpellView, ChoiceLine, Cursor, Data, Detail, Edit, Focus, Row, ViewData,
+    self as editor, BlueSpellPage, BlueSpellView, ChoiceLine, Cursor, Data, Detail, Edit, Focus,
+    Row, ViewData,
 };
 use kuluu_render::hud::catalogue_menu::MagicCategory;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
@@ -231,8 +232,10 @@ fn editor_key(key: &Key, bindings: &Bindings, cursor: &mut Cursor, data: &Data) 
         match (cursor.focus, cursor.prompt) {
             (Focus::Slots, _) if dy != 0 => cursor.move_slot(dy, data.slots),
             (Focus::Slots, _) => cursor.page_slot(dx > 0, data.slots),
-            (Focus::Choices, Some(_)) if dx != 0 => cursor.prompt = Some(dx < 0),
-            (Focus::Choices, Some(_)) => {}
+            // The side-by-side `comyn` box.
+            (Focus::Choices, Some(yes)) => {
+                cursor.prompt = Some(ConfirmShape::SideBySide.yes_after_key(yes, bindings, key));
+            }
             (Focus::Choices, None) if dy != 0 => cursor.move_row(dy, rows.len()),
             (Focus::Choices, None) => cursor.page_rows(dx > 0, rows.len()),
         }
@@ -351,6 +354,7 @@ pub(super) struct EditorData<'w> {
     view: ResMut<'w, BlueSpellView>,
     cmd_tx: Res<'w, CommandTx>,
     status_text: Option<Res<'w, StatusText>>,
+    page: Option<Res<'w, BlueSpellPage>>,
 }
 
 fn editor_is_open(mode: &InputMode) -> bool {
@@ -389,6 +393,7 @@ pub(super) fn editor_system(
         view,
         cmd_tx,
         status_text,
+        page,
     } = &mut data;
     // OriginalSpellCatalogPlugin owns the catalog; without it the editor has no spells to show.
     let Some(catalog) = catalog.as_deref() else {
@@ -425,6 +430,7 @@ pub(super) fn editor_system(
         view.0 = None;
         return;
     };
+    state.cursor.shown_rows = page.as_deref().map(|page| page.0);
     state.cursor.clamp(data.slots, data.rows().len());
     for key in keys {
         let result = editor_key(&key, &bindings, &mut state.cursor, &data);
@@ -644,6 +650,26 @@ mod tests {
 
     fn press(cursor: &mut Cursor, data: &Data, key: Key) -> KeyResult {
         editor_key(&key, &Bindings::default(), cursor, data)
+    }
+
+    #[test]
+    fn the_remove_all_question_moves_with_left_and_right_only() {
+        let data = data(&[(0, 1)]);
+        let mut cursor = Cursor {
+            focus: Focus::Choices,
+            prompt: Some(false),
+            ..Default::default()
+        };
+        for (key, want) in [
+            (Key::ArrowUp, false),
+            (Key::ArrowDown, false),
+            (Key::ArrowLeft, true),
+            (Key::ArrowLeft, false),
+            (Key::ArrowRight, true),
+        ] {
+            press(&mut cursor, &data, key.clone());
+            assert_eq!(cursor.prompt, Some(want), "{key:?}");
+        }
     }
 
     #[test]

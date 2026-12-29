@@ -66,7 +66,7 @@ impl DeathPromptSelection {
         self.observed_offer
     }
 
-    /// Moves the cursor to Yes or No; it does not wrap.
+    /// Moves the cursor to Yes or No.
     pub fn choose(&mut self, accept: bool) {
         self.accept = accept;
     }
@@ -90,7 +90,7 @@ impl DeathPromptSelection {
         self.confirming
     }
 
-    /// Moves the monipulator's cursor to Retry or Cancel; it does not wrap.
+    /// Moves the monipulator's cursor to Retry or Cancel.
     pub fn choose_retry(&mut self, retry: bool) {
         self.monster_cancel = !retry;
     }

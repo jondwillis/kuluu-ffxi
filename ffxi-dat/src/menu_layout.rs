@@ -18,8 +18,9 @@ mod record {
     pub const WIDTH: usize = 10;
     pub const HEIGHT: usize = 12;
     pub const ID: usize = 0x12;
-    /// Left, right, up and down element ids.
-    pub const LINKS: usize = 0x15;
+    /// Up, down, right and left element ids, the order the reference's
+    /// menu cursor reads them.
+    pub const LINKS: usize = 0x17;
     pub const SPRITE_GROUP: usize = 0x24;
 }
 
@@ -107,10 +108,10 @@ fn parse_element(bytes: &[u8]) -> Option<MenuElement> {
         width: read_u16_le(bytes, record::WIDTH)?,
         height: read_u16_le(bytes, record::HEIGHT)?,
         links: links.iter().all(|&id| id != NO_LINK).then(|| MenuLinks {
-            left: links[0],
-            right: links[1],
-            up: links[2],
-            down: links[3],
+            up: links[0],
+            down: links[1],
+            right: links[2],
+            left: links[3],
         }),
     })
 }
@@ -157,10 +158,10 @@ mod tests {
                 width: 16,
                 height: 15,
                 links: Some(MenuLinks {
-                    left: 1,
-                    right: 2,
-                    up: 3,
-                    down: 4
+                    up: 1,
+                    down: 2,
+                    right: 3,
+                    left: 4
                 }),
             }
         );

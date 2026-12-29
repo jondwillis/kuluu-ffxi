@@ -9,8 +9,6 @@ pub struct CombatVitalsFrame(pub Option<CombatVitals>);
 pub struct CombatVitals {
     pub self_id: u32,
     pub zone_generation: u64,
-    /// Informational engagement target; a target switch does not define a new panel instance.
-    pub target_id: u32,
     pub hp: CombatResource,
     pub mp: CombatResource,
     pub tp: CombatTp,

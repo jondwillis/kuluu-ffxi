@@ -24,6 +24,19 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::POLL_RESULTS,
 ];
 
+/// The reference names an NPC or creature row from the zone's name list alone,
+/// and a character row from the wire alone
+/// (docs/hud-audit-static-answers-implement-2d89-w136-20261228.json).
+fn named_widescan_entry(
+    mut entry: crate::state::WidescanEntry,
+    zone_name: Option<&str>,
+) -> crate::state::WidescanEntry {
+    if entry.kind != ffxi_proto::map::tracking::kind::CHAR {
+        entry.name = zone_name.map(entity_display_name).unwrap_or_default();
+    }
+    entry
+}
+
 /// The row of an s2c 0x0E2. Its ZoneNo is the member's zone, so 0 is no zone here rather than the
 /// recipient's zone that a GROUP_LIST 0 means.
 fn group_list2_member(
@@ -74,16 +87,10 @@ pub(super) fn handle(
             if let Ok(e) = decode::WidescanEntry::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                let mut entry = crate::state::WidescanEntry::from(e);
-                // The reference lists the zone table's name over a wire sName
-                // (docs/pet-and-wide-scan-name-observation-20261226.json).
-                if entry.kind != ffxi_proto::map::tracking::kind::CHAR {
-                    if let Some(name) = npc_name_resolver
-                        .lookup(ffxi_dat::compose_id(*current_zone_id, entry.act_index))
-                    {
-                        entry.name = entity_display_name(name);
-                    }
-                }
+                let entry = crate::state::WidescanEntry::from(e);
+                let zone_name = npc_name_resolver
+                    .lookup(ffxi_dat::compose_id(*current_zone_id, entry.act_index));
+                let entry = named_widescan_entry(entry, zone_name);
                 let _ = event_tx.send(AgentEvent::WidescanEntryReceived { entry });
             }
         }
@@ -327,6 +334,23 @@ pub(super) fn handle(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_wide_scan_row_takes_its_name_from_the_reference_source_of_its_type() {
+        let entry = |kind| crate::state::WidescanEntry {
+            act_index: 7,
+            level: 1,
+            kind,
+            rel_x: 0,
+            rel_z: 0,
+            name: "Wire".to_string(),
+        };
+        let named = |kind, zone| named_widescan_entry(entry(kind), zone).name;
+        use ffxi_proto::map::tracking::kind;
+        assert_eq!(named(kind::MOB, Some("Forest_Hare")), "Forest Hare");
+        assert_eq!(named(kind::NPC, None), "");
+        assert_eq!(named(kind::CHAR, Some("Forest_Hare")), "Wire");
+    }
 
     #[test]
     fn a_list2_zone_of_0_is_no_zone_and_another_zone_is_kept() {

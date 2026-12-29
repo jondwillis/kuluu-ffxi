@@ -2908,10 +2908,10 @@
    "family": "combat",
    "scenario": "Flinch admission for a player hit while casting",
    "status": "matched",
-   "reason": "Build 53b383361: Elvaan F WHM99 casting Cure IV with a Forest Hare hitting from the front. dfi6 starts on slot 5 during mw00 casts (23.57 and 43.37 s of a 9-cast trace) and the cast continues to mw10/mw20; other flinches start between casts. Stored reference cast-r.json: 3 of 8 flinches during casts (mw00 6.15 s, mw20 10.29 and 22.02 s), cast continues.",
+   "reason": "Paired, five Cure IV casts under a mob that hits from behind (stage 59): both clients start the flinch clip dbi6 during the cast and the cast clips go on. Five flinches seen in both traces start 0.07 to 0.44 s apart on one clock. The swing case is kuluu-next-dwfc.7.17.",
    "bead": "kuluu-next-dwfc.7.14",
-   "evidence": "artifacts/implement-5f9d-w43/flinch_summary.json; artifacts/implement-5f9d-w43/flinch_cast_kuluu.json; artifacts/implement-5f9d-w43/ref/w109/survey-b64a-w109/flinch/cast-r.json",
-   "identity": "implement-5f9d-w43-53b383361"
+   "evidence": "artifacts/implement-2d89/s59/dwfc.7.14",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "combat",
@@ -3066,12 +3066,56 @@
   {
    "family": "combat",
    "scenario": "Menu spell cursor on the player: Target box name colour, header icon and party row arrow",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: white name, '?' icon and an arrow on the own party row. Kuluu: light blue name, no icon and no arrow.",
+   "status": "matched",
+   "reason": "F1, the menu Cure cursor and a typed <st> cursor: white name, ? icon and an arrow at the own party row in both. The owned arrow is lighter than the tan of the reference; 77af6954c recolours it.",
    "bead": "kuluu-next-ptu4.45",
-   "evidence": "artifacts/implement-2d89/s59/ptu4.44/sheet.png",
+   "evidence": "artifacts/implement-2d89/s60/selfcursor/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "combat",
+   "scenario": "GM !injectaction on an NPC target (spell 4/1, ability 6/16): chat lines and effect",
+   "status": "matched",
+   "reason": "Same lines and the same effects on the NPC in both clients; the chat modes differ only because one client sees its own action.",
+   "bead": "kuluu-next-f6s0.27.61",
+   "evidence": "artifacts/implement-2d89/s59/f6s0.27.61.b/result.txt; artifacts/implement-2d89/s59/f6s0.27.61.b/sheet.png",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own engaged character: first swings within 2 s after a run stops",
+   "status": "matched",
+   "reason": "9 of 9 swings in the first 2 s after a stop are standing swings in both clients, from 0.06 s after the key release.",
+   "bead": "kuluu-next-dwfc.7.18",
+   "evidence": "artifacts/implement-2d89/s62/dwfc.7.18/result.txt",
+   "identity": "implement-2d89-f8d468baf"
+  },
+  {
+   "family": "combat",
+   "scenario": "HUD panels while engaged: self gauge in a fight that the server started",
+   "status": "matched",
+   "reason": "Both clients show the HP/MP/TP panel at the top left after a GM player:engage with no client /attack.",
+   "bead": "kuluu-next-f6s0.146",
+   "evidence": "artifacts/implement-2d89/s62/f6s0146/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own engaged character, locked on and moving sideways: swing clip",
+   "status": "matched",
+   "reason": "Stage 64: 17 of 17 Kuluu swings with the key held are side swings (aml, amr). Reference: 7 of 7 swings with the moving byte set are side swings; its one standing swing started one frame before the movement.",
+   "bead": "kuluu-next-dwfc.7.18",
+   "evidence": "artifacts/implement-2d89/s64/dwfc.7.18-swings.txt",
+   "identity": "implement-2d89-7ee8670a5"
+  },
+  {
+   "family": "combat",
+   "scenario": "Another player who strafes while engaged and locked on: swing clip",
+   "status": "matched",
+   "reason": "Stage 64: 14 of 14 swings of the strafing player are standing swings in Kuluu, as 17 of 17 are in the reference.",
+   "bead": "kuluu-next-dwfc.7.18",
+   "evidence": "artifacts/implement-2d89/s64/dwfc.7.18-swings.txt",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }

@@ -809,6 +809,7 @@ mod tests {
                 directory: *b"gef2",
                 origin: RoutineOrigin {
                     owner: Entity::from_raw_u32(3).unwrap(),
+                    target: None,
                     gen_id: *b"gds0",
                     routine: *b"str0",
                 },

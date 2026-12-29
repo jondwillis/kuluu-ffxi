@@ -85,8 +85,9 @@ pub(crate) fn map_target_input_system(
 
 /// Applies queued targeting requests to the current-target resource.
 ///
-/// This is the single writer for target changes. It leaves the sub-target start
-/// to [`apply_sub_target_start_system`].
+/// It leaves the sub-target start to [`apply_sub_target_start_system`]. An input that has already
+/// chosen its target queues a [`kuluu_render::target_request::TargetAssign`] instead, which applies
+/// after text input.
 pub(crate) fn apply_target_request_system(
     mut requests: MessageReader<TargetRequest>,
     mut target: ResMut<Target>,
@@ -165,33 +166,11 @@ pub(crate) fn apply_target_request_system(
         }
         if let (Some(table), Some(sfx)) = (table.as_deref(), sfx.as_deref_mut()) {
             let cycled = matches!(request, TargetRequest::Cycle(_));
-            for se_id in target_cues(table, before, target.id, cycled) {
+            for se_id in table.target_cues(before, target.id, cycled) {
                 sfx.write(SfxEvent::new(se_id));
             }
         }
     }
-}
-
-/// The sounds one request's target change asks for. A request that leaves the
-/// target alone or drops it is silent. A cycle key adds its own cue after the
-/// set or change cue.
-fn target_cues(
-    table: &SystemSfxTable,
-    before: Option<u32>,
-    after: Option<u32>,
-    cycled: bool,
-) -> impl Iterator<Item = u32> {
-    let moved = after.is_some() && before != after;
-    let set = match before {
-        None => table.target_set,
-        Some(_) => table.target_change,
-    };
-    [
-        set.filter(|_| moved),
-        table.target_cycle.filter(|_| moved && cycled),
-    ]
-    .into_iter()
-    .flatten()
 }
 
 /// Opens the sub-target cursor for queued [`TargetRequest::SubTargetStart`]
@@ -290,7 +269,9 @@ mod tests {
     use super::*;
 
     fn cues(before: Option<u32>, after: Option<u32>, cycled: bool) -> Vec<u32> {
-        target_cues(&SystemSfxTable::reference_baseline(), before, after, cycled).collect()
+        SystemSfxTable::reference_baseline()
+            .target_cues(before, after, cycled)
+            .collect()
     }
 
     #[test]

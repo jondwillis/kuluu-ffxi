@@ -770,18 +770,14 @@ fn reference_tp_toggle_preserves_resource_and_gauge_anchors() {
                 RefRowText::Mp => {
                     assert_eq!(text.0, mp.to_string());
                     assert_eq!(color.0, theme::TEXT);
-                    assert_eq!(node.position_type, PositionType::Absolute);
-                    assert_eq!(node.right, pt(REF_HP_GAUGE_RIGHT_PX));
-                    assert_eq!(node.bottom, pt(-REF_MP_DROP_PX));
+                    assert_eq!(*node, mp_numeral_node(2));
                 }
                 RefRowText::Tp => {
                     tp_seen = true;
                     assert!(show_tp);
                     assert_eq!(text.0, tp.to_string());
                     assert_eq!(color.0, tp_numeral_color(tp));
-                    assert_eq!(node.position_type, PositionType::Absolute);
-                    assert_eq!(node.right, pt(REF_TP_RIGHT_PX));
-                    assert_eq!(node.bottom, pt(-REF_MP_DROP_PX));
+                    assert_eq!(*node, mp_numeral_node(1));
                 }
                 RefRowText::Zone => panic!("local row must not show a zone label"),
             }
@@ -1175,6 +1171,33 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     assert!(!coloured(&mut app));
 }
 
+/// A spell cursor opened from the menu carries no party rows; the plain marker
+/// follows its candidate's row.
+#[test]
+fn a_menu_spell_cursor_marks_its_candidates_row() {
+    use kuluu_render_ui::input_mode::{InputMode, SubTargetAction, SubTargetState};
+    let mut app = App::new();
+    app.init_resource::<HudCursorArt>()
+        .init_resource::<Time>()
+        .insert_resource(Target { id: Some(8) })
+        .add_systems(Update, update_party_row_pointer_system);
+    let own = app
+        .world_mut()
+        .spawn((PartyRowPointer(7), Visibility::Hidden))
+        .id();
+    let targeted = app
+        .world_mut()
+        .spawn((PartyRowPointer(8), Visibility::Hidden))
+        .id();
+    let mut state = SubTargetState::open(SubTargetAction::PickSub, 0, InputMode::World);
+    state.candidate = Some(7);
+    app.insert_resource(InputMode::SubTarget(state));
+    app.update();
+    app.update();
+    let shown = |app: &App, e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited;
+    assert!(shown(&app, own) && !shown(&app, targeted));
+}
+
 #[test]
 fn the_row_marker_reads_the_members_distance_against_the_command_range() {
     let cure = kuluu_render_ui::input_mode::CommandRange::of_record_code(12).unwrap();
@@ -1220,4 +1243,99 @@ fn the_row_marker_reads_the_members_distance_against_the_command_range() {
         CommandReach::Within,
         "a member with no actor in the zone"
     );
+}
+
+/// The MP line of one row of width [`LINE_WIDTH`], laid out with the bundled
+/// font. Returns the line, the MP gauge, the MP numeral and the TP numeral in
+/// logical points from the row's corner, and the row.
+fn laid_out_mp_line(scale: f32) -> (Rect, [Rect; 3]) {
+    use bevy::ui::UiGlobalTransform;
+    let mut app = crate::hud::icon_cell::tests::layout_app();
+    app.insert_resource(UiScale(scale))
+        .add_systems(Startup, |mut commands: Commands| {
+            let mut member = test_member("Launchtwo");
+            member.mp = 73;
+            member.tp = 1345;
+            member.mp_pct = 100;
+            commands
+                .spawn(Node {
+                    width: pt(LINE_WIDTH),
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::FlexEnd,
+                    ..default()
+                })
+                .with_children(|row| spawn_mp_line(row, &member, true));
+        });
+    for _ in 0..4 {
+        app.update();
+    }
+    let world = app.world_mut();
+    let rect = |world: &World, entity: Entity| {
+        let computed = world.get::<ComputedNode>(entity).expect("laid out");
+        let transform = world.get::<UiGlobalTransform>(entity).expect("laid out");
+        Rect::from_center_size(transform.translation / scale, computed.size() / scale)
+    };
+    let gauge = world
+        .query_filtered::<&ChildOf, With<GaugeTrack>>()
+        .single(world)
+        .expect("one gauge")
+        .parent();
+    let numerals: Vec<(RefRowText, Entity)> = world
+        .query::<(&RefRowText, &ChildOf)>()
+        .iter(world)
+        .map(|(role, parent)| (*role, parent.parent()))
+        .collect();
+    let numeral = |role: RefRowText| {
+        numerals
+            .iter()
+            .find(|(found, _)| *found == role)
+            .expect("numeral")
+            .1
+    };
+    let (mp, tp) = (numeral(RefRowText::Mp), numeral(RefRowText::Tp));
+    let line = world.get::<ChildOf>(mp).expect("line").parent();
+    let row = world.get::<ChildOf>(line).expect("row").parent();
+    let origin = rect(world, row).min;
+    let at = |entity| {
+        let found = rect(world, entity);
+        Rect::from_corners(found.min - origin, found.max - origin)
+    };
+    (at(line), [at(gauge), at(mp), at(tp)])
+}
+
+const LINE_WIDTH: f32 = 104.0;
+
+/// The places the gauge margins and the absolute numerals gave at UI Scale 1.
+#[test]
+fn the_mp_line_keeps_its_reference_places() {
+    let (line, [gauge, mp, tp]) = laid_out_mp_line(1.0);
+    let art = GaugeKind::Mp.art();
+    let height = art.rows as f32 + REF_MP_GAUGE_DROP_PX;
+    assert!((line.height() - height).abs() <= 1.0, "{line:?}");
+    let right = LINE_WIDTH - REF_MP_GAUGE_RIGHT_PX;
+    let gauge_at = Vec2::new(right - art.width.pt(), REF_MP_GAUGE_DROP_PX);
+    assert!(gauge.min.abs_diff_eq(gauge_at, 1.0), "{gauge:?}");
+    let bottom = height + REF_MP_DROP_PX;
+    for (numeral, inset) in [(mp, REF_HP_GAUGE_RIGHT_PX), (tp, REF_TP_RIGHT_PX)] {
+        assert!(
+            numeral
+                .max
+                .abs_diff_eq(Vec2::new(LINE_WIDTH - inset, bottom), 1.0),
+            "{numeral:?}"
+        );
+    }
+}
+
+#[test]
+fn the_mp_line_holds_at_each_ui_scale() {
+    for scale in [1.0, 1.5, 2.0] {
+        let (line, [gauge, mp, tp]) = laid_out_mp_line(scale);
+        assert!(tp.max.x <= mp.min.x + 0.5, "scale {scale}: {tp:?} {mp:?}");
+        for part in [gauge, mp, tp] {
+            assert!(
+                part.min.x >= line.min.x - 0.5 && part.max.x <= line.max.x + 0.5,
+                "scale {scale}: {part:?} outside {line:?}"
+            );
+        }
+    }
 }

@@ -28,6 +28,15 @@
     "events: Event picture of zone 102 event 225 covers every screen edge from its fade in to its fade out",
     "events: Event picture of an 0x89 map id (zone 210 event 54, id -102) is opaque over the world and leaves when the event drops it"
    ]
+  },
+  {
+   "family": "events",
+   "scenario": "Event map open while the event hides the HUD (0x67): map sheet stays, marker list and help line hide",
+   "feature_id": "events.event-map-open-while-the-event-hides-the-a347f6",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.9.6",
+   "basis": "Reference observed 2026-12-29 (zone 104 event 901); Kuluu read from code only"
   }
  ]
 }

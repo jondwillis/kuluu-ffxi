@@ -977,7 +977,8 @@ impl Plugin for FfxiZoneMaterialPlugin {
             .add_systems(
                 Update,
                 update_zone_point_lighting
-                    .after(crate::zone_point_lights::build_active_scene_lights),
+                    .after(crate::zone_point_lights::build_active_scene_lights)
+                    .after(crate::zone_point_lights::LampModulation),
             )
             .add_systems(Update, update_zone_material_time)
             .add_systems(
@@ -1396,7 +1397,7 @@ mod tests {
     }
 
     // A D3D8 point light stops at its range with no fade, and retail lights terrain per
-    // vertex. Enhanced Dynamic Lights adds only the cube shadow: Bevy's smooth range
+    // vertex. Lamp Shadows adds only the cube shadow: Bevy's smooth range
     // falloff left lamp-lit interior walls as dark as with the lamps off, and a
     // per-pixel term drew the range as a hard circle on the walls.
     #[test]

@@ -8,10 +8,13 @@
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use kuluu_render_ui::row_budget::{
+    BudgetCard, BudgetFixed, BudgetFrame, BudgetSlot, RowBudget, UncutCard,
+};
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::chrome::menu_frame;
-use super::detail_badges::DetailBadges;
+use super::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
     add_detail_icon_plates, detail_card_frame, detail_card_text, detail_columns_frame,
@@ -306,6 +309,7 @@ fn spawn_prices_surface(
     commands
         .spawn((
             PricesSurface,
+            RowBudget::new(LIST_ROWS, list_view::ROW_HEIGHT_PX),
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
@@ -321,38 +325,43 @@ fn spawn_prices_surface(
             list.width = space::PANEL_WIDTH.times(2.4).val();
             list.flex_direction = FlexDirection::Row;
             list.column_gap = space::GUTTER.times(2.0).val();
-            root.spawn((list, fill, border)).with_children(|frame| {
-                frame
-                    .spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        flex_grow: 1.0,
-                        min_width: Val::ZERO,
-                        ..default()
-                    })
-                    .with_children(|rows| {
-                        for slot in 0..LIST_ROWS {
-                            list_view::spawn_compact_item_row(
-                                rows,
-                                placeholder.clone(),
-                                (),
-                                PricesRowBar(slot),
-                                PricesRowIcon(slot),
-                                PricesText::RowCount(slot),
-                                PricesText::RowName(slot),
-                            )
-                            .with_children(|row| {
-                                row.spawn(list_view::row_value(PricesText::RowPrice(slot)));
-                            });
-                        }
-                    });
-                list_view::spawn_railed_scrollbar(frame, PricesScrollTrack, PricesScrollThumb);
-            });
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
-                column_gap: list_view::UNDER_LIST_COLUMN_GAP.val(),
-                ..default()
-            })
+            root.spawn((list, fill, border, BudgetFrame))
+                .with_children(|frame| {
+                    frame
+                        .spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            flex_grow: 1.0,
+                            min_width: Val::ZERO,
+                            ..default()
+                        })
+                        .with_children(|rows| {
+                            for slot in 0..LIST_ROWS {
+                                list_view::spawn_compact_item_row(
+                                    rows,
+                                    placeholder.clone(),
+                                    (),
+                                    PricesRowBar(slot),
+                                    PricesRowIcon(slot),
+                                    PricesText::RowCount(slot),
+                                    PricesText::RowName(slot),
+                                )
+                                .insert(BudgetSlot(slot))
+                                .with_children(|row| {
+                                    row.spawn(list_view::row_value(PricesText::RowPrice(slot)));
+                                });
+                            }
+                        });
+                    list_view::spawn_railed_scrollbar(frame, PricesScrollTrack, PricesScrollThumb);
+                });
+            root.spawn((
+                BudgetFixed(list_view::UNDER_LIST_ROW_GAP.pt()),
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexStart,
+                    column_gap: list_view::UNDER_LIST_COLUMN_GAP.val(),
+                    ..default()
+                },
+            ))
             .with_children(|under| {
                 super::gil_panel::spawn_current_gil_marked(
                     under,
@@ -371,6 +380,8 @@ fn spawn_prices_surface(
     commands
         .spawn((
             PricesAnswers,
+            BudgetCard,
+            UncutCard,
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::AboveChat),
             list,
@@ -389,12 +400,13 @@ fn spawn_price_boxes(under: &mut ChildSpawnerCommands, placeholder: Handle<Image
     under
         .spawn((PricesCard, card, fill, border))
         .with_children(|card| {
-            card.spawn((PricesBadges, DetailBadges::node()));
             spawn_detail_columns(
                 card,
                 (PricesDetailIcon, ImageNode::new(placeholder)),
                 |lines| {
-                    lines.spawn((card_text(PricesText::DetailName), TextLayout::no_wrap()));
+                    spawn_title_row(lines, TitleInset::CARD, PricesBadges, |title| {
+                        title.spawn((card_text(PricesText::DetailName), TextLayout::no_wrap()));
+                    });
                     lines.spawn(card_text(PricesText::DetailBody));
                 },
             );
@@ -446,10 +458,18 @@ fn row_price(row: &PriceRow) -> String {
     }
 }
 
-/// The first list row drawn. It follows the provider's cursor, and the route
-/// owner moves it with the cursor on a page key.
+/// The first list row drawn and the rows the window has room for, `None`
+/// before a layout measured it. The page follows the provider's cursor, and the
+/// route owner moves it with the cursor on a page key.
 #[derive(Resource, Default)]
-pub struct PricesViewport(pub ListViewport);
+pub struct PricesViewport(pub ListViewport, pub Option<usize>);
+
+impl PricesViewport {
+    /// Rows the list draws and pages by.
+    pub fn rows(&self) -> usize {
+        self.1.unwrap_or(LIST_ROWS)
+    }
+}
 
 /// The item names, icons and cards. Each part is optional, so a headless app
 /// still draws the rows.
@@ -521,6 +541,7 @@ fn drag_prices_grip(
     mut drag: ResMut<list_view::ScrollGripDrag>,
     thumbs: Query<Entity, With<PricesScrollThumb>>,
 ) {
+    let rows = viewport.rows();
     let (Some(mut mode), Ok(thumb)) = (mode, thumbs.single()) else {
         return;
     };
@@ -534,8 +555,7 @@ fn drag_prices_grip(
         return;
     };
     let total = screen.rows.len();
-    let Some((start, cursor)) = drag.page_for(thumb, viewport.0.start, cursor, total, LIST_ROWS)
-    else {
+    let Some((start, cursor)) = drag.page_for(thumb, viewport.0.start, cursor, total, rows) else {
         return;
     };
     let Some(level) = stack.levels.last_mut() else {
@@ -556,6 +576,7 @@ fn update_prices_frame(
     mut gil_box: Query<&mut Visibility, (With<PricesGilBox>, Without<PricesRowBar>)>,
     mut bars: Query<(&PricesRowBar, &mut Visibility)>,
     mut scrollbar: ScrollQuery,
+    budgets: Query<&RowBudget, With<PricesSurface>>,
 ) {
     let Some(cursor) = prices_cursor(mode.as_deref()) else {
         return;
@@ -582,7 +603,11 @@ fn update_prices_frame(
         }
     }
     let total = screen.rows.len();
-    viewport.0.follow(cursor, total);
+    if let Ok(budget) = budgets.single() {
+        viewport.1 = Some(budget.visible());
+    }
+    let rows = viewport.rows();
+    viewport.0.follow_rows(cursor, total, rows);
     let start = viewport.0.start;
     for (bar, mut visibility) in &mut bars {
         let want = if entry.is_none() && start + bar.0 == cursor && cursor < total {
@@ -598,7 +623,7 @@ fn update_prices_frame(
     if let [(track, true), (thumb, false)] | [(thumb, false), (track, true)] =
         scroll_nodes.as_mut_slice()
     {
-        list_view::apply_scrollbar(track, thumb, start, total);
+        list_view::apply_scrollbar_page(track, thumb, start, total, rows);
     }
 }
 
@@ -1130,11 +1155,11 @@ mod tests {
         let mut app = app_on(OwnBazaarPage::Prices);
         app.update();
         let world = app.world_mut();
-        let card = world
-            .query_filtered::<&ChildOf, With<PricesBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<PricesBadges>>()
             .single(world)
-            .expect("one badge row")
-            .0;
+            .expect("one badge row");
+        let card = crate::hud::item_screen::card_checks::card_of(world, badges);
         assert!(world.get::<PricesCard>(card).is_some());
     }
 
@@ -1220,5 +1245,47 @@ mod tests {
             ["Set Prices", "Edit Comment"]
         );
         assert!(shown.iter().all(|row| !row.pointer));
+    }
+
+    #[test]
+    fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_budgeted, cases};
+        const LISTED: u8 = 30;
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            let screen = OwnBazaarScreen {
+                rows: (1..=LISTED)
+                    .map(|index| PriceRow {
+                        index,
+                        item_no: 4096,
+                        quantity: 1,
+                        price: 10,
+                        eligible: true,
+                    })
+                    .collect(),
+                ..Default::default()
+            };
+            laid.add_plugins(OwnBazaarPresentationPlugin)
+                .insert_resource(screen);
+            for cursor in [0, usize::from(LISTED) - 1, 0] {
+                let mut stack = MenuStack::root();
+                stack.push(OwnBazaarPage::Prices.kind());
+                stack.current_mut().unwrap().cursor = cursor;
+                laid.insert_resource(InputMode::Menu(stack));
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let visible = assert_budgeted::<PricesSurface>(
+                    &mut laid,
+                    scale,
+                    LIST_ROWS,
+                    list_view::ROW_HEIGHT_PX,
+                    &case,
+                );
+                let start = laid.world().resource::<PricesViewport>().0.start;
+                assert!(
+                    (start..start + visible).contains(&cursor),
+                    "{case}: {start}"
+                );
+            }
+        }
     }
 }

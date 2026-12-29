@@ -81,20 +81,19 @@
    "family": "ui-menus",
    "scenario": "Fighting: the Check row waits for a second Confirm before it checks",
    "status": "matched",
-   "reason": "Build 53b383361, engaged in zone 103: Enter on Check opens the enemy target cursor on the Synmob and sends no check; Escape returns to the Commands list on Check with no check line; Enter on Check then Enter sends /check (two mode 191 lines) and the list stays on Commands. Matches the stored reference half.",
+   "reason": "Stage 59: the first Enter opens the target cursor and sends no check; Escape returns to the list; the second Enter checks once and the list stays, as the recorded reference does.",
    "bead": "kuluu-next-ptu4.43",
-   "evidence": "artifacts/implement-5f9d-w43/engaged/summary.json; artifacts/implement-5f9d-w43/engaged/; docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json",
-   "identity": "implement-5f9d-w43-53b383361"
+   "evidence": "artifacts/implement-2d89/s59/ptu4.43/; docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "ui-menus",
    "scenario": "Fighting: Magic > Cure from the engaged list starts its target cursor on the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference starts on self. Kuluu cast it on the enemy.",
+   "status": "matched",
+   "reason": "Stage 64, engaged on a Synmob: the cursor and the Target window start on the own character in both clients, and Enter casts Cure on it in both.",
    "bead": "kuluu-next-ptu4.44",
-   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
-   "identity": "b64a-w151-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s64/engagedcure/sheet.png",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }

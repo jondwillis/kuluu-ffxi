@@ -4,6 +4,8 @@ mod list_name;
 pub use event_view::EventMapSelection;
 #[cfg(test)]
 mod event_view_tests;
+#[cfg(test)]
+mod layout_tests;
 mod marker_menu;
 mod no_map_stamp;
 #[cfg(test)]
@@ -60,6 +62,7 @@ use kuluu_render_core::target_state::Target;
 use kuluu_render_ui::hud_hide::HudHideExempt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::nameplate_color::NameColorTable;
+use kuluu_render_ui::row_budget::RowBudget;
 
 use super::style::{map_backdrop_alpha, MAP_IMAGE_ALPHA};
 
@@ -203,8 +206,8 @@ const CHANGE_MAP_WIDTH_SCALE: f32 = 3.25;
 /// Rows the reference Wide Scan list shows at once.
 const WIDESCAN_VISIBLE_ROWS: usize = 10;
 
-/// Rows one page of the submode list shows, and so how far left and right
-/// move its cursor.
+/// Rows of a full page of the submode list. [`MapScreenState::page_rows`]
+/// gives the rows the open list shows.
 pub fn visible_rows(mode: MapSubMode) -> usize {
     match mode {
         MapSubMode::WideScan => WIDESCAN_VISIBLE_ROWS,
@@ -469,6 +472,9 @@ pub struct MapScreenState {
     /// The first row of the Wide Scan or Change Map list, which scrolls only
     /// when the cursor leaves the page.
     pub list_view: ListViewport,
+    /// Rows of the Wide Scan list that stand clear of the chat log, from its
+    /// [`RowBudget`]. `None` until a layout measured the list.
+    pub widescan_page: Option<usize>,
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
@@ -586,6 +592,15 @@ const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
 
 impl MapScreenState {
+    /// Rows one page of the open submode list shows, and so how far left and
+    /// right move its cursor.
+    pub fn page_rows(&self) -> usize {
+        match self.mode {
+            MapSubMode::WideScan => self.widescan_page.unwrap_or(WIDESCAN_VISIBLE_ROWS),
+            mode => visible_rows(mode),
+        }
+    }
+
     /// Reset to the command submenu (Map open and close). The zoom and the
     /// command menu row stay: the reference reopens the map as it was closed.
     pub fn reset(&mut self) {
@@ -838,28 +853,21 @@ pub fn map_open(mode: &InputMode) -> bool {
     )
 }
 
-/// A CHAR-typed entry with no name and no named local actor gets no list row and
-/// no map dot. Shared by the row builder and the dot layer so the two surfaces
-/// never disagree. Unverified: that the reference hides it. Check: inject a
-/// nameless CHAR entry in an s2c 0x0F4 list and look for its row and dot.
+/// The reference gives no list row and no map dot to an entry without a name, to
+/// a type other than character, NPC and creature, or to the player's own
+/// character entry (static read of list builder 0x101FCAC0,
+/// docs/hud-audit-static-answers-implement-2d89-w136-20261228.json). Shared by
+/// the row builder and the dot layer so the two never disagree.
 fn widescan_entry_hidden(e: &kuluu_snapshot::WidescanEntry, snap: &SceneSnapshot) -> bool {
-    e.kind == ffxi_proto::map::tracking::kind::CHAR
-        && e.name.is_empty()
-        && !snap
+    use ffxi_proto::map::tracking::kind;
+    if e.name.is_empty() || e.kind > kind::MOB {
+        return true;
+    }
+    e.kind == kind::CHAR
+        && snap
             .entities
             .iter()
-            .any(|ent| ent.act_index == e.act_index && ent.name.is_some())
-}
-
-/// Generic row label for an entry the server didn't name and the client hasn't
-/// spawned, by the packed `Type` (0x0f4_tracking_list: 0 char, 1 npc, 2 mob;
-/// CHAR never reaches here — unnamed CHAR entries are hidden).
-fn widescan_kind_label(kind: u8) -> &'static str {
-    match kind {
-        1 => "NPC",
-        2 => "Mob",
-        _ => "Unknown",
-    }
+            .any(|ent| Some(ent.id) == snap.self_char_id && ent.act_index == e.act_index)
 }
 
 /// The tracked (0x0F5) entity's world position: the live entity transform when
@@ -1141,12 +1149,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
     commands
         .spawn((
             InGameEntity,
-            // The map is opened by the event, not HUD chrome, so a cutscene's HUD
-            // hide leaves it up. Unverified: that the reference does. Its 0x67 mode
-            // keeps the event message windows and suppresses the HUD ones
-            // (docs/event-hud-hide-owner-observations-20261215.json), and no record
-            // covers the map. Check: run event 503 on the reference and look for the
-            // map and Ailevia's marker while the HUD is hidden.
+            // The hide mode of event opcode 0x67 keeps the sheet and its markers, and hides
+            // the map's lists (docs/event-map-hud-hide-reference-implement-2d89-20261229.json).
             MapScreenRoot,
             HudHideExempt,
             HudPlace::at(HudRegion::Window),
@@ -1304,14 +1308,13 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
     commands
         .spawn((
             InGameEntity,
-            // Same exemption as the map surface: the command panel belongs to the
-            // event-opened window, not to the HUD.
             MapPanelRoot,
             MenuList::default(),
             menu_list::RowText::default(),
             panel_box(MapSubMode::default()).1,
+            // Only the Wide Scan list takes its page from the budget.
+            RowBudget::new(WIDESCAN_VISIBLE_ROWS, WIDESCAN_ROW_PITCH.pt()),
             HudPlace::at(panel_region(MapSubMode::default())),
-            HudHideExempt,
             n,
             bg,
             bd,
@@ -1337,7 +1340,6 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             MapSideMenuRoot,
             MenuList::default(),
             HudPlace::at(HudRegion::RightMenus),
-            HudHideExempt,
             n,
             bg,
             bd,
@@ -1828,7 +1830,7 @@ pub(super) fn update_map_panel(
         let zone = map_state.displayed_zone(snap.zone_id).unwrap_or(0);
         let slots = map_markers.listed(zone, map_state.event_view);
         let rows = panel_rows(&map_state, snap, &slots, &catalog, &party.pins);
-        let visible = visible_rows(map_state.mode);
+        let visible = map_state.page_rows();
         let start = if scrolls(map_state.mode) {
             map_state.list_view.start
         } else {
@@ -2139,32 +2141,34 @@ mod tests {
     }
 
     #[test]
-    fn widescan_unnamed_entries_get_generic_kind_labels() {
-        // No name and no local entity (beyond spawn range): npc/mob entries
-        // must still be listed and trackable (kuluu-iw58), while an unnamed
-        // CHAR entry is hidden (see `widescan_entry_hidden`).
-        let snap = SceneSnapshot {
+    fn widescan_entries_the_reference_cannot_name_get_no_row() {
+        let mut snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
-                    entry(48, 24, 2, 1, 1),
-                    entry(190, 0, 1, 2, 2),
-                    entry(300, 0, 0, 3, 3),
+                    entry(48, 24, 2, 1, 1),       // unnamed creature
+                    entry(190, 0, 1, 2, 2),       // unnamed NPC
+                    entry(300, 0, 0, 3, 3),       // unnamed character
+                    named_entry(301, 0, 3, 3, 3), // unknown type
+                    named_entry(5, 1, 0, 3, 3),   // the player
+                    named_entry(6, 1, 0, 3, 3),   // another character
                 ],
                 tracked: None,
             },
+            self_char_id: Some(1),
             ..Default::default()
         };
+        snap.entities.push(test_entity(1, 5));
+        // A named local entity does not lend its name to an entry.
+        let mut spawned = test_entity(0x400_012c, 300);
+        spawned.name = Some("Spawned".to_string());
+        snap.entities.push(spawned);
         let rows = widescan_rows(&snap);
-        let labels: Vec<&str> = rows.iter().map(|r| r.label.as_str()).collect();
-        assert_eq!(labels, vec!["Mob", "NPC"], "unnamed CHAR is hidden");
-        assert_eq!(rows[0].act_index, 48, "generic rows keep their act_index");
+        let listed: Vec<u16> = rows.iter().map(|r| r.act_index).collect();
+        assert_eq!(listed, vec![6]);
     }
 
     #[test]
     fn widescan_named_entry_keeps_server_name() {
-        // The session enriches empty sName from the zone NPC-name DAT before
-        // the entry reaches the snapshot; a named entry must never fall back
-        // to the generic kind label.
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![named_entry(9, 12, 2, 1, 1)],
@@ -2181,44 +2185,6 @@ mod tests {
         // X += rel_x and Z -= rel_z while height is untouched (scene::ffxi_to_bevy).
         let world = widescan_dot_world(bevy::math::Vec3::new(10.0, 5.0, -20.0), 3, 4);
         assert_eq!(world, bevy::math::Vec3::new(13.0, 5.0, -24.0));
-    }
-
-    #[test]
-    fn widescan_row_name_falls_back_to_local_entity() {
-        let mut snap = SceneSnapshot {
-            widescan: WidescanList {
-                entries: vec![entry(7, 12, 2, 1, 1)],
-                tracked: None,
-            },
-            ..Default::default()
-        };
-        snap.entities.push(Entity {
-            id: 0x400_0007,
-            act_index: 7,
-            kind: EntityKind::Mob,
-            name: Some("Orcish Fodder".to_string()),
-            pos: Vec3::default(),
-            heading: 0,
-            hp_pct: None,
-            bt_target_id: 0,
-            name_vis: None,
-            face_target: 0,
-            position_update: None,
-            claim_id: 0,
-            speed: 0,
-            speed_base: 0,
-            look: None,
-            animation: 0,
-            animationsub: 0,
-            mount: None,
-            status: 0,
-            char_flags: Default::default(),
-            monstrosity: false,
-            monster_name: None,
-            costume: None,
-        });
-        let rows = widescan_rows(&snap);
-        assert_eq!(rows[0].label, "Orcish Fodder");
     }
 
     fn test_entity(id: u32, act_index: u16) -> Entity {
@@ -2905,57 +2871,48 @@ mod tests {
             assert_eq!(placed_label(app.world_mut()), "Ailevia");
         }
 
-        /// Event 503's HIDE_HUD is live through the map beat, so both map roots
-        /// must survive `apply_hud_hidden` while a plain HUD root hides.
         #[test]
-        fn cutscene_hud_hide_keeps_the_map_roots_visible() {
+        fn the_hud_hide_keeps_the_map_sheet_and_hides_its_lists() {
             use kuluu_render_ui::hud_hide::{apply_hud_hidden, HudHidden, HudHideStash};
             let mut app = app_with_map();
             app.init_resource::<HudHidden>()
                 .init_resource::<HudHideStash>();
 
-            // Node requires Visibility (bevy_ui ui_node.rs #[require]), so the map
-            // roots carry a default Inherited in any world — same as live.
-            let root = app
-                .world_mut()
+            let world = app.world_mut();
+            let sheet = world
                 .query_filtered::<Entity, With<MapScreenRoot>>()
-                .iter(app.world())
-                .next()
+                .single(world)
                 .expect("map root");
-            let panel = app
-                .world_mut()
-                .query_filtered::<Entity, With<MapPanelRoot>>()
-                .iter(app.world())
-                .next()
-                .expect("panel root");
-            assert!(app.world().get::<Visibility>(root).is_some());
-            let plain_root = app
-                .world_mut()
-                .spawn((Node::default(), Visibility::Inherited))
-                .id();
+            let lists = [
+                world
+                    .query_filtered::<Entity, With<MapPanelRoot>>()
+                    .single(world)
+                    .expect("panel root"),
+                world
+                    .query_filtered::<Entity, With<MapSideMenuRoot>>()
+                    .single(world)
+                    .expect("side menu root"),
+            ];
+            // Stands for the help bar, a HUD root with no exemption.
+            let help = world.spawn((Node::default(), Visibility::Inherited)).id();
+            let visibility = |app: &App, entity| {
+                *app.world()
+                    .get::<Visibility>(entity)
+                    .expect("root visibility")
+            };
 
             app.world_mut().resource_mut::<HudHidden>().cutscene = true;
             app.world_mut().run_system_once(apply_hud_hidden).unwrap();
+            assert_eq!(visibility(&app, sheet), Visibility::Inherited);
+            for entity in lists.into_iter().chain([help]) {
+                assert_eq!(visibility(&app, entity), Visibility::Hidden);
+            }
 
-            assert_eq!(
-                *app.world()
-                    .get::<Visibility>(root)
-                    .expect("map root visibility"),
-                Visibility::Inherited,
-                "retail's 0x67 does not hide the event-opened map"
-            );
-            assert_eq!(
-                *app.world()
-                    .get::<Visibility>(panel)
-                    .expect("panel root visibility"),
-                Visibility::Inherited,
-                "the command panel belongs to the map window"
-            );
-            let plain_vis = *app
-                .world()
-                .get::<Visibility>(plain_root)
-                .expect("plain root visibility");
-            assert_eq!(plain_vis, Visibility::Hidden, "plain HUD roots still hide");
+            app.world_mut().resource_mut::<HudHidden>().cutscene = false;
+            app.world_mut().run_system_once(apply_hud_hidden).unwrap();
+            for entity in lists.into_iter().chain([sheet, help]) {
+                assert_eq!(visibility(&app, entity), Visibility::Inherited);
+            }
         }
 
         #[test]

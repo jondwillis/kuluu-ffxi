@@ -18,7 +18,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::{ChatSpanKind, DialogState};
 
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::event_query::BORDER_PX;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{detail_columns_frame, detail_text_style};
@@ -172,7 +172,6 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
     window
         .spawn((EventItemHelp, node, fill, chrome))
         .with_children(|card| {
-            card.spawn((EventItemHelpBadges, DetailBadges::node()));
             card.spawn((
                 EventItemHelpIcon,
                 Node {
@@ -192,13 +191,15 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                 ..default()
             })
             .with_children(|text| {
-                text.spawn((
-                    EventItemHelpName,
-                    Text::new(String::new()),
-                    detail_text_style(),
-                    TextColor(theme::TEXT),
-                    TextLayout::no_wrap(),
-                ));
+                spawn_title_row(text, TitleInset::CARD, EventItemHelpBadges, |title| {
+                    title.spawn((
+                        EventItemHelpName,
+                        Text::new(String::new()),
+                        detail_text_style(),
+                        TextColor(theme::TEXT),
+                        TextLayout::no_wrap(),
+                    ));
+                });
                 text.spawn((
                     EventItemHelpBody,
                     FitDetailLines,

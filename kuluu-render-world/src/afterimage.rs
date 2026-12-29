@@ -43,6 +43,7 @@ use bevy::prelude::*;
 
 use ffxi_dat::scheduler::{Afterimage, Scheduler, StageKind};
 use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID};
+use kuluu_render_actors::routine_timeline::{routine_delta_secs, RoutineClock};
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_effects::cutscene_control::scheduler_speed_ratio;
 use kuluu_render_effects::scheduler_runtime::{
@@ -52,6 +53,24 @@ use kuluu_snapshot::{CutsceneCue, ViewerEvent};
 
 /// The reference renders, and so feeds the history back, at this rate.
 const REFERENCE_FEEDBACK_HZ: f32 = 30.0;
+
+#[cfg(any(not(target_arch = "wasm32"), test))]
+/// The frame time that the blend compounds over. The reference feeds its history back once for
+/// each rendered frame at a weight that no frame time scales, so its trail lasts longer at a low
+/// frame rate (docs/charts/combat-low-frame-rate-clocks.md). On the paced routine clock each
+/// frame therefore counts as one reference frame. Without that clock the trail keeps its length
+/// in time.
+fn feedback_secs(clock: Option<&RoutineClock>, host_secs: f32) -> f32 {
+    match clock {
+        Some(clock) if clock.is_paced() => 1.0 / REFERENCE_FEEDBACK_HZ,
+        _ => host_secs,
+    }
+}
+
+/// The routine frames of this update.
+fn routine_frames(time: &Time, clock: Option<&RoutineClock>) -> f32 {
+    routine_delta_secs(time, clock) * ROUTINE_FPS
+}
 
 /// The longest frame the feedback scaling accepts, in reference frames. A hitch longer than
 /// this fades the trail as four reference frames would.
@@ -166,9 +185,8 @@ pub struct AfterimageBlend {
 impl AfterimageBlend {
     /// The blend for `state` over a frame of `dt` seconds, or `None` when the pass is off.
     ///
-    /// Each value is compounded over the reference frames that `dt` covers, so the history
-    /// keeps the same weight after the same time. At 30 Hz this is the reference blend
-    /// unchanged.
+    /// Each value is compounded over the reference frames that `dt` covers. At 30 Hz this is
+    /// the reference blend unchanged.
     pub fn of(state: Afterimage, dt: f32) -> Option<Self> {
         let strength = state.strength();
         if strength == 0 {
@@ -238,9 +256,13 @@ impl PassPlan {
 }
 
 /// Steps before it starts, so a ramp's first visible step lands on the frame after its stage.
-fn advance_afterimage(time: Res<Time>, mut state: ResMut<AfterimageState>) {
+fn advance_afterimage(
+    time: Res<Time>,
+    clock: Option<Res<RoutineClock>>,
+    mut state: ResMut<AfterimageState>,
+) {
     if state.is_driving() {
-        state.advance(time.delta_secs() * ROUTINE_FPS);
+        state.advance(routine_frames(&time, clock.as_deref()));
     }
 }
 
@@ -433,6 +455,7 @@ fn queue_afterimage_cues(
 /// Fires each due step in frame order, then moves the clock on by this frame.
 fn fire_afterimage_cues(
     time: Res<Time>,
+    clock: Option<Res<RoutineClock>>,
     mut cues: ResMut<AfterimageCues>,
     mut state: ResMut<AfterimageState>,
 ) {
@@ -460,7 +483,7 @@ fn fire_afterimage_cues(
         );
         state.start(step.target, step.duration_frames);
     }
-    cues.elapsed_frames += time.delta_secs() * ROUTINE_FPS;
+    cues.elapsed_frames += routine_frames(&time, clock.as_deref());
 }
 
 /// The state outlives its routine and event. A zone change or disconnect is the reset until
@@ -546,9 +569,10 @@ mod render {
     use bevy::render::view::{ExtractedView, ViewTarget};
     use bevy::render::{Extract, RenderApp, RenderStartup};
 
-    use super::{AfterimageBlend, AfterimageState, History, PassPlan};
+    use super::{feedback_secs, AfterimageBlend, AfterimageState, History, PassPlan};
     use crate::cutscene::CutsceneMode;
     use crate::shot_dissolve::SceneCameraDissolve;
+    use kuluu_render_actors::routine_timeline::RoutineClock;
     use kuluu_render_core::processed_frame_order::{
         configure_processed_frame_order, ProcessedFramePass,
     };
@@ -591,6 +615,7 @@ mod render {
         mut data: ResMut<AfterimagePassData>,
         state: Extract<Option<Res<AfterimageState>>>,
         time: Extract<Res<Time>>,
+        clock: Extract<Option<Res<RoutineClock>>>,
         operator_cameras: Extract<Query<Entity, With<OperatorCamera>>>,
         scene: Extract<Option<Res<SceneCameraDissolve>>>,
         mode: Extract<Option<Res<CutsceneMode>>>,
@@ -604,7 +629,8 @@ mod render {
             data.blend = None;
             return;
         };
-        data.blend = AfterimageBlend::of(state.current(), time.delta_secs());
+        let dt = feedback_secs(clock.as_deref(), time.delta_secs());
+        data.blend = AfterimageBlend::of(state.current(), dt);
         data.generation = state.generation();
     }
 
@@ -1025,6 +1051,16 @@ mod tests {
         assert!((half.alpha.powi(2) - reference.alpha).abs() < 1e-5);
         assert!((half.span.powi(2) - reference.span).abs() < 1e-5);
         assert!((half.tint[0].powi(2) - reference.tint[0]).abs() < 1e-5);
+    }
+
+    #[test]
+    fn the_paced_clock_weighs_each_rendered_frame_alike_at_any_frame_rate() {
+        let clock = RoutineClock::paced();
+        let blend = |host_secs| AfterimageBlend::of(BLON, feedback_secs(Some(&clock), host_secs));
+        assert_eq!(blend(1.0 / 30.0), blend(1.0 / 10.0));
+        assert_eq!(blend(1.0 / 10.0), AfterimageBlend::of(BLON, 1.0 / 30.0));
+        assert_eq!(feedback_secs(None, 0.1), 0.1);
+        assert_eq!(feedback_secs(Some(&RoutineClock::host_rate()), 0.1), 0.1);
     }
 
     /// Byte +8 is drawn as blue, so the tint lists it last.

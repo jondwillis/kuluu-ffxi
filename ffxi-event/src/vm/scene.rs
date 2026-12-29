@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 
-use crate::cue::{EventActorFlag, EventCue, FourCc};
+use crate::cue::{EventActorFlag, EventCue, FourCc, TURN_HOLD_KEY};
 use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
@@ -1298,7 +1298,7 @@ impl EventVm {
         }
         let heading = heading_toward(dx, dz);
         self.set_work_heading(actor, heading);
-        self.start_turn(actor);
+        self.start_hold(actor, TURN_HOLD_KEY);
         Some(heading)
     }
 

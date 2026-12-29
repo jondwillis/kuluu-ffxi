@@ -14,12 +14,15 @@ use bevy::prelude::*;
 use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState, PartyMemberListView};
 
 use super::layout::{HudPlace, HudRegion};
+use super::list_view;
 use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
 use super::player_search::{DETAIL_WIDTH, MARK_SIZE, ROW_TEXT_SIZE};
 use super::style::{self, space, theme, Length};
 use super::typography::CatalogueItalic;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::list_cursor::ListViewport;
+use kuluu_render_ui::row_budget::RowBudget;
 
 /// Rows the window can hold: an alliance of three parties.
 const MAX_ROWS: usize = 18;
@@ -191,6 +194,12 @@ struct Window;
 #[derive(Component, Clone, Copy)]
 struct RowSlot(usize);
 
+#[derive(Component)]
+struct ScrollTrack;
+
+#[derive(Component)]
+struct ScrollThumb;
+
 #[derive(Component, Clone, Copy)]
 enum Part {
     Details,
@@ -213,14 +222,14 @@ fn spawn_window(mut commands: Commands) {
     node.flex_direction = FlexDirection::Column;
     node.min_width = space::PANEL_WIDTH.times(WINDOW_WIDTH_PANELS).val();
     node.padding = UiRect::vertical(FRAME_PADDING.val());
-    node.min_height = ROW_HEIGHT
-        .times(FRAME_ROWS)
-        .plus(FRAME_PADDING.times(2.0))
-        .val();
+    // The reference stacks the rows with no gap.
+    node.row_gap = Val::ZERO;
+    node.min_height = window_min_height(MAX_ROWS);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Window,
+            RowBudget::new(MAX_ROWS, ROW_HEIGHT.pt()),
             HudPlace::at(HudRegion::LeftStack),
             node,
             fill,
@@ -244,7 +253,20 @@ fn spawn_window(mut commands: Commands) {
                     ))
                     .with_children(spawn_row);
             }
+            window
+                .spawn(list_view::scrollbar_dock())
+                .with_children(|dock| {
+                    list_view::spawn_scrollbar(dock, ScrollTrack, ScrollThumb);
+                });
         });
+}
+
+/// The height of a window that draws up to `rows`.
+fn window_min_height(rows: usize) -> Val {
+    ROW_HEIGHT
+        .times(FRAME_ROWS.min(rows as f32))
+        .plus(FRAME_PADDING.times(2.0))
+        .val()
 }
 
 fn spawn_row(row: &mut ChildSpawnerCommands) {
@@ -306,23 +328,34 @@ fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
     )
 }
 
-type WindowNode = (With<Window>, Without<RowSlot>);
+type WindowNode = (
+    With<Window>,
+    Without<RowSlot>,
+    Without<ScrollTrack>,
+    Without<ScrollThumb>,
+);
+type SlotNodes = (Without<Window>, Without<ScrollTrack>, Without<ScrollThumb>);
 type MarkParts = (
     &'static Mark,
     &'static mut Visibility,
     &'static mut BackgroundColor,
 );
 type MarkNodes = (Without<Window>, Without<RowSlot>);
+type TrackNode = (With<ScrollTrack>, Without<ScrollThumb>);
 
 fn update_window(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     mut window_q: Query<&mut Node, WindowNode>,
-    mut slots: Query<(&RowSlot, &mut Node, &mut BackgroundGradient, &Children), Without<Window>>,
+    mut slots: Query<(&RowSlot, &mut Node, &mut BackgroundGradient, &Children), SlotNodes>,
+    mut tracks: Query<&mut Node, TrackNode>,
+    mut thumbs: Query<&mut Node, With<ScrollThumb>>,
     mut marks: Query<MarkParts, MarkNodes>,
     mut texts: Query<(&Part, &mut Text)>,
     mut colors: Query<&mut TextColor, With<Part>>,
     children_q: Query<&Children>,
+    budgets: Query<&RowBudget, With<Window>>,
+    mut viewport: Local<ListViewport>,
 ) {
     let Ok(mut window) = window_q.single_mut() else {
         return;
@@ -334,7 +367,13 @@ fn update_window(
         window.display = want;
     }
     if !open {
+        *viewport = ListViewport::default();
         return;
+    }
+    let visible = budgets.single().map_or(MAX_ROWS, RowBudget::visible);
+    let min_height = window_min_height(visible);
+    if window.min_height != min_height {
+        window.min_height = min_height;
     }
     let rows = match project(&scene.snapshot.party_member_list) {
         WindowView::Rows(rows) => rows,
@@ -351,9 +390,21 @@ fn update_window(
         .or(stack.party_member_list)
         .unwrap_or_default()
         .min(rows.len().saturating_sub(1));
+    viewport.follow_rows(cursor, rows.len(), visible);
+    // The bar shows only while the budget hides rows.
+    if let (Ok(mut track), Ok(mut thumb)) = (tracks.single_mut(), thumbs.single_mut()) {
+        list_view::apply_scrollbar_page(
+            &mut track,
+            &mut thumb,
+            viewport.start,
+            rows.len().min(MAX_ROWS),
+            visible,
+        );
+    }
+    let drawn = viewport.start..viewport.start + visible;
     for (slot, mut node, mut fill, row_children) in &mut slots {
         let row = rows.get(slot.0);
-        let display = if row.is_some() {
+        let display = if row.is_some() && drawn.contains(&slot.0) {
             Display::Flex
         } else {
             Display::None
@@ -682,5 +733,63 @@ mod tests {
         let world = app.world_mut();
         let window = world.query::<(&Window, &Node)>().single(world).unwrap();
         assert_eq!(window.1.display, Display::None);
+    }
+
+    /// The list draws whole rows clear of the log and keeps the cursor's row
+    /// drawn; at scale 1 it draws every member.
+    #[test]
+    fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.add_systems(Startup, spawn_window)
+                .add_systems(Update, update_window)
+                .insert_resource(SceneState {
+                    snapshot: kuluu_snapshot::SceneSnapshot {
+                        party_member_list: PartyMemberListView {
+                            state: PartyMemberListState::Rows,
+                            rows: vec![shown_leader(); MAX_ROWS],
+                        },
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                });
+            for cursor in [0, MAX_ROWS - 1, 0] {
+                let mut stack = MenuStack::root();
+                stack.push(MenuKind::Party(Default::default()));
+                stack.party_member_list = Some(cursor);
+                laid.insert_resource(InputMode::Menu(stack));
+                settle(&mut laid);
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let frame = rects::<With<Window>>(&mut laid)[0];
+                let rows = rects::<With<RowSlot>>(&mut laid);
+                assert_rows_clear(&mut laid, frame, &rows, ROW_HEIGHT.pt() * scale, &case);
+                let visible = laid
+                    .world_mut()
+                    .query::<&RowBudget>()
+                    .single(laid.world())
+                    .unwrap()
+                    .visible();
+                assert_eq!(rows.len(), visible, "{case}");
+                let drawn: Vec<usize> = laid
+                    .world_mut()
+                    .query::<(&RowSlot, &Node)>()
+                    .iter(laid.world())
+                    .filter(|(_, node)| node.display != Display::None)
+                    .map(|(slot, _)| slot.0)
+                    .collect();
+                assert!(drawn.contains(&cursor), "{case}: {drawn:?}");
+                if scale == 1.0 {
+                    assert_eq!(visible, MAX_ROWS, "{case}");
+                }
+                let bar = laid
+                    .world_mut()
+                    .query_filtered::<&Node, With<ScrollTrack>>()
+                    .single(laid.world())
+                    .unwrap()
+                    .display;
+                assert_eq!(bar != Display::None, visible < MAX_ROWS, "{case}");
+            }
+        }
     }
 }

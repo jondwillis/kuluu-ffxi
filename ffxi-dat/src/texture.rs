@@ -212,18 +212,22 @@ mod imginfo {
     // type bytes: these two name themselves exactly where the 0x9x/0xAx/0xBx kinds do.
     // (research/xim TextureSection.kt read `warn`s on them, but that is an unhandled case, not
     // evidence of an absent name; XIClient is the stronger tier per research/AGENTS.md.)
-    // ImageData.h ImageData separate the pair: both are GetTextureFormat() 0, and it is
-    // IsCompressed() = Format >> 7 that tells 0x81 from 0x01.
+    // The loader reads the kind (bits 4-6) and the compressed bit (bit 7) of the type byte and
+    // not its low nibble, so 0x80 and 0x81 take one path
+    // (docs/imginfo-0x81-loader-static-implement-2d89-w184-20261229.json).
     pub(super) const FLG_FMT0: u8 = 0x01;
 
     pub(super) const FLG_FMT0_COMPRESSED: u8 = 0x81;
 
-    pub(super) const NAMED_HEADER_FLAGS: [u8; 5] = [
+    pub(super) const FLG_FMT0_COMPRESSED_ALT: u8 = 0x80;
+
+    pub(super) const NAMED_HEADER_FLAGS: [u8; 6] = [
         FLG_DXT,
         FLG_PALETTE,
         FLG_PALETTE_EXT,
         FLG_FMT0,
         FLG_FMT0_COMPRESSED,
+        FLG_FMT0_COMPRESSED_ALT,
     ];
 
     pub(super) const NAME_END: usize = 0x11;
@@ -267,6 +271,17 @@ mod imginfo {
 
     pub(super) const BIT_COUNT_32: u16 = 32;
 
+    pub(super) const BIT_COUNT_8: u16 = 8;
+
+    // The colour depth of the destination texture, 16, 24 or 32 bits, which also sets the size
+    // of a palette entry.
+    pub(super) const DEPTH_OFF: usize = 0x35;
+
+    pub(super) const DEPTH_32: u8 = 32;
+
+    // An appended DXT copy is a fourcc, its byte length, its row pitch, then the blocks.
+    pub(super) const APPENDED_DXT_HEADER_LEN: usize = 12;
+
     // A 4-bit 0xB1 image has 16 BGRA entries and two texels per byte, high nibble first,
     // bottom row first. Reference upload at FFXiMain.dll RVA 0x39F70.
     pub(super) const BIT_COUNT_4: u16 = 4;
@@ -293,6 +308,8 @@ pub enum TextureError {
     BadDimensions { width: u32, height: u32 },
     #[error("dimensions {width}x{height} overflow usize when multiplied")]
     SizeOverflow { width: u32, height: u32 },
+    #[error("unsupported image layout: {bits} bits per texel, destination depth {depth}")]
+    UnsupportedLayout { bits: u16, depth: u8 },
 }
 
 pub fn find_texture_format(body: &[u8]) -> Result<Option<(usize, TexFormat)>> {
@@ -320,17 +337,92 @@ pub fn decode_texture(body: &[u8]) -> std::result::Result<DecodedTexture, Textur
         imginfo::FLG_PALETTE_EXT => {
             decode_palettized(body, imginfo::PALETTE_OFF_EXT, imginfo::PIXELS_OFF_EXT)
         }
-        // research/XIClient GameTexture.cpp GameTexture::ConfigureFromImageData — GetTextureFormat() is 0 for both,
-        // and `case 0: case 1:` falls straight through to the ColorFormat walk at :249. One gap
-        // remains (kuluu-tm7m caveat): 0x81's IsCompressed() bit additionally sends retail to the
-        // trailing-fourcc check at :291-300. The 8-bit palettised arm is assumed here; the
-        // BitDepth-32 arm is decoded only for 0xB1, the one type byte that ships 32-bit images
-        // (5 of 8233 in the retail ROM; none of 0x91, 0x81 or 0x01 does).
-        imginfo::FLG_FMT0 | imginfo::FLG_FMT0_COMPRESSED => {
-            decode_palettized(body, imginfo::PALETTE_OFF, imginfo::PIXELS_OFF)
+        imginfo::FLG_FMT0 | imginfo::FLG_FMT0_COMPRESSED | imginfo::FLG_FMT0_COMPRESSED_ALT => {
+            decode_fmt0(body)
         }
         _ => Err(TextureError::NoMagic),
     }
+}
+
+/// A kind 0 Img: raw texels whose layout the bit count and depth give. With the compressed bit
+/// of the type byte set, the reference draws the DXT1 or DXT3 copy appended after them instead.
+fn decode_fmt0(body: &[u8]) -> std::result::Result<DecodedTexture, TextureError> {
+    let (width, height) = bitmap_dimensions(body)?;
+    let (Some(bits), Some(&depth)) = (bitmap_bit_count(body), body.get(imginfo::DEPTH_OFF)) else {
+        return Err(TextureError::Truncated {
+            offset: 0,
+            needed: imginfo::PALETTE_OFF,
+            available: body.len(),
+        });
+    };
+    let compressed = body[0] != imginfo::FLG_FMT0;
+    if compressed {
+        if let Some(appended) = decode_appended_dxt(body, width, height, bits, depth)? {
+            return Ok(appended);
+        }
+    }
+    match bits {
+        imginfo::BIT_COUNT_32 => decode_bitmap_bgra32(body, imginfo::PALETTE_OFF),
+        // Only 32-bit palette entries are decoded. Six installed 0x01 chunks declare depth 16
+        // while their length holds 32-bit entries, so the uncompressed type keeps them.
+        imginfo::BIT_COUNT_4 | imginfo::BIT_COUNT_8 if compressed && depth != imginfo::DEPTH_32 => {
+            Err(TextureError::UnsupportedLayout { bits, depth })
+        }
+        imginfo::BIT_COUNT_4 => decode_palettized_4bit(body, imginfo::PALETTE_OFF),
+        imginfo::BIT_COUNT_8 => decode_palettized(body, imginfo::PALETTE_OFF, imginfo::PIXELS_OFF),
+        _ => Err(TextureError::UnsupportedLayout { bits, depth }),
+    }
+}
+
+/// The DXT copy after the raw texels of a compressed kind 0 Img, or `None` when there is none.
+/// Its rows are top row first, unlike the raw texels, and its alpha is at the stored scale.
+fn decode_appended_dxt(
+    body: &[u8],
+    width: u32,
+    height: u32,
+    bits: u16,
+    depth: u8,
+) -> std::result::Result<Option<DecodedTexture>, TextureError> {
+    let overflow = || TextureError::SizeOverflow { width, height };
+    let texels = (width as usize)
+        .checked_mul(height as usize)
+        .ok_or_else(overflow)?;
+    let palette_len = match bits {
+        imginfo::BIT_COUNT_4 | imginfo::BIT_COUNT_8 => (1usize << bits) * usize::from(depth / 8),
+        _ => 0,
+    };
+    let texel_len = texels
+        .checked_mul(usize::from(bits))
+        .ok_or_else(overflow)?
+        .div_ceil(8);
+    let Some(appended) = imginfo::PALETTE_OFF
+        .checked_add(palette_len)
+        .and_then(|n| n.checked_add(texel_len))
+        .and_then(|offset| body.get(offset..))
+    else {
+        return Ok(None);
+    };
+    let (Some(magic), Some(blocks)) = (
+        appended.get(..4),
+        appended.get(imginfo::APPENDED_DXT_HEADER_LEN..),
+    ) else {
+        return Ok(None);
+    };
+    if !width.is_multiple_of(4) || !height.is_multiple_of(4) {
+        return Ok(None);
+    }
+    let (format_tag, rgba) = match TexFormat::from_magic(magic) {
+        Some(TexFormat::Dxt1) => (TexFormat::Dxt1, decode_dxt1_blocks(blocks, width, height)?),
+        Some(TexFormat::Dxt3) => (TexFormat::Dxt3, decode_dxt3_blocks(blocks, width, height)?),
+        _ => return Ok(None),
+    };
+    Ok(Some(DecodedTexture {
+        width,
+        height,
+        format_tag,
+        alpha_scale: AlphaScale::Stored,
+        rgba,
+    }))
 }
 
 fn parse_imginfo_a1_header(
@@ -968,11 +1060,19 @@ pub(crate) mod tests {
                 imginfo::PALETTE_OFF,
                 imginfo::PIXELS_OFF,
             ),
+            (
+                imginfo::FLG_FMT0_COMPRESSED_ALT,
+                imginfo::PALETTE_OFF,
+                imginfo::PIXELS_OFF,
+            ),
         ] {
             let mut body = vec![0; pixel_offset + (WIDTH * HEIGHT) as usize];
             body[0] = flag;
             body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&WIDTH.to_le_bytes());
             body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&HEIGHT.to_le_bytes());
+            body[imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2]
+                .copy_from_slice(&imginfo::BIT_COUNT_8.to_le_bytes());
+            body[imginfo::DEPTH_OFF] = imginfo::DEPTH_32;
             for (index, color) in colors.iter().enumerate() {
                 let offset = palette_offset + index * color.len();
                 body[offset..offset + color.len()].copy_from_slice(color);
@@ -1023,6 +1123,88 @@ pub(crate) mod tests {
             .copy_from_slice(&[1, 2, 3, 0x10, 4, 5, 6, 0x20]);
         let decoded = decode_texture(&body).expect("8-bit ext image");
         assert_eq!(decoded.stored_rgba(), [3, 2, 1, 0x10, 6, 5, 4, 0x20]);
+    }
+
+    /// A 4x4 kind 0 Img whose raw texels are all palette entry 0, or zero BGRA.
+    fn fmt0_body(flag: u8, bits: u16, depth: u8) -> Vec<u8> {
+        let palette_len = match bits {
+            imginfo::BIT_COUNT_4 | imginfo::BIT_COUNT_8 => (1 << bits) * usize::from(depth / 8),
+            _ => 0,
+        };
+        let len = imginfo::PALETTE_OFF + palette_len + 16 * usize::from(bits) / 8;
+        let mut body = vec![0; len];
+        body[0] = flag;
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&4i32.to_le_bytes());
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&4i32.to_le_bytes());
+        body[imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2]
+            .copy_from_slice(&bits.to_le_bytes());
+        body[imginfo::DEPTH_OFF] = depth;
+        body
+    }
+
+    /// Appends one DXT block: opaque white colour, and every alpha nibble 8.
+    fn append_dxt(body: &mut Vec<u8>, magic: &[u8; 4]) {
+        let color = [0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0];
+        let block: Vec<u8> = if magic == b"3TXD" {
+            [[0x88; 8], color].concat()
+        } else {
+            color.to_vec()
+        };
+        body.extend_from_slice(magic);
+        body.extend_from_slice(&(block.len() as u32).to_le_bytes());
+        body.extend_from_slice(&8u32.to_le_bytes());
+        body.extend_from_slice(&block);
+    }
+
+    #[test]
+    fn compressed_fmt0_decodes_the_appended_dxt_copy() {
+        for flag in [
+            imginfo::FLG_FMT0_COMPRESSED,
+            imginfo::FLG_FMT0_COMPRESSED_ALT,
+        ] {
+            for (bits, depth) in [(4, 32), (8, 32), (8, 16), (32, 32)] {
+                for (magic, format, alpha) in [
+                    (b"3TXD", TexFormat::Dxt3, 0x88),
+                    (b"1TXD", TexFormat::Dxt1, 0xFF),
+                ] {
+                    let mut body = fmt0_body(flag, bits, depth);
+                    append_dxt(&mut body, magic);
+                    let decoded = decode_texture(&body).expect("appended copy");
+                    assert_eq!(decoded.format_tag, format, "{flag:#x} {bits} {depth}");
+                    assert_eq!(decoded.alpha_scale, AlphaScale::Stored);
+                    assert_eq!(decoded.rgba, [0xFF, 0xFF, 0xFF, alpha].repeat(16));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn compressed_fmt0_without_a_copy_decodes_its_raw_texels_by_bit_count() {
+        for bits in [4, 8, 32] {
+            let body = fmt0_body(imginfo::FLG_FMT0_COMPRESSED, bits, 32);
+            let decoded = decode_texture(&body).expect("raw texels");
+            assert_eq!(decoded.format_tag, TexFormat::Bgra32, "{bits}");
+            assert_eq!(decoded.rgba, vec![0; 64]);
+        }
+    }
+
+    #[test]
+    fn uncompressed_fmt0_ignores_trailing_bytes_that_look_like_a_copy() {
+        let mut body = fmt0_body(imginfo::FLG_FMT0, 8, 32);
+        append_dxt(&mut body, b"3TXD");
+        let decoded = decode_texture(&body).expect("raw texels");
+        assert_eq!(decoded.format_tag, TexFormat::Bgra32);
+    }
+
+    #[test]
+    fn fmt0_rejects_the_layouts_it_has_no_evidence_for() {
+        for (bits, depth) in [(16, 32), (24, 32), (8, 16)] {
+            let body = fmt0_body(imginfo::FLG_FMT0_COMPRESSED, bits, depth);
+            assert!(matches!(
+                decode_texture(&body),
+                Err(TextureError::UnsupportedLayout { .. })
+            ));
+        }
     }
 
     #[test]

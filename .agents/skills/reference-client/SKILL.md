@@ -259,6 +259,20 @@ The control `target` command works with the real index. Index 1 or a name throug
 `state().target` and `xi.game.target('Targets[0].Index')` read the wrong structure and stay at 3887118678. Do not use them as a target readback.
 The tool reads `xi.game.target_window` instead. Confirmed live 2026-12-05 on Port San d'Oria: Eddy, Anton, and the drawn Target window agree.
 
+### Avoid and recover from the Tab hang
+
+The reference can spin forever on a Tab while two other actors stand on one spot (kuluu-next-zfiw).
+The usual cause is `!mobhere` or a copied `!pos` that puts a mob on the paired client. About half of camera views trigger it.
+
+- Avoid: keep every actor except your own at least 1 yalm from the others before Tab, Shift+Tab, or numpad 0. Move the mob or the paired client.
+- `pair_drive.py` and `reference_text.py` refuse Tab while such a pair is loaded. Direct control-port and MCP keys have no guard.
+- Set `KULUU_TAB_STACK_OK=1` only when one of the two actors cannot be targeted, such as a hidden NPC.
+- Recognise: the key call never returns, later control calls fail, and the process uses about 100% CPU.
+  `sample <pid> 2` shows `f_1015a270` above `f_10083b40` or `f_10083d00` on the main thread.
+- Recover: the hang does not end, even when the mob despawns, and SIGTERM has no effect. Save the sample, then run `kill -9 <pid>`.
+  End only the client that your session launched, by its process id. Never use `pkill` or `killall`.
+- Then check that the server dropped the account session before you relaunch.
+
 ### Typed chords and virtual gamepad
 
 The pinned control adapter accepts modifier chords through `game_keys`, such as `ctrl+a`.
@@ -384,7 +398,7 @@ The host posts those only from SDL events. Injected keys therefore act on the wo
 Typing state is `xi_chat_typing` (chat state 4 or 5); `chat_input` sets the buffer and never opens the line.
 Until the host has a typed text command (`kuluu-next-e4n2`), push SDL key and text events through the `lua` command.
 Use `scripts/reference_text.py --port P text|keys ...` for text and scancodes (tab, enter, backspace, up, down, pageup, pagedown).
-`text` without `--keys` is refused in zone with no menu open and the chat line closed. A menu field needs `keys enter` first; the tool does not detect edit mode.
+`text` without `--keys` is refused in zone when no field is in edit mode (input state not 4 or 5). A menu field needs `keys enter` first.
 The auto-translate picker moves only on these SDL keys; the control `keys` command does not move it.
 Open the line with `RTEXT_KEYS=1 rtext.py <trial> '/p '`, then `rseq.py <trial> tab` opens menu `fep`.
 Observe `state` after each step. Close menus first; a menu can stop the line from opening.

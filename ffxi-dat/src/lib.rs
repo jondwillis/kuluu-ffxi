@@ -177,6 +177,7 @@ pub type Result<T> = std::result::Result<T, DatError>;
 pub mod vehicle;
 pub mod weighted_mesh;
 pub mod word_mask;
+pub mod zone_draw_order;
 
 /// SHA256 resource identity; callers separately select accepted source hashes.
 pub use qualified_text::digest as resource_sha256;

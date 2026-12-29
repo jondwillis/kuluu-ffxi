@@ -18,7 +18,7 @@ use crate::hud::detail_line_fit::FitDetailLines;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{
     detail_text_style, set_display, DETAIL_ICON_GAP_PX, DETAIL_ICON_PX, DETAIL_INSET_X,
@@ -119,7 +119,6 @@ pub(super) fn spawn_item_card(
     let mut badges = Entity::PLACEHOLDER;
     let mut icon = Entity::PLACEHOLDER;
     card.with_children(|p| {
-        badges = p.spawn((EventItemCardBadges, DetailBadges::node())).id();
         p.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::FlexStart,
@@ -149,20 +148,22 @@ pub(super) fn spawn_item_card(
                 ..default()
             })
             .with_children(|c| {
-                name = c
-                    .spawn((
-                        EventItemCardName,
-                        Text::new(String::new()),
-                        detail_text_style(),
-                        TextLayout::no_wrap(),
-                        TextColor(theme::TITLE),
-                        Node {
-                            overflow: Overflow::clip(),
-                            max_width: Val::Percent(100.0),
-                            ..default()
-                        },
-                    ))
-                    .id();
+                badges = spawn_title_row(c, TitleInset::CARD, EventItemCardBadges, |title| {
+                    name = title
+                        .spawn((
+                            EventItemCardName,
+                            Text::new(String::new()),
+                            detail_text_style(),
+                            TextLayout::no_wrap(),
+                            TextColor(theme::TITLE),
+                            Node {
+                                overflow: Overflow::clip(),
+                                max_width: Val::Percent(100.0),
+                                ..default()
+                            },
+                        ))
+                        .id();
+                });
                 for i in 0..CARD_ROWS {
                     let row = c.spawn((
                         EventItemCardRow(i),

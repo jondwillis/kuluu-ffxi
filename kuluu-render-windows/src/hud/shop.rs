@@ -25,11 +25,14 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
+use kuluu_render_ui::row_budget::{
+    BudgetCard, BudgetFixed, BudgetFrame, BudgetSlot, RowBudget, UncutCard,
+};
 use kuluu_snapshot::{GuildWare, SceneSnapshot, ShopItem, ShopSale};
 
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::delivery::current_gil;
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{
     detail_body_text, detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
@@ -232,6 +235,8 @@ pub struct ShopScreenState {
     pub cursor: usize,
     /// First row the list is drawing.
     pub viewport: ListViewport,
+    /// Rows the window has room for. `None` before a layout measured it.
+    pub page_rows: Option<usize>,
     /// Every price the server has quoted since the list opened. The reference
     /// shows a quote on each row of that item while the list is up.
     pub appraised: Vec<Appraisal>,
@@ -275,6 +280,7 @@ impl Default for ShopScreenState {
             menu_cursor: 0,
             cursor: 0,
             viewport: ListViewport::default(),
+            page_rows: None,
             appraised: Vec::new(),
             quantity: None,
             pending_buy: None,
@@ -332,6 +338,15 @@ impl ShopScreenState {
         self.dismissed = true;
     }
 
+    /// Rows the list draws and pages by.
+    pub fn rows(&self) -> usize {
+        self.page_rows.unwrap_or(LIST_ROWS)
+    }
+
+    fn follow(&mut self, len: usize) {
+        self.viewport.follow_rows(self.cursor, len, self.rows());
+    }
+
     /// Up/Down: one row, clamped at both ends (the reference item lists do not
     /// wrap). Leaving the drawn page scrolls it by a single row, leaving the
     /// cursor on the edge row.
@@ -352,7 +367,7 @@ impl ShopScreenState {
             return;
         }
         self.cursor = cursor.min(len - 1);
-        self.viewport.follow(self.cursor, len);
+        self.follow(len);
     }
 
     /// Left/Right: cursor and page both step a whole page, each clamped on its
@@ -363,9 +378,9 @@ impl ShopScreenState {
             return;
         }
         let forward = dx > 0;
-        self.cursor = list_view::page_cursor(self.cursor, len, forward);
-        self.viewport.page(forward, len);
-        self.viewport.follow(self.cursor, len);
+        self.cursor = crate::hud::menu::page_cursor(self.cursor, len, self.rows(), forward);
+        self.viewport.page_by(forward, len, self.rows());
+        self.follow(len);
     }
 
     pub fn record_appraisal(&mut self, sale: &ShopSale) {
@@ -460,7 +475,7 @@ impl ShopScreenState {
     /// open and empty after selling the last of its ware.
     pub fn clamp(&mut self, len: usize, hold_empty: bool) {
         self.cursor = self.cursor.min(len.saturating_sub(1));
-        self.viewport.follow(self.cursor, len);
+        self.follow(len);
         if len == 0 && hold_empty {
             if matches!(self.focus, ShopFocus::Quantity) {
                 self.quantity = None;
@@ -759,6 +774,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
         .spawn((
             kuluu_render_core::components::InGameEntity,
             ShopPanel,
+            RowBudget::new(LIST_ROWS, list_view::ROW_HEIGHT_PX),
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
@@ -773,41 +789,52 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
         .with_children(|root| {
             let (mut n, bg, bd) = list_view::scrolled_list_box_frame();
             n.width = PLAIN_LIST_WIDTH.val();
-            root.spawn((n, bg, bd, ShopListBox, RelativeCursorPosition::default()))
-                .with_children(|p| {
-                    list_view::spawn_scrolled_rows(p, ShopScrollTrack, ShopScrollThumb, |list| {
-                        for i in 0..LIST_ROWS {
-                            list_view::spawn_compact_item_row(
-                                list,
-                                placeholder.clone(),
-                                ShopHotRow {
-                                    region: ShopRegion::List,
-                                    slot: i,
-                                },
-                                ShopRowBar(i),
-                                ShopRowIcon(i),
-                                (),
-                                ShopText(ShopTextRole::RowName(i)),
-                            )
-                            .with_children(|row| {
-                                row.spawn(list_view::slanted_value(ShopText(
-                                    ShopTextRole::RowPrice(i),
-                                )));
-                                row.spawn((ShopRankColumn, rank_column()))
-                                    .with_children(|cell| {
-                                        cell.spawn(rank_text(ShopText(ShopTextRole::RowRank(i))));
-                                    });
-                            });
-                        }
-                    });
+            root.spawn((
+                n,
+                bg,
+                bd,
+                ShopListBox,
+                BudgetFrame,
+                RelativeCursorPosition::default(),
+            ))
+            .with_children(|p| {
+                list_view::spawn_scrolled_rows(p, ShopScrollTrack, ShopScrollThumb, |list| {
+                    for i in 0..LIST_ROWS {
+                        list_view::spawn_compact_item_row(
+                            list,
+                            placeholder.clone(),
+                            ShopHotRow {
+                                region: ShopRegion::List,
+                                slot: i,
+                            },
+                            ShopRowBar(i),
+                            ShopRowIcon(i),
+                            (),
+                            ShopText(ShopTextRole::RowName(i)),
+                        )
+                        .insert(BudgetSlot(i))
+                        .with_children(|row| {
+                            row.spawn(list_view::slanted_value(ShopText(ShopTextRole::RowPrice(
+                                i,
+                            ))));
+                            row.spawn((ShopRankColumn, rank_column()))
+                                .with_children(|cell| {
+                                    cell.spawn(rank_text(ShopText(ShopTextRole::RowRank(i))));
+                                });
+                        });
+                    }
                 });
+            });
 
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
-                column_gap: list_view::UNDER_LIST_COLUMN_GAP.val(),
-                ..default()
-            })
+            root.spawn((
+                BudgetFixed(list_view::UNDER_LIST_ROW_GAP.pt()),
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexStart,
+                    column_gap: list_view::UNDER_LIST_COLUMN_GAP.val(),
+                    ..default()
+                },
+            ))
             .with_children(|under| {
                 super::gil_panel::spawn_current_gil_marked(
                     under,
@@ -828,7 +855,6 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = pt(DETAIL_ICON_GAP_PX);
                 under.spawn((n, bg, bd)).with_children(|d| {
-                    d.spawn((ShopDetailBadges, DetailBadges::node()));
                     d.spawn((
                         ShopDetailPlate,
                         Node {
@@ -850,7 +876,9 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         ..default()
                     })
                     .with_children(|t| {
-                        t.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
+                        spawn_title_row(t, TitleInset::CARD, ShopDetailBadges, |title| {
+                            title.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
+                        });
                         t.spawn((
                             detail_body_text(ShopText(ShopTextRole::DetailBody)),
                             TintedText::default(),
@@ -867,7 +895,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
     ] {
         let (list, mut n, bg, bd) = menu_list::frame();
         n.margin = UiRect::bottom(style::space::GUTTER.val());
-        commands
+        let answers = commands
             .spawn((
                 kuluu_render_core::components::InGameEntity,
                 ShopList(region),
@@ -885,7 +913,11 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 menu_list::spawn_slots(p, slots, |row, slot| {
                     row.insert(ShopHotRow { region, slot });
                 });
-            });
+            })
+            .id();
+        if region == ShopRegion::Confirm {
+            commands.entity(answers).insert((BudgetCard, UncutCard));
+        }
     }
 }
 
@@ -1058,7 +1090,7 @@ pub(super) fn update_shop_panel_system(
     let start = screen
         .viewport
         .start
-        .min(ListViewport::max_start(rows.len()));
+        .min(rows.len().saturating_sub(screen.rows()));
     let focused = rows.get(screen.cursor).copied();
     // A list behind the quantity picker or the answers keeps its cursor
     // row's colour and loses the bar and the pointer.
@@ -1285,6 +1317,7 @@ impl Plugin for ShopPresentationPlugin {
                 Update,
                 (
                     hide_target_marks_over_lists,
+                    follow_shop_budget,
                     update_shop_panel_system,
                     size_shop_list,
                     show_detail_plate,
@@ -1327,7 +1360,27 @@ pub(crate) fn update_shop_scrollbar(
     }
     let total = screen_rows(&screen, &state.snapshot).len();
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
-        list_view::apply_scrollbar(&mut track, &mut thumb, screen.viewport.start, total);
+        let start = screen.viewport.start;
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, start, total, screen.rows());
+    }
+}
+
+/// Takes the page from the window's row budget and keeps the cursor row on it.
+fn follow_shop_budget(
+    state: Res<SceneState>,
+    mut screen: ResMut<ShopScreenState>,
+    budgets: Query<&RowBudget, With<ShopPanel>>,
+) {
+    let Ok(budget) = budgets.single() else {
+        return;
+    };
+    let rows = budget.visible();
+    let len = screen_rows(&screen, &state.snapshot).len();
+    let mut viewport = screen.viewport;
+    viewport.follow_rows(screen.cursor, len, rows);
+    if screen.page_rows != Some(rows) || screen.viewport != viewport {
+        screen.page_rows = Some(rows);
+        screen.viewport = viewport;
     }
 }
 
@@ -1718,11 +1771,11 @@ mod tests {
             .single(world)
             .unwrap();
         card_checks::assert_card_plate(world, icon);
-        let frame = world
-            .query_filtered::<&ChildOf, With<ShopDetailBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<ShopDetailBadges>>()
             .single(world)
-            .unwrap()
-            .parent();
+            .unwrap();
+        let frame = card_checks::card_of(world, badges);
         card_checks::assert_card_insets(world, frame);
     }
 
@@ -2548,6 +2601,47 @@ mod tests {
                     assert_eq!(shown, [0], "the inventory row has the cursor")
                 }
                 _ => assert_eq!(shown, [0], "the blank first row keeps the cursor"),
+            }
+        }
+    }
+
+    #[test]
+    fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_budgeted, cases};
+        const LISTED: u16 = 30;
+        let wares: Vec<(u8, u16, u32)> = (0..LISTED).map(|i| (i as u8, 4096 + i, 10)).collect();
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.insert_resource(kuluu_render_ui::input_mode::InputMode::World)
+                .insert_resource(SceneState {
+                    snapshot: SceneSnapshot {
+                        shop: Some(shop_with(&wares)),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                })
+                .insert_resource(ShopScreenState {
+                    focus: ShopFocus::List,
+                    ..ShopScreenState::opened()
+                })
+                .add_plugins(ShopPresentationPlugin::new(Startup));
+            for cursor in [0, usize::from(LISTED) - 1, 0] {
+                laid.world_mut()
+                    .resource_mut::<ShopScreenState>()
+                    .set_cursor(cursor, usize::from(LISTED));
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let visible = assert_budgeted::<ShopPanel>(
+                    &mut laid,
+                    scale,
+                    LIST_ROWS,
+                    list_view::ROW_HEIGHT_PX,
+                    &case,
+                );
+                let start = laid.world().resource::<ShopScreenState>().viewport.start;
+                assert!(
+                    (start..start + visible).contains(&cursor),
+                    "{case}: {start}"
+                );
             }
         }
     }

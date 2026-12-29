@@ -108,6 +108,29 @@ impl StandingCameraLocator {
     }
 }
 
+/// Share of the standing-camera rise at which the first-person eye sits.
+pub const FIRST_PERSON_EYE_SCALE: f32 = 0.91;
+// Preserve the previous loading fallback until missing-locator behavior is observed.
+pub const FIRST_PERSON_FALLBACK_EYE_Y: f32 = 2.116;
+
+#[inline]
+pub fn first_person_eye_y(locator: Option<&StandingCameraLocator>) -> f32 {
+    locator
+        .and_then(|locator| locator.rise)
+        .map(|rise| rise * FIRST_PERSON_EYE_SCALE)
+        .unwrap_or(FIRST_PERSON_FALLBACK_EYE_Y)
+}
+
+/// Eye placement follows the rendered body, independently of the viewing direction.
+pub fn first_person_eye(
+    body: &Transform,
+    locator: Option<&StandingCameraLocator>,
+    step_offset: f32,
+) -> Vec3 {
+    body.translation - body.rotation * Vec3::X * 0.5
+        + Vec3::Y * (first_person_eye_y(locator) * body.scale.y - step_offset)
+}
+
 /// Skeleton reference slot the actor-contact size reads (retail locator 44).
 pub const CONTACT_SIZE_LOCATOR: usize = 44;
 

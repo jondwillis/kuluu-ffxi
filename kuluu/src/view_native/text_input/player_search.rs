@@ -644,17 +644,9 @@ fn row_option_key(
                 Some(back)
             }
         }
-        RowOption::ClearHistory { yes } => {
-            let moved = [
-                Action::NavUp,
-                Action::NavDown,
-                Action::NavLeft,
-                Action::NavRight,
-            ]
-            .into_iter()
-            .any(|action| bindings.matches_logical(action, key));
-            Some(RowOption::ClearHistory { yes: yes != moved })
-        }
+        RowOption::ClearHistory { yes } => Some(RowOption::ClearHistory {
+            yes: ConfirmShape::SideBySide.yes_after_key(yes, bindings, key),
+        }),
     };
     stack.search_results = Some(focus);
     match chosen {
@@ -687,17 +679,10 @@ fn removal_key(
         MuteRemoval::Confirm { yes: false } if confirm => {
             focus.removal = Some(MuteRemoval::Options);
         }
-        MuteRemoval::Confirm { yes }
-            if [
-                Action::NavUp,
-                Action::NavDown,
-                Action::NavLeft,
-                Action::NavRight,
-            ]
-            .into_iter()
-            .any(|action| bindings.matches_logical(action, key)) =>
-        {
-            focus.removal = Some(MuteRemoval::Confirm { yes: !yes });
+        MuteRemoval::Confirm { yes } => {
+            focus.removal = Some(MuteRemoval::Confirm {
+                yes: ConfirmShape::SideBySide.yes_after_key(yes, bindings, key),
+            });
         }
         _ => {}
     }
@@ -1487,6 +1472,9 @@ mod tests {
         mute_press(Key::Enter, &mut stack, true);
         assert_eq!(removal(&stack), Some(MuteRemoval::Options), "No goes back");
         mute_press(Key::Enter, &mut stack, true);
+        mute_press(Key::ArrowUp, &mut stack, true);
+        mute_press(Key::ArrowDown, &mut stack, true);
+        assert_eq!(removal(&stack), Some(MuteRemoval::Confirm { yes: false }));
         mute_press(Key::ArrowLeft, &mut stack, true);
         assert_eq!(
             mute_press(Key::Enter, &mut stack, true),
@@ -1872,6 +1860,9 @@ mod tests {
         assert_eq!(option(&stack), rows(1));
         key(Key::Enter, &mut stack);
         key(Key::ArrowUp, &mut stack);
+        key(Key::ArrowDown, &mut stack);
+        assert_eq!(option(&stack), Some(RowOption::ClearHistory { yes: false }));
+        key(Key::ArrowLeft, &mut stack);
         assert_eq!(
             key(Key::Enter, &mut stack),
             KeyOutcome::Act(RowAction::ClearHistory, 0)

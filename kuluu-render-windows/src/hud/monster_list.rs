@@ -20,6 +20,7 @@ use super::menu_navigation::{MenuProjectionKey, MenuRowId, MenuRowSelection};
 use super::monster_grid::{equip_panel_shown, spawn_equip_panel, MonsterGrid};
 use super::style::{self, space, theme};
 use kuluu_render_ui::input_mode::InputMode;
+use kuluu_render_ui::row_budget::{BudgetFixed, BudgetFrame, RowBudget};
 
 /// Rows the reference shows of each list before it scrolls.
 pub const MONSTER_LIST_ROWS: u8 = 11;
@@ -83,6 +84,17 @@ pub struct MonsterListModel {
 #[derive(Resource, Debug, Default, Clone, PartialEq, Eq)]
 pub struct MonsterList(pub Option<MonsterListModel>);
 
+/// Rows the list draws and pages by: [`MONSTER_LIST_ROWS`], or fewer where the
+/// chat log leaves less room. The feature that fills [`MonsterList`] reads it.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MonsterListPage(pub usize);
+
+impl Default for MonsterListPage {
+    fn default() -> Self {
+        Self(usize::from(MONSTER_LIST_ROWS))
+    }
+}
+
 #[derive(Component)]
 struct ListColumn;
 
@@ -131,10 +143,12 @@ impl Plugin for MonsterListPresentationPlugin {
         super::monster_grid::register(app);
         app.init_resource::<MonsterList>()
             .init_resource::<ItemIconCache>()
+            .init_resource::<MonsterListPage>()
             .add_systems(self.spawn_schedule, spawn_monster_list)
             .add_systems(
                 Update,
                 (
+                    publish_page_rows,
                     update_lists.before(MenuListSet),
                     update_scroll_bar,
                     update_row_identities,
@@ -151,6 +165,7 @@ fn spawn_monster_list(mut commands: Commands) {
             ListColumn,
             crate::hud::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
+            RowBudget::new(usize::from(MONSTER_LIST_ROWS), menu_list::ROW_HEIGHT.pt()),
             Node {
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
@@ -170,7 +185,7 @@ fn spawn_monster_list(mut commands: Commands) {
                     spawn_equip_panel(windows);
                     let (list, node, fill, border) = menu_list::frame();
                     windows
-                        .spawn((ListPane, list, node, fill, border))
+                        .spawn((ListPane, list, node, fill, border, BudgetFrame))
                         .with_children(|list| {
                             menu_list::spawn_slots(
                                 list,
@@ -215,7 +230,13 @@ fn spawn_detail(column: &mut ChildSpawnerCommands) {
     node.min_width = space::MONSTER_LIST_WIDTH.val();
     node.min_height = space::MONSTER_DETAIL_HEIGHT.val();
     column
-        .spawn((DetailPanel, node, fill, border))
+        .spawn((
+            DetailPanel,
+            node,
+            fill,
+            border,
+            BudgetFixed(space::GUTTER.pt()),
+        ))
         .with_children(|panel| {
             spawn_item_cell_sized(
                 panel,
@@ -325,8 +346,18 @@ fn update_lists(
     }
 }
 
+fn publish_page_rows(
+    budgets: Query<&RowBudget, With<ListColumn>>,
+    mut page: ResMut<MonsterListPage>,
+) {
+    if let Ok(budget) = budgets.single() {
+        page.set_if_neq(MonsterListPage(budget.visible()));
+    }
+}
+
 fn update_scroll_bar(
     model: Res<MonsterList>,
+    page: Res<MonsterListPage>,
     mut track: Query<&mut Node, With<ListTrack>>,
     mut thumb: Query<&mut Node, (With<ListThumb>, Without<ListTrack>)>,
 ) {
@@ -334,13 +365,7 @@ fn update_scroll_bar(
         return;
     };
     if let (Ok(mut track), Ok(mut thumb)) = (track.single_mut(), thumb.single_mut()) {
-        list_view::apply_scrollbar_page(
-            &mut track,
-            &mut thumb,
-            model.start,
-            model.total,
-            usize::from(MONSTER_LIST_ROWS),
-        );
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, model.start, model.total, page.0);
     }
 }
 
@@ -484,6 +509,7 @@ mod tests {
     fn a_list_longer_than_its_window_draws_the_scroll_bar() {
         let mut app = App::new();
         app.insert_resource(MonsterList(Some(model(Some(0)))))
+            .init_resource::<MonsterListPage>()
             .add_systems(Startup, spawn_monster_list)
             .add_systems(Update, update_scroll_bar);
         app.update();
@@ -511,6 +537,90 @@ mod tests {
             .unwrap()
             .height;
         assert_eq!(height, Val::Percent(50.0));
+    }
+
+    #[test]
+    fn the_list_takes_the_rows_that_clear_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        let full = usize::from(MONSTER_LIST_ROWS);
+        for (window, scale) in cases() {
+            let case = format!("{window} x{scale}");
+            let mut laid = app(window, scale);
+            let mut listed = model(Some(0));
+            let row = listed.rows[0].clone();
+            listed.rows = vec![row.clone(); full];
+            listed.total = full * 3;
+            listed.detail = Some(MonsterDetail::default());
+            laid.insert_resource(InputMode::World)
+                .insert_resource(MonsterList(Some(listed)))
+                .add_plugins(MonsterListPresentationPlugin::new(Startup));
+            settle(&mut laid);
+            let rows = laid.world().resource::<MonsterListPage>().0;
+            // The feature projects the published page back into the model.
+            if let Some(listed) = &mut laid.world_mut().resource_mut::<MonsterList>().0 {
+                listed.rows = vec![row; rows];
+            }
+            settle(&mut laid);
+            assert_eq!(laid.world().resource::<MonsterListPage>().0, rows, "{case}");
+            if scale == 1.0 {
+                assert_eq!(rows, full, "{case}");
+            }
+            if window.y == 720 && scale == 2.0 {
+                assert!(rows < full, "{case}: {rows}");
+            }
+            let column = rects::<With<ListColumn>>(&mut laid)[0];
+            let drawn = rects::<With<ListSlot>>(&mut laid);
+            assert_eq!(drawn.len(), rows, "{case}");
+            assert_rows_clear(
+                &mut laid,
+                column,
+                &drawn,
+                menu_list::ROW_HEIGHT.pt() * scale,
+                &case,
+            );
+        }
+    }
+
+    /// The equipment panel beside the list has no row budget.
+    #[test]
+    fn the_equipment_panel_is_clear_of_the_log_or_may_cover_it() {
+        use super::super::monster_grid::{MonsterCombat, MonsterGridModel};
+        use crate::hud::row_budget_probe::{app, assert_fixed, cases, settle};
+        use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
+        let full = usize::from(MONSTER_LIST_ROWS);
+        for (window, scale) in cases() {
+            let case = format!("{window} x{scale}");
+            let mut laid = app(window, scale);
+            let mut listed = model(Some(0));
+            let row = listed.rows[0].clone();
+            listed.rows = vec![row.clone(); full];
+            listed.total = full * 3;
+            listed.detail = Some(MonsterDetail {
+                item: None,
+                text: "Rabbit I\nHP+10 STR+2\nCost: 2".into(),
+            });
+            laid.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::Customization,
+                page: MenuPageId::ROOT,
+            })))
+            .insert_resource(MonsterList(Some(listed)))
+            .add_plugins(MonsterListPresentationPlugin::new(Startup));
+            laid.world_mut().resource_mut::<MonsterGrid>().0 = Some(MonsterGridModel {
+                combat: Some(MonsterCombat {
+                    attack: 9999,
+                    defense: 9999,
+                    resist: [-999; 8],
+                }),
+                ..default()
+            });
+            settle(&mut laid);
+            let rows = laid.world().resource::<MonsterListPage>().0;
+            // The feature projects the published page back into the model.
+            if let Some(listed) = &mut laid.world_mut().resource_mut::<MonsterList>().0 {
+                listed.rows = vec![row; rows];
+            }
+            assert_fixed::<ListColumn>(&mut laid, window, scale, Some(2.0), &case);
+        }
     }
 
     #[test]

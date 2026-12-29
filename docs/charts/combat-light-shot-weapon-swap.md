@@ -59,3 +59,7 @@ Unknowns:
   while the two part switches above do not.
 - That slots 0, 1 and 2 are main, sub and ranged. The default engaged set supports it.
 - The routine time scale is taken as 1. The timed hide ends on the first frame below zero, so near tick 16.
+
+Later static read (implement-2d89-w184, 2026-12-29): the `gu21` scale keys do differ by race.
+Hume male joint 89 reaches zero at key 33 and Mithra joint 89 at key 22.
+See `docs/light-shot-gu21-scale-keys-static-implement-2d89-w184-20261229.json`.

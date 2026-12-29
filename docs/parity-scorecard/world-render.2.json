@@ -12758,12 +12758,11 @@
    "needs": [
     "kuluu-next-w7r7.177"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Body lift, height and timing match. The finish light column is still brighter in Kuluu (own-target upper-half peak luma 0.72 against 0.60). Sizes and orientation agree; htz1/ppz1/ppz2 sit 1.2 yalms higher in Kuluu.",
+   "status": "matched",
+   "reason": "Stage 59, paired, four casts: body lift, height and timing match; htz1, ppz1 and ppz2 stand at the same height; the finish light column has the same curve (upper-half luma peak 0.629 then 0.513, 0.447, 0.402 in the reference; 0.608 then 0.485, 0.421 in Kuluu, best sampled cast of each).",
    "bead": "kuluu-next-w7r7.177",
-   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
-   "identity": "implement-d433-w331-a428e09cc"
+   "evidence": "artifacts/implement-2d89/s59/finalexam/result.txt; artifacts/implement-2d89/s59/finalexam/sheet.png",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "world-render",
@@ -13166,12 +13165,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family eld2 (model 2477): idle effect of the held mob (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Model 2477 idle: the reference draws two glowing orbs above the mob from spawn; Kuluu draws none. Two spawns.",
+   "status": "matched",
+   "reason": "Stage 64, equal cameras: both clients show the same two dark orbs above the body at spawn and 10 s later, and none 5 s after the despawn.",
    "bead": "kuluu-next-w7r7.187",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26_orbs.png",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s64/orbs63/sheet.png",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "world-render",
@@ -13414,10 +13412,10 @@
    "family": "world-render",
    "scenario": "Child particle starts at its parent element's texture offset",
    "status": "matched",
-   "reason": "Build 53b383361, Chi Blast !injectaction 6 92: g009 starts at uv y -0.909 (reference -0.90) and scrolls -0.02 a frame; every age 2 to 34 differs by 0.009, under half a frame of scroll (was 0.0 at age 0). g006 scrolls -0.05 a frame and is -0.50 at age 10, as the reference. World x -260.07 against -260.03.",
+   "reason": "Chi Blast g006 to g009, stage 59: the Kuluu child starts at uv y -0.944, the reference child at -0.9, the parent's offset at the end of its life. The parent scrolls 0.1 per 30 fps frame, so the difference is under half a frame. It was -1.175 before the fix.",
    "bead": "kuluu-next-fk50.251",
-   "evidence": "artifacts/implement-5f9d-w43/chi_summary.json; artifacts/implement-5f9d-w43/chi_kuluu.jsonl; artifacts/implement-5f9d-w43/ref/w145/survey-b64a-w145/chi.ref.jsonl; docs/particle-hand-off-paired-survey-b64a-w145-20261228.json",
-   "identity": "implement-5f9d-w43-53b383361"
+   "evidence": "artifacts/implement-2d89/s59/fk50.251/result.txt",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "world-render",
@@ -13469,12 +13467,88 @@
   {
    "family": "world-render",
    "scenario": "Town interior auto-run particle effects (Bastokan Consulate 357, Bastok Mines 265 and 266, Culinarians Guild 380): lamp halos, lantern and stove flames while the interior is loaded",
+   "status": "matched",
+   "reason": "Stages 59 and 60: interiors 357, 265, 266 and 380 run the same effect generators in both clients. Inside frames agree, with the ceiling lamp's flame and halo at the same place and size in interior 265 (84192ebdf).",
+   "bead": "kuluu-next-fk50.257",
+   "evidence": "artifacts/implement-2d89/s60/flame257/sheet.png; artifacts/implement-2d89/s60/flame257/lamp.png; artifacts/implement-2d89/s59/fk50.257/",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sub-area interior stays loaded after a walk away of 30 and about 100 yalms and drops when another interior is entered (Northern San d'Oria 357 to 354)",
+   "status": "matched",
+   "reason": "Marker lamp li04 of interior 357 is live in both clients at the door, 30 yalms away and at -60 -2.5 100, and gone in both after interior 354 is entered. The reference agrees with the static rule.",
+   "bead": "kuluu-next-fk50.244",
+   "evidence": "artifacts/implement-2d89/s59/fk50.244.c/result.txt; artifacts/implement-2d89/s59/fk50.244.c/sheet.png",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bastok Mines house interior (sub-area 266): floor without a rug",
+   "status": "matched",
+   "reason": "Bare planks at the same place in both clients; the rest of the room looks alike.",
+   "bead": "kuluu-next-fk50.259",
+   "evidence": "artifacts/implement-2d89/s62/fk50.259/mines2_in_ref.png; artifacts/implement-2d89/s62/fk50.259/mines2_in_kuluu.png; artifacts/implement-2d89/s62/fk50.259/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "San d'Oria opening (zone 230 event 503): sky and clouds in the first castle shot",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference runs the interior files effect generators (sconce halos, lantern and stove flames). Kuluu c2bbe071a lists none of them and draws none, although it loads the interior. Its zone_particles reads only the zone DAT.",
-   "bead": "kuluu-next-fk50.257",
-   "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json; artifacts/survey-b64a-w153/sheet357.png, lamps357.png, sheet265.png, sheet380.png",
-   "identity": "b64a-w153-c2bbe071a"
+   "reason": "Seen in a Kuluu process that had logged out once: the logout removed the sky dome, so the sky showed one flat pale yellow behind faint clouds; the reference shows contrasted clouds with dark blue gaps. A fresh launch is not yet compared.",
+   "bead": "kuluu-next-fk50.261",
+   "evidence": "artifacts/implement-2d89/s60/opening503/sky.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Daytime ground brightness in Ru'Aun Gardens, GM Home, Southern San d'Oria and West Ronfaure with a running clock",
+   "status": "matched",
+   "reason": "Vana 11:45 to 12:27, weather fine, reference clock hold read as inactive: median ground colours agree within 2 levels per channel at all four spots, for example GM Home (28,254,219) against (29,253,218).",
+   "bead": "kuluu-next-fk50.260",
+   "evidence": "artifacts/implement-2d89/s60/bright-day/sheet.png; artifacts/implement-2d89/s60/bright-day/result.txt",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sky and light after an event that held the clock is left before its release",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Event 503 holds 8:00. After !release and zone changes the reference kept that hold for over 90 minutes, in each zone, until the event was played to its end; its compass ran on. Kuluu ends the hold with the event. The stuck hour is a fault of the original: only opcodes 0x78 and 0xC9 of the same event, or a new login, clear it.",
+   "bead": "kuluu-next-fk50.260",
+   "evidence": "docs/event-clock-hold-release-static-implement-2d89-w165-20261229.json; artifacts/implement-2d89/s60/bright/result.txt; artifacts/implement-2d89/s60/clockfree/result.txt",
+   "identity": "implement-2d89-84192ebdf",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness",
+   "status": "matched",
+   "reason": "Wall brightness at 12 and 0 is 0.905 and 0.67 of the value at 25 in both clients, with the camera equal.",
+   "bead": "kuluu-next-fk50.39",
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/result.txt; artifacts/implement-2d89/s60/fk50.39/mog.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Screen distortion at a standing character's feet in the Selbina surf: place and extent of the displaced patch",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference displaces the boots and about 25 px below them; Kuluu displaces a smaller patch on the shins and nothing below the boots",
+   "bead": "kuluu-next-fk50.265",
+   "evidence": "artifacts/implement-2d89-w204/wading/",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant tree canopy coverage and colour (Reisenjima 291, Vana 16:00, matched camera)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Mountain shows through 31% of a canopy box in Kuluu against 22% in the reference; leaf pixels 7 to 9 levels brighter; mountain itself equal",
+   "bead": "kuluu-next-fk50.266",
+   "evidence": "artifacts/implement-2d89-w204/foliage/",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }

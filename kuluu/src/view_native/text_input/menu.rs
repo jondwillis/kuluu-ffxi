@@ -128,17 +128,21 @@ fn currency_list_key(
     true
 }
 
-/// The prompt lays Yes and No side by side, so Left and Right also move.
-fn flip_exit_prompt(stack: &mut MenuStack, bindings: &Bindings, key: &Key) -> bool {
+/// Takes every arrow on the two-choice boxes the menu stack holds: Log out and Shut down ask in
+/// the side-by-side `comyn` box, a job gesture's "Examine" in the stacked `evitem01` window.
+fn move_question_box(stack: &mut MenuStack, bindings: &Bindings, key: &Key) -> bool {
     let Some(level) = stack.current_mut() else {
         return false;
     };
-    let sideways = bindings.matches_logical(Action::NavLeft, key)
-        || bindings.matches_logical(Action::NavRight, key);
-    if !matches!(level.kind, MenuKind::SessionExitConfirm { .. }) || !sideways {
+    let shape = match level.kind {
+        MenuKind::SessionExitConfirm { .. } => ConfirmShape::SideBySide,
+        MenuKind::KeyItemExamine { .. } => ConfirmShape::StackedToEnds,
+        _ => return false,
+    };
+    if confirm_box::arrow(bindings, key).is_none() {
         return false;
     }
-    level.cursor = usize::from(level.cursor == 0);
+    level.cursor = shape.after_key(level.cursor, bindings, key);
     true
 }
 
@@ -861,7 +865,7 @@ pub(super) fn handle_menu_key(
             None
         };
         if let Some(forward) = page {
-            let rows = kuluu_render::hud::menu::list_page_rows(kind);
+            let rows = dynamic.page_rows(kind);
             let level = stack.current_mut()?;
             level.cursor =
                 kuluu_render::hud::menu::page_cursor(level.cursor, entry_count, rows, forward);
@@ -869,7 +873,7 @@ pub(super) fn handle_menu_key(
         }
     }
 
-    if flip_exit_prompt(stack, bindings, key) {
+    if move_question_box(stack, bindings, key) {
         return None;
     }
 
@@ -1078,6 +1082,33 @@ mod menu_dispatch_tests {
             assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
             assert_eq!(stack.current().unwrap().cursor, 22);
         }
+    }
+
+    #[test]
+    fn a_menu_question_moves_along_its_box_only() {
+        let bindings = Bindings::default();
+        let mut stack = root_with_prompt(SessionExit::LogOut);
+        let rows = |stack: &mut MenuStack, keys: &[Key]| {
+            keys.iter()
+                .map(|key| {
+                    assert!(move_question_box(stack, &bindings, key));
+                    stack.current().unwrap().cursor
+                })
+                .collect::<Vec<_>>()
+        };
+        let keys = [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowLeft];
+        assert_eq!(rows(&mut stack, &keys), [1, 1, 0, 1]);
+
+        stack.push(MenuKind::KeyItemExamine { id: 9 });
+        let keys = [
+            Key::ArrowUp,
+            Key::ArrowLeft,
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::ArrowRight,
+            Key::ArrowUp,
+        ];
+        assert_eq!(rows(&mut stack, &keys), [0, 0, 1, 1, 1, 0]);
     }
 
     #[test]

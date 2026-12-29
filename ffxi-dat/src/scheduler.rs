@@ -173,6 +173,10 @@ pub const PARTICLE_DAMPEN_OPCODE: u8 = 0x1E;
 // on the actor (EffectRoutineInstance.kt handleSpellEffect).
 const SPELL_EFFECT_OPCODE: u8 = 0x19;
 const ELEVATOR_TRAVEL_OPCODE: u8 = 0x1D;
+pub const WEATHER_TABLE_OPCODE: u8 = 0xAE;
+const WEATHER_TABLE_BLEND_OFFSET: usize = 12;
+const WEATHER_TABLE_WORDS: usize = 4;
+const WEATHER_TABLE_SUFFIXED: u32 = 1;
 // The three stages that move one hand's weapon-hold override, the byte pair at actor +0x83E (main) / +0x83F (sub) the
 // PC actor class writes through vtable slot byte `0x324` (FFXiMain.dll retail-2026-09 RVA 0xA4A70) and reads through
 // slot byte `0x328` (RVA 0xA4A60). Each takes the hand from the dword after delay/duration and sends 2 and up to the main
@@ -1195,9 +1199,33 @@ impl FixedHeight {
     }
 }
 
+/// The blend time of a weather table stage, in Vana'diel minutes: the unit of the fade length of
+/// s2c 0x057. It keeps the authored bits, so [`StageKind`] stays `Eq`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct WeatherBlend(u32);
+
+impl WeatherBlend {
+    pub fn new(minutes: f32) -> Self {
+        Self(minutes.to_bits())
+    }
+
+    pub fn minutes(self) -> f32 {
+        f32::from_bits(self.0)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StageKind {
     Motion,
+
+    /// 0xAE - the weather record-name table the zone draws: the `1`-suffixed one when the u32 at
+    /// +8 is 1, else the plain one. The weather shown moves to the same weather of that table
+    /// over the f32 at +0xC. FFXiMain.dll 30261102_0 multiplies that float by 3600 (handler VA
+    /// 0x1005D01F), as the 0x057 apply does with its fade length (VA 0x1009F2F0).
+    WeatherTable {
+        suffixed: bool,
+        blend: WeatherBlend,
+    },
 
     /// Stage 0x6F: over `duration_frames`, the point light of generator `id` moves its theta
     /// multiplier linearly from its current value to `light_multiplier`. A duration of 0 sets it
@@ -1809,6 +1837,10 @@ impl StageKind {
             STOP_LINKED_ROUTINE_OPCODE => Self::StopLinkedRoutine,
             START_LOOPING_ROUTINE_OPCODE => Self::StartLoopingRoutine,
             ELEVATOR_TRAVEL_OPCODE => Self::ElevatorTravel,
+            WEATHER_TABLE_OPCODE if length_words >= WEATHER_TABLE_WORDS => Self::WeatherTable {
+                suffixed: false,
+                blend: WeatherBlend::default(),
+            },
             // research/xim EffectRoutineParser.kt parseSection2 — LinkedEffectRoutine with
             // `blocking = true`: the same sub-routine call as 0x03, except the parent stalls
             // until the child finishes (EffectRoutineInstance.kt createChild `blockers += newSequences`).
@@ -1883,6 +1915,20 @@ impl StageKind {
                 side,
                 follows_position,
                 fixed_height: Some(FixedHeight::new(f32::from_bits(operand()))),
+            },
+            Self::WeatherTable { blend, .. } => Self::WeatherTable {
+                suffixed: operand() == WEATHER_TABLE_SUFFIXED,
+                blend,
+            },
+            kind => kind,
+        }
+    }
+
+    fn with_weather_blend(self, minutes: impl Fn() -> u32) -> Self {
+        match self {
+            Self::WeatherTable { suffixed, .. } => Self::WeatherTable {
+                suffixed,
+                blend: WeatherBlend::new(f32::from_bits(minutes())),
             },
             kind => kind,
         }
@@ -2030,6 +2076,7 @@ fn parse_stage_fields(
     };
     let kind = kind
         .with_operand(|| read_u32(ID_OFFSET))
+        .with_weather_blend(|| read_u32(WEATHER_TABLE_BLEND_OFFSET))
         .with_target_point(&body[cursor..cursor + stage_bytes]);
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
@@ -2185,7 +2232,8 @@ fn parse_stage_fields(
     let defend_pose = defend_pose_payload(kind, record);
     // Flinch and knockback payloads are floats/ints from +8 on (research/xim
     // EffectRoutineParser.kt parseSection2), so their id slot is not a DatId either.
-    let non_id_payload = model_transform.is_some()
+    let non_id_payload = matches!(kind, StageKind::WeatherTable { .. })
+        || model_transform.is_some()
         || screen_color.is_some()
         || afterimage.is_some()
         || actor_fade.is_some()
@@ -2834,6 +2882,85 @@ mod tests {
             assert_eq!(s.stages[0].stage.kind, expected, "opcode {op:#04X}");
             assert_eq!(s.stages[0].stage.raw_type, op, "raw opcode is preserved");
             assert_eq!(&s.stages[0].stage.id, b"4063");
+        }
+    }
+
+    #[test]
+    fn opcode_ae_selects_a_weather_table_and_states_its_blend() {
+        const BLEND_MINUTES: f32 = 30.0;
+        for (table, suffixed) in [(0u32, false), (1, true), (2, false)] {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend_from_slice(&[WEATHER_TABLE_OPCODE, 0x04, 0, 0]);
+            body.extend_from_slice(&[0; 4]);
+            body.extend_from_slice(&table.to_le_bytes());
+            body.extend_from_slice(&BLEND_MINUTES.to_le_bytes());
+            let s = Scheduler::parse(*b"evst", &body).unwrap();
+            assert_eq!(
+                s.stages[0].stage.kind,
+                StageKind::WeatherTable {
+                    suffixed,
+                    blend: WeatherBlend::new(BLEND_MINUTES),
+                },
+                "table word {table}"
+            );
+            assert_eq!(s.stages[0].stage.id, NO_STAGE_ID);
+        }
+    }
+
+    /// The seven zone DATs that ship the stage, with whether the open door selects the suffixed
+    /// table. Zone 59 alone selects it on the closed door.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the zone DATs of zones 58, 59 and 73-77"]
+    fn the_weather_doors_of_seven_zones_select_their_tables() {
+        const ZONES: [(&str, [u8; 4], bool); 7] = [
+            ("ROM4/0/11.DAT", *b"_1m6", true),
+            ("ROM4/0/12.DAT", *b"_1n6", false),
+            ("ROM4/0/26.DAT", *b"_21j", true),
+            ("ROM4/0/27.DAT", *b"_22j", true),
+            ("ROM4/0/28.DAT", *b"_23y", true),
+            ("ROM4/0/29.DAT", *b"_24y", true),
+            ("ROM4/0/30.DAT", *b"_k5y", true),
+        ];
+        fn find<'a>(
+            node: &'a crate::chunk::ChunkNode<'a>,
+            name: [u8; 4],
+        ) -> Option<&'a crate::chunk::ChunkNode<'a>> {
+            node.children.iter().find_map(|child| {
+                if child.chunk.name == name {
+                    Some(child)
+                } else {
+                    find(child, name)
+                }
+            })
+        }
+        let root =
+            std::path::PathBuf::from(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"));
+        for (path, door, open_suffixed) in ZONES {
+            let bytes = std::fs::read(root.join(path)).expect("read zone DAT");
+            let tree = crate::chunk::walk_tree(&bytes);
+            let dir = find(&tree, door).unwrap_or_else(|| panic!("{path} holds its door"));
+            for (routine, suffixed) in [
+                (*b"evst", open_suffixed),
+                (*b"ints", open_suffixed),
+                (*b"eved", !open_suffixed),
+                (*b"inte", !open_suffixed),
+            ] {
+                let chunk = dir
+                    .children
+                    .iter()
+                    .find(|c| c.chunk.name == routine)
+                    .expect("door routine");
+                let parsed = Scheduler::parse(routine, chunk.chunk.data).unwrap();
+                let selected: Vec<bool> = parsed
+                    .stages
+                    .iter()
+                    .filter_map(|t| match t.stage.kind {
+                        StageKind::WeatherTable { suffixed, .. } => Some(suffixed),
+                        _ => None,
+                    })
+                    .collect();
+                assert_eq!(selected, [suffixed], "{path} {routine:?}");
+            }
         }
     }
 

@@ -54,6 +54,7 @@ impl Plugin for MapInputPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MapScreenKeys>()
+            .add_message::<kuluu_render::scheduler_runtime::CutsceneMotionDone>()
             .configure_sets(
                 Update,
                 (MapInputSet::EventSync, MapInputSet::Hold)

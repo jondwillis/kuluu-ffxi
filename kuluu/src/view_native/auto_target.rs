@@ -1,13 +1,16 @@
 //! Auto-target: select an attacking monster or the own character when the player
 //! has no target, and re-engage after the main target dies.
 
-use bevy::prelude::{Local, Res, ResMut, Resource};
+use bevy::prelude::{
+    in_state, App, IntoScheduleConfigs, Local, Plugin, Res, ResMut, Resource, Update,
+};
 use kuluu_render::{EventLog, InputMode, SceneState, Target};
 use kuluu_session::state::{ActionKind, AgentCommand};
 use kuluu_snapshot::{Entity, EntityKind, PartyMember, Vec3, ViewerEvent};
 
 use super::engage::{claimed_by_other, claimed_by_party, in_engage_range};
 use super::input::CommandTx;
+use super::{cutscene_session, input, AppPhase};
 
 /// The `/autotarget` switch. ON by default. The server has its own after-kill
 /// retarget (vendor/server/src/map/ai/states/attack_state.cpp
@@ -22,6 +25,22 @@ pub struct AutoAttack {
 impl Default for AutoAttack {
     fn default() -> Self {
         Self { enabled: true }
+    }
+}
+
+/// Owns the re-engage after the main target dies. Without it the target stays
+/// empty until the player or the server picks one.
+pub struct AutoRetargetPlugin;
+
+impl Plugin for AutoRetargetPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<AutoAttack>().add_systems(
+            Update,
+            auto_attack_retarget_system
+                .after(cutscene_session::report_cutscene_motion_done_system)
+                .after(input::dispatch_target_change_system)
+                .run_if(in_state(AppPhase::InGame)),
+        );
     }
 }
 
@@ -419,6 +438,50 @@ mod tests {
                 kind: ActionKind::ChangeTarget,
             }
         );
+    }
+
+    /// The dispatch and the auto-retarget share the death frame: only the new pick is sent.
+    #[test]
+    fn a_target_death_sends_one_change_target() {
+        let (mut app, mut rx) = retarget_app();
+        app.init_resource::<kuluu_render::LockOn>()
+            .init_resource::<crate::view_native::input::SubmittedSwitch>()
+            .add_systems(
+                bevy::prelude::Update,
+                (
+                    kuluu_render::scene::auto_clear_target_system,
+                    crate::view_native::input::dispatch_target_change_system,
+                )
+                    .chain()
+                    .before(auto_attack_retarget_system),
+            );
+        death_frame_scene(&mut app, ffxi_proto::decode::animation::ATTACK);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: MOB_A,
+            attack_issued: false,
+        });
+        app.world_mut().resource_mut::<Target>().id = Some(MOB_A);
+        app.update();
+        while rx.try_recv().is_ok() {}
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .hp_pct = Some(0);
+        app.update();
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: MOB_B,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
+        assert!(rx.try_recv().is_err());
     }
 
     /// The 0x058 assist committed a new main target instead of clearing the

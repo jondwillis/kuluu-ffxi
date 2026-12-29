@@ -1,15 +1,18 @@
+mod amount_marks;
+
 use crate::hud::chrome::PanelChrome;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
+use amount_marks::spawn_amount_marks;
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::exchange_panes::{self, CELL_PX};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::item_screen::{
-    detail_body_text, detail_card_padding, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+    detail_body_text, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
 };
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus,
@@ -839,10 +842,8 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
                 });
             };
-            let mut strip = exchange_panes::detail_strip(menu_frame());
-            strip.0.padding = detail_card_padding();
+            let strip = exchange_panes::detail_strip(menu_frame());
             exchange_panes::spawn_under_with(root, strip, quantity_box, |d| {
-                d.spawn((TradeDetailBadges, DetailBadges::node()));
                 d.spawn((
                     TradeDetailCard,
                     Node {
@@ -865,7 +866,9 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                         ..default()
                     })
                     .with_children(|t| {
-                        t.spawn(detail_card_text(TradeText(TradeRole::DetailName)));
+                        spawn_title_row(t, TitleInset::CARD, TradeDetailBadges, |title| {
+                            title.spawn(detail_card_text(TradeText(TradeRole::DetailName)));
+                        });
                         t.spawn((
                             detail_body_text(TradeText(TradeRole::DetailBody)),
                             TintedText::default(),
@@ -882,30 +885,6 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 });
                 // The `menu    moneyctr` layout over the detail box's frame:
                 // arrow art from load_trade_art, text here.
-                let mark = |s| TradeText(TradeRole::Spinner(s));
-                let at = |x: f32, y: f32| Node {
-                    position_type: PositionType::Absolute,
-                    left: pt(x),
-                    top: pt(y),
-                    ..default()
-                };
-                let label = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), text| {
-                    layer.spawn((
-                        at(x, y),
-                        Text::new(text),
-                        style::text_font(12.0),
-                        TextColor(theme::TEXT),
-                    ));
-                };
-                let slot = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), s| {
-                    layer.spawn((
-                        at(x, y),
-                        mark(s),
-                        Text::new(""),
-                        style::text_font(12.0),
-                        TextColor(theme::TEXT),
-                    ));
-                };
                 d.spawn((
                     TradeSpinnerRow,
                     TradeSpinnerArt,
@@ -917,29 +896,11 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                         top: pt(-1.0),
                         width: pt(MONEY_FRAME.x),
                         height: pt(MONEY_FRAME.y),
+                        flex_direction: FlexDirection::Column,
                         ..default()
                     },
                 ))
-                .with_children(|layer| {
-                    slot(layer, MONEY_ALL, SpinnerSlot::All);
-                    let (x, y, w, h) = MONEY_DIGITS;
-                    layer
-                        .spawn(Node {
-                            width: pt(w),
-                            height: pt(h),
-                            justify_content: JustifyContent::FlexEnd,
-                            align_items: AlignItems::Center,
-                            ..at(x, y)
-                        })
-                        .with_children(|field| {
-                            digit_spinner::spawn_row(field, digit_spinner::cells(), mark);
-                        });
-                    label(layer, MONEY_UNIT, "G");
-                    label(layer, MONEY_ZERO, "0");
-                    label(layer, MONEY_PLUS, "+");
-                    label(layer, MONEY_MINUS, "\u{2013}");
-                    slot(layer, MONEY_CAP, SpinnerSlot::Cap);
-                });
+                .with_children(spawn_amount_marks);
             });
         });
 }
@@ -2592,11 +2553,11 @@ mod tests {
             .single(&world)
             .unwrap();
         card_checks::assert_card_plate(&world, icon);
-        let frame = world
-            .query_filtered::<&ChildOf, With<TradeDetailBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<TradeDetailBadges>>()
             .single(&world)
-            .unwrap()
-            .parent();
+            .unwrap();
+        let frame = card_checks::card_of(&world, badges);
         card_checks::assert_card_insets(&world, frame);
     }
 

@@ -6,9 +6,9 @@ import reference_text as rt
 
 
 class FakePort:
-    def __init__(self, state=None, chat_open=False):
+    def __init__(self, state=None, chat_open=False, line=None):
         self.seen = []
-        self.state, self.chat_open = state or {}, chat_open
+        self.state, self.chat_open, self.line = state or {}, chat_open, line
         self.srv = socket.socket()
         self.srv.bind(("127.0.0.1", 0))
         self.srv.listen(1)
@@ -22,8 +22,10 @@ class FakePort:
             self.seen.append(req)
             if req["cmd"] == "state":
                 result = self.state
-            elif req["args"]["code"] == rt.CHAT_OPEN:
+            elif req["args"]["code"] == rt.FIELD_STATE:
                 result = {"open": self.chat_open}
+                if self.line is not None:
+                    result["state"] = self.line
             else:
                 result = {"ok": True, "pushed": 1}
             conn.sendall((json.dumps({"id": req["id"], "ok": True, "result": result}) + "\n").encode())
@@ -68,13 +70,28 @@ class ReferenceTextTest(unittest.TestCase):
             rt.run(fake.port, "text", rt.text_items("hi"))
         self.assertEqual(len(fake.seen), 2)
 
-    def test_a_menu_an_open_chat_line_or_key_events_let_text_through(self):
+    def test_a_field_out_of_edit_mode_is_refused_and_not_pushed(self):
+        for line, chat_open in ((1, False), (2, True), (3, True)):
+            fake = FakePort(state={"player": {"name": "Shadecheck"}, "menu": "lsname"}, chat_open=chat_open, line=line)
+            with self.assertRaisesRegex(rt.TextError, "no text field is in edit mode"):
+                rt.run(fake.port, "text", rt.text_items("hi"))
+            self.assertEqual(len(fake.seen), 2)
+
+    def test_edit_mode_an_unreadable_state_and_key_events_let_text_through(self):
         world = {"player": {"name": "Shadecheck"}, "menu": ""}
+        menu = {**world, "menu": "lsname"}
         for fake, with_keys in (
-                (FakePort(state={**world, "menu": "lsname"}), False),
+                (FakePort(state=menu, chat_open=True, line=4), False),
+                (FakePort(state=world, chat_open=True, line=5), False),
+                # A state outside 1..5, or one that the host's open flag contradicts, is a wrong address.
+                (FakePort(state=menu, chat_open=False, line=0), False),
+                (FakePort(state=menu, chat_open=False, line=0x7F0010), False),
+                (FakePort(state=menu, chat_open=True, line=1), False),
+                (FakePort(state=menu, chat_open=False, line=3), False),
+                (FakePort(state=menu), False),
                 (FakePort(state=world, chat_open=True), False),
                 (FakePort(state={"login_status": 0}), False),
-                (FakePort(state=world), True)):
+                (FakePort(state=world, line=1), True)):
             self.assertEqual(rt.run(fake.port, "text", rt.text_items("hi"), with_keys)["pushed"], 1)
 
 

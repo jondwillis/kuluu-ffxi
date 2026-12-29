@@ -391,3 +391,96 @@ fn leaving_the_page_closes_the_window() {
         "a closed list leaves the shared pointer"
     );
 }
+
+/// The window draws whole rows clear of the log and keeps the cursor's row
+/// drawn through its pages; at scale 1 it draws fourteen.
+#[test]
+fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+    use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+    for (window, scale) in cases() {
+        let mut laid = app(window, scale);
+        laid.add_plugins(ConfigPagePresenterPlugin::new(Startup));
+        probe::add_draw(&mut laid);
+        let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+        stack.push(MenuKind::ConfigPage(ConfigPageId::Misc2));
+        laid.insert_resource(InputMode::Menu(stack));
+        laid.insert_resource(tables(Preset::Compact2));
+        laid.world_mut()
+            .resource_mut::<KeyAssignView>()
+            .open(COMMANDS_BUTTON);
+        settle(&mut laid);
+        let mut keys = vec![None];
+        keys.extend([Some(PageKey::Right); 40]);
+        keys.extend([Some(PageKey::Left); 40]);
+        for key in keys {
+            if let Some(nav) = key {
+                let tables = laid.world().resource::<KeyAssignTables>().clone();
+                laid.world_mut().resource_mut::<KeyAssignView>().press(
+                    &tables,
+                    KeyCode::F24,
+                    Some(nav),
+                );
+            }
+            settle(&mut laid);
+            let case = format!("{window} x{scale} {key:?}");
+            let frame = rects::<With<KeyAssignWindow>>(&mut laid)[0];
+            let list = list_entity(&mut laid);
+            let height = menu_list::ROW_HEIGHT.pt() * scale;
+            let mut rows = Vec::new();
+            let top = frame.min.y;
+            let children: Vec<Entity> = laid
+                .world()
+                .get::<Children>(list)
+                .expect("slots")
+                .iter()
+                .collect();
+            for child in children {
+                let world = laid.world();
+                let node = world.get::<Node>(child).expect("a node");
+                let computed = world
+                    .get::<bevy::ui::ComputedNode>(child)
+                    .expect("laid out");
+                if node.display == Display::None || computed.is_empty() {
+                    continue;
+                }
+                let at = world
+                    .get::<bevy::ui::UiGlobalTransform>(child)
+                    .expect("placed");
+                rows.push(Rect::from_center_size(at.translation, computed.size()));
+            }
+            assert!(rows.iter().all(|row| row.min.y >= top), "{case}");
+            assert_rows_clear(&mut laid, frame, &rows, height, &case);
+            let view = laid.world().resource::<KeyAssignView>();
+            let drawn = view.cursor.top..view.cursor.top + rows.len();
+            assert!(
+                drawn.contains(&view.cursor.row),
+                "{case}: {:?}",
+                view.cursor
+            );
+            if scale == 1.0 {
+                assert_eq!(rows.len(), VISIBLE_ROWS, "{case}");
+            }
+        }
+        // A cut list at its end, then a smaller UI Scale: the page fills.
+        let tables = laid.world().resource::<KeyAssignTables>().clone();
+        for _ in 0..80 {
+            laid.world_mut().resource_mut::<KeyAssignView>().press(
+                &tables,
+                KeyCode::F24,
+                Some(PageKey::Down),
+            );
+        }
+        settle(&mut laid);
+        laid.insert_resource(UiScale(1.0));
+        settle(&mut laid);
+        let view = laid.world().resource::<KeyAssignView>();
+        let list = view.list().expect("an open list");
+        let count = tables.rows(list).len();
+        let page = view.page_rows();
+        assert!(
+            view.cursor.top + page <= count.max(page),
+            "{window} x{scale}: {:?} {page}",
+            view.cursor
+        );
+    }
+}

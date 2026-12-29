@@ -306,6 +306,29 @@ impl InputMode {
         dialog_return.map_or(InputMode::World, |cursor| InputMode::Dialog(*cursor))
     }
 
+    /// Whether what is on screen reads the arrow keys, so they must not turn or tilt the camera.
+    /// The match has no wildcard, so a new mode has to answer here. The paired observation covers
+    /// the shop's count and confirm boxes; the other windows follow from reading the arrows.
+    pub fn takes_arrow_keys(&self) -> bool {
+        match self {
+            // The reference turns the camera with Left and Right under a ground-target cursor
+            // (docs/area-cursor-paired-observations-20261222.json). Whether it does under the
+            // other target cursors is unobserved.
+            Self::World | Self::SubTarget(_) => false,
+            Self::Chat(_)
+            | Self::Menu(_)
+            | Self::Trade
+            | Self::Dialog(_)
+            | Self::GmTell(_)
+            | Self::PassiveCursor(_)
+            | Self::DeliveryBox
+            | Self::Check
+            | Self::Bazaar
+            | Self::Auction
+            | Self::Shop => true,
+        }
+    }
+
     /// Whether the player is at rest: in the world, or at the Commands list that a fight keeps
     /// open, with no page over it and the keys on it. A window that opens only from the world, and
     /// a world control that needs no world target, are free in both.

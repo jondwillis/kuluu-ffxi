@@ -513,9 +513,10 @@ fn handle_quantity_key(
     }
 }
 
-/// Walk the confirm box. It is two rows, so either axis walks them — retail's
-/// Log Out prompt answers to Left, the stacked Yes/No boxes to Up/Down.
-/// The retail key behaviour is unverified.
+/// Walk the confirm box. Its two rows stand one over the other, so Up and Down move between them
+/// and Left and Right do nothing. The pinned client reads each direction's next row from the menu's
+/// DAT record; the `shopbuy`, `shopsell` and `guildsho` records of game 30261102_0 name the row
+/// itself for Left and Right.
 fn handle_confirm_key(
     key: &Key,
     bindings: &Bindings,
@@ -527,16 +528,10 @@ fn handle_confirm_key(
         decline(screen);
         return;
     }
-    for action in [
-        Action::NavUp,
-        Action::NavDown,
-        Action::NavLeft,
-        Action::NavRight,
-    ] {
-        if bindings.matches_logical(action, key) {
-            screen.confirm_yes = !screen.confirm_yes;
-            return;
-        }
+    let yes = ConfirmShape::Stacked.yes_after_key(screen.confirm_yes, bindings, key);
+    if yes != screen.confirm_yes {
+        screen.confirm_yes = yes;
+        return;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
         answer_confirm(screen, scene_state, cmd_tx);
@@ -906,6 +901,27 @@ mod tests {
             })
         ));
         assert_eq!(screen.focus, ShopFocus::List);
+    }
+
+    #[test]
+    fn left_and_right_leave_the_confirm_cursor_on_its_row() {
+        let bindings = Bindings::default();
+        let mut scene = shop_scene(235, Some(0));
+        let (tx, _rx) = tokio::sync::mpsc::channel(4);
+        let mut screen = sell_screen(0);
+        commit_quantity(&mut screen, &antidotes(7, 2), 2);
+        let start = screen.confirm_yes;
+        for (key, want) in [
+            (Key::ArrowLeft, start),
+            (Key::ArrowRight, start),
+            (Key::ArrowUp, !start),
+            (Key::ArrowLeft, !start),
+            (Key::ArrowRight, !start),
+            (Key::ArrowDown, start),
+        ] {
+            handle_confirm_key(&key, &bindings, &mut screen, &mut scene, &tx);
+            assert_eq!(screen.confirm_yes, want, "{key:?}");
+        }
     }
 
     #[test]

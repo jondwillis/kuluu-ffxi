@@ -1145,7 +1145,7 @@
   {
    "family": "craft",
    "scenario": "Fishing with a second rod (Bamboo 17389) on a non-Hume race: rod model, cast and fight motions, and when the rod prop disappears after release",
-   "feature_id": "craft.fishing-with-a-second-rod-bamboo-17389-o-2094dd",
+   "feature_id": "craft.fishing-rod-removal-time-after-release-a-9c766f",
    "basis": "Rod model rows use Hume M with Willow Rod 17391 (2026-11-17). survey-0a90-w40 2026-12-04 saw removal once within a 0.5 s step and listed second rod and finer removal timing as next checks.",
    "reachability": "Own local server, Selbina pier or a fishing bank, rod 17389 and lugworm 17395 on a Tarutaru or Galka pair: cast, give up, sample video at 0.1 s steps from the status change to prop removal.",
    "owner_bead": "kuluu-next-f6s0.29.4",
@@ -1213,7 +1213,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89)",
    "triage": {
     "fixture_group": "fishing",
     "provider": "reachable"
@@ -1230,7 +1230,11 @@
     "rod removal on rod index 12",
     "which rod item has index 12"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "reason": "Settled by the matched row: removal agrees within 0.2 s of about 2.3 s, inside the 0.9 tolerance. The chart reads the Kuluu rule as the same. A finer sample cannot change the status.",
+   "scorecard_rows": [
+    "craft: Fishing give-up release, Galka M Bamboo rod: rod pulled back and removed about 2.3 s after status 62, within 0.2 s"
+   ]
   },
   {
    "family": "craft",
@@ -1253,6 +1257,36 @@
     "craft: Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end"
    ],
    "chart_held": true
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering with a full inventory: result line and lost item",
+   "feature_id": "craft.gathering-with-a-full-inventory-result-l-c07f2e",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.141",
+   "basis": "Named as uncovered in the tool break and point depletion gap (2026-12-22); no row or gap covers it"
+  },
+  {
+   "family": "craft",
+   "scenario": "/fish with no rod or no bait sends the action before the server refuses",
+   "feature_id": "craft.fish-with-no-rod-or-no-bait-sends-the-ac-b9153b",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.9.5",
+   "basis": "docs/fishing-gap-research-20261202.md item 2 static rule (implement-2d89-w136)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: ground shadow with a rod equipped and not cast (rod tip at the right hand)",
+   "feature_id": "craft.fishing-ground-shadow-with-a-rod-equippe-7f1ccc",
+   "state": "scored 2026-12-29 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "basis": "survey-b64a-w49 2026-12-27 saw the sheathed rod in the Kuluu actor shadow and not in the reference, one view, not scored (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json).",
+   "scorecard_rows": [
+    "craft: Fishing: ground shadow with a rod equipped and not cast (rod tip at the right hand)"
+   ]
   }
  ]
 }

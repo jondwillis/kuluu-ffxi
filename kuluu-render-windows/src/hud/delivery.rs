@@ -252,6 +252,7 @@ impl DeliveryPresentationPlugin {
 impl Plugin for DeliveryPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        add_detail_icon_plates(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
@@ -826,6 +827,9 @@ pub fn first_free_slot(d: &DeliveryBoxState) -> Option<usize> {
 use crate::hud::chrome::menu_frame;
 use crate::hud::exchange_panes::{self, CELL_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_screen::{
+    add_detail_icon_plates, detail_body_text, detail_card_text, spawn_detail_icon, KeptEmptyPlate,
+};
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus, MenuPointerReady,
@@ -1105,17 +1109,17 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     DeliveryDetailCard,
                     DeliveryDetailBadges,
                     |line| {
-                        list_view::spawn_item_plate(
+                        spawn_detail_icon(
                             line,
-                            pt(CELL_PX),
                             (
                                 DeliveryIcon(IconId::Detail),
                                 ImageNode::new(placeholder.clone()),
+                                KeptEmptyPlate(true),
                             ),
                         );
                     },
-                    DeliveryText(Role::DetailName),
-                    |i| DeliveryText(Role::DetailRow(i)),
+                    detail_card_text(DeliveryText(Role::DetailName)),
+                    |i| detail_body_text(DeliveryText(Role::DetailRow(i))),
                 );
             });
         });
@@ -1812,7 +1816,7 @@ fn text_value(
             }
             None => (String::new(), theme::TEXT, false),
         },
-        Role::DetailName => (detail_name.to_string(), theme::TITLE, true),
+        Role::DetailName => (detail_name.to_string(), theme::TEXT, true),
         Role::DetailRow(i) => match detail_rows.get(i) {
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),

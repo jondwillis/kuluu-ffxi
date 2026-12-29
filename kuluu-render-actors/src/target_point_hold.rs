@@ -146,7 +146,8 @@ fn reference_point(
         actor.world_pose(),
         &actor.skeleton,
         reference,
-        Some(body.inverse().transform_point3(toward)),
+        Some(toward),
+        body,
     )
     .map(|local| body.transform_point3(local))
 }

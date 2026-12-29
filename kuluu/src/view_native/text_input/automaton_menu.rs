@@ -297,9 +297,10 @@ fn automaton_key(
         }
         match (screen.focus, screen.prompt) {
             (Focus::Slots, _) => screen.move_slot(dx, dy),
-            // Left highlights Yes and Right highlights No.
-            (Focus::List, Some(_)) if dx != 0 => screen.prompt = Some(dx < 0),
-            (Focus::List, Some(_)) => {}
+            // The side-by-side `comyn` box.
+            (Focus::List, Some(yes)) => {
+                screen.prompt = Some(ConfirmShape::SideBySide.yes_after_key(yes, bindings, key));
+            }
             (Focus::List, None) if dy != 0 => screen.move_row(dy, rows.len()),
             (Focus::List, None) => screen.page(dx > 0, rows.len()),
         }
@@ -682,6 +683,12 @@ mod tests {
         assert_eq!(screen.prompt, Some(false));
         assert!(press_occupied(Key::ArrowLeft, &mut screen));
         assert_eq!(screen.prompt, Some(true));
+        assert!(press_occupied(Key::ArrowUp, &mut screen));
+        assert!(press_occupied(Key::ArrowDown, &mut screen));
+        assert_eq!(screen.prompt, Some(true), "Up and Down do nothing");
+        assert!(press_occupied(Key::ArrowLeft, &mut screen));
+        assert_eq!(screen.prompt, Some(false), "wraps");
+        assert!(press_occupied(Key::ArrowRight, &mut screen));
         assert!(press_occupied(Key::Enter, &mut screen));
         assert_eq!(
             rx.try_recv().unwrap(),

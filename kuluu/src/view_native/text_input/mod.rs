@@ -25,6 +25,8 @@ pub(super) use crate::view_native::target_selection::sub_target::{
 mod ability_groups;
 mod catalogue_menu;
 mod chat;
+mod confirm_box;
+use confirm_box::ConfirmShape;
 mod gm_tell;
 pub use chat::ChatInputPlugin;
 
@@ -524,6 +526,16 @@ fn sub_target_key_taken(
     ) || claimed.contains(key)
 }
 
+/// Whether the player fights. The server's status byte counts too: it can start a fight that no
+/// local goal asked for.
+fn in_a_fight(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
+        || matches!(
+            snapshot.current_goal,
+            Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
+        )
+}
+
 pub(crate) fn text_input_system(
     mut events: KeyEventStreams,
     cmd_tx: Res<CommandTx>,
@@ -543,6 +555,7 @@ pub(crate) fn text_input_system(
     mut world_key_claims: ResMut<WorldKeyClaims>,
     mut last_talk: Option<ResMut<kuluu_render::LastTalkTarget>>,
     key_assignments: Option<Res<KeybindsStateRes>>,
+    mut assigner: kuluu_render::target_request::TargetAssigner,
 ) {
     // Taken first so claims never outlive their frame.
     let claimed = std::mem::take(&mut world_key_claims.0);
@@ -551,19 +564,14 @@ pub(crate) fn text_input_system(
     }
     let entities = scene_state.snapshot.entities.clone();
     let self_pos = scene_state.snapshot.self_pos.pos;
-    let current_target = target.id;
-    // The server's status byte counts too: it can start a fight no local goal asked for.
-    let engaged = scene_state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
-        || matches!(
-            scene_state.snapshot.current_goal,
-            Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
-        );
+    let current_target = assigner.draft(&target).id;
+    let engaged = in_a_fight(&scene_state.snapshot);
 
     let target_changed = target.is_changed();
 
     close_settled_sub_target(
         &mut mode,
-        target.id,
+        current_target,
         &scene_state,
         slash_writers.engaged_menu.as_deref_mut(),
     );
@@ -631,6 +639,8 @@ pub(crate) fn text_input_system(
                     let mut memory = kuluu_render::LastTalkTarget::default();
                     let last = last_talk.as_deref_mut().unwrap_or(&mut memory);
                     last.release_for_talk(npc, &mut target, &mut slash_writers.lock_on);
+                    // The talk also drops a pick that an earlier key of this frame asked for.
+                    assigner.commit(&target, &Target::default());
                 }
                 if let Some(next) = next {
                     *mode = next;
@@ -783,6 +793,7 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let mut confirmed = false;
+                let mut picked = assigner.draft(&target);
                 if let Some(next) = chat_over_cursor(&bindings, ev.key_code, state).or_else(|| {
                     handle_sub_target_key(
                         &ev.logical_key,
@@ -792,12 +803,13 @@ pub(crate) fn text_input_system(
                         &entities,
                         &cmd_tx.0,
                         slash_writers.item_submission.as_deref(),
-                        &mut target,
+                        &mut picked,
                         &mut confirmed,
                     )
                 }) {
                     *mode = next;
                 }
+                assigner.commit(&target, &picked);
                 if confirmed {
                     accept_sub_target_pick(&mut slash_writers);
                 }
@@ -3343,19 +3355,14 @@ fn handle_dialog_key(
                     _ => cursor.cursor,
                 }
             }
-            // The exit and Remove All confirms are one horizontal row: Left
-            // and Right move.
+            // The exit and Remove All confirms are the side-by-side `comyn` box.
             None if scene_state
                 .snapshot
                 .dialog
                 .as_ref()
                 .is_some_and(|d| d.is_yes_no_row()) =>
             {
-                match dx {
-                    -1 => cursor.cursor.saturating_sub(1),
-                    1 => (cursor.cursor + 1).min(max_index),
-                    _ => cursor.cursor,
-                }
+                ConfirmShape::SideBySide.after_key(cursor.cursor as usize, bindings, key) as u32
             }
             // Left and Right page an event selection by one window of rows
             // (docs/event-menu-paging-observations-20261223.json).
@@ -3876,17 +3883,9 @@ fn handle_link_menu_key(
     use kuluu_render::input_mode::LinkAction;
 
     if let Some(confirm) = state.link_confirm {
-        if [
-            Action::NavUp,
-            Action::NavDown,
-            Action::NavLeft,
-            Action::NavRight,
-        ]
-        .into_iter()
-        .any(|a| bindings.matches_logical(a, key))
-        {
+        if confirm_box::arrow(bindings, key).is_some() {
             state.link_confirm = Some(kuluu_render::input_mode::LinkConfirm {
-                yes: !confirm.yes,
+                yes: ConfirmShape::SideBySide.yes_after_key(confirm.yes, bindings, key),
                 ..confirm
             });
         } else if bindings.matches_logical(Action::NavCancel, key) {
@@ -4207,6 +4206,42 @@ mod chat_window_tests {
                 assert!(under.chat_expanded);
             }
             other => panic!("expected a tell draft, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_moderation_question_moves_with_left_and_right_only() {
+        use kuluu_render::input_mode::{LinkAction, LinkConfirm};
+        let bindings = Bindings::default();
+        let mut state = PassiveCursorState {
+            link_confirm: Some(LinkConfirm {
+                action: ffxi_proto::assist_channel::AssistModeration::Warn,
+                yes: false,
+            }),
+            ..PassiveCursorState::fresh_chat()
+        };
+        for (key, want) in [
+            (Key::ArrowUp, false),
+            (Key::ArrowDown, false),
+            (Key::ArrowLeft, true),
+            (Key::ArrowLeft, false),
+            (Key::ArrowRight, true),
+        ] {
+            handle_link_menu_key(
+                &key,
+                &bindings,
+                &mut state,
+                0,
+                (ChatKind::Social, ChatLayout::Unified, false),
+                &Default::default(),
+                &SceneState::default(),
+            );
+            let confirm = state.link_confirm.expect("question up");
+            assert_eq!(confirm.yes, want, "{key:?}");
+            assert_ne!(
+                state.link_action,
+                Some(LinkAction::SendModeration(confirm.action))
+            );
         }
     }
 
@@ -4840,7 +4875,13 @@ mod dialog_esc_gate_tests {
             cursor: 1,
             ..Default::default()
         };
-        for (key, want) in [(Key::ArrowLeft, 0), (Key::ArrowRight, 1)] {
+        for (key, want) in [
+            (Key::ArrowLeft, 0),
+            (Key::ArrowUp, 0),
+            (Key::ArrowDown, 0),
+            (Key::ArrowLeft, 1),
+            (Key::ArrowRight, 0),
+        ] {
             handle_dialog_key(
                 &key,
                 &bindings,
@@ -4932,7 +4973,18 @@ mod cs_input_lock_tests {
     /// including the slash writers for LogoutRequested and ExitNowRequested. CutsceneMode is
     /// initialized by the plugin in production; the gate reads it
     /// unconditionally, so the bare app carries a default.
+    ///
+    /// The app also applies target requests, as TargetSelectionPlugin does in production.
     pub(super) fn gate_app(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
+        let mut app = gate_app_without_target_owner(cmd_tx);
+        crate::view_native::target_selection::plugin::add_target_assign(&mut app);
+        app
+    }
+
+    /// [`gate_app`] with no owner for target requests.
+    pub(super) fn gate_app_without_target_owner(
+        cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>,
+    ) -> App {
         let mut app = App::new();
         app.add_message::<KeyboardInput>()
             .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
@@ -6321,7 +6373,10 @@ mod fishing_command_target_tests {
             let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
             assert_eq!(
                 sent,
-                if gate == FishingGate::Ready {
+                if matches!(
+                    gate,
+                    FishingGate::Ready | FishingGate::NoRod | FishingGate::NoBait
+                ) {
                     vec![AgentCommand::Fish]
                 } else {
                     vec![]
@@ -6343,6 +6398,9 @@ mod fishing_command_target_tests {
 
 #[cfg(test)]
 mod item_submission_tests;
+
+#[cfg(test)]
+mod target_request_tests;
 
 /// The slash facts' fishing state: an open fishing session or a fishing status byte.
 pub(crate) fn self_is_fishing(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {

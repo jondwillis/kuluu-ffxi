@@ -27,6 +27,8 @@ pub mod combat_vitals;
 pub mod combat_vitals_driver;
 pub mod combat_vitals_presentation;
 pub mod command_menu;
+#[cfg(test)]
+mod row_budget_probe;
 pub use kuluu_render_ui::commands_context;
 pub mod compass;
 pub mod config_page;
@@ -77,6 +79,8 @@ pub mod key_item_detail;
 pub mod key_item_window;
 #[cfg(test)]
 mod layout_features_tests;
+#[cfg(test)]
+mod left_stack_table;
 pub mod linkshell_concierge;
 pub mod rank_icon;
 pub use kuluu_render_ui::ui_layout as layout;
@@ -258,6 +262,7 @@ pub use kuluu_render_core::debug_panels::HudPanels;
 pub struct DevHud;
 
 #[derive(Component)]
+#[require(kuluu_render_ui::row_budget::ListFloor)]
 pub struct BottomLeftStack;
 
 #[derive(Component)]

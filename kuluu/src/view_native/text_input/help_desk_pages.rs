@@ -44,6 +44,7 @@ use kuluu_render::{Action, Bindings, SceneState};
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 use kuluu_snapshot::PlayerSearchScope;
 
+use super::confirm_box::ConfirmShape;
 use super::player_search::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 
@@ -187,16 +188,11 @@ impl HelpDeskConfig {
         self.prompt
     }
 
-    pub fn prompt_left(&mut self) {
-        if self.prompt.is_some() {
-            self.prompt = Some(0);
-        }
-    }
-
-    pub fn prompt_right(&mut self) {
-        if self.prompt.is_some() {
-            self.prompt = Some(1);
-        }
+    /// Left or Right: the side-by-side `comyn` box wraps either way.
+    pub fn prompt_sideways(&mut self) {
+        self.prompt = self
+            .prompt
+            .map(|row| ConfirmShape::SideBySide.step(row, false, true));
     }
 
     /// Enter on Yes requests the cancel; Enter on No closes the question.
@@ -1238,7 +1234,10 @@ mod tests {
             ))
         );
         let mut config = app.world_mut().resource_mut::<HelpDeskConfig>();
-        config.prompt_left();
+        config.prompt_sideways();
+        config.prompt_sideways();
+        assert_eq!(config.prompt_cursor(), Some(1), "wraps back to No");
+        config.prompt_sideways();
         config.confirm_prompt();
         app.update();
         assert_eq!(

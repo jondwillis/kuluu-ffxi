@@ -310,19 +310,20 @@ pub struct CoreOutcome(pub SlashOutcome);
 pub(crate) fn apply_core_outcomes(
     mut messages: ResMut<Messages<CoreOutcome>>,
     cmd_tx: Res<CommandTx>,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
+    mut assigner: kuluu_render::target_request::TargetAssigner,
     mut scene_state: ResMut<SceneState>,
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
 ) {
-    let before = target.id;
+    let mut picked = assigner.draft(&target);
     for CoreOutcome(outcome) in messages.drain() {
         apply_core_outcome(
             outcome,
             CoreCtx {
-                target: target.bypass_change_detection(),
+                target: &mut picked,
                 cmd_tx: &cmd_tx.0,
                 scene_state: &mut scene_state,
                 bindings: &mut bindings,
@@ -334,9 +335,7 @@ pub(crate) fn apply_core_outcomes(
             },
         );
     }
-    if target.id != before {
-        target.set_changed();
-    }
+    assigner.commit(&target, &picked);
 }
 
 /// The state a core outcome reads and writes.

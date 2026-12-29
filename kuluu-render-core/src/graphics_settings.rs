@@ -133,7 +133,7 @@ impl ParityValue for QualityPreset {
 /// authored reference effect at every quality level; quality then changes only
 /// cost levers and reference Config fields. `Enhanced` keeps the Kuluu
 /// enhancement levers each level selects, and covers any explicit departure
-/// from the reference, including reductions such as Dynamic Lights Off.
+/// from the reference.
 /// See docs/graphics-presets.md for the lever classification.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FidelityMode {
@@ -263,15 +263,13 @@ impl ParityValue for ZoneLineDisplay {
     }
 }
 
-/// The zone's DAT Generator point lights (braziers, lamps, lanterns). All
-/// three states drive the same light set: `Off` feeds the shaders none,
-/// `Vanilla` feeds them to the FFXI zone/actor materials only, and `Enhanced`
-/// additionally makes them real Bevy `PointLight`s so they cast cube shadow
-/// maps and flicker (`zone_point_lights.rs`).
+/// The Lamp Shadows row. The zone's DAT Generator point lights (braziers, lamps, lanterns)
+/// light the FFXI zone and actor materials either way. `Enhanced` additionally makes them
+/// real Bevy `PointLight`s so they cast cube shadow maps (`zone_point_lights.rs`).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DynamicLights {
-    Off,
-    #[serde(alias = "Few", alias = "Many")]
+    /// `Off`, `Few` and `Many` are values that older files stored.
+    #[serde(alias = "Off", alias = "Few", alias = "Many")]
     #[default]
     Vanilla,
     Enhanced,
@@ -280,15 +278,13 @@ pub enum DynamicLights {
 impl ParityValue for DynamicLights {
     fn name(self) -> &'static str {
         match self {
-            DynamicLights::Off => "Off",
-            DynamicLights::Vanilla => "Lamps",
-            DynamicLights::Enhanced => "Lamps + Shadows",
+            DynamicLights::Vanilla => "Off",
+            DynamicLights::Enhanced => "On",
         }
     }
 
     fn parity(self) -> Parity {
         match self {
-            DynamicLights::Off => Parity::Reduced,
             DynamicLights::Vanilla => Parity::Vanilla,
             DynamicLights::Enhanced => Parity::Enhanced,
         }
@@ -296,14 +292,35 @@ impl ParityValue for DynamicLights {
 }
 
 impl DynamicLights {
-    pub const fn faithful_enabled(self) -> bool {
-        !matches!(self, DynamicLights::Off)
-    }
-
     /// Retail casts no shadow map at all (see `zone_shadow_cast`), so shadows thrown by the
     /// DAT's point lights are the Enhanced half of this setting.
     pub const fn point_shadows_enabled(self) -> bool {
         matches!(self, DynamicLights::Enhanced)
+    }
+}
+
+/// How the authored additive glow sprites of the lamps blend. `Soft` limits them instead of
+/// adding without bound; the sprites are the same either way.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LampGlow {
+    #[default]
+    Authored,
+    Soft,
+}
+
+impl ParityValue for LampGlow {
+    fn name(self) -> &'static str {
+        match self {
+            LampGlow::Authored => "Authored",
+            LampGlow::Soft => "Soft",
+        }
+    }
+
+    fn parity(self) -> Parity {
+        match self {
+            LampGlow::Authored => Parity::Vanilla,
+            LampGlow::Soft => Parity::Enhanced,
+        }
     }
 }
 
@@ -408,11 +425,10 @@ pub enum GraphicsField {
     DynamicLights,
     ShadowedLights,
     LightFlicker,
-    ModelLightCount,
+    LampGlow,
 
     CharacterLighting,
 
-    CharacterShadowReceive,
     CharacterShadowCast,
     ZoneShadowCast,
 
@@ -462,14 +478,13 @@ impl GraphicsField {
             GraphicsField::Fov => "FOV",
             GraphicsField::Fullscreen => "Fullscreen",
             GraphicsField::Windowed => "Windowed",
-            GraphicsField::DynamicLights => "Dynamic Lights",
-            GraphicsField::ShadowedLights => "  Shadowed Lights",
-            GraphicsField::LightFlicker => "  Flicker",
-            GraphicsField::ModelLightCount => "  Lights per Model",
+            GraphicsField::DynamicLights => "Lamp Shadows",
+            GraphicsField::ShadowedLights => "  Shadowed Lamps",
+            GraphicsField::LightFlicker => "  Lamp Light Flicker",
+            GraphicsField::LampGlow => "Lamp Glow",
             GraphicsField::CharacterLighting => "Shading",
-            GraphicsField::CharacterShadowReceive => "Model Shadow Receiving",
-            GraphicsField::CharacterShadowCast => "Model Shadow Casting",
-            GraphicsField::ZoneShadowCast => "Zone Shadow Casting",
+            GraphicsField::CharacterShadowCast => "Character Sun Shadows",
+            GraphicsField::ZoneShadowCast => "Scenery Sun Shadows",
             GraphicsField::DepthOfField => "Depth of Field",
             GraphicsField::DofAperture => "DoF Aperture",
             GraphicsField::ZoneLineDisplay => "Zone Lines",
@@ -502,10 +517,6 @@ impl GraphicsField {
     /// `Neutral` and render an untagged value.
     pub const fn bool_parity(self) -> BoolParity {
         match self {
-            // research/XIClient/src/XIClient/include/World/Model/ModelInstance.h
-            // ModelInstance::shadowRenderer: the original client draws a
-            // per-model shadow decal, so shadowed models are faithful here.
-            GraphicsField::CharacterShadowReceive => BoolParity::VanillaOn,
             // Casting into the sun's shadow map replaces the baseline
             // ground shadow (character_shadow.rs), so it is the enhancement.
             GraphicsField::CharacterShadowCast
@@ -517,15 +528,12 @@ impl GraphicsField {
         }
     }
 
-    /// Fine-tuning knobs hidden behind the "Advanced" disclosure: the
-    /// dynamic-light tuning knobs (children of Dynamic Lights). These are the
-    /// indented "  …" rows — rarely touched, so collapsed by default.
+    /// Fine-tuning knobs hidden behind the "Advanced" disclosure: the lamp rows that are
+    /// rarely touched, so collapsed by default.
     pub const fn is_advanced(self) -> bool {
         matches!(
             self,
-            GraphicsField::ShadowedLights
-                | GraphicsField::LightFlicker
-                | GraphicsField::ModelLightCount
+            GraphicsField::ShadowedLights | GraphicsField::LightFlicker
         )
     }
 }
@@ -624,6 +632,9 @@ pub struct GraphicsSettings {
     #[serde(default = "default_light_flicker")]
     pub light_flicker: bool,
 
+    #[serde(default)]
+    pub lamp_glow: LampGlow,
+
     /// How many nearby point lights each skinned model samples. Zone surfaces
     /// are lit by clustered forward binning instead and ignore this.
     #[serde(default = "default_model_light_count", alias = "dynamic_light_count")]
@@ -677,18 +688,22 @@ pub struct GraphicsSettings {
     /// instead of exclusive/true fullscreen (false). Ignored while windowed.
     #[serde(default)]
     pub windowed_fullscreen: bool,
+
+    /// The version of the lighting rows that wrote the file. A file without the key predates
+    /// them, and `kuluu/src/graphics_store.rs` migrates it.
+    #[serde(default)]
+    pub lighting_rows: u32,
 }
 
+pub const LIGHTING_ROWS: u32 = 1;
+
 pub const DEFAULT_SHADOWED_LIGHTS: u32 = 2;
-pub const SHADOWED_LIGHTS_SLOTS: &[u32] = &[0, 1, 2, 3, 4];
-pub const DEFAULT_LIGHT_FLICKER: bool = true;
-// How many dynamic point lights illuminate zone/actor surfaces at once (the
-// nearest N to the viewer/actor). The old fixed cap was 4; more lights let a
-// wider spread of lamps light their surroundings before you reach them. Capped
-// by MAX_POINT_LIGHTS (the shader array length).
+pub const SHADOWED_LIGHTS_SLOTS: &[u32] = &[1, 2, 3, 4];
+pub const DEFAULT_LIGHT_FLICKER: bool = false;
+// The stored values of the removed Lights per Model row. Nothing reads them; they stay so
+// that a file keeps its key.
 pub const DEFAULT_MODEL_LIGHT_COUNT: u32 = 8;
 pub const MIN_MODEL_LIGHT_COUNT: u32 = 4;
-pub const MODEL_LIGHT_COUNT_SLOTS: &[u32] = &[MIN_MODEL_LIGHT_COUNT, 8, 12, 16];
 
 // Lower f-stop = wider aperture = stronger background blur. f/2.8 is a tasteful
 // cinematic default once the user opts into DoF.
@@ -815,11 +830,10 @@ pub const TEXTURE_FILTERING_CYCLE: &[TextureFiltering] = &[
     TextureFiltering::Aniso16x,
 ];
 
-pub const DYNAMIC_LIGHTS_CYCLE: &[DynamicLights] = &[
-    DynamicLights::Off,
-    DynamicLights::Vanilla,
-    DynamicLights::Enhanced,
-];
+pub const DYNAMIC_LIGHTS_CYCLE: &[DynamicLights] =
+    &[DynamicLights::Vanilla, DynamicLights::Enhanced];
+
+pub const LAMP_GLOW_CYCLE: &[LampGlow] = &[LampGlow::Authored, LampGlow::Soft];
 
 pub const ZONE_LINE_DISPLAY_CYCLE: &[ZoneLineDisplay] = &[
     ZoneLineDisplay::Off,
@@ -890,9 +904,10 @@ impl GraphicsSettings {
                 vsync: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
-                dynamic_lights: DynamicLights::Off,
-                shadowed_lights: 0,
+                dynamic_lights: DynamicLights::Vanilla,
+                shadowed_lights: DEFAULT_SHADOWED_LIGHTS,
                 light_flicker: false,
+                lamp_glow: LampGlow::Authored,
                 model_light_count: MIN_MODEL_LIGHT_COUNT,
                 character_render_path: CharacterRenderPath::FfxiFaithful,
                 realistic_character_lighting: false,
@@ -906,6 +921,7 @@ impl GraphicsSettings {
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
+                lighting_rows: LIGHTING_ROWS,
             },
             QualityPreset::Low => Self {
                 preset,
@@ -931,7 +947,8 @@ impl GraphicsSettings {
                 fov_deg: DEFAULT_FOV_DEG,
                 dynamic_lights: DynamicLights::Vanilla,
                 shadowed_lights: DEFAULT_SHADOWED_LIGHTS,
-                light_flicker: DEFAULT_LIGHT_FLICKER,
+                light_flicker: false,
+                lamp_glow: LampGlow::Authored,
                 model_light_count: DEFAULT_MODEL_LIGHT_COUNT,
                 character_render_path: CharacterRenderPath::FfxiFaithful,
                 realistic_character_lighting: false,
@@ -945,6 +962,7 @@ impl GraphicsSettings {
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
+                lighting_rows: LIGHTING_ROWS,
             },
             QualityPreset::Medium => Self {
                 preset,
@@ -970,7 +988,8 @@ impl GraphicsSettings {
                 fov_deg: DEFAULT_FOV_DEG,
                 dynamic_lights: DynamicLights::Vanilla,
                 shadowed_lights: DEFAULT_SHADOWED_LIGHTS,
-                light_flicker: DEFAULT_LIGHT_FLICKER,
+                light_flicker: false,
+                lamp_glow: LampGlow::Authored,
                 model_light_count: DEFAULT_MODEL_LIGHT_COUNT,
                 character_render_path: CharacterRenderPath::FfxiFaithful,
                 realistic_character_lighting: false,
@@ -984,6 +1003,7 @@ impl GraphicsSettings {
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
+                lighting_rows: LIGHTING_ROWS,
             },
             QualityPreset::High => Self {
                 preset,
@@ -1009,7 +1029,8 @@ impl GraphicsSettings {
                 fov_deg: DEFAULT_FOV_DEG,
                 dynamic_lights: DynamicLights::Vanilla,
                 shadowed_lights: DEFAULT_SHADOWED_LIGHTS,
-                light_flicker: DEFAULT_LIGHT_FLICKER,
+                light_flicker: false,
+                lamp_glow: LampGlow::Authored,
                 model_light_count: DEFAULT_MODEL_LIGHT_COUNT,
                 character_render_path: CharacterRenderPath::FfxiFaithful,
                 realistic_character_lighting: false,
@@ -1023,6 +1044,7 @@ impl GraphicsSettings {
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
+                lighting_rows: LIGHTING_ROWS,
             },
             QualityPreset::Ultra => Self {
                 preset,
@@ -1052,7 +1074,8 @@ impl GraphicsSettings {
                 fov_deg: DEFAULT_FOV_DEG,
                 dynamic_lights: DynamicLights::Enhanced,
                 shadowed_lights: 4,
-                light_flicker: DEFAULT_LIGHT_FLICKER,
+                light_flicker: true,
+                lamp_glow: LampGlow::Soft,
                 model_light_count: 12,
                 character_render_path: CharacterRenderPath::FfxiFaithful,
                 realistic_character_lighting: false,
@@ -1066,6 +1089,7 @@ impl GraphicsSettings {
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
+                lighting_rows: LIGHTING_ROWS,
             },
 
             QualityPreset::Maximum => Self {
@@ -1092,7 +1116,8 @@ impl GraphicsSettings {
                 fov_deg: DEFAULT_FOV_DEG,
                 dynamic_lights: DynamicLights::Enhanced,
                 shadowed_lights: 4,
-                light_flicker: DEFAULT_LIGHT_FLICKER,
+                light_flicker: true,
+                lamp_glow: LampGlow::Soft,
                 model_light_count: 16,
                 character_render_path: CharacterRenderPath::FfxiFaithful,
                 realistic_character_lighting: false,
@@ -1106,6 +1131,7 @@ impl GraphicsSettings {
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
+                lighting_rows: LIGHTING_ROWS,
             },
 
             QualityPreset::Custom => Self {
@@ -1143,6 +1169,13 @@ impl GraphicsSettings {
         match field {
             GraphicsField::Preset => self.preset.label(),
             GraphicsField::Fidelity => self.fidelity.label(),
+            GraphicsField::ShadowMapSize
+            | GraphicsField::ShadowCascadeCount
+            | GraphicsField::ShadowMaxDistance
+                if !self.draws_sun_shadows() =>
+            {
+                "N/A".to_string()
+            }
             GraphicsField::ShadowMapSize => format!("{}px", self.shadow_map_size),
             GraphicsField::ShadowCascadeCount => format!("{}", self.shadow_cascade_count),
             GraphicsField::ShadowMaxDistance => format!("{:.0}m", self.shadow_max_distance),
@@ -1187,17 +1220,16 @@ impl GraphicsSettings {
                 parity_label(&name, parity)
             }
 
-            GraphicsField::DynamicLights => {
-                if self.dynamic_lights == DynamicLights::Enhanced && !self.lights_fine_is_default()
-                {
-                    parity_label("Custom", Parity::Enhanced)
+            GraphicsField::DynamicLights => self.dynamic_lights.label(),
+            GraphicsField::ShadowedLights => {
+                if self.dynamic_lights.point_shadows_enabled() {
+                    format!("{}", self.shadowed_lights)
                 } else {
-                    self.dynamic_lights.label()
+                    "N/A".to_string()
                 }
             }
-            GraphicsField::ShadowedLights => format!("{}", self.shadowed_lights),
             GraphicsField::LightFlicker => self.toggle_label(field, self.light_flicker),
-            GraphicsField::ModelLightCount => format!("{}", self.model_light_count),
+            GraphicsField::LampGlow => self.lamp_glow.label(),
 
             GraphicsField::CharacterLighting => {
                 if self.realistic_character_lighting {
@@ -1205,9 +1237,6 @@ impl GraphicsSettings {
                 } else {
                     parity_label("FFXI", Parity::Vanilla)
                 }
-            }
-            GraphicsField::CharacterShadowReceive => {
-                self.toggle_label(field, self.faithful_shadow_receive)
             }
             GraphicsField::CharacterShadowCast => {
                 self.toggle_label(field, self.character_shadow_cast)
@@ -1309,7 +1338,7 @@ impl GraphicsSettings {
                 .draw_distance_scale
                 .min(ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE),
             fov_deg: DEFAULT_FOV_DEG,
-            // Off removes authored lamps and Lamps + Shadows adds point shadows.
+            // Lamp Shadows adds point shadows.
             dynamic_lights: DynamicLights::Vanilla,
             ..self.clone()
         };
@@ -1353,9 +1382,9 @@ impl GraphicsSettings {
     }
 
     /// Cycles one row's value; [`Self::cycle`] wraps it. Preset pulls the per-frame-cost
-    /// lighting/shadow levers (light mode, zone casting, the realistic
-    /// shading path) from the preset so "Low" means low, while the Enhanced
-    /// fine knobs and shadow receipt stay sticky (inert or cheap); presets do
+    /// lighting/shadow levers (lamp shadows, flicker, lamp glow, zone casting, the realistic
+    /// shading path) from the preset so "Low" means low, while the shadowed-lamp count and
+    /// the stored values of removed rows stay sticky (inert or unused); presets do
     /// not own DLSS (no preset turns it on or off; the preset's own
     /// anti_aliasing applies only when DLSS wasn't the active mode going in)
     /// nor NR (DLSS-family) nor the Retail+ gates (user choices). The
@@ -1369,7 +1398,7 @@ impl GraphicsSettings {
     fn cycle_lever(&mut self, field: GraphicsField, delta: i32) {
         match field {
             GraphicsField::Preset => {
-                let (sl, lf) = (self.shadowed_lights, self.light_flicker);
+                let sl = self.shadowed_lights;
                 let receive = self.faithful_shadow_receive;
                 let zld = self.zone_line_display;
                 let arrival = self.enhanced_actor_arrival;
@@ -1389,7 +1418,6 @@ impl GraphicsSettings {
                     cycle_slot(self.preset, PRESET_CYCLE, delta).unwrap_or(QualityPreset::Low);
                 *self = Self::for_level(next, self.fidelity);
                 self.shadowed_lights = sl;
-                self.light_flicker = lf;
                 self.faithful_shadow_receive = receive;
                 self.zone_line_display = zld;
                 self.enhanced_actor_arrival = arrival;
@@ -1423,16 +1451,25 @@ impl GraphicsSettings {
                 }
             }
             GraphicsField::ShadowMapSize => {
+                if !self.draws_sun_shadows() {
+                    return;
+                }
                 self.shadow_map_size =
                     cycle_slot_u32(self.shadow_map_size, SHADOW_MAP_SIZE_SLOTS, delta);
                 self.preset = QualityPreset::Custom;
             }
             GraphicsField::ShadowCascadeCount => {
+                if !self.draws_sun_shadows() {
+                    return;
+                }
                 self.shadow_cascade_count =
                     cycle_slot_u32(self.shadow_cascade_count, SHADOW_CASCADE_COUNT_SLOTS, delta);
                 self.preset = QualityPreset::Custom;
             }
             GraphicsField::ShadowMaxDistance => {
+                if !self.draws_sun_shadows() {
+                    return;
+                }
                 self.shadow_max_distance =
                     cycle_slot_f32(self.shadow_max_distance, SHADOW_MAX_DISTANCE_SLOTS, delta);
                 self.preset = QualityPreset::Custom;
@@ -1490,27 +1527,26 @@ impl GraphicsSettings {
             GraphicsField::DynamicLights => {
                 self.dynamic_lights = cycle_slot(self.dynamic_lights, DYNAMIC_LIGHTS_CYCLE, delta)
                     .unwrap_or(DynamicLights::Vanilla);
-                self.shadowed_lights = DEFAULT_SHADOWED_LIGHTS;
-                self.light_flicker = DEFAULT_LIGHT_FLICKER;
                 self.preset = QualityPreset::Custom;
             }
             GraphicsField::ShadowedLights => {
+                if !self.dynamic_lights.point_shadows_enabled() {
+                    return;
+                }
                 self.shadowed_lights =
                     cycle_slot_u32(self.shadowed_lights, SHADOWED_LIGHTS_SLOTS, delta);
             }
             GraphicsField::LightFlicker => {
                 self.light_flicker = !self.light_flicker;
             }
-            GraphicsField::ModelLightCount => {
-                self.model_light_count =
-                    cycle_slot_u32(self.model_light_count, MODEL_LIGHT_COUNT_SLOTS, delta);
+            GraphicsField::LampGlow => {
+                self.lamp_glow = cycle_slot(self.lamp_glow, LAMP_GLOW_CYCLE, delta)
+                    .unwrap_or(LampGlow::Authored);
+                self.preset = QualityPreset::Custom;
             }
             GraphicsField::CharacterLighting => {
                 self.realistic_character_lighting = !self.realistic_character_lighting;
                 self.preset = QualityPreset::Custom;
-            }
-            GraphicsField::CharacterShadowReceive => {
-                self.faithful_shadow_receive = !self.faithful_shadow_receive;
             }
             GraphicsField::CharacterShadowCast => {
                 self.character_shadow_cast = !self.character_shadow_cast;
@@ -1622,9 +1658,9 @@ impl GraphicsSettings {
         Tonemapping::Linear
     }
 
-    pub fn lights_fine_is_default(&self) -> bool {
-        self.shadowed_lights == DEFAULT_SHADOWED_LIGHTS
-            && self.light_flicker == DEFAULT_LIGHT_FLICKER
+    /// A sun or moon shadow map has a selected caster, so the map rows act.
+    fn draws_sun_shadows(&self) -> bool {
+        self.character_shadow_cast || self.zone_shadow_cast
     }
 
     /// The multisample count for the current AA mode. Dlss maps to Msaa::Off:
@@ -1734,14 +1770,13 @@ pub const GRAPHICS_SECTIONS: &[GraphicsSection] = &[
             SettingField::Graphics(GraphicsField::DynamicLights),
             SettingField::Graphics(GraphicsField::ShadowedLights),
             SettingField::Graphics(GraphicsField::LightFlicker),
-            SettingField::Graphics(GraphicsField::ModelLightCount),
+            SettingField::Graphics(GraphicsField::LampGlow),
         ],
     },
     GraphicsSection {
         header: "Shadows & Shading",
         fields: &[
             SettingField::Graphics(GraphicsField::CharacterLighting),
-            SettingField::Graphics(GraphicsField::CharacterShadowReceive),
             SettingField::Graphics(GraphicsField::CharacterShadowCast),
             SettingField::Graphics(GraphicsField::ShadowMapSize),
             SettingField::Graphics(GraphicsField::ShadowCascadeCount),
@@ -1997,18 +2032,20 @@ pub enum EnhancedLever {
     RealisticShading,
     /// The dissolve reveal for arriving actors. The baseline fade stays.
     ActorArrival,
-    /// Synthetic lamp flicker under Lamps + Shadows.
+    /// Synthetic flicker of the lamp list.
     LampFlicker,
     /// Mipmaps and anisotropic filtering beyond the reference bilinear sampling.
     TextureFiltering,
     /// The Bevy standard character render path.
     CharacterRenderPath,
-    /// Point-light shadows: the Lamps + Shadows light mode and its shadowed-light count.
+    /// Point-light shadows: the Lamp Shadows row and its shadowed-lamp count.
     PointShadows,
+    /// The soft blend of the authored lamp glow sprites.
+    SoftLampGlow,
 }
 
 impl EnhancedLever {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::AntiAliasing,
         Self::NeuralUplift,
         Self::Bloom,
@@ -2022,6 +2059,7 @@ impl EnhancedLever {
         Self::TextureFiltering,
         Self::CharacterRenderPath,
         Self::PointShadows,
+        Self::SoftLampGlow,
     ];
 
     const fn bit(self) -> u16 {
@@ -2044,9 +2082,9 @@ impl EnhancedLever {
             F::CharacterLighting => Self::RealisticShading,
             F::ActorArrival => Self::ActorArrival,
             F::LightFlicker => Self::LampFlicker,
+            F::LampGlow => Self::SoftLampGlow,
             F::TextureFiltering => Self::TextureFiltering,
-            // The Dynamic Lights row keeps its reference values; see `EnhancedGraphicsOwners::cycle`.
-            F::ShadowedLights => Self::PointShadows,
+            F::DynamicLights | F::ShadowedLights => Self::PointShadows,
             _ => return None,
         })
     }
@@ -2065,9 +2103,8 @@ impl EnhancedLever {
             Self::ZoneShadowCast => settings.zone_shadow_cast = false,
             Self::RealisticShading => settings.realistic_character_lighting = false,
             Self::ActorArrival => settings.enhanced_actor_arrival = false,
-            // Flicker is inert at the reference light mode, and absent without its
-            // plugin. The value is kept so that a Reference preset stays clean.
-            Self::LampFlicker => {}
+            Self::LampFlicker => settings.light_flicker = false,
+            Self::SoftLampGlow => settings.lamp_glow = LampGlow::Authored,
             Self::TextureFiltering => settings.texture_filtering = TextureFiltering::Vanilla,
             Self::CharacterRenderPath => {
                 settings.character_render_path = CharacterRenderPath::FfxiFaithful
@@ -2156,6 +2193,38 @@ impl EnhancedGraphicsOwners {
         self.owns(EnhancedLever::PointShadows) && settings.dynamic_lights.point_shadows_enabled()
     }
 
+    /// At least one lamp draws a shadow map.
+    pub fn lamp_shadows(&self, settings: &GraphicsSettings) -> bool {
+        self.point_shadows(settings) && settings.shadowed_lights > 0
+    }
+
+    /// Actor meshes are shadow casters. Bevy has one caster mark for a mesh, so an actor that
+    /// casts into a lamp map also casts into a sun map that draws.
+    pub fn actors_cast_shadows(&self, settings: &GraphicsSettings) -> bool {
+        self.character_shadow_cast(settings) || self.lamp_shadows(settings)
+    }
+
+    /// Actors sample shadow maps only while some caster draws into one.
+    pub fn actors_receive_shadows(&self, settings: &GraphicsSettings) -> bool {
+        self.actors_cast_shadows(settings) || self.zone_shadow_cast(settings)
+    }
+
+    pub fn lamp_flicker(&self, settings: &GraphicsSettings) -> bool {
+        self.owns(EnhancedLever::LampFlicker) && settings.light_flicker
+    }
+
+    pub fn soft_lamp_glow(&self, settings: &GraphicsSettings) -> bool {
+        self.owns(EnhancedLever::SoftLampGlow) && settings.lamp_glow == LampGlow::Soft
+    }
+
+    /// The sun and moon shadow maps have something to draw or to shape: actors, scenery or the
+    /// volumetric light shafts.
+    pub fn sun_maps_wanted(&self, settings: &GraphicsSettings) -> bool {
+        self.character_shadow_cast(settings)
+            || self.zone_shadow_cast(settings)
+            || self.volumetric_fog(settings)
+    }
+
     pub fn texture_filtering(&self, settings: &GraphicsSettings) -> TextureFiltering {
         if self.owns(EnhancedLever::TextureFiltering) {
             settings.texture_filtering
@@ -2174,8 +2243,8 @@ impl EnhancedGraphicsOwners {
         }
     }
 
-    /// The menu text for a row: N/A while its enhancement plugin is absent. A shared
-    /// row, such as Dynamic Lights, shows the value the renderers act on.
+    /// The menu text for a row: N/A while its enhancement plugin is absent or its
+    /// prerequisite is off.
     pub fn value_label(&self, settings: &GraphicsSettings, field: GraphicsField) -> String {
         if self.owns_field(field) {
             self.effective(settings).value_label(field)
@@ -2184,18 +2253,10 @@ impl EnhancedGraphicsOwners {
         }
     }
 
-    /// Cycles a menu row. A row whose enhancement plugin is absent refuses the step,
-    /// so the stored value and the fidelity axis stay as they were. Dynamic Lights
-    /// skips Lamps + Shadows while point shadows are unowned.
+    /// Cycles a menu row. A row that reads N/A refuses the step, so the stored value and
+    /// the fidelity axis stay as they were.
     pub fn cycle(&self, settings: &mut GraphicsSettings, field: GraphicsField, delta: i32) {
-        if !self.owns_field(field) {
-            return;
-        }
-        settings.cycle(field, delta);
-        if field == GraphicsField::DynamicLights
-            && !self.owns(EnhancedLever::PointShadows)
-            && settings.dynamic_lights.point_shadows_enabled()
-        {
+        if self.value_label(settings, field) != "N/A" {
             settings.cycle(field, delta);
         }
     }
@@ -2234,6 +2295,18 @@ impl GraphicsLevers<'_> {
 
     pub fn character_shadow_cast(&self) -> bool {
         self.owners().character_shadow_cast(&self.settings)
+    }
+
+    pub fn actors_cast_shadows(&self) -> bool {
+        self.owners().actors_cast_shadows(&self.settings)
+    }
+
+    pub fn actors_receive_shadows(&self) -> bool {
+        self.owners().actors_receive_shadows(&self.settings)
+    }
+
+    pub fn lamp_flicker(&self) -> bool {
+        self.owners().lamp_flicker(&self.settings)
     }
 
     pub fn zone_shadow_cast(&self) -> bool {

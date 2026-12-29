@@ -865,8 +865,7 @@ fn drive_zone_clouds(
     let stars_off = sky_fx.is_some_and(|ov| ov.stars);
     let cam_pos = cam_q.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);
     let basis = ffxi_to_bevy_basis();
-    let day_fraction =
-        kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
+    let day_fraction = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_now());
     let now = time.elapsed_secs();
     let frames = now * ROUTINE_FPS;
     let shares = state.set_shares(&transition);
@@ -928,12 +927,18 @@ fn weather_set_has_moon(weat_type: &ChunkNode<'_>) -> bool {
 fn update_weather_moon(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     current_weather: Res<kuluu_render_gfx::weather_fx::CurrentWeather>,
+    transition: Option<Res<WeatherTransition>>,
     mut state: ResMut<ZoneMoonState>,
     mut weather_moon: ResMut<kuluu_render_gfx::sun_moon::WeatherMoon>,
     dats: Res<ZoneDats>,
 ) {
     let file_id = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
-    let want = weather_type_id_or_default(current_weather.0.map(|w| w as u16));
+    // The suffixed sets carry their own moon directories, or none.
+    let want = transition
+        .as_deref()
+        .filter(|t| t.suffixed())
+        .and_then(WeatherTransition::to)
+        .unwrap_or_else(|| weather_type_id_or_default(current_weather.0.map(|w| w as u16)));
     let key = file_id.map(|f| (f, want));
     if key == state.key {
         return;
@@ -970,7 +975,12 @@ impl Plugin for ZoneCloudsPlugin {
                     .after(ZoneDatSet)
                     .after(WeatherTransitionSet),
             )
-            .add_systems(Update, update_weather_moon.after(ZoneDatSet));
+            .add_systems(
+                Update,
+                update_weather_moon
+                    .after(ZoneDatSet)
+                    .after(WeatherTransitionSet),
+            );
     }
 }
 

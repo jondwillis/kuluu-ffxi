@@ -135,6 +135,9 @@ impl SessionState {
                 self.voyage = None;
                 self.arrival_entities_awaited = 0;
                 self.concierge_listing.clear();
+                // The reference empties its Blacklist on module init (0x100e0560);
+                // the zone-in s2c 0x041 of a short list carries no reset bit.
+                self.blacklist.clear();
 
                 self.logout_countdown = None;
                 self.death_homepoint_secs = None;
@@ -390,6 +393,7 @@ impl SessionState {
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
             | AgentEvent::EntityJumped { .. }
+            | AgentEvent::ActorNameRewritten { .. }
             | AgentEvent::HumanInControl { .. }
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
@@ -858,6 +862,7 @@ impl SessionState {
                 gm_icon,
                 invis,
                 job_master_display,
+                bazaar,
                 linkshell,
             } => {
                 let idx = match (id, act_index) {
@@ -957,6 +962,13 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.invis) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.invis = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = bazaar {
+                        if existing.char_flags.as_ref().map(|f| f.bazaar) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.bazaar = *n;
                             changed = true;
                         }
                     }

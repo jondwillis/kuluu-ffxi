@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use ffxi_dat::anim::Mo2Animation;
 use ffxi_dat::{walk, ChunkKind, DatRoot};
 
-use kuluu_render_core::components::{IsSelf, WorldEntity};
+use kuluu_render_core::components::{CurrRenderPos, IsSelf, PrevRenderPos, WorldEntity};
 pub use kuluu_render_core::rest_stance::{RestExit, RestKind, RestStance};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_snapshot::EntityKind;
@@ -475,6 +475,42 @@ pub struct MotionSample {
 pub struct EntityMotion {
     pub by_id: HashMap<u32, MotionSample>,
     pub presentations: crate::npc_presentation_motion::ActorMotionPresentations,
+    steps: HashMap<u32, ActorStep>,
+    player_travel: HashMap<u32, ffxi_actor::actor_state::Direction>,
+}
+
+/// An actor update that moves its actor farther than this counts as movement
+/// (FFXiMain.dll 30261102_0, the actor update at VA 0x100A5BB8).
+const ACTOR_STEP_YALMS: f32 = 0.02;
+
+/// Host seconds without such a step before an actor reads as stopped: one and a half 30 Hz actor
+/// updates, so a rendered frame that falls between two movement steps is not a stop.
+const ACTOR_STEP_GAP_SECS: f32 = 1.5 / 30.0;
+
+/// The travel the local player's swing takes (FFXiMain.dll 30261102_0, the attack routine name
+/// resolver at VA 0x100D6940): standing unless the last reference update moved the player, else its
+/// movement bucket, which is forward for a player that faces its travel. `previous` and `current`
+/// are that update's two drawn positions, so a rendered frame with no update in it is not a stop.
+fn own_swing_travel(
+    intent: &SelfMoveIntent,
+    previous: Vec3,
+    current: Vec3,
+) -> ffxi_actor::actor_state::Direction {
+    use ffxi_actor::actor_state::{movement_direction, Direction};
+    if !intent.moving || previous.distance(current) <= ACTOR_STEP_YALMS {
+        return Direction::None;
+    }
+    match movement_direction(intent.forward, intent.strafe) {
+        Direction::None => Direction::Forward,
+        bucket => bucket,
+    }
+}
+
+#[derive(Clone, Copy)]
+struct ActorStep {
+    anchor: Vec3,
+    quiet_secs: f32,
+    moved: bool,
 }
 
 /// KULUU_MOTION_LOG=1 gated probe for the remote locomotion model.
@@ -719,6 +755,40 @@ impl EntityMotion {
         self.by_id.get(&id).copied()
     }
 
+    /// Whether the actor's recent updates did not move it. An actor that has not been observed is
+    /// not known to stand still.
+    pub fn stood_still(&self, id: u32) -> bool {
+        self.steps.get(&id).is_some_and(|step| !step.moved)
+    }
+
+    /// The travel a player's swing takes, or `None` for an actor that is not a player. A relayed
+    /// player swings standing even while it moves: its moving byte reads clear on those frames
+    /// (docs/melee-swing-travel-pick-paired-implement-2d89-w188-20261229.json).
+    pub fn player_swing_travel(&self, id: u32) -> Option<ffxi_actor::actor_state::Direction> {
+        self.player_travel.get(&id).copied()
+    }
+
+    /// Reads one host frame of `dt` seconds of rendered displacement for every sampled actor.
+    pub(crate) fn observe_steps(&mut self, dt: f32) {
+        self.steps.retain(|id, _| self.by_id.contains_key(id));
+        for (&id, sample) in &self.by_id {
+            let step = self.steps.entry(id).or_insert(ActorStep {
+                anchor: sample.last_pos,
+                quiet_secs: 0.0,
+                moved: false,
+            });
+            let moved = sample.last_pos.distance(step.anchor) > ACTOR_STEP_YALMS;
+            step.quiet_secs += dt;
+            if moved || step.quiet_secs >= ACTOR_STEP_GAP_SECS {
+                *step = ActorStep {
+                    anchor: sample.last_pos,
+                    quiet_secs: 0.0,
+                    moved,
+                };
+            }
+        }
+    }
+
     pub fn apply_move_hysteresis(prev_moving: bool, speed: f32) -> bool {
         if speed >= Self::MOVE_ENTER {
             true
@@ -766,6 +836,8 @@ pub fn track_entity_motion_system(
     mut motion: ResMut<EntityMotion>,
     mut probe: ResMut<MotionProbe>,
     q: Query<(&WorldEntity, &Transform)>,
+    intent: Option<Res<SelfMoveIntent>>,
+    q_self: Query<(&WorldEntity, &PrevRenderPos, &CurrRenderPos), With<IsSelf>>,
     mut heading_by_id: Local<std::collections::HashMap<u32, u8>>,
     mut placements_seen: Local<std::collections::HashMap<u32, u32>>,
     mut last_event_step: Local<std::collections::HashMap<u32, f32>>,
@@ -944,6 +1016,19 @@ pub fn track_entity_motion_system(
                 moving,
             },
         );
+    }
+    motion.observe_steps(dt);
+    motion.player_travel.clear();
+    for (world, _) in &q {
+        if world.kind == EntityKind::Pc {
+            motion
+                .player_travel
+                .insert(world.id, ffxi_actor::actor_state::Direction::None);
+        }
+    }
+    if let (Some(intent), Ok((world, previous, current))) = (intent, q_self.single()) {
+        let travel = own_swing_travel(&intent, previous.0, current.0);
+        motion.player_travel.insert(world.id, travel);
     }
 }
 

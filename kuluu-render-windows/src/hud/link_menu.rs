@@ -17,7 +17,7 @@ use crate::hud::style::{self, space, text_size, theme};
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_core::snapshot::{rendered_chat, SceneState};
-use kuluu_render_core::target_state::Target;
+use kuluu_render_core::target_request::{TargetAssign, TargetAssignSet, TargetAssigner};
 use kuluu_render_ui::input_mode::{InputMode, LinkAction, LinkLine, PassiveCursorState};
 
 /// Title bar text of the menu.
@@ -304,7 +304,7 @@ impl Plugin for LinkMenuPlugin {
                 (
                     update_link_panel.before(menu_list::MenuListSet),
                     update_link_confirm.before(menu_list::MenuListSet),
-                    run_link_action,
+                    run_link_action.before(TargetAssignSet),
                 ),
             );
     }
@@ -443,7 +443,7 @@ fn run_link_action(
     log: Res<ChatLogSettings>,
     active: Res<ActiveChatTab>,
     hud: Res<HudSettings>,
-    mut target: ResMut<Target>,
+    mut assigner: TargetAssigner,
     mut cancels: MessageWriter<LinkCancelRequest>,
     mut searches: MessageWriter<LinkSearchRequest>,
 ) {
@@ -475,7 +475,7 @@ fn run_link_action(
         }
         LinkAction::Target => {
             if let Some(id) = name.and_then(|n| nearest_player(&state, &n)) {
-                target.id = Some(id);
+                assigner.assign(TargetAssign::silent(Some(id)));
             }
         }
         LinkAction::CancelRequest => {
@@ -517,6 +517,8 @@ fn nearest_player(state: &SceneState, name: &str) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
+    use kuluu_render_core::target_request::TargetAssignQueue;
+
     use super::*;
 
     fn line(channel: ChatChannel, sender: &str) -> ChatLine {
@@ -596,7 +598,7 @@ mod tests {
             .insert_resource(scene)
             .init_resource::<ChatLogSettings>()
             .init_resource::<HudSettings>()
-            .init_resource::<Target>()
+            .init_resource::<TargetAssignQueue>()
             .insert_resource(ActiveChatTab(ChatKind::Social))
             .insert_resource(InputMode::PassiveCursor(PassiveCursorState {
                 chat_expanded: true,
@@ -669,7 +671,10 @@ mod tests {
     fn target_selects_the_loaded_speaker_and_nothing_when_unloaded() {
         let mut app = menu_app(LinkAction::Target);
         app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(10));
+        assert_eq!(
+            app.world().resource::<TargetAssignQueue>().0,
+            [TargetAssign::silent(Some(10))]
+        );
         let mut app = menu_app(LinkAction::Target);
         app.world_mut()
             .resource_mut::<SceneState>()
@@ -677,7 +682,12 @@ mod tests {
             .entities
             .clear();
         app.update();
-        assert_eq!(app.world().resource::<Target>().id, None);
+        assert!(app.world().resource::<TargetAssignQueue>().0.is_empty());
+
+        let mut app = menu_app(LinkAction::Target);
+        app.world_mut().remove_resource::<TargetAssignQueue>();
+        app.update();
+        assert!(open_row(app.world().resource::<InputMode>()).is_some());
     }
 
     fn arrive(app: &mut App, sender: &str, text: &str) {

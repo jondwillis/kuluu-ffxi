@@ -12,8 +12,14 @@ use kuluu_snapshot::SceneSnapshot;
 
 use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::{menu_frame, unfocused_menu_frame, PanelChrome};
+use super::detail_badges::{spawn_title_row, BadgeInput, DetailBadges, TitleInset};
+use super::detail_line_fit::FitDetailTitle;
 use super::exchange_panes;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_screen::{
+    add_detail_icon_plates, detail_body_text, detail_card_text, detail_columns_frame,
+    spawn_detail_columns, KeptEmptyPlate,
+};
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, ListViewport, LIST_ROWS};
@@ -25,6 +31,7 @@ use super::trade::PLACED_TINT;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, BudgetFrame, BudgetSlot, RowBudget};
 
 pub const ROOT_HELP: &str = "View the list of synthesis-related options.";
 /// The side menu's title and the help-bar title of the Synthesis window.
@@ -60,6 +67,9 @@ const LIST_WIDTH: Length = Length::points(182.0);
 const DETAIL_WIDTH: Length = Length::points(366.0);
 const CELL: Length = Length::points(exchange_panes::CELL_PX);
 const ROW_ICON: Length = Length::points(list_view::ROW_ICON_PX);
+/// Points from one list row's top to the next. The rows touch, as in the reference
+/// (docs/synthesis-observations.md).
+const ROW_PITCH_PX: f32 = list_view::ROW_HEIGHT_PX;
 
 /// A page of the Synthesis route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -242,6 +252,9 @@ pub struct SynthesisGrid {
     /// Some while the count control (No. of Items) has the hand.
     pub quantity: Option<StackCount>,
     pub viewport: ListViewport,
+    /// Rows of the material list that stand clear of the chat log, from its
+    /// [`RowBudget`].
+    pub page_rows: usize,
 }
 
 impl SynthesisGrid {
@@ -255,6 +268,7 @@ impl SynthesisGrid {
             picker_memory: 0,
             quantity: None,
             viewport: ListViewport::default(),
+            page_rows: LIST_ROWS,
         }
     }
 
@@ -305,7 +319,7 @@ impl SynthesisGrid {
     pub fn picker_step(&mut self, total: usize, down: bool) {
         if let Some(cursor) = self.picker.as_mut() {
             *cursor = list_view::step_cursor(*cursor, total, down);
-            self.viewport.follow(*cursor, total);
+            self.viewport.follow_rows(*cursor, total, self.page_rows);
             self.picker_memory = *cursor;
         }
     }
@@ -313,9 +327,13 @@ impl SynthesisGrid {
     /// Right pages the list down and Left pages it up.
     pub fn picker_page(&mut self, total: usize, forward: bool) {
         if let Some(cursor) = self.picker.as_mut() {
-            *cursor = list_view::page_cursor(*cursor, total, forward);
-            self.viewport.page(forward, total);
-            self.viewport.follow(*cursor, total);
+            *cursor = if forward {
+                (*cursor + self.page_rows).min(total.saturating_sub(1))
+            } else {
+                cursor.saturating_sub(self.page_rows)
+            };
+            self.viewport.page_by(forward, total, self.page_rows);
+            self.viewport.follow_rows(*cursor, total, self.page_rows);
             self.picker_memory = *cursor;
         }
     }
@@ -529,6 +547,7 @@ impl Plugin for SynthesisPresentationPlugin {
         if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
             app.add_plugins(CatalogueLayoutPlugin);
         }
+        add_detail_icon_plates(app);
         app.insert_resource(SynthesisPresentationReady)
             .init_resource::<SynthesisScreen>()
             .init_resource::<CrystalViewport>()
@@ -538,6 +557,7 @@ impl Plugin for SynthesisPresentationPlugin {
                     spawn_surfaces,
                     place_crystal_card,
                     (
+                        fit_material_page,
                         update_crystal_list,
                         update_window,
                         update_pane_input,
@@ -615,6 +635,10 @@ struct HeaderIcon;
 #[derive(Component)]
 struct DetailIcon;
 
+/// The badge row on the item card's name line.
+#[derive(Component)]
+struct SynthDetailBadges;
+
 #[derive(Component, Clone, Copy)]
 struct Cell(GridFocus);
 
@@ -678,7 +702,8 @@ fn spawn_rows(list: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
             RowIcon(slot),
             SynthText::RowCount(slot),
             SynthText::RowName(slot),
-        );
+        )
+        .insert(BudgetSlot(slot));
     }
 }
 
@@ -695,34 +720,30 @@ fn spawn_detail(
     width: Length,
     frame: (Node, BackgroundColor, (BorderColor, PanelChrome)),
 ) {
-    let (mut card, fill, border) = frame;
+    let (mut card, ..) = detail_columns_frame();
     card.width = width.val();
-    card.min_height = space::TOP_ROW.times(1.6).val();
-    card.flex_direction = FlexDirection::Row;
-    card.column_gap = space::GUTTER.times(3.0).val();
-    card.padding = UiRect::axes(
-        space::GUTTER.times(4.0).val(),
-        space::GUTTER.times(3.0).val(),
-    );
+    card.display = Display::Flex;
+    // The window picks the focused or unfocused chrome.
+    let (_, fill, border) = frame;
     parent.spawn((card, fill, border)).with_children(|card| {
-        list_view::spawn_item_plate(
+        spawn_detail_columns(
             card,
-            CELL.val(),
-            (DetailIcon, ImageNode::new(placeholder.clone())),
+            (
+                DetailIcon,
+                ImageNode::new(placeholder.clone()),
+                KeptEmptyPlate(true),
+            ),
+            |lines| {
+                spawn_title_row(lines, TitleInset::CARD, SynthDetailBadges, |title| {
+                    title.spawn((
+                        detail_card_text(SynthText::DetailName),
+                        FitDetailTitle,
+                        TextLayout::no_wrap(),
+                    ));
+                });
+                lines.spawn(detail_body_text(SynthText::DetailBody));
+            },
         );
-        card.spawn(Node {
-            flex_direction: FlexDirection::Column,
-            ..default()
-        })
-        .with_children(|lines| {
-            lines.spawn(text(SynthText::DetailName, text_size::NAME, theme::TITLE));
-            lines.spawn((
-                SynthText::DetailBody,
-                Text::new(""),
-                style::text_font(text_size::VALUE),
-                TextColor(theme::TEXT),
-            ));
-        });
     });
 }
 
@@ -730,6 +751,7 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
     commands
         .spawn((
             CrystalSurface,
+            RowBudget::new(LIST_ROWS, ROW_PITCH_PX),
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
@@ -745,16 +767,19 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
             list.width = LIST_WIDTH.val();
             list.flex_direction = FlexDirection::Column;
             list.padding = list_padding();
-            root.spawn((list, fill, border)).with_children(|rows| {
-                spawn_rows(rows, placeholder);
-                spawn_list_scrollbar(rows);
-            });
+            list.row_gap = Val::ZERO;
+            root.spawn((list, fill, border, BudgetFrame))
+                .with_children(|rows| {
+                    spawn_rows(rows, placeholder);
+                    spawn_list_scrollbar(rows);
+                });
         });
     // The card stands apart from the list; `place_crystal_card` moves it.
     commands
         .spawn((
             CrystalSurface,
             CrystalCard,
+            BudgetCard,
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::OnChat),
             Node::default(),
@@ -841,6 +866,7 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
     commands
         .spawn((
             WindowSurface,
+            RowBudget::new(LIST_ROWS, ROW_PITCH_PX),
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
@@ -921,19 +947,24 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 list.width = LIST_WIDTH.val();
                 list.flex_direction = FlexDirection::Column;
                 list.padding = list_padding();
+                list.row_gap = Val::ZERO;
                 upper
-                    .spawn((ListPane, list, fill, border))
+                    .spawn((ListPane, list, fill, border, BudgetFrame))
                     .with_children(|rows| {
                         spawn_rows(rows, placeholder);
                         spawn_list_scrollbar(rows);
                     });
             });
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
-                column_gap: space::GUTTER.val(),
-                ..default()
-            })
+            root.spawn((
+                // The row under the panes and the gap above it.
+                BudgetFixed(space::GUTTER.times(3.0).pt()),
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexStart,
+                    column_gap: space::GUTTER.val(),
+                    ..default()
+                },
+            ))
             .with_children(|lower| {
                 spawn_quantity_box(lower);
                 // The reference strip under this window is the translucent body in both
@@ -1056,6 +1087,31 @@ impl ItemArt<'_> {
                 (name, rows.join("\n"))
             }
             _ => (self.name(item_no), String::new()),
+        }
+    }
+
+    /// The badge inputs of the card's item. `bag_slot` is its main-bag slot, or
+    /// none for a History product, which has no instance.
+    fn badges(
+        &mut self,
+        item_no: Option<u16>,
+        bag_slot: Option<u8>,
+        snapshot: Option<&SceneSnapshot>,
+    ) -> BadgeInput {
+        let input = match (self.icon_cache.as_deref_mut(), self.dat_root.as_deref()) {
+            (Some(cache), Some(root)) => item_ui::badge_input(item_no, root, cache),
+            _ => BadgeInput {
+                item_no: item_no.unwrap_or_default(),
+                ..default()
+            },
+        };
+        match snapshot {
+            Some(snapshot) => item_ui::with_slot(
+                input,
+                bag_slot.map(|slot| (ffxi_proto::map::container::LOC_INVENTORY, slot)),
+                snapshot,
+            ),
+            None => input,
         }
     }
 }
@@ -1196,6 +1252,17 @@ struct RowWidgets<'w, 's> {
     texts: TextQuery<'w, 's>,
     icons: RowIconQuery<'w, 's>,
     bars: Query<'w, 's, (&'static RowBar, &'static mut Visibility)>,
+    badges: BadgeQuery<'w, 's>,
+}
+
+type BadgeQuery<'w, 's> = Query<'w, 's, &'static mut DetailBadges, With<SynthDetailBadges>>;
+
+fn set_badges(rows: &mut BadgeQuery, input: BadgeInput) {
+    for mut badges in rows {
+        if badges.input != input {
+            badges.input = input;
+        }
+    }
 }
 
 type DetailIconQuery<'w, 's> =
@@ -1257,6 +1324,7 @@ fn update_crystal_list(
     widgets: RowWidgets,
     mut detail_icon: DetailIconQuery,
     surface: Query<(), With<CrystalSurface>>,
+    budgets: Query<&RowBudget, With<CrystalSurface>>,
 ) {
     let PageState {
         mode,
@@ -1268,6 +1336,7 @@ fn update_crystal_list(
         mut texts,
         mut icons,
         mut bars,
+        badges: mut badge_rows,
     } = widgets;
     let Some((SynthesisPage::Crystals, cursor)) = SynthesisPage::current(mode.as_deref()) else {
         return;
@@ -1276,7 +1345,8 @@ fn update_crystal_list(
         return;
     }
     let crystals = screen.crystals();
-    viewport.0.follow(cursor, crystals.len());
+    let page_rows = budgets.single().map_or(LIST_ROWS, RowBudget::visible);
+    viewport.0.follow_rows(cursor, crystals.len(), page_rows);
     let rows: Vec<RowView> = crystals
         .iter()
         .map(|row| RowView {
@@ -1296,8 +1366,11 @@ fn update_crystal_list(
         &mut bars,
     );
     let focused = crystals.get(cursor).map(|row| row.item_no);
-    let (name, body) = art.detail(focused, scene.as_ref().map(|s| &s.snapshot));
-    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    let snapshot = scene.as_ref().map(|s| &s.snapshot);
+    let (name, body) = art.detail(focused, snapshot);
+    let bag_slot = crystals.get(cursor).map(|row| row.index);
+    set_badges(&mut badge_rows, art.badges(focused, bag_slot, snapshot));
+    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     if let Ok(mut image) = detail_icon.single_mut() {
         set_icon(&mut image, focused.and_then(|item_no| art.icon(item_no)));
@@ -1319,12 +1392,38 @@ fn dim_history_options(
     }
 }
 
+/// Gives the material list the rows its window's budget allows, and keeps the
+/// cursor row on the page.
+fn fit_material_page(
+    budgets: Query<&RowBudget, With<WindowSurface>>,
+    mut screen: ResMut<SynthesisScreen>,
+) {
+    let Ok(rows) = budgets.single().map(RowBudget::visible) else {
+        return;
+    };
+    let total = screen.rows.len();
+    if screen
+        .grid
+        .as_ref()
+        .is_none_or(|grid| grid.page_rows == rows)
+    {
+        return;
+    }
+    if let Some(grid) = screen.grid.as_mut() {
+        grid.page_rows = rows;
+        if let Some(cursor) = grid.picker {
+            grid.viewport.follow_rows(cursor, total, rows);
+        }
+    }
+}
+
 /// The scrollbar of whichever list is on screen: the crystals, the materials
 /// or History.
 fn update_scrollbar(
     mode: Option<Res<InputMode>>,
     screen: Res<SynthesisScreen>,
     viewport: Res<CrystalViewport>,
+    budgets: Query<&RowBudget, Or<(With<CrystalSurface>, With<WindowSurface>)>>,
     mut track: Query<&mut Node, (With<SynthScrollTrack>, Without<SynthScrollThumb>)>,
     mut thumb: Query<&mut Node, (With<SynthScrollThumb>, Without<SynthScrollTrack>)>,
 ) {
@@ -1341,7 +1440,8 @@ fn update_scrollbar(
         SynthesisPage::Root => return,
     };
     if let (Ok(mut track), Ok(mut thumb)) = (track.single_mut(), thumb.single_mut()) {
-        list_view::apply_scrollbar(&mut track, &mut thumb, start, total);
+        let page = budgets.single().map_or(LIST_ROWS, RowBudget::visible);
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, start, total, page);
     }
 }
 
@@ -1382,6 +1482,7 @@ fn update_window(
     mut images: WindowIcons,
     chrome: WindowChrome,
     surface: Query<(), With<WindowSurface>>,
+    budgets: Query<&RowBudget, With<WindowSurface>>,
 ) {
     let PageState {
         mode,
@@ -1393,6 +1494,7 @@ fn update_window(
         mut texts,
         mut icons,
         mut bars,
+        badges: mut badge_rows,
     } = widgets;
     let WindowChrome {
         mut cells,
@@ -1429,8 +1531,13 @@ fn update_window(
                 })
                 .collect();
             let detail = match (grid.picker, grid.focus) {
-                (Some(picker), _) => screen.rows.get(picker).map(|row| row.item_no),
-                (None, GridFocus::Slot(slot)) => grid.slots[slot].map(|placed| placed.item_no),
+                (Some(picker), _) => screen
+                    .rows
+                    .get(picker)
+                    .map(|row| (row.item_no, Some(row.index))),
+                (None, GridFocus::Slot(slot)) => {
+                    grid.slots[slot].map(|placed| (placed.item_no, Some(placed.index)))
+                }
                 _ => None,
             };
             let view = WindowView {
@@ -1466,7 +1573,8 @@ fn update_window(
                     })
                     .collect()
             };
-            viewport.0.follow(cursor, rows.len());
+            let page_rows = budgets.single().map_or(LIST_ROWS, RowBudget::visible);
+            viewport.0.follow_rows(cursor, rows.len(), page_rows);
             let view = WindowView {
                 crystal: entry.map(|recipe| recipe.crystal),
                 crystal_missing: plan.is_some_and(|plan| plan.crystal_missing),
@@ -1484,7 +1592,7 @@ fn update_window(
             let detail = screen
                 .history_focus
                 .is_none()
-                .then(|| entry.map(|recipe| recipe.product))
+                .then(|| entry.map(|recipe| (recipe.product, None)))
                 .flatten();
             (view, rows, viewport.0.start, bar, detail)
         }
@@ -1492,8 +1600,10 @@ fn update_window(
     apply_rows(
         &rows, start, bar, &mut art, &mut texts, &mut icons, &mut bars,
     );
+    let (detail, bag_slot) = detail.map_or((None, None), |(item_no, slot)| (Some(item_no), slot));
     let (name, body) = art.detail(detail, snapshot);
-    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    set_badges(&mut badge_rows, art.badges(detail, bag_slot, snapshot));
+    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     let word = view
         .crystal
@@ -1902,6 +2012,53 @@ mod tests {
         );
     }
 
+    #[test]
+    fn the_item_card_shows_the_alt_and_ex_badges_in_the_shared_order() {
+        use crate::hud::detail_badges::DetailBadgesPlugin;
+        use crate::hud::item_detail::flag;
+        /// Item flag 0x0010, which the Alt badge reads.
+        const ALT: u16 = 0x0010;
+
+        fn drawn(app: &mut App, row: Entity, flags: u16) -> Vec<String> {
+            app.world_mut().get_mut::<DetailBadges>(row).unwrap().input =
+                BadgeInput { flags, ..default() };
+            app.update();
+            let world = app.world();
+            let mut labels = Vec::new();
+            let mut stack = vec![row];
+            while let Some(entity) = stack.pop() {
+                if let Some(text) = world.get::<Text>(entity) {
+                    labels.push(text.0.clone());
+                }
+                if let Some(children) = world.get::<Children>(entity) {
+                    stack.extend(children.iter().rev());
+                }
+            }
+            labels
+        }
+
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_plugins(DetailBadgesPlugin)
+            .add_systems(
+                Startup,
+                |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
+                    let placeholder = images.add(Image::default());
+                    commands.spawn(Node::default()).with_children(|root| {
+                        spawn_detail(root, &placeholder, DETAIL_WIDTH, menu_frame());
+                    });
+                },
+            );
+        app.update();
+        let world = app.world_mut();
+        let row = world
+            .query_filtered::<Entity, With<SynthDetailBadges>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(drawn(&mut app, row, ALT | flag::EX), ["Alt", "Ex"]);
+        assert!(drawn(&mut app, row, 0).is_empty());
+    }
+
     /// The card never covers a chat line: it stands on the log while it shows.
     #[test]
     fn the_crystal_card_follows_the_chat_log() {
@@ -2052,5 +2209,113 @@ mod tests {
             });
         app.update();
         assert_eq!(colors(&mut app), [theme::TEXT; 2]);
+    }
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    /// Writes a description of five lines, as a long item's card draws. A test
+    /// app has no item DAT to take one from.
+    fn describe_at_length(mut texts: Query<(&SynthText, &mut Text)>) {
+        for (role, mut text) in &mut texts {
+            if *role == SynthText::DetailBody {
+                text.0 = "Lightning Crystal\nDMG:12 Delay:240\n".repeat(2) + "Lv.99";
+            }
+        }
+    }
+
+    fn open(window: UVec2, scale: f32, page: SynthesisPage) -> App {
+        let mut laid = app(window, scale);
+        let mut stack = MenuStack::default();
+        stack.push(SynthesisPage::Root.kind());
+        stack.push(page.kind());
+        laid.insert_resource(InputMode::Menu(stack))
+            .init_resource::<SceneState>()
+            .add_plugins(SynthesisPresentationPlugin)
+            .add_systems(
+                PostUpdate,
+                describe_at_length.before(bevy::ui::UiSystems::Prepare),
+            );
+        // Twenty stacks of each kind, so the lists are full.
+        let rows: Vec<BagRow> = (0..40)
+            .map(|i| BagRow {
+                index: i + 1,
+                item_no: if i % 2 == 0 { 4096 } else { 4309 },
+                quantity: 12,
+                locked: false,
+            })
+            .collect();
+        let history = vec![
+            Recipe {
+                product: 4536,
+                crystal: 4096,
+                materials: [4309; SLOTS],
+            };
+            20
+        ];
+        let mut screen = laid.world_mut().resource_mut::<SynthesisScreen>();
+        screen.grid = Some(SynthesisGrid::open(rows[0]));
+        screen.capacity = 80;
+        screen.rows = rows;
+        screen.history = history;
+        laid
+    }
+
+    #[test]
+    fn the_crystal_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        for (window, scale) in cases() {
+            let mut laid = open(window, scale, SynthesisPage::Crystals);
+            settle(&mut laid);
+            let case = format!("{window} x{scale}");
+            let frame = rects::<(With<CrystalSurface>, With<RowBudget>)>(&mut laid)[0];
+            let rows = rects::<With<BudgetSlot>>(&mut laid);
+            assert_rows_clear(
+                &mut laid,
+                frame,
+                &rows,
+                list_view::ROW_HEIGHT_PX * scale,
+                &case,
+            );
+            if scale == 1.0 {
+                assert_eq!(rows.len(), LIST_ROWS, "{case}");
+            }
+        }
+    }
+
+    /// The grid pane and the detail card do not shrink, so only the list is
+    /// cut.
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            for page in [SynthesisPage::Grid, SynthesisPage::History] {
+                let mut laid = open(window, scale, page);
+                settle(&mut laid);
+                let case = format!("{window} x{scale} {page:?}");
+                // The Options box is a second window surface, without a budget.
+                let frame = rects::<(With<WindowSurface>, With<RowBudget>)>(&mut laid)[0];
+                assert!(
+                    frame.min.cmpge(Vec2::splat(-0.5)).all()
+                        && frame.max.cmple(window.as_vec2() + 0.5).all(),
+                    "{case}: {frame:?}"
+                );
+                let rows = rects::<With<BudgetSlot>>(&mut laid);
+                if !(window.y == 720 && scale == 2.0) {
+                    assert_rows_clear(
+                        &mut laid,
+                        frame,
+                        &rows,
+                        list_view::ROW_HEIGHT_PX * scale,
+                        &case,
+                    );
+                }
+                if scale == 1.0 {
+                    assert_eq!(rows.len(), LIST_ROWS, "{case}");
+                }
+            }
+        }
     }
 }

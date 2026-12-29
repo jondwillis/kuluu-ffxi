@@ -1725,12 +1725,11 @@
   {
    "family": "transport",
    "scenario": "Docked Selbina ferry: glow of the ship's own lanterns",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a star glow on each lantern by day and night. Kuluu draws white lanterns without a glow and runs no generator of the ship file.",
+   "status": "matched",
+   "reason": "Stage 59 pair: lt01 to lt04 run on the docked ship in both clients and the four lanterns glow with the same place, size and flare (glow pixels 1334 against 1611, one flicker phase each).",
    "bead": "kuluu-next-fk50.257",
-   "evidence": "artifacts/implement-2d89/s56/checks/lampglow/",
-   "identity": "implement-2d89-bfff9102d"
+   "evidence": "artifacts/implement-2d89/s59/fk50.257/",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }

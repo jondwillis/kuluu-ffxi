@@ -813,6 +813,29 @@ pub struct SkyFxOverride {
     pub fog: bool,
 }
 
+/// Keeps the sun and moon shadow maps off while nothing selected draws into them. Runs after
+/// [`sun_moon_system`], which turns them on for every lit body outdoors.
+pub fn gate_sun_moon_shadow_maps(
+    settings: Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
+    owners: Option<Res<kuluu_render_core::graphics_settings::EnhancedGraphicsOwners>>,
+    weather: Option<Res<crate::weather::ZoneWeather>>,
+    mut lights: Query<&mut DirectionalLight, Or<(With<IsSun>, With<IsMoon>)>>,
+) {
+    let Some(settings) = settings else {
+        return;
+    };
+    let wanted =
+        kuluu_render_core::graphics_settings::EnhancedGraphicsOwners::of(owners.as_deref())
+            .sun_maps_wanted(&settings);
+    let indoors = weather.is_some_and(|w| w.current.is_some_and(|rec| rec.indoors));
+    for mut light in &mut lights {
+        let draws = wanted && !indoors && light.illuminance > 0.0;
+        if light.shadow_maps_enabled != draws {
+            light.shadow_maps_enabled = draws;
+        }
+    }
+}
+
 /// The sun's depth map self-shadows, so it tracks the illuminating light;
 /// retail's ground-projected shadow direction is not an occlusion ray.
 pub fn sun_moon_system(
@@ -1625,6 +1648,51 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn the_sun_maps_draw_only_for_a_selected_caster() {
+        use kuluu_render_core::graphics_settings::{
+            DynamicLights, EnhancedGraphicsOwners, GraphicsSettings,
+        };
+        let mut app = App::new();
+        app.insert_resource(EnhancedGraphicsOwners::all())
+            .init_resource::<GraphicsSettings>()
+            .add_systems(Update, gate_sun_moon_shadow_maps);
+        let sun = app
+            .world_mut()
+            .spawn((
+                IsSun,
+                DirectionalLight {
+                    illuminance: DAT_DIR_REF_LUX,
+                    shadow_maps_enabled: true,
+                    ..default()
+                },
+            ))
+            .id();
+        let maps = |app: &mut App| {
+            app.update();
+            app.world()
+                .get::<DirectionalLight>(sun)
+                .unwrap()
+                .shadow_maps_enabled
+        };
+        assert!(!maps(&mut app), "Reference settings");
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .dynamic_lights = DynamicLights::Enhanced;
+        assert!(!maps(&mut app), "lamp shadows alone");
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .character_shadow_cast = true;
+        assert!(maps(&mut app), "character sun shadows");
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .character_shadow_cast = false;
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .zone_shadow_cast = true;
+        assert!(maps(&mut app), "scenery sun shadows");
     }
 
     fn terrain_rec(sun: [f32; 4], moon: [f32; 4], ambient: [f32; 4]) -> WeatherRecord {

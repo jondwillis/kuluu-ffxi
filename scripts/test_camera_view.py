@@ -361,10 +361,10 @@ def wrapped(a):
     return cv.wrap(a)
 
 
-def view_looking(pitch, yaw=0.0):
-    """A row-vector view rotation whose forward axis has this pitch, in FFXI axes (y down)."""
+def view_looking(pitch, look=0.0):
+    """A row-vector view rotation whose eye looks with this pitch and rotation; column 2 points backward."""
     view = [0.0] * 16
-    view[2], view[6], view[10] = math.cos(pitch) * math.cos(yaw), -math.sin(pitch), math.cos(pitch) * math.sin(yaw)
+    view[2], view[6], view[10] = -math.cos(pitch) * math.cos(look), math.sin(pitch), math.cos(pitch) * math.sin(look)
     return view
 
 
@@ -376,68 +376,61 @@ class CannedCamera:
         return self.reply
 
 
-class ReferencePitchReadback(unittest.TestCase):
+class ViewMatrixReadback(unittest.TestCase):
+    COMMIT, _ = next(iter(cv.rb.PINS))
     PIN = next(iter(cv.rb.PINS.values()))
+    SIG = [word for _, word in PIN["sun"]["signature"]]
 
     def read(self, view, sig=None):
-        reply = {"sig": sig or [word for _, word in self.PIN["sun"]["signature"]], "view": view}
-        commit = next(iter(cv.rb.PINS))[0]
-        with mock.patch.object(cv.rb, "read_stamp_commit", return_value=commit), \
-                contextlib.redirect_stderr(io.StringIO()) as err:
-            return cv.read_reference_pitch(CannedCamera(reply), 54300), err.getvalue()
+        reply = {"sig": sig or self.SIG, "view": view}
+        with mock.patch.object(cv.rb, "read_stamp_commit", return_value=self.COMMIT):
+            return cv.reference_view(CannedCamera(reply), 54300)
 
-    def test_the_view_matrix_gives_the_pitch(self):
-        for pitch in (cv.RESET_PITCH, 0.0, 0.8):
-            got, _ = self.read(view_looking(pitch, 1.3))
-            self.assertAlmostEqual(got, pitch, places=6)
+    def test_the_matrix_gives_pitch_and_look_rotation(self):
+        for pitch, look in ((cv.RESET_PITCH, 1.3), (0.0, -2.0), (0.8, 0.0)):
+            pose = self.read(view_looking(pitch, look))
+            self.assertAlmostEqual(pose["pitch"], pitch, places=6)
+            self.assertAlmostEqual(cv.wrap(pose["look_rot_rad"] - look), 0.0, places=6)
 
-    def test_a_wrong_build_or_matrix_gives_no_pitch(self):
+    def test_a_recorded_matrix_looks_down_from_above_the_player(self):
+        # Reference view matrix read in zone 232 with its player at (79.05, -16.0, -135.78), y down.
+        view = [0.788465, -0.21596, 0.57592, 0, 0, -0.936334, -0.351109, 0,
+                0.61508, 0.276837, -0.738266, 0, 21.7032, 38.6099, -155.403, 1]
+        pose = self.read(view)
+        self.assertAlmostEqual(pose["pitch"], cv.RESET_PITCH, delta=0.001)
+        eye = [-sum(view[12 + k] * view[4 * i + k] for k in range(3)) for i in range(3)]
+        to_player = [p - e for p, e in zip((79.05, -16.0, -135.78), eye)]
+        self.assertGreater(sum(a * b for a, b in zip(pose["forward"], to_player)), 0.9 * math.hypot(*to_player))
+
+    def test_a_wrong_build_or_matrix_gives_no_reader(self):
         for view, sig in ((view_looking(0.0), [1]), ([0.0] * 16, None), (None, None)):
-            got, err = self.read(view, sig)
-            self.assertIsNone(got)
-            self.assertIn("assuming the zone-in pitch", err)
+            reply = {"sig": sig or self.SIG, "view": view}
+            with mock.patch.object(cv.rb, "read_stamp_commit", return_value=self.COMMIT), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertIsNone(cv.matrix_reader(CannedCamera(reply), 54300))
+            self.assertIn("open loop", err.getvalue())
 
-    def test_a_second_open_loop_call_starts_from_the_read_pitch(self):
-        fake = FakeReference()
-        out = io.StringIO()
-        argv = ["reference", "--port", str(fake.port), "--pitch", "-1.0", "--look-rot", "0", "--start-rot", "0",
+    def turn(self, fake, pitch, look_rot):
+        argv = ["reference", "--port", str(fake.port), "--pitch", str(pitch), "--look-rot", str(look_rot),
                 "--fps", "30"]
-        with mock.patch.object(cv, "read_reference_pitch", return_value=-1.0), contextlib.redirect_stdout(out):
-            self.assertEqual(cv.main(argv), 0)
-        report = json.loads(out.getvalue())
-        self.assertEqual((report["start_pitch"], report["start_pitch_source"]), (-1.0, "view matrix"))
-        self.assertEqual(report["passes"][0]["dpitch"], 0)
-
-    def turn(self, fake, start=0.376, pitch=0.05):
-        fake.pitch = start
         out, err = io.StringIO(), io.StringIO()
-        argv = ["reference", "--port", str(fake.port), "--pitch", str(pitch), "--look-rot", "0", "--start-rot", "64",
-                "--fps", "30"]
-        with mock.patch.object(cv, "read_reference_pitch", side_effect=lambda *_: fake.pitch), \
-                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        with mock.patch.object(cv, "matrix_reader", return_value=lambda: (fake.pitch, cv.wrap(fake.yaw))), \
+                mock.patch.object(cv.time, "sleep"), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = cv.main(argv)
         return code, json.loads(out.getvalue()), err.getvalue()
 
-    def test_a_combined_turn_corrects_the_pitch_by_the_readback(self):
-        # The live call that landed at -0.258 moved 1.94 times the pitch it aimed for.
+    def test_the_matrix_closes_the_loop_without_a_motionlog(self):
         for gain in (1.94, 0.6, -1.0):
             fake = FakeReference(pitch_gain=cv.PITCH_RAD_PER_PX * gain)
-            code, report, _ = self.turn(fake)
-            self.assertEqual(code, 0)
-            self.assertAlmostEqual(fake.pitch, 0.05, delta=cv.PITCH_ACCEPT)
-            self.assertEqual(report["readback_pitch"], fake.pitch)
-            self.assertGreater(len(report["pitch_readbacks"]), 1)
-            turns = [a for cmd, a in fake.seen if cmd == "key" and a.get("down")]
-            self.assertEqual(len(turns), 1, "a correction does not turn the yaw again")
+            code, report, err = self.turn(fake, 0.15, 64)
+            self.assertEqual((code, report["readback"], report["assumed_open_loop"]), (0, "view matrix", False), err)
+            self.assertAlmostEqual(fake.pitch, 0.15, delta=cv.PITCH_TOL)
+            self.assertAlmostEqual(cv.wrap(fake.yaw - math.pi / 2), 0.0, delta=cv.YAW_ACCEPT)
 
-    def test_a_pitch_inside_the_tolerance_is_not_corrected(self):
-        code, report, _ = self.turn(FakeReference())
-        self.assertEqual((code, len(report["pitch_readbacks"])), (0, 1))
-
-    def test_a_pitch_that_does_not_move_exits_with_the_readback(self):
-        code, report, err = self.turn(FakeReference(pitch_gain=0.0))
-        self.assertEqual((code, len(report["pitch_readbacks"])), (2, cv.PITCH_CORRECTIONS + 1))
-        self.assertIn("pitch readback +0.376", err)
+    def test_a_matrix_loop_that_cannot_converge_exits_with_the_error(self):
+        code, report, err = self.turn(FakeReference(pitch_gain=0.0), 0.05, 0)
+        self.assertEqual((code, report["converged"]), (2, False))
+        self.assertIn("did not converge", err)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-28",
+  "actor": "implement-2d89-w122",
+  "beads": ["kuluu-next-f6s0.35.18", "kuluu-next-f6s0.27.102"],
+  "method": "Static reading of pin 4cb22de1, game 30261102_0 (2026-11-02), through scripts/reference_function.py. No client or server ran. Addresses are locators only; nothing here is live-observed unless a stored record is named.",
+  "marks": "read = the instructions say it; inferred = follows from what was read; not found = searched, no code found",
+  "autorun": {
+    "state": "One global on/off flag (0x10489131) and a stored run vector. All runtime set and clear calls go through 0x100a6070; clearing also zeroes the run vector and drops the follow target. The only other writer is the main loop (0x10011a00). The flag is not a member of the player object, so removing the player does not clear it by itself.",
+    "triggers": [
+      {"trigger": "Character select finished, before each world entry", "result": "cleared", "mark": "read", "address": "0x10011a00 at 0x10011ff4..0x10011ffa (main-loop step 5)", "note": "The first-person flag is cleared at the same place."},
+      {"trigger": "Own character placed in a new zone (actor built)", "result": "cleared", "mark": "read for the clear, inferred for the path of every zone-in", "address": "0x1008f740 at 0x10090605, called from the zone-entry step 0x10094190"},
+      {"trigger": "Zone line touched", "result": "cleared at the touch, before the zone change", "mark": "read", "address": "0x1008b100"},
+      {"trigger": "Zone change without a zone line", "result": "no clear found at the departure; the arrival rule above clears it", "mark": "inferred", "address": "0x10014390 (step 12, then 7), 0x1008f740"},
+      {"trigger": "Logout to the character list", "result": "no clear found at the logout itself; the return goes through main-loop steps 11, 4 and 5, so step 5 clears it before the next world entry", "mark": "steps read, end result inferred", "address": "0x10014390 (0x10014475), 0x100149b0, 0x10011ff4"},
+      {"trigger": "Connection lost", "result": "no clear found when the error box opens (codes 4003 to 4005). The box text says to shut down (docs/login-refusal-research-20261202.md), so a new login needs a new process or passes step 5", "mark": "inferred; whether the character still runs behind the box is not determined", "address": "0x10011bee..0x10011c37, 0x100182e0"},
+      {"trigger": "Auto-disconnect timer expires", "result": "cleared", "mark": "read", "address": "0x1019da10 at 0x1019da66"},
+      {"trigger": "Event start (each of the three server event packets, and an event that starts with a zone-in)", "result": "cleared for the own character", "mark": "read", "address": "0x100aed00, from 0x100a0200, 0x100a02d0, 0x100a03c0, 0x10096640"},
+      {"trigger": "Death", "result": "cleared in status 2 and 3", "mark": "read", "address": "0x100a5ef0, table 0x100a6014"},
+      {"trigger": "Other status", "result": "cleared each frame in status 6, 7, 33 (healing), 38 to 44, 47, 48, 50 to 53 and 56 to 83; kept in 4, 5, 8 to 32, 34 to 37, 45, 46, 49, 54, 55. Status 0 and 1 are outside the table and keep it", "mark": "read", "address": "0x100a5ef0"},
+      {"trigger": "Movement keys", "result": "forward keeps it; a backward or strong reverse steer clears it. The angles are in docs/charts/movement-gamepad-autorun-steering.md and docs/movement-autorun-reverse-steer-observations-20261223.json", "mark": "clear sites read, angles from the records", "address": "0x100a60e0, 0x100a6240, 0x100a79a0, 0x100a7b80"},
+      {"trigger": "Auto-run key; cancel command", "result": "the key toggles; the cancel command clears it when it is on", "mark": "read", "address": "0x100a5ef0, 0x101267f0, 0x1012d110"}
+    ],
+    "player_sees": "After a logout or a lost connection and a new login, the character stands still. Auto-run is never carried into the world. (inferred from the two unconditional clears; not observed live)",
+    "kuluu": "Clear AutoRun when the session leaves the world (Stage::Disconnected) or when the next world entry starts. Reason class needs-fix. The clear at zone change stays. No reference rule asks for a clear exactly at the drop.",
+    "live_check": "Reference, open ground: hold forward, press R, release, confirm the run. /logout, wait for the character list, log in to the same character, send no input. Capture the position at 1 s and 5 s after control returns. Equal positions confirm the rule."
+  },
+  "compact_log_idle_timer": {
+    "found": "Per-frame update 0x10163cb0, one instance for each compact log window (window 1 at global 0x10622af4, window 2 at 0x10622af8). The countdown is window field +0x34. 0x10139580 is not involved.",
+    "rules": [
+      {"n": 1, "rule": "One countdown serves the whole window, not one for each line. Its unit is frame time (60 for each second). Shown rows = countdown divided by the interval, rounded up. A row leaves each time the countdown crosses a multiple of the interval.", "mark": "read", "address": "0x10163cb0"},
+      {"n": 2, "rule": "Interval (+0x54) = the Resize Time setting in seconds, at least 3 s.", "mark": "read", "address": "0x10164470"},
+      {"n": 3, "rule": "Each new text row adds one interval, limits the sum to Maximum lines, and rounds up to a whole interval. So an arrival gives the oldest row a full interval again.", "mark": "read", "address": "0x10163b30, from 0x1012a170"},
+      {"n": 4, "rule": "The countdown stops, without a reset, while: the oldest shown row belongs to a message that waits for its confirm or to a Hold row still in its own hold time; that message or Hold row is pinned in its own box; or a window with the hold attribute is open (the event query is one).", "mark": "read", "address": "0x10163cb0 (0x10163d63..0x10163dda), 0x10160290, window table 0x10373320"},
+      {"n": 5, "rule": "The countdown stops running below Minimum lines.", "mark": "read", "address": "0x10163cb0 (0x10163e9d)"},
+      {"n": 6, "rule": "Full reset to Maximum lines: a change of a log window setting, or the window update called with its show-all argument.", "mark": "read; which inputs set the argument was not traced", "address": "0x101644c0, 0x10163e8f"},
+      {"n": 7, "rule": "The cancel command removes one row and rounds up to a whole interval.", "mark": "read", "address": "0x10163a80, request flag set in 0x1012d110, 0x1012f430, 0x10142dd0"},
+      {"n": 8, "rule": "The confirm only removes the waiting mark from the rows. It does not write the countdown.", "mark": "read", "address": "0x1012a720, from 0x10127f20, 0x10127e90, 0x10137eb0"}
+    ],
+    "answer": "No. With older lines on screen the confirm does not restart the interval; the next row leaves when the running interval ends. With only the waited message left, the countdown had stopped at a whole number of intervals, so the confirm is followed by one full interval. That is the measured 4.6 to 5.7 s. If the confirm brings another message, its rows restart the interval by rule 3. (inferred from rules 1, 3, 4 and 8)",
+    "hold_channel": "A Hold row has its own hold time of one interval (0x10138980, 0x101389e0). While it is the oldest shown row the window countdown stops for that time. A Hold row that opens an empty window therefore stays two intervals; behind an older row it adds nothing. This gives all five runs of docs/window2-hold-lifetime-rule-observations-20261223.json. (parts read, sum inferred)",
+    "kuluu": {
+      "confirm_with_older_lines": "Agrees: ChatPanelDecay::tick lets next_drop_secs run on while older rows show and re-arms it only at the floor. Change nothing.",
+      "hold_channel": "Agrees: lines_arrived waits two intervals only for a Hold line that opens an empty window.",
+      "possible_difference": "Under an open selection ChatPanelDecay::keep restarts the interval each frame; the reference stops the countdown and continues with the rest. Visible only when older rows are part-way through an interval as the selection opens: Kuluu then holds the next row up to one interval longer. Not observed live; the stored Home Point reading fits both rules. Reason class undecided. To follow the reference, add the frame time to next_drop_secs instead."
+    },
+    "live_check": "Both clients, zone 230, Namonutice: print five older lines, talk at once, hold the message 7 s, press Enter to end the event, capture at 0.5 s steps for 12 s. Rule: the first row leaves about 3 s after Enter and the second 5 s later. A restart would give 5 s and 10 s."
+  }
+}

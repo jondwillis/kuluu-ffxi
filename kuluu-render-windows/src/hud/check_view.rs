@@ -14,7 +14,7 @@ use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
 
 use crate::hud::chrome::menu_frame;
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::exchange_panes::{self, CELL_PX, GAP_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -362,7 +362,6 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
             n.width = pt(CARD_PX);
             n.min_height = pt(MESSAGE_BAR_MIN_HEIGHT_PX);
             root.spawn((CheckDetailCard, n, bg, bd)).with_children(|p| {
-                p.spawn((CheckDetailBadges, DetailBadges::node()));
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::FlexStart,
@@ -388,7 +387,9 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                         ..default()
                     })
                     .with_children(|t| {
-                        spawn_text(t, CheckRole::DetailName, 14.0, theme::TITLE);
+                        spawn_title_row(t, TitleInset::MENU, CheckDetailBadges, |title| {
+                            spawn_text(title, CheckRole::DetailName, 14.0, theme::TITLE);
+                        });
                         for i in 0..style::DETAIL_ROWS_COMPACT {
                             spawn_text(t, CheckRole::DetailRow(i), 12.0, theme::TEXT);
                         }
@@ -1224,5 +1225,63 @@ mod tests {
         };
         assert_eq!(job_ribbon(Some(&anon), None), UNKNOWN_JOB_RIBBON);
         assert_eq!(job_ribbon(None, None), UNKNOWN_JOB_RIBBON);
+    }
+
+    /// Draws every line of the item card, as a weapon with a long description
+    /// does. A test app has no item DAT to take one from.
+    fn describe_at_length(mut texts: Query<(&CheckText, &mut Text, &mut Node)>) {
+        for (role, mut text, mut node) in &mut texts {
+            if matches!(role.0, CheckRole::DetailName | CheckRole::DetailRow(_)) {
+                text.0 = "DMG:120 Delay:504".to_string();
+                node.display = Display::Flex;
+            }
+        }
+    }
+
+    /// The whole window is inside the screen up to the scale at which it may
+    /// cover the log. At UI Scale 2 only the foot of the item card may leave
+    /// the screen.
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        use crate::hud::left_stack_table::may_cover_from;
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+
+        let from = may_cover_from("check_view.rs");
+        for (window, scale) in cases().filter(|(window, _)| window.y == 720) {
+            let mut laid = app(window, scale);
+            laid.insert_resource(SceneState::default())
+                .insert_resource(InputMode::World)
+                .init_resource::<CheckTarget>()
+                .init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .add_plugins(CheckViewPresentationPlugin::new(Startup))
+                .add_systems(
+                    PostUpdate,
+                    describe_at_length.before(bevy::ui::UiSystems::Prepare),
+                );
+            laid.world_mut()
+                .resource_mut::<CheckTarget>()
+                .open(1, false);
+            settle(&mut laid);
+            let case = format!("{window} x{scale}");
+            let target = window.as_vec2();
+            let card = rects::<With<CheckDetailCard>>(&mut laid)[0];
+            let mut upper = rects::<With<CheckCellFrame>>(&mut laid);
+            upper.extend(rects::<With<CheckWaresButton>>(&mut laid));
+            assert_eq!(upper.len(), EquipmentIndex::ALL.len() + 1, "{case}");
+            for part in &upper {
+                assert!(
+                    part.min.cmpge(Vec2::splat(-0.5)).all() && part.max.cmple(target + 0.5).all(),
+                    "{case}: {part:?}"
+                );
+            }
+            assert!(card.min.y < target.y, "{case}: {card:?}");
+            if scale < 2.0 {
+                assert!(card.max.cmple(target + 0.5).all(), "{case}: {card:?}");
+            }
+            if scale < from {
+                assert_rows_clear(&mut laid, card, &[], 0.0, &case);
+            }
+        }
     }
 }

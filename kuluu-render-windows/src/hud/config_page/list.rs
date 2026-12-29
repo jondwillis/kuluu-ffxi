@@ -237,13 +237,24 @@ impl ListCursor {
         values: &ConfigFieldValues,
         key: PageKey,
     ) -> PageOutcome {
+        self.press_rows(list, values, key, VISIBLE_ROWS)
+    }
+
+    /// [`Self::press`] for a window that draws `rows`.
+    pub fn press_rows(
+        &mut self,
+        list: &'static ListPage,
+        values: &ConfigFieldValues,
+        key: PageKey,
+        rows: usize,
+    ) -> PageOutcome {
         let last = list.rows.len().saturating_sub(1);
         self.row = self.row.min(last);
         match key {
             PageKey::Up => self.row = self.row.saturating_sub(1),
             PageKey::Down => self.row = (self.row + 1).min(last),
-            PageKey::Left => self.page_back(),
-            PageKey::Right => self.page_forward(list.rows.len()),
+            PageKey::Left => self.page_back(rows),
+            PageKey::Right => self.page_forward(list.rows.len(), rows),
             PageKey::Confirm => {
                 if let Some(row) = list.row(self.row) {
                     let state = values.get(row.key);
@@ -255,15 +266,15 @@ impl ListCursor {
             }
             PageKey::Cancel => return PageOutcome::Close,
         }
-        self.reveal(list.rows.len());
+        self.reveal_rows(list.rows.len(), rows);
         PageOutcome::Stay
     }
 
-    fn page_forward(&mut self, count: usize) {
+    fn page_forward(&mut self, count: usize, rows: usize) {
         let step = count
-            .saturating_sub(VISIBLE_ROWS)
+            .saturating_sub(rows)
             .saturating_sub(self.top)
-            .min(VISIBLE_ROWS);
+            .min(rows);
         if step == 0 {
             self.row = count.saturating_sub(1);
         } else {
@@ -272,8 +283,8 @@ impl ListCursor {
         }
     }
 
-    fn page_back(&mut self) {
-        let step = self.top.min(VISIBLE_ROWS);
+    fn page_back(&mut self, rows: usize) {
+        let step = self.top.min(rows);
         if step == 0 {
             self.row = 0;
         } else {
@@ -284,11 +295,16 @@ impl ListCursor {
 
     /// Scrolls the least that keeps the cursor row in the window.
     pub fn reveal(&mut self, count: usize) {
-        let max_top = count.saturating_sub(VISIBLE_ROWS);
+        self.reveal_rows(count, VISIBLE_ROWS);
+    }
+
+    /// [`Self::reveal`] for a window that draws `rows`.
+    pub fn reveal_rows(&mut self, count: usize, rows: usize) {
+        let max_top = count.saturating_sub(rows);
         if self.row < self.top {
             self.top = self.row;
-        } else if self.row >= self.top + VISIBLE_ROWS {
-            self.top = self.row + 1 - VISIBLE_ROWS;
+        } else if self.row >= self.top + rows {
+            self.top = self.row + 1 - rows;
         }
         self.top = self.top.min(max_top);
     }
@@ -296,15 +312,28 @@ impl ListCursor {
 
 /// Every list page's cursor, kept while the page is closed.
 #[derive(Resource, Debug, Clone, Default)]
-pub struct ListPageCursors(BTreeMap<ConfigPageId, ListCursor>);
+pub struct ListPageCursors {
+    cursors: BTreeMap<ConfigPageId, ListCursor>,
+    /// Rows the open window's budget allows. `None` before one is laid out.
+    rows: Option<usize>,
+}
 
 impl ListPageCursors {
     pub fn get(&self, page: ConfigPageId) -> ListCursor {
-        self.0.get(&page).copied().unwrap_or_default()
+        self.cursors.get(&page).copied().unwrap_or_default()
     }
 
     pub fn get_mut(&mut self, page: ConfigPageId) -> &mut ListCursor {
-        self.0.entry(page).or_default()
+        self.cursors.entry(page).or_default()
+    }
+
+    /// Rows the list window draws and pages by.
+    pub fn page_rows(&self) -> usize {
+        self.rows.unwrap_or(VISIBLE_ROWS)
+    }
+
+    pub(super) fn set_page_rows(&mut self, rows: usize) {
+        self.rows = Some(rows);
     }
 }
 

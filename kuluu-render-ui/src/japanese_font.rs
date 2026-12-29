@@ -8,7 +8,8 @@ use std::sync::{Arc, OnceLock};
 
 use ab_glyph::{Font as _, FontArc};
 use bevy::prelude::*;
-use bevy::text::FontCx;
+use bevy::text::{ComputedTextBlock, FontCx};
+use bevy::ui::{ContentSize, FixedMeasure, NodeMeasure};
 use parley::fontique::{Blob, Collection, FallbackKey, Script};
 
 pub const JAPANESE_FONT: &[u8] =
@@ -43,7 +44,30 @@ impl Plugin for JapaneseFallbackPlugin {
             .after(bevy::text::load_font_assets_into_font_collection)
             .before(bevy::ui::UiSystems::Content)
             .before(bevy::text::EditableTextSystems),
+        )
+        .add_systems(
+            PostUpdate,
+            empty_text_takes_no_width
+                .after(bevy::ui::widget::measure_text_system)
+                .in_set(bevy::ui::UiSystems::Content),
         );
+    }
+}
+
+type NewlyMeasuredLeaf = (Changed<ContentSize>, Without<Children>);
+
+/// Parley shapes a space to give an empty string a line. That space has no face of its own, so it
+/// reaches the fallback, which has no space and answers with a one-em missing glyph. This keeps the
+/// line's height and takes its width away.
+fn empty_text_takes_no_width(
+    mut texts: Query<(&Text, &ComputedTextBlock, &mut ContentSize), NewlyMeasuredLeaf>,
+) {
+    for (text, block, mut content) in &mut texts {
+        if text.is_empty() {
+            content.set(NodeMeasure::Fixed(FixedMeasure {
+                size: Vec2::new(0.0, block.buffer().height().ceil()),
+            }));
+        }
     }
 }
 

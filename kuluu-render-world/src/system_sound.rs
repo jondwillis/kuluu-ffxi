@@ -260,6 +260,43 @@ mod tests {
         assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
     }
 
+    fn update_system_names(app: &mut App) -> Vec<String> {
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .map(|(_, system)| system.name().as_string())
+                .filter(|name| {
+                    !name.ends_with("apply_deferred") && !name.ends_with("ApplyDeferred")
+                })
+                .collect()
+        })
+    }
+
+    /// Omitting the call sound removes the call tag reader and its cue, and nothing else. The
+    /// plugin only reads the chat lines.
+    #[test]
+    fn omitting_the_chat_call_plugin_leaves_chat_and_other_audio() {
+        let mut full = update_system_names(&mut audio_app(AudioPlugins.build()));
+        let without = update_system_names(&mut audio_app(
+            AudioPlugins.build().disable::<ChatCallAudioPlugin>(),
+        ));
+        for name in &without {
+            let at = full
+                .iter()
+                .position(|other| other == name)
+                .unwrap_or_else(|| panic!("{name} runs only without the plugin"));
+            full.swap_remove(at);
+        }
+        full.sort();
+        let removed: Vec<&str> = full
+            .iter()
+            .map(|name| name.rsplit("::").next().unwrap_or(name))
+            .collect();
+        assert_eq!(removed, ["fire_party_call_sfx", "read_call_tags"]);
+    }
+
     fn menu_run(steps: &[&dyn Fn(&mut kuluu_render_ui::input_mode::InputMode)]) -> Vec<u32> {
         let mut app = App::new();
         app.add_message::<SfxEvent>()

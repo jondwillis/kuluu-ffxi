@@ -1113,7 +1113,7 @@ pub struct MmbPlacement {
 
     /// ZoneBlockFormat.h PositionedMeshBlockData — `SpecialEffects`, the third of the four flag
     /// bytes packed after the LOD triple (:92-95). Bit 0 is
-    /// [`MmbPlacement::uses_lod_rendering`].
+    /// [`MmbPlacement::uses_lod_rendering`], bit 2 [`MmbPlacement::drawn_last`].
     pub special_effects: u8,
 
     /// FourCC of the area this chunk belongs to; drives per-area fog and the
@@ -1172,6 +1172,12 @@ impl MmbPlacement {
         self.scale[0] * self.scale[2] < 0.0
     }
 
+    /// Held back until every other placement of its file is drawn
+    /// (`FFXiMain.dll` 30261102_0 VA 0x1017AA00 and 0x1017D9B1; [`crate::zone_draw_order`]).
+    pub fn drawn_last(&self) -> bool {
+        self.special_effects & SPECIAL_EFFECTS_DRAWN_LAST != 0
+    }
+
     /// ZoneBlockFormat.h — `PositionedMeshBlockData::UsesLodRendering`.
     pub fn uses_lod_rendering(&self) -> bool {
         self.special_effects & SPECIAL_EFFECTS_LOD_RENDERING != 0
@@ -1216,6 +1222,7 @@ pub fn area_resource_ids(placements: &[MmbPlacement]) -> Vec<AreaResourceId> {
 
 /// ZoneBlockFormat.h UsesLodRendering — `SpecialEffects & 0x01`.
 const SPECIAL_EFFECTS_LOD_RENDERING: u8 = 0x01;
+const SPECIAL_EFFECTS_DRAWN_LAST: u8 = 0x04;
 
 /// ZoneRenderer.cpp ZoneRenderer::RenderChunk2 — which of the three mesh variants
 /// `RenderChunk2` hands to the device for one frame.

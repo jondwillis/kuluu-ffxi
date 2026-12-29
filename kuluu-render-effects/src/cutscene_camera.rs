@@ -11,7 +11,7 @@ use bevy::prelude::*;
 
 use ffxi_dat::camera::{CameraControlPoint, CameraPathMode, CameraResource, CameraSmoothType};
 
-use kuluu_render_actors::scene::BakedActor;
+use kuluu_render_actors::scene::{BakedActor, StandingCameraLocator};
 use kuluu_render_core::coords::ffxi_to_bevy_basis;
 use kuluu_render_core::cutscene_mode::CutsceneMode;
 use kuluu_render_core::graphics_settings::{GraphicsSettings, RETAIL_PROJECTION_HALF_HEIGHT};
@@ -25,6 +25,10 @@ const MIN_SPLINE_SEGMENT_LENGTH: f32 = 0.01;
 /// research/XIClient source/World/Camera/CameraManager.cpp CalculateDefaultCameraPosition -
 /// the default chase eye stands this far behind the actor along its facing.
 const DEFAULT_CHASE_STANDOFF: f32 = 3.0;
+
+/// How far ahead of the first-person eye the default chase frame looks
+/// (docs/first-person-eye-trail-rule-implement-d433-w206-20261227.json).
+const FIRST_PERSON_LOOK_AHEAD: f32 = 5.0;
 
 /// research/XIClient source/World/Camera/CameraTask.cpp EvaluateProgressionCurve / Smooth -
 /// the five authored curves over normalized time. A keyframe SmoothingType names a resource
@@ -831,28 +835,44 @@ impl CutsceneCameraTasks {
     }
 }
 
-/// research/XIClient source/World/Camera/CameraManager.cpp CalculateDefaultCameraPosition -
-/// the default chase state END_AT_CURRENT_POS substitutes: the eye stands
-/// DEFAULT_CHASE_STANDOFF behind the actor along its facing at anchor height, looking at the
-/// anchor. The focal is retail's default for the view mode (CameraTask.cpp's 280/350 split).
+/// The default chase state that END_AT_CURRENT_POS and an invalid route substitute
+/// (docs/default-chase-frame-static-read-implement-5f9d-w59-20261228.json). In third person the
+/// eye stands DEFAULT_CHASE_STANDOFF behind the actor along its facing, at the height of
+/// `above_head` (the actor's above-head skeleton reference in world space, else the pivot), and
+/// looks at the pivot. In first person it is the first-person eye, looking ahead. The focal is the
+/// default for the view mode.
 pub fn default_chase_endpoint(
     self_t: &Transform,
     baked: Option<&BakedActor>,
+    above_head: Option<Vec3>,
+    standing: Option<&StandingCameraLocator>,
     first_person: bool,
 ) -> Endpoint {
-    let anchor =
-        self_t.translation + Vec3::Y * kuluu_render_actors::scene::third_person_anchor_y(baked);
     let forward = self_t.rotation * Vec3::X;
-    let behind = Vec3::new(forward.x, 0.0, forward.z).normalize_or(Vec3::NEG_Z);
+    let facing = Vec3::new(forward.x, 0.0, forward.z).normalize_or(Vec3::NEG_Z);
+    let (eye, target, focal_length) = if first_person {
+        let eye = kuluu_render_actors::scene::first_person_eye(self_t, standing, 0.0);
+        (
+            eye,
+            eye + facing * FIRST_PERSON_LOOK_AHEAD,
+            ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_FIRST_PERSON,
+        )
+    } else {
+        let anchor =
+            self_t.translation + Vec3::Y * kuluu_render_actors::scene::third_person_anchor_y(baked);
+        let mut eye = anchor - facing * DEFAULT_CHASE_STANDOFF;
+        eye.y = above_head.map_or(anchor.y, |head| head.y);
+        (
+            eye,
+            anchor,
+            ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_THIRD_PERSON,
+        )
+    };
     Endpoint {
-        eye: anchor - behind * DEFAULT_CHASE_STANDOFF,
-        target: anchor,
+        eye,
+        target,
         roll: 0.0,
-        focal_length: if first_person {
-            ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_FIRST_PERSON
-        } else {
-            ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_THIRD_PERSON
-        },
+        focal_length,
     }
 }
 
@@ -1179,6 +1199,56 @@ mod tests {
             roll: 0.0,
             focal_length: 350.0,
         }
+    }
+
+    /// An on-foot player body facing +X with its feet at (10, 1, 20).
+    fn standing_player() -> (Transform, BakedActor) {
+        let baked = BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: 2.0,
+            skeleton_span: Some(1.8),
+            riding_span: None,
+        };
+        (Transform::from_xyz(10.0, 1.0, 20.0), baked)
+    }
+
+    #[test]
+    fn the_default_chase_eye_sits_at_the_above_head_height_and_looks_at_the_pivot() {
+        let (body, baked) = standing_player();
+        let above_head = Vec3::new(10.0, 3.4, 20.0);
+        let end = default_chase_endpoint(&body, Some(&baked), Some(above_head), None, false);
+        let pivot = 1.0 + 0.6 * 1.8;
+        assert!((end.eye - Vec3::new(7.0, 3.4, 20.0)).length() < 1e-5);
+        assert!((end.target - Vec3::new(10.0, pivot, 20.0)).length() < 1e-5);
+        assert_eq!(
+            end.focal_length,
+            ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_THIRD_PERSON
+        );
+
+        let no_locator = default_chase_endpoint(&body, Some(&baked), None, None, false);
+        assert!((no_locator.eye - Vec3::new(7.0, pivot, 20.0)).length() < 1e-5);
+        assert_eq!(no_locator.target, end.target);
+    }
+
+    #[test]
+    fn the_first_person_default_chase_frame_is_the_first_person_eye_looking_ahead() {
+        let (body, baked) = standing_player();
+        let standing = StandingCameraLocator { rise: Some(1.8) };
+        let end = default_chase_endpoint(
+            &body,
+            Some(&baked),
+            Some(Vec3::new(10.0, 3.4, 20.0)),
+            Some(&standing),
+            true,
+        );
+        let eye = kuluu_render_actors::scene::first_person_eye(&body, Some(&standing), 0.0);
+        assert!((end.eye - eye).length() < 1e-5);
+        assert!((end.eye - Vec3::new(9.5, 1.0 + 0.91 * 1.8, 20.0)).length() < 1e-5);
+        assert!((end.target - (eye + Vec3::X * 5.0)).length() < 1e-5);
+        assert_eq!(
+            end.focal_length,
+            ffxi_dat::camera::DEFAULT_FOCAL_LENGTH_FIRST_PERSON
+        );
     }
 
     #[test]

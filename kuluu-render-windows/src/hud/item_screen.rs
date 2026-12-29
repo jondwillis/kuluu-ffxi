@@ -1,4 +1,4 @@
-use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines};
+use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines, FitDetailTitle};
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
@@ -7,11 +7,13 @@ use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
+use bevy::ui::UiGlobalTransform;
 use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
+use kuluu_render_ui::row_budget::{cap_card, fit_rows, top_of, FLOOR_GAP_PT};
 
 use crate::hud::chrome::{self, menu_frame};
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
 use crate::hud::item_ui::{self, cursor_prefix, text_font, theme};
@@ -41,7 +43,8 @@ pub(crate) const DETAIL_FONT_PX: f32 = style::text_size::LIST.pt();
 pub(crate) const DETAIL_LINE_PX: f32 = 16.0;
 pub(crate) const DETAIL_INSET_X: f32 = 7.0;
 pub(crate) const DETAIL_ICON_GAP_PX: f32 = 11.0;
-const DETAIL_TEXT_LEFT_PX: f32 = 1.0 + DETAIL_INSET_X + DETAIL_ICON_PX + DETAIL_ICON_GAP_PX;
+/// How far the page arrow reaches below the card's last row, into its bottom padding.
+const CONTINUE_LIFT_PX: f32 = 1.0;
 
 pub const OPTIONS_TITLE: &str = "Options";
 
@@ -58,9 +61,24 @@ const TREASURE_DONE: &str = "Done";
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ItemScreenContainer(pub u8);
 
-/// The Items window's page offset.
+/// The Items window's page offset, and the rows its page draws when the window
+/// is too short for a full page.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct ItemListViewport(pub crate::hud::list_view::ListViewport);
+pub struct ItemListViewport(pub crate::hud::list_view::ListViewport, pub Option<usize>);
+
+impl ItemListViewport {
+    /// Rows the list draws.
+    pub fn visible_rows(&self) -> usize {
+        self.1.unwrap_or(list_view::LIST_ROWS)
+    }
+
+    /// Left/Right by the drawn page, in place of the full page of
+    /// [`ListViewport::page_keeping_row`].
+    pub fn page_keeping_row(&mut self, cursor: usize, total: usize, forward: bool) -> usize {
+        let rows = self.visible_rows();
+        self.0.page_rows_keeping_row(cursor, total, rows, forward)
+    }
+}
 
 impl std::ops::Deref for ItemListViewport {
     type Target = crate::hud::list_view::ListViewport;
@@ -148,7 +166,11 @@ impl Plugin for ItemsWindowPlugin {
                         update_item_list_input,
                     )
                         .in_set(ItemsWindowSet::Layout),
-                    (reconcile_item_list_cursor, drag_item_list_grip)
+                    (
+                        fit_item_list_rows,
+                        reconcile_item_list_cursor,
+                        drag_item_list_grip,
+                    )
                         .chain()
                         .in_set(ItemsWindowSet::Cursor),
                     update_item_screen.in_set(ItemsWindowSet::Rows),
@@ -393,8 +415,7 @@ struct ItemOptionsPanel;
 #[derive(bevy::ecs::system::SystemParam)]
 pub(crate) struct ItemScreenPresentationParts<'w, 's> {
     bars: Query<'w, 's, (&'static ItemRowBar, &'static mut Visibility)>,
-    badges:
-        Query<'w, 's, (&'static mut DetailBadges, &'static ComputedNode), With<ItemDetailBadges>>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<ItemDetailBadges>>,
     page: ResMut<'w, item_detail::ItemDetailPage>,
     continuation: Query<
         'w,
@@ -404,7 +425,6 @@ pub(crate) struct ItemScreenPresentationParts<'w, 's> {
             With<ItemDetailContinue>,
             Without<ItemText>,
             Without<ItemIcon>,
-            Without<ItemDetailTitleClip>,
             Without<ItemOptionsPanel>,
         ),
     >,
@@ -414,12 +434,7 @@ pub(crate) struct ItemScreenPresentationParts<'w, 's> {
         'w,
         's,
         (&'static mut MenuList, &'static mut Node),
-        (
-            With<ItemOptionsPanel>,
-            Without<ItemText>,
-            Without<ItemIcon>,
-            Without<ItemDetailTitleClip>,
-        ),
+        (With<ItemOptionsPanel>, Without<ItemText>, Without<ItemIcon>),
     >,
 }
 
@@ -433,9 +448,6 @@ pub(crate) enum ItemOptionsAction {
 /// shows it in place of the compass and clock while the list is open.
 #[derive(Component)]
 pub(crate) struct ItemDetailCard;
-
-#[derive(Component)]
-pub(crate) struct ItemDetailTitleClip;
 
 /// The Items detail card's badge row.
 #[derive(Component)]
@@ -516,7 +528,7 @@ pub(crate) struct ItemCompanionBox;
 pub(crate) struct CompanionRowBar;
 
 #[derive(Component)]
-pub(crate) struct CompanionRowTag;
+pub(crate) struct CompanionRowTag(usize);
 
 #[derive(Component)]
 pub(crate) struct CompanionIcon(usize);
@@ -599,13 +611,75 @@ fn items_cursor(mode: &InputMode) -> usize {
 /// cursor stays on a row. When the page must move up to stay full, a cursor
 /// on that page keeps its drawn row. The reference did this when a Potion
 /// use removed a row near the end (docs/items-window-observations.md).
-pub fn reconciled_list_cursor(start: usize, cursor: usize, total: usize) -> (usize, usize) {
+pub fn reconciled_list_cursor(
+    start: usize,
+    cursor: usize,
+    total: usize,
+    rows: usize,
+) -> (usize, usize) {
     let last = total.saturating_sub(1);
-    let max_start = list_view::ListViewport::max_start(total);
+    let max_start = total.saturating_sub(rows);
     if start > max_start && cursor >= start {
         return (max_start, (max_start + (cursor - start)).min(last));
     }
     (start.min(max_start), cursor.min(last))
+}
+
+/// The space the window keeps between its list and the dock row under it.
+const WINDOW_ROW_GAP_PX: f32 = 6.0;
+/// The list box's height around its rows: its border and padding.
+const LIST_CHROME_PX: f32 = 10.0;
+const _: () = assert!(FLOOR_GAP_PT == super::BOTTOM_LEFT_ROW_GAP_PX + WINDOW_ROW_GAP_PX);
+
+/// The list and the item card share the left column with the chat log. The list
+/// grows down from the top and the card stands on the log, so in a short window
+/// the list draws fewer rows. A card too tall to leave room for one row is cut
+/// at its foot.
+fn fit_item_list_rows(
+    mode: Res<InputMode>,
+    logs: Query<(&ComputedNode, &UiGlobalTransform), With<crate::hud::BottomLeftStack>>,
+    boxes: Query<(&ComputedNode, &UiGlobalTransform), With<ItemListBox>>,
+    mut cards: Query<(&mut Node, &ComputedNode), With<ItemDetailCard>>,
+    mut viewport: ResMut<ItemListViewport>,
+    mut rows: Query<(&mut Node, AnyOf<(&ItemListRow, &CompanionRowTag)>), Without<ItemDetailCard>>,
+) {
+    if item_screen_mode(&mode).is_none() {
+        return;
+    }
+    let (Ok((log, log_at)), Ok((list, list_at))) = (logs.single(), boxes.single()) else {
+        return;
+    };
+    if list.size().y <= 0.0 {
+        return;
+    }
+    let list_top = top_of(list, list_at);
+    let floor = top_of(log, log_at) - FLOOR_GAP_PT;
+    let mut card = cards.single_mut().ok();
+    let drawn = card.as_ref().map_or(0.0, |(_, computed)| {
+        computed.size().y * computed.inverse_scale_factor()
+    });
+    let fit = fit_rows(
+        list_top,
+        floor,
+        drawn,
+        LIST_CHROME_PX,
+        list_view::ROW_HEIGHT_PX,
+        list_view::LIST_ROWS,
+    );
+    if let Some((node, _)) = card.as_mut() {
+        cap_card(node, drawn, fit.card_room);
+    }
+    let visible = fit.rows;
+    let want = (visible < list_view::LIST_ROWS).then_some(visible);
+    if viewport.1 != want {
+        viewport.1 = want;
+    }
+    for (mut node, (row, companion)) in &mut rows {
+        let Some(index) = row.map(|row| row.0).or(companion.map(|row| row.0)) else {
+            continue;
+        };
+        set_display(&mut node, index < visible);
+    }
 }
 
 /// Keeps the item list cursor on a row when rows leave the list, such as a
@@ -632,7 +706,8 @@ pub(crate) fn reconcile_item_list_cursor(
     else {
         return;
     };
-    let (start, cursor) = reconciled_list_cursor(viewport.start, level.cursor, total);
+    let (start, cursor) =
+        reconciled_list_cursor(viewport.start, level.cursor, total, viewport.visible_rows());
     if viewport.start != start {
         viewport.start = start;
     }
@@ -666,7 +741,7 @@ fn drag_item_list_grip(
     else {
         return;
     };
-    let page = list_view::LIST_ROWS;
+    let page = viewport.visible_rows();
     if let Some((start, cursor)) = drag.page_for(thumb, viewport.start, level.cursor, total, page) {
         viewport.start = start;
         level.cursor = cursor;
@@ -707,7 +782,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             Node {
                 align_items: AlignItems::FlexStart,
                 flex_direction: FlexDirection::Column,
-                row_gap: pt(6.0),
+                row_gap: pt(WINDOW_ROW_GAP_PX),
                 display: Display::None,
                 ..default()
             },
@@ -998,31 +1073,11 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
     n.top = pt(2.0);
     col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd))
         .with_children(|p| {
-            p.spawn((ItemDetailBadges, DetailBadges::node()));
-            p.spawn((
-                ItemDetailContinue,
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: style::Length::points(DETAIL_INSET_X).val(),
-                    bottom: style::Length::points(2.0).val(),
-                    display: Display::None,
-                    ..default()
-                },
-                Pickable::IGNORE,
-            ))
-            .with_children(|mark| {
-                mark.spawn((
-                    Text::new(crate::hud::chat_panel::PROMPT_MARKER),
-                    text_font(DETAIL_FONT_PX),
-                    LineHeight::Px(DETAIL_LINE_PX),
-                    TextColor(theme::TEXT),
-                    Pickable::IGNORE,
-                ));
-            });
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
                 column_gap: pt(DETAIL_ICON_GAP_PX),
+                flex_grow: 1.0,
                 min_width: pt(0.0),
                 ..default()
             })
@@ -1036,22 +1091,21 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                     ..default()
                 })
                 .with_children(|c| {
-                    c.spawn((
-                        ItemDetailTitleClip,
-                        Node {
-                            width: Val::Percent(100.0),
-                            max_width: Val::Percent(100.0),
-                            min_width: pt(0.0),
-                            height: pt(DETAIL_LINE_PX),
-                            overflow: Overflow::clip(),
-                            ..default()
-                        },
-                    ))
-                    .with_children(|title| {
-                        title.spawn((
-                            detail_card_text(ItemText(ItemRole::DetailName)),
-                            TextLayout::no_wrap(),
-                        ));
+                    spawn_title_row(c, TitleInset::CARD, ItemDetailBadges, |title| {
+                        title
+                            .spawn(Node {
+                                width: Val::Percent(100.0),
+                                height: pt(DETAIL_LINE_PX),
+                                overflow: Overflow::clip(),
+                                ..default()
+                            })
+                            .with_children(|clip| {
+                                clip.spawn((
+                                    detail_card_text(ItemText(ItemRole::DetailName)),
+                                    FitDetailTitle,
+                                    TextLayout::no_wrap(),
+                                ));
+                            });
                     });
                     for i in 0..style::DETAIL_ROWS {
                         c.spawn((
@@ -1065,6 +1119,30 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                         ));
                     }
                 });
+            });
+            // The arrow stands over the last row, so this row adds no height to the card.
+            p.spawn((
+                ItemDetailContinue,
+                Node {
+                    align_self: AlignSelf::FlexEnd,
+                    margin: UiRect {
+                        top: pt(CONTINUE_LIFT_PX - DETAIL_LINE_PX),
+                        bottom: pt(-CONTINUE_LIFT_PX),
+                        ..default()
+                    },
+                    display: Display::None,
+                    ..default()
+                },
+                Pickable::IGNORE,
+            ))
+            .with_children(|mark| {
+                mark.spawn((
+                    Text::new(crate::hud::chat_panel::PROMPT_MARKER),
+                    text_font(DETAIL_FONT_PX),
+                    LineHeight::Px(DETAIL_LINE_PX),
+                    TextColor(theme::TEXT),
+                    Pickable::IGNORE,
+                ));
             });
         });
 }
@@ -1082,7 +1160,7 @@ fn spawn_companion_box(pair: &mut ChildSpawnerCommands, placeholder: Handle<Imag
                 list_view::spawn_compact_item_row(
                     list,
                     placeholder.clone(),
-                    CompanionRowTag,
+                    CompanionRowTag(i),
                     CompanionRowBar,
                     CompanionIcon(i),
                     CompanionBadge(i),
@@ -1316,21 +1394,11 @@ pub(crate) fn update_item_screen(
             Option<&mut TintedText>,
             &mut TextColor,
             &mut Node,
-            &mut TextFont,
             &mut TextLayout,
         ),
         Without<ItemIcon>,
     >,
     mut icon_q: Query<(&ItemIcon, &mut Node, &mut ImageNode), Without<ItemText>>,
-    cards: Query<&ComputedNode, With<ItemDetailCard>>,
-    mut titles: Query<
-        &mut Node,
-        (
-            With<ItemDetailTitleClip>,
-            Without<ItemText>,
-            Without<ItemIcon>,
-        ),
-    >,
 ) {
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
@@ -1363,7 +1431,8 @@ pub(crate) fn update_item_screen(
     }
     let total = rows.len();
     let cursor = items_cursor(&mode);
-    viewport.follow(cursor, total);
+    let page_rows = viewport.visible_rows();
+    viewport.follow_rows(cursor, total, page_rows);
     let start = viewport.start;
 
     let now_vana = crate::hud::item_meta::now_vana_ts();
@@ -1397,7 +1466,7 @@ pub(crate) fn update_item_screen(
         .map(|(idx, row)| {
             screen_mode == ItemScreenMode::Inventory
                 && idx != cursor
-                && (start..start + list_view::LIST_ROWS).contains(&idx)
+                && (start..start + page_rows).contains(&idx)
                 && item_ui::focus_flags(row.action.item_no(), &dat_root, &mut icon_cache)
                     & ffxi_dat::item_dat::ITEM_FLAG_USABLE
                     != 0
@@ -1439,41 +1508,20 @@ pub(crate) fn update_item_screen(
         instance,
     );
     let has_second_page = card_page.continues;
+    let detail_rows = card_page.rows_under_arrow();
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
     }
-    let card_width = cards
-        .single()
-        .ok()
-        .map(|card| card.size().x * card.inverse_scale_factor())
-        .filter(|width| *width > 0.0)
-        .unwrap_or(DETAIL_WIDTH_PX);
     let badge_input = item_ui::with_slot(
         item_ui::badge_input(focused_item, &dat_root, &mut icon_cache),
         focused_slot,
         snap,
     );
-    let mut right_inset = DETAIL_INSET_X + 1.0;
-    for (mut badges, computed) in &mut presentation.badges {
+    for mut badges in &mut presentation.badges {
         if badges.input != badge_input {
             badges.input = badge_input;
         }
-        right_inset = right_inset.max(badges.title_right_inset(computed));
     }
-    let title_width = (card_width - DETAIL_TEXT_LEFT_PX - right_inset).max(0.0);
-    for mut node in &mut titles {
-        let width = pt(title_width);
-        if node.width != width {
-            node.width = width;
-        }
-    }
-    let title_size = kuluu_render_ui::ui_font::fit_list_font_size(
-        &detail_name,
-        DETAIL_FONT_PX,
-        10.0,
-        title_width,
-        style::text_size::LIST_ROW_TRACKING_PX,
-    );
     let sort_label = options_key_line(&hints.as_deref().copied().unwrap_or_default(), screen_mode);
 
     // The reference marks the row an amount is being set for by its orange
@@ -1491,10 +1539,7 @@ pub(crate) fn update_item_screen(
         }
     }
 
-    for (tag, mut text, mut ti, mut color, mut node, mut font, mut layout) in text_q.iter_mut() {
-        if tag.0 == ItemRole::DetailName && font.font_size != bevy::text::FontSize::Px(title_size) {
-            font.font_size = title_size.into();
-        }
+    for (tag, mut text, mut ti, mut color, mut node, mut layout) in text_q.iter_mut() {
         let value = role_value(
             tag.0,
             &rows,
@@ -1502,7 +1547,7 @@ pub(crate) fn update_item_screen(
             cursor,
             start,
             &detail_name,
-            &card_page.rows,
+            &detail_rows,
             &sort_label,
             &focus,
             &dim,
@@ -1805,7 +1850,8 @@ pub(crate) fn update_item_scrollbar(
     };
     let total = list_rows(&state.snapshot, screen_mode, active_bag.0, &sort).len();
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
-        list_view::apply_scrollbar(&mut track, &mut thumb, viewport.start, total);
+        let page = viewport.visible_rows();
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, viewport.start, total, page);
     }
 }
 
@@ -2340,7 +2386,7 @@ mod tests {
         cursor = v.page_keeping_row(cursor, total, true);
         assert_eq!((v.start, cursor), (10, 10));
 
-        let mut v = ItemListViewport(list_view::ListViewport { start: 1 });
+        let mut v = ItemListViewport(list_view::ListViewport { start: 1 }, None);
         let mut cursor = 10;
         for expect in [(11, 20), (21, 30), (31, 40), (41, 50), (49, 58), (49, 58)] {
             cursor = v.page_keeping_row(cursor, total, true);
@@ -2383,7 +2429,7 @@ mod tests {
 
     #[test]
     fn short_lists_never_scroll() {
-        let mut v = ItemListViewport(list_view::ListViewport { start: 3 });
+        let mut v = ItemListViewport(list_view::ListViewport { start: 3 }, None);
         v.follow(4, 5);
         assert_eq!(v.start, 0);
         assert_eq!(v.page_keeping_row(2, 5, true), 4);
@@ -2403,14 +2449,14 @@ mod tests {
         // 30 rows drawn from row 20; the cursor on row 28 (the first of two
         // Potions) is the ninth drawn row. A used-up row leaves 29 rows, the
         // page moves up to row 19, and the cursor stays the ninth drawn row.
-        assert_eq!(reconciled_list_cursor(20, 28, 29), (19, 27));
+        assert_eq!(reconciled_list_cursor(20, 28, 29, ITEM_LIST_ROWS), (19, 27));
         // The last row leaving clamps the cursor to the new last row.
-        assert_eq!(reconciled_list_cursor(0, 4, 4), (0, 3));
+        assert_eq!(reconciled_list_cursor(0, 4, 4, ITEM_LIST_ROWS), (0, 3));
         // A cursor above a stale page keeps its row; the page follows it later.
-        assert_eq!(reconciled_list_cursor(20, 0, 15), (5, 0));
+        assert_eq!(reconciled_list_cursor(20, 0, 15, ITEM_LIST_ROWS), (5, 0));
         // An unchanged list keeps both.
-        assert_eq!(reconciled_list_cursor(20, 28, 30), (20, 28));
-        assert_eq!(reconciled_list_cursor(3, 2, 0), (0, 0));
+        assert_eq!(reconciled_list_cursor(20, 28, 30, ITEM_LIST_ROWS), (20, 28));
+        assert_eq!(reconciled_list_cursor(3, 2, 0, ITEM_LIST_ROWS), (0, 0));
     }
 
     pub(super) fn snapshot_with_bags(caps: &[(u8, u16)]) -> kuluu_snapshot::SceneSnapshot {
@@ -2735,6 +2781,18 @@ pub(crate) mod card_checks {
         let node = world.get::<Node>(plate).unwrap();
         let side = crate::hud::style::pt(DETAIL_ICON_PX);
         assert_eq!((node.width, node.height), (side, side));
+    }
+
+    /// The framed card that holds `part`.
+    pub(crate) fn card_of(world: &World, part: Entity) -> Entity {
+        let mut at = part;
+        while let Some(parent) = world.get::<ChildOf>(at).map(ChildOf::parent) {
+            at = parent;
+            if world.get::<chrome::PanelChrome>(at).is_some() {
+                break;
+            }
+        }
+        at
     }
 
     /// The frame holds its parts at the card's insets.

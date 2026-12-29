@@ -250,7 +250,8 @@ fn chat_input_system(
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
+    mut assigner: kuluu_render::target_request::TargetAssigner,
     mut scene_state: ResMut<SceneState>,
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
@@ -286,7 +287,7 @@ fn chat_input_system(
     if let Some(transfer) = transfer {
         let matching = matches!(&*mode, InputMode::Chat(buffer) if buffer.key_transfer == Some(transfer.token));
         if matching {
-            if target.id.is_none()
+            if assigner.draft(&target).id.is_none()
                 && slash_writers.provider_menu.chat_transfer_valid(
                     transfer.selection,
                     transfer.entry,
@@ -353,7 +354,8 @@ fn chat_input_system(
         };
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
-        let current_target = target.id;
+        let mut picked = assigner.draft(&target);
+        let current_target = picked.id;
         let fishing_gate = slash_writers.fishing_spot.0;
         apply_chat_action(
             action,
@@ -361,7 +363,7 @@ fn chat_input_system(
             &entities,
             self_pos,
             current_target,
-            target.bypass_change_detection(),
+            &mut picked,
             &cmd_tx.0,
             &mut scene_state,
             &mut bindings,
@@ -373,10 +375,8 @@ fn chat_input_system(
             &mut slash_writers,
             &mut outcomes,
         );
-        // Editing or submitting chat must not request a retarget when the selection stays unchanged.
-        if target.id != current_target {
-            target.set_changed();
-        }
+        // Editing or submitting chat asks for nothing when the selection stays unchanged.
+        assigner.commit(&target, &picked);
     }
     if let InputMode::Chat(buffer) = &mut *mode {
         buffer.swallow_key = None;

@@ -1875,6 +1875,10 @@
     ],
     "actor_state_holds": [
       "0x70, 0x76, 0x80, 0x98, 0xC1 and one 0x7E path yield without advancing on actor or zone state; Kuluu always advances (dwfc.3.11).",
+      "0x7E case 2 (jump table 0x100b8e68, path 0x100b8cf7) holds until the actor has a mount model whose resources are all resident (+0x120 bit 10, +0xA4, vtable +0x1e4 = 0x100a47e0, a jump to 0x100d12d0). An actor that does not resolve or has no ready model advances. Every case that passes those gates yields.",
+      "0xB4 case 0x15 (0x100b1062) holds while the map window service [0x10664a40] has a window at +8, and yields either way.",
+      "0x71 case 0x53 (0x100b816a) holds while the scrolling text window of [0x10622afc] has not shown its last line (byte +0x54, set by 0x101a00a0 and 0x101a0180); with no window it advances. Cases 0x50, 0x51, 0x52 open it, close it and set its seconds.",
+      "0x98 holds while the zone object [0x106330dc] has a non-null pointer at +0x44; its owner is not traced, so no host signal exists.",
       "0x9B and 0x53/0x55 holds exist in Kuluu through host-armed action holds; actor2 and flag gates are not modelled."
     ],
     "actor_gates": [

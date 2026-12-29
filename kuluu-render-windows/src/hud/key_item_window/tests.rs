@@ -449,3 +449,73 @@ fn unseen_rows_come_from_the_seen_set() {
     );
     assert!(unseen_rows(MenuKind::KeyItemCategories, &snap, None).is_empty());
 }
+
+/// The window on a full section list over a chat log.
+fn laid_out(window: UVec2, scale: f32) -> App {
+    let mut app = crate::hud::row_budget_probe::app(window, scale);
+    app.add_plugins(kuluu_render_core::client_settings::ClientSettingsPlugin)
+        .init_resource::<crate::hud::HudPanels>()
+        .init_resource::<crate::hud::network_status::NetStatusVisible>()
+        .init_resource::<SceneState>()
+        .init_resource::<DynamicMenu>()
+        .init_resource::<KeyItemViewport>()
+        .insert_resource(KeyItemDescriptions(KeyItemTextTable::from_parts(
+            Default::default(),
+            SECTIONS.iter().map(|s| s.to_string()).collect(),
+        )))
+        .insert_resource(InputMode::World)
+        .add_systems(Startup, spawn_key_item_window)
+        .add_systems(Update, update_key_item_window.before(MenuListSet));
+    #[cfg(not(target_arch = "wasm32"))]
+    app.init_resource::<kuluu_render_core::audio_state::AudioMuteState>();
+    probe::add_draw(&mut app);
+    app
+}
+
+/// The list draws whole rows clear of the log, pages with them and keeps the
+/// cursor's row on the page; at scale 1 it keeps its full page.
+#[test]
+fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+    use crate::hud::row_budget_probe::{assert_rows_clear, cases, rects, settle};
+    for (window, scale) in cases() {
+        let mut app = laid_out(window, scale);
+        for cursor in [0, SECTIONS.len() - 1, 0] {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::KeyItemCategories);
+            stack.current_mut().unwrap().cursor = cursor;
+            app.insert_resource(InputMode::Menu(stack));
+            settle(&mut app);
+            let case = format!("{window} x{scale} cursor {cursor}");
+            let frame = rects::<With<KeyItemWindow>>(&mut app)[0];
+            let rows = rects::<With<KeyItemWindowRow>>(&mut app);
+            let pitch = KEY_ITEM_ROW_HEIGHT.pt() * scale;
+            assert_rows_clear(&mut app, frame, &rows, pitch, &case);
+            let visible = app
+                .world_mut()
+                .query::<&RowBudget>()
+                .single(app.world())
+                .unwrap()
+                .visible();
+            assert_eq!(rows.len(), visible, "{case}");
+            let start = app.world().resource::<KeyItemViewport>().start;
+            assert!(
+                (start..start + visible).contains(&cursor),
+                "{case}: {start}"
+            );
+            let paged = app
+                .world()
+                .resource::<DynamicMenu>()
+                .page_rows(MenuKind::KeyItemCategories);
+            if scale == 1.0 {
+                assert_eq!(visible, PAGE_ROWS, "{case}");
+                assert_eq!(
+                    paged,
+                    menu::list_page_rows(MenuKind::KeyItemCategories),
+                    "{case}"
+                );
+            } else if visible < PAGE_ROWS {
+                assert_eq!(paged, visible, "{case}");
+            }
+        }
+    }
+}

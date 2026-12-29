@@ -485,37 +485,56 @@ fn radar_removes_stale_out_of_range_hidden_and_missing_self_dots() {
     assert!(dot(&mut world, NPC_ID).is_none());
 }
 
-fn keeping_server_height(id: u32, kind: EntityKind, keeps: bool) -> kuluu_snapshot::Entity {
+fn standard_look(id: u32, kind: EntityKind, modelid: u16) -> kuluu_snapshot::Entity {
     let mut entity = wire_entity(id, kind);
-    entity.position_update = Some(kuluu_snapshot::PositionUpdate {
-        counter: 0,
-        previous_counter: None,
-        revision: 0,
-        keeps_server_height: keeps,
-    });
+    entity.look = Some(kuluu_snapshot::EntityLook::Standard { modelid });
     entity
 }
 
 #[test]
-fn an_npc_that_keeps_the_server_height_has_no_dot() {
+fn a_marker_class_model_has_no_dot() {
     let (mut world, _) = fixture();
     add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);
     add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    add_actor(&mut world, PC_ID, EntityKind::Pc, Vec3::X);
     set_jobs(&mut world, "THF", false);
-    for (keeps, drawn) in [(true, false), (false, true), (true, false)] {
-        let mut npc = keeping_server_height(NPC_ID, EntityKind::Npc, keeps);
-        // The model of an auction counter does not decide the dot.
-        npc.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 0x32 });
-        let mob = keeping_server_height(MOB_ID, EntityKind::Mob, keeps);
-        world.resource_mut::<EntityTable>().upsert(&npc);
-        world.resource_mut::<EntityTable>().upsert(&mob);
+    // Auction counter, Home Point, house door, Odyssean Passage, then a moogle.
+    for (modelid, drawn) in [
+        (50, false),
+        (51, false),
+        (52, false),
+        (2421, false),
+        (82, true),
+    ] {
+        for (id, kind) in [(NPC_ID, EntityKind::Npc), (MOB_ID, EntityKind::Mob)] {
+            world
+                .resource_mut::<EntityTable>()
+                .upsert(&standard_look(id, kind, modelid));
+        }
+        world
+            .resource_mut::<EntityTable>()
+            .upsert(&standard_look(PC_ID, EntityKind::Pc, modelid));
         world.run_system_once(update_compass_dots).unwrap();
-        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "flag {keeps}");
-        assert!(
-            dot(&mut world, MOB_ID).is_some(),
-            "the flag omits NPCs only"
-        );
+        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "model {modelid}");
+        assert_eq!(dot(&mut world, MOB_ID).is_some(), drawn, "model {modelid}");
+        assert!(dot(&mut world, PC_ID).is_some(), "a player keeps its dot");
     }
+}
+
+#[test]
+fn keeping_the_server_height_does_not_decide_the_dot() {
+    let (mut world, _) = fixture();
+    add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);
+    let mut npc = standard_look(NPC_ID, EntityKind::Npc, 82);
+    npc.position_update = Some(kuluu_snapshot::PositionUpdate {
+        counter: 0,
+        previous_counter: None,
+        revision: 0,
+        keeps_server_height: true,
+    });
+    world.resource_mut::<EntityTable>().upsert(&npc);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, NPC_ID).is_some());
 }
 
 #[test]

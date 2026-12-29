@@ -3208,10 +3208,10 @@
    "family": "world-render",
    "scenario": "Weather table 2 selection (fin1..dar1) per zone",
    "feature_id": "world-render.weather-table-2-selection-fin1-dar1-per-35f3b6",
-   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: reference SetWeatherTable can select a second table; Kuluu has no selection",
+   "basis": "Static read (docs/format-audit-static-answers-implement-2d89-w153-20261228.json): scheduler stage 0xAE under the door entities named Weather selects the table in zones 58, 59 and 73-77; Kuluu ignores the stage. Zone 59 draws table 1 with the door closed.",
    "existing_row": null,
    "reachability": "reachable",
-   "owner_bead": "kuluu-next-7m8.22",
+   "owner_bead": "kuluu-next-dwfc.5.64",
    "priority": 4,
    "confidence": "exists",
    "state": "scored partial survey-131d-w325 2026-12-07 (reference readback of the weather list after each !setweather, synthetic provider (not LSB-produced behaviour)): the selected record is per zone and an id with no record falls back to suny. La Theine 0 fine, 1 suny, 2 clod, 3 mist, 6 rain, 10 wind; West Ronfaure and North Gustaberg 0 to 3 only (6 and 10 fall to suny); Eastern Altepa 4 dryw, 5 heat, 8 dust, 9 sand; Konschtat 2 clod, 3 mist, 8 dust, 14 thdr. Kuluu frame luma in La Theine relative to sunshine: clouds .929 (ref .929), fog .878 (.855), rain .819 (.837), so the selection by luminance matches for ids 2, 3 and 6; Kuluu exposes no weather tag, so the record name stays unpaired. Caller trace open. | partial: survey-8nbt-w45 2026-12-04 (draw log clone, synthetic provider (not LSB-produced behaviour)): La Theine fog end by weather id: 1 sunshine 396, 2 clouds 302, 3 fog 151.4, 6 rain 153.5, 10 wind, 12 snow, 14 thunder and 18 gloom all 396. Fog and rain use records other than suny and clod; the Kuluu fog distance for these weathers and the id-to-record caller stay open (no Kuluu fog log; pixels framed differently). | Earlier: partial: survey-a0a0-w18 2026-12-03 (draw log, synthetic provider (not LSB-produced behaviour)): La Theine weather 1 and 2 drew fog from the suny and clod records only (end 396 and 302); no second table seen | survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open | scored partial survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): luma trend by weather id matched in La Theine (row named); record name per id and the suny fallback stay unpaired (Kuluu has no weather tag); caller trace 7m8.22 open.",
@@ -5389,7 +5389,7 @@
    "family": "world-render",
    "scenario": "Batched particle sheets with setup word 0x0004 or 0x0000 (Ifrit's Cauldron rain sheet, crab water tm05): quad orientation at two camera yaws",
    "feature_id": "world-render.batched-particle-sheets-with-setup-word-9918aa",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 3,
    "basis": "Reference half recorded in Jugner Forest rain (implement-084c-w766): batched ~1ra (0x0004) and ~1h (0x0000) quads stay fixed in the world at three pitches and several yaws. Kuluu drew them on the screen basis; the fix is written, uncompiled, not compared",
    "reachability": "Zone 104 at -97 4 385 under forced weather 6; compare Kuluu particle_census view_axes and world_axes with artifacts/implement-084c-w766/jugner-rain-edges.txt",
@@ -5402,7 +5402,10 @@
     "DAT setup words of the two sheets not decoded",
     "Parent link source for 0x0000 not followed"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch"
+   ]
   },
   {
    "family": "world-render",
@@ -5443,7 +5446,7 @@
    "family": "world-render",
    "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
    "feature_id": "world-render.event-death-and-swing-motion-stages-with-af512b",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
    "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded.",
@@ -5458,7 +5461,10 @@
     "The measured rate on screen",
     "How Kuluu behaves at run time: the difference was read from code, not run"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "combat: Playback rate of event, death and swing clips whose stage duration differs from the clip length"
+   ]
   },
   {
    "family": "world-render",
@@ -5484,8 +5490,7 @@
   {
    "family": "world-render",
    "scenario": "Sub-area interior clear condition: what makes the reference drop an entered interior (beyond a 30 yalm walk away)",
-   "feature_id": "world-render.sub-area-interior-clear-condition-what-m-8854ee",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.244",
    "basis": "survey-b64a-w48 saw no clear on the reference along the walk to (2.8,30) from the Bastokan Consulate.",
@@ -5499,7 +5504,8 @@
     "What sends s2c mode 7",
     "Extent of interior geometry relative to the door region"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "feature_id": "world-render.sub-area-interior-clear-condition-what-m-8854ee"
   },
   {
    "family": "world-render",
@@ -5536,7 +5542,7 @@
    "family": "world-render",
    "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
    "feature_id": "world-render.own-character-shadow-direction-at-night-4949d7",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.222",
    "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
@@ -5550,7 +5556,10 @@
     "whether zone 238 replaces the computed sun and moon direction",
     "which actors the straight-overhead test matches"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Own character night shadow direction under zone lamps (Windurst Waters 238)"
+   ]
   },
   {
    "family": "world-render",
@@ -6063,15 +6072,121 @@
   {
    "family": "world-render",
    "scenario": "auto-run effects of town interiors (sub-area files: shops, guilds), generator list in both clients",
-   "feature_id": "world-render.auto-run-effects-of-town-interiors-sub-a-0710ed",
-   "state": "scored",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.257",
    "basis": "Measured for sub-area 485 only (Selbina ferry deck): the reference runs its four lamp generators, Kuluu ran none. Other interiors were not compared.",
    "scorecard_rows": [
     "world-render: Town interior auto-run particle effects (Bastokan Consulate 357, Bastok Mines 265 and 266, Culinarians Guild 380): lamp halos, lantern and stove flames while the interior is loaded"
    ],
-   "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json"
+   "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json",
+   "feature_id": "world-render.auto-run-effects-of-town-interiors-sub-a-0710ed"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bee (model 272) idle wing flap rate at frame resolution",
+   "feature_id": "world-render.bee-model-272-idle-wing-flap-rate-at-fra-38475c",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bee (model 272) death clip to corpse clip length at frame resolution",
+   "feature_id": "world-render.bee-model-272-death-clip-to-corpse-clip-a1a3a4",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster attack motion after its target dies during the fight",
+   "feature_id": "world-render.monster-attack-motion-after-its-target-d-4ce200",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Two monsters overlapping on one spot while both attack",
+   "feature_id": "world-render.two-monsters-overlapping-on-one-spot-whi-1c6104",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness and fog",
+   "feature_id": "world-render.clipping-plane-25-12-and-0-inside-the-mo-bf2b60",
+   "state": "scored 2026-12-29 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.39",
+   "basis": "Matched Clipping Plane rows are outdoors or Northern San d'Oria fog ends at 13. Check: build/implement-2d89/checks/fk50.39.py Q1.",
+   "scorecard_rows": [
+    "world-render: Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm lf02 sun-glow sheet texture-stage colour and alpha at dusk (reference draw log)",
+   "feature_id": "world-render.mount-zhayolm-lf02-sun-glow-sheet-textur-e4593d",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.172",
+   "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py."
+  },
+  {
+   "family": "world-render",
+   "scenario": "one caster casts the same effect on two targets while the first still runs (0x1E/0x2D stage selection)",
+   "feature_id": "world-render.one-caster-casts-the-same-effect-on-two-06b3f0",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.48",
+   "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House pot view with the own character between the fixed camera and the pot",
+   "feature_id": "world-render.mog-house-pot-view-with-the-own-characte-aa23d5",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.147",
+   "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Daytime ground brightness in Ru'Aun Gardens and GM Home at one Vana hour, on a fresh entry and after an event",
+   "feature_id": "world-render.daytime-ground-brightness-in-ru-aun-gard-93dbc9",
+   "state": "scored 2026-12-29 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.260",
+   "basis": "Unmatched frames of 2026-12-29: reference mid tone under an evening sky, Kuluu near white; the sky clock of the reference was not read",
+   "scorecard_rows": [
+    "world-render: Daytime ground brightness in Ru'Aun Gardens, GM Home, Southern San d'Oria and West Ronfaure with a running clock",
+    "world-render: Sky and light after an event that held the clock is left before its release"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "sakura petal effect saku suk1 (ROM/97/12.DAT) alpha cycle over the Vana'diel day",
+   "feature_id": "world-render.sakura-petal-effect-saku-suk1-rom-97-12-ca3112",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.8.14",
+   "basis": "Static reading only, no trial: updater 0x3F samples track s1ta at fmod(day_fraction * 24, 1.0), one cycle per Vana hour (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu applies the repeat count since this Bead; uncompiled and unseen."
+  },
+  {
+   "family": "world-render",
+   "scenario": "time-of-day light track steps inside one Vana'diel minute (San d'Oria lamp or Empyreal Paradox c004 colour)",
+   "feature_id": "world-render.time-of-day-light-track-steps-inside-one-7bb469",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.8.15",
+   "basis": "Static reading only, no trial: the reference day fraction at 0x1065dccc advances every Vana second (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu samples whole Vana seconds since this Bead; uncompiled and unseen."
   }
  ]
 }

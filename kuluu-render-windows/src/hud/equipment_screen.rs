@@ -22,7 +22,7 @@ pub struct EquipmentResetSet;
 pub struct EquipmentListSet;
 
 use crate::hud::chrome::{grid_cell_colors, menu_frame};
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{CardPage, EquipmentDetailPage, ItemDetailPage};
 use crate::hud::item_screen::{
@@ -551,7 +551,6 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         (node, background, border)
                     })
                     .with_children(|detail| {
-                        detail.spawn((EquipDetailBadges, DetailBadges::node()));
                         detail
                             .spawn(Node {
                                 flex_direction: FlexDirection::Row,
@@ -577,7 +576,16 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                     ..default()
                                 })
                                 .with_children(|body| {
-                                    body.spawn(detail_card_text(EquipText(EquipRole::DetailName)));
+                                    spawn_title_row(
+                                        body,
+                                        TitleInset::CARD,
+                                        EquipDetailBadges,
+                                        |title| {
+                                            title.spawn(detail_card_text(EquipText(
+                                                EquipRole::DetailName,
+                                            )));
+                                        },
+                                    );
                                     for i in 0..style::DETAIL_ROWS {
                                         body.spawn((
                                             detail_body_text(EquipText(EquipRole::DetailRow(i))),
@@ -2044,11 +2052,11 @@ mod tests {
             .map(|(entity, _)| entity)
             .expect("detail icon");
         card_checks::assert_card_plate(world, icon);
-        let frame = world
-            .query_filtered::<&ChildOf, With<EquipDetailBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<EquipDetailBadges>>()
             .single(world)
-            .unwrap()
-            .parent();
+            .unwrap();
+        let frame = card_checks::card_of(world, badges);
         card_checks::assert_card_insets(world, frame);
     }
 
@@ -2550,5 +2558,33 @@ mod viewport_tests {
             ),
             (20, 11)
         );
+    }
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Equipment);
+            laid.init_resource::<crate::hud::item_dat_root::ItemDatRoot>()
+                .init_resource::<crate::hud::item_dat_root::ItemIconCache>()
+                .init_resource::<crate::hud::menu::DynamicMenu>()
+                .init_resource::<kuluu_render_core::snapshot::SceneState>()
+                .insert_resource(InputMode::Menu(stack))
+                .add_plugins(EquipmentUiPlugin::new(Startup));
+            laid.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot
+                .stage = kuluu_snapshot::Stage::InZone;
+            let case = format!("{window} x{scale}");
+            assert_fixed::<EquipScreenRoot>(&mut laid, window, scale, Some(2.0), &case);
+        }
     }
 }

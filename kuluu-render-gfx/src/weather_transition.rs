@@ -25,6 +25,10 @@
 //!   (docs/charts/world-render-weather-change.md#no-weather-directory). A fade that starts
 //!   without a weather shows the new one at once.
 //! - Zone-in shows the current weather at once.
+//! - A weather table stage ([`WeatherTableSelection`]) moves the shown weather to the same
+//!   weather of the other record-name table. Later weather changes read that table until the
+//!   zone changes. Every reader of a `weat/<tag>` set follows the tag. An area or a weather
+//!   without a suffixed set falls back to the plain `suny`.
 //!
 //! Kuluu assumption, not observed: a change back to a weather that is still fading out
 //! replaces that older entry instead of adding a second one.
@@ -32,7 +36,7 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use ffxi_dat::weather::WeatherTypeId;
+use ffxi_dat::weather::{weather_table_tag, WeatherTypeId};
 use kuluu_snapshot::Weather;
 
 /// Real seconds per Vana'diel minute, the unit of the 0x057 fade length.
@@ -42,6 +46,45 @@ pub const REAL_SECS_PER_VANA_MINUTE: f32 = 2.4;
 /// weights order themselves after it.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct WeatherTransitionSet;
+
+/// The record-name table the zone draws. Only a weather table stage writes it
+/// (`ffxi_dat::scheduler::StageKind::WeatherTable`); [`reset_weather_table`] restores the plain
+/// table.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq)]
+pub struct WeatherTableSelection {
+    pub suffixed: bool,
+    /// Real seconds the change to this table takes.
+    pub blend_secs: f32,
+}
+
+/// Selects the plain table again on a zone change and on a disconnect, as a zone load does.
+pub fn reset_weather_table(
+    scene_state: Res<kuluu_render_core::snapshot::SceneState>,
+    events: Option<Res<kuluu_render_core::snapshot::EventLog>>,
+    mut table: ResMut<WeatherTableSelection>,
+    mut zone: Local<Option<(Option<u16>, u64)>>,
+    mut last_seen: Local<u64>,
+) {
+    let snapshot = &scene_state.snapshot;
+    let current = Some((snapshot.zone_id, snapshot.zone_generation));
+    let zone_changed = std::mem::replace(&mut *zone, current) != current;
+    let disconnected = events.is_some_and(|events| {
+        let new = events
+            .pushed_total
+            .saturating_sub(*last_seen)
+            .min(events.recent.len() as u64) as usize;
+        *last_seen = events.pushed_total;
+        events
+            .recent
+            .iter()
+            .rev()
+            .take(new)
+            .any(|event| matches!(event, kuluu_snapshot::ViewerEvent::Disconnected { .. }))
+    });
+    if zone_changed || disconnected {
+        table.set_if_neq(WeatherTableSelection::default());
+    }
+}
 
 /// A scene scheduler can select weather by DAT name or supply a single lighting record directly.
 #[derive(Resource, Clone, Copy, PartialEq)]
@@ -100,12 +143,41 @@ pub struct WeatherTransition {
     requests: u32,
     /// A weather packet came since the last observation.
     requested: bool,
+    /// The record-name table the tags of new weathers come from.
+    suffixed: bool,
 }
 
 impl WeatherTransition {
     /// The weather the sky is moving toward, or showing when settled.
     pub fn to(&self) -> Option<WeatherTypeId> {
         self.sources.first().map(|s| s.weather)
+    }
+
+    /// Whether the weathers come from the suffixed record-name table.
+    pub fn suffixed(&self) -> bool {
+        self.suffixed
+    }
+
+    /// Takes the table `table` selects. The shown weather keeps its number and moves to the set
+    /// of that table over its blend time, at once at zero. `resolve` is as in [`Self::observe`].
+    pub fn select_table(
+        &mut self,
+        table: WeatherTableSelection,
+        now: f32,
+        resolve: impl Fn(WeatherTypeId) -> Option<WeatherTypeId>,
+    ) {
+        if std::mem::replace(&mut self.suffixed, table.suffixed) == table.suffixed {
+            return;
+        }
+        let Some(target) = self.to() else {
+            return;
+        };
+        // The number comes from the set on screen: a weather the zone lacks shows as `suny`.
+        let shown = resolve(target);
+        let next = weather_table_tag(shown.unwrap_or(target), table.suffixed);
+        if resolve(next) != shown {
+            self.push(next, now, table.blend_secs);
+        }
     }
 
     /// The weather the target is replacing; `None` when settled.
@@ -282,7 +354,7 @@ impl WeatherTransition {
         now: f32,
         resolve: impl Fn(WeatherTypeId) -> Option<WeatherTypeId>,
     ) {
-        let want = crate::weather::weather_type_fourcc(weather);
+        let plain = crate::weather::weather_type_fourcc(weather);
         let previous = match self.observed {
             Some((prev_zone, prev)) if prev_zone == zone => prev,
             _ => None,
@@ -293,7 +365,8 @@ impl WeatherTransition {
         if continuous {
             // A repeat of a weather the zone lacks names a directory that differs from the one
             // drawn, so it starts that one again.
-            let changed = requested || crate::weather::weather_type_fourcc(previous) != want;
+            let changed = requested || crate::weather::weather_type_fourcc(previous) != plain;
+            let want = weather_table_tag(plain, self.suffixed);
             let shown = self.to().and_then(&resolve);
             if changed && resolve(want).is_none() {
                 if duration <= 0.0 {
@@ -303,9 +376,18 @@ impl WeatherTransition {
                 let duration = shown.map_or(0.0, |_| duration);
                 self.push(want, now, duration);
             }
-        } else if self.to() != Some(want) || self.is_transitioning() {
-            self.now = now;
-            self.snap(want);
+        } else {
+            // The stage comes after the zone's weather is up, so it reads the number of the set
+            // on screen.
+            let want = if self.suffixed {
+                weather_table_tag(resolve(plain).unwrap_or(plain), true)
+            } else {
+                plain
+            };
+            if self.to() != Some(want) || self.is_transitioning() {
+                self.now = now;
+                self.snap(want);
+            }
         }
         self.advance(now);
     }
@@ -320,6 +402,7 @@ pub fn track_weather_transition(
     zone_weather: Res<crate::weather::ZoneWeather>,
     mut transition: ResMut<WeatherTransition>,
     authored: Option<Res<SceneWeather>>,
+    table: Option<Res<WeatherTableSelection>>,
     mut previous_scene: Local<Option<[u8; 4]>>,
     mut previous_event: Local<bool>,
 ) {
@@ -353,6 +436,10 @@ pub fn track_weather_transition(
     );
     *previous_event = snapshot.event_weather.is_some();
     transition.note_requests(snapshot.weather_requests);
+    let table = table.map(|table| *table).unwrap_or_default();
+    transition.select_table(table, time.elapsed_secs(), |weather| {
+        zone_weather.shipped_set(weather)
+    });
     transition.observe_over(
         zone,
         current_weather.0,
@@ -397,6 +484,90 @@ mod tests {
         assert!((blend_seconds(Some(event), false, 5) - 1.2).abs() < EPS);
         assert_eq!(blend_seconds(None, true, 5), 0.0);
         assert!((blend_seconds(None, false, 5) - 5.0 * REAL_SECS_PER_VANA_MINUTE).abs() < EPS);
+    }
+
+    const SUN1: WeatherTypeId = *b"sun1";
+
+    fn table(suffixed: bool, blend_secs: f32) -> WeatherTableSelection {
+        WeatherTableSelection {
+            suffixed,
+            blend_secs,
+        }
+    }
+
+    /// The sets of a door zone: `suny` and `clod` with their suffixed pairs, and no `fine`.
+    fn door_zone_set(want: WeatherTypeId) -> Option<WeatherTypeId> {
+        let shipped = [SUNY, SUN1, *b"clod", *b"clo1"];
+        Some(if shipped.contains(&want) { want } else { SUNY })
+    }
+
+    #[test]
+    fn a_weather_table_moves_the_shown_weather_and_later_changes_read_it() {
+        use kuluu_snapshot::Weather;
+        let sunshine = Some(Weather::Sunshine);
+        let mut t = WeatherTransition::default();
+        t.observe_over(Some(1), sunshine, 0.0, 0.0, door_zone_set);
+        t.select_table(table(true, 0.0), 1.0, door_zone_set);
+        t.observe_over(Some(1), sunshine, 0.0, 1.0, door_zone_set);
+        assert_eq!((t.to(), t.is_transitioning()), (Some(SUN1), false));
+
+        t.observe_over(Some(1), Some(Weather::Clouds), 0.0, 2.0, door_zone_set);
+        assert_eq!(t.to(), Some(*b"clo1"));
+
+        t.select_table(table(false, FADE), 3.0, door_zone_set);
+        assert_eq!((t.to(), t.duration()), (Some(*b"clod"), FADE));
+    }
+
+    #[test]
+    fn a_weather_the_zone_lacks_takes_the_number_of_the_set_on_screen() {
+        use kuluu_snapshot::Weather;
+        let none = Some(Weather::None);
+        let mut t = WeatherTransition::default();
+        t.observe_over(Some(1), none, 0.0, 0.0, door_zone_set);
+        t.select_table(table(true, 0.0), 1.0, door_zone_set);
+        assert_eq!(t.to(), Some(SUN1));
+
+        // A zone-in observation with the table already selected takes the same set.
+        let mut late = WeatherTransition::default();
+        late.select_table(table(true, 0.0), 0.0, door_zone_set);
+        late.observe_over(Some(1), none, 0.0, 0.0, door_zone_set);
+        assert_eq!(late.to(), Some(SUN1));
+    }
+
+    #[test]
+    fn the_weather_table_is_plain_again_after_a_zone_change_or_a_disconnect() {
+        use kuluu_render_core::snapshot::{EventLog, SceneState};
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<EventLog>()
+            .init_resource::<WeatherTableSelection>()
+            .add_systems(Update, reset_weather_table);
+        app.update();
+        let select = |app: &mut App| {
+            app.insert_resource(table(true, 0.0));
+            app.update();
+            assert!(app.world().resource::<WeatherTableSelection>().suffixed);
+        };
+        let suffixed = |app: &App| app.world().resource::<WeatherTableSelection>().suffixed;
+
+        select(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert!(!suffixed(&app), "zone change");
+
+        select(&mut app);
+        let mut events = app.world_mut().resource_mut::<EventLog>();
+        events
+            .recent
+            .push_back(kuluu_snapshot::ViewerEvent::Disconnected {
+                reason: String::new(),
+            });
+        events.pushed_total += 1;
+        app.update();
+        assert!(!suffixed(&app), "disconnect");
     }
 
     const FINE: WeatherTypeId = *b"fine";

@@ -1,0 +1,385 @@
+{
+ "bead": "kuluu-next-dwfc.4.40",
+ "actor": "implement-2d89-w184",
+ "kind": "static DAT read",
+ "client_launched": false,
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "question": "Do the gu21 scale keys differ between Hume male and Mithra?",
+ "answer": "Yes. Hume male shrinks the gun branch (joint 89) over clip keys 30-33; Mithra does it over keys 20-22.",
+ "method": "Skeleton animation chunks (type 0x2B) gu00-gu21, layout as ffxi-dat/src/skel_anim.rs parse: header 10 bytes, per joint u32 index then rotation, translation and scale blocks of pool offsets and constants. All scale channels read.",
+ "timing": {
+  "clip_start_routine_tick": 100,
+  "routine_ticks_per_second": 60,
+  "clip_keys_per_second": 30,
+  "basis": "docs/charts/combat-light-shot-weapon-swap.md; key duration 1.0 game frame",
+  "gun_zero_seconds_after_routine_start": {
+   "HumeM": 2.77,
+   "Mithra": 2.4
+  },
+  "difference_seconds": 0.37
+ },
+ "races": {
+  "HumeM": {
+   "file": "ROM/27/82.DAT",
+   "sha256_16": "876ac423db19a85f",
+   "gu21_keys": 43,
+   "gun_branch_joint": 89,
+   "first_shrunk_key": 30,
+   "first_zero_key": 33,
+   "joint_scale_runs_key_from_to_value": [
+    [
+     0,
+     29,
+     1.0
+    ],
+    [
+     30,
+     30,
+     0.75
+    ],
+    [
+     31,
+     31,
+     0.5
+    ],
+    [
+     32,
+     32,
+     0.25
+    ],
+    [
+     33,
+     42,
+     0.0
+    ]
+   ]
+  },
+  "HumeF": {
+   "file": "ROM/32/58.DAT",
+   "sha256_16": "11bb21d2dbb52f79",
+   "gu21_keys": 46,
+   "gun_branch_joint": 78,
+   "first_shrunk_key": 36,
+   "first_zero_key": 37,
+   "joint_scale_runs_key_from_to_value": [
+    [
+     0,
+     35,
+     0.9
+    ],
+    [
+     36,
+     36,
+     0.45
+    ],
+    [
+     37,
+     45,
+     0.0
+    ]
+   ]
+  },
+  "ElvaanM": {
+   "file": "ROM/37/31.DAT",
+   "sha256_16": "ef4b0c39af5abfcc",
+   "gu21_keys": 43,
+   "gun_branch_joint": 72,
+   "first_shrunk_key": 19,
+   "first_zero_key": 28,
+   "joint_scale_runs_key_from_to_value": [
+    [
+     0,
+     18,
+     1.15
+    ],
+    [
+     19,
+     19,
+     1.07
+    ],
+    [
+     20,
+     20,
+     0.87
+    ],
+    [
+     21,
+     21,
+     0.64
+    ],
+    [
+     22,
+     22,
+     0.47
+    ],
+    [
+     23,
+     23,
+     0.35
+    ],
+    [
+     24,
+     24,
+     0.25
+    ],
+    [
+     25,
+     25,
+     0.15
+    ],
+    [
+     26,
+     26,
+     0.07
+    ],
+    [
+     27,
+     27,
+     0.02
+    ],
+    [
+     28,
+     42,
+     0.0
+    ]
+   ]
+  },
+  "ElvaanF": {
+   "file": "ROM/42/4.DAT",
+   "sha256_16": "c60619b9246babe8",
+   "gu21_keys": 42,
+   "gun_branch_joint": 26,
+   "first_shrunk_key": 30,
+   "first_zero_key": 33,
+   "joint_scale_runs_key_from_to_value": [
+    [
+     0,
+     29,
+     1.0
+    ],
+    [
+     30,
+     30,
+     0.86
+    ],
+    [
+     31,
+     31,
+     0.54
+    ],
+    [
+     32,
+     32,
+     0.2
+    ],
+    [
+     33,
+     33,
+     0.0
+    ],
+    [
+     34,
+     34,
+     -0.06
+    ],
+    [
+     35,
+     35,
+     -0.09
+    ],
+    [
+     36,
+     36,
+     -0.1
+    ],
+    [
+     37,
+     37,
+     -0.08
+    ],
+    [
+     38,
+     38,
+     -0.06
+    ],
+    [
+     39,
+     39,
+     -0.03
+    ],
+    [
+     40,
+     40,
+     -0.01
+    ],
+    [
+     41,
+     41,
+     0.0
+    ]
+   ]
+  },
+  "Taru": {
+   "file": "ROM/46/93.DAT",
+   "sha256_16": "dffa0952e66dce21",
+   "gu21_keys": 43,
+   "gun_branch_joint": 45,
+   "first_shrunk_key": 23,
+   "first_zero_key": 33,
+   "joint_scale_runs_key_from_to_value": [
+    [
+     0,
+     22,
+     0.7
+    ],
+    [
+     23,
+     23,
+     0.68
+    ],
+    [
+     24,
+     24,
+     0.64
+    ],
+    [
+     25,
+     25,
+     0.57
+    ],
+    [
+     26,
+     26,
+     0.49
+    ],
+    [
+     27,
+     27,
+     0.4
+    ],
+    [
+     28,
+     28,
+     0.3
+    ],
+    [
+     29,
+     29,
+     0.21
+    ],
+    [
+     30,
+     30,
+     0.13
+    ],
+    [
+     31,
+     31,
+     0.06
+    ],
+    [
+     32,
+     32,
+     0.02
+    ],
+    [
+     33,
+     42,
+     0.0
+    ]
+   ]
+  },
+  "Mithra": {
+   "file": "ROM/51/89.DAT",
+   "sha256_16": "f71c0c2962e17d11",
+   "gu21_keys": 43,
+   "gun_branch_joint": 89,
+   "first_shrunk_key": 20,
+   "first_zero_key": 22,
+   "joint_scale_runs_key_from_to_value": [
+    [
+     0,
+     19,
+     1.0
+    ],
+    [
+     20,
+     20,
+     0.67
+    ],
+    [
+     21,
+     21,
+     0.33
+    ],
+    [
+     22,
+     42,
+     0.0
+    ]
+   ]
+  },
+  "Galka": {
+   "file": "ROM/56/59.DAT",
+   "sha256_16": "ba540b64a62cf82a",
+   "gu21_keys": 43,
+   "gun_branch_joint": 102,
+   "first_shrunk_key": 24,
+   "first_zero_key": 28,
+   "joint_scale_runs_key_from_to_value": [
+    [
+     0,
+     23,
+     1.55
+    ],
+    [
+     24,
+     24,
+     1.24
+    ],
+    [
+     25,
+     25,
+     0.93
+    ],
+    [
+     26,
+     26,
+     0.62
+    ],
+    [
+     27,
+     27,
+     0.31
+    ],
+    [
+     28,
+     42,
+     0.0
+    ]
+   ]
+  }
+ },
+ "branch_joint_identity": "Joint numbers are per skeleton. The branch is taken as the joint whose gu01 scale grows from 0 (gun drawn in) and whose gu21 scale falls to 0; for races other than Hume male this is inferred from that pattern.",
+ "observable_rule": "The visible gun shrinks out at a time authored in each race's clip. The two part switches of the routine (show at tick 15, hide at tick 184) do not depend on race.",
+ "recorded_observations": {
+  "reference_HumeM_gone_seconds_after_hide": [
+   2.63,
+   2.76
+  ],
+  "kuluu_Mithra_gone_seconds_after_hide": [
+   2.46,
+   2.49
+  ],
+  "source": "Bead kuluu-next-dwfc.4.38 notes"
+ },
+ "coverage_limits": [
+  "No same-race pair was captured.",
+  "The reference reads these same DAT files; its handling of clip scale channels rests on docs/ranged-weapon-scale-observations.json."
+ ],
+ "kuluu": {
+  "differs": false,
+  "why": "ffxi-dat/src/skel_anim.rs:215-218 keeps authored zero scale, and kuluu-render-actors/src/combat_stance.rs:134 selects motion files per race. The recorded Mithra run follows the Mithra clip."
+ }
+}

@@ -260,7 +260,7 @@ fn equip_set_key(
         }
         MenuKind::EquipSetConfirm { .. } if dx != 0 || dy != 0 => {
             if let Some(level) = stack.current_mut() {
-                level.cursor = 1 - level.cursor.min(1);
+                level.cursor = ConfirmShape::SideBySide.after_key(level.cursor, bindings, key);
             }
             Handled::Claimed
         }
@@ -688,6 +688,9 @@ mod tests {
         tap(&mut app, Key::Enter);
         options_row(&mut app, DELETE);
         tap(&mut app, Key::Enter);
+        tap(&mut app, Key::ArrowUp);
+        tap(&mut app, Key::ArrowDown);
+        assert_eq!(top(&app).1, 1, "Up and Down do nothing");
         tap(&mut app, Key::ArrowLeft);
         tap(&mut app, Key::Enter);
         assert!(sets(&app).get(0).unwrap().is_empty());

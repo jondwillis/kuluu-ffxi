@@ -327,13 +327,18 @@ impl DefeatTags {
 /// handler 0x1009EB10; kuluu-next-0x8c.3). A treasure chest answers 0x02A "You unlock the
 /// chest!" then 0x053 "obtains N gil.", and the reference logs them in that order
 /// (kuluu-next-7b3c).
+///
+/// A refused Take of a held Rare item answers 0x009 "You cannot possess more
+/// than one of that item." ahead of the 0x04B result, and the reference logs
+/// the delivery window's refusal first.
 pub(super) fn log_order<'a>(
     subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
 ) -> Vec<ffxi_proto::framing::SubPacket<'a>> {
     let mut ordered = Vec::with_capacity(subs.len());
     let mut held = Vec::new();
+    let refused_rare_take = subs.iter().any(is_refused_rare_take);
     for sub in defeat_messages_first(subs) {
-        if waits_for_log_tail(&sub) {
+        if waits_for_log_tail(&sub) || refused_rare_take && is_held_rare_message(&sub) {
             held.push(sub);
             continue;
         }
@@ -344,6 +349,25 @@ pub(super) fn log_order<'a>(
     }
     ordered.append(&mut held);
     ordered
+}
+
+/// `MsgStd::ItemEx` (vendor/server/src/map/enums/msg_std.h).
+const MSG_STD_ITEM_EX: u16 = 220;
+
+fn is_held_rare_message(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
+    sub.opcode == ffxi_proto::map::s2c::MESSAGE
+        && super::battle_text::std_message_number(sub.data) == Some(MSG_STD_ITEM_EX)
+}
+
+fn is_refused_rare_take(sub: &ffxi_proto::framing::SubPacket<'_>) -> bool {
+    use ffxi_proto::map::pbx;
+    sub.opcode == ffxi_proto::map::s2c::PBX_RESULT
+        && ffxi_proto::decode::PbxResult::decode(sub.data).is_ok_and(|r| {
+            r.command == pbx::command::GET
+                && r.result == pbx::result::TAKE_FAILED
+                && crate::state::DeliveryBoxNo::from_wire(r.box_no)
+                    == Some(crate::state::DeliveryBoxNo::Incoming)
+        })
 }
 
 /// A defeat message keeps its place, because [`defeat_messages_first`] has moved it.
@@ -1339,6 +1363,37 @@ mod tests {
         .collect();
         let order: Vec<u16> = log_order(subs).iter().map(|sub| sub.sequence).collect();
         assert_eq!(order, [1, 0, 2, 3, 5, 4]);
+    }
+
+    #[test]
+    fn a_refused_rare_take_logs_its_result_before_the_item_message() {
+        use ffxi_proto::map::{pbx, s2c};
+        let mut item_ex = [0u8; 16];
+        item_ex[6..8].copy_from_slice(&MSG_STD_ITEM_EX.to_le_bytes());
+        let get = |box_no: crate::state::DeliveryBoxNo, result: u8| {
+            let mut data = [0u8; 16];
+            data[0] = pbx::command::GET;
+            data[1] = box_no.wire() as u8;
+            data[8] = result;
+            data
+        };
+        let order = |message: &[u8], reply: &[u8]| -> Vec<u16> {
+            let subs = [(s2c::MESSAGE, message), (s2c::PBX_RESULT, reply)]
+                .into_iter()
+                .map(|(opcode, data)| ffxi_proto::framing::SubPacket {
+                    opcode,
+                    sequence: 0,
+                    data,
+                })
+                .collect();
+            log_order(subs).iter().map(|sub| sub.opcode).collect()
+        };
+        let incoming = crate::state::DeliveryBoxNo::Incoming;
+        let refused = get(incoming, pbx::result::TAKE_FAILED);
+        let taken = get(incoming, pbx::result::OK);
+        assert_eq!(order(&item_ex, &refused), [s2c::PBX_RESULT, s2c::MESSAGE]);
+        assert_eq!(order(&item_ex, &taken), [s2c::MESSAGE, s2c::PBX_RESULT]);
+        assert_eq!(order(&[0u8; 16], &refused), [s2c::MESSAGE, s2c::PBX_RESULT]);
     }
 
     #[test]

@@ -32,6 +32,7 @@ use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::InputMode;
 use kuluu_render_ui::keybinds::assignment::assign_label;
 use kuluu_render_ui::keybinds::{AssignList, AssignRow, KeyAssignments, Preset};
+use kuluu_render_ui::row_budget::RowBudget;
 
 /// The top-bar title over both list windows.
 pub const KEYBOARD_TITLE: &str = "Keyboard";
@@ -60,6 +61,8 @@ pub enum KeyAssignScreen {
 pub struct KeyAssignView {
     pub screen: Option<KeyAssignScreen>,
     pub cursor: ListCursor,
+    /// Rows the list window's budget allows. `None` before one is laid out.
+    pub(super) rows: Option<usize>,
 }
 
 /// The tables the windows show, and the keyboard size that picks the
@@ -105,7 +108,13 @@ impl KeyAssignView {
         *self = Self {
             screen: Some(screen),
             cursor: ListCursor::default(),
+            rows: self.rows,
         };
+    }
+
+    /// Rows the list window draws and pages by.
+    pub fn page_rows(&self) -> usize {
+        self.rows.unwrap_or(VISIBLE_ROWS)
     }
 
     pub fn is_open(&self) -> bool {
@@ -145,12 +154,19 @@ impl KeyAssignView {
                 match nav {
                     Some(PageKey::Up) => self.cursor.row = self.cursor.row.saturating_sub(1),
                     Some(PageKey::Down) => self.cursor.row = (self.cursor.row + 1).min(last),
-                    Some(PageKey::Right) => page_forward(&mut self.cursor, rows.len()),
-                    Some(PageKey::Left) => page_back(&mut self.cursor),
+                    Some(PageKey::Right) => {
+                        let page = self.page_rows();
+                        page_forward(&mut self.cursor, rows.len(), page);
+                    }
+                    Some(PageKey::Left) => {
+                        let page = self.page_rows();
+                        page_back(&mut self.cursor, page);
+                    }
                     Some(PageKey::Cancel) => self.screen = None,
                     _ => {}
                 }
-                self.cursor.reveal(rows.len());
+                let page = self.page_rows();
+                self.cursor.reveal_rows(rows.len(), page);
                 KeyAssignOutcome::Stay
             }
             Some(KeyAssignScreen::ResetPrompt { yes }) => match nav {
@@ -179,14 +195,14 @@ impl KeyAssignView {
 /// Right: the window moves down a page and the cursor keeps its place in it.
 /// A page that would leave one row below it takes that row too. On the last
 /// page the cursor goes to the last row.
-fn page_forward(cursor: &mut ListCursor, len: usize) {
-    let max_top = len.saturating_sub(VISIBLE_ROWS);
+fn page_forward(cursor: &mut ListCursor, len: usize, page: usize) {
+    let max_top = len.saturating_sub(page);
     if cursor.top >= max_top {
         cursor.row = len.saturating_sub(1);
         return;
     }
     let slot = cursor.row.saturating_sub(cursor.top);
-    let mut top = (cursor.top + VISIBLE_ROWS).min(max_top);
+    let mut top = (cursor.top + page).min(max_top);
     if top + 1 == max_top {
         top = max_top;
     }
@@ -200,12 +216,12 @@ fn page_forward(cursor: &mut ListCursor, len: usize) {
 /// reference sends a cursor on the top row to the bottom of the window when
 /// less than a page is above it. This looks like a defect, and it is kept
 /// because it was observed twice.
-fn page_back(cursor: &mut ListCursor) {
+fn page_back(cursor: &mut ListCursor, page: usize) {
     let slot = cursor.row.saturating_sub(cursor.top);
     let (top, slot) = match cursor.top {
         0 => (0, 0),
-        top if top >= VISIBLE_ROWS => (top - VISIBLE_ROWS, slot),
-        _ if slot == 0 => (0, VISIBLE_ROWS - 1),
+        top if top >= page => (top - page, slot),
+        _ if slot == 0 => (0, page - 1),
         _ => (0, slot),
     };
     *cursor = ListCursor {
@@ -286,6 +302,7 @@ fn spawn_list_window(mut commands: Commands) {
                 .with_children(|body| {
                     body.spawn((
                         KeyAssignList,
+                        RowBudget::new(VISIBLE_ROWS, menu_list::ROW_HEIGHT.pt()),
                         MenuList::default(),
                         Node {
                             flex_direction: FlexDirection::Column,
@@ -368,8 +385,9 @@ fn show_list_window(
 }
 
 fn draw_list_rows(
-    view: Res<KeyAssignView>,
+    mut view: ResMut<KeyAssignView>,
     tables: Res<KeyAssignTables>,
+    budgets: Query<&RowBudget, With<KeyAssignList>>,
     mut lists: Query<&mut MenuList, With<KeyAssignList>>,
     mut actions: Query<(&KeyAssignAction, &mut Text)>,
     mut thumb: Query<&mut Node, With<KeyAssignThumb>>,
@@ -384,8 +402,16 @@ fn draw_list_rows(
         return;
     };
     let rows = tables.rows(list);
-    let cursor = view.cursor;
-    let shown = || rows.iter().skip(cursor.top).take(VISIBLE_ROWS);
+    let visible = budgets.single().map_or(VISIBLE_ROWS, RowBudget::visible);
+    if view.page_rows() != visible {
+        view.rows = Some(visible);
+    }
+    let mut cursor = view.cursor;
+    cursor.reveal_rows(rows.len(), visible);
+    if cursor != view.cursor {
+        view.cursor = cursor;
+    }
+    let shown = || rows.iter().skip(cursor.top).take(visible);
     if let Ok(mut menu) = lists.single_mut() {
         let want = MenuList {
             question: None,
@@ -410,7 +436,7 @@ fn draw_list_rows(
         }
     }
     if let Ok(mut node) = thumb.single_mut() {
-        let (top, height) = thumb_extent(cursor, rows.len());
+        let (top, height) = thumb_extent(cursor, rows.len(), visible);
         if node.top != top || node.height != height {
             node.top = top;
             node.height = height;

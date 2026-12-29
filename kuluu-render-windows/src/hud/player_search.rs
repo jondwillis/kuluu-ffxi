@@ -29,10 +29,13 @@
 //! `search_results` while the window is open. The player search owner sets
 //! and clears them; this module only draws.
 
+use bevy::ecs::system::SystemParam;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_dat::search_regions::SearchAreas;
+use kuluu_render_ui::list_cursor::ListViewport;
+use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, RowBudget, UncutCard};
 use kuluu_snapshot::{PlayerSearchRow, PlayerSearchState, PlayerSearchView, SceneSnapshot};
 
 use super::layout::{HudPlace, HudRegion};
@@ -751,6 +754,8 @@ pub(super) fn spawn_area_list(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             AreaList,
+            BudgetCard,
+            UncutCard,
             // The list stands on the chat log, as the reference's does.
             HudPlace::at(HudRegion::AboveChat),
             RowText::Tagged,
@@ -973,14 +978,14 @@ fn spawn_results_window(mut commands: Commands) {
     node.flex_direction = FlexDirection::Column;
     node.min_width = space::PANEL_WIDTH.times(WINDOW_WIDTH_PANELS).val();
     node.padding = UiRect::vertical(FRAME_PADDING.val());
-    node.min_height = ROW_HEIGHT
-        .times(MAX_ROWS as f32 + 1.0)
-        .plus(FRAME_PADDING.times(2.0))
-        .val();
+    // The reference stacks the rows with no gap: its frame holds the title and 14 rows.
+    node.row_gap = Val::ZERO;
+    node.min_height = results_min_height(MAX_ROWS);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             ResultsWindow,
+            RowBudget::new(MAX_ROWS, ROW_HEIGHT.pt()),
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             node,
@@ -992,29 +997,81 @@ fn spawn_results_window(mut commands: Commands) {
             for slot in 0..=MAX_ROWS {
                 // The cursor bar spans the whole row, as the reference's does.
                 let (cell, fill) = menu_list::focus_cell(false);
-                window
-                    .spawn((
-                        RowSlot(slot),
-                        Node {
-                            display: Display::None,
-                            align_items: AlignItems::Center,
-                            column_gap: ROW_END.val(),
-                            height: ROW_HEIGHT.val(),
-                            padding: UiRect::horizontal(ROW_END.val()),
-                            border_radius: cell.border_radius,
-                            ..default()
-                        },
-                        fill,
-                    ))
-                    .with_children(|row| {
-                        if slot == 0 {
-                            spawn_title_row(row);
-                        } else {
-                            spawn_player_row(row);
-                        }
-                    });
+                let mut spawned = window.spawn((
+                    RowSlot(slot),
+                    Node {
+                        display: Display::None,
+                        align_items: AlignItems::Center,
+                        column_gap: ROW_END.val(),
+                        height: ROW_HEIGHT.val(),
+                        padding: UiRect::horizontal(ROW_END.val()),
+                        border_radius: cell.border_radius,
+                        ..default()
+                    },
+                    fill,
+                ));
+                if slot == 0 {
+                    spawned.insert(BudgetFixed(0.0));
+                }
+                spawned.with_children(|row| {
+                    if slot == 0 {
+                        spawn_title_row(row);
+                    } else {
+                        spawn_player_row(row);
+                    }
+                });
             }
+            window
+                .spawn(super::list_view::scrollbar_dock())
+                .with_children(|dock| {
+                    super::list_view::spawn_scrollbar(dock, ResultsTrack, ResultsThumb);
+                });
         });
+}
+
+#[derive(Component)]
+struct ResultsTrack;
+
+#[derive(Component)]
+struct ResultsThumb;
+
+/// The height of a window whose list draws `rows` under its title row.
+fn results_min_height(rows: usize) -> Val {
+    ROW_HEIGHT
+        .times(rows as f32 + 1.0)
+        .plus(FRAME_PADDING.times(2.0))
+        .val()
+}
+
+/// The first drawn result row and the bar over it.
+#[derive(SystemParam)]
+struct ResultsPage<'w, 's> {
+    viewport: Local<'s, ListViewport>,
+    budgets: Query<'w, 's, &'static RowBudget, With<ResultsWindow>>,
+    tracks: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<ResultsTrack>,
+            Without<ResultsThumb>,
+            Without<ResultsWindow>,
+            Without<RowSlot>,
+            Without<Mark>,
+        ),
+    >,
+    thumbs: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<ResultsThumb>,
+            Without<ResultsTrack>,
+            Without<ResultsWindow>,
+            Without<RowSlot>,
+            Without<Mark>,
+        ),
+    >,
 }
 
 fn text_part(part: Part, size: Length, color: Color) -> impl Bundle {
@@ -1160,6 +1217,7 @@ fn update_results_window(
     short_names: Option<Res<super::party_frame::ZoneShortNames>>,
     mut window_q: Query<&mut Node, WindowNode>,
     mut parts: ResultsParts,
+    mut page: ResultsPage,
 ) {
     let Ok(mut window) = window_q.single_mut() else {
         return;
@@ -1186,8 +1244,21 @@ fn update_results_window(
         window.display = want;
     }
     let Some(focus_state) = focus_state else {
+        *page.viewport = ListViewport::default();
         return;
     };
+    let visible = page.budgets.single().map_or(MAX_ROWS, RowBudget::visible);
+    let min_height = results_min_height(visible);
+    if window.min_height != min_height {
+        window.min_height = min_height;
+    }
+    let total = view.as_ref().map_or(0, |view| view.rows.len());
+    page.viewport
+        .follow_rows(focus_state.cursor.saturating_sub(1), total, visible);
+    let start = page.viewport.start;
+    if let (Ok(mut track), Ok(mut thumb)) = (page.tracks.single_mut(), page.thumbs.single_mut()) {
+        super::list_view::apply_scrollbar_page(&mut track, &mut thumb, start, total, visible);
+    }
     let ResultsParts {
         slots,
         marks,
@@ -1201,11 +1272,15 @@ fn update_results_window(
         (!dimmed && focus_state.row_option.is_none() && matches!(&*mode, InputMode::Menu(_)))
             .then_some(focus_state.cursor);
     for (slot, mut node, mut fill, row_children) in slots.iter_mut() {
+        // The list row this slot draws, as the cursor numbers it: 0 is the title.
+        let row = if slot.0 == 0 { 0 } else { start + slot.0 };
         let content = view.as_ref().and_then(|view| {
             if slot.0 == 0 {
                 Some(SlotContent::Title(view.total))
+            } else if slot.0 <= visible {
+                view.rows.get(row - 1).map(SlotContent::Player)
             } else {
-                view.rows.get(slot.0 - 1).map(SlotContent::Player)
+                None
             }
         });
         let display = if content.is_some() {
@@ -1219,7 +1294,7 @@ fn update_results_window(
         let Some(content) = content else {
             continue;
         };
-        let lit = menu_list::focus_cell(lit_row == Some(slot.0)).1;
+        let lit = menu_list::focus_cell(lit_row == Some(row)).1;
         if *fill != lit {
             *fill = lit;
         }
@@ -2172,5 +2247,47 @@ mod tests {
             .drain()
             .collect();
         assert_eq!(pressed, [AreaRowPressed { index: 2 }]);
+    }
+
+    #[test]
+    fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            let mut scene = SceneState::default();
+            scene.snapshot.player_search = PlayerSearchView {
+                state: PlayerSearchState::Rows,
+                total: MAX_ROWS as u16,
+                rows: (0..MAX_ROWS).map(|_| shown()).collect(),
+                ..Default::default()
+            };
+            laid.insert_resource(scene)
+                .add_systems(Startup, spawn_results_window)
+                .add_systems(Update, update_results_window);
+            for cursor in [1, MAX_ROWS, 1] {
+                let mut stack = MenuStack::root();
+                stack.push(MenuKind::Search);
+                stack.search_results = Some(SearchResultsFocus {
+                    cursor,
+                    ..Default::default()
+                });
+                laid.insert_resource(InputMode::Menu(stack));
+                settle(&mut laid);
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let frame = rects::<With<ResultsWindow>>(&mut laid)[0];
+                let rows = rects::<With<RowSlot>>(&mut laid);
+                assert_rows_clear(&mut laid, frame, &rows, ROW_HEIGHT.pt() * scale, &case);
+                let visible = laid
+                    .world_mut()
+                    .query::<&RowBudget>()
+                    .single(laid.world())
+                    .unwrap()
+                    .visible();
+                assert_eq!(rows.len(), visible + 1, "{case}");
+                if scale == 1.0 {
+                    assert_eq!(visible, MAX_ROWS, "{case}");
+                }
+            }
+        }
     }
 }

@@ -16,10 +16,8 @@ pub struct WidescanRow {
 /// Build the wide-scan rows from the snapshot in the order the server sent
 /// them, colored by kind. The reference lists the entries in that order, which
 /// for the server's NPC list is ascending target index: Northern San d'Oria
-/// starts Nonterene (1), Guilerme (5), Bacherume (6). Names come from the entry itself
-/// (server `sName` or the session's zone NPC-name DAT enrichment), then the
-/// local entity keyed on `act_index`, then a generic kind label — except unnamed
-/// CHAR entries, which get no row (see `widescan_entry_hidden`).
+/// starts Nonterene (1), Guilerme (5), Bacherume (6). The name is the entry's own;
+/// `widescan_entry_hidden` says which entries get no row.
 pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
     let mut entries: Vec<_> = snap
         .widescan
@@ -32,23 +30,12 @@ pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
     entries.sort_by_key(|e| e.kind != ffxi_proto::map::tracking::kind::MOB);
     entries
         .into_iter()
-        .map(|e| {
-            let name = if !e.name.is_empty() {
-                e.name.clone()
-            } else {
-                snap.entities
-                    .iter()
-                    .find(|ent| ent.act_index == e.act_index)
-                    .and_then(|ent| ent.name.clone())
-                    .unwrap_or_else(|| widescan_kind_label(e.kind).to_string())
-            };
-            WidescanRow {
-                act_index: e.act_index,
-                // The reference rows carry no level.
-                label: name,
-                // The reference lists NPC and mob rows in the ordinary list white.
-                color: theme::TEXT,
-            }
+        .map(|e| WidescanRow {
+            act_index: e.act_index,
+            // The reference rows carry no level.
+            label: e.name.clone(),
+            // The reference lists NPC and mob rows in the ordinary list white.
+            color: theme::TEXT,
         })
         .collect()
 }
@@ -96,7 +83,7 @@ pub(super) fn drag_list_grip(
     let Some(total) = scrolling_rows(&mode, &map_state, &scene_state.snapshot, &catalog) else {
         return;
     };
-    let page = visible_rows(map_state.mode);
+    let page = map_state.page_rows();
     let (start, cursor) = (map_state.list_view.start, map_state.cursor);
     if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, total, page) {
         map_state.list_view.start = start;
@@ -113,9 +100,16 @@ pub(super) fn update_list_scrollbar(
     mut map_state: ResMut<MapScreenState>,
     mut tracks: Query<&mut Node, (With<MapScrollTrack>, Without<MapScrollThumb>)>,
     mut thumbs: Query<&mut Node, (With<MapScrollThumb>, Without<MapScrollTrack>)>,
+    budgets: Query<&RowBudget, With<MapPanelRoot>>,
 ) {
     let total = scrolling_rows(&mode, &map_state, &scene_state.snapshot, &catalog);
-    let page = visible_rows(map_state.mode);
+    if map_state.mode == MapSubMode::WideScan {
+        let rows = budgets.single().ok().map(RowBudget::visible);
+        if map_state.widescan_page != rows {
+            map_state.widescan_page = rows;
+        }
+    }
+    let page = map_state.page_rows();
     if let Some(total) = total {
         let mut view = map_state.list_view;
         view.follow_rows(map_state.cursor, total, page);

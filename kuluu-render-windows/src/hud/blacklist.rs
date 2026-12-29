@@ -13,6 +13,7 @@ use crate::hud::list_view;
 use crate::hud::menu::DynamicMenu;
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, space, text_size, theme, Length};
+use crate::hud::typography::CatalogueItalic;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -24,6 +25,13 @@ const EMPTY_COLOR: Color = Color::srgb_u8(255, 160, 200);
 /// Reference names start 21 points into the pane, one of them its border.
 const NAME_INSET: Length = Length::points(20.0);
 const NAME_END: Length = Length::points(6.0);
+/// The cursor bar starts just under the top and left borders and stops short of
+/// the right one.
+const PANE_TOP: Length = Length::points(2.0);
+const PANE_END: Length = Length::points(6.0);
+/// The empty-list line sits lower and further in than a name row.
+const EMPTY_INSET: Length = Length::points(34.0);
+const EMPTY_DROP: Length = Length::points(26.0);
 
 /// Help-bar title and hint of a Blacklist level.
 pub fn help_for(kind: MenuKind) -> (&'static str, &'static str) {
@@ -34,7 +42,7 @@ pub fn help_for(kind: MenuKind) -> (&'static str, &'static str) {
 }
 
 #[derive(Component)]
-struct BlacklistPanel;
+pub(super) struct BlacklistPanel;
 #[derive(Component)]
 struct BlacklistBody;
 #[derive(Component)]
@@ -73,6 +81,9 @@ fn spawn_blacklist_panels(mut commands: Commands) {
     node.width = space::LIST_PANE_WIDTH.val();
     node.min_height = space::LIST_PANE_HEIGHT.val();
     node.display = Display::None;
+    node.padding.left = Val::ZERO;
+    node.padding.right = PANE_END.val();
+    node.padding.top = PANE_TOP.val();
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -201,6 +212,10 @@ fn update_blacklist_panels(
                 Text::new(EMPTY_TEXT),
                 style::text_font(text_size::NAME),
                 TextColor(EMPTY_COLOR),
+                Node {
+                    margin: UiRect::new(EMPTY_INSET.val(), Val::ZERO, EMPTY_DROP.val(), Val::ZERO),
+                    ..default()
+                },
             ));
             return;
         }
@@ -211,18 +226,15 @@ fn update_blacklist_panels(
             } else {
                 list_view::row_color(true)
             };
-            p.spawn(Node {
+            let node = Node {
                 padding: UiRect::new(NAME_INSET.val(), NAME_END.val(), Val::ZERO, Val::ZERO),
                 // These rows have the menu pitch, not the icon row's height.
                 height: menu_list::ROW_HEIGHT.val(),
                 ..list_view::row_node()
-            })
-            .with_children(|row| {
-                if on_cursor && !dimmed {
-                    let (bar, node, fill, _) = list_view::name_row_bar();
-                    row.spawn((bar, node, fill, Visibility::Inherited));
-                }
+            };
+            list_view::spawn_name_row(p, node, on_cursor && !dimmed).with_children(|row| {
                 row.spawn((
+                    CatalogueItalic,
                     Text::new(name.clone()),
                     style::text_font(text_size::VALUE),
                     TextColor(color),
@@ -282,6 +294,22 @@ mod tests {
         assert!(!list_chrome(&mut app).contains("MenuUnfocused"));
         let mut bars = app.world_mut().query::<&list_view::ListRowBar>();
         assert_eq!(bars.iter(app.world()).count(), 1);
+    }
+
+    #[test]
+    fn the_names_are_italic_and_the_bar_spans_the_pane() {
+        let mut app = open_app(&[MenuKind::Blacklist]);
+        let mut names = app
+            .world_mut()
+            .query_filtered::<&Text, With<CatalogueItalic>>();
+        let names: Vec<&str> = names.iter(app.world()).map(|t| t.0.as_str()).collect();
+        assert_eq!(names, ["Alpha", "Beta"]);
+        let mut panels = app
+            .world_mut()
+            .query_filtered::<&Node, With<BlacklistPanel>>();
+        let panel = panels.single(app.world()).unwrap();
+        assert_eq!(panel.padding.left, Val::ZERO);
+        assert_eq!(panel.padding.right, PANE_END.val());
     }
 
     #[test]

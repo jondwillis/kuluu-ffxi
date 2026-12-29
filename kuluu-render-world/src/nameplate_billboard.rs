@@ -401,7 +401,7 @@ pub struct RasterInputs<'w> {
     pub name_colors: Res<'w, kuluu_render_ui::nameplate_color::NameColorTable>,
     pub icons: Res<'w, crate::nameplate_icons::NameplateIcons>,
     pub lettering: Res<'w, NameplateLettering>,
-    /// A running event's 0xB5 renames (event_dialog.rs); win over the
+    /// Events' 0xB5 renames ([`crate::cutscene::EventNameOverrides`]); win over the
     /// record's name while set.
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
     /// Replaces the own record's name; an event's rename still wins.
@@ -560,16 +560,17 @@ impl Plugin for NameplateBillboardPlugin {
             Update,
             pulse::step_nameplate_pulse.before(update_nameplate_billboards_system),
         );
-        app.add_systems(
-            Update,
-            update_nameplate_billboards_system
-                .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
-                .after(crate::nameplate::update_nameplates_system)
-                .after(kuluu_render_actors::scene::sync_entities_system)
-                .after(kuluu_render_actors::scene::apply_invis_flag_system)
-                .after(kuluu_render_actors::despawn_sequence::DespawnSequenceSystems)
-                .run_if(resource_exists::<kuluu_render_actors::scene::EntityMesh>),
-        );
+        let plates = update_nameplate_billboards_system
+            .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
+            .after(crate::nameplate::update_nameplates_system)
+            .after(kuluu_render_actors::scene::sync_entities_system)
+            .after(kuluu_render_actors::scene::apply_invis_flag_system)
+            .after(kuluu_render_actors::despawn_sequence::DespawnSequenceSystems)
+            .run_if(resource_exists::<kuluu_render_actors::scene::EntityMesh>);
+        #[cfg(not(target_arch = "wasm32"))]
+        let plates =
+            plates.after(kuluu_render_actors::ffxi_actor_render::track_joint_nameplate_offsets);
+        app.add_systems(Update, plates);
     }
 }
 

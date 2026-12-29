@@ -1208,6 +1208,15 @@
     "chat: Event dialogue message window: earlier line of the same event while the next line waits (two-line NPC talk)",
     "chat: Event dialogue: last message line stays on screen for a few seconds after the event ends"
    ]
+  },
+  {
+   "family": "chat",
+   "scenario": "What the reference prints when a delivery box request fails or parcels wait beyond the eight slots",
+   "feature_id": "chat.what-the-reference-prints-when-a-deliver-f1b9ab",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.163",
+   "basis": "Kuluu prints its own English lines (kuluu-session/src/delivery_box.rs); no reference observation recorded"
   }
  ]
 }

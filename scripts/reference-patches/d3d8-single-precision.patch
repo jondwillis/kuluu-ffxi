@@ -1,0 +1,13 @@
+diff --git a/runtime/portable/d3d8.c b/runtime/portable/d3d8.c
+index d3af04d..cc0ed6c 100644
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -1004,6 +1004,8 @@ static void IDirect3D8_CreateDevice(Guest* g)
+     state_defaults(&d->cur, d->pp[0], d->pp[1], d->pp[8] != 0);
+     rt_log("[recomp] d3d8: device %ux%u format %u%s, depth %u, behavior %08x, window %08x\n", d->pp[0], d->pp[1],
+         d->pp[2], d->pp[7] ? " windowed" : " fullscreen", d->pp[8] ? d->pp[9] : 0, d->behavior, d->hwnd);
++    if (!(d->behavior & 0x2u)) /* no D3DCREATE_FPU_PRESERVE: Direct3D 8 leaves its thread at 24-bit precision */
++        g->fcw &= (uint16_t)~0x0300u;
+     wr32(ARG(6), d->guest);
+     RET(D3D_OK, 7);
+ }

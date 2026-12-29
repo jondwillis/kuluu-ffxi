@@ -60,6 +60,8 @@
 //!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
 //!   {"query":"point_lights"} read the zone point lights in the scene: id, directory, colour, theta, range,
 //!     position in guest axes, and element age in routine frames
+//!   {"query":"draw_lights","id":"<entity id>","placement":"<name>"} read the lights in the uniforms of each
+//!     drawn actor and zone chunk; both filters are optional
 //!   {"query":"screen_colour"} read the event screen fade and added colour (base, flash, overlay display),
 //!     cutscene_active, and the last scheduler cues, applied 0x72 stages and clears, with host seconds
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
@@ -88,6 +90,7 @@ mod clock_hold;
 mod compact_keys;
 mod config;
 mod distortion_draws;
+mod draw_lights;
 mod effect_draws;
 mod entities;
 mod event_actors;
@@ -130,7 +133,6 @@ use super::target_selection::by_id::SelectByIdQueue;
 pub use camera_pose::CameraPoseOverride;
 use camera_pose::CameraPoseRequest;
 use camera_set::CameraSet;
-use effect_draws::Read as Draw;
 use input_injection::{Injection, Request, SyntheticInput};
 use key_names::{char_keycode, digit_keycode, punctuation_key};
 use knob_query::knob_query_reply;
@@ -382,12 +384,16 @@ impl KeyMsg {
                 {
                     None
                 }
-                _ if query.placement.is_some() && query.query != "zone_lod" => None,
+                _ if query.placement.is_some()
+                    && !matches!(query.query.as_str(), "zone_lod" | "draw_lights") =>
+                {
+                    None
+                }
                 _ if query.elements.is_some() && query.query != "particle_census" => None,
                 _ if query.id.is_some()
                     && !matches!(
                         query.query.as_str(),
-                        "particle_census" | "actor_joints" | "routine_census"
+                        "particle_census" | "actor_joints" | "routine_census" | "draw_lights"
                     ) =>
                 {
                     None
@@ -396,6 +402,7 @@ impl KeyMsg {
                     particle_census::parse_query(query.id, query.elements.unwrap_or(false))
                 }
                 "actor_joints" => actor_joints::parse_query(query.id),
+                "draw_lights" => draw_lights::parse_query(query.id, query.placement),
                 "routine_census" => routine_census::parse_query(query.id),
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
                 "unity_info" => Some(Self::Query(StateQuery::UnityInfo)),
@@ -635,43 +642,7 @@ async fn queued_state_query_response(
         let Ok(mut queue) = queue.try_lock() else {
             return failed_query::response(query, "queue_unavailable");
         };
-        queue.push(match query {
-            StateQuery::ChatSources => KeyMsg::ReadChatSources(reply),
-            StateQuery::WorldInput => KeyMsg::ReadWorldInput(reply),
-            StateQuery::ZoneLod(placement) => KeyMsg::ReadZoneLod(placement, reply),
-            StateQuery::ParticleCensus { filter, elements } => {
-                KeyMsg::ReadParticleCensus(filter, elements, reply)
-            }
-            StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(Draw::Haze, reply),
-            StateQuery::EffectDraws => KeyMsg::ReadDistortionDraws(Draw::Effects, reply),
-            StateQuery::SunScreen => KeyMsg::ReadDistortionDraws(Draw::SunScreen, reply),
-            StateQuery::MoonScreen => KeyMsg::ReadDistortionDraws(Draw::MoonScreen, reply),
-            StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
-            StateQuery::ActorJoints(id) => {
-                KeyMsg::ReadDistortionDraws(Draw::ActorJoints(id), reply)
-            }
-            StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
-            StateQuery::PointLights => KeyMsg::ReadDistortionDraws(Draw::PointLights, reply),
-            StateQuery::FogRange => KeyMsg::ReadDistortionDraws(Draw::FogRange, reply),
-            StateQuery::ScreenColour => KeyMsg::ReadDistortionDraws(Draw::ScreenColour, reply),
-            StateQuery::MenuStack => KeyMsg::ReadMenuStack(false, reply),
-            StateQuery::UnityInfo => KeyMsg::ReadMenuStack(true, reply),
-            StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
-            StateQuery::Entities => KeyMsg::ReadScene(scene_reads::Read::Entities, reply),
-            StateQuery::EventState => KeyMsg::ReadScene(scene_reads::Read::EventState, reply),
-            StateQuery::ChatLog { since, limit } => {
-                KeyMsg::ReadScene(scene_reads::Read::ChatLog { since, limit }, reply)
-            }
-            StateQuery::Config => KeyMsg::ReadScene(scene_reads::Read::Config, reply),
-            StateQuery::ClockHold => KeyMsg::ReadScene(scene_reads::Read::ClockHold, reply),
-            StateQuery::EventActors => KeyMsg::ReadScene(scene_reads::Read::EventActors, reply),
-            StateQuery::RoutineClock => KeyMsg::ReadScene(scene_reads::Read::RoutineClock, reply),
-            StateQuery::RoutineCensus(filter) => {
-                KeyMsg::ReadScene(scene_reads::Read::RoutineCensus(filter), reply)
-            }
-            StateQuery::BodyOverlay => KeyMsg::ReadScene(scene_reads::Read::BodyOverlay, reply),
-            StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
-        });
+        queue.push(query.message(reply));
     }
     match tokio::time::timeout(timeout, receiver).await {
         Ok(Ok(response)) => response,
@@ -730,6 +701,7 @@ pub struct HostControlRequests<'w, 's> {
     model_ready: kuluu_render::ffxi_actor_render::ModelReadyMarks<'w, 's>,
     point_lights: Option<Res<'w, kuluu_render::zone_point_lights::ActiveSceneLights>>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
+    draw_lights: draw_lights::Scene<'w, 's>,
     clipping: Option<Res<'w, kuluu_render::dat_mzb::ClippingPlane>>,
     sound_gains: Option<Res<'w, kuluu_render::audio::EventSoundGains>>,
     audio_mute: Option<Res<'w, kuluu_render::audio::AudioMuteState>>,

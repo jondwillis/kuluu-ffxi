@@ -1000,12 +1000,11 @@
   {
    "family": "map",
    "scenario": "Region Info Campaign map: colour of the front names",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 55: front names read (242,210,111) in Kuluu and (193,154,60) in the reference. Stage 56 returns the constant to the sampled (190,158,66); not checked on screen.",
+   "status": "matched",
+   "reason": "Three front names read within 6 percent of the full range in each channel (Norvallen: reference 192,153,59, Kuluu 184,153,64).",
    "bead": "kuluu-next-zqlo.31.186",
-   "evidence": "artifacts/survey-b64a/implement-2d89-s55/rg_campaignmap.png",
-   "identity": "implement-2d89-62ce949ed"
+   "evidence": "artifacts/implement-2d89/s62/campaignmap/result.txt; artifacts/implement-2d89/s62/campaignmap/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "map",
@@ -1028,12 +1027,11 @@
   {
    "family": "map",
    "scenario": "Markers: the slot submenu cursor row is kept after the map is closed",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference reopens the empty slot submenu on Markers, Kuluu on Mark.",
+   "status": "matched",
+   "reason": "Kuluu 58080cd07 on screen: the submenu opens on Mark, and after Markers is chosen and the map is closed it reopens on Markers, as in the stored reference reading.",
    "bead": "kuluu-next-rvly.65",
-   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
-   "identity": "b64a-w152-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s59/rvly.65/result.txt; artifacts/implement-2d89/s59/rvly.65/sheet_reopen.png",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "map",
@@ -1047,12 +1045,21 @@
   {
    "family": "map",
    "scenario": "Map Markers: empty slot submenu cursor row after the map is closed and reopened",
+   "status": "matched",
+   "reason": "Kuluu 58080cd07 on screen: the submenu opens on Mark, and after Markers is chosen and the map is closed it reopens on Markers, as in the stored reference reading.",
+   "bead": "kuluu-next-rvly.65",
+   "evidence": "artifacts/implement-2d89/s59/rvly.65/result.txt; artifacts/implement-2d89/s59/rvly.65/sheet_reopen.png",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "map",
+   "scenario": "Campaign Region Info: beastman stronghold emblem colours and area question-mark marker shape",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference keeps the cursor on Markers, the row used last. Kuluu starts on Mark again. Seen twice on Kuluu c2bbe071a.",
-   "bead": "kuluu-next-rvly.65",
-   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json",
-   "identity": "b64a-w151-c2bbe071a"
+   "reason": "2026-12-29 implement-2d89-w201, stored pair at f8d468baf: the reference draws strongholds as a red emblem on blue-grey and area markers as round discs; Kuluu draws a white square with a black ring, and square '?' markers.",
+   "bead": "kuluu-next-rvly.68",
+   "evidence": "artifacts/implement-2d89-w201/campaign_emblem_kuluu.png",
+   "identity": "implement-2d89-f8d468baf"
   }
  ]
 }

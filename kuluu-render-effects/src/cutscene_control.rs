@@ -160,7 +160,16 @@ pub struct ScreenFade {
     held_secs: f32,
     pending_release: Option<PendingRelease>,
     kept: bool,
+    carried: bool,
 }
+
+/// The darkness that counts as black when a zone change takes the screen.
+const CARRY_BLACK_OPACITY: f32 = 0.9;
+
+/// Present when the app has an owner that drops a carried black which no fade takes over
+/// ([`ScreenFade::drop_carried`]). Without it a zone change clears the screen colour.
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct CarryBlackAcrossZone;
 
 /// An event end that arrived while the screen was going or already black. The black holds
 /// for a zone change, which clears it; the authored fade-in plays only if none arrives.
@@ -178,6 +187,7 @@ impl Default for ScreenFade {
             held_secs: 0.0,
             pending_release: None,
             kept: false,
+            carried: false,
         }
     }
 }
@@ -209,11 +219,43 @@ impl ScreenFade {
         if program.is_empty() {
             return;
         }
+        self.carried = false;
         self.run = Some(FadeRun {
             from: self.tint(),
             program: program.clone(),
             elapsed: 0.0,
         });
+    }
+
+    /// The zone changed. A black that an event drew stays, and the next fade routine ramps from
+    /// it, as the reference keeps its screen colour across the change
+    /// (docs/charts/transport-arrival-black-time.md). Any other colour clears, the black of a
+    /// walked zone line included. `event_running` says an event was still open.
+    pub fn carry_black_or_clear(&mut self, event_running: bool) {
+        let event_owns = self.carried
+            || self.kept
+            || self.pending_release.is_some()
+            || (event_running && !self.is_clear());
+        if !event_owns || self.opacity() < CARRY_BLACK_OPACITY {
+            self.clear();
+            return;
+        }
+        let tint = self.tint();
+        self.clear();
+        self.tint = tint;
+        self.carried = true;
+    }
+
+    /// Whether the screen still shows the black of the last zone, untouched by any fade.
+    pub fn is_carried(&self) -> bool {
+        self.carried
+    }
+
+    /// Clears a carried black that no fade will take over.
+    pub fn drop_carried(&mut self) {
+        if self.carried {
+            self.clear();
+        }
     }
 
     /// Snap back to an untinted screen. The teardown for exits with no picture to preserve.
@@ -223,6 +265,7 @@ impl ScreenFade {
         self.held_secs = 0.0;
         self.pending_release = None;
         self.kept = false;
+        self.carried = false;
     }
 
     /// Keep the screen colour past the end of the running event (opcode 0x30).
@@ -247,9 +290,10 @@ impl ScreenFade {
     /// End the session's hold on the screen. Plays the authored fade-in when one is
     /// available so a scene that ended dark recovers the way retail's does, and snaps
     /// otherwise. Only [`Self::keep_after_end`] and [`Self::hold_black_after_end`] let a
-    /// fade outlive the event that started it.
+    /// fade outlive the event that started it, and [`Self::carry_black_or_clear`] keeps its
+    /// black across a zone change.
     pub fn release(&mut self, fade_in: Option<&FadeProgram>) {
-        if self.kept {
+        if self.kept || self.carried {
             return;
         }
         if self.run.as_ref().is_some_and(|r| r.program.ends_clear()) {
@@ -696,7 +740,11 @@ pub fn tick_screen_fade(
 pub fn drain_cutscene_events(
     events: Res<EventLog>,
     mut cursor: Local<u64>,
-    (mut mode, state): (ResMut<CutsceneMode>, Option<Res<SceneState>>),
+    (mut mode, state, carries): (
+        ResMut<CutsceneMode>,
+        Option<Res<SceneState>>,
+        Option<Res<CarryBlackAcrossZone>>,
+    ),
     (programs, mut fade, mut frame): (Res<FadePrograms>, ResMut<ScreenFade>, ResMut<FrameFade>),
     (mut add, mut log, real): (
         ResMut<ScreenAdd>,
@@ -727,7 +775,10 @@ pub fn drain_cutscene_events(
                 log_scheduler_cue(cue, now, &mut log);
                 if let CutsceneCue::EntityName { actor, name } = cue {
                     if let Some(id) = cutscene_actor_server_id(table.self_id(), *actor) {
-                        names.set(id, event_name_string(name));
+                        // The reference gives a monipulator no event name.
+                        if !table.get(id).is_some_and(|r| r.entity.monstrosity) {
+                            names.set(id, event_name_string(name));
+                        }
                     }
                 }
             }
@@ -737,17 +788,23 @@ pub fn drain_cutscene_events(
                 fade.release(programs.fade_in());
                 frame.clear();
                 clear_screen_add(&mut add, &mut log, now, "cutscene_ended");
-                names.clear();
+            }
+            ViewerEvent::ActorNameRewritten { id } | ViewerEvent::EntityRemoved { id } => {
+                names.remove(*id);
             }
             // Belt and braces: the producer guarantees a CutsceneEnded on both of these, so
             // reaching them with the screen still held means that guarantee broke.
-            ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. } => {
+            event @ (ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. }) => {
                 debug!(
                     was_active = mode.active,
                     "cutscene mode: zone change or disconnect"
                 );
+                if carries.is_some() && matches!(event, ViewerEvent::ZoneChanged { .. }) {
+                    fade.carry_black_or_clear(mode.active);
+                } else {
+                    fade.clear();
+                }
                 mode.end();
-                fade.clear();
                 frame.clear();
                 clear_screen_add(&mut add, &mut log, now, "zone_changed_or_disconnected");
                 names.clear();
@@ -869,12 +926,13 @@ fn event_name_string(name: &[u8; 16]) -> String {
     String::from_utf8_lossy(&name[..end]).into_owned()
 }
 
-/// Display names a running event overrode (0xB5 case 0, fed by an inline
-/// literal or the s2c 0x005D PENDINGSTR table), keyed by entity server id.
-/// Event-scoped like every other cue: cleared at [`ViewerEvent::CutsceneEnded`]
-/// so the server-authored name returns. The nameplate pass reads these ahead
-/// of the entity-table record.
-/// research/XiEvents/OpCodes/0x00B5.md
+/// Display names events gave actors (0xB5 case 0, fed by an inline literal or
+/// the s2c 0x005D PENDINGSTR table), keyed by entity server id. The nameplate
+/// pass reads these ahead of the entity-table record. The reference writes the
+/// name onto the actor, so the event's end keeps it. It goes when the server
+/// writes the name again, when the actor despawns, and at a zone change or
+/// session loss
+/// (docs/packet-audit-static-answers-implement-2d89-w140-20261228.json).
 #[derive(Resource, Debug, Default)]
 pub struct EventNameOverrides {
     names: HashMap<u32, String>,
@@ -887,6 +945,10 @@ impl EventNameOverrides {
 
     pub fn get(&self, id: u32) -> Option<&str> {
         self.names.get(&id).map(String::as_str)
+    }
+
+    pub fn remove(&mut self, id: u32) {
+        self.names.remove(&id);
     }
 
     pub fn clear(&mut self) {
@@ -1131,6 +1193,49 @@ mod tests {
     use super::test_support::*;
     use super::*;
     use ffxi_event::SCHEDULER_TAG_FADE_OUT;
+
+    fn black_at_event_end(programs: &FadePrograms) -> ScreenFade {
+        let mut fade = ScreenFade::default();
+        fade.start(programs.get(SCHEDULER_TAG_FADE_OUT).unwrap());
+        fade.tick(10.0);
+        fade.release(programs.fade_in());
+        fade
+    }
+
+    /// The Manaclipper ride's event ends black, the zone changes twice on the wire (left, then
+    /// entered), an arrival event ends, and only then does a routine fade in.
+    #[test]
+    fn an_events_black_is_carried_across_the_zone_change_to_the_next_fade() {
+        let programs = synthetic_programs();
+        let mut fade = black_at_event_end(&programs);
+        fade.carry_black_or_clear(false);
+        fade.carry_black_or_clear(false);
+        fade.begin_event();
+        fade.release(programs.fade_in());
+        fade.tick(10.0);
+        assert!(fade.is_carried());
+        assert_eq!(fade.opacity(), 1.0);
+        fade.start(programs.get(SCHEDULER_TAG_FADE_IN).unwrap());
+        assert!(!fade.is_carried());
+        assert_eq!(fade.opacity(), 1.0, "the ramp starts from black");
+        fade.tick(10.0);
+        assert!(fade.is_clear());
+    }
+
+    #[test]
+    fn a_black_that_no_event_drew_clears_at_the_zone_change() {
+        let programs = synthetic_programs();
+        let mut zone_line = ScreenFade::default();
+        zone_line.start(programs.get(SCHEDULER_TAG_FADE_OUT).unwrap());
+        zone_line.tick(10.0);
+        zone_line.carry_black_or_clear(false);
+        assert!(zone_line.is_clear() && !zone_line.is_carried());
+
+        let mut dropped = black_at_event_end(&programs);
+        dropped.carry_black_or_clear(false);
+        dropped.drop_carried();
+        assert!(dropped.is_clear() && !dropped.is_carried());
+    }
 
     /// Zone 48 event 5 `lam0` is a red tint with a mean below 1; `(170, 128, 128)` has one above 1.
     #[test]

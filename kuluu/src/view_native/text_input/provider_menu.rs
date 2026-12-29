@@ -817,10 +817,10 @@ impl ProviderMenuBridge<'_> {
         }
         if let Some(config) = self.config.as_deref_mut() {
             if config.prompt_cursor().is_some() {
-                if bindings.matches_logical(Action::NavLeft, key) {
-                    config.prompt_left();
-                } else if bindings.matches_logical(Action::NavRight, key) {
-                    config.prompt_right();
+                if bindings.matches_logical(Action::NavLeft, key)
+                    || bindings.matches_logical(Action::NavRight, key)
+                {
+                    config.prompt_sideways();
                 } else if bindings.matches_logical(Action::NavConfirm, key) {
                     config.confirm_prompt();
                 } else if bindings.matches_logical(Action::NavCancel, key) {

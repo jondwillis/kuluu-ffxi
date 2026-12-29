@@ -56,12 +56,16 @@ pub fn run() {
     .add_plugins(kuluu_render::hud::command_menu::CommandMenuPlugins)
     .add_plugins((
         ViewerCorePlugin::<WasmSource>::default(),
+        kuluu_render::remote_motion::RemoteMotionPlugins,
+        kuluu_render::ActorScenePlugins,
         kuluu_render::entity_typography::EntityTypographyPlugin::default(),
         kuluu_render::WorldPresentationPlugins,
         kuluu_render::ViewerFeaturePlugins,
         kuluu_render::environment::EnvironmentPlugins,
+        kuluu_render::graphics::plugins::GraphicsPlugins,
         HudPlugins,
         MousePlugin,
+        kuluu_render::target_apply::TargetAssignPlugin,
     ));
     add_hud_spawners(&mut app, Startup);
     app.add_plugins(kuluu_render::hud::diagnostics::HudDiagnosticsPlugin::new(

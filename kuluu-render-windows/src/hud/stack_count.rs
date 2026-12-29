@@ -693,4 +693,159 @@ mod tests {
         assert_eq!(row, "All2/ 121");
         assert!(part_style(None, StackCountPart::Value).0.is_empty());
     }
+
+    /// Bevy's text measuring and UI layout on a 1280 by 720 target without a window, with the
+    /// fallback face that every text of the client has.
+    fn measured_app() -> App {
+        use bevy::app::{HierarchyPropagatePlugin, PropagateSet, TaskPoolPlugin};
+        use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
+        use bevy::ui::ui_surface::UiSurface;
+        use bevy::ui::update::propagate_ui_target_cameras;
+        use bevy::ui::{
+            sync_font_size_to_em_size, ui_layout_system, ComputedUiRenderTargetInfo,
+            ComputedUiTargetCamera, UiSystems,
+        };
+
+        let mut app = App::new();
+        app.add_plugins((
+            TaskPoolPlugin::default(),
+            HierarchyPropagatePlugin::<ComputedUiTargetCamera>::new(PostUpdate),
+            HierarchyPropagatePlugin::<ComputedUiRenderTargetInfo>::new(PostUpdate),
+            kuluu_render_ui::japanese_font::JapaneseFallbackPlugin::default(),
+        ))
+        .insert_resource(UiScale(1.0))
+        .insert_resource(bevy::text::RemSize(style::ROOT_SIZE))
+        .init_resource::<UiSurface>()
+        .init_resource::<Assets<Font>>()
+        .init_resource::<bevy::text::TextPipeline>()
+        .init_resource::<bevy::text::FontCx>()
+        .init_resource::<bevy::text::LayoutCx>()
+        .init_resource::<bevy::text::ScaleCx>()
+        .add_systems(
+            PostUpdate,
+            (
+                ApplyDeferred,
+                propagate_ui_target_cameras,
+                sync_font_size_to_em_size,
+                bevy::text::load_font_assets_into_font_collection,
+            )
+                .chain()
+                .before(UiSystems::Content),
+        )
+        .add_systems(
+            PostUpdate,
+            (
+                bevy::text::detect_text_needs_rerender,
+                bevy::ui::widget::measure_text_system,
+            )
+                .chain()
+                .in_set(UiSystems::Content),
+        )
+        .add_systems(PostUpdate, ui_layout_system.in_set(UiSystems::Layout))
+        .configure_sets(PostUpdate, UiSystems::Content.before(UiSystems::Layout))
+        .configure_sets(
+            PostUpdate,
+            (
+                PropagateSet::<ComputedUiTargetCamera>::default(),
+                PropagateSet::<ComputedUiRenderTargetInfo>::default(),
+            )
+                .after(propagate_ui_target_cameras)
+                .before(UiSystems::Content),
+        );
+        let size = UVec2::new(1280, 720);
+        app.world_mut().spawn((
+            Camera2d,
+            Camera {
+                computed: ComputedCameraValues {
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: size,
+                        scale_factor: 1.0,
+                    }),
+                    ..default()
+                },
+                viewport: Some(Viewport {
+                    physical_size: size,
+                    ..default()
+                }),
+                ..default()
+            },
+        ));
+        app
+    }
+
+    /// The left and right edges of a laid-out node.
+    fn edges(app: &App, node: Entity) -> (f32, f32) {
+        let width = app.world().get::<ComputedNode>(node).unwrap().size().x;
+        let centre = app
+            .world()
+            .get::<bevy::ui::UiGlobalTransform>(node)
+            .unwrap()
+            .translation
+            .x;
+        (centre - width / 2.0, centre + width / 2.0)
+    }
+
+    /// An empty Cursor or Tail that keeps a width pushes the number left out of its field, and a
+    /// stale measure leaves a longer number wider than its node; each is asserted apart.
+    #[test]
+    fn the_count_stands_inside_its_field_after_the_number_changes() {
+        use bevy::ecs::system::RunSystemOnce;
+        #[derive(Component)]
+        struct Part(StackCountPart);
+
+        let mut app = measured_app();
+        let face = app
+            .world_mut()
+            .resource_mut::<Assets<Font>>()
+            .add(Font::from_bytes(
+                kuluu_render_ui::ui_font::MENU_FONT.to_vec(),
+            ));
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|parent| spawn(parent, Part));
+            })
+            .unwrap();
+        let parts: Vec<(Entity, StackCountPart)> = app
+            .world_mut()
+            .query::<(Entity, &Part)>()
+            .iter(app.world())
+            .map(|(entity, part)| (entity, part.0))
+            .collect();
+        for &(entity, _) in &parts {
+            app.world_mut().get_mut::<TextFont>(entity).unwrap().font = face.clone().into();
+        }
+        let entity_of = |want| parts.iter().find(|(_, part)| *part == want).unwrap().0;
+
+        let mut count = StackCount::new(999);
+        let mut value_widths = Vec::new();
+        for value in [1, 10, 100, 2] {
+            count.value = value;
+            for &(entity, part) in &parts {
+                app.world_mut().get_mut::<Text>(entity).unwrap().0 =
+                    part_style(Some(&count), part).0;
+            }
+            app.update();
+            app.update();
+
+            for part in [StackCountPart::Cursor, StackCountPart::Tail] {
+                let (left, right) = edges(&app, entity_of(part));
+                assert_eq!(right - left, 0.0, "empty {part:?} at {value}");
+            }
+            let number = entity_of(StackCountPart::Value);
+            let field = app.world().get::<ChildOf>(number).unwrap().parent();
+            let (left, right) = edges(&app, number);
+            let (field_left, field_right) = edges(&app, field);
+            assert!(left >= field_left, "{value}: {left} < {field_left}");
+            let inset = field_right - right;
+            assert!(
+                (inset - space::GUTTER.pt()).abs() <= 1.0,
+                "{value}: inset {inset}"
+            );
+            value_widths.push(right - left);
+        }
+        assert!(value_widths[0] < value_widths[1] && value_widths[1] < value_widths[2]);
+        assert!(value_widths[3] < value_widths[1], "{value_widths:?}");
+    }
 }

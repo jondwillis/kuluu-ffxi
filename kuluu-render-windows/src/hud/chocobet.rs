@@ -703,3 +703,52 @@ mod tests {
         assert_eq!(display(&mut app), Display::None);
     }
 }
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+
+    fn board() -> ChocobetView {
+        ChocobetView {
+            kind: ChocobetKind::Toteboard,
+            race: Some(kuluu_snapshot::ChocobetRace {
+                number: 42,
+                grade: 1,
+            }),
+            odds: (0..28).map(|i| 150 + i * 150).collect(),
+            ..default()
+        }
+    }
+
+    fn card() -> ChocobetView {
+        ChocobetView {
+            kind: ChocobetKind::Racecard,
+            entrants: (0..ENTRANTS)
+                .map(|_| ChocobetEntrant {
+                    name: "Entrant".into(),
+                    abilities: [1, 2],
+                    ..default()
+                })
+                .collect(),
+            ..default()
+        }
+    }
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            for (name, view) in [("board", board()), ("card", card())] {
+                let mut laid = app(window, scale);
+                laid.init_resource::<SceneState>()
+                    .add_plugins(ChocobetPlugin::new(Startup));
+                laid.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .chocobet = Some(view);
+                let case = format!("{window} x{scale} {name}");
+                assert_fixed::<ChocobetWindowRoot>(&mut laid, window, scale, Some(2.0), &case);
+            }
+        }
+    }
+}

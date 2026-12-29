@@ -1385,6 +1385,25 @@
    "bead": "kuluu-next-dwfc.2.21",
    "evidence": "artifacts/implement-5f9d-w54/fishing-cast-busy-contract.json | docs/fishing-cast-busy-observations.md",
    "identity": "implement-5f9d-w54-a31ccfff0"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: ground shadow with a rod equipped and not cast (rod tip at the right hand)",
+   "status": "matched",
+   "reason": "Selbina bank at dawn, both clients at 84192ebdf: the ground shadow has the same body shape and no rod tip with the rod equipped, 2 s and 8 s after a give-up, as with no rod. The pixel test of the script failed only because the daylight rose between frames.",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "artifacts/implement-2d89/s60/f6s0.29.4/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: Alt, Rare and Ex badges on the item card of the focused item",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference card for Hume M boots shows the Alt and Ex badges at the top right. Kuluu's synthesis card has no badge row.",
+   "bead": "kuluu-next-zqlo.31.189",
+   "evidence": "artifacts/implement-084c-w109/synthesis-ref-filled.png",
+   "identity": "implement-2d89-f8d468baf"
   }
  ]
 }
