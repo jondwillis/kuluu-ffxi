@@ -29,6 +29,8 @@ class StoragePolicy(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         self.state = self.root / 'state'
+        # A sweep refuses profiles off the checkout's volume, and TMPDIR can be on another one.
+        self.enterContext(patch.object(storage, 'ROOT', self.root))
         self.config = storage.DEFAULTS | {'cap_gib': 0, 'target_gib': 0, 'min_free_gib': 0}
         self.entries = []
         self.leases = self.root / 'leases'
@@ -788,7 +790,8 @@ print('granted', flush=True)
         self.assertTrue((profile / 'deps/libfixture.rlib').exists())
 
     def test_mandatory_legacy_protection_cannot_be_removed_by_configuration(self):
-        self.assertIn(Path('/Users/jon/src/ffxi'), storage.protected_paths({'protected': []}))
+        # The paths come back resolved, and a host can keep this checkout behind a link.
+        self.assertIn(Path('/Users/jon/src/ffxi').resolve(), storage.protected_paths({'protected': []}))
 
     def test_launchagent_install_and_remove(self):
         response = subprocess.CompletedProcess([], 0, stdout='registered')
@@ -822,6 +825,32 @@ print('granted', flush=True)
         legacy_stop = next(i for i, call in enumerate(run.call_args_list)
                            if call.args[0][1:3] == ['bootout', f'gui/{os.getuid()}/com.kuluu.target-hygiene'])
         self.assertGreater(legacy_stop, bootstrap)
+
+    def test_new_state_name_links_to_the_directory_old_copies_use(self):
+        old = self.root / 'artifacts/target-hygiene'
+        old.mkdir(parents=True)
+        (old / 'config.json').write_text('{}')
+        self.assertEqual(storage.state_directory(self.root), old)
+        new = storage.link_state(self.root)
+        self.assertEqual(new, self.root / 'artifacts/storage-hygiene')
+        self.assertEqual(os.readlink(new), 'target-hygiene')
+        self.assertTrue((new / 'config.json').samefile(old / 'config.json'))
+        self.assertEqual(storage.state_directory(self.root), new)
+        with hygiene.exclusive(old / 'maintenance.lock', create=True):
+            with self.assertRaises(hygiene.Busy), hygiene.exclusive(new / 'maintenance.lock'):
+                pass
+
+    def test_state_link_creates_the_old_directory_on_a_new_host(self):
+        new = storage.link_state(self.root)
+        self.assertTrue(new.is_symlink() and new.is_dir())
+        self.assertFalse((self.root / 'artifacts/target-hygiene').is_symlink())
+
+    def test_moved_state_directory_is_not_recreated_under_the_old_name(self):
+        new = self.root / 'artifacts/storage-hygiene'
+        new.mkdir(parents=True)
+        self.assertEqual(storage.link_state(self.root), new)
+        self.assertFalse(new.is_symlink())
+        self.assertFalse((self.root / 'artifacts/target-hygiene').exists())
 
     def test_old_script_name_still_runs_the_same_front_door(self):
         shim = Path(__file__).with_name('target_hygiene.py')
@@ -975,6 +1004,7 @@ class CargoRebuild(unittest.TestCase):
     def test_cold_rebuild_preserves_runnable_output_and_other_profile_reuse(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
+            self.enterContext(patch.object(storage, 'ROOT', root))
             self.enterContext(patch.dict(os.environ, {'KULUU_LEASE_DIR': str(root / 'leases')}))
             (root / 'src').mkdir()
             (root / 'Cargo.toml').write_text('[package]\nname="storage-fixture"\nversion="0.0.0"\nedition="2021"\n')
