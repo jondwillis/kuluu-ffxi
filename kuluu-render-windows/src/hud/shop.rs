@@ -1135,8 +1135,13 @@ pub(super) fn update_shop_panel_system(
     } else {
         None
     };
-    let (detail_name, detail_rows) =
-        item_ui::focus_detail(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
+    let (detail_name, detail_rows) = item_ui::focus_detail(
+        focused_item,
+        item_ui::ItemInstance::from_slot(focused_slot),
+        snap,
+        &dat_root,
+        &mut icon_cache,
+    );
     let badge_input = item_ui::with_slot(
         item_ui::badge_input(focused_item, &dat_root, &mut icon_cache),
         focused_slot,

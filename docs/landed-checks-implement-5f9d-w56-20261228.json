@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w56",
+ "beads": ["kuluu-next-dwfc.4", "kuluu-next-uku6f", "kuluu-next-dwfc.4.2"],
+ "item": "Scheduler routine start (event 0x2C SCHEDULOR and s2c 0x038) picks the global Scheduler tree by model class",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline --timing (30 FPS)",
+  "evidence": "vtable 0x10331F40 slot +0x298 = 0x100CEE40 (standard/equipped models search the actor tree then [0x1047E2D8]+0x40008); vtables 0x10330D58, 0x10331288, 0x10331AA0 slot +0x298 = 0x10084C30 (own root only); event opcode 0x2C handler 0x100B4C20 calls vtable +0x298; docs/s2c-038-routine-lookup-research-20261206.md Rules 2-4"
+ },
+ "kuluu": {
+  "commit": "1b6ed77f5",
+  "branch": "implement-5f9d-w56",
+  "binary": "build/implement-5f9d-w56/kuluu-1b6ed77f5",
+  "profile": "run-client.py --menu-profile baseline --graphics-profile saved --timing"
+ },
+ "change": {
+  "files": [
+   "kuluu-render-effects/src/scheduler_runtime.rs",
+   "kuluu-render-effects/src/scheduler_runtime/server_routine.rs",
+   "kuluu-render-effects/src/scheduler_runtime/unready_actor_tests.rs"
+  ],
+  "summary": "actor_searches_global(look, is_pc) selects the global Scheduler slice for event 0x2C and s2c 0x038. Standard and Equipped looks search it; other looks do not; a missing look keeps the old player-class fallback. Kuluu previously gave event 0x2C the global fallback only to EntityKind::Pc and gave s2c 0x038 the global tree to every non-door actor."
+ },
+ "checks": {
+  "unit": "python3 scripts/cargo.py test -p kuluu-render-effects --lib scheduler_runtime: 391 passed, 0 failed",
+  "clippy": "python3 scripts/cargo.py clippy -p kuluu-render-effects --all-targets -- -D warnings -A clippy::disallowed_methods: passed",
+  "workspace_check": "python3 scripts/cargo.py check --workspace --tests: passed",
+  "source_shape": "python3 scripts/check-source-shape.py: passed"
+ },
+ "live": {
+  "server": "local slot 0 (--why inject), released and removed after the check",
+  "zone": 52,
+  "characters": "Surveyref (reference, xssvref1111) and Surveynat (Kuluu, xssvnat1111)",
+  "staging": "both clients zoned to Bhaflau Thickets; Moogle 16990659 revealed with !exec GetNPCByID(16990659):setStatus(0) so the actor exists in the entity table; GM !cs 148 started event 148 on both clients",
+  "reference": "reference_scheduler_names.py saw kesu start at t_mono 620074.408 and end 1.543 s later; ref_sched2.log, ref_routines2.jsonl",
+  "kuluu": "key-drive routine_census saw kesu on owner_id 16990659 from start_secs 287.586 to end_secs 289.036 (1.45 s); kuluu_routines.json",
+  "row": "effects: Event SCHEDULOR (0x2C) on a standard-look NPC searches the global Scheduler tree: Bhaflau Thickets event 148 fades the Moogle out with kesu",
+  "evidence": [
+   "artifacts/implement-5f9d-w56/ref_sched2.log",
+   "artifacts/implement-5f9d-w56/ref_routines2.jsonl",
+   "artifacts/implement-5f9d-w56/kuluu_routines.json",
+   "artifacts/implement-5f9d-w56/before/pair_ref.png",
+   "artifacts/implement-5f9d-w56/before/pair_kuluu.png"
+  ]
+ },
+ "not_run": [
+  "Trial I1 of docs/runsheets/gap-effects-survey-b64a-w14-20261227.md stays with kuluu-next-dwfc.4.2: the unready model-loading window is not forced by this event."
+ ]
+}

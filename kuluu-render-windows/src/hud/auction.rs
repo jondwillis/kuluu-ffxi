@@ -2628,7 +2628,7 @@ fn update_auction_screen(
     } else {
         item_ui::focus_detail(
             model.detail,
-            model.detail_slot,
+            item_ui::ItemInstance::from_slot(model.detail_slot),
             snap,
             &dat_root,
             &mut icon_cache,

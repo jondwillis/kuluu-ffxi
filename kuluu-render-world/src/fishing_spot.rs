@@ -19,9 +19,13 @@ const SLOT_AMMO: usize = kuluu_render_core::equip_slot::EquipmentIndex::Ammo as 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum FishingGate {
     Ready,
-    /// Already fishing, engaged, in a cutscene, or dead.
+    /// Engaged, in a dialog, or dead.
     #[default]
     Busy,
+    /// The reference fishing busy flag is set or the actor shows a fishing status.
+    /// `/fish` returns silently with no message and no packet
+    /// (`docs/fishing-cast-busy-observations.md`).
+    AlreadyFishing,
     NoRod,
     NoBait,
     /// Nothing castable ahead, regardless of equipped fishing gear.
@@ -50,7 +54,10 @@ impl FishingGate {
     /// (docs/fishing-gap-research-20261202.md item 2).
     pub fn refusal(self) -> Option<&'static str> {
         match self {
-            FishingGate::Ready | FishingGate::NoRod | FishingGate::NoBait => None,
+            FishingGate::Ready
+            | FishingGate::AlreadyFishing
+            | FishingGate::NoRod
+            | FishingGate::NoBait => None,
             FishingGate::Busy => Some("You cannot use that command at this time."),
             FishingGate::NoWater => Some("You cannot fish here."),
         }
@@ -87,8 +94,13 @@ pub fn gate_from_snapshot(snapshot: &kuluu_snapshot::SceneSnapshot) -> FishingGa
         snapshot.current_goal,
         Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
     );
-    if self_dead || engaged || snapshot.self_fishing.is_some() || snapshot.dialog.is_some() {
+    if self_dead || engaged || snapshot.dialog.is_some() {
         return FishingGate::Busy;
+    }
+    if snapshot.self_fishing.is_some()
+        || ffxi_proto::decode::animation::fishing_phase(snapshot.self_server_status).is_some()
+    {
+        return FishingGate::AlreadyFishing;
     }
 
     let is_gear = |slot: usize| {
@@ -142,7 +154,7 @@ pub fn update_fishing_spot(
         use kuluu_render_actors::combat_stance::heading_forward;
         use kuluu_render_gfx::dat_mzb::facing_water;
         let pos = kuluu_render_actors::scene::ffxi_to_bevy(snapshot.self_pos.pos);
-        if gate != FishingGate::Busy
+        if !matches!(gate, FishingGate::Busy | FishingGate::AlreadyFishing)
             && !facing_water(geom, pos, heading_forward(snapshot.self_pos.heading))
         {
             gate = FishingGate::NoWater;
@@ -218,7 +230,7 @@ mod tests {
     }
 
     #[test]
-    fn an_active_cast_blocks_a_second_one() {
+    fn an_active_cast_blocks_a_second_one_silently() {
         let mut s = rigged();
         s.self_fishing = Some(kuluu_snapshot::SelfFishing {
             phase: 0,
@@ -227,17 +239,44 @@ mod tests {
             arrow: None,
             size: None,
         });
-        assert_eq!(gate_from_snapshot(&s), FishingGate::Busy);
+        assert_eq!(gate_from_snapshot(&s), FishingGate::AlreadyFishing);
+        assert_eq!(FishingGate::AlreadyFishing.refusal(), None);
+        assert_eq!(FishingGate::AlreadyFishing.refusal_mode(), None);
+        assert!(!FishingGate::AlreadyFishing.clears_target());
+        assert!(!FishingGate::AlreadyFishing.is_ready());
+    }
+
+    #[test]
+    fn a_fishing_status_blocks_a_second_one_silently() {
+        for status in [38u8, 43, 50, 56, 57, 62] {
+            let mut s = rigged();
+            s.self_server_status = status;
+            assert_eq!(
+                gate_from_snapshot(&s),
+                FishingGate::AlreadyFishing,
+                "status {status}"
+            );
+        }
+        let mut s = rigged();
+        s.self_server_status = 0;
+        assert_eq!(gate_from_snapshot(&s), FishingGate::Ready);
     }
 
     #[test]
     fn only_the_location_and_busy_refusals_are_local() {
         assert_eq!(FishingGate::NoWater.refusal_mode(), Some(123));
         assert_eq!(FishingGate::Busy.refusal_mode(), None);
+        assert_eq!(FishingGate::AlreadyFishing.refusal_mode(), None);
+        assert_eq!(FishingGate::Ready.refusal_mode(), None);
         for g in [FishingGate::Busy, FishingGate::NoWater] {
             assert!(g.refusal().is_some(), "{g:?} has no refusal line");
         }
-        for g in [FishingGate::Ready, FishingGate::NoRod, FishingGate::NoBait] {
+        for g in [
+            FishingGate::Ready,
+            FishingGate::AlreadyFishing,
+            FishingGate::NoRod,
+            FishingGate::NoBait,
+        ] {
             assert_eq!(g.refusal(), None, "{g:?}");
             assert_eq!(g.refusal_mode(), None, "{g:?}");
         }

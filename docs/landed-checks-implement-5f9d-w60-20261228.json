@@ -1,0 +1,30 @@
+{
+ "record": "landed-checks-implement-5f9d-w60-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w60",
+ "base": "7f4741ea2",
+ "branch": "implement-5f9d-w60",
+ "commit": "5d09043ce",
+ "beads": [
+  "kuluu-next-dwfc.8"
+ ],
+ "follow_up_beads": [
+  "kuluu-next-dwfc.8.14",
+  "kuluu-next-dwfc.8.15"
+ ],
+ "build_path": "none (no Rust change; static read of build/reference-november at pin 4cb22de1 and ROM DAT census of install 30261102_0)",
+ "changes": {
+  "kuluu-next-dwfc.8": "Audit item celestial day-fraction units settled from the pinned translation. Day fraction 0x1065dccc (f_1018d880, funcs_027.c) is Vana seconds into day / 86400 (path A, 0x1018d9e9) or clock ticks / 5184000 (path B, 0x1018da68); keyframes are [0,1] f32 (time,value) pairs clamped by 0x10054500/0x100547a0; clock updater 0x3F (0x1004d5ef) scales progress by a 9-bit repeat count from the track flags bits 5..13 when nonzero (fmod(day_fraction*count,1)). Kuluu celestial_particles day_fraction (hour/24) matches within one Vana second. Two Kuluu differences filed: kuluu-next-dwfc.8.14 (0x3F repeat count ignored; shipped generator /saku:01/ef_s:01/suk1:05 track s1ta flags 0x300 count 24 repeats hourly in the reference, daily in Kuluu) and kuluu-next-dwfc.8.15 (zone_point_lights full_day_fraction truncates to whole Vana minutes). Added two world-render rows as different/needs-fix; updated scene citation 4 to observed contract and the weather vana_clock contract."
+ },
+ "checks": {
+  "validation": "artifacts/implement-5f9d-w60/validation.txt: audit, citation and scorecard JSON parse; scene citation 4 observed contract; weather citation 1 and tod_track_sampling updated; both new rows cite existing evidence paths and the implement-5f9d-w60-7f4741ea2 identity",
+  "dat_census": "artifacts/implement-5f9d-w60/tod-flags-census.json: 49,389 ROM DAT files scanned, 10,747 with generator chunks; 10,650 time-of-day setup records (0x60..0x66, 0x68); one flags word with bits 5..13 set: ROM/97/12.DAT suk1 op 0x63 s1ta flags 0x300 (count 24)",
+  "source_shape": "python3 scripts/check-source-shape.py: passed",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff: exit 0, docs and scorecard only, no Rust crate changed",
+  "clients": "none launched; no server, lease or build acquired"
+ },
+ "rows_changed": "world-render: Sakura petal alpha track (sakura suk1 s1ta, flags 0x300) repeats every Vana hour added as different/needs-fix under kuluu-next-dwfc.8.14; world-render: Zone point light time-of-day track sampling resolution (Empyreal Paradox c004 colour tracks across a Vana-minute boundary) added as different/needs-fix under kuluu-next-dwfc.8.15; identity implement-5f9d-w60-7f4741ea2",
+ "evidence": "artifacts/implement-5f9d-w60/tod-flags-census.json; artifacts/implement-5f9d-w60/s1ta-track.json; artifacts/implement-5f9d-w60/reference-constants.json; artifacts/implement-5f9d-w60/validation.txt; docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
+ "next_check": "Audit item next: trace the reference elevator rider capture window (elevators.rs RIDE_CAPTURE_YALMS). Follow-ups: paired check of saku suk1 petal alpha at two Vana times one Vana hour apart (kuluu-next-dwfc.8.14) and of an Empyreal Paradox c004 ToD colour track across a Vana-minute boundary (kuluu-next-dwfc.8.15).",
+ "leases_released": "none acquired; account lease, local lock and host_capacity reservation released at hand-back"
+}

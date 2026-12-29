@@ -189,6 +189,15 @@
    "bead": "kuluu-next-dwfc.15.3",
    "evidence": "artifacts/implement-2d89/s58/dwfc.15.3/",
    "identity": "implement-2d89-1ce1e85da"
+  },
+  {
+   "family": "effects",
+   "scenario": "Event SCHEDULOR (0x2C) on a standard-look NPC searches the global Scheduler tree: Bhaflau Thickets event 148 fades the Moogle out with kesu",
+   "status": "matched",
+   "reason": "Both clients start the global Scheduler routine kesu from event opcode 0x2C on the standard-look Moogle and end it after about 1.5 s.",
+   "bead": "kuluu-next-uku6f",
+   "evidence": "artifacts/implement-5f9d-w56/ref_routines2.jsonl and artifacts/implement-5f9d-w56/kuluu_routines.json; paired local slot 0 zone 52 event 148: reference kesu 1.543 s, Kuluu kesu 1.45 s on owner 16990659",
+   "identity": "implement-5f9d-w56-1b6ed77f5"
   }
  ]
 }

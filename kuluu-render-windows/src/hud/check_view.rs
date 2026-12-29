@@ -674,8 +674,13 @@ fn update_check_view(
             .and_then(|c| c.equipped.get(slot as usize).copied().flatten())
     };
     let focused_item = equipped(focused_slot);
-    let (detail_name, detail_rows) =
-        item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
+    let (detail_name, detail_rows) = item_ui::focus_detail(
+        focused_item,
+        item_ui::ItemInstance::InventoryItem,
+        snap,
+        &dat_root,
+        &mut icon_cache,
+    );
     let mut badge_input = item_ui::badge_input(focused_item, &dat_root, &mut icon_cache);
     if focused_item.is_some() {
         badge_input.augment = m.check.map_or([0, 0], |c| {

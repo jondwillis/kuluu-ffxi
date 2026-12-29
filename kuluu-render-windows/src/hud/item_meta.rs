@@ -191,9 +191,33 @@ pub fn find_augments(
         .find(|a| a.container == container && a.slot == slot && a.item == item_no)
 }
 
+/// Where a detail card reads the item instance whose signature, help line,
+/// charges and recast it shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ItemInstance {
+    /// The exact inventory item at this container and slot.
+    Slot { container: u8, index: u8 },
+    /// The first inventory item with the same item number, for callers that
+    /// name an item without its slot.
+    InventoryItem,
+    /// No inventory instance, such as a delivery parcel: the card shows only
+    /// the item's static data.
+    Detached,
+}
+
+impl ItemInstance {
+    /// The exact slot when the caller has one, otherwise [`Self::InventoryItem`].
+    pub fn from_slot(slot: Option<(u8, u8)>) -> Self {
+        match slot {
+            Some((container, index)) => Self::Slot { container, index },
+            None => Self::InventoryItem,
+        }
+    }
+}
+
 pub fn compose_item_detail(
     item_no: u16,
-    focused_slot: Option<(u8, u8)>,
+    instance: ItemInstance,
     snapshot: &SceneSnapshot,
     dat: Option<ItemStatic>,
 ) -> ItemDetail {
@@ -205,15 +229,15 @@ pub fn compose_item_detail(
         .map(|s| s.quantity)
         .sum();
 
-    let slot = focused_slot
-        .and_then(|(container, index)| find_slot(snapshot, container, index))
-        .or_else(|| {
-            snapshot
-                .containers
-                .iter()
-                .flat_map(|c| c.items.iter())
-                .find(|s| s.item_no == item_no)
-        });
+    let slot = match instance {
+        ItemInstance::Slot { container, index } => find_slot(snapshot, container, index),
+        ItemInstance::InventoryItem => snapshot
+            .containers
+            .iter()
+            .flat_map(|c| c.items.iter())
+            .find(|s| s.item_no == item_no),
+        ItemInstance::Detached => None,
+    };
 
     let help = slot.zip(dat.as_ref()).and_then(|(s, item)| {
         snapshot
@@ -403,12 +427,78 @@ mod tests {
             ..Default::default()
         });
 
-        let focused = compose_item_detail(4096, Some((0, 1)), &snap, dat.clone());
+        let focused = compose_item_detail(
+            4096,
+            ItemInstance::Slot {
+                container: 0,
+                index: 1,
+            },
+            &snap,
+            dat.clone(),
+        );
         assert_eq!(focused.charges_remaining, Some(0));
 
         // Without a focused slot it falls back to the first copy of the id.
-        let fallback = compose_item_detail(4096, None, &snap, dat);
+        let fallback = compose_item_detail(4096, ItemInstance::InventoryItem, &snap, dat);
         assert_eq!(fallback.charges_remaining, Some(1));
+    }
+
+    /// A detached item, such as a delivery parcel, takes no signature, help
+    /// line or charge count from an inventory item with the same number.
+    #[test]
+    fn detached_detail_borrows_nothing_from_the_inventory() {
+        let snap = SceneSnapshot {
+            containers: vec![kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![InventoryItem {
+                    container: 0,
+                    index: 1,
+                    item_no: 513,
+                    quantity: 1,
+                    locked: false,
+                    unselectable: false,
+                    lock_flg: 0,
+                    charges_remaining: Some(2),
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                    bazaar_price: 0,
+                }],
+            }],
+            item_signatures: vec![kuluu_snapshot::ItemSignature {
+                container: 0,
+                slot: 1,
+                item: 513,
+                names: kuluu_snapshot::ItemSignatureNames {
+                    name: Some("Surveyls".into()),
+                    ..Default::default()
+                },
+            }],
+            item_help_lines: vec![kuluu_snapshot::ItemHelpLine {
+                container: 0,
+                slot: 1,
+                item: 513,
+                item_type: None,
+                line: "help".into(),
+                greyed: false,
+            }],
+            ..Default::default()
+        };
+        let dat = Some(ItemStatic {
+            item_type: 1,
+            max_charges: Some(3),
+            recast_base: Some(60),
+            ..Default::default()
+        });
+        let attached = compose_item_detail(513, ItemInstance::InventoryItem, &snap, dat.clone());
+        assert_eq!(attached.signature.as_deref(), Some("Surveyls"));
+        assert_eq!(attached.help_line.as_deref(), Some("help"));
+        assert_eq!(attached.charges_remaining, Some(2));
+        let detached = compose_item_detail(513, ItemInstance::Detached, &snap, dat);
+        assert_eq!(detached.signature, None);
+        assert_eq!(detached.help_line, None);
+        assert_eq!(detached.charges_remaining, None);
     }
 
     #[test]
@@ -470,13 +560,29 @@ mod tests {
             equip_delay: Some(30),
             ..Default::default()
         });
-        let equipped = compose_item_detail(4096, Some((0, 0)), &snap, dat.clone());
+        let equipped = compose_item_detail(
+            4096,
+            ItemInstance::Slot {
+                container: 0,
+                index: 0,
+            },
+            &snap,
+            dat.clone(),
+        );
         let remaining = equipped.equip_delay.expect("equip delay").0;
         assert!(
             (3500..=3600).contains(&remaining),
             "equipped item counts down its equip delay: {remaining}"
         );
-        let unequipped = compose_item_detail(4096, Some((0, 1)), &snap, dat);
+        let unequipped = compose_item_detail(
+            4096,
+            ItemInstance::Slot {
+                container: 0,
+                index: 1,
+            },
+            &snap,
+            dat,
+        );
         assert_eq!(unequipped.equip_delay, Some((30, 30)));
     }
 

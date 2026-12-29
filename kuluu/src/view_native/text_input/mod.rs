@@ -6341,6 +6341,7 @@ mod fishing_command_target_tests {
             FishingGate::NoBait,
             FishingGate::NoWater,
             FishingGate::Busy,
+            FishingGate::AlreadyFishing,
         ] {
             let (tx, mut rx) = tokio::sync::mpsc::channel(4);
             let mut app = cs_input_lock_tests::gate_app(tx);
@@ -6367,7 +6368,9 @@ mod fishing_command_target_tests {
             app.update();
             let expected = match gate {
                 FishingGate::Ready | FishingGate::NoRod | FishingGate::NoBait => None,
-                FishingGate::NoWater | FishingGate::Busy => Some(TARGET),
+                FishingGate::NoWater | FishingGate::Busy | FishingGate::AlreadyFishing => {
+                    Some(TARGET)
+                }
             };
             assert_eq!(app.world().resource::<Target>().id, expected, "{gate:?}");
             let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();

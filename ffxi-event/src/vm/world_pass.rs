@@ -102,7 +102,10 @@ impl EventVm {
     }
 
     /// Land an s2c 0x059 reply and clear the World Pass pending flag. Work_Zone
-    /// and the event string table are shared by every VM of the event.
+    /// and the event string table are shared by every VM of the event. The
+    /// reply writes only the event string table, never the pending-string
+    /// table 0xB4 case 1 reads
+    /// (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
     pub fn apply_world_pass_reply(&mut self, reply: &WorldPassReply) {
         {
             let mut store = self.work_zone.lock().unwrap();

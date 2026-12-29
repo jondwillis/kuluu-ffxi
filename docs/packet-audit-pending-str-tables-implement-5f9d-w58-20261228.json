@@ -1,0 +1,168 @@
+{
+ "record": "packet-audit-pending-str-tables-implement-5f9d-w58-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w58",
+ "bead": "kuluu-next-dwfc.6",
+ "scope": "Resolve the partial citations in ffxi-proto/src/decode/pending.rs (indexed lines 5 and 33) and the self-allegiance BallistaFlg note in kuluu-session/src/state.rs (indexed lines 2778 and 4272) by static read of the pinned reference. Report the two event string tables, their writers and readers, the Work_Zone base, and the Kuluu difference found and fixed.",
+ "authority": "Identified binary and its generated translation in build/reference-november at pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game install 30261102_0. Server code was read only as a wire-format hint.",
+ "reference_identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "build": "build/reference-november",
+  "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "retail_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "generated_sha256": {
+   "generated/all/funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+   "generated/all/funcs_012.c": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211",
+   "generated/all/funcs_013.c": "75a99bd8841431bd1847b6d5c8229f42cdaa84619f39835c9bfd00c75685429e"
+  },
+  "byte_checks": [
+   "0x100a00f0 (s2c 0x05C): b8 b0 99 48 10 (mov eax, 0x104899b0); 3d d0 99 48 10 (cmp eax, 0x104899d0)",
+   "0x100a0120 (s2c 0x05D): 8d b0 b8 9e 48 10 (lea esi, [eax+0x10489eb8]); 0x100a0144: 8d b0 68 94 48 10 (lea esi, [eax+0x10489468])",
+   "0x1009fa30 (s2c 0x059): mov [0x104899c0], ecx; mov [0x10489eb8], edx; mov [0x10489ec8], al (no 0x10489468 store)",
+   "0x100b1090 jump table: sub 1 -> 0x100b0ab0, sub 4 -> 0x100b0b16"
+  ],
+  "note": "The main checkout reference/xi-on-anything/generated copy is an older regeneration (FFXiMain.unpacked.dll sha256 5c6c462b...) whose data addresses are 0x11b0 lower. The addresses in this record are from build/reference-november, the same build the P-C1, P-C4 and E-C4 audit records cited."
+ },
+ "tables": {
+  "work_zone": {
+   "base": "0x104899a8",
+   "evidence": "0x100af392 and 0x100af51b index [eax*4 + 0x104899a8] for the event Work_Zone words; 0x104899a8 is index 0, 0x104899ac index 1, 0x104899b0 index 2."
+  },
+  "event_strings": {
+   "address": "0x10489eb8",
+   "stride": "0x100",
+   "slots": 4,
+   "terminator": "byte +0x10 of each slot (0x10489ec8 + i*0x100)",
+   "purpose": "Event string table read by the dialog formatter and a <1c><n> text code."
+  },
+  "pending_strings": {
+   "address": "0x10489468",
+   "stride": "0x100",
+   "slots": 4,
+   "terminator": "byte +0x10 of each slot (0x10489478 + i*0x100)",
+   "purpose": "Pending-string table that event VM 0xB4 case 1 reads."
+  }
+ },
+ "contracts": [
+  {
+   "id": "pending-05C",
+   "citation": "ffxi-proto/src/decode/pending.rs indexed line 5",
+   "handler": "0x100a00f0 (s2c 0x05C, registered at 0x10094560)",
+   "rule": "Copies 8 int32 words from packet+4 into Work_Zone[2..9] (0x104899b0..0x104899cf).",
+   "disposition": "observed contract",
+   "evidence": "0x100a00f4 sets eax = 0x104899b0 and loops 8 dwords from packet+4 until eax reaches 0x104899d0. 0x104899a8 is Work_Zone index 0, so index 2 is the first word written. Kuluu PENDING_NUM_WORK_ZONE_BASE = 2 matches.",
+   "limits": []
+  },
+  {
+   "id": "pending-05D",
+   "citation": "ffxi-proto/src/decode/pending.rs indexed line 33",
+   "handler": "0x100a0110 (s2c 0x05D, registered at 0x1009456c)",
+   "rule": "Skips packet+4..0x27, then copies four 16-byte strings from packet+0x28 into both tables: event_strings[i] at 0x10489eb8+i*0x100 and pending_strings[i] at 0x10489468+i*0x100. Byte +0x10 of each slot is zeroed in both tables. The loop runs four times (0x100-byte stride).",
+   "disposition": "observed contract",
+   "evidence": "0x100a011e..0x100a0173; first table 0x10489eb8 with byte 0x10489ec8, second table 0x10489468 with byte 0x10489378 after the 0x100 stride add. Both tables are written by this handler.",
+   "limits": []
+  },
+  {
+   "id": "pending-033",
+   "citation": "s2c 0x033 EventStr trigger (event start strings)",
+   "handler": "0x100a03c0 (registered at 0x10094478, opcode 0x33)",
+   "rule": "Copies four 16-byte strings from packet+0x10 into both tables, same layout as 0x05D, and zeroes byte +0x10 of each slot in both.",
+   "disposition": "observed contract",
+   "evidence": "0x100a0444 (0x10489eb8) and 0x100a0468 (0x10489468); terminators 0x10489ec8 and 0x10489378.",
+   "limits": []
+  },
+  {
+   "id": "pending-059",
+   "citation": "s2c 0x059 World Pass reply (event string slot)",
+   "handler": "0x1009fa00 (registered at 0x10094741, opcode 0x59)",
+   "rule": "Writes Work_Zone[2..6] (0x104899b0..0x104899c0: reply type, uses, hours, price, tail byte) and event_strings slot 0 from packet+0x10 (16 bytes) plus byte +0x10 = 0 (0x10489ec8, first byte of slot 1). It never writes pending_strings (0x10489468).",
+   "disposition": "observed contract",
+   "evidence": "0x1009fa08..0x1009fa5f; the only string table address is 0x10489eb8..0x10489ec8.",
+   "limits": []
+  },
+  {
+   "id": "pending-B4-case4",
+   "citation": "event VM 0xB4 case 4 (EVENT_STRING_WRITE)",
+   "handler": "0x100b0a00 jump table 0x100b1090, case 4 -> 0x100b0b16",
+   "rule": "Reads the +4 work operand as the slot (outside 0..3 uses slot 0), copies work string +2 into event_strings[slot], zeroes byte 15 (0x10489ec7 + slot*0x100), then copies the same 16 bytes into pending_strings[slot]. Advances 6.",
+   "disposition": "observed contract",
+   "evidence": "0x100b0b16..0x100b0b7c: f_100af4b0(4) for the slot, f_100af960(2) for the work string pointer, 0x10489eb8 store, 0x10489ec7 zero, 0x10489468 copy.",
+   "limits": []
+  },
+  {
+   "id": "pending-B4-case1",
+   "citation": "event VM 0xB4 case 1 (PENDINGSTR read)",
+   "handler": "0x100b0a00 jump table 0x100b1090, case 1 -> 0x100b0ab0",
+   "rule": "Reads the +4 work operand as the slot (outside 0..3 uses slot 0), copies 16 bytes from pending_strings[slot] (0x10489468 + slot*0x100) to the stack, zeroes byte 15, writes work string +2 through 0x100af7e0, advances 6, sets the yield byte [task+0x25a] = 1.",
+   "disposition": "observed contract",
+   "evidence": "0x100b0ab0..0x100b0b15: 0x100b0acc add edx, 0x10489468; 0x100b0af6 zeroes stack byte 15 after the two pushes; 0x100b0afb calls 0x100af7e0; 0x100b0b00 adds 6 to [esi+0x256]; 0x100b0b08 sets [esi+0x25a] = 1.",
+   "limits": []
+  },
+  {
+   "id": "temporary-A-users",
+   "citation": "other event string table users",
+   "handler": "0x100a1070 (s2c 0x043), 0x100a12a0 (s2c 0x02A), 0x100a1dc0/0x100a1eb2 (s2c 0x027), 0x100a1860 and 0x100a1ab0 (message helpers), 0x100c2e20 (reader)",
+   "rule": "These save, overwrite and restore event_strings while formatting or displaying a message. They are not persistent writers; none writes pending_strings.",
+   "disposition": "observed contract",
+   "evidence": "0x100a107f rep movsd from 0x10489eb8 and 0x100a1286 restore; 0x100a1af6 saves and 0x100a1d03 restores five 0x100-byte slots; 0x100a1878 saves and 0x100a1977 restores two slots; 0x100a1eba/0x100a1ed2 the same for the 0x027 tail.",
+   "limits": []
+  },
+  {
+   "id": "self-allegiance-037",
+   "citation": "kuluu-session/src/state.rs indexed lines 2778 and 4272; ffxi-proto/src/decode/status.rs indexed line 79",
+   "handler": "0x1009d0f0 (s2c 0x037, registered at 0x100944f1)",
+   "rule": "The handler writes the local player only. It stores (packet+0x34 >> 21) low byte at actor +0x1ff (0x1009d509..0x1009d50f) and packet+0x39 at actor +0x294 (0x1009d6a9..0x1009d6ac). Name colour selector 0x1008db40 reads +0x1ff and +0x294 as recorded in docs/conflict-nameplate-colour-research-20261202.md F3 and F5. Kuluu decodes allegiance from body 0x30 >> 21 (packet 0x34) and ballista_info from body 0x35 (packet 0x39), matching the handler.",
+   "disposition": "observed contract",
+   "evidence": "0x1009d509 mov edx, [edi+0x34]; 0x1009d50c shr edx, 0x15; 0x1009d50f mov [esi+0x1ff], dl; 0x1009d6a9 mov dl, [edi+0x39]; 0x1009d6ac mov [esi+0x294], dl. The BallistaFlg path is the +0x1ff byte; no second self channel was found.",
+   "limits": [
+    "No live self-allegiance packet was injected in this session."
+   ]
+  }
+ ],
+ "kuluu_difference": {
+  "before": "EventSignals kept one event_strings table and case 1 read it, so a 0xB4 case 1 after s2c 0x059 printed the World Pass code from event string slot 0. The reference keeps pending_strings (0x10489468) separate; 0x059 does not write it, so case 1 returns the string left by the last 0x033, 0x05D or 0xB4 case 4.",
+  "unaffected": "The installed Gold World Pass event (zone 232 event 710) prints the code through message text and a <1c><n> code, which reads event_strings slot 0; its existing test still passes.",
+  "fix": {
+   "commits": "see Bead notes / branch implement-5f9d-w58",
+   "files": [
+    "ffxi-event/src/vm.rs",
+    "ffxi-event/src/vm/world_pass.rs",
+    "ffxi-event/src/runner.rs",
+    "kuluu-session/src/event_dialog.rs"
+   ],
+   "change": "Added a separate pending_strings table. s2c 0x05D and s2c 0x033 start strings write both; 0xB4 case 4 writes both; 0xB4 case 1 reads pending_strings; s2c 0x059 writes event_strings slot 0 only. DialogSession keeps both tables across events."
+  }
+ },
+ "open": [
+  "No live trial observed a World Pass event followed by 0xB4 case 1. Next check: a local trial or packet injection that runs 0x87/0x88, sends 0x059, then runs 0xB4 case 1 index 0 on both clients.",
+  "0x05C/0x05D and 0x037 BallistaFlg static contracts are settled here; the citations remain partial until a live observation exists."
+ ],
+ "address_checks": [
+  {
+   "record": "docs/reference-citation-protocol-decode-contracts.json citation ffxi-proto/src/decode/pending.rs indexed line 33 (P-C1)",
+   "was": "copies into 0x10489eb8+i*0x100 and 0x10489468+i*0x100",
+   "status": "confirmed correct for build/reference-november; no correction needed"
+  },
+  {
+   "record": "docs/reference-citation-protocol-decode-contracts.json citation ffxi-proto/src/decode/pending.rs indexed line 5 (P-C1)",
+   "was": "copies 8 dwords into 0x104899b0..0x104899cf",
+   "status": "confirmed correct for build/reference-november; Work_Zone base 0x104899a8 found so index 2 is 0x104899b0"
+  },
+  {
+   "record": "docs/reference-citation-events-vm3-contracts.json citation 240 (E-C4)",
+   "was": "case 1 copies from 0x10489468 + index*0x100",
+   "status": "confirmed correct for build/reference-november; the reader address is 0x100b0acc"
+  },
+  {
+   "record": "docs/chocobo-raising-research-20261202.md section 8.2",
+   "was": "0xB4 case 4 writes slots in tables 0x10489eb8 and 0x10489468; case 1 reads 0x10489468; 0x05D and 0x033 write both",
+   "status": "confirmed correct for build/reference-november; the section omitted that 0x059 writes only 0x10489eb8"
+  },
+  {
+   "record": "reference/xi-on-anything/generated in the main checkout",
+   "was": "addresses 0x10488d08 and 0x104882b8 (unpacked dll sha256 5c6c462b...)",
+   "status": "older regeneration of untracked generated files; do not cite it for pin 4cb22de addresses. Use build/reference-november (9ffe724c...)."
+  }
+ ]
+}

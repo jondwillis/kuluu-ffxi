@@ -1,0 +1,45 @@
+{
+ "record": "landed-checks-implement-5f9d-w57-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w57",
+ "base": "a33feea0f",
+ "branch": "implement-5f9d-w57",
+ "commit": "31128107f5a55a46e1928d85d57ec27fcdb26ecc",
+ "beads": ["kuluu-next-dwfc.2.21"],
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w57/kuluu-31128107f",
+ "changes": {
+  "kuluu-session/src/fishing.rs": "Removed CAST_CONFIRM_TIMEOUT_SECS and the Casting elapsed timeout. Added cast_pending as the reference fishing busy flag, set on StartCast and cleared only by on_server_status for combined statuses 1-62 except 6 and 51-53, on_server_end (0x052 type 4), and abort (zone/disconnect teardown). start() is silent while cast_pending or in an active fishing state. Updated start and cast tests and added busy-persistence, silent-repeat, status-clear and non-clear tests.",
+  "kuluu-render-world/src/fishing_spot.rs": "Added FishingGate::AlreadyFishing for an active self_fishing snapshot or a fishing server status. It has no refusal line and leaves targeting unchanged; the water override skips it like Busy.",
+  "kuluu/src/view_native/text_input/slash_apply/game.rs": "Send AgentCommand::Fish only for FishingGate::Ready, so AlreadyFishing is silent with no command, message or packet.",
+  "kuluu/src/view_native/text_input/mod.rs": "Extended fish_attempt_applies_target_effect_once_without_duplicate_commands to AlreadyFishing."
+ },
+ "reason_class": "needs-fix resolved in the baseline profile; no enhanced cast timeout was added",
+ "checks": {
+  "unit_tests": [
+   "python3 scripts/cargo.py test -p kuluu-session --lib fishing:: -> 66 passed",
+   "python3 scripts/cargo.py test -p kuluu-render-world --lib fishing_spot:: -> 12 passed",
+   "python3 scripts/cargo.py test -p kuluu --lib text_input::fishing_command -> 1 passed"
+  ],
+  "workspace_check": "python3 scripts/cargo.py check --workspace --tests -> passed (shared enum and method signature change)",
+  "clippy": [
+   "python3 scripts/cargo.py clippy -p kuluu-session --all-targets -- -D warnings -A clippy::disallowed_methods -> passed",
+   "python3 scripts/cargo.py clippy -p kuluu-render-world --all-targets -- -D warnings -A clippy::disallowed_methods -> passed",
+   "python3 scripts/cargo.py clippy -p kuluu --all-targets -- -D warnings -A clippy::disallowed_methods -> passed"
+  ],
+  "source_shape": "python3 scripts/check-source-shape.py -> passed",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff -> exit 0 (fmt, clippy, wasm commands printed); python3 scripts/cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown -> passed",
+  "build": "python3 scripts/cargo.py build -p kuluu --features native-window -> passed; copied to build/implement-5f9d-w57/kuluu-31128107f"
+ },
+ "paired_trial": {
+  "server": "local slot 0, --why db, fixture c2s-packet-log-settings, zone 248 only; zone 248 routed through scripts/fault_proxy.py UDP 54311 -> 57430",
+  "spot": "Selbina zone 248 (44.5, -44.5, height 1.04142), heading 64",
+  "reference": "Shadecheck (charid 7), run-reference.py baseline 15 FPS",
+  "kuluu": "Surveyref (charid 9), run-client.py baseline 15 FPS, build/implement-5f9d-w57/kuluu-31128107f",
+  "procedure": "Blackhole s2c 30 s before /fish; send /fish at t0, second /fish at t0+7.3 s, reset server animation to 0 via GM at t0+10 s, clear blackhole at t0+12 s (actor status 0 arrives), third /fish at t0+15 s, inject s2c 0x052 EVENTUCOFF mode 4, fourth /fish.",
+  "result": "Reference: 01A at 13:45:06.727Z, silent fish2 and fish3, 01A at 13:45:26.725Z after 0x052. Kuluu: 01A at 13:48:18.592Z, silent fish2 and fish3, fishing phase cleared at 13:48:36.146Z on 0x052, 01A at 13:48:39.435Z. Every /fish returned no chat lines on both clients; states stayed at the spot.",
+  "evidence": "artifacts/implement-5f9d-w57/summary.json; artifacts/implement-5f9d-w57/ref-trial2.log; artifacts/implement-5f9d-w57/kuluu-trial.log; artifacts/implement-5f9d-w57/map-ref-scenario2.log; artifacts/implement-5f9d-w57/map-kuluu-scenario.log; artifacts/implement-5f9d-w57/kuluu-fishing-log-lines.txt; artifacts/implement-5f9d-w57/fault-proxy.jsonl"
+ },
+ "rows_changed": "craft: 'Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s' moved to matched with identity implement-5f9d-w57-31128107f",
+ "next_check": "Kuluu-only check using artifacts/implement-5f9d-w57/summary.json as golden: launch build/implement-5f9d-w57/kuluu-31128107f on local slot 0 zone 248 through fault_proxy.py s2c blackhole 30 s at (44.5, -44.5, 1.04142) heading 64, confirm one 0x01A, silent /fish at 7.3 s and after clear at status 0, then inject 0x052 and confirm the second 0x01A.",
+ "leases_released": "local-server slot 0, proxy-port:54310, proxy-port:54311, reference-port:54300, account lease and host reservation released at hand-back"
+}

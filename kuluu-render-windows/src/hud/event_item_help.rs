@@ -556,7 +556,13 @@ mod tests {
         let root = ItemDatRoot(Some(std::sync::Arc::new(root)));
         let mut cache = ItemIconCache::default();
         let snap = kuluu_snapshot::SceneSnapshot::default();
-        let (name, card, _) = item_ui::focus_card(Some(26092), None, &snap, &root, &mut cache);
+        let (name, card, _) = item_ui::focus_card(
+            Some(26092),
+            item_ui::ItemInstance::InventoryItem,
+            &snap,
+            &root,
+            &mut cache,
+        );
         assert_eq!(name, "Hretha earring");
         let page = card.page(0, CARD_ROWS, Vec::new());
         assert_eq!(

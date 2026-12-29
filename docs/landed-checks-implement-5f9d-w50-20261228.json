@@ -1,0 +1,70 @@
+{
+ "schema_version": 1,
+ "actor": "implement-5f9d-w50",
+ "date": "2026-12-28",
+ "mode": "implement",
+ "beads": ["kuluu-next-f6s0.28.40", "kuluu-next-f6s0.28.41", "kuluu-next-f6s0.28.42"],
+ "identity": {
+  "reference": "stored reference half from docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json: pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit 5a972f659, build/implement-5f9d-w50/kuluu-5a972f659 sha256 11d7981f7ed29a876b8c6b4c197ae116c7c7deb8baa93b863c2d8737cb5363e8, --menu-profile baseline, 15 FPS, 1280x720 logical",
+  "server": "shared xi-trial",
+  "character": "Surveythrn charid 14 (sv3nat1114), own Mog House zone 230",
+  "host": "laptop"
+ },
+ "record": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json",
+ "evidence_dir": "artifacts/implement-5f9d-w50/",
+ "scorecard": {
+  "matched": [
+   {
+    "row": "Delivery box Drop: 'Dispose of this item?' question, default No, dispose chat line and parcel removal",
+    "bead": "kuluu-next-f6s0.28.40",
+    "evidence": [
+     "artifacts/implement-5f9d-w50/09-drop-focus_kuluu.png",
+     "artifacts/implement-5f9d-w50/10-drop-pressed_kuluu.png",
+     "artifacts/implement-5f9d-w50/11-drop-no_kuluu.png",
+     "artifacts/implement-5f9d-w50/12-drop-done_kuluu.png",
+     "artifacts/implement-5f9d-w50/17d-ah-drop-question_kuluu.png",
+     "artifacts/implement-5f9d-w50/19-drop-no_kuluu.png",
+     "artifacts/implement-5f9d-w50/chat-logs.json"
+    ]
+   },
+   {
+    "row": "Delivery box Return on an AH-Jeuno parcel: dimmed Return is inert on Enter",
+    "bead": "kuluu-next-f6s0.28.41",
+    "evidence": [
+     "artifacts/implement-5f9d-w50/14-ah-return-focus_kuluu.png",
+     "artifacts/implement-5f9d-w50/15-ah-return-enter_kuluu.png",
+     "artifacts/implement-5f9d-w50/chat-logs.json"
+    ]
+   },
+   {
+    "row": "Delivery box item card: Linkshell parcel draws no inventory signature footer",
+    "bead": "kuluu-next-f6s0.28.42",
+    "evidence": [
+     "artifacts/implement-5f9d-w50/22-linkshell-card_kuluu.png"
+    ]
+   }
+  ]
+ },
+ "checks": {
+  "cargo": "python3 scripts/cargo.py build -p kuluu --features native-window at 5a972f659; copied to build/implement-5f9d-w50/kuluu-5a972f659",
+  "tests": [
+   "cargo.py test -p ffxi-dat --test sysmes_delivery (3 passed)",
+   "cargo.py test -p kuluu-session --lib delivery_box (43 passed)",
+   "cargo.py test -p kuluu-session --lib treasure (18 passed)",
+   "cargo.py test -p kuluu-render-windows --lib delivery (58 passed)",
+   "cargo.py test -p kuluu-render-windows --lib item_meta (12 passed)",
+   "cargo.py test -p kuluu --lib text_input::delivery (18 passed)",
+   "cargo.py test -p kuluu --lib text_input::linkshell (33 passed)"
+  ],
+  "clippy": "cargo.py clippy --all-targets -- -D warnings -A clippy::disallowed_methods passed for ffxi-dat, kuluu-session, kuluu-render-windows and kuluu",
+  "workspace_check": "cargo.py check --workspace --tests passed after the shared enum and function signature changes",
+  "source_shape": "python3 scripts/check-source-shape.py passed",
+  "trial": "Kuluu-only check on shared xi-trial against the stored w46 reference frames. Fixture: own Mog House (zone 230), four delivery_box rows for charid 14 (Fire Crystal from Surveythrr x2, Fire Crystal from AH-Jeuno, Linkshell from Surveythrr extra 0). Returned cell 0 to match the reference layout, then checked Drop on the player parcel (Enter asks 'Dispose of this item?' with No; No keeps; Yes removes and prints 'You dispose of the fire crystal in delivery slot 2.' mode 121 with the item name green), the AH-Jeuno parcel (dimmed Return ignores Enter; Drop asks the same question; No keeps), and the Linkshell card under Return focus (name and three description lines, no signature footer). chat-logs.json holds the relevant Kuluu chat lines and confirms no 'Delivery box request failed' line.",
+  "live_finding": "The first live launch showed Drop still doing nothing although the unit test passed: the Linkshell menu's publish_prompt cleared any YesNoPrompt whose text matched 'Dispose of this item?', which is also its own linkshell discard wording. Linkshell now clears only a prompt it published, with a unit test.",
+  "golden": "No golden recorded: the deciding states (question window text and item card rows) have no key-drive state path; the dispose chat line is captured in chat-logs.json."
+ },
+ "lifecycle": "The parcel question clears on No, Escape, leave_parcel_actions and window close/character-session end; delivery_mode_sync_system resets the screen on close. ItemInstance::Detached supplies no inventory signature, help or charge rows for parcels.",
+ "cleanup": "Client stopped with scripts/stop_client.py --key-drive 55182 (pid 5754 exited; no client of the binary remained in host_capacity.running_clients()). delivery_box rows for charids 13 and 14 deleted (0 remain); charid 14 restored to zone 261 (0.000, -0.010, 0.000, rot 192), moghouse 0. Inventory was not changed (no Take). Account lease and host reservation released.",
+ "ready_to_close": "yes"
+}

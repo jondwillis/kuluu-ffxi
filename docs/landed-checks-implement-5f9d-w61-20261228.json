@@ -1,0 +1,84 @@
+{
+ "title": "Mog House services landed checks: Mog Safe scroll after withdrawal, Layout camera after Remove, Sow seeds? help bar",
+ "actor": "implement-5f9d-w61",
+ "date": "2026-12-29",
+ "run_date_local": "2026-12-29 05:50 to 06:02 PST",
+ "beads": [
+  "kuluu-next-f6s0.24.52",
+  "kuluu-next-f6s0.24.53",
+  "kuluu-next-f6s0.24.54"
+ ],
+ "identity": "implement-5f9d-w61-fd1455085",
+ "kuluu": "commit fd1455085, executable build/implement-5f9d-w61/kuluu-fd1455085 (cargo.py build -p kuluu --features native-window, debug optimized, sha256 5163a00541caa6166926b4fc42fbafee3cc4f74895e0e75f208a76e806fe602b), run-client.py --menu-profile baseline --graphics-profile minimal-ui, 15 FPS, 2560x1440 Retina capture of 1280x720 logical; key-drive 59900, agent socket /var/folders/9x/lqc5hqgn2tn053q8k0q04w080000gn/T/kuluu-43411.sock",
+ "reference": "stored reference half from paired trial implement-5f9d-w44-53b383361 (reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, 1280x720, 15 FPS, fresh USER folder): artifacts/implement-5f9d-w44/mog/ and docs/mog-house-services-observations-implement-5f9d-w44-20261228.json",
+ "server": "shared xi-trial; own Mog House 1F (zone 230); leased account tp25nat1212, character Trialyk charid 89",
+ "host": "laptop",
+ "record": "docs/mog-house-services-observations-implement-5f9d-w44-20261228.json",
+ "evidence": "artifacts/implement-5f9d-w61/",
+ "fixture": {
+  "staging": "Offline UPDATE chars SET moghouse=89, pos_zone=230, pos_prevzone=230, pos_x=0, pos_y=0, pos_z=0, pos_rot=192 WHERE charid=89; INSERT INTO char_inventory (charid,location,slot,itemId,quantity,bazaar,signature,extra) VALUES (89,1,10,572,3,0,'',UNHEX('000000000000000000000000000000000000000000000000')). Base rows: Mog Safe slots 1-9 (Hume M Boots 13005, Simple Bed 2 placed col 0 row 6, Maple Table 23 unplaced, Brass Flowerpot 217 placed col 0 row 0, Wardrobe 124, Oak Table 24, Bookshelf 77, Wardrobe 124, Oak Table 24); inventory slot 2 Hume Slacks 12883; inventory slot 1 Lizard Egg x4.",
+  "before_dump": "build/implement-5f9d-w61/before.sql (scripts/trial-staging/dump.sh '89' '1073')",
+  "restore": "build/implement-5f9d-w61/restore.sql (scripts/trial-staging/gen_restore.py); restored after shutdown and re-dumped to compare row by row with before.sql"
+ },
+ "cases": [
+  {
+   "scenario": "Mog Safe: list page after withdrawing the last row",
+   "result": "matched",
+   "bead": "kuluu-next-f6s0.24.52",
+   "scorecard_row": "Mog Safe: list page after withdrawing the last row",
+   "inputs": "Commands (NumpadSubtract), menu-seek Mog House row 11, Enter; Enter on Storage; Enter on Mog Safe; Right (inventory pane), Down (Hume Slacks), Enter (deposit as row 11); Left (safe pane), Down x10 (row 11), Enter (withdraw); wait for the pane refresh and settle.",
+   "observed": "Deposit stored Hume Slacks at location 1 slot 11; after withdrawal the DB returns it to location 0 slot 2. Settled Kuluu frame: Mog Safe 10/50, rows Hume M Boots row 1 through Herb Seeds row 10, no blank trailing row, cursor on Herb Seeds, help 'Move an item to your inventory.'. Reference stored frame shows the same rows, order and cursor.",
+   "frames": [
+    "artifacts/implement-5f9d-w61/mog/07_mogsafe_view_kuluu.png",
+    "artifacts/implement-5f9d-w61/mog/10_move_pick_safe_slacks_kuluu.png",
+    "artifacts/implement-5f9d-w61/mog/12_move_withdrawn_settled_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_ref.png"
+   ],
+   "note": "The first capture 2.5 s after Enter (12a_move_withdrawn_before_refresh_kuluu.png) still showed the pre-refresh 11-row pane; the settled frame was captured about 5 s after Enter. Both panes then match the reference.",
+   "unit_tests": [
+    "view_native::text_input::view_house::tests::clamp_start_keeps_the_cursor_visible_without_blank_trailing_rows",
+    "view_native::text_input::view_house::tests::withdrawing_the_last_safe_row_scrolls_the_pane_to_the_top"
+   ]
+  },
+  {
+   "scenario": "Layout: camera eases to the new selection after Remove",
+   "result": "matched",
+   "bead": "kuluu-next-f6s0.24.53",
+   "scorecard_row": "Layout: camera eases to the new selection after Remove",
+   "inputs": "From the myroom menu: Down x4 (Layout), Enter; Enter on Simple Bed (rmlo2 opens on remembered row 2 Layout); Down x2 (Layout), Enter; Enter on Mog Safe; Down (Maple Table), Enter; Right x2, Up x8 to column 2 row 12; Enter (place); Enter on the placed table (rmlo2 opens on Layout row 2), Up (Remove), Enter; wait for the ease and settle.",
+   "observed": "Placement stored Maple Table extra 00400000000002000C000000000000000000000000000000 (location 1 slot 3), same as the paired trial. Remove cleared the extra to zero. Settled Kuluu frame: top-down Layout view centred on Simple Bed with the cursor arrow over it, no Maple Table; matches the stored reference settled frame.",
+   "frames": [
+    "artifacts/implement-5f9d-w61/mog/14_layout_view_kuluu.png",
+    "artifacts/implement-5f9d-w61/mog/19_layout_placement_kuluu.png",
+    "artifacts/implement-5f9d-w61/mog/32_layout_placed2_kuluu.png",
+    "artifacts/implement-5f9d-w61/mog/37_layout_removed_settled_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/37_layout_removed_settled_ref.png"
+   ],
+   "unit_tests": [
+    "mog_layout::tests::removing_the_confirmed_furnishing_moves_the_focus_to_the_new_selection"
+   ]
+  },
+  {
+   "scenario": "Gardening: Sow seeds? question draws no Help bar",
+   "result": "matched",
+   "bead": "kuluu-next-f6s0.24.54",
+   "scorecard_row": "Gardening: Sow seeds? question draws no Help bar",
+   "inputs": "From the myroom menu: Up (Gardening), Enter; Enter on Mog Safe; Enter on Brass Flowerpot; Down (Plant Seeds), Enter; Enter on Mog Safe; Enter on Bag of Herb Seeds; capture; Left (Yes), Enter to sow.",
+   "observed": "Sow seeds? Yes / No with cursor on No, pot menu behind with Plant Seeds marked, Moogle lines 'Choose a flowerpot, kupo.', 'Choose which type of seeds to plant, kupo.', 'Plant these seeds, kupo?'. Kuluu draws no top Help window, matching the stored reference frame. Sow printed the result lines, set the pot extra byte 0 to 01 and byte 1 to 0x40, and reduced Bag of Herb Seeds from 3 to 2.",
+   "frames": [
+    "artifacts/implement-5f9d-w61/mog/45_garden_sow_confirm_kuluu.png",
+    "artifacts/implement-5f9d-w61/mog/47_garden_sown_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_ref.png"
+   ],
+   "note": "The other gardening questions (Feed, Empty, Dry, Harvest) were not captured by the paired observation; their blank Help bar is left unchanged.",
+   "unit_tests": [
+    "hud::mog_house_menu::tests::the_gardening_levels_use_the_windows_the_reference_used"
+   ]
+  }
+ ],
+ "goldens": "None recorded. The deciding states are rendered pixels (Help bar visibility, storage pane scroll offset, Layout camera pose) that pair_state exposes no path for; the stored reference frames under artifacts/implement-5f9d-w44/mog/ are the Kuluu-only check for a later run.",
+ "cleanup": {
+  "client": "Kuluu pid 43411 stopped with scripts/stop_client.py --key-drive 59900; the script reported 'terminated' after its wait. accounts_sessions row for accid 1073 cleared by the server timeout (about 65 s).",
+  "fixture": "Restored with build/implement-5f9d-w61/restore.sql; re-dumped and compared row by row with before.sql: 0 differences; accounts_sessions has no row for accid 1073."
+ }
+}

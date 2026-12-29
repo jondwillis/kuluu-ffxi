@@ -1,0 +1,29 @@
+{
+ "record": "landed-checks-implement-5f9d-w58-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w58",
+ "base": "a33feea0f",
+ "branch": "implement-5f9d-w58",
+ "commit": "184439ff3",
+ "beads": ["kuluu-next-dwfc.6"],
+ "follow_up_beads": ["kuluu-next-dwfc.6.6"],
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w58/kuluu-184439ff3",
+ "changes": {
+  "kuluu-next-dwfc.6": "Resolved the pending.rs partial citations (0x05C, 0x05D) and the 0x037 BallistaFlg note by static read of build/reference-november (pin 4cb22de, unpacked DLL 9ffe724c). The reference keeps two 4-slot string tables: event strings at 0x10489eb8 and pending strings at 0x10489468. 0x033, 0x05D and 0xB4 case 4 write both; 0xB4 case 1 reads only 0x10489468; s2c 0x059 writes only 0x10489eb8 slot 0 and byte 0x10489ec8. Kuluu kept one table, so 0xB4 case 1 after a 0x059 World Pass reply showed the pass code instead of the pending string. Fixed by separating EventVm pending_strings from event_strings, reading pending_strings in case 1, writing both in case 4 and s2c 0x05D/0x033 start strings, and carrying both tables across events in DialogSession. Filed kuluu-next-dwfc.6.6 for the live paired check."
+ },
+ "checks": {
+  "unit_tests": "ffxi-event --lib vm:: (614 passed, 0 failed); kuluu-session --lib event_dialog (217 passed, 0 failed, 3 ignored)",
+  "clippy": "cargo.py clippy -p ffxi-event -p kuluu-session --all-targets -- -D warnings -A clippy::disallowed_methods: exit 0",
+  "workspace_check": "cargo.py check --workspace --tests: exit 0",
+  "build": "cargo.py build -p kuluu --features native-window: exit 0; copied to build/implement-5f9d-w58/kuluu-184439ff3",
+  "wasm": "cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: exit 0",
+  "source_shape": "python3 scripts/check-source-shape.py: passed",
+  "fmt": "python3 scripts/rust_format.py --check origin/kuluu-main HEAD: exit 0",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff: fmt, clippy, wasm; crate clippy and fmt passed, wasm check passed",
+  "clients": "none launched; no server, account lease or host reservation acquired"
+ },
+ "rows_changed": "none; the audit Bead has 0 rows and no scorecard row covers the event string tables or the World Pass event string slot. Follow-up kuluu-next-dwfc.6.6 holds the paired trial.",
+ "evidence": "artifacts/implement-5f9d-w58/reference-byte-checks.txt; artifacts/implement-5f9d-w58/test-vm.log; artifacts/implement-5f9d-w58/test-dialog.log; artifacts/implement-5f9d-w58/clippy.log; artifacts/implement-5f9d-w58/check-workspace.log; artifacts/implement-5f9d-w58/wasm.log; artifacts/implement-5f9d-w58/build-tail.txt; docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json",
+ "next_check": "python3 scripts/cargo.py test -p ffxi-event --lib vm:: ; python3 scripts/cargo.py test -p kuluu-session --lib event_dialog ; paired local trial in kuluu-next-dwfc.6.6: send s2c 0x059 then run 0xB4 case 1 slot 0 on both clients and compare the work string",
+ "leases_released": "none acquired; lease.py release --all and host_capacity.py release run at hand-back"
+}

@@ -395,12 +395,18 @@ impl SysMesResolver {
         let delivery = match (line.action, item) {
             (ParcelAction::Take, None) => DeliveryLine::TakeGil { slot, gil: amount },
             (ParcelAction::Return, None) => DeliveryLine::ReturnGil { slot, gil: amount },
+            (ParcelAction::Drop, None) => DeliveryLine::DisposeGil { slot, gil: amount },
             (ParcelAction::Take, Some(item)) => DeliveryLine::TakeItem {
                 slot,
                 item,
                 count: amount,
             },
             (ParcelAction::Return, Some(item)) => DeliveryLine::ReturnItem { slot, item },
+            (ParcelAction::Drop, Some(item)) => DeliveryLine::DisposeItem {
+                slot,
+                item,
+                count: amount,
+            },
         };
         let lines = chat_lines(&delivery.compose(self.table()?)?);
         self.note_item_macro(line.item.item_no, &lines);
