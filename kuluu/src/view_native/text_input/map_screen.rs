@@ -306,9 +306,7 @@ fn handle_markers_key(
     mut map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::{
-        slot_menu, MapMarker, SlotMenuAction, EMPTY_SLOT_MENU, MARKER_SLOT_ROWS,
-    };
+    use kuluu_render::hud::map_screen::{slot_menu, MapMarker, SlotMenuAction, MARKER_SLOT_ROWS};
 
     let zone = scene_state.snapshot.zone_id;
     let slot = map_state.marker_slot();
@@ -380,9 +378,10 @@ fn handle_markers_key(
 
     // Slot menu step.
     if map_state.marker_menu_open {
+        let placed = held.as_ref().is_some_and(|m| m.world.is_some());
         if let Some(dir) = nav_dir(bindings, key) {
-            map_state.marker_menu_cursor =
-                wrap_cursor(map_state.marker_menu_cursor, EMPTY_SLOT_MENU.len(), dir);
+            let cursor = map_state.slot_menu_cursor_mut(placed);
+            *cursor = wrap_cursor(*cursor, slot_menu(placed).len(), dir);
             return None;
         }
         if bindings.matches_logical(Action::NavCancel, key) {
@@ -393,7 +392,7 @@ fn handle_markers_key(
             return None;
         }
         let world = held.as_ref().and_then(|m| m.world);
-        let (_, action) = slot_menu(world.is_some()).get(map_state.marker_menu_cursor)?;
+        let (_, action) = slot_menu(placed).get(map_state.slot_menu_cursor(placed))?;
         match action {
             SlotMenuAction::Mark => return None,
             SlotMenuAction::Place => {
@@ -1407,7 +1406,7 @@ mod tests {
             &[Key::ArrowDown, Key::ArrowDown, Key::ArrowDown, Key::Enter],
         );
         assert!(state.marker_menu_open);
-        assert_eq!((state.marker_menu_cursor, state.map_cursor), (0, None));
+        assert_eq!((state.empty_menu_cursor, state.map_cursor), (0, None));
         markers_press(&mut state, &mut world, &[Key::Enter]);
         assert!(state.marker_menu_open, "Mark is dim on an empty slot");
         markers_press(&mut state, &mut world, &[Key::ArrowDown, Key::Enter]);
@@ -1436,8 +1435,8 @@ mod tests {
         assert!(home.world.is_some());
         assert_eq!(slots.iter().flatten().count(), 1);
         assert_eq!(
-            state.marker_menu_cursor, 1,
-            "the slot menu keeps its cursor"
+            state.empty_menu_cursor, 1,
+            "the empty slot menu keeps its cursor"
         );
     }
 
