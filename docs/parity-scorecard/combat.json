@@ -3084,12 +3084,11 @@
   {
    "family": "combat",
    "scenario": "Own engaged character: first swings within 2 s after a run stops",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 16 of 16 swings after a stop are standing swings, from 0.15 s after the key release. Kuluu plays the forward travel swing (amf1) up to 1.5 s after the release.",
+   "status": "matched",
+   "reason": "9 of 9 swings in the first 2 s after a stop are standing swings in both clients, from 0.06 s after the key release.",
    "bead": "kuluu-next-dwfc.7.18",
-   "evidence": "artifacts/implement-2d89/s59/dwfc.7.18/result.txt",
-   "identity": "implement-2d89-58080cd07"
+   "evidence": "artifacts/implement-2d89/s62/dwfc.7.18/result.txt",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "combat",
@@ -3098,6 +3097,26 @@
    "reason": "Both clients show the HP/MP/TP panel at the top left after a GM player:engage with no client /attack.",
    "bead": "kuluu-next-f6s0.146",
    "evidence": "artifacts/implement-2d89/s62/f6s0146/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own engaged character, locked on and moving sideways: swing clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 12 of 12 swings are the side swing of the movement (aml, amr). Kuluu: 7 of 12; 4 are standing swings and 1 is the back swing, all with the key held.",
+   "bead": "kuluu-next-dwfc.7.18",
+   "evidence": "artifacts/implement-2d89/s62/dwfc.7.18/result.txt",
+   "identity": "implement-2d89-f8d468baf"
+  },
+  {
+   "family": "combat",
+   "scenario": "Another player who strafes while engaged and locked on: swing clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 29 of 29 swings of the other player are standing swings and its moving byte is 0. Kuluu: 17 of 19 are side swings (aml, amr).",
+   "bead": "kuluu-next-dwfc.7.18",
+   "evidence": "artifacts/implement-2d89/s62/dwfc.7.18/result.txt",
    "identity": "implement-2d89-f8d468baf"
   }
  ]
