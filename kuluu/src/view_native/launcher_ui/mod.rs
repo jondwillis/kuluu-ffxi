@@ -11,6 +11,7 @@ mod client_era_check;
 mod client_job;
 mod common;
 mod dat_setup;
+mod flow;
 mod footer;
 mod graphics;
 pub(crate) mod lobby;
@@ -38,6 +39,7 @@ use tokio::runtime::Handle as RtHandle;
 use crate::launcher::{Defaults, Selection};
 
 use super::AppPhase;
+use flow::LauncherFlow;
 
 pub(crate) fn apply_server_profile(commands: &mut Commands, profile: &ServerProfile) {
     let flavor = profile.flavor.auth_flavor();
@@ -67,6 +69,7 @@ pub(crate) fn apply_server_profile(commands: &mut Commands, profile: &ServerProf
     });
     let profile = profile.clone();
     commands.queue(move |world: &mut World| {
+        world.get_resource_or_init::<LauncherFlow>().begin();
         let map_host_override = world
             .get_resource::<super::SessionPorts>()
             .and_then(|ports| ports.map_host_override.clone());
@@ -840,6 +843,7 @@ pub(crate) fn register(
             profile_name: None,
         })
         .insert_resource(LauncherClients { auth, lobby })
+        .init_resource::<LauncherFlow>()
         .insert_resource(OpenedLobby::default())
         .insert_resource(Credentials::default())
         .insert_resource(CharListData::default())
@@ -917,7 +921,9 @@ pub(crate) fn register(
 
     app.add_systems(
         OnEnter(LauncherState::Login),
-        decide_initial_screen.before(login::spawn_login_ui),
+        (begin_sign_in_flow, decide_initial_screen)
+            .chain()
+            .before(login::spawn_login_ui),
     );
     app.add_systems(
         Update,
@@ -1387,6 +1393,11 @@ fn resume_sign_in(
     form.user = creds.user.clone();
     form.pass = creds.pass.clone();
     next.set(LauncherState::AuthInFlight);
+}
+
+/// The sign-in form drops whatever the screens before it still wait for.
+fn begin_sign_in_flow(mut flow: ResMut<LauncherFlow>) {
+    flow.begin();
 }
 
 fn decide_initial_screen(

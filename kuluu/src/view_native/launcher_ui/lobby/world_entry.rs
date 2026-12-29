@@ -417,10 +417,12 @@ mod tests {
     #[test]
     fn the_connect_poll_tolerates_the_wait_after_its_answer() {
         use crate::view_native::launcher_ui::{
-            async_work, Credentials, LoginErrorHeading, LoginErrorMsg, PendingConnect, SelectedChar,
+            async_work, flow::LauncherFlow, Credentials, LoginErrorHeading, LoginErrorMsg,
+            PendingConnect, SelectedChar,
         };
         let mut app = app();
-        app.init_resource::<LoginErrorMsg>()
+        app.init_resource::<LauncherFlow>()
+            .init_resource::<LoginErrorMsg>()
             .init_resource::<LoginErrorReturn>()
             .init_resource::<LoginErrorHeading>()
             .init_resource::<SelectedChar>()

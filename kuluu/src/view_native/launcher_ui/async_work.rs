@@ -12,13 +12,14 @@ use tokio::sync::{oneshot, watch};
 
 use crate::launcher::{Selection, KEY3_MUL, KEY3_XOR};
 
+use super::flow::{FlowPoll, FlowReply, LauncherFlow};
 use super::lobby_reopen::{self, LobbyReopenWanted, ResumeKeptSignIn};
 use super::refusal::{RefusalNotice, RefusalPath};
 use super::{
     ChangePasswordForm, CharCreateError, CharCreateForm, CharListData, CreateAccountErrorMsg,
     CreateAccountForm, Credentials, FollowingRefusal, LauncherClients, LauncherState,
-    LoginErrorHeading, LoginErrorMsg, LoginErrorReturn, LoginForm, OpenedLobby, PendingConnect,
-    RuntimeHandle, SelectedChar, ServerSelectForm,
+    LoginErrorHeading, LoginErrorMsg, LoginErrorReturn, LoginForm, OpenedLobby, OpenedLobbyInner,
+    PendingConnect, RuntimeHandle, SelectedChar, ServerSelectForm,
 };
 
 use crate::launcher_store::{
@@ -82,8 +83,8 @@ fn save_on_success(server_name: &str, acct: &Saveable) {
 }
 
 struct AuthOk {
-    handle: LobbyHandle,
-    auth: kuluu_session::auth_client::AuthSession,
+    chars: Vec<kuluu_session::lobby_client::CharSlot>,
+    lobby: OpenedLobbyInner,
     user: String,
     pass: String,
     pol: (String, String),
@@ -91,7 +92,7 @@ struct AuthOk {
 
 #[derive(Resource)]
 pub(super) struct AuthInFlightChan {
-    rx: oneshot::Receiver<Result<AuthOk>>,
+    reply: FlowReply<Result<AuthOk>>,
     steps: watch::Receiver<SignInStep>,
 }
 
@@ -105,7 +106,9 @@ pub(super) fn spawn_auth_task(
     form: Res<LoginForm>,
     mut creds: ResMut<Credentials>,
     resume: Option<Res<ResumeKeptSignIn>>,
+    mut flow: ResMut<LauncherFlow>,
 ) {
+    flow.begin();
     creds.user = form.user.clone();
     creds.pass = form.pass.clone();
     creds.pol_id = form.pol_id.clone();
@@ -114,7 +117,7 @@ pub(super) fn spawn_auth_task(
     let resume = resume.is_some();
     commands.remove_resource::<ResumeKeptSignIn>();
 
-    let (tx, rx) = oneshot::channel();
+    let (tx, reply) = flow.channel();
     let auth: Arc<AuthClient> = clients.auth.clone();
     let lobby: Arc<LobbyClient> = clients.lobby.clone();
     let user = form.user.clone();
@@ -128,7 +131,7 @@ pub(super) fn spawn_auth_task(
         let _ = tx.send(res);
     });
 
-    commands.insert_resource(AuthInFlightChan { rx, steps });
+    commands.insert_resource(AuthInFlightChan { reply, steps });
 }
 
 async fn run_auth_then_open(
@@ -174,8 +177,11 @@ async fn run_auth_then_open(
         "auth task: lobby opened, sending result"
     );
     Ok(AuthOk {
-        handle,
-        auth: session,
+        chars: handle.chars().to_vec(),
+        lobby: OpenedLobbyInner {
+            handle: Some(handle),
+            auth: Some(session),
+        },
         user: user.to_string(),
         pass: pass.to_string(),
         pol: pol.clone(),
@@ -198,21 +204,21 @@ pub(super) fn poll_auth_system(
     mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
     route: super::SignInRoute,
     delete_return: Option<Res<super::char_list::DeleteReturn>>,
+    flow: Res<LauncherFlow>,
 ) {
-    match chan.rx.try_recv() {
-        Ok(Ok(ok)) => {
+    match chan.reply.poll(*flow) {
+        FlowPoll::Ready(Ok(ok)) => {
             tracing::info!(
-                char_count = ok.handle.chars().len(),
+                char_count = ok.chars.len(),
                 "auth succeeded, transitioning to CharList"
             );
-            chars.0 = ok.handle.chars().to_vec();
+            chars.0 = ok.chars;
             if let Some(delete_return) = &delete_return {
                 delete_return.restore_slots(&mut chars.0);
             }
 
             if let Ok(mut slot) = opened.0.lock() {
-                slot.handle = Some(ok.handle);
-                slot.auth = Some(ok.auth);
+                *slot = ok.lobby;
             }
             let server_name = server_form
                 .selected
@@ -259,7 +265,7 @@ pub(super) fn poll_auth_system(
                 route.landing(),
             ));
         }
-        Ok(Err(e)) => {
+        FlowPoll::Ready(Err(e)) => {
             tracing::error!(error = format!("{e:#}"), "auth failed");
             // A notice waits for the roster; with no roster it is dropped.
             notice.0 = None;
@@ -279,8 +285,12 @@ pub(super) fn poll_auth_system(
             commands.remove_resource::<AuthInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
-        Err(oneshot::error::TryRecvError::Empty) => {}
-        Err(oneshot::error::TryRecvError::Closed) => {
+        FlowPoll::Stale => {
+            commands.remove_resource::<AuthInFlightChan>();
+            next_state.set(LauncherState::Login);
+        }
+        FlowPoll::Waiting => {}
+        FlowPoll::Lost => {
             tracing::error!("auth task dropped its sender unexpectedly");
             error_box.msg.0 = "auth task dropped its sender unexpectedly".into();
             commands.remove_resource::<AuthInFlightChan>();
@@ -449,7 +459,7 @@ fn show_refusal(
 
 #[derive(Resource)]
 pub(super) struct ConnectInFlightChan {
-    rx: oneshot::Receiver<std::result::Result<ConnectOk, ConnectErr>>,
+    reply: FlowReply<std::result::Result<ConnectOk, ConnectErr>>,
 }
 
 #[derive(Component)]
@@ -462,17 +472,18 @@ pub(super) fn spawn_connect_task(
     creds: Res<Credentials>,
     sel: Res<SelectedChar>,
     opened: Res<OpenedLobby>,
+    flow: Res<LauncherFlow>,
 ) {
     // This select signs in itself when the slot is empty.
     lobby_reopen::cancel(&mut commands);
     let Some(slot) = sel.0.clone() else {
-        let (tx, rx) = oneshot::channel();
+        let (tx, reply) = flow.channel();
         let _ = tx.send(Err(ConnectErr {
             msg: "no character selected".into(),
             return_to: LoginErrorReturn::CharList,
             refusal: None,
         }));
-        commands.insert_resource(ConnectInFlightChan { rx });
+        commands.insert_resource(ConnectInFlightChan { reply });
         return;
     };
 
@@ -483,15 +494,15 @@ pub(super) fn spawn_connect_task(
 
     match (handle, stored_auth) {
         (Some(handle), Some(auth_session)) => {
-            let (tx, rx) = oneshot::channel();
+            let (tx, reply) = flow.channel();
             runtime.0.spawn(async move {
                 let res = select_with_existing_handle(handle, &slot, auth_session).await;
                 let _ = tx.send(res);
             });
-            commands.insert_resource(ConnectInFlightChan { rx });
+            commands.insert_resource(ConnectInFlightChan { reply });
         }
         _ => {
-            let (tx, rx) = oneshot::channel();
+            let (tx, reply) = flow.channel();
             let auth: Arc<AuthClient> = clients.auth.clone();
             let lobby: Arc<LobbyClient> = clients.lobby.clone();
             let user = creds.user.clone();
@@ -501,7 +512,7 @@ pub(super) fn spawn_connect_task(
                 let res = reopen_and_select(&auth, &lobby, &user, &pass, &pol, &slot).await;
                 let _ = tx.send(res);
             });
-            commands.insert_resource(ConnectInFlightChan { rx });
+            commands.insert_resource(ConnectInFlightChan { reply });
         }
     }
 }
@@ -610,12 +621,13 @@ pub(super) fn poll_connect_system(
     mut pending: ResMut<PendingConnect>,
     mut entry: Option<ResMut<super::lobby::WorldEntryHold>>,
     renamed: Option<Res<super::lobby::SubmittedAfterRename>>,
+    flow: Res<LauncherFlow>,
 ) {
     // A successful login drops the channel while a screen plugin still holds
     // this state.
     let Some(mut chan) = chan else { return };
-    match chan.rx.try_recv() {
-        Ok(Ok(ok)) => {
+    match chan.reply.poll(*flow) {
+        FlowPoll::Ready(Ok(ok)) => {
             let slot = sel
                 .0
                 .clone()
@@ -637,7 +649,7 @@ pub(super) fn poll_connect_system(
                 None => next_state.set(LauncherState::Done),
             }
         }
-        Ok(Err(e)) => {
+        FlowPoll::Ready(Err(e)) => {
             err.0 = e.msg;
             err_heading.0 = None;
             match e.refusal {
@@ -667,8 +679,12 @@ pub(super) fn poll_connect_system(
             commands.remove_resource::<ConnectInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
-        Err(oneshot::error::TryRecvError::Empty) => {}
-        Err(oneshot::error::TryRecvError::Closed) => {
+        FlowPoll::Stale => {
+            commands.remove_resource::<ConnectInFlightChan>();
+            next_state.set(LauncherState::Login);
+        }
+        FlowPoll::Waiting => {}
+        FlowPoll::Lost => {
             err.0 = "connect task dropped its sender unexpectedly".into();
             *err_return = LoginErrorReturn::CharList;
             commands.insert_resource(LobbyReopenWanted);
@@ -738,7 +754,7 @@ enum CharCreateOk {
 
 #[derive(Resource)]
 pub(super) struct CharCreateInFlightChan {
-    rx: oneshot::Receiver<Result<CharCreateOk>>,
+    reply: FlowReply<Result<CharCreateOk>>,
     steps: watch::Receiver<CreateStep>,
 }
 
@@ -774,8 +790,9 @@ pub(super) fn spawn_char_create_task(
     form: Res<CharCreateForm>,
     opened: Res<OpenedLobby>,
     checked: Option<Res<NameChecked>>,
+    flow: Res<LauncherFlow>,
 ) {
-    let (tx, rx) = oneshot::channel();
+    let (tx, reply) = flow.channel();
 
     let (handle, auth) = match opened.0.lock() {
         Ok(mut g) => (g.handle.take(), g.auth.take()),
@@ -795,7 +812,7 @@ pub(super) fn spawn_char_create_task(
                 "no live lobby session available - please log in again"
             )));
         });
-        commands.insert_resource(CharCreateInFlightChan { rx, steps });
+        commands.insert_resource(CharCreateInFlightChan { reply, steps });
         return;
     };
 
@@ -803,7 +820,7 @@ pub(super) fn spawn_char_create_task(
         let res = run_char_create(handle, auth, spec, checked).await;
         let _ = tx.send(res);
     });
-    commands.insert_resource(CharCreateInFlightChan { rx, steps });
+    commands.insert_resource(CharCreateInFlightChan { reply, steps });
 }
 
 async fn run_char_create(
@@ -929,6 +946,7 @@ pub(super) fn poll_char_create_system(
     opened: Res<OpenedLobby>,
     mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
     dat: Option<Res<crate::view_native::DatRootRes>>,
+    flow: Res<LauncherFlow>,
 ) {
     if let Some(hold) = acquiring {
         if time.elapsed_secs_f64() < hold.ends_at {
@@ -954,8 +972,8 @@ pub(super) fn poll_char_create_system(
     if check_start.is_some_and(|start| time.elapsed_secs_f64() < start.0 + CHECK_HOLD_SECS) {
         return;
     }
-    match chan.rx.try_recv() {
-        Ok(Ok(CharCreateOk::NameRefused {
+    match chan.reply.poll(*flow) {
+        FlowPoll::Ready(Ok(CharCreateOk::NameRefused {
             handle,
             auth,
             refusal,
@@ -976,7 +994,7 @@ pub(super) fn poll_char_create_system(
             commands.remove_resource::<CharCreateInFlightChan>();
             next_state.set(LauncherState::LobbyNotice);
         }
-        Ok(Ok(CharCreateOk::Created {
+        FlowPoll::Ready(Ok(CharCreateOk::Created {
             handle,
             created_name,
         })) => {
@@ -1002,14 +1020,18 @@ pub(super) fn poll_char_create_system(
                 created_name,
             });
         }
-        Ok(Err(e)) => {
+        FlowPoll::Ready(Err(e)) => {
             tracing::error!(error = format!("{e:#}"), "char-create failed");
             err.0 = format!("{e:#}");
             commands.remove_resource::<CharCreateInFlightChan>();
             next_state.set(LauncherState::CharCreateError);
         }
-        Err(oneshot::error::TryRecvError::Empty) => {}
-        Err(oneshot::error::TryRecvError::Closed) => {
+        FlowPoll::Stale => {
+            commands.remove_resource::<CharCreateInFlightChan>();
+            next_state.set(LauncherState::Login);
+        }
+        FlowPoll::Waiting => {}
+        FlowPoll::Lost => {
             err.0 = "char-create task dropped its sender unexpectedly".into();
             commands.remove_resource::<CharCreateInFlightChan>();
             next_state.set(LauncherState::CharCreateError);
@@ -1153,7 +1175,7 @@ struct AccountCreateOk {
 
 #[derive(Resource)]
 pub(super) struct AccountCreateInFlightChan {
-    rx: oneshot::Receiver<Result<AccountCreateOk>>,
+    reply: FlowReply<Result<AccountCreateOk>>,
 }
 
 #[derive(Component)]
@@ -1164,8 +1186,9 @@ pub(super) fn spawn_account_create_task(
     runtime: Res<RuntimeHandle>,
     clients: Res<LauncherClients>,
     form: Res<CreateAccountForm>,
+    flow: Res<LauncherFlow>,
 ) {
-    let (tx, rx) = oneshot::channel();
+    let (tx, reply) = flow.channel();
     let auth: Arc<AuthClient> = clients.auth.clone();
     let user = form.user.clone();
     let pass = form.pass.clone();
@@ -1181,7 +1204,7 @@ pub(super) fn spawn_account_create_task(
         };
         let _ = tx.send(res);
     });
-    commands.insert_resource(AccountCreateInFlightChan { rx });
+    commands.insert_resource(AccountCreateInFlightChan { reply });
 }
 
 pub(super) fn poll_account_create_system(
@@ -1191,9 +1214,10 @@ pub(super) fn poll_account_create_system(
     mut err: ResMut<CreateAccountErrorMsg>,
     mut login_form: ResMut<LoginForm>,
     mut create_form: ResMut<CreateAccountForm>,
+    flow: Res<LauncherFlow>,
 ) {
-    match chan.rx.try_recv() {
-        Ok(Ok(ok)) => {
+    match chan.reply.poll(*flow) {
+        FlowPoll::Ready(Ok(ok)) => {
             tracing::info!(user = %ok.user, "account-create: returning to Login with prefilled creds");
 
             login_form.user = ok.user.clone();
@@ -1206,14 +1230,18 @@ pub(super) fn poll_account_create_system(
             commands.remove_resource::<AccountCreateInFlightChan>();
             next_state.set(LauncherState::Login);
         }
-        Ok(Err(e)) => {
+        FlowPoll::Ready(Err(e)) => {
             tracing::error!(error = %e, "account-create failed");
             err.0 = format!("{e:#}");
             commands.remove_resource::<AccountCreateInFlightChan>();
             next_state.set(LauncherState::CreateAccountError);
         }
-        Err(oneshot::error::TryRecvError::Empty) => {}
-        Err(oneshot::error::TryRecvError::Closed) => {
+        FlowPoll::Stale => {
+            commands.remove_resource::<AccountCreateInFlightChan>();
+            next_state.set(LauncherState::Login);
+        }
+        FlowPoll::Waiting => {}
+        FlowPoll::Lost => {
             err.0 = "account-create task dropped its sender unexpectedly".into();
             commands.remove_resource::<AccountCreateInFlightChan>();
             next_state.set(LauncherState::CreateAccountError);
@@ -1268,7 +1296,7 @@ pub(super) fn despawn_account_create_ui(
 
 #[derive(Resource)]
 pub(super) struct ChangePasswordChan {
-    rx: oneshot::Receiver<Result<()>>,
+    reply: FlowReply<Result<()>>,
 }
 
 #[derive(Component)]
@@ -1280,8 +1308,9 @@ pub(super) fn spawn_change_password_task(
     clients: Res<LauncherClients>,
     form: Res<ChangePasswordForm>,
     login: Res<LoginForm>,
+    flow: Res<LauncherFlow>,
 ) {
-    let (tx, rx) = oneshot::channel();
+    let (tx, reply) = flow.channel();
     let auth: Arc<AuthClient> = clients.auth.clone();
     let user = login.user.clone();
     let old = form.old.clone();
@@ -1293,7 +1322,7 @@ pub(super) fn spawn_change_password_task(
             .map_err(|e| anyhow!("change_password: {e}"));
         let _ = tx.send(res);
     });
-    commands.insert_resource(ChangePasswordChan { rx });
+    commands.insert_resource(ChangePasswordChan { reply });
 }
 
 pub(super) fn poll_change_password_system(
@@ -1303,9 +1332,10 @@ pub(super) fn poll_change_password_system(
     mut err: ResMut<LoginErrorMsg>,
     mut form: ResMut<ChangePasswordForm>,
     mut login: ResMut<LoginForm>,
+    flow: Res<LauncherFlow>,
 ) {
-    match chan.rx.try_recv() {
-        Ok(Ok(())) => {
+    match chan.reply.poll(*flow) {
+        FlowPoll::Ready(Ok(())) => {
             login.pass = form.new_pw.clone();
             form.old.clear();
             form.new_pw.clear();
@@ -1314,13 +1344,17 @@ pub(super) fn poll_change_password_system(
             commands.remove_resource::<ChangePasswordChan>();
             next_state.set(LauncherState::Login);
         }
-        Ok(Err(e)) => {
+        FlowPoll::Ready(Err(e)) => {
             err.0 = format!("{e:#}");
             commands.remove_resource::<ChangePasswordChan>();
             next_state.set(LauncherState::LoginError);
         }
-        Err(oneshot::error::TryRecvError::Empty) => {}
-        Err(oneshot::error::TryRecvError::Closed) => {
+        FlowPoll::Stale => {
+            commands.remove_resource::<ChangePasswordChan>();
+            next_state.set(LauncherState::Login);
+        }
+        FlowPoll::Waiting => {}
+        FlowPoll::Lost => {
             err.0 = "change-password task dropped its sender unexpectedly".into();
             commands.remove_resource::<ChangePasswordChan>();
             next_state.set(LauncherState::LoginError);
@@ -1370,7 +1404,7 @@ struct CharDeleteOk {
 
 #[derive(Resource)]
 pub(super) struct CharDeleteChan {
-    rx: oneshot::Receiver<Result<CharDeleteOk>>,
+    reply: FlowReply<Result<CharDeleteOk>>,
 }
 
 #[derive(Component)]
@@ -1381,13 +1415,14 @@ pub(super) fn spawn_char_delete_task(
     runtime: Res<RuntimeHandle>,
     sel: Res<SelectedChar>,
     opened: Res<OpenedLobby>,
+    flow: Res<LauncherFlow>,
 ) {
-    let (tx, rx) = oneshot::channel();
+    let (tx, reply) = flow.channel();
     let Some(slot) = sel.0.clone() else {
         runtime.0.spawn(async move {
             let _ = tx.send(Err(anyhow!("no character selected for delete")));
         });
-        commands.insert_resource(CharDeleteChan { rx });
+        commands.insert_resource(CharDeleteChan { reply });
         return;
     };
     let (handle, auth) = match opened.0.lock() {
@@ -1400,7 +1435,7 @@ pub(super) fn spawn_char_delete_task(
                 "no live lobby session available - please log in again"
             )));
         });
-        commands.insert_resource(CharDeleteChan { rx });
+        commands.insert_resource(CharDeleteChan { reply });
         return;
     };
     runtime.0.spawn(async move {
@@ -1411,7 +1446,7 @@ pub(super) fn spawn_char_delete_task(
             .map_err(|e| anyhow!("delete_character: {e}"));
         let _ = tx.send(res);
     });
-    commands.insert_resource(CharDeleteChan { rx });
+    commands.insert_resource(CharDeleteChan { reply });
 }
 
 pub(super) fn poll_char_delete_system(
@@ -1425,9 +1460,10 @@ pub(super) fn poll_char_delete_system(
     mut form: ResMut<LoginForm>,
     mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
     dat: Option<Res<crate::view_native::DatRootRes>>,
+    flow: Res<LauncherFlow>,
 ) {
-    match chan.rx.try_recv() {
-        Ok(Ok(ok)) => {
+    match chan.reply.poll(*flow) {
+        FlowPoll::Ready(Ok(ok)) => {
             let delete_return = super::char_list::DeleteReturn::of(&chars.0);
             chars.0 = ok.handle.chars().to_vec();
             delete_return.restore_slots(&mut chars.0);
@@ -1447,13 +1483,17 @@ pub(super) fn poll_char_delete_system(
             commands.remove_resource::<CharDeleteChan>();
             next_state.set(LauncherState::AuthInFlight);
         }
-        Ok(Err(e)) => {
+        FlowPoll::Ready(Err(e)) => {
             err.0 = format!("{e:#}");
             commands.remove_resource::<CharDeleteChan>();
             next_state.set(LauncherState::LoginError);
         }
-        Err(oneshot::error::TryRecvError::Empty) => {}
-        Err(oneshot::error::TryRecvError::Closed) => {
+        FlowPoll::Stale => {
+            commands.remove_resource::<CharDeleteChan>();
+            next_state.set(LauncherState::Login);
+        }
+        FlowPoll::Waiting => {}
+        FlowPoll::Lost => {
             err.0 = "char-delete task dropped its sender unexpectedly".into();
             commands.remove_resource::<CharDeleteChan>();
             next_state.set(LauncherState::LoginError);
@@ -1504,6 +1544,8 @@ pub(super) fn despawn_char_delete_ui(
 
 #[derive(Resource)]
 pub(super) struct KeyringPrefillChan {
+    /// The saved account the password belongs to.
+    username: String,
     rx: oneshot::Receiver<Option<String>>,
 }
 
@@ -1517,11 +1559,15 @@ pub(super) fn spawn_keyring_prefill(
     username: String,
 ) {
     let (tx, rx) = oneshot::channel();
+    let account = username.clone();
     rt.0.spawn_blocking(move || {
         let key = keyring_account_key(&server_name, &username);
         let _ = tx.send(SecretStore::get(KEYRING_SERVICE, &key));
     });
-    commands.insert_resource(KeyringPrefillChan { rx });
+    commands.insert_resource(KeyringPrefillChan {
+        username: account,
+        rx,
+    });
 }
 
 pub(super) fn poll_keyring_prefill(
@@ -1535,7 +1581,8 @@ pub(super) fn poll_keyring_prefill(
     };
     match chan.rx.try_recv() {
         Ok(Some(pw)) => {
-            if form.pass.is_empty() {
+            // The player can pick another saved account while the read runs.
+            if form.pass.is_empty() && form.user == chan.username {
                 form.pass = pw;
                 dirty.0 = true;
             }
@@ -1558,18 +1605,19 @@ mod char_create_hold_tests {
     use super::*;
 
     fn app_with_hold(ends_at: f64) -> App {
-        let (_tx, rx) = oneshot::channel();
+        let (_tx, reply) = LauncherFlow::default().channel();
         let (_step_tx, steps) = watch::channel(CreateStep::Registering);
         let mut app = App::new();
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<LauncherState>()
+            .init_resource::<LauncherFlow>()
             .init_resource::<CharCreateError>()
             .init_resource::<LoginForm>()
             .init_resource::<OpenedLobby>()
             .init_resource::<Credentials>()
             .init_resource::<super::super::lobby_dialog::PendingLobbyNotice>()
             .init_resource::<Time<Real>>()
-            .insert_resource(CharCreateInFlightChan { rx, steps })
+            .insert_resource(CharCreateInFlightChan { reply, steps })
             .insert_resource(CharCreateAcquiring {
                 ends_at,
                 created_name: "Holdname".into(),
@@ -1620,12 +1668,12 @@ mod char_create_hold_tests {
 
     #[test]
     fn a_fast_refusal_still_shows_the_name_check_line_first() {
-        let (tx, rx) = oneshot::channel();
+        let (tx, reply) = LauncherFlow::default().channel();
         drop(tx);
         let (_step_tx, steps) = watch::channel(CreateStep::Registering);
         let mut app = app_with_hold(1.0e9);
         app.world_mut().remove_resource::<CharCreateAcquiring>();
-        app.insert_resource(CharCreateInFlightChan { rx, steps });
+        app.insert_resource(CharCreateInFlightChan { reply, steps });
         app.insert_resource(CharCreateCheckStart(0.0));
         app.update();
         assert_eq!(
@@ -1714,14 +1762,14 @@ mod char_create_hold_tests {
 
     #[test]
     fn the_register_box_moves_from_registering_to_acquiring_list() {
-        let (_tx, rx) = oneshot::channel();
+        let (_tx, reply) = LauncherFlow::default().channel();
         let (step_tx, steps) = watch::channel(CreateStep::Registering);
         let mut app = App::new();
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<LauncherState>()
             .init_resource::<Time<Real>>()
             .insert_resource(NameChecked("Newname".into()))
-            .insert_resource(CharCreateInFlightChan { rx, steps })
+            .insert_resource(CharCreateInFlightChan { reply, steps })
             .add_systems(
                 OnEnter(LauncherState::CharCreateInFlight),
                 spawn_char_create_ui,
@@ -1771,7 +1819,7 @@ mod select_refusal_tests {
     }
 
     fn polled_a_refused_select(code: u16, after_rename: bool) -> App {
-        let (tx, rx) = oneshot::channel();
+        let (tx, reply) = LauncherFlow::default().channel();
         let notice = RefusalNotice {
             path: RefusalPath::Select,
             code: Some(code),
@@ -1786,13 +1834,14 @@ mod select_refusal_tests {
         let mut app = App::new();
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<LauncherState>()
+            .init_resource::<LauncherFlow>()
             .init_resource::<LoginErrorMsg>()
             .init_resource::<LoginErrorReturn>()
             .init_resource::<LoginErrorHeading>()
             .init_resource::<SelectedChar>()
             .init_resource::<Credentials>()
             .init_resource::<PendingConnect>()
-            .insert_resource(ConnectInFlightChan { rx })
+            .insert_resource(ConnectInFlightChan { reply })
             .add_systems(Update, poll_connect_system);
         if after_rename {
             app.insert_resource(super::super::lobby::SubmittedAfterRename);
@@ -1842,5 +1891,115 @@ mod select_refusal_tests {
             LoginErrorReturn::Login
         );
         assert!(!app.world().contains_resource::<LobbyReopenWanted>());
+    }
+}
+
+/// Replies that arrive after the profile or the account they were asked for has changed.
+#[cfg(test)]
+mod stale_reply_tests {
+    use super::super::login::LoginUiDirty;
+    use super::super::{agreement::AgreementAccepted, apply_server_profile, SignInLanding};
+    use super::*;
+    use kuluu_session::lobby_client::CharSlot;
+
+    /// An app that switches to another server profile before its first `Update`.
+    fn switched_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .init_resource::<LauncherFlow>()
+            .init_resource::<LoginErrorMsg>()
+            .init_resource::<LoginErrorReturn>()
+            .init_resource::<LoginErrorHeading>()
+            .init_resource::<CharListData>()
+            .init_resource::<Credentials>()
+            .init_resource::<LoginForm>()
+            .init_resource::<ServerSelectForm>()
+            .init_resource::<CreateAccountForm>()
+            .init_resource::<CreateAccountErrorMsg>()
+            .init_resource::<SignInLanding>()
+            .init_resource::<super::super::lobby_dialog::PendingLobbyNotice>()
+            .insert_resource(AgreementAccepted(true))
+            .add_systems(Startup, |mut commands: Commands| {
+                let other = launcher_store::ServerProfile::lsb_defaults("other", "127.0.0.1");
+                apply_server_profile(&mut commands, &other);
+            });
+        app
+    }
+
+    fn reply_of_the_last_profile<T>(answer: T) -> FlowReply<T> {
+        let (tx, reply) = LauncherFlow::default().channel();
+        assert!(tx.send(answer).is_ok());
+        reply
+    }
+
+    #[test]
+    fn a_sign_in_to_the_last_profile_does_not_sign_in_to_the_new_one() {
+        let (_step_tx, steps) = watch::channel(SignInStep::Connection);
+        let mut app = switched_app();
+        app.insert_resource(AuthInFlightChan {
+            reply: reply_of_the_last_profile(Ok(AuthOk {
+                chars: vec![CharSlot::default()],
+                lobby: OpenedLobbyInner::default(),
+                user: "earlier".into(),
+                pass: String::new(),
+                pol: Default::default(),
+            })),
+            steps,
+        })
+        .add_systems(Update, poll_auth_system);
+        app.update();
+
+        let world = app.world();
+        assert!(world.resource::<CharListData>().0.is_empty());
+        assert!(world.resource::<Credentials>().user.is_empty());
+        assert!(!world.contains_resource::<AuthInFlightChan>());
+        assert!(matches!(
+            world.resource::<NextState<LauncherState>>(),
+            NextState::Pending(LauncherState::Login)
+        ));
+    }
+
+    #[test]
+    fn an_account_created_on_the_last_profile_does_not_fill_the_new_form() {
+        let mut app = switched_app();
+        app.insert_resource(AccountCreateInFlightChan {
+            reply: reply_of_the_last_profile(Ok(AccountCreateOk {
+                user: "earlier".into(),
+                pass: String::new(),
+            })),
+        })
+        .add_systems(Update, poll_account_create_system);
+        app.update();
+
+        let world = app.world();
+        assert!(world.resource::<LoginForm>().user.is_empty());
+        assert!(!world.contains_resource::<AccountCreateInFlightChan>());
+    }
+
+    #[test]
+    fn a_saved_password_fills_only_the_account_it_belongs_to() {
+        for (shown, filled) in [("first", true), ("second", false)] {
+            let (tx, rx) = oneshot::channel();
+            assert!(tx.send(Some("x".to_owned())).is_ok());
+            let mut app = App::new();
+            app.init_resource::<LoginUiDirty>()
+                .insert_resource(LoginForm {
+                    user: shown.into(),
+                    ..default()
+                })
+                .insert_resource(KeyringPrefillChan {
+                    username: "first".into(),
+                    rx,
+                })
+                .add_systems(Update, poll_keyring_prefill);
+            app.update();
+            assert_eq!(
+                !app.world().resource::<LoginForm>().pass.is_empty(),
+                filled,
+                "{shown}"
+            );
+            assert!(!app.world().contains_resource::<KeyringPrefillChan>());
+        }
     }
 }
