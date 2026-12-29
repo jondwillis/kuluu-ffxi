@@ -315,14 +315,20 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (has_texture) {
         texel = textureSample(base_tex, base_samp, in.uv + uv_offset.xy);
     }
-    // XIM `coloredPixel.a = vertexColor.a * texel.a` (XIM's 4·(va/255)·(ta/255)
-    // matches our /128 vertex alpha × remapped texel alpha). Vertex alpha is a
-    // second alpha-clip layer FFXI leans on for river/water edges, so fold it
-    // into the cutout discard — not just the blend output. Opaque subs carry
-    // flags.w = 0, so the test never fires and ground/walls stay solid. A custom
-    // fragment bypasses Bevy's built-in mask handling, so do the test manually.
-    // A shader that can discard delays its depth write, so opaque pipelines omit both tests.
-    let combined_a = clamp(in.color.a, 0.0, 1.0) * texel.a;
+    // Vertex alpha is a second alpha-clip layer that river and water edges lean on, so it takes
+    // part in the cutout discard, not just the blend output. Opaque subs carry flags.w = 0, so
+    // the test never fires and ground/walls stay solid. A custom fragment bypasses Bevy's
+    // built-in mask handling, so do the test manually. A shader that can discard delays its
+    // depth write, so opaque pipelines omit both tests.
+    //
+    // The placed-zone stage is MODULATE4X(TEXTURE, DIFFUSE) on alpha and saturates only its
+    // result (docs/zone-render-lod-stage-static-research-20261202.md). Leaf sections author
+    // vertex alpha 0xFF, twice the opaque 0x80, so their filtered edges pass the test at half
+    // the texel alpha. Clamping the vertex alpha first thins the leaves.
+    @if(!FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
+    let combined_a = saturate(in.color.a * texel.a);
+    @if(FFXI_GENERATOR_STAGE_CHAIN || FFXI_SKY_CANOPY_CHAIN)
+    let combined_a = saturate(in.color.a) * texel.a;
     @if(!FFXI_NO_ALPHA_TEST)
     if (combined_a < material_flags.flags.w) {
         discard;

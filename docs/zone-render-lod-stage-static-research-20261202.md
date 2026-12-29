@@ -140,7 +140,7 @@ Kuluu comparison (`ffxi_zone_material.rs:1189` test model, `zone_ffxi.wesl` frag
 
 - Colour: Kuluu computes `saturate(2 × saturate(irradiance × vertex_rgb) × texel)`. The reference is MODULATE2X(TEXTURE, lit diffuse), with the lit diffuse clamped by fixed-function T&L. Confirmed.
 - Gain: 2 for zone placements. The generator chain (two MODULATE2X stages) and the canopy chain are separate keys in Kuluu and are not part of this block.
-- Alpha: the reference uses MODULATE4X(TEXTURE, diffuse). Kuluu uses `clamp(vertex_a / 127.5) × remapped texel alpha`. These agree for vertex alpha up to 0x80.
+- Alpha: the reference uses MODULATE4X(TEXTURE, diffuse). Kuluu uses `clamp(vertex_a / 127.5) × remapped texel alpha`. These agree for vertex alpha up to 0x80. Above it the reference saturates only the product, and Kuluu's early clamp cut 0xFF leaf edges (kuluu-next-fk50.266).
   Unresolved: for vertex alpha above 0x80 the reference keeps the product past 1 before the clamp. Kuluu clamps the vertex term first. No retail case was checked. Not filed.
 - Alpha test: Kuluu `Mask(0.375)` on '_' models. Reference GREATER 0x60 (0.3765). Inside tolerance.
 - '#' prefix (h63 question): the reference rule is mode 2 above. No retail placement or MMB name starts with '#' (companion item 1a, w51 scan). Not observable on retail data. No bug filed.
@@ -183,7 +183,7 @@ Open: one logged draw showing FOGENABLE 0 (needs a reference client).
 | Contract | Result |
 | --- | --- |
 | Zone stage chain MODULATE2X(TEXTURE, CURRENT), gain 2, lit term clamped first | Confirmed |
-| Zone alpha MODULATE4X(TEXTURE, CURRENT) and '_' alpha test | Confirmed for vertex alpha ≤ 0x80; higher values unverified |
+| Zone alpha MODULATE4X(TEXTURE, CURRENT) and '_' alpha test | Confirmed for vertex alpha ≤ 0x80; for 0xFF, Reisenjima leaf coverage fits saturation of the product (kuluu-next-fk50.266) |
 | Element fog bit from op 0x01 payload | Confirmed |
 | Forced fog off and lighting off for type 0x0B/0x0C/0x1F elements with bit 0x1000000 | Differs → `kuluu-next-dwfc.8.8` |
 | Mirror winding | Differs (sx·sz vs determinant) → `kuluu-next-dwfc.8.7` |

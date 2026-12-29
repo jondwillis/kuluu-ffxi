@@ -50,6 +50,7 @@ struct Vertex {
 struct PrepassVertexOutput {
     @builtin(position) clip_position: vec4<f32>,
     @location(0) uv: vec2<f32>,
+    @location(3) vertex_alpha: f32,
     @if(NORMAL_PREPASS_OR_DEFERRED_PREPASS)
     @location(2) world_normal: vec3<f32>,
     @if(MOTION_VECTOR_PREPASS)
@@ -74,6 +75,7 @@ fn vertex(v: Vertex) -> PrepassVertexOutput {
     @if(UNCLIPPED_DEPTH_ORTHO_EMULATION)
     out.clip_position.z = min(out.clip_position.z, 1.0); // clamp to avoid clipping
     out.uv = v.uv;
+    out.vertex_alpha = v.color.a;
     @if(NORMAL_PREPASS_OR_DEFERRED_PREPASS)
     out.world_normal = mesh_functions::mesh_normal_local_to_world(v.normal, v.instance_index);
     @if(MOTION_VECTOR_PREPASS)
@@ -90,11 +92,11 @@ fn vertex(v: Vertex) -> PrepassVertexOutput {
 // Cut-out alpha test so masked texels don't write solid depth/normals (and don't
 // cast solid-block shadows). Threshold in flags.w (0.0 for opaque subs → never
 // discards). Mirrors the lit fragment.
-fn prepass_alpha_discard(uv: vec2<f32>) {
+fn prepass_alpha_discard(uv: vec2<f32>, vertex_alpha: f32) {
     let has_texture = material_flags.flags.x > 0.5;
     if (has_texture) {
         let texel = textureSample(base_tex, base_samp, uv);
-        if (texel.a < material_flags.flags.w) {
+        if (saturate(vertex_alpha * texel.a) < material_flags.flags.w) {
             discard;
         }
     }
@@ -125,7 +127,7 @@ struct FragmentOutput {
 @if(PREPASS_FRAGMENT)
 @fragment
 fn fragment(in: PrepassVertexOutput) -> FragmentOutput {
-    prepass_alpha_discard(in.uv);
+    prepass_alpha_discard(in.uv, in.vertex_alpha);
     var out: FragmentOutput;
     @if(PREPASS_FRAGMENT && NORMAL_PREPASS)
     out.normal = vec4(normalize(in.world_normal) * 0.5 + vec3(0.5), 1.0);
@@ -146,7 +148,7 @@ struct PrepassFragmentOutput {
 @if(!PREPASS_FRAGMENT && UNCLIPPED_DEPTH_ORTHO_EMULATION)
 @fragment
 fn fragment(in: PrepassVertexOutput) -> PrepassFragmentOutput {
-    prepass_alpha_discard(in.uv);
+    prepass_alpha_discard(in.uv, in.vertex_alpha);
     var out: PrepassFragmentOutput;
     out.frag_depth = in.unclipped_depth;
     return out;
@@ -154,5 +156,5 @@ fn fragment(in: PrepassVertexOutput) -> PrepassFragmentOutput {
 @if(!PREPASS_FRAGMENT && !UNCLIPPED_DEPTH_ORTHO_EMULATION)
 @fragment
 fn fragment(in: PrepassVertexOutput) {
-    prepass_alpha_discard(in.uv);
+    prepass_alpha_discard(in.uv, in.vertex_alpha);
 }
