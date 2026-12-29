@@ -347,7 +347,7 @@
    "family": "hud",
    "scenario": "Region Info Conquest map after a GM tally-end that resends unchanged data",
    "feature_id": "hud.region-info-conquest-map-after-a-gm-tall-ffff44",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.23.12",
    "residual_of": "hud: Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
@@ -363,7 +363,10 @@
     "the chat lines of a tally-end are separate server messages, not charted",
     "whether another sender asks with 0x05A at zone-in"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "hud: Region Info Conquest map after an unasked s2c 0x05E: map unchanged, then new markers after a request past 120 s"
+   ]
   },
   {
    "family": "hud",

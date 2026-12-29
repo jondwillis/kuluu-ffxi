@@ -552,7 +552,7 @@
    "family": "mog-house",
    "scenario": "Mannequin Equip view: two gear changes within 1 s, worn state in the menu, the model and the server",
    "feature_id": "mog-house.mannequin-equip-view-two-gear-changes-wi-e5198e",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-29 (implement-2d89-w187)",
    "priority": "4",
    "owner_bead": "kuluu-next-zdd.159",
    "basis": "Kuluu aec13be26, 2026-12-26 (implement-d433-w187): the server's packet rate limit drops the second c2s 0x03B, but Kuluu has already drawn it as worn. The reference was not checked under the limit.",
@@ -569,7 +569,10 @@
     "Other sources of the drawn model",
     "What the player sees when the server drops a change"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "mog-house: Mog House mannequin: a second gear change within 1 s leaves the menu showing what the server holds"
+   ]
   },
   {
    "family": "mog-house",
