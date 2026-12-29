@@ -117,7 +117,9 @@ pub enum DetailState {
 
 /// What the pane shows. `prompt` is false for a fixed Vana'Bout Domain row,
 /// whose detail has no question or answers. `hold` is the filled part of the
-/// hold gauge, from 0 to 1.
+/// hold gauge, from 0 to 1. `hold_bar` is false while a lock end has closed
+/// the hold gauge and the dialog stays without it
+/// (docs/charts/hud-hold-confirm-lock.md).
 #[derive(Debug, Clone, PartialEq)]
 pub struct VanaboutDetail {
     pub title: String,
@@ -136,6 +138,7 @@ pub struct VanaboutDetail {
     pub prompt: bool,
     pub question: DetailQuestion,
     pub hold: f32,
+    pub hold_bar: bool,
 }
 
 impl VanaboutDetail {
@@ -563,7 +566,7 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
                     row.insert(VanaboutYesAnswer);
                 }
             });
-            if detail.question == DetailQuestion::Hold {
+            if detail.question == DetailQuestion::Hold && detail.hold_bar {
                 window
                     .spawn(Node {
                         width: Val::Percent(100.0),
@@ -625,6 +628,7 @@ mod tests {
                 DetailQuestion::Remove
             },
             hold: 0.0,
+            hold_bar: true,
         }
     }
 
@@ -1007,6 +1011,28 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(fill.width, Val::Percent(50.0));
+    }
+
+    #[test]
+    fn a_closed_hold_bar_keeps_the_question_without_a_gauge() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(true));
+        app.update();
+        let gauges = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<&Node, With<GaugeFill>>()
+                .iter(app.world())
+                .count()
+        };
+        assert_eq!(gauges(&mut app), 1);
+        let mut closed = sample(true);
+        closed.hold_bar = false;
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(closed);
+        app.update();
+        assert_eq!(gauges(&mut app), 0);
+        let list = answer_box(&mut app).expect("the question box");
+        assert_eq!(list.question.as_deref(), Some(HOLD_QUESTION));
+        assert_eq!(surfaces(&mut app), 1);
     }
 
     /// An overlay detail draws on its prompt page with the prompt cursor and
