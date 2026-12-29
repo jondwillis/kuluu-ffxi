@@ -475,6 +475,22 @@ pub struct MotionSample {
 pub struct EntityMotion {
     pub by_id: HashMap<u32, MotionSample>,
     pub presentations: crate::npc_presentation_motion::ActorMotionPresentations,
+    steps: HashMap<u32, ActorStep>,
+}
+
+/// An actor update that moves its actor farther than this counts as movement
+/// (FFXiMain.dll 30261102_0, the actor update at VA 0x100A5BB8).
+const ACTOR_STEP_YALMS: f32 = 0.02;
+
+/// Host seconds without such a step before an actor reads as stopped: one and a half 30 Hz actor
+/// updates, so a rendered frame that falls between two movement steps is not a stop.
+const ACTOR_STEP_GAP_SECS: f32 = 1.5 / 30.0;
+
+#[derive(Clone, Copy)]
+struct ActorStep {
+    anchor: Vec3,
+    quiet_secs: f32,
+    moved: bool,
 }
 
 /// KULUU_MOTION_LOG=1 gated probe for the remote locomotion model.
@@ -719,6 +735,33 @@ impl EntityMotion {
         self.by_id.get(&id).copied()
     }
 
+    /// Whether the actor's recent updates did not move it. An actor that has not been observed is
+    /// not known to stand still.
+    pub fn stood_still(&self, id: u32) -> bool {
+        self.steps.get(&id).is_some_and(|step| !step.moved)
+    }
+
+    /// Reads one host frame of `dt` seconds of rendered displacement for every sampled actor.
+    pub(crate) fn observe_steps(&mut self, dt: f32) {
+        self.steps.retain(|id, _| self.by_id.contains_key(id));
+        for (&id, sample) in &self.by_id {
+            let step = self.steps.entry(id).or_insert(ActorStep {
+                anchor: sample.last_pos,
+                quiet_secs: 0.0,
+                moved: false,
+            });
+            let moved = sample.last_pos.distance(step.anchor) > ACTOR_STEP_YALMS;
+            step.quiet_secs += dt;
+            if moved || step.quiet_secs >= ACTOR_STEP_GAP_SECS {
+                *step = ActorStep {
+                    anchor: sample.last_pos,
+                    quiet_secs: 0.0,
+                    moved,
+                };
+            }
+        }
+    }
+
     pub fn apply_move_hysteresis(prev_moving: bool, speed: f32) -> bool {
         if speed >= Self::MOVE_ENTER {
             true
@@ -929,6 +972,7 @@ pub fn track_entity_motion_system(
             },
         );
     }
+    motion.observe_steps(dt);
 }
 
 /// The frame rate the relayed-player motion was observed at
