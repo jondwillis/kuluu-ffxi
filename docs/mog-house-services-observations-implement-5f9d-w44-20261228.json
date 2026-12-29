@@ -1,0 +1,389 @@
+{
+ "title": "Mog House services paired observation: Mog Locker, storage moves, Layout, gardening and Porter Moogle",
+ "bead": "kuluu-next-f6s0.24",
+ "actor": "implement-5f9d-w44",
+ "date": "2026-12-28",
+ "run_date_local": "2026-12-28 21:40 to 2026-12-29 00:20 PST",
+ "identity": {
+  "reference": "reference/baseline.json source_commit 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0 (build 2026-11-02), root build/reference-november, run-reference.py --reference-profile baseline --accept-agreement, 1280x720, 15 FPS (fps divisor 4), fresh USER folder; control ports 54300 and 54302",
+  "kuluu": "commit 53b383361, build/implement-5f9d-w44/kuluu-53b383361 (cargo.py build -p kuluu --features native-window, debug optimized), sha256 aea08a1d0046ad2faaa05c78c943348ec0a9cdadca201143b5ce5eb487017c62, run-client.py --menu-profile baseline --graphics-profile minimal-ui, 15 FPS; key-drive 62992 then 56073",
+  "server": "shared xi-trial LSB containers",
+  "characters": "leased account tp25ref1212 Trialyr (charid 88, reference) and tp25nat1212 Trialyk (charid 89, Kuluu); both gmlevel 5, bag 29/30, gil 8309",
+  "host": "laptop",
+  "evidence_dir": "artifacts/implement-5f9d-w44/"
+ },
+ "fixture": {
+  "session1_mog_house": "own Mog House 1F: chars.moghouse=charid, pos_zone=230, pos_prevzone=230, pos 0,0,0, pos_rot=192. Mog Safe (location 1) rows 1-9 already held by the tp25 fixture: Hume M Boots 13005, Simple Bed 2 placed col 0 row 6, Maple Table 23 unplaced, Brass Flowerpot 217 placed col 0 row 0, Wardrobe 124, Oak Table 24, Bookshelf 77, Wardrobe 124, Oak Table 24. Staged: Bag of Herb Seeds 572 x3 in Mog Safe slot 10 on both characters.",
+  "session2_porter": "chars.moghouse=0, pos_zone=231, pos_prevzone=231, pos (52,0,55.5), pos_rot=0. Inventory slot 29 moved to Mog Safe slot 12; Ares' Mask 16084 added to inventory slot 29 on both characters. Bag 29/30, gil 8309.",
+  "before_dump": "build/implement-5f9d-w44/before.sql (scripts/trial-staging/dump.sh '88,89' '1072,1073')",
+  "restore": "build/implement-5f9d-w44/restore.sql deletes every charid table row for 88/89 and replaces the dumped rows; re-dumped after restore and compared row by row with before.sql: 0 differences. accounts_sessions empty for accids 1072/1073. char_vars mog-locker row added by the GM unlock removed by the restore."
+ },
+ "scenarios": [
+  {
+   "id": "moogle-menu",
+   "outcome": "matched",
+   "inputs": "own Mog House 1F login; numpad minus (Commands), menu-seek Mog House (row 11), Enter",
+   "observed": "myroom 7 rows Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel; help Storage 'Check all items in your Mog Safe and other storage systems.'; Commands menu still drawn with Mog House highlighted; Moogle nameplate visible.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/02_moogle_menu_ref.png",
+    "artifacts/implement-5f9d-w44/mog/02_moogle_menu_kuluu.png"
+   ]
+  },
+  {
+   "id": "mog-locker-unleased",
+   "outcome": "matched",
+   "inputs": "Storage, Down x3 (Mog Locker), Enter",
+   "observed": "Both print mode 123 'You do not currently have access to a Mog Locker.' and open the empty Locker 0/0 window at upper left with the pink first-row cursor and blank help bar.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/05_locker_refused_ref.png",
+    "artifacts/implement-5f9d-w44/mog/05_locker_refused_kuluu.png"
+   ]
+  },
+  {
+   "id": "mog-locker-leased",
+   "outcome": "matched",
+   "inputs": "Escape, GM '!exec xi.moghouse.unlockMogLocker(player)' on both, Enter on Mog Locker again",
+   "observed": "Both still print the same refusal line and show Locker 0/0: the shared xi-trial server refuses Locker access even after unlockMogLocker. Locker bag contents are unreachable on this server; the client-to-client behavior matched.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/06_locker_leased_ref.png",
+    "artifacts/implement-5f9d-w44/mog/06_locker_leased_kuluu.png"
+   ]
+  },
+  {
+   "id": "storage-view",
+   "outcome": "matched",
+   "inputs": "Escape, Up x3 (Mog Safe), Enter",
+   "observed": "Mog Safe 10/50 two-pane window: safe rows Hume M Boots, Simple Bed, Maple Table, Brass Flowerpot, Wardrobe, Oak Table, Bookshelf, Wardrobe, Oak Table, Herb Seeds; inventory rows Lizard Egg x4, Hume Slacks, Hume Tunic, Hume M Gloves, Onion Sword, Adventurer Cpn., Onion Sword, Chakram, Shihei 98, Wind Crystal; detail Hume M boots; Options Auto/Manual/Switch; Moogle line 'I'll look after your items, kupo!'",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/07_mogsafe_view_ref.png",
+    "artifacts/implement-5f9d-w44/mog/07_mogsafe_view_kuluu.png"
+   ]
+  },
+  {
+   "id": "storage-move-deposit",
+   "outcome": "matched",
+   "inputs": "Right (inventory pane), Down (Hume Slacks), Enter",
+   "observed": "Items 29/30, help 'Move an item to your Mog Safe'; after Enter Items 28/30, safe count 10/50, Hume Slacks added as Mog Safe row 11 on both (DB location 1 slot 11).",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/08_move_pick_slacks_ref.png",
+    "artifacts/implement-5f9d-w44/mog/08_move_pick_slacks_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/09_move_deposited_ref.png",
+    "artifacts/implement-5f9d-w44/mog/09_move_deposited_kuluu.png"
+   ]
+  },
+  {
+   "id": "storage-move-withdraw",
+   "outcome": "different (scroll offset only)",
+   "inputs": "Left (safe pane), Down x10 (Hume Slacks row 11), Enter",
+   "observed": "Mog Safe 11/50, help 'Move an item to your inventory.'; after Enter both return Hume Slacks to inventory slot 2 (DB identical). Reference redraws the safe pane from row 1 (Hume M Boots at top, no blank row). Kuluu keeps scroll offset 1: Simple Bed row 2 through Herb Seeds row 10 and one blank row; Hume M Boots hidden. Settled after 2 s.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/10_move_pick_safe_slacks_ref.png",
+    "artifacts/implement-5f9d-w44/mog/10_move_pick_safe_slacks_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/11_move_withdrawn_ref.png",
+    "artifacts/implement-5f9d-w44/mog/11_move_withdrawn_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_ref.png",
+    "artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_kuluu.png"
+   ],
+   "bead": "kuluu-next-f6s0.24.52"
+  },
+  {
+   "id": "layout-open",
+   "outcome": "matched",
+   "inputs": "Escape x2 to myroom, Down x4 (Layout), Enter",
+   "observed": "Top-down view from above centred on the placed Simple Bed, player hidden, compass and clock drawn, help 'Layout | Select furniture to place in your room.', Moogle line 'You can place new furnishings by selecting \"Layout,\" kupo!'. Neither client draws rmlo1 on entry in this fixture: both enter the object-select state with the arrow over the bed.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/14_layout_view_ref.png",
+    "artifacts/implement-5f9d-w44/mog/14_layout_view_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/15_layout_enter_quick_ref.png",
+    "artifacts/implement-5f9d-w44/mog/15_layout_enter_quick_kuluu.png"
+   ]
+  },
+  {
+   "id": "layout-placed-item-menu",
+   "outcome": "matched",
+   "inputs": "Enter in object-select state over the bed",
+   "observed": "rmlo2 Rearrange / Remove / Layout / Remove All, help 'Move furniture.', cursor Rearrange.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/16_layout_enter_in_object_ref.png",
+    "artifacts/implement-5f9d-w44/mog/16_layout_enter_in_object_kuluu.png"
+   ]
+  },
+  {
+   "id": "layout-chooser-and-list",
+   "outcome": "matched",
+   "inputs": "Down x2 (Layout), Enter; Enter on Mog Safe",
+   "observed": "bankmenu Mog Safe / Mog Safe 2; list inventor titled Mog Safe 8/50, rows Simple Bed, Maple Table, Brass Flowerpot, Wardrobe, Oak Table, Bookshelf, Wardrobe, Oak Table (furnishings only), detail Simple bed 'A crude bed of simple construction.' STG:1.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/17_layout_chooser_ref.png",
+    "artifacts/implement-5f9d-w44/mog/17_layout_chooser_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/18_layout_list_ref.png",
+    "artifacts/implement-5f9d-w44/mog/18_layout_list_kuluu.png"
+   ]
+  },
+  {
+   "id": "layout-placement-mode",
+   "outcome": "matched",
+   "inputs": "Down (Maple Table), Enter",
+   "observed": "No menu; blue grid on the wood floor (not the rug); translucent 3x5 Maple Table footprint and arrow at screen centre; help 'Layout | Select furniture to place in your room.'; compass drawn.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/19_layout_placement_ref.png",
+    "artifacts/implement-5f9d-w44/mog/19_layout_placement_kuluu.png"
+   ]
+  },
+  {
+   "id": "layout-rejected-cells",
+   "outcome": "matched",
+   "inputs": "Enter at start cell; Right x3..x5 and Up/Down attempts; Enter",
+   "observed": "Silent rejection on both when the footprint overlaps the Simple Bed, the rug or the south wall: no packet effect, extra of Maple Table stayed zero.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/20_layout_moved_ref.png",
+    "artifacts/implement-5f9d-w44/mog/20_layout_moved_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/26_layout_placed_hold_ref.png",
+    "artifacts/implement-5f9d-w44/mog/26_layout_placed_hold_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/29_layout_clear_ref.png",
+    "artifacts/implement-5f9d-w44/mog/29_layout_clear_kuluu.png"
+   ]
+  },
+  {
+   "id": "layout-place-furnishing",
+   "outcome": "matched",
+   "inputs": "Up x2, Left x3, Up x4 from start; Enter",
+   "observed": "Both place Maple Table at column 2 row 12: stored extra 00400000000002000C000000000000000000000000000000 on both; table drawn at its cell, grid hidden, object cursor on it.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/31_layout_clear2_ref.png",
+    "artifacts/implement-5f9d-w44/mog/31_layout_clear2_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/32_layout_placed2_ref.png",
+    "artifacts/implement-5f9d-w44/mog/32_layout_placed2_kuluu.png"
+   ]
+  },
+  {
+   "id": "layout-remove-furnishing",
+   "outcome": "different (camera only)",
+   "inputs": "Enter on placed table (rmlo2 reopens on remembered Layout row 2), Down (Remove All), Enter, Escape (No), Enter, Up x2 (Remove), Enter",
+   "observed": "Remove sends 0x0FB and clears the table extra to zero on both; no confirmation, no chat line. Both move the object cursor arrow to the nearest placed furnishing (Simple Bed). Reference eases the camera onto the bed; Kuluu camera stays on the removed table's cell (still there 2 s later) while the arrow sits on the bed.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/33_layout_remove_row_ref.png",
+    "artifacts/implement-5f9d-w44/mog/33_layout_remove_row_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/34_layout_removed_ref.png",
+    "artifacts/implement-5f9d-w44/mog/34_layout_removed_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/35_layout_remove_sel_ref.png",
+    "artifacts/implement-5f9d-w44/mog/35_layout_remove_sel_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/36_layout_removed_ok_ref.png",
+    "artifacts/implement-5f9d-w44/mog/36_layout_removed_ok_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/37_layout_removed_settled_ref.png",
+    "artifacts/implement-5f9d-w44/mog/37_layout_removed_settled_kuluu.png"
+   ],
+   "bead": "kuluu-next-f6s0.24.53"
+  },
+  {
+   "id": "layout-exit",
+   "outcome": "matched; chase distance tracked by open child",
+   "inputs": "Escape from object-select state",
+   "observed": "Both return to myroom with Layout highlighted, help 'Rearrange the furniture in your Mog House.', line 'Obtained key item: Moghancement: Experience.'. Kuluu chase_distance reads 4.0 after the exit (open child kuluu-next-f6s0.24.51; reference standoff has no readback).",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/38_after_layout_exit_ref.png",
+    "artifacts/implement-5f9d-w44/mog/38_after_layout_exit_kuluu.png"
+   ],
+   "open_child": "kuluu-next-f6s0.24.51"
+  },
+  {
+   "id": "gardening-chooser",
+   "outcome": "matched",
+   "inputs": "Up (Gardening), Enter",
+   "observed": "bankmenu Mog Safe / Mog Safe 2 at upper right, help 'Mog Safe | Select furnishing from your Mog Safe.'",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/39_garden_chooser_ref.png",
+    "artifacts/implement-5f9d-w44/mog/39_garden_chooser_kuluu.png"
+   ]
+  },
+  {
+   "id": "gardening-pot-list",
+   "outcome": "matched",
+   "inputs": "Enter on Mog Safe",
+   "observed": "Camera cuts to the Brass Flowerpot close-up; list titled Mog Safe with one row Brass Flowerpot; detail 'A sturdy flowerpot made of brass.' STG:1; Moogle line 'Choose a flowerpot, kupo.'",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/40_garden_potlist_ref.png",
+    "artifacts/implement-5f9d-w44/mog/40_garden_potlist_kuluu.png"
+   ]
+  },
+  {
+   "id": "gardening-pot-menu",
+   "outcome": "matched",
+   "inputs": "Enter on the pot",
+   "observed": "plnt1 Examine / Plant Seeds / Exit; help 'Gardening | Sow seeds into this flowerpot.' on Plant Seeds.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/41_garden_potmenu_ref.png",
+    "artifacts/implement-5f9d-w44/mog/41_garden_potmenu_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/42_garden_plantseeds_row_ref.png",
+    "artifacts/implement-5f9d-w44/mog/42_garden_plantseeds_row_kuluu.png"
+   ]
+  },
+  {
+   "id": "gardening-seed-list",
+   "outcome": "matched",
+   "inputs": "Down (Plant Seeds), Enter; Enter on Mog Safe; Enter on Herb Seeds",
+   "observed": "bankmenu Mog Safe / Mog Safe 2 with the pot menu hidden; Moogle line 'Choose which type of seeds to plant, kupo.'; seed list titled Mog Safe with Herb Seeds x3, detail 'Bag of herb seeds / Seeds for some kind of herb.'",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/43_garden_seedchooser_ref.png",
+    "artifacts/implement-5f9d-w44/mog/43_garden_seedchooser_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/44_garden_seedlist_ref.png",
+    "artifacts/implement-5f9d-w44/mog/44_garden_seedlist_kuluu.png"
+   ]
+  },
+  {
+   "id": "gardening-sow-confirm",
+   "outcome": "different (Help bar only)",
+   "inputs": "Enter on Herb Seeds",
+   "observed": "'Sow seeds?' Yes / No with the cursor on No, pot menu visible behind with Plant Seeds marked, Moogle line 'Plant these seeds, kupo?'. Reference draws no top Help window. Kuluu draws the blue empty Help bar (blank title and help line, 'Help' at right).",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_ref.png",
+    "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_kuluu.png"
+   ],
+   "bead": "kuluu-next-f6s0.24.54"
+  },
+  {
+   "id": "gardening-sow",
+   "outcome": "matched",
+   "inputs": "Left (Yes), Enter",
+   "observed": "Both print 'Moogle : Choose a flowerpot, kupo.' then 'Your moogle plants the bag of herb seeds in the flowerpot.'; pot list shown again; Bag of Herb Seeds 3 to 2 in Mog Safe; pot extra byte 0 = 01 (sown) and byte 1 = 0x40 (placed) on both. Growth step byte and timestamps differ between the two server-side sows (ref 08, Kuluu 12), not a client difference.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/46_garden_sow_yes_sel_ref.png",
+    "artifacts/implement-5f9d-w44/mog/46_garden_sow_yes_sel_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/47_garden_sown_ref.png",
+    "artifacts/implement-5f9d-w44/mog/47_garden_sown_kuluu.png"
+   ]
+  },
+  {
+   "id": "porter-greeting",
+   "outcome": "matched",
+   "inputs": "zone 231 login at (52,0,55.5); reference control target index 277 + Enter; Kuluu agent action talk target 17723669 index 277",
+   "observed": "Both show 'Porter Moogle : Welcome to the MHMU's porter service, kupo! Which of your burdensome belongings shall I take off your hands today?' with the page mark, then Enter opens 'Do something, kupo?' Porter service? / Buy a storage slip. / No, thank you.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/porter/01_porter_greeting_ref.png",
+    "artifacts/implement-5f9d-w44/porter/01_porter_greeting_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/03_porter_menu_ref.png",
+    "artifacts/implement-5f9d-w44/porter/03_porter_menu_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/04_porter_root_ref.png",
+    "artifacts/implement-5f9d-w44/porter/04_porter_root_kuluu.png"
+   ]
+  },
+  {
+   "id": "porter-buy-list",
+   "outcome": "matched",
+   "inputs": "Down (Buy a storage slip.), Enter",
+   "observed": "Item card 'Moogle storage slip 01' with description; 'Buy something? (p. 1/3).' rows A moogle storage slip 01 / 02 / 03, cursor on 01.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/porter/05_porter_buylist_ref.png",
+    "artifacts/implement-5f9d-w44/porter/05_porter_buylist_kuluu.png"
+   ]
+  },
+  {
+   "id": "porter-price-and-deal",
+   "outcome": "matched",
+   "inputs": "Enter; Enter; Down (Deal), Enter",
+   "observed": "Price line 'Porter Moogle : A moogle storage slip 01 will cost you 1000 gil. Do we have a deal, kupo?' with 'moogle storage slip 01' green; menu 'Deal, kupo? (Current gil: 8309).' Check storable items. / Deal. / No deal.; Deal prints 'Obtained: Moogle storage slip 01.'; slip 29312 in inventory slot 30 and gil 7309 on both.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/porter/06_porter_deal_ref.png",
+    "artifacts/implement-5f9d-w44/porter/06_porter_deal_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/07_porter_dealmenu_ref.png",
+    "artifacts/implement-5f9d-w44/porter/07_porter_dealmenu_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/08_porter_bought_ref.png",
+    "artifacts/implement-5f9d-w44/porter/08_porter_bought_kuluu.png"
+   ]
+  },
+  {
+   "id": "porter-deposit",
+   "outcome": "matched",
+   "inputs": "Kuluu agent npc_trade offer [[30,1],[29,1]]; reference reference_trade.py --index 277 --slot 28 --slot 29 then Right x3, Enter",
+   "observed": "Both print \"Porter Moogle : An Ares' mask, yes? Very well! Your precious property is safe with me, kupo!\"; mask 16084 removed from inventory; slip extra byte 0 = 01 (stored); slip kept; gil 7309.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/porter/09_porter_deposit_ref.png",
+    "artifacts/implement-5f9d-w44/porter/09_porter_deposit_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/10_ref_trade_grid_ref.png",
+    "artifacts/implement-5f9d-w44/porter/10_ref_trade_grid_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/11_porter_deposited_both_ref.png",
+    "artifacts/implement-5f9d-w44/porter/11_porter_deposited_both_kuluu.png"
+   ]
+  },
+  {
+   "id": "porter-stored-slip-menu",
+   "outcome": "matched",
+   "inputs": "Kuluu npc_trade [[30,1]]; reference reference_trade.py --slot 28 then Right x4, Enter; Enter on the page mark",
+   "observed": "Both print 'Porter Moogle : Is that a moogle storage slip 01 I see, kupo?' and open 'What will you do?' Retrieve an item. / Confirm storable items. / Nothing., cursor on Retrieve an item.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/porter/13_slip_trade_kuluu_ref.png",
+    "artifacts/implement-5f9d-w44/porter/13_slip_trade_kuluu_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/15_slip_menu_both_ref.png",
+    "artifacts/implement-5f9d-w44/porter/15_slip_menu_both_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/16_stored_slip_menu_ref.png",
+    "artifacts/implement-5f9d-w44/porter/16_stored_slip_menu_kuluu.png"
+   ]
+  },
+  {
+   "id": "porter-retrieve",
+   "outcome": "matched",
+   "inputs": "Enter (Retrieve an item); Enter (An Ares' mask)",
+   "observed": "Retrieve list: item card Ares' mask with stats, 'Retrieve an item? (p. 1/1).' rows An Ares' mask. / Cancel. Selecting it prints \"You retrieve an Ares' mask from the porter moogle's care.\"; menu becomes Confirm storable items. / Nothing.; mask 16084 back in inventory slot 29; slip extra byte 0 = 00.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/porter/17_retrieve_list_ref.png",
+    "artifacts/implement-5f9d-w44/porter/17_retrieve_list_kuluu.png",
+    "artifacts/implement-5f9d-w44/porter/18_retrieve_select_ref.png",
+    "artifacts/implement-5f9d-w44/porter/18_retrieve_select_kuluu.png"
+   ]
+  }
+ ],
+ "differences": [
+  {
+   "bead": "kuluu-next-f6s0.24.52",
+   "scenario": "Mog Safe list keeps a stale scroll offset after withdrawing the last row",
+   "scorecard_row": "Mog Safe: list page after withdrawing the last row",
+   "owner": "kuluu/src/view_native/text_input/view_house.rs clamp_start"
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.53",
+   "scenario": "Layout camera stays on the removed furnishing's cell after Remove",
+   "scorecard_row": "Layout: camera eases to the new selection after Remove",
+   "owner": "kuluu-render-world/src/mog_layout.rs MogLayoutCursor idle focus"
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.54",
+   "scenario": "Gardening Sow seeds? question draws an empty Help bar",
+   "scorecard_row": "Gardening: Sow seeds? question draws no Help bar",
+   "owner": "kuluu-render-windows/src/hud/mog_house_menu.rs MogHouseMenuPresentationPlugin"
+  }
+ ],
+ "open_children_noted": [
+  {
+   "bead": "kuluu-next-f6s0.24.51",
+   "note": "Kuluu chase_distance reads 4.0 after leaving Layout; reproduced. The reference standoff has no readback."
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.29",
+   "note": "Plugin ownership of the gardening menu is a composition question, not observable in this paired trial."
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.31",
+   "note": "Planted pot is at stage 1 (no plant model or glow); mature glow was not triggered."
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.15.3",
+   "note": "Mog Garden event VM; out of scope for this trial."
+  }
+ ],
+ "not_observed": [
+  "Mog Locker bag with contents: the shared xi-trial server refuses access even after unlockMogLocker.",
+  "Mog Safe 2 list contents and the 2F room.",
+  "Gardening Feed Crystal, Empty Pot, Dry Flowers and Harvest question frames and their Help bar visibility; only the Sow seeds? question was captured.",
+  "Layout Remove All Yes branch with multiple placed furnishings and the mannequin flow.",
+  "Layout object-select entry through rmlo1: neither client drew rmlo1 on entry with this fixture."
+ ],
+ "tool_notes": [
+  "Kuluu key-drive menu_stack reports the event-opened menus (myroom, rmlo2, gardening levels) as title 'query' with length 3; row labels and cursor positions were correct. Reference reports the window resource names.",
+  "Reference control Enter taps at 15 FPS were sometimes missed on the first press after target; a second press opened the event."
+ ],
+ "cleanup": {
+  "clients": "Kuluu pids 48105 and 32423, reference pids 47768 and 32422; stopped with scripts/stop_client.py (first Kuluu launch reported 'terminated'; its accounts_sessions row cleared within 70 s; the second Kuluu launch and both references exited cleanly).",
+  "sessions": "accounts_sessions has no row for accids 1072/1073 after shutdown.",
+  "fixture": "Restored by build/implement-5f9d-w44/restore.sql; re-dump compared row by row with before.sql, 0 differences."
+ }
+}
