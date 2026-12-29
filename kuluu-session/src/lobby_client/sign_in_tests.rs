@@ -300,7 +300,8 @@ async fn the_lobby_status_answers_after_the_lobby_connect_and_before_the_0x26() 
         "127.0.0.1",
         data.local_addr().unwrap().port(),
         view.local_addr().unwrap().port(),
-    );
+    )
+    .with_file_sum(Some(0x74F0_058F));
     let bodies = Arc::new(std::sync::Mutex::new(Vec::new()));
     let retained = ffxi_pol::transport::RetainedSession::new(
         ffxi_pol::crypto::PolBlowfish::new(&STATUS_KEY, STATUS_IV),
