@@ -1782,6 +1782,36 @@
    "bead": "kuluu-next-f6s0.24.48",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Safe: list page after withdrawing the last row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After withdrawing the last row (11 to 10 rows), Kuluu keeps scroll offset 1 and draws a blank trailing row hiding row 1; the reference shows row 1 at the top.",
+   "bead": "kuluu-next-f6s0.24.52",
+   "evidence": "artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_ref.png; artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_kuluu.png",
+   "identity": "implement-5f9d-w44-53b383361"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: camera eases to the new selection after Remove",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After Remove of the placed Maple Table, both move the object cursor to the nearest placed furnishing (Simple Bed); the reference eases the camera onto the bed, Kuluu leaves the camera on the removed table's cell.",
+   "bead": "kuluu-next-f6s0.24.53",
+   "evidence": "artifacts/implement-5f9d-w44/mog/36_layout_removed_ok_ref.png; artifacts/implement-5f9d-w44/mog/37_layout_removed_settled_kuluu.png",
+   "identity": "implement-5f9d-w44-53b383361"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: Sow seeds? question draws no Help bar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "While Sow seeds? is open the reference draws no top Help window; Kuluu draws the empty blue Help bar with a blank title and help line.",
+   "bead": "kuluu-next-f6s0.24.54",
+   "evidence": "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_ref.png; artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_kuluu.png",
+   "identity": "implement-5f9d-w44-53b383361"
   }
  ]
 }

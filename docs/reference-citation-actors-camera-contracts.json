@@ -734,10 +734,11 @@
         "research/XIClient"
       ],
       "contract": "The default chase eye stands 3.0 behind the actor along its facing.",
-      "disposition": "partial",
-      "evidence": "f_1001ee60 uses 3.0 (0x1032ad38) as distance floors at 0x1001fd89 and 0x1001fe04. docs/event-mines-opening-live-observations.json records the END_AT_CURRENT_POS scenario.",
-      "limits": "The default endpoint function was not traced; 3.0 as the endpoint distance is inferred.",
+      "disposition": "observed contract",
+      "evidence": "f_10021280 (build/reference-november/generated/all/funcs_002.c:26999, pin 4cb22de1) rotates (-3.0, 0, 0) (0x10352260) by the actor facing (vtable +0x1c0, f_100a4750) and adds the drawn position (vtable +0x1bc, f_100a4740). The eye y is the locator 2 world y (vtable +0x1c8, f_100d4800). Callers f_1003c970 and f_1003cc80 copy the eye to camera +0x8c and the target to +0x98 when the route is invalid. docs/default-chase-frame-static-read-implement-5f9d-w59-20261228.json records the trace. docs/event-mines-opening-live-observations.json records the END_AT_CURRENT_POS scenario.",
+      "limits": "Static read only; no live route-end frame was paired. END_AT_CURRENT_POS is unused in installed camera data. Kuluu default_chase_endpoint places the eye at pivot height instead of locator 2 height (kuluu-next-dwfc.7.19).",
       "next_existing_work": [
+        "kuluu-next-dwfc.7.19",
         "kuluu-next-7m8.17",
         "kuluu-next-7m8.24"
       ],
@@ -975,10 +976,11 @@
         "research/XIClient"
       ],
       "contract": "END_AT_CURRENT_POS substitutes the default chase state; focal is 280 first person and 350 otherwise.",
-      "disposition": "partial",
-      "evidence": "docs/reference-camera-focal-research-20261201.md records the 350 default and 280 first-person focal.",
-      "limits": "The 3.0 standoff is inferred (see line 20).",
+      "disposition": "observed contract",
+      "evidence": "f_10021280 (build/reference-november/generated/all/funcs_002.c:26999) writes the fallback frame: target y = drawn y - 0.6 x box range (0x1032aa30) or - 1.2 (0x1032b404) with no box from vtable +0x3c8 (f_100cfad0/f_100cfb40); with byte 0x10489130 set it calls f_10020ba0 for the first-person eye and look target instead. docs/reference-camera-focal-research-20261201.md records the 350 default and 280 first-person focal. docs/default-chase-frame-static-read-implement-5f9d-w59-20261228.json records the trace.",
+      "limits": "Static read only; no live endpoint frame was paired. END_AT_CURRENT_POS is unused in installed camera data. Kuluu default_chase_endpoint keeps third-person geometry in first person and uses the pivot for the eye (kuluu-next-dwfc.7.19).",
       "next_existing_work": [
+        "kuluu-next-dwfc.7.19",
         "kuluu-next-7m8.24",
         "kuluu-next-7m8.17"
       ],
@@ -1431,8 +1433,8 @@
     }
   ],
   "disposition_counts": {
-    "observed contract": 14,
-    "partial": 39,
+    "observed contract": 16,
+    "partial": 37,
     "unresolved caller": 4,
     "host-only/enhancement": 3,
     "stale/drifted": 11
@@ -1543,5 +1545,14 @@
   "coverage_exit": "All 71 indexed citations in the 13 A-C1 files have a disposition, a current line hash or a removal record, and an owner where work remains. kuluu-render/src/ffxi_actor_render.rs (A-C2) and kuluu/src/view_native (A-C3) remain; dwfc.7 stays open.",
   "priority": "kuluu-next-dwfc.7.1 first: a pure-function fix with pinned evidence that changes which motion a locked actor plays. Then kuluu-next-dwfc.7.3 (a cheap paired still), then kuluu-next-dwfc.7.2 (needs function research and a melee trial).",
   "subsequent_batch": "A-C2: kuluu-render/src/ffxi_actor_render.rs indexed citations; check its consumption of the classifier (dwfc.7.1) and the point_shadows enhancement gate. Then A-C3: kuluu/src/view_native.",
-  "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_002.c, funcs_003.c, funcs_010.c, funcs_011.c, funcs_012.c, funcs_013.c and funcs_028.c, constant reads from the unpacked DLL, and stored observation documents."
+  "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_002.c, funcs_003.c, funcs_010.c, funcs_011.c, funcs_012.c, funcs_013.c and funcs_028.c, constant reads from the unpacked DLL, and stored observation documents.",
+  "reconciliation_implement_5f9d_w59": {
+    "actor": "implement-5f9d-w59",
+    "date": "2026-12-29",
+    "bead": "kuluu-next-dwfc.7",
+    "trace": "docs/default-chase-frame-static-read-implement-5f9d-w59-20261228.json",
+    "finding": "Traced f_10021280 for c33 and c46: 3.0 behind at locator 2 world height, target 0.6 x box span (1.2 with no box) above the feet, first person through f_10020ba0. The endpoint distance 3.0 is no longer inferred.",
+    "follow_up": "kuluu-next-dwfc.7.19",
+    "census_gap": "camera: Default chase frame substituted at a camera route end or invalid route: eye at locator 2 height, target at pivot height"
+  }
 }
