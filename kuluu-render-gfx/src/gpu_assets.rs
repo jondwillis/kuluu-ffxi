@@ -11,6 +11,9 @@ use bevy::render::{Render, RenderApp, RenderSystems};
 
 /// Asset IDs carry no ownership; this process-wide mirror follows the render
 /// world's residency.
+///
+/// The sets are built only in render frames that follow a question, so the first question
+/// after a quiet period answers not ready. Ask again each frame until the answer is ready.
 #[derive(Resource, Default, Clone, ExtractResource)]
 #[extract_app(RenderApp)]
 pub struct GpuAssetResidency(Arc<Mutex<ResidentAssets>>);
@@ -19,18 +22,37 @@ pub struct GpuAssetResidency(Arc<Mutex<ResidentAssets>>);
 struct ResidentAssets {
     images: HashSet<AssetId<Image>>,
     meshes: HashSet<AssetId<Mesh>>,
+    /// Something asked since the sets were last published.
+    wanted: bool,
+}
+
+impl ResidentAssets {
+    fn publish(
+        &mut self,
+        images: impl Iterator<Item = AssetId<Image>>,
+        meshes: impl Iterator<Item = AssetId<Mesh>>,
+    ) {
+        self.images.clear();
+        self.meshes.clear();
+        if std::mem::take(&mut self.wanted) {
+            self.images.extend(images);
+            self.meshes.extend(meshes);
+        }
+    }
 }
 
 impl GpuAssetResidency {
     pub fn images_ready(&self, images: &[Handle<Image>]) -> bool {
-        let ready = self.0.lock().unwrap();
+        let mut ready = self.0.lock().unwrap();
+        ready.wanted = true;
         images
             .iter()
             .all(|image| ready.images.contains(&image.id()))
     }
 
     pub fn meshes_ready(&self, meshes: &[Handle<Mesh>]) -> bool {
-        let ready = self.0.lock().unwrap();
+        let mut ready = self.0.lock().unwrap();
+        ready.wanted = true;
         meshes.iter().all(|mesh| ready.meshes.contains(&mesh.id()))
     }
 }
@@ -40,11 +62,10 @@ fn publish_residency(
     meshes: Res<RenderAssets<RenderMesh>>,
     ready: Res<GpuAssetResidency>,
 ) {
-    let mut ready = ready.0.lock().unwrap();
-    ready.images.clear();
-    ready.images.extend(images.iter().map(|(id, _)| id));
-    ready.meshes.clear();
-    ready.meshes.extend(meshes.iter().map(|(id, _)| id));
+    ready.0.lock().unwrap().publish(
+        images.iter().map(|(id, _)| id),
+        meshes.iter().map(|(id, _)| id),
+    );
 }
 
 pub struct GpuAssetResidencyPlugin;
@@ -108,6 +129,35 @@ mod tests {
         assert!(ready.images_ready(&handles));
         ready.0.lock().unwrap().images.remove(&handles[0].id());
         assert!(!ready.images_ready(&handles));
+    }
+
+    #[test]
+    fn residency_is_published_only_after_a_question() {
+        let mut images = Assets::<Image>::default();
+        let mut meshes = Assets::<Mesh>::default();
+        let image = [images.add(Image::default())];
+        let mesh = [meshes.add(Cuboid::default())];
+        let residency = GpuAssetResidency::default();
+        let publish = || {
+            residency
+                .0
+                .lock()
+                .unwrap()
+                .publish([image[0].id()].into_iter(), [mesh[0].id()].into_iter());
+        };
+
+        publish();
+        assert!(!residency.images_ready(&image));
+        // One question about either kind publishes both.
+        publish();
+        assert!(residency.meshes_ready(&mesh));
+        publish();
+        assert!(residency.images_ready(&image));
+
+        publish();
+        publish();
+        let sets = residency.0.lock().unwrap();
+        assert!(sets.images.is_empty() && sets.meshes.is_empty());
     }
 
     #[test]

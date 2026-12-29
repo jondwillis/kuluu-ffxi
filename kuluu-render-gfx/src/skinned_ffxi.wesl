@@ -291,6 +291,18 @@ fn vertex_light(si: u32, n: vec3<f32>, p: vec3<f32>) -> vec3<f32> {
     return rgb;
 }
 
+// How far the realistic model wraps sun and moon light past the terminator.
+const REALISTIC_LIGHT_WRAP: f32 = 0.3;
+
+// Shadow factor of one scene light. `scene_light` multiplies it by the wrapped N.L and the
+// light colour, so the filtered lookup runs only where that product is not zero.
+fn light_shadow(n: vec3<f32>, to_light: vec3<f32>, color: vec4<f32>, wrap: f32, p: vec3<f32>, frag: vec2<f32>) -> f32 {
+    if (dot(n, to_light) <= -wrap || color.w <= 0.0 || !any(color.rgb > vec3<f32>(0.0))) {
+        return 1.0;
+    }
+    return directional_shadow_factor(p, n, to_light, frag);
+}
+
 // Shadowed directional and point light at the fragment, without the ambient term.
 fn scene_light(si: u32, n: vec3<f32>, p: vec3<f32>, wrap: f32, shadow_scale: vec2<f32>, point_shadows: bool, frag_coord: vec2<f32>) -> vec3<f32> {
     var rgb = vec3<f32>(0.0);
@@ -473,9 +485,10 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
     let n = normalize(in.world_normal);
     var shadow_scale = vec2<f32>(1.0);
     if (receive_shadows) {
+        let wrap = select(0.0, REALISTIC_LIGHT_WRAP, realistic);
         shadow_scale = vec2<f32>(
-            directional_shadow_factor(in.world_position, n, -skins[si].lighting.dir0_dir.xyz, in.clip_position.xy),
-            directional_shadow_factor(in.world_position, n, -skins[si].lighting.dir1_dir.xyz, in.clip_position.xy),
+            light_shadow(n, -skins[si].lighting.dir0_dir.xyz, skins[si].lighting.dir0_color, wrap, in.world_position, in.clip_position.xy),
+            light_shadow(n, -skins[si].lighting.dir1_dir.xyz, skins[si].lighting.dir1_color, wrap, in.world_position, in.clip_position.xy),
         );
     }
     if (realistic) {
@@ -496,7 +509,7 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
         let AMBIENT_FLOOR = 0.10;
         let albedo = texel.rgb * in.color.rgb * rec.tint.rgb;
         let irr = skins[si].lighting.ambient.rgb
-            + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
+            + scene_light(si, n, in.world_position, REALISTIC_LIGHT_WRAP, shadow_scale, receive_shadows, in.clip_position.xy);
         let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR + rec.select_lift)) * pulse;
         let colour = vec4<f32>(rgb + decode_srgb(reflection) + highlight + arrival_light, presented_alpha(rec));
         return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);

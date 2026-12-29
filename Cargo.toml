@@ -8,6 +8,7 @@ recastnavigation-rs = { path = "vendor/recastnavigation-rs" }
 cab = { path = "vendor/cab" }
 bevy_framepace = { path = "vendor/bevy_framepace" }
 bevy_ui = { path = "vendor/bevy_ui" }
+bevy_tasks = { path = "vendor/bevy_tasks" }
 
 [profile.dev]
 opt-level = 1
@@ -104,3 +105,4 @@ allow-dirty = ["ci"]
 [profile.dist]
 inherits = "release"
 lto = "thin"
+codegen-units = 1

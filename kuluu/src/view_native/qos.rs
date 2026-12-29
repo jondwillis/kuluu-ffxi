@@ -157,9 +157,44 @@ pub fn configure_schedule_executors(app: &mut App) {
     app.edit_schedule(Update, single_threaded);
     app.edit_schedule(PostUpdate, single_threaded);
     app.edit_schedule(Last, single_threaded);
+    if let Some(pool) = MAIN_WORLD_POOL.get() {
+        separate_main_world_pool(app, pool);
+    }
 
     fn single_threaded(schedule: &mut bevy::ecs::schedule::Schedule) {
         schedule.set_executor(SingleThreadedExecutor::new());
+    }
+}
+
+/// The compute pool of the main world, set by [`init_task_pools_with_qos`].
+static MAIN_WORLD_POOL: std::sync::OnceLock<&'static bevy::tasks::ComputeTaskPool> =
+    std::sync::OnceLock::new();
+
+/// Gives the main world's schedules their own compute pool from `First` to `Last`.
+///
+/// A thread that waits for its parallel query runs whatever the pool holds next. On the
+/// shared pool that is render work, so one short query in `PostUpdate` can hold the main
+/// thread for a whole render pass. In a Steam Deck profile render work was 41% of the main
+/// thread's samples. Extraction runs after `Last`, and there the main thread helps the
+/// render world again.
+fn separate_main_world_pool(app: &mut App, pool: &'static bevy::tasks::ComputeTaskPool) {
+    use bevy::ecs::system::NonSendMarker;
+    use bevy::tasks::ComputeTaskPool;
+    app.add_systems(First, move |_main_thread: NonSendMarker| {
+        ComputeTaskPool::set_for_thread(Some(pool));
+    });
+    app.add_systems(Last, |_main_thread: NonSendMarker| {
+        ComputeTaskPool::set_for_thread(None);
+    });
+}
+
+/// Workers of the main world's pool. Bevy runs a parallel query inline on a pool of one,
+/// and its transform propagation needs at least one worker.
+fn main_world_threads(total: usize) -> usize {
+    if total >= 8 {
+        2
+    } else {
+        1
     }
 }
 
@@ -218,6 +253,15 @@ pub fn init_task_pools_with_qos() {
             .on_thread_spawn(|| classify_current_thread(ThreadClass::FrameCritical))
             .build()
     });
+    MAIN_WORLD_POOL.get_or_init(|| {
+        ComputeTaskPool::separate(
+            TaskPoolBuilder::new()
+                .num_threads(main_world_threads(total))
+                .thread_name("Main World Pool".to_string())
+                .on_thread_spawn(|| classify_current_thread(ThreadClass::FrameCritical))
+                .build(),
+        )
+    });
 }
 
 // Runs in the Render schedule because that is the only place guaranteed to
@@ -234,6 +278,33 @@ pub fn promote_render_thread(mut promoted: Local<bool>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_main_world_uses_its_own_pool_from_first_to_last() {
+        use bevy::tasks::{ComputeTaskPool, TaskPoolBuilder};
+        #[derive(Resource, Default)]
+        struct Seen(Vec<bool>);
+
+        ComputeTaskPool::get_or_init(Default::default);
+        let pool = ComputeTaskPool::separate(TaskPoolBuilder::new().num_threads(1).build());
+        let own = move || std::ptr::eq(ComputeTaskPool::get(), pool);
+        let mut app = App::new();
+        app.init_resource::<Seen>()
+            .add_systems(Update, move |mut seen: ResMut<Seen>| seen.0.push(own()));
+        app.edit_schedule(Update, |schedule| {
+            schedule.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
+        });
+        separate_main_world_pool(&mut app, pool);
+        app.update();
+        assert_eq!(app.world().resource::<Seen>().0, [true]);
+        assert!(!own(), "extraction uses the shared pool");
+        assert!(!std::thread::spawn(own).join().unwrap());
+    }
+
+    #[test]
+    fn the_main_world_pool_always_has_a_worker() {
+        assert!((1..=128).all(|total| main_world_threads(total) >= 1));
+    }
 
     #[test]
     fn partition_invariants_hold_across_core_counts() {

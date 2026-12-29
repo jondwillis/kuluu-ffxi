@@ -588,18 +588,24 @@
   {
    "family": "map",
    "scenario": "Markers: start point of the placement cursor after the map was panned",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w152: matched in a paired trial (c2bbe071a, Compact 2). docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.56",
-   "basis": "Trial w108 2026-12-27: the reference cursor starts at the same screen point as before the pan; Kuluu started at the player's place. Kuluu changed in stage 53 and this case was not checked again."
+   "basis": "Trial w108 2026-12-27: the reference cursor starts at the same screen point as before the pan; Kuluu started at the player's place. Kuluu changed in stage 53 and this case was not checked again.",
+   "scorecard_rows": [
+    "map: Markers: the placement cursor starts at the same screen point after the map was panned"
+   ]
   },
   {
    "family": "map",
    "scenario": "Markers: the new marker lands at the placement cursor point after key moves",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w152: matched in a paired trial (c2bbe071a, Compact 2). docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.56",
-   "basis": "The stage 56 check of kuluu-next-rvly.56 measured the cursor steps only. Neither client was compared after Enter fixes the marker."
+   "basis": "The stage 56 check of kuluu-next-rvly.56 measured the cursor steps only. Neither client was compared after Enter fixes the marker.",
+   "scorecard_rows": [
+    "map: Markers: the new marker lands at the placement cursor point after key moves"
+   ]
   }
  ]
 }

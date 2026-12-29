@@ -114,20 +114,22 @@ impl Plugin for CataloguePanelGatePlugin {
 fn enable_candidates(
     available: Option<Res<ByteSpaceUiAvailable>>,
     gate: Option<Res<CataloguePanelGateAvailable>>,
-    mut roots: Query<(Entity, Has<CataloguePanelRequest>, &mut Visibility)>,
+    mut requested: Query<&mut Visibility, With<CataloguePanelRequest>>,
+    mut released: Query<&mut Visibility, Without<CataloguePanelRequest>>,
     mut removed: RemovedComponents<CataloguePanelRequest>,
 ) {
     let enabled = gate.is_some() && available.is_some_and(|a| a.core_2d || a.core_3d);
-    let removed: HashSet<_> = removed.read().collect();
-    for (entity, requested, mut visibility) in &mut roots {
-        if requested {
-            *visibility = if enabled {
-                Visibility::Inherited
-            } else {
-                Visibility::Hidden
-            };
-        } else if removed.contains(&entity) {
-            *visibility = Visibility::Hidden;
+    let wanted = if enabled {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for mut visibility in &mut requested {
+        visibility.set_if_neq(wanted);
+    }
+    for root in removed.read() {
+        if let Ok(mut visibility) = released.get_mut(root) {
+            visibility.set_if_neq(Visibility::Hidden);
         }
     }
 }
@@ -552,6 +554,37 @@ mod tests {
             app.world().get::<Visibility>(unrelated),
             Some(&Visibility::Visible)
         );
+    }
+
+    #[test]
+    fn an_idle_frame_marks_no_visibility_changed() {
+        #[derive(Resource, Default)]
+        struct Marked(usize);
+        let mut app = App::new();
+        app.insert_resource(CataloguePanelGateAvailable)
+            .insert_resource(ByteSpaceUiAvailable {
+                core_2d: true,
+                core_3d: false,
+            })
+            .init_resource::<Marked>()
+            .add_systems(
+                Update,
+                (
+                    enable_candidates,
+                    |changed: Query<(), Changed<Visibility>>, mut marked: ResMut<Marked>| {
+                        marked.0 = changed.iter().count();
+                    },
+                )
+                    .chain(),
+            );
+        app.world_mut().spawn(CataloguePanelRequest {
+            required_quads: vec![],
+        });
+        app.world_mut().spawn(Visibility::Visible);
+        app.update();
+        assert_eq!(app.world().resource::<Marked>().0, 2);
+        app.update();
+        assert_eq!(app.world().resource::<Marked>().0, 0);
     }
 
     fn panel(members: &[Entity]) -> Panel {

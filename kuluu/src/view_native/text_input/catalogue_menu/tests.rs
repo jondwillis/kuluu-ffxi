@@ -20,6 +20,66 @@ fn zoned_in_snapshot() -> SceneSnapshot {
     }
 }
 
+/// An ability used from the engaged Commands list returns to that list; one
+/// used from the list of a selected enemy closes the menu.
+#[test]
+fn an_ability_returns_to_the_engaged_list() {
+    use kuluu_render::hud::commands_context::CommandsContext;
+    use kuluu_render::hud::menu_navigation::{MenuProjectionGeneration, MenuProjectionKey};
+    const MIGHTY_STRIKES: u16 = 16;
+    const ABILITIES_ROW: usize = 2;
+    let mut scene = SceneState {
+        snapshot: zoned_in_snapshot(),
+        ..default()
+    };
+    scene.snapshot.entities = vec![super::super::sub_target_pick_tests::ent(
+        7,
+        kuluu_snapshot::EntityKind::Pc,
+        0.0,
+    )];
+    let selection = MenuRowSelection {
+        projection: MenuProjectionKey {
+            route: MenuRoute::Abilities,
+            page: AbilityCategory::Job.page(),
+            generation: MenuProjectionGeneration::new(1),
+        },
+        row: MenuRowId(u64::from(MIGHTY_STRIKES)),
+    };
+    for engaged in [true, false] {
+        let context = CommandsContext::observe(&scene.snapshot, None, engaged, false).unwrap();
+        let mut stack = MenuStack::commands(context);
+        let commands = stack.current().unwrap().kind;
+        stack.current_mut().unwrap().cursor = ABILITIES_ROW;
+        for page in [MenuPageId::ROOT, AbilityCategory::Job.page()] {
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Abilities,
+                page,
+            });
+        }
+        let Some(InputMode::SubTarget(picker)) = open_action(
+            &InputMode::Menu(stack),
+            selection,
+            kuluu_render::hud::menu::DynamicMenuAction::JobAbility {
+                ability_id: MIGHTY_STRIKES,
+            },
+            None,
+            &mut scene,
+        ) else {
+            panic!("the ability opens its target step");
+        };
+        let confirm_to = picker.provider_origin.unwrap().confirm_to;
+        let levels: Option<Vec<_>> = confirm_to.map(|stack| {
+            stack
+                .levels
+                .iter()
+                .map(|level| (level.kind, level.cursor))
+                .collect()
+        });
+        assert_eq!(levels, engaged.then(|| vec![(commands, ABILITIES_ROW)]));
+    }
+    assert!(ability_returns_to_commands(&MenuStack::root()));
+}
+
 #[test]
 fn magic_lists_publish_before_the_job_report_and_spell_list_arrive() {
     let mut snapshot = zoned_in_snapshot();

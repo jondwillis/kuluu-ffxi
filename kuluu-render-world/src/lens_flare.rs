@@ -647,6 +647,13 @@ fn sun_screen_uv(view: &ExtractedView, sun_dir: Vec3) -> Option<Vec2> {
     })
 }
 
+// Whether any part of the sun visibility box at screen UV `sun` is on screen. Off-screen taps
+// count as hidden, so a chain whose box is off screen adds neither flare nor glare.
+fn sun_box_on_screen(sun: Vec2) -> bool {
+    let half = Vec2::splat(SUN_BOX_HALF_FRACTION);
+    (sun + half).cmpgt(Vec2::ZERO).all() && (sun - half).cmplt(Vec2::ONE).all()
+}
+
 // The scene depth is read as a texture in every mode, as nameplate_final_pass.rs does for its
 // manual test: a single-sample binding without MSAA (including the upscaler sub-rect case), or
 // a multi-sample binding read per sample with MSAA on. Reading it needs the operator camera's
@@ -815,8 +822,9 @@ fn draw_lens_flare(
         let Some(flare_image) = images.get(chain.texture) else {
             continue;
         };
-        // The sun and the moon are opposite, so one of the two is behind the eye.
-        let Some(sun) = sun_screen_uv(ev, chain.direction) else {
+        // An off-screen body adds nothing, so its pass would only copy the frame.
+        let Some(sun) = sun_screen_uv(ev, chain.direction).filter(|sun| sun_box_on_screen(*sun))
+        else {
             continue;
         };
         let glare_rate = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun));
@@ -990,6 +998,28 @@ mod tests {
             on_screen_fraction(Vec2::new(-50.0, 360.0), VIEWPORT_720P),
             0.0
         );
+    }
+
+    #[test]
+    fn a_skipped_sun_box_has_no_tap_on_screen() {
+        for (sun, on_screen) in [
+            (Vec2::new(0.5, 0.5), true),
+            (Vec2::new(-0.03, 0.5), true),
+            (Vec2::new(-0.04, 0.5), false),
+            (Vec2::new(1.04, 0.5), false),
+            (Vec2::new(0.5, -5.0), false),
+        ] {
+            assert_eq!(sun_box_on_screen(sun), on_screen, "{sun}");
+        }
+        for x in -40..=140 {
+            for y in -40..=140 {
+                let sun = Vec2::new(x as f32, y as f32) / 100.0;
+                if !sun_box_on_screen(sun) {
+                    let visible = on_screen_fraction(sun * VIEWPORT_720P, VIEWPORT_720P);
+                    assert_eq!(visible, 0.0, "{sun}");
+                }
+            }
+        }
     }
 
     #[test]

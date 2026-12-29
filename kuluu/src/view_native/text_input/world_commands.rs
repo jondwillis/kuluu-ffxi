@@ -424,6 +424,12 @@ fn cursor_on_same_command(cursor: usize, before: &[CommandRow], after: &[Command
         .unwrap_or_else(|| cursor.min(after.len().saturating_sub(1)))
 }
 
+/// Whether the engaged-menu owner keeps this list on the enemy of the fight.
+/// The selection and the enemy's presence then do not decide whether it is open.
+fn follows_fight(context: &CommandsContext) -> bool {
+    context.engaged && context.engaged_menu.is_some()
+}
+
 /// Keeps the open list's context in step with the world. Its rows follow the
 /// mount. The list closes when its actor, zone, target or fight is gone, when
 /// it has no rows, and when the route cannot serve it.
@@ -439,7 +445,6 @@ fn session(
     dig_spot: Option<Res<kuluu_render::fishing_spot::DigSpot>>,
     options: Option<Res<ClientOptions>>,
     conflict: Option<Res<conflict_rows::ConflictSelfRows>>,
-    switch: Option<Res<crate::view_native::input::SubmittedSwitch>>,
 ) {
     let valid = |entry: WorldCommandsEntry| {
         scene.snapshot.stage == kuluu_snapshot::Stage::InZone
@@ -522,8 +527,6 @@ fn session(
     // A target pick moves the target on purpose; the list it returns to keeps
     // the one it opened on.
     let picking = matches!(*mode, InputMode::SubTarget(_));
-    // The engaged list's owner moves it to the enemy of a confirmed switch.
-    let switched = target.id.is_some() && switch.is_some_and(|switch| switch.target() == target.id);
     let fighting = scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
         || matches!(
             scene.snapshot.current_goal,
@@ -532,12 +535,11 @@ fn session(
     let keep = stack.commands.filter(|context| {
         valid(context.entry)
             && ready
-            && (picking
-                || target.id == context.target
-                || (switched && context.engaged_menu.is_some()))
-            && context
-                .target
-                .is_none_or(|id| scene.snapshot.entities.iter().any(|e| e.id == id))
+            && (follows_fight(context)
+                || (picking || target.id == context.target)
+                    && context
+                        .target
+                        .is_none_or(|id| scene.snapshot.entities.iter().any(|e| e.id == id)))
             && (!context.engaged || fighting)
             && !command_rows(context).is_empty()
     });
@@ -663,7 +665,8 @@ fn run_context_command(
         }
         WorldCommand::Disengage => {
             send(&writers.cmd_tx, scene, "Disengage", AgentCommand::Cancel);
-            Some(InputMode::World)
+            // The engaged list closes when the server ends the fight.
+            (!follows_fight(&context)).then_some(InputMode::World)
         }
         WorldCommand::CallForHelp => {
             // The request `/help` sends. The list stays open, also when the server refuses.
@@ -693,7 +696,7 @@ fn run_context_command(
                 );
                 Some(InputMode::Check)
             } else {
-                Some(InputMode::World)
+                (!follows_fight(&context)).then_some(InputMode::World)
             }
         }
         WorldCommand::Trade => {
@@ -795,7 +798,7 @@ fn effects(
     if scene.snapshot.self_char_id != Some(session.entry.self_id)
         || scene.snapshot.zone_generation != session.entry.zone_generation
         || scene.snapshot.stage != kuluu_snapshot::Stage::InZone
-        || target.id != session.target
+        || (target.id != session.target && !follows_fight(&session))
     {
         return;
     }
@@ -1049,7 +1052,7 @@ fn effects(
 /// A Commands app without game data: the real key, menu and effect systems,
 /// with fixture owners for the Magic and Abilities routes.
 #[cfg(test)]
-pub(super) mod fixture {
+pub(in crate::view_native) mod fixture {
     use super::*;
     use tokio::sync::mpsc::Receiver;
 
@@ -1078,6 +1081,20 @@ pub(super) mod fixture {
             unity_ready: ChatSourceValue::initialized(false),
             unity_chat_preference: ChatSourceValue::initialized(0),
         }
+    }
+
+    /// The engaged Commands list as the owner keeps it, for a test without the owner.
+    pub fn engaged_list() -> InputMode {
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(SELF),
+            ..default()
+        };
+        let mut context =
+            CommandsContext::observe(&snapshot, None, true, false).expect("a character in a zone");
+        context.target_kind = CommandsTargetKind::Mob;
+        context.engaged_menu = Some(kuluu_render::input_mode::EngagedActionMenuToken(1));
+        InputMode::Menu(MenuStack::commands(context))
     }
 
     pub fn commands_app() -> (App, Receiver<AgentCommand>) {
@@ -1164,6 +1181,7 @@ pub(super) mod fixture {
             Key::Character(text) if text == "/" => KeyCode::Slash,
             Key::Character(text) if text == "x" => KeyCode::KeyX,
             Key::Character(text) if text == "-" => KeyCode::Minus,
+            Key::Character(text) if text == "f" => KeyCode::KeyF,
             _ => KeyCode::Enter,
         };
         app.world_mut()
@@ -1178,12 +1196,15 @@ pub(super) mod fixture {
             });
     }
 
-    /// Selects `target`, then opens the list with the confirm key.
+    /// Selects `target`, then opens the list with the confirm key. In a fight
+    /// the engaged list is up already.
     pub fn open_on(app: &mut App, target: Option<u32>) {
         app.insert_resource(InputMode::World);
         app.world_mut().resource_mut::<Target>().id = target;
         app.update();
-        key(app, Key::Enter);
+        if matches!(app.world().resource::<InputMode>(), InputMode::World) {
+            key(app, Key::Enter);
+        }
     }
 
     /// Opens the list on `target` as a click on it in the world does.
@@ -1843,13 +1864,16 @@ mod tests {
     }
 
     #[test]
-    fn disengage_cancels_the_fight_and_closes_the_list() {
+    fn disengage_cancels_the_fight_and_its_end_closes_the_list() {
         let (mut app, mut rx) = commands_app();
         engage(&mut app, MOB);
         open_on(&mut app, Some(MOB));
         choose(&mut app, C::Disengage);
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
         assert!(rx.try_recv().is_err());
+        assert_eq!(listed(&app)[0], C::SwitchTarget);
+        disengage(&mut app);
+        app.update();
         assert!(matches!(
             app.world().resource::<InputMode>(),
             InputMode::World

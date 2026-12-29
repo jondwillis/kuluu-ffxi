@@ -94,11 +94,7 @@ fn open_from_command(
     mut feedback: MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
 ) {
     for request in issued.read() {
-        match mailbox_answer(
-            &scene.snapshot,
-            matches!(*mode, InputMode::World),
-            &request.line,
-        ) {
+        match mailbox_answer(&scene.snapshot, mode.at_base(), &request.line) {
             MailboxAnswer::Open => {
                 let _ = cmd_tx.0.try_send(AgentCommand::DeliveryBox {
                     op: kuluu_session::state::DeliveryBoxOp::PostOpen,

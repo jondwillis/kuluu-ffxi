@@ -134,9 +134,9 @@ fn rotate_writer_system(
     let left_aims = camera_mode
         .as_deref()
         .is_some_and(|mode| roles.left_aims(*mode));
-    // Only the world takes a camera drag; a menu drag keeps its cursor free.
-    let world =
-        mode.is_none_or(|mode| matches!(*mode, kuluu_render_ui::input_mode::InputMode::World));
+    // Only the world and the engaged Commands list take a camera drag; any other menu keeps the
+    // cursor free.
+    let world = mode.is_none_or(|mode| mode.at_base());
     req.rotate = world
         && ((left_aims && pointer.left && pointer.left_dragged)
             || (pointer.right && pointer.right_dragged));

@@ -1007,6 +1007,34 @@
    "bead": "kuluu-next-zqlo.31.186",
    "evidence": "artifacts/survey-b64a/implement-2d89-s55/rg_campaignmap.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: the placement cursor starts at the same screen point after the map was panned",
+   "status": "matched",
+   "reason": "Start point unchanged by a D and S pan in both clients: reference (507,367) twice, Kuluu (499,359) twice at 1280x720.",
+   "bead": "kuluu-next-rvly.56",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
+   "identity": "b64a-w152-c2bbe071a"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: the new marker lands at the placement cursor point after key moves",
+   "status": "matched",
+   "reason": "With and without a pan the marker appears at the cursor point: reference within 5 px, Kuluu 0 px. Delete removes it in both.",
+   "bead": "kuluu-next-rvly.56",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
+   "identity": "b64a-w152-c2bbe071a"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: the slot submenu cursor row is kept after the map is closed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens the empty slot submenu on Markers, Kuluu on Mark.",
+   "bead": "kuluu-next-rvly.65",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
+   "identity": "b64a-w152-c2bbe071a"
   }
  ]
 }

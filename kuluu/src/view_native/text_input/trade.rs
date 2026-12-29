@@ -538,10 +538,11 @@ pub(super) fn trade_request_system(
                 }
             }
             // A bare typed `/trade`: offer to the selected player from the
-            // world and stay there while the offer is unanswered. With an
-            // incoming offer pending the reference sends no trade packet.
+            // world, or from the engaged Commands list, and stay there while
+            // the offer is unanswered. With an incoming offer pending the
+            // reference sends no trade packet.
             TradeRequest::Typed { target_id } => {
-                if !matches!(*mode, InputMode::World) {
+                if !mode.at_base() {
                     continue;
                 }
                 if pending_requester(&scene_state.snapshot).is_some() {
@@ -2273,6 +2274,29 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["You offer to trade with Cleanup."]
         );
+    }
+
+    /// A line typed in a fight can reach the trade owner after the engaged list is back.
+    #[test]
+    fn typed_trade_offers_over_the_engaged_list_and_leaves_it_open() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        app.insert_resource(super::super::world_commands::fixture::engaged_list());
+        app.world_mut()
+            .resource_mut::<Messages<TradeRequest>>()
+            .write(TradeRequest::Typed { target_id: PARTNER });
+        app.update();
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRequest {
+                target_id: PARTNER,
+                target_index: 0x403
+            }]
+        );
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(stack) if stack.is_engaged_list()
+        ));
     }
 
     /// The server's kind 4-8 refusal prints the red refusal line and opens no

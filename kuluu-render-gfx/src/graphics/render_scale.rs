@@ -22,6 +22,7 @@
 //! composite is the follow-up.
 
 use bevy::asset::RenderAssetUsages;
+use bevy::camera::visibility::RenderLayers;
 use bevy::camera::{ImageRenderTarget, NormalizedRenderTarget, RenderTarget};
 use bevy::image::ImageSampler;
 use bevy::picking::pointer::{Location, PointerId, PointerInput};
@@ -269,6 +270,10 @@ fn reconcile_render_scale_system(
                     order: RENDER_SCALE_COMPOSITE_ORDER,
                     ..default()
                 },
+                // This camera draws only UI, which `UiTargetCamera` routes and the UI pass
+                // draws unsampled. World entities and multisampled targets are pure cost.
+                RenderLayers::none(),
+                Msaa::Off,
             ))
             .id(),
     };
@@ -468,6 +473,39 @@ fn snap_window_to_even_system(
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    #[test]
+    fn the_composite_camera_takes_no_world_entities_and_no_multisampling() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<RenderScaleState>()
+            .init_resource::<kuluu_render_core::debug_panels::GraphicsDebugState>()
+            .insert_resource(GraphicsSettings {
+                render_scale: 0.5,
+                ..default()
+            })
+            .add_systems(Update, reconcile_render_scale_system);
+        app.world_mut().spawn((Window::default(), PrimaryWindow));
+        app.world_mut().spawn(OperatorCamera);
+        app.update();
+
+        let world = app.world_mut();
+        let mut composites =
+            world.query_filtered::<(&RenderLayers, &Msaa), With<RenderScaleCompositeCamera>>();
+        let (layers, msaa) = composites.single(world).unwrap();
+        assert!(!layers.intersects(&RenderLayers::default()));
+        assert_eq!(*msaa, Msaa::Off);
+
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .render_scale = 1.0;
+        app.update();
+        let world = app.world_mut();
+        let mut composites = world.query_filtered::<(), With<RenderScaleCompositeCamera>>();
+        assert_eq!(composites.iter(world).count(), 0);
+    }
+
     /// Exactly one camera writes the game-window path per mode: the operator
     /// Camera3d renders the scene at order 0, and in scaled mode the only other
     /// writer is this composite, which sits exactly one slot past the retired

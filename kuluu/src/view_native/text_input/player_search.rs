@@ -1056,13 +1056,13 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResult
                 ..window
             });
         }
-        (SearchOrigin::Command, InputMode::World) => {
+        (SearchOrigin::Command, base) if base.at_base() => {
             let mut stack = MenuStack::direct(MenuKind::Search);
             stack.search_results = Some(SearchResultsFocus {
                 direct: true,
                 ..window
             });
-            *mode = InputMode::Menu(stack);
+            *base = InputMode::Menu(stack);
         }
         _ => return false,
     }
@@ -1738,6 +1738,34 @@ mod tests {
         };
         assert_eq!(stack.current().unwrap().kind, unity_menu);
         assert_eq!(stack.search_results, None);
+    }
+
+    #[test]
+    fn a_command_answer_opens_over_the_engaged_list_of_a_fight() {
+        let mut mode = super::super::world_commands::fixture::engaged_list();
+        assert!(open_results(
+            &mut mode,
+            SearchOrigin::Command,
+            SearchResultsFocus::default(),
+        ));
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu expected");
+        };
+        assert!(stack.search_results.is_some_and(|focus| focus.direct));
+        assert!(view::hides_search_rows(stack));
+        // The fight then opens its list again from the world.
+        close_results(&mut mode);
+        assert!(matches!(mode, InputMode::World));
+
+        let mut paged = super::super::world_commands::fixture::engaged_list();
+        if let InputMode::Menu(stack) = &mut paged {
+            stack.push(MenuKind::UsableItems);
+        }
+        assert!(!open_results(
+            &mut paged,
+            SearchOrigin::Command,
+            SearchResultsFocus::default(),
+        ));
     }
 
     #[test]

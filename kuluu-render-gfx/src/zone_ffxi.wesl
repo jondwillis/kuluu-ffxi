@@ -211,6 +211,15 @@ fn scene_irradiance(n: vec3<f32>, shadow_scale: vec2<f32>) -> vec3<f32> {
     return rgb;
 }
 
+// Shadow factor of one scene light. `scene_irradiance` multiplies it by N.L and the light
+// colour, so the filtered lookup runs only where that product is not zero.
+fn light_shadow(n: vec3<f32>, to_light: vec3<f32>, color: vec4<f32>, p: vec3<f32>, frag: vec2<f32>) -> f32 {
+    if (dot(n, to_light) <= 0.0 || color.w <= 0.0 || !any(color.rgb > vec3<f32>(0.0))) {
+        return 1.0;
+    }
+    return directional_shadow_factor(p, n, to_light, frag);
+}
+
 // Fade a lit fragment toward the fog colour by view depth. Scattering is
 // left at zero (the weather DAT drives a flat horizon colour, not sun-inscatter
 // fog), so this is the plain distance blend Bevy's `apply_fog` does, run on stored
@@ -312,8 +321,16 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // into the cutout discard — not just the blend output. Opaque subs carry
     // flags.w = 0, so the test never fires and ground/walls stay solid. A custom
     // fragment bypasses Bevy's built-in mask handling, so do the test manually.
+    // A shader that can discard delays its depth write, so opaque pipelines omit both tests.
     let combined_a = clamp(in.color.a, 0.0, 1.0) * texel.a;
+    @if(!FFXI_NO_ALPHA_TEST)
     if (combined_a < material_flags.flags.w) {
+        discard;
+    }
+    // A blended fragment of exactly zero alpha changes nothing, because blended tiles write
+    // no depth. A higher cutoff would clip soft edges.
+    @if(!FFXI_NO_ALPHA_TEST && !FFXI_SKY_CANOPY_CHAIN)
+    if (material_flags.flags.y > 0.5 && combined_a * tint.w <= 0.0) {
         discard;
     }
     let n = normalize(in.world_normal);
@@ -321,8 +338,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         vec2<f32>(FFXI_SHADOW_FLOOR),
         vec2<f32>(1.0),
         vec2<f32>(
-            directional_shadow_factor(in.world_position, n, -lighting.dir0_dir.xyz, in.clip_position.xy),
-            directional_shadow_factor(in.world_position, n, -lighting.dir1_dir.xyz, in.clip_position.xy),
+            light_shadow(n, -lighting.dir0_dir.xyz, lighting.dir0_color, in.world_position, in.clip_position.xy),
+            light_shadow(n, -lighting.dir1_dir.xyz, lighting.dir1_color, in.world_position, in.clip_position.xy),
         ),
     );
     var point_light = in.point_light;

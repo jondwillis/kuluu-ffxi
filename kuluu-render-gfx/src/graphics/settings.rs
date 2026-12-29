@@ -214,15 +214,37 @@ pub fn apply_bloom_system(
                 }
             }
             (true, None) => {
-                commands.entity(entity).insert(Bloom {
-                    intensity: want,
-                    ..Default::default()
-                });
+                commands
+                    .entity(entity)
+                    .insert(super::operator_camera::operator_bloom(want));
             }
             (false, Some(_)) => {
                 commands.entity(entity).remove::<Bloom>();
             }
             (false, None) => {}
+        }
+    }
+}
+
+/// Rows in the first bloom level for a view `view_height` pixels high. The coarsest level has
+/// the same few rows at every size, so a smaller pyramid keeps the width of the glow.
+fn bloom_mip_dimension(view_height: u32) -> u32 {
+    (view_height / 4)
+        .max(1)
+        .next_power_of_two()
+        .clamp(128, Bloom::NATURAL.max_mip_dimension)
+}
+
+/// Sizes the operator camera's bloom pyramid to its view. Runs every frame, because a window
+/// resize, a render-scale change and a camera respawn each change the view.
+pub fn fit_bloom_to_view_system(mut q_cam: Query<(&Camera, &mut Bloom), With<OperatorCamera>>) {
+    for (camera, mut bloom) in &mut q_cam {
+        let Some(size) = camera.physical_viewport_size() else {
+            continue;
+        };
+        let want = bloom_mip_dimension(size.y);
+        if bloom.max_mip_dimension != want {
+            bloom.max_mip_dimension = want;
         }
     }
 }
@@ -578,6 +600,70 @@ mod tests {
             app.update();
         }
         assert_eq!(app.world().resource::<Changes>().0, 3);
+    }
+
+    #[test]
+    fn bloom_returns_with_its_threshold_after_an_off_setting() {
+        use super::super::operator_camera::operator_bloom;
+        const INTENSITY: f32 = 0.04;
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .add_systems(Update, apply_bloom_system);
+        let camera = app
+            .world_mut()
+            .spawn((OperatorCamera, operator_bloom(INTENSITY)))
+            .id();
+        let mut set = |intensity| {
+            app.world_mut()
+                .resource_mut::<GraphicsSettings>()
+                .bloom_intensity = intensity;
+            app.update();
+            app.world().get::<Bloom>(camera).cloned()
+        };
+        assert!(set(0.0).is_none());
+        let bloom = set(INTENSITY).expect("bloom is on again");
+        let spawned = operator_bloom(INTENSITY);
+        assert_eq!(bloom.intensity, INTENSITY);
+        assert_eq!(bloom.prefilter.threshold, 1.0);
+        assert_eq!(
+            bloom.prefilter.threshold_softness,
+            spawned.prefilter.threshold_softness
+        );
+    }
+
+    #[test]
+    fn the_bloom_pyramid_follows_the_view_height() {
+        use bevy::camera::Viewport;
+        for (height, rows) in [
+            (1, 128),
+            (400, 128),
+            (720, 256),
+            (800, 256),
+            (1080, 512),
+            (2160, 512),
+        ] {
+            assert_eq!(bloom_mip_dimension(height), rows, "{height}");
+        }
+
+        let mut app = App::new();
+        app.add_systems(Update, fit_bloom_to_view_system);
+        let camera = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                super::super::operator_camera::operator_bloom(0.04),
+                Camera {
+                    viewport: Some(Viewport {
+                        physical_size: UVec2::new(1280, 800),
+                        ..default()
+                    }),
+                    ..default()
+                },
+            ))
+            .id();
+        app.update();
+        let bloom = app.world().get::<Bloom>(camera).unwrap();
+        assert_eq!(bloom.max_mip_dimension, 256);
     }
 
     #[test]

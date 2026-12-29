@@ -28,13 +28,16 @@ pub enum ConflictPick {
 }
 
 /// The state the Commands rows come from. It is taken when the list opens.
-/// Afterwards the mount fields follow the world and the engaged-menu owner
-/// sets the fight fields. The list closes when `entry` or `target` stops
-/// matching the world.
+/// Afterwards the mount fields follow the world. The list closes when `entry`
+/// stops matching the world. A list without a fight also closes when `target`
+/// does. During a fight the engaged-menu owner keeps the list open instead: it
+/// moves `target` to the enemy, which can differ from the selection or be gone
+/// from the scene, and it keeps `treasure` current.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CommandsContext {
     pub entry: WorldCommandsEntry,
-    /// The target selected when the list opened.
+    /// The target selected when the list opened, or the enemy of the fight that
+    /// keeps the list open.
     pub target: Option<u32>,
     pub target_kind: CommandsTargetKind,
     /// The target is within [`NPC_INTERACT_YALMS`], and [`Self::seen_from`]
