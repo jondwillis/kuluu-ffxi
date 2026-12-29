@@ -13567,12 +13567,11 @@
   {
    "family": "world-render",
    "scenario": "Inside of the Southern San d'Oria gate arch seen from the lawn (zone 230, look to -z from -37 2 -5, 12:44, clear): darkness and haze",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Equal cameras: the inside of the arch reads (31,30,31) in the reference and (46,47,50) in Kuluu; the walls around it agree within 1 level.",
+   "status": "matched",
+   "reason": "Equal cameras: the arch interior is (29.8,29.1,30.2) deep and (30.6,29.8,30.5) mid in Kuluu against (29.4,29.0,30.1) and (30.0,29.5,30.4) in the reference; the wall beside it agrees within 1 level.",
    "bead": "kuluu-next-fk50.271",
-   "evidence": "artifacts/implement-2d89/s68/sandoria-equal-camera/view1_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view1_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/zoom.png; artifacts/implement-2d89/s68/sandoria-equal-camera/result.txt",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/fk50.271/boxes.txt; artifacts/implement-2d89/s69/fk50.271/arch.png; artifacts/implement-2d89/s69/fk50.271/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
