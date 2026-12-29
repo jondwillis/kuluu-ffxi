@@ -1134,12 +1134,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
     commands
         .spawn((
             InGameEntity,
-            // The map is opened by the event, not HUD chrome, so a cutscene's HUD
-            // hide leaves it up. Unverified: that the reference does. Its 0x67 mode
-            // keeps the event message windows and suppresses the HUD ones
-            // (docs/event-hud-hide-owner-observations-20261215.json), and no record
-            // covers the map. Check: run event 503 on the reference and look for the
-            // map and Ailevia's marker while the HUD is hidden.
+            // The hide mode of event opcode 0x67 keeps the sheet and its markers, and hides
+            // the map's lists (docs/event-map-hud-hide-reference-implement-2d89-20261229.json).
             MapScreenRoot,
             HudHideExempt,
             HudPlace::at(HudRegion::Window),
@@ -1297,14 +1293,11 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
     commands
         .spawn((
             InGameEntity,
-            // Same exemption as the map surface: the command panel belongs to the
-            // event-opened window, not to the HUD.
             MapPanelRoot,
             MenuList::default(),
             menu_list::RowText::default(),
             panel_box(MapSubMode::default()).1,
             HudPlace::at(panel_region(MapSubMode::default())),
-            HudHideExempt,
             n,
             bg,
             bd,
@@ -1330,7 +1323,6 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             MapSideMenuRoot,
             MenuList::default(),
             HudPlace::at(HudRegion::RightMenus),
-            HudHideExempt,
             n,
             bg,
             bd,
@@ -2862,57 +2854,48 @@ mod tests {
             assert_eq!(placed_label(app.world_mut()), "Ailevia");
         }
 
-        /// Event 503's HIDE_HUD is live through the map beat, so both map roots
-        /// must survive `apply_hud_hidden` while a plain HUD root hides.
         #[test]
-        fn cutscene_hud_hide_keeps_the_map_roots_visible() {
+        fn the_hud_hide_keeps_the_map_sheet_and_hides_its_lists() {
             use kuluu_render_ui::hud_hide::{apply_hud_hidden, HudHidden, HudHideStash};
             let mut app = app_with_map();
             app.init_resource::<HudHidden>()
                 .init_resource::<HudHideStash>();
 
-            // Node requires Visibility (bevy_ui ui_node.rs #[require]), so the map
-            // roots carry a default Inherited in any world — same as live.
-            let root = app
-                .world_mut()
+            let world = app.world_mut();
+            let sheet = world
                 .query_filtered::<Entity, With<MapScreenRoot>>()
-                .iter(app.world())
-                .next()
+                .single(world)
                 .expect("map root");
-            let panel = app
-                .world_mut()
-                .query_filtered::<Entity, With<MapPanelRoot>>()
-                .iter(app.world())
-                .next()
-                .expect("panel root");
-            assert!(app.world().get::<Visibility>(root).is_some());
-            let plain_root = app
-                .world_mut()
-                .spawn((Node::default(), Visibility::Inherited))
-                .id();
+            let lists = [
+                world
+                    .query_filtered::<Entity, With<MapPanelRoot>>()
+                    .single(world)
+                    .expect("panel root"),
+                world
+                    .query_filtered::<Entity, With<MapSideMenuRoot>>()
+                    .single(world)
+                    .expect("side menu root"),
+            ];
+            // Stands for the help bar, a HUD root with no exemption.
+            let help = world.spawn((Node::default(), Visibility::Inherited)).id();
+            let visibility = |app: &App, entity| {
+                *app.world()
+                    .get::<Visibility>(entity)
+                    .expect("root visibility")
+            };
 
             app.world_mut().resource_mut::<HudHidden>().cutscene = true;
             app.world_mut().run_system_once(apply_hud_hidden).unwrap();
+            assert_eq!(visibility(&app, sheet), Visibility::Inherited);
+            for entity in lists.into_iter().chain([help]) {
+                assert_eq!(visibility(&app, entity), Visibility::Hidden);
+            }
 
-            assert_eq!(
-                *app.world()
-                    .get::<Visibility>(root)
-                    .expect("map root visibility"),
-                Visibility::Inherited,
-                "retail's 0x67 does not hide the event-opened map"
-            );
-            assert_eq!(
-                *app.world()
-                    .get::<Visibility>(panel)
-                    .expect("panel root visibility"),
-                Visibility::Inherited,
-                "the command panel belongs to the map window"
-            );
-            let plain_vis = *app
-                .world()
-                .get::<Visibility>(plain_root)
-                .expect("plain root visibility");
-            assert_eq!(plain_vis, Visibility::Hidden, "plain HUD roots still hide");
+            app.world_mut().resource_mut::<HudHidden>().cutscene = false;
+            app.world_mut().run_system_once(apply_hud_hidden).unwrap();
+            for entity in lists.into_iter().chain([sheet, help]) {
+                assert_eq!(visibility(&app, entity), Visibility::Inherited);
+            }
         }
 
         #[test]

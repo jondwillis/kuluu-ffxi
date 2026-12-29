@@ -73,14 +73,13 @@
       ],
       "symbols": [
         "MapScreenRoot",
-        "MapPanelRoot",
-        "cutscene_hud_hide_keeps_the_map_roots_visible"
+        "the_hud_hide_keeps_the_map_sheet_and_hides_its_lists"
       ],
       "disposition": "unverified executable contract",
-      "native_contract": "Both map roots carry HudHideExempt. The native headless test expects their survival while a plain HUD root hides.",
+      "native_contract": "Only MapScreenRoot carries HudHideExempt; the lists hide with the HUD (docs/event-map-hud-hide-reference-implement-2d89-20261229.json, event 901). The native headless test expects this.",
       "fixture_lead": "Identified October zone resources corroborate the candidate event and Ailevia marker data. This does not establish its runtime painting or opcode behavior.",
       "uncertainty": [
-        "No accepted reference event-503 frame was located that simultaneously establishes event identity, hidden HUD, visible map and visible command panel.",
+        "The hide-mode record is from event 901. No accepted reference event-503 frame was located that establishes its hidden HUD and visible map.",
         "Ordinary O2/O5 Map entry and direct native Map acceptance do not exercise this event state.",
         "Original message-box positioning, compass visibility, camera-lock and event cleanup effects remain unverified."
       ],
