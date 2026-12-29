@@ -506,6 +506,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)
             .add_group(environment::EnvironmentPlugins)
+            .add_group(graphics::plugins::GraphicsPlugins)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -583,6 +584,8 @@ fn omit_graphics_enhancements(
 }
 
 /// Shared viewer services. Use `ViewerPlugins` for the default lighting composition.
+/// A host that adds this plugin alone also adds [`graphics::plugins::GraphicsPlugins`],
+/// or no graphics setting reaches the renderer.
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -776,9 +779,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
 
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(graphics::render_scale::RenderScalePlugin);
-
         app.add_plugins((
             scheduler_runtime::SchedulerRuntimePlugin,
             kuluu_render_actors::item_use_presentation::ItemUsePresentationPlugin,
@@ -839,9 +839,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             ))
             .init_resource::<ZoneLineState>()
             .add_plugins(client_settings::ClientSettingsPlugin)
-            .init_resource::<graphics::settings::FullscreenOverride>()
-            .init_resource::<graphics::settings::MsaaCaps>()
-            .add_systems(PreStartup, graphics::settings::init_msaa_caps_system)
             .init_resource::<atmosphere::ZoneAtmosphereProvider>()
             .init_resource::<atmosphere::LastAtmosphereZone>()
             .init_resource::<sun_moon::VanaSky>()
@@ -985,32 +982,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             )
                 .chain()
                 .before(sync_entities_system),
-        );
-
-        app.add_systems(
-            Update,
-            (
-                graphics::settings::apply_shadow_map_size_system,
-                graphics::settings::apply_cascade_config_system,
-                graphics::settings::apply_projection_system,
-                graphics::settings::apply_vsync_system,
-                graphics::settings::apply_fullscreen_system,
-                graphics::settings::apply_anti_aliasing_system,
-                graphics::settings::apply_tonemapping_system,
-            )
-                .chain()
-                .run_if(resource_changed::<GraphicsSettings>),
-        );
-
-        app.add_systems(Update, graphics::settings::apply_ui_scale_system);
-
-        // Runs every frame (not gated on settings changes) so the DepthPrepass
-        // self-heals across the AA camera despawn/respawn.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            graphics::settings::apply_camera_prepass_system
-                .after(graphics::settings::apply_anti_aliasing_system),
         );
     }
 }

@@ -1424,3 +1424,203 @@ fn a_party_row_press_targets_its_member_in_the_same_update() {
         assert!(app.world().resource::<Messages<SfxEvent>>().is_empty());
     }
 }
+
+mod graphics_owners {
+    use super::EmptySource;
+    use bevy::anti_alias::taa::TemporalAntiAliasing;
+    use bevy::app::PluginGroupBuilder;
+    use bevy::core_pipeline::prepass::DepthPrepass;
+    use bevy::light::VolumetricFog;
+    use bevy::picking::pointer::PointerInput;
+    use bevy::post_process::bloom::Bloom;
+    use bevy::post_process::dof::DepthOfField;
+    use bevy::prelude::*;
+    use bevy::window::PrimaryWindow;
+
+    use crate::components::InGameEntity;
+    use crate::graphics::enhanced::*;
+    use crate::graphics::plugins::GraphicsPlugins;
+    use crate::graphics::settings::{AaMode, GraphicsSettings};
+    use crate::view_camera::OperatorCamera;
+
+    /// One system per camera component that settings write.
+    const CAMERA_WRITERS: [&str; 7] = [
+        "apply_anti_aliasing_system",
+        "apply_camera_prepass_system",
+        "apply_projection_system",
+        "apply_tonemapping_system",
+        "apply_bloom_system",
+        "apply_volumetric_fog_system",
+        "apply_depth_of_field_system",
+    ];
+
+    fn update_systems_named(app: &mut App, name: &str) -> usize {
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule
+                .initialize(world)
+                .expect("the apply order must be acyclic");
+            schedule
+                .systems()
+                .unwrap()
+                .filter(|(_, system)| system.name().as_string().ends_with(name))
+                .count()
+        })
+    }
+
+    #[test]
+    fn the_viewer_registers_one_writer_for_each_camera_component() {
+        use bevy::asset::AssetApp;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
+            .init_asset::<bevy::shader::Shader>()
+            .init_asset_loader::<bevy::shader::ShaderLoader>()
+            .init_asset::<Image>()
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .add_plugins(crate::ViewerPlugins::<EmptySource>::default());
+        for name in CAMERA_WRITERS {
+            assert_eq!(update_systems_named(&mut app, name), 1, "{name}");
+        }
+    }
+
+    #[test]
+    fn graphics_owners_compose_with_each_optional_effect_left_out() {
+        type Omit = fn(PluginGroupBuilder) -> PluginGroupBuilder;
+        let omissions: [Omit; 10] = [
+            |group| group.disable::<EnhancedAntiAliasingPlugin>(),
+            |group| group.disable::<EnhancedNeuralUpliftPlugin>(),
+            |group| group.disable::<EnhancedBloomPlugin>(),
+            |group| group.disable::<EnhancedVolumetricFogPlugin>(),
+            |group| group.disable::<EnhancedDepthOfFieldPlugin>(),
+            |group| group.disable::<EnhancedCharacterShadowCastPlugin>(),
+            |group| group.disable::<EnhancedZoneShadowCastPlugin>(),
+            |group| group.disable::<EnhancedCharacterShadingPlugin>(),
+            |group| group.disable::<EnhancedTextureFilteringPlugin>(),
+            |group| group.disable::<EnhancedCharacterRenderPathPlugin>(),
+        ];
+        for omit in omissions {
+            let mut app = App::new();
+            app.add_plugins(GraphicsPlugins);
+            app.add_plugins(omit(EnhancedGraphicsPlugins.build()));
+            assert_eq!(
+                update_systems_named(&mut app, "apply_anti_aliasing_system"),
+                1
+            );
+        }
+        let mut baseline = App::new();
+        baseline.add_plugins(GraphicsPlugins);
+        assert_eq!(update_systems_named(&mut baseline, "apply_bloom_system"), 0);
+    }
+
+    fn graphics_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .init_resource::<crate::hud_settings::HudSettings>()
+            .init_resource::<bevy::ui::UiScale>()
+            .init_resource::<crate::debug_panels::HudPanels>()
+            .init_resource::<crate::debug_panels::GraphicsDebugState>()
+            .init_resource::<crate::pointer_state::PickBridgePointer>()
+            .init_resource::<crate::target_state::Target>()
+            .init_resource::<Assets<Image>>()
+            .add_message::<PointerInput>()
+            .add_plugins((
+                GraphicsPlugins,
+                EnhancedBloomPlugin,
+                EnhancedVolumetricFogPlugin,
+                EnhancedDepthOfFieldPlugin,
+            ))
+            .insert_resource(EnhancedGraphicsOwners::all());
+        app.world_mut().spawn((Window::default(), PrimaryWindow));
+        let settings = app.world().resource::<GraphicsSettings>().clone();
+        crate::camera::build_operator_camera(&mut app.world_mut().commands(), &settings, None);
+        app.world_mut().flush();
+        app.update();
+        app
+    }
+
+    fn set(app: &mut App, change: impl FnOnce(&mut GraphicsSettings)) -> Entity {
+        change(&mut app.world_mut().resource_mut::<GraphicsSettings>());
+        app.update();
+        app.world_mut()
+            .query_filtered::<Entity, (With<OperatorCamera>, With<InGameEntity>)>()
+            .single(app.world())
+            .expect("exactly one operator camera")
+    }
+
+    fn has<C: Component>(app: &App, camera: Entity) -> bool {
+        app.world().get::<C>(camera).is_some()
+    }
+
+    /// The render-scale composite is the only 2D camera that these plugins spawn.
+    fn composites(app: &mut App) -> usize {
+        app.world_mut()
+            .query_filtered::<(), With<Camera2d>>()
+            .iter(app.world())
+            .count()
+    }
+
+    fn assert_effects(app: &App, camera: Entity, on: bool) {
+        assert_eq!(has::<Bloom>(app, camera), on, "bloom");
+        assert_eq!(has::<VolumetricFog>(app, camera), on, "volumetric fog");
+        assert_eq!(has::<DepthOfField>(app, camera), on, "depth of field");
+        assert_eq!(has::<DepthPrepass>(app, camera), on, "depth prepass");
+    }
+
+    #[test]
+    fn one_reconstruction_path_runs_and_a_rebuilt_camera_keeps_its_effects() {
+        let mut app = graphics_app();
+        let msaa = set(&mut app, |s| {
+            s.anti_aliasing = AaMode::Msaa4;
+            s.bloom_intensity = 0.04;
+            s.volumetric_fog = true;
+            s.depth_of_field = true;
+            s.render_scale = 0.5;
+        });
+        assert_effects(&app, msaa, true);
+        assert_eq!(app.world().get::<Msaa>(msaa), Some(&Msaa::Sample4));
+        assert!(!has::<TemporalAntiAliasing>(&app, msaa));
+        assert_eq!(composites(&mut app), 1);
+
+        let taa = set(&mut app, |s| s.anti_aliasing = AaMode::Taa);
+        assert_ne!(taa, msaa);
+        assert_effects(&app, taa, true);
+        assert_eq!(app.world().get::<Msaa>(taa), Some(&Msaa::Off));
+        assert!(has::<TemporalAntiAliasing>(&app, taa));
+        assert_eq!(composites(&mut app), 1);
+
+        let dlss = set(&mut app, |s| {
+            s.anti_aliasing = AaMode::Dlss;
+            s.dlss_menu_enabled = true;
+            s.dlss_supported = true;
+        });
+        assert_ne!(dlss, taa);
+        assert_effects(&app, dlss, true);
+        assert_eq!(app.world().get::<Msaa>(dlss), Some(&Msaa::Off));
+        assert!(!has::<TemporalAntiAliasing>(&app, dlss));
+        assert_eq!(composites(&mut app), 0, "DLSS owns the upscale");
+    }
+
+    #[test]
+    fn an_effect_turned_off_takes_its_component_off_the_camera() {
+        let mut app = graphics_app();
+        let on = set(&mut app, |s| {
+            s.bloom_intensity = 0.04;
+            s.volumetric_fog = true;
+            s.depth_of_field = true;
+        });
+        assert_effects(&app, on, true);
+        let same = set(&mut app, |s| {
+            s.bloom_intensity = 0.0;
+            s.depth_of_field = false;
+        });
+        assert_eq!(same, on, "neither effect rebuilds the camera");
+        assert!(!has::<Bloom>(&app, same));
+        assert!(!has::<DepthOfField>(&app, same));
+        assert!(!has::<DepthPrepass>(&app, same));
+        let rebuilt = set(&mut app, |s| s.volumetric_fog = false);
+        assert_ne!(rebuilt, on);
+        assert!(!has::<VolumetricFog>(&app, rebuilt));
+        // The builder seeds a bloom that adds nothing at zero intensity.
+        assert_eq!(app.world().get::<Bloom>(rebuilt).unwrap().intensity, 0.0);
+    }
+}

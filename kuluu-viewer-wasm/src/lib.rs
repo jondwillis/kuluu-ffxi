@@ -60,6 +60,7 @@ pub fn run() {
         kuluu_render::WorldPresentationPlugins,
         kuluu_render::ViewerFeaturePlugins,
         kuluu_render::environment::EnvironmentPlugins,
+        kuluu_render::graphics::plugins::GraphicsPlugins,
         HudPlugins,
         MousePlugin,
         kuluu_render::target_apply::TargetAssignPlugin,
