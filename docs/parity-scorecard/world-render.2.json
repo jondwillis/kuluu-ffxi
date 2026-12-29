@@ -12475,12 +12475,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family hum (model 3007): signature mob skill red_lotus_blade (skill 34): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Columns, flames, ring, trail and line match. The reference keeps a bright core at the ball centre; Kuluu smoke (g003, g011) covers it: TEXTUREFACTOR alpha 1.0 against 0x80 in the reference (particle_sim.rs tfactor_alpha).",
+   "status": "matched",
+   "reason": "Live pair at 28 fps: the fire core now stays in front of the smoke (red share round the ball 0.99, reference 0.98) and the smoke factor alpha is 0.50 as in the reference (0x80). Sparks, columns, ring, flames, clips and both combat lines agree frame by frame. The number is red on the victim's own client and white on the other, as an existing matched row states.",
    "bead": "kuluu-next-w7r7.171",
-   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
-   "identity": "implement-d433-w331-a428e09cc",
+   "evidence": "artifacts/implement-2d89/s65/w7r7.171/result.txt; artifacts/implement-2d89/s65/w7r7.171/sheet-core.png; artifacts/implement-2d89/s65/w7r7.171/columns.png; artifacts/implement-2d89/s65/w7r7.171/sheet.png",
+   "identity": "implement-2d89-23a9fc28e",
    "needs": [
     "kuluu-next-w7r7.171"
    ]
