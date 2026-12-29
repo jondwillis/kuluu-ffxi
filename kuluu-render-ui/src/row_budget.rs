@@ -55,6 +55,12 @@ impl RowBudget {
         self.visible
     }
 
+    /// The points from the window's top to the log or its card. `None` until
+    /// a layout measured it.
+    pub fn room(&self) -> Option<f32> {
+        self.height.is_finite().then_some(self.height)
+    }
+
     /// The tallest the window may stand, for one that holds a set height.
     /// [`Val::Auto`] until a layout measured it.
     pub fn max_height(&self) -> Val {

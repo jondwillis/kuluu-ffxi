@@ -13,6 +13,7 @@ use bevy::text::LetterSpacing;
 use ffxi_dat::MenuTextTable;
 
 use super::list_presenter::spawn_title;
+use super::page_scroll::{self, PageScroll, PageScrollThumb, PageScrollTrack};
 use super::ConfigFieldValuesExt;
 use super::ConfigPageIdExt;
 use super::{
@@ -22,11 +23,13 @@ use super::{
 };
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view;
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
 use crate::hud::menu_list;
 use crate::hud::style::{self, space, text_size, theme, Length};
 use crate::hud::typography::MenuLabelFace;
 use kuluu_render_ui::input_mode::InputMode;
+use kuluu_render_ui::row_budget::RowBudget;
 
 /// Width of the page window. The reference window spans a little more than a
 /// quarter of a 1280 px frame.
@@ -62,7 +65,7 @@ const ROW3_PILL_GAP: Length = Length::points(33.0);
 const LONG_LABEL_CHARS: usize = 12;
 const SMALL_LABEL_SIZE: Length = Length::points(9.0);
 /// The reference keeps short pages at this height, blank below the rows.
-const PAGE_MIN_HEIGHT: Length = Length::points(248.0);
+pub(super) const PAGE_MIN_HEIGHT: Length = Length::points(248.0);
 const NARROW_PILL_WIDTH: Length = Length::points(28.0);
 const NARROW_PILL_GAP: Length = space::MARGIN.times(0.75);
 const DOT_SIZE: Length = Length::points(13.0);
@@ -142,6 +145,7 @@ impl Plugin for ConfigPagePresenterPlugin {
                 (
                     rebuild_config_page,
                     style_config_page,
+                    page_scroll::scroll_config_page,
                     super::keyboard_preview::show_keyboard_preview,
                     style_slider_values,
                     publish_config_help,
@@ -209,7 +213,7 @@ fn report_config_pointer(
 
 /// The window body, with the page it was built for.
 #[derive(Component, Default)]
-struct ConfigPageBody(Option<ConfigPageId>);
+pub(super) struct ConfigPageBody(Option<ConfigPageId>);
 
 #[derive(Component)]
 struct ConfigPageTitle;
@@ -262,6 +266,8 @@ fn spawn_config_page(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             ConfigPageWindow,
+            // Only the room is read: the rows have their own heights.
+            RowBudget::new(1, ROW_GAP.pt()),
             HudPlace::at(HudRegion::LeftStack),
             crate::hud::item_screen::CoversCompassClock,
             GlobalZIndex(style::WINDOW_Z),
@@ -273,6 +279,7 @@ fn spawn_config_page(mut commands: Commands) {
             spawn_title(window, ConfigPageTitle);
             window.spawn((
                 ConfigPageBody::default(),
+                PageScroll::default(),
                 Node {
                     flex_direction: FlexDirection::Column,
                     row_gap: ROW_GAP.val(),
@@ -281,6 +288,11 @@ fn spawn_config_page(mut commands: Commands) {
                 },
             ));
             super::keyboard_preview::spawn(window);
+            window
+                .spawn(list_view::scrollbar_dock())
+                .with_children(|dock| {
+                    list_view::spawn_scrollbar(dock, PageScrollTrack, PageScrollThumb);
+                });
         });
 }
 
