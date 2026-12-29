@@ -3035,12 +3035,11 @@
   {
    "family": "combat",
    "scenario": "/heal typed during the killing swing: whether the command is sent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends nothing for /heal typed 0.6-1.0 s after the swing; Kuluu sends it.",
+   "status": "matched",
+   "reason": "Kuluu sends no 0x0E8 for /heal typed 0.60 and 0.95 s after the killing 0x028 and sends it at 1.5 s and kneels, twice each. The stored reference half drops it at 0.6 and 1.0 s and sends it at 1.5 s. Kuluu's hold ends at 1.30 to 1.35 s.",
    "bead": "kuluu-next-f6s0.138",
-   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s68/f6s0.138/result.txt",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
