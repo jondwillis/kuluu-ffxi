@@ -62,6 +62,8 @@ Question: which clips does the standing bee play, on which layers, and how many 
 - Whether the client skips the actor update for a bee that is far away or not drawn.
 - Whether a capture tool sees every game frame. Sampling below the game rate shows a false, lower flap rate.
 - How a cross-fade changes the wings in the 16 ticks after the idle starts.
+- The exact game FPS at a divisor. A recorded trial found at least 34 ms for each update at divisor 2, which is 29.4 FPS.
+  At that pace `idl1` makes 14.7 loops per second (`docs/title-clip-duration-rule-implement-2660-w47-20261219.json`).
 
 ## Bee death clip and corpse clip
 
@@ -106,6 +108,7 @@ Question: which routine and clips run on death, and how long after the death cli
 
 ### Unknowns
 
+- The exact pace of an update. At the recorded 34 ms for divisor 2, 106 ticks are 53 updates, or 1.80 s.
 - What value `dead` tests (variable type 3, id `0x3a`, against 0). A corpse seen on arrival probably takes the `corp` branch, but that was inferred.
 - The delay from the server's packet, or from the last hit, to the start of `dead`.
 - How much of the last frames an observer sees as movement: the body is almost still from frame 20 (tick 80) on.
