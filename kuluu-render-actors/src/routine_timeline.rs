@@ -38,12 +38,12 @@ use proxy_scope::ProxyScope;
 pub const VISIBILITY_SLOTS: usize = 10;
 
 /// The frames from one pass of a looping routine to the next, for a pass that ends at `end_frame`.
-/// The reference counts whole updates. The update that reaches the end frame runs the end record,
-/// the next update restarts the routine, and the update after that starts the first stages
+/// The reference counts whole updates. The restart takes one update, and the update that then
+/// starts the first stages also counts toward the pass
 /// (docs/routine-loop-pass-length-implement-2d89-w218-20261229.json).
 fn loop_pass_frames(end_frame: u32) -> f32 {
-    const RESTART_UPDATES: f32 = 2.0;
-    let updates = (end_frame as f32 / REFERENCE_FRAME_DIVISOR).ceil() + RESTART_UPDATES;
+    const RESTART_UPDATES: f32 = 1.0;
+    let updates = (end_frame as f32 / REFERENCE_FRAME_DIVISOR).ceil().max(1.0) + RESTART_UPDATES;
     updates * REFERENCE_FRAME_DIVISOR
 }
 
