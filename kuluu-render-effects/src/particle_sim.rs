@@ -31,7 +31,6 @@ pub use screen_flash::accumulate_screen_flash;
 use specular::is_specular_element;
 use specular::specular_layer;
 
-use bevy::platform::time::Instant;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;
 
@@ -837,6 +836,8 @@ struct ChildDraw {
     tracks: GeneratorTracks,
     /// The generators that sec2 0x3C links to this one, each a [`ChildPayload::Draw`].
     links: Vec<ChildFactory>,
+    /// See [`LiveGenerator::haze_offset`]. A 0x22 child draws no mesh and takes no material.
+    haze_offset: Option<f32>,
 }
 
 // A generator's keyframe channels, resolved against the DAT's keyframe chunks at spawn.
@@ -997,14 +998,6 @@ enum ChildPayload {
         far: f32,
         vertical_weight: f32,
         release_frames: f32,
-    },
-    Distortion {
-        haze_offset: f32,
-        life_frames: f32,
-        envelope: Option<ffxi_dat::particle_gen::KeyFrameTrack>,
-        // Built-in footprint at the authored scale, resolved once at factory time. None = a
-        // degenerate scale; the child then arms nothing but keeps running.
-        half_extent: Option<Vec2>,
     },
     Rumble {
         envelope: ffxi_dat::particle_gen::KeyFrameTrack,
@@ -1239,7 +1232,7 @@ struct LiveGenerator {
     /// The directory that holds the def of a routine-started or actor auto-run generator, or
     /// `[0; 4]` when the spawn site does not record one. Only `census` reads it.
     def_directory: [u8; 4],
-    /// The authored haze offset of a zone 0x22 generator. Its elements draw as distortion
+    /// The authored haze offset of a 0x22 generator. Its elements draw as distortion
     /// fields (`haze`), never as a mesh.
     haze_offset: Option<f32>,
 }
@@ -2537,27 +2530,9 @@ fn follow_blend(rate: f32, frames: f32) -> f32 {
 #[derive(Resource, Default)]
 pub struct TestAlphaOverride(pub std::collections::HashSet<[u8; 4]>);
 
-// The non-drawable generator kinds share their track resolution (`authored_track`), sound
-// weight and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
+// The sound and rumble generators share their track resolution (`authored_track`), sound weight
+// and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
 // sec2 0x44/0x53/0x6A binding that name the same def must behave identically.
-// The footprint a 0x22 element draws: its built-in unit diamond (center plus four axis endpoints at
-// ±1) at the authored init scale. Nothing is resolved for it — no mesh, image or sprite sheet — so an
-// absent linked name is normal here and arms anyway (`kuluu-render-gfx/src/distortion_pass.rs`,
-// docs/screen-distortion-research-20261202.md F3). A zero scale is
-// degenerate, so that def draws nothing rather than something guessed.
-fn procedural_half_extent(
-    generator: &ffxi_dat::particle_gen::ParticleGeneratorDef,
-) -> Option<Vec2> {
-    let sx = generator.init_scale[0].abs();
-    let sy = generator.init_scale[1].abs();
-    if sx == 0.0 || sy == 0.0 {
-        return None;
-    }
-    Some(Vec2::new(
-        sx * kuluu_render_gfx::distortion_pass::FOOTPRINT_LOCAL[3][0].abs(),
-        sy * kuluu_render_gfx::distortion_pass::FOOTPRINT_LOCAL[4][1].abs(),
-    ))
-}
 
 // The sound effect of a sound generator's Sep: the copy of the tier that holds the generator,
 // else the global effect directory's. The `sefl` and `sehp` generators of a race base file name
@@ -4438,7 +4413,6 @@ pub fn tick_particle_simulator(
     wall_washes: Option<Res<WallWashOff>>,
     mut trace_writer: MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
     mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
-    mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
     ground: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     attach: AttachQueries,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
@@ -4490,7 +4464,6 @@ pub fn tick_particle_simulator(
             tracing,
             &mut trace_writer,
             &mut sfx_writer,
-            &mut distortion,
         ) {}
     };
     let first_new_child = sim.generators.len();
@@ -4877,7 +4850,6 @@ fn instantiate_child_generators(
     tracing: bool,
     trace_writer: &mut MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
-    distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
 ) -> bool {
     let reqs = take_spawn_requests(sim);
     let mut updated = false;
@@ -4893,8 +4865,6 @@ fn instantiate_child_generators(
         let children = f.children.clone();
         let placement = f.placement;
         let child_name = f.name;
-        // A child's field answers to the generator holding its factory, so a dampen on that generator
-        // takes the haze with the rest of the effect instead of only its particles.
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
         let stage_target = sim.generators[r.factory_owner].stage_target;
         let lineage = lineage_origin(&sim.generators, r.factory_owner);
@@ -4923,8 +4893,8 @@ fn instantiate_child_generators(
                     info!("animationtest trace: {line}");
                     trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
                 }
-                // The child's sound answers to the generator its parent hangs from, as its haze
-                // field does. Unverified: play a child-bound sound and dampen that generator.
+                // The child's sound answers to the generator its parent hangs from. Unverified:
+                // play a child-bound sound and dampen that generator.
                 let source = lineage.map(|o| crate::audio::SfxSource {
                     owner: o.owner,
                     generator: o.gen_id,
@@ -4941,56 +4911,6 @@ fn instantiate_child_generators(
                     r.pos,
                     sfx_writer,
                 );
-            }
-            ChildPayload::Distortion {
-                haze_offset,
-                life_frames,
-                envelope,
-                half_extent,
-            } => {
-                let armed = match half_extent {
-                    Some(half) => {
-                        distortion.push(kuluu_render_gfx::distortion_pass::LiveField {
-                            center_rgb: Vec3::splat(
-                                kuluu_render_gfx::distortion_pass::FAN_RIM_VERTEX_RGB,
-                            ),
-                            center: r.pos,
-                            half_extent: *half,
-                            roll: 0.0,
-                            haze_offset: *haze_offset,
-                            started_at: Instant::now(),
-                            duration_secs: *life_frames / ROUTINE_FPS,
-                            envelope: envelope.clone(),
-                            // A child fires at a point along its parent's path, and no attach mode
-                            // governs that placement, so nothing anchors it to an actor.
-                            follow: None,
-                            owned_by: factory_origin.map(|o| {
-                                kuluu_render_gfx::distortion_pass::EffectHandle {
-                                    owner: o.owner,
-                                    generator: o.gen_id,
-                                }
-                            }),
-                            camera_space: false,
-                        });
-                        true
-                    }
-                    None => false,
-                };
-                if tracing {
-                    let line = format!(
-                        "child {} — DISTORTION field haze={:.3} life {:.1}s{}",
-                        String::from_utf8_lossy(&f.name),
-                        *haze_offset,
-                        *life_frames / ROUTINE_FPS,
-                        if armed {
-                            ""
-                        } else {
-                            " — NOT ARMED: authored scale is degenerate"
-                        },
-                    );
-                    info!("animationtest trace: {line}");
-                    trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
-                }
             }
             ChildPayload::Rumble {
                 envelope,
@@ -5045,7 +4965,11 @@ fn instantiate_child_generators(
                 .map_or(EmissionClock::Legacy, EmissionClock::Ordinary);
                 let links = std::mem::take(&mut d.links);
                 let mesh = meshes.add(empty_mesh());
-                let entity = child_links::spawn_mesh_entity(commands, &mesh, &d.mat);
+                let entity = if d.haze_offset.is_some() {
+                    haze::spawn_hidden_entity(commands, &mesh)
+                } else {
+                    child_links::spawn_mesh_entity(commands, &mesh, &d.mat)
+                };
                 let single = r.owner.is_none() && range_exempt(&d.def);
                 let expiry_origin = lineage
                     .filter(|_| r.owner.is_none())
@@ -5085,6 +5009,7 @@ fn instantiate_child_generators(
                     parent: r.owner,
                     child_placement: placement,
                     child_label: Some(d.label),
+                    haze_offset: d.haze_offset,
                     child_factories: children,
                     anchor: r.anchor,
                     orientation: particle_orientation(&d.def),
@@ -5227,27 +5152,19 @@ fn resolve_child_bindings(
                 .get(&id)
                 .or_else(|| global.and_then(|g| g.distortion_defs.get(&id)))
             {
-                if let Ok(envelope) = authored_envelope(
-                    assets,
-                    global,
-                    dist.envelope_track,
-                    id,
-                    def_dir,
-                    dist.generator_view.alpha_track_curve,
-                ) {
-                    out.push(ChildFactory {
-                        name: id,
-                        on_expiry,
-                        placement,
-                        payload: ChildPayload::Distortion {
-                            haze_offset: dist.haze_offset,
-                            life_frames: dist.max_life_frames,
-                            envelope,
-                            half_extent: procedural_half_extent(&dist.generator_view),
+                out.push(ChildFactory {
+                    on_expiry,
+                    placement,
+                    ..haze::child_factory(
+                        dist,
+                        assets,
+                        global,
+                        ChunkLabel {
+                            directory: def_dir,
+                            name: id,
                         },
-                        children: Vec::new(),
-                    });
-                }
+                    )
+                });
             } else {
                 error!(
                     "child generator '{}' of gen '{}' [{}] unresolved — no tier holds a particle, sound or distortion def; parent keeps running",
@@ -8128,27 +8045,6 @@ fn linked_zone_mesh(
 }
 
 struct UnresolvedTrack;
-
-// An envelope the def names but no tier holds is a resolution failure, not an authoring choice:
-// the effect is dropped with an error instead of running on a curve no DAT supplies. A def that
-// names no track keeps its constant strength (Ok(None)). The values stay on the element's byte/255
-// scale, where the fan stage's 4x makes 0x80 full coverage.
-fn authored_envelope(
-    assets: &ActionAssets,
-    global: Option<&ActionAssets>,
-    track: Option<[u8; 4]>,
-    generator: [u8; 4],
-    dir: [u8; 4],
-    curve: ffxi_dat::particle_gen::KeyFrameCurve,
-) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
-    authored_track(assets, global, track, generator, dir).map(|t| {
-        t.as_ref().map(|track| {
-            let mut track = track.clone();
-            track.curve = curve;
-            track
-        })
-    })
-}
 
 // The named track as authored. The sec3 0x5F element samples it raw.
 fn authored_track(
@@ -19960,6 +19856,7 @@ mod tests {
                 draw_path: D3mDrawPath::D3m,
                 tracks: GeneratorTracks::default(),
                 links: Vec::new(),
+                haze_offset: None,
             })),
             children: Vec::new(),
         }
@@ -20519,63 +20416,59 @@ mod tests {
         assert_eq!(rows[0].live_particles, 2);
     }
 
-    // A distortion child (the ai90 shape: i900 binds it via sec2 0x44) arms the same screen-space
-    // pass a 0x02 stage would — no mesh, no MissingResource.
+    // Selbina's `ai90` under its ring `i900`: a new element every 30 frames of the ring's 90-frame
+    // life, each born 0.2 below the ring and sinking 0.004 a frame.
     #[test]
-    fn distortion_child_arms_the_shared_dispatch() {
-        let mut sim = ParticleSimulator::default();
-        let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
-        prime(&mut parent);
-        parent.child_factories.push(ChildFactory {
-            name: *b"ai90",
-            on_expiry: false,
-            placement: ChildPlacement::Generator,
-            payload: ChildPayload::Distortion {
-                haze_offset: 0.02,
-                life_frames: 60.0,
-                envelope: None,
-                half_extent: Some(Vec2::ONE),
-            },
-            children: Vec::new(),
-        });
-        sim.generators.push(parent);
-
-        let mut world = child_test_world(sim);
-        tick_world(&mut world, ONE_FRAME_SECS); // parent emits; the child arms on instantiation
-
-        // The primed first tick emits ppe+1 = 2 parent particles; each particle arms its own
-        // field at its own position.
-        let dist = world.resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
-        assert_eq!(dist.fields.len(), 2);
-        for f in &dist.fields {
-            assert_eq!(f.haze_offset, 0.02);
-            assert_eq!(f.half_extent, Vec2::ONE);
-        }
-    }
-
-    // Unverified (trace the resource lookup for a 0x22 element): the resolver branches on element
-    // type 0x22 and returns before the named-resource search, so
-    // a haze element whose linked name resolves to nothing is the ordinary case rather than a failure:
-    // g142 in the crit chain names `dist`, and no mesh or image called `dist` exists in the global DAT
-    // set at all.
-    #[test]
-    fn haze_def_arms_with_no_mesh_or_image_resolved() {
+    fn a_haze_child_emits_below_its_parent_for_the_parents_life() {
+        const BASE_DROP: f32 = 0.2;
+        const SINK: f32 = 0.004;
+        const TICK: f32 = 2.0;
         let view = ParticleGeneratorDef {
-            init_scale: [1.0, 1.0, 1.0],
+            base_position: [0.0, BASE_DROP, 0.0],
+            init_velocity: [0.0, SINK, 0.0],
+            init_scale: [0.3, 0.3, 1.0],
             mesh_id: *b"dist",
+            ..def(70.0, 30.0, 0)
+        };
+        let dist = ffxi_dat::particle_gen::DistortionGeneratorDef {
+            haze_offset: 0.04,
+            generator_view: view,
             ..Default::default()
         };
-        assert_eq!(procedural_half_extent(&view), Some(Vec2::ONE));
-
-        let degenerate = ParticleGeneratorDef {
-            init_scale: [0.0, 1.5, 1.0],
-            ..view
+        let ring = ParticleGeneratorDef {
+            init_velocity: [0.0; 3],
+            ..def(90.0, 1.0e9, 0)
         };
-        assert_eq!(
-            procedural_half_extent(&degenerate),
+        let mut parent = live(ring, f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(haze::child_factory(
+            &dist,
+            &ActionAssets::default(),
             None,
-            "a zero authored scale leaves no footprint to draw"
-        );
+            ChunkLabel {
+                directory: *b"fefs",
+                name: *b"ai90",
+            },
+        ));
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(parent);
+        let mut world = child_test_world(sim);
+        for _ in 0..33 {
+            tick_world(&mut world, TICK / ROUTINE_FPS);
+        }
+
+        let sim = world.resource::<ParticleSimulator>();
+        let [parent, child] = sim.generators.as_slice() else {
+            panic!("one parent and one haze child: {}", sim.generators.len());
+        };
+        assert_eq!(child.haze_offset, Some(0.04));
+        assert_eq!(child.particles.len(), 3, "births at 0, 30 and 60 frames");
+        let ring_height = particle_world(parent, &parent.particles[0]).y;
+        for p in &child.particles {
+            let drop = ring_height - particle_world(child, p).y;
+            let want = BASE_DROP + SINK * p.age_frames;
+            assert!((drop - want).abs() < 1e-4, "{drop} at age {}", p.age_frames);
+        }
     }
 
     // A sound child writes the same SfxEvent a 0x02 stage naming that generator would.
