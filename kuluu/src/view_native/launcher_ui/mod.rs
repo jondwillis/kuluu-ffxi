@@ -1317,6 +1317,18 @@ mod tests {
                 });
                 run(w, login::spawn_login_ui)
             }),
+            (
+                LauncherState::Login,
+                "blocked, with no optional workflow",
+                |w| {
+                    w.insert_resource(server_version_check::ServerVersionStatus {
+                        violation: server_version_check::VersionViolation::BelowMinimum,
+                        ..default()
+                    });
+                    w.insert_resource(composition::LauncherWorkflows::default());
+                    run(w, login::spawn_login_ui)
+                },
+            ),
         ]
     }
 
@@ -1349,6 +1361,7 @@ mod tests {
         .insert_resource(LoginErrorHeading::default())
         .insert_resource(LoginErrorReturn::default())
         .insert_resource(brand::BrandMark::default())
+        .insert_resource(composition::LauncherWorkflows::every())
         .insert_resource(LoginForm::default())
         .insert_resource(ServerSelectForm::default())
         .insert_resource(ServerSelectCursor::default())
@@ -1373,6 +1386,38 @@ mod tests {
         .init_resource::<bevy::input_focus::InputFocusVisible>()
         .insert_resource(crate::platform::PlatformProfile::default());
         app
+    }
+
+    #[test]
+    fn a_screen_shows_an_entry_only_for_an_offered_workflow() {
+        use composition::LauncherWorkflows;
+
+        type Spawn = fn(&mut World);
+        let login: Spawn = |w| w.run_system_once(login::spawn_login_ui).unwrap();
+        let list: Spawn = |w| w.run_system_once(char_list::spawn_char_list_ui).unwrap();
+        for (spawn, entries) in [
+            (login, vec!["Create account", "Change password"]),
+            (list, vec!["+ New character"]),
+        ] {
+            for (workflows, shown) in [
+                (LauncherWorkflows::every(), true),
+                (LauncherWorkflows::default(), false),
+            ] {
+                let mut app = screen_app();
+                app.insert_resource(workflows);
+                let world = app.world_mut();
+                spawn(world);
+                world.flush();
+                let texts: Vec<String> = world
+                    .query::<&Text>()
+                    .iter(world)
+                    .map(|text| text.0.clone())
+                    .collect();
+                for entry in &entries {
+                    assert_eq!(texts.iter().any(|t| t == entry), shown, "{entry}");
+                }
+            }
+        }
     }
 
     #[test]

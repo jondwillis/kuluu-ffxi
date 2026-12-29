@@ -15,7 +15,7 @@ use super::common::{
     chip_group, hint, row, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
     DefaultFocusTarget,
 };
-use super::composition::{provide_step, LauncherStep};
+use super::composition::{provide_step, LauncherStep, LauncherWorkflow, LauncherWorkflows};
 use super::lobby::{cursor_row, question_box, screen_root as lobby_screen_root, warning_mark};
 use super::lobby_dialog::{dialog_text, spawn_answer};
 use super::{
@@ -117,7 +117,9 @@ pub(super) fn spawn_char_list_ui(
     server: Res<ServerInfo>,
     creds: Res<Credentials>,
     opened: Res<OpenedLobby>,
+    workflows: Res<LauncherWorkflows>,
 ) {
+    let creates = workflows.offers(LauncherWorkflow::CreateCharacter);
     let expansions = opened
         .0
         .lock()
@@ -247,33 +249,35 @@ pub(super) fn spawn_char_list_ui(
                     });
                 }
 
-                panel.spawn(row()).with_children(|r| {
-                    let new_variant = if new_char_index == initial_cursor {
-                        ButtonVariant::Primary
-                    } else {
-                        ButtonVariant::Normal
-                    };
-                    r.spawn_empty().apply_scene(bsn! {
-                        @FeathersButton {
-                            @variant: new_variant,
-                            @caption: bsn! {
-                                Text::new("+ New character")
-                                ThemedText
+                if creates {
+                    panel.spawn(row()).with_children(|r| {
+                        let new_variant = if new_char_index == initial_cursor {
+                            ButtonVariant::Primary
+                        } else {
+                            ButtonVariant::Normal
+                        };
+                        r.spawn_empty().apply_scene(bsn! {
+                            @FeathersButton {
+                                @variant: new_variant,
+                                @caption: bsn! {
+                                    Text::new("+ New character")
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        }).insert(CharRowButton(new_char_index))
+                        .insert_if(DefaultFocusTarget, || new_char_index == initial_cursor)
+                        .observe(
+                            move |_ev: On<Activate>,
+                                  mut cursor: ResMut<CharCursor>,
+                                  mut next: ResMut<NextState<LauncherState>>| {
+                                cursor.0 = new_char_index;
+                                next.set(LauncherState::CharCreate);
                             },
-                        }
-                        Node { flex_grow: 1.0 }
-                        InheritableFont { font: {Handle::<Font>::default()} }
-                    }).insert(CharRowButton(new_char_index))
-                    .insert_if(DefaultFocusTarget, || new_char_index == initial_cursor)
-                    .observe(
-                        move |_ev: On<Activate>,
-                              mut cursor: ResMut<CharCursor>,
-                              mut next: ResMut<NextState<LauncherState>>| {
-                            cursor.0 = new_char_index;
-                            next.set(LauncherState::CharCreate);
-                        },
-                    );
-                });
+                        );
+                    });
+                }
                 super::settings_mgmt::spawn_list_buttons(panel);
             });
         });
@@ -318,6 +322,7 @@ pub(super) fn keyboard_nav_system(
     mut sel: ResMut<SelectedChar>,
     mut next: ResMut<NextState<LauncherState>>,
     state: Res<State<LauncherState>>,
+    workflows: Res<LauncherWorkflows>,
 ) {
     // Messages stay readable for two frames. The Enter that closed the
     // previous screen must not also enter the world from this one.
@@ -325,7 +330,9 @@ pub(super) fn keyboard_nav_system(
         events.clear();
         return;
     }
-    let count = chars.0.len() + 1;
+    let creates = workflows.offers(LauncherWorkflow::CreateCharacter);
+    // An empty list without the new-character row still needs a modulus.
+    let count = (chars.0.len() + usize::from(creates)).max(1);
     let step = |delta: usize, focus: &mut InputFocus, visible: &mut InputFocusVisible| {
         let target = (cursor.0 + delta) % count;
         if let Some((e, _)) = q_rows.iter().find(|(_, row)| row.0 == target) {
@@ -345,7 +352,7 @@ pub(super) fn keyboard_nav_system(
             }
             Key::Character(s) if s.eq_ignore_ascii_case("s") => step(1, &mut focus, &mut visible),
             Key::Enter if !focus.get().is_some_and(|e| q_rows.contains(e)) => {
-                if cursor.0 == chars.0.len() {
+                if creates && cursor.0 == chars.0.len() {
                     next.set(LauncherState::CharCreate);
                 } else if let Some(slot) = chars.0.get(cursor.0).cloned() {
                     sel.0 = Some(slot);
@@ -836,6 +843,7 @@ mod tests {
             .init_resource::<SelectedChar>()
             .insert_resource(State::new(LauncherState::CharList))
             .init_resource::<NextState<LauncherState>>()
+            .insert_resource(LauncherWorkflows::every())
             .add_systems(Update, keyboard_nav_system);
         let enter = |app: &mut App| {
             let window = Entity::PLACEHOLDER;
@@ -860,6 +868,47 @@ mod tests {
         enter(&mut app);
         app.update();
         assert!(pending(&app));
+    }
+
+    /// With no characters the cursor rests on the new-character row, which a
+    /// composition without creation does not have.
+    #[test]
+    fn enter_on_an_empty_list_opens_creation_only_when_it_is_offered() {
+        for (workflows, opens) in [
+            (LauncherWorkflows::every(), true),
+            (LauncherWorkflows::default(), false),
+        ] {
+            let mut app = App::new();
+            app.add_message::<KeyboardInput>()
+                .init_resource::<CharListData>()
+                .insert_resource(CharCursor(0))
+                .init_resource::<InputFocus>()
+                .init_resource::<InputFocusVisible>()
+                .init_resource::<SelectedChar>()
+                .insert_resource(State::new(LauncherState::CharList))
+                .init_resource::<NextState<LauncherState>>()
+                .insert_resource(workflows)
+                .add_systems(Update, keyboard_nav_system);
+            app.update();
+            for logical_key in [Key::ArrowUp, Key::ArrowDown, Key::Enter] {
+                app.world_mut().write_message(KeyboardInput {
+                    key_code: KeyCode::Enter,
+                    logical_key,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            }
+            app.update();
+            assert_eq!(
+                matches!(
+                    app.world().resource::<NextState<LauncherState>>(),
+                    NextState::Pending(LauncherState::CharCreate)
+                ),
+                opens
+            );
+        }
     }
 
     #[test]

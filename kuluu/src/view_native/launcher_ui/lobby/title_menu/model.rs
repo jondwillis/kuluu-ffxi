@@ -5,6 +5,7 @@ use bevy::prelude::*;
 use super::super::input::LobbyKey;
 use super::super::text::entry;
 use super::super::RosterMode;
+use crate::view_native::launcher_ui::composition::{LauncherWorkflow, LauncherWorkflows};
 use crate::view_native::launcher_ui::LauncherState;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,6 +48,11 @@ impl TitleRow {
         }
     }
 
+    /// Whether this composition has the screen the row opens.
+    pub(crate) fn offered(self, workflows: &LauncherWorkflows) -> bool {
+        self != Self::CreateCharacter || workflows.offers(LauncherWorkflow::CreateCharacter)
+    }
+
     pub(crate) fn action(self) -> TitleAction {
         match self {
             Self::SelectCharacter => TitleAction::Roster(RosterMode::Play),
@@ -79,17 +85,30 @@ impl TitleCursor {
         TitleRow::ALL[self.0.min(TitleRow::ALL.len() - 1)]
     }
 
-    /// Applies one key. Up and Down wrap; Enter returns the row's action;
-    /// Escape moves the cursor to Back and leaves nothing.
-    pub(super) fn apply(&mut self, key: LobbyKey) -> Option<TitleAction> {
+    /// Applies one key. Up and Down wrap over the offered rows; Enter returns
+    /// the row's action; Escape moves the cursor to Back and leaves nothing.
+    pub(super) fn apply(
+        &mut self,
+        key: LobbyKey,
+        workflows: &LauncherWorkflows,
+    ) -> Option<TitleAction> {
         let count = TitleRow::ALL.len();
         match key {
-            LobbyKey::Up => self.0 = (self.0 + count - 1) % count,
-            LobbyKey::Down => self.0 = (self.0 + 1) % count,
+            LobbyKey::Up => self.step(count - 1, workflows),
+            LobbyKey::Down => self.step(1, workflows),
             LobbyKey::Confirm => return Some(self.row().action()),
             LobbyKey::Cancel => self.0 = count - 1,
             LobbyKey::Left | LobbyKey::Right => {}
         }
         None
+    }
+
+    fn step(&mut self, by: usize, workflows: &LauncherWorkflows) {
+        loop {
+            self.0 = (self.0 + by) % TitleRow::ALL.len();
+            if self.row().offered(workflows) {
+                return;
+            }
+        }
     }
 }
