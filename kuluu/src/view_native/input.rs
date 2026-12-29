@@ -157,9 +157,12 @@ impl DispatchLocals {
         )
     }
 
-    /// Whether the movement step has already resolved the ground seed of this zone-in.
+    /// Whether the movement step has already resolved the ground seed of this zone-in, or found
+    /// the loaded collision without a face in its column.
     fn has_placed(&self, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
-        self.identity == Some(Self::identity_of(snapshot)) && self.zone_in_seed && !self.ground_seed
+        self.identity == Some(Self::identity_of(snapshot))
+            && self.zone_in_seed
+            && (!self.ground_seed || self.grounding_failure.is_some())
     }
 }
 
@@ -2212,6 +2215,181 @@ mod tests {
         let chase = app.world().resource::<ChaseCamera>();
         assert!(chase.snap_in_zone);
         assert_eq!(chase.seat_rise, -UNDER);
+    }
+
+    /// `!pos 234 17 -104 18` in Promyvion - Dem has no collision face in its column. The body stays
+    /// on the sent point, and the camera does not wait for a floor that never comes.
+    #[test]
+    fn a_zone_in_over_no_collision_ends_the_camera_wait() {
+        const BESIDE_THE_SLAB: f32 = 50.0;
+        const SEED_Z: f32 = 17.0;
+        let (mut app, _commands) = movement_app();
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos.x = BESIDE_THE_SLAB;
+            scene.snapshot.self_pos.pos.z = SEED_Z;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.world_mut().resource_mut::<ChaseCamera>().awaiting_floor = true;
+        app.update();
+        assert!(
+            app.world().resource::<ChaseCamera>().awaiting_floor,
+            "the zone's collision is not there yet"
+        );
+
+        app.insert_resource(zone_slab_collision(0.0, file_id));
+        app.update();
+        let locals = app.world().resource::<DispatchLocals>();
+        assert!(locals.grounding_failure.is_some());
+        assert!(locals.has_placed(&app.world().resource::<SceneState>().snapshot));
+        assert_eq!(
+            app.world().resource::<LocalPlayerPrediction>().pos,
+            Vec3::new(BESIDE_THE_SLAB, 0.0, SEED_Z)
+        );
+        let chase = app.world().resource::<ChaseCamera>();
+        assert!(!chase.awaiting_floor);
+        assert_eq!(chase.seat_rise, 0.0);
+    }
+
+    /// The curb beside Mystrix in Southern San d'Oria, moved to x 0: a floor at wire height 4 that
+    /// ends at x -0.2, a riser, a 45 degree rim up to x 0, a wall, and a beam overhead at -2.8.
+    fn curb_collision(file_id: Option<u32>) -> kuluu_render::dat_mzb::MzbCollisionGeometry {
+        use kuluu_render::dat_mzb::{
+            build_collision_geometry, MzbCollisionGeometry, MzbInstance, MzbSubMesh,
+            TerrainContactGrid, TerrainContactPlacement,
+        };
+        const HALF: f32 = 4.0;
+        let slope = std::f32::consts::FRAC_1_SQRT_2;
+        let mut positions = Vec::new();
+        let mut indices = Vec::new();
+        let mut tri_normal = Vec::new();
+        for ((x0, y0), (x1, y1), normal) in [
+            ((-4.0, -4.0), (-0.2, -4.0), [0.0, 1.0, 0.0]),
+            ((-0.2, -4.0), (-0.2, -3.0), [-1.0, 0.0, 0.0]),
+            ((-0.2, -3.0), (0.0, -2.8), [-slope, slope, 0.0]),
+            ((0.0, -2.8), (0.0, -0.8), [-1.0, 0.0, 0.0]),
+            ((-4.0, 2.8), (0.0, 2.8), [0.0, 1.0, 0.0]),
+        ] {
+            let base = positions.len() as u32;
+            positions.extend([
+                [x0, y0, -HALF],
+                [x1, y1, -HALF],
+                [x1, y1, HALF],
+                [x0, y0, HALF],
+            ]);
+            indices.extend([0, 1, 2, 0, 2, 3].map(|corner| base + corner));
+            tri_normal.extend([normal; 2]);
+        }
+        let triangles = tri_normal.len();
+        let sub = MzbSubMesh {
+            positions,
+            indices,
+            tri_terrain: vec![0; triangles],
+            tri_normal,
+            tri_camera_transparent: vec![false; triangles],
+            tri_contact_valid: Vec::new(),
+            flags: 0,
+        };
+        let inst = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: bevy::prelude::Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: Mat4::IDENTITY,
+                normal_transform: Mat3::IDENTITY,
+                reverse_winding: false,
+                deferred: false,
+                object_index: Some(0),
+                source_cell: (16, 16),
+                vertical_bounds: [-4.0, 2.8],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+                map_number: 0,
+                place_code: false,
+            }),
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], file_id))
+    }
+
+    /// `setPos(108,4,56)` in Southern San d'Oria. The column over the point has a curb rim and a
+    /// beam, and nothing lies under it. The reference stays at height 4. The session echoes each
+    /// Move and ground correction into the snapshot, as live.
+    #[test]
+    fn a_placement_beside_a_floor_edge_stays_under_the_beam() {
+        const FLOOR_Z: f32 = 4.0;
+        let (mut app, mut commands) = movement_app();
+        app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64))
+            .insert_resource(crate::view_native::walker::terrain_policy::TerrainPolicy::Reference)
+            .add_systems(
+                Update,
+                recover_self_ground_system.after(dispatch_movement_system),
+            );
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos = WireVec3 {
+                x: -1.0,
+                y: 0.0,
+                z: FLOOR_Z,
+            };
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        let curb = curb_collision(file_id);
+        let rim = curb.ground_seed_wire_z(0.0, 0.0, FLOOR_Z).unwrap();
+        assert!((rim - 2.8).abs() < 1e-3, "{rim}");
+        app.insert_resource(curb);
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        let mut tick = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+            app.update();
+            while let Ok(command) = commands.try_recv() {
+                let (x, y, z) = match command {
+                    AgentCommand::Move { x, y, z, .. }
+                    | AgentCommand::GroundCorrection { x, y, z, .. } => (x, y, z),
+                    _ => continue,
+                };
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.self_pos.pos = WireVec3 { x, y, z };
+            }
+        };
+        tick(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos = WireVec3 {
+            x: 0.0,
+            y: 0.0,
+            z: FLOOR_Z,
+        };
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, FLOOR_Z), 128));
+        for _ in 0..(2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize {
+            tick(&mut app);
+            let drawn = app.world().resource::<LocalPlayerPrediction>().pos;
+            let reported = app.world().resource::<SceneState>().snapshot.self_pos.pos;
+            assert!((drawn.z - FLOOR_Z).abs() < 0.01, "drawn at {drawn}");
+            assert!(
+                (reported.z - FLOOR_Z).abs() < 0.01,
+                "reported at {}",
+                reported.z
+            );
+        }
     }
 
     /// A floor farther below the seed than `GROUND_SEED_FAR_DOWN_REACH` (64.85) does not

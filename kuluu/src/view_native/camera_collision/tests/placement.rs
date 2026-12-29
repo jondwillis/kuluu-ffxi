@@ -777,3 +777,37 @@ fn a_seat_over_a_drop_rests_alike_at_every_frame_pattern() {
         }
     }
 }
+
+/// A zone-in over a column without collision, as `!pos 234 17 -104 18` in Promyvion - Dem. The body
+/// stays on the sent point, and the reference rests the eye 2.64 over the feet there
+/// (docs/charts/zone-arrival-floor.md).
+#[test]
+fn a_seat_over_no_floor_rests_at_the_standing_height() {
+    const SENT: f32 = -17.0;
+    for loading in [1, 3, 40] {
+        let (mut app, player, camera) = lock_app(false, Vec3::Y * SENT, Vec3::Z * 50.0);
+        app.world_mut().entity_mut(player).insert(BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: 1.9,
+            skeleton_span: Some(1.9),
+            riding_span: None,
+        });
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+        {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.snap_to_anchor = true;
+            chase.awaiting_floor = true;
+        }
+        for _ in 0..loading {
+            app.update();
+        }
+        let seated = camera_of(&app, camera).translation.y - SENT;
+        assert!(seated < 2.2, "{seated} while the zone loads");
+        app.world_mut().resource_mut::<ChaseCamera>().awaiting_floor = false;
+        for _ in 0..120 {
+            app.update();
+        }
+        let up = camera_of(&app, camera).translation.y - SENT;
+        assert!((up - 2.64).abs() < 0.05, "{up} after {loading} frames");
+    }
+}

@@ -1125,16 +1125,20 @@ pub fn dispatch_movement_system(
                     basis_pos.z,
                     floor_z,
                 );
-            // A zone-in that starts at the sent point can come to rest on an edge on the way down.
-            let caught = (locals.zone_in_seed && !starts_on_floor)
-                .then(|| {
-                    super::super::walker::reference_contact::edge_rest(
-                        &*env.collision,
-                        arrival,
-                        -floor_z,
-                    )
-                })
-                .flatten();
+            use super::super::walker::reference_contact::{edge_hold, edge_rest};
+            let caught = if locals.zone_in_seed {
+                // A zone-in that starts at the sent point can come to rest on an edge on the way
+                // down.
+                (!starts_on_floor)
+                    .then(|| edge_rest(&*env.collision, arrival, -floor_z))
+                    .flatten()
+            } else {
+                // The column has nothing but a floor over the sent point. An edge beside it at the
+                // sent height holds a placement inside the zone before that floor can.
+                (floor_z < basis_pos.z)
+                    .then(|| edge_hold(&*env.collision, arrival))
+                    .flatten()
+            };
             let floor_z = caught.map_or(floor_z, |rest| -rest.y);
             // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
@@ -1202,6 +1206,9 @@ pub fn dispatch_movement_system(
                 );
             }
             locals.grounding_failure = Some(failure);
+            // The zone's collision is there and has no face in this column, so the body stays on
+            // the sent point. The camera settles on it as on a floor.
+            chase.awaiting_floor = false;
         }
     }
     if !locals.ground_seed {
@@ -1778,6 +1785,11 @@ pub(super) fn ground_recovery_candidate(
         .ground_step(column, feet_y, kuluu_render::dat_mzb::MAX_GROUND_STEP_UP)
         .is_some()
     {
+        return None;
+    }
+    // A body on a floor edge beside its column is supported, whatever lies over it.
+    let feet = Vec3::new(column.x, feet_y, column.y);
+    if super::super::walker::reference_contact::edge_hold(collision, feet).is_some() {
         return None;
     }
     let recovered_z = collision.ground_or_recover_wire_z(pos.x, pos.y, pos.z)?;

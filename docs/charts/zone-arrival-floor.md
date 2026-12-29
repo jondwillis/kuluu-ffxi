@@ -40,6 +40,12 @@ The reference seats in one frame, and the body is on its floor by the next one.
 So a drop never gives the look point time to rise to the anchor over the sent point.
 At 3 yalms of drop the eye rests 5.0 over the feet at pitch 0.768, in 4 of 4 reference runs on 2026-12-28.
 
+### A sent point over no collision
+
+`!pos 234 17 -104 18` (Promyvion - Dem): zone file 118 has no collision face within 59 yalms of the point. The ground in the picture is drawn only.
+The body stays on the sent point, and the look point rises as on a floor. The eye rests 2.64 over the feet.
+The reference frame shows it: the feet are 155 of 720 rows under the picture centre. A resting eye gives 2.17 times the offset of a seated eye (2.0 up), which showed 72 rows in Kuluu.
+
 ### Checked against the measured points
 
 Each sent point against the boxes of the zone file. "Floor" means that the first camera frame, or the rest height, is the one of a start on the floor.
@@ -77,6 +83,35 @@ Each sent point against the boxes of the zone file. "Floor" means that the first
   The eye is 1.5 over the look point at the seat and rides only its rises: 3 + 1.5 + 0.472 = 4.97 over the feet.
 - Before this rule the look point rose toward the anchor for as long as the load took, up to the whole 1.139.
   The fallback anchor 1.38 of a body without a skeleton added to it. Stage 56 rested at 4.76 to 5.62.
+
+- Loaded collision without a face in the column ends the wait as well. Before, the camera seated again on every solve for as long as the body stood there, and its eye stayed 2.0 up.
+
+## A placement beside a floor edge
+
+Scenario: `setPos` inside the zone, onto a point whose column has no face at or under the sent height, with a floor edge less than 0.45 yalms away.
+
+### Observation
+
+Southern San d'Oria (zone file 330), beside NPC 17719641 on a floor at height 4. The floor ends at x 107.8. A riser and a 45 degree rim lead up to (108, 2.8), and a wall stands on x 108. A beam covers -2.8 to -2.0.
+
+- Reference, `setPos(108, 4, 57, 128)`: eye (112.0, 2.489, 57.0), looking 0.092 down. With a look point 1.139 over the feet and a floor at 4, the eye is 4.03 from the look point. The body is therefore at x 108 and height 4.
+- Kuluu before this rule, `setPos(108, 4, 56, 128)`: height -2.8, on the beam.
+
+The column of either point has these up-facing faces: the rim at 2.8, on its edge, and at z 56 the beam at -2.8, on its edge.
+
+### Rule
+
+- Mode 0 of 0x05B copies the sent point. The actor frame then drops the body by one gravity step, and its contact sphere lands on the floor edge.
+- The ground probe finds no face from 0.5 over the feet to 40 under them. The frame is not committed, and the body keeps the sent height (`docs/frame-commit-ground-gate-20261208.md`).
+- The one-shot snap (`f_10182860`) would take the rim: its triangle test accepts a point up to -0.0001 outside an edge (`f_1016d960`, `0x1033778c`). From the rim the body falls to 3.29 in an offline replay and hangs there. The reference does not show that height, so the actor frame ran first.
+
+### Kuluu
+
+- `edge_hold` tests the first gravity step. A placement inside the zone uses it when the seed finds only a floor over the sent point.
+- The recovery of a body under every floor also asks it. That recovery put the body on the beam: the rim is steeper than its floor limit, so the beam was the only floor in the column.
+- A zone-in keeps the snap to the rim. No reference reading of a zone-in at such a point exists.
+
+## Data for both scenarios
 
 ### Inputs
 

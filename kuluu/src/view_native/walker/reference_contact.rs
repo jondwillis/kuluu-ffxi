@@ -439,6 +439,22 @@ pub fn edge_rest(source: &impl ContactSource, arrival: Vec3, floor: f32) -> Opti
     None
 }
 
+/// Where a floor edge beside the column of `arrival` holds a body put there: the first gravity
+/// step lands on the edge, at the arrival height. `None` when the body falls or is lifted.
+///
+/// The actor frame of the reference is that step. With no face under the feet it puts the body
+/// back at the height it had, so the body stays either way
+/// (docs/charts/zone-arrival-floor.md, "A placement beside a floor edge").
+pub fn edge_hold(source: &impl ContactSource, arrival: Vec3) -> Option<Vec3> {
+    let step = FALL_GROWTH_PER_SIXTIETH * STEADY_DT;
+    let level = resolve_contact(source, arrival, arrival).feet;
+    let fallen = resolve_contact(source, level, level - Vec3::Y * step);
+    (fallen.status == ContactStatus::Resolved
+        && fallen.grounded
+        && (fallen.feet.y - arrival.y).abs() <= step)
+        .then_some(fallen.feet)
+}
+
 /// Where a placement settles from its arrival height onto `floor`: the wall push at the
 /// arrival height first, then the descent. The reference ends on these points in zone 47
 /// (docs/zone47-fade-push-survey-131d-w127-20261206.json); a push at floor height alone
@@ -612,24 +628,104 @@ mod tests {
         assert!(resolve_contact(&Faces(outside), start, requested).grounded);
     }
 
+    fn install_geometry(zone: u16) -> Option<MzbCollisionGeometry> {
+        let root = ffxi_dat::archive::open_test_install()?.with_overlays(vec![]);
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file_id, None).unwrap();
+        Some(MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file_id),
+        )))
+    }
+
+    /// The curb beside Mystrix in Southern San d'Oria, in Bevy space: the shop floor, the riser
+    /// that ends it, the sloped rim on the riser, the wall over the rim and a beam overhead.
+    fn curb() -> Faces {
+        const NEAR: f32 = -52.0;
+        const FAR: f32 = -60.0;
+        let slope = std::f32::consts::FRAC_1_SQRT_2;
+        let faces = [
+            ((104.0, -4.0), (107.8, -4.0), Vec3::Y),
+            ((107.8, -4.0), (107.8, -3.0), Vec3::NEG_X),
+            ((107.8, -3.0), (108.0, -2.8), Vec3::new(-slope, slope, 0.0)),
+            ((108.0, -2.8), (108.0, -0.8), Vec3::NEG_X),
+            ((104.0, 2.8), (108.0, 2.8), Vec3::Y),
+        ]
+        .into_iter()
+        .flat_map(|((x0, y0), (x1, y1), normal)| {
+            let quad = [
+                Vec3::new(x0, y0, FAR),
+                Vec3::new(x1, y1, FAR),
+                Vec3::new(x1, y1, NEAR),
+                Vec3::new(x0, y0, NEAR),
+            ];
+            [[0, 1, 2], [0, 2, 3]].map(|corners| {
+                let vertices = corners.map(|corner: usize| quad[corner]);
+                ContactFace { vertices, normal }
+            })
+        });
+        Faces(faces.collect())
+    }
+
+    #[test]
+    fn a_floor_edge_holds_a_body_put_beside_it_at_the_floor_height() {
+        let held = edge_hold(&curb(), Vec3::new(108.0, -4.0, -56.0)).expect("the floor edge");
+        assert!(
+            held.distance(Vec3::new(108.0, -4.0, -56.0)) < 1e-3,
+            "{held}"
+        );
+        for (name, arrival) in [
+            ("past the reach of the edge", Vec3::new(109.0, -4.0, -56.0)),
+            ("on the rim, over the edge", Vec3::new(108.0, -2.8, -56.0)),
+            ("under the floor", Vec3::new(106.0, -4.6, -56.0)),
+        ] {
+            assert_eq!(edge_hold(&curb(), arrival), None, "{name}");
+        }
+    }
+
+    /// Zone 230 at the two points of the Mystrix trial. The column of the second has only the
+    /// curb rim and the beam over the sent point.
+    #[test]
+    fn real_dat_the_mystrix_curb_holds_a_placement_at_the_shop_floor() {
+        const SHOP_FLOOR: f32 = 4.0;
+        let Some(geometry) = install_geometry(230) else {
+            return;
+        };
+        let floor = |x: f32| geometry.ground_seed_wire_z(x, 56.0, SHOP_FLOOR).unwrap();
+        assert!((floor(107.2) - SHOP_FLOOR).abs() < 1e-3);
+        assert!((floor(108.0) - 2.8).abs() < 1e-3, "{}", floor(108.0));
+        for y in [56.0, 57.0] {
+            let arrival = Vec3::new(108.0, -SHOP_FLOOR, -y);
+            let held = edge_hold(&geometry, arrival).expect("the floor edge");
+            assert!(held.distance(arrival) < 1e-2, "{held}");
+        }
+    }
+
+    /// Promyvion - Dem at `!pos 234 17 -104 18`: the ground drawn there has no collision, and the
+    /// nearest collision face is 59 yalms away.
+    #[test]
+    fn real_dat_the_promyvion_dem_light_stands_over_no_collision() {
+        let Some(geometry) = install_geometry(18) else {
+            return;
+        };
+        assert_eq!(
+            geometry.ground_seed_resolution(234.0, -104.0, 17.0),
+            kuluu_render::dat_mzb::SeedResolution::Unresolved
+        );
+        assert!(!geometry.ground_gate(Vec3::new(234.0, -17.0, 104.0)));
+    }
+
     /// The three points over the water at the Selbina dock where the reference rests at wire
     /// height -2.1 after an arrival sent to -2.39. The second stands on the planks.
     #[test]
     fn real_dat_selbina_dock_arrivals_rest_at_dock_height() {
         const DOCK: f32 = 2.1;
         const SENT: f32 = 2.39;
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
+        let Some(geometry) = install_geometry(248) else {
             return;
         };
-        let root = root.with_overlays(vec![]);
-        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
-        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(248).unwrap();
-        let (meshes, instances) = load_mzb_placed(&root, file_id, None).unwrap();
-        let geometry = MzbCollisionGeometry::from_block(build_collision_geometry(
-            &meshes,
-            &instances,
-            Some(file_id),
-        ));
         for (x, y, beside_planks) in [(8.0, -63.0, true), (8.0, -70.0, false), (20.0, -63.0, true)]
         {
             let floor = -geometry.ground_seed_wire_z(x, y, -SENT).unwrap();
