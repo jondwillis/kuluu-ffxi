@@ -26,8 +26,8 @@ const ROW_TOP_PX: f32 = 8.0;
 const ROW_PITCH_PX: f32 = 16.0;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
 const LINE_PX: f32 = 16.0;
-/// The rank numbers end at one right edge, 15 points into the window: this
-/// much inside the frame's two border pixels.
+/// The rank numbers end at one right edge, 15 points into the window. This
+/// is that edge less the frame's two border pixels.
 const RANK_END_PX: f32 = 13.0;
 /// Characters of a name that the title 4 column set keeps.
 const TITLE_NAME_CHARS: usize = 13;
@@ -524,8 +524,8 @@ mod tests {
             let mut state = SceneState::default();
             state.snapshot.fish_ranking = Some(FishRankingView {
                 title,
-                // Short values: a long name, date or two-digit rank is wider
-                // than its column on the reference's own offsets.
+                // Short values: a long name, date or two-digit rank can be
+                // wider than its column.
                 rows: [(1, "Angler"), (2, "Nibble"), (3, "Alpha")]
                     .map(|(rank, name)| FishRankingRow {
                         main_job: 1,
