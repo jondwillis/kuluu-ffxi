@@ -1423,6 +1423,15 @@
    "bead": "kuluu-next-wws.16.3.1.1.1.4",
    "evidence": "artifacts/implement-2d89/s59/b87_lookchange/result.txt; artifacts/implement-2d89/s59/b87_lookchange/sheet.png",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "movement",
+   "scenario": "/follow on a Home Point (marker-class NPC) is refused, and on an ordinary NPC it follows",
+   "status": "matched",
+   "reason": "Stage 60, zone 236: both clients print 'You cannot perform that action on the selected target.' for Home Point #2 and stay put; both then follow Gwinar and stop 0.07 yalms apart.",
+   "bead": "kuluu-next-rvly.67",
+   "evidence": "artifacts/implement-2d89/s60/follow67/result.txt",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
