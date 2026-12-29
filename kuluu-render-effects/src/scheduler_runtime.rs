@@ -58,6 +58,7 @@ pub use job_change::JobChangeEffectPlugin;
 mod event_mount;
 #[cfg(test)]
 mod event_routine_tests;
+#[cfg(not(target_arch = "wasm32"))]
 mod event_turn;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod event_turn_tests;
