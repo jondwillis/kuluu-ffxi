@@ -79,7 +79,29 @@
  ],
  "open": [
   "No paired frame was taken after the change.",
-  "A source-alpha sprite generator that overlaps no other keeps its elements in age order inside one draw. The reference orders them by depth.",
-  "A sheet with more than 64 live sprites, a sheet with frames of different vertex counts and a batched sheet keep one draw."
- ]
+  "A generator whose elements differ in vertex count, have several textures, a ground footprint or a batch keeps one draw at the centre of its origins."
+ ],
+ "kuluu_after": {
+  "actor": "implement-2d89-w132, uncompiled",
+  "runs": "All elements of the generators that can change each other's picture go in one table: largest key first, newest birth first on equal keys. Each generator gets one draw for each unbroken run of its elements.",
+  "break": "An element of another generator breaks a run only when one of the two does more than add and they overlap in depth and on the screen.",
+  "constant_keys": "A pinned sheet with an authored offset is in the same table at that offset. It breaks the runs on both sides of its key and keeps its own key.",
+  "inside_one_draw": "A generator with a covering blend orders its elements by the same rule in a mesh with one draw. The picture then does not change when an overlap starts or ends.",
+  "limits": {
+   "size": "The largest element has to cover 1/64 of the view height. A running split stays down to 3/4 of that.",
+   "screen": "Only generators that pass the frustum test take part.",
+   "added_draws": "256 in one frame, given to the nearest breaks first."
+  },
+  "burst_log_frame": {
+   "sprites": 39,
+   "draws": 3
+  },
+  "cost_10_fires_and_10_smokes_of_30_sprites": {
+   "one_draw_for_each_generator": 20,
+   "one_draw_for_each_sprite": 600,
+   "runs_when_each_pair_mixes_at_random": "about 310 expected, held to 276 by the limit",
+   "runs_when_each_smoke_parts_its_fire_once": 30,
+   "kind": "Computed, not measured, for ten torches that do not overlap each other."
+  }
+ }
 }
