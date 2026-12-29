@@ -2935,12 +2935,11 @@
   {
    "family": "combat",
    "scenario": "Raise get-up duration on the own player (std0 to idle)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 4.41 s, Kuluu 3.30 s. One sample per client; repeat before a fix.",
+   "status": "matched",
+   "reason": "std0 to idl0 took 4.31 s in Kuluu stage 56 and 4.41 s in the reference; the limit is 0.3 s.",
    "bead": "kuluu-next-dwfc.7.16",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
-   "identity": "b64a-w109-29fae3e3a"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json; artifacts/implement-2d89/s55/checks/dwfc.7.16/result.txt",
+   "identity": "implement-2d89-d5fd880d0"
   },
   {
    "family": "combat",

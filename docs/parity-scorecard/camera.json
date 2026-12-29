@@ -560,12 +560,11 @@
   {
    "family": "camera",
    "scenario": "Zone arrival with the sent position above the floor: chase camera height and pitch",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 56: arrivals in a zone-line box match (2.64, pitch 0.359, 7 of 7). After a 3 yalm drop outside a box the reference always rests at 5.0, pitch 0.768; Kuluu rests at 4.76 to 5.62 and equal runs differ.",
+   "status": "matched",
+   "reason": "Stage 57: 11 of 11 arrivals match. In a zone-line box 2.64 and pitch 0.359 in both; after a 3 yalm drop 4.97 and 0.764 against 5.00 and 0.768, equal in every run.",
    "bead": "kuluu-next-wws.40",
-   "evidence": "artifacts/implement-2d89/s56/checks/wws.40/",
-   "identity": "implement-2d89-d5fd880d0"
+   "evidence": "artifacts/implement-2d89/s56/checks/wws.40/result-b.txt; artifacts/implement-2d89/s56/checks/wws.40/result-c.txt; artifacts/implement-2d89/s56/checks/wws.40/result-d.txt",
+   "identity": "implement-2d89-bfff9102d"
   }
  ]
 }

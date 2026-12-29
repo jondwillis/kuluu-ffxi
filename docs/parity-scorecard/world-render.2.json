@@ -13450,6 +13450,16 @@
    "bead": "kuluu-next-fk50.255",
    "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/beam_ref.png; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_kuluu.png",
    "identity": "implement-2d89-d5fd880d0"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17 sky shots: ground shadows of hidden actors on the walkways",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no shadow there. Kuluu draws dark round blobs on the walkways.",
+   "bead": "kuluu-next-fk50.256",
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }
