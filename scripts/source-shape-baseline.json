@@ -475,13 +475,11 @@
   "hand_built_rows_outside_shared": {
    "description": "Calls that mark a row's selection (row_bar, focus_cell, pointer anchor) outside the shared row components",
    "crates": {
-    "kuluu-render-windows": 12
+    "kuluu-render-windows": 7
    },
    "files": {
-    "kuluu-render-windows/src/hud/blacklist.rs": 1,
-    "kuluu-render-windows/src/hud/friend_list.rs": 2,
-    "kuluu-render-windows/src/hud/linkshell_concierge.rs": 1,
-    "kuluu-render-windows/src/hud/maze_monger.rs": 3,
+    "kuluu-render-windows/src/hud/friend_list.rs": 1,
+    "kuluu-render-windows/src/hud/maze_monger.rs": 1,
     "kuluu-render-windows/src/hud/party_member_list.rs": 2,
     "kuluu-render-windows/src/hud/player_search.rs": 3
    }

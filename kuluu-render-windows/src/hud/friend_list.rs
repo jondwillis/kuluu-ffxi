@@ -528,10 +528,8 @@ fn update_friend_panels(
             for (i, e) in state.entries.iter().enumerate() {
                 let mut node = pointed_row();
                 node.padding = UiRect::horizontal(HEADER_INSET.val());
-                p.spawn(node).with_children(|row| {
+                list_view::spawn_name_row(p, node, i == cursor).with_children(|row| {
                     if i == cursor {
-                        let (bar, node, fill, _) = list_view::name_row_bar();
-                        row.spawn((bar, node, fill, Visibility::Inherited));
                         spawn_pane_pointer(row);
                     }
                     text_line(row, format!("{}  {}", e.handle, e.ffxi_id), theme::TEXT);
