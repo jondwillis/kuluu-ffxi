@@ -556,6 +556,7 @@ fn update_surface(
     body.padding = UiRect::all(space::MARGIN.times(2.0).val());
     commands
         .spawn((
+            kuluu_render_core::components::InGameEntity,
             EmptyLinkshellSurface,
             Node {
                 position_type: PositionType::Absolute,
@@ -1103,6 +1104,7 @@ fn update_held_surface(
         body.flex_grow = 1.0;
         commands
             .spawn((
+                kuluu_render_core::components::InGameEntity,
                 HeldLinkshellSurface,
                 Node {
                     position_type: PositionType::Absolute,

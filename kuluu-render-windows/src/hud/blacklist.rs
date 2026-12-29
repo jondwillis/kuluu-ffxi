@@ -42,7 +42,7 @@ pub fn help_for(kind: MenuKind) -> (&'static str, &'static str) {
 }
 
 #[derive(Component)]
-struct BlacklistPanel;
+pub(super) struct BlacklistPanel;
 #[derive(Component)]
 struct BlacklistBody;
 #[derive(Component)]
