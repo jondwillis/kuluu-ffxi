@@ -1,0 +1,76 @@
+{
+ "schema": "kuluu.static-research/1",
+ "bead": "kuluu-next-fk50.260",
+ "actor": "implement-2d89-w165",
+ "date": "2026-12-29",
+ "identity": "reference pin 4cb22de1, generated tree of game 30261102_0 (2026-11-02 image), event DATs of game 30261102_0. Static reading; no client was launched. Behaviour is described, no code is copied.",
+ "question": "What holds the clock that the reference lighting reads, and what releases it?",
+ "clock": {
+  "update": "0x1018D880, once per frame. While the follow flag (byte 0x10378D34) is 1 the logical clock takes server time; while it is 0 the logical clock stands still. The scene clock (0x1065DCD0) is copied from the logical clock (0x1065DCD4) in both cases, and lighting samples it through 0x1018B230.",
+  "server_time_readers": "Many other readers call the server time routine 0x10103B30 directly, so they keep running during a hold. The compass clock is one of them by observation (it showed 12:00); its call path was not traced."
+ },
+ "holds": [
+  "Event opcode 0x77 (0x100B8710): hour operand other than 255; minute 0.",
+  "Event opcode 0xA9 (0x100BAB50): day 7 x operand at 00:30; it also makes the date readers use the held clock (byte 0x1065DCD8).",
+  "Title and lobby thread (0x10246C80): held from entry to exit.",
+  "Effect-routine stage that writes environment +0x1C8: overrides the sampled time without the flag. Teardown and rebuild of the environment (0x1018CBF0, 0x1018C740) set it back to -1. It is not an event hold.",
+  "Effect-routine stage that sets the logical hour, minute and second (0x1018D7E0). The next frame overwrites it unless the flag is 0."
+ ],
+ "release": {
+  "routine": "0x1018DAA0 sets the follow flag. An exhaustive caller list gives three callers: opcode 0x78, opcode 0xC9 and the title thread.",
+  "gate": "0x78 and 0xC9 release only when byte 0x1048988A is set. 0x77 and 0xA9 set it. Event start (0x100AED00) clears it. So a later event that has no hold of its own cannot release an older hold with a bare 0x78 or 0xC9.",
+  "releases": [
+   "0x78 or 0xC9 in an event that ran 0x77 or 0xA9 itself",
+   "leaving the title or lobby thread, so a logout and new login"
+  ],
+  "does_not_release": [
+   "normal event end",
+   "event cancel",
+   "forced release by the server",
+   "zone change",
+   "start of another event"
+  ],
+  "teardown": "All four ends of an event use 0x100AE3F0. It and its wrapper 0x100AE960 never touch the follow flag. The wrapper clears only the date byte 0x1065DCD8. Zone teardown 0x10093B70 calls 0x100AE3F0 when an event runs."
+ },
+ "weather": "0x77 weather operand and 0xAE sub 0 set the environment weather. Only 0x78 restores the server weather (0x100940F0). Event end does not. A later 0x057 applied after the event, or the zone-in setup (0x10094190), also replaces it. 0xC9 does not restore it.",
+ "events": {
+  "230/503": "zone block; 0x77 hour 8, weather 1 (suny) before the first line; 0x78 only after the event map closes, past 40 prompts. Every complete path releases.",
+  "230/827": "actor index 274; 0x77 with hour 9, hour 0 or a work value on several branches; 0x78 on others. The walk found ends with the hold set, but some of its code bytes had no known width, so those ends are not certain.",
+  "210/54": "no hold and no weather change",
+  "280/2044, 280/1000, 280/1039 (Mog Garden)": "no hold",
+  "100-105 conquest guard events 32707-32763": "no hold",
+  "243/10188, 190/13": "no hold",
+  "112/68": "0x77 hour 12, weather 2, released by 0x78",
+  "coverage": "907 event entries of zones 0-299 set an hour. 26 of them end held and no block of the same event releases it. Entries without a public event id are left out of the list.",
+  "end_held_no_release": [
+   {
+    "zone": 35,
+    "actor_index": 518,
+    "event": 2
+   },
+   {
+    "zone": 112,
+    "actor_index": 349,
+    "event": 7
+   },
+   {
+    "zone": 210,
+    "actor_index": 232,
+    "event": 206
+   },
+   {
+    "zone": 231,
+    "actor_index": 4080,
+    "event": 535
+   }
+  ],
+  "234/1 (golden event-keep-control-bastok-hani)": "actor index 1 block: 0x77 hour 8, weather 1, released by 0x78; no other block of the event holds"
+ },
+ "weather_records": "Zone 210 has one weather group (weat: suny, mist, fine, clod) and no indo or sub-area group. Zone 130 has weat plus sub-area group ev01, whose terrain sun is 0. A sub-area record can therefore not explain zone 210.",
+ "trial_match": {
+  "sequence": "artifacts/implement-2d89/s56/checks/q_eventmap_0x67: event 503 started at 00:56 and again at 01:58 and was left near its first lines; the next scripts changed zone. GM Home frames at 01:45 and the 02:04 Ru'Aun frames follow it.",
+  "ground": "GM Home green tile, reference (14,164,123) and Kuluu (23,253,199): ratios 0.61, 0.65, 0.62. A sun 30 degrees high (08:00) with sun 297 and ambient 116 gives 0.64 of the noon light; 45 degrees (09:00) gives 0.79. Kuluu green is near clipping. The yellow sky agrees with the 06:00 to 12:00 sky blend.",
+  "status": "inferred; the reference clock was not read during those frames"
+ },
+ "live_check": "reference_readback read_clock after `!cs 503`, three Enter presses, `!release` and a zone change must give active true, 8:00, env override -1, while the compass runs. A complete run of any event with its own 0x77 and 0x78, or a new login, must give active false."
+}
