@@ -72,7 +72,7 @@ pub struct MogLayoutListWindow;
 pub struct MogLayoutDetailCard;
 
 #[derive(Component)]
-struct ListRow(usize);
+pub(super) struct ListRow(usize);
 
 #[derive(Component)]
 struct ListBar(usize);
@@ -81,14 +81,14 @@ struct ListBar(usize);
 struct ListIcon(usize);
 
 #[derive(Component)]
-struct ListCount(usize);
+pub(super) struct ListCount(usize);
 
 #[derive(Component)]
 struct ListName(usize);
 
 /// Line 0 is the item name; the card text follows.
 #[derive(Component)]
-struct CardLine(usize);
+pub(super) struct CardLine(usize);
 
 #[derive(Component)]
 struct CardIcon;

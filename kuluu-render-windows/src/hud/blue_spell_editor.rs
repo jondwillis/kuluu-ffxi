@@ -108,7 +108,8 @@ struct EditorRoot;
 #[derive(Component)]
 struct FamilyRoot;
 
-/// The rows of the choice column, which keep the window's height when fewer are listed.
+/// The rows of the choice column, which keep the window's height when fewer are listed
+/// (docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json).
 #[derive(Component)]
 struct ChoiceRows;
 
@@ -401,11 +402,6 @@ const DETAIL_MIN_HEIGHT: Length = Length::points(DETAIL_LINE_PX)
 /// about one character as the reference draws it
 /// (docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json).
 const DETAIL_INDENT: Length = space::GUTTER.times(6.0);
-
-/// Height of the spell column's window of rows, which a Type filter does not shrink
-/// (docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json).
-const CHOICE_ROWS_HEIGHT: Length =
-    Length::points(list_view::ROW_HEIGHT_PX).times(VISIBLE_ROWS as f32);
 
 const SLOT_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_slots");
 const CHOICE_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_choices");
@@ -988,19 +984,16 @@ mod tests {
                     .with_children(|root| build(root, &view, &Icons::new(None, None)));
             });
             app.update();
+            let window = Length::points(list_view::ROW_HEIGHT_PX).times(VISIBLE_ROWS as f32);
             let mut columns = app
                 .world_mut()
                 .query_filtered::<(&Node, &Children), With<ChoiceRows>>();
             let (column, rows) = columns.single(app.world()).expect("one spell column");
-            assert_eq!(column.min_height, CHOICE_ROWS_HEIGHT.val(), "{listed}");
+            assert_eq!(column.min_height, window.val(), "{listed}");
             assert_eq!(rows.len(), drawn, "{listed}");
             let height = app.world().get::<Node>(rows[0]).unwrap().height;
             assert_eq!(height, list_view::row_node().height, "{listed}");
         }
-        assert_eq!(
-            CHOICE_ROWS_HEIGHT.pt(),
-            list_view::ROW_HEIGHT_PX * VISIBLE_ROWS as f32
-        );
     }
 
     #[test]

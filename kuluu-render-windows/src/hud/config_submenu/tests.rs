@@ -1,6 +1,6 @@
 use super::presenter::{
     rgb, ColorSampleText, ColorSlot, ColorSlotText, ConfigListWindow, EditorFill, EditorStop,
-    LogChip, LogChipText, LogLabelText, LogTitle, ResetBox, ResetOption,
+    LogChip, LogChipText, LogLabelText, LogLine, LogTitle, ResetBox, ResetOption,
 };
 use super::*;
 use crate::hud::config_page::ConfigPageIdExt;

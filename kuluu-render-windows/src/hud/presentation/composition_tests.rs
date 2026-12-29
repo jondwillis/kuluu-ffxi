@@ -56,6 +56,7 @@ macro_rules! member {
 
 /// Every member of [`HudPresentationPlugins`].
 /// `the_table_names_every_member` fails when one is missing.
+#[allow(unused_mut)] // Only the enhanced features add members.
 fn members() -> Vec<Member> {
     use crate::hud::*;
     let mut members = vec![
