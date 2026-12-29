@@ -14,8 +14,11 @@ Rules recorded by earlier trials (kuluu-next-e4n2, kuluu-next-0x8c.9):
   reference_text.py --port P text --keys '/p '      # key down/up around each character
   reference_text.py --port P keys enter tab backspace
 
-`text` without --keys is refused in zone when the chat line is closed and no menu is open. A menu
-text field that is not yet in edit mode is not detected: press `keys enter` on the field first.
+`text` without --keys is refused in zone when no field is in edit mode: press `keys enter` on a menu
+field first. The input-line state (4 or 5 while a field takes characters) is read at the address
+that the host's own byte pattern finds, so no fixed address is used. The state counts only when it
+is 1 to 5 and agrees with the host's `xi.chat.input()` open flag. Otherwise the tool refuses only
+when the chat line is closed and no menu is open.
 
 A non-ASCII character goes as one text event. The host passes Latin-1 to the game and '?' for the rest.
 """
@@ -29,7 +32,20 @@ import tab_stack_guard  # noqa: E402
 from reference_packet_tap import Control  # noqa: E402
 
 MAX_TEXT = 64
-CHAT_OPEN = "local _, open = xi.chat.input() return { open = open == true }"
+# The pattern and offset that the host uses for the input-line object (host/addons/hooks.c chat_manager).
+# The object's state is 1 while closed; the game inserts typed characters only in states 4 and 5.
+FIELD_STATE = r"""
+local m = xi.memory
+local _, open = xi.chat.input()
+local out = { open = open == true }
+local at = m.find(0, 0, '8B0D????????6A??53538B11536A??6A??536A', 2, 0)
+if not at or at == 0 then return out end
+local global = m.read_uint32(at)
+local line = global ~= 0 and m.read_uint32(global) or 0
+if line ~= 0 then out.state = m.read_uint32(line + 0xF108) end
+return out
+"""
+CLOSED_STATE, ALL_STATES, EDIT_STATES = 1, (1, 2, 3, 4, 5), (4, 5)
 
 SCANCODES = {"enter": 40, "escape": 41, "backspace": 42, "tab": 43, "space": 44, "plus": 87,
              "home": 74, "pageup": 75, "end": 77, "pagedown": 78, "right": 79, "left": 80, "down": 81, "up": 82}
@@ -128,12 +144,19 @@ def key_items(names):
 
 
 def require_field(control):
-    """Raise TextError in zone with the chat line closed and no menu open: typed text goes nowhere."""
+    """Raise TextError in zone when no field takes characters, so typed text would go nowhere."""
     state = control.request("state", {})
-    if not isinstance(state, dict) or not state.get("player") or state.get("menu"):
+    if not isinstance(state, dict) or not state.get("player"):
         return
-    chat = control.lua(CHAT_OPEN)
-    if isinstance(chat, dict) and chat.get("open") is False:
+    field = control.lua(FIELD_STATE)
+    if not isinstance(field, dict):
+        return
+    opened, line = field.get("open"), field.get("state")
+    if line in ALL_STATES and opened is (line != CLOSED_STATE):
+        if line not in EDIT_STATES:
+            raise TextError(f"no text field is in edit mode (input state {int(line)}): "
+                            "press `keys enter` on the field first")
+    elif opened is False and not state.get("menu"):
         raise TextError("no text field has focus: no menu is open and the chat line is closed")
 
 
