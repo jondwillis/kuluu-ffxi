@@ -2673,11 +2673,19 @@ fn element_stage_note(outcome: ffxi_dat::particle_gen::ElementOutcome) -> &'stat
 #[derive(Component, Debug, Default)]
 pub struct ZoneRoutineOwner;
 
+/// Whether the reference's generator-start gate tests this attach mode for an event-hidden
+/// linked actor. The routine opcode 2 tick handler (pinned build 4cb22de1, VA 0x10057788 and
+/// 0x10057817) tests every mode except 0, 0xe, 0xf and 0x14: 1..=0xd, 0x10..=0x13 and 0x15..=0x1f.
+fn attach_mode_tested_for_event_hide(attach_mode: u8) -> bool {
+    !matches!(attach_mode, 0 | 0xe | 0xf | 0x14)
+}
+
 pub fn spawn_particle_generators(
     mut events: MessageReader<SchedulerStageEvent>,
     q_actors: Query<(&Transform, Option<&ActionAssets>, Has<ZoneRoutineOwner>)>,
     q_scheds: Query<&crate::scheduler_runtime::ActiveSchedulers>,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
+    q_event_hidden: Query<(), With<crate::scheduler_runtime::EventModelHidden>>,
     attach: AttachQueries,
     global: Option<Res<GlobalEffectDir>>,
     alpha_override: Option<Res<TestAlphaOverride>>,
@@ -2710,6 +2718,27 @@ pub fn spawn_particle_generators(
         if !exempt && attach.gate.removes(ev.actor, ev.target, ev.scheduler) {
             continue;
         }
+        // The reference's generator-start command refuses the start when a tested attach mode
+        // links an actor whose model state byte +0xb2 has bit 0x2 set. An event cue records that
+        // state at the event pass, before the same frame's model update applies a show cue; a
+        // routine no cue started reads the frame's model state
+        // (docs/event-haze-start-page-paired-implement-084c-w744-20261226.json).
+        let actor_hidden = q_scheds
+            .get(ev.actor)
+            .ok()
+            .and_then(|s| {
+                s.routines
+                    .iter()
+                    .find(|r| r.instance == ev.identity.routine_instance)
+                    .and_then(|r| r.event_hidden_at_start)
+            })
+            .unwrap_or_else(|| {
+                q_event_hidden.contains(ev.actor)
+                    || ev
+                        .target
+                        .is_some_and(|target| q_event_hidden.contains(target))
+            });
+        let actor_blocked = ev.stage.stage.kind == StageKind::Particle && actor_hidden;
         if q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.runs_event_cue(ev.identity.routine_instance))
@@ -2800,6 +2829,9 @@ pub fn spawn_particle_generators(
                 .find_map(|a| a.sound_defs.get(&gen_id).map(|s| (a, s)));
             let mut played_sound = false;
             if let Some((sound_assets, sound)) = sound_pair {
+                if actor_blocked && attach_mode_tested_for_event_hide(sound.attach_mode) {
+                    continue;
+                }
                 let global_assets = global.as_ref().map(|g| &g.assets);
                 if let Some(se_id) = generator_se_id(sound_assets, global_assets, &sound.sep_id) {
                     let source = Some(crate::audio::SfxSource {
@@ -2840,6 +2872,16 @@ pub fn spawn_particle_generators(
                         .find_map(|a| a.distortion_defs.get(&gen_id).map(|d| (a, d)))
                 });
                 if let Some((dist_assets, dist)) = dist_pair {
+                    if actor_blocked
+                        && attach_mode_tested_for_event_hide(dist.generator_view.attach_mode)
+                    {
+                        debug!(
+                            gen_id = %String::from_utf8_lossy(&gen_id),
+                            attach_mode = dist.generator_view.attach_mode,
+                            "actor effect block skips generator start"
+                        );
+                        continue;
+                    }
                     // A camera-space haze emits elements on its own period, one field each.
                     if dist.generator_view.element_projection {
                         haze::start_camera_space_haze(
@@ -2964,6 +3006,21 @@ pub fn spawn_particle_generators(
             }
             continue;
         };
+        if actor_blocked && attach_mode_tested_for_event_hide(def.attach_mode) {
+            if tracing {
+                info!(
+                    "animationtest trace: particle stage {} [{}] — actor effect block",
+                    String::from_utf8_lossy(&gen_id),
+                    String::from_utf8_lossy(&local_dir),
+                );
+            }
+            debug!(
+                gen_id = %String::from_utf8_lossy(&gen_id),
+                attach_mode = def.attach_mode,
+                "actor effect block skips generator start"
+            );
+            continue;
+        }
         // Tester-only alpha override: force an a=0 additive flash to opaque for inspection.
         if alpha_override
             .as_ref()
@@ -17887,6 +17944,239 @@ mod tests {
             .map(|g| g.emit_window_frames)
             .collect();
         assert_eq!(windows, vec![f32::from(POSITIVE_DURATION)]);
+    }
+
+    // The reference's generator-start command refuses the start when a tested attach mode links
+    // an event-hidden actor, whose model state byte +0xb2 has bit 0x2 set at the event pass
+    // (docs/event-haze-start-page-paired-implement-084c-w744-20261226.json).
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_event_hidden_actor_blocks_the_particle_start() {
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(&mut app, &skeleton, &pose, Vec3::ZERO, Quat::IDENTITY);
+        let target = spawn_turned_actor(&mut app, &skeleton, &pose, Vec3::X, Quat::IDENTITY);
+        app.world_mut()
+            .entity_mut(caster)
+            .insert(crate::scheduler_runtime::EventModelHidden);
+        fire_synthetic_stage(&mut app, synthetic_attached_def(), caster, target);
+        assert!(
+            app.world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .is_empty(),
+            "an event-hidden caster starts no generator"
+        );
+
+        app.world_mut()
+            .entity_mut(caster)
+            .remove::<crate::scheduler_runtime::EventModelHidden>();
+        app.world_mut()
+            .entity_mut(target)
+            .insert(crate::scheduler_runtime::EventModelHidden);
+        fire_synthetic_stage(&mut app, synthetic_attached_def(), caster, target);
+        assert!(
+            app.world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .is_empty(),
+            "an event-hidden target starts no generator"
+        );
+
+        app.world_mut()
+            .entity_mut(target)
+            .remove::<crate::scheduler_runtime::EventModelHidden>();
+        fire_synthetic_stage(&mut app, synthetic_attached_def(), caster, target);
+        assert_eq!(
+            app.world().resource::<ParticleSimulator>().generators.len(),
+            1,
+            "the same stage starts once the event shows both actors"
+        );
+    }
+
+    // An event cue records the actor's hidden state before the same frame's show cue applies,
+    // so the routine keeps that state when its DAT lands a frame later.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_event_routine_keeps_its_cue_time_hidden_state() {
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(&mut app, &skeleton, &pose, Vec3::ZERO, Quat::IDENTITY);
+        let active = ffxi_dat::scheduler::Scheduler {
+            name: *b"str0",
+            stages: Vec::new(),
+        };
+        let mut routine = crate::scheduler_runtime::ActiveScheduler::from_scheduler(&active);
+        let instance = routine.instance;
+        routine.event_hidden_at_start = Some(true);
+        app.world_mut().entity_mut(caster).insert((
+            synthetic_assets(synthetic_attached_def(), SYNTHETIC_GENERATOR),
+            crate::scheduler_runtime::ActiveSchedulers {
+                routines: vec![routine],
+            },
+        ));
+        let fire = |app: &mut App| {
+            app.world_mut().write_message(SchedulerStageEvent {
+                identity: crate::scheduler_runtime::RoutineStageIdentity {
+                    routine_instance: instance,
+                    stage_slot: 0,
+                },
+                actor: caster,
+                target: Some(caster),
+                stage: particle_stage(SYNTHETIC_GENERATOR),
+                scheduler: *b"str0",
+            });
+            app.update();
+        };
+        fire(&mut app);
+        assert!(
+            app.world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .is_empty(),
+            "the cue-time hidden state blocks the start"
+        );
+        app.world_mut()
+            .get_mut::<crate::scheduler_runtime::ActiveSchedulers>(caster)
+            .unwrap()
+            .routines[0]
+            .event_hidden_at_start = Some(false);
+        fire(&mut app);
+        assert_eq!(
+            app.world().resource::<ParticleSimulator>().generators.len(),
+            1,
+            "a routine started on a shown actor starts the generator"
+        );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn event_hidden_actor_blocks_only_tested_attach_modes() {
+        for mode in 0..=0x1fu8 {
+            assert_eq!(
+                attach_mode_tested_for_event_hide(mode),
+                !matches!(mode, 0 | 0xe | 0xf | 0x14),
+                "mode {mode}"
+            );
+        }
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(&mut app, &skeleton, &pose, Vec3::ZERO, Quat::IDENTITY);
+        app.world_mut()
+            .entity_mut(caster)
+            .insert(crate::scheduler_runtime::EventModelHidden);
+        let mut started = Vec::new();
+        for mode in [0u8, 1, 0xe, 0xf, 0x14] {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = mode;
+            fire_synthetic_stage(&mut app, d, caster, caster);
+            started.push(app.world().resource::<ParticleSimulator>().generators.len());
+        }
+        assert_eq!(
+            started,
+            vec![1, 1, 2, 3, 4],
+            "modes 0, 0xe, 0xf and 0x14 start; mode 1 is refused"
+        );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[derive(Resource, Default)]
+    struct ShowCue(bool);
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn apply_show_cue(
+        mut cue: ResMut<ShowCue>,
+        mut table: ResMut<kuluu_render_core::entity_table::EntityTable>,
+    ) {
+        if std::mem::take(&mut cue.0) {
+            table.set_cutscene_shown(16904370, true);
+        }
+    }
+
+    // The hidden bit reaches the gate one frame after the show cue, as the reference's event
+    // pass reads +0xb2 before the same frame's model update applies the 0x4E show.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn event_model_hidden_lags_the_show_cue() {
+        use kuluu_render_core::entity_table::EntityTable;
+        const ACTOR_ID: u32 = 16904370;
+        let actor = kuluu_snapshot::Entity {
+            id: ACTOR_ID,
+            act_index: 178,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: kuluu_snapshot::status_type::CUTSCENE_ONLY,
+            char_flags: Default::default(),
+            monstrosity: false,
+            monster_name: None,
+            costume: None,
+            name_vis: None,
+        };
+        let mut table = EntityTable::default();
+        table.upsert(&actor);
+        let mut app = App::new();
+        app.insert_resource(table)
+            .insert_resource(ShowCue(false))
+            .add_systems(
+                Update,
+                (
+                    crate::scheduler_runtime::record_event_model_hidden,
+                    apply_show_cue,
+                )
+                    .chain(),
+            );
+        let wire = app
+            .world_mut()
+            .spawn(kuluu_render_core::components::WorldEntity {
+                id: ACTOR_ID,
+                act_index: 178,
+                kind: kuluu_snapshot::EntityKind::Npc,
+            })
+            .id();
+        let hidden = |app: &App| {
+            app.world()
+                .get::<crate::scheduler_runtime::EventModelHidden>(wire)
+                .is_some()
+        };
+        app.update();
+        assert!(
+            hidden(&app),
+            "a CUTSCENE_ONLY actor no event has shown is hidden"
+        );
+        // The show cue lands in the same frame as the first start; the gate still sees hidden.
+        app.world_mut().resource_mut::<ShowCue>().0 = true;
+        app.update();
+        assert!(
+            hidden(&app),
+            "the same frame's show cue does not clear the hidden bit yet"
+        );
+        app.update();
+        assert!(!hidden(&app), "the next frame sees the show");
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .set_cutscene_shown(ACTOR_ID, false);
+        app.update();
+        assert!(hidden(&app), "an event hide sets the hidden bit again");
     }
 
     // Element placement: the setup position is a DAT-frame offset in the attach frame, so
