@@ -22,6 +22,10 @@ const FAITHFUL_LIGHT_INTENSITY: f32 = 25_000.0;
 // The directory whose children hold a zone's generators of one weather each.
 const WEAT_DIR: [u8; 4] = *b"weat";
 
+// The reference does not draw an element whose alpha factor is below this, so its lamp is not
+// written (docs/charts/world-render-zone-light-tracks.md).
+const WEATHER_WEIGHT_GATE: f32 = 0.01;
+
 // FFXiMain.dll retail-2026-09 RVA 0x178610 InitLight zeroes Attenuation0/1.
 const SCENE_LIGHT_CONST_ATTEN: f32 = 0.0;
 
@@ -255,7 +259,7 @@ pub struct ZonePointLight {
     /// its file.
     pub life: Option<LightLife>,
     /// Set for a generator in a weather directory of its file. The light is in the scene only
-    /// while the sky shows that set.
+    /// while a weather of the sky reads that set.
     pub weather: Option<LightWeather>,
     /// Read by the key-drive light census only.
     pub element: LightElement,
@@ -275,12 +279,43 @@ pub struct LightElement {
 pub struct LightWeather {
     set: WeatherTypeId,
     file_sets: std::sync::Arc<[WeatherTypeId]>,
+    /// What scales theta, 1 for a light that does not take the weather weight.
+    weight: f32,
+}
+
+/// The newest weather of the sky that reads the set of a light.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct SetWeather {
+    /// Its place among the weathers that the file of the light can read, 0 the newest.
+    rank: usize,
+    weight: f32,
 }
 
 impl LightWeather {
-    /// Whether this light's set is the one its file shows for `weathers`, the target first.
-    fn shown(&self, weathers: &[WeatherTypeId]) -> bool {
-        light_weather_set(&self.file_sets, weathers.iter().copied()) == Some(self.set)
+    /// None while no weather of `sky`, the target first, reads this light's set. A file takes no
+    /// part in a change to a weather it cannot read, so its newest weather then stays at full.
+    fn share(&self, sky: &[(WeatherTypeId, f32)]) -> Option<SetWeather> {
+        if sky.is_empty() {
+            return (read_set(&self.file_sets, WEATHER_TYPE_FALLBACK) == Some(self.set)).then_some(
+                SetWeather {
+                    rank: 0,
+                    weight: 1.0,
+                },
+            );
+        }
+        let (rank, (place, weight)) = sky
+            .iter()
+            .enumerate()
+            .filter_map(|(place, &(weather, weight))| {
+                read_set(&self.file_sets, weather).map(|set| (set, place, weight))
+            })
+            .enumerate()
+            .find_map(|(rank, (set, place, weight))| {
+                (set == self.set).then_some((rank, (place, weight)))
+            })?;
+        let weight = if rank == 0 && place > 0 { 1.0 } else { weight };
+        // An older weather without weight is gone.
+        (rank == 0 || weight > 0.0).then_some(SetWeather { rank, weight })
     }
 }
 
@@ -312,8 +347,8 @@ pub struct RoutineDrivenLights {
 pub struct LightsStart {
     file_id: Option<u32>,
     secs: f64,
-    weather: Option<WeatherTypeId>,
-    weather_secs: f64,
+    /// When the generators of each weather set in the sky started.
+    weather_secs: std::collections::HashMap<WeatherTypeId, f64>,
 }
 
 impl LightsStart {
@@ -329,31 +364,24 @@ impl LightsStart {
         (now - self.secs) * f64::from(ROUTINE_FPS)
     }
 
-    /// Routine frames since the lights of `weather` started. A new weather restarts them.
-    fn weather_age(&mut self, weather: Option<WeatherTypeId>, now: f64) -> f64 {
-        if self.weather != weather {
-            self.weather = weather;
-            self.weather_secs = now;
-        }
-        (now - self.weather_secs) * f64::from(ROUTINE_FPS)
+    /// Routine frames since the lights of `set` started. A set that stays in the sky keeps its
+    /// running generators, also when a newer weather takes it over.
+    fn weather_age(&mut self, set: WeatherTypeId, now: f64) -> f64 {
+        (now - *self.weather_secs.entry(set).or_insert(now)) * f64::from(ROUTINE_FPS)
     }
 }
 
-/// The weather set whose lights are in the scene. As for the other weather layers, a weather
-/// reads its own set, else the fallback set, and one with neither leaves the weather before it.
-/// During a change the incoming set holds the lamps; the reference runs both until the change
-/// settles, and which one writes a shared lamp is not observed.
-fn light_weather_set(
-    sets: &[WeatherTypeId],
-    weathers: impl Iterator<Item = WeatherTypeId>,
-) -> Option<WeatherTypeId> {
-    weathers.chain([WEATHER_TYPE_FALLBACK]).find_map(|weather| {
-        [weather, WEATHER_TYPE_FALLBACK]
-            .into_iter()
-            .find(|set| sets.contains(set))
-    })
+/// The `weat` set a file reads for `weather`: its own, else the fallback set.
+fn read_set(sets: &[WeatherTypeId], weather: WeatherTypeId) -> Option<WeatherTypeId> {
+    [weather, WEATHER_TYPE_FALLBACK]
+        .into_iter()
+        .find(|set| sets.contains(set))
 }
 
+/// Theta of a weather light follows the fade of [`crate::weather_transition::WeatherTransition`]
+/// when its generator takes the weight; otherwise its set stays at full until its weather is
+/// gone. Two sets of one file name their lamps alike and the reference has one lamp for each
+/// name. The newer set holds it here; which one writes it there is not observed.
 pub fn build_active_scene_lights(
     (time, mut start, transition): (
         Option<Res<bevy::time::Time>>,
@@ -371,17 +399,7 @@ pub fn build_active_scene_lights(
     let day = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
     let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
     let age = start.age(faithful.file_id, now);
-    let weathers: Vec<WeatherTypeId> = transition
-        .iter()
-        .flat_map(|t| t.weights().map(|(weather, _)| weather))
-        .collect();
-    let weather_age = start.weather_age(weathers.first().copied(), now);
-    let in_scene = |light: &&ZonePointLight| {
-        light
-            .weather
-            .as_ref()
-            .is_none_or(|weather| weather.shown(&weathers))
-    };
+    let sky: Vec<(WeatherTypeId, f32)> = transition.iter().flat_map(|t| t.weights()).collect();
     let enabled = settings.dynamic_lights.faithful_enabled();
     let source = if enabled {
         faithful.lights.as_slice()
@@ -397,32 +415,74 @@ pub fn build_active_scene_lights(
     for light in driven {
         driven_by_id.entry(light.light_id).or_insert(light);
     }
+    let mut sets_in_sky = std::collections::HashSet::new();
+    // The newest weather rank that draws each weather lamp.
+    let mut lamp_ranks = std::collections::HashMap::new();
+    let mut in_scene: Vec<(&ZonePointLight, Option<SetWeather>)> = Vec::new();
+    for light in source {
+        let Some(weather) = &light.weather else {
+            in_scene.push((light, None));
+            continue;
+        };
+        let Some(mut share) = weather.share(&sky) else {
+            continue;
+        };
+        sets_in_sky.insert(weather.set);
+        if !light.fade.weather_weighted {
+            share.weight = 1.0;
+        } else if share.weight < WEATHER_WEIGHT_GATE {
+            if share.rank == 0 {
+                continue;
+            }
+            // An older lamp keeps its last values below the gate.
+            share.weight = WEATHER_WEIGHT_GATE;
+        }
+        let rank = lamp_ranks.entry(light.light_id).or_insert(share.rank);
+        *rank = share.rank.min(*rank);
+        in_scene.push((light, Some(share)));
+    }
+    start
+        .weather_secs
+        .retain(|set, _| sets_in_sky.contains(set));
+    in_scene.retain(|(light, share)| {
+        share.is_none_or(|share| lamp_ranks.get(&light.light_id) == Some(&share.rank))
+    });
     let mut authored = std::collections::HashSet::new();
     if !driven.is_empty() {
-        authored.extend(source.iter().filter(in_scene).map(|light| light.light_id));
+        authored.extend(in_scene.iter().map(|(light, _)| light.light_id));
     }
-    let merged = source
-        .iter()
-        .filter(in_scene)
-        .map(|light| driven_by_id.get(&light.light_id).copied().unwrap_or(light))
-        .chain(driven.iter().filter(|d| !authored.contains(&d.light_id)));
+    let merged = in_scene
+        .into_iter()
+        .map(|(light, share)| match driven_by_id.get(&light.light_id) {
+            Some(driven) => (*driven, None),
+            None => (light, share),
+        })
+        .chain(
+            driven
+                .iter()
+                .filter(|d| !authored.contains(&d.light_id))
+                .map(|light| (light, None)),
+        );
     let mut changed = false;
     {
         let target = &mut active.bypass_change_detection().lights;
         let mut count = 0;
-        for (index, light) in merged.enumerate() {
-            let age = if light.weather.is_some() {
-                weather_age
-            } else {
-                age
-            };
-            let evaluated = light.evaluate(day, age, eye);
+        for (index, (light, share)) in merged.enumerate() {
+            let age = light
+                .weather
+                .as_ref()
+                .map_or(age, |weather| start.weather_age(weather.set, now));
+            let mut evaluated = light.evaluate(day, age, eye);
+            if let Some(share) = share {
+                evaluated.weigh(share.weight);
+            }
             if let Some(old) = target.get_mut(index) {
                 changed |= old.light_id != evaluated.light_id
                     || old.world_pos != evaluated.world_pos
                     || old.color != evaluated.color
                     || old.range != evaluated.range
-                    || old.attenuation != evaluated.attenuation;
+                    || old.attenuation != evaluated.attenuation
+                    || old.weather_weight() != evaluated.weather_weight();
                 *old = evaluated;
             } else {
                 target.push(evaluated);
@@ -439,6 +499,20 @@ pub fn build_active_scene_lights(
 }
 
 impl ZonePointLight {
+    /// Scales theta by the weight of its weather. The colour and the range stay.
+    fn weigh(&mut self, weight: f32) {
+        if let Some(weather) = &mut self.weather {
+            weather.weight = weight;
+        }
+        if self.color != Vec3::ZERO {
+            self.attenuation /= weight;
+        }
+    }
+
+    fn weather_weight(&self) -> f32 {
+        self.weather.as_ref().map_or(1.0, |weather| weather.weight)
+    }
+
     /// A light behind its camera fade holds still at its authored position, so its tracks
     /// touch no material.
     fn evaluate(&self, day: f32, age: f64, eye: Option<Vec3>) -> Self {
@@ -781,6 +855,7 @@ fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
                 .map(|pair| LightWeather {
                     set: pair[1],
                     file_sets: file_sets.clone(),
+                    weight: 1.0,
                 }),
             element: LightElement {
                 directory: dir,
@@ -934,7 +1009,7 @@ fn animate_faithful_zone_lights(
             1.0
         };
         let color = Color::linear_rgb(hue.x, hue.y, hue.z);
-        let intensity = FAITHFUL_LIGHT_INTENSITY * peak * flicker;
+        let intensity = FAITHFUL_LIGHT_INTENSITY * peak * flicker * light.weather_weight();
         // A changed PointLight makes Bevy rebuild that light's shadow frusta.
         if pl.color != color || pl.intensity != intensity || pl.range != light.range {
             pl.color = color;
@@ -1646,16 +1721,152 @@ mod tests {
     #[test]
     fn a_weather_reads_its_own_light_set_then_the_fallback() {
         let sets = [*b"aura", *b"rain", *b"suny"];
-        let set = |weathers: &[[u8; 4]]| light_weather_set(&sets, weathers.iter().copied());
-        assert_eq!(set(&[*b"rain", *b"aura"]), Some(*b"rain"));
-        assert_eq!(set(&[*b"thdr", *b"aura"]), Some(*b"suny"));
-        assert_eq!(set(&[]), Some(*b"suny"));
-        let bare = [*b"aura"];
+        assert_eq!(read_set(&sets, *b"rain"), Some(*b"rain"));
+        assert_eq!(read_set(&sets, *b"thdr"), Some(*b"suny"));
+        let bare = LightWeather {
+            set: *b"aura",
+            file_sets: [*b"aura"].into(),
+            weight: 1.0,
+        };
+        let held = bare.share(&[(*b"thdr", 0.25), (*b"aura", 0.75)]);
         assert_eq!(
-            light_weather_set(&bare, [*b"thdr", *b"aura"].into_iter()),
-            Some(*b"aura")
+            held,
+            Some(SetWeather {
+                rank: 0,
+                weight: 1.0
+            })
         );
-        assert_eq!(light_weather_set(&bare, std::iter::empty()), None);
+        assert_eq!(bare.share(&[]), None);
+    }
+
+    const FADE_SECS: f32 = 40.0;
+
+    /// A light of `set` in a file with the sets `fine`, `suny` and `clod`, of theta 400.
+    fn weather_lamp(id: &[u8; 4], set: &[u8; 4], range: f32, weighted: bool) -> ZonePointLight {
+        ZonePointLight {
+            light_id: u32::from_le_bytes(*id),
+            attenuation: 1.0 / 400.0,
+            fade: PointLightFade {
+                weather_weighted: weighted,
+                ..Default::default()
+            },
+            weather: Some(LightWeather {
+                set: *set,
+                file_sets: [*b"fine", *b"suny", *b"clod"].into(),
+                weight: 1.0,
+            }),
+            ..light(Vec3::ZERO, range)
+        }
+    }
+
+    fn weather_app(lights: Vec<ZonePointLight>, sky: &[u8; 4]) -> App {
+        let mut transition = crate::weather_transition::WeatherTransition::default();
+        transition.snap(*sky);
+        let mut app = App::new();
+        app.insert_resource(ZonePointLights {
+            file_id: None,
+            sub_area_file_id: None,
+            lights,
+        })
+        .insert_resource(transition)
+        .init_resource::<ActiveSceneLights>()
+        .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+        .insert_resource(kuluu_render_core::vana_time::VanaClock::default())
+        .add_systems(Update, build_active_scene_lights);
+        app
+    }
+
+    fn change(app: &mut App, to: &[u8; 4], now: f32, duration: f32) {
+        app.world_mut()
+            .resource_mut::<crate::weather_transition::WeatherTransition>()
+            .begin(*to, now, duration);
+    }
+
+    /// Range and theta of every light of the scene at sky time `now`.
+    fn thetas_at(app: &mut App, now: f32) -> Vec<(f32, f32)> {
+        app.world_mut()
+            .resource_mut::<crate::weather_transition::WeatherTransition>()
+            .advance(now);
+        app.update();
+        app.world()
+            .resource::<ActiveSceneLights>()
+            .lights
+            .iter()
+            .map(|l| (l.range, l.attenuation.recip().round()))
+            .collect()
+    }
+
+    fn two_sets(weighted: bool) -> Vec<ZonePointLight> {
+        vec![
+            weather_lamp(b"old1", b"fine", 4.0, weighted),
+            weather_lamp(b"new1", b"suny", 6.0, weighted),
+        ]
+    }
+
+    #[test]
+    fn a_fade_lowers_the_old_light_set_and_raises_the_new_one_in_a_line() {
+        let mut app = weather_app(two_sets(true), b"fine");
+        assert_eq!(thetas_at(&mut app, 0.0), [(4.0, 400.0)], "zone entry");
+        change(&mut app, b"suny", 0.0, FADE_SECS);
+        assert_eq!(thetas_at(&mut app, 0.0), [(4.0, 400.0)]);
+        assert_eq!(thetas_at(&mut app, 10.0), [(4.0, 300.0), (6.0, 100.0)]);
+        assert_eq!(thetas_at(&mut app, 30.0), [(4.0, 100.0), (6.0, 300.0)]);
+        assert_eq!(thetas_at(&mut app, FADE_SECS), [(6.0, 400.0)]);
+    }
+
+    #[test]
+    fn a_change_without_a_fade_switches_the_light_sets_at_once() {
+        let mut app = weather_app(two_sets(true), b"fine");
+        thetas_at(&mut app, 0.0);
+        change(&mut app, b"suny", 0.0, 0.0);
+        assert_eq!(thetas_at(&mut app, 0.0), [(6.0, 400.0)]);
+    }
+
+    #[test]
+    fn a_second_change_during_a_fade_keeps_the_first_one_running_under_it() {
+        let mut lights = two_sets(true);
+        lights.push(weather_lamp(b"thr1", b"clod", 8.0, true));
+        let mut app = weather_app(lights, b"fine");
+        thetas_at(&mut app, 0.0);
+        change(&mut app, b"suny", 0.0, FADE_SECS);
+        thetas_at(&mut app, 20.0);
+        change(&mut app, b"clod", 20.0, FADE_SECS);
+        assert_eq!(
+            thetas_at(&mut app, 30.0),
+            [(4.0, 100.0), (6.0, 300.0), (8.0, 100.0)]
+        );
+        assert_eq!(thetas_at(&mut app, 50.0), [(6.0, 100.0), (8.0, 300.0)]);
+    }
+
+    #[test]
+    fn a_weather_without_lights_only_lets_the_old_set_fall() {
+        let mut app = weather_app(two_sets(true), b"fine");
+        thetas_at(&mut app, 0.0);
+        change(&mut app, b"clod", 0.0, FADE_SECS);
+        assert_eq!(thetas_at(&mut app, 10.0), [(4.0, 300.0)]);
+        assert!(thetas_at(&mut app, FADE_SECS).is_empty());
+    }
+
+    #[test]
+    fn a_light_without_the_weight_updater_holds_full_until_the_fade_ends() {
+        let mut app = weather_app(two_sets(false), b"fine");
+        thetas_at(&mut app, 0.0);
+        change(&mut app, b"suny", 0.0, FADE_SECS);
+        assert_eq!(thetas_at(&mut app, 10.0), [(4.0, 400.0), (6.0, 400.0)]);
+        assert_eq!(thetas_at(&mut app, FADE_SECS), [(6.0, 400.0)]);
+    }
+
+    #[test]
+    fn the_newer_set_holds_a_lamp_that_both_sets_name() {
+        let lights = vec![
+            weather_lamp(b"ki01", b"fine", 4.0, true),
+            weather_lamp(b"ki01", b"suny", 6.0, true),
+        ];
+        let mut app = weather_app(lights, b"fine");
+        thetas_at(&mut app, 0.0);
+        change(&mut app, b"suny", 0.0, FADE_SECS);
+        assert_eq!(thetas_at(&mut app, 0.0), [(4.0, 400.0)]);
+        assert_eq!(thetas_at(&mut app, 10.0), [(6.0, 100.0)]);
     }
 
     #[test]
@@ -1666,6 +1877,7 @@ mod tests {
             weather: set.map(|set| LightWeather {
                 set,
                 file_sets: file_sets.clone(),
+                weight: 1.0,
             }),
             ..light(Vec3::ZERO, range)
         };
@@ -1721,6 +1933,7 @@ mod tests {
             fade: PointLightFade {
                 near_far: Some([30.0, 50.0]),
                 band: None,
+                ..Default::default()
             },
             ..light(Vec3::ZERO, 8.0)
         };
@@ -1752,6 +1965,7 @@ mod tests {
             fade: PointLightFade {
                 near_far: Some([30.0, 50.0]),
                 band: None,
+                ..Default::default()
             },
             ..light(AUTHORED, 8.0)
         };
@@ -1823,6 +2037,7 @@ mod tests {
             fade: PointLightFade {
                 near_far: Some([30.0, 50.0]),
                 band: None,
+                ..Default::default()
             },
             ..light(Vec3::ZERO, 6.0)
         };

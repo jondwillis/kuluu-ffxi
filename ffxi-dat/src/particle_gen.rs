@@ -1845,7 +1845,7 @@ pub const SEC3_OPCODE_DRAW_DISTANCE_BAND: u8 = 0x48;
 /// The four distances of 0x48, driving the first two weighted-mesh pose weights instead of alpha.
 pub const SEC3_OPCODE_WEIGHT_DISTANCE_BAND: u8 = 0x6E;
 const SEC3_OPCODE_VELOCITY_ROTATION_UPDATER: u8 = 0x2F;
-const SEC3_OPCODE_WEATHER_WEIGHT: u8 = 0x50;
+pub(crate) const SEC3_OPCODE_WEATHER_WEIGHT: u8 = 0x50;
 const SEC3_OPCODE_CHILD_GENERATOR: u8 = 0x33;
 const SEC3_OPCODE_POINT_LIST_POSITION: u8 = 0x34;
 const SEC3_OPCODE_SPECULAR_ROT_Y_PROGRESS: u8 = 0x36;

@@ -3,7 +3,7 @@ use crate::particle_gen::{
     GEN_FLAGS_OFFSET, GEN_FLAG_AUTO_RUN, GEN_FLAG_CONTINUOUS, LINKED_DATA_SOUND, OPCODE_END,
     OPCODE_STANDARD_SETUP, SEC2_OPCODE_POSITION_X_TRACK, SEC2_OPCODE_POSITION_Z_TRACK,
     SEC3_OPCODE_DRAW_DISTANCE, SEC3_OPCODE_DRAW_DISTANCE_BAND, SEC3_OPCODE_POSITION_X_APPLIER,
-    SEC3_OPCODE_POSITION_Z_APPLIER, SIZE_WORDS_MASK,
+    SEC3_OPCODE_POSITION_Z_APPLIER, SEC3_OPCODE_WEATHER_WEIGHT, SIZE_WORDS_MASK,
 };
 use crate::{DatError, Result};
 
@@ -78,15 +78,18 @@ impl Generator {
     }
 }
 
-/// The section 3 updaters 0x2E and 0x48 of a point light. Their fade by camera distance scales
-/// the light's theta
+/// The section 3 updaters of a point light that scale its theta: the fade by camera distance of
+/// 0x2E and 0x48
 /// (docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json,
-/// `point_light_fade`).
+/// `point_light_fade`), and the weather weight of 0x50
+/// (docs/charts/world-render-weather-change.md#zone-lights-of-a-weather).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct PointLightFade {
     /// Full up to the first distance, none from the second on.
     pub near_far: Option<[f32; 2]>,
     pub band: Option<DrawDistanceBand>,
+    /// Theta takes the weight of the weather that owns the generator.
+    pub weather_weighted: bool,
 }
 
 impl PointLightFade {
@@ -840,6 +843,7 @@ impl Generator {
                 {
                     position_driven[usize::from(opcode - SEC3_OPCODE_POSITION_X_APPLIER)] = true;
                 }
+                fade.weather_weighted |= opcode == SEC3_OPCODE_WEATHER_WEIGHT;
                 let payload = cursor + 4;
                 let payload_len = len - 4;
                 if opcode == SEC3_OPCODE_DRAW_DISTANCE && payload_len >= 8 {
@@ -1261,8 +1265,10 @@ mod tests {
             .flat_map(f32::to_le_bytes)
             .collect();
         push_block(&mut body, SEC3_OPCODE_DRAW_DISTANCE_BAND, 6, &band);
+        push_block(&mut body, SEC3_OPCODE_WEATHER_WEIGHT, 1, &[]);
         body.extend([0; 4]);
         let fade = Generator::parse_point_light(&body).unwrap().unwrap().fade;
+        assert!(fade.weather_weighted);
         assert_eq!(fade.near_far, Some([30.0, 50.0]));
         for (distance, want) in [
             (5.0, 0.0),
