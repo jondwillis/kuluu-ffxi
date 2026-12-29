@@ -66,9 +66,7 @@ pub(super) fn handle_widescan_key(
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::{
-        visible_rows, widescan_entry_focus, widescan_rows, MapSubMode,
-    };
+    use kuluu_render::hud::map_screen::{widescan_entry_focus, widescan_rows, MapSubMode};
     if map_state.widescan_action.is_some() {
         if handle_action_key(key, bindings, scene_state, map_state, cmd_tx) {
             // The compass and clock take over after the map closes.
@@ -83,13 +81,9 @@ pub(super) fn handle_widescan_key(
         return None;
     }
     if let Some(dir) = page_dir(bindings, key) {
-        map_state.list_view.page(dir > 0, rows.len());
-        map_state.cursor = page_cursor(
-            map_state.cursor,
-            rows.len(),
-            dir,
-            visible_rows(MapSubMode::WideScan),
-        );
+        let page = map_state.page_rows();
+        map_state.list_view.page_by(dir > 0, rows.len(), page);
+        map_state.cursor = page_cursor(map_state.cursor, rows.len(), dir, page);
         return None;
     }
     // Choosing a row centres the map on its entity and offers its actions;

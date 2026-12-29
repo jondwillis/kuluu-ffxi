@@ -581,6 +581,48 @@ mod tests {
         }
     }
 
+    /// The equipment panel beside the list has no row budget.
+    #[test]
+    fn the_equipment_panel_is_clear_of_the_log_or_may_cover_it() {
+        use super::super::monster_grid::{MonsterCombat, MonsterGridModel};
+        use crate::hud::row_budget_probe::{app, assert_fixed, cases, settle};
+        use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
+        let full = usize::from(MONSTER_LIST_ROWS);
+        for (window, scale) in cases() {
+            let case = format!("{window} x{scale}");
+            let mut laid = app(window, scale);
+            let mut listed = model(Some(0));
+            let row = listed.rows[0].clone();
+            listed.rows = vec![row.clone(); full];
+            listed.total = full * 3;
+            listed.detail = Some(MonsterDetail {
+                item: None,
+                text: "Rabbit I\nHP+10 STR+2\nCost: 2".into(),
+            });
+            laid.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::Customization,
+                page: MenuPageId::ROOT,
+            })))
+            .insert_resource(MonsterList(Some(listed)))
+            .add_plugins(MonsterListPresentationPlugin::new(Startup));
+            laid.world_mut().resource_mut::<MonsterGrid>().0 = Some(MonsterGridModel {
+                combat: Some(MonsterCombat {
+                    attack: 9999,
+                    defense: 9999,
+                    resist: [-999; 8],
+                }),
+                ..default()
+            });
+            settle(&mut laid);
+            let rows = laid.world().resource::<MonsterListPage>().0;
+            // The feature projects the published page back into the model.
+            if let Some(listed) = &mut laid.world_mut().resource_mut::<MonsterList>().0 {
+                listed.rows = vec![row; rows];
+            }
+            assert_fixed::<ListColumn>(&mut laid, window, scale, true, &case);
+        }
+    }
+
     #[test]
     fn a_level_note_is_as_bright_as_its_name_unless_the_row_is_dim() {
         let mut model = model(Some(0));

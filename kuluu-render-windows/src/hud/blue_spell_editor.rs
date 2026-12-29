@@ -866,6 +866,77 @@ mod tests {
         }
     }
 
+    /// The status and points boxes are a fixed column beside the budgeted
+    /// lists.
+    #[test]
+    fn the_left_column_is_clear_of_the_log_or_may_cover_it() {
+        use crate::hud::row_budget_probe::{app, assert_fixed, cases, settle};
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(7),
+            party: vec![kuluu_snapshot::PartyMember {
+                id: 7,
+                act_index: 0,
+                name: Some("Surveythrr".into()),
+                hp: 1888,
+                mp: 1234,
+                tp: 3000,
+                hp_pct: 100,
+                mp_pct: 100,
+                zone_no: 0,
+                main_job: 16,
+                main_job_lv: 99,
+                sub_job: 3,
+                sub_job_lv: 59,
+                is_party_leader: false,
+                is_alliance_leader: false,
+                party_no: 0,
+                is_level_sync: false,
+                in_mog_house: false,
+            }],
+            stats: Some(kuluu_snapshot::CharStats {
+                str_: 120,
+                dex: 120,
+                vit: 120,
+                agi: 120,
+                int_: 120,
+                mnd: 120,
+                chr: 120,
+                bonus: [115; 7],
+                hp_max: 1888,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        for (window, scale) in cases() {
+            let case = format!("{window} x{scale}");
+            let mut laid = app(window, scale);
+            let mut view = data(Cursor::default());
+            view.status = Some(status_sidebar_model(&snapshot, &Default::default()));
+            view.slots = vec![None; 20];
+            view.slot_icons = vec![None; 20];
+            view.used = 80;
+            view.max = 80;
+            let spell = view.choices[2].clone();
+            view.choices.resize(30, spell);
+            view.detail = Some(Detail {
+                name: "Venom Shell".into(),
+                ..default()
+            });
+            laid.insert_resource(InputMode::Menu(
+                kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::BlueSpells),
+            ))
+            .insert_resource(BlueSpellView(Some(view)))
+            .add_plugins(BlueSpellEditorUiPlugin::new(Startup));
+            settle(&mut laid);
+            let rows = laid.world().resource::<BlueSpellPage>().0;
+            if let Some(view) = &mut laid.world_mut().resource_mut::<BlueSpellView>().0 {
+                view.cursor.shown_rows = Some(rows);
+                view.cursor.clamp(20, 30);
+            }
+            assert_fixed::<EditorRoot>(&mut laid, window, scale, true, &case);
+        }
+    }
+
     #[test]
     fn the_cursor_rows_are_shared_rows_and_the_slot_stays_lit_under_the_choices() {
         let slots = marks(Cursor::default());

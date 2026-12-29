@@ -1783,3 +1783,97 @@ mod tests {
         assert!(content.images.is_empty());
     }
 }
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+    use kuluu_snapshot::BesiegedStronghold;
+
+    /// The panel of each kind with full values, on the side of the left stack.
+    fn spawn_kind(mut commands: Commands, kind: Res<Kind>) {
+        let key = SurfaceKey {
+            map: RegionMap::Besieged,
+            image: None,
+            selected: None,
+            panel: HudRegion::LeftStack,
+            besieged: None,
+            unavailable: false,
+            colonization: None,
+            campaign: None,
+        };
+        let force = BesiegedStronghold {
+            overview_level: 99,
+            overview_orders: 2,
+            orders: 2,
+            forces: 250,
+            level: 99,
+            counts: [250, 250],
+        };
+        let data = BesiegedInfo {
+            al_zahbi_orders: 1,
+            strongholds: [force; 3],
+            ..Default::default()
+        };
+        let markers = RegionMarkerSet::default();
+        match kind.0 {
+            TopPanel::Overview => spawn_panel(&mut commands, &key, |panel| {
+                overview_rows(panel, Some(data));
+            }),
+            TopPanel::Stronghold(index) => spawn_panel(&mut commands, &key, |panel| {
+                stronghold_rows(panel, index, Some(data), &markers);
+            }),
+            TopPanel::CoalitionRank => spawn_panel(&mut commands, &key, |panel| {
+                rank_rows(
+                    panel,
+                    ColonizationInfo {
+                        coalition_ranks: [99; 6],
+                        ..Default::default()
+                    },
+                );
+            }),
+            TopPanel::CampaignArea(_) => spawn_panel(&mut commands, &key, |panel| {
+                campaign_area_rows(
+                    panel,
+                    CampaignZone {
+                        owner: 1,
+                        fortifications: 999,
+                        fortifications_max: 999,
+                        resources: 999,
+                        resources_max: 999,
+                        influence: [250; 4],
+                        ..Default::default()
+                    },
+                );
+            }),
+            TopPanel::Nation(index) => spawn_panel(&mut commands, &key, |panel| {
+                nation_rows(panel, index, CampaignNation::default());
+            }),
+            TopPanel::ColonizationArea(_) | TopPanel::ControlledAreas => {
+                unreachable!("shorter than the coalition ranks")
+            }
+        }
+    }
+
+    #[derive(Resource)]
+    struct Kind(TopPanel);
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            for kind in [
+                TopPanel::Overview,
+                TopPanel::Stronghold(0),
+                TopPanel::CoalitionRank,
+                TopPanel::CampaignArea(0),
+                TopPanel::Nation(0),
+            ] {
+                let mut laid = app(window, scale);
+                laid.insert_resource(Kind(kind))
+                    .add_systems(Startup, spawn_kind);
+                let case = format!("{window} x{scale} {kind:?}");
+                assert_fixed::<Surface>(&mut laid, window, scale, true, &case);
+            }
+        }
+    }
+}

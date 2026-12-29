@@ -27,6 +27,8 @@ const FIXED: Clearance = Owned("kuluu-next-eww3.21");
 
 /// One entry for each file under `hud` that places a surface in the left stack.
 const WINDOWS: &[(&str, Clearance)] = &[
+    // The Price Set screens may cover the log at UI Scale 2. The History screen
+    // has no layout test: its ten lines and item card do not fit at 1.5.
     ("auction.rs", Tested("auction/tests.rs", LIST_TEST)),
     (
         "automaton_equipment.rs",
@@ -37,6 +39,7 @@ const WINDOWS: &[(&str, Clearance)] = &[
         ),
     ),
     ("bazaar_view.rs", Tested("bazaar_view.rs", LIST_TEST)),
+    // The status and points column may cover the log at UI Scale 2.
     (
         "blue_spell_editor.rs",
         Tested(
@@ -124,7 +127,11 @@ const WINDOWS: &[(&str, Clearance)] = &[
             MAY_COVER_TEST,
         ),
     ),
-    ("map_screen.rs", FIXED),
+    // The Wide Scan list.
+    (
+        "map_screen.rs",
+        Tested("map_screen/layout_tests.rs", LIST_TEST),
+    ),
     (
         "maze_monger.rs",
         Tested(
@@ -149,7 +156,8 @@ const WINDOWS: &[(&str, Clearance)] = &[
             MAY_COVER_TEST,
         ),
     ),
-    // The list only: the equipment panel beside it has no row budget.
+    // The equipment panel beside the list has no row budget and may cover the
+    // log at UI Scale 2.
     (
         "monster_list.rs",
         Tested(
@@ -163,7 +171,14 @@ const WINDOWS: &[(&str, Clearance)] = &[
         Tested("party_member_list.rs", LIST_TEST),
     ),
     ("player_search.rs", Tested("player_search.rs", LIST_TEST)),
-    ("region_maps.rs", FIXED),
+    (
+        "region_maps.rs",
+        MayCover(
+            "a map data panel holds no list",
+            "region_maps.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     ("shop.rs", Tested("shop.rs", LIST_TEST)),
     (
         "status_panel.rs",
@@ -173,8 +188,23 @@ const WINDOWS: &[(&str, Clearance)] = &[
             MAY_COVER_TEST,
         ),
     ),
-    ("status_sidebar.rs", FIXED),
-    ("synthesis.rs", FIXED),
+    (
+        "status_sidebar.rs",
+        MayCover(
+            "a fixed column of name, vitals, attributes and experience",
+            "status_sidebar.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
+    // The crystal list stays clear. The Synthesis window may cover the log.
+    (
+        "synthesis.rs",
+        MayCover(
+            "the grid pane and the detail card do not shrink",
+            "synthesis.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     (
         "view_house.rs",
         Tested(

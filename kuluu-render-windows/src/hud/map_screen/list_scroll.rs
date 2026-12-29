@@ -83,7 +83,7 @@ pub(super) fn drag_list_grip(
     let Some(total) = scrolling_rows(&mode, &map_state, &scene_state.snapshot, &catalog) else {
         return;
     };
-    let page = visible_rows(map_state.mode);
+    let page = map_state.page_rows();
     let (start, cursor) = (map_state.list_view.start, map_state.cursor);
     if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, total, page) {
         map_state.list_view.start = start;
@@ -100,9 +100,16 @@ pub(super) fn update_list_scrollbar(
     mut map_state: ResMut<MapScreenState>,
     mut tracks: Query<&mut Node, (With<MapScrollTrack>, Without<MapScrollThumb>)>,
     mut thumbs: Query<&mut Node, (With<MapScrollThumb>, Without<MapScrollTrack>)>,
+    budgets: Query<&RowBudget, With<MapPanelRoot>>,
 ) {
     let total = scrolling_rows(&mode, &map_state, &scene_state.snapshot, &catalog);
-    let page = visible_rows(map_state.mode);
+    if map_state.mode == MapSubMode::WideScan {
+        let rows = budgets.single().ok().map(RowBudget::visible);
+        if map_state.widescan_page != rows {
+            map_state.widescan_page = rows;
+        }
+    }
+    let page = map_state.page_rows();
     if let Some(total) = total {
         let mut view = map_state.list_view;
         view.follow_rows(map_state.cursor, total, page);
