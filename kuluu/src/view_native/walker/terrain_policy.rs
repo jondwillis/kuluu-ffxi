@@ -40,8 +40,8 @@ impl Plugin for ReferenceTerrainCollisionPlugin {
         app.add_systems(
             FixedUpdate,
             publish_cadence
-                .after(super::super::input::dispatch_movement_system)
-                .before(super::super::input::apply_self_prediction_system),
+                .after(super::super::input::LocalMovementSet::Dispatch)
+                .before(super::super::input::LocalMovementSet::Predict),
         );
     }
 }

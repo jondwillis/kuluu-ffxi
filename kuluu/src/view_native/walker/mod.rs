@@ -260,7 +260,8 @@ impl Plugin for WalkerPlugin {
             FixedUpdate,
             (
                 obstacles::snapshot_mob_block_radius.before(obstacles::rebuild_obstacles_system),
-                obstacles::rebuild_obstacles_system.before(super::input::dispatch_movement_system),
+                obstacles::rebuild_obstacles_system
+                    .before(super::input::LocalMovementSet::Dispatch),
             )
                 .run_if(in_state(super::AppPhase::InGame)),
         );
