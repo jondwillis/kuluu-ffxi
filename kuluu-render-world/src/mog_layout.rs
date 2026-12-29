@@ -462,6 +462,14 @@ fn sync_layout_cursor(
                 .filter(|edit| edit.from.is_none())
                 .filter(|edit| idle.confirmed != Some((edit.container, edit.slot)))
                 .and(cursor.marker());
+            // A confirmed furnishing that was placed and is now gone was
+            // removed: the nearest remaining one takes the view.
+            if idle.confirmed.is_some_and(|id| {
+                !listed(&id) && cursor.objects.iter().any(|(seen, _)| *seen == id)
+            }) {
+                idle.confirmed = None;
+                idle.riders.clear();
+            }
             idle.object = match cancelled {
                 Some(at) => nearest_object(&idle.objects, at),
                 None => object_under_cursor(
@@ -475,7 +483,8 @@ fn sync_layout_cursor(
                 .iter()
                 .find(|(id, _)| Some(*id) == idle.object)
                 .and_then(|(_, object)| view_point(object.position));
-            // Until then the view stays on the cell Enter sent.
+            // Until the server confirms a new placement, the view stays on the
+            // cell Enter sent.
             if idle.confirmed.is_some_and(|id| !listed(&id)) {
                 idle.focus = cursor
                     .footprint
@@ -2274,5 +2283,84 @@ mod tests {
             *app.world().get::<Transform>(rider).unwrap(),
             pose(standing_at(PITCHER, 12, 7, 10, 5))
         );
+    }
+
+    /// Removing the furnishing under the cursor leaves the view on the new
+    /// selection, not on the removed cell.
+    #[test]
+    fn removing_the_confirmed_furnishing_moves_the_focus_to_the_new_selection() {
+        use kuluu_snapshot::{DialogState, MogHouseMenuLevel, MyRoom, MOG_MENU_NPC_ID};
+        let bed = FurnishingPlacement {
+            slot: 2,
+            column: 0,
+            row: 0,
+            ..placed_mannequin()
+        };
+        let table = FurnishingPlacement {
+            slot: 11,
+            column: 4,
+            row: 8,
+            ..placed_mannequin()
+        };
+        let frame = |furnishings: Vec<FurnishingPlacement>| SceneState {
+            snapshot: SceneSnapshot {
+                dialog: Some(DialogState {
+                    npc_id: MOG_MENU_NPC_ID,
+                    prompt: Some(MogHouseMenuLevel::LayoutPlace.prompt().to_string()),
+                    ..Default::default()
+                }),
+                furnishings,
+                myroom: Some(MyRoom {
+                    model: 0x0101,
+                    sub_map: 0,
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut app = App::new();
+        app.add_plugins(bevy::MinimalPlugins)
+            .init_resource::<MogLayoutCursor>()
+            .insert_resource(FurnishingTableSource::Ready(Some(std::sync::Arc::new(
+                mannequin_table(),
+            ))))
+            .insert_resource(frame(vec![bed, table]))
+            .add_systems(Update, sync_layout_cursor);
+        app.update();
+        let objects = app.world().resource::<MogLayoutCursor>().objects.clone();
+        assert_eq!(objects.len(), 2);
+        let focus_of = |id: (u8, u8)| {
+            view_point(
+                objects
+                    .iter()
+                    .find(|(other, _)| *other == id)
+                    .unwrap()
+                    .1
+                    .position,
+            )
+            .unwrap()
+        };
+        let (table_focus, bed_focus) = (focus_of((1, 11)), focus_of((1, 2)));
+        {
+            let mut cursor = app.world_mut().resource_mut::<MogLayoutCursor>();
+            cursor.object = Some((1, 11));
+            cursor.confirmed = Some((1, 11));
+            cursor.focus = Some(table_focus);
+        }
+        app.update();
+        assert_eq!(
+            app.world().resource::<MogLayoutCursor>().focus,
+            Some(table_focus)
+        );
+        app.insert_resource(frame(vec![bed]));
+        app.update();
+        let cursor = app.world().resource::<MogLayoutCursor>();
+        assert_eq!(cursor.object, Some((1, 2)), "the arrow moves off the cell");
+        assert_eq!(
+            cursor.focus,
+            Some(bed_focus),
+            "the camera follows the arrow"
+        );
+        assert_eq!(cursor.confirmed, None, "the removed furnishing is gone");
     }
 }
