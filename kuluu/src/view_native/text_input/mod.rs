@@ -15,6 +15,7 @@ use super::debug_heights::DebugHeightsRequest;
 use crate::view_native::target_selection::ground_target;
 
 use crate::view_native::target_selection::party_cursor;
+use crate::view_native::target_selection::sub_target::party_key_over_cursor;
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
 pub(super) use crate::view_native::target_selection::sub_target::{
@@ -788,8 +789,9 @@ pub(crate) fn text_input_system(
                 if ground_target::consumes(state, &ev.logical_key, events.held.as_deref()) {
                     continue;
                 }
-                let keys = (&key_assignments, &*bindings, &events.held);
-                if typed_cursor_key(state, &scene_state, keys, ev) {
+                let order = &slash_writers.party_order;
+                let keys = (&key_assignments, &*bindings, &events.held, order);
+                if cursor_step_key(state, &scene_state, keys, ev) {
                     continue;
                 }
                 let mut confirmed = false;
@@ -2373,23 +2375,29 @@ fn ground_offset(
     ground_target::offset(at, origin)
 }
 
-/// The key bindings and held keys a typed spell cursor reads.
-type TypedCursorInputs<'a, 'w> = (
+/// The key bindings, held keys and party row order a cursor step reads.
+type CursorStepInputs<'a, 'w> = (
     &'a Option<Res<'w, KeybindsStateRes>>,
     &'a Bindings,
     &'a Option<Res<'w, ButtonInput<KeyCode>>>,
+    &'a Option<Res<'w, kuluu_render::hud::party_menu::PartyRowOrder>>,
 );
 
-/// Steps a typed spell cursor for one key. Bound Target Cursor Up/Down keys
+/// Steps the cursor for one key: a party key on any cursor it reaches, else a
+/// typed spell cursor's own keys. Bound Target Cursor Up/Down keys
 /// walk the party list, and bound Left/Right keys and Tab walk the actors
 /// left to right on screen. Returns whether the key was
 /// consumed.
-fn typed_cursor_key(
+fn cursor_step_key(
     state: &mut kuluu_render::input_mode::SubTargetState,
     scene: &SceneState,
-    (key_assignments, bindings, held): TypedCursorInputs,
+    (key_assignments, bindings, held, order): CursorStepInputs,
     ev: &KeyboardInput,
 ) -> bool {
+    let order = order.as_deref().cloned().unwrap_or_default();
+    if party_key_over_cursor(state, ev.key_code, bindings, scene, &order) {
+        return true;
+    }
     let key = &ev.logical_key;
     let bound = key_assignments.as_deref().and_then(|k| {
         let tables = k.persisted.assignments_for(scene.snapshot.self_char_id);
@@ -2610,7 +2618,7 @@ fn handle_sub_target_key(
     }
 
     // A typed spell cursor ignores the arrows (they turn the camera in the
-    // reference under Compact 2); typed_cursor_key took its other keys.
+    // reference under Compact 2); cursor_step_key took its other keys.
     let arrows = !state.typed_spell;
     let forward = bindings.matches_logical(Action::CycleTarget, key)
         || (arrows
@@ -5974,6 +5982,41 @@ mod sub_target_pick_tests {
             };
             assert_eq!(st.candidate, Some(expected), "spell {spell}");
         }
+    }
+
+    #[test]
+    fn a_party_key_moves_a_spell_cursor_only_to_a_member_the_spell_takes() {
+        let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
+        let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
+        let press = |spell: u16, key: KeyCode| {
+            let mut scene = battle_scene();
+            let mode = open_sub_target(
+                SubTargetAction::Spell(spell),
+                Some(MOB_ID),
+                &mut scene,
+                InputMode::World,
+            );
+            let Some(InputMode::SubTarget(mut st)) = mode else {
+                panic!("expected the sub-target picker");
+            };
+            if spell == cure {
+                st.candidate = Some(MOB2_ID);
+            }
+            let taken = party_key_over_cursor(
+                &mut st,
+                key,
+                &Bindings::default(),
+                &scene,
+                &Default::default(),
+            );
+            (taken, st.candidate)
+        };
+        assert_eq!(press(cure, KeyCode::F1), (true, Some(SELF_ID)));
+        assert_eq!(press(cure, KeyCode::F2), (true, Some(PARTY_ID)));
+        assert_eq!(press(cure, KeyCode::F3), (true, Some(MOB2_ID)), "empty row");
+        assert_eq!(press(dia, KeyCode::F1), (true, Some(MOB_ID)));
+        assert_eq!(press(dia, KeyCode::F2), (true, Some(MOB_ID)));
+        assert_eq!(press(cure, KeyCode::Tab), (false, Some(MOB2_ID)));
     }
 
     /// The retail "confirm on the current target" rule stays for actions:

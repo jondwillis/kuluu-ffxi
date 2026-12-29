@@ -207,6 +207,25 @@ pub(crate) fn apply_sub_target_start_system(
     }
 }
 
+/// The member a party-row or allied-leader key names, whether it sets the main
+/// target or moves a sub-target cursor.
+pub(crate) fn party_key_member(
+    pick: NearestPick,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &PartyRowOrder,
+) -> Option<u32> {
+    match pick {
+        NearestPick::PartyRow(row) => drawn_party_rows(snapshot, order).get(row).copied(),
+        NearestPick::AlliedPartyLeader(window) => {
+            party_frame::allied_party_leader(&snapshot.party, snapshot.self_char_id, window)
+        }
+        NearestPick::SelfActor
+        | NearestPick::NearestNpc
+        | NearestPick::NearestPartyMember
+        | NearestPick::Enter => None,
+    }
+}
+
 /// Resolves a nearest pick against the published roster and camera. A request
 /// with no match leaves the current target unchanged.
 fn apply_nearest(
@@ -219,7 +238,9 @@ fn apply_nearest(
 ) {
     let snapshot = &state.snapshot;
     let picked = match pick {
-        NearestPick::PartyRow(row) => drawn_party_rows(snapshot, order).get(row).copied(),
+        NearestPick::PartyRow(_) | NearestPick::AlliedPartyLeader(_) => {
+            party_key_member(pick, snapshot, order)
+        }
         NearestPick::SelfActor => snapshot.self_char_id,
         NearestPick::NearestNpc => camera.and_then(|(camera, cam_t)| {
             nearest::nearest_in_view(state, actor_order, nearest::Candidates::F8, camera, cam_t)
@@ -233,9 +254,6 @@ fn apply_nearest(
                     .collect();
             nearest::nearest_party_member_in_view(snapshot, &party_ids, camera, cam_t)
         }),
-        NearestPick::AlliedPartyLeader(window) => {
-            party_frame::allied_party_leader(&snapshot.party, snapshot.self_char_id, window)
-        }
         NearestPick::Enter => camera.and_then(|(camera, cam_t)| {
             nearest::nearest_in_view(
                 state,

@@ -6,8 +6,11 @@
 //! it when the zone changes, the player disengages, or the game exits.
 
 use bevy::prelude::*;
-use kuluu_render::{InputMode, SceneState};
+use kuluu_render::hud::party_menu::PartyRowOrder;
+use kuluu_render::{Bindings, InputMode, SceneState};
 
+use super::input::party_key_member;
+use super::model::{NearestPick, TARGET_KEYS};
 use super::party_cursor;
 use crate::view_native::input::heading_to_forward;
 use crate::view_native::text_input::push_system_chat_line;
@@ -283,6 +286,47 @@ pub fn lock_follows_sub_cursor_system(
     let mut next = *lock_on;
     next.follow_sub_cursor(open, actor);
     lock_on.set_if_neq(next);
+}
+
+/// Moves an open cursor to the member a party-row or allied-leader key names
+/// (F1 to F6, F11 and F12), and returns whether `key_code` is such a key. A member
+/// the prompt does not take leaves the cursor where it is. In the reference the
+/// prompt's valid-target flags gate these keys (`FFXiMain.dll` 30261102_0 VA
+/// 0x10159DC0); only F1 was observed live. The `<stpt>` and `<stal>` row cursor
+/// and the Trade pick are not surveyed, so these keys do not reach them.
+pub(crate) fn party_key_over_cursor(
+    state: &mut kuluu_render::input_mode::SubTargetState,
+    key_code: KeyCode,
+    bindings: &Bindings,
+    scene_state: &SceneState,
+    order: &PartyRowOrder,
+) -> bool {
+    use kuluu_render::input_mode::SubTargetAction;
+    use kuluu_render::sub_target;
+
+    if state.party.is_some() || matches!(state.action, SubTargetAction::Trade { .. }) {
+        return false;
+    }
+    let Some(pick @ (NearestPick::PartyRow(_) | NearestPick::AlliedPartyLeader(_))) = TARGET_KEYS
+        .into_iter()
+        .find(|action| bindings.matches_keycode(*action, key_code))
+        .and_then(NearestPick::from_action)
+    else {
+        return false;
+    };
+    let flags = ffxi_vocab::valid_target::TargetFlags(state.flags);
+    let entities = gather_filtered_sub_targets(scene_state, state.candidate_filter);
+    let member = party_key_member(pick, &scene_state.snapshot, order).filter(|&id| {
+        entities
+            .iter()
+            .any(|e| e.id == id && sub_target::entity_valid(flags, e))
+    });
+    if let Some(id) = member {
+        state.candidate = Some(id);
+        state.pending_switch = None;
+        state.pending_since = None;
+    }
+    true
 }
 
 /// Mirrors the cursor into [`SceneState::sub_target_open`]. A chat line open over
