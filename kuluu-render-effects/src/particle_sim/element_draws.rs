@@ -43,7 +43,7 @@ pub(crate) struct SortPoint {
     pub(crate) tie: f32,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct ElementDraws {
     /// One point for each draw, in the frame of the generator's entity. The first belongs to that
     /// entity itself.

@@ -3303,6 +3303,7 @@ fn spawn_immediate_links(
             let mut linked = parent.clone();
             linked.emission = EmissionClock::Legacy;
             linked.hand_off_anchors.clear();
+            linked.element_draws = Default::default();
             linked.immediate_parent = Some(parent.entity);
             linked.linked_id = Some(id);
             linked.def_directory = dir;
