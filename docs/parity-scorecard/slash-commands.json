@@ -326,7 +326,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
-   "reason": "On dry ground both displayed “You cannot fish here.” The reference displayed it in pink and Kuluu in yellow. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu pink 'You cannot fish here.' (mode 123) matches the reference.",
+   "reason": "On dry ground both displayed \u201cYou cannot fish here.\u201d The reference displayed it in pink and Kuluu in yellow. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu pink 'You cannot fish here.' (mode 123) matches the reference.",
    "identity": "november"
   },
   {
@@ -2359,7 +2359,7 @@
    "bead": "kuluu-next-1yjl.11.2",
    "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
    "identity": "november",
-   "reason": "Golden translate-lines matches, 6 of 6 paths; unknown English term reads (E)⇒(E). After stage 6 is on the hub."
+   "reason": "Golden translate-lines matches, 6 of 6 paths; unknown English term reads (E)\u21d2(E). After stage 6 is on the hub."
   },
   {
    "family": "slash-commands",

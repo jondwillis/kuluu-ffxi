@@ -3609,10 +3609,10 @@
    "scenario": "Monstrosity: walking motion of another player's monipulator",
    "status": "different",
    "reason_class": "intentional",
-   "reason": "The reference walks the monipulator but changes between wlk0 and run0 every 0.1 to 0.6 s, because the walk speed is half the base speed, at the limit of the two gaits. Kuluu holds one walk clip. The idle seen before was a test server fault: a General 0x00D without the species resets the look kind to a player race, and the reference then finds no clip.",
+   "reason": "Kuluu bcdbafd69 plays one steady wlk0 for the whole remote Rabbit monipulator walk (two walks: clips idl0+wlk0, no run0; normal form still wlk then run). The reference idles (idl0) because the test server's General-only 0x00D carries species 0 and resets look kind to 0 (cause confirmed in implement-2d89 s58); implement-2d89 decided Kuluu keeps one walk clip (intentional, remaster-presentation).",
    "bead": "kuluu-next-f6s0.27.23.23",
-   "evidence": "artifacts/implement-2d89/s58/f6s0.27.23.23/; artifacts/implement-2d89/s58/monwalk/",
-   "identity": "implement-2d89-1ce1e85da",
+   "evidence": "artifacts/implement-5f9d-w33/monwalk_summary.json; artifacts/implement-5f9d-w33/mon_walk1.json; artifacts/implement-5f9d-w33/mon_walk2.json; artifacts/implement-5f9d-w33/normal_walk.json; artifacts/implement-5f9d-w33/reference/a_ref.json; artifacts/implement-5f9d-w33/reference/d_ref.json; docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json",
+   "identity": "implement-5f9d-w33-bcdbafd69",
    "intent": "remaster-presentation"
   },
   {

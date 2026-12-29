@@ -4,10 +4,10 @@
    "family": "ui-menus",
    "scenario": "Main menu Root help lines read from the menu help table (Map and the greyed rows included)",
    "status": "matched",
-   "reason": "The Map row reads 'View map of current area.' and the greyed Synthesis row reads 'View the list of synthesis-related options.', the same text as the reference. Greyed Party matched before in the w136 record.",
+   "reason": "Kuluu bcdbafd69 in monster form: greyed Synthesis reads 'View the list of synthesis-related options.' as the stored reference (artifacts/survey-b64a-w136/synth_ref.png); greyed Party reads 'Organize party settings.' and Map reads 'View map of current area.', both matching. Within tolerance: greyed row text is grey in Kuluu and blue-violet in the reference (already noted in w136).",
    "bead": "kuluu-next-zdd.125",
-   "evidence": "artifacts/implement-2d89/s58/monwalk/Synthesis_kuluu.png; artifacts/survey-b64a-w136/synth_ref.png; artifacts/implement-d433-w344/s51/root_map_kuluu.png",
-   "identity": "implement-2d89-1ce1e85da"
+   "evidence": "artifacts/implement-5f9d-w33/root_synth_greyed_kuluu.png; artifacts/implement-5f9d-w33/root_party_greyed_kuluu.png; artifacts/implement-5f9d-w33/root_map_kuluu.png; artifacts/implement-5f9d-w33/reference/synth_ref.png; artifacts/implement-5f9d-w33/reference/party_ref.png; artifacts/implement-5f9d-w33/reference/map_ref.png; docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json",
+   "identity": "implement-5f9d-w33-bcdbafd69"
   },
   {
    "family": "ui-menus",
