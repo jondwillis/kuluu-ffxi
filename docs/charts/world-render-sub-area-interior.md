@@ -56,3 +56,14 @@ Zone 231 records from `ROM/1/32.DAT` of the 2026-11-02 install.
 - The wider life of function 10014390. It is the only walking-time caller of the lookup, but its caller chain was not followed to the frame loop.
 - What server or event sends s2c mode 7, and what the event sub-operation with state 2 means on screen.
 - The extent of the interior geometry relative to the door region. It decides what a player can see when the interior drops.
+
+## Interior effect directories (kuluu-next-fk50.257)
+
+The lanterns of the ferry docked at Selbina are not generators of the ship file (31007, 31008) or of the zone file 348.
+
+- Data: sub-area 485 (file 585) holds auto-run generators `lt01` to `lt04` in `r_1s/effe/ship`, and point lights `l_01`, `l_02` in `r_1s/mode`.
+- Measured: at Selbina `!pos 20 -2.39 -63` with the ferry docked, the reference census holds the four `ship` generators running (stage 57).
+  Kuluu held none of them, while it drew the interior's meshes.
+- Kuluu: `zone_particles` starts the static and haze generators of the active interior and drops them when the interior leaves.
+  The interior's point lights already load through `ZonePointLights`.
+- Not read: the reference code that starts an interior block's generators.

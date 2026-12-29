@@ -15,8 +15,10 @@ use crate::particle_sim::{
 };
 use crate::scheduler_runtime::{ActionAssets, GlobalEffectDir};
 use kuluu_render_actors::scene::mzb_to_bevy;
+use kuluu_render_core::dat_root::SharedDatRoot;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, ResourceScopes};
+use kuluu_render_gfx::sub_area_activation::SubAreaActivation;
 use kuluu_render_gfx::zone_dat::{
     require_zone_dats, MainThreadWork, ZoneDat, ZoneDatJob, ZoneDatSet, ZoneDats,
 };
@@ -28,6 +30,18 @@ pub struct ZoneParticles {
     loaded: Option<(Option<u32>, bool)>,
     entities: Vec<Entity>,
     job: ZoneDatJob<u32, ZoneParticleDefs>,
+    interior: InteriorParticles,
+}
+
+/// The static generators of the sub-area interior that is swapped in. The interior DAT is a
+/// second zone block with its own effect directories (docs/charts/world-render-sub-area-interior.md).
+#[derive(Default)]
+struct InteriorParticles {
+    /// The (zone, interior) files the entities belong to, whether or not they are built yet.
+    files: Option<(u32, u32)>,
+    loaded_with_global: Option<bool>,
+    entities: Vec<Entity>,
+    job: ZoneDatJob<u32, Option<(Arc<ZoneDat>, ZoneParticleDefs)>>,
 }
 
 /// What the zone's static generators take from its DAT, parsed in a job.
@@ -225,12 +239,7 @@ fn sync_zone_particles(
     let file_id = dat.file_id();
     let source = Arc::clone(&dat);
     let work = move || ZoneParticleDefs::read(&source);
-    let Some(ZoneParticleDefs {
-        assets,
-        statics,
-        haze,
-    }) = store.job.poll(&dats, "zone_particles", file_id, work)
-    else {
+    let Some(defs) = store.job.poll(&dats, "zone_particles", file_id, work) else {
         return;
     };
     let _work = MainThreadWork::start("zone_particles", Some(file_id));
@@ -238,13 +247,111 @@ fn sync_zone_particles(
     for e in store.entities.drain(..) {
         commands.entity(e).try_despawn();
     }
+    store.entities = spawn_static_set(
+        &dat,
+        defs,
+        global.as_deref(),
+        &mut meshes,
+        &mut mats,
+        &mut images,
+        &mut sim,
+        &mut commands,
+    );
+}
 
+/// Starts the generators of the active sub-area interior and drops them when it leaves. The
+/// interior is not the current zone's DAT, so its job reads the file itself.
+fn sync_interior_particles(
+    scene_state: Res<SceneState>,
+    activation: Option<Res<SubAreaActivation>>,
+    dat_root: Option<Res<SharedDatRoot>>,
+    global: Option<Res<GlobalEffectDir>>,
+    mut store: ResMut<ZoneParticles>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut mats: ResMut<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut commands: Commands,
+    dats: Res<ZoneDats>,
+) {
+    let interior = activation.and_then(|a| a.active());
+    let files = effective_zone_file_id(&scene_state.snapshot)
+        .zip(interior.map(ffxi_dat::sub_area::sub_area_file_id));
+    let store = &mut store.interior;
+    if store.files != files {
+        store.files = files;
+        store.loaded_with_global = None;
+        store.job.cancel();
+        for e in store.entities.drain(..) {
+            commands.entity(e).try_despawn();
+        }
+    }
+    let Some((_, file_id)) = files else {
+        return;
+    };
+    if store.loaded_with_global == Some(global.is_some()) {
+        return;
+    }
+    let Some(root) = dat_root.and_then(|root| root.0.clone()) else {
+        return;
+    };
+    let work = move || {
+        let location = root.resolve(file_id).ok()?;
+        let bytes = std::fs::read(location.path_under(&root)).ok()?;
+        let dat = Arc::new(ZoneDat::new(file_id, bytes));
+        let defs = ZoneParticleDefs::read(&dat);
+        Some((dat, defs))
+    };
+    let Some(read) = store.job.poll(&dats, "interior_particles", file_id, work) else {
+        return;
+    };
+    let _work = MainThreadWork::start("interior_particles", Some(file_id));
+    store.loaded_with_global = Some(global.is_some());
+    for e in store.entities.drain(..) {
+        commands.entity(e).try_despawn();
+    }
+    let Some((dat, defs)) = read else {
+        warn!(
+            file_id,
+            "sub-area interior DAT unreadable; no interior particles"
+        );
+        return;
+    };
+    store.entities = spawn_static_set(
+        &dat,
+        defs,
+        global.as_deref(),
+        &mut meshes,
+        &mut mats,
+        &mut images,
+        &mut sim,
+        &mut commands,
+    );
+}
+
+/// Spawns the static and haze generators of one zone block.
+fn spawn_static_set(
+    dat: &ZoneDat,
+    ZoneParticleDefs {
+        assets,
+        statics,
+        haze,
+    }: ZoneParticleDefs,
+    global: Option<&GlobalEffectDir>,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<crate::ffxi_particle_material::FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Vec<Entity> {
+    let file_id = dat.file_id();
+    let mut entities = Vec::new();
     let tree = dat.tree();
     let scopes = ResourceScopes {
         local: tree,
-        global: global.as_ref().and_then(|g| g.resource_tree.as_deref()),
+        global: global.and_then(|g| g.resource_tree.as_deref()),
     };
-    let global = global.as_ref().map(|g| &g.assets);
+    let global = global.map(|g| &g.assets);
     let mut spawned = 0usize;
     let mut unresolved: Vec<String> = Vec::new();
     for ZoneStaticDef {
@@ -282,21 +389,11 @@ fn sync_zone_particles(
             mesh.describe(),
         );
         let entity = spawn_bound_zone_particle_generator(
-            def,
-            &mesh,
-            &assets,
-            global,
-            origin,
-            opts,
-            &mut meshes,
-            &mut mats,
-            &mut images,
-            &mut sim,
-            &mut commands,
+            def, &mesh, &assets, global, origin, opts, meshes, mats, images, sim, commands,
         );
         match entity {
             Some(e) => {
-                store.entities.push(e);
+                entities.push(e);
                 spawned += 1;
             }
             None => unresolved.push(format!(
@@ -307,9 +404,9 @@ fn sync_zone_particles(
         }
     }
 
-    let haze = spawn_zone_haze(haze, &assets, global, &mut meshes, &mut sim, &mut commands);
+    let haze = spawn_zone_haze(haze, &assets, global, meshes, sim, commands);
     let hazes = haze.len();
-    store.entities.extend(haze);
+    entities.extend(haze);
 
     info!(
         "zone_particles: DAT {file_id} → {spawned} zone-static particle generator(s), {hazes} haze generator(s), {} without a resolvable mesh{}{}",
@@ -325,6 +422,7 @@ fn sync_zone_particles(
             format!(": {}", unresolved.join(" "))
         },
     );
+    entities
 }
 
 /// Runs before particle_sim::sync_particle_meshes: the simulator bakes each
@@ -348,7 +446,11 @@ impl Plugin for ZoneParticlesPlugin {
         app.init_resource::<ZoneParticles>().add_systems(
             Update,
             (
-                (sync_zone_particles, track_zone_particles)
+                (
+                    sync_zone_particles,
+                    sync_interior_particles,
+                    track_zone_particles,
+                )
                     .chain()
                     .after(ZoneDatSet)
                     .before(crate::particle_sim::sync_particle_meshes),
@@ -384,6 +486,67 @@ mod tests {
         app.update();
         let store = app.world().resource::<ZoneParticles>();
         assert_eq!(store.zone, Some(Some(file_id)));
+    }
+
+    /// The lanterns of the ferry docked at Selbina are generators of the sub-area interior
+    /// that holds that ferry, not of the ship file or the zone file.
+    #[test]
+    fn real_dat_selbina_ferry_interior_starts_its_lamps_and_leaving_drops_them() {
+        const SELBINA_ZONE: u16 = 248;
+        const FERRY_SUB_AREA: u32 = 485;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let interior_file = ffxi_dat::sub_area::sub_area_file_id(FERRY_SUB_AREA);
+        let location = root.resolve(interior_file).unwrap();
+        let bytes = std::fs::read(location.path_under(&root)).unwrap();
+        let mut lamps = names(&zone_static_defs(&bytes));
+        lamps.sort_unstable();
+        assert_eq!(lamps, ["lt01", "lt02", "lt03", "lt04"]);
+
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let mut scene = SceneState::default();
+        scene.snapshot.event_scene_zone = Some(SELBINA_ZONE);
+        let mut activation = SubAreaActivation::default();
+        activation.set_active_for_test(Some(FERRY_SUB_AREA));
+        let mut app = App::new();
+        app.insert_resource(scene)
+            .insert_resource(activation)
+            .insert_resource(SharedDatRoot(Some(Arc::new(root))))
+            .init_resource::<ZoneDats>()
+            .init_resource::<ZoneParticles>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>()
+            .init_resource::<ParticleSimulator>()
+            .add_systems(Update, sync_interior_particles);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while app
+            .world()
+            .resource::<ZoneParticles>()
+            .interior
+            .entities
+            .len()
+            != lamps.len()
+        {
+            app.update();
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the interior lamps did not start"
+            );
+            std::thread::yield_now();
+        }
+
+        app.world_mut()
+            .resource_mut::<SubAreaActivation>()
+            .set_active_for_test(None);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<ZoneParticles>()
+            .interior
+            .entities
+            .is_empty());
     }
 
     const BATALLIA_DOWNS_ZONE_DAT: u32 = 197;
