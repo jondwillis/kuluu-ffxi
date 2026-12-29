@@ -3090,6 +3090,16 @@
    "bead": "kuluu-next-dwfc.7.18",
    "evidence": "artifacts/implement-2d89/s59/dwfc.7.18/result.txt",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "combat",
+   "scenario": "HUD panels while engaged: self gauge in a fight that the server started",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "GM player:engage with no client /attack: the reference shows the HP/MP/TP panel, Kuluu does not.",
+   "bead": "kuluu-next-f6s0.146",
+   "evidence": "artifacts/implement-2d89/s60/mt6g/server_engage_pair.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
