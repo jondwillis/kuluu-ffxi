@@ -13434,10 +13434,10 @@
    "scenario": "Stellar Fulcrum event 17: white core of the light beam at 'It... It cannot be!'",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stage 57 draws the core pure white, as the reference, but its saturated part is 91 px wide against 39 px and lacks the darker stripes.",
+   "reason": "Stage 69, 3 frames: core width 24 to 38 px in the reference, 24 to 33 px in Kuluu; stage 57 had 45 to 75 px. Medians 33 and 34 against 29 and 32 miss the 10 percent limit at one of the two rows by 0.7 px, and the frames vary more than that. 30 frames are queued.",
    "bead": "kuluu-next-fk50.255",
-   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-beamc.png; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_census_hukt.json",
-   "identity": "implement-2d89-bfff9102d"
+   "evidence": "artifacts/implement-2d89/s69/stellar-fulcrum-beam/sheet.png; artifacts/implement-2d89/s69/stellar-fulcrum-beam/sheet-stripes.png; artifacts/implement-2d89/s69/stellar-fulcrum-beam/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
