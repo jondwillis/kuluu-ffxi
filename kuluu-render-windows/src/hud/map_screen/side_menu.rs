@@ -16,11 +16,12 @@ impl MapScreenState {
         }
     }
 
-    /// The session ended: the next open starts on the first row.
+    /// The session ended: the next open, and its empty slot menu, start on the first row.
     pub fn forget_command_row(&mut self) {
         self.reset();
         self.cursor = 0;
         self.command_cursor = 0;
+        self.empty_menu_cursor = 0;
     }
 }
 
@@ -54,10 +55,12 @@ mod tests {
         state.reset();
         state.enter_event_view();
         state.cursor = 5;
+        state.empty_menu_cursor = 1;
         state.reset();
-        assert_eq!(state.cursor, 2);
+        assert_eq!((state.cursor, state.empty_menu_cursor), (2, 1));
 
         state.forget_command_row();
         assert_eq!((state.cursor, state.command_cursor), (0, 0));
+        assert_eq!(state.empty_menu_cursor, 0);
     }
 }
