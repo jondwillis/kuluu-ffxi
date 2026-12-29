@@ -1511,6 +1511,16 @@
    "bead": "kuluu-next-zdd.164",
    "evidence": "artifacts/implement-2d89/s65/server-engage-lock/status-icon.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_ref.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_kuluu.png",
    "identity": "implement-2d89-23a9fc28e"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon timer digits: dark outline on every side, fill brightness, and icon row step",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: outline on all sides, fill peak 237, rows 26 px apart. Kuluu: shadow at the lower right only, fill 208, rows 28 px apart; the digits fade into a bright sky.",
+   "bead": "kuluu-next-f6s0.151",
+   "evidence": "artifacts/implement-2d89/s68/status-timer-outline/zoom.png; artifacts/implement-2d89/s68/status-timer-outline/timed_ref.png; artifacts/implement-2d89/s68/status-timer-outline/timed_kuluu.png; artifacts/implement-2d89/s68/status-timer-outline/many_ref.png; artifacts/implement-2d89/s68/status-timer-outline/many_kuluu.png",
+   "identity": "implement-2d89-5d144e247"
   }
  ]
 }
