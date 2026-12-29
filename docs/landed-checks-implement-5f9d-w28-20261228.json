@@ -1,0 +1,47 @@
+{
+ "record": "landed-checks-implement-5f9d-w28-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w28",
+ "mode": "implement: composition test added; landed Check on main d1dfea6df (no client behaviour change)",
+ "identity": {
+  "base": "d1dfea6df",
+  "kuluu_commit": "22adb3e1a",
+  "binary_live_check": "/Users/jon/src/kuluu/build/implement-5f9d-w28/kuluu-d1dfea6df",
+  "binary_final": "/Users/jon/src/kuluu/build/implement-5f9d-w28/kuluu-22adb3e1a",
+  "delta": "22adb3e1a adds Debug and PartialEq derives to PreviewStyle and one composition test; no runtime change.",
+  "kuluu_profile": "run-client.py --menu-profile baseline --timing --server-ports 54310,54311,54312,54313",
+  "fixture": "scripts/lobby_provider.py run --fixture scripts/lobby-provider/two-worlds.json --listen 54310,54311,54312,54313 (upstream shared xi-trial relay; 0x22 and 0x21 answered locally, no database write)",
+  "account": "svnat1111 (Surveynat), leased for kuluu-next-7m8.27.1",
+  "host": "laptop"
+ },
+ "checks": {
+  "build": "python3 scripts/cargo.py build -p kuluu --features native-window on d1dfea6df and 22adb3e1a; copied to build/implement-5f9d-w28/",
+  "unit_tests": "python3 scripts/cargo.py test -p kuluu --lib launcher_ui::lobby: 158 passed, 0 failed (includes the new the_profile_chooses_staged_creation_or_the_one_page_form)",
+  "clippy": "python3 scripts/cargo.py clippy -p kuluu --all-targets -- -D warnings -A clippy::disallowed_methods: pass",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff: exit 0",
+  "source_shape": "python3 scripts/check-source-shape.py: pass",
+  "format": "python3 scripts/rust_format.py --fix"
+ },
+ "live_check": {
+  "route": "roster (--character Nobody) -> Escape -> title menu -> Down, Enter on Create Character",
+  "stages": "race (Hume M default, 8 rows, STR 8 DEX 7 VIT 6 AGI 7 INT 5 MND 5 CHR 6, Face 1 Hair A Size S, help 'Choose your character's race and gender.'), face (Face 1..8, Face 2 chosen), hair (Hair A/B, Hair B chosen), size (Small/Medium/Large, default Small, Medium chosen), job (Warrior..Thief, Monk chosen, stat block follows to Monk row), name (Name field, Namingway callout, scrolling help), world (Kuluuone/Kuluutwo, Kuluuone highlighted), pass (Gold World Pass 'Not specified.'), nation (San d'Oria, Bastok, Windurst city scenes, crest, centred heading and history, help 'Select a country to start in.'), register confirm (warning triangle, 'Register \"Checkw\" / and begin play?', cursor on No).",
+  "rejected_name": "Name 'Ab' passed the name stage and was refused when the pass stage ended: FFXI-3110 'Character names must be at least three letters in length.' with OK; OK returned to the name stage with 'Ab' kept. Digits in 'Checkw28' were dropped, leaving 'Checkw'.",
+  "retention": "Summary Face 2 Hair B Size M and Monk stats stayed through every later stage; No at the confirm returned to the nation stage with Windurst kept; Escape from nation returned to the race stage with the appearance kept; Escape from race returned to the title menu with the cursor on Create Character.",
+  "cancel": "No 0x21 was sent (provider log lp.jsonl has 0x22 local ok only); the roster after cancel still shows 3 characters: Surveynat, Wxnattwo, Otherworld."
+ },
+ "rows": {
+  "moved": [],
+  "unchanged": "All rows owned by kuluu-next-7m8.27.1 were already matched. The only different row it links, 'Create Character: per-stage model pose and camera', is owned by open child kuluu-next-7m8.27.1.9."
+ },
+ "evidence": [
+  "artifacts/implement-5f9d-w28/live/00-start.png .. 21-roster-unchanged.png",
+  "artifacts/implement-5f9d-w28/live/lp.jsonl",
+  "artifacts/implement-5f9d-w28/live/lp.out",
+  "artifacts/implement-5f9d-w28/test-lobby3.log",
+  "artifacts/implement-5f9d-w28/build.log",
+  "artifacts/implement-5f9d-w28/build2.log",
+  "artifacts/implement-5f9d-w28/clippy.log",
+  "artifacts/implement-5f9d-w28/ci-gate.log"
+ ],
+ "cleanup": "Kuluu pid 7282 stopped by key-drive port 61211; lobby provider stopped; proxy-port:54310 released; account svnat1111 and host reservation released; no character registered or modified."
+}
