@@ -1,0 +1,43 @@
+{
+ "worker": "implement-5f9d-w47",
+ "date": "2026-12-28",
+ "scope": "kuluu-next-f6s0.130: close the hold-to-confirm bar at lock start and lock end as the reference does.",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "evidence": [
+   "docs/charts/hud-hold-confirm-lock.md#lock-while-the-bar-is-open",
+   "docs/stage45-reference-readings-implement-d433-w272-20261227.json (kuluu-next-f6s0.130)"
+  ]
+ },
+ "kuluu": {
+  "commit": "9cbc3b5d5be2e125624239af1280347da2eb680c",
+  "binary": "build/implement-5f9d-w47/kuluu-9cbc3b5d5",
+  "profile": "baseline"
+ },
+ "result": {
+  "lock_start": "Already on main: tick_hold closes the detail and drops the hold on the InteractionLock started edge. Unit test a_lock_start_drops_a_held_yes_and_closes_the_prompt covers event, freeze, charm and status 6 and passes.",
+  "lock_end": "Added. On the InteractionLock ended edge with the hold prompt open, the gauge bar closes and the prompt stays without it. Held or new Enter on Yes does nothing until the cursor moves onto Yes, which opens a new empty bar. A new VanaboutDetail hold_bar flag hides the gauge. Unit tests a_lock_end_closes_the_hold_bar_and_keeps_the_prompt_until_the_cursor_moves_onto_yes and no_answers_at_once_when_a_lock_end_has_closed_the_bar pass.",
+  "render": "Unit test a_closed_hold_bar_keeps_the_question_without_a_gauge passes in kuluu-render-windows."
+ },
+ "paired_trial": "Not run. The reference observation of 2026-12-27 shows a freeze lock start closes the prompt and the menu key opens nothing while locked, so a hold prompt open at a lock end is not reachable through reference input. The lock-end rule is charted from the pinned binary only. In Kuluu the branch is reachable after a fishing-status lock, where menus stay open.",
+ "rows": "No scorecard row set. The behaviour is covered by the existing census gap pair.ref.lock-end.timer-windows (ui: cast or hold timer window open when an event or fishing lock ends), owner kuluu-next-f6s0.72.34.",
+ "checks": [
+  "cargo.py test -p kuluu --lib vanabout_removal: 26 passed, 0 failed",
+  "cargo.py test -p kuluu-render-windows --lib vanabout_detail: 19 passed, 0 failed",
+  "cargo.py check --workspace --tests: passed",
+  "cargo.py clippy -p kuluu -p kuluu-render-windows --all-targets -- -D warnings -A clippy::disallowed_methods: passed",
+  "cargo.py build -p kuluu --features native-window: passed",
+  "cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: passed",
+  "check-source-shape.py: passed"
+ ],
+ "next_check": "cargo.py test -p kuluu --lib vanabout_removal and cargo.py test -p kuluu-render-windows --lib vanabout_detail; a paired check needs a reference route that opens the hold prompt while a lock is active.",
+ "evidence": [
+  "artifacts/implement-5f9d-w47/test-kuluu-vanabout_removal.log",
+  "artifacts/implement-5f9d-w47/test-rw-vanabout_detail.log",
+  "artifacts/implement-5f9d-w47/check-workspace-tests.log",
+  "artifacts/implement-5f9d-w47/clippy.log",
+  "artifacts/implement-5f9d-w47/wasm.log"
+ ]
+}
