@@ -309,7 +309,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 247
+    "kuluu-render-windows": 244
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -387,7 +387,7 @@
     "kuluu-render-windows/src/hud/mesh_debug.rs": 1,
     "kuluu-render-windows/src/hud/mog_mannequin.rs": 3,
     "kuluu-render-windows/src/hud/network_status.rs": 7,
-    "kuluu-render-windows/src/hud/party_frame.rs": 4,
+    "kuluu-render-windows/src/hud/party_frame.rs": 2,
     "kuluu-render-windows/src/hud/party_frame/owned_art.rs": 2,
     "kuluu-render-windows/src/hud/party_frame/pick_columns.rs": 2,
     "kuluu-render-windows/src/hud/pet_gauge.rs": 1,
@@ -409,7 +409,7 @@
     "kuluu-render-windows/src/hud/status_ribbon.rs": 3,
     "kuluu-render-windows/src/hud/synthesis.rs": 5,
     "kuluu-render-windows/src/hud/target_panel.rs": 6,
-    "kuluu-render-windows/src/hud/trade.rs": 8,
+    "kuluu-render-windows/src/hud/trade.rs": 7,
     "kuluu-render-windows/src/hud/treasure_pool.rs": 1,
     "kuluu-render-windows/src/hud/treasure_roll.rs": 2,
     "kuluu-render-windows/src/hud/treasure_window.rs": 1,

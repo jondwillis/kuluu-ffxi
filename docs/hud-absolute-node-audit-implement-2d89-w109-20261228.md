@@ -9,7 +9,7 @@ Classes:
 - **screen anchor**: the place of a window, prompt or debug overlay on the screen or beside its parent window.
 - **content placement**: rows, columns, labels or values placed by offsets. These move to flex or grid.
 
-Totals: 251 nodes; 185 decoration, 49 screen anchor, 17 content placement (2 of them converted here).
+Totals: 251 nodes; 187 decoration, 49 screen anchor, 15 content placement.
 The count of 251 includes minimap and debug nodes that the Bead's figure of about 141 did not.
 
 ## The Items list over the detail title
@@ -205,8 +205,8 @@ Paths are relative to kuluu-render-windows/src.
 | hud/network_status.rs | 641 | decoration |  |
 | hud/party_frame.rs | 353 | decoration |  |
 | hud/party_frame.rs | 400 | decoration |  |
-| hud/party_frame.rs | 1195 | content placement | HP value placed from the row edge: a grid row (name, HP, MP/TP columns) |
-| hud/party_frame.rs | 1209 | content placement | TP value placed from the row edge: the same grid row |
+| hud/party_frame.rs | 1195 | content placement | CONVERTED (kuluu-next-eww3.15): a grid line shared with the MP gauge (MP, not HP) |
+| hud/party_frame.rs | 1209 | content placement | CONVERTED (kuluu-next-eww3.15): the same grid line |
 | hud/party_frame/owned_art.rs | 37 | decoration |  |
 | hud/party_frame/owned_art.rs | 83 | decoration |  |
 | hud/party_frame/pick_columns.rs | 28 | decoration |  |
@@ -244,13 +244,13 @@ Paths are relative to kuluu-render-windows/src.
 | hud/target_panel.rs | 546 | decoration |  |
 | hud/target_panel.rs | 567 | decoration |  |
 | hud/target_panel.rs | 594 | decoration |  |
-| hud/target_panel.rs | 623 | content placement | lock-on row pinned to the panel foot: a flex column footer |
-| hud/trade.rs | 887 | content placement | amount-selector marks placed by x and y: a flex column per digit |
+| hud/target_panel.rs | 623 | decoration | reclassified: the lock tag lies over the frame foot and HP row by intent; in flow it would grow the panel on lock and move the party frames |
+| hud/trade.rs | 887 | content placement | CONVERTED (kuluu-next-eww3.15): a flex column of three lines |
 | hud/trade.rs | 914 | decoration |  |
 | hud/trade.rs | 1003 | decoration |  |
 | hud/trade.rs | 1070 | decoration |  |
 | hud/trade.rs | 1098 | decoration |  |
-| hud/trade.rs | 1128 | content placement | owned-counter parts placed by x and y: a flex row |
+| hud/trade.rs | 1128 | decoration | reclassified: the owned counter chrome (well and arrows), the art layer that stands in for the moneyctr sprites behind the text |
 | hud/trade.rs | 1140 | decoration |  |
 | hud/trade.rs | 1267 | decoration |  |
 | hud/treasure_pool.rs | 69 | screen anchor |  |
