@@ -147,6 +147,7 @@ pub use kuluu_render_core::snapshot;
 pub use kuluu_render_core::source;
 pub use kuluu_render_core::source_receipts;
 pub use kuluu_render_core::spell_catalog;
+pub use kuluu_render_core::target_request;
 pub use kuluu_render_core::target_state;
 pub use kuluu_render_core::term_filter;
 pub use kuluu_render_core::vana_time;
@@ -277,6 +278,7 @@ pub use kuluu_render_world::shot_dissolve;
 pub use kuluu_render_world::sub_target;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::system_sound;
+pub use kuluu_render_world::target_apply;
 pub use kuluu_render_world::target_cursor;
 pub use kuluu_render_world::target_ring;
 #[cfg(not(target_arch = "wasm32"))]

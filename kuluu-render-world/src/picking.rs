@@ -12,6 +12,7 @@ use crate::camera::CameraMode;
 use kuluu_render_actors::drawn_targets::DrawnTargets;
 use kuluu_render_actors::scene::{BakedActor, Target};
 use kuluu_render_core::components::{IsSelf, Nameplate, WorldEntity};
+use kuluu_render_core::target_request::{TargetAssign, TargetAssignSet, TargetAssigner};
 use kuluu_render_ui::input_mode::InputMode;
 
 pub use kuluu_render_actors::scene::HitboxAssets;
@@ -61,8 +62,8 @@ impl Plugin for PickingPlugin {
             .add_systems(
                 Update,
                 (
-                    click_to_target_system,
-                    right_release_clears_target_system,
+                    (click_to_target_system, right_release_clears_target_system)
+                        .before(TargetAssignSet),
                     update_hovered_entity_system.in_set(kuluu_render_core::schedule_sets::PointerSet::Hover),
                     sync_entity_hitboxes
                         .after(kuluu_render_actors::npc_presentation_motion::NpcPresentationMotionSet::Apply)
@@ -402,9 +403,8 @@ pub enum ClickResolution {
 pub fn right_release_clears_target_system(
     pointer: Res<crate::mouse::MousePointer>,
     input_mode: Res<InputMode>,
-    scene: Res<kuluu_render_core::snapshot::SceneState>,
-    lock_on: Res<kuluu_render_core::lock_on::LockOn>,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
+    mut assigner: TargetAssigner,
     mut was_dragging: Local<bool>,
     mut was_world: Local<bool>,
 ) {
@@ -420,13 +420,7 @@ pub fn right_release_clears_target_system(
     if !(drag_released || clicked) || target.id.is_none() {
         return;
     }
-    let engaged = matches!(
-        scene.snapshot.current_goal,
-        Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
-    );
-    if !kuluu_render_core::lock_on::suppresses_retarget(engaged, &lock_on) {
-        target.id = None;
-    }
+    assigner.assign(TargetAssign::silent(None).with_engage_lock());
 }
 
 /// Self identity comes from the table's self slot, not a per-entity
@@ -445,7 +439,8 @@ pub fn click_to_target_system(
     bridge: Res<PickBridgePointer>,
     ui_nodes: Query<(), With<bevy::ui::ComputedNode>>,
     drawn: DrawnTargets,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
+    mut assigner: TargetAssigner,
     mut input_mode: ResMut<InputMode>,
 ) {
     if !enabled.0 {
@@ -510,8 +505,12 @@ pub fn click_to_target_system(
     let locked = kuluu_render_core::lock_on::suppresses_retarget(engaged, &lock_on);
     match resolve_click_target(hit_id, target.id, locked) {
         ClickResolution::Ignored => {}
-        ClickResolution::Set(id) => target.id = Some(id),
-        ClickResolution::Clear => target.id = None,
+        ClickResolution::Set(id) => {
+            assigner.assign(TargetAssign::silent(Some(id)).with_engage_lock());
+        }
+        ClickResolution::Clear => {
+            assigner.assign(TargetAssign::silent(None).with_engage_lock());
+        }
         ClickResolution::OpenContextMenu => {
             use kuluu_render_ui::commands_context::CommandsContext;
             let engaged = matches!(
@@ -554,7 +553,11 @@ mod tests {
         .init_resource::<kuluu_render_core::snapshot::SceneState>()
         .init_resource::<kuluu_render_core::lock_on::LockOn>()
         .insert_resource(Target { id: Some(9) })
-        .add_systems(Update, right_release_clears_target_system);
+        .add_systems(
+            Update,
+            right_release_clears_target_system.before(TargetAssignSet),
+        )
+        .add_plugins(crate::target_apply::TargetAssignPlugin);
         let set = |app: &mut App, held: bool, dragged: bool, clicked: bool| {
             let mut pointer = app.world_mut().resource_mut::<MousePointer>();
             (pointer.right, pointer.right_dragged, pointer.right_clicked) =
@@ -581,6 +584,43 @@ mod tests {
             Some(5),
             "a drag outside the world"
         );
+
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::lock_on::LockOn>()
+            .target_id = Some(5);
+        set(&mut app, false, false, false);
+        assert_eq!(
+            set(&mut app, false, false, true),
+            Some(5),
+            "a lock keeps it"
+        );
+    }
+
+    #[test]
+    fn without_a_target_owner_mouse_input_leaves_the_target() {
+        let mut world = click_world();
+        world.remove_resource::<kuluu_render_core::target_request::TargetAssignQueue>();
+        let (_root, hitbox) = spawn_hit_entity(&mut world, 7);
+        set_hover(&mut world, &[(hitbox, 1.0)]);
+        send_click(&mut world, hitbox);
+        world.run_system_once(click_to_target_system).unwrap();
+        assert_eq!(world.resource::<Target>().id, None);
+
+        let mut app = App::new();
+        app.insert_resource(crate::mouse::MousePointer {
+            cursor_pos: Some(Vec2::ZERO),
+            ..default()
+        })
+        .init_resource::<InputMode>()
+        .insert_resource(Target { id: Some(9) })
+        .add_systems(Update, right_release_clears_target_system);
+        app.update();
+        app.world_mut()
+            .resource_mut::<crate::mouse::MousePointer>()
+            .right_clicked = true;
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(9));
     }
 
     #[test]
@@ -691,8 +731,17 @@ mod tests {
         world.insert_resource(HoverMap::default());
         world.insert_resource(PickBridgePointer::default());
         world.insert_resource(Target::default());
+        world.init_resource::<kuluu_render_core::target_request::TargetAssignQueue>();
         world.insert_resource(InputMode::default());
         world
+    }
+
+    /// The click system with the target owner's apply step after it.
+    fn run_click(world: &mut World) {
+        world.run_system_once(click_to_target_system).unwrap();
+        let mut owner = Schedule::default();
+        owner.add_systems(crate::target_apply::apply_target_assign_system);
+        owner.run(world);
     }
 
     fn spawn_hit_entity(world: &mut World, id: u32) -> (Entity, Entity) {
@@ -784,7 +833,7 @@ mod tests {
             assert!(!world.resource::<crate::mouse::MousePointer>().left_dragged);
             let background = world.spawn_empty().id();
             send_click(&mut world, background);
-            world.run_system_once(click_to_target_system).unwrap();
+            run_click(&mut world);
             assert!(matches!(world.resource::<InputMode>(), InputMode::World));
 
             world.resource_mut::<Messages<MouseButtonInput>>().clear();
@@ -793,7 +842,7 @@ mod tests {
                 .run_system_once(crate::mouse::collect_mouse_system)
                 .unwrap();
             send_click(&mut world, background);
-            world.run_system_once(click_to_target_system).unwrap();
+            run_click(&mut world);
             assert!(matches!(
                 world.resource::<InputMode>(),
                 InputMode::Menu(stack) if stack.commands.is_some()
@@ -845,7 +894,7 @@ mod tests {
                 world.run_system(collector).unwrap();
                 let background = world.spawn_empty().id();
                 send_click(&mut world, background);
-                world.run_system_once(click_to_target_system).unwrap();
+                run_click(&mut world);
                 let dragged = motion_before_release && distance > 8.0;
                 assert_eq!(
                     matches!(world.resource::<InputMode>(), InputMode::World),
@@ -856,7 +905,7 @@ mod tests {
                     world.resource_mut::<Messages<PointerClick>>().clear();
                     world.run_system(collector).unwrap();
                     send_click(&mut world, background);
-                    world.run_system_once(click_to_target_system).unwrap();
+                    run_click(&mut world);
                     assert!(matches!(
                         world.resource::<InputMode>(),
                         InputMode::Menu(stack) if stack.commands.is_some()
@@ -872,7 +921,7 @@ mod tests {
         let (_root, hitbox) = spawn_hit_entity(&mut world, 7);
         set_hover(&mut world, &[(hitbox, 1.0)]);
         send_click(&mut world, hitbox);
-        world.run_system_once(click_to_target_system).unwrap();
+        run_click(&mut world);
         assert_eq!(world.resource::<Target>().id, Some(7));
     }
 
@@ -886,7 +935,7 @@ mod tests {
         set_hover(&mut world, &[(self_box, 1.0), (other_box, 5.0)]);
         send_click(&mut world, self_box);
         send_click(&mut world, other_box);
-        world.run_system_once(click_to_target_system).unwrap();
+        run_click(&mut world);
         assert_eq!(world.resource::<Target>().id, Some(42));
         assert!(matches!(world.resource::<InputMode>(), InputMode::World));
     }
@@ -899,7 +948,7 @@ mod tests {
         let tab = world.spawn(bevy::ui::ComputedNode::default()).id();
         set_hover(&mut world, &[(tab, 0.0)]);
         send_click(&mut world, tab);
-        world.run_system_once(click_to_target_system).unwrap();
+        run_click(&mut world);
         assert!(matches!(world.resource::<InputMode>(), InputMode::World));
         assert_eq!(world.resource::<Target>().id, None);
 
@@ -907,7 +956,7 @@ mod tests {
         let ground = world.spawn_empty().id();
         set_hover(&mut world, &[(ground, 0.0)]);
         send_click(&mut world, ground);
-        world.run_system_once(click_to_target_system).unwrap();
+        run_click(&mut world);
         assert!(matches!(world.resource::<InputMode>(), InputMode::Menu(_)));
     }
 
@@ -929,7 +978,7 @@ mod tests {
                 send_click(&mut world, hitbox);
                 send_click(&mut world, background);
             }
-            world.run_system_once(click_to_target_system).unwrap();
+            run_click(&mut world);
             assert_eq!(
                 world.resource::<Target>().id,
                 Some(7),
@@ -946,7 +995,7 @@ mod tests {
         let background = world.spawn_empty().id();
         set_hover(&mut world, &[(background, 0.0)]);
         send_click(&mut world, background);
-        world.run_system_once(click_to_target_system).unwrap();
+        run_click(&mut world);
         assert_eq!(world.resource::<Target>().id, None);
     }
 

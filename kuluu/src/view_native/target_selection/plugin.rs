@@ -2,7 +2,11 @@
 
 use bevy::prelude::*;
 
+use kuluu_render::target_apply::TargetAssignPlugin;
+use kuluu_render::target_request::TargetAssignSet;
+
 use crate::view_native::input;
+use crate::view_native::slash_commands::SlashSystems;
 use crate::view_native::text_input;
 use crate::view_native::AppPhase;
 
@@ -29,14 +33,40 @@ pub struct SubTargetStartSet;
 /// Owns the baseline target selection systems: Tab/Shift-Tab cycle, F8 and
 /// other nearest keys, Enter with no target, the control surface's select by id,
 /// the sub-target start step, and the
-/// [`ActorOrder`] that breaks a first pick's tie.
+/// [`ActorOrder`] that breaks a first pick's tie. It also applies the targets that the pointer, the
+/// party list, the Link menu and text input ask for, in [`TargetAssignSet`].
 ///
 /// An enhanced selector replaces this plugin as the single selection owner;
 /// omitting it leaves chat, menus, camera, and the rest of world input working.
 pub struct TargetSelectionPlugin;
 
+/// Adds the apply step for the inputs that choose a target themselves.
+///
+/// The step follows text input because text input must first read the target that
+/// [`TargetSelectionSet`] picks. It precedes the sub-target start and the ChangeTarget dispatch, so
+/// both read the new target in the frame of the input.
+pub(crate) fn add_target_assign(app: &mut App) {
+    if !app.is_plugin_added::<TargetAssignPlugin>() {
+        app.add_plugins(TargetAssignPlugin);
+    }
+    app.configure_sets(
+        Update,
+        TargetAssignSet
+            .after(kuluu_render::scene::apply_server_retarget_system)
+            .after(TargetSelectionSet)
+            .after(text_input::text_input_system)
+            .after(SlashSystems::Parse)
+            .after(SlashSystems::Apply)
+            .before(SubTargetStartSet)
+            .before(text_input::mouse_nav_dispatch_system)
+            .before(input::dispatch_target_change_system)
+            .before(kuluu_render::hud::target_panel::TargetPanelSet),
+    );
+}
+
 impl Plugin for TargetSelectionPlugin {
     fn build(&self, app: &mut App) {
+        add_target_assign(app);
         app.init_resource::<ActorOrder>()
             .init_resource::<by_id::SelectByIdQueue>()
             .add_systems(
@@ -112,6 +142,7 @@ pub(crate) mod tests {
     use bevy::state::app::StatesPlugin;
     use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
     use kuluu_render::keybinds::Preset;
+    use kuluu_render::target_request::{TargetAssign, TargetAssignQueue};
     use kuluu_render::{
         Action, CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
         SceneState, Target,
@@ -351,6 +382,26 @@ pub(crate) mod tests {
             *app.world().resource::<InputMode>(),
             InputMode::Chat(_)
         ));
+    }
+
+    /// The server's 0x058 and a chosen target in one frame.
+    #[test]
+    fn a_target_request_beats_a_server_retarget_in_the_same_frame() {
+        let (mut app, mut rx) = engaged_app();
+        app.init_resource::<kuluu_render::EventLog>()
+            .add_systems(Update, kuluu_render::scene::apply_server_retarget_system);
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                target_id: Some(MOB_ID),
+            });
+        app.world_mut()
+            .resource_mut::<TargetAssignQueue>()
+            .0
+            .push(TargetAssign::silent(Some(SELF_ID)));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
+        assert_eq!(sent_targets(&mut rx), [SELF_ID]);
     }
 
     /// The server's 0x058 and a player's key in one frame.

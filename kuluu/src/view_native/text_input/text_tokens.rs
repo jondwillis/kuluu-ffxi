@@ -170,7 +170,8 @@ struct HeldLinePick<'w, 's> {
     bindings: ResMut<'w, Bindings>,
     keybinds_state: ResMut<'w, KeybindsStateRes>,
     mode: ResMut<'w, InputMode>,
-    target: ResMut<'w, Target>,
+    target: Res<'w, Target>,
+    assigner: kuluu_render::target_request::TargetAssigner<'w>,
     scene_state: ResMut<'w, SceneState>,
     session_gates: SessionGates<'w>,
     slash_writers: SlashWriters<'w, 's>,
@@ -191,7 +192,8 @@ fn held_line_pick_system(
         mut bindings,
         mut keybinds_state,
         mut mode,
-        mut target,
+        target,
+        mut assigner,
         mut scene_state,
         session_gates,
         mut slash_writers,
@@ -252,8 +254,9 @@ fn held_line_pick_system(
                 if let Some(picks) = slash_writers.sub_target_picks.as_deref_mut() {
                     picks.record();
                 }
-                if target.id.is_none() {
-                    target.id = Some(id);
+                let mut picked = assigner.draft(&target);
+                if picked.id.is_none() {
+                    picked.id = Some(id);
                 }
                 // A menu that held the line stays open after its pick.
                 let held_by = match &*state.return_to {
@@ -265,7 +268,7 @@ fn held_line_pick_system(
                 sync_sub_target_open(&mode, &mut scene_state);
                 let entities = scene_state.snapshot.entities.clone();
                 let self_pos = scene_state.snapshot.self_pos.pos;
-                let current_target = target.id;
+                let current_target = picked.id;
                 let fishing_gate = slash_writers.fishing_spot.0;
                 apply_chat_action(
                     ChatAction::Submit,
@@ -273,7 +276,7 @@ fn held_line_pick_system(
                     &entities,
                     self_pos,
                     current_target,
-                    &mut target,
+                    &mut picked,
                     &cmd_tx.0,
                     &mut scene_state,
                     &mut bindings,
@@ -285,6 +288,7 @@ fn held_line_pick_system(
                     &mut slash_writers,
                     &mut outcomes,
                 );
+                assigner.commit(&target, &picked);
                 if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
                     tokens.pick = None;
                 }

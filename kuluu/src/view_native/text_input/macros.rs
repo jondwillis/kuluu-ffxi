@@ -574,7 +574,8 @@ pub(super) fn macro_run_system(
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
+    mut assigner: kuluu_render::target_request::TargetAssigner,
     mut scene_state: ResMut<SceneState>,
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
@@ -603,7 +604,9 @@ pub(super) fn macro_run_system(
         let previous = std::mem::replace(mode.bypass_change_detection(), InputMode::Chat(typed));
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
-        let current_target = target.id;
+        // The draft carries the target that an earlier line of this frame asked for.
+        let mut picked = assigner.draft(&target);
+        let current_target = picked.id;
         let fishing_gate = slash_writers.fishing_spot.0;
         apply_chat_action(
             ChatAction::Submit,
@@ -611,7 +614,7 @@ pub(super) fn macro_run_system(
             &entities,
             self_pos,
             current_target,
-            &mut target,
+            &mut picked,
             &cmd_tx.0,
             &mut scene_state,
             &mut bindings,
@@ -623,6 +626,7 @@ pub(super) fn macro_run_system(
             &mut slash_writers,
             &mut outcomes,
         );
+        assigner.commit(&target, &picked);
         // A closed line answers Dialog while an event frame is up, on a fresh cursor.
         let closed = matches!(*mode, InputMode::World | InputMode::Dialog(_));
         if closed || (window_open && gear_window_open(&mode)) {

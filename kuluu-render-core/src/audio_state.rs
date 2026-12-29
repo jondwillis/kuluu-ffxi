@@ -173,6 +173,27 @@ pub struct SystemSfxTable {
 }
 
 impl SystemSfxTable {
+    /// The sounds of one target change. A request that leaves the target alone or drops it is
+    /// silent. A cycle key adds its own cue after the set or change cue.
+    pub fn target_cues(
+        &self,
+        before: Option<u32>,
+        after: Option<u32>,
+        cycled: bool,
+    ) -> impl Iterator<Item = u32> {
+        let moved = after.is_some() && before != after;
+        let set = match before {
+            None => self.target_set,
+            Some(_) => self.target_change,
+        };
+        [
+            set.filter(|_| moved),
+            self.target_cycle.filter(|_| moved && cycled),
+        ]
+        .into_iter()
+        .flatten()
+    }
+
     /// The cues the pinned reference was observed to request, one field at a time.
     ///
     /// The menu cues are mapped: the main menu opening plays se000014, each cursor move
