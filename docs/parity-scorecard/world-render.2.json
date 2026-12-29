@@ -12789,10 +12789,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu runs the action's main routine (gold rings uta0 on the mob, tgt0 bubbles on the target). The reference runs no routine of that file; its bubbles are routine hen0 on the charmed player. Two casts.",
+   "reason": "Stage 69: the bubble cloud on the charmed player, no gold rings, the ready routines and both combat lines agree. At the finish the reference mob starts its skill clip wz00 and loops it to the end of the 7 s record; the Kuluu mob stays in its idle clip.",
    "bead": "kuluu-next-w7r7.174",
-   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/frog-pair-sheet-run2.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s69/frog-song/result.txt; artifacts/implement-2d89/s69/frog-song/skill-ref-above-kuluu-below.png; artifacts/implement-2d89/s69/frog-song/skill_clips_ref.json; artifacts/implement-2d89/s69/frog-song/skill_clips.json",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
