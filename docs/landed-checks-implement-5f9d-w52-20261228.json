@@ -1,0 +1,91 @@
+{
+ "id": "landed-checks-implement-5f9d-w52-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w52",
+ "base": "a31ccfff0",
+ "beads": [
+  "kuluu-next-f6s0.67"
+ ],
+ "changes": {
+  "kuluu-next-f6s0.67": "No Rust source change. Evidence collection: a per-opcode witness record for all 216 dispatched event VM opcodes, one static successor-walk alias sample per opcode, and two paired event VM traces at 30 FPS (zone 243 event 58, zone 102 event 205)."
+ },
+ "identities": {
+  "kuluu": "commit a31ccfff0, python3 scripts/cargo.py build -p kuluu --features native-window, binary build/implement-5f9d-w52/kuluu-a31ccfff0, run-client.py --menu-profile baseline --timing (30 FPS), agent socket kuluu-86070.sock, key-drive 54582",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, run-reference.py --reference-profile baseline --timing --accept-agreement (30 FPS), control port 54300",
+  "server": "shared xi-trial; pair lease svref1111/Surveyref (reference, charid 9) and svnat1111/Surveynat (Kuluu, charid 10); both started in zone 102, sent !zone 243, later !zone 102; no fixture rows changed"
+ },
+ "static_scan": {
+  "script": "successor walk of scripts/event_dat_opcode_scan.py over 334 event DAT files (zones 0-299 plus overlay and shared event files) with the Kuluu width table build/survey-131d-n545/widths.json",
+  "coverage": {"files": 334, "not_event_files": 337, "entries": 217392, "truncated_walks": 81},
+  "opcodes_with_hit": 214,
+  "dispatched_opcodes_without_hit": ["0x09", "0x44", "0x58", "0x6D", "0x85", "0xA1", "0xAF", "0xBD", "0xBE", "0xD1", "0xD2", "0xD7"],
+  "evidence": ["artifacts/implement-5f9d-w52/alias_scan.json", "artifacts/implement-5f9d-w52/alias_scan.log"]
+ },
+ "paired_traces": [
+  {
+   "event": "zone 243 event 58 (!cs 58, Ru'Lude Gardens)",
+   "method": "reference_event_trace.py --port 54300 install; --socket kuluu-86070.sock start; pair_drive.py chat '!cs 58' --side both; four Enter taps 12, 19, 26 and 33 s later; read/remove and read/stop",
+   "reference": {"samples": 1544, "errors": 0, "opcodes": ["0x00", "0x03", "0x1C", "0x1F", "0x22", "0x23", "0x27", "0x32", "0x37", "0x45", "0x4A", "0x55", "0x6F", "0x76", "0x94"], "pcs": 34},
+   "kuluu": {"transitions": 113, "dropped": 0, "opcodes": ["0x00", "0x03", "0x07", "0x16", "0x17", "0x1A", "0x1B", "0x1C", "0x1E", "0x1F", "0x20", "0x22", "0x23", "0x27", "0x2A", "0x2B", "0x32", "0x33", "0x37", "0x38", "0x3A", "0x3B", "0x42", "0x45", "0x46", "0x4A", "0x4C", "0x4E", "0x55", "0x5D", "0x6F", "0x75", "0x76", "0x79", "0x92", "0x94", "0x97"], "pcs": 84},
+   "paired_opcodes_observed_in_both": ["0x00", "0x03", "0x1C", "0x1F", "0x22", "0x23", "0x27", "0x32", "0x37", "0x45", "0x4A", "0x55", "0x6F", "0x76", "0x94"],
+   "reference_only_opcodes": [],
+   "common_pcs": 33,
+   "reference_only_pcs": [5162],
+   "evidence": ["artifacts/implement-5f9d-w52/z243-e58-summary.json", "artifacts/implement-5f9d-w52/z243-e58-compare.txt", "artifacts/implement-5f9d-w52/z243-e58-ref.json", "artifacts/implement-5f9d-w52/z243-e58-kuluu.json"]
+  },
+  {
+   "event": "zone 102 event 205 (!cs 205, La Theine Plateau)",
+   "method": "same trace tools; !cs 205 after !zone 102; three Enter taps 15, 22 and 29 s later; read/remove and read/stop",
+   "reference": {"samples": 1449, "errors": 0, "opcodes": ["0x00", "0x1C", "0x1F", "0x23", "0x2B", "0x33", "0x37", "0x42", "0x45", "0x4A", "0x52", "0x55", "0x5A", "0x5B", "0x6F"], "pcs": 28},
+   "kuluu": {"transitions": 63, "dropped": 0, "opcodes": ["0x00", "0x03", "0x1C", "0x1E", "0x1F", "0x23", "0x27", "0x2A", "0x2B", "0x32", "0x33", "0x37", "0x38", "0x42", "0x45", "0x46", "0x4A", "0x4E", "0x52", "0x55", "0x5A", "0x5B", "0x5C", "0x6F", "0x80", "0x92", "0x94"], "pcs": 35},
+   "paired_opcodes_observed_in_both": ["0x00", "0x1C", "0x1F", "0x23", "0x2B", "0x33", "0x37", "0x42", "0x45", "0x4A", "0x52", "0x55", "0x5A", "0x5B", "0x6F"],
+   "reference_only_opcodes": [],
+   "common_pcs": 27,
+   "reference_only_pcs": [8265],
+   "evidence": ["artifacts/implement-5f9d-w52/z102-e205-summary.json", "artifacts/implement-5f9d-w52/z102-e205-compare.txt", "artifacts/implement-5f9d-w52/z102-e205-ref.json", "artifacts/implement-5f9d-w52/z102-e205-kuluu.json"]
+  }
+ ],
+ "record": {
+  "path": "docs/event-vm-opcode-witnesses-implement-5f9d-w52-20261228.json",
+  "dispatched_opcodes": 216,
+  "witness_counts": {
+   "paired_row_named": 76,
+   "paired_trace": 13,
+   "audit_linked_only": 79,
+   "alias_sample": 39,
+   "excluded": 4,
+   "gap": 1,
+   "no_witness": 4
+  },
+  "paired_trace_only_opcodes": ["0x1C", "0x22", "0x23", "0x27", "0x2B", "0x32", "0x37", "0x42", "0x4A", "0x52", "0x5A", "0x6F", "0x76"],
+  "paired_trace_also_named": ["0x03", "0x1F", "0x33", "0x45", "0x5B", "0x94"],
+  "excluded": {"0x04": "2-byte no-op", "0x6D": "6-byte no-op", "0x74": "no decoded use in game 30261102_0", "0x9E": "flag with no reachable reader"},
+  "gap": {"0xBF": "kuluu-next-f6s0.27.8 (chocobo race entry, retail-only branch)"},
+  "no_witness": {
+   "0x09": "OP_BIT_SET; no named row and no successor-walk hit",
+   "0x44": "OP_ENTITY_VALID; no named row and no successor-walk hit",
+   "0x58": "OP_YIELD; no named row and no successor-walk hit",
+   "0xBE": "request-stack requester id store; not player-visible; no successor-walk hit"
+  }
+ },
+ "differences": {
+  "named_rows_not_matched": [
+   {"opcode": "0x69", "owner_bead": "kuluu-next-dwfc.3.19", "row": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (Ceizak event 29)"},
+   {"opcode": "0x6A", "owner_bead": "kuluu-next-dwfc.3.20", "row": "Event opcode 0x6A with mask 15: zone sound step to silence and back (Arrapago Reef event 12)"},
+   {"opcode": "0x6E", "owner_bead": "kuluu-next-dwfc.3.18", "row": "Event opcodes 0x6E and 0x99: emotes 41 and 39 in order and the wait between them (zone 123 event 105)"},
+   {"opcode": "0x89", "owner_bead": "kuluu-next-f6s0.18.118", "row": "Event picture of an 0x89 map id (zone 210 event 54, id -102) is opaque over the world and leaves when the event drops it"}
+  ],
+  "new_gaps_filed": 0,
+  "note": "Every non-matched named opcode row already has an owning open Bead. The two paired traces show no opcode that the reference ran and Kuluu did not at a common pc; both have one extra reference player 0x23 instruction at the script end, recorded as a residual below."
+ },
+ "residuals": [
+  "Reference trace shows player 0x23 at pc 5162 (zone 243 event 58) and pc 8265 (zone 102 event 205) with no Kuluu transition; may be a trace-end artifact. Next check: repeat event 58 with reference_event_trace.py --field for the player task and read the Kuluu transition list at event end."
+ ],
+ "checks": {
+  "build": "python3 scripts/cargo.py build -p kuluu --features native-window: Finished dev profile in 3m 21s",
+  "source_shape": "python3 scripts/check-source-shape.py run before commit; no Rust files changed",
+  "json": "both docs and all artifacts parse as JSON"
+ },
+ "cleanup": "Kuluu pid 86070 stopped by key-drive 54582; reference pid 92532 stopped by control port 54300; no client of build/implement-5f9d-w52/kuluu-a31ccfff0 remains (running_clients lists only implement-5f9d-w50 pid 5754); leases released: account:svnat1111, account:svref1111, reference-port:54301; host reservation released.",
+ "next_check": "none for the observation; residual 0x23 check: cd /Users/jon/src/kuluu/.claude/worktrees/implement-5f9d-w52 && python3 scripts/reference_event_trace.py --port <ref-port> install --field task0x256=task.0x256:hex2"
+}
