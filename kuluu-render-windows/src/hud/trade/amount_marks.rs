@@ -5,6 +5,8 @@ use bevy::text::LineHeight;
 
 use super::*;
 
+const MARK_TEXT: f32 = 12.0;
+
 /// The amount counter's marks as the counter layer's column: the plus line,
 /// the amount line, then the minus and cap line. Each mark stands at the place
 /// of its box in the moneyctr art, and its line is as tall as the art's step from
@@ -15,8 +17,8 @@ pub(super) fn spawn_amount_marks(layer: &mut ChildSpawnerCommands) {
         (
             node,
             Text::new(text),
-            style::text_font(12.0),
-            LineHeight::Px(MONEY_CAP.1 - MONEY_UNIT.1),
+            style::text_font(MARK_TEXT),
+            LineHeight::RelativeToFont((MONEY_CAP.1 - MONEY_UNIT.1) / MARK_TEXT),
             TextColor(theme::TEXT),
             TextLayout::no_wrap(),
         )
