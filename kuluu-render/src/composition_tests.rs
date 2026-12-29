@@ -1719,3 +1719,136 @@ fn omitting_remote_grounding_leaves_predicted_transforms() {
     assert!((rider_tf.translation.y - WIRE_HEIGHT).abs() < 1e-4);
     assert_eq!(*app.world().get::<Transform>(mount).unwrap(), rider_tf);
 }
+
+const ACTOR_SCENE_UPDATE_SYSTEMS: [&str; 17] = [
+    "::apply_server_retarget_system",
+    "::auto_clear_target_system",
+    "::sync_entities_system",
+    "::sync_riding_camera_span",
+    "::apply_invis_flag_system",
+    "::sync_entity_looks_system",
+    "::ensure_self_lookcomp_system",
+    "::ensure_self_render_pos_system",
+    "::process_entity_look_changes",
+    "::dispatch_mount_models",
+    "::camera_transition_system",
+    "::sync_aggro_system",
+    "::update_nameplates_system",
+    "::sync_zone_lines_system",
+    "::feed_event_mouth",
+    "::track_joint_nameplate_offsets",
+    "::apply_character_shadow_cast",
+];
+
+const ACTOR_LIGHTING_SYSTEMS: [&str; 3] = [
+    "::update_ffxi_render_actor_lighting",
+    "::update_ffxi_actor_point_lights",
+    "::apply_character_shadow_cast",
+];
+
+#[test]
+fn each_actor_scene_system_has_one_owner_in_the_viewer() {
+    use bevy::asset::AssetApp;
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
+        .init_asset::<bevy::shader::Shader>()
+        .init_asset_loader::<bevy::shader::ShaderLoader>()
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<StandardMaterial>()
+        .add_plugins(crate::ViewerPlugins::<EmptySource>::default());
+    for name in ACTOR_SCENE_UPDATE_SYSTEMS
+        .into_iter()
+        .chain(ACTOR_LIGHTING_SYSTEMS.into_iter().take(2))
+    {
+        assert_eq!(update_system_count(&mut app, name), 1, "{name}");
+    }
+    let bounds = app
+        .world_mut()
+        .schedule_scope(PostUpdate, |world, schedule| {
+            schedule.initialize(world).expect("schedule builds");
+            schedule
+                .systems()
+                .unwrap()
+                .filter(|(_, system)| {
+                    system
+                        .name()
+                        .as_string()
+                        .ends_with("::update_actor_mesh_aabbs")
+                })
+                .count()
+        });
+    assert_eq!(bounds, 1);
+}
+
+#[test]
+fn omitting_actor_lighting_and_target_upkeep_leaves_the_rest() {
+    use crate::actor_scene::{ActorLightingPlugin, TargetUpkeepPlugin};
+    let mut app = App::new();
+    app.add_plugins(
+        crate::ActorScenePlugins
+            .build()
+            .disable::<ActorLightingPlugin>()
+            .disable::<TargetUpkeepPlugin>(),
+    );
+    let omitted = [
+        "::apply_server_retarget_system",
+        "::auto_clear_target_system",
+    ]
+    .into_iter()
+    .chain(ACTOR_LIGHTING_SYSTEMS);
+    for name in omitted.clone() {
+        assert_eq!(update_system_count(&mut app, name), 0, "{name}");
+    }
+    let omitted: Vec<&str> = omitted.collect();
+    for name in ACTOR_SCENE_UPDATE_SYSTEMS {
+        if !omitted.contains(&name) {
+            assert_eq!(update_system_count(&mut app, name), 1, "{name}");
+        }
+    }
+}
+
+/// The members are added in the reverse of their run order, so a missing edge
+/// shows as a wrong position.
+#[test]
+fn the_snapshot_chain_keeps_its_order_across_its_plugins() {
+    use crate::actor_scene::{ActorLookPlugin, EntityLifecyclePlugin, TargetUpkeepPlugin};
+    let mut app = App::new();
+    app.add_plugins(crate::entity_followers::EntityFollowerPlugin);
+    app.add_plugins(ActorLookPlugin);
+    app.add_plugins(EntityLifecyclePlugin);
+    app.add_plugins(TargetUpkeepPlugin);
+    let names: Vec<String> = app.world_mut().schedule_scope(Update, |world, schedule| {
+        schedule.initialize(world).expect("schedule builds");
+        schedule
+            .systems()
+            .unwrap()
+            .map(|(_, system)| system.name().as_string())
+            .collect()
+    });
+    let position = |wanted: &str| {
+        names
+            .iter()
+            .position(|name| name.ends_with(wanted))
+            .unwrap_or_else(|| panic!("{wanted} is not scheduled"))
+    };
+    let chain = [
+        "::apply_server_retarget_system",
+        "::auto_clear_target_system",
+        "::sync_entities_system",
+        "::sync_riding_camera_span",
+        "::apply_invis_flag_system",
+        "::sync_entity_looks_system",
+        "::ensure_self_lookcomp_system",
+        "::ensure_self_render_pos_system",
+        "::process_entity_look_changes",
+        "::dispatch_mount_models",
+        "::camera_transition_system",
+        "::sync_aggro_system",
+        "::update_nameplates_system",
+        "::sync_zone_lines_system",
+    ];
+    for pair in chain.windows(2) {
+        assert!(position(pair[0]) < position(pair[1]), "{pair:?}");
+    }
+}

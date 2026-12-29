@@ -12,6 +12,7 @@ pub use kuluu_render_actors::actor_draw_budget;
 pub use kuluu_render_actors::actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::actor_pose;
+pub use kuluu_render_actors::actor_scene;
 pub use kuluu_render_actors::combat_stance;
 pub use kuluu_render_actors::remote_motion;
 #[cfg(not(target_arch = "wasm32"))]
@@ -245,6 +246,7 @@ pub use kuluu_render_world::cursor;
 pub use kuluu_render_world::cutscene;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::elevators;
+pub use kuluu_render_world::entity_followers;
 pub use kuluu_render_world::environment;
 pub use kuluu_render_world::event_target;
 pub use kuluu_render_world::first_person_aim;
@@ -428,6 +430,27 @@ impl<S> ViewerPlugins<S> {
     }
 }
 
+/// The actor scene: target upkeep, entity lifecycle and looks in the
+/// [`schedule_sets::EntitySceneSet`] stages, the systems that follow the
+/// entities, and the lighting and bounds of skinned actors (native). A member
+/// can be disabled or replaced alone.
+pub struct ActorScenePlugins;
+
+impl PluginGroup for ActorScenePlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        let group = bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(actor_scene::TargetUpkeepPlugin)
+            .add(actor_scene::EntityLifecyclePlugin)
+            .add(actor_scene::ActorLookPlugin)
+            .add(entity_followers::EntityFollowerPlugin);
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group
+            .add(actor_scene::ActorLightingPlugin)
+            .add(actor_scene::ActorBoundsPlugin);
+        group
+    }
+}
+
 /// The camera and the presentation attached to world actors, each placed in
 /// the ordered [`ActorPresentationSet`] stages. Disable a member to omit or
 /// replace it. The target cursor is the reference's arrow; the target ring
@@ -502,6 +525,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(core)
             .add_group(remote_motion::RemoteMotionPlugins)
+            .add_group(ActorScenePlugins)
             .add(entity_typography::EntityTypographyPlugin::default())
             .add(ui_font::GameTextFoldPlugin)
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
@@ -588,8 +612,9 @@ fn omit_graphics_enhancements(
 
 /// Shared viewer services. Use `ViewerPlugins` for the default lighting composition.
 /// A host that adds this plugin alone also adds [`graphics::plugins::GraphicsPlugins`],
-/// or no graphics setting reaches the renderer, and [`remote_motion::RemoteMotionPlugins`],
-/// or snapshot sync has no motion state to write.
+/// or no graphics setting reaches the renderer, [`ActorScenePlugins`], or the snapshot spawns
+/// no entity, and [`remote_motion::RemoteMotionPlugins`], or snapshot sync has no motion state
+/// to write.
 pub struct ViewerCorePlugin<S> {
     _marker: PhantomData<fn() -> S>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -840,74 +865,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 vana_time::ingest_vana_time.after(ingest_system::<S>),
             )
             .add_systems(
-                Update,
-                (
-                    (
-                        sync_entities_system,
-                        kuluu_render_actors::riding_camera::sync_riding_camera_span,
-                    )
-                        .chain(),
-                    scene::apply_invis_flag_system,
-                    sync_entity_looks_system,
-                    scene::ensure_self_lookcomp_system,
-                    scene::ensure_self_render_pos_system,
-                    process_entity_look_changes,
-                    camera_transition_system,
-                    sync_aggro_system,
-                    nameplate::update_nameplates_system,
-                    sync_zone_lines_system,
-                )
-                    .chain()
-                    .run_if(resource_exists::<EntityMesh>),
-            )
-            .add_systems(
                 bevy::prelude::RunFixedMainLoop,
                 scene::interpolate_self_transform_system
                     .in_set(bevy::prelude::RunFixedMainLoopSystems::AfterFixedMainLoop),
             );
-
-        // Native only: mount dispatch feeds the dat_mmb mesh loader, which the
-        // wasm build does not carry. Slotted where it sat in the chained tuple:
-        // after look changes it consumes, before the cameras.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            look_resolver::dispatch_mount_models
-                .after(process_entity_look_changes)
-                .before(camera_transition_system)
-                .run_if(resource_exists::<EntityMesh>),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            (
-                ffxi_actor_render::update_ffxi_render_actor_lighting
-                    .after(sun_moon::sun_moon_system),
-                ffxi_actor_render::track_joint_nameplate_offsets
-                    .in_set(ActorPresentationSet::Attachments)
-                    .before(nameplate_billboard::update_nameplate_billboards_system),
-            ),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(Update, ffxi_actor_render::apply_character_shadow_cast);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            PostUpdate,
-            ffxi_actor_render::update_actor_mesh_aabbs
-                .in_set(bevy::camera::visibility::VisibilitySystems::CalculateBounds),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            ffxi_actor_render::update_ffxi_actor_point_lights
-                .after(ffxi_actor_render::update_ffxi_render_actor_lighting)
-                .after(zone_point_lights::build_active_scene_lights)
-                .after(zone_point_lights::LampModulation),
-        );
 
         app.configure_sets(
             Update,
@@ -928,22 +889,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<camera::CameraTransition>();
 
         app.add_plugins(scene::SelfFacingPlugin);
-        // The other pose feeds and the advancement are `actor_pose::CombatPosePlugin`'s.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            ffxi_actor_render::feed_event_mouth.before(ffxi_actor_render::tick_live_ffxi_actors),
-        );
-
-        app.add_systems(
-            Update,
-            (
-                scene::apply_server_retarget_system,
-                scene::auto_clear_target_system,
-            )
-                .chain()
-                .before(sync_entities_system),
-        );
     }
 }
 
