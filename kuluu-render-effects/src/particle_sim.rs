@@ -20459,6 +20459,7 @@ mod tests {
             ..def(90.0, 1.0e9, 0)
         };
         let mut parent = live(ring, f32::MAX);
+        parent.vel_basis = WORLD_PARTICLE_VEL_BASIS;
         prime(&mut parent);
         parent.child_factories.push(haze::child_factory(
             &dist,

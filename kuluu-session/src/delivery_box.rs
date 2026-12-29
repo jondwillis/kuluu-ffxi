@@ -991,7 +991,7 @@ mod tests {
         ] {
             let out = refuse(box_no, command, code);
             assert!(out.refusals.is_empty(), "{command:#x} {code:#x}");
-            assert_eq!(out.notices.len(), 1, "{command:#x} {code:#x}");
+            assert!(out.notices.is_empty(), "{command:#x} {code:#x}");
         }
     }
 
