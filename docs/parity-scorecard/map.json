@@ -1054,12 +1054,11 @@
   {
    "family": "map",
    "scenario": "Campaign Region Info: beastman stronghold emblem colours and area question-mark marker shape",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-29 implement-2d89-w201, stored pair at f8d468baf: the reference draws strongholds as a red emblem on blue-grey and area markers as round discs; Kuluu draws a white square with a black ring, and square '?' markers.",
+   "status": "matched",
+   "reason": "Stage 69: red emblem on blue-grey with a dark rim and a round area marker with a white question mark in both clients. Ground colour (90,101,115) and (110,116,130); emblem 24 px and 22 px; marker 16 px and 15 px. Kuluu's emblem is its own simpler drawing.",
    "bead": "kuluu-next-rvly.68",
-   "evidence": "artifacts/implement-2d89-w201/campaign_emblem_kuluu.png",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s69/campaign-map/emblem_pair.png; artifacts/implement-2d89/s69/campaign-map/sheet.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
