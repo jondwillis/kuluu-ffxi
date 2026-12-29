@@ -2493,11 +2493,10 @@
    "owner_bead": "kuluu-next-f6s0.27.22.10.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "retail-only",
+   "state": "open",
    "residual_of": "content: A.M.A.N. Trove: chest-open sound by spoils tier",
-   "basis": "The Square Enix November 10, 2025 update confirms a size-dependent chest sound.",
-   "reason": "Unknown input: the retail packet or parameter that selects the size cue. The synthetic normal opens and isolated text or animation controls yield only generic animation sounds. Reopen after a retail capture pairs timestamped inbound inputs with sound starts at each tier, or when identified original-binary evidence supplies equivalent input.",
-   "evidence": "docs/trove-venus-audio-paired-20261211.json; https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update"
+   "basis": "The Square Enix November 10, 2025 update confirms a size-dependent chest sound. Static read 2026-12-29: tier lines 7989-7992 carry 0x0E 0x00, which plays the sound id in message parameter 0 of s2c 0x02A. Retail ids are unknown; the cue is not yet heard in either client.",
+   "evidence": "docs/trove-chest-size-cue-static-implement-2d89-w184-20261229.json; docs/trove-venus-audio-paired-20261211.json"
   },
   {
    "family": "content",

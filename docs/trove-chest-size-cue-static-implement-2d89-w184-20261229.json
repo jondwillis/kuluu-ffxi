@@ -1,0 +1,41 @@
+{
+ "bead": "kuluu-next-f6s0.27.22.10.2",
+ "actor": "implement-2d89-w184",
+ "kind": "static translation read and DAT read",
+ "client_launched": false,
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "question": "Which inbound input or DAT routine selects the size-specific chest-open cue?",
+ "answer": "The tier line itself. Its text holds code 0x0E with parameter byte 0, which requests the sound effect whose id is message parameter 0 of the s2c 0x02A that prints the line. The chest animation routine does not select it.",
+ "dat": {
+  "file_id": 6559,
+  "path": "ROM/24/76.DAT",
+  "sha256_16": "794879f1b620f5b7",
+  "entries": [
+   7989,
+   7990,
+   7991,
+   7992
+  ],
+  "codes": "each line carries 0x0E 0x00 before its prompt code"
+ },
+ "addresses": {
+  "text_processor": "0x100c1650, code 0x0E at 0x100c288c",
+  "parameter_table": "context +0xc64, written by s2c 0x02A and event start (docs/sysmes-7f-b7-research-20261202.md)",
+  "sound_request": "0x100382c0"
+ },
+ "observable_rule": [
+  "Printing a line with code 0x0E n requests the sound effect id held in numeric message parameter n. No text is written.",
+  "The id is server data: nothing in the line or the client maps tier to sound."
+ ],
+ "why_the_synthetic_pair_was_quiet": "The overlay sent the four tier lines with no first parameter, so the requested id was zero (docs/trove-venus-audio-paired-20261211.json). That the reference then plays nothing matches the quiet controls.",
+ "not_established": [
+  "The sound ids retail sends per tier.",
+  "The sound has not been heard in either client."
+ ],
+ "replay": "In the trove-chests overlay, send messageSpecial(7989..7992, seId) with a distinct installed sound id per tier, then compare one cue per line on both clients.",
+ "kuluu": {
+  "differs": false,
+  "why": "ffxi-event/src/dialog_text.rs message_sounds reads parameter n for {MessageCue:n}; kuluu-session/src/session/mod.rs:2475 sends it for zone messages; kuluu-render-effects/src/audio.rs:1189 plays it. Not yet checked in a paired run."
+ }
+}
