@@ -311,6 +311,24 @@ pub struct ContentLink {
     pub position: u8,
 }
 
+/// The links the game can use from a content ID list: FFXI characters with a
+/// content ID that are registered to a handle. The record index is the
+/// position the character-select status carries.
+fn content_links(records: &[ffxi_pol::content::ContentRecord]) -> Vec<ContentLink> {
+    records
+        .iter()
+        .enumerate()
+        .filter_map(|(position, record)| {
+            let handle = record.linked_handle()?;
+            Some(ContentLink {
+                content_id: record.content_id,
+                handle,
+                position: u8::try_from(position).ok()?,
+            })
+        })
+        .collect()
+}
+
 enum Job {
     /// The lobby status request, sent once per sign-in after the lobby TCP
     /// connect. The reply is the lobby value and authCode.
@@ -416,13 +434,32 @@ fn worker(
                 let cached = lobby.lock().ok().and_then(|held| *held);
                 let result = match cached {
                     Some(session) => Ok(session),
-                    None => retained
-                        .lobby_status(connector.as_mut())
-                        .inspect(|session| {
-                            if let Ok(mut held) = lobby.lock() {
-                                *held = Some(*session);
+                    None => {
+                        let outcome =
+                            retained
+                                .lobby_status(connector.as_mut())
+                                .inspect(|session| {
+                                    if let Ok(mut held) = lobby.lock() {
+                                        *held = Some(*session);
+                                    }
+                                });
+                        if outcome.is_ok() {
+                            // The game reloads the content ID list after the
+                            // lobby status. A refusal or malformed reply leaves
+                            // the links as they were, and the lobby carries on.
+                            match retained.content_list(connector.as_mut()) {
+                                Ok(records) => {
+                                    if let Ok(mut held) = links.lock() {
+                                        *held = content_links(&records);
+                                    }
+                                }
+                                Err(e) => {
+                                    tracing::warn!("PlayOnline content ID list failed: {e}");
+                                }
                             }
-                        }),
+                        }
+                        outcome
+                    }
                 };
                 let _ = reply.send(result.map_err(|e| anyhow!("PlayOnline lobby status: {e}")));
             }
@@ -724,6 +761,8 @@ mod tests {
     struct Recorder {
         dialled: Vec<(String, u16)>,
         bodies: Vec<(u8, u8, Vec<u8>)>,
+        content_status: Option<u8>,
+        content_table: Option<Vec<u8>>,
     }
 
     struct MockConnector(Arc<Mutex<Recorder>>);
@@ -753,8 +792,13 @@ mod tests {
 
     impl MockChannel {
         fn reply(&mut self, body: Vec<u8>) {
+            self.reply_status(0, body);
+        }
+
+        fn reply_status(&mut self, status: u8, body: Vec<u8>) {
             let cipher = self.cipher.as_mut().unwrap();
             let mut head = [0u8; 0x18];
+            head[0x01] = status;
             head[0x04..0x08].copy_from_slice(&(body.len() as u32).to_le_bytes());
             self.outbound
                 .extend_from_slice(&cipher.stream(&head, ffxi_pol::crypto::StreamReset::Boundary));
@@ -792,7 +836,23 @@ mod tests {
                             .unwrap()
                             .bodies
                             .push((c, o, Vec::new()));
-                        self.reply(Vec::new());
+                        if (c, o) == (1, 3) {
+                            let (status, table) = {
+                                let r = self.recorder.lock().unwrap();
+                                (r.content_status, r.content_table.clone())
+                            };
+                            if let Some(status) = status {
+                                self.reply_status(status, Vec::new());
+                            } else {
+                                let table = table.unwrap_or_else(|| vec![0u8; 0x68 * 64]);
+                                let mut body = vec![0u8; 8];
+                                body[0] = (table.len() / 0x68) as u8;
+                                body.extend_from_slice(&ffxi_pol::profile::seal_body(&table));
+                                self.reply(body);
+                            }
+                        } else {
+                            self.reply(Vec::new());
+                        }
                     }
                 }
                 Some(_) => {
@@ -852,11 +912,16 @@ mod tests {
         let r = recorder.lock().unwrap();
         assert_eq!(
             r.dialled,
-            vec![("pp007.pol.com".to_string(), ffxi_pol::profile::PORT)]
+            vec![
+                ("pp007.pol.com".to_string(), ffxi_pol::profile::PORT),
+                ("pp007.pol.com".to_string(), ffxi_pol::profile::PORT),
+            ]
         );
-        assert_eq!(r.bodies.len(), 1);
+        assert_eq!(r.bodies.len(), 2);
         assert_eq!((r.bodies[0].0, r.bodies[0].1), (4, 5));
         assert_eq!(&r.bodies[0].2[0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
+        assert_eq!((r.bodies[1].0, r.bodies[1].1), (1, 3));
+        assert!(r.bodies[1].2.is_empty());
         assert_eq!(first.value, [0x33; 16]);
         assert_eq!(session.lobby_session(), Some(first));
     }
@@ -875,14 +940,67 @@ mod tests {
         session.character_selected(77);
         session.flush();
         let r = recorder.lock().unwrap();
-        assert_eq!(r.dialled.len(), 2);
-        assert_eq!(r.bodies.len(), 2);
+        assert_eq!(r.dialled.len(), 3);
+        assert_eq!(r.bodies.len(), 3);
         assert_eq!(&r.bodies[0].2[0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
-        assert_eq!(&r.bodies[1].2[0x10..0x14], &[2, 1, 4, 1]);
-        assert_eq!(&r.bodies[1].2[0x14..0x16], &[1, 0]);
-        assert_eq!(r.bodies[1].2[0x16], 1);
-        assert_eq!(&r.bodies[1].2[0x18..0x1A], &[1, 1]);
+        assert_eq!(&r.bodies[2].2[0x10..0x14], &[2, 1, 4, 1]);
+        assert_eq!(&r.bodies[2].2[0x14..0x16], &[1, 0]);
+        assert_eq!(r.bodies[2].2[0x16], 1);
+        assert_eq!(&r.bodies[2].2[0x18..0x1A], &[1, 1]);
         assert_eq!(lobby.value, [0x33; 16]);
+    }
+
+    fn content_table(entries: &[(usize, u32, u8)]) -> Vec<u8> {
+        let mut table = vec![0u8; 0x68 * 64];
+        for &(index, content_id, handle) in entries {
+            let off = index * 0x68;
+            table[off] = 1;
+            table[off + 2..off + 4].copy_from_slice(&1u16.to_le_bytes());
+            table[off + 8..off + 12].copy_from_slice(&content_id.to_le_bytes());
+            let flags = (1u64 << 15) | (u64::from(handle) << 16);
+            table[off + 0x10..off + 0x18].copy_from_slice(&flags.to_le_bytes());
+        }
+        table
+    }
+
+    #[tokio::test]
+    async fn content_list_fills_the_character_select_link() {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        recorder.lock().unwrap().content_table = Some(content_table(&[(5, 77, 2)]));
+        let session =
+            PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
+        session.lobby_status().await.unwrap();
+        session.character_selected(77);
+        session.flush();
+        let r = recorder.lock().unwrap();
+        assert_eq!(r.bodies.len(), 3);
+        assert_eq!((r.bodies[1].0, r.bodies[1].1), (1, 3));
+        assert_eq!((r.bodies[2].0, r.bodies[2].1), (4, 5));
+        assert_eq!(&r.bodies[2].2[0x10..0x14], &[2, 1, 5, 1]);
+        assert_eq!(&r.bodies[2].2[0x14..0x16], &[1, 0]);
+        assert_eq!(r.bodies[2].2[0x16], 1);
+        assert_eq!(&r.bodies[2].2[0x18..0x1A], &[1, 1]);
+    }
+
+    #[tokio::test]
+    async fn a_refused_content_list_keeps_the_old_links() {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        recorder.lock().unwrap().content_status = Some(0x70);
+        let session =
+            PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
+        session.set_content_links(vec![ContentLink {
+            content_id: 77,
+            handle: 1,
+            position: 3,
+        }]);
+        session.lobby_status().await.unwrap();
+        session.character_selected(77);
+        session.flush();
+        let r = recorder.lock().unwrap();
+        assert_eq!(r.bodies.len(), 3);
+        assert_eq!((r.bodies[1].0, r.bodies[1].1), (1, 3));
+        assert_eq!((r.bodies[2].0, r.bodies[2].1), (4, 5));
+        assert_eq!(&r.bodies[2].2[0x10..0x14], &[1, 1, 3, 1]);
     }
 
     #[tokio::test]

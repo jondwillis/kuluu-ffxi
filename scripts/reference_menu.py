@@ -301,8 +301,10 @@ def short_name(raw):
 
 
 HIDDEN = 0xE
-# Sort-order overlay windows the reference opens beside a list. Kuluu has no level for them.
-OVERLAYS = frozenset({"mgcsortw", "itmsort2"})
+# Sort-order overlay windows the reference opens beside a list (ROM/119/51.DAT). An unfocused
+# overlay is not a menu level; a focused one is the top level. abisortw sits unfocused beside the
+# Job Abil. and Weapon Skl. lists (observed live 2026-12-28, kuluu-next-i2wnk).
+OVERLAYS = frozenset({"abisortw", "blusortw", "emosortw", "itmsort2", "itmsortw", "mgcsortw"})
 
 
 def is_candidate(w):

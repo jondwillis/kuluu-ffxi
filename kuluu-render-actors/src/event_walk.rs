@@ -3,7 +3,8 @@
 //! The event VM moves its actor to a new point on each update. The reference draws the actor at a
 //! low-pass of that point, with the filter that also draws NPC arrivals
 //! ([`crate::npc_presentation_motion::filter_fraction`]). So a walk speeds up from rest and closes
-//! its last gap after the script has arrived. A placement moves both points at once.
+//! its last gap after the script has arrived. A placement moves both points at once and leaves
+//! the filtered velocity to decay, so a placement during a run keeps the run clip and its rate.
 //! The recorded steps are in docs/event-walk-drawn-point-implement-084c-w605-20261226.json.
 
 use std::collections::HashMap;
@@ -38,6 +39,8 @@ struct EventWalk {
     since_step: f32,
     step_pending: bool,
     stepped: bool,
+    /// The last movement of the script was a placement, not a walk step.
+    placed: bool,
 }
 
 impl EventWalk {
@@ -50,19 +53,30 @@ impl EventWalk {
             since_step: STEP_HOLD_SECS,
             step_pending: false,
             stepped: false,
+            placed: false,
         }
+    }
+
+    /// Moves the walk to a placement: both points take the new spot at once, the scripted speed
+    /// is zero, and the filtered velocity carries on from its last value.
+    fn place(&mut self, point: Vec3) {
+        self.goal = point;
+        self.drawn = point;
+        self.goal_velocity = Vec3::ZERO;
+        self.since_step = 0.0;
+        self.step_pending = false;
+        self.placed = true;
     }
 
     fn step(&mut self, goal: Vec3) {
         let step = goal - self.goal;
         if step.length() > LONGEST_STEP_YALMS {
-            // A walk at rest would end before its new point is drawn.
-            *self = Self {
-                since_step: 0.0,
-                ..Self::at_rest(goal)
-            };
+            // A walk at rest would end before its new point is drawn; a placement keeps the
+            // velocity filter of a walk in progress.
+            self.place(goal);
             return;
         }
+        self.placed = false;
         self.goal = goal;
         if step != Vec3::ZERO {
             self.goal_velocity = step / EVENT_STEP_SECS;
@@ -98,6 +112,8 @@ pub struct EventWalkMotion {
     pub velocity: Vec3,
     /// The script moved the actor in this frame.
     pub stepped: bool,
+    /// The script placed the actor and has sent no walk step since.
+    pub placed: bool,
 }
 
 /// The actors that an event walks, by server id.
@@ -115,9 +131,17 @@ impl EventWalks {
             .step(goal);
     }
 
-    /// Ends the walk of `id` where its next placement puts it.
+    /// Ends the walk of `id`.
     pub fn end(&mut self, id: u32) {
         self.by_id.remove(&id);
+    }
+
+    /// Moves the walk of `id`, when it has one, to a placement at `point`. The walk keeps its
+    /// velocity filter so a placement during a run holds the run clip and its rate.
+    pub fn place(&mut self, id: u32, point: Vec3) {
+        if let Some(walk) = self.by_id.get_mut(&id) {
+            walk.place(point);
+        }
     }
 
     /// The scripted point of `id` while its walk runs.
@@ -129,6 +153,7 @@ impl EventWalks {
         self.by_id.get(&id).map(|walk| EventWalkMotion {
             velocity: walk.velocity,
             stepped: walk.stepped,
+            placed: walk.placed,
         })
     }
 
@@ -265,5 +290,42 @@ mod tests {
         walks.step(ACTOR, Vec3::ZERO, Vec3::X * 5.0);
         assert_eq!(walks.advance(TWO_TICKS), [(ACTOR, Vec3::X * 5.0)]);
         assert_eq!(walks.motion(ACTOR).unwrap().velocity, Vec3::ZERO);
+    }
+
+    /// Zone 261 event 36, actor 17846785 at 169.62 s: a placement during a run moves both points
+    /// at once, keeps the filtered velocity decaying, and sends no walk step.
+    #[test]
+    fn a_placement_keeps_the_walk_velocity_and_moves_both_points() {
+        let mut walks = EventWalks::default();
+        walk(&mut walks, 0.0, 0.14, 30);
+        let before = walks.motion(ACTOR).unwrap();
+        assert!(before.velocity.x > 4.0);
+        assert!(!before.placed);
+        walks.place(ACTOR, Vec3::new(50.0, 0.0, 20.0));
+        let (_, drawn) = walks.advance(TWO_TICKS)[0];
+        assert_eq!(drawn, Vec3::new(50.0, 0.0, 20.0));
+        let after = walks.motion(ACTOR).unwrap();
+        assert!(!after.stepped);
+        assert!(after.placed);
+        assert!((after.velocity.x - before.velocity.x * KEPT).abs() < 1e-3);
+        // A walk step from the place carries on with the decayed velocity.
+        walks.step(
+            ACTOR,
+            Vec3::new(50.0, 0.0, 20.0),
+            Vec3::new(50.14, 0.0, 20.0),
+        );
+        walks.advance(TWO_TICKS);
+        let resumed = walks.motion(ACTOR).unwrap();
+        assert!(resumed.stepped);
+        assert!(!resumed.placed);
+        assert!(resumed.velocity.x > after.velocity.x);
+    }
+
+    #[test]
+    fn a_placement_of_an_actor_without_a_walk_starts_none() {
+        let mut walks = EventWalks::default();
+        walks.place(ACTOR, Vec3::X * 3.0);
+        assert_eq!(walks.motion(ACTOR), None);
+        assert!(walks.advance(TWO_TICKS).is_empty());
     }
 }

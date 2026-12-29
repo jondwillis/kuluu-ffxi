@@ -12,6 +12,7 @@
 
 pub mod authcode;
 pub mod chat;
+pub mod content;
 pub mod crypto;
 pub mod error;
 pub mod hosts;

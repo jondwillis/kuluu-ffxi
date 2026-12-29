@@ -1,0 +1,114 @@
+{
+ "id": "landed-checks-implement-5f9d-w43-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w43",
+ "base": "53b383361",
+ "beads": [
+  "kuluu-next-dwfc.7.14",
+  "kuluu-next-ptu4.43",
+  "kuluu-next-fk50.251"
+ ],
+ "changes": {
+  "kuluu-next-dwfc.7.14": "No Rust source change. Re-trial of the closed casting flinch row on current main 53b383361 against the stored reference half survey-b64a-w109 cast-r.json.",
+  "kuluu-next-ptu4.43": "No Rust source change. Re-trial of the closed Check row confirm row on current main 53b383361 against the stored reference half survey-b64a-w151.",
+  "kuluu-next-fk50.251": "No Rust source change. Re-trial of the closed child particle texture offset row on current main 53b383361 against the stored reference half survey-b64a-w145 chi.ref.jsonl."
+ },
+ "identity": {
+  "reference_commit": "4cb22de",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "stored reference halves survey-b64a-w109 (cast-r.json), survey-b64a-w145 (chi.ref.jsonl) and survey-b64a-w151 (engaged-list-stays json), pin 4cb22de1, game 30261102_0, baseline --timing; no fresh reference launch",
+  "kuluu_commit": "53b383361",
+  "kuluu_profile": "cargo.py build -p kuluu --features native-window, executable build/implement-5f9d-w43/kuluu-53b383361, run-client.py --menu-profile baseline --timing (30 FPS) --chat-keep-visible",
+  "server": "private local slot 0 (synthetic_provider.py local any lock acquire --why inject --zones 100,102,103,172,190,230 --from trial); zone 100 synmob model 268 held and setDamage(480,0), zone 190 injectaction 6 92, zone 103 synmob hold 1358",
+  "host": "laptop",
+  "date": "2026-12-29"
+ },
+ "commit": "53b383361",
+ "build": "/Users/jon/src/kuluu/.claude/worktrees/implement-5f9d-w43/build/implement-5f9d-w43/kuluu-53b383361",
+ "build_sha256": "f9e280316cc256cd50d7abb001cbffa9e90d9308e49701372c52f95b09737a6c",
+ "fix_commits_in_main": {
+  "kuluu-next-dwfc.7.14": "e9bb59e08",
+  "kuluu-next-ptu4.43": "ac2404fef",
+  "kuluu-next-fk50.251": "bd2dff22c, 8e9893b58"
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window finished in 1m40s; binary build/implement-5f9d-w43/kuluu-53b383361 sha256 f9e280316cc256cd50d7abb001cbffa9e90d9308e49701372c52f95b09737a6c",
+  "test": "not run: no Rust source changed",
+  "clippy": "not run: no Rust source change",
+  "source_shape": "check-source-shape.py passed",
+  "ci_gate_for_diff": "docs-only diff: no gate stage is needed",
+  "reference_archive_note": "the kuluu artifact tier volume is not mounted on the laptop; the survey-b64a-w109 and survey-b64a-w145 archives were copied over ssh from 100.83.177.9 and unpacked into artifacts/implement-5f9d-w43/ref/"
+ },
+ "rows": {
+  "combat: Flinch admission for a player hit while casting": {
+   "bead": "kuluu-next-dwfc.7.14",
+   "result": "fixed+verified",
+   "row": "matched, identity implement-5f9d-w43-53b383361",
+   "fixture": "Surveysixn (charid 21) staged as race 4 Elvaan F, WHM99, zone 100 at -406 -17.03 -214; local synmob 17188864 model 268 (Forest Hare) held 2 yalms ahead at setPos(-406,-17.03,-212,0), setDamage(480,0), ACC 3000, updateEnmity; player !immortal; Cure IV on self repeated; motion_trace kuluu id 21",
+   "reference": "cast-r.json: 8 dfi6 starts on slot 5; 3 during a cast (mw00 at 6.15 s, mw20 at 10.29 and 22.02 s) and the cast continues to mw10/mw20; 5 between casts",
+   "kuluu": "flinch_cast_kuluu.json: 5 dfi6 starts on slot 5; 2 during a cast (mw00 at 23.57 and 43.37 s) and the cast continues to mw10/mw20; 3 between casts",
+   "decision": "The flinch clip is admitted during the cast pose in Kuluu as in the reference, on the front-hit clip dfi6 for this race. The stage 59 close reason saw dbi6 for a hit from behind; this run hit from the front and matches the stored reference clip.",
+   "evidence": [
+    "artifacts/implement-5f9d-w43/flinch_summary.json",
+    "artifacts/implement-5f9d-w43/flinch_cast_kuluu.json",
+    "artifacts/implement-5f9d-w43/ref/w109/survey-b64a-w109/flinch/cast-r.json"
+   ]
+  },
+  "ui-menus: Fighting: the Check row waits for a second Confirm before it checks": {
+   "bead": "kuluu-next-ptu4.43",
+   "result": "fixed+verified",
+   "row": "matched, identity implement-5f9d-w43-53b383361",
+   "fixture": "zone 103 at 61 -2.75 -150, synmob hold 1358 id 17201152, target 17201152, /attack on, player.status 1, engaged Commands list (7 rows)",
+   "observed": "menu-goto Check (row 6); first Enter: input_mode sub_target with candidate Synmob 17201152 and no check line; Escape: input_mode menu, Commands list back on Check, no check line; Enter on Check then Enter: check lines mode 191 'The Synmob seems too weak to be worthwhile.' and 'It seems to have low evasion and defense.', list stays on Commands cursor Check. Auto-attack out-of-range lines (mode null) are separate from the check result.",
+   "reference": "survey-b64a-w151 case Check row: first Enter keeps the list and sends nothing; a second Enter checks; list stays; Escape cancels the pending confirm with no check line.",
+   "evidence": [
+    "artifacts/implement-5f9d-w43/engaged/summary.json",
+    "artifacts/implement-5f9d-w43/engaged/check-before.png",
+    "artifacts/implement-5f9d-w43/engaged/check-enter1.png",
+    "artifacts/implement-5f9d-w43/engaged/check-esc.png",
+    "artifacts/implement-5f9d-w43/engaged/check-after.png",
+    "artifacts/implement-5f9d-w43/engaged/chat_log_after.json",
+    "artifacts/implement-5f9d-w43/engaged/menu_stack_after.json",
+    "artifacts/implement-5f9d-w43/engaged/world_input_after.json",
+    "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json"
+   ]
+  },
+  "world-render: Child particle starts at its parent element's texture offset": {
+   "bead": "kuluu-next-fk50.251",
+   "result": "fixed+verified",
+   "row": "matched, identity implement-5f9d-w43-53b383361",
+   "fixture": "zone 190 at -260 7 -160, target self (id 21), !injectaction 6 92 (Chi Blast, file 4504); key-drive particle_census g006 and g009 with elements",
+   "reference": "chi.ref.jsonl: g006 uv y -0.1, -0.5, -0.9 at ages 2, 10, 18 (-0.05 a frame); g009 uv y -0.94, -1.1, -1.26, -1.42, -1.58 at ages 2, 10, 18, 26, 34 (-0.02 a frame, starts at the parent's -0.90)",
+   "kuluu": "chi_kuluu.jsonl: g006 uv y -0.197 at age 3.94 to -0.811 at age 16.22 (-0.05 a frame, -0.50 at age 10); g009 starts at uv y -0.909 at age 0 and scrolls -0.02 a frame; linear uv y -0.949, -1.109, -1.269, -1.429, -1.589 at ages 2, 10, 18, 26, 34, 0.009 from the reference at every age. World x -260.07 against -260.03.",
+   "evidence": [
+    "artifacts/implement-5f9d-w43/chi_summary.json",
+    "artifacts/implement-5f9d-w43/chi_kuluu.jsonl",
+    "artifacts/implement-5f9d-w43/ref/w145/survey-b64a-w145/chi.ref.jsonl",
+    "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json"
+   ]
+  }
+ },
+ "goldens": {
+  "recorded": [],
+  "note": "No golden recorded. The engaged-list reference half holds prose only (no recorded menu_stack or chat state values for --from-record), and the flinch and particle rows decide from motion trace and particle census, not state paths."
+ },
+ "fixtures": {
+  "changed": [
+   "local slot 0 only (database dropped at release): staged Surveysixn charid 21 as race 4 Elvaan F WHM99 zone 100; synmob groups 990100 (model 268) and 990103 (model 1358); spawned synmobs 17188864 and 17201152 and injected action 6 92; player was immortal in the local zone"
+  ],
+  "restored": [
+   "client pid 52802 stopped with stop_client.py --key-drive 63386; no client of this binary remained in host_capacity.running_clients()",
+   "local slot 0 released with synthetic_provider.py local 0 lock release",
+   "quiet hold ended",
+   "leases released with lease.py release --all",
+   "reservation released with host_capacity.py release --actor implement-5f9d-w43"
+  ],
+  "left": []
+ },
+ "next_checks": {
+  "kuluu-next-dwfc.7.14": "none: row matched on 53b383361",
+  "kuluu-next-ptu4.43": "none: row matched on 53b383361",
+  "kuluu-next-fk50.251": "none: row matched on 53b383361"
+ }
+}

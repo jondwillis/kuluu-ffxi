@@ -4476,6 +4476,7 @@ pub fn apply_cutscene_actor_cues(
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
+                    state.walks_mut().place(id, translation);
                     state.record_placement(id);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",

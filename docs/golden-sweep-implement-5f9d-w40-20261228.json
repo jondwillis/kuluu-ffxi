@@ -1,0 +1,507 @@
+{
+ "actor": "implement-5f9d-w40",
+ "bead": "kuluu-next-kva4.3",
+ "date": "2026-12-28",
+ "kind": "Kuluu-only trial golden sweep on current main",
+ "identity": {
+  "kuluu_commit": "57178fcc758ba09174c0539b0ec0f2edadf19143",
+  "kuluu_binary": "/Users/jon/src/kuluu/build/implement-5f9d-w40/kuluu-57178fcc7 (copied from the worker worktree build)",
+  "kuluu_binary_sha256": "762c8bb90dfb834412fe2604802d5c44e566df5b96f945cfc2a1958ace09d8f6",
+  "build": "python3 scripts/cargo.py build -p kuluu --features native-window (dev profile)",
+  "profile": "run-client.py baseline menu profile, minimal-ui Reference Minimum, 15 FPS, Standard keyboard, default 1280x720",
+  "server": "xi-trial shared; account sv3nat1114 character Surveythrn (charid 14, WHM99)",
+  "reference": "not launched; stored goldens in docs/trial-goldens/ only",
+  "evidence": "artifacts/implement-5f9d-w40/results.tsv, artifacts/implement-5f9d-w40/particle_timing.txt, artifacts/implement-5f9d-w40/client3.log"
+ },
+ "method": "Replayed each golden's scenario with GM lines and key-drive input on one Kuluu client, then ran python3 scripts/pair_drive.py golden NAME --require-match with only Kuluu attached (exit 0 match, exit 6 state difference). A mismatch was re-run after fixing setup or in a fresh session when the cause was the replay state. Two clients were used: session 1 for chat, zones, position, status, particles and menus; session 2 for the clean chat 11281 check. GM lines were sent at least 2 s apart. The character was restored to its login position (zone 261, 421.585, 0.5117, 173.812) and HP to max before the second client stopped.",
+ "counts": {
+  "distinct_goldens_replayed": 60,
+  "matched": 54,
+  "mismatch": 6,
+  "by_family": {
+   "chat": {
+    "replayed": 6,
+    "matched": 6,
+    "mismatch": 0
+   },
+   "config": {
+    "replayed": 1,
+    "matched": 1,
+    "mismatch": 0
+   },
+   "entities": {
+    "replayed": 5,
+    "matched": 5,
+    "mismatch": 0
+   },
+   "env": {
+    "replayed": 2,
+    "matched": 2,
+    "mismatch": 0
+   },
+   "menu": {
+    "replayed": 34,
+    "matched": 28,
+    "mismatch": 6
+   },
+   "particles": {
+    "replayed": 2,
+    "matched": 2,
+    "mismatch": 0
+   },
+   "position": {
+    "replayed": 7,
+    "matched": 7,
+    "mismatch": 0
+   },
+   "status": {
+    "replayed": 3,
+    "matched": 3,
+    "mismatch": 0
+   }
+  }
+ },
+ "goldens": [
+  {
+   "name": "damage-display-both-default",
+   "family": "config",
+   "result": "match",
+   "evidence": "Login default config read; exit 0."
+  },
+  {
+   "name": "event-vm-wind-ev9-z231-rest",
+   "family": "env",
+   "result": "match",
+   "evidence": "Rest wind pair read at login/rest; exit 0 (a=4 b=10 saved.active false)."
+  },
+  {
+   "name": "event-vm-wind-ev9-z231-during",
+   "family": "env",
+   "result": "match",
+   "evidence": "!zone 231, !cs 9, read 10 s later while event 0x97 active; exit 0, 5 paths. Closed the event with Enter (Escape did not close it)."
+  },
+  {
+   "name": "chat-dialog-code-0e-1e-upper-jeuno-13806",
+   "family": "chat",
+   "result": "match",
+   "evidence": "!zone 244, !messagespecial 13806. First read exit 6: a delayed Assist Channel mode 121 notice arrived after the line and became chat[-1]. Re-sent after 4 s, exit 0. Harness timing, not drift."
+  },
+  {
+   "name": "chat-sysmes-317-92-0a-0c-minutes",
+   "family": "chat",
+   "result": "match",
+   "evidence": "!exec player:messageSystem(317, 5, 0); exit 0."
+  },
+  {
+   "name": "chat-sysmes-317-92-0a-0c-hour",
+   "family": "chat",
+   "result": "match",
+   "evidence": "!exec player:messageSystem(317, 1, 1); exit 0."
+  },
+  {
+   "name": "chat-sysmes-317-92-0a-0c-empty-branch",
+   "family": "chat",
+   "result": "match",
+   "evidence": "!exec player:messageSystem(317, 1, 2); exit 0."
+  },
+  {
+   "name": "chat-zone-dialog-95-96-gm-home-7492",
+   "family": "chat",
+   "result": "match",
+   "evidence": "!zone 210, !messagespecial 7492 26; exit 0."
+  },
+  {
+   "name": "chat-quest-name-inline-0x81-nashmau-11281",
+   "family": "chat",
+   "result": "match",
+   "evidence": "!zone 53, !messagespecial 11281 1173 1 101. Same-session read exit 6 because chat[mode=142].text resolved the earlier 13806 line; fresh client session matched, exit 0. Harness session accumulation, not drift."
+  },
+  {
+   "name": "zone-arrival-gm-zone-100-entities-w-impl-a-20261213",
+   "family": "entities",
+   "result": "match",
+   "evidence": "!zone 100, 9 s settle; 3 entity names present; exit 0."
+  },
+  {
+   "name": "high-zone-npc-names-mog-garden-w115",
+   "family": "entities",
+   "result": "match",
+   "evidence": "!zone 280, 9 s settle; exit 0."
+  },
+  {
+   "name": "high-zone-npc-names-ruaun-w115",
+   "family": "entities",
+   "result": "match",
+   "evidence": "!pos -13 -34 -464 289, 9 s settle; exit 0, 3 paths."
+  },
+  {
+   "name": "high-zone-npc-names-adoulin-w115",
+   "family": "entities",
+   "result": "match",
+   "evidence": "!pos -144 4 -10 256, 9 s settle; exit 0."
+  },
+  {
+   "name": "zone-arrival-login-selbina-impl-cc-w-n4-20261213",
+   "family": "entities",
+   "result": "match",
+   "evidence": "!zone 248, 7 s settle; zone.id 248; exit 0."
+  },
+  {
+   "name": "zone47-arrival-push-wall-1.7",
+   "family": "position",
+   "result": "match",
+   "evidence": "!zone 246 then !pos -1.7 -8.0 -1.3 47. First try with 5 s dwell in 246 read (-1.7,-1.3), exit 6; retry with 20 s dwell read (-1.8632,-1.65056), exit 0. Harness setup timing, not drift."
+  },
+  {
+   "name": "zone47-arrival-push-wall-1.2",
+   "family": "position",
+   "result": "match",
+   "evidence": "!pos -1.2 -8.0 -1.3 47 within zone, 9 s; read (-0.701325,-1.78986); exit 0."
+  },
+  {
+   "name": "floorless-hold-gustaberg-106",
+   "family": "position",
+   "result": "match",
+   "evidence": "!pos -290 102 380 106, 12 s, numpad8 hold 2 s, 3 s; exit 0, 4 paths."
+  },
+  {
+   "name": "contact-231-interior359-settle",
+   "family": "position",
+   "result": "match",
+   "evidence": "!pos 101.33 -0.02 126.8 231, 8 s; exit 0, 4 paths at 0.003 tol."
+  },
+  {
+   "name": "woe-182-seed-z12-w17",
+   "family": "position",
+   "result": "match",
+   "evidence": "Fresh arrival !zone 234, !zone 182, !pos -200 12 227 182 twice 3 s apart, 12 s; exit 0."
+  },
+  {
+   "name": "woe-182-seed-z50-w17",
+   "family": "position",
+   "result": "match",
+   "evidence": "Fresh arrival !zone 234, !zone 182, !pos -200 50 227 182 twice 3 s apart, 12 s; exit 0."
+  },
+  {
+   "name": "woe-182-seed-z56-w17",
+   "family": "position",
+   "result": "match",
+   "evidence": "Fresh arrival !zone 234, !zone 182, !pos -200 56 227 182 twice 3 s apart, 12 s; exit 0."
+  },
+  {
+   "name": "chat-nov-h-heal-w429",
+   "family": "status",
+   "result": "match",
+   "evidence": "!exec player:setHP(1), /heal, status 33; exit 0. HP restored with !exec player:setHP(player:getMaxHP())."
+  },
+  {
+   "name": "combat-nov-heal-status-w429",
+   "family": "status",
+   "result": "match",
+   "evidence": "Same resting state status 33; exit 0."
+  },
+  {
+   "name": "pad-left-thumb-heal-resting",
+   "family": "status",
+   "result": "match",
+   "evidence": "Same resting state status 33; exit 0."
+  },
+  {
+   "name": "protect-self-cast-stages-implement-2660-w37",
+   "family": "particles",
+   "result": "match",
+   "evidence": "/ma \"Protect\" <me>, timed golden read 5.0 s after Enter (live overlap 4.87-5.94 s); exit 0, 3 paths. First untimed read missed pik3 (harness timing)."
+  },
+  {
+   "name": "shell-self-cast-hexagram-scale-implement-2660-w37",
+   "family": "particles",
+   "result": "match",
+   "evidence": "/ma \"Shell\" <me>; mah2/bar0 overlap about 0.4 s at 15 FPS; seven timed reads missed mah2 only, repeated reads during one cast gave exit 0 on sample 6. Harness timing window; see artifacts/implement-5f9d-w40/particle_timing.txt."
+  },
+  {
+   "name": "main-menu-cursor-retained-after-escape-reopen-f6s0-87",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Open menu, menu-goto Items, Escape, reopen; cursor Items row 3 depth 1; exit 0."
+  },
+  {
+   "name": "menu-nov-root-status-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Main menu open, cursor Status; exit 0."
+  },
+  {
+   "name": "menu-nov-root-equipment-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Equipment; exit 0."
+  },
+  {
+   "name": "menu-nov-root-magic-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Magic; exit 0."
+  },
+  {
+   "name": "menu-nov-root-items-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Items; exit 0."
+  },
+  {
+   "name": "menu-nov-root-synth-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter on Synthesis opens Crystal Synthesis window depth 2; exit 0 (cursor-only read depth 1 is setup, not drift)."
+  },
+  {
+   "name": "menu-nov-root-abilities-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Abilities; exit 0."
+  },
+  {
+   "name": "menu-nov-root-party-w426",
+   "family": "menu",
+   "result": "mismatch",
+   "evidence": "Exit 6: golden open false depth 0; Kuluu opens Party submenu depth 2 title Party. Stale golden; reference calibration showed both reference builds open prty1 depth 1 (kuluu-next-piwg). Class: reference-pin/golden drift."
+  },
+  {
+   "name": "menu-nov-root-trade-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter on Trade closes the menu to sub_target (open false); exit 0. Cursor-only read is open true (setup)."
+  },
+  {
+   "name": "menu-nov-root-search-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Search; exit 0."
+  },
+  {
+   "name": "menu-nov-root-linkshell-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Linkshell; exit 0."
+  },
+  {
+   "name": "menu-nov-root-region-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Region Info; exit 0."
+  },
+  {
+   "name": "menu-nov-root-map-w426",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor Map; exit 0."
+  },
+  {
+   "name": "menu-nov-p2-missions-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Open menu, Left page 2, cursor verified Missions row 12, Enter opens Nations window depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-p2-quests-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor verified Quests row 13, Enter opens Current list depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-p2-viewhouse-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor verified View House row 15, Enter opens Mog Safe list depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-p2-bazaar-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor verified Bazaar row 16, Enter opens Set Prices depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-p2-macros-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor verified Macros row 17, Enter opens Edit Macro depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-p2-config-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Cursor verified Config row 18, Enter opens Gameplay depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-magic-top-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter Magic opens White Magic list depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-magic-white-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter White Magic opens Cure list depth 3; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-abil-top-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter Abilities opens Job Traits depth 2 row 0; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-abil-r0-w434",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter Job Traits opens Magic Def. Bonus list depth 3 row 0; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-items-list-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter Items opens Hume M Boots list depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-region-top-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Enter Region Info opens Conquest depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-region-bes-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Region Info, cursor on Besieged row depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-macros-top-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Page 2 Macros Enter opens Edit Macro depth 2; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-macros-book-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Edit Macro Enter opens Book01 depth 3; exit 0."
+  },
+  {
+   "name": "menu-nov-l2-macros-equipset-w439",
+   "family": "menu",
+   "result": "match",
+   "evidence": "Edit Equip. Set Enter opens set window depth 2 (top Mog Safe); exit 0; golden holds open/depth only."
+  },
+  {
+   "name": "party-solo-menu-open-zdd51",
+   "family": "menu",
+   "result": "mismatch",
+   "evidence": "Exit 6: golden open true depth 1 title prty1 row 0; Kuluu opens depth 2 title Party row 0 label Seek Party. Class: harness/schema drift (menu_stack title naming and depth count); follow-up Bead needed."
+  },
+  {
+   "name": "menu-nov-l2-abil-r1-w434",
+   "family": "menu",
+   "result": "mismatch",
+   "evidence": "Exit 6: Enter on Job Abil. opens Benediction list depth 3; golden depth 4 row 0. Depth-only golden; reference stack counts an extra level. Class: undecided/schema (weak golden), follow-up Bead."
+  },
+  {
+   "name": "menu-nov-l2-equip-top-w439",
+   "family": "menu",
+   "result": "mismatch",
+   "evidence": "Exit 6: Enter Equipment opens Main grid depth 2; golden depth 3. Depth-only golden; reference stack counts an extra level. Class: undecided/schema (weak golden), follow-up Bead."
+  },
+  {
+   "name": "menu-nov-l2-map-top-w439",
+   "family": "menu",
+   "result": "mismatch",
+   "evidence": "Exit 6: Enter Map opens Map window depth 2 (title Map, label null); golden depth 3. Depth-only golden; recorded sequence undocumented. Class: undecided/schema (weak golden), follow-up Bead."
+  },
+  {
+   "name": "menu-nov-l2-abil-r2-w434",
+   "family": "menu",
+   "result": "mismatch",
+   "evidence": "Exit 6: replay sequence Down twice landed row 3 Ranged Atk. depth 2, not the recorded depth 4 row 0 state. Class: harness/setup (sequence undocumented), not comparable."
+  }
+ ],
+ "drifts": [
+  {
+   "golden": "menu-nov-root-party-w426",
+   "class": "reference-pin drift (stale golden)",
+   "detail": "Golden holds menu_stack open false depth 0. Kuluu opens the Party submenu. Reference calibration on 2026-12-19 (docs/reference-candidate-calibration-20261219.md) showed both reference builds open prty1 depth 1. Owning Bead: kuluu-next-piwg.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "party-solo-menu-open-zdd51",
+   "class": "harness drift (menu_stack schema)",
+   "detail": "Golden holds reference title prty1 depth 1; Kuluu publishes title Party depth 2 (main menu + Party) with row 0 label Seek Party. Same window is open. Needs a follow-up Bead to either map Kuluu titles/depth or record a Kuluu-readable golden.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "menu-nov-l2-abil-r1-w434",
+   "class": "undecided (weak depth-only golden)",
+   "detail": "Kuluu opens the Job Abil. list (Benediction) at depth 3; golden expects depth 4. Golden holds only open/depth/top.row; the reference stack counts an extra level for this window. No evidence of a Kuluu behavior regression. Follow-up Bead.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "menu-nov-l2-equip-top-w439",
+   "class": "undecided (weak depth-only golden)",
+   "detail": "Kuluu opens Equipment (Main grid) at depth 2; golden expects depth 3. Depth-only golden. Follow-up Bead.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "menu-nov-l2-map-top-w439",
+   "class": "undecided (weak depth-only golden)",
+   "detail": "Kuluu opens the Map window (title Map, label null) at depth 2; golden expects depth 3. The recorded sequence that reached depth 3 is undocumented. Follow-up Bead.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "menu-nov-l2-abil-r2-w434",
+   "class": "harness drift (setup sequence undocumented)",
+   "detail": "Replay Down twice landed row 3 Ranged Atk. depth 2; the sequence that recorded depth 4 row 0 is not documented. Not comparable.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "zone47-arrival-push-wall-1.7",
+   "class": "harness drift (setup dwell)",
+   "detail": "First read exit 6 with 5 s dwell in zone 246 before !pos; retry with 20 s dwell matched exactly (-1.8632, -1.65056). No Kuluu drift.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "chat-dialog-code-0e-1e-upper-jeuno-13806",
+   "class": "harness drift (delayed system notice)",
+   "detail": "First read exit 6 because a delayed Assist Channel mode 121 notice became chat[-1]; re-send matched. No drift.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "chat-quest-name-inline-0x81-nashmau-11281",
+   "class": "harness drift (session accumulation)",
+   "detail": "Same-session read exit 6 because chat[mode=142].text resolved the earlier 13806 line; fresh client session matched. No drift.",
+   "evidence": "artifacts/implement-5f9d-w40/results.tsv"
+  },
+  {
+   "golden": "shell-self-cast-hexagram-scale-implement-2660-w37",
+   "class": "harness drift (timing window)",
+   "detail": "mah2 and bar0 live windows overlap about 0.4 s at 15 FPS and vary by cast; timed reads missed the overlap, repeated reads during one cast matched on sample 6. No drift; golden checks element presence from the census, not one simultaneous read.",
+   "evidence": "artifacts/implement-5f9d-w40/particle_timing.txt"
+  },
+  {
+   "golden": "protect-self-cast-stages-implement-2660-w37",
+   "class": "harness drift (timing window)",
+   "detail": "First untimed read missed pik3; timed read 5.0 s after Enter matched. No drift.",
+   "evidence": "artifacts/implement-5f9d-w40/particle_timing.txt"
+  }
+ ],
+ "not_replayed": {
+  "summary": "926 goldens were not replayed: their scenarios need fixtures, injected packets, synthetic-provider overlays, local-server time/weather, audio, camera motion traces, or multi-character staging that one leased character on xi-trial does not provide.",
+  "families_not_covered": [
+   "camera (no state path / motion trace)",
+   "audio (needs --sound and stored clips)",
+   "sun_screen and clock_hold (server time and weather; local server)",
+   "actor_pos and actors fixtures (spawned or multi-character)",
+   "target and combat fixtures (staged mobs)",
+   "synthetic-provider and local-overlay goldens",
+   "bazaar, fishing, battlefield and other multi-character fixtures"
+  ]
+ },
+ "recommendation": "No real regression found in the 54 matched goldens. Replay artifacts confirm current main matches the stored reference values across config, env wind, chat sysmes/messagespecial, zone arrival entity names, position/collision, resting status, self-cast particles and main-menu navigation. Follow-ups: repair menu-nov-root-party-w426 under kuluu-next-piwg; decide the menu_stack title/depth schema for party-solo-menu-open-zdd51 and the three weak depth-only l2 goldens (abil-r1, equip-top, map-top) in a follow-up Bead; document the abil-r2 recipe."
+}

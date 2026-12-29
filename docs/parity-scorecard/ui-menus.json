@@ -80,12 +80,11 @@
   {
    "family": "ui-menus",
    "scenario": "Fighting: the Check row waits for a second Confirm before it checks",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference checks on the second Enter and Escape cancels. Kuluu checks on the first Enter.",
+   "status": "matched",
+   "reason": "Build 53b383361, engaged in zone 103: Enter on Check opens the enemy target cursor on the Synmob and sends no check; Escape returns to the Commands list on Check with no check line; Enter on Check then Enter sends /check (two mode 191 lines) and the list stays on Commands. Matches the stored reference half.",
    "bead": "kuluu-next-ptu4.43",
-   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
-   "identity": "b64a-w151-c2bbe071a"
+   "evidence": "artifacts/implement-5f9d-w43/engaged/summary.json; artifacts/implement-5f9d-w43/engaged/; docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json",
+   "identity": "implement-5f9d-w43-53b383361"
   },
   {
    "family": "ui-menus",
