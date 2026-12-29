@@ -152,6 +152,20 @@ mod tests {
     }
 
     #[test]
+    fn the_pane_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.add_systems(Startup, |mut commands: Commands| {
+                spawn_pane(&mut commands, "59:59");
+            });
+            settle(&mut laid);
+            let pane = rects::<With<EventTimerPane>>(&mut laid)[0];
+            assert_rows_clear(&mut laid, pane, &[], 0.0, &format!("{window} x{scale}"));
+        }
+    }
+
+    #[test]
     fn the_window_follows_the_event() {
         let mut app = App::new();
         app.init_resource::<Time>()
