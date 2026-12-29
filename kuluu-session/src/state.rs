@@ -5128,10 +5128,11 @@ pub enum AgentCommand {
         icon: u16,
     },
 
-    /// The client's applied battle status changed. The reactor holds an engage
-    /// that follows the player's killing blow until this reports idle.
+    /// The client's applied status byte changed. The reactor holds an engage
+    /// that follows the player's killing blow until this leaves engaged, and
+    /// drops `/heal` and `/sit` at a byte their reference handlers refuse.
     BattleStatusApplied {
-        engaged: bool,
+        status: u8,
     },
     /// c2s 0x0F2 GP_CLI_COMMAND_SUBMAPCHANGE — report a client-side sub-area
     /// latch change (the geometry-driven boundary crossing lives in

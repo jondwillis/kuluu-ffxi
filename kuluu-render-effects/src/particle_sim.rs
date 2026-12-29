@@ -1279,7 +1279,7 @@ const RATE_FRAMES_PER_SECOND: f32 = 60.0;
 /// (docs/charts/combat-low-frame-rate-clocks.md, "Shared clock").
 const REFERENCE_FRAME_DELTA_LIMIT_FRAMES: f32 = 20.0;
 /// A particle enters expiry once its remaining life falls below one frame.
-const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
+const EXPIRY_REMAINING_FRAMES: f32 = 1.0;
 
 impl OrdinaryEmission {
     /// The qualified policy for a scheduled routine stage, or `None` to keep the legacy policy.
@@ -1690,6 +1690,9 @@ struct Particle {
     vel: Vec3,
     age_frames: f32,
     life_frames: f32,
+    /// Set by the update that ran the element's life out. Its state and age stay as the update
+    /// before left them, for the end-of-life readers.
+    ended: bool,
     rgb: Vec3,
     scale: Vec2,
     // The spawn-time scale: the scale keyframe track seeds its opening segment from the
@@ -5382,13 +5385,24 @@ fn movement_positions(
 fn store_motion(g: &mut LiveGenerator, first: usize, positions_before: Vec<Vec3>) {
     for (i, before) in (first..).zip(positions_before) {
         let p = &g.particles[i];
+        if p.ended {
+            continue;
+        }
         let moved = track_local(g, p, particle_progress(p)) - before;
         let motion = particle_frame(g, p).rotation * moved;
         g.particles[i].motion = Some(motion);
     }
 }
 
-// Ages the given elements by one update and runs their per-element updaters.
+// Whether an element of this age has run out. The update that takes it there runs its end-of-life
+// section and none of the sec3 updaters
+// (docs/particle-element-end-static-read-implement-2d89-w65-20261228.json).
+fn life_ran_out(p: &Particle, age_frames: f32) -> bool {
+    p.life_frames - age_frames < EXPIRY_REMAINING_FRAMES
+}
+
+// Ages the given elements by one update and runs their per-element updaters. An element whose life
+// runs out here is only marked as ended.
 fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, frames: f32) {
     let accel = g
         .def
@@ -5404,8 +5418,18 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
     let position_updater = g.def.position_updater;
     let positions_before = movement_positions(g, elements.clone(), frames);
     let uv_scroll = Vec2::from_array(g.def.uv_scroll);
+    let relife = g.def.relife_on_expiry;
+    let linger = g.def.linger_for_children;
     for p in &mut g.particles[elements.clone()] {
-        p.age_frames += frames;
+        let age = p.age_frames + frames;
+        // A relife handler restores the life, and an element that waits for its child elements
+        // stays, so both take the updaters.
+        let stays = (relife && p.life_frames > 0.0) || (linger && !p.child_gens.is_empty());
+        if life_ran_out(p, age) && !stays {
+            p.ended = true;
+            continue;
+        }
+        p.age_frames = age;
         // Reference observation (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json):
         // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
         // element's offset starts when it spawns rather than at generator start.
@@ -5526,7 +5550,8 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
 // that update in its birth frame. So do the elements of a child generator that is born with such
 // an element, and the parent's update then drives the child generator a second time. Zone,
 // weather and later child elements wait for the next frame. An element's step is at most one
-// reference update, so a long frame cannot end an element that nothing has drawn
+// reference update, so a long frame cannot end an element that nothing has drawn. An element whose
+// life that update runs out is removed at once and never drawn
 // (docs/particle-newborn-first-update-static-read-implement-084c-w661-20261226.json).
 fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f32) {
     if frames <= 0.0 {
@@ -5546,6 +5571,9 @@ fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f3
             child_links::emit_linked_births(sim, index);
         }
     }
+    // A child of an element that ended here has had its run for this frame, so the next tick's
+    // advance must not give it another.
+    detach_expired_parent_children(sim);
 }
 
 fn update_newborns(g: &mut LiveGenerator, step: f32) {
@@ -5554,6 +5582,7 @@ fn update_newborns(g: &mut LiveGenerator, step: f32) {
     let newborns = first..g.particles.len();
     if !newborns.is_empty() {
         update_elements(g, newborns, step);
+        reap_expired(g);
     }
 }
 
@@ -6272,6 +6301,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         } else {
             life_frames.max(1.0)
         },
+        ended: false,
         rgb,
         color_transform,
         unlit_rgb: None,
@@ -6326,18 +6356,16 @@ fn reap_expired(g: &mut LiveGenerator) {
 }
 
 fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
-    let ordinary = matches!(g.emission, EmissionClock::Ordinary(_));
-    let expired = |p: &Particle| {
-        if ordinary {
-            p.life_frames - p.age_frames < ORDINARY_EXPIRY_REMAINING_FRAMES
-        } else {
-            p.age_frames >= p.life_frames
-        }
-    };
+    let expired = |p: &Particle| p.ended || life_ran_out(p, p.age_frames);
     if g.def.relife_on_expiry {
         for p in g.particles.iter_mut().take(limit) {
             if expired(p) && p.life_frames > 0.0 {
-                p.age_frames = p.age_frames.rem_euclid(p.life_frames);
+                // The handler gives the whole life back, also inside the last frame of it.
+                p.age_frames = if p.age_frames < p.life_frames {
+                    0.0
+                } else {
+                    p.age_frames.rem_euclid(p.life_frames)
+                };
             }
         }
     }
@@ -10671,6 +10699,7 @@ mod tests {
                 vel: Vec3::ZERO,
                 age_frames: 50.0,
                 life_frames: 100.0,
+                ended: false,
                 rgb: Vec3::ONE,
                 color_transform: None,
                 unlit_rgb: None,
@@ -11946,6 +11975,7 @@ mod tests {
             vel: Vec3::ZERO,
             age_frames: 0.0,
             life_frames: 1000.0,
+            ended: false,
             rgb: Vec3::ONE,
             scale: Vec2::ONE,
             rotation_seed: Vec3::ZERO,
@@ -12112,6 +12142,7 @@ mod tests {
                 vel: Vec3::ZERO,
                 age_frames: 50.0,
                 life_frames: 100.0,
+                ended: false,
                 rgb: Vec3::ONE,
                 color_transform: None,
                 unlit_rgb: None,
@@ -13386,6 +13417,7 @@ mod tests {
             vel: Vec3::ZERO,
             age_frames: 0.0,
             life_frames: 1.0,
+            ended: false,
             rgb: Vec3::from_slice(&g.def.init_color[..3]),
             color_transform: None,
             unlit_rgb: None,
@@ -15551,6 +15583,7 @@ mod tests {
             vel: Vec3::ZERO,
             age_frames: age,
             life_frames: 4.0,
+            ended: false,
             rgb: Vec3::ONE,
             color_transform: None,
             unlit_rgb: None,
@@ -19897,7 +19930,7 @@ mod tests {
         use bevy::ecs::system::RunSystemOnce;
 
         let mut world = child_test_world(ParticleSimulator::default());
-        let mut parent = live(def(1.0, 1.0e9, 1), f32::MAX);
+        let mut parent = live(def(2.0, 1.0e9, 1), f32::MAX);
         parent.entity = world
             .spawn((
                 Mesh3d(parent.mesh.clone()),
@@ -20057,13 +20090,10 @@ mod tests {
         sim.generators.push(parent);
 
         let mut world = child_test_world(sim);
-        tick_world(&mut world, ONE_FRAME_SECS); // emission: the element is born
+        // A routine element takes its first update in its birth frame: sec4 runs, it dies.
+        tick_world(&mut world, ONE_FRAME_SECS);
         let sim = world.resource::<ParticleSimulator>();
-        assert_eq!(sim.generators.len(), 1);
-        assert_eq!(sim.generators[0].particles.len(), 1);
-        assert_eq!(sim.generators[0].particles[0].life_frames, -5.0);
-        tick_world(&mut world, ONE_FRAME_SECS); // first update: sec4 runs, element dies
-        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators[0].elements_emitted, 1);
         assert!(
             sim.generators[0].particles.is_empty(),
             "the negative-life element is removed on its first update"
@@ -20087,13 +20117,10 @@ mod tests {
         sim.generators.push(parent);
 
         let mut world = child_test_world(sim);
-        tick_world(&mut world, ONE_FRAME_SECS); // emission: the element is born
+        // The first update is in the birth frame, and relife does not save the element.
+        tick_world(&mut world, ONE_FRAME_SECS);
         let sim = world.resource::<ParticleSimulator>();
-        assert_eq!(sim.generators.len(), 1);
-        assert_eq!(sim.generators[0].particles.len(), 1);
-        assert!(sim.generators[0].particles[0].life_frames < 0.0);
-        tick_world(&mut world, ONE_FRAME_SECS); // first update: relife does not save it
-        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators[0].elements_emitted, 1);
         assert!(
             sim.generators[0].particles.is_empty(),
             "the negative-life relife element dies on its first update"
@@ -20161,7 +20188,7 @@ mod tests {
     fn expiry_child_spawns_at_the_death_position() {
         let mut sim = ParticleSimulator::default();
         // ppe=0: the primed burst emits exactly one particle, so one death position.
-        let mut parent = live(def(1.0, 30.0, 0), f32::MAX);
+        let mut parent = live(def(2.0, 30.0, 0), f32::MAX);
         prime(&mut parent);
         parent.child_factories.push(child_factory(true));
         sim.generators.push(parent);
@@ -20450,7 +20477,7 @@ mod tests {
     // g007, which carries 0x47, 0x48 and 0x49).
     #[test]
     fn expiry_burst_copies_the_dying_element() {
-        const PARENT_LIFE: f32 = 2.5;
+        const PARENT_LIFE: f32 = 3.0;
         let mut pd = def(PARENT_LIFE, 30.0, 0);
         pd.init_velocity = [2.0, 0.0, 0.0];
         pd.init_color = [0.5, 0.25, 0.125, 1.0];
@@ -20480,13 +20507,78 @@ mod tests {
         let sim = world.resource::<ParticleSimulator>();
         assert!(sim.generators[0].particles.is_empty());
         let burst = &sim.generators[1].particles[0];
-        let dying_pos = before.pos + before.vel;
         assert_eq!(sim.generators[1].origin, sim.generators[0].origin);
-        assert!(burst.pos.distance(dying_pos + c_base) < 1e-5);
+        // The update that ends the element does not move it.
+        assert!(burst.pos.distance(before.pos + c_base) < 1e-5);
         assert_eq!(burst.rotation, before.rotation);
         assert_eq!(burst.rgb, before.rgb);
         assert_eq!(burst.scale, before.scale);
         assert_eq!(burst.scale_z, before.scale_z);
+    }
+
+    // The texture offsets of Chi Blast g006 and its expiry child g009 (file 4504, kdan) at
+    // 30 FPS: the update that ends the parent adds no scroll, so the child starts at the offset of
+    // the update before it (docs/particle-hand-off-paired-survey-b64a-w145-20261228.json).
+    #[test]
+    fn an_expiry_child_starts_at_the_offset_of_the_last_update_before_the_end() {
+        const PARENT_LIFE: f32 = 20.0;
+        const TICK: f32 = 2.0;
+        const PARENT_SCROLL: f32 = -0.05;
+        const CHILD_SCROLL: f32 = -0.02;
+        const LONG_FRAME: f32 = 11.0;
+        let mut pd = def(PARENT_LIFE, 30.0, 0);
+        pd.uv_scroll = [0.0, PARENT_SCROLL];
+        let mut cd = def(100.0, 30.0, 0);
+        cd.uv_scroll = [0.0, CHILD_SCROLL];
+        cd.parent_tex_coord = true;
+        // Updates after birth, the length of the one that ends the parent, and the offset it left.
+        let cases = [(8, TICK, -0.9), (4, LONG_FRAME, -0.5)];
+        for ordinary in [false, true] {
+            for (updates, end, offset) in cases {
+                let mut parent = live(pd, f32::MAX);
+                if ordinary {
+                    parent.emission = EmissionClock::Ordinary(OrdinaryEmission {
+                        countdown: 0.0,
+                        period: 30.0,
+                        count: 0,
+                        rate: None,
+                    });
+                } else {
+                    prime(&mut parent);
+                }
+                parent.child_factories.push(child_factory_with(cd, true));
+                let mut sim = ParticleSimulator::default();
+                sim.generators.push(parent);
+                let mut world = child_test_world(sim);
+                tick_world(&mut world, TICK / ROUTINE_FPS);
+                world.resource_mut::<ParticleSimulator>().generators[0].stopped = true;
+                for _ in 0..updates {
+                    tick_world(&mut world, TICK / ROUTINE_FPS);
+                }
+                let parent_uv = {
+                    let sim = world.resource::<ParticleSimulator>();
+                    sim.generators[0].particles[0].uv.y
+                };
+                assert!((parent_uv - offset).abs() < 1e-4, "{ordinary}: {parent_uv}");
+                tick_world(&mut world, end / ROUTINE_FPS);
+                assert!(world.resource::<ParticleSimulator>().generators[0]
+                    .particles
+                    .is_empty());
+                let child = |world: &World| {
+                    let p = &world.resource::<ParticleSimulator>().generators[1].particles[0];
+                    (p.age_frames, p.uv.y)
+                };
+                tick_world(&mut world, TICK / ROUTINE_FPS);
+                let (age, uv) = child(&world);
+                assert_eq!(age, 0.0);
+                assert!((uv - offset).abs() < 1e-4, "{ordinary}: {uv}");
+                tick_world(&mut world, TICK / ROUTINE_FPS);
+                let (age, uv) = child(&world);
+                assert_eq!(age, TICK);
+                let scrolled = offset + CHILD_SCROLL * TICK;
+                assert!((uv - scrolled).abs() < 1e-4, "{ordinary}: {uv}");
+            }
+        }
     }
 
     // A parent element with a velocity slot, scale, life and oscillation for the parent-copy

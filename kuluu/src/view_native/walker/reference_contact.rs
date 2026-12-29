@@ -6,6 +6,7 @@
 
 use super::door_contact;
 use super::obstacles::DoorObstacle;
+use super::reference_motion::{FALL_GROWTH_PER_SIXTIETH, STEADY_DT};
 use bevy::math::{Vec2, Vec3};
 use kuluu_render::dat_mzb::{MzbCollisionGeometry, TerrainContactFace};
 
@@ -407,6 +408,37 @@ fn segment(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactR
     }
 }
 
+/// Fall updates [`edge_rest`] runs: enough for the longest drop the ground seed reaches.
+const EDGE_REST_UPDATES: usize = 64;
+
+/// Where the fall of an arrival stops on a floor edge beside its column, above the column floor
+/// `floor`. `None` when the fall reaches `floor`.
+///
+/// The reference drops the body from the sent point with its contact sphere, one gravity step
+/// each update, so an edge within the sphere's reach holds it. At the Selbina dock (zone 248) it
+/// rests on the dock height up to 0.45 yalms outside the planks, over the water.
+/// A rest within [`RADIUS`] of `floor` is left to [`settle_placement`].
+pub fn edge_rest(source: &impl ContactSource, arrival: Vec3, floor: f32) -> Option<Vec3> {
+    let clear = floor + RADIUS;
+    let mut feet = resolve_contact(source, arrival, arrival).feet;
+    let mut step = 0.0f32;
+    for _ in 0..EDGE_REST_UPDATES {
+        if feet.y <= clear {
+            break;
+        }
+        step = (step + FALL_GROWTH_PER_SIXTIETH * STEADY_DT).min(1.0);
+        let fallen = resolve_contact(source, feet, feet - Vec3::Y * step);
+        if fallen.status != ContactStatus::Resolved {
+            break;
+        }
+        feet = fallen.feet;
+        if fallen.grounded {
+            return (feet.y > clear).then_some(feet);
+        }
+    }
+    None
+}
+
 /// Where a placement settles from its arrival height onto `floor`: the wall push at the
 /// arrival height first, then the descent. The reference ends on these points in zone 47
 /// (docs/zone47-fade-push-survey-131d-w127-20261206.json); a push at floor height alone
@@ -578,6 +610,38 @@ mod tests {
         let mut outside = vec![low_riser(100.0); MAX_CANDIDATES];
         outside.push(ground);
         assert!(resolve_contact(&Faces(outside), start, requested).grounded);
+    }
+
+    /// The three points over the water at the Selbina dock where the reference rests at wire
+    /// height -2.1 after an arrival sent to -2.39. The second stands on the planks.
+    #[test]
+    fn real_dat_selbina_dock_arrivals_rest_at_dock_height() {
+        const DOCK: f32 = 2.1;
+        const SENT: f32 = 2.39;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = root.with_overlays(vec![]);
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(248).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file_id, None).unwrap();
+        let geometry = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file_id),
+        ));
+        for (x, y, beside_planks) in [(8.0, -63.0, true), (8.0, -70.0, false), (20.0, -63.0, true)]
+        {
+            let floor = -geometry.ground_seed_wire_z(x, y, -SENT).unwrap();
+            let arrival = Vec3::new(x, SENT, -y);
+            let caught = edge_rest(&geometry, arrival, floor);
+            assert_eq!(caught.is_some(), beside_planks, "({x}, {y}) floor {floor}");
+            let rest = caught.unwrap_or_else(|| settle_placement(&geometry, arrival, floor));
+            assert!(
+                rest.distance(Vec3::new(x, DOCK, -y)) < 1e-2,
+                "({x}, {y}) rests at {rest}"
+            );
+        }
     }
 
     #[test]

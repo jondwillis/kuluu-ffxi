@@ -13194,12 +13194,12 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: blue light on the core rings and fortress pods in the sky shots",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 29fae3e3a paired: the reference lights the rings round the core and the fortress pod rims blue; Kuluu draws neither.",
+   "reason": "Both clients light the core rings and the pods blue in the sky shot, and the room of the beam shot has the same blue-violet light.",
    "bead": "kuluu-next-fk50.233",
-   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
-   "identity": "b64a-w110-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s55/ev17/sheet-rings.png; artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-beamc.png; docs/stellar-fulcrum-beam-sky-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "world-render",
@@ -13346,12 +13346,12 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: tint of the crystal core (specular elements cry1 to cry3)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired: the crystal is pink-violet in the reference and blue in Kuluu. Kuluu read the environment layer colour with red and blue swapped.",
+   "reason": "Stage 56, one colour cycle in the event: red over blue of the core 0.70 to 0.79 in the reference and 0.73 to 0.84 in Kuluu; mean core colour (175,175,233) and (181,183,237). Pink is one phase of the cycle in both.",
    "bead": "kuluu-next-fk50.246",
-   "evidence": "artifacts/implement-2d89/s53/ev17/20.png; artifacts/implement-2d89/s53/ev17/21.png",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-event.png",
+   "identity": "implement-2d89-d5fd880d0"
   },
   {
    "family": "world-render",
@@ -13439,6 +13439,36 @@
    "bead": "kuluu-next-uv3r",
    "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
    "identity": "b64a-w148-c2bbe071a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: white core of the light beam at 'It... It cannot be!'",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu stage 57 draws the core pure white, as the reference, but its saturated part is 91 px wide against 39 px and lacks the darker stripes.",
+   "bead": "kuluu-next-fk50.255",
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-beamc.png; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_census_hukt.json",
+   "identity": "implement-2d89-bfff9102d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17 sky shots: ground shadows of hidden actors on the walkways",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no shadow there. Kuluu draws dark round blobs on the walkways.",
+   "bead": "kuluu-next-fk50.256",
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/",
+   "identity": "implement-2d89-d5fd880d0"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather change: fade of a zone light that belongs to one weather set (zone 153 ki03, sunny to clouds and back)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference ramps the light in a straight line to 0 in about 39 s and back to 400 in about 41 s. Kuluu switches it at once.",
+   "bead": "kuluu-next-fk50.258",
+   "evidence": "artifacts/implement-2d89/s56/checks/weather3/",
+   "identity": "implement-2d89-bfff9102d"
   }
  ]
 }

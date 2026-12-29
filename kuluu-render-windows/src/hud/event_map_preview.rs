@@ -770,7 +770,7 @@ fn preview_data(
     let path = root.resolve(MAP_MARKER_FILE_ID).ok()?.path_under(root);
     let data = Arc::new(PreviewData {
         markers: MapMarkerTable::parse(&std::fs::read(path).ok()?)?,
-        areas: ffxi_dat::zone_short_names::read_zone_names(root).unwrap_or_default(),
+        areas: ffxi_dat::zone_short_names::read_area_names(root),
     });
     preview.data = Some((root.root().to_path_buf(), data.clone()));
     Some(data)

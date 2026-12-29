@@ -1201,12 +1201,12 @@
   {
    "family": "input",
    "scenario": "/heal, /sit or the heal key under a costume: refusal line and no request",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'That command cannot be performed while wearing a costume.' and sends nothing. Kuluu prints nothing and sends 0x0E8 or 0x0EA; the server accepts (status 33, 47).",
+   "reason": "Paired, stage 57: /heal, /sit and numpad* under !costume 268 print the same refusal line in both and nobody rests. Without a costume both rest. /heal while sitting prints the same sitting refusal in both.",
    "bead": "kuluu-next-f6s0.139",
-   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/costume/",
-   "identity": "b64a-w152-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s56/checks/costume/result.txt; artifacts/implement-2d89/s56/checks/healsit/result.txt",
+   "identity": "implement-2d89-bfff9102d"
   }
  ]
 }

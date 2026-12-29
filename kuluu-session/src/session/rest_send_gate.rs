@@ -37,7 +37,7 @@ const UNNAMED_CAMP_STATUS: u8 = 7;
 /// Whether the reference builds c2s 0x0E8 while the own animation byte is `status`, for every
 /// `/heal` mode. Otherwise its handler returns without a packet or a line
 /// (docs/zone-in-event-and-rest-status-gate-static-implement-d433-w85-20261225.json).
-pub(super) fn camp_admitted_at(status: u8) -> bool {
+pub(crate) fn camp_admitted_at(status: u8) -> bool {
     matches!(
         status,
         animation::NONE | UNNAMED_CAMP_STATUS | animation::HEALING
@@ -45,7 +45,7 @@ pub(super) fn camp_admitted_at(status: u8) -> bool {
 }
 
 /// The same test for `/sit` and c2s 0x0EA.
-pub(super) fn sit_admitted_at(status: u8) -> bool {
+pub(crate) fn sit_admitted_at(status: u8) -> bool {
     matches!(status, animation::NONE | animation::SIT)
 }
 

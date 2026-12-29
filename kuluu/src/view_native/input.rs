@@ -145,6 +145,22 @@ impl DispatchLocals {
     fn placement_holds_travel(&self) -> bool {
         self.floorless_hold || self.grounding_failure.is_some()
     }
+
+    fn identity_of(
+        snapshot: &kuluu_snapshot::SceneSnapshot,
+    ) -> (Option<u32>, Option<u16>, Option<u32>, u64) {
+        (
+            snapshot.self_char_id,
+            snapshot.zone_id,
+            kuluu_render::snapshot::effective_zone_file_id(snapshot),
+            snapshot.zone_generation,
+        )
+    }
+
+    /// Whether the movement step has already resolved the ground seed of this zone-in.
+    fn has_placed(&self, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+        self.identity == Some(Self::identity_of(snapshot)) && self.zone_in_seed && !self.ground_seed
+    }
 }
 
 #[derive(SystemParam)]
@@ -352,6 +368,7 @@ pub struct HeadingTurnAccum {
 pub fn reset_interaction_flags_on_zone_change(
     state: Res<SceneState>,
     events: Option<Res<kuluu_render::EventLog>>,
+    movement: Option<Res<DispatchLocals>>,
     camera_mode: Res<CameraMode>,
     mut prev_zone: Local<Option<Option<u16>>>,
     mut next_event: Local<u64>,
@@ -453,6 +470,8 @@ pub fn reset_interaction_flags_on_zone_change(
     }
     chase.snap_to_anchor = true;
     chase.snap_in_zone = false;
+    // With the collision still loaded, the movement step can place the player before this runs.
+    chase.awaiting_floor = !movement.is_some_and(|movement| movement.has_placed(&state.snapshot));
 }
 
 /// `/automove` was submitted. [`automove_latch_system`] answers it.
@@ -1512,9 +1531,11 @@ pub fn handle_input_system(
     // That retail's action never engages is unverified.
 
     if bindings.just_pressed(Action::Sit, keys) {
-        // Refused from a heal rest like a typed /sit.
+        // Refused from a heal rest and under a costume like a typed /sit.
         if rest_stance.kind == kuluu_render::combat_stance::RestKind::Heal {
             refuse_rest_key(&mut output, error_message::WHILE_HEALING);
+        } else if state.snapshot.self_wears_costume() {
+            refuse_rest_key(&mut output, error_message::WHILE_IN_COSTUME);
         } else {
             let _ = cmd_tx.0.try_send(AgentCommand::Sit {
                 mode: kuluu_session::state::HealMode::Toggle,
@@ -1532,7 +1553,8 @@ pub fn handle_input_system(
         );
     }
     if just(Action::ChordHeal) {
-        toggle_heal(rest_stance.kind, &mut output, &cmd_tx);
+        let costume = state.snapshot.self_wears_costume();
+        toggle_heal(rest_stance.kind, costume, &mut output, &cmd_tx);
     }
 
     if just(Action::ChordAttack) {
@@ -1607,7 +1629,7 @@ fn press_lock_or_rest(
         }
         LockOnToggle::Cleared => "lock-on cleared".into(),
         LockOnToggle::NoTarget => {
-            toggle_heal(rest, output, cmd_tx);
+            toggle_heal(rest, state.snapshot.self_wears_costume(), output, cmd_tx);
             return;
         }
     };
@@ -1615,14 +1637,19 @@ fn press_lock_or_rest(
 }
 
 /// Asks the server for the other rest state. The pose changes when the server status does. A
-/// sit refuses the request, as a typed /heal does.
+/// sit or a costume refuses the request, as a typed /heal does.
 fn toggle_heal(
     rest: kuluu_render::combat_stance::RestKind,
+    costume: bool,
     output: &mut WorldOutputParams,
     cmd_tx: &CommandTx,
 ) {
     if rest == kuluu_render::combat_stance::RestKind::Sit {
         refuse_rest_key(output, error_message::WHILE_SITTING);
+        return;
+    }
+    if costume {
+        refuse_rest_key(output, error_message::WHILE_IN_COSTUME);
         return;
     }
     let _ = cmd_tx.0.try_send(AgentCommand::Heal {
@@ -1991,12 +2018,7 @@ pub fn dispatch_movement_system(
         .take()
         .map(kuluu_render::combat_stance::heading_byte_for_rad);
 
-    let identity = (
-        state.snapshot.self_char_id,
-        state.snapshot.zone_id,
-        kuluu_render::snapshot::effective_zone_file_id(&state.snapshot),
-        state.snapshot.zone_generation,
-    );
+    let identity = DispatchLocals::identity_of(&state.snapshot);
     if locals.identity != Some(identity) {
         *locals = DispatchLocals {
             identity: Some(identity),
@@ -2037,6 +2059,8 @@ pub fn dispatch_movement_system(
         state.snapshot.self_pos
     };
     if snapshot_driven || prediction.snapshot_driven {
+        // No ground seed resolves on this path, so the zone-in camera must not wait for one.
+        chase.awaiting_floor = false;
         let target = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
         if dialog_driven && prediction.initialized {
             let current = prediction.pos;
@@ -2905,6 +2929,22 @@ pub fn dispatch_movement_system(
             let floor_z = seed_floor_on_deck(&env.elevators, basis_pos, floor_z);
             locals.ground_seed = false;
             locals.grounding_failure = None;
+            // Wire space has height in z; the contact kernel takes Bevy space.
+            let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
+            let starts_on_floor = locals.zone_in_seed
+                && env.collision.arrival_starts_on_floor(
+                    basis_pos.x,
+                    basis_pos.y,
+                    basis_pos.z,
+                    floor_z,
+                );
+            // A zone-in that starts at the sent point can come to rest on an edge on the way down.
+            let caught = (locals.zone_in_seed && !starts_on_floor)
+                .then(|| {
+                    super::walker::reference_contact::edge_rest(&*env.collision, arrival, -floor_z)
+                })
+                .flatten();
+            let floor_z = caught.map_or(floor_z, |rest| -rest.y);
             // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
             // This usually runs after the zone-in snap, while the zone is still loading. The
@@ -2913,14 +2953,7 @@ pub fn dispatch_movement_system(
             // repeated zone-in tests the pose of that seed again.
             let drop = floor_z - basis_pos.z;
             if drop.abs() > SAME_PLACEMENT_YALMS {
-                if locals.zone_in_seed
-                    && env.collision.arrival_starts_on_floor(
-                        basis_pos.x,
-                        basis_pos.y,
-                        basis_pos.z,
-                        floor_z,
-                    )
-                {
+                if starts_on_floor {
                     // The reference seats this arrival on the floor. A rig that already stands on
                     // the seed seats again, or its height hold would keep it up there.
                     chase.seat_rise = 0.0;
@@ -2929,13 +2962,13 @@ pub fn dispatch_movement_system(
                     chase.seat_rise = drop;
                 }
             }
-            // Wire space has height in z; the contact kernel takes Bevy space.
-            let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
-            let settled = super::walker::reference_contact::settle_placement(
-                &*env.collision,
-                arrival,
-                -floor_z,
-            );
+            let settled = caught.unwrap_or_else(|| {
+                super::walker::reference_contact::settle_placement(
+                    &*env.collision,
+                    arrival,
+                    -floor_z,
+                )
+            });
             if chase.snap_in_zone {
                 chase.seat_shift = Vec2::new(arrival.x - settled.x, arrival.z - settled.z);
             }
@@ -2979,6 +3012,9 @@ pub fn dispatch_movement_system(
             }
             locals.grounding_failure = Some(failure);
         }
+    }
+    if !locals.ground_seed {
+        chase.awaiting_floor = false;
     }
     let geometry_ready = geometry_ready && !locals.ground_seed && !locals.floorless_hold;
 
@@ -3904,8 +3940,10 @@ mod tests {
         app.world_mut()
             .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
             .file_id = file_id;
+        app.world_mut().resource_mut::<ChaseCamera>().awaiting_floor = true;
         app.update();
         assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.z, 0.0);
+        assert!(!app.world().resource::<ChaseCamera>().awaiting_floor);
         let sent =
             std::iter::from_fn(|| commands.try_recv().ok()).find_map(|command| match command {
                 AgentCommand::Move { z, .. } => Some(z),

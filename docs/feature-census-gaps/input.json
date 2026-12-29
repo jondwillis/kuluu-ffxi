@@ -586,6 +586,16 @@
    "scorecard_rows": [
     "input: Magic List with no spells: Gamepad Y or Numpad + leaves the focus on the list"
    ]
+  },
+  {
+   "family": "input",
+   "scenario": "/heal, /sit or their keys under a costume: refusal line and no request",
+   "state": "scored",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.139",
+   "basis": "Static read implement-2d89-w55 and w59: the reference /heal and /sit handlers print error message 177 under a costume and send nothing. Kuluu has the test since implement-2d89-w59 (uncompiled). Not observed.",
+   "evidence": "artifacts/implement-2d89/s56/checks/costume/result.txt",
+   "scorecard_rows": "[\"input: /heal, /sit or the heal key under a costume: refusal line and no request\"]"
   }
  ]
 }

@@ -63,14 +63,19 @@ pub(crate) fn apply_status_menu_outcomes(
                 use crate::view_native::slash_commands::SitToggle;
                 use kuluu_render::combat_stance::RestKind;
                 use kuluu_session::state::HealMode;
-                // The reference refuses to sit from a rest and keeps resting. A
-                // sit or a stand prints nothing.
-                if slash_writers.rest_stance.kind == RestKind::Heal {
+                // The reference refuses to sit from a rest, then under a costume, and
+                // sends nothing. A sit or a stand prints nothing.
+                let refusal = if slash_writers.rest_stance.kind == RestKind::Heal {
+                    Some(error_message::WHILE_HEALING)
+                } else {
+                    scene_state
+                        .snapshot
+                        .self_wears_costume()
+                        .then_some(error_message::WHILE_IN_COSTUME)
+                };
+                if let Some(message) = refusal {
                     slash_writers.feedback.write(CommandFeedbackEmitted(
-                        CommandFeedback::game_message(
-                            MessageResource::Errors,
-                            error_message::WHILE_HEALING,
-                        ),
+                        CommandFeedback::game_message(MessageResource::Errors, message),
                     ));
                     continue;
                 }
