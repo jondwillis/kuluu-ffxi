@@ -61,10 +61,9 @@ const LIST_WIDTH: Length = Length::points(182.0);
 const DETAIL_WIDTH: Length = Length::points(366.0);
 const CELL: Length = Length::points(exchange_panes::CELL_PX);
 const ROW_ICON: Length = Length::points(list_view::ROW_ICON_PX);
-/// The window frame's row gap, which the list boxes keep between rows.
-const LIST_ROW_GAP_PX: f32 = 2.0;
-/// Points from one list row's top to the next.
-const ROW_PITCH_PX: f32 = list_view::ROW_HEIGHT_PX + LIST_ROW_GAP_PX;
+/// Points from one list row's top to the next. The rows touch, as in the reference
+/// (artifacts/parity-survey-61fc/w4/pairs/sy4.png).
+const ROW_PITCH_PX: f32 = list_view::ROW_HEIGHT_PX;
 
 /// A page of the Synthesis route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -761,6 +760,7 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
             list.width = LIST_WIDTH.val();
             list.flex_direction = FlexDirection::Column;
             list.padding = list_padding();
+            list.row_gap = Val::ZERO;
             root.spawn((list, fill, border, BudgetFrame))
                 .with_children(|rows| {
                     spawn_rows(rows, placeholder);
@@ -940,6 +940,7 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 list.width = LIST_WIDTH.val();
                 list.flex_direction = FlexDirection::Column;
                 list.padding = list_padding();
+                list.row_gap = Val::ZERO;
                 upper
                     .spawn((ListPane, list, fill, border, BudgetFrame))
                     .with_children(|rows| {
