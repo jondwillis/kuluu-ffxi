@@ -139,7 +139,7 @@ pub(crate) fn select_by_id_system(
     let outcome = select(selector);
     if let Ok(mut ctrl) = handle.0.lock() {
         ctrl.post_target_reply(seq, outcome);
-    }
+    };
 }
 
 #[cfg(test)]
