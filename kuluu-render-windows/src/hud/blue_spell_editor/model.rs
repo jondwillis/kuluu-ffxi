@@ -257,9 +257,17 @@ pub struct Cursor {
     pub filter: Option<u8>,
     /// The Remove All confirmation: `Some(true)` while Yes is highlighted. It opens on No.
     pub prompt: Option<bool>,
+    /// Rows the panes show, which they also page by, when the window has less
+    /// room than [`VISIBLE_ROWS`].
+    pub shown_rows: Option<usize>,
 }
 
 impl Cursor {
+    /// Rows the slot and choice panes show.
+    pub fn rows_shown(&self) -> usize {
+        self.shown_rows.unwrap_or(VISIBLE_ROWS)
+    }
+
     /// Moves between slots one row at a time without wrapping.
     pub fn move_slot(&mut self, dy: i32, slots: usize) {
         let last = slots.saturating_sub(1);
@@ -271,9 +279,9 @@ impl Cursor {
     pub fn page_slot(&mut self, forward: bool, slots: usize) {
         let last = slots.saturating_sub(1);
         self.slot = if forward {
-            (self.slot + VISIBLE_ROWS).min(last)
+            (self.slot + self.rows_shown()).min(last)
         } else {
-            self.slot.saturating_sub(VISIBLE_ROWS)
+            self.slot.saturating_sub(self.rows_shown())
         };
         self.scroll_slots();
     }
@@ -282,8 +290,8 @@ impl Cursor {
     pub fn scroll_slots(&mut self) {
         if self.slot < self.slot_offset {
             self.slot_offset = self.slot;
-        } else if self.slot >= self.slot_offset + VISIBLE_ROWS {
-            self.slot_offset = self.slot + 1 - VISIBLE_ROWS;
+        } else if self.slot >= self.slot_offset + self.rows_shown() {
+            self.slot_offset = self.slot + 1 - self.rows_shown();
         }
     }
 
@@ -304,7 +312,7 @@ impl Cursor {
         match spell_row {
             Some(row) => {
                 self.row = row;
-                self.row_offset = row.min(rows.len().saturating_sub(VISIBLE_ROWS));
+                self.row_offset = row.min(rows.len().saturating_sub(self.rows_shown()));
             }
             None => self.clamp_row(rows.len()),
         }
@@ -354,15 +362,16 @@ impl Cursor {
     /// (docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json);
     /// the backward direction mirrors it and was not observed.
     pub fn page_rows(&mut self, forward: bool, rows: usize) {
-        let last_start = rows.saturating_sub(VISIBLE_ROWS);
+        let page = self.rows_shown();
+        let last_start = rows.saturating_sub(page);
         if forward && self.row_offset < last_start {
-            let start = (self.row_offset + VISIBLE_ROWS).min(last_start);
+            let start = (self.row_offset + page).min(last_start);
             self.row += start - self.row_offset;
             self.row_offset = start;
         } else if forward {
             self.row = rows.saturating_sub(1);
         } else if self.row_offset > 0 {
-            let start = self.row_offset.saturating_sub(VISIBLE_ROWS);
+            let start = self.row_offset.saturating_sub(page);
             self.row -= self.row_offset - start;
             self.row_offset = start;
         } else {
@@ -374,14 +383,18 @@ impl Cursor {
     fn scroll_rows(&mut self) {
         if self.row < self.row_offset {
             self.row_offset = self.row;
-        } else if self.row >= self.row_offset + VISIBLE_ROWS {
-            self.row_offset = self.row + 1 - VISIBLE_ROWS;
+        } else if self.row >= self.row_offset + self.rows_shown() {
+            self.row_offset = self.row + 1 - self.rows_shown();
         }
     }
 
     /// Clamps the cursor after the visible slot count or choice list changed.
     pub fn clamp(&mut self, slots: usize, rows: usize) {
         self.slot = self.slot.min(slots.saturating_sub(1));
+        // A page that grew shows no empty rows past the last slot.
+        self.slot_offset = self
+            .slot_offset
+            .min(slots.saturating_sub(self.rows_shown()));
         self.scroll_slots();
         self.clamp_row(rows);
     }
@@ -389,7 +402,7 @@ impl Cursor {
     /// Keeps the choice cursor inside a list that may have become shorter.
     fn clamp_row(&mut self, rows: usize) {
         self.row = self.row.min(rows.saturating_sub(1));
-        self.row_offset = self.row_offset.min(rows.saturating_sub(VISIBLE_ROWS));
+        self.row_offset = self.row_offset.min(rows.saturating_sub(self.rows_shown()));
         self.scroll_rows();
     }
 
@@ -472,6 +485,25 @@ mod tests {
         cursor.slot = 2;
         cursor.page_slot(false, 20);
         assert_eq!(cursor.slot, 0);
+    }
+
+    #[test]
+    fn a_shorter_window_pages_by_the_rows_it_shows() {
+        for shown in [None, Some(6)] {
+            let step = shown.unwrap_or(VISIBLE_ROWS);
+            let mut cursor = Cursor {
+                shown_rows: shown,
+                ..Cursor::default()
+            };
+            cursor.page_slot(true, 20);
+            assert_eq!((cursor.slot, cursor.slot_offset), (step, 1));
+            cursor.page_rows(true, 40);
+            assert_eq!((cursor.row, cursor.row_offset), (step, step));
+            cursor.page_rows(false, 40);
+            assert_eq!((cursor.row, cursor.row_offset), (0, 0));
+            cursor.move_row(12, 40);
+            assert_eq!(cursor.row_offset, 13 - step);
+        }
     }
 
     #[test]
@@ -687,6 +719,7 @@ mod tests {
             families: Some(3),
             family_row: 3,
             filter: Some(2),
+            shown_rows: Some(6),
         };
         assert_eq!(
             cursor.closed(),

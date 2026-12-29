@@ -32,6 +32,8 @@ use crate::hud::window_effect::WindowIdentity;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::row_budget::{BudgetFixed, BudgetFrame, RowBudget};
+use kuluu_render_ui::ui_layout::HudLayoutSet;
 
 pub use model::*;
 
@@ -114,6 +116,17 @@ struct ChoiceRows;
 #[derive(Component)]
 struct DetailPane;
 
+/// Rows the panes draw and page by: [`VISIBLE_ROWS`], or fewer where the chat
+/// log leaves less room. The feature that fills [`BlueSpellView`] reads it.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BlueSpellPage(pub usize);
+
+impl Default for BlueSpellPage {
+    fn default() -> Self {
+        Self(VISIBLE_ROWS)
+    }
+}
+
 pub struct BlueSpellEditorUiPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
 }
@@ -139,8 +152,10 @@ impl Plugin for BlueSpellEditorUiPlugin {
         }
         app.init_resource::<BlueSpellView>()
             .init_resource::<YesNoPrompt>()
+            .init_resource::<BlueSpellPage>()
             .add_systems(self.spawn_schedule, (spawn_root, spawn_family_root))
-            .add_systems(Update, (draw, publish_prompt).before(MenuListSet));
+            .add_systems(Update, (draw, publish_prompt).before(MenuListSet))
+            .add_systems(Update, publish_page_rows.after(HudLayoutSet));
     }
 }
 
@@ -155,6 +170,7 @@ fn spawn_root(mut commands: Commands) {
         crate::hud::item_screen::CoversCompassClock,
         GlobalZIndex(crate::hud::style::WINDOW_Z),
         crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
+        RowBudget::new(VISIBLE_ROWS, list_view::ROW_HEIGHT_PX),
         Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::FlexStart,
@@ -206,6 +222,19 @@ fn publish_prompt(mode: Res<InputMode>, view: Res<BlueSpellView>, mut prompt: Re
                 prompt.0 = None;
             }
         }
+    }
+}
+
+/// Publishes the budget's rows. A redraw leaves the panes without a layout for
+/// a frame, and a budget measured then counts no chrome, so it is skipped.
+fn publish_page_rows(
+    budgets: Query<&RowBudget, With<EditorRoot>>,
+    panes: Query<&ComputedNode, With<DetailPane>>,
+    mut page: ResMut<BlueSpellPage>,
+) {
+    let laid = panes.iter().any(|pane| !pane.is_empty());
+    if let (true, Ok(budget)) = (laid, budgets.single()) {
+        page.set_if_neq(BlueSpellPage(budget.visible()));
     }
 }
 
@@ -521,7 +550,12 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                     .spawn((WindowIdentity::new("blue-slots"), frame_parts(LIST_WIDTH)))
                     .with_children(|slots| slot_column(slots, data, icons));
                 lists
-                    .spawn((WindowIdentity::new("blue-choices"), frame_parts(LIST_WIDTH)))
+                    .spawn((
+                        WindowIdentity::new("blue-choices"),
+                        frame_parts(LIST_WIDTH),
+                        // Both list boxes are alike; the budget counts one.
+                        BudgetFrame,
+                    ))
                     .with_children(|choices| choice_column(choices, data, icons));
             });
         let mut detail = frame_parts(LIST_WIDTH);
@@ -532,7 +566,12 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         detail.0.min_height = DETAIL_MIN_HEIGHT.val();
         detail.0.flex_shrink = 1.0;
         right
-            .spawn((DetailPane, WindowIdentity::new("blue-detail"), detail))
+            .spawn((
+                DetailPane,
+                BudgetFixed(space::GUTTER.pt()),
+                WindowIdentity::new("blue-detail"),
+                detail,
+            ))
             .with_children(|detail| detail_box(detail, data));
     });
 }
@@ -552,7 +591,7 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         .iter()
         .enumerate()
         .skip(cursor.slot_offset)
-        .take(VISIBLE_ROWS)
+        .take(cursor.rows_shown())
     {
         let lit = slot == cursor.slot;
         p.spawn(menu_field::cursor_row(lit, lit && pointing))
@@ -586,7 +625,7 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         SLOT_GRIP,
         cursor.slot_offset,
         data.slots.len(),
-        VISIBLE_ROWS,
+        cursor.rows_shown(),
     );
 }
 
@@ -597,7 +636,7 @@ fn choice_rows(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons, act
         .iter()
         .enumerate()
         .skip(cursor.row_offset)
-        .take(VISIBLE_ROWS)
+        .take(cursor.rows_shown())
     {
         let selected = active && row == cursor.row;
         // The Type row is the list's header, which holds the cursor like any row.
@@ -639,7 +678,9 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let active = cursor.focus == Focus::Choices && !takes_input_elsewhere(cursor);
     let rows = Node {
         flex_direction: FlexDirection::Column,
-        min_height: CHOICE_ROWS_HEIGHT.val(),
+        min_height: Length::points(list_view::ROW_HEIGHT_PX)
+            .times(cursor.rows_shown() as f32)
+            .val(),
         ..default()
     };
     p.spawn((ChoiceRows, rows))
@@ -649,7 +690,7 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         CHOICE_GRIP,
         cursor.row_offset,
         data.choices.len(),
-        VISIBLE_ROWS,
+        cursor.rows_shown(),
     );
 }
 
@@ -774,6 +815,59 @@ mod tests {
         crate::hud::item_screen::assert_covers_compass_clock::<super::EditorRoot, _>(
             super::spawn_root,
         );
+    }
+
+    #[test]
+    fn the_panes_take_the_rows_that_clear_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        for (window, scale) in cases() {
+            let case = format!("{window} x{scale}");
+            let mut laid = app(window, scale);
+            let mut view = data(Cursor {
+                focus: Focus::Choices,
+                row: 25,
+                row_offset: 16,
+                ..default()
+            });
+            view.slots = vec![None; 20];
+            view.slot_icons = vec![None; 20];
+            let spell = view.choices[2].clone();
+            view.choices.resize(30, spell);
+            view.detail = Some(Detail {
+                name: "Venom Shell".into(),
+                ..default()
+            });
+            laid.insert_resource(InputMode::Menu(
+                kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::BlueSpells),
+            ))
+            .insert_resource(BlueSpellView(Some(view)))
+            .add_plugins(BlueSpellEditorUiPlugin::new(Startup));
+            settle(&mut laid);
+            let rows = laid.world().resource::<BlueSpellPage>().0;
+            // The feature puts the published page on the cursor.
+            if let Some(view) = &mut laid.world_mut().resource_mut::<BlueSpellView>().0 {
+                view.cursor.shown_rows = Some(rows);
+                view.cursor.clamp(20, 30);
+            }
+            settle(&mut laid);
+            assert_eq!(laid.world().resource::<BlueSpellPage>().0, rows, "{case}");
+            if scale == 1.0 {
+                assert_eq!(rows, VISIBLE_ROWS, "{case}");
+            }
+            if window.y == 720 && scale == 2.0 {
+                assert!(rows < VISIBLE_ROWS, "{case}: {rows}");
+            }
+            let editor = rects::<With<EditorRoot>>(&mut laid)[0];
+            let drawn = rects::<With<MenuField>>(&mut laid);
+            assert_eq!(drawn.len(), rows * 2, "{case}");
+            assert_rows_clear(
+                &mut laid,
+                editor,
+                &drawn,
+                list_view::ROW_HEIGHT_PX * scale,
+                &case,
+            );
+        }
     }
 
     #[test]

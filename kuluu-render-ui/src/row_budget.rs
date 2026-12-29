@@ -24,8 +24,8 @@ pub struct ListFloor;
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct BudgetCard;
 
-/// Marks a child of a budgeted window that is not a row, such as a header. The
-/// value is its vertical margins in points.
+/// Marks a node inside a budgeted window that is not a row, such as a header.
+/// The value is its vertical margins in points.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct BudgetFixed(pub f32);
 
@@ -129,7 +129,6 @@ pub(crate) fn fit_row_budgets(
         &Node,
         &ComputedNode,
         &UiGlobalTransform,
-        Option<&Children>,
     )>,
     fixed: Query<(&BudgetFixed, &ComputedNode)>,
     frames: Query<&ComputedNode, With<BudgetFrame>>,
@@ -149,7 +148,7 @@ pub(crate) fn fit_row_budgets(
         .map(|(_, computed, _)| computed.size().y * computed.inverse_scale_factor())
         .fold(0.0, f32::max);
     let mut card_room = None;
-    for (window, mut budget, node, computed, at, children) in &mut windows {
+    for (window, mut budget, node, computed, at) in &mut windows {
         if node.display == Display::None {
             if budget.visible != budget.full {
                 budget.visible = budget.full;
@@ -165,9 +164,8 @@ pub(crate) fn fit_row_budgets(
             .map(vertical_insets)
             .sum();
         let insets = vertical_insets(computed) + framed;
-        let fixed: f32 = children
-            .into_iter()
-            .flat_map(|children| children.iter())
+        let fixed: f32 = descendants
+            .iter_descendants(window)
             .filter_map(|child| fixed.get(child).ok())
             .map(|(margin, child)| child.size().y * child.inverse_scale_factor() + margin.0)
             .sum();
