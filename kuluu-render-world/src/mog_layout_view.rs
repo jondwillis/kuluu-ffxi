@@ -3,7 +3,8 @@
 //! forms (docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json).
 //!
 //! While a Layout level of the Mog House menu is the snapshot's frame, this
-//! module owns the operator camera's transform and hides the player's body.
+//! module owns the operator camera's transform; [`crate::mog_view_pose`] hides
+//! the player's body.
 //! The view eases from the pose it takes over, to the selection and between
 //! views. The chase camera takes the transform back on the first frame without
 //! such a level, which covers Back, Escape, a zone change and a disconnect.
@@ -13,7 +14,6 @@
 use bevy::prelude::*;
 use kuluu_snapshot::MogHouseMenuLevel;
 
-use kuluu_render_core::components::IsSelf;
 pub use kuluu_render_core::mog_view_state::{LayoutViewMode, MogLayoutView};
 pub use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
@@ -68,8 +68,6 @@ impl Plugin for MogLayoutViewPlugin {
                 place_layout_camera.in_set(MogLayoutCameraSet),
                 seat_chase_camera_on_leaving,
                 widen_layout_fov.after(crate::camera::apply_view_fov_system),
-                hide_self_in_layout_view
-                    .after(crate::camera::self_visibility_for_camera_mode_system),
             )
                 .chain(),
         );
@@ -311,23 +309,10 @@ fn widen_layout_fov(
     }
 }
 
-fn hide_self_in_layout_view(
-    view: Res<MogLayoutView>,
-    mut bodies: Query<&mut Visibility, With<IsSelf>>,
-) {
-    if !view.active {
-        return;
-    }
-    for mut visibility in &mut bodies {
-        if *visibility != Visibility::Hidden {
-            *visibility = Visibility::Hidden;
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_core::components::IsSelf;
     use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
     use std::time::Duration;
 

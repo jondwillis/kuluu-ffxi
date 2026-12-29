@@ -3,6 +3,9 @@
 //! over. No close-view builder runs on leaving: the reference's next camera
 //! starts from the close pose, as Kuluu's Layout view does. When no view takes
 //! over, the chase camera is seated again (`hand_over_view_pose`).
+//!
+//! The player's body is not drawn while one of these views draws
+//! (`hide_self_in_mog_views`).
 
 use bevy::prelude::*;
 
@@ -79,6 +82,29 @@ impl ShownViewPose {
     }
 }
 
+/// Hides the player's body in a frame that a view drew. The camera owner's
+/// system shows it again on the first frame without one.
+///
+/// A static reading of `FFXiMain.dll` 30261102_0: the per-frame view update
+/// (VA 0x101D6360) sets the hide bit of the player's own actor for every open
+/// view mode (the Layout, the flowerpot view and the dress view) and clears it
+/// on leaving. The bit does not depend on the eye's distance. The paired
+/// record docs/mog-house-services-observations.json saw it in the Layout; the
+/// two close views were not observed with the player in front of the eye.
+fn hide_self_in_mog_views(
+    shown: Res<ShownViewPose>,
+    mut bodies: Query<&mut Visibility, With<IsSelf>>,
+) {
+    if !shown.written {
+        return;
+    }
+    for mut visibility in &mut bodies {
+        if *visibility != Visibility::Hidden {
+            *visibility = Visibility::Hidden;
+        }
+    }
+}
+
 /// Forgets the pose once no view draws. While one draws, keeps the chase
 /// camera seated at the reference's resting eye, 4.0 behind and 1.5 over the
 /// anchor, not the nearer eye of a room login
@@ -108,8 +134,15 @@ pub(crate) struct ViewPosePlugin;
 
 impl Plugin for ViewPosePlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<ShownViewPose>()
-            .add_systems(Update, hand_over_view_pose.after(MogLayoutCameraSet));
+        app.init_resource::<ShownViewPose>().add_systems(
+            Update,
+            (
+                hide_self_in_mog_views.after(crate::camera::self_visibility_for_camera_mode_system),
+                hand_over_view_pose,
+            )
+                .chain()
+                .after(MogLayoutCameraSet),
+        );
     }
 }
 

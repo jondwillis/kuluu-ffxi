@@ -10,6 +10,7 @@
 //! While a Gardening view level is the snapshot's frame and its pot is drawn,
 //! this module owns the operator camera's transform and field of view. The
 //! chase camera takes them back on the first frame without such a level.
+//! [`crate::mog_view_pose`] hides the player's body while the view draws.
 
 use bevy::prelude::*;
 
@@ -296,9 +297,23 @@ mod tests {
             }),
             Transform::from_xyz(-0.9, 0.0, 1.5),
         ));
+        // Between the pot and the eye. No camera system runs here to show the
+        // body again.
+        let body = app
+            .world_mut()
+            .spawn((
+                kuluu_render_core::components::IsSelf,
+                Transform::from_xyz(-0.5, 0.0, 0.8),
+                Visibility::Inherited,
+            ))
+            .id();
         for level in [None, Some(MogHouseMenuLevel::GardeningSafe)] {
             show(&mut app, level);
             assert_eq!(*app.world().get::<Transform>(camera).unwrap(), start);
+            assert_eq!(
+                *app.world().get::<Visibility>(body).unwrap(),
+                Visibility::Inherited
+            );
         }
         for level in [
             MogHouseMenuLevel::GardeningPotList,
@@ -313,7 +328,13 @@ mod tests {
             MogHouseMenuLevel::GardeningDryConfirm,
             MogHouseMenuLevel::GardeningHarvestConfirm,
         ] {
+            *app.world_mut().get_mut::<Visibility>(body).unwrap() = Visibility::Inherited;
             show(&mut app, Some(level));
+            assert_eq!(
+                *app.world().get::<Visibility>(body).unwrap(),
+                Visibility::Hidden,
+                "{level:?}"
+            );
             let pose = app.world().get::<Transform>(camera).unwrap();
             // The reference eye in DAT axes: (-0.1283, -0.4, -0.2138).
             assert!(
