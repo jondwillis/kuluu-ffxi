@@ -1,0 +1,24 @@
+{
+ "worker": "implement-5f9d-w42",
+ "date": "2026-12-28",
+ "scope": "kuluu-next-kva4.11: launcher login pad focus reaches Username and Password; chip delete needs a deliberate press. Checked on the Mac with the synthetic pad through the key-drive and a throwaway HOME holding a seeded launcher.json (three saved accounts, no server login).",
+ "finding": "Before the fix the default Log in focus walked Up to the Server chip, skipping Username, Password and the remember checkbox; the fields were reachable only through Change password, Up, Up, Up. Cause: UiGlobalTransform translation is the node center, but launcher_focus_nav_system and login::arrow_nav_system added half the ComputedNode size, moving every widget's scoring point to its bottom-right. Wide text fields were displaced furthest. After the fix (true centers plus half-size spans, and a candidate whose span overlaps the current row or column wins) Up from Log in walks remember, Password, Username; Down walks back; Left/Right stay on the action row; the d-pad never lands on a chip X; North arms the cue, East disarms, North then South deletes the chip.",
+ "rows_checked": [],
+ "scorecard_edits": "none (the Bead carries 0 rows; the launcher is a Kuluu port addition with no reference counterpart, so no reference row or census gap is filed)",
+ "tests": "cargo.py test -p kuluu --lib launcher_ui: 315 passed, 0 failed (includes the 43519c206 armed-delete cue test and the new dpad_walks_the_real_login_panel_to_both_fields). Clippy -p kuluu --all-targets -D warnings clean. check-source-shape passed.",
+ "evidence": [
+  "artifacts/implement-5f9d-w42/10-clean-initial/f000000.png",
+  "artifacts/implement-5f9d-w42/13-username-focus/f000000.png",
+  "artifacts/implement-5f9d-w42/14-field-focus/f000000.png",
+  "artifacts/implement-5f9d-w42/15-entity-1750/f000000.png",
+  "artifacts/implement-5f9d-w42/20-armed-delete/f000000.png",
+  "artifacts/implement-5f9d-w42/41-up-to-username/f000000.png",
+  "artifacts/implement-5f9d-w42/42-username-text/f000000.png",
+  "artifacts/implement-5f9d-w42/43-password-text/f000000.png",
+  "artifacts/implement-5f9d-w42/52-final-armed/f000000.png",
+  "artifacts/implement-5f9d-w42/53-final-disarmed/f000000.png",
+  "artifacts/implement-5f9d-w42/54-final-deleted/f000000.png"
+ ],
+ "deck_check": "Not run: pad-only Game Mode login on a Steam Deck still needs the Deck host (kuluu-next-kva4.9). The macOS synthetic-pad check covers the launcher pad ring, text entry and deliberate delete only.",
+ "beads_touched": ["kuluu-next-kva4.11"]
+}
