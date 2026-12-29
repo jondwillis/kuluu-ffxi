@@ -1432,6 +1432,16 @@
    "bead": "kuluu-next-rvly.67",
    "evidence": "artifacts/implement-2d89/s60/follow67/result.txt",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "movement",
+   "scenario": "Self placement in a town or dungeon with floors at several heights: which floor the character stands on",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 230 at 108 4 56, beside the end of a floor: Kuluu lifts the character onto the beam at -2.8, the reference keeps it at about 4 on the floor edge. Zone 18 at 234 17 -104 has no collision floor; the height agrees there, but the Kuluu camera sits about 0.64 yalms too low.",
+   "bead": "kuluu-next-wws.41",
+   "evidence": "artifacts/implement-2d89/s65/placement-height/pose0_kuluu.png; artifacts/implement-2d89/s65/placement-height/zone18_ref.png; artifacts/implement-2d89/s65/placement-height/zone230.txt; artifacts/implement-2d89/s65/placement-height/log.txt",
+   "identity": "implement-2d89-23a9fc28e"
   }
  ]
 }
