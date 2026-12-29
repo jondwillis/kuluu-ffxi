@@ -11,6 +11,10 @@ Clippy configuration and toolchain files are global inputs. A global change, a
 changed package layout, or incomplete metadata invalidates every local package
 and its dependents, as the aggregate guard did.
 
+The package names come from workspace metadata and from `Cargo.lock`, which lists every path dependency
+and patch, so they stay covered when full metadata does not resolve. A local package outside the workspace
+prevents scoping; its files then join the aggregate digest.
+
 A file outside every package root is an input only of the packages that may read
 it at compile time; `external_reads` defines that rule. Other such files, such as
 most of `docs/` and `scripts/`, are in no digest. Their edits keep fingerprints
@@ -84,6 +88,20 @@ def resolution_options(arguments):
     return toolchain, options, override
 
 
+def locked_local_packages(lockfile):
+    """Return the names of the `Cargo.lock` packages with no source: members, path dependencies and patches."""
+    try:
+        text = lockfile.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return set()
+    names = set()
+    for table in re.split(r"^(?=\[)", text, flags=re.MULTILINE):
+        name = re.search(r'^name = "([^"]+)"', table, re.MULTILINE)
+        if table.startswith("[[package]]") and name and not re.search(r"^source = ", table, re.MULTILINE):
+            names.add(name.group(1))
+    return names
+
+
 def metadata(arguments, workspace):
     toolchain, options, override = resolution_options(arguments)
     result = subprocess.run(
@@ -101,7 +119,9 @@ def metadata(arguments, workspace):
             build = replacement
         target = replacement
     roots = sorted({target.absolute(), build.absolute()})
-    return Path(data["workspace_root"]), roots, sorted(p["name"] for p in data["packages"])
+    source = Path(data["workspace_root"])
+    packages = {p["name"] for p in data["packages"]} | locked_local_packages(source / "Cargo.lock")
+    return source, roots, sorted(packages)
 
 
 class Layout:
@@ -267,11 +287,19 @@ class Layout:
         return {self.names[identity] for identity in seen}
 
 
-def layout(arguments, workspace, source):
+def outside_roots(data, source):
+    """Return the roots of the local packages that are not below the workspace root."""
+    base = Path(source).resolve()
+    roots = {Path(p["manifest_path"]).resolve().parent for p in data["packages"] if p.get("source") is None}
+    return {root for root in roots if not root.is_relative_to(base)}
+
+
+def layout(arguments, workspace, source, outside=None):
     """Return the package layout, or None when complete local ownership cannot be established.
 
     The guard's own query never updates `Cargo.lock` or the network caches. A stale
     lockfile makes it fail, and the caller then invalidates the whole workspace.
+    `outside` receives the roots that `outside_roots` finds.
     """
     toolchain, options, _ = resolution_options(arguments)
     options = [option for option in options if option not in ("--locked", "--frozen", "--offline")]
@@ -284,6 +312,8 @@ def layout(arguments, workspace, source):
         data = json.loads(result.stdout)
         if data.get("resolve") is None:
             return None
+        if outside is not None:
+            outside.update(outside_roots(data, source))
         return Layout(data, source)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, ProvenanceError):
         return None
@@ -491,29 +521,34 @@ def file_record(name, path, decode):
     return record + b"\0", text, link
 
 
+def listed_files(directory, excluded):
+    """Return the sorted relative names of the files in `directory` that can be build inputs."""
+    result = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=directory, capture_output=True, timeout=30,
+    )
+    if result.returncode == 0 and result.stdout:
+        return sorted({os.fsdecode(p) for p in result.stdout.split(b"\0") if p})
+    paths = []
+    for parent, dirs, files in os.walk(directory):
+        dirs[:] = sorted(d for d in dirs if d not in {".git", ".beads"} and not d.startswith("target")
+                         and not any((Path(parent) / d).is_relative_to(root) for root in excluded))
+        paths.extend(str((Path(parent) / name).relative_to(directory)) for name in sorted(files))
+    return paths
+
+
 class Snapshot:
     """Byte identity of a source root's build inputs, optionally partitioned by package ownership.
 
     Without a scope every listed file is an input. With one, the inputs are package files, global
     inputs, and the unowned files that `external_reads` selects. Other files are in no digest.
     A reader's selected unowned files are part of its package digest.
+    The files of `outside` roots are inputs of an unscoped digest.
     """
 
-    def __init__(self, workspace, omitted=(), excluded=(), scope=None):
-        result = subprocess.run(
-            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
-            cwd=workspace, capture_output=True, timeout=30,
-        )
-        if result.returncode == 0 and result.stdout:
-            paths = sorted({os.fsdecode(p) for p in result.stdout.split(b"\0") if p})
-        else:
-            paths = []
-            for parent, dirs, files in os.walk(workspace):
-                dirs[:] = sorted(d for d in dirs if d not in {".git", ".beads"} and not d.startswith("target")
-                                 and not any((Path(parent) / d).is_relative_to(root) for root in excluded))
-                paths.extend(str((Path(parent) / name).relative_to(workspace)) for name in sorted(files))
+    def __init__(self, workspace, omitted=(), excluded=(), scope=None, outside=()):
         entries = []
-        for name in paths:
+        for name in listed_files(workspace, excluded):
             if name in omitted or Path(name).parts[0] == ".beads":
                 continue
             path = workspace / name
@@ -526,6 +561,11 @@ class Snapshot:
             aggregate = hashlib.sha256(identity)
             for name, _, path in entries:
                 aggregate.update(file_record(name, path, False)[0])
+            for root in sorted(outside):
+                for name in listed_files(root, excluded):
+                    path = root / name
+                    if not any(path.is_relative_to(output) for output in excluded):
+                        aggregate.update(file_record(path.as_posix(), path, False)[0])
             self.digest = aggregate.hexdigest()
             return
         records, unowned, unscanned = {}, {}, set()
@@ -720,7 +760,8 @@ def invalidate(root, packages):
 @contextlib.contextmanager
 def source_session(arguments, workspace):
     source, roots, packages = metadata(arguments, workspace)
-    scope = layout(arguments, workspace, source)
+    outside = set()
+    scope = layout(arguments, workspace, source, outside)
     with contextlib.ExitStack() as locks:
         for root in roots:
             # Reject aliases before locking so each output directory has one owner.
@@ -731,7 +772,7 @@ def source_session(arguments, workspace):
         new_lock = not (source / "Cargo.lock").exists()
         # Cargo may create its first lockfile while compiling a new workspace.
         omitted = {"Cargo.lock"} if new_lock else set()
-        before = Snapshot(source, omitted, roots, scope)
+        before = Snapshot(source, omitted, roots, scope, outside)
         causes = []
         for root in roots:
             receipt = root / ".kuluu-provenance.json"
@@ -745,12 +786,12 @@ def source_session(arguments, workspace):
         report = next((cause for cause in causes if cause["cause"] != "none"), {"cause": "none"})
         yield report
         # The check covers the same inputs as the receipt, so an edit to a file that no package reads passes.
-        after = Snapshot(source, omitted, roots, scope)
+        after = Snapshot(source, omitted, roots, scope, outside)
         if after.digest != before.digest:
             for root in roots:
                 (root / ".kuluu-provenance.json").unlink(missing_ok=True)
             raise ProvenanceError("Sources changed during Cargo; repeat verification with stable sources")
-        final = Snapshot(source, excluded=roots, scope=scope) if omitted else after
+        final = Snapshot(source, excluded=roots, scope=scope, outside=outside) if omitted else after
         names = sorted(set(packages) | (scope.everything() if scope is not None else set()))
         content = {"schema": SCHEMA, "digest": final.digest, "packages": names, "scope": final.record(),
                    "parts": final.parts}
