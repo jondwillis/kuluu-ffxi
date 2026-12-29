@@ -29,7 +29,7 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
 pub use crate::hud::list_view::{step_cursor, ListViewport, LIST_ROWS as ITEM_LIST_ROWS};
 
 /// The label colour of the item Manual move picked.
-pub(super) const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
+pub(super) const PICKED: Color = theme::PICKED_NAME;
 
 pub(crate) const DETAIL_ICON_PX: f32 = 32.0;
 

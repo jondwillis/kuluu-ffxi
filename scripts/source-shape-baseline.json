@@ -230,7 +230,7 @@
     "kuluu-render-actors": 4,
     "kuluu-render-gfx": 42,
     "kuluu-render-ui": 47,
-    "kuluu-render-windows": 43,
+    "kuluu-render-windows": 42,
     "kuluu-render-world": 10
    },
    "files": {
@@ -253,7 +253,6 @@
     "kuluu-render-windows/src/hud/digit_spinner.rs": 1,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 1,
     "kuluu-render-windows/src/hud/exchange_panes.rs": 1,
-    "kuluu-render-windows/src/hud/item_screen.rs": 1,
     "kuluu-render-windows/src/hud/map_screen.rs": 2,
     "kuluu-render-windows/src/hud/menu_cell_art.rs": 2,
     "kuluu-render-windows/src/hud/party_frame.rs": 1,

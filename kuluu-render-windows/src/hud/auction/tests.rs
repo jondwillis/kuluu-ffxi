@@ -1313,6 +1313,18 @@ fn the_sell_list_card_stands_above_the_chat_and_prompts_move_it() {
         (None, true, String::new()),
         "the Sell/Cancel prompt draws no card"
     );
+    let tint = |at: AhScreen| frame_model(&screen(at), &snap, &inv, None).list.rows[0].fixed_color;
+    assert_eq!(
+        tint(AhScreen::SellConfirm {
+            sell,
+            stack: false,
+            price: 5,
+            cursor: YesNo::No,
+        }),
+        Some(theme::PICKED_NAME),
+        "the answered row reads orange"
+    );
+    assert_eq!(tint(AhScreen::SellList { cursor: 0 }), None);
     for at in [
         AhScreen::FeeConfirm {
             sell,

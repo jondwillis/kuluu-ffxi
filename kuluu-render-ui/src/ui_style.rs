@@ -947,6 +947,9 @@ pub mod theme {
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
     /// Window titles and panel headings. The reference draws them with no tint.
     pub const TITLE: Color = Color::WHITE;
+    /// The name of a list row that something further acts on: a row whose child step is open, a
+    /// row Manual move picked, or a lot already cast.
+    pub const PICKED_NAME: Color = Color::srgb_u8(255, 140, 102);
     /// The pet's name over its gauge, sampled from the reference pet box.
     pub const PET_NAME: Color = Color::srgb_u8(194, 255, 255);
     /// The disc of an unfocused Online Status choice, sampled from the reference chooser.

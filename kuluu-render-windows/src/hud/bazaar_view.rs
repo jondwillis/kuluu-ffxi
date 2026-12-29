@@ -31,7 +31,7 @@ use crate::hud::item_screen::{
 };
 use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
+use crate::hud::list_view::{self, name_color, row_color, ListViewport, LIST_ROWS};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use ffxi_dat::item_dat::ItemTable;
 use ffxi_dat::sysmes::{SysMesDat, SysMesParams};
@@ -632,15 +632,12 @@ fn update_bazaar_view(
                     let focused = start + i == screen.cursor;
                     let affordable = entry.total_price(1) <= gil;
                     // Browsing keeps the focused name white under its cursor
-                    // bar; the confirm menu moves the orange focus to the name
+                    // bar; the count and confirm steps turn the name orange
                     // (reference wares and confirm frames).
+                    let child_open = screen.quantity.is_some() || confirming;
                     (
                         item_name(entry.item_no, static_of(entry.item_no).map(|s| s.name)),
-                        if focused && confirming {
-                            theme::CURSOR
-                        } else {
-                            row_color(affordable)
-                        },
+                        name_color(affordable, focused && child_open),
                     )
                 }
                 None => (String::new(), theme::TEXT),

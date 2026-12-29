@@ -594,6 +594,16 @@ pub fn row_color(enabled: bool) -> Color {
     }
 }
 
+/// The name colour of a list row. `child_open` marks the row an open count, price or answer
+/// step acts on, which reads orange on the reference until the step closes.
+pub fn name_color(enabled: bool, child_open: bool) -> Color {
+    if child_open {
+        theme::PICKED_NAME
+    } else {
+        row_color(enabled)
+    }
+}
+
 /// Rows one unit of wheel travel walks. A notch reports 1.0 and a trackpad
 /// reports a stream of small fractions, so the carry below is what makes both
 /// feel like the same list.
