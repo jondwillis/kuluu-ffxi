@@ -17,6 +17,7 @@ use std::time::Instant;
 
 use crate::authcode::{self, SELECT_PAYLOAD_LEN};
 use crate::chat::{self, Greeting, Routing, POL_ADDRESS_LEN, ROUTING_LEN};
+use crate::content::{self, ContentRecord};
 use crate::crypto::{PolBlowfish, StreamReset};
 use crate::error::{Error, Result};
 use crate::profile;
@@ -287,13 +288,14 @@ impl ProfileConnection {
     }
 
     /// polcore `0x1001fab0` then a chunk loop: an 8-byte count preamble with no
-    /// checksum, then `count` records read in chunks, the last one sealed.
+    /// checksum, then `count` records read in chunks, the last one carrying the
+    /// 4-byte checksum over all the records.
     fn read_counted(&mut self, record_len: usize) -> Result<Vec<u8>> {
         let raw = self.channel.read_exact(COUNT_PREAMBLE_LEN)?;
         let preamble = self.cipher.stream(&raw, StreamReset::Continue);
         let count = usize::from(preamble[0]);
 
-        let mut out = Vec::with_capacity(count * record_len);
+        let mut sealed = Vec::with_capacity(count * record_len + profile::BODY_CHECKSUM_LEN);
         let mut left = count * record_len;
         while left > 0 {
             let chunk = left.min(BODY_CHUNK_MAX);
@@ -305,14 +307,13 @@ impl ProfileConnection {
             };
             let raw = self.channel.read_exact(wire)?;
             let plain = self.cipher.stream(&raw, StreamReset::Continue);
-            if final_chunk {
-                out.extend_from_slice(&profile::open_body(&plain)?);
-            } else {
-                out.extend_from_slice(&plain);
-            }
+            sealed.extend_from_slice(&plain);
             left -= chunk;
         }
-        Ok(out)
+        if sealed.is_empty() {
+            return Ok(Vec::new());
+        }
+        profile::open_body(&sealed)
     }
 }
 
@@ -447,6 +448,29 @@ impl RetainedSession {
         );
         self.status = fields;
         Ok(LobbySession { value, auth_code })
+    }
+
+    /// Reload the member's content ID list (cmd 1 sub 3), which the game asks
+    /// for after the lobby status. The request carries no body; the counted
+    /// reply is a sequence of 0x68-byte content records. A refusal returns an
+    /// error and the caller keeps the links it already has.
+    pub fn content_list(&mut self, connector: &mut dyn Connector) -> Result<Vec<ContentRecord>> {
+        let body = ProfileConnection::open(
+            connector,
+            &self.profile_host,
+            self.cipher.clone(),
+            &self.addr20,
+        )?
+        .transact(
+            profile::CONTENT_LIST,
+            &self.member_id,
+            &self.secret,
+            &[],
+            ReplyShape::Counted {
+                record_len: content::RECORD_LEN,
+            },
+        )?;
+        content::parse_list(&body)
     }
 }
 
@@ -646,6 +670,9 @@ mod tests {
         select_payload: Vec<u8>,
         community_payload: Vec<u8>,
         community_reply: [u8; authcode::REPLY_LEN - profile::BODY_CHECKSUM_LEN],
+        content_payload: Vec<u8>,
+        content_records: Vec<[u8; content::RECORD_LEN]>,
+        content_status: u8,
         profile_cipher: Option<PolBlowfish>,
     }
 
@@ -679,6 +706,9 @@ mod tests {
                 select_payload: Vec::new(),
                 community_payload: Vec::new(),
                 community_reply: [0x33; authcode::REPLY_LEN - profile::BODY_CHECKSUM_LEN],
+                content_payload: Vec::new(),
+                content_records: vec![[0u8; content::RECORD_LEN]; content::TABLE_RECORDS],
+                content_status: 0,
                 profile_cipher: None,
             }
         }
@@ -773,8 +803,13 @@ mod tests {
 
     impl ProfilePipe {
         fn reply(&mut self, body: Vec<u8>) {
+            self.reply_status(0, body);
+        }
+
+        fn reply_status(&mut self, status: u8, body: Vec<u8>) {
             let cipher = self.cipher.as_mut().unwrap();
             let mut head = [0u8; 0x18];
+            head[0x01] = status;
             head[0x04..0x08].copy_from_slice(&(body.len() as u32).to_le_bytes());
             self.outbound
                 .extend_from_slice(&cipher.stream(&head, StreamReset::Boundary));
@@ -868,6 +903,22 @@ mod tests {
                     self.mock.borrow_mut().community_payload = payload;
                     self.reply(profile::seal_body(&reply));
                 }
+                profile::CONTENT_LIST => {
+                    let (status, records) = {
+                        let mut mock = self.mock.borrow_mut();
+                        mock.content_payload = payload;
+                        (mock.content_status, mock.content_records.clone())
+                    };
+                    if status != 0 {
+                        self.reply_status(status, Vec::new());
+                        return;
+                    }
+                    let mut body = vec![0u8; COUNT_PREAMBLE_LEN];
+                    body[0] = records.len() as u8;
+                    let raw: Vec<u8> = records.into_iter().flatten().collect();
+                    body.extend_from_slice(&profile::seal_body(&raw));
+                    self.reply(body);
+                }
                 other => panic!("the mock was asked for an unexpected transaction {other:?}"),
             }
         }
@@ -897,6 +948,9 @@ mod tests {
             select_payload: Vec::new(),
             community_payload: Vec::new(),
             community_reply: [0x33; authcode::REPLY_LEN - profile::BODY_CHECKSUM_LEN],
+            content_payload: Vec::new(),
+            content_records: vec![[0u8; content::RECORD_LEN]; content::TABLE_RECORDS],
+            content_status: 0,
             profile_cipher: None,
         }));
         let mut connector = MockConnector(Rc::clone(&mock));
@@ -960,6 +1014,9 @@ mod tests {
             select_payload: Vec::new(),
             community_payload: Vec::new(),
             community_reply,
+            content_payload: Vec::new(),
+            content_records: vec![[0u8; content::RECORD_LEN]; content::TABLE_RECORDS],
+            content_status: 0,
             profile_cipher: None,
         }));
         let mut connector = MockConnector(Rc::clone(&mock));
@@ -1148,5 +1205,52 @@ mod tests {
         assert_eq!(m.community_payload[0x16], 1);
         assert_eq!(&m.community_payload[0x18..0x1A], &[1, 1]);
         assert_eq!(retained.status(), fields);
+    }
+
+    fn content_record(content_id: u32, handle: Option<u8>) -> [u8; content::RECORD_LEN] {
+        let mut out = [0u8; content::RECORD_LEN];
+        out[0] = 1;
+        out[2..4].copy_from_slice(&content::CONTENT_TYPE_FFXI.to_le_bytes());
+        out[4..8].copy_from_slice(&0x0007_0007u32.to_le_bytes());
+        out[8..12].copy_from_slice(&content_id.to_le_bytes());
+        let flags = handle.map_or(0, |h| (1u64 << 15) | (u64::from(h) << 16));
+        out[0x10..0x18].copy_from_slice(&flags.to_le_bytes());
+        out
+    }
+
+    #[test]
+    fn content_list_sends_cmd_1_sub_3_with_no_body_and_parses_64_records() {
+        let (mock, mut connector, outcome) = signed_in();
+        mock.borrow_mut().content_records[5] = content_record(77, Some(2));
+        let mut retained = outcome.retained;
+        let records = retained.content_list(&mut connector).unwrap();
+
+        let m = mock.borrow();
+        assert_eq!(m.seen.last(), Some(&(1, 3)));
+        assert!(m.content_payload.is_empty());
+        assert_eq!(m.dialled.len(), 4);
+        assert_eq!(records.len(), content::TABLE_RECORDS);
+        assert_eq!(records[5].content_id, 77);
+        assert_eq!(records[5].linked_handle(), Some(2));
+        assert_eq!(records[0].linked_handle(), None);
+    }
+
+    #[test]
+    fn a_refused_content_list_returns_the_status_and_names_the_step() {
+        let (mock, mut connector, outcome) = signed_in();
+        mock.borrow_mut().content_status = 0x70;
+        let mut retained = outcome.retained;
+        let error = retained.content_list(&mut connector).unwrap_err();
+        match error {
+            Error::Status {
+                transaction,
+                status,
+                ..
+            } => {
+                assert_eq!(transaction, "the content ID list");
+                assert_eq!(status, 0x70);
+            }
+            other => panic!("expected a status refusal, got {other:?}"),
+        }
     }
 }
