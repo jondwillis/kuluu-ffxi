@@ -101,8 +101,33 @@ Stage 69 records. `wait` is the balance left after the stage that follows a call
 - ROM/32/15.DAT has the same `ati0` and `ati1`, but a `cni0` with 6 and 46. The records fit ROM/32/21.DAT.
 - The walker (`0x10057E10`) changes a wait only by the frame step, a stage delay and its own deficit.
   The `0x57` and `0x03` handlers start the child through `0x10056BB0` and `0x100748C0`. Neither writes the caller's wait.
-- The code read does not give the mechanism, so Kuluu has no rule for it.
-  `scripts/reference_routine_trace.py` now records the authored delays and each frame's `wait` for the next reading.
+- The code read does not give the mechanism.
+
+The rule under test was: elapsed gains one step times (1 + children started). Frames where a task is held are left out.
+Source: `artifacts/implement-2d89/s69/call-charge/`; fit in `artifacts/implement-2d89-w250/charge/`.
+
+| Frames | With a call | Fit | No call | Fit |
+| --- | --- | --- | --- | --- |
+| After a task's first | 53 | 51 | 2479 | 2477 |
+| A task's first | 154 | 26 | 246 | 169 |
+
+- So the rule holds after the first frame, for `0x57` and `0x03`, and breaks in the first frame.
+  For example, the player's `ati?`, `hwat` and `vatk` gain 4 with no call, and `chit` and `ef_h` gain 2 with a call.
+- One later exception is the spell `main` call of `proc` (counter round set, frame 278): no charge.
+- `0x09` calls occur only in first frames here. A passed `0x59` stage is not charged. A call of an absent routine is not measured.
+
+Kuluu has no rule for this. A rule for all routines moves matched rows by more than two updates.
+By a static count of the calls after frame 4 (an upper bound):
+
+| Routine | Updates earlier |
+| --- | --- |
+| Player `ati?`, `cni0` | 1 |
+| Monster `ati?` of model 268 | 0 |
+| Effect `main` (spell, weapon skill, mob skill) | 0 to 2 for 5273 files, 3 to 9 for 1308, 10 to 22 for 240 |
+| Ranged `shot` | 0 for 1714 files, 2 for 2 |
+| Phantom Roll (ROM/164/55.DAT) | 12 |
+| Elvaan emote motion (ROM/192/98.DAT) | 5 |
+| Mob skill ground ring (ROM/369/5.DAT) | 3 |
 
 ## Not measured
 
