@@ -177,7 +177,7 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
         'preset': 'Minimum', 'fidelity': 'Reference', 'fps_cap': fps_cap, 'vsync': True,
         'anti_aliasing': 'Off', 'texture_filtering': 'Vanilla',
         'draw_distance_scale': 1.0, 'dynamic_lights': 'Vanilla',
-        'shadow_max_distance': 100.0, 'shadowed_lights': 0,
+        'shadow_max_distance': 100.0, 'shadowed_lights': 2, 'lighting_rows': 1,
         'light_flicker': False, 'model_light_count': 4,
         'character_shadow_cast': False, 'zone_shadow_cast': False,
         'faithful_shadow_receive': False, 'realistic_character_lighting': False,

@@ -11303,7 +11303,7 @@ pub fn update_ffxi_render_actor_lighting(
         0.0
     };
 
-    let receive = if settings.faithful_shadow_receive {
+    let receive = if settings.actors_receive_shadows() {
         1.0
     } else {
         0.0
@@ -11459,7 +11459,7 @@ pub fn update_ffxi_actor_point_lights(
     // The baseline takes an actor's lamps from the floor only
     // (docs/charts/world-render-actor-light-and-shadow.md, "Rule: actor draw").
     let count = if settings.point_shadows() {
-        settings.model_light_count as usize
+        ffxi_dat::mzb::LIGHT_REFERENCE_COUNT
     } else {
         0
     };

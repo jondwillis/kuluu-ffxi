@@ -9615,7 +9615,7 @@ mod tests {
         world.insert_resource(bevy::ecs::message::Messages::<
             crate::scheduler_runtime::ParticleSpawnTrace,
         >::default());
-        // tick reads the Dynamic Lights setting (Default = Vanilla, texture path).
+        // tick reads the Lamp Shadows setting (Default = Vanilla, texture path).
         world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
         world.insert_resource(Assets::<Mesh>::default());
         world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());
@@ -19927,7 +19927,7 @@ mod tests {
         >::default());
         world.insert_resource(Time::<()>::default());
         world.insert_resource(Assets::<Mesh>::default());
-        // tick reads the Dynamic Lights setting for its enhance-mode suppression (Default =
+        // tick reads the Lamp Shadows setting for its enhance-mode suppression (Default =
         // Vanilla, so these tests exercise the retail texture path).
         world.insert_resource(kuluu_render_core::graphics_settings::GraphicsSettings::default());
         world.insert_resource(kuluu_render_gfx::distortion_pass::ActiveDistortion::default());

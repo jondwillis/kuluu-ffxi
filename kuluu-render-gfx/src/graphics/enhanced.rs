@@ -582,38 +582,6 @@ fn position_view_to_world(p: vec3<f32>) -> vec3<f32> { return p; }",
     }
 
     #[test]
-    fn dynamic_lights_skips_lamps_and_shadows_while_point_shadows_are_unowned() {
-        let none = EnhancedGraphicsOwners::default();
-        let mut settings = GraphicsSettings {
-            dynamic_lights: DynamicLights::Enhanced,
-            ..GraphicsSettings::default()
-        };
-        // The stored Lamps + Shadows draws, and reads, as Lamps.
-        let lamps = GraphicsSettings {
-            dynamic_lights: DynamicLights::Vanilla,
-            ..settings.clone()
-        };
-        assert_eq!(
-            none.value_label(&settings, GraphicsField::DynamicLights),
-            lamps.value_label(GraphicsField::DynamicLights)
-        );
-        for delta in [1, -1] {
-            for _ in 0..6 {
-                none.cycle(&mut settings, GraphicsField::DynamicLights, delta);
-                assert_ne!(settings.dynamic_lights, DynamicLights::Enhanced);
-            }
-        }
-        let all = EnhancedGraphicsOwners::all();
-        let seen: Vec<_> = (0..3)
-            .map(|_| {
-                all.cycle(&mut settings, GraphicsField::DynamicLights, 1);
-                settings.dynamic_lights
-            })
-            .collect();
-        assert!(seen.contains(&DynamicLights::Enhanced));
-    }
-
-    #[test]
     fn unowned_rows_read_na_and_refuse_a_step() {
         let none = EnhancedGraphicsOwners::default();
         let mut settings = enhanced_settings();
@@ -628,6 +596,7 @@ fn position_view_to_world(p: vec3<f32>) -> vec3<f32> { return p; }",
             GraphicsField::ActorArrival,
             GraphicsField::LightFlicker,
             GraphicsField::TextureFiltering,
+            GraphicsField::DynamicLights,
             GraphicsField::ShadowedLights,
         ] {
             assert_eq!(none.value_label(&settings, field), "N/A", "{field:?}");
@@ -636,7 +605,7 @@ fn position_view_to_world(p: vec3<f32>) -> vec3<f32> { return p; }",
             assert_eq!(settings.value_label(field), before.value_label(field));
         }
         // Rows without an enhancement owner keep their value and stay editable.
-        let field = GraphicsField::ShadowMapSize;
+        let field = GraphicsField::DrawDistanceScale;
         assert!(none.owns_field(field));
         assert_eq!(
             none.value_label(&settings, field),

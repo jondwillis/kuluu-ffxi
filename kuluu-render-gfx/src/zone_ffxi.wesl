@@ -169,7 +169,7 @@ fn authored_point_irradiance(n: vec3<f32>, p: vec3<f32>) -> vec3<f32> {
 }
 
 // The share of the authored point light at `p` that reaches it past the lights'
-// cube shadows, 1 where no light reaches. Enhanced Dynamic Lights scales the
+// cube shadows, 1 where no light reaches. Lamp Shadows scales the
 // per-vertex term by this, so only the shadows change. Evaluating the light itself
 // per pixel instead cut it off on a visible circle at its range, and Bevy's smooth
 // range falloff left lamp-lit walls near black (kuluu-next-gomb).

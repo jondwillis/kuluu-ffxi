@@ -1135,11 +1135,7 @@ mod tests {
                 materials.add(make_material(false)),
             )
         };
-        for mode in [
-            DynamicLights::Enhanced,
-            DynamicLights::Vanilla,
-            DynamicLights::Off,
-        ] {
+        for mode in [DynamicLights::Enhanced, DynamicLights::Vanilla] {
             app.world_mut()
                 .resource_mut::<GraphicsSettings>()
                 .dynamic_lights = mode;

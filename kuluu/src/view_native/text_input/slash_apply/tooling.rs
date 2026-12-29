@@ -367,7 +367,7 @@ fn apply_devpanel_outcome(
             let g = &mut *slash_writers.settings.graphics;
             let chat = match op {
                 LightsOp::Status => format!(
-                    "/lights: {} · shadowed {} · flicker {}",
+                    "/lights: shadows {} · shadowed {} · flicker {}",
                     g.dynamic_lights.label(),
                     g.shadowed_lights,
                     if g.light_flicker { "on" } else { "off" },
@@ -377,19 +377,23 @@ fn apply_devpanel_outcome(
                     g.dynamic_lights = if on {
                         DynamicLights::Enhanced
                     } else {
-                        DynamicLights::Off
+                        DynamicLights::Vanilla
                     };
                     g.reconcile_fidelity();
-                    format!("/lights: {}", g.dynamic_lights.label())
+                    format!("/lights: shadows {}", g.dynamic_lights.label())
                 }
                 LightsOp::Shadowed(v) => {
-                    let v = v.min(*SHADOWED_LIGHTS_SLOTS.last().unwrap_or(&0));
+                    let v = v.clamp(
+                        SHADOWED_LIGHTS_SLOTS[0],
+                        SHADOWED_LIGHTS_SLOTS[SHADOWED_LIGHTS_SLOTS.len() - 1],
+                    );
                     g.shadowed_lights = v;
                     format!("/lights shadowed: {v}")
                 }
                 LightsOp::Flicker(v) => {
                     let f = v.unwrap_or(!g.light_flicker);
                     g.light_flicker = f;
+                    g.reconcile_fidelity();
                     format!("/lights flicker: {}", if f { "on" } else { "off" })
                 }
             };

@@ -48,11 +48,13 @@ pub fn lamp_flicker(t: f32, seed: f32) -> f32 {
             * (t * LAMP_FLICKER_FAST_RATE + seed * LAMP_FLICKER_PHASE_STRIDE).sin()
 }
 
-#[derive(Resource)]
-struct SyntheticLampFlicker;
+/// The stage in which an enhancement changes the evaluated lamp values. Every consumer of
+/// [`ActiveSceneLights`] runs after it.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct LampModulation;
 
-/// Enables synthetic modulation when enhanced lights and flicker are selected.
-/// Omission preserves steady enhanced lights, shadows, and stored preferences.
+/// Flickers the evaluated lamp values while flicker is selected. Omission preserves steady
+/// lamps, shadows, and stored preferences.
 pub struct EnhancedLampFlickerPlugin;
 
 impl Plugin for EnhancedLampFlickerPlugin {
@@ -61,12 +63,33 @@ impl Plugin for EnhancedLampFlickerPlugin {
             app,
             crate::graphics::enhanced::EnhancedLever::LampFlicker,
         );
-        app.insert_resource(SyntheticLampFlicker);
+        app.add_systems(
+            Update,
+            apply_lamp_flicker
+                .in_set(LampModulation)
+                .run_if(resource_exists::<ActiveSceneLights>),
+        );
     }
 }
 
-/// Point-light shadows under Lamps + Shadows. Without this plugin the shared light
-/// systems draw Lamps, and the Dynamic Lights row skips Lamps + Shadows.
+/// [`build_active_scene_lights`] rewrites every value each frame, so the change never
+/// accumulates.
+fn apply_lamp_flicker(
+    settings: crate::graphics::enhanced::GraphicsLevers,
+    time: Res<bevy::time::Time>,
+    mut active: ResMut<ActiveSceneLights>,
+) {
+    if !settings.lamp_flicker() || active.lights.is_empty() {
+        return;
+    }
+    let seconds = time.elapsed_secs_wrapped();
+    for (index, light) in active.lights.iter_mut().enumerate() {
+        light.color *= lamp_flicker(seconds, index as f32);
+    }
+}
+
+/// Point-light shadows of the Lamp Shadows row. Without this plugin the shared light
+/// systems draw lamps without shadow maps, and the row reads N/A.
 pub struct EnhancedPointShadowsPlugin;
 
 impl Plugin for EnhancedPointShadowsPlugin {
@@ -395,7 +418,6 @@ pub fn build_active_scene_lights(
     faithful: Res<ZonePointLights>,
     driven: Option<Res<RoutineDrivenLights>>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
-    settings: Res<kuluu_render_core::graphics_settings::GraphicsSettings>,
     cameras: Query<&GlobalTransform, With<ZoneViewCamera>>,
     mut active: ResMut<ActiveSceneLights>,
 ) {
@@ -404,16 +426,8 @@ pub fn build_active_scene_lights(
     let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
     let age = start.age(faithful.file_id, now);
     let sky: Vec<(WeatherTypeId, f32)> = transition.iter().flat_map(|t| t.weights()).collect();
-    let enabled = settings.dynamic_lights.faithful_enabled();
-    let source = if enabled {
-        faithful.lights.as_slice()
-    } else {
-        &[]
-    };
-    let driven = driven
-        .as_deref()
-        .filter(|_| enabled)
-        .map_or(&[][..], |d| d.lights.as_slice());
+    let source = faithful.lights.as_slice();
+    let driven = driven.as_deref().map_or(&[][..], |d| d.lights.as_slice());
     // A zone can drive over a hundred lights, so each one is found by its id.
     let mut driven_by_id = std::collections::HashMap::with_capacity(driven.len());
     for light in driven {
@@ -979,9 +993,7 @@ fn sync_faithful_zone_light_entities(
 
 fn animate_faithful_zone_lights(
     active: Res<ActiveSceneLights>,
-    time: Res<bevy::time::Time>,
     settings: crate::graphics::enhanced::GraphicsLevers,
-    flicker_policy: Option<Res<SyntheticLampFlicker>>,
     mut q: Query<(
         &FaithfulZoneLight,
         &mut PointLight,
@@ -1007,13 +1019,8 @@ fn animate_faithful_zone_lights(
         } else {
             Vec3::ZERO
         };
-        let flicker = if enhanced && settings.light_flicker && flicker_policy.is_some() {
-            lamp_flicker(time.elapsed_secs_wrapped(), source.index as f32)
-        } else {
-            1.0
-        };
         let color = Color::linear_rgb(hue.x, hue.y, hue.z);
-        let intensity = FAITHFUL_LIGHT_INTENSITY * peak * flicker * light.weather_weight();
+        let intensity = FAITHFUL_LIGHT_INTENSITY * peak * light.weather_weight();
         // A changed PointLight makes Bevy rebuild that light's shadow frusta.
         if pl.color != color || pl.intensity != intensity || pl.range != light.range {
             pl.color = color;
@@ -1029,7 +1036,7 @@ fn animate_faithful_zone_lights(
 }
 
 // Retail casts no shadow map at all (graphics/settings.rs `zone_shadow_cast`), so this is the
-// Enhanced half of Dynamic Lights: the lit lights nearest the camera render Bevy cube shadow
+// Enhanced half of Lamp Shadows: the lit lights nearest the camera render Bevy cube shadow
 // maps. A member keeps its map until an outsider is closer by this margin, so a lamp on the
 // boundary does not flap six cube faces on and off as the camera drifts.
 const SHADOW_HANDOVER_MARGIN: f32 = 1.5;
@@ -1129,8 +1136,9 @@ impl Plugin for ZonePointLightsPlugin {
                         .after(crate::sub_area_activation::drive_sub_area_activation),
                     sync_faithful_zone_light_entities,
                     build_active_scene_lights
-                        .after(crate::weather_transition::WeatherTransitionSet),
-                    animate_faithful_zone_lights,
+                        .after(crate::weather_transition::WeatherTransitionSet)
+                        .before(LampModulation),
+                    animate_faithful_zone_lights.after(LampModulation),
                 )
                     .chain(),
             );
@@ -1178,11 +1186,7 @@ mod tests {
         use kuluu_render_core::graphics_settings::{DynamicLights, GraphicsSettings};
 
         for installed in [false, true] {
-            for mode in [
-                DynamicLights::Off,
-                DynamicLights::Vanilla,
-                DynamicLights::Enhanced,
-            ] {
+            for mode in [DynamicLights::Vanilla, DynamicLights::Enhanced] {
                 for requested in [false, true] {
                     let mut app = App::new();
                     let mut time = Time::<()>::default();
@@ -1213,24 +1217,29 @@ mod tests {
                     app.update();
                     app.update();
 
+                    let factor = if installed && requested {
+                        lamp_flicker(1.25, 0.0)
+                    } else {
+                        1.0
+                    };
+                    let mut expected = light(Vec3::X, 10.0);
+                    expected.color *= factor;
                     let active = app.world().resource::<ActiveSceneLights>();
-                    assert_eq!(active.lights.len(), usize::from(mode.faithful_enabled()));
-                    if mode.faithful_enabled() {
-                        assert_eq!(active.lights[0].color, Vec3::ONE);
-                        assert_eq!(active.lights[0].attenuation, 0.25);
-                        assert_eq!(
-                            point_light_arrays_for(&active.lights, &[0]),
-                            point_light_arrays_for(&[light(Vec3::X, 10.0)], &[0]),
-                        );
-                        assert_eq!(
-                            actor_directional_point_light(Vec3::ZERO, &active.lights, &[0]),
-                            actor_directional_point_light(
-                                Vec3::ZERO,
-                                &[light(Vec3::X, 10.0)],
-                                &[0]
-                            ),
-                        );
-                    }
+                    assert_eq!(active.lights.len(), 1);
+                    assert_eq!(active.lights[0].color, expected.color);
+                    assert_eq!(active.lights[0].attenuation, 0.25);
+                    assert_eq!(
+                        point_light_arrays_for(&active.lights, &[0]),
+                        point_light_arrays_for(std::slice::from_ref(&expected), &[0]),
+                    );
+                    assert_eq!(
+                        actor_directional_point_light(Vec3::ZERO, &active.lights, &[0]),
+                        actor_directional_point_light(
+                            Vec3::ZERO,
+                            std::slice::from_ref(&expected),
+                            &[0]
+                        ),
+                    );
                     let lights: Vec<_> = app
                         .world_mut()
                         .query_filtered::<(&PointLight, &Visibility), With<FaithfulZoneLight>>()
@@ -1246,17 +1255,10 @@ mod tests {
                         visibility == Visibility::Inherited,
                         mode.point_shadows_enabled()
                     );
-                    if mode.faithful_enabled() {
-                        let factor = if installed && requested && mode.point_shadows_enabled() {
-                            lamp_flicker(1.25, 0.0)
-                        } else {
-                            1.0
-                        };
-                        assert_eq!(
-                            intensity.to_bits(),
-                            (FAITHFUL_LIGHT_INTENSITY * factor).to_bits()
-                        );
-                    }
+                    assert_eq!(
+                        intensity.to_bits(),
+                        (FAITHFUL_LIGHT_INTENSITY * factor).to_bits()
+                    );
                     assert_eq!(
                         app.world().resource::<GraphicsSettings>().light_flicker,
                         requested
@@ -1284,10 +1286,10 @@ mod tests {
         }
     }
 
-    /// The Reference composition omits the flicker enhancement. Every Reference
-    /// quality level still feeds the authored lamps, without point shadows.
+    /// Every Reference quality level feeds the authored lamps, steady and without point
+    /// shadows, with the enhancement plugins present.
     #[test]
-    fn reference_cells_keep_lamps_without_the_flicker_plugin() {
+    fn reference_cells_keep_steady_lamps() {
         use kuluu_render_core::graphics_settings::{FidelityMode, GraphicsSettings, QualityPreset};
 
         for preset in [
@@ -1306,11 +1308,7 @@ mod tests {
                     22.0,
                 ))
                 .insert_resource(GraphicsSettings::for_level(preset, FidelityMode::Reference))
-                .add_plugins(
-                    ZoneLightingPlugins
-                        .build()
-                        .disable::<EnhancedLampFlickerPlugin>(),
-                );
+                .add_plugins(ZoneLightingPlugins);
             app.world_mut().spawn((
                 kuluu_render_core::view_camera::OperatorCamera,
                 GlobalTransform::default(),
@@ -1324,7 +1322,11 @@ mod tests {
                 1,
                 "{preset:?}"
             );
-            assert!(!app.world().contains_resource::<SyntheticLampFlicker>());
+            assert_eq!(
+                app.world().resource::<ActiveSceneLights>().lights[0].color,
+                Vec3::ONE,
+                "{preset:?}"
+            );
             let shadows: Vec<bool> = app
                 .world_mut()
                 .query_filtered::<&PointLight, With<FaithfulZoneLight>>()

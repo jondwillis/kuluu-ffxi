@@ -95,14 +95,20 @@ fn take<T: serde::de::DeserializeOwned>(v: &serde_json::Value, key: &str) -> Opt
 /// when absent). A pre-rename file carries the former `dynamic_light_count`
 /// key; both spellings load.
 ///
+/// A file without `lighting_rows` predates the lamp rows of docs/lighting-and-shadow-model.md:
+/// its `light_flicker` stays on only with point shadows. A stored shadowed count of 0 loads as
+/// Lamp Shadows off with the default count.
+///
 /// A file without `fidelity` predates the fidelity axis and is migrated by
 /// `GraphicsSettings::adopt_legacy_preset`. A Reference file whose levers leave
 /// the Reference clamp (a hand edit) loads as Enhanced.
 fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
+    use kuluu_render::graphics_settings::{DEFAULT_SHADOWED_LIGHTS, SHADOWED_LIGHTS_SLOTS};
     use kuluu_render::{
         AaMode, CharacterRenderPath, DlssQuality, DynamicLights, FidelityMode, QualityPreset,
         TextureFiltering, ZoneLineDisplay,
     };
+    const MAX_SHADOWED_LIGHTS: u32 = SHADOWED_LIGHTS_SLOTS[SHADOWED_LIGHTS_SLOTS.len() - 1];
 
     let v: serde_json::Value = serde_json::from_slice(bytes)?;
     let mut s = GraphicsSettings::default();
@@ -169,8 +175,14 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     if let Some(x) = take(&v, "shadowed_lights") {
         s.shadowed_lights = x;
     }
+    let older_lighting_rows = take::<u32>(&v, "lighting_rows").is_none();
     if let Some(x) = take(&v, "light_flicker") {
         s.light_flicker = x;
+    }
+    if older_lighting_rows {
+        // Those rows defaulted flicker to on and acted on it only with point shadows.
+        s.light_flicker =
+            take(&v, "light_flicker").unwrap_or(true) && s.dynamic_lights.point_shadows_enabled();
     }
     if let Some(x) = take(&v, "model_light_count").or_else(|| take(&v, "dynamic_light_count")) {
         s.model_light_count = x;
@@ -214,6 +226,12 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     if let Some(x) = take(&v, "dlss_menu_enabled") {
         s.dlss_menu_enabled = x;
     }
+
+    if s.shadowed_lights == 0 {
+        s.dynamic_lights = DynamicLights::Vanilla;
+        s.shadowed_lights = DEFAULT_SHADOWED_LIGHTS;
+    }
+    s.shadowed_lights = s.shadowed_lights.min(MAX_SHADOWED_LIGHTS);
 
     match take::<FidelityMode>(&v, "fidelity") {
         Some(x) => s.fidelity = x,
@@ -576,6 +594,54 @@ mod tests {
         let current = GraphicsSettings::for_level(QualityPreset::High, FidelityMode::Reference);
         let loaded = parse_graphics(&serde_json::to_vec(&current).unwrap()).unwrap();
         assert_eq!(loaded, current);
+    }
+
+    /// The migration table of docs/lighting-and-shadow-model.md, on files without the
+    /// lighting-rows mark.
+    #[test]
+    fn older_lighting_rows_load_with_the_same_picture() {
+        use kuluu_render::DynamicLights as L;
+        // (stored lamps, count, flicker, loaded lamps, count, flicker)
+        for (mode, count, flicker, want_mode, want_count, want_flicker) in [
+            ("Off", 2, Some(true), L::Vanilla, 2, false),
+            ("Vanilla", 2, Some(true), L::Vanilla, 2, false),
+            ("Enhanced", 3, Some(true), L::Enhanced, 3, true),
+            ("Enhanced", 3, None, L::Enhanced, 3, true),
+            ("Enhanced", 3, Some(false), L::Enhanced, 3, false),
+            ("Enhanced", 0, Some(false), L::Vanilla, 2, false),
+            ("Vanilla", 0, None, L::Vanilla, 2, false),
+        ] {
+            let mut file = serde_json::json!({
+                "preset": "Custom",
+                "fidelity": "Enhanced",
+                "dynamic_lights": mode,
+                "shadowed_lights": count,
+            });
+            if let Some(flicker) = flicker {
+                file["light_flicker"] = flicker.into();
+            }
+            let loaded = parse_graphics(&serde_json::to_vec(&file).unwrap()).unwrap();
+            assert_eq!(
+                (
+                    loaded.dynamic_lights,
+                    loaded.shadowed_lights,
+                    loaded.light_flicker
+                ),
+                (want_mode, want_count, want_flicker),
+                "{file}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_saved_flicker_choice_is_kept_without_lamp_shadows() {
+        let settings = GraphicsSettings {
+            light_flicker: true,
+            fidelity: kuluu_render::FidelityMode::Enhanced,
+            ..default()
+        };
+        let parsed = parse_graphics(&serde_json::to_vec(&settings).unwrap()).unwrap();
+        assert!(parsed.light_flicker);
     }
 
     #[test]

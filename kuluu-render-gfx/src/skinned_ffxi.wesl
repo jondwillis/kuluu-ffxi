@@ -360,7 +360,7 @@ fn scene_light(si: u32, n: vec3<f32>, p: vec3<f32>, wrap: f32, shadow_scale: vec
                 let denom = a.x + a.y * dist + a.z * dist * dist;
                 let dist_factor = select(1.0 / denom, 0.0, denom <= 0.0);
                 let nl = max(dot(n, to_light / max(dist, 1e-5)), 0.0);
-                // Enhanced Dynamic Lights: the slot's light may carry a cube shadow map
+                // Lamp Shadows: the slot's light may carry a cube shadow map
                 // (zone_point_lights.rs select_shadowed_zone_lights); no floor and no range
                 // fade, matching zone_ffxi.wesl so the shadow reads the same on the
                 // character and the deck.
@@ -495,8 +495,8 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
     let has_texture = rec.flags.x > 0.5;
     // flags.y selects the realistic (Bevy-scene-driven) lighting model.
     let realistic = rec.flags.y > 0.5;
-    // flags.z gates shadow RECEIVE from the sun/moon and from Enhanced point lights (the
-    // "Model Shadow Receiving" graphics setting). When off, both branches light the
+    // flags.z gates shadow RECEIVE from the sun/moon and from Enhanced point lights; it is on
+    // only while a shadow caster is selected. When off, both branches light the
     // model with no shadow attenuation (sun term at full strength).
     let receive_shadows = rec.flags.z > 0.5;
     // flags.w is the target-strobe glow: an additive highlight pulsed onto the
