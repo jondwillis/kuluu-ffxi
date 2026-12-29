@@ -13278,12 +13278,11 @@
   {
    "family": "world-render",
    "scenario": "Selbina pier lamp: flare glow over the lower lamp collar",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference glow tints the lower collar; Kuluu draws it dark",
+   "status": "matched",
+   "reason": "Equal cameras (angle 0.001 rad, eye 0.000) at Vana 17:58 and 17:00: five pier lamps at two distances read by eye in enlarged crops. The collar under each lantern is lit or dark on the same side in both clients, and the lantern head is dark in both. The script's own boxes hit a lamp only three times, so its verdict was not used.",
    "bead": "kuluu-next-fk50.240",
-   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
-   "identity": "b64a-w127-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s68/fk50.240/lamps-first-distance.png; artifacts/implement-2d89/s68/fk50.240/lamps-second-distance.png; artifacts/implement-2d89/s68/fk50.240/result.txt",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "world-render",
