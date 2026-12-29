@@ -218,3 +218,13 @@ It applies to commit `1a0bd9a` of the clone `/Volumes/Kuluu/src/xi-ref-fog`. It 
 - The projection line gains its depth terms.
 
 Rebuild only the host, as the section above describes.
+
+## Direct3D 8 single precision
+
+`d3d8-single-precision.patch` (sha256 `370218b3...e0f2083`, see Bead `kuluu-next-zfiw`) changes only `IDirect3D8_CreateDevice` in `runtime/portable/d3d8.c`.
+It selects 24-bit x87 precision on the calling thread unless the game passes `D3DCREATE_FPU_PRESERVE`.
+It is a candidate fix for the endless Tab walk between two actors on one spot.
+
+It passes `git apply --check` and a C syntax check at pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`. It is not built or run.
+Do not use it for baseline evidence. It changes the rounding of all x87 arithmetic on the game's main thread, and stored evidence was taken without it.
+Adopt it only after the comparison plan in the Bead passes.
