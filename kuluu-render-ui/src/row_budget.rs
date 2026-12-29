@@ -24,6 +24,11 @@ pub struct ListFloor;
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct BudgetCard;
 
+/// Marks a child of a budgeted window that is not a row, such as a header. The
+/// value is its vertical margins in points.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct BudgetFixed(pub f32);
+
 /// The row budget of the list window it is on.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct RowBudget {
@@ -80,7 +85,14 @@ pub fn top_of(node: &ComputedNode, at: &UiGlobalTransform) -> f32 {
 pub(crate) fn fit_row_budgets(
     floors: Query<(&ComputedNode, &UiGlobalTransform), With<ListFloor>>,
     mut cards: Query<(&mut Node, &ComputedNode), (With<BudgetCard>, Without<RowBudget>)>,
-    mut windows: Query<(&mut RowBudget, &Node, &ComputedNode, &UiGlobalTransform)>,
+    mut windows: Query<(
+        &mut RowBudget,
+        &Node,
+        &ComputedNode,
+        &UiGlobalTransform,
+        Option<&Children>,
+    )>,
+    fixed: Query<(&BudgetFixed, &ComputedNode)>,
 ) {
     let Some(floor) = floors
         .iter()
@@ -96,7 +108,7 @@ pub(crate) fn fit_row_budgets(
         .map(|(_, computed)| computed.size().y * computed.inverse_scale_factor())
         .fold(0.0, f32::max);
     let mut card_room = None;
-    for (mut budget, node, computed, at) in &mut windows {
+    for (mut budget, node, computed, at, children) in &mut windows {
         if node.display == Display::None {
             if budget.visible != budget.full {
                 budget.visible = budget.full;
@@ -110,11 +122,17 @@ pub(crate) fn fit_row_budgets(
             + computed.padding.max_inset.y
             + computed.border.min_inset.y
             + computed.border.max_inset.y;
+        let fixed: f32 = children
+            .into_iter()
+            .flat_map(|children| children.iter())
+            .filter_map(|child| fixed.get(child).ok())
+            .map(|(margin, child)| child.size().y * child.inverse_scale_factor() + margin.0)
+            .sum();
         let fit = fit_rows(
             top_of(computed, at),
             floor,
             card,
-            insets * computed.inverse_scale_factor(),
+            insets * computed.inverse_scale_factor() + fixed,
             budget.pitch,
             budget.full,
         );

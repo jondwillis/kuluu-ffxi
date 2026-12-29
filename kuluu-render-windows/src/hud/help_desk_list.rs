@@ -30,6 +30,7 @@ use super::HudCursorArt;
 use super::{chrome, list_view, menu_list, style};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::row_budget::{BudgetFixed, RowBudget};
 use kuluu_render_ui::ui_element_atlas::spawn_element_quads;
 
 /// The arrows at both ends of an entry list's header.
@@ -147,6 +148,7 @@ struct DrawKey {
     projection: super::menu_navigation::MenuProjectionKey,
     cursor: usize,
     start: usize,
+    visible: usize,
 }
 
 #[derive(Component)]
@@ -167,6 +169,7 @@ fn drag_grip(
     mut window: ResMut<ListWindow>,
     dynamic: Option<Res<DynamicMenu>>,
     pages: Res<HelpDeskListPages>,
+    budgets: Query<&RowBudget, With<Surface>>,
 ) {
     let InputMode::Menu(stack) = mode.bypass_change_detection() else {
         return;
@@ -181,6 +184,7 @@ fn drag_grip(
         .0
         .get(&page)
         .map(|drawing| drawing.layout.metrics().visible)
+        .map(|full| budgets.single().map_or(full, RowBudget::visible))
         .filter(|_| window.page == Some(page))
     else {
         return;
@@ -311,16 +315,27 @@ fn update_surface(
     art: Res<HelpDeskArt>,
     list: OpenList,
     mut window: ResMut<ListWindow>,
-    surfaces: Query<(Entity, &Surface)>,
+    surfaces: Query<(Entity, &Surface, Option<&RowBudget>)>,
 ) {
     let open = list.current();
     let (Some((page, cursor, projection, drawing)), true) = (open, art.drawable()) else {
-        for (entity, _) in &surfaces {
+        for (entity, ..) in &surfaces {
             commands.entity(entity).despawn();
         }
         return;
     };
-    let metrics = drawing.layout.metrics();
+    let mut metrics = drawing.layout.metrics();
+    // Only a paged layout has a row budget; it outlives each redraw.
+    let budget = (metrics.visible != usize::MAX).then(|| {
+        surfaces
+            .iter()
+            .find_map(|(.., budget)| budget.copied())
+            .unwrap_or_else(|| RowBudget::new(metrics.visible, metrics.row_min_height.pt()))
+    });
+    let full = metrics.visible;
+    if let Some(budget) = &budget {
+        metrics.visible = budget.visible();
+    }
     let total = projection.rows.len();
     let cursor = cursor.min(total.saturating_sub(1));
     follow(&mut window, page, cursor, metrics.visible, total);
@@ -328,14 +343,15 @@ fn update_surface(
         projection: projection.key,
         cursor,
         start: window.start,
+        visible: metrics.visible,
     };
     if surfaces
         .iter()
-        .any(|(_, surface)| surface.epoch == art.epoch && surface.key == key)
+        .any(|(_, surface, _)| surface.epoch == art.epoch && surface.key == key)
     {
         return;
     }
-    for (entity, _) in &surfaces {
+    for (entity, ..) in &surfaces {
         commands.entity(entity).despawn();
     }
     spawn_surface(
@@ -347,6 +363,7 @@ fn update_surface(
         projection,
         &drawing,
         &metrics,
+        budget.map(|budget| (budget, full)),
     );
 }
 
@@ -359,6 +376,7 @@ fn spawn_surface(
     projection: &MenuProjection,
     drawing: &HelpDeskListPage,
     metrics: &Metrics,
+    budget: Option<(RowBudget, usize)>,
 ) {
     let (mut node, background, border) = chrome::menu_frame();
     let identity = WindowIdentity::page(
@@ -367,7 +385,12 @@ fn spawn_surface(
         key.projection.page.0,
     );
     node.width = WINDOW_WIDTH.val();
-    node.height = WINDOW_HEIGHT.val();
+    // A cut list takes the height of what it draws.
+    node.height = if budget.is_some_and(|(_, full)| metrics.visible < full) {
+        Val::Auto
+    } else {
+        WINDOW_HEIGHT.val()
+    };
     node.flex_direction = FlexDirection::Column;
     let wrapped = drawing.layout == ListLayout::Wrapped;
     node.padding = UiRect::top(if wrapped {
@@ -395,6 +418,7 @@ fn spawn_surface(
         }
         if let Some(intro) = &drawing.intro {
             panel.spawn((
+                BudgetFixed(16.0),
                 Text::new(intro.clone()),
                 style::text_font(text_size::BODY),
                 style::text_outline(),
@@ -492,6 +516,7 @@ fn spawn_surface(
         }
         if let Some(notice) = &drawing.notice {
             panel.spawn((
+                BudgetFixed(4.0),
                 Text::new(notice.clone()),
                 style::text_font(text_size::BODY),
                 style::text_outline(),
@@ -509,50 +534,52 @@ fn spawn_surface(
             ));
         }
     };
-    commands
-        .spawn((
-            kuluu_render_core::components::InGameEntity,
-            identity,
-            Surface { epoch, key },
-            CoversCompassClock,
-            HudPlace::at(HudRegion::LeftStack),
-            node,
-            background,
-            border,
-            GlobalZIndex(style::WINDOW_Z),
-        ))
-        .with_children(|panel| {
-            if !wrapped {
-                spawn_content(panel);
-            } else {
-                panel
-                    .spawn((
-                        Viewport,
-                        Node {
-                            flex_direction: FlexDirection::Column,
-                            flex_grow: 1.0,
-                            min_height: Val::ZERO,
-                            padding: UiRect::top(metrics.top_padding.val()),
-                            overflow: Overflow::scroll_y(),
-                            ..default()
-                        },
-                        ScrollPosition(Vec2::new(0.0, scroll)),
-                    ))
-                    .with_children(spawn_content);
-                spawn_wrapped_scrollbar(panel);
-            }
-            if scrolls {
-                list_view::spawn_page_scrollbar(
-                    panel,
-                    scrollbar_track(),
-                    list_view::list_bar_colors(),
-                    GRIP,
-                    start,
-                    total,
-                    end - start,
-                );
-            }
-        });
+    let mut surface = commands.spawn((
+        kuluu_render_core::components::InGameEntity,
+        identity,
+        Surface { epoch, key },
+        CoversCompassClock,
+        HudPlace::at(HudRegion::LeftStack),
+        node,
+        background,
+        border,
+        GlobalZIndex(style::WINDOW_Z),
+    ));
+    if let Some((budget, _)) = budget {
+        surface.insert(budget);
+    }
+    surface.with_children(|panel| {
+        if !wrapped {
+            spawn_content(panel);
+        } else {
+            panel
+                .spawn((
+                    Viewport,
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        min_height: Val::ZERO,
+                        padding: UiRect::top(metrics.top_padding.val()),
+                        overflow: Overflow::scroll_y(),
+                        ..default()
+                    },
+                    ScrollPosition(Vec2::new(0.0, scroll)),
+                ))
+                .with_children(spawn_content);
+            spawn_wrapped_scrollbar(panel);
+        }
+        if scrolls {
+            list_view::spawn_page_scrollbar(
+                panel,
+                scrollbar_track(),
+                list_view::list_bar_colors(),
+                GRIP,
+                start,
+                total,
+                end - start,
+            );
+        }
+    });
 }
 
 /// The bar of a wrapped page, shown by [`scroll_wrapped`] once the page's
@@ -661,23 +688,26 @@ fn scroll_wrapped(
 
 fn spawn_header(panel: &mut ChildSpawnerCommands, header: &str, left_aligned: bool) {
     panel
-        .spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            justify_content: if left_aligned {
-                JustifyContent::Start
-            } else {
-                JustifyContent::SpaceBetween
+        .spawn((
+            BudgetFixed(5.0),
+            Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                justify_content: if left_aligned {
+                    JustifyContent::Start
+                } else {
+                    JustifyContent::SpaceBetween
+                },
+                min_height: Length::points(26.0).val(),
+                padding: UiRect::horizontal(if left_aligned {
+                    Val::ZERO
+                } else {
+                    ARROW_INSET.val()
+                }),
+                margin: UiRect::bottom(Length::points(5.0).val()),
+                ..default()
             },
-            min_height: Length::points(26.0).val(),
-            padding: UiRect::horizontal(if left_aligned {
-                Val::ZERO
-            } else {
-                ARROW_INSET.val()
-            }),
-            margin: UiRect::bottom(Length::points(5.0).val()),
-            ..default()
-        })
+        ))
         .with_children(|bar| {
             let arrow = |bar: &mut ChildSpawnerCommands, glyph: &str| {
                 bar.spawn((
@@ -960,5 +990,43 @@ mod tests {
         follow(&mut window, PAGE, 11, 8, 12);
         follow(&mut window, MenuPageId(7), 0, 8, 12);
         assert_eq!(window.start, 0);
+    }
+
+    /// The paged list draws whole rows clear of the log and keeps the cursor's
+    /// row drawn; at scale 1 it draws its eight rows.
+    #[test]
+    fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{
+            app as laid_out, assert_rows_clear, cases, rects, settle,
+        };
+        const ROWS: usize = 12;
+        for (window, scale) in cases() {
+            // The provider and page resources of the unlaid fixture.
+            let mut source = app(ROWS, ListLayout::Entries, Some("Basics"));
+            let mut laid = laid_out(window, scale);
+            let world = source.world_mut();
+            laid.insert_resource(world.remove_resource::<HelpDeskArt>().unwrap())
+                .insert_resource(world.remove_resource::<HelpDeskListPages>().unwrap())
+                .insert_resource(world.remove_resource::<DynamicMenu>().unwrap())
+                .insert_resource(world.remove_resource::<InputMode>().unwrap())
+                .init_resource::<ListWindow>()
+                .add_systems(Update, update_surface);
+            for cursor in [0, ROWS - 1, 0] {
+                let InputMode::Menu(stack) = &mut *laid.world_mut().resource_mut::<InputMode>()
+                else {
+                    unreachable!()
+                };
+                stack.current_mut().unwrap().cursor = cursor;
+                settle(&mut laid);
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let frame = rects::<With<Surface>>(&mut laid)[0];
+                let rows = rects::<With<Row>>(&mut laid);
+                assert_rows_clear(&mut laid, frame, &rows, 23.0 * scale, &case);
+                assert_eq!(count::<SelectedRow>(&mut laid), 1, "{case}");
+                if scale == 1.0 {
+                    assert_eq!(rows.len(), 8, "{case}");
+                }
+            }
+        }
     }
 }
