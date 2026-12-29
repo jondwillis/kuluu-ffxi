@@ -88,7 +88,13 @@ mod routine_colour_tests;
 pub use kuluu_render_actors::routine_colour::{RoutineActorColour, RoutineColourSystems};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::routine_overlay::{self, RoutineOverlaySystems};
+#[cfg(not(target_arch = "wasm32"))]
+mod consumers;
 mod npc_turn;
+#[cfg(not(target_arch = "wasm32"))]
+pub use consumers::{configure_routine_stage_order, RoutineStageSet};
+mod plugins;
+pub use plugins::SchedulerPlugins;
 #[cfg(not(target_arch = "wasm32"))]
 mod ranged;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -6240,6 +6246,8 @@ fn play_local_emote_clip(
     }
 }
 
+/// The one owner of routine requests, the routine clocks, the stages that start and stop routines,
+/// and the completion reports. The plugins of [`SchedulerPlugins`] handle the other stages.
 pub struct SchedulerRuntimePlugin;
 
 /// The colour task and body overlay systems of routine stages.
@@ -6279,7 +6287,6 @@ impl Plugin for SchedulerRuntimePlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<SchedulerStageEvent>();
         app.add_message::<CutsceneMotionDone>();
-        app.add_plugins(ScreenStagePlugin);
         // The test box's panel mirrors these lines (kuluu animation_test_scene collect_spawn_traces).
         app.add_message::<ParticleSpawnTrace>();
         // Prediction and grounding read this on every target (combat_stance.rs
@@ -6378,11 +6385,8 @@ impl Plugin for SchedulerRuntimePlugin {
                     // (ffxi_actor_render.rs dispatch_action_overlay), so it runs before a
                     // completion routine's Motion stage begins here.
                     .after(kuluu_render_actors::ffxi_actor_render::dispatch_action_overlay)
-                    // Bevy chains tuples of at most 20 systems (bevy_ecs schedule/config.rs,
-                    // IntoScheduleConfigs tuple impls), so the inserters and the stage
-                    // consumers are two chained halves pinned together: every inserter runs
-                    // before tick_active_schedulers, which keeps a routine's frame-0 stages
-                    // firing on the frame it is inserted.
+                    // Every inserter runs before the tick, which keeps a routine's frame-0
+                    // stages firing on the frame it is inserted.
                     .before(tick_active_schedulers),
             );
             app.init_resource::<BellSounds>();
@@ -6417,58 +6421,82 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(dispatch_action_started)
                     .after(dispatch_melee_action_started),
             );
+            configure_routine_stage_order(app);
             app.add_systems(
                 Update,
                 (
-                    // Chained after the inserter half so every stage is consumed the same
-                    // frame it is written. StopRoutine removal runs right after the tick that
-                    // emits its StopRoutine stage (ffxi-dat/src/scheduler.rs StageKind).
                     tick_active_schedulers
+                        .in_set(RoutineStageSet::Clock)
                         .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
-                    dispatch_routine_control_stages,
-                    crate::particle_sim::spawn_actor_auto_run_particles,
-                    crate::particle_sim::spawn_particle_generators,
-                    dispatch_stop_particle_stages,
-                    dispatch_particle_dampen_stages,
-                    dispatch_spell_effect_stages,
-                    crate::particle_sim::stop_generators_for_despawned_owners,
+                    // A stopped routine leaves right after the tick that wrote its stop stage.
+                    dispatch_routine_control_stages.in_set(RoutineStageSet::Control),
+                    dispatch_spell_effect_stages.in_set(RoutineStageSet::SpellEffects),
+                    dispatch_target_routine_stages.in_set(RoutineStageSet::TargetRoutines),
+                ),
+            );
+            app.add_systems(
+                Update,
+                (
                     (
+                        crate::particle_sim::spawn_actor_auto_run_particles,
+                        crate::particle_sim::spawn_particle_generators,
+                        dispatch_stop_particle_stages,
+                        dispatch_particle_dampen_stages,
+                    )
+                        .chain()
+                        .in_set(RoutineStageSet::Particles),
+                    (
+                        crate::particle_sim::stop_generators_for_despawned_owners,
                         crate::particle_sim::clear_routine_effects_of_disappeared_owners,
                         crate::particle_sim::hide_effects_of_actorless_records,
+                        crate::particle_sim::track_attached_origins,
+                        crate::particle_sim::tick_particle_simulator,
+                        crate::particle_sim::sync_particle_meshes,
                     )
-                        .chain(),
-                    crate::particle_sim::track_attached_origins,
-                    crate::particle_sim::tick_particle_simulator,
-                    crate::particle_sim::sync_particle_meshes,
-                    dispatch_sound_stages,
-                    dispatch_motion_stages,
+                        .chain()
+                        .in_set(RoutineStageSet::ParticleUpdate),
+                ),
+            );
+            app.add_systems(
+                Update,
+                dispatch_sound_stages.in_set(RoutineStageSet::Sounds),
+            );
+            app.add_systems(
+                Update,
+                (
+                    dispatch_motion_stages.in_set(RoutineStageSet::Motions),
+                    dispatch_animation_mode_stages.in_set(RoutineStageSet::AnimationModes),
+                    // Stored as they fire; the integrators below move the actor.
+                    (
+                        hold_orientations_from_stages,
+                        spawn_actor_rotation_drives,
+                        queue_turns_from_stages,
+                    )
+                        .chain()
+                        .in_set(RoutineStageSet::Facing),
+                ),
+            );
+            app.add_systems(
+                Update,
+                (
                     collect_knockback_hits,
                     dispatch_knockback_stages,
                     dispatch_flinch_stages,
                     tick_knockbacks,
-                    (dispatch_damage_callback_stages, settle_dead_from_action).chain(),
-                    dispatch_target_routine_stages,
+                    dispatch_damage_callback_stages,
+                    settle_dead_from_action,
                 )
-                    .chain(),
+                    .chain()
+                    .in_set(RoutineStageSet::HitReactions),
             );
-            // The actor's own authored motion, stored as it is fired. Animation mode first: it selects the
-            // family every later id in that routine resolves against, then come the orientation hold and
-            // the queued turn and rotation drive each actor collects — none of these integrates anything
-            // per frame, which is what the block below does. A tuple of its own because Bevy chains at
-            // most 20 systems into one (`bevy_ecs schedule/config.rs` IntoScheduleConfigs impls), and this
-            // schedule's consumer chain was already at that ceiling.
             app.add_systems(
                 Update,
                 (
-                    dispatch_animation_mode_stages,
                     dispatch_actor_camera_stages,
                     crate::cutscene_camera::mark_actor_camera_driver,
-                    hold_orientations_from_stages,
-                    spawn_actor_rotation_drives,
-                    queue_turns_from_stages,
                 )
                     .chain()
-                    .after(dispatch_target_routine_stages),
+                    .in_set(RoutineStageSet::ActorCamera),
             );
             app.add_systems(
                 PostUpdate,
@@ -14835,7 +14863,7 @@ mod tests {
     /// The consumers that act on a routine's authored facing have to be live in the app production
     /// builds, not only when a test asks for them: scheduled nowhere, a turn an author wrote stepped
     /// internal bookkeeping and never reached an actor. This runs all of them through
-    /// `SchedulerRuntimePlugin` alone — this test registers no system and writes no stage event; every
+    /// `SchedulerPlugins` alone — this test registers no system and writes no stage event; every
     /// stage fires from routines the plugin's own scheduler advances.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
@@ -14860,7 +14888,7 @@ mod tests {
         app.set_error_handler(bevy::ecs::error::ignore);
         app.init_resource::<Time>()
             .init_resource::<kuluu_render_core::snapshot::SceneState>()
-            .add_plugins(SchedulerRuntimePlugin);
+            .add_plugins(SchedulerPlugins);
 
         {
             let mut scene = app

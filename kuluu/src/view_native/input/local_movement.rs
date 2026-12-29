@@ -1380,7 +1380,7 @@ pub fn dispatch_movement_system(
     // An authored turn or rotation drive owns this tick's base facing, and every travel assignment below
     // re-aims over it on a tick where the player travels. The heading then leaves through the Move
     // command, which is how an authored self-turn reaches the wire (`kuluu-render`'s
-    // SchedulerRuntimePlugin documents why these integrators publish one schedule before this system runs).
+    // RoutineMotionPlugin documents why these integrators publish one schedule before this system runs).
     let mut heading = match authored_facing {
         Some(byte) => byte,
         None => self_pos.heading,

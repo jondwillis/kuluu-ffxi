@@ -582,7 +582,7 @@ mod model_wire_tests {
             .init_resource::<FfxiSkinRegistry>()
             .init_resource::<crate::scene::Target>()
             .init_resource::<crate::scene::TrackedEntities>()
-            .add_plugins(crate::scheduler_runtime::SchedulerRuntimePlugin)
+            .add_plugins(crate::scheduler_runtime::SchedulerPlugins)
             .init_resource::<StageSchedulers>()
             .add_systems(Update, (tick_live_ffxi_actors, record_stage_schedulers));
         let skin = app

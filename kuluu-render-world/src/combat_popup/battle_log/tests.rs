@@ -165,7 +165,7 @@ fn the_plugin_holds_nothing_for_an_actor_without_a_model() {
         .init_resource::<SceneState>()
         .init_resource::<EventLog>()
         .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
-        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerRuntimePlugin)
+        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerPlugins)
         .add_plugins(BattleLogReleasePlugin);
     app.world_mut().spawn(WorldEntity {
         id: PLAYER,
@@ -188,7 +188,7 @@ fn a_zone_change_drops_the_held_lines() {
         .init_resource::<SceneState>()
         .init_resource::<EventLog>()
         .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
-        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerRuntimePlugin)
+        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerPlugins)
         .add_plugins(BattleLogReleasePlugin);
     let mut state = cure_log();
     let mut held = HeldBattleLog::default();

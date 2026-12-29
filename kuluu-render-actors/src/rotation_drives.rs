@@ -210,7 +210,7 @@ pub struct SelfAuthoredHeading(pub Option<f32>);
 #[cfg(not(target_arch = "wasm32"))]
 impl SelfAuthoredHeading {
     /// Record what this frame's integrators produced. Later integrations in the same frame win, which
-    /// is the control order documented at `SchedulerRuntimePlugin::build`.
+    /// is the control order documented at `RoutineMotionPlugin::build`.
     pub fn publish(&mut self, heading_rad: f32) {
         self.0 = Some(heading_rad);
     }
