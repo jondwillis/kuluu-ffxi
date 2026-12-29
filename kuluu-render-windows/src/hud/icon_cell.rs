@@ -361,6 +361,21 @@ pub(crate) mod tests {
 
     /// [`layout_app`] in a window of `physical` pixels.
     pub(crate) fn layout_app_sized(physical: UVec2) -> App {
+        let mut app = open_layout_app(physical);
+        finish_plugins(&mut app);
+        app
+    }
+
+    /// Ends plugin setup, once. Bevy takes no further plugin after this.
+    pub(crate) fn finish_plugins(app: &mut App) {
+        if app.plugins_state() != bevy::app::PluginsState::Cleaned {
+            app.finish();
+            app.cleanup();
+        }
+    }
+
+    /// [`layout_app_sized`] that still takes plugins; end them with [`finish_plugins`].
+    pub(crate) fn open_layout_app(physical: UVec2) -> App {
         use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
         let mut app = App::new();
         app.add_plugins((
@@ -399,8 +414,6 @@ pub(crate) mod tests {
             },
             bevy::ui::IsDefaultUiCamera,
         ));
-        app.finish();
-        app.cleanup();
         app
     }
 
