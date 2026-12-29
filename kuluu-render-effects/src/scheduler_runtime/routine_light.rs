@@ -349,13 +349,19 @@ impl RoutineLights {
     }
 }
 
-pub(super) fn register(app: &mut App) {
-    app.init_resource::<RoutineLights>()
-        .init_resource::<RoutineDrivenLights>()
-        .add_systems(
-            Update,
-            drive_routine_lights.after(super::tick_active_schedulers),
-        );
+/// Starts, ramps and ends the point lights of routine stages. Without it a light that a routine
+/// starts stays dark.
+pub struct RoutineLightPlugin;
+
+impl Plugin for RoutineLightPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<RoutineLights>()
+            .init_resource::<RoutineDrivenLights>()
+            .add_systems(
+                Update,
+                drive_routine_lights.after(super::tick_active_schedulers),
+            );
+    }
 }
 
 pub(super) fn drive_routine_lights(

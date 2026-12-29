@@ -7,6 +7,7 @@ use kuluu_render_actors::actor_arrival::{
 use kuluu_render_actors::ffxi_actor_render::{
     ActorLookPublished, FfxiActorMeshChild, FfxiRenderRoot,
 };
+use kuluu_render_actors::routine_colour;
 use kuluu_render_gfx::skinned_ffxi_material::{
     FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
 };

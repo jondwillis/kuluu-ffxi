@@ -25,7 +25,9 @@ impl Plugin for PositionProxyPlugin {
             (
                 dispatch_position_proxy_stages
                     .after(crate::scheduler_runtime::tick_active_schedulers)
-                    .before(spawn_particle_generators),
+                    .before(spawn_particle_generators)
+                    // Sounds stand on the proxies too, also in an app that draws no particles.
+                    .before(crate::scheduler_runtime::RoutineStageSet::Sounds),
                 release_position_proxies
                     .after(stop_generators_for_despawned_owners)
                     .before(track_attached_origins),
