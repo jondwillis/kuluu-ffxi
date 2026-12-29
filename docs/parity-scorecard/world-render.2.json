@@ -13459,6 +13459,16 @@
    "bead": "kuluu-next-fk50.256",
    "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/",
    "identity": "implement-2d89-d5fd880d0"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather change: fade of a zone light that belongs to one weather set (zone 153 ki03, sunny to clouds and back)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference ramps the light in a straight line to 0 in about 39 s and back to 400 in about 41 s. Kuluu switches it at once.",
+   "bead": "kuluu-next-fk50.258",
+   "evidence": "artifacts/implement-2d89/s56/checks/weather3/",
+   "identity": "implement-2d89-bfff9102d"
   }
  ]
 }

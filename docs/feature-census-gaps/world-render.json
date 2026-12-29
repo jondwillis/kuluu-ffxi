@@ -5846,6 +5846,14 @@
     "world-render: Stellar Fulcrum event 17: orange room light in the beam scene, from 'It... It cannot be!' to 'Gate of the Gods...'"
    ],
    "evidence": "kuluu-next-fk50.245 close reason: on the second play p_e4, p_e2 and p_tu are dark at line 1 in both clients and the room is blue; artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-play2.png"
+  },
+  {
+   "family": "world-render",
+   "scenario": "auto-run effects of town interiors (sub-area files: shops, guilds), generator list in both clients",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.257",
+   "basis": "Measured for sub-area 485 only (Selbina ferry deck): the reference runs its four lamp generators, Kuluu ran none. Other interiors were not compared."
   }
  ]
 }
