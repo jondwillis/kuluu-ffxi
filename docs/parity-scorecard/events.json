@@ -21,12 +21,11 @@
   {
    "family": "events",
    "scenario": "Event opcodes 0x6E and 0x99: emotes 41 and 39 in order and the wait between them (zone 123 event 105)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference plays dig0, waits about 2.5 s, then plays rx00, rs00 and rx20; Kuluu plays dig0 only (no routine for emote 39).",
+   "status": "matched",
+   "reason": "Zone 123 event 105 at 28.5 fps: Kuluu plays dig0, rx00, rs00 and rx20 at 0, 6.00, 6.41 and 7.98 s; the stored reference trace has 0, 5.81, 6.22 and 7.75 s.",
    "bead": "kuluu-next-dwfc.3.18",
-   "evidence": "artifacts/survey-b64a-w110/dwfc33-event105-clips.txt; motion traces of two runs in each client, artifacts/survey-b64a-w110/dwfc33-c2bref.json.gz and dwfc33-c2bkul.json.gz",
-   "identity": "b64a-w110-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s65/dwfc.3.18/result.txt; artifacts/implement-2d89/s65/dwfc.3.18/sheet.png",
+   "identity": "implement-2d89-23a9fc28e"
   },
   {
    "family": "events",
