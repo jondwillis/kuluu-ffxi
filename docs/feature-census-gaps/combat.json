@@ -1470,7 +1470,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "combat: Visible spacing of two 'attains level' lines from one experience award"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "combat",

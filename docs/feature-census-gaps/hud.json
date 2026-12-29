@@ -366,7 +366,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "hud: Region Info Conquest map after an unasked s2c 0x05E: map unchanged, then new markers after a request past 120 s"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "hud",

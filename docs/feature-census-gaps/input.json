@@ -624,6 +624,7 @@
   {
    "family": "input",
    "scenario": "Full software keyboard: cursor moves at row ends wrap inside the row",
+   "feature_id": "input.full-software-keyboard-cursor-moves-at-r-634083",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.144",

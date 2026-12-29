@@ -1154,10 +1154,10 @@
   {
    "family": "input",
    "scenario": "a skillchain that lands on the fought monster vibrates the controller",
-   "status": "unverified",
-   "reason": "Impaction on the caster: reference 17812 for 0.72 to 0.82 s, Kuluu 29fae3e3a 20312 for 0.73 to 0.80 s, onset 1.0 to 1.2 s after the weapon skill vibration on both. The level difference follows the camera distance in the shared falloff rule; the reference camera distance was not read.",
+   "status": "matched",
+   "reason": "Impaction on the caster: 0.72 to 0.82 s in the reference and 0.73 to 0.80 s in Kuluu, onset 1.0 to 1.2 s after the weapon skill vibration in both. The peaks 17812 and 20312 give distance factors 0.750 and 0.855, each inside the band of that client's own critical hits, so the level rule is the same and the camera distance differs.",
    "bead": "kuluu-next-6fme",
-   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "evidence": "docs/skillchain-vibration-level-desk-check-survey-2c21-20261229.json; docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
    "identity": "b64a-w105-29fae3e3a"
   },
   {
