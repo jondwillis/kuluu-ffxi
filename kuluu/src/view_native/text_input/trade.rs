@@ -47,6 +47,7 @@ impl Plugin for TradeUiPlugin {
             )
                 .chain()
                 .after(super::text_input_system)
+                .before(kuluu_render::target_request::TargetAssignSet)
                 .before(super::mouse_nav_dispatch_system)
                 .run_if(in_state(AppPhase::InGame)),
         )
@@ -270,6 +271,7 @@ pub(super) fn player_trade_sync_system(
     mut last_generation: Local<Option<u64>>,
     mut prev_self_pos: Local<Option<kuluu_snapshot::Vec3>>,
     dynamic: Option<Res<kuluu_render::hud::menu::DynamicMenu>>,
+    mut assigner: kuluu_render::target_request::TargetAssigner,
 ) {
     let player_trade = scene_state.snapshot.player_trade.clone();
     let request = player_trade.request_from.map(|p| p.id);
@@ -303,6 +305,7 @@ pub(super) fn player_trade_sync_system(
         flow.opened = None;
         flow.moved_since_open = false;
         target.id = None;
+        assigner.commit(&target, &Target::default());
         *mode = untargeted_commands_mode(&scene_state.snapshot, origin_commands_row(flow.origin));
     }
 
@@ -357,6 +360,7 @@ pub(super) fn player_trade_sync_system(
                 // (20261128 trade_cancel zone case).
                 let origin_row = origin_commands_row(flow.origin);
                 target.id = None;
+                assigner.commit(&target, &Target::default());
                 trade.reset();
                 *mode = untargeted_commands_mode(&scene_state.snapshot, origin_row);
             } else {
@@ -417,7 +421,8 @@ pub(super) fn trade_key_system(
     cmd_tx: Res<CommandTx>,
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
     mut mode: ResMut<InputMode>,
-    mut target: ResMut<Target>,
+    target: Res<Target>,
+    mut assigner: kuluu_render::target_request::TargetAssigner,
     mut scene_state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
     mut flow: ResMut<PlayerTradeFlow>,
@@ -433,6 +438,7 @@ pub(super) fn trade_key_system(
         }
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
+        let mut picked = assigner.draft(&target);
         let next = match &mut *mode {
             InputMode::Trade if trade.open => handle_trade_key(
                 &ev.logical_key,
@@ -455,7 +461,7 @@ pub(super) fn trade_key_system(
                     &mut scene_state,
                     &entities,
                     self_pos,
-                    &mut target,
+                    &mut picked,
                     &mut trade,
                     &cmd_tx.0,
                     &mut flow,
@@ -463,6 +469,7 @@ pub(super) fn trade_key_system(
             }
             _ => continue,
         };
+        assigner.commit(&target, &picked);
         if let Some(next) = next {
             *mode = next;
         }
@@ -1047,7 +1054,8 @@ mod tests {
                     player_trade_sync_system,
                 )
                     .chain()
-                    .after(text_input_system),
+                    .after(text_input_system)
+                    .before(kuluu_render::target_request::TargetAssignSet),
             );
         app
     }

@@ -390,7 +390,6 @@ pub(crate) mod tests {
         let (mut app, mut rx) = engaged_app();
         app.init_resource::<kuluu_render::EventLog>()
             .add_systems(Update, kuluu_render::scene::apply_server_retarget_system);
-        app.update();
         app.world_mut()
             .resource_mut::<kuluu_render::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::TargetChanged {
