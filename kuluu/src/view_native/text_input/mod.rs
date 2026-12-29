@@ -5857,6 +5857,25 @@ mod sub_target_pick_tests {
         assert_ne!(start(OWNED_PET_ID), Some(OWNED_PET_ID));
     }
 
+    #[test]
+    fn a_spell_prompt_leaves_a_hostile_main_target_only_for_a_spell_the_caster_takes() {
+        let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
+        let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
+        for (spell, expected) in [(cure, SELF_ID), (dia, MOB_ID)] {
+            let mut scene = battle_scene();
+            let mode = open_sub_target(
+                SubTargetAction::Spell(spell),
+                Some(MOB_ID),
+                &mut scene,
+                InputMode::World,
+            );
+            let Some(InputMode::SubTarget(st)) = mode else {
+                panic!("expected the sub-target picker");
+            };
+            assert_eq!(st.candidate, Some(expected), "spell {spell}");
+        }
+    }
+
     /// The retail "confirm on the current target" rule stays for actions:
     /// Cure on a valid party target parks on it, not on self.
     /// That retail rule is unverified.
