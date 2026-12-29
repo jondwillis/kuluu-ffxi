@@ -6,6 +6,8 @@ use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::cutscene_camera::CutsceneCameraTasks;
+#[cfg(not(target_arch = "wasm32"))]
+use bevy::ecs::message::{MessageCursor, Messages};
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_actor::actor_state;
@@ -5844,9 +5846,45 @@ pub fn target_link_context(actor: Entity, target: Option<Entity>) -> (Entity, Op
     }
 }
 
+/// The stage events that the target-link passes have read. The passes share it, so each link
+/// starts once.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Resource, Default)]
+pub struct TargetLinkCursor(MessageCursor<SchedulerStageEvent>);
+
+/// The second target-link pass, for a link of a routine that the first pass started: a counter's
+/// `dcnt` links `damg`, which links `chit` (ROM/0/0.DAT).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn dispatch_nested_target_routine_stages(
+    cursor: ResMut<TargetLinkCursor>,
+    events: Res<Messages<SchedulerStageEvent>>,
+    q_target: Query<&ActionTarget>,
+    q_children: Query<&Children>,
+    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    q_active: Query<&mut ActiveSchedulers>,
+    pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
+    global: Option<Res<GlobalEffectDir>>,
+    trace: Option<Res<VfxTrace>>,
+    commands: Commands,
+) {
+    dispatch_target_routine_stages(
+        cursor,
+        events,
+        q_target,
+        q_children,
+        q_render,
+        q_active,
+        pending_inserts,
+        global,
+        trace,
+        commands,
+    );
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_target_routine_stages(
-    mut events: MessageReader<SchedulerStageEvent>,
+    mut cursor: ResMut<TargetLinkCursor>,
+    events: Res<Messages<SchedulerStageEvent>>,
     q_target: Query<&ActionTarget>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -5857,7 +5895,7 @@ pub fn dispatch_target_routine_stages(
     mut commands: Commands,
 ) {
     let tracing = trace.is_some_and(|t| t.0);
-    for ev in events.read() {
+    for ev in cursor.0.read(&events) {
         if ev.stage.stage.kind != StageKind::SubRoutineOnTarget {
             continue;
         }
@@ -6454,7 +6492,7 @@ impl Plugin for SchedulerRuntimePlugin {
             .after(dispatch_routine_control_stages);
         // A routine that a stage starts for this update is recorded in this update.
         #[cfg(not(target_arch = "wasm32"))]
-        let census = census.after(RoutineStageSet::TargetChildren);
+        let census = census.after(RoutineStageSet::NestedLinks);
         app.init_resource::<RoutineCensus>()
             .add_systems(Update, census);
 
@@ -6565,6 +6603,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(dispatch_melee_action_started),
             );
             configure_routine_stage_order(app);
+            app.init_resource::<TargetLinkCursor>();
             app.add_systems(
                 Update,
                 (
@@ -6578,6 +6617,9 @@ impl Plugin for SchedulerRuntimePlugin {
                     // A routine that a step starts for this update ticks before the next step.
                     tick_started_routines.in_set(RoutineStageSet::HitChildren),
                     tick_started_routines.in_set(RoutineStageSet::TargetChildren),
+                    (dispatch_nested_target_routine_stages, tick_started_routines)
+                        .chain()
+                        .in_set(RoutineStageSet::NestedLinks),
                 ),
             );
             register_event_model_hidden(app);
@@ -12148,22 +12190,20 @@ mod tests {
         }
     }
 
-    /// The melee chain's `damg` links `chit` back onto the attacker with a 0x09 stage, and the
+    /// A counter's `dcnt` links `damg`, which links `chit` back, each with a 0x09 stage, and the
     /// reference runs a started routine's first update inside the start call
     /// (docs/charts/combat-counter-swing-start.md).
     #[test]
-    fn a_target_link_from_a_reaction_runs_in_the_update_of_its_stage() {
-        const CHIT_OWNER: u32 = 8;
-        let routines: HashMap<_, _> = [make_scheduler(
-            *b"chit",
-            vec![stage(0, StageKind::Particle, 0x02, *b"g012")],
-        )]
-        .into_iter()
-        .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
-        .collect();
-        let damg = vec![make_scheduler(
-            *b"damg",
-            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"chit")],
+    fn a_chain_of_target_links_runs_in_the_update_of_its_first_stage() {
+        const ATTACKER_ID: u32 = 8;
+        const VICTIM_ID: u32 = 9;
+        let routines = |name, stages| -> HashMap<_, _> {
+            let routine = make_scheduler(name, stages);
+            [(ffxi_dat::datid::DatId::from_name(&routine.name), routine)].into()
+        };
+        let dcnt = vec![make_scheduler(
+            *b"dcnt",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"damg")],
         )];
 
         let mut app = App::new();
@@ -12171,30 +12211,44 @@ mod tests {
             .add_message::<CutsceneMotionDone>()
             .init_resource::<Time>()
             .init_resource::<CapturedStages>()
+            .init_resource::<TargetLinkCursor>()
             .add_systems(
                 Update,
                 (
                     tick_started_routines,
                     dispatch_target_routine_stages,
                     tick_started_routines,
+                    dispatch_nested_target_routine_stages,
+                    tick_started_routines,
                     capture_stages,
                 )
                     .chain(),
             );
         let attacker = app.world_mut().spawn_empty().id();
-        app.world_mut().spawn((
-            ChildOf(attacker),
-            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
-                CHIT_OWNER, routines,
-            ),
-        ));
-        let reaction =
-            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&damg), b"damg")
-                .expect("damg flattens")
-                .ticking_this_update()
-                .with_target(Some(attacker));
+        let victim = app.world_mut().spawn_empty().id();
+        let chit = routines(
+            *b"chit",
+            vec![stage(0, StageKind::Particle, 0x02, *b"g012")],
+        );
+        let damg = routines(
+            *b"damg",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"chit")],
+        );
+        for (actor, id, routines) in [(attacker, ATTACKER_ID, chit), (victim, VICTIM_ID, damg)] {
+            app.world_mut().spawn((
+                ChildOf(actor),
+                kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                    id, routines,
+                ),
+            ));
+        }
+        let counter = ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&dcnt), b"dcnt")
+            .expect("dcnt flattens")
+            .ticking_this_update()
+            .with_target(Some(victim));
         app.world_mut()
-            .spawn(ActiveSchedulers::many(vec![reaction]));
+            .entity_mut(attacker)
+            .insert(ActiveSchedulers::many(vec![counter]));
 
         app.update();
 

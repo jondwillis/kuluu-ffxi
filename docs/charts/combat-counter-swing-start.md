@@ -79,6 +79,7 @@ Not compiled or compared live yet.
 - In the reference `dada`, `damg`, `chit` and `hit1` are first seen in one frame.
 - In Kuluu, on its own clock, `chit` started one update after `dada`, because a target link waited for the next update.
   A target link now runs its first tick in the update of its stage. Not compiled or compared live yet.
+- A counter has two links in a row: `dcnt` to `damg` to `chit` (ROM/0/0.DAT). Two link passes run in one update.
 - The monster's `dada` is already on the reference's update: 14, 13 and 11 after its swing starts.
 - The player's `dada` is one update late: 16 and 14 against 15 and 13 (`ati0`, `ati1`).
   In the reference, the wait after the `0x57` call of `skaz` in the player's `ati?` (ROM/32/15.DAT) is the authored delay minus 2.

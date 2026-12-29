@@ -42,6 +42,8 @@ pub enum RoutineStageSet {
     TargetRoutines,
     /// The first tick of the counter routines.
     TargetChildren,
+    /// The links of the routines that `TargetRoutines` started, and their first tick.
+    NestedLinks,
     /// Starts, stops and dampens generators.
     Particles,
     /// Requests the routines of spell effect stages.
@@ -71,6 +73,7 @@ pub fn configure_routine_stage_order(app: &mut App) {
             RoutineStageSet::HitChildren,
             RoutineStageSet::TargetRoutines,
             RoutineStageSet::TargetChildren,
+            RoutineStageSet::NestedLinks,
             RoutineStageSet::Particles,
             RoutineStageSet::SpellEffects,
             RoutineStageSet::ParticleUpdate,
