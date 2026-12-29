@@ -3609,10 +3609,10 @@
    "scenario": "Monstrosity: walking motion of another player's monipulator",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference keeps a moving remote monipulator in idl0; Kuluu plays wlk0 and run0 in turns every 0.1 to 0.4 s, which is wrong in either case. The rule behind the reference idle is not read yet. Each direction had a different walker.",
+   "reason": "The reference keeps a moving remote monipulator in idl0; Kuluu plays one walk clip, wlk0, for the walk. The former wlk0 and run0 alternation is gone on stage 58. In the reference the 0x1008F250 gate is not the stop (+0x170 is 0, size field 0); the other candidate, 0x100D12D0, is not read.",
    "bead": "kuluu-next-f6s0.27.23.23",
-   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/implement-2d89/s58/monwalk/",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "content",

@@ -1092,12 +1092,11 @@
   {
    "family": "items",
    "scenario": "Item detail card: pages for an augmented item whose description overflows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference cycles main, cut description and augment pages. Kuluu puts cut description and augment lines on one second page.",
+   "status": "matched",
+   "reason": "Kuluu shows three pages, as the reference: cut description, rest of the description, augment lines, and Numpad minus cycles 1, 2, 3, 1. Each page ends with the item level and the arrow. One line sits a page earlier in Kuluu because the reference's item carried a signature row. The augment summary ends at the item level's edge in Kuluu and at the card edge in the reference, 18 px apart.",
    "bead": "kuluu-next-zdd.161",
-   "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s58/zdd.161/; artifacts/survey-b64a-w143/items/; docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
+   "identity": "implement-2d89-1ce1e85da"
   }
  ]
 }
