@@ -1060,10 +1060,15 @@ class Kuluu:
         return self._held is not None
 
     def query(self, name, **fields):
-        for reply in self.drive([{"query": name, **fields}], read=self.timeout):
-            if reply.get("query") == name:
-                return reply
-        raise DriveError(f"no reply to key-drive query {name!r}")
+        """One reply; a queue_unavailable reply (the client held its queue lock) is asked again up to four times."""
+        for attempt in range(5):
+            reply = next((r for r in self.drive([{"query": name, **fields}], read=self.timeout) if r.get("query") == name), None)
+            if reply is None:
+                raise DriveError(f"no reply to key-drive query {name!r}")
+            if reply.get("status") != "queue_unavailable":
+                break
+            time.sleep(0.05)
+        return reply
 
     def select_target(self, selector):
         """Make the actor named by {"id": N} or {"index": N} the target; the client's reply names both."""
