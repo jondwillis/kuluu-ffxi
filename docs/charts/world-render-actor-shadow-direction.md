@@ -92,3 +92,51 @@ Own character and other actors:
 - That time of day 0 is 00:00, and which compass direction +x is.
 - Whether zone 238's environment replaces the computed sun and moon direction.
 - Which actors the straight-overhead test matches.
+
+## Noon hold
+
+Read from the same game for kuluu-next-fk50.272. No client was launched.
+
+Scenario: zone 230 at `!pos -37 2 -5`, Vana 12:40 to 12:51, after a zone load. Reference launched with `--timing`.
+The reference lays the silhouette under the feet. Kuluu lays it about 0.25 yalm to the east (+x).
+
+### What is the same in both
+
+- The floor there is at height 2.1, area 0, with no floor lamps (zone DAT collision data). So the zone's sun lights it.
+- The sun toward-light x is `-sin(2*pi*hour/24)`. No record at this floor gives a fixed direction.
+- The elevation at this hour is 75 to 80 degrees, so the 60-degree rule does not act.
+- The silhouette camera and the ground mapping give the same side and length as `SilhouetteFrame::lay`.
+
+### The hold
+
+- The second smoothed vector gets x = 0.01 when `|x|` and `|z|` are both under 0.01. The test runs after each step.
+- From x = 0.01 the next step gives `0.01 + (target - 0.01) * t`. It is inside the band again when `(0.01 - target) * t < 0.02`.
+- So the vector stays at x = +0.01 after noon. The shadow lies 0.01 yalm per yalm of height to the west.
+- The hold ends when the target passes `0.01 - 0.02 / t`: about 13:58 at 60 FPS, 12:56 at 30 FPS, 12:27 at 15 FPS.
+- The hold needs a vector that starts beside the vertical, or that passed noon. A vector that starts at zero in the
+  afternoon takes the target in its first step, when `|target| * t` is 0.01 or more.
+
+### Ground offset for each yalm of height, + is east
+
+| Vana | sun, no hold | held |
+| --- | --- | --- |
+| 12:00 | -0.010 | -0.010 |
+| 12:40 | +0.176 | -0.010 |
+| 12:45 | +0.199 | -0.010 |
+| 12:51 | +0.226 | -0.010 |
+| 13:00 | +0.268 | +0.268 at 30 FPS |
+| 15:00 | +1.155 | +1.155 |
+
+Kuluu gives a new actor a whole first step, so it shows the "no hold" column after a zone load.
+
+### Unknowns
+
+- The start value of the two vectors for a new actor in the reference. No constructor was found.
+- Whether the first frames after a zone load give a vertical or empty direction. Either one starts the hold.
+- Whether the player's actor keeps its vectors across a zone change.
+- That `ActorPointer` is the object that holds these vectors. The offsets come from its shadow function.
+
+### Value to read live
+
+In the reference, three floats at `ActorPointer + 0x6d0` for slot 0 (the eased vector, game axes).
+Held reads about (0.01, -1.0, 0). Not held reads x = -0.17 to -0.22 at 12:40 to 12:51.
