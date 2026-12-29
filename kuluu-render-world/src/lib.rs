@@ -19,6 +19,7 @@ pub mod combat_popup;
 pub mod cursor;
 pub mod cutscene;
 pub mod elevators;
+pub mod entity_followers;
 pub mod environment;
 pub mod event_target;
 pub mod first_person_aim;
