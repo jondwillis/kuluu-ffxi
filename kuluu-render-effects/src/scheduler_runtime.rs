@@ -4708,6 +4708,42 @@ fn stop_generator_sound(
     }
 }
 
+/// Ends the voices that the cast stop `st??` or interrupt `sp??` routine `stop` of `actor`
+/// dampens. Kuluu plays neither routine for a spell.
+#[cfg(not(target_arch = "wasm32"))]
+fn stop_cast_sounds(
+    actor: Entity,
+    stop: [u8; 4],
+    q_children: &Query<&Children>,
+    q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    global: Option<&GlobalEffectDir>,
+    sound_stops: &mut Option<ResMut<Messages<crate::audio::SfxStop>>>,
+) {
+    let Some(actor_routines) = actor_render_routines(actor, q_children, q_render) else {
+        return;
+    };
+    let mut lookup = RoutineLookup::new().with_actor(actor_routines);
+    if let Some(g) = global {
+        lookup = lookup.with_dat(&g.schedulers);
+    }
+    let Some(active) = ActiveScheduler::effects_only(&lookup, &stop) else {
+        return;
+    };
+    for timed in &active.stages {
+        if timed.stage.kind == StageKind::ParticleDampen {
+            // A cast routine runs with its actor as caster and target.
+            stop_generator_sound(sound_stops, actor, timed.stage.id, Some(actor));
+        }
+    }
+}
+
+/// The stop routine the reference runs for a stored cast routine `ca??`: `st??`.
+#[cfg(not(target_arch = "wasm32"))]
+fn cast_stop_routine(cast: [u8; 4]) -> Option<[u8; 4]> {
+    let [c, a, school @ ..] = cast;
+    ([c, a] == *b"ca").then(|| [b's', b't', school[0], school[1]])
+}
+
 /// Ends a cast routine: drops its pending stages, so none spawns a generator afterwards, and stops
 /// the generators it spawned. The charge routine the cast named runs as its own entry; the reference
 /// interrupt `spge` fades the glow that a Geomancer's `lc10` started.
@@ -4816,7 +4852,6 @@ pub fn dispatch_cast_routine_started(
                 if let Some(actor_routines) =
                     actor_render_routines(actor_entity, &q_children, &q_render)
                 {
-                    let target = target_id.and_then(|id| tracked.by_id.get(&id).copied());
                     let mut lookup = RoutineLookup::new().with_actor(actor_routines);
                     if let Some(g) = global.as_ref() {
                         lookup = lookup.with_dat(&g.schedulers);
@@ -4826,7 +4861,7 @@ pub fn dispatch_cast_routine_started(
                             enqueue_routine(
                                 &mut commands,
                                 actor_entity,
-                                active.with_target(target),
+                                active.with_target(Some(actor_entity)),
                             );
                         }
                     }
@@ -4853,6 +4888,20 @@ pub fn dispatch_cast_routine_started(
                 .remove(&actor_entity)
                 .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine));
             if let Some(cast) = started {
+                // FFXiMain.dll 30261102_0 finish load callback (VA 0x100A8FE7) runs the stored
+                // `st??` with the caster as target (VA 0x10085450). The spell's own `main` links
+                // the same routine with the spell's target, which reaches no cast effect when
+                // that is another actor.
+                if let Some(stop) = cast_stop_routine(cast) {
+                    stop_cast_sounds(
+                        actor_entity,
+                        stop,
+                        &q_children,
+                        &q_render,
+                        global.as_deref(),
+                        &mut sound_stops,
+                    );
+                }
                 end_cast_routine(
                     actor_entity,
                     cast,
@@ -4868,28 +4917,14 @@ pub fn dispatch_cast_routine_started(
         // an interrupt on the same category (interrupts.cpp MagicInterrupt) and must tear the cast down.
         let magic = ffxi_vocab::magic::magic_start_routine(action_id);
         if let Some(interrupt) = magic.filter(|m| m.interrupt) {
-            // Kuluu does not play the `sp??` routine; take from it the sounds it dampens.
-            if let Some(actor_routines) =
-                actor_render_routines(actor_entity, &q_children, &q_render)
-            {
-                let mut lookup = RoutineLookup::new().with_actor(actor_routines);
-                if let Some(g) = global.as_ref() {
-                    lookup = lookup.with_dat(&g.schedulers);
-                }
-                if let Some(active) = ActiveScheduler::effects_only(&lookup, &interrupt.id) {
-                    for timed in &active.stages {
-                        if timed.stage.kind == StageKind::ParticleDampen {
-                            // The interrupt tears the whole cast down, whatever its target.
-                            stop_generator_sound(
-                                &mut sound_stops,
-                                actor_entity,
-                                timed.stage.id,
-                                None,
-                            );
-                        }
-                    }
-                }
-            }
+            stop_cast_sounds(
+                actor_entity,
+                interrupt.id,
+                &q_children,
+                &q_render,
+                global.as_deref(),
+                &mut sound_stops,
+            );
             let cast = started_now
                 .remove(&actor_entity)
                 .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine));
@@ -4932,10 +4967,36 @@ pub fn dispatch_cast_routine_started(
         let Some(active) = ActiveScheduler::effects_only(&lookup, &name) else {
             continue;
         };
+        // A start stops a cast that no finish or interrupt ended (VA 0x10085450).
+        if let Some(previous) = started_now
+            .remove(&actor_entity)
+            .or_else(|| q_cast.get(actor_entity).ok().map(|c| c.routine))
+        {
+            if let Some(stop) = cast_stop_routine(previous) {
+                stop_cast_sounds(
+                    actor_entity,
+                    stop,
+                    &q_children,
+                    &q_render,
+                    global.as_deref(),
+                    &mut sound_stops,
+                );
+            }
+            end_cast_routine(
+                actor_entity,
+                previous,
+                &q_children,
+                &q_render,
+                &mut sim,
+                &mut commands,
+            );
+        }
+        // The reference starts a cast routine with the caster as its target, whatever the
+        // spell's target is (VA 0x1009E5A8).
         enqueue_routine(
             &mut commands,
             actor_entity,
-            active.with_target(target_id.and_then(|id| tracked.by_id.get(&id).copied())),
+            active.with_target(Some(actor_entity)),
         );
         started_now.insert(actor_entity, name);
         commands
