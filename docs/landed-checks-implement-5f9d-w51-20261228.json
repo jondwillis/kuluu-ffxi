@@ -1,0 +1,25 @@
+{
+ "record": "landed-checks-implement-5f9d-w51-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w51",
+ "base": "e4c09dcdd",
+ "branch": "implement-5f9d-w51",
+ "commit": "f7ed909df",
+ "beads": ["kuluu-next-f6s0.74", "kuluu-next-f6s0.76"],
+ "build_path": "/Users/jon/src/kuluu/.claude/worktrees/implement-5f9d-w51/build/implement-5f9d-w51/kuluu-456694b63 (copy of build/implement-5f9d-w49/kuluu-456694b63, main commit 456694b63; no Rust change)",
+ "changes": {
+  "kuluu-next-f6s0.74": "capture_windows.py --audio and scripts/record_audio.py record the host audio output mix with buffer times on the capture clock; capture_windows_sck.swift adds the audio stream. pair_drive key step results carry sent_mono per side. trial-driving.md gives the recorded-audio steps, the key send stamp and the cursor-repeat marks.",
+  "kuluu-next-f6s0.76": "trial_timing.py report recorded with its largest phase; follow-up Beads kuluu-next-f6s0.76.1 (capture call time), .76.2 (serverless trials) and .76.3 (function oracle) filed; decision 2 in .agents/goals/decisions.jsonl records the data-parameterized alias rule; trial.json changes updated."
+ },
+ "checks": {
+  "script_tests": "python3 scripts/test_record_audio.py (11 tests), scripts/test_capture_windows.py (17), scripts/test_pair_drive.py (160), scripts/test_pair_audio.py (8), scripts/test_trial_timing.py (5): all OK",
+  "source_shape": "python3 scripts/check-source-shape.py: passed",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff: exit 0, 11 files changed against origin/kuluu-main, no gate stage needed (no Rust crate changed; wasm build not in the closure)",
+  "trial_json": "python3 -c json.load('.agents/goals/trial.json'): 219 changes, parses",
+  "live_tools": "record_audio.py --out/--analyze tested against afplay tone (-21 dBFS peak, 1.52 s event); capture_windows.py --audio beside Finder frames and audio-only; record_audio.py recorded a reference-only menu sound and a paired audio window"
+ },
+ "rows_changed": "none; both Beads are harness and process work",
+ "evidence": "artifacts/implement-5f9d-w51/trial-timing-report-20261228.txt; artifacts/implement-5f9d-w51/audio-trial/ (trial.jsonl, trial2.jsonl, trial2.out, ref.log, kuluu.log, kuluu2.log, audiorec/, curref/, curkul/timestamps.json, curkul-samples/, ref-audio-only.wav, kuluu-audio-only/, audio-timing-analysis.json, analyze.py); docs/audio-and-timing-trial-implement-5f9d-w51-20261228.json",
+ "next_check": "python3 scripts/record_audio.py --out build/<actor>/audio --seconds 5 while afplay plays a tone; python3 scripts/record_audio.py --analyze build/<actor>/audio; and on a quiet host repeat the cursor-repeat capture with capture_windows.py on the reference and capture_keydrive.py --burst on Kuluu.",
+ "leases_released": "account pair svref1111/svnat1111 released; quiet hold ended; host_capacity reservation released; reference and Kuluu clients stopped through stop_client.py"
+}

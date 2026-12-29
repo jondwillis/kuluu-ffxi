@@ -474,6 +474,7 @@ A target is a window id, `pid:N`, or an owner name. Prefix `label=` to name the 
 Defaults are 30 fps and JPEG quality 0.6. Output is `DIR/<label>/fNNNNNN.jpg`, `timestamps.json`, and `DIR/capture.json`.
 Each frame has `t_mono` (host uptime seconds, one clock for all windows) and `t_wall`.
 The summary shows achieved fps and the largest gap per window. Read it before you trust frame timing.
+`--audio` also records the host output mix to `DIR/audio/audio.wav` with buffer times on the same clock as frame `t_mono`; with no target it records audio only. `scripts/record_audio.py` records audio alone and summarizes either recording.
 SCK sends no frames while a window is static, so a still scene gives fewer frames.
 Kuluu windows record the same way as the reference: a 2026-12-02 trial of a debug client (plain and `KULUU_WINDOW_HIDDEN=1`, in zone) gave 35.8 fps with a 31 to 43 ms largest gap and real frames.
 Solid white frames did not reproduce (survey-cap1, kuluu-next-qjb7, 2026-12-03). A saved-profile debug client with `KULUU_UNFOCUSED_CONTINUOUS=1` gave 33 fps with real frames, at the launcher and in zone, on a host at load 19. The survey-fx5 white frames were not caused by the profile or the flags. Likely causes are a locked screen or sleeping display, an ambiguous owner name, or a client that is not rendering yet. The script now warns on stderr when `ioreg` shows a locked screen.
