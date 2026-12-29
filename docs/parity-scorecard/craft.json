@@ -1366,6 +1366,15 @@
    "bead": "kuluu-next-dwfc.2.20",
    "evidence": "artifacts/implement-2d89/s55/checks/dwfc.2.20/sheet.png; artifacts/implement-2d89/s55/checks/dwfc.2.20/result.txt",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "craft",
+   "scenario": "Logging with a full inventory: full-bag result line, no item obtained and point stays",
+   "status": "matched",
+   "reason": "Both clients printed 'You cannot carry any more items. Your inventory is full.' for event 901 with full = 1. Both kept the Hatchet at quantity 1, added no log item, and left Logging Point 17191530 at (310.26, 113.88).",
+   "bead": "kuluu-next-f6s0.141",
+   "evidence": "docs/gathering-full-inventory-observations-implement-5f9d-w49-20261228.json; artifacts/implement-5f9d-w49/kuluu-full-trade-transcript.jsonl; artifacts/implement-5f9d-w49/ref-chat-full-trade.txt; artifacts/implement-5f9d-w49/cap-pre-ok/ref/f000002.jpg",
+   "identity": "implement-5f9d-w49-456694b63"
   }
  ]
 }

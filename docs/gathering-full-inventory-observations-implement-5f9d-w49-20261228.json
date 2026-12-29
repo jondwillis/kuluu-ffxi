@@ -1,0 +1,82 @@
+{
+ "schema_version": 1,
+ "actor": "implement-5f9d-w49",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-f6s0.141",
+ "title": "Logging with a full inventory: result line, item lost and point effect",
+ "identities": {
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, run-reference.py --reference-profile baseline, 1280x720, 15 FPS, launch manifest baseline-vdriwiph, control port 54300",
+  "kuluu": "commit 456694b63, binary build/implement-5f9d-w49/kuluu-456694b63 sha256 4a6b24d2f4b259f72bfc5f1df2bfa9cf3cc0c7c2523e43c9a651c3dd4cf7d890, run-client.py --menu-profile baseline, minimal-ui 15 FPS, key-drive 55810",
+  "server": "shared xi-trial (LSB containers xi-trial-*), deployed image 3177d4f6aeff, zone 101 East Ronfaure",
+  "host": "laptop (MacBook, load 6 to 12 during the run)",
+  "characters": "Surveyfour charid 15 (sv4ref1114, gmlevel 5) for the reference; Surveyfoun charid 16 (sv4nat1114, gmlevel 5) for Kuluu",
+  "server_rule": "xi-trial /server/scripts/globals/hobbies/helm/logic.lua: full = (getFreeSlotsCount() == 0) and 1 or 0; startEvent(901, itemID, broke, full); when full == 1 itemID is set to 0, so no addItem and no movePoint; doesToolBreak still runs before that."
+ },
+ "fixture": {
+  "zone_and_point": "East Ronfaure (101), Logging Point actor 17191530, control index 618. !gotoid 17191530 placed each character at the point: first (514.657, -162.671) before the point's first relocation, then (310.26, 113.88) after it.",
+  "container_capacity": "Both characters have char_storage.inventory = 80. The LSB container has 80 item slots in slots 1..80; slot 0 holds gil and is not counted by m_count. A bag is full when slots 1..80 all hold an item (81 char_inventory rows including slot 0).",
+  "before": "Surveyfour 57 rows in location 0 (slots 0..56, 23 free item slots); Surveyfoun 65 rows (slots 0..64, 15 free). No Hatchet (1021) in either bag.",
+  "staged": "Offline INSERTs into char_inventory: item 16449 (brass dagger, stack size 1) at slots 57..78 for charid 15 and 65..78 for charid 16; Hatchet 1021 quantity 1 at slot 79 for both. This left one free item slot (slot 80).",
+  "setup_correction": "The first reference trade was intended as the full-bag trial but the bag still had slot 80 free. It yielded 'You successfully cut off an ash log!' and the server added item 698 (ash log) at slot 80 (reference chat_log seq 8, mode 151). That row filled charid 15's bag. Item 16449 was then inserted at slot 80 for charid 16. Both bags were then full for the recorded trials; charid 15's slot 80 held the ash log from that setup trade. All rows added by this session were removed at cleanup.",
+  "trade_slot": "Hatchet at main-inventory slot 79. Reference trade list row 78 (the item list starts at slot 1; verified by reference_menu.py reading inventor row 78 with the Hatchet detail card drawn in the trade grid). Kuluu agent npc_trade uses the inventory slot directly: offer [[79,1]]."
+ },
+ "results": {
+  "reference": {
+   "route": "python3 scripts/reference_trade.py --port 54300 --index 618 --slot 78 --advance 0 (Commands > Trade grid, Hatchet in grid slot 0, Right x4, Enter)",
+   "result_line": "You cannot carry any more items. Your inventory is full.",
+   "chat_log": "reference control chat_log seq 14 mode 151, seq 15 and 16 mode 190, same text. Reference chat_log reports one game line as modes 151 and 190 twice; Kuluu reports mode 190 once. This is the known harness view difference (docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json), not a client text difference.",
+   "item_lost": "Yes. char_inventory location 0 before and after the trade is identical (81 rows: slot 79 Hatchet 1021 quantity 1, slot 80 ash log 698 quantity 1). No log item was added.",
+   "hatchet": "Kept, quantity 1 before and after. broke rolled 0: no break line and no hatchet loss.",
+   "point_effect": "None observed. The trade was accepted with full = 1, so movePoint is not called. Kuluu's scene entity table kept Logging Point 17191530 at (310.26, 113.88) before and after both full-bag trades, and the point stayed targetable at that position.",
+   "evidence": [
+    "artifacts/implement-5f9d-w49/ref-full-before.tsv",
+    "artifacts/implement-5f9d-w49/ref-full-after.tsv",
+    "artifacts/implement-5f9d-w49/ref-full-trade.log",
+    "artifacts/implement-5f9d-w49/ref-chat-full-trade.txt",
+    "artifacts/implement-5f9d-w49/cap-pre-ok/ref/f000002.jpg"
+   ]
+  },
+  "kuluu": {
+   "route": "agent socket {\"cmd\":\"npc_trade\",\"target_id\":17191530,\"target_index\":618,\"offer\":[[79,1]]}",
+   "result_line": "You cannot carry any more items. Your inventory is full.",
+   "chat_log": "chat_line mode 190, same text. event_dialog event_para 901, npc_id 17191530, act_index 618, prompt 'You cannot carry any more items. Your inventory is full.', nums [698,0,1,0,0,0,0,1021] (itemID 698 ash log, broke 0, full 1, refs 1021). A second trade for the frame capture returned the same line and prompt with nums [691,0,1,0,0,0,0,1021].",
+   "item_lost": "Yes. char_inventory location 0 before and after the trade is identical (81 rows: slot 79 Hatchet 1021 quantity 1). No log item was added.",
+   "hatchet": "Kept, quantity 1 before and after. broke 0: no break line.",
+   "point_effect": "None observed. Kuluu scene entity 17191530 stayed at (310.26, 113.88) after the trade.",
+   "evidence": [
+    "artifacts/implement-5f9d-w49/kuluu-full-before.tsv",
+    "artifacts/implement-5f9d-w49/kuluu-full-after.tsv",
+    "artifacts/implement-5f9d-w49/kuluu-full-trade-transcript.jsonl"
+   ]
+  }
+ },
+ "comparison": {
+  "status": "matched",
+  "rule": "Exact text equality of the result line, identical inventory row set before and after in each client, and no point relocation.",
+  "observed": "Both clients printed 'You cannot carry any more items. Your inventory is full.' for event 901 with full = 1. Neither client added the rolled log (698 or 691); the hatchet stayed at quantity 1 in both; the Logging Point stayed at its position in both. No client behaviour difference was found, so no gap was filed. A matched scorecard row was added to family craft.",
+  "scorecard_row": "Logging with a full inventory: full-bag result line, no item obtained and point stays"
+ },
+ "harness_notes": [
+  "Kuluu's key-drive entities query returned only the player PC; pair_drive.py state --scene read the full entity table including the Logging Point.",
+  "capture_windows.py produced dark frames for the Kuluu window (kuluu=28119) during the trade; the Kuluu line evidence is the agent socket chat_line and event_dialog, not a frame. Reference window 28108 captured the filled trade grid and the Logging Point sparkle (artifacts/implement-5f9d-w49/cap-pre-ok/ref/f000002.jpg).",
+  "A second reference trade was attempted for a result-line frame capture after moving the reference to 330 120 101. It ended with 'target never took; the NPC may be hidden, out of range or under another PC' (artifacts/implement-5f9d-w49/ref-full-trade-repeat.log) because the character was out of range. No repeat line or frame was taken from the reference; the first full-bag reference trade is the recorded one."
+ ],
+ "limits": [
+  "Logging only, East Ronfaure, Hatchet, relocateRate 100, breakRate 7.1%. broke rolled 0 on both sides; the full-bag branch combined with a hatchet break is not observed here.",
+  "Harvesting (7469), excavation (7463) and mining (7378, 7773) full-bag messages are not paired.",
+  "The item is lost server-side (itemID set to 0); no client-side item-loss path exists to compare.",
+  "The reference result-line frame was not captured; the reference chat_log text and inventory dumps are the evidence."
+ ],
+ "cleanup": {
+  "clients": "stop_client.py --key-drive 55810 ended Kuluu pid 29977 (exited); stop_client.py --reference-port 54300 ended reference pid 29218 (exited). No sessions remained for charid 15 or 16.",
+  "restore": "Deleted the rows added by this session: char_inventory charid 15 location 0 slots 57..80 (including the server-added ash log at slot 80), charid 16 location 0 slots 65..80. Restored chars position columns for both charids. Deleted char_effects rows added on logout (all except the food effects 42 and 43 present before). char_vars and char_storage were unchanged.",
+  "verified": "fixture-restored-inventory.tsv equals fixture-before-inventory.tsv byte for byte (sha256 9ab0b15c...); fixture-restored-chars.tsv equals fixture-before-chars.tsv byte for byte (sha256 afc403d7...).",
+  "evidence": [
+   "artifacts/implement-5f9d-w49/fixture-before-inventory.tsv",
+   "artifacts/implement-5f9d-w49/fixture-restored-inventory.tsv",
+   "artifacts/implement-5f9d-w49/fixture-before-chars.tsv",
+   "artifacts/implement-5f9d-w49/fixture-restored-chars.tsv",
+   "artifacts/implement-5f9d-w49/fixture-after-effects.tsv"
+  ]
+ }
+}
