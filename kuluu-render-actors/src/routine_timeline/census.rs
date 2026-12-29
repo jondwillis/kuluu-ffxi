@@ -89,7 +89,8 @@ impl RoutineCensus {
     }
 }
 
-/// Runs after the routine tick and the routine control stages of the same update.
+/// Its host runs it after the routine tick, the control stages and the stage starts of the same
+/// update.
 pub fn record_routine_census(
     time: Res<Time>,
     mut census: ResMut<RoutineCensus>,

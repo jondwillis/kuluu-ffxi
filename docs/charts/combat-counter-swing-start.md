@@ -74,10 +74,80 @@ Not compiled or compared live yet.
   (`docs/melee-0x2b-frame-after-call-implement-ad37-w35-20261216.json`).
   They count from the packet stamp, which is one frame before the routines start. So they are also 14, 13, 11 updates after the start.
 
+## Melee hit spark (stage 69, `artifacts/implement-2d89/s69/counter-number/melee*`)
+
+- In the reference `dada`, `damg`, `chit` and `hit1` are first seen in one frame.
+- In Kuluu, on its own clock, `chit` started one update after `dada`, because a target link waited for the next update.
+  A target link now runs its first tick in the update of its stage. Not compiled or compared live yet.
+- A counter has two links in a row: `dcnt` to `damg` to `chit` (ROM/0/0.DAT). Two link passes run in one update.
+- The monster's `dada` is already on the reference's update: 14, 13 and 11 after its swing starts.
+- The player's `dada` is one update late: 16 and 14 against 15 and 13 (`ati0`, `ati1`).
+
+## Waits after a call
+
+Stage 69 records. `wait` is the balance left after the stage that follows a call. Authored delays are from ROM/32/21.DAT.
+
+| Call | Authored delay | Reference `wait` |
+| --- | --- | --- |
+| `ati0` to `skaz` (`0x57`) | 4 | 2 |
+| `ati1` to `skaz` (`0x57`) | 6 | 4 |
+| `cni0` to `skaz` (`0x57`) | 8 | 6 |
+| `cni0` to `dcnt` (`0x03`) | 58 | 56 |
+| `ati?` to `dada` (`0x03`) | 42 to 62 | 12 less |
+
+- In each case the caller's elapsed also gains 2 more than the frames give.
+- So each of these calls takes one update from the caller. `dada` comes at 15 and 13, `dcnt` at 18 after `cni0`.
+  Kuluu reads 16, 14 and about 19.
+- ROM/32/15.DAT has the same `ati0` and `ati1`, but a `cni0` with 6 and 46. The records fit ROM/32/21.DAT.
+- The walker (`0x10057E10`) changes a wait only by the frame step, a stage delay and its own deficit.
+  The `0x57` and `0x03` handlers start the child through `0x10056BB0` and `0x100748C0`. Neither writes the caller's wait.
+- The code read does not give the mechanism.
+
+## Which starts are charged
+
+Records: `artifacts/implement-2d89/s69/call-charge/` (swings, counters, `effects/`). Fit: `artifacts/implement-2d89-w250/charge/`.
+
+A routine's elapsed gains one step, plus one step for each routine it starts that places a generator (`0x02`) or a sound
+(`0x0A`) in that frame, itself or through a routine that it starts. A start through `0x2B` counts when the reaction places one.
+
+| Frames | With a call | Fit | No call | Fit |
+| --- | --- | --- | --- | --- |
+| After a task's first | 84 | 77 | 4335 | 4331 |
+| A task's first | 289 | 123 | 166 | 109 |
+
+- After the first frame, the 7 call misses start through a routine that the records do not list (a critical swing, roll switches).
+  The 4 other misses are tasks that end or loop.
+- The first frame does not fit. `CALL_BIRTH_TICKS` and `SWING_BIRTH_TICKS` stay, and a call inside them is not charged.
+- Fighter's Roll (`effects/roll.jsonl`): `xc01`, `yc01` and `sub0` start on the frames that the charge gives for 16, 154 and 218.
+- The task creation code that walks the caller a second time was not found. The `0x0A` handler and the task inserts
+  (`0x10075060`, `0x10074e60`) move the manager's saved next, so a new task runs once in the same pass.
+
+## Kuluu rule for a charged start
+
+Not compiled or compared live yet.
+
+- The flatten charges a `0x03` or `0x57` start after the caller's first update when `creates_in_first_update` is true.
+- The charge comes out of the caller's next waits, as a walker deficit does.
+- A call under a branch is not charged, because the flatten cannot tell which case of a switch runs.
+- Not covered: the task-graph executor, `0x09` links, blocking links, and a start whose only object is behind `0x2B`.
+  So the `dada` start does not shorten the end of `ati?`.
+
+Updates earlier at each visible stage under this rule, from the DAT files:
+
+| Routine line | Updates earlier |
+| --- | --- |
+| Player `ati0`, `ati1`: `dada` and after | 1 |
+| Player `cni0`: `dcnt` and after | 1 |
+| Model 268 `ati0`, `ati1`, `ati2` | 0 |
+| Fighter's Roll (`ROM/164/55`): `xc01`, `yc01`, `sub0` and `trg0` | 0, 1, 2, 2 |
+| Elvaan motion row (`ROM/192/98`): `c2c0`, `c3c0`, `c4c0`, `t4t0` lines | at most 1, 3, 3, 1 |
+| Ground ring (`ROM/369/5`): `main`, `cst2`, `tgt1` lines | at most 2, 1, 2 |
+
+The last two lines also count calls that a branch may guard.
+
 ## Not measured
 
 - Spell, item, ability, event, NPC turn and death starts. They keep the old timing.
-- Target links (`0x09`) from a running reaction still first run in the next update.
 - The swing speed 0.7 of a multi-swing round, and other frame rates than 30 FPS.
 
 ## Unknowns

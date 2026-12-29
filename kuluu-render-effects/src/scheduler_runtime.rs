@@ -6,6 +6,8 @@ use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::cutscene_camera::CutsceneCameraTasks;
+#[cfg(not(target_arch = "wasm32"))]
+use bevy::ecs::message::{MessageCursor, Messages};
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_actor::actor_state;
@@ -5844,9 +5846,45 @@ pub fn target_link_context(actor: Entity, target: Option<Entity>) -> (Entity, Op
     }
 }
 
+/// The stage events that the target-link passes have read. The passes share it, so each link
+/// starts once.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Resource, Default)]
+pub struct TargetLinkCursor(MessageCursor<SchedulerStageEvent>);
+
+/// The second target-link pass, for a link of a routine that the first pass started: a counter's
+/// `dcnt` links `damg`, which links `chit` (ROM/0/0.DAT).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn dispatch_nested_target_routine_stages(
+    cursor: ResMut<TargetLinkCursor>,
+    events: Res<Messages<SchedulerStageEvent>>,
+    q_target: Query<&ActionTarget>,
+    q_children: Query<&Children>,
+    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    q_active: Query<&mut ActiveSchedulers>,
+    pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
+    global: Option<Res<GlobalEffectDir>>,
+    trace: Option<Res<VfxTrace>>,
+    commands: Commands,
+) {
+    dispatch_target_routine_stages(
+        cursor,
+        events,
+        q_target,
+        q_children,
+        q_render,
+        q_active,
+        pending_inserts,
+        global,
+        trace,
+        commands,
+    );
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_target_routine_stages(
-    mut events: MessageReader<SchedulerStageEvent>,
+    mut cursor: ResMut<TargetLinkCursor>,
+    events: Res<Messages<SchedulerStageEvent>>,
     q_target: Query<&ActionTarget>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -5857,7 +5895,7 @@ pub fn dispatch_target_routine_stages(
     mut commands: Commands,
 ) {
     let tracing = trace.is_some_and(|t| t.0);
-    for ev in events.read() {
+    for ev in cursor.0.read(&events) {
         if ev.stage.stage.kind != StageKind::SubRoutineOnTarget {
             continue;
         }
@@ -5868,7 +5906,7 @@ pub fn dispatch_target_routine_stages(
                 .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0)),
         };
         let (host, flipped_target) = target_link_context(ev.actor, linked);
-        match run_routine_on(
+        match run_child_routine_on(
             host,
             &ev.stage.stage.id,
             flipped_target,
@@ -6449,12 +6487,14 @@ impl Plugin for SchedulerRuntimePlugin {
         // systems write it.
         app.init_resource::<CutsceneActorState>();
         app.init_resource::<ExpansionEntitlement>();
-        app.init_resource::<RoutineCensus>().add_systems(
-            Update,
-            record_routine_census
-                .after(tick_active_schedulers)
-                .after(dispatch_routine_control_stages),
-        );
+        let census = record_routine_census
+            .after(tick_active_schedulers)
+            .after(dispatch_routine_control_stages);
+        // A routine that a stage starts for this update is recorded in this update.
+        #[cfg(not(target_arch = "wasm32"))]
+        let census = census.after(RoutineStageSet::NestedLinks);
+        app.init_resource::<RoutineCensus>()
+            .add_systems(Update, census);
 
         #[cfg(target_arch = "wasm32")]
         app.add_systems(
@@ -6563,6 +6603,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(dispatch_melee_action_started),
             );
             configure_routine_stage_order(app);
+            app.init_resource::<TargetLinkCursor>();
             app.add_systems(
                 Update,
                 (
@@ -6576,6 +6617,9 @@ impl Plugin for SchedulerRuntimePlugin {
                     // A routine that a step starts for this update ticks before the next step.
                     tick_started_routines.in_set(RoutineStageSet::HitChildren),
                     tick_started_routines.in_set(RoutineStageSet::TargetChildren),
+                    (dispatch_nested_target_routine_stages, tick_started_routines)
+                        .chain()
+                        .in_set(RoutineStageSet::NestedLinks),
                 ),
             );
             register_event_model_hidden(app);
@@ -12144,6 +12188,201 @@ mod tests {
             });
             assert_eq!(fired, Some(expected), "dada called at {call}");
         }
+    }
+
+    /// A counter's `dcnt` links `damg`, which links `chit` back, each with a 0x09 stage, and the
+    /// reference runs a started routine's first update inside the start call
+    /// (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_chain_of_target_links_runs_in_the_update_of_its_first_stage() {
+        const ATTACKER_ID: u32 = 8;
+        const VICTIM_ID: u32 = 9;
+        let routines = |name, stages| -> HashMap<_, _> {
+            let routine = make_scheduler(name, stages);
+            [(ffxi_dat::datid::DatId::from_name(&routine.name), routine)].into()
+        };
+        let dcnt = vec![make_scheduler(
+            *b"dcnt",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"damg")],
+        )];
+
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .init_resource::<TargetLinkCursor>()
+            .add_systems(
+                Update,
+                (
+                    tick_started_routines,
+                    dispatch_target_routine_stages,
+                    tick_started_routines,
+                    dispatch_nested_target_routine_stages,
+                    tick_started_routines,
+                    capture_stages,
+                )
+                    .chain(),
+            );
+        let attacker = app.world_mut().spawn_empty().id();
+        let victim = app.world_mut().spawn_empty().id();
+        let chit = routines(
+            *b"chit",
+            vec![stage(0, StageKind::Particle, 0x02, *b"g012")],
+        );
+        let damg = routines(
+            *b"damg",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"chit")],
+        );
+        for (actor, id, routines) in [(attacker, ATTACKER_ID, chit), (victim, VICTIM_ID, damg)] {
+            app.world_mut().spawn((
+                ChildOf(actor),
+                kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                    id, routines,
+                ),
+            ));
+        }
+        let counter = ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&dcnt), b"dcnt")
+            .expect("dcnt flattens")
+            .ticking_this_update()
+            .with_target(Some(victim));
+        app.world_mut()
+            .entity_mut(attacker)
+            .insert(ActiveSchedulers::many(vec![counter]));
+
+        app.update();
+
+        let captured = &app.world().resource::<CapturedStages>().0;
+        assert!(
+            captured
+                .iter()
+                .any(|ev| ev.actor == attacker && ev.stage.stage.kind == StageKind::Particle),
+            "the linked routine's generator stage is written in the first update"
+        );
+    }
+
+    /// The update, counted from the routine's first, that writes its first stage of `kind`.
+    fn update_of_first(active: ActiveScheduler, kind: StageKind) -> Option<i32> {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .add_systems(Update, (tick_active_schedulers, capture_stages).chain());
+        app.world_mut().spawn(ActiveSchedulers::many(vec![active]));
+        (0..60).find(|_| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_micros(33_334));
+            app.update();
+            app.world()
+                .resource::<CapturedStages>()
+                .0
+                .iter()
+                .any(|ev| ev.stage.stage.kind == kind)
+        })
+    }
+
+    /// The call frames of the player's `ati0` and `ati1` (ROM/32/21.DAT) and of model 268's
+    /// (ROM/172/69.DAT). The reference reaches `dada` 15 and 13 updates after the player's swing
+    /// starts and 14, 13 and 11 after the monster's: only the player's `skaz` is a routine that
+    /// places something (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_started_routine_that_places_something_takes_an_update_from_its_caller() {
+        let dada = || {
+            make_scheduler(
+                *b"dada",
+                vec![stage(4, StageKind::DamageCallback, 0x2B, *b"    ")],
+            )
+        };
+        for (skaz_frame, dada_frame, expected) in [(32, 36, 15), (26, 32, 13)] {
+            let dat = vec![
+                make_scheduler(
+                    *b"ati0",
+                    vec![
+                        stage(skaz_frame, StageKind::SubRoutine, 0x57, *b"skaz"),
+                        stage(dada_frame, StageKind::SubRoutine, 0x03, *b"dada"),
+                    ],
+                ),
+                make_scheduler(
+                    *b"skaz",
+                    vec![stage(0, StageKind::SoundOnCaster, 0x0A, *b"swng")],
+                ),
+                dada(),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let swing = ActiveScheduler::effects_only_swing(&lookup, &[*b"ati0"], *b"ati0")
+                .expect("the swing flattens");
+            assert_eq!(
+                update_of_first(swing, StageKind::DamageCallback),
+                Some(expected),
+                "skaz at {skaz_frame}"
+            );
+        }
+        for (skaz_frame, dada_frame, expected) in [(18, 32, 14), (16, 30, 13), (10, 26, 11)] {
+            let dat = vec![
+                make_scheduler(
+                    *b"ati0",
+                    vec![
+                        stage(0, StageKind::SubRoutine, 0x03, *b"aloc"),
+                        stage(skaz_frame, StageKind::SoundOnCaster, 0x0A, *b"swng"),
+                        stage(dada_frame, StageKind::SubRoutine, 0x03, *b"dada"),
+                    ],
+                ),
+                make_scheduler(*b"aloc", Vec::new()),
+                dada(),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let swing = ActiveScheduler::effects_only_swing(&lookup, &[*b"ati0"], *b"ati0")
+                .expect("the swing flattens");
+            assert_eq!(
+                update_of_first(swing, StageKind::DamageCallback),
+                Some(expected),
+                "dada at {dada_frame}"
+            );
+        }
+    }
+
+    /// The player's `cni0` (ROM/32/21.DAT): the reference reaches `dcnt` 18 updates after it
+    /// starts. Without a `skaz` that places something, the same frames take 19.
+    #[test]
+    fn the_counter_routine_reaches_its_damage_link_in_the_reference_update() {
+        for (skaz_stages, expected) in [
+            (vec![stage(0, StageKind::SoundOnCaster, 0x0A, *b"swng")], 18),
+            (Vec::new(), 19),
+        ] {
+            let dat = vec![
+                make_scheduler(
+                    *b"cni0",
+                    vec![
+                        stage(32, StageKind::SubRoutine, 0x57, *b"skaz"),
+                        stage(40, StageKind::SubRoutine, 0x03, *b"dcnt"),
+                    ],
+                ),
+                make_scheduler(*b"skaz", skaz_stages),
+                make_scheduler(
+                    *b"dcnt",
+                    vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"damg")],
+                ),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let counter = ActiveScheduler::from_routine(&lookup, b"cni0").expect("flattens");
+            assert_eq!(
+                update_of_first(counter, StageKind::SubRoutineOnTarget),
+                Some(expected)
+            );
+        }
+    }
+
+    #[test]
+    fn a_routine_with_no_calls_keeps_its_frames() {
+        let dat = vec![make_scheduler(
+            *b"main",
+            vec![stage(10, StageKind::SoundOnCaster, 0x53, *b"skaz")],
+        )];
+        let lookup = RoutineLookup::new().with_dat(&dat);
+        let routine = ActiveScheduler::from_routine(&lookup, b"main").expect("flattens");
+        assert_eq!(update_of_first(routine, StageKind::SoundOnCaster), Some(4));
     }
 
     #[test]
