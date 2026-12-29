@@ -12,8 +12,13 @@ use kuluu_snapshot::SceneSnapshot;
 
 use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::{menu_frame, unfocused_menu_frame, PanelChrome};
+use super::detail_line_fit::FitDetailTitle;
 use super::exchange_panes;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_screen::{
+    add_detail_icon_plates, detail_body_text, detail_card_text, detail_columns_frame,
+    spawn_detail_columns, KeptEmptyPlate,
+};
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, ListViewport, LIST_ROWS};
@@ -541,6 +546,7 @@ impl Plugin for SynthesisPresentationPlugin {
         if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
             app.add_plugins(CatalogueLayoutPlugin);
         }
+        add_detail_icon_plates(app);
         app.insert_resource(SynthesisPresentationReady)
             .init_resource::<SynthesisScreen>()
             .init_resource::<CrystalViewport>()
@@ -709,34 +715,28 @@ fn spawn_detail(
     width: Length,
     frame: (Node, BackgroundColor, (BorderColor, PanelChrome)),
 ) {
-    let (mut card, fill, border) = frame;
+    let (mut card, ..) = detail_columns_frame();
     card.width = width.val();
-    card.min_height = space::TOP_ROW.times(1.6).val();
-    card.flex_direction = FlexDirection::Row;
-    card.column_gap = space::GUTTER.times(3.0).val();
-    card.padding = UiRect::axes(
-        space::GUTTER.times(4.0).val(),
-        space::GUTTER.times(3.0).val(),
-    );
+    card.display = Display::Flex;
+    // The window picks the focused or unfocused chrome.
+    let (_, fill, border) = frame;
     parent.spawn((card, fill, border)).with_children(|card| {
-        list_view::spawn_item_plate(
+        spawn_detail_columns(
             card,
-            CELL.val(),
-            (DetailIcon, ImageNode::new(placeholder.clone())),
+            (
+                DetailIcon,
+                ImageNode::new(placeholder.clone()),
+                KeptEmptyPlate(true),
+            ),
+            |lines| {
+                lines.spawn((
+                    detail_card_text(SynthText::DetailName),
+                    FitDetailTitle,
+                    TextLayout::no_wrap(),
+                ));
+                lines.spawn(detail_body_text(SynthText::DetailBody));
+            },
         );
-        card.spawn(Node {
-            flex_direction: FlexDirection::Column,
-            ..default()
-        })
-        .with_children(|lines| {
-            lines.spawn(text(SynthText::DetailName, text_size::NAME, theme::TITLE));
-            lines.spawn((
-                SynthText::DetailBody,
-                Text::new(""),
-                style::text_font(text_size::VALUE),
-                TextColor(theme::TEXT),
-            ));
-        });
     });
 }
 
@@ -1318,7 +1318,7 @@ fn update_crystal_list(
     );
     let focused = crystals.get(cursor).map(|row| row.item_no);
     let (name, body) = art.detail(focused, scene.as_ref().map(|s| &s.snapshot));
-    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     if let Ok(mut image) = detail_icon.single_mut() {
         set_icon(&mut image, focused.and_then(|item_no| art.icon(item_no)));
@@ -1543,7 +1543,7 @@ fn update_window(
         &rows, start, bar, &mut art, &mut texts, &mut icons, &mut bars,
     );
     let (name, body) = art.detail(detail, snapshot);
-    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     let word = view
         .crystal

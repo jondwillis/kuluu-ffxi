@@ -21,7 +21,10 @@ use crate::hud::exchange_panes::{
 };
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_grid::slot_name_style;
-use crate::hud::item_screen::stack_count_label;
+use crate::hud::item_screen::{
+    add_detail_icon_plates, detail_body_text, detail_card_text, spawn_detail_icon,
+    stack_count_label, KeptEmptyPlate,
+};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::list_view;
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
@@ -64,6 +67,7 @@ impl EquipSetViewPlugin {
 impl Plugin for EquipSetViewPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        add_detail_icon_plates(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
@@ -119,12 +123,8 @@ struct EditRow;
 #[derive(Component)]
 struct PieceDetail;
 
-/// The strip's one icon cell. The reference draws it empty while the grid
-/// cursor is on a slot with no piece.
-#[derive(Component, Clone, Copy)]
-struct DetailCell;
-
-/// The item picture in [`DetailCell`].
+/// The item picture on the strip's plate. The reference draws the plate empty
+/// while the grid cursor is on a slot with no piece.
 #[derive(Component)]
 struct DetailPicture;
 
@@ -308,22 +308,17 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 (),
                 DetailBadgeRow,
                 |line| {
-                    spawn_menu_cell(line, DetailCell, MenuCellArt::Slot, cell_node(), |cell| {
-                        cell.spawn((
+                    spawn_detail_icon(
+                        line,
+                        (
                             DetailPicture,
-                            Node {
-                                position_type: PositionType::Absolute,
-                                width: style::pt(CELL_PX),
-                                height: style::pt(CELL_PX),
-                                display: Display::None,
-                                ..default()
-                            },
                             ImageNode::new(placeholder.clone()),
-                        ));
-                    });
+                            KeptEmptyPlate(true),
+                        ),
+                    );
                 },
-                CardText::Name,
-                CardText::Row,
+                detail_card_text(CardText::Name),
+                |i| detail_body_text(CardText::Row(i)),
             );
         })
         .id();
@@ -1183,7 +1178,7 @@ mod tests {
             (strip.width, strip.min_height),
             (want.width, want.min_height)
         );
-        assert_eq!(world.query::<&DetailCell>().iter(world).count(), 1);
+        assert_eq!(world.query::<&DetailPicture>().iter(world).count(), 1);
     }
 
     #[test]

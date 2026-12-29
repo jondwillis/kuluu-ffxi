@@ -12,7 +12,7 @@ use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::exchange_panes::{self, CELL_PX};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::item_screen::{
-    detail_body_text, detail_card_padding, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+    detail_body_text, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
 };
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus,
@@ -842,8 +842,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
                 });
             };
-            let mut strip = exchange_panes::detail_strip(menu_frame());
-            strip.0.padding = detail_card_padding();
+            let strip = exchange_panes::detail_strip(menu_frame());
             exchange_panes::spawn_under_with(root, strip, quantity_box, |d| {
                 d.spawn((
                     TradeDetailCard,
