@@ -272,12 +272,32 @@ impl<S: TimedStream> ByteChannel for RequestChannel<S> {
     }
 }
 
+/// Replaces every PlayOnline host name with one local address for a trial.
+/// Unset in normal runs, so the player's account services are the only
+/// PlayOnline hosts Kuluu reaches.
+const HOST_OVERRIDE_ENV: &str = "KULUU_POL_HOST_OVERRIDE";
+
+/// The host and port one PlayOnline connection dials. An override of `ADDR`
+/// keeps the requested port; `ADDR:PORT` replaces both. An empty override
+/// counts as unset.
+fn dial_target(override_value: Option<&str>, host: &str, port: u16) -> (String, u16) {
+    let Some(value) = override_value.map(str::trim).filter(|v| !v.is_empty()) else {
+        return (host.to_string(), port);
+    };
+    match value.parse::<std::net::SocketAddr>() {
+        Ok(addr) => (addr.ip().to_string(), addr.port()),
+        Err(_) => (value.to_string(), port),
+    }
+}
+
 /// Opens TCP channels to the PlayOnline account hosts the player names.
 pub struct TcpConnector;
 
 impl Connector for TcpConnector {
     fn connect(&mut self, host: &str, port: u16) -> ffxi_pol::Result<Box<dyn ByteChannel>> {
-        Ok(Box::new(RequestChannel::connect(host, port)?))
+        let override_value = std::env::var(HOST_OVERRIDE_ENV).ok();
+        let (host, port) = dial_target(override_value.as_deref(), host, port);
+        Ok(Box::new(RequestChannel::connect(&host, port)?))
     }
 }
 
@@ -606,6 +626,18 @@ mod tests {
         assert_eq!(chan.read_line().unwrap(), b"first line\r\n");
         assert_eq!(chan.read_exact(8).unwrap(), vec![1, 2, 3, 4, 5, 6, 7, 8]);
         server.join().unwrap();
+    }
+
+    #[test]
+    fn a_host_override_replaces_the_playonline_host_and_keeps_the_port_by_default() {
+        let (host, port) = dial_target(None, "pp007.pol.com", 51220);
+        assert_eq!((host.as_str(), port), ("pp007.pol.com", 51220));
+        let (host, port) = dial_target(Some("  "), "ci000.pol.com", 51240);
+        assert_eq!((host.as_str(), port), ("ci000.pol.com", 51240));
+        let (host, port) = dial_target(Some("127.0.0.1"), "ci000.pol.com", 51240);
+        assert_eq!((host.as_str(), port), ("127.0.0.1", 51240));
+        let (host, port) = dial_target(Some(" 127.0.0.1:58001 "), "pp007.pol.com", 51220);
+        assert_eq!((host.as_str(), port), ("127.0.0.1", 58001));
     }
 
     // Placeholder credentials throughout: the id satisfies the format the

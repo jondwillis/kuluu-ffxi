@@ -7,6 +7,8 @@ the clock of scripts/burst_capture.py frame stamps. Each layer row has the clip,
 and clip mode. `transitions` lists start, loop, finish and end events per layer. A start flags
 `seen_at_start` when the clip was already playing in the first sample of the read; it may have
 started earlier. A Kuluu read drains its ring, so drop those starts before merging reads.
+Combine reads of one client with `merge`, not by concatenating their samples: a reference read
+counts loops only from its own start, and a merged clip looks restarted at each boundary.
 
   motion_trace.py reference --port P install [--ids 0,17203367] [--joints 36] [--max 2048]
   motion_trace.py reference --port P read [--clear] [--out trace.json]
@@ -14,6 +16,7 @@ started earlier. A Kuluu read drains its ring, so drop those starts before mergi
   motion_trace.py kuluu --socket /tmp/kuluu-a.sock start [--ids 17203367] [--capacity 4096]
   motion_trace.py kuluu --socket /tmp/kuluu-a.sock read [--keep] [--out trace.json]
   motion_trace.py kuluu --socket /tmp/kuluu-a.sock stop
+  motion_trace.py merge [--out merged.json] read1.json [read2.json ...]
 
 Reference: `install` checks the recorded code bytes, then adds a read-only `frame` listener that
 samples the actors in `--ids` (server ids; 0 is the player) every frame into a ring. It reads only
@@ -526,27 +529,72 @@ def wrapped(prev, layer):
     return (extent - prev["frame"]) + layer["frame"] <= WRAP_FRAME_SLACK
 
 
-def transitions(samples):
+def _layer_key(actor_id, layer):
+    return (actor_id, layer["slot"], layer.get("node", layer["depth"]), layer["clip"])
+
+
+def merge_reads(docs):
+    """Combine consecutive reads of one client into one sample list and its read-start indexes.
+
+    A reference read counts `loops_completed` only from its own first sample, so a clip that keeps
+    playing across a read boundary appears to drop back to zero loops. This adds the previous
+    read's count to every sample of a layer that continues across the boundary, and records where
+    each read after the first starts. `transitions` then reports those samples as seen at the
+    start of a read, not as a restart. What happened in the gap between two reads is not observed.
+    """
+    samples, read_starts = [], []
+    for doc in docs:
+        part = list(doc.get("samples") or [])
+        if not part:
+            continue
+        if samples:
+            read_starts.append(len(samples))
+            before = {_layer_key(actor["id"], layer): layer.get("loops_completed")
+                      for actor in samples[-1]["actors"] for layer in actor["layers"]}
+            for index, sample in enumerate(part):
+                actors = []
+                for actor in sample["actors"]:
+                    layers = []
+                    for layer in actor["layers"]:
+                        was = before.get(_layer_key(actor["id"], layer))
+                        done = layer.get("loops_completed")
+                        if was is not None and done is not None:
+                            layer = dict(layer, loops_completed=done + was)
+                        layers.append(layer)
+                    actors.append(dict(actor, layers=layers))
+                part[index] = dict(sample, actors=actors)
+        samples.extend(part)
+    return samples, read_starts
+
+
+def transitions(samples, read_starts=()):
     """Start, loop, finish and end events per (actor, slot, depth, clip).
 
     A clip already playing in the first sample also gets a start, with `seen_at_start` true. It
     may have started before the trace window. A read that drains the ring therefore gives each clip
     playing at the boundary a false start. A clip that replays in the same layer gets a start with
     `restart` true.
+
+    `read_starts` names the first sample of each read after the first, as `merge_reads` returns.
+    A clip playing there gets a start with `seen_at_start` true and `restart` false: a replay in
+    the unobserved gap between reads cannot be told from a clip that kept playing.
     """
+    boundaries = set(read_starts)
     events, live = [], {}
     for index, s in enumerate(samples):
         seen = set()
+        boundary = index in boundaries
         for actor in s["actors"]:
             for l in actor["layers"]:
-                key = (actor["id"], l["slot"], l.get("node", l["depth"]), l["clip"])
+                key = _layer_key(actor["id"], l)
                 seen.add(key)
                 base = {"t_mono": s["t_mono"], "frame": s["frame"], "id": actor["id"], "slot": l["slot"],
                         "clip": l["clip"], "loops_completed": l["loops_completed"]}
                 prev = live.get(key)
-                if prev is None or restarted(prev, l):
+                if prev is None or boundary or restarted(prev, l):
                     events.append(dict(base, event="start", clip_mode=l["clip_mode"], loop_limit=l["loop_limit"],
-                                       seen_at_start=index == 0, restart=prev is not None))
+                                       seen_at_start=index == 0 or boundary,
+                                       restart=prev is not None and not boundary))
                 elif (l["loops_completed"] or 0) > (prev["loops_completed"] or 0):
                     events.append(dict(base, event="loop"))
                 elif prev is not None and wrapped(prev, l):
@@ -658,9 +706,23 @@ def run_kuluu(args):
         print(json.dumps(ks.call(op="stop")))
 
 
+def run_merge(args):
+    docs = []
+    for path in args.inputs:
+        with open(path) as f:
+            docs.append(json.load(f))
+    samples, read_starts = merge_reads(docs)
+    doc = {"type": "motion_trace_merge", "client": docs[0].get("client"), "sources": list(args.inputs),
+           "read_starts": read_starts, "samples": samples, "transitions": transitions(samples, read_starts)}
+    write_out(doc, args.out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="client", required=True)
+    mg = sub.add_parser("merge", help="combine reads of one client without false restarts at read boundaries")
+    mg.add_argument("--out")
+    mg.add_argument("inputs", nargs="+", help="trace JSON files from consecutive reads, oldest first")
     ref = sub.add_parser("reference")
     ref.add_argument("--port", type=int, required=True, help="control port of a reference you own")
     ref.add_argument("--reference-root", default=None,
@@ -686,6 +748,13 @@ def main(argv=None):
     p.add_argument("--out")
     kops.add_parser("stop")
     args = ap.parse_args(argv)
+    if args.client == "merge":
+        try:
+            run_merge(args)
+        except (OSError, KeyError, ValueError) as err:
+            print(f"motion_trace: {err}", file=sys.stderr)
+            return 2
+        return 0
     if args.op in ("install", "start"):
         client_pacing.require([args.port if args.client == "reference" else args.socket], client_pacing.TIMING_FPS, "motion_trace")
     try:

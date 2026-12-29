@@ -1,0 +1,70 @@
+{
+ "worker": "implement-5f9d-w34",
+ "date": "2026-12-29",
+ "scope": "Observe Bead kuluu-next-5wvwb: paired trial of a PlayOnline request with no answer (-260 at about 100 s). Added a KULUU_POL_HOST_OVERRIDE address override beside the PlayOnline connector so Kuluu can reach a local silent service.",
+ "identity": {
+  "reference_commit": "4cb22de",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "run-reference.py --reference-profile baseline --timing --accept-agreement --reference-root build/reference-pol-stub --pol-status stdio, launcher silent (never answers)",
+  "kuluu_commit": "0c88de8f0",
+  "kuluu_profile": "run-client.py --graphics-profile saved --menu-profile baseline, executable build/implement-5f9d-w34/kuluu-0c88de8f0, isolated launcher.json with a PlayOnline profile, KULUU_POL_HOST_OVERRIDE=127.0.0.1, silent loopback listener on 51240 and 51220",
+  "server": "private local slot 0 (synthetic_provider.py local any lock acquire --why other); reference logged in as xsjwref1102 Shadecheck to the lobby view port 57001; Kuluu launcher PlayOnline sign-in against the silent loopback listener, no LSB login",
+  "host": "laptop"
+ },
+ "commit": "0c88de8f0",
+ "build": "/Users/jon/src/kuluu/build/implement-5f9d-w34/kuluu-0c88de8f0",
+ "record": "docs/landed-checks-implement-5f9d-w34-20261228.json",
+ "change": "kuluu-session/src/pol_inhouse.rs: KULUU_POL_HOST_OVERRIDE replaces every PlayOnline host name with one local address in TcpConnector::connect; ADDR keeps the requested port, ADDR:PORT replaces both; unset in normal runs. Unit test a_host_override_replaces_the_playonline_host_and_keeps_the_port_by_default.",
+ "reference_observation": {
+  "fixture": "build/implement-5f9d-w34/pol-lobby.json (copied from build/implement-5f9d-w22/pol-lobby.json: handle 0, content record 0 content_id 7, char_id 7, world 0)",
+  "request": "[pol-req] begin 16 status feffffffffffffff00000000feffffffffffffff01000000 at host elapsed 5.581 s; never answered",
+  "failure": "[recomp] gamecore: the status request failed (-260) at host elapsed 105.607 s; age 100.026 s",
+  "lobby_during_wait": "ref-t60.png at about 10 s after the request: title screen with 'Setting up PlayOnline active content.' and a progress bar",
+  "lobby_after_failure": "ref-t100.png at about 102.7 s after the request: dialog 'Error code: POL-0260' with OK; state menu ok, character_launch phase stopped error 'unexpected menu: ok'",
+  "after_ok": "Enter on OK ended the reference: [recomp] GameStart returned 00000000; exit code 0 at host elapsed 139.020 s",
+  "evidence": [
+   "artifacts/implement-5f9d-w34/ref-silent.jsonl",
+   "artifacts/implement-5f9d-w34/ref-silent.log",
+   "artifacts/implement-5f9d-w34/ref-t60.png",
+   "artifacts/implement-5f9d-w34/ref-t100.png",
+   "artifacts/implement-5f9d-w34/silent_pol_host.py"
+  ]
+ },
+ "kuluu_observation": {
+  "launch": "isolated HOME build/implement-5f9d-w34/home with launcher.json holding a PlayOnline profile (host 127.0.0.1, ports 57431/57430/57001/57002, terms_acknowledged true) and last_used account TESTMEMBER; fields filled by key drive with placeholder credentials XAAA0000 / polpass / TESTMEMBER / sqexpass; no live PlayOnline host was contacted",
+  "request": "accept on 127.0.0.1:51240 (ci000.pol.com chat port, host overridden) at wall 1798517824.822 (listener mono 608440.958); Kuluu waits for the chat greeting line; listener sends nothing",
+  "failure": "Kuluu closed the connection at wall 1798517924.825 (age 100.002 s); session log 2026-12-29T04:18:44.831668Z ERROR auth failed error=\"login: PlayOnline account handshake: the PlayOnline service did not answer in time (code -260)\" (age 100.009 s)",
+  "lobby_during_wait": "kuluu-wait.png at about 9 s after accept: 'Setting up connection.' with a progress bar",
+  "lobby_after_failure": "kuluu-t100.png at about 120.6 s after accept: dialog 'Login failed / login: PlayOnline account handshake: the PlayOnline service did not answer in time (code -260)' with OK",
+  "after_ok": "Enter on OK returned to the 'Sign in to PlayOnline' form with PlayOnline ID and password kept and the Square Enix password cleared",
+  "evidence": [
+   "artifacts/implement-5f9d-w34/kuluu-listener.log",
+   "artifacts/implement-5f9d-w34/kuluu-launch.log",
+   "artifacts/implement-5f9d-w34/kuluu-wait.png",
+   "artifacts/implement-5f9d-w34/kuluu-t100.png",
+   "artifacts/implement-5f9d-w34/kuluu-after-ok.png",
+   "artifacts/implement-5f9d-w34/silent_listener.py"
+  ]
+ },
+ "rows_checked": [
+  {
+   "row": "PlayOnline request with no answer fails with -260 after 100 s",
+   "family": "session",
+   "bead": "kuluu-next-5wvwb",
+   "status": "matched",
+   "decision": "Within tolerance: both clients fail the unanswered PlayOnline request with code -260 at 100 s (reference 100.026 s, Kuluu 100.002 s), do not retry, and show an error dialog with OK. The wording and owning screen differ: the game shows 'Error code: POL-0260'; Kuluu's launcher shows 'Login failed / ... did not answer in time (code -260)'. The unanswered request differs in the flow: the reference's lobby status request (cmd 4 sub 5); Kuluu's chat sign-in greeting, because Kuluu's lobby status request follows the chat leg.",
+   "evidence": "artifacts/implement-5f9d-w34/ref-silent.jsonl; artifacts/implement-5f9d-w34/ref-silent.log; artifacts/implement-5f9d-w34/ref-t60.png; artifacts/implement-5f9d-w34/ref-t100.png; artifacts/implement-5f9d-w34/kuluu-listener.log; artifacts/implement-5f9d-w34/kuluu-launch.log; artifacts/implement-5f9d-w34/kuluu-wait.png; artifacts/implement-5f9d-w34/kuluu-t100.png; artifacts/implement-5f9d-w34/kuluu-after-ok.png"
+  }
+ ],
+ "checks": {
+  "cargo_check_kuluu_session": "passed",
+  "cargo_test_kuluu_session_pol_inhouse": "15 passed",
+  "cargo_clippy_kuluu_session": "passed",
+  "check_source_shape": "passed",
+  "cargo_build_kuluu_native_window": "finished in 2m 38s; binary copied to build/implement-5f9d-w34/kuluu-0c88de8f0"
+ },
+ "beads": {
+  "kuluu-next-5wvwb": "Ready to close: yes (paired trial observed both clients fail an unanswered PlayOnline request with -260 at 100 s and show an error dialog with OK; row moved to matched with the wording and request differences recorded)."
+ }
+}
