@@ -1,0 +1,139 @@
+{
+ "title": "Day-fraction units and clock-track keyframe units for the celestial and time-of-day generator curves",
+ "actor": "implement-5f9d-w60",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-dwfc.8",
+ "mode": "static audit; no client launched, no build, no production change",
+ "method": "Static read of the pinned reference translation (pin 4cb22de1, build 30261102_0; build/reference-november/generated/all) and its unpacked DLL constants, plus a chunk-walk census of the pinned install's ROM DAT files. Kuluu source read at main 7f4741ea2.",
+ "reference_identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "tree": "build/reference-november (generated/all of build 2026-11-02)",
+  "recomp_files": {
+   "generated/all/funcs_027.c": "ac59d9c8da3294a7cbbfb25dd4def02a365dfa2ccb96b2413a69a473c8e199c3",
+   "generated/all/funcs_004.c": "9e1abac3703c7042617e299f6c4747f43141be1f5b055a4a95be1cf35a3bb794",
+   "generated/all/funcs_005.c": "70b5ce791e1ab973bcc281c4590b4f2d2c7dbeb17b34f34b9f92229f74140ba7",
+   "generated/all/funcs_014.c": "649530c69aca9d9f8fe63bcbb6c268d715dd24803604728c78d0492f6c608bed",
+   "generated/all/funcs_017.c": "8fc665f1c8e8f4b6fdc4432341304de1666cbd4c1377b3e64d0fa8bb19e10e15"
+  }
+ },
+ "item": {
+  "name": "celestial day-fraction units",
+  "source_citations": [
+   "EN-C1 docs/reference-citation-environment-scene-contracts.json citation 4: kuluu-render/src/celestial_particles.rs:313, day_fraction = hour/24 drives the generator ClockValueUpdater curves (partial: hour/24 normalisation and keyframe units not traced).",
+   "EN-C2 docs/reference-citation-environment-weather-contracts.json citation 1: kuluu-render/src/vana_time.rs:111, the Vana full-day fraction drives the clock-keyed tracks (observed contract)."
+  ]
+ },
+ "reference_contract": {
+  "day_fraction_global": "0x1065dccc float, returned by getter 0x1004e310 (fld [0x1065dccc]; funcs_004.c). It is the fraction of the Vana'diel day in [0, 1).",
+  "day_fraction_writer": {
+   "function": "f_1018d880 (funcs_027.c), the Vana clock update",
+   "enable": "Byte 0x10378d34 is 1 (unpacked DLL), so the update runs. Path A also needs config byte [0x10457aac]+9 nonzero; the other gate, f_100d9a70([0x103611bc]) reads byte [0x103611bc+2] = 0x49, so it always passes.",
+   "inputs": "Earth seconds = [0x10493fc0]+0xc (f_100dc130); sub-second ms = [0x10493fc0]+0x10 (f_100dc090); offset [0x104e1ca8] = -1009810800 added by f_10103b30 (funcs_017.c).",
+   "path_A": [
+    "esi = Earth unix seconds + (-1009810800) (whole Earth seconds since the Vana epoch).",
+    "ms_in_vana_day = (esi % 3456) * 1000 + sub_second_ms (0xD80 = 3456 Earth seconds per Vana day; 1000.0 at 0x1032acd8).",
+    "trunc to int64 via 0x1031326c (x87 truncate helper), idiv 3456000 (0x34bc00) -> ms in day.",
+    "fild, fmul 0x103379ac = 0.025 (25 Vana seconds per Earth second / 1000), trunc via 0x1031326c -> whole Vana seconds into the Vana day.",
+    "idiv 86400 (0x15180) -> Vana second of day; fild, fmul 0x103379a8 = 1/86400; fstp [0x1065dccc] at 0x1018d9e9.",
+    "Formula: day_fraction = floor(Vana milliseconds into day / 40) / 86400 = floor(Vana seconds into day) / 86400. Resolution: one Vana second (1/86400)."
+   ],
+   "path_B": [
+    "Taken when path A did not run (bl == 0): [0x1065dccc] = float([0x1065dcd0]) * 0x10337918 = ticks / 5184000 (at 0x1018da54..0x1018da68).",
+    "[0x1065dcd0] holds the Vana clock in ticks: 60 per Vana second, 3600 per minute, 216000 per hour, 5184000 per day (getters 0x1018d260..0x1018d2d0; docs/sun-direction-observations-20261129.json source_vas). Resolution: one tick (1/5184000)."
+   ],
+   "units": "Both paths produce the Vana'diel day fraction in [0, 1): Vana seconds into day / 86400 (or ticks / 5184000). One Vana day = 86400 Vana seconds = 5184000 ticks = 3456 Earth seconds."
+  },
+  "keyframe_units": {
+   "samplers": "0x10054500 (linear) and 0x100547a0 (eased), called through 0x1004e4a0 (slot at [ecx]: track pointer at +0, flags at +4, curve = flags & 0xf).",
+   "clamp": "0x10054500 compares progress with 1.0 (0x1032a61c) and 0.0 (0x1032a5d8) and clamps to [0, 1] before reading keys.",
+   "keys": "Keyframes are (time, value) f32 pairs with time normalised to [0, 1]; the first key time sits at track +0x30, its value at +0x38. The authoring data (for example s1ta, 10 pairs, last time 1.0) uses the same [0, 1] time unit. Kuluu KeyFrameTrack::parse and sample_curve use the same representation and clamp.",
+   "curve_selector": "Slot flags low nibble: 0 selects linear 0x10054500, nonzero selects eased 0x100547a0."
+  },
+  "clock_updater_ops": {
+   "interpreter": "f_1004a980 (funcs_004.c), section-3 updater stream.",
+   "0x3C_0x3D_0x3E": "0x1004d40a, 0x1004d48e, 0x1004d4c2 sample the armed channel track at day_fraction (0x1065dccc) with no repeat scaling; 0x3C multiplies the sample by 255.0 (0x1032aa20) and sets the colour channel. No 0x3fe0 mask occurs anywhere else in the interpreter.",
+   "0x3F": [
+    "0x1004d5ef reads the slot flags word at [allocation_base + allocation_offset*4 + 4] (0x1004d5f6), tests 0x3fe0.",
+    "When flags & 0x3fe0 != 0: count = (flags >> 5) & 0x1ff; progress = fmod(day_fraction * float(count), 1.0) (0x1004d636..0x1004d643: fmul, then 0x1004e200 -> 0x10314efa with divisor 1.0).",
+    "When flags & 0x3fe0 == 0: progress = day_fraction.",
+    "The track is sampled at that progress (0x1004e4a0), then 0x1004e410 multiplies element alpha [ecx+0x138] by the sample."
+   ],
+   "flags_word_origin": "Creation handler 0x100504a4 (op 0x63; the 0x60..0x68 siblings share the tail) stores payload+4 (track id) into slot +0 via 0x10052b40 and payload+8 (flags word) into slot +4 via 0x10052b50. So the flags word in the sec2 KeyFrameValueSetup record is the word 0x3F reads."
+  }
+ },
+ "constants_read_from_unpacked_dll": "artifacts/implement-5f9d-w60/reference-constants.json: 0x1032acd8 = 1000.0; 0x103379ac = 0.025; 0x103379a8 = 1/86400; 0x10337918 = 1/5184000; 0x1032a61c = 1.0; 0x1032a5d8 = 0.0; 0x1032aa20 = 255.0; byte 0x10378d34 = 1; byte 0x103611bc+2 = 0x49.",
+ "dat_census": {
+  "install": "build/game-installs/30261102_0 (ROM directories)",
+  "scanned": "49,389 ROM DAT files, 10,747 with generator chunks",
+  "tod_setup_records": {
+   "0x60": 1228,
+   "0x61": 1125,
+   "0x62": 1248,
+   "0x63": 6109,
+   "0x64": 12,
+   "0x65": 10,
+   "0x66": 5,
+   "0x68": 913
+  },
+  "flags_word_histogram": "artifacts/implement-5f9d-w60/tod-flags-census.json: flags 0 or 1 everywhere except one record with 0x300.",
+  "nonzero_bits_5_to_13": [
+   {
+    "generator": "/saku:01/ef_s:01/suk1:05",
+    "dat": "ROM/97/12.DAT (file id 1690, sha256 6e72765d8131df574f636adbee44faab2a70299ac9119fd78414c85f9f6c2676)",
+    "opcode": "0x63",
+    "payload": "000000007331746100030000",
+    "track_id": "s1ta",
+    "flags": "0x300",
+    "curve": "linear (flags & 0xf == 0)",
+    "repeat_count": 24,
+    "effect": "progress = fmod(day_fraction * 24, 1.0): the 10-key alpha curve repeats 24 times per Vana day, once per Vana hour."
+   }
+  ],
+  "evidence": "artifacts/implement-5f9d-w60/tod-flags-census.json; artifacts/implement-5f9d-w60/s1ta-track.json; artifacts/implement-5f9d-w60/scan_tod.py"
+ },
+ "kuluu_comparison": {
+  "celestial_particles": {
+   "source": "kuluu-render-effects/src/celestial_particles.rs track_celestial_bodies (formerly kuluu-render/src/celestial_particles.rs:313): day_fraction = (sky.hour / 24.0).rem_euclid(1.0); sky.hour from kuluu-render-gfx/src/sun_moon.rs vana_sky_from_unix = ((earth_unix - epoch) * 25 rem 86400) / 3600.",
+   "verdict": "hour/24 normalisation confirmed. Kuluu is continuous in Vana seconds; the reference path A floors to whole Vana seconds and path B uses ticks. The difference is under one Vana second (1/86400 day fraction). No visible difference; no fix needed. The zone clock override (stage 0xC0) does not change sky.hour (place_bodies keeps the live clock), so ToD tracks stay on the live day fraction as in the reference.",
+   "reason_class": "within tolerance"
+  },
+  "keyframe_units": {
+   "source": "ffxi-dat/src/particle_gen.rs KeyFrameTrack::parse (time,value f32 pairs ending at time >= 1.0) and sample_curve (clamps progress to [0,1], flags & 0xf picks linear or eased).",
+   "verdict": "agrees with the reference samplers 0x10054500/0x100547a0 and [0,1] keyframe time unit.",
+   "reason_class": "matched"
+  },
+  "repeat_count_0x3F": {
+   "source": "ffxi-dat/src/particle_gen.rs parses sec2 0x60..0x66/0x68 flags only through KeyFrameCurve::from_flags (flags & 0xf) and discards bits 5..13; kuluu-render-effects/src/particle_sim.rs particle_draw samples tod_color tracks at clock.day_fraction directly.",
+   "verdict": "DIFFERENT. Shipped generator suk1 (sakura petal effect, ROM/97/12.DAT) has op 0x63 flags 0x300 (count 24). The reference repeats its alpha curve once per Vana hour; Kuluu plays it once per Vana day. needs-fix, kuluu-next-dwfc.8.14.",
+   "reason_class": "needs-fix"
+  },
+  "zone_point_light_day_fraction": {
+   "source": "kuluu-render-core/src/vana_time.rs full_day_fraction (line 182): ((earth_since * 25) / 60 % 1440) / 1440, whole Vana minutes; consumed by kuluu-render-gfx/src/zone_point_lights.rs line 403 for every light's time-of-day theta, range and colour tracks.",
+   "verdict": "DIFFERENT resolution: Kuluu truncates the day fraction to whole Vana minutes (1/1440) while the reference advances every Vana second (1/86400) or tick (1/5184000). Lamp tracks lag by up to one Vana minute and step once per Vana minute. needs-fix, kuluu-next-dwfc.8.15.",
+   "reason_class": "needs-fix"
+  }
+ },
+ "disposition": "Item observed contract established from the pinned translation. Two Kuluu differences filed: kuluu-next-dwfc.8.14 (0x3F repeat count) and kuluu-next-dwfc.8.15 (zone point light day-fraction resolution). Celestial day-fraction units and keyframe units agree within tolerance.",
+ "follow_up_beads": [
+  "kuluu-next-dwfc.8.14",
+  "kuluu-next-dwfc.8.15"
+ ],
+ "scorecard_rows": [
+  "Sakura petal alpha track (sakura suk1 s1ta, flags 0x300) repeats every Vana hour",
+  "Zone point light time-of-day track sampling resolution (Empyreal Paradox c004 colour tracks across a Vana-minute boundary)"
+ ],
+ "audit_updates": [
+  "docs/reference-citation-environment-scene-contracts.json: citation 4 disposition partial -> observed contract; native_contracts.day_fraction added.",
+  "docs/reference-citation-environment-weather-contracts.json: citation 1 evidence and limits updated; native_contracts.vana_clock rule updated; native_contracts.tod_track_sampling added."
+ ],
+ "evidence": {
+  "census": "artifacts/implement-5f9d-w60/tod-flags-census.json",
+  "census_script": "artifacts/implement-5f9d-w60/scan_tod.py",
+  "constants": "artifacts/implement-5f9d-w60/reference-constants.json",
+  "constants_script": "artifacts/implement-5f9d-w60/read_constants.py",
+  "s1ta": "artifacts/implement-5f9d-w60/s1ta-track.json"
+ }
+}
