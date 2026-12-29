@@ -12120,12 +12120,11 @@
   {
    "family": "world-render",
    "scenario": "Shadows High: ground silhouette of a mob with cut-out textures (Walking Tree, model 388) is solid",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the canopy cards solid with straight edges. Kuluu shows many small holes and a frayed edge from texture coverage. Larger gaps between cards show in both. Synthetic mob. Kuluu 176b6a6db.",
+   "status": "matched",
+   "reason": "Kuluu 9fa3777b7 at the recorded fixture (zone 270, synmob 388 held at -219 30.25 111, player -213 30.25 105 rot 192, camera pitched down, Shadows High): canopy shadow is solid cards with straight edges and the same large gaps between cards; no small holes or frayed edge. Covered ground keeps 0.47-0.50 of the Off frame on the dark cave floor (median 0.469, within the 5/255 encoded fit of 0.498). Compared with the recorded reference half survey-b64a-w22 (pin 4cb22de1, game 30261102_0); Normal still draws the player's solid silhouette.",
    "bead": "kuluu-next-ctw2.3.1.5",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w31/high_on.png/on_kuluu.png; artifacts/implement-5f9d-w31/on_crop.png; artifacts/implement-5f9d-w31/high_off.png/off_kuluu.png; artifacts/implement-5f9d-w31/normal.png/normal_kuluu.png; docs/effects-paired-observations-survey-b64a-w22-20261227.json",
+   "identity": "implement-5f9d-w31-9fa3777b7"
   },
   {
    "family": "world-render",

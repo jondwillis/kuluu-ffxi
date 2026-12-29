@@ -707,6 +707,9 @@ pub struct FfxiSkinnedMaterial {
     pub overlay_texture: Option<Handle<Image>>,
     // Set only by the byte-space particle plugin while its runner is installed.
     byte_space_target: bool,
+    /// Draws a ground-shadow silhouette instead of the body: the same skinning, unlit, untextured
+    /// and two-sided, with alpha 1 inside every triangle at any body opacity.
+    pub silhouette_caster: bool,
 }
 
 impl FfxiSkinnedMaterial {
@@ -727,16 +730,34 @@ impl FfxiSkinnedMaterial {
     pub fn set_byte_space_target(&mut self, on: bool) {
         self.byte_space_target = on && self.byte_space_eligible();
     }
+
+    /// The solid, unlit, untextured, two-sided material that draws a ground-shadow silhouette.
+    /// The reference draws every triangle as one flat colour, so cut-out texture alpha and body
+    /// opacity leave no holes or thinning
+    /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, `silhouette_quality`).
+    pub fn silhouette_caster() -> Self {
+        Self {
+            base_color_texture: None,
+            reflection_texture: None,
+            fading: false,
+            depth_only: false,
+            overlay_texture: None,
+            byte_space_target: false,
+            silhouette_caster: true,
+        }
+    }
 }
 
 /// Pipeline variant selected by [`FfxiSkinnedMaterial::depth_only`],
-/// [`FfxiSkinnedMaterial::overlay_texture`] and
-/// [`FfxiSkinnedMaterial::set_byte_space_target`].
+/// [`FfxiSkinnedMaterial::overlay_texture`],
+/// [`FfxiSkinnedMaterial::set_byte_space_target`] and
+/// [`FfxiSkinnedMaterial::silhouette_caster`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub struct FfxiSkinnedMaterialKey {
     pub depth_only: bool,
     pub overlay: bool,
     pub byte_space_target: bool,
+    pub silhouette_caster: bool,
 }
 
 /// Fragment shader def of the overlay variant in `skinned_ffxi.wesl`.
@@ -747,6 +768,8 @@ const OPAQUE_BODY_DEF: &str = "FFXI_OPAQUE_BODY";
 /// Fragment shader def of a body draw that blends in linear light, so it reads the
 /// [`FadeAlpha::linear_light`] fields of its record.
 const LINEAR_LIGHT_FADE_DEF: &str = "FFXI_LINEAR_LIGHT_FADE";
+/// Shader def of the solid silhouette capture draw in `skinned_ffxi.wesl`.
+const SILHOUETTE_CASTER_DEF: &str = "FFXI_SILHOUETTE_CASTER";
 
 #[derive(Resource, Default)]
 pub struct FfxiSkinnedMaterialCache {
@@ -821,6 +844,7 @@ impl FfxiSkinnedMaterialCache {
             depth_only: false,
             overlay_texture: Some(overlay),
             byte_space_target: false,
+            silhouette_caster: false,
         });
         self.overlays.insert(key, h.clone());
         h
@@ -846,6 +870,7 @@ impl FfxiSkinnedMaterialCache {
             depth_only,
             overlay_texture: None,
             byte_space_target: false,
+            silhouette_caster: false,
         });
         self.by_texture.insert(key, h.clone());
         h
@@ -1046,6 +1071,7 @@ impl AsBindGroup for FfxiSkinnedMaterial {
             depth_only: self.depth_only,
             overlay: self.overlay_texture.is_some(),
             byte_space_target: self.byte_space_target,
+            silhouette_caster: self.silhouette_caster,
         }
     }
 
@@ -1173,7 +1199,9 @@ impl Material for FfxiSkinnedMaterial {
     }
 
     fn alpha_mode(&self) -> AlphaMode {
-        if self.overlay_texture.is_some() {
+        if self.silhouette_caster {
+            AlphaMode::Opaque
+        } else if self.overlay_texture.is_some() {
             AlphaMode::Add
         } else if self.fading || self.depth_only {
             AlphaMode::Blend
@@ -1209,6 +1237,7 @@ impl Material for FfxiSkinnedMaterial {
 
         descriptor.primitive.cull_mode = None;
 
+        mark_silhouette_caster(descriptor, key.bind_group_data);
         mark_opaque_body(descriptor);
         select_fade_blend_space(descriptor, key.bind_group_data, key.mesh_key);
         // The byte-space conversion reads the blend state that this call removes.
@@ -1236,6 +1265,20 @@ fn skinned_vertex_attributes() -> [VertexAttributeDescriptor; 9] {
         ATTR_JOINT1.at_shader_location(7),
         ATTR_COLOR.at_shader_location(8),
     ]
+}
+
+/// Selects the solid silhouette capture draw of `skinned_ffxi.wesl`.
+fn mark_silhouette_caster(descriptor: &mut RenderPipelineDescriptor, key: FfxiSkinnedMaterialKey) {
+    if !key.silhouette_caster {
+        return;
+    }
+    descriptor
+        .vertex
+        .shader_defs
+        .push(SILHOUETTE_CASTER_DEF.into());
+    if let Some(fragment) = descriptor.fragment.as_mut() {
+        fragment.shader_defs.push(SILHOUETTE_CASTER_DEF.into());
+    }
 }
 
 /// Lets the body draw write an outline tag into the scene alpha. A blended draw must not: its
@@ -1502,6 +1545,7 @@ impl WarmVariant {
             depth_only: self.depth_only,
             overlay_texture: self.overlay.then(|| overlay_image.clone()),
             byte_space_target: false,
+            silhouette_caster: false,
         }
     }
 }
@@ -1729,6 +1773,61 @@ mod tests {
         assert!(include_str!("skinned_ffxi.wesl").contains(&format!("@if({OPAQUE_BODY_DEF})")));
     }
 
+    /// The silhouette capture draw is unlit, untextured and opaque: a fully cut-out triangle
+    /// and a body at opacity 0.5 both give coverage 1
+    /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, `silhouette_quality`).
+    #[test]
+    fn the_silhouette_caster_draw_is_solid_at_any_body_opacity_or_cut_out_texture() {
+        let material = FfxiSkinnedMaterial::silhouette_caster();
+        assert!(material.silhouette_caster);
+        assert_eq!(material.alpha_mode(), AlphaMode::Opaque);
+        assert!(material.base_color_texture.is_none());
+
+        let mut descriptor = RenderPipelineDescriptor {
+            fragment: Some(FragmentState::default()),
+            ..default()
+        };
+        mark_silhouette_caster(&mut descriptor, material.bind_group_data());
+        assert!(descriptor
+            .vertex
+            .shader_defs
+            .contains(&SILHOUETTE_CASTER_DEF.into()));
+        assert!(has_def(&descriptor, SILHOUETTE_CASTER_DEF));
+
+        let src = include_str!("skinned_ffxi.wesl");
+        let vertex = function_source(src, "fn silhouette_vertex(");
+        assert!(vertex.contains("skins[si].joints[v.joint0]"), "{vertex}");
+        for ignored in ["opacity", "base_tex", "textureSample", "discard"] {
+            assert!(!vertex.contains(ignored), "{ignored}: {vertex}");
+        }
+        let fragment = function_source(src, "fn fragment(in: VertexOutput)");
+        assert!(
+            fragment.contains(&format!("@if({SILHOUETTE_CASTER_DEF})")),
+            "{fragment}"
+        );
+        assert!(
+            fragment.contains("return vec4<f32>(1.0, 1.0, 1.0, 1.0);"),
+            "{fragment}"
+        );
+        assert!(
+            fragment.contains(&format!("@if(!{SILHOUETTE_CASTER_DEF})")),
+            "{fragment}"
+        );
+        // Only the body draw samples the texture, tests its alpha and discards.
+        let body = function_source(src, "fn body_fragment(");
+        assert!(body.contains("discard"), "{body}");
+        let shade = function_source(src, "fn shade_body(");
+        assert!(shade.contains("textureSample(base_tex"), "{shade}");
+        assert!(shade.contains("kept = false"), "{shade}");
+    }
+
+    /// The source of the function that starts with `head`, up to its closing brace line.
+    fn function_source<'a>(src: &'a str, head: &str) -> &'a str {
+        let start = src.find(head).expect("function");
+        let end = start + src[start..].find("\n}\n").expect("end");
+        &src[start..end]
+    }
+
     #[test]
     fn warm_variants_cover_every_pipeline_key_on_both_topologies() {
         let image = Handle::<Image>::default();
@@ -1752,6 +1851,7 @@ mod tests {
                 depth_only,
                 overlay,
                 byte_space_target,
+                silhouette_caster: false,
             }));
         }
         let mut layouts = MeshVertexBufferLayouts::default();
@@ -1802,6 +1902,7 @@ mod tests {
         depth_only: false,
         overlay: false,
         byte_space_target: true,
+        silhouette_caster: false,
     };
 
     #[test]
@@ -2440,6 +2541,7 @@ mod tests {
                         depth_only: false,
                         overlay_texture: None,
                         byte_space_target: false,
+                        silhouette_caster: false,
                     })
             })
             .collect();

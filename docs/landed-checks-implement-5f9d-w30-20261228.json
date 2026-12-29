@@ -1,0 +1,39 @@
+{
+ "record": "landed-checks-implement-5f9d-w30-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w30",
+ "base": "ce7d80edb",
+ "beads": ["kuluu-next-0cy.42"],
+ "changes": {
+  "kuluu-next-0cy.42": "No Rust source change. Fresh paired trial of the zone 232 booth bay convex wall, plain (hold numpad8 4 s) and turn (hold numpad8 4 s, numpad4 from 0.8 s for 0.35 s), with the w29/w23 driver method: the reference camera theta is read from FFXI_MOTIONLOG and Kuluu's camera yaw is theta - pi/2. Kuluu ce7d80edb built from main; the walker, input, and motion facing code is unchanged since w23's bd24ee852 (only visibility and the unused edge_rest addition). Offline replay of stored and fresh traces through the recorded MotionFacing rule shows the rule reproduces every Kuluu rest byte and the reference rest bytes; the remaining rest-facing difference is the contact-jitter orbit phase at release."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished in 7m47s, binary build/implement-5f9d-w30/kuluu-ce7d80edb",
+  "test": "not run: no Rust source changed",
+  "clippy": "not run: no Rust source change",
+  "source_shape": "check-source-shape.py passed",
+  "ci_gate_for_diff": "docs-only diff: no gate stage is needed",
+  "evidence": "artifacts/implement-5f9d-w30/{drive.py, analyze.py, compare.py, replay.py, analyze.txt, compare-plain.txt, compare-turn.txt, replay-w23.txt, runs-plain.jsonl, runs-turn.jsonl, summary-plain.json, summary-turn.json, ref-plain-*.txt, kul-plain-*.txt, ref-turn-*.txt, kul-turn-*.txt}"
+ },
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w30/kuluu-ce7d80edb",
+ "identities": {
+  "reference": "reference/xi-on-anything pin 4cb22de, run-reference.py --reference-profile baseline --timing --accept-agreement, control port 54301, FFXI_MOTIONLOG camera theta, per-frame Lua observer",
+  "kuluu": "commit ce7d80edb, run-client.py --menu-profile baseline --graphics-profile minimal-ui --timing, RUST_LOG=info,map_packet=trace,kuluu_render::self_facing=trace,kuluu_walker::contact=trace",
+  "server": "private local slot 0 (synthetic_provider.py local any lock acquire --why empty-zone --zones 232), Surveyfour/Surveyfoun (xssv4ref1114/xssv4nat1114), placed at (-10.8,-8,16.8,178) by local sql",
+  "host": "laptop, load 5-42 during the runs (other workers' builds); clean Kuluu runs were taken at load 5-10"
+ },
+ "rows": {
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: drawn facing while held and after release": "different, needs-fix (kuluu-next-0cy.42): 20 clean reference and 16 clean Kuluu runs plus 3 stored w23 clean Kuluu runs. Path and rest positions match; release, held max and min inside the widened range; 0 reversals. Rest facing: reference -2.236..+0.221, Kuluu -3.277..+0.173; 5/19 Kuluu below -2.3 against 0/20 reference (Fisher p=0.02); large turns |turn|>0.5 rad 7/20 against 6/19 (Fisher p=1.0).",
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn into the lower corner: drawn facing while held and after release": "different, needs-fix (kuluu-next-0cy.42): 12 clean reference and 11 clean Kuluu runs (run 75 left out as a client stall). Path and rest positions match; release, held max and min inside the widened range; 0 reversals. The laptop reference rests at -3.14..-0.59 (8/12 near -3.13), matching the stored mini half (-3.12); Kuluu rests -3.823..-0.929 with runs 31 (-3.409) and 66 (-3.823) below the widened -3.241; large turns 10/12 against 8/11 (Fisher p=0.64)."
+ },
+ "observations": {
+  "facing_rule": "MotionFacing (kuluu-render-actors/src/motion_facing.rs) replayed in Python with dt = 1/30 s: reference plain traces rest within 0.054 rad, reference turn traces 11 of 12 within 0.02 rad (turn-5 off 0.33), the stored w29 mini turn traces within 0.015 rad, and every Kuluu plain and turn trace to 1e-7 rad. The post-release rest is the endpoint of the same turn rule from the filtered step at release.",
+  "release_phase": "The contact jitter at the post and at the lower corner alternates the filtered step direction each frame. The release after a 4.0 s wall-clock hold lands at a frame index set by the client's frame count: reference 117-118 moving frames (34-35 ms frames), Kuluu 119-120 moving frames (33-35 ms measured frames). The filtered step angle at release therefore samples a different part of the orbit. In the plain case the reference's own rest facing spans -2.236..+0.221 on the laptop, and the stored mini reference turn rest -3.12 differs from w20's laptop rest -2.015.",
+  "w20_turn_rest": "With the w29 driver method (reference camera theta from FFXI_MOTIONLOG), the laptop reference turn runs rest at -3.13 (8 of 12), matching the stored mini half (-3.12). w20's drive_wall did not read the reference camera and fixed Kuluu's camera yaw at 0.3440; its reference trajectory ended at (-12.364,18.547) against (-12.372,18.394) here. The stored mini reference half is valid for this scenario on the laptop.",
+  "stalled_run": "Kuluu turn run 75 had 46 moving frames with a 2.5 s contact-log gap; the walker's next request stayed at 0.17 yalm, under the 0.2 yalm hitch flag, so the recorded pass rule kept it clean. It is left out of the statistics.",
+  "clean_threshold": "The recorded 0.2 yalm hitch flag rejected 94 of 110 plain and 63 of 75 turn Kuluu attempts at host load 10-42, where a single frame over 40 ms makes the measured-interval request 0.255 or more. The reference was clean in all 32 attempts."
+ },
+ "next_checks": {
+  "kuluu-next-0cy.42": "Coordinator/user decision on the open question w20 recorded: the rest-facing state depends on host frame pacing (reference 34-35 ms, Kuluu 33-35 ms measured frames). Either copy the reference interval, settle the release-phase rest difference as intentional, or accept a distributional rest criterion (large-turn share is not separable: plain 7/20 against 6/19, p=1.0). No Kuluu facing-rule change is indicated."
+ }
+}
