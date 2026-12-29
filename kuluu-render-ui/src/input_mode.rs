@@ -175,8 +175,8 @@ impl CommandRange {
     }
 }
 
-/// The range `/attack` puts on its sub-target cursor (`FFXiMain.dll` 30261102_0
-/// VA 0x1007A7A0, record 0x10336388).
+/// The range `/attack` puts on its sub-target cursor
+/// (docs/sub-target-range-colour-research-implement-d433-w345-20261228.md).
 pub const ATTACK_COMMAND_RANGE: CommandRange = CommandRange {
     yalms: 30.0,
     uses_height: true,
@@ -218,8 +218,8 @@ impl CommandSpan {
 }
 
 /// How a sub-target stands against the range of the pending command. The world
-/// arrow and the party row marker share this one rule (`FFXiMain.dll`
-/// 30261102_0 VA 0x10151BE0).
+/// arrow and the party row marker share this one rule
+/// (docs/sub-target-range-colour-research-implement-d433-w345-20261228.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CommandReach {
     #[default]

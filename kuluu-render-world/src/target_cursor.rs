@@ -85,8 +85,8 @@ const SUB_TARGET_OUT_OF_RANGE: LinearRgba = LinearRgba::rgb(2.910, 0.2176, 0.217
 const SUB_TARGET_AT_LIMIT: LinearRgba = LinearRgba::rgb(2.910, 2.910, 0.2176);
 
 /// How far the reference lifts the sub-target arrow over the projected point,
-/// in points at the 720-line design size (`FFXiMain.dll` 30261102_0 VA
-/// 0x10151660). The main arrow under it keeps the point, so it shows below.
+/// in points at the 720-line design size (a static reading that no chart
+/// records yet). The main arrow under it keeps the point, so it shows below.
 const SUB_CURSOR_RISE: f32 = 10.0;
 
 // Max target distance for the actions with no command range. Unverified:
@@ -549,7 +549,7 @@ pub fn cursor_subject(
 
 /// The current target the beside cursor keeps marking while the sub-target
 /// arrow walks the world: the reference draws the main-target arrow for as long
-/// as a command waits for its pick (`FFXiMain.dll` 30261102_0 VA 0x10151660).
+/// as a command waits for its pick (a static reading that no chart records yet).
 /// A party-row cursor (`<stpt>`, `<stal>`) has no world candidate, so this mark
 /// is its only one.
 fn beside_subject(
