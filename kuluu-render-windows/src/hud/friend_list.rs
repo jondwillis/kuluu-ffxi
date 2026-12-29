@@ -742,8 +742,9 @@ mod tests {
                 let ink = world
                     .get::<BackgroundColor>(entity)
                     .map(|fill| fill.0)
+                    .filter(|fill| *fill != Color::NONE)
                     .or_else(|| world.get::<TextColor>(entity).map(|text| text.0));
-                if let Some(ink) = ink.filter(|ink| *ink != Color::NONE) {
+                if let Some(ink) = ink {
                     assert_eq!(ink, inks.glyph);
                     inked += 1;
                 }
