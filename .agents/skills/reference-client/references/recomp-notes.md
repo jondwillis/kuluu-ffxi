@@ -78,3 +78,17 @@ Observed on `build/reference-october` (pin `feca21f`, 2026-11-10). Recheck on th
   The handler runs and counts, but the event still opens. Do not use it to hold client states.
 - LSB sends the `0x052` event release for every `0x05B` update from C++. It does not depend on the Lua `onEventUpdate` reply.
 - Native chat commands are limited to 120 bytes. Split long `!exec` restore lines and verify them before shutdown.
+
+## Call a translated function as an oracle
+
+`scripts/recomp_oracle.py` compiles one translated function of the baseline tree, with its direct callees, and calls it.
+Use it for a pure computation: a formula, a calendar value, a label rule. It answers more inputs than a live trial.
+
+- `recomp_oracle.py 10103c60 --args 3600` prints the registers. `--reg`, `--memory`, `--read`, `--out` set up and record a call.
+- It stops on an indirect call or import, unmapped memory, a write to the image, or an endless loop.
+- `--stub address=return:popped:recorded` replaces a callee that is not pure, and logs its stack arguments.
+  A draw callback becomes testable when stubs stand for its lookups and its print call. Each table lists its stubs.
+- It cannot run a function that needs zero-filled globals, constructed objects or vtables you do not supply with `--memory`.
+- `scripts/recomp_oracle_compare.py` holds the comparisons with Kuluu. Add a case there, with Kuluu's side restated from its source.
+- A table is evidence for that pin and game build. It holds inputs and outputs only, and it moves no scorecard row.
+- The generated C stays under `build/recomp-oracle/`. Never commit or quote it.
