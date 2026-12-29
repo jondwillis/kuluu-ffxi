@@ -132,6 +132,14 @@ pub struct CurrRenderPos(pub Vec3);
 #[derive(Component, Debug, Default)]
 pub struct CutsceneHidden;
 
+/// On a wire entity whose model the running event hides or has not shown yet, as the entity
+/// table held it before the frame's event cues. It mirrors the reference actor state byte
+/// +0xb2 bit 0x2 (pinned build 4cb22de1): the event pass of a frame reads that bit before the
+/// same frame's model update applies a 0x4E show. A generator start on such an actor is refused
+/// (docs/event-haze-start-page-paired-implement-084c-w744-20261226.json).
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct EventModelHidden;
+
 /// Server ids of the actors that take part in the running event, which the
 /// distance cull does not hide: an event stages them away from the player's
 /// place (docs/event-distant-participant-actors-20261225.json).

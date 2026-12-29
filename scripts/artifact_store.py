@@ -751,7 +751,7 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     if reason:
         fail(f'{name}: {reason}')
     source = ARTIFACTS / name
-    if name.startswith(WORKER_PREFIX):
+    if name.startswith((WORKER_PREFIX, f'{RETIRED}-')):
         live = drop_dead_sockets(source)
         if live:
             fail(f'{name}: a process still listens on {live[0]}')

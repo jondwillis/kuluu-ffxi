@@ -229,6 +229,7 @@ pub fn dispatch_server_actor_routines(
                     fit_motion: false,
                     motion_key: None,
                     no_action_request: true,
+                    event_hidden_at_start: None,
                 }
             };
             cache.defer(files.a, dispatch);
@@ -317,6 +318,7 @@ pub fn dispatch_server_actor_routines(
                     fit_motion: false,
                     motion_key: None,
                     no_action_request: false,
+                    event_hidden_at_start: None,
                 },
             ),
             ServerRoutineSource::Missing => {
