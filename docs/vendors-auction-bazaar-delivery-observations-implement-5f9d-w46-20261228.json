@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w46",
+ "bead": "kuluu-next-f6s0.28",
+ "scope": "Paired observation of the named vendor, Auction House, Bazaar and delivery flows not already covered by matched scorecard rows. Scorecard check first: vendor, auction, bazaar and delivery rows already cover shop buy/sell, full-inventory and insufficient-gil refusals, guild hours and holiday notice, regional merchant, AH browse/bid/sell/refusals, bazaar set prices/browse/comment, and delivery send/receive/Take. The uncovered steps paired here are the Delivery Box Receive Return and Drop actions, Return on a dimmed AH-Jeuno parcel, and the item card shown for a parcel.",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement)",
+   "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-i5ghudyv/runtime/reference-profile.json",
+   "live_verified": false,
+   "pacing": "fps_divisor 4 (15 FPS)",
+   "game": "30261102_0",
+   "control_port": 54302,
+   "character": "Surveythrr (charid 13, account sv3ref1114 accid 1010)"
+  },
+  "kuluu": {
+   "commit": "78faf72da",
+   "binary": "build/implement-5f9d-w46/kuluu-78faf72da",
+   "binary_sha256": "6fcd5bceac95797cbbf14456f33abada44bdf00ee98eced38170cfcd2dea6636",
+   "profile": "scripts/run-client.py --menu-profile baseline (minimal-ui, 15 FPS, 1280x720 logical)",
+   "key_drive_port": 50234,
+   "character": "Surveythrn (charid 14, account sv3nat1114 accid 1011)"
+  },
+  "server": "xi-trial (shared LSB)",
+  "host": "laptop"
+ },
+ "fixture": {
+  "staging": "Both chars moved offline to own Mog House: chars pos_zone 230, pos (0,0,0), moghouse=charid. delivery_box box 1 for each char: Fire Crystal (4096) x1 from Surveythrn/Surveythrr, Fire Crystal (4096) x1 from the same sender (Drop), Fire Crystal (4096) x1 from AH-Jeuno senderid 0 (dimmed Return), Linkshell (513) x1 from the same player sender (extra 0, no signature extdata).",
+  "observed_slots": "The four staged rows appear in grid cells 0 to 3. After Return and Drop the server deletes the consumed rows and a returned parcel arrives in the sender's box at slot 1. One original row at DB slot 8 stays hidden from the grid.",
+  "restore": "Clients stopped with scripts/stop_client.py (PIDs 79639 Kuluu and 79637 reference). delivery_box rows for charids 13 and 14 deleted (0 remain). chars restored to pos_zone 261, char 13 (421.648, 0.515, 173.813, rot 111), char 14 (421.585, 0.512, 173.812, rot 0), moghouse 0. Inventory was not changed by any step (no Take). accounts_sessions rows for 13 and 14 cleared by the server."
+ },
+ "steps": [
+  "Slash /target Moogle, talk to the Moogle, Down, Enter on Delivery Box, Enter on Receive.",
+  "Enter on parcel cell 0, Right, Right to Return; capture. Enter opens the Return question; capture.",
+  "Left to Yes, Enter; capture the result and read chat and delivery_box.",
+  "Right, Enter on parcel cell 1, Right to Drop; capture. Enter; capture. Reference: Left, Enter on Yes; capture. Kuluu: no change.",
+  "Reference: Escape, Right, Enter, Right, Right, Enter on parcel cell 3 (Linkshell); Enter on No. Kuluu: Right, Enter, Right, Right, Enter; Enter on No.",
+  "Move to the AH-Jeuno parcel (cell 2): Enter, Right, Right to dimmed Return; capture. Enter; capture.",
+  "Kuluu: Right, Enter, Left, Enter on Yes for the dimmed AH-Jeuno Return; capture and read chat.",
+  "Move to the AH-Jeuno parcel Drop on both; Enter; capture. Reference: Enter on No; capture.",
+  "Capture the Linkshell parcel item card under Return focus on both; repeat after settling."
+ ],
+ "cases": {
+  "return_player_parcel": {
+   "status": "matched",
+   "reference": "Enter on Return asks 'Return this item to sender?' in the shared Yes | No window with No highlighted and the help bar blank. Left moves to Yes. Yes removes the parcel, returns the cursor to the grid cell and prints 'You return the fire crystal in delivery slot 1 to its sender.' (item name green, chat mode 121). Enter on No closes the question, keeps the parcel and returns the cursor to Return with help 'Return item to sender.'.",
+   "kuluu": "Same question text, No default, Yes result line, parcel removal, cursor return and No behaviour. Chat line mode 121.",
+   "evidence": [
+    "artifacts/implement-5f9d-w46/delivery-return-drop/05-return-focus_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/05-return-focus_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/06-return-question_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/06-return-question_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/08-return-done_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/08-return-done_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/20-return-lumber-question_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/20-return-lumber-question_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/21-return-no_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/21-return-no_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/chat-logs.json"
+   ]
+  },
+  "drop_player_parcel": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.28.40",
+   "reference": "Enter on Drop (help 'Dispose of item from delivery box.', sender and item card shown) asks 'Dispose of this item?' in the shared Yes | No window with No highlighted and the help bar blank. Yes removes the parcel, returns the cursor to the grid cell and prints 'You dispose of the fire crystal in delivery slot 2.' (item name green, chat mode 121). Enter on No closes the question, keeps the parcel and returns the cursor to Drop with its help. The same question appears for an AH-Jeuno parcel.",
+   "kuluu": "Enter on Drop does nothing: no question, no chat line, the parcel stays and the cursor stays on Drop with help 'Dispose of item from delivery box.'.",
+   "evidence": [
+    "artifacts/implement-5f9d-w46/delivery-return-drop/09-drop-focus_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/09-drop-focus_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/10-drop-pressed_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/10-drop-pressed_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/12-drop-done-ref_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/17-ah-drop-enter_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/19-drop-no-ref_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/chat-logs.json"
+   ],
+   "server": "Reference Drop removed the delivery_box row for charid 13 slot 1; the dispose line appears in reference chat."
+  },
+  "return_ah_jeuno_dimmed": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.28.41",
+   "reference": "With an AH-Jeuno parcel selected, Return is drawn dimmed and keeps the help 'Return item to sender.'. Enter on it does nothing: no question, no chat line, the cursor stays on Return and the parcel remains.",
+   "kuluu": "Return is also dimmed with the same help, but Enter opens the 'Return this item to sender?' question. Confirming Yes sends the Reject request (0x09); the server refuses with result 0xEB, the parcel stays, the cursor returns to the grid, and Kuluu prints '[dbg] Delivery box request failed (command 0x09, result 0xEB).' to chat (mode null).",
+   "evidence": [
+    "artifacts/implement-5f9d-w46/delivery-return-drop/14-ah-return-focus_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/14-ah-return-focus_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/15-ah-return-enter_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/15-ah-return-enter_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/18-ah-return-yes-kuluu_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/chat-logs.json"
+   ]
+  },
+  "delivery_parcel_item_card_linkshell": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.28.42",
+   "reference": "The item card for a Linkshell parcel (item 513, staged with extra=0 and no signature extdata) under the cursor shows the name 'Linkshell' and the three description lines ending 'Opened.' with no signature line.",
+   "kuluu": "The same card shows the name, the three description lines and an extra fourth line '<Surveyls>', the signature of the Linkshell in the character's inventory. Lead: kuluu-render-windows/src/hud/item_meta.rs compose_item_detail falls back to the first inventory slot of the same item_no when focused_slot is None, and delivery.rs passes focus_slot None for parcels.",
+   "evidence": [
+    "artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_kuluu.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/20-return-lumber-question_ref.png",
+    "artifacts/implement-5f9d-w46/delivery-return-drop/20-return-lumber-question_kuluu.png"
+   ],
+   "caveat": "The staged parcel carried invalid extdata (extra 0x30). A parcel with valid linkshell signature extdata was not paired; the follow-up reads that first."
+  }
+ },
+ "already_covered": {
+  "note": "No fresh trial was run for these; the scorecard already holds matched rows with recorded identities: vendor buy/sell, quantity prompt, full-inventory and insufficient-gil refusals, guild hours and holiday notice, regional merchant; AH browse by category, price history, bid success and failure, sell list and refusals; bazaar set prices, view wares, edit comment, purchase and insufficient gil; delivery send, receive, Take, same-account Alt marker, backlog cap, cancel."
+ },
+ "not_run": [
+  "Drop of a gil parcel and of an auction proceeds parcel.",
+  "Return with a full bag or a unique-item refusal at the delivery box (Take refusals are matched).",
+  "The Drop wire command and packet order (no packet tap in this run).",
+  "A Linkshell parcel carrying valid signature extdata."
+ ]
+}
