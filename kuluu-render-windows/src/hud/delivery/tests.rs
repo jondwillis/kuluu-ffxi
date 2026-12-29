@@ -345,6 +345,14 @@ fn the_sender_block_takes_the_list_face_with_an_indented_name() {
     assert_eq!(indents.len(), 2);
     assert!(indents.contains(&(false, pt(LABEL_INDENT_PT))));
     assert!(indents.contains(&(true, pt(SENDER_INDENT_PT))));
+    let mut rows = world.query::<(&DeliveryText, &Node)>();
+    for (tag, node) in rows.iter(world) {
+        match tag.0 {
+            Role::RecipientLabel => assert_eq!(node.padding.top, pt(LABEL_TOP_PT)),
+            Role::SenderLine => assert_eq!(node.margin.top, pt(SENDER_LEAD_PT)),
+            _ => {}
+        }
+    }
 }
 
 #[test]

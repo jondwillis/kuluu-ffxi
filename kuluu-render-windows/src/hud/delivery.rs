@@ -977,8 +977,14 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                         });
                     left.spawn(exchange_panes::lower_pane(menu_frame()))
                         .with_children(|lower| {
-                            spawn_row_hidden(lower, Role::RecipientLabel, LABEL_INDENT_PT);
-                            spawn_row_hidden(lower, Role::SenderLine, SENDER_INDENT_PT);
+                            let label = UiRect {
+                                left: pt(LABEL_INDENT_PT),
+                                top: pt(LABEL_TOP_PT),
+                                ..default()
+                            };
+                            spawn_row_hidden(lower, Role::RecipientLabel, label, 0.0);
+                            let sender = UiRect::left(pt(SENDER_INDENT_PT));
+                            spawn_row_hidden(lower, Role::SenderLine, sender, SENDER_LEAD_PT);
                             lower
                                 .spawn((
                                     DeliveryFrame(FrameId::RecipientField),
@@ -1088,8 +1094,11 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color)
 /// Where the pane's label and the sender's name under it start, past the pane's padding.
 const LABEL_INDENT_PT: f32 = 4.0;
 const SENDER_INDENT_PT: f32 = 14.0;
+/// What sets the label's cap top and the name's pitch under it (24 points) to the reference.
+const LABEL_TOP_PT: f32 = 3.0;
+const SENDER_LEAD_PT: f32 = 4.0;
 
-fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, indent: f32) {
+fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, inset: UiRect, lead: f32) {
     p.spawn((
         DeliveryText(role),
         TintedText::default(),
@@ -1097,7 +1106,8 @@ fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, indent: f32) {
         TextColor(theme::LIST_TEXT),
         Node {
             display: Display::None,
-            padding: UiRect::left(pt(indent)),
+            padding: inset,
+            margin: UiRect::top(pt(lead)),
             ..default()
         },
     ));
