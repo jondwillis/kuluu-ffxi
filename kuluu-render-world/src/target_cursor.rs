@@ -550,13 +550,16 @@ pub fn cursor_subject(
 /// The current target the beside cursor keeps marking while the sub-target
 /// arrow walks the world: the reference draws the main-target arrow for as long
 /// as a command waits for its pick (`FFXiMain.dll` 30261102_0 VA 0x10151660).
-/// A party-row cursor has no world candidate and is not covered.
+/// A party-row cursor (`<stpt>`, `<stal>`) has no world candidate, so this mark
+/// is its only one.
 fn beside_subject(
     mode: Option<&kuluu_render_ui::input_mode::InputMode>,
     target: &Target,
 ) -> Option<(u32, LinearRgba)> {
     match mode {
-        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) if st.candidate.is_some() => {
+        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st))
+            if st.candidate.is_some() || st.party.is_some() =>
+        {
             target.id.map(|id| (id, LinearRgba::WHITE))
         }
         _ => None,
@@ -1030,6 +1033,23 @@ mod tests {
             assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
         }
         assert_eq!(beside_subject(None, &target), None);
+    }
+
+    #[test]
+    fn a_party_row_cursor_keeps_only_the_main_cursor() {
+        use kuluu_render_ui::input_mode::{
+            InputMode, PartyRowCursor, SubTargetAction, SubTargetState, PARTY_ROWS,
+        };
+        let target = Target { id: Some(7) };
+        let mut st = SubTargetState::open(SubTargetAction::Spell(1), 0, InputMode::World);
+        st.party = Some(PartyRowCursor::new(PARTY_ROWS, target.id));
+        let mode = InputMode::SubTarget(st);
+        assert_eq!(
+            beside_subject(Some(&mode), &target),
+            Some((7, LinearRgba::WHITE))
+        );
+        assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
+        assert_eq!(cursor_subject(Some(&mode), &target, |_| None), None);
     }
 
     #[test]
