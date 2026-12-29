@@ -1872,7 +1872,7 @@ mod layout_tests {
                 laid.insert_resource(Kind(kind))
                     .add_systems(Startup, spawn_kind);
                 let case = format!("{window} x{scale} {kind:?}");
-                assert_fixed::<Surface>(&mut laid, window, scale, true, &case);
+                assert_fixed::<Surface>(&mut laid, window, scale, Some(2.0), &case);
             }
         }
     }

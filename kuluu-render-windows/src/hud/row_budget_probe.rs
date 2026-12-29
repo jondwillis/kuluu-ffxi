@@ -105,13 +105,13 @@ pub fn assert_budgeted<W: Component>(
 }
 
 /// Settles, then checks the fixed window `W`: it stays inside the target and
-/// stands clear of the log. With `may_cover`, it may cover the log at UI Scale
-/// 2 on the 720-line window.
+/// stands clear of the log. It may cover the log from UI Scale `cover_from` up
+/// on the 720-line window, if that is given.
 pub fn assert_fixed<W: Component>(
     app: &mut App,
     window: UVec2,
     scale: f32,
-    may_cover: bool,
+    cover_from: Option<f32>,
     case: &str,
 ) {
     settle(app);
@@ -121,7 +121,8 @@ pub fn assert_fixed<W: Component>(
         frame.min.cmpge(Vec2::splat(-0.5)).all() && frame.max.cmple(target + 0.5).all(),
         "{case}: {frame:?}"
     );
-    if !(may_cover && window.y == 720 && scale == 2.0) {
+    let may_cover = window.y == 720 && cover_from.is_some_and(|from| scale >= from);
+    if !may_cover {
         assert_rows_clear(app, frame, &[], 0.0, case);
     }
 }

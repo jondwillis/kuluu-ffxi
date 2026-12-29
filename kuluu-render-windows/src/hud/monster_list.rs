@@ -619,7 +619,7 @@ mod tests {
             if let Some(listed) = &mut laid.world_mut().resource_mut::<MonsterList>().0 {
                 listed.rows = vec![row; rows];
             }
-            assert_fixed::<ListColumn>(&mut laid, window, scale, true, &case);
+            assert_fixed::<ListColumn>(&mut laid, window, scale, Some(2.0), &case);
         }
     }
 

@@ -1692,6 +1692,7 @@ mod layout_tests {
 
     #[test]
     fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        let from = crate::hud::left_stack_table::may_cover_from("status_sidebar.rs");
         for (window, scale) in cases() {
             for master in [false, true] {
                 let mut laid = app(window, scale);
@@ -1704,7 +1705,7 @@ mod layout_tests {
                     })
                     .add_plugins(StatusSidebarPlugin::new(Startup));
                 let case = format!("{window} x{scale} master {master}");
-                assert_fixed::<StatusSidebar>(&mut laid, window, scale, true, &case);
+                assert_fixed::<StatusSidebar>(&mut laid, window, scale, Some(from), &case);
             }
         }
     }

@@ -1166,7 +1166,7 @@ mod layout_tests {
             state.snapshot.stage = Stage::InZone;
             state.snapshot.main_job = PUP_JOB;
             let case = format!("{window} x{scale}");
-            assert_fixed::<AutomatonRoot>(&mut laid, window, scale, true, &case);
+            assert_fixed::<AutomatonRoot>(&mut laid, window, scale, Some(2.0), &case);
         }
     }
 }

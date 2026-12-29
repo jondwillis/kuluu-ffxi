@@ -747,7 +747,7 @@ mod layout_tests {
                     .snapshot
                     .chocobet = Some(view);
                 let case = format!("{window} x{scale} {name}");
-                assert_fixed::<ChocobetWindowRoot>(&mut laid, window, scale, true, &case);
+                assert_fixed::<ChocobetWindowRoot>(&mut laid, window, scale, Some(2.0), &case);
             }
         }
     }

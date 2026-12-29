@@ -597,7 +597,7 @@ mod tests {
                     update_mannequin_window.before(menu_list::MenuListSet),
                 );
             let case = format!("{window} x{scale}");
-            assert_fixed::<MogMannequinWindow>(&mut laid, window, scale, true, &case);
+            assert_fixed::<MogMannequinWindow>(&mut laid, window, scale, Some(2.0), &case);
             let frame = rects::<With<MogMannequinWindow>>(&mut laid)[0];
             let rows = rects::<With<ListRow>>(&mut laid);
             assert_eq!(rows.len(), ROWS, "{case}");

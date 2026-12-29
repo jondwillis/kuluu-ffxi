@@ -1649,6 +1649,7 @@ fn the_price_set_screens_are_clear_of_the_log_or_may_cover_it() {
         stack: false,
         spinner: DigitSpinner::price_set(PRICE_CAP),
     };
+    let from = crate::hud::left_stack_table::may_cover_from("auction.rs");
     for (window, scale) in cases() {
         for price_set in [bid.clone(), sale.clone()] {
             let mut laid = app(window, scale);
@@ -1678,7 +1679,7 @@ fn the_price_set_screens_are_clear_of_the_log_or_may_cover_it() {
             let mut screen = laid.world_mut().resource_mut::<AuctionScreenState>();
             screen.active = true;
             screen.screen = price_set;
-            assert_fixed::<AuctionScreenRoot>(&mut laid, window, scale, true, &case);
+            assert_fixed::<AuctionScreenRoot>(&mut laid, window, scale, Some(from), &case);
         }
     }
 }
