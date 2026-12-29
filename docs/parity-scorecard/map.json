@@ -1028,12 +1028,11 @@
   {
    "family": "map",
    "scenario": "Markers: the slot submenu cursor row is kept after the map is closed",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference reopens the empty slot submenu on Markers, Kuluu on Mark.",
+   "status": "matched",
+   "reason": "Kuluu 58080cd07 on screen: the submenu opens on Mark, and after Markers is chosen and the map is closed it reopens on Markers, as in the stored reference reading.",
    "bead": "kuluu-next-rvly.65",
-   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
-   "identity": "b64a-w152-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s59/rvly.65/result.txt; artifacts/implement-2d89/s59/rvly.65/sheet_reopen.png",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "map",
@@ -1047,12 +1046,11 @@
   {
    "family": "map",
    "scenario": "Map Markers: empty slot submenu cursor row after the map is closed and reopened",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps the cursor on Markers, the row used last. Kuluu starts on Mark again. Seen twice on Kuluu c2bbe071a.",
+   "status": "matched",
+   "reason": "Kuluu 58080cd07 on screen: the submenu opens on Mark, and after Markers is chosen and the map is closed it reopens on Markers, as in the stored reference reading.",
    "bead": "kuluu-next-rvly.65",
-   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json",
-   "identity": "b64a-w151-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s59/rvly.65/result.txt; artifacts/implement-2d89/s59/rvly.65/sheet_reopen.png",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }
