@@ -24,6 +24,11 @@ pub use in_flight::MmbLoadInFlight;
 #[derive(Component)]
 pub struct MmbOverlay;
 
+/// A static placement piece whose material writes no depth. It can leave no mark in a shadow
+/// map, so it keeps `NotShadowCaster` whatever the zone shadow setting is.
+#[derive(Component)]
+pub struct ShadowInert;
+
 /// Source DAT for a streamed zone placement, retained for scene provenance.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct ZoneModelSource(pub u32);
@@ -167,6 +172,15 @@ pub struct LoadMmbRequest {
     pub sub_area_link: u32,
 }
 
+/// Stamps a new static placement piece with its shadow-caster state.
+fn stamp_zone_shadow_cast(piece: &mut EntityCommands, depth_write: bool, zone_shadow_cast: bool) {
+    if !depth_write {
+        piece.insert((ShadowInert, bevy::light::NotShadowCaster));
+    } else if !zone_shadow_cast {
+        piece.insert(bevy::light::NotShadowCaster);
+    }
+}
+
 /// Keeps static placements out of the sun's shadow pass unless
 /// `GraphicsSettings::zone_shadow_cast` opts them in. Runs on settings edits
 /// only; the spawn path stamps new placements itself. Registered by
@@ -179,6 +193,7 @@ pub fn apply_zone_shadow_cast(
         (
             With<MmbOverlay>,
             With<kuluu_render_core::components::CameraOccluder>,
+            Without<ShadowInert>,
         ),
     >,
 ) {
@@ -991,9 +1006,11 @@ pub fn process_load_mmb_requests(
                     }
 
                     if is_static_placement {
-                        if !settings.zone_shadow_cast() {
-                            child.insert(bevy::light::NotShadowCaster);
-                        }
+                        stamp_zone_shadow_cast(
+                            &mut child,
+                            render_key.depth_write,
+                            settings.zone_shadow_cast(),
+                        );
                         child.insert((
                             kuluu_render_core::components::CameraOccluder,
                             // Static world geometry also renders to the minimap's
@@ -1654,6 +1671,38 @@ mod zone_shadow_cast_tests {
             .zone_shadow_cast = false;
         app.update();
         assert!(app.world().get::<NotShadowCaster>(placement).is_some());
+    }
+
+    #[test]
+    fn a_piece_without_depth_writes_never_casts() {
+        let mut app = App::new();
+        app.insert_resource(GraphicsSettings {
+            zone_shadow_cast: true,
+            ..GraphicsSettings::default()
+        });
+        app.add_plugins(crate::graphics::enhanced::EnhancedZoneShadowCastPlugin);
+        let mut spawn = |blending: u16| {
+            let depth_write = mmb::MmbRenderState::from_blending(blending).depth_write();
+            let mut commands = app.world_mut().commands();
+            let mut piece =
+                commands.spawn((MmbOverlay, kuluu_render_core::components::CameraOccluder));
+            stamp_zone_shadow_cast(&mut piece, depth_write, true);
+            piece.id()
+        };
+        let blended = spawn(0x8000);
+        let opaque = spawn(0x0000);
+        app.world_mut().flush();
+        for zone_shadow_cast in [true, false, true] {
+            app.world_mut()
+                .resource_mut::<GraphicsSettings>()
+                .zone_shadow_cast = zone_shadow_cast;
+            app.update();
+            assert!(app.world().get::<NotShadowCaster>(blended).is_some());
+            assert_eq!(
+                app.world().get::<NotShadowCaster>(opaque).is_none(),
+                zone_shadow_cast
+            );
+        }
     }
 }
 

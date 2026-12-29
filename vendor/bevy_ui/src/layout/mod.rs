@@ -393,12 +393,19 @@ pub fn ui_layout_system(
             continue;
         };
 
-        ui_surface.compute_layout(
-            ui_root_entity,
-            computed_target.physical_size,
-            &mut buffer_query,
-            &mut font_system,
-        );
+        // Kuluu patch: Taffy rounds the whole tree on every compute, so leave out roots with
+        // no changed layout input. The geometry walk still runs, because transforms, scroll
+        // positions and outlines are not layout inputs.
+        if changed_subtrees.contains(&ui_root_entity)
+            || !ui_surface.layout_is_current(ui_root_entity, computed_target.physical_size)
+        {
+            ui_surface.compute_layout(
+                ui_root_entity,
+                computed_target.physical_size,
+                &mut buffer_query,
+                &mut font_system,
+            );
+        }
 
         update_uinode_geometry_recursive(
             ui_root_entity,
@@ -3249,5 +3256,281 @@ mod tests {
             app.world().get::<ComputedNode>(leaf).unwrap().size(),
             Vec2::ZERO
         );
+    }
+
+    // Kuluu patch: a root with no changed layout input is not computed again.
+
+    /// A root that fills its target, a panel sized by its content, and a 40x20 leaf.
+    fn spawn_panel(world: &mut World) -> (Entity, Entity, Entity) {
+        let leaf = world
+            .spawn(Node {
+                width: Val::Px(40.),
+                height: Val::Px(20.),
+                ..default()
+            })
+            .id();
+        let panel = world
+            .spawn(Node {
+                align_self: AlignSelf::Start,
+                ..default()
+            })
+            .add_child(leaf)
+            .id();
+        let root = world
+            .spawn(Node {
+                width: Val::Percent(100.),
+                height: Val::Percent(100.),
+                ..default()
+            })
+            .add_child(panel)
+            .id();
+        (root, panel, leaf)
+    }
+
+    /// The number of root layouts computed in one update after `change`.
+    fn computes_after(app: &mut App, change: impl FnOnce(&mut World)) -> usize {
+        let before = app.world().resource::<UiSurface>().layout_computes;
+        change(app.world_mut());
+        app.update();
+        app.world().resource::<UiSurface>().layout_computes - before
+    }
+
+    fn size_of(app: &App, entity: Entity) -> Vec2 {
+        app.world().get::<ComputedNode>(entity).unwrap().size()
+    }
+
+    fn settled_panel_app() -> (App, Entity, Entity, Entity) {
+        let mut app = setup_ui_test_app();
+        let (root, panel, leaf) = spawn_panel(app.world_mut());
+        app.update();
+        app.update();
+        assert_eq!(size_of(&app, panel), Vec2::new(40., 20.));
+        assert_eq!(computes_after(&mut app, |_| {}), 0);
+        (app, root, panel, leaf)
+    }
+
+    #[test]
+    fn an_unchanged_root_is_not_computed_beside_a_changed_one() {
+        let (mut app, _, panel, _) = settled_panel_app();
+        let (_, other_panel, other_leaf) = spawn_panel(app.world_mut());
+        app.update();
+        app.update();
+
+        let computes = computes_after(&mut app, |world| {
+            world.get_mut::<Node>(other_leaf).unwrap().width = Val::Px(60.);
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, other_panel), Vec2::new(60., 20.));
+        assert_eq!(size_of(&app, panel), Vec2::new(40., 20.));
+    }
+
+    #[test]
+    fn a_transform_change_moves_a_root_that_is_not_computed() {
+        let (mut app, _, _, leaf) = settled_panel_app();
+        let before = app
+            .world()
+            .get::<UiGlobalTransform>(leaf)
+            .unwrap()
+            .translation;
+        let computes = computes_after(&mut app, |world| {
+            world.get_mut::<UiTransform>(leaf).unwrap().translation = Val2::px(5., 0.);
+        });
+        assert_eq!(computes, 0);
+        let after = app
+            .world()
+            .get::<UiGlobalTransform>(leaf)
+            .unwrap()
+            .translation;
+        assert_eq!(after - before, Vec2::new(5., 0.));
+    }
+
+    #[test]
+    fn a_content_size_change_computes_its_root() {
+        let (mut app, _, panel, leaf) = settled_panel_app();
+        app.world_mut().entity_mut(leaf).insert(Node::default());
+        app.update();
+        app.update();
+        assert_eq!(size_of(&app, panel), Vec2::ZERO);
+
+        for size in [Vec2::new(30., 10.), Vec2::new(70., 30.)] {
+            let computes = computes_after(&mut app, |world| {
+                *world.get_mut::<ContentSize>(leaf).unwrap() = ContentSize::fixed_size(size);
+            });
+            assert_eq!(computes, 1);
+            assert_eq!(size_of(&app, panel), size);
+            assert_eq!(computes_after(&mut app, |_| {}), 0);
+        }
+
+        let computes = computes_after(&mut app, |world| {
+            world.get_mut::<ContentSize>(leaf).unwrap().clear();
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::ZERO);
+    }
+
+    #[test]
+    fn added_and_removed_nodes_compute_their_root() {
+        let (mut app, _, panel, leaf) = settled_panel_app();
+        let added = app
+            .world_mut()
+            .spawn(Node {
+                width: Val::Px(10.),
+                height: Val::Px(10.),
+                ..default()
+            })
+            .id();
+        let computes = computes_after(&mut app, |world| {
+            world.entity_mut(panel).add_child(added);
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::new(50., 20.));
+
+        let computes = computes_after(&mut app, |world| {
+            world.despawn(added);
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::new(40., 20.));
+
+        let computes = computes_after(&mut app, |world| {
+            world.despawn(leaf);
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::ZERO);
+    }
+
+    #[test]
+    fn a_node_component_removed_without_a_hierarchy_change_computes_its_root() {
+        let (mut app, _, panel, leaf) = settled_panel_app();
+        let computes = computes_after(&mut app, |world| {
+            world.entity_mut(leaf).remove::<Node>();
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::ZERO);
+
+        let computes = computes_after(&mut app, |world| {
+            world.entity_mut(leaf).insert(Node {
+                width: Val::Px(15.),
+                height: Val::Px(15.),
+                ..default()
+            });
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::new(15., 15.));
+    }
+
+    #[test]
+    fn a_reparented_node_computes_both_roots_and_a_promoted_one_computes_itself() {
+        let (mut app, _, panel, leaf) = settled_panel_app();
+        let (_, other_panel, _) = spawn_panel(app.world_mut());
+        app.update();
+        app.update();
+
+        let computes = computes_after(&mut app, |world| {
+            world.entity_mut(other_panel).add_child(leaf);
+        });
+        assert_eq!(computes, 2);
+        assert_eq!(size_of(&app, panel), Vec2::ZERO);
+        assert_eq!(size_of(&app, other_panel), Vec2::new(80., 20.));
+
+        // The leaf becomes a root, leaves the roots again, and returns.
+        for _ in 0..2 {
+            let computes = computes_after(&mut app, |world| {
+                world.entity_mut(leaf).remove::<ChildOf>();
+            });
+            assert_eq!(computes, 2);
+            assert_eq!(size_of(&app, leaf), Vec2::new(40., 20.));
+            assert_eq!(size_of(&app, other_panel), Vec2::new(40., 20.));
+            assert_eq!(computes_after(&mut app, |_| {}), 0);
+
+            let computes = computes_after(&mut app, |world| {
+                world.entity_mut(other_panel).add_child(leaf);
+            });
+            assert_eq!(computes, 1);
+            assert_eq!(size_of(&app, other_panel), Vec2::new(80., 20.));
+        }
+    }
+
+    #[test]
+    fn scale_rem_size_and_viewport_changes_compute_the_root() {
+        let (mut app, root, panel, leaf) = settled_panel_app();
+        let computes = computes_after(&mut app, |world| {
+            world.resource_mut::<UiScale>().0 = 2.;
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::new(80., 40.));
+
+        app.world_mut().resource_mut::<UiScale>().0 = 1.;
+        app.world_mut().get_mut::<Node>(leaf).unwrap().width = Val::Rem(1.);
+        app.update();
+        app.update();
+        let computes = computes_after(&mut app, |world| {
+            world.resource_mut::<RemSize>().0 = 32.;
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, panel), Vec2::new(32., 20.));
+
+        let computes = computes_after(&mut app, |world| {
+            let mut cameras = world.query::<&mut Camera>();
+            let mut camera = cameras.single_mut(world).unwrap();
+            camera.viewport.as_mut().unwrap().physical_size = UVec2::new(500, 50);
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, root), Vec2::new(500., 50.));
+    }
+
+    #[test]
+    fn a_new_target_camera_computes_the_root() {
+        let (mut app, root, _, _) = settled_panel_app();
+        let camera = app
+            .world_mut()
+            .spawn((
+                Camera2d,
+                Camera {
+                    order: -1,
+                    computed: ComputedCameraValues {
+                        target_info: Some(RenderTargetInfo {
+                            physical_size: UVec2::new(300, 60),
+                            scale_factor: 1.,
+                        }),
+                        ..default()
+                    },
+                    viewport: Some(Viewport {
+                        physical_size: UVec2::new(300, 60),
+                        ..default()
+                    }),
+                    ..default()
+                },
+            ))
+            .id();
+        app.update();
+        let computes = computes_after(&mut app, |world| {
+            world.entity_mut(root).insert(UiTargetCamera(camera));
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(size_of(&app, root), Vec2::new(300., 60.));
+    }
+
+    #[test]
+    fn a_skipped_compute_keeps_what_a_full_compute_gives() {
+        let (mut app, root, panel, leaf) = settled_panel_app();
+        app.world_mut().get_mut::<Node>(leaf).unwrap().width = Val::Px(33.3);
+        app.update();
+        let layouts = |app: &App| {
+            [root, panel, leaf].map(|entity| {
+                (
+                    *app.world().get::<ComputedNode>(entity).unwrap(),
+                    *app.world().get::<UiGlobalTransform>(entity).unwrap(),
+                )
+            })
+        };
+        assert_eq!(computes_after(&mut app, |_| {}), 0);
+        let skipped = layouts(&app);
+        let computes = computes_after(&mut app, |world| {
+            for entity in [root, panel, leaf] {
+                world.get_mut::<Node>(entity).unwrap().set_changed();
+            }
+        });
+        assert_eq!(computes, 1);
+        assert_eq!(layouts(&app), skipped);
     }
 }

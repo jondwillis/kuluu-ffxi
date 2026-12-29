@@ -139,6 +139,18 @@ fn apply_fps_cap_system(
     };
 }
 
+/// The device settings of a client that does not collect developer GPU timing.
+fn client_wgpu_settings() -> bevy::render::settings::WgpuSettings {
+    use bevy::render::settings::{WgpuFeatures, WgpuSettings};
+    WgpuSettings {
+        backends: Some(gfx_backend::configured_backends()),
+        // Bevy opens a statistics query on every instrumented pass when the adapter has the
+        // feature. The performance readouts use only the timestamps.
+        disabled_features: Some(WgpuFeatures::PIPELINE_STATISTICS_QUERY),
+        ..default()
+    }
+}
+
 fn gpu_timing_render_plugin() -> bevy::render::RenderPlugin {
     use bevy::render::settings::{RenderCreation, WgpuFeatures, WgpuSettings};
     let mut settings = WgpuSettings {
@@ -440,10 +452,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     } else {
         plugins = plugins.set(bevy::render::RenderPlugin {
             render_creation: bevy::render::settings::RenderCreation::Automatic(Box::new(
-                bevy::render::settings::WgpuSettings {
-                    backends: Some(gfx_backend::configured_backends()),
-                    ..default()
-                },
+                client_wgpu_settings(),
             )),
             ..default()
         });
@@ -1360,6 +1369,22 @@ mod dat_root_wiring_tests {
             Arc::ptr_eq(&actor_root, &root),
             "load_pc/load_npc must share the launcher's root, not open their own"
         );
+    }
+}
+
+#[cfg(test)]
+mod wgpu_settings_tests {
+    use bevy::render::settings::WgpuFeatures;
+
+    #[test]
+    fn the_client_drops_pipeline_statistics_and_keeps_gpu_timestamps() {
+        let disabled = super::client_wgpu_settings().disabled_features.unwrap();
+        assert!(disabled.contains(WgpuFeatures::PIPELINE_STATISTICS_QUERY));
+        assert!(!disabled.intersects(
+            WgpuFeatures::TIMESTAMP_QUERY
+                | WgpuFeatures::TIMESTAMP_QUERY_INSIDE_ENCODERS
+                | WgpuFeatures::TIMESTAMP_QUERY_INSIDE_PASSES
+        ));
     }
 }
 
