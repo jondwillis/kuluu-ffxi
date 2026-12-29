@@ -13413,12 +13413,11 @@
   {
    "family": "world-render",
    "scenario": "Child particle starts at its parent element's texture offset",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Chi Blast g006 to g009: the reference child starts at uv y -0.9, the parent's offset at age 18 of a 20 frame life. Kuluu stage 56 copies the offset but starts at -1.175, because the dying element takes a full last step (one long frame).",
+   "status": "matched",
+   "reason": "Build 53b383361, Chi Blast !injectaction 6 92: g009 starts at uv y -0.909 (reference -0.90) and scrolls -0.02 a frame; every age 2 to 34 differs by 0.009, under half a frame of scroll (was 0.0 at age 0). g006 scrolls -0.05 a frame and is -0.50 at age 10, as the reference. World x -260.07 against -260.03.",
    "bead": "kuluu-next-fk50.251",
-   "evidence": "artifacts/implement-2d89/s55/checks/fk50.251/census.json; docs/particle-hand-off-paired-survey-b64a-w145-20261228.json",
-   "identity": "implement-2d89-d5fd880d0"
+   "evidence": "artifacts/implement-5f9d-w43/chi_summary.json; artifacts/implement-5f9d-w43/chi_kuluu.jsonl; artifacts/implement-5f9d-w43/ref/w145/survey-b64a-w145/chi.ref.jsonl; docs/particle-hand-off-paired-survey-b64a-w145-20261228.json",
+   "identity": "implement-5f9d-w43-53b383361"
   },
   {
    "family": "world-render",

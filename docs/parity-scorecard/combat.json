@@ -2907,12 +2907,11 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit while casting",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference flinches at every hit during Cure IV; Kuluu only between casts.",
+   "status": "matched",
+   "reason": "Build 53b383361: Elvaan F WHM99 casting Cure IV with a Forest Hare hitting from the front. dfi6 starts on slot 5 during mw00 casts (23.57 and 43.37 s of a 9-cast trace) and the cast continues to mw10/mw20; other flinches start between casts. Stored reference cast-r.json: 3 of 8 flinches during casts (mw00 6.15 s, mw20 10.29 and 22.02 s), cast continues.",
    "bead": "kuluu-next-dwfc.7.14",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/flinch/cast-r.json",
-   "identity": "b64a-w109-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w43/flinch_summary.json; artifacts/implement-5f9d-w43/flinch_cast_kuluu.json; artifacts/implement-5f9d-w43/ref/w109/survey-b64a-w109/flinch/cast-r.json",
+   "identity": "implement-5f9d-w43-53b383361"
   },
   {
    "family": "combat",
