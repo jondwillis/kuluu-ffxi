@@ -25,9 +25,14 @@ The auction bid, auction fee and delivery confirms are not two-row boxes. They u
 | Box | Layout | Keys that move |
 | --- | --- | --- |
 | Auction fee, `You have to pay a transaction fee of %s gil.` | `comyn` | Left, Right |
+| Auction, second question after the fee is accepted | `comyn` | Left, Right |
 | Auction bid, `Make a bid of ...` (entry `0x1E`) | `comyn` | Left, Right |
 | Auction, `Remove merchandise from auction?` | `comyn` | Left, Right |
 | Delivery, `Return this item to sender?` and `Dispose of this item?` | `comyn` | Left, Right |
+| Wide Scan, `Stop tracking current target and proceed with wide area scan?` | `comyn` | Left, Right |
+| Level Sync, both questions | `comyn` | Left, Right |
+| Item Drop and sort, first question | `sortyn` | Up, Down |
+| Item Drop, `Really dispose of the %s?` | `comyn` | Left, Right |
 | Auction sale, after the asking price is entered | `shopsell` | Up, Down |
 | Shop and guild shop, buy | `shopbuy` | Up, Down |
 | Shop and guild shop, sell | `shopsell` | Up, Down |
@@ -35,7 +40,7 @@ The auction bid, auction fee and delivery confirms are not two-row boxes. They u
 
 About 45 more prompts use `comyn`. Examples: Dismount, Return to Home Point, Cancel trade transaction, Exit your Mog House, Cancel logout.
 
-These boxes share one class. It opens with the cursor on button 2, unless the caller asks for button 1. Button 1 accepts; button 2 declines.
+All of these except `sortyn` share one class. It opens with the cursor on button 2, unless the caller asks for button 1. Button 1 accepts; button 2 declines.
 
 ### Link values
 
@@ -72,11 +77,16 @@ Many stacked layouts are two-command menus, not Yes/No boxes. They are listed be
   `merityn` is made in `f_10147740`.
 - Auction: fee `f_101d8970`, bid `f_101daad0` (answer `f_101dab80`), removal `f_101da6d0`, asking price `f_101daff0` (answer `f_101db090`).
 - Delivery: `f_1014f150`. Shop `f_102113c0`, `f_10211870`; guild shop `f_101ee240`, `f_101ee960`.
+- A question that follows another opens through `f_10212520`: auction `f_101d8a60`, linkshell `f_101e7420`, item `f_101f4650`, Mog House `f_101d5290`.
+- Wide Scan `f_101f9270`. Level Sync `f_10206100`; its answers `f_10206060` and `f_102060b0` close the `levelsyn` window.
+- `sortyn` class: open `f_10223d80`, key handler `f_10223ec0` (it acts on confirm and cancel only). Item Drop `f_101f4970`, then `f_101f4690`.
 - Prompt text: `ROM/165/72.DAT` entries `0x34`, `0x35`, `0x3A`; `ROM/165/73.DAT` entries `0x1C`, `0x1D` (fee) and `0x1E` (bid).
 
 ### Unknowns
 
 - No confirm for the delivery Send action was found among the callers of the shared class. Whether Send asks at all was not followed.
 - The label on each button. It is drawn from a sprite, and only the answer of the button was read.
-- Whether the handlers of the two-command menus and of `confyn` and `sortyn`, which have their own classes, add an action for Left or Right.
+- Whether the handlers of the two-command menus and of `confyn`, which have their own classes, add an action for Left or Right.
+- The text of the Level Sync questions. Their ids are past the end of `ROM/165/73.DAT`.
+- Which items bring up the second Item Drop question.
 - Whether a layout with no name found in the code is opened by a name built at run time.
