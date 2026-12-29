@@ -13511,6 +13511,17 @@
    "bead": "kuluu-next-fk50.260",
    "evidence": "artifacts/implement-2d89/s60/bright-day/sheet.png; artifacts/implement-2d89/s60/bright-day/result.txt",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sky and light after an event that held the clock is left before its release",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Event 503 holds 8:00. After !release and zone changes the reference kept that hold for over 90 minutes, in each zone, until the event was played to its end; its compass ran on. Kuluu ends the hold with the event. The stuck hour is a fault of the original: only opcodes 0x78 and 0xC9 of the same event, or a new login, clear it.",
+   "bead": "kuluu-next-fk50.260",
+   "evidence": "docs/event-clock-hold-release-static-implement-2d89-w165-20261229.json; artifacts/implement-2d89/s60/bright/result.txt; artifacts/implement-2d89/s60/clockfree/result.txt",
+   "identity": "implement-2d89-84192ebdf",
+   "intent": "reference-defect"
   }
  ]
 }
