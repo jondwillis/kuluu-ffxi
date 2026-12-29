@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::vm::{
-    CompletionPhase, MESSAGE_OPEN_AWAITING, MESSAGE_OPEN_NONE, OP_END, OP_YIELD_FOREVER,
+    CompletionPhase, MESSAGE_OPEN_AWAITING, MESSAGE_OPEN_NONE, OP_END, OP_SENDTAG, OP_YIELD_FOREVER,
 };
 use crate::EVENT_CANCELLED_END_PARA;
 
@@ -145,6 +145,60 @@ fn press_consumes_a_stored_server_cancellation() {
     assert!(!vm.cancel_input_pending());
     assert_eq!(phase(&vm), CompletionPhase::Reset);
     assert_eq!(vm.step(), StepResult::Cancelled);
+}
+
+/// A press during an unacknowledged update is dropped, not latched. The event
+/// stays held, and Escape cancels normally after the ack.
+#[test]
+fn press_while_a_pending_tag_is_held_is_dropped() {
+    let mut vm = controller(
+        vec![OP_SENDTAG, 0x00, OP_SENDTAG, 0x01, OP_YIELD_FOREVER],
+        vec![OP_YIELD_FOREVER, OP_END],
+    );
+    assert!(matches!(
+        vm.step(),
+        StepResult::AwaitServerAck(_) | StepResult::Waiting
+    ));
+    assert!(vm.pending_tag().is_some());
+    vm.press_cancel_input();
+    assert!(
+        !vm.cancel_input_pending(),
+        "the pending tag drops the press"
+    );
+    for _ in 0..3 {
+        assert!(!matches!(vm.step(), StepResult::Cancelled));
+        assert_eq!(phase(&vm), CompletionPhase::Running);
+        assert_eq!(vm.completion_result(), None);
+    }
+    assert!(vm.pending_tag().is_some(), "the tag stays held");
+    vm.ack_server();
+    assert!(vm.pending_tag().is_none());
+    assert!(!matches!(vm.step(), StepResult::Cancelled));
+    vm.press_cancel_input();
+    assert!(vm.cancel_input_pending(), "the press latches after the ack");
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(phase(&vm), CompletionPhase::Reset);
+    assert_eq!(vm.step(), StepResult::Cancelled);
+    assert_eq!(vm.completion_result(), Some(EVENT_CANCELLED_END_PARA));
+}
+
+/// A press latched before the update is sent is dropped once the tag holds.
+#[test]
+fn press_before_the_tag_drops_when_the_tag_holds() {
+    let mut vm = controller(
+        vec![OP_SENDTAG, 0x00, OP_SENDTAG, 0x01, OP_YIELD_FOREVER],
+        vec![OP_YIELD_FOREVER, OP_END],
+    );
+    vm.press_cancel_input();
+    assert!(vm.cancel_input_pending());
+    assert!(matches!(
+        vm.step(),
+        StepResult::AwaitServerAck(_) | StepResult::Waiting
+    ));
+    assert!(!vm.cancel_input_pending(), "the tag drops the press");
+    assert_eq!(phase(&vm), CompletionPhase::Running);
+    assert_eq!(vm.completion_result(), None);
+    assert!(vm.pending_tag().is_some());
 }
 
 #[test]

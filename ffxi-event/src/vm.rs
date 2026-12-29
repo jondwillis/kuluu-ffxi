@@ -3380,7 +3380,14 @@ impl EventVm {
 
     /// A fresh press of the event cancel input, logical binding 15.
     /// The next owner [`Self::step`] reads it after the actor pass and drops it.
+    /// While a server tag holds the event, the press is dropped at once: the
+    /// reference ignores Escape until the update is acknowledged
+    /// (`docs/parity-scorecard/npc.json` "NPC event with an unacknowledged
+    /// update: Escape").
     pub fn press_cancel_input(&mut self) {
+        if self.pending_tag().is_some() {
+            return;
+        }
         if !self.dismiss_ranking_window() {
             self.cancel_input = true;
         }
@@ -3393,18 +3400,21 @@ impl EventVm {
 
     /// The late input branch after the actor pass.
     /// It reads the input only for an active event with cancellation enabled,
-    /// bootstrap ready and no message open. A press cancels from any phase and
-    /// consumes a stored server cancellation. Without a press nothing changes.
+    /// bootstrap ready, no message open and no pending server tag. A press
+    /// cancels from any phase and consumes a stored server cancellation.
+    /// Without a press nothing changes. A pending tag drops the press.
     /// Specification: `docs/event-external-provider-observations.json`,
     /// `late_input_cancellation`.
     fn apply_cancel_input(&mut self) {
         let pressed = std::mem::take(&mut self.cancel_input);
         let staged = self.staged_bootstrap.is_some() || self.dispatch_gate == DispatchGate::Held;
+        let pending_tag = self.pending_tag().is_some();
         let mut signals = self.event_signals.lock().unwrap();
         let queried = signals.completion.active
             && signals.cancel_enable.allows_late_query()
             && signals.message_open == MESSAGE_OPEN_NONE
-            && !staged;
+            && !staged
+            && !pending_tag;
         if pressed {
             tracing::debug!(
                 queried,
@@ -3413,6 +3423,7 @@ impl EventVm {
                 bootstrap_ready = signals.cancel_enable.bootstrap_ready(),
                 message_open = signals.message_open,
                 staged,
+                pending_tag,
                 "event cancel input read after the actor pass"
             );
         }
