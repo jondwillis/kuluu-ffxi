@@ -647,16 +647,12 @@ fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, light: Color, alpha
         BackgroundColor(theme::FRAME_BG.with_alpha(alpha)),
         rotation(),
     ));
-    let mut tail = pointer.spawn((
+    pointer.spawn((
+        OwnedCursorDiamond(light.with_alpha(alpha)),
         diamond(5.0, 3.5, 6.5),
         BackgroundColor(light.with_alpha(alpha)),
         rotation(),
     ));
-    // The reference's marker under a party-row cursor keeps a filled tail; the
-    // plain pointer's tail pulses.
-    if light == theme::TEXT {
-        tail.insert(OwnedCursorDiamond(light.with_alpha(alpha)));
-    }
     let wedge_node = || Node {
         position_type: PositionType::Absolute,
         width: Val::ZERO,
@@ -755,23 +751,6 @@ fn animate_owned_list_pointer(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn only_the_plain_pointer_has_a_pulsing_tail() {
-        use crate::hud::style::theme;
-        for (light, pulsing) in [(theme::TEXT, 1), (theme::DANGER, 0)] {
-            let mut world = World::new();
-            world
-                .commands()
-                .spawn(Node::default())
-                .with_children(|pointer| spawn_tinted_pointer_graphic(pointer, light));
-            world.flush();
-            assert_eq!(
-                world.query::<&OwnedCursorDiamond>().iter(&world).count(),
-                pulsing
-            );
-        }
-    }
 
     #[test]
     fn the_owned_pointer_fills_its_box_to_the_tip() {

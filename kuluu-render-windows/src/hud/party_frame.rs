@@ -468,14 +468,6 @@ const PARTY_CURSOR_GAIN: Color = Color::linear_rgb(0.2176, 0.2176, 2.91);
 const PARTY_CURSOR_LIMIT_GAIN: Color = Color::linear_rgb(2.91, 2.91, 0.2176);
 const PARTY_CURSOR_BEYOND_GAIN: Color = Color::linear_rgb(2.91, 0.2176, 0.2176);
 
-/// The light parts of the owned marker under a party-row cursor: within the
-/// pending command's range, at it and beyond it. They are lighter than the
-/// world arrow's colours, because the marker's small dark-centred shape reads
-/// darker than its colour.
-const PARTY_CURSOR_LIGHT: Color = Color::srgb_u8(130, 122, 204);
-const PARTY_CURSOR_LIMIT_LIGHT: Color = Color::srgb_u8(250, 250, 90);
-const PARTY_CURSOR_BEYOND_LIGHT: Color = Color::srgb_u8(255, 100, 100);
-
 /// The art provider whose sign an invitation icon holds.
 #[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
 struct PartyArtProvider(HudCursorArt);
@@ -554,9 +546,9 @@ fn update_party_row_pointer_system(
         }),
     };
     let (light, gain) = match art.party_cursor {
-        Some(CommandReach::Within) => (PARTY_CURSOR_LIGHT, PARTY_CURSOR_GAIN),
-        Some(CommandReach::AtLimit) => (PARTY_CURSOR_LIMIT_LIGHT, PARTY_CURSOR_LIMIT_GAIN),
-        Some(CommandReach::Beyond) => (PARTY_CURSOR_BEYOND_LIGHT, PARTY_CURSOR_BEYOND_GAIN),
+        Some(CommandReach::Within) => (theme::SUB_TARGET_ARROW, PARTY_CURSOR_GAIN),
+        Some(CommandReach::AtLimit) => (theme::SUB_TARGET_LIMIT, PARTY_CURSOR_LIMIT_GAIN),
+        Some(CommandReach::Beyond) => (theme::DANGER, PARTY_CURSOR_BEYOND_GAIN),
         None => (theme::TEXT, Color::WHITE),
     };
     for (entity, pointer, held, image, mut visibility) in &mut pointers {
