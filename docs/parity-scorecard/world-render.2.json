@@ -13527,12 +13527,11 @@
   {
    "family": "world-render",
    "scenario": "Screen distortion at a standing character's feet in the Selbina surf: place and extent of the displaced patch",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference displaces the boots and about 25 px below them; Kuluu displaces a smaller patch on the shins and nothing below the boots",
+   "status": "matched",
+   "reason": "Stage 69, four paired frames at one camera: the displaced patch covers the boots and the water below them in both clients; the mean patch box agrees within 5 px on each side. Live elements 6.7 in the reference, 9.1 in Kuluu, with the same look.",
    "bead": "kuluu-next-fk50.265",
-   "evidence": "artifacts/implement-2d89-w204/wading/",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s69/selbina-surf/sheet.png; artifacts/implement-2d89/s69/selbina-surf/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
