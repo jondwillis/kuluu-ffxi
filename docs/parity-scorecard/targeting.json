@@ -1319,12 +1319,11 @@
   {
    "family": "targeting",
    "scenario": "Main target arrow during the <stpt> party cursor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the main arrow over the targeted member; Kuluu draws none.",
+   "status": "matched",
+   "reason": "Stage 58, both clients: the arrow stays over the targeted partner in the <stpt> party cursor, also with the row moved to self, and no world arrow draws without a main target.",
    "bead": "kuluu-next-f6s0.37.22",
-   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/m198_ref.png; artifacts/implement-d433-w337/s50/m198_kuluu.png",
-   "identity": "implement-d433-w337-95e7c8a2d"
+   "evidence": "artifacts/implement-2d89/s58/f6s0.37.22/",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "targeting",

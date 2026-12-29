@@ -9,9 +9,11 @@ use std::collections::{HashMap, HashSet};
 use std::f32::consts::PI;
 
 use bevy::asset::RenderAssetUsages;
-use bevy::camera::visibility::RenderLayers;
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::camera::{ClearColorConfig, RenderTarget};
 use bevy::image::ImageFilterMode;
+use bevy::light::NotShadowCaster;
+use bevy::mesh::MeshTag;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 
@@ -19,10 +21,12 @@ use kuluu_render_actors::actor_arrival::HiddenBodyShadow;
 use kuluu_render_actors::actor_visibility::ActorVisibility;
 use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderRoot};
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
+use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinnedMaterial;
 
 use super::{
-    clamped_sampler, light_view_extent, push_ground_triangles, spawn_ground_mesh, write_shown_once,
-    CharacterShadowMaterial, ShadowCast, ShadowMeshData, MIN_MSS, SILHOUETTE_DARKENING_GAIN,
+    clamped_sampler, light_view_extent, push_ground_triangles, silhouette_gray, spawn_ground_mesh,
+    write_shown_once, CharacterShadowMaterial, ShadowCast, ShadowMeshData, MIN_MSS,
+    SILHOUETTE_DARKENING_GAIN,
 };
 
 /// How many actors can cast a silhouette in one frame: 25 actors, the player with its mount, rod
@@ -124,8 +128,6 @@ fn triangle_touches(tri: &[Vec3; 3], lo: Vec2, hi: Vec2) -> bool {
 pub(super) struct SilhouetteFrame {
     ground: ShadowMeshData,
     view: Transform,
-    /// The factor that restores full coverage from a translucent body.
-    coverage_gain: f32,
     reach: SilhouetteReach,
     /// The side of the target that takes the coverage.
     texels: u32,
@@ -144,7 +146,6 @@ impl SilhouetteFrame {
         dir: Vec3,
         corners: &[Vec3; 8],
         reach: SilhouetteReach,
-        coverage_gain: f32,
     ) -> Option<Self> {
         let extent = framing_extent(feet, dir, corners);
         let span = SILHOUETTE_SPAN_PER_MSS * extent;
@@ -173,12 +174,12 @@ impl SilhouetteFrame {
             (min, max),
             |tri| cells.is_none_or(|(lo, hi)| triangle_touches(tri, lo, hi)),
             uv_of,
+            silhouette_gray,
             &mut ground,
         );
         (!ground.positions.is_empty()).then_some(Self {
             ground,
             view,
-            coverage_gain,
             reach,
             texels: SILHOUETTE_TEXELS,
         })
@@ -198,13 +199,12 @@ impl SilhouetteFrame {
             SilhouetteReach::Frame => 0.0,
             SilhouetteReach::FeetCells => 1.0,
         };
-        let wanted = (self.coverage_gain, inside_only);
         if materials
             .get(&draw.material)
-            .is_some_and(|material| (material.params.z, material.params.w) != wanted)
+            .is_some_and(|material| material.params.w != inside_only)
         {
             if let Some(mut material) = materials.get_mut(&draw.material) {
-                (material.params.z, material.params.w) = wanted;
+                material.params.w = inside_only;
             }
         }
         if draw.texels != self.texels {
@@ -475,31 +475,110 @@ pub(super) fn mark_hidden_body_shadows(
     }
 }
 
-/// Puts the meshes of each casting actor on its slot's layer as well as the world layer, and
-/// takes every other actor's meshes off the slot layers.
-pub(super) fn tag_silhouette_meshes(
+/// The shared material of the silhouette capture draws. Created on first use.
+#[derive(Resource, Default)]
+pub(super) struct SilhouetteCasterMaterial(pub(super) Option<Handle<FfxiSkinnedMaterial>>);
+
+/// Marks the capture draw of one actor mesh part: a child of the part on its slot's layer with
+/// the solid, unlit, untextured material.
+#[derive(Component)]
+pub(super) struct SilhouetteCaster;
+
+/// Gives each casting actor's mesh parts a capture draw on the slot's layer, and removes the
+/// capture draw of every part that does not cast.
+///
+/// The capture draw is a child of the part, so it follows the part's transform, visibility and
+/// despawn. It shares the part's instance record through its [`MeshTag`], so the silhouette
+/// vertex stage reads the same skinning as the body. The body's own draw stays on the world
+/// layer: its texture alpha and opacity must not reach the silhouette.
+pub(super) fn place_silhouette_casters(
     mut commands: Commands,
     pool: Res<SilhouettePool>,
-    meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
+    mut caster_material: ResMut<SilhouetteCasterMaterial>,
+    mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
+    parts: Query<(Entity, Option<&Mesh3d>, Option<&MeshTag>), With<FfxiActorMeshChild>>,
     parents: Query<&ChildOf>,
+    casters: Query<
+        (
+            Entity,
+            &ChildOf,
+            &Mesh3d,
+            Option<&MeshTag>,
+            &RenderLayers,
+            &MeshMaterial3d<FfxiSkinnedMaterial>,
+        ),
+        With<SilhouetteCaster>,
+    >,
 ) {
-    let slot_layers: RenderLayers = (0..SILHOUETTE_SLOT_LIMIT).map(slot_layer).collect();
-    for (entity, layers) in &meshes {
-        let wanted = parents
-            .iter_ancestors(entity)
-            .find_map(|actor| pool.layers.get(&actor).copied());
-        let on = |wanted: &RenderLayers| layers.is_some_and(|l| l.intersects(wanted));
-        match wanted {
-            Some(layer) if !on(&RenderLayers::layer(layer)) => {
-                commands
-                    .entity(entity)
-                    .try_insert(RenderLayers::from_layers(&[0, layer]));
+    let mut existing: HashMap<Entity, Entity> = casters
+        .iter()
+        .map(|(caster, parent, ..)| (parent.parent(), caster))
+        .collect();
+    let material = |caster_material: &mut SilhouetteCasterMaterial,
+                    materials: &mut Assets<FfxiSkinnedMaterial>| {
+        if let Some(handle) = &caster_material.0 {
+            if materials.contains(handle) {
+                return handle.clone();
             }
-            None if on(&slot_layers) => {
-                commands.entity(entity).try_remove::<RenderLayers>();
-            }
-            _ => {}
         }
+        let handle = materials.add(FfxiSkinnedMaterial::silhouette_caster());
+        caster_material.0 = Some(handle.clone());
+        handle
+    };
+    for (part, mesh, tag) in &parts {
+        let wanted = parents
+            .iter_ancestors(part)
+            .find_map(|actor| pool.layers.get(&actor).copied());
+        let Some(layer) = wanted else {
+            if let Some(caster) = existing.remove(&part) {
+                commands.entity(caster).try_despawn();
+            }
+            continue;
+        };
+        let layers = RenderLayers::layer(layer);
+        let material = material(&mut caster_material, &mut materials);
+        match existing.remove(&part) {
+            Some(caster) => {
+                let Ok((_, _, old_mesh, old_tag, old_layers, old_material)) = casters.get(caster)
+                else {
+                    continue;
+                };
+                if *old_layers != layers {
+                    commands.entity(caster).insert(layers);
+                }
+                if let Some(mesh) = mesh {
+                    if old_mesh.0 != mesh.0 {
+                        commands.entity(caster).insert(Mesh3d(mesh.0.clone()));
+                    }
+                }
+                if let Some(tag) = tag {
+                    if old_tag != Some(tag) {
+                        commands.entity(caster).insert(tag.clone());
+                    }
+                }
+                if old_material.0 != material {
+                    commands.entity(caster).insert(MeshMaterial3d(material));
+                }
+            }
+            None => {
+                let mut draw = commands.spawn((
+                    Mesh3d(mesh.cloned().unwrap_or_default().0),
+                    MeshMaterial3d(material),
+                    Transform::IDENTITY,
+                    NoFrustumCulling,
+                    NotShadowCaster,
+                    layers,
+                    SilhouetteCaster,
+                    ChildOf(part),
+                ));
+                if let Some(tag) = tag {
+                    draw.insert(tag.clone());
+                }
+            }
+        }
+    }
+    for (_, caster) in existing {
+        commands.entity(caster).try_despawn();
     }
 }
 
@@ -544,7 +623,7 @@ mod tests {
     }
 
     fn frame(geom: &MzbCollisionGeometry, half: f32, reach: SilhouetteReach) -> SilhouetteFrame {
-        SilhouetteFrame::lay(geom, Vec3::ZERO, Vec3::Y, &cube(half), reach, 1.0).expect("ground")
+        SilhouetteFrame::lay(geom, Vec3::ZERO, Vec3::Y, &cube(half), reach).expect("ground")
     }
 
     fn request(geom: &MzbCollisionGeometry, holder: Entity, distance: f32) -> SilhouetteRequest {
@@ -602,7 +681,7 @@ mod tests {
         let geom = tiled_floor();
         let dir = Vec3::new(0.0, 3.0_f32.sqrt(), 1.0).normalize();
         let lay = |corners: &[Vec3; 8]| {
-            SilhouetteFrame::lay(&geom, Vec3::ZERO, dir, corners, SilhouetteReach::Frame, 1.0)
+            SilhouetteFrame::lay(&geom, Vec3::ZERO, dir, corners, SilhouetteReach::Frame)
                 .expect("ground")
         };
         let extent_of =
@@ -634,7 +713,7 @@ mod tests {
         let elevation = (PI / 3.0).sin().atan();
         let dir = Vec3::new(elevation.cos(), elevation.sin(), 0.0);
         let body = box_corners(Vec3::new(-0.25, 0.0, -0.45), Vec3::new(0.25, HEIGHT, 0.45));
-        let laid = SilhouetteFrame::lay(&geom, Vec3::ZERO, dir, &body, SilhouetteReach::Frame, 1.0)
+        let laid = SilhouetteFrame::lay(&geom, Vec3::ZERO, dir, &body, SilhouetteReach::Frame)
             .expect("ground");
         assert!(laid.view.translation.y < 0.0, "{}", laid.view.translation);
 
@@ -676,11 +755,55 @@ mod tests {
         );
     }
 
+    /// The silhouette ground mesh takes its own vertex gray, 64 at the feet, which with the
+    /// gain of 2 keeps `1 - 128/255 = 0.498` of the ground on covered triangles.
+    #[test]
+    fn a_silhouette_lays_its_own_gray_with_gain_two() {
+        let geom = tiled_floor();
+        let laid = frame(&geom, 0.5, SilhouetteReach::FeetCells);
+        for color in &laid.ground.colors {
+            assert!((color[0] - 64.0 / 255.0).abs() < 1e-6, "{color:?}");
+        }
+        let keep = 1.0 - SILHOUETTE_DARKENING_GAIN * laid.ground.colors[0][0];
+        assert!((keep - 0.498).abs() < 0.002, "{keep}");
+        assert_eq!(SILHOUETTE_DARKENING_GAIN, 2.0);
+    }
+
+    /// The silhouette ground material reads the capture target's alpha at gain 2, with no
+    /// coverage gain on the alpha.
+    #[test]
+    fn the_silhouette_ground_material_reads_alpha_at_gain_two() {
+        let geom = tiled_floor();
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.init_resource::<Assets<Mesh>>();
+        world.init_resource::<Assets<CharacterShadowMaterial>>();
+        world.init_resource::<SilhouettePool>();
+        let [holder] = actors();
+        world
+            .resource_mut::<SilhouettePool>()
+            .hold(vec![request(&geom, holder, 1.0)]);
+        world.run_system_once(spawn_silhouette_slots).unwrap();
+        let material = &world.resource::<SilhouettePool>().slots[0]
+            .draw
+            .as_ref()
+            .unwrap()
+            .material;
+        let material = world
+            .resource::<Assets<CharacterShadowMaterial>>()
+            .get(material)
+            .unwrap();
+        assert_eq!(
+            material.params,
+            Vec4::new(1.0, SILHOUETTE_DARKENING_GAIN, 0.0, 0.0)
+        );
+    }
+
     #[test]
     fn a_silhouette_without_ground_is_not_laid() {
         let geom = MzbCollisionGeometry::default();
         for reach in [SilhouetteReach::Frame, SilhouetteReach::FeetCells] {
-            let laid = SilhouetteFrame::lay(&geom, Vec3::ZERO, Vec3::Y, &cube(1.0), reach, 1.0);
+            let laid = SilhouetteFrame::lay(&geom, Vec3::ZERO, Vec3::Y, &cube(1.0), reach);
             assert!(laid.is_none());
         }
     }

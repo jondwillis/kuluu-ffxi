@@ -161,6 +161,36 @@ struct VertexOutput {
 
 @vertex
 fn vertex(v: Vertex) -> VertexOutput {
+    @if(FFXI_SILHOUETTE_CASTER)
+    return silhouette_vertex(v);
+    @if(!FFXI_SILHOUETTE_CASTER)
+    return body_vertex(v);
+}
+
+/// The solid capture draw of a ground-shadow silhouette: the body's skinning, unlit and
+/// untextured, so coverage is 1 inside every triangle whatever the body's opacity or texture
+/// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, `silhouette_quality`).
+fn silhouette_vertex(v: Vertex) -> VertexOutput {
+    var out: VertexOutput;
+    let inst = mesh_functions::get_tag(v.instance_index);
+    let si = instances[inst].skin_slot;
+    let w = v.joint_weight;
+    let model_pos = skins[si].joints[v.joint0] * vec4<f32>(v.position0, w)
+                  + skins[si].joints[v.joint1] * vec4<f32>(v.position1, 1.0 - w);
+    let world_from_local = mesh_functions::get_world_from_local(v.instance_index);
+    let world_position = world_from_local * vec4<f32>(model_pos.xyz, 1.0);
+    out.clip_position = position_world_to_clip(world_position.xyz);
+    out.uv = v.uv;
+    out.world_normal = vec3<f32>(0.0, 1.0, 0.0);
+    out.world_position = world_position.xyz;
+    out.color = v.color;
+    out.inst_idx = inst;
+    out.lit_color = vec3<f32>(0.0);
+    out.reflection = vec3<f32>(0.0);
+    return out;
+}
+
+fn body_vertex(v: Vertex) -> VertexOutput {
     var out: VertexOutput;
 
     let inst = mesh_functions::get_tag(v.instance_index);
@@ -421,6 +451,13 @@ fn body_overlay(in: VertexOutput, rec: FfxiInstance) -> vec4<f32> {
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+    @if(FFXI_SILHOUETTE_CASTER)
+    return vec4<f32>(1.0, 1.0, 1.0, 1.0);
+    @if(!FFXI_SILHOUETTE_CASTER)
+    return body_fragment(in);
+}
+
+fn body_fragment(in: VertexOutput) -> vec4<f32> {
     let rec = instances[in.inst_idx];
     @if(FFXI_BODY_OVERLAY)
     if (true) {
