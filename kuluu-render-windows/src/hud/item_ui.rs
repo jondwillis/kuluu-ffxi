@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use crate::hud::detail_badges::BadgeInput;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::{item_detail, item_meta};
+pub use item_meta::ItemInstance;
 
 pub use crate::hud::style::{
     cursor_prefix, text_font, theme, window_frame as framed_box, WINDOW_Z,
@@ -56,24 +57,23 @@ pub const NO_ITEM_PROMPT: &str = kuluu_snapshot::prompt_text::SELECT_AN_ITEM;
 /// [`NO_ITEM_PROMPT`].
 pub fn focus_detail(
     item_no: Option<u16>,
-    focused_slot: Option<(u8, u8)>,
+    instance: ItemInstance,
     snap: &kuluu_snapshot::SceneSnapshot,
     dat_root: &ItemDatRoot,
     icon_cache: &mut ItemIconCache,
 ) -> (String, Vec<String>) {
-    let (name, rows, _) =
-        focus_detail_with_footer(item_no, focused_slot, snap, dat_root, icon_cache);
+    let (name, rows, _) = focus_detail_with_footer(item_no, instance, snap, dat_root, icon_cache);
     (name, rows)
 }
 
 pub(crate) fn focus_detail_with_footer(
     item_no: Option<u16>,
-    focused_slot: Option<(u8, u8)>,
+    instance: ItemInstance,
     snap: &kuluu_snapshot::SceneSnapshot,
     dat_root: &ItemDatRoot,
     icon_cache: &mut ItemIconCache,
 ) -> (String, Vec<String>, Option<usize>) {
-    let (name, card, furnishing) = focus_card(item_no, focused_slot, snap, dat_root, icon_cache);
+    let (name, card, furnishing) = focus_card(item_no, instance, snap, dat_root, icon_cache);
     let footer = card.rows.len().checked_sub(1).filter(|_| furnishing);
     (name, card.rows, footer)
 }
@@ -82,7 +82,7 @@ pub(crate) fn focus_detail_with_footer(
 /// page a long card. The flag is true for a furnishing.
 pub(crate) fn focus_card(
     item_no: Option<u16>,
-    focused_slot: Option<(u8, u8)>,
+    instance: ItemInstance,
     snap: &kuluu_snapshot::SceneSnapshot,
     dat_root: &ItemDatRoot,
     icon_cache: &mut ItemIconCache,
@@ -94,7 +94,7 @@ pub(crate) fn focus_card(
     let dat = table
         .as_deref()
         .and_then(|table| item_detail::lookup_static(table, item_no));
-    let detail = item_meta::compose_item_detail(item_no, focused_slot, snap, dat.clone());
+    let detail = item_meta::compose_item_detail(item_no, instance, snap, dat.clone());
     let name = item_meta::ItemDisplayName::detail(table.as_deref(), item_no);
     let furnishing = dat.as_ref().is_some_and(|s| s.furnishing.is_some());
     (name, item_detail::detail_card(&detail), furnishing)

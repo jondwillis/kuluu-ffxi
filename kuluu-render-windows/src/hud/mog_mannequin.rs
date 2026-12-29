@@ -470,8 +470,13 @@ pub(super) fn update_mannequin_window(
     }
     let (title, lines) = match shown.card {
         Some(item) => {
-            let (title, lines, _) =
-                item_ui::focus_detail_with_footer(Some(item), None, snap, &root, &mut cache);
+            let (title, lines, _) = item_ui::focus_detail_with_footer(
+                Some(item),
+                item_ui::ItemInstance::InventoryItem,
+                snap,
+                &root,
+                &mut cache,
+            );
             (title, lines)
         }
         None => (String::new(), Vec::new()),

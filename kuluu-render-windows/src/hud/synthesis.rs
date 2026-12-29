@@ -1046,8 +1046,13 @@ impl ItemArt<'_> {
             self.dat_root.as_deref(),
         ) {
             (Some(snapshot), Some(cache), Some(root)) => {
-                let (name, rows) =
-                    item_ui::focus_detail(Some(item_no), None, snapshot, root, cache);
+                let (name, rows) = item_ui::focus_detail(
+                    Some(item_no),
+                    item_ui::ItemInstance::InventoryItem,
+                    snapshot,
+                    root,
+                    cache,
+                );
                 (name, rows.join("\n"))
             }
             _ => (self.name(item_no), String::new()),

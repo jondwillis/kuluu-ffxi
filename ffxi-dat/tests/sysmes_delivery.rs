@@ -143,3 +143,45 @@ fn take_and_return_lines_print_the_reference_texts() {
         "You return the 20 gil in delivery slot 1 to its sender."
     );
 }
+
+/// The reference printed "You dispose of the fire crystal in delivery slot 2."
+/// when Drop was confirmed on a player parcel.
+#[test]
+fn dispose_lines_print_the_reference_texts() {
+    let Some(dat) = open() else { return };
+    let crystal = ItemNames {
+        singular: "fire crystal",
+        plural: "fire crystals",
+    };
+    assert_eq!(
+        compose(
+            &dat,
+            DeliveryLine::DisposeItem {
+                slot: 2,
+                item: crystal,
+                count: 1,
+            }
+        ),
+        (
+            Some(121),
+            "You dispose of the fire crystal in delivery slot 2.".into(),
+            vec!["fire crystal".into()]
+        )
+    );
+    assert_eq!(
+        compose(
+            &dat,
+            DeliveryLine::DisposeItem {
+                slot: 1,
+                item: ANTIDOTE,
+                count: 3,
+            }
+        )
+        .1,
+        "You dispose of the 3 antidotes in delivery slot 1."
+    );
+    assert_eq!(
+        compose(&dat, DeliveryLine::DisposeGil { slot: 4, gil: 20 }).1,
+        "You dispose of the 20 gil in delivery slot 4."
+    );
+}
