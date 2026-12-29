@@ -1705,12 +1705,12 @@
   {
    "family": "transport",
    "scenario": "Selbina docked ferry: chase camera beside the ship after a GM warp",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference shows the gangway and the ship; Kuluu's camera pitches to 0.82 and the ship is out of view (three warps; a walked approach was not tried).",
+   "reason": "Stage 57, ferry docked: at (8,-63) and (20,-63) both clients rest at height -2.1 with the same view; at (20,-63) both show the ferry deck, crates and mooring posts at the same place. The unlit lanterns have their own row.",
    "bead": "kuluu-next-f6s0.30.30",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "artifacts/implement-2d89/s56/checks/ferrydock/both.png; artifacts/implement-2d89/s56/checks/ferrydock/result.txt",
+   "identity": "implement-2d89-bfff9102d"
   },
   {
    "family": "transport",
