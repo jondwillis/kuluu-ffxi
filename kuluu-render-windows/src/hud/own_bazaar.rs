@@ -656,7 +656,10 @@ fn update_prices_texts(
     ) {
         (Some(snapshot), Some(cache), Some(root), Some(row)) => item_ui::focus_detail(
             Some(row.item_no),
-            Some((0, row.index)),
+            item_ui::ItemInstance::Slot {
+                container: 0,
+                index: row.index,
+            },
             snapshot,
             root,
             cache,

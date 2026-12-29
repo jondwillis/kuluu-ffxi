@@ -125,6 +125,7 @@ pub fn recipient_name(entry: &str) -> Option<String> {
 pub enum ParcelAction {
     Take,
     Return,
+    Drop,
 }
 
 /// The line a taken or returned parcel prints. The session words it from the
@@ -147,6 +148,9 @@ impl ParcelLine {
             ParcelAction::Take => format!("You take the {name} out of delivery slot {slot}."),
             ParcelAction::Return => {
                 format!("You return the {name} in delivery slot {slot} to its sender.")
+            }
+            ParcelAction::Drop => {
+                format!("You dispose of the {name} in delivery slot {slot}.")
             }
         }
     }
@@ -458,6 +462,13 @@ impl DeliveryBoxSession {
             }
             pbx::command::CLEAR => {
                 let slot = r.post_work_no.max(0) as u8;
+                if let Some(item) = item_of(r).or_else(|| self.cached_slot(slot)) {
+                    out.parcel_lines.push(ParcelLine {
+                        action: ParcelAction::Drop,
+                        slot,
+                        item,
+                    });
+                }
                 self.set_slot(box_no, slot, None, &mut out);
                 out.settled = true;
             }
@@ -557,20 +568,29 @@ impl DeliveryBoxSession {
             return;
         }
         let text = match r.result {
-            pbx::result::INVENTORY_FULL => "Your inventory is full.".to_string(),
+            pbx::result::INVENTORY_FULL => Some("Your inventory is full.".to_string()),
             // Reference text for a Get of an owned Rare item, which LSB fails
             // with TAKE_FAILED (delivery-take-20261027 observation 4).
             pbx::result::TAKE_FAILED if r.command == pbx::command::GET => {
-                "You can only hold one item of that type.".to_string()
+                Some("You can only hold one item of that type.".to_string())
             }
-            pbx::result::NO_SUCH_CHAR => "That character does not exist.".to_string(),
-            pbx::result::BACKLOGGED => "Delivery orders are currently backlogged.".to_string(),
-            code => format!(
-                "Delivery box request failed (command 0x{:02X}, result 0x{code:02X}).",
-                r.command
-            ),
+            pbx::result::NO_SUCH_CHAR => Some("That character does not exist.".to_string()),
+            pbx::result::BACKLOGGED => {
+                Some("Delivery orders are currently backlogged.".to_string())
+            }
+            // A failure with no client line stays in the log, not in chat.
+            code => {
+                tracing::debug!(
+                    command = r.command,
+                    result = code,
+                    "delivery box request failed"
+                );
+                None
+            }
         };
-        out.notices.push(text);
+        if let Some(text) = text {
+            out.notices.push(text);
+        }
         out.settled = true;
     }
 
@@ -1282,7 +1302,7 @@ mod tests {
     /// can name a slot past the eight the box holds.
     #[test]
     fn slot_past_the_box_does_not_panic() {
-        for command in [pbx::command::GET, pbx::command::REJECT] {
+        for command in [pbx::command::GET, pbx::command::REJECT, pbx::command::CLEAR] {
             let mut s = DeliveryBoxSession::default();
             s.open = Some(DeliveryBoxNo::Incoming);
             let mut r = result(command, DeliveryBoxNo::Incoming, pbx::result::OK);
@@ -1320,6 +1340,62 @@ mod tests {
         };
         assert_eq!((line.action, line.slot), (ParcelAction::Return, 2));
         assert_eq!(line.item.item_no, 4148);
+    }
+
+    /// Drop clears the inbox slot and prints the dispose line, worded from the
+    /// slot's cached parcel when the reply carries no item state.
+    #[test]
+    fn a_dropped_parcel_prints_the_dispose_line() {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Incoming);
+        s.slots[1] = Some(DeliveryItem {
+            item_no: 4096,
+            quantity: 1,
+            counterpart: Some("Shadecheck".into()),
+            stat: pbx::stat::INCOMING,
+            sale: None,
+        });
+        let mut r = result(
+            pbx::command::CLEAR,
+            DeliveryBoxNo::Incoming,
+            pbx::result::OK,
+        );
+        r.post_work_no = 1;
+        let out = s.on_result(&r);
+        assert!(s.slots()[1].is_none());
+        assert!(out.notices.is_empty());
+        let [line] = &out.parcel_lines[..] else {
+            panic!("one dispose line");
+        };
+        assert_eq!((line.action, line.slot), (ParcelAction::Drop, 1));
+        assert_eq!(line.item.item_no, 4096);
+        assert_eq!(
+            line.fallback_text(),
+            "You dispose of the Fire Crystal in delivery slot 2."
+        );
+    }
+
+    /// A failure with no observed client line goes to the log, not to chat.
+    #[test]
+    fn an_unmapped_failure_prints_no_chat_line() {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Incoming);
+        let mut r = result(
+            pbx::command::REJECT,
+            DeliveryBoxNo::Incoming,
+            pbx::result::DB_ERROR,
+        );
+        r.post_work_no = 2;
+        let out = s.on_result(&r);
+        assert!(out.notices.is_empty());
+        assert!(out.parcel_lines.is_empty());
+        assert!(out.updates.iter().any(|(_, u)| matches!(
+            u,
+            DeliveryBoxUpdate::Failed {
+                command: pbx::command::REJECT,
+                ..
+            }
+        )));
     }
 
     /// An auction-proceeds parcel carries its sold item and count; any other

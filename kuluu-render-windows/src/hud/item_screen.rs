@@ -1421,8 +1421,13 @@ pub(crate) fn update_item_screen(
 
     let focused_item = row_item_no(&rows, cursor);
     let focused_slot = rows.get(cursor).and_then(|r| r.action.item_slot());
-    let (detail_name, card, _) =
-        item_ui::focus_card(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
+    let (detail_name, card, _) = item_ui::focus_card(
+        focused_item,
+        item_ui::ItemInstance::from_slot(focused_slot),
+        snap,
+        &dat_root,
+        &mut icon_cache,
+    );
     let focused_instance = focused_slot
         .zip(focused_item)
         .map(|((container, index), item_no)| (container, index, item_no));

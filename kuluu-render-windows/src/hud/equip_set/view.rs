@@ -822,9 +822,13 @@ fn present_piece_detail(
     let item_no = focus.map(|(item_no, _)| item_no);
     let slot = focus.map(|(_, slot)| slot);
     let (name, rows) = match item_no {
-        Some(_) => {
-            item_ui::focus_detail(item_no, slot, snapshot, &source.dat_root, &mut source.cache)
-        }
+        Some(_) => item_ui::focus_detail(
+            item_no,
+            item_ui::ItemInstance::from_slot(slot),
+            snapshot,
+            &source.dat_root,
+            &mut source.cache,
+        ),
         None => Default::default(),
     };
     for (part, mut text, mut tinted, mut node) in &mut texts {
