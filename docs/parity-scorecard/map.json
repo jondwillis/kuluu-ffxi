@@ -981,12 +981,11 @@
   {
    "family": "map",
    "scenario": "Marker placement: the mouse moves the cursor, and held Alt pans the map at double speed",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 57: the mouse half matches (delta, box clamp, edge scroll, no snap back, nothing after Escape). Held Alt still pans nothing; its fix is in stage 58.",
+   "status": "matched",
+   "reason": "Held Alt keeps the cursor fixed and pans the map in the same direction as the reference: numpad 4 moved it 141 px in 0.25 s and 271 px in 0.5 s, against 144 and 256 px; numpad 8 and 2 moved it about 148 px in 0.25 s. The plain key moves the cursor 73 against 71 px. One numpad 6 hold of 0.25 s gave 97 px on a loaded host. The mouse half matched on stage 57.",
    "bead": "kuluu-next-rvly.61",
-   "evidence": "artifacts/implement-2d89/s56/checks/markerdrag/sheet.png; artifacts/implement-2d89/s56/checks/markerdrag/result.txt",
-   "identity": "implement-2d89-bfff9102d"
+   "evidence": "artifacts/implement-2d89/s58/rvly.61b/; artifacts/survey-b64a-w143/map/; docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "map",
@@ -1035,6 +1034,25 @@
    "bead": "kuluu-next-rvly.65",
    "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
    "identity": "b64a-w152-c2bbe071a"
+  },
+  {
+   "family": "map",
+   "scenario": "Map screen: area name in the Abyssea zones 215 and 216",
+   "status": "matched",
+   "reason": "Paired, stage 57: both map screens read Abyssea - Attohwa (215) and Abyssea - Misareaux (216), with the same sheet and position.",
+   "bead": "kuluu-next-f6s0.140",
+   "evidence": "artifacts/implement-2d89/s56/checks/abyssref/sheet.png",
+   "identity": "implement-2d89-bfff9102d"
+  },
+  {
+   "family": "map",
+   "scenario": "Map Markers: empty slot submenu cursor row after the map is closed and reopened",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the cursor on Markers, the row used last. Kuluu starts on Mark again. Seen twice on Kuluu c2bbe071a.",
+   "bead": "kuluu-next-rvly.65",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json",
+   "identity": "b64a-w151-c2bbe071a"
   }
  ]
 }

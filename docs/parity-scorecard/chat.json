@@ -1696,11 +1696,11 @@
   {
    "family": "chat",
    "scenario": "Japanese characters in event and chat text (GM Home event 210:76 gender word): drawn glyph or missing-glyph box",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the kanji; Kuluu draws a missing-glyph box because no bundled face has CJK glyphs. The fallback font choice is an open user question on kuluu-next-03q.",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
-   "identity": "november",
+   "reason": "Stage 55 draws the kanji of the gender word on the same line as the stored reference frame, and an echo line of kana, kanji and half-width kana shows no box.",
+   "evidence": "artifacts/implement-2d89/s55/checks/03q/cmp.png; artifacts/implement-2d89/s55/checks/03q/echo_kuluu.png; artifacts/implement-c399-w19/sC3_76_ref.png",
+   "identity": "implement-2d89-62ce949ed",
    "bead": "kuluu-next-03q"
   },
   {

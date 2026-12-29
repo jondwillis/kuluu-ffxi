@@ -799,10 +799,10 @@
    "family": "audio",
    "scenario": "Ferry departure: Selbina field music at the end of the boarding event",
    "status": "matched",
-   "reason": "Paired Selbina to Mhaura departure 2026-12-28 (Kuluu 13afa9a8d, reference 4cb22de1 sound log): both fade 112 out before the cabin zone-in and start 106 at the cabin. Reference fade 112 -726 to -4656 mB in 1.06 s, starting 0.67 s after the c2s 0x05B event end and 3.50 s before the cabin 0x00A; Kuluu fade 1.0 s starting 1.62 s after the event end (0.54 s after 0x00B) and 1.49 s before the cabin 0x00A; 106 starts 1.80 s after 0x00A in the reference and 1.31 s in Kuluu. Residual: Kuluu fade starts 0.95 s later relative to the event end (0.5 s reconnect delay after 0x00B); the reference interval was 0.48 and 0.67 s in two runs and 8.3 s under a zone-out stall.",
+   "reason": "Paired Selbina to Mhaura departure 2026-12-29 (Kuluu f9e7f9b66, reference 4cb22de1 sound log): Kuluu fades 112 at the zone-out (transition 01:47:16.650, 0.53 s after 0x00B) and starts 106 at the ship zone-in (01:47:18.845, 1.85 s after 0x00A). In this run the reference faded 112 0.59 s after the ship 0x00A (arrival), because 0x00B came 0.59 s after the event end; the stored w24 reference half faded before the cabin (0.67 s after the event end). Both fade 112 out and start 106 at the ship; the zone-out clear now applies only to an event-end departure that did not set the music.",
    "bead": "kuluu-next-zm81.58",
-   "evidence": "artifacts/implement-5f9d-w24/ferry/kuluu.log; artifacts/implement-5f9d-w24/ferry/reference.log; artifacts/implement-5f9d-w24/ferry/tap.json; docs/landed-checks-implement-5f9d-w24-20261228.json",
-   "identity": "implement-5f9d-w24-13afa9a8d"
+   "evidence": "artifacts/implement-5f9d-w25/ferry/kuluu.log; artifacts/implement-5f9d-w25/ferry/reference.log; artifacts/implement-5f9d-w25/ferry/tap.json; docs/landed-checks-implement-5f9d-w25-20261228.json",
+   "identity": "implement-5f9d-w25-f9e7f9b66"
   },
   {
    "family": "audio",

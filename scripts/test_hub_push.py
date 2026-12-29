@@ -2,10 +2,13 @@ import contextlib
 import io
 import json
 import os
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import hub_push
 
@@ -108,7 +111,7 @@ def sh(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
-class HubRepoTest(unittest.TestCase):
+class TwoClones(unittest.TestCase):
     """Two clones of one bare hub: `here` is this machine, `there` is the other host."""
 
     def setUp(self):
@@ -148,6 +151,8 @@ class HubRepoTest(unittest.TestCase):
             call(*args)
         return out.getvalue()
 
+
+class HubRepoTest(TwoClones):
     def test_sync_fast_forwards_and_keeps_unrelated_dirty_files(self):
         self.push_there("b.txt", "other host\n")
         (self.here / "a.txt").write_text("uncommitted\n")
@@ -351,6 +356,169 @@ class HubRepoTest(unittest.TestCase):
                          ["lib.rs:2 code added after a doc comment: fn add_two() {}"])
         self.commit(self.here, "lib.rs", "/// Adds two.\nfn add_two() {}\n/// Adds one.\nfn add_one() {}\n")
         self.assertEqual(hub_push.doc_warnings(base), [])
+
+
+class FakeLeases:
+    """Stands in for scripts/lease.py, so no test takes a real lease."""
+
+    def __init__(self):
+        self.holder, self.calls, self.down = None, [], False
+
+    def __call__(self, argv):
+        action = argv[2]
+        self.calls.append(action)
+        if action == "list":
+            if self.down:
+                return 0, "{}", "warning: shared leases unavailable: no route\n"
+            state = {hub_push.TURN: {"owner": self.holder, "acquired": 0}} if self.holder else {}
+            return 0, json.dumps(state), ""
+        owner = argv[argv.index("--owner") + 1]
+        if self.down:
+            return 4, "", "shared lease store unavailable: no route\n"
+        if self.holder not in (None, owner):
+            return 3, "", "held"
+        self.holder = owner if action in ("acquire", "renew") else None
+        return 0, "", ""
+
+
+class PushTurnTest(TwoClones):
+    """publish() against a fake lease store; the gate is faked and can let the other host push."""
+
+    def setUp(self):
+        super().setUp()
+        self.leases, self.now, self.gates, self.on_sleep = FakeLeases(), 0.0, [], lambda: None
+        self.gate_steps = []
+        self.commit(self.here, "c.txt", "this host\n")
+        for patch in (mock.patch.object(hub_push.ci_gate, "gate", self.gate),
+                      mock.patch.object(hub_push, "report_ci"),
+                      mock.patch.dict(os.environ, {"BEADS_ACTOR": "me", hub_push.TURN_OFF_ENV: ""})):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def gate(self, _rev):
+        self.gates.append(self.leases.holder)
+        return (self.gate_steps.pop(0) if self.gate_steps else lambda: 0)() or 0
+
+    def sleep(self, seconds):
+        self.now += seconds
+        self.on_sleep()
+
+    def publish(self, check_only=False):
+        turn = hub_push.PushTurn(self.leases, sleep=self.sleep, clock=lambda: self.now)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            hub_push.publish(check_only, turn)
+        return out.getvalue()
+
+    def lose_the_race(self):
+        self.push_there(f"race{len(self.gates)}.txt", "other host\n")
+
+    def published(self):
+        return sh(self.hub, "rev-parse", hub_push.HUB) == sh(self.here, "rev-parse", "HEAD")
+
+    def test_a_first_try_takes_no_lease(self):
+        self.publish()
+        self.assertTrue(self.published())
+        self.assertEqual(set(self.leases.calls), {"list"})
+
+    def test_a_retry_takes_the_turn_and_releases_it(self):
+        self.gate_steps = [self.lose_the_race]
+        self.publish()
+        self.assertTrue(self.published())
+        self.assertEqual(self.gates[0], None)
+        self.assertTrue(self.gates[1].startswith("me@"), self.gates)
+        self.assertEqual((self.leases.holder, self.leases.calls[-1]), (None, "release"))
+
+    def test_the_turn_is_released_on_failure_and_interrupt(self):
+        def interrupt():
+            raise KeyboardInterrupt
+
+        def terminate():
+            os.kill(os.getpid(), signal.SIGTERM)
+
+        before = signal.getsignal(signal.SIGTERM)
+        for step, raised in ((lambda: 1, SystemExit), (interrupt, KeyboardInterrupt), (terminate, SystemExit)):
+            self.gate_steps = [self.lose_the_race, step]
+            with self.assertRaises(raised):
+                self.publish()
+            self.assertEqual((self.leases.holder, self.leases.calls[-1]), (None, "release"))
+            self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+
+    def test_another_holder_delays_the_gate_until_release(self):
+        self.leases.holder = "them"
+
+        def free_after_three_minutes():
+            if self.now >= 180:
+                self.leases.holder = None
+
+        self.on_sleep = free_after_three_minutes
+        text = self.publish()
+        self.assertTrue(self.published())
+        self.assertEqual((self.now, self.gates), (180, [None]))
+        self.assertEqual(text.count("them holds it since"), 3)
+
+    def test_the_wait_has_a_limit(self):
+        self.leases.holder = "them"
+        text = self.publish()
+        self.assertTrue(self.published())
+        self.assertEqual(self.now, hub_push.TURN_WAIT_SECONDS)
+        self.assertIn("still held", text)
+        self.assertEqual(self.leases.holder, "them")
+
+    def test_a_turn_taken_during_the_gate_delays_the_push(self):
+        def take():
+            self.leases.holder = "them"
+
+        def holder_publishes():
+            self.lose_the_race()
+            self.leases.holder = None
+
+        self.gate_steps, self.on_sleep = [take], holder_publishes
+        self.publish()
+        self.assertTrue(self.published())
+        self.assertEqual(len(self.gates), 2)
+        self.assertGreater(self.now, 0)
+
+    def test_an_unreachable_store_changes_nothing(self):
+        self.leases.down = True
+        self.gate_steps = [self.lose_the_race]
+        text = self.publish()
+        self.assertTrue(self.published())
+        self.assertEqual((self.now, self.leases.calls), (0, ["list"]))
+        self.assertEqual(text.count("lease store did not answer"), 1)
+
+    def test_check_and_the_switch_use_no_lease(self):
+        self.leases.holder = "them"
+        self.publish(check_only=True)
+        with mock.patch.dict(os.environ, {hub_push.TURN_OFF_ENV: "off"}):
+            self.publish()
+        self.assertEqual(self.leases.calls, [])
+
+    def test_a_long_gate_keeps_renewing_the_turn(self):
+        self.gate_steps = [self.lose_the_race, lambda: time.sleep(0.2)]
+        with mock.patch.object(hub_push, "TURN_RENEW_SECONDS", 0.02):
+            self.publish()
+        self.assertIn("renew", self.leases.calls)
+        self.assertEqual((self.leases.holder, self.leases.calls[-1]), (None, "release"))
+
+    def test_lease_py_accepts_the_turn_commands(self):
+        store = Path(self.tmp.name) / "leases"
+        with mock.patch.dict(os.environ, {"KULUU_LEASE_DIR": str(store)}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            with hub_push.PushTurn() as turn:
+                self.assertTrue(turn.wait(take=True))
+                os.environ["BEADS_ACTOR"] = "them"
+                other = hub_push.PushTurn()
+                self.assertEqual(other.holder()["owner"], turn.owner)
+                self.assertFalse(other.acquire())
+                self.assertFalse(other.off)
+            self.assertIsNone(other.holder())
+
+    def test_the_pre_push_hook_never_asks_for_the_turn(self):
+        tip, base = sh(self.here, "rev-parse", "HEAD"), sh(self.here, "rev-parse", "HEAD~1")
+        with mock.patch.object(hub_push.ci_gate, "pre_push", return_value=0), \
+                mock.patch.object(hub_push, "lease_run", side_effect=AssertionError):
+            self.assertEqual(hub_push.pre_push([f"refs/heads/main {tip} refs/heads/{hub_push.HUB} {base}"]), 0)
 
 
 if __name__ == "__main__":

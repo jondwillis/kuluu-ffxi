@@ -3608,11 +3608,12 @@
    "family": "content",
    "scenario": "Monstrosity: walking motion of another player's monipulator",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps a moving remote monipulator in idl0; Kuluu plays wlk0 and run0 in turns every 0.1 to 0.4 s, which is wrong in either case. The rule behind the reference idle is not read yet. Each direction had a different walker.",
+   "reason_class": "intentional",
+   "reason": "The reference walks the monipulator but changes between wlk0 and run0 every 0.1 to 0.6 s, because the walk speed is half the base speed, at the limit of the two gaits. Kuluu holds one walk clip. The idle seen before was a test server fault: a General 0x00D without the species resets the look kind to a player race, and the reference then finds no clip.",
    "bead": "kuluu-next-f6s0.27.23.23",
-   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s58/f6s0.27.23.23/; artifacts/implement-2d89/s58/monwalk/",
+   "identity": "implement-2d89-1ce1e85da",
+   "intent": "remaster-presentation"
   },
   {
    "family": "content",

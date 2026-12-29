@@ -13386,12 +13386,11 @@
   {
    "family": "world-render",
    "scenario": "Pso'Xja room light with server weather fine (zone 9, !pos 123.5 16 -288 9)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference loads no weather object there and lights the room warm (150,130,109); Kuluu applies fine weather and draws it blue-green (45,72,86).",
+   "status": "matched",
+   "reason": "Both clients light the room warm; the former blue-green is gone. Patch means against the stored reference frame: floor 4 to 10 percent darker, wall and stairs 8 to 11 percent brighter, upper wall and pillar equal, and the same colour balance. One frame each, server weather 0 (fine) in both.",
    "bead": "kuluu-next-fk50.248",
-   "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-2d89/s58/fk50.248/",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "world-render",
@@ -13453,12 +13452,11 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17 sky shots: ground shadows of hidden actors on the walkways",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no shadow there. Kuluu draws dark round blobs on the walkways.",
+   "status": "matched",
+   "reason": "Stage 58: no dark round blob on either walkway in frames 49 to 55; stage 56 drew two. The walkways look the same as the reference.",
    "bead": "kuluu-next-fk50.256",
-   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/",
-   "identity": "implement-2d89-d5fd880d0"
+   "evidence": "artifacts/implement-2d89/s58/fk50.256/; artifacts/implement-2d89/s56/checks/fk50.ev17/",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "world-render",
@@ -13469,6 +13467,16 @@
    "bead": "kuluu-next-fk50.258",
    "evidence": "artifacts/implement-2d89/s56/checks/weather3/",
    "identity": "implement-2d89-bfff9102d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Town interior auto-run particle effects (Bastokan Consulate 357, Bastok Mines 265 and 266, Culinarians Guild 380): lamp halos, lantern and stove flames while the interior is loaded",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference runs the interior files effect generators (sconce halos, lantern and stove flames). Kuluu c2bbe071a lists none of them and draws none, although it loads the interior. Its zone_particles reads only the zone DAT.",
+   "bead": "kuluu-next-fk50.257",
+   "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json; artifacts/survey-b64a-w153/sheet357.png, lamps357.png, sheet265.png, sheet380.png",
+   "identity": "b64a-w153-c2bbe071a"
   }
  ]
 }

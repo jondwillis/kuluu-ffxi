@@ -1,0 +1,78 @@
+{
+  "schema": "observation",
+  "bead": "kuluu-next-7m8.27.30",
+  "date": "2026-12-28",
+  "actor": "implement-5f9d-w27",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "root": "build/reference-november",
+    "profile": "baseline, --timing (30 FPS), 1280x720, private --game namespace with PlayOnlineViewer/data/dic/entryz.dic c8074018...d3edf5 and vulgar2.dic d0f945de...4e69",
+    "server": "local slot 0, fresh baseline, ports 57431,57430,57001,57002; accounts xssvref1111 (Surveyref) and xssv4ref1114 (Surveyfour); created Zqwvad and Zqwvae; slot released at hand-back"
+  },
+  "method": "A loopback TCP proxy on view port 54322 forwarded to local slot view 57001 and held every server-to-client chunk for 4 s in order; auth and data went directly to the slot. Creation was driven through the reference control port to Register Yes after an accepted 0x22. Run 1 recorded the window at a requested 30 FPS (25 FPS inside the register wait) and read the fill edge per frame. Run 2 triggered FFXI_DRAWLOG once per second and read the fill quad vertices.",
+  "bar_px": {
+    "track": {"x": [511.5, 767.5], "y": [359.5, 375.5], "width": 256, "height": 16},
+    "end_caps_width": 8,
+    "fill": "quad from x 511.5, y 359.5..375.34, width = 256 * p"
+  },
+  "register_flow": {
+    "trigger": "Register Yes on the nation confirm sends view 0x21 and opens the netbar progress box",
+    "state_20_condition": {
+      "observed_globals": {
+        "0x104cb5e0": 2,
+        "[0x104e0920]+0x136ac": 0,
+        "[0x104e0920]+0x13690": 298582024,
+        "[298582024+0x2f0f8]": 4
+      },
+      "effect": "State 20 is absent from type 3 on this run; the operation total is 39."
+    },
+    "registering": {
+      "line": "Registering character data onto the lobby server. (lobby text 22)",
+      "state": "state 4, waiting for the 0x21 reply",
+      "fill_px": 157.54,
+      "fill_fraction": "24/39",
+      "run2_drawlog_frames": ["d0065", "d0066", "d0067"],
+      "run1_window_frames": "f000182 to f000228 (596911.864 to 596915.746)",
+      "held_for_s": 3.9
+    },
+    "after_0x21_reply": {
+      "line": "Acquiring character list. (lobby text 8)",
+      "steps_seen": [
+        {"fill_px": 216.62, "fraction": "33/39", "run2_frame": "d0068"},
+        {"edge_px": 734.72, "fraction": "34/39", "run1_frame": "f000230"},
+        {"edge_px": 741.66, "fraction": "35/39", "run1_frame": "f000231"}
+      ],
+      "note": "The fill steps through 33/39, 34/39 and 35/39 within about 0.2 s after the 0x21 reply while 0x1F is sent, then holds 36/39 while waiting for the 0x20 roster reply."
+    },
+    "acquiring_list": {
+      "state": "state 2, waiting for the 0x20 reply",
+      "fill_px": 236.31,
+      "fill_fraction": "36/39",
+      "run2_drawlog_frames": ["d0069", "d0070", "d0071", "d0072"],
+      "run1_window_frames": "f000232 to f000274 (596916.279 to 596920.291)",
+      "held_for_s": 4.0
+    },
+    "complete": {
+      "fill_fraction": "100%",
+      "run1_window_frames": "f000275 to f000278 (596920.420 to 596920.571)",
+      "then": "'Player data registered.' notice opens (menu ok at 596921.89)."
+    }
+  },
+  "run1_timeline_mono_s": {
+    "0x21_sent": 596911.764,
+    "0x21_reply_delivered": 596915.867,
+    "0x1F_sent": 596916.275,
+    "0x20_reply_delivered": 596920.288,
+    "full_bar_first_frame": 596920.420,
+    "full_bar_last_frame": 596920.571
+  },
+  "run2_timeline_mono_s": {
+    "0x21_sent": 597292.690,
+    "0x21_reply_delivered": 597296.802,
+    "0x1F_sent": 597297.227,
+    "0x20_reply_delivered": 597301.266
+  },
+  "conclusion": "Type 3 without state 20 has total weight 39. Under text 22 the fill is 24/39 (157.54 px). Under text 8 the fill is 36/39 (236.31 px). After the 0x20 reply the bar shows 100% for about 10 frames at 30 FPS, then closes for the 'Player data registered.' notice.",
+  "evidence": "artifacts/implement-5f9d-w27/lobbybar/"
+}

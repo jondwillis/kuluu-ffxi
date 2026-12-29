@@ -904,12 +904,12 @@
   {
    "family": "vendor",
    "scenario": "Erudite Moogle prize list: long stack rows stay inside the menu window (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws 'pt.' of rows 3 and 4 past the window's right border.",
+   "reason": "Stage 57 at 1280x720 and 2560x1440: the powder and powder II rows end left of the scrollbar with about 25 px to spare. Powder III, one letter wider, was not on screen.",
    "bead": "kuluu-next-f6s0.28.17.4",
-   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case Q1; artifacts/survey-b64a-w83/erudite-pungent-ii-zoom.png, erudite-e10.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s56/checks/erudite/review.png",
+   "identity": "implement-2d89-bfff9102d"
   }
  ]
 }

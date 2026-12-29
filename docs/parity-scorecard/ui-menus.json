@@ -3,12 +3,11 @@
   {
    "family": "ui-menus",
    "scenario": "Main menu Root help lines read from the menu help table (Map and the greyed rows included)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Monster form: Map and greyed Party read the same. On greyed Synthesis the reference reads 'View the list of synthesis-related options.' and Kuluu's help line is empty.",
+   "status": "matched",
+   "reason": "The Map row reads 'View map of current area.' and the greyed Synthesis row reads 'View the list of synthesis-related options.', the same text as the reference. Greyed Party matched before in the w136 record.",
    "bead": "kuluu-next-zdd.125",
-   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s58/monwalk/Synthesis_kuluu.png; artifacts/survey-b64a-w136/synth_ref.png; artifacts/implement-d433-w344/s51/root_map_kuluu.png",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "ui-menus",

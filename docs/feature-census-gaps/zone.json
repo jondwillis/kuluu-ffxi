@@ -195,10 +195,14 @@
   {
    "family": "zone",
    "scenario": "Zone name of an Abyssea zone with id 215 to 218, 253 or 254 in the zone flash and event map preview",
-   "state": "open",
+   "state": "scored",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.140",
-   "basis": "Static read implement-2d89-w59: Kuluu takes these names from ROM/97/53.DAT, which names residential areas; ROM/165/84.DAT names Abyssea areas. Not observed."
+   "basis": "Static read implement-2d89-w59: Kuluu takes these names from ROM/97/53.DAT, which names residential areas; ROM/165/84.DAT names Abyssea areas. Not observed.",
+   "evidence": "artifacts/implement-2d89/s56/checks/abyssref/sheet.png",
+   "scorecard_rows": [
+    "map: Map screen: area name in the Abyssea zones 215 and 216"
+   ]
   }
  ]
 }

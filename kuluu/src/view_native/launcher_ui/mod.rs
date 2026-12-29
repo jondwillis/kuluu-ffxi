@@ -1197,7 +1197,12 @@ pub(crate) fn register(
     )
     .add_systems(
         Update,
-        async_work::poll_char_create_system.run_if(in_state(LauncherState::CharCreateInFlight)),
+        (
+            async_work::drive_char_create_ui,
+            async_work::poll_char_create_system,
+        )
+            .chain()
+            .run_if(in_state(LauncherState::CharCreateInFlight)),
     );
 
     app.add_systems(
