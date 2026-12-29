@@ -1887,6 +1887,26 @@
    "confidence": "lead",
    "basis": "survey-b64a-w90 2026-12-27, seen once: Kuluu stayed on the first line through about 20 Enter presses after the delivery trial; after a relaunch the event ran to its end.",
    "reachability": "Send and cancel one parcel at the delivery box, close it, start event 3535 and press Enter, twice in each client; then the same without the delivery session."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event scrolling text window: event 0x71 cases 0x50-0x54 show a timed text roll and the script waits for its last line",
+   "state": "open",
+   "priority": 3,
+   "basis": "implement-2d89-w111 2026-12-28 static read of pin 4cb22de1: 0x71 0x50 opens the roll, 0x52 sets its seconds, 0x53 holds until the last line has scrolled by (advances when none is open), 0x51 closes. Kuluu draws no roll and passes 0x53 at once. One shipped event walk (zone 291 event 9).",
+   "reachability": "LSB: !cs 9 in zone 291",
+   "owner_bead": "kuluu-next-dwfc.3.11",
+   "confidence": "exists"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event waits on the closing map window, a loading mount model and a loading actor model: script pause length",
+   "state": "open",
+   "priority": 3,
+   "basis": "implement-2d89-w111 2026-12-28 (uncompiled): Kuluu now holds 0xB4 case 0x15, 0x7E case 2 and 0xC1 on a host report. Neither client's pause is timed.",
+   "reachability": "LSB: !cs 225 in zone 102; !cs 191 in zone 210",
+   "owner_bead": "kuluu-next-dwfc.3.11",
+   "confidence": "exists"
   }
  ]
 }

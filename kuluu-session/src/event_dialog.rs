@@ -2330,7 +2330,7 @@ impl DialogSession {
             .remove(&(actor, key))
             .expect("entry held above");
         // A routine the renderer finished has started its sound. A turn plays none.
-        if vm_key != ffxi_event::TURN_HOLD_KEY {
+        if ffxi_event::is_routine_hold_key(vm_key) {
             self.motion_settle_secs = 0.0;
         }
         if let Some(runner) = self.runner.as_mut() {
@@ -2361,7 +2361,7 @@ impl DialogSession {
                 age_secs = now.duration_since(armed).as_secs_f32(),
                 "motion hold released on its deadline without a renderer finish report"
             );
-            if vm_key != ffxi_event::TURN_HOLD_KEY {
+            if ffxi_event::is_routine_hold_key(vm_key) {
                 self.motion_settle_secs = 0.0;
             }
             if let Some(runner) = self.runner.as_mut() {
@@ -5497,6 +5497,14 @@ type PendingMotionHolds = std::collections::HashMap<
 /// 16/4096 of its target in under 40 of them.
 const TURN_HOLD_UNITS: f32 = 60.0;
 
+/// Kuluu guard: the deadline of a map close hold, for a host that shows no window or sends no
+/// report. The reference waits for the window with no time limit.
+const MAP_CLOSE_HOLD_UNITS: f32 = 60.0;
+
+/// Kuluu guard: the deadline of a mount model hold, for a host that draws no mount or a model
+/// that fails to load. The reference waits for the model with no time limit.
+const MOUNT_HOLD_UNITS: f32 = 180.0;
+
 /// Slack added to a routine's authored length before the sweep may release its hold.
 /// The renderer starts the routine on a later frame than the cue and advances it by
 /// clamped frame deltas, so a healthy finish report lands after the authored length
@@ -5632,7 +5640,7 @@ fn release_stopped_holds(
     pending.retain(|&(actor, routine), &mut ((lookup, vm_key), ..)| {
         let stopped = actor == wire
             && key.is_none_or(|key| key == routine)
-            && vm_key != ffxi_event::TURN_HOLD_KEY
+            && ffxi_event::is_routine_hold_key(vm_key)
             && lookup != ActorLookup::ZONE;
         if stopped {
             runner.release_action_hold(lookup, vm_key);
@@ -5678,6 +5686,29 @@ fn arm_motion_hold(
             resolve_actor(actor, event_entity),
             ffxi_event::TURN_HOLD_KEY,
             Some(TURN_HOLD_UNITS),
+        ),
+        // 0x8A: the host reports when the event map window is off the screen, and 0xB4 case
+        // 0x15 waits for that report.
+        EventCue::MapClose => arm_pending_hold_as(
+            runner,
+            pending,
+            (ActorLookup::ZONE, ffxi_event::MAP_CLOSE_HOLD_KEY),
+            (CutsceneActor::LocalPlayer, ffxi_event::MAP_CLOSE_HOLD_KEY),
+            Some(MAP_CLOSE_HOLD_UNITS),
+        ),
+        // A mounting 0x7E: the renderer reports when the mount model is resident, and 0x7E
+        // case 2 waits for that report.
+        EventCue::Mount {
+            target,
+            status_event,
+            ..
+        } if status_event != ffxi_event::STATUS_EVENT_IDLE => arm_pending_motion_hold(
+            runner,
+            pending,
+            target,
+            resolve_actor(target, event_entity),
+            ffxi_event::MOUNT_HOLD_KEY,
+            Some(MOUNT_HOLD_UNITS),
         ),
         // 0x6E: the renderer plays the emote's routine out of the actor's
         // race emote file and reports under the routine name when the emote
@@ -9829,6 +9860,23 @@ pub(crate) mod tests {
             _ => None,
         });
         assert_eq!(ended, Some((0, None)));
+    }
+
+    /// 0x8A closes the event map and 0xB4 case 0x15 waits for the window to leave the screen.
+    #[test]
+    fn a_map_close_wait_holds_until_the_window_report() {
+        let program = vec![0x8A, 0xB4, 0x15, 0x21];
+        let mut session = schedulor_session(program);
+        assert!(matches!(
+            session.begin(schedulor_trigger()).unwrap(),
+            Begin::Waiting
+        ));
+        for _ in 0..3 {
+            assert!(matches!(session.tick(0.1), Advance::Waiting));
+        }
+        session.motion_done(CutsceneActor::LocalPlayer, ffxi_event::MAP_CLOSE_HOLD_KEY);
+        let ended = (0..8).any(|_| matches!(session.tick(0.1), Advance::Ended { .. }));
+        assert!(ended);
     }
 
     /// A motion wait that no report and no deadline can release still cancels
