@@ -433,6 +433,16 @@
    "bead": "kuluu-next-kva4.26",
    "evidence": "docs/pad-combat-reference-20261228.json",
    "identity": "deck-pad-494e8133a"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro palette while Ctrl is held, after a logout and a new login in one process",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the ten cells at the top left. Kuluu shows only the help line: the palette root is spawned once at startup, and the logout removes it. The fix spawns it at each world entry (stage 63, not yet checked).",
+   "bead": "kuluu-next-f6s0.148",
+   "evidence": "artifacts/implement-2d89/s60/macrologout/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
