@@ -539,9 +539,10 @@ pub mod tracking {
     pub const SEND_FLG_REQUEST: u32 = 1;
 
     // s2c 0x0F4 packed Type = objtype/2
-    // (vendor/server/src/map/packets/s2c/0x0f4_tracking_list.cpp). Retail
-    // resolves npc/mob names client-side from the ActIndex; a CHAR entry with
-    // no sName is hidden entirely (research/XiPackets world/server/0x00F4).
+    // (vendor/server/src/map/packets/s2c/0x0f4_tracking_list.cpp). The reference
+    // names npc/mob rows from its zone name list by ActIndex and a CHAR row
+    // from sName, and lists no row without that name
+    // (docs/hud-audit-static-answers-implement-2d89-w136-20261228.json).
     pub mod kind {
         pub const CHAR: u8 = 0;
         pub const NPC: u8 = 1;

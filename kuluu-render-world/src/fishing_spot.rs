@@ -13,8 +13,9 @@ use bevy::prelude::*;
 const SLOT_RANGE: usize = kuluu_render_core::equip_slot::EquipmentIndex::Range as usize;
 const SLOT_AMMO: usize = kuluu_render_core::equip_slot::EquipmentIndex::Ammo as usize;
 
-/// Why the player cannot cast, or that they can. The reason is what `/fish`
-/// echoes back; the menu only asks whether it is [`FishingGate::Ready`].
+/// Why the menu offers no cast, or that it does. `/fish` refuses on its own only
+/// for [`FishingGate::Busy`] and [`FishingGate::NoWater`]; the menu asks whether
+/// the gate is [`FishingGate::Ready`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum FishingGate {
     Ready,
@@ -33,33 +34,26 @@ impl FishingGate {
     }
 
     /// Location and busy refusals leave targeting unchanged. Other attempts
-    /// relinquish the current selection, including equipment refusals.
+    /// relinquish the current selection, also without a rod or bait.
     pub fn clears_target(self) -> bool {
         matches!(self, Self::Ready | Self::NoRod | Self::NoBait)
     }
 
     /// Chat mode of the refusal line. The reference prints the location
-    /// refusal in mode 123 (pink) and the server's rod and bait refusals in
-    /// mode 142 (white). Busy keeps the plain system line.
+    /// refusal in mode 123 (pink). Busy keeps the plain system line.
     pub fn refusal_mode(self) -> Option<u8> {
-        match self {
-            FishingGate::NoWater => Some(123),
-            FishingGate::NoRod | FishingGate::NoBait => Some(142),
-            FishingGate::Ready | FishingGate::Busy => None,
-        }
+        (self == FishingGate::NoWater).then_some(123)
     }
 
-    /// Native preflight text. Rod and bait refusals retain LSB wording
-    /// (`FISHMESSAGEOFFSET_NOROD` / `_NOBAIT`); location refusal matches the
-    /// observed reference message. This does not locate the reference checks.
+    /// The line `/fish` prints instead of sending the cast. The reference checks
+    /// neither rod nor bait: it sends the fish action and the server refuses
+    /// (docs/fishing-gap-research-20261202.md item 2).
     pub fn refusal(self) -> Option<&'static str> {
-        Some(match self {
-            FishingGate::Ready => return None,
-            FishingGate::Busy => "You cannot use that command at this time.",
-            FishingGate::NoRod => "You can't fish without a rod in your hands.",
-            FishingGate::NoBait => "You can't fish without bait on the hook.",
-            FishingGate::NoWater => "You cannot fish here.",
-        })
+        match self {
+            FishingGate::Ready | FishingGate::NoRod | FishingGate::NoBait => None,
+            FishingGate::Busy => Some("You cannot use that command at this time."),
+            FishingGate::NoWater => Some("You cannot fish here."),
+        }
     }
 }
 
@@ -237,24 +231,15 @@ mod tests {
     }
 
     #[test]
-    fn location_refusal_is_pink_and_gear_refusals_white() {
+    fn only_the_location_and_busy_refusals_are_local() {
         assert_eq!(FishingGate::NoWater.refusal_mode(), Some(123));
-        assert_eq!(FishingGate::NoRod.refusal_mode(), Some(142));
-        assert_eq!(FishingGate::NoBait.refusal_mode(), Some(142));
         assert_eq!(FishingGate::Busy.refusal_mode(), None);
-        assert_eq!(FishingGate::Ready.refusal_mode(), None);
-    }
-
-    #[test]
-    fn every_refusal_but_ready_has_a_line() {
-        assert_eq!(FishingGate::Ready.refusal(), None);
-        for g in [
-            FishingGate::Busy,
-            FishingGate::NoRod,
-            FishingGate::NoBait,
-            FishingGate::NoWater,
-        ] {
+        for g in [FishingGate::Busy, FishingGate::NoWater] {
             assert!(g.refusal().is_some(), "{g:?} has no refusal line");
+        }
+        for g in [FishingGate::Ready, FishingGate::NoRod, FishingGate::NoBait] {
+            assert_eq!(g.refusal(), None, "{g:?}");
+            assert_eq!(g.refusal_mode(), None, "{g:?}");
         }
     }
 
