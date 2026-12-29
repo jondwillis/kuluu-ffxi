@@ -13575,12 +13575,11 @@
   {
    "family": "world-render",
    "scenario": "Character ground shadow just after noon (zone 230, 12:40 to 12:51, clear): direction",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Both characters stand in zone 230 at -37 2 -5 while noon passes. The reference's shadow vector stays at (0.010, -1.000, 0) at each sample from 12:04 to 12:51. Kuluu's shadow holds at 12:38 and follows the sun by 12:42, because it eases by each frame's own time. After a load at 12:40 or 15:00 the two shadows agree.",
+   "status": "matched",
+   "reason": "Both characters stood at one point of zone 230 while noon passed, stage 69: at 12:50 both shadows still lie under the feet in the same place, and the reference's vector reads 0.010, -1.000, 0. Four frames that average 50 ms or more end the hold in the reference's rule, so a slow spell in either client can end it sooner; this run had none in Kuluu.",
    "bead": "kuluu-next-fk50.272",
-   "evidence": "artifacts/implement-2d89/s68/noon-shadow/noonpass-result.txt; artifacts/implement-2d89/s68/noon-shadow/noonpass.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/noon-shadow/at-1250.png; artifacts/implement-2d89/s69/noon-shadow/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
