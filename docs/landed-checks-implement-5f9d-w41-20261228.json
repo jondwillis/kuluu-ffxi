@@ -1,0 +1,141 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w41",
+ "kuluu": {
+  "commit": "57178fcc7",
+  "binary": "/Users/jon/src/kuluu/build/implement-5f9d-w41/kuluu-57178fcc7",
+  "profile": "dev build, --features native-window, launched with scripts/run-client.py"
+ },
+ "host": "laptop",
+ "beads": {
+  "kuluu-next-kva4.23": {
+   "result": "fixed+verified",
+   "ready_to_close": true,
+   "scope": "Landed Kuluu-only check on the enhanced profile with a virtual pad and Compact 2 keybind, and the baseline profile. Shared xi-trial, Surveynat (charid 10), zone 230 Southern San d'Oria outdoors. Enhanced keyboard hint after a key press; pad hint after a pad press or stick deflection; baseline fixed '+'.",
+   "checks": {
+    "blue_magic": {
+     "open": "Commands > Magic > Blue Magic (157 spells)",
+     "pad_hint": "Y :Sort",
+     "y_focus": "pad North moved focus into the Options box: menu_stack gained depth 3 page MenuPageId(262) on Auto; screenshot shows the cursor on Auto and help 'Auto-sort'",
+     "key_hint": "F :Sort after F; F left the Options box back to the list",
+     "rebind": "with keybinds overrides SelectActiveWindow KeyT and padbinds override ActiveWindow West: pad gave 'X :Sort', key T gave 'T :Sort' and moved focus into the Options box"
+    },
+    "emote_list": {
+     "open": "Commands > Communication > Emote List (47 rows)",
+     "pad_hint": "Y : Sort",
+     "y_focus": "pad North put the cursor on the Manual row of the Option box",
+     "key_hint": "F : Sort"
+    },
+    "macro_grid": {
+     "open": "Commands > Macros > Edit Macro > Book01 > Confirm",
+     "pad_hint": "Y : Button Edit",
+     "y_focus": "pad North moved the cursor arrow onto Copy in the Options box",
+     "key_hint": "F : Button Edit",
+     "line_edit": "Enter on slot 0 opened the edit window: pad 'Y : Line Edit', key 'F : Line Edit'"
+    },
+    "storage": {
+     "open": "typed /wardrobe opened the M.Ward. 0/80 two-pane window with Options (Auto, Manual, Switch). Outdoors, View House Mog Safe is read-only and draws no Options box.",
+     "pad_hint": "Y : Sort",
+     "y_focus": "pad North moved the cursor arrow onto Auto in the Options box",
+     "key_hint": "F : Sort"
+    },
+    "synthesis": {
+     "open": "Commands > Synthesis > History. The Options box with the Synthesis Options hint draws on the History page; the crystal grid draws no Options box. History was empty, so Favorite/Unfavorite are dimmed.",
+     "pad_hint": "Y : Synthesis Options",
+     "key_hint": "F : Synthesis Options",
+     "y_focus": "not visible: the empty History options are dimmed, so pad North showed no cursor change",
+     "grid": "Commands > Synthesis > Crystal Synthesis > Wind Crystal opened the grid after one bag slot was freed; no Options box on the grid"
+    },
+    "help_bar_page_hint": {
+     "pad": "X : page on the Commands root (pad MainMenu West)",
+     "key": "- : page"
+    },
+    "launcher": {
+     "open": "direct launcher, throwaway HOME, enhanced profile, Sign in > Create account",
+     "keyboard": "Tab cycles fields. Esc cancels back to login.",
+     "pad": "The D-pad moves between fields. B cancels back to login.",
+     "pad_rebind": "with gamepad.json overrides Cancel South: The D-pad moves between fields. A cancels back to login.",
+     "not_shown_in_enhanced": "the enhanced profile uses the compact character list; the lobby roster 'Settings Management' hint and lobby creation random-name hint render only in the baseline lobby, where LiveInputHintsPlugin is absent and they keep '+' as the reference does (code read)"
+    },
+    "baseline": {
+     "items": "+ :Sort after a pad press and after a key press",
+     "blue_magic": "+ :Sort after a pad press",
+     "storage": "+ : Sort after a pad press (/wardrobe M.Ward.)",
+     "launcher": "Tab cycles fields. Esc cancels back to login. after a pad press (fixed keyboard sentence)"
+    }
+   },
+   "fixture": {
+    "added": "Surveynat inventory: !additem 4096 1 added one Fire Crystal stack (inventory now 35/35, Fire Crystal stacks x12 and x1); left, because !delitem removes one item from the first matching stack",
+    "temporary": "deleted Lizard Egg (4362) four items one per !delitem call to free one bag slot for the Synthesis grid; restored with !additem 4362 4 ('You obtain 4 lizard eggs!')",
+    "position": "!pos -110 0 -55 230; left at zone 230 (-110,0,-55)"
+   },
+   "evidence": [
+    "artifacts/implement-5f9d-w41/kva4_23/02-blue-magic-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/03-blue-magic-y-focus.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/04-blue-magic-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/05-emote-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/06-emote-y-focus-option.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/07-emote-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/08-macro-pad-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/09-macro-y-focus-options.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/10-macro-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/11-macro-edit-pad-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/12-macro-edit-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/14-storage-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/15-storage-y-focus-options.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/16-storage-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/19-synthesis-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/20-synthesis-history-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/20-synthesis-history-pad-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/22-synthesis-history-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/01-root-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/40-rebind-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/41-rebind-key.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/40-rebind-pad-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/41-rebind-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/50-launcher-enhanced-keyboard.png",
+    "artifacts/implement-5f9d-w41/kva4_23/51-launcher-enhanced-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/51-launcher-enhanced-rebind-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/51-launcher-baseline-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/launcher-hints-sheet.png",
+    "artifacts/implement-5f9d-w41/kva4_23/30-baseline-items-pad.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/30-baseline-items-pad-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/31-baseline-items-key-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/32-baseline-blue-magic-pad-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/crops/33-baseline-storage-pad-hint.png",
+    "artifacts/implement-5f9d-w41/kva4_23/logs/client2.log",
+    "artifacts/implement-5f9d-w41/kva4_23/logs/client3.log",
+    "artifacts/implement-5f9d-w41/kva4_23/logs/client4.log"
+   ],
+   "next_check": "none; re-run: python3 scripts/run-client.py --executable /Users/jon/src/kuluu/build/implement-5f9d-w41/kuluu-57178fcc7 --credentials <survey-nat-login.json> --character Surveynat --menu-profile enhanced --keyboard Compact2, then Blue Magic, Emote List, Macros, /wardrobe, Synthesis > History, and the launcher Create account form with a pad"
+  },
+  "kuluu-next-kva4.13": {
+   "result": "fixed+verified",
+   "ready_to_close": true,
+   "scope": "Launcher-only check on macOS, no game server login and no HorizonXI account. Throwaway HOME with two linked installs (Game symlinked to the baseline 30261102_0 install; HorizonXI a distinct linked tree of the same data), registry default HorizonXI, and three launcher entries: Alpha prefers Game, Beta prefers HorizonXI, Gamma prefers Missing. Each entry records client_ver 30261102_0 so the era check is Ok when the preferred install is loaded.",
+   "checks": {
+    "alpha_prefers_game": "Sign in to Alpha: footer 'Install: Game (retail-2026-11, patch 30261102_0)', no prefer banner, log 'server entry install loaded root=.../installs/Game/SquareEnix/FINAL FANTASY XI'",
+    "beta_prefers_horizonxi": "Sign in to Beta: footer 'Install: HorizonXI (retail-2026-11, patch 30261102_0)', no prefer banner, log 'server entry install loaded root=.../installs/HorizonXI/SquareEnix/FINAL FANTASY XI'",
+    "gamma_prefers_missing": "Sign in to Gamma: banner \"This entry prefers the 'Missing' install; 'HorizonXI' is selected.\" with Choose install... and Edit server...; footer Install: HorizonXI; log client era check verdict=Warn install=HorizonXI",
+    "choose_install": "Choose install... opened the DatSetup screen (Installs found: Game, HorizonXI); Continue with Game selected logged 'DAT gate: install accepted' and 'server entry install loaded root=.../installs/Game/...'; sign-in Gamma then read \"This entry prefers the 'Missing' install; 'Game' is selected.\" and footer Install: Game; launcher.json Gamma gained chosen_install='Game'",
+    "reopen": "closed the launcher cleanly and relaunched with the same HOME; navigated to Gamma: footer Install: Game, banner still prefers Missing; 'Game' selected; launcher.json still has Gamma chosen_install='Game'"
+   },
+   "not_run": "HorizonXI preset live login from macOS: the brief forbids using the real HorizonXI account for a server login, and no HorizonXI install is present on this host",
+   "fixture": "throwaway HOME build/implement-5f9d-w41/home13 only; no shared state changed",
+   "evidence": [
+    "artifacts/implement-5f9d-w41/kva4_13/00-alpha.png",
+    "artifacts/implement-5f9d-w41/kva4_13/01-beta.png",
+    "artifacts/implement-5f9d-w41/kva4_13/02-gamma-missing.png",
+    "artifacts/implement-5f9d-w41/kva4_13/03-datsetup.png",
+    "artifacts/implement-5f9d-w41/kva4_13/04-gamma-chosen.png",
+    "artifacts/implement-5f9d-w41/kva4_13/06-reopen-gamma.png",
+    "artifacts/implement-5f9d-w41/kva4_13/launcher-1.log",
+    "artifacts/implement-5f9d-w41/kva4_13/launcher-2.log",
+    "artifacts/implement-5f9d-w41/kva4_13/launcher-before.json",
+    "artifacts/implement-5f9d-w41/kva4_13/launcher-after-choose.json",
+    "artifacts/implement-5f9d-w41/kva4_13/launcher-after-reopen.json"
+   ],
+   "next_check": "none for the launcher selection check; the live HorizonXI preset login remains unrun by design (no HorizonXI account login per brief)"
+  }
+ }
+}
