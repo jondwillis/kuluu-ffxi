@@ -6477,6 +6477,20 @@ fn status_icon_expiry_recovers_remaining_seconds() {
 }
 
 #[test]
+fn a_status_icon_timestamp_behind_the_client_clock_has_expired() {
+    let now_unix = 1_700_000_000u64;
+    for vana_now in [100_000u32, 788_000_000] {
+        let expiry = |late: u32| {
+            let timestamp = vana_now.wrapping_sub(late).wrapping_mul(60);
+            super::status_icon_expiry_unix(timestamp, vana_now, now_unix)
+        };
+        for late in [1, 2, 59, 60, 61, 3600] {
+            assert_eq!(expiry(late), 0, "{late} s late at clock {vana_now}");
+        }
+    }
+}
+
+#[test]
 fn status_icon_expiry_follows_a_server_clock_ahead_of_the_wall_clock() {
     let now_unix = 1_794_418_548u64;
     let synced = std::time::Instant::now();
