@@ -90,7 +90,13 @@ const WINDOWS: &[(&str, Clearance)] = &[
             "the_pane_stays_clear_of_the_log_at_each_size_and_scale",
         ),
     ),
-    ("fish_ranking.rs", Owned("kuluu-next-eww3.20")),
+    (
+        "fish_ranking.rs",
+        Tested(
+            "fish_ranking.rs",
+            "the_window_stays_clear_of_the_log_at_each_size_and_scale",
+        ),
+    ),
     (
         "help_desk.rs",
         Tested(

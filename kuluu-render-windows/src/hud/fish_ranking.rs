@@ -6,6 +6,9 @@
 //! takes no row and a rank past 10 is dimmer. The snapshot's `fish_ranking`
 //! field is the single owner of the open window and its rows
 //! (docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json).
+//!
+//! The window has no scroll input. Where the room above the chat log is shorter
+//! than the window, its rows and their text close up, so that all of them show.
 
 use crate::hud::chrome;
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -17,6 +20,7 @@ use bevy::text::LineHeight;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::vana_time::{VanaDate, EARTH_EPOCH_UNIX};
 use kuluu_render_ui::hud_hide::HudHidden;
+use kuluu_render_ui::row_budget::RowBudget;
 use kuluu_snapshot::{FishRankingRow, FishRankingView};
 
 /// Reference window size at 1280x720.
@@ -25,7 +29,14 @@ const ROWS: usize = 13;
 const ROW_TOP_PX: f32 = 8.0;
 const ROW_PITCH_PX: f32 = 16.0;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
-const LINE_PX: f32 = 16.0;
+/// Room left of a row's pitch above its text size.
+const TEXT_LEADING_PX: f32 = 0.5;
+/// The closest the rows come. A shorter room is passed.
+const MIN_PITCH_PX: f32 = 9.0;
+/// The room over the first row when the rows close up.
+const SHORT_TOP_PX: f32 = style::space::GUTTER.pt();
+/// Both sides of the window frame's one-point border.
+const BORDERS_PX: f32 = 2.0;
 /// The rank numbers end at one right edge, 15 points into the window. This
 /// is that edge less the frame's two border pixels.
 const RANK_END_PX: f32 = 13.0;
@@ -36,7 +47,7 @@ const BRIGHT_RANKS: u32 = 10;
 /// The rank number past [`BRIGHT_RANKS`], 7/8 of the text colour.
 const DIM_RANK: Color = rgb8(203, 205, 212);
 /// The job summary column is drawn smaller than the other columns.
-const SUMMARY_TEXT_PX: f32 = TEXT_PX * 0.8;
+const SUMMARY_TEXT_SHARE: f32 = 0.8;
 const MARKER_SIZE_PX: Vec2 = Vec2::new(16.0, 14.0);
 /// The marker starts this far before the fishing rank's column, behind it.
 const MARKER_LEAD_PX: f32 = 6.0;
@@ -282,6 +293,33 @@ fn grid_tracks(layout: RankingLayout) -> Vec<RepeatedGridTrack> {
         .collect()
 }
 
+/// The row pitch in a room of `room` points: the reference pitch where the
+/// window fits, else the half point pitch that fits every row.
+fn row_pitch(room: Option<f32>) -> f32 {
+    match room {
+        Some(room) if room < WINDOW_SIZE.y => {
+            let share = (room - SHORT_TOP_PX - BORDERS_PX) / ROWS as f32;
+            ((share * 2.0).floor() / 2.0).clamp(MIN_PITCH_PX, ROW_PITCH_PX)
+        }
+        _ => ROW_PITCH_PX,
+    }
+}
+
+/// The text size of a row of `pitch` points.
+fn text_size(pitch: f32) -> f32 {
+    (pitch - TEXT_LEADING_PX).min(TEXT_PX)
+}
+
+/// The window's top padding and height for rows of `pitch` points.
+fn window_extent(pitch: f32) -> (f32, f32) {
+    if pitch < ROW_PITCH_PX {
+        let height = ROWS as f32 * pitch + SHORT_TOP_PX + BORDERS_PX;
+        (SHORT_TOP_PX, height)
+    } else {
+        (ROW_TOP_PX, WINDOW_SIZE.y)
+    }
+}
+
 fn row_node() -> Node {
     Node {
         display: Display::Grid,
@@ -310,7 +348,8 @@ fn cell_node(place: Option<(i16, JustifySelf)>) -> Node {
 }
 
 /// The marker shares the fishing rank's column and stands behind it.
-fn marker_node(shown: bool) -> Node {
+fn marker_node(shown: bool, pitch: f32) -> Node {
+    let size = MARKER_SIZE_PX * (pitch / ROW_PITCH_PX);
     Node {
         display: if shown { Display::Flex } else { Display::None },
         grid_row: GridPlacement::start(1),
@@ -318,8 +357,8 @@ fn marker_node(shown: bool) -> Node {
         justify_self: JustifySelf::Start,
         align_self: AlignSelf::Center,
         margin: UiRect::left(pt(-MARKER_LEAD_PX)),
-        width: pt(MARKER_SIZE_PX.x),
-        height: pt(MARKER_SIZE_PX.y),
+        width: pt(size.x),
+        height: pt(size.y),
         ..default()
     }
 }
@@ -337,6 +376,7 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             FishRankingWindow,
+            RowBudget::new(ROWS, ROW_PITCH_PX),
             HudPlace::at(HudRegion::LeftStack),
             node,
             fill,
@@ -350,7 +390,7 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
                     .with_children(|line| {
                         line.spawn((
                             FishRankingMarker { slot },
-                            marker_node(false),
+                            marker_node(false, ROW_PITCH_PX),
                             BackgroundColor(Color::NONE),
                             Visibility::Hidden,
                         ));
@@ -359,7 +399,7 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
                                 FishRankingCell { slot, column },
                                 Text::new(String::new()),
                                 style::text_font(TEXT_PX),
-                                LineHeight::Px(LINE_PX),
+                                LineHeight::Px(ROW_PITCH_PX),
                                 TextColor(theme::TEXT),
                                 TextLayout::no_wrap(),
                                 cell_node(None),
@@ -377,7 +417,7 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
 pub fn update_fish_ranking_window(
     state: Res<SceneState>,
     hud_hidden: Option<Res<HudHidden>>,
-    mut windows: Query<&mut Node, With<FishRankingWindow>>,
+    mut windows: Query<(&mut Node, Option<&RowBudget>), With<FishRankingWindow>>,
     mut lines: Query<&mut Node, (With<FishRankingLine>, Without<FishRankingWindow>)>,
     mut cells: Query<
         (
@@ -385,6 +425,7 @@ pub fn update_fish_ranking_window(
             &mut Node,
             &mut Text,
             &mut TextFont,
+            &mut LineHeight,
             &mut TextColor,
             &mut Visibility,
         ),
@@ -414,9 +455,21 @@ pub fn update_fish_ranking_window(
     } else {
         Display::None
     };
-    for mut window in &mut windows {
+    let mut pitch = ROW_PITCH_PX;
+    for (mut window, budget) in &mut windows {
         if window.display != display {
             window.display = display;
+        }
+        pitch = row_pitch(budget.and_then(RowBudget::room));
+        let (top, height) = window_extent(pitch);
+        if window.height != pt(height) {
+            window.height = pt(height);
+            window.padding = UiRect::top(pt(top));
+        }
+    }
+    for mut line in &mut lines {
+        if line.height != pt(pitch) {
+            line.height = pt(pitch);
         }
     }
     let layout = view.and_then(|view| RankingLayout::of(view.title));
@@ -428,7 +481,9 @@ pub fn update_fish_ranking_window(
             }
         }
     }
-    for (cell, mut node, mut text, mut font, mut colour, mut visibility) in &mut cells {
+    for (cell, mut node, mut text, mut font, mut line_height, mut colour, mut visibility) in
+        &mut cells
+    {
         let drawn = view.zip(layout).and_then(|(view, layout)| {
             let row = drawn_row(view, cell.slot)?;
             let line = layout.cells(row)[cell.column].take()?;
@@ -441,10 +496,14 @@ pub fn update_fish_ranking_window(
         };
         node.set_if_neq(cell_node(layout.places().get(cell.column).copied()));
         let summary = layout == RankingLayout::Summary && cell.column == 1;
-        let size = if summary { SUMMARY_TEXT_PX } else { TEXT_PX };
+        let share = if summary { SUMMARY_TEXT_SHARE } else { 1.0 };
+        let size = text_size(pitch) * share;
         let wanted = style::text_font(size);
         if font.font_size != wanted.font_size {
             *font = wanted;
+        }
+        if *line_height != LineHeight::Px(pitch) {
+            *line_height = LineHeight::Px(pitch);
         }
         let wanted = if cell.column == 0 && row.rank > BRIGHT_RANKS {
             DIM_RANK
@@ -464,7 +523,7 @@ pub fn update_fish_ranking_window(
             .filter(|_| layout == Some(RankingLayout::Summary))
             .and_then(|view| drawn_row(view, marker.slot))
             .and_then(|row| NATION_MARKERS.get(usize::from(row.allegiance)));
-        node.set_if_neq(marker_node(nation.is_some()));
+        node.set_if_neq(marker_node(nation.is_some(), pitch));
         match nation {
             Some(&nation) => {
                 if fill.0 != nation {
@@ -631,5 +690,42 @@ mod tests {
         assert_eq!(points[2].as_deref(), Some("6 P"));
         assert_eq!(earth_date(&chrono::Utc, entry.submit_time), "2033,Sep.8");
         assert_eq!(RankingLayout::of(0), None);
+    }
+
+    /// The window stays clear of the log and draws every row. Only UI Scale 2
+    /// on the 720-line window is short of room, where the rows close up.
+    #[test]
+    fn the_window_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{
+            app, assert_fixed, assert_rows_clear, cases, rects, settle,
+        };
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            let mut state = SceneState::default();
+            state.snapshot.fish_ranking = Some(FishRankingView {
+                title: 1,
+                rows: (1..=ROWS as u32)
+                    .map(|rank| row(rank, 1, "Angler", 5))
+                    .collect(),
+            });
+            laid.insert_resource(state)
+                .add_systems(Startup, spawn_fish_ranking_window)
+                .add_systems(Update, update_fish_ranking_window);
+            settle(&mut laid);
+            let case = format!("{window} x{scale}");
+            assert_fixed::<FishRankingWindow>(&mut laid, window, scale, false, &case);
+            let frame = rects::<With<FishRankingWindow>>(&mut laid)[0];
+            let lines = rects::<With<FishRankingLine>>(&mut laid);
+            let short = window.y == 720 && scale == 2.0;
+            let pitch = if short { 10.5 } else { ROW_PITCH_PX };
+            assert_eq!(lines.len(), ROWS, "{case}");
+            assert_rows_clear(&mut laid, frame, &lines, pitch * scale, &case);
+            if !short {
+                assert!(
+                    (frame.height() - WINDOW_SIZE.y * scale).abs() <= 1.0,
+                    "{case}: {frame:?}"
+                );
+            }
+        }
     }
 }
