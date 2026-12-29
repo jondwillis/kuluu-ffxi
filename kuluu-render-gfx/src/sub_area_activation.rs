@@ -73,6 +73,12 @@ impl SubAreaActivation {
         self.active
     }
 
+    /// Puts `id` in as the loaded interior without a latch or a load.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn set_active_for_test(&mut self, id: Option<u32>) {
+        self.active = id;
+    }
+
     pub fn unloaded_interior_at(&self, native: [f32; 3]) -> bool {
         self.latch.as_ref().is_some_and(|latch| {
             latch

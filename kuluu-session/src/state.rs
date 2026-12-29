@@ -4,14 +4,9 @@ mod equipment_detail;
 mod pet_ownership;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
-
-/// The longest the local player keeps an ended event's look without a model
-/// update. A safety limit, not an observed value: the observed update came about
-/// 5 s after the event end.
-const SELF_PREVIEW_HOLD_LIMIT: Duration = Duration::from_secs(30);
 
 pub fn process_monotonic_ms() -> u64 {
     static ANCHOR: OnceLock<Instant> = OnceLock::new();
@@ -1087,15 +1082,14 @@ pub struct SessionState {
     /// Looks a running event gave its actors (opcode 0xB6 cases 0x0B and
     /// 0x16), by server id. The snapshot draws each in place of the
     /// server's look until the event ends or the zone changes. The local
-    /// player's lasts longer ([`Self::held_self_preview_until`]).
+    /// player's lasts longer ([`Self::self_preview_held`]).
     #[serde(default)]
     pub event_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
 
     /// Set while the local player keeps an ended event's look and scale in
-    /// [`Self::event_looks`] and [`Self::event_scales`]: the time the hold is
-    /// given up.
+    /// [`Self::event_looks`] and [`Self::event_scales`].
     #[serde(skip)]
-    pub held_self_preview_until: Option<Instant>,
+    pub self_preview_held: bool,
 
     /// Mounts a running event put its actors on (opcode 0x7E), by server id.
     /// `None` holds the actor off its server mount. Same lifetime as
@@ -2922,37 +2916,37 @@ impl SessionState {
         self.event_looks.clear();
         self.event_mounts.clear();
         self.event_scales.clear();
-        self.held_self_preview_until = None;
+        self.self_preview_held = false;
         changed
     }
 
     /// Ends an event's actor overrides, except that the local player keeps an
     /// event look, with its scale, until the server next sends its model.
     ///
-    /// Inferred from timing only: after the Ancestry Moogle Exit the reference
-    /// drew the previewed model until just after the next own 0x00D with the
-    /// model block, in two runs, and no run withheld that packet
+    /// In the pinned client the event's look cue writes the actor's own look,
+    /// and no event-end write of it was found, so a server look is what
+    /// replaces it (read statically). Two Ancestry Moogle Exit runs agree: the
+    /// model changed back just after the next own 0x00D with the model block
     /// (docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json).
-    fn end_event_actor_overrides(&mut self, now: Instant) -> bool {
+    fn end_event_actor_overrides(&mut self) -> bool {
         let held = self.char_id.and_then(|id| {
             let look = self.event_looks.remove(&id)?;
             Some((id, look, self.event_scales.remove(&id)))
         });
-        let until = self.held_self_preview_until;
         let changed = self.clear_event_actor_overrides();
         if let Some((id, look, scale)) = held {
             self.event_looks.insert(id, look);
             if let Some(scale) = scale {
                 self.event_scales.insert(id, scale);
             }
-            self.held_self_preview_until = Some(until.unwrap_or(now + SELF_PREVIEW_HOLD_LIMIT));
+            self.self_preview_held = true;
         }
         changed
     }
 
     /// Drops the look and scale held over from an ended event.
     fn release_self_preview(&mut self) -> bool {
-        if self.held_self_preview_until.take().is_none() {
+        if !std::mem::take(&mut self.self_preview_held) {
             return false;
         }
         let Some(id) = self.char_id else {
@@ -2963,13 +2957,10 @@ impl SessionState {
         look || scale
     }
 
-    /// Ends the hold when `event` is the local player's next model update, or
-    /// when the limit has passed at `now`. The own appearance record (s2c 0x051)
-    /// also ends it, so new gear is drawn; the reference was not observed with one.
-    fn settle_self_preview(&mut self, event: &AgentEvent, now: Instant) -> bool {
-        let Some(until) = self.held_self_preview_until else {
-            return false;
-        };
+    /// Ends the hold when `event` is the local player's next model update. The
+    /// own appearance record (s2c 0x051) is one too: the pinned client writes it
+    /// to the same look fields.
+    fn settle_self_preview(&mut self, event: &AgentEvent) -> bool {
         // A look is present only when the update carries the model block.
         let own_model = match event {
             AgentEvent::EntityUpserted { entity, .. } => {
@@ -2978,7 +2969,7 @@ impl SessionState {
             AgentEvent::SelfLookUpdated { .. } => true,
             _ => false,
         };
-        (own_model || now >= until) && self.release_self_preview()
+        own_model && self.release_self_preview()
     }
 
     /// Whether the server's own status puts the entity on a mount.
@@ -3109,8 +3100,7 @@ impl SessionState {
     }
 
     pub fn apply_event(&mut self, event: &AgentEvent) -> bool {
-        let settled = self.held_self_preview_until.is_some()
-            && self.settle_self_preview(event, Instant::now());
+        let settled = self.self_preview_held && self.settle_self_preview(event);
         let chat_changed = self.fold_chat_sources(event);
         let blue_changed = self.fold_blue_magic_sources(event);
         self.apply_base_event(event) || chat_changed || blue_changed || settled
@@ -4490,7 +4480,7 @@ pub enum AgentEvent {
     },
 
     /// The add-effect and spikes kinds of every result on the primary target of one
-    /// basic-attack s2c 0x028 in which a result has one.
+    /// basic-attack or ranged-finish s2c 0x028 in which a result has one.
     ResultReactions {
         actor_id: u32,
         swings: Vec<kuluu_snapshot::ResultReaction>,
@@ -5321,6 +5311,19 @@ pub enum AgentCommand {
     ParticleCensus {
         #[serde(default)]
         id: Option<String>,
+    },
+
+    /// Make one loaded actor of any kind the client's target, as a Tab or click
+    /// selection does. Give exactly one of `target_id` (server id) and
+    /// `target_index` (ActIndex). The answer is a `{"type":"target_selected",...}`
+    /// line, or an error event that leaves the target unchanged. Intercepted by the
+    /// socket decoder and answered by the window host, which owns the target
+    /// (`crate::debug_control::SelectedTarget`).
+    SelectTarget {
+        #[serde(default)]
+        target_id: Option<u32>,
+        #[serde(default)]
+        target_index: Option<u16>,
     },
 
     /// Record or read the per-actor motion playback trace, as one

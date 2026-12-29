@@ -104,7 +104,7 @@ fn action_max_range(action: kuluu_render_ui::input_mode::SubTargetAction) -> f32
         S::Item { .. } => RANGE_ITEM,
         // "Switch Target" is bound to no action range: the candidate radius
         // (entity_valid's cap) is the only range the picker has.
-        S::PickSub | S::TypedAttack | S::HeldLine => crate::sub_target::SUB_TARGET_RANGE,
+        S::PickSub | S::TypedAttack | S::Check | S::HeldLine => crate::sub_target::SUB_TARGET_RANGE,
         // The reference arrow was blue on Elesca (3.8) and red on a door (40.6).
         S::Trade { .. } => kuluu_render_ui::commands_context::NPC_INTERACT_YALMS,
     }
@@ -550,13 +550,16 @@ pub fn cursor_subject(
 /// The current target the beside cursor keeps marking while the sub-target
 /// arrow walks the world: the reference draws the main-target arrow for as long
 /// as a command waits for its pick (`FFXiMain.dll` 30261102_0 VA 0x10151660).
-/// A party-row cursor has no world candidate and is not covered.
+/// A party-row cursor (`<stpt>`, `<stal>`) has no world candidate, so this mark
+/// is its only one.
 fn beside_subject(
     mode: Option<&kuluu_render_ui::input_mode::InputMode>,
     target: &Target,
 ) -> Option<(u32, LinearRgba)> {
     match mode {
-        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) if st.candidate.is_some() => {
+        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st))
+            if st.candidate.is_some() || st.party.is_some() =>
+        {
             target.id.map(|id| (id, LinearRgba::WHITE))
         }
         _ => None,
@@ -1030,6 +1033,23 @@ mod tests {
             assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
         }
         assert_eq!(beside_subject(None, &target), None);
+    }
+
+    #[test]
+    fn a_party_row_cursor_keeps_only_the_main_cursor() {
+        use kuluu_render_ui::input_mode::{
+            InputMode, PartyRowCursor, SubTargetAction, SubTargetState, PARTY_ROWS,
+        };
+        let target = Target { id: Some(7) };
+        let mut st = SubTargetState::open(SubTargetAction::Spell(1), 0, InputMode::World);
+        st.party = Some(PartyRowCursor::new(PARTY_ROWS, target.id));
+        let mode = InputMode::SubTarget(st);
+        assert_eq!(
+            beside_subject(Some(&mode), &target),
+            Some((7, LinearRgba::WHITE))
+        );
+        assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
+        assert_eq!(cursor_subject(Some(&mode), &target, |_| None), None);
     }
 
     #[test]

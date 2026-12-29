@@ -80,7 +80,11 @@ pub(super) fn voice_mix(request: &SfxEvent, listeners: &SfxListeners, effects: f
 pub(super) fn update_sfx_voices(
     listeners: SfxListenerQuery,
     mute: Res<AudioMuteState>,
-    mut voices: Query<(&SfxVoice, &mut AudioSink)>,
+    mut voices: Query<(
+        &SfxVoice,
+        &mut AudioSink,
+        Option<&mut super::release::SfxRelease>,
+    )>,
     gains: Option<Res<EventSoundGains>>,
 ) {
     if voices.is_empty() {
@@ -89,8 +93,12 @@ pub(super) fn update_sfx_voices(
     let listeners = listeners.get();
     // Only a sound that stands in the world keeps a voice.
     let gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Effects));
-    for (voice, mut sink) in &mut voices {
+    for (voice, mut sink, release) in &mut voices {
         let mix = voice_mix(&voice.request, &listeners, mute.effects_level() * gain);
+        if let Some(mut release) = release {
+            release.level = mix.amplitude;
+            release.pan = mix.pan;
+        }
         let level = if mute.sfx {
             0.0
         } else {

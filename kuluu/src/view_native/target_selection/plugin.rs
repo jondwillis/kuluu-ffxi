@@ -8,7 +8,9 @@ use crate::view_native::AppPhase;
 
 use super::actor_order::{self, ActorOrder};
 use super::model::TargetRequest;
-use super::{command_range, ground_target, input as selection_input, party_cursor, sub_target};
+use super::{
+    by_id, command_range, ground_target, input as selection_input, party_cursor, sub_target,
+};
 
 /// The target selection stages, ordered after world input mapping and before
 /// text input, command dispatch, and the target HUD. Text input reads the
@@ -22,7 +24,8 @@ pub struct TargetSelectionSet;
 pub struct SubTargetStartSet;
 
 /// Owns the baseline target selection systems: Tab/Shift-Tab cycle, F8 and
-/// other nearest keys, Enter with no target, the sub-target start step, and the
+/// other nearest keys, Enter with no target, the control surface's select by id,
+/// the sub-target start step, and the
 /// [`ActorOrder`] that breaks a first pick's tie.
 ///
 /// An enhanced selector replaces this plugin as the single selection owner;
@@ -32,6 +35,7 @@ pub struct TargetSelectionPlugin;
 impl Plugin for TargetSelectionPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ActorOrder>()
+            .init_resource::<by_id::SelectByIdQueue>()
             .add_systems(
                 Update,
                 party_cursor::party_cursor_rows_system
@@ -57,6 +61,7 @@ impl Plugin for TargetSelectionPlugin {
                     actor_order::update_actor_order_system,
                     sub_target::publish_undrawn_actors_system,
                     selection_input::map_target_input_system,
+                    by_id::select_by_id_system,
                     selection_input::apply_target_request_system,
                 )
                     .chain()

@@ -9,15 +9,16 @@ use kuluu_session::lobby_client::RenameOutcome;
 use tokio::sync::oneshot;
 
 use super::super::creation::random_name;
+use super::super::login_confirm::Choice;
 use super::super::{
     help_bar, input, LobbyInputSet, LobbyPromptOpen, LoginAfterRename, RenameRequested,
 };
-use super::model::{RefusedName, Rename, RenameState, Stage, Step};
+use super::model::{Answer, RefusedName, Rename, RenameState, Stage, Step};
 use super::view::{sync_rename_view, sync_roster_help};
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::async_work::ErrorBox;
 use crate::view_native::launcher_ui::lobby_dialog::PendingLobbyNotice;
-use crate::view_native::launcher_ui::refusal::{RefusalNotice, RefusalPath, DATA_UPDATED_CODE};
+use crate::view_native::launcher_ui::refusal::{RefusalNotice, RefusalPath};
 use crate::view_native::launcher_ui::{
     CharListData, LauncherState, LoginErrorMsg, OpenedLobby, RuntimeHandle,
 };
@@ -28,11 +29,16 @@ use crate::view_native::DatRootRes;
 /// `LauncherState::CharList`, so the roster and its scene stay drawn behind.
 pub(crate) struct RosterRenamePlugin;
 
+/// A click on an answer of the register question.
+#[derive(Message, Clone, Copy)]
+pub(super) struct RenameAnswered(pub Choice);
+
 impl Plugin for RosterRenamePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<RenameState>()
             .init_resource::<RefusedName>()
             .add_message::<LoginAfterRename>()
+            .add_message::<RenameAnswered>()
             .add_systems(OnExit(LauncherState::CharList), close_rename)
             // A refused name is remembered until character select is left.
             .add_systems(OnEnter(LauncherState::TitleMenu), forget_refused_name)
@@ -82,6 +88,7 @@ fn rename_keys_system(
     mut keys: MessageReader<KeyboardInput>,
     mut pad: MessageReader<LauncherNav>,
     mut requests: MessageReader<RenameRequested>,
+    mut answers: MessageReader<RenameAnswered>,
     mut state: ResMut<RenameState>,
     mut prompt: ResMut<LobbyPromptOpen>,
     mut error: ResMut<LoginErrorMsg>,
@@ -92,6 +99,7 @@ fn rename_keys_system(
     dat: Option<Res<DatRootRes>>,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
+    let clicked = answers.read().last().map(|answer| answer.0);
     if let Some(RenameRequested(character)) = requests.read().last() {
         state.0 = Some(Rename::new(character.clone()));
         prompt.0 = true;
@@ -100,11 +108,18 @@ fn rename_keys_system(
     let Some(rename) = state.0.as_mut() else {
         return;
     };
-    let Some(step) = pressed.into_iter().find_map(|key| rename.on_key(key)) else {
+    let step = clicked
+        .and_then(|choice| rename.on_answer(choice))
+        .or_else(|| pressed.into_iter().find_map(|key| rename.on_key(key)));
+    let Some(step) = step else {
         return;
     };
     match step {
-        Step::OpenEntry => rename.stage = Stage::Entry,
+        Step::OpenEntry => {
+            rename.name.clear();
+            rename.stage = Stage::Entry;
+        }
+        Step::Ask(cursor) => rename.stage = Stage::Confirm(cursor),
         Step::Close => end(&mut state, &mut prompt),
         Step::Submit => {
             if let Some(code) = refused.local_code(&rename.name) {
@@ -213,8 +228,12 @@ fn poll_rename_system(
             return;
         }
     };
-    // This code leaves character select, so the lobby session is dropped.
-    if refusal == Some(DATA_UPDATED_CODE) {
+    let Some(rename) = state.0.as_mut() else {
+        return;
+    };
+    let answer = rename.answered(refusal, &mut refused);
+    // The lobby session is dropped with character select.
+    if answer == Answer::LeaveSelect {
         end(&mut state, &mut prompt);
         error_box.refuse(RefusalNotice {
             path: RefusalPath::Select,
@@ -227,23 +246,20 @@ fn poll_rename_system(
         slot.handle = Some(handle);
         slot.auth = Some(auth);
     }
-    let Some(rename) = state.0.as_mut() else {
-        return;
-    };
-    match refusal {
-        None => {
+    match answer {
+        Answer::Login => {
             let char_id = rename.character.char_id;
             if let Some(character) = chars.0.iter().find(|slot| slot.char_id == char_id) {
                 login.write(LoginAfterRename(character.clone()));
             }
             end(&mut state, &mut prompt);
         }
-        Some(code) => {
-            refused.record(&rename.name, code);
+        Answer::Refusal(code) => {
             rename.name.clear();
             rename.stage =
                 Stage::Refused(PendingLobbyNotice::name_refused(dat.as_deref(), code).text);
         }
+        Answer::LeaveSelect => {}
     }
 }
 
@@ -259,6 +275,7 @@ mod tests {
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<LauncherState>()
             .add_message::<RenameRequested>()
+            .add_message::<RenameAnswered>()
             .init_resource::<LobbyPromptOpen>()
             .init_resource::<LoginErrorMsg>()
             .init_resource::<OpenedLobby>()

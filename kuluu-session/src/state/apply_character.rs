@@ -1291,7 +1291,7 @@ impl SessionState {
                     return false;
                 };
                 if self.char_id == Some(id) {
-                    self.held_self_preview_until = None;
+                    self.self_preview_held = false;
                 }
                 self.event_looks.insert(id, *look) != Some(*look)
             }
@@ -1311,7 +1311,7 @@ impl SessionState {
                     return false;
                 };
                 if self.char_id == Some(id) {
-                    self.held_self_preview_until = None;
+                    self.self_preview_held = false;
                 }
                 self.event_scales.insert(id, *percent) != Some(*percent)
             }
@@ -1347,7 +1347,7 @@ impl SessionState {
                     flags.end_event();
                     released |= *flags != before;
                 }
-                self.end_event_actor_overrides(std::time::Instant::now()) || changed || released
+                self.end_event_actor_overrides() || changed || released
             }
             AgentEvent::EventDialog { dialog } => {
                 let changed = self.dialog.as_ref() != Some(dialog);

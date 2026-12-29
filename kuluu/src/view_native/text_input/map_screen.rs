@@ -59,6 +59,8 @@ fn map_pan_direction(bindings: &Bindings, keys: &ButtonInput<KeyCode>) -> bevy::
 
 /// Pan the open map while a pan key is held, or move the placement cursor with the same keys
 /// during marker placement, where with no key held a moved pointer drags the cursor to itself.
+/// A held Alt in placement leaves the cursor where it is and the keys pan the map at twice the
+/// cursor's speed (`FFXiMain.dll` 30261102_0 VA 0x101EF0C0).
 /// The map owns these keys while it is open:
 /// `handle_input_system` reads no walk keys then, so the character stays put. Panning moves the
 /// focus the view update clamps to the image.
@@ -76,7 +78,8 @@ pub fn map_pan_hold_system(
     mut pointer_seen: Local<Option<bevy::math::Vec2>>,
 ) {
     use kuluu_render::hud::map_screen::{
-        map_cursor_drag, map_cursor_move, map_open, map_pan_offset, MAP_FOCUS_ANCHOR,
+        map_cursor_drag, map_cursor_move, map_open, map_pan_offset, MAP_CURSOR_WINDOW_PER_FRAME,
+        MAP_FOCUS_ANCHOR, MAP_PAN_WINDOW_PER_FRAME,
     };
     // The pointer as a share of the map window from its top left, followed only in placement.
     let pointer = map_state.map_cursor.and(
@@ -100,8 +103,16 @@ pub fn map_pan_hold_system(
     {
         return;
     }
-    let dir = map_pan_direction(&bindings, &keys);
-    let dragged = dragged.filter(|_| dir == bevy::math::Vec2::ZERO);
+    let alt = [KeyCode::AltLeft, KeyCode::AltRight];
+    let fast = map_state.map_cursor.is_some() && keys.any_pressed(alt);
+    let dir = if fast {
+        let mut without_alt = (*keys).clone();
+        alt.into_iter().for_each(|key| without_alt.release(key));
+        map_pan_direction(&bindings, &without_alt)
+    } else {
+        map_pan_direction(&bindings, &keys)
+    };
+    let dragged = dragged.filter(|_| !fast && dir == bevy::math::Vec2::ZERO);
     let Some(window) = map_view
         .visible_aabb
         .filter(|_| dir != bevy::math::Vec2::ZERO || dragged.is_some())
@@ -110,6 +121,14 @@ pub fn map_pan_hold_system(
     };
     let size = window.max - window.min;
     let offset = match map_state.map_cursor {
+        Some(_) if fast => {
+            if whole {
+                return;
+            }
+            // The pan's rate restated as twice the cursor's.
+            let rate = 2.0 * MAP_CURSOR_WINDOW_PER_FRAME / MAP_PAN_WINDOW_PER_FRAME;
+            map_pan_offset(dir, rate * time.delta_secs(), size.x)
+        }
         Some(cursor) => {
             let (cursor, scroll) = match dragged {
                 Some(pointer) => map_cursor_drag(pointer, size),
@@ -287,9 +306,7 @@ fn handle_markers_key(
     mut map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::{
-        slot_menu, MapMarker, SlotMenuAction, EMPTY_SLOT_MENU, MARKER_SLOT_ROWS,
-    };
+    use kuluu_render::hud::map_screen::{slot_menu, MapMarker, SlotMenuAction, MARKER_SLOT_ROWS};
 
     let zone = scene_state.snapshot.zone_id;
     let slot = map_state.marker_slot();
@@ -361,9 +378,10 @@ fn handle_markers_key(
 
     // Slot menu step.
     if map_state.marker_menu_open {
+        let placed = held.as_ref().is_some_and(|m| m.world.is_some());
         if let Some(dir) = nav_dir(bindings, key) {
             map_state.marker_menu_cursor =
-                wrap_cursor(map_state.marker_menu_cursor, EMPTY_SLOT_MENU.len(), dir);
+                wrap_cursor(map_state.marker_menu_cursor, slot_menu(placed).len(), dir);
             return None;
         }
         if bindings.matches_logical(Action::NavCancel, key) {
@@ -374,7 +392,7 @@ fn handle_markers_key(
             return None;
         }
         let world = held.as_ref().and_then(|m| m.world);
-        let (_, action) = slot_menu(world.is_some()).get(map_state.marker_menu_cursor)?;
+        let (_, action) = slot_menu(placed).get(map_state.marker_menu_cursor)?;
         match action {
             SlotMenuAction::Mark => return None,
             SlotMenuAction::Place => {
@@ -993,6 +1011,51 @@ mod tests {
             (focus - Vec2::new(104.8, 70.0)).length() < 1e-3,
             "{focus:?}"
         );
+    }
+
+    #[test]
+    fn a_held_alt_pans_the_map_and_holds_the_placement_cursor() {
+        use bevy::math::Vec2;
+        let start = kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR;
+        for alt in [KeyCode::AltLeft, KeyCode::AltRight] {
+            let mut app = placing_app(start, KeyCode::Numpad6);
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(alt);
+            let (cursor, focus) = cursor_and_focus(app);
+            assert_eq!(cursor, start, "{alt:?}");
+            // Twice the cursor's 24 px, in a 256-wide view of a 1280-wide window.
+            assert!(
+                (focus - Vec2::new(109.6, 70.0)).length() < 1e-3,
+                "{focus:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_held_alt_stops_the_pointer_drag() {
+        use bevy::math::Vec2;
+        let mut app = pan_app(true);
+        app.insert_resource(held(&[KeyCode::AltLeft]));
+        app.world_mut().resource_mut::<MapScreenState>().map_cursor = Some(Vec2::splat(0.5));
+        let surface = app
+            .world_mut()
+            .spawn((
+                kuluu_render::hud::map_screen::MapScreenOverlayLayer,
+                bevy::ui::RelativeCursorPosition {
+                    cursor_over: true,
+                    normalized: Some(Vec2::ZERO),
+                },
+            ))
+            .id();
+        app.update();
+        app.world_mut()
+            .get_mut::<bevy::ui::RelativeCursorPosition>(surface)
+            .expect("surface")
+            .normalized = Some(Vec2::new(0.125, -0.125));
+        let (cursor, focus) = cursor_and_focus(app);
+        assert_eq!(cursor, Vec2::splat(0.5));
+        assert_eq!(focus, Vec2::new(100.0, 70.0));
     }
 
     #[test]

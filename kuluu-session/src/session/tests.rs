@@ -3389,6 +3389,12 @@ fn a_sub_packet_numbered_at_or_below_the_previous_datagram_is_dropped() {
     assert_eq!(kept(Some(100), &[99, 100, 101, 102]), [101, 102]);
     assert_eq!(kept(Some(0xFFFF), &[0xFFFE, 0xFFFF, 0]), [0]);
     assert_eq!(kept(None, &[0, 100]), [0, 100]);
+    // 0x7FFF and 0x8000 ahead are kept; 0x8001 ahead is 0x7FFF behind, so it is taken.
+    assert_eq!(kept(Some(100), &[0x8063, 0x8064, 0x8065]), [0x8063, 0x8064]);
+    assert_eq!(
+        kept(Some(0x9000), &[0x0FFF, 0x1000, 0x1001]),
+        [0x0FFF, 0x1000]
+    );
 }
 
 /// The three newly-handled family members must each reach chat. Every LSB
@@ -9501,6 +9507,16 @@ fn battle2_follow_up_swings_carry_the_results_after_the_first() {
         }]
     );
     assert!(super::decode_battle2_follow_up_swings(&two_swing_round(3)).is_none());
+}
+
+#[test]
+fn battle2_result_reactions_cover_a_ranged_finish_and_no_other_finish() {
+    let ranged = u64::from(ffxi_proto::melee::CATEGORY_RANGED_FINISH);
+    let (actor_id, swings) = super::decode_battle2_result_reactions(&two_swing_round(ranged))
+        .expect("a ranged add-effect");
+    assert_eq!((actor_id, swings[0].add_effect_kind), (0xCAFE, 1));
+    let skill = u64::from(ffxi_proto::melee::CATEGORY_SKILL_FINISH);
+    assert!(super::decode_battle2_result_reactions(&two_swing_round(skill)).is_none());
 }
 
 #[test]

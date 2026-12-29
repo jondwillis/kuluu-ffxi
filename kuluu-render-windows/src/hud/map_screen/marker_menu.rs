@@ -230,4 +230,19 @@ mod tests {
         assert_eq!(labels(&markers)[..6], ["zero", "", "old1", "", "", "five"]);
         assert!(markers.for_zone(7).iter().all(|m| m.slot.is_some()));
     }
+
+    #[test]
+    fn the_slot_menu_row_survives_a_close() {
+        let mut state = MapScreenState {
+            mode: MapSubMode::Markers,
+            marker_menu_open: true,
+            marker_menu_cursor: 2,
+            ..Default::default()
+        };
+        state.reset();
+        assert_eq!(
+            (state.marker_menu_cursor, state.marker_menu_open),
+            (2, false)
+        );
+    }
 }

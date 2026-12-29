@@ -16,6 +16,16 @@ Question: which local rules reject a name, what code 313 does, and what follows 
 - A generated name is offered for the slot's race and sex (`10239b10`). Accept only submits; it checks nothing.
 - Cancel returns to the character list.
 - After a submitted name a confirm box opens (`1023f980`, mode 5). Choice 1 reopens name entry.
+- The box comes before both local rules below.
+
+### Confirm box
+
+- It is the Yes and No window `ptc6yesn`, which the login and register questions use (draw `1023dd60`).
+- Its lines are lobby strings (8, 0xAF), with the typed name, and (8, 0xB0): the register question of creation.
+- `1023f980` starts its answer at 1, which is No. The register question's recorded cursor is on No.
+- Answer 0 (Yes) continues. Answer 1 (No) reopens name entry.
+- Escape does nothing: the window's cancel message acts only on its other box types (`1023e660`).
+- Inference: the warning mark of the register and login boxes shows here too. No rename frame shows this box.
 
 ### Local rules before the send
 
@@ -58,7 +68,8 @@ A repeated name after a 305 is sent again; only codes 313 and 322 are remembered
 ## Unknowns
 
 - Character set and case filtering inside the system text field (input type 2) was not traced.
-- The wording of string (8, 0xDA), of the confirm box, and the text the error box prints besides the number.
+- The text the error box prints besides the number.
+- Whether No reopens name entry with the typed name. Kuluu reopens it empty.
 - Lobby DAT `ROM/165/70.DAT` holds "unavailable" and "Unable to connect to world server" texts. Their use by these boxes was not followed.
 - Which screen follows the -2 exit from character select.
 - The bytes after offset 0x34 in command 0x28. Offset 0x20 holds a u16 from the roster entry.

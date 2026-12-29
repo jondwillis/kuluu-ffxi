@@ -78,6 +78,9 @@ pub enum SubTargetAction {
     PickSub,
     /// A typed attack parks on the current enemy and keeps Commands visible.
     TypedAttack,
+    /// The Commands list's Check row in a fight: the check is sent at the confirm
+    /// and the list returns.
+    Check,
     /// Root "Trade" with no current target: confirm makes the pick the target
     /// and opens the pane, or refuses out of range.
     Trade {

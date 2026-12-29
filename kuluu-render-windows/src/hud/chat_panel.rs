@@ -154,6 +154,7 @@ impl Plugin for ChatPanelPlugin {
                     update_chat_tab_visuals_system,
                     apply_chat_layout.before(update_chat_panel),
                     dismiss_log_rows.before(update_chat_panel),
+                    release_log_scroll.before(update_chat_panel),
                     update_chat_panel.in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink),
                     trace_log_holds.after(update_chat_panel),
                     (
@@ -213,6 +214,39 @@ fn dismiss_log_rows(
             decay.dismiss_oldest(time.elapsed_secs());
         }
     }
+}
+
+/// Drops every scroll-back when the full log closes or the Log Window cursor leaves. A
+/// position left behind kept [`LogInteraction::scrolled`] set, so the compact log never
+/// hid again, in this zone or the next. The reference's compact log has no scroll position
+/// (docs/chat-log-wheel-static-research-20261213.md#rule).
+fn release_log_scroll(
+    mode: Res<InputMode>,
+    mut was: Local<(bool, bool)>,
+    (mut social, mut battle, mut debug): (
+        ResMut<ChatScroll>,
+        ResMut<BattleScroll>,
+        ResMut<DebugScroll>,
+    ),
+    (mut social_accum, mut battle_accum, mut debug_accum): (
+        ResMut<ChatScrollAccum>,
+        ResMut<BattleScrollAccum>,
+        ResMut<DebugScrollAccum>,
+    ),
+) {
+    let chat = mode
+        .passive_cursor()
+        .filter(|s| s.focus == PassiveCursorFocus::Chat);
+    let now = (chat.is_some(), chat.is_some_and(|s| s.chat_expanded));
+    if (was.0 && !now.0) || (was.1 && !now.1) {
+        *social = default();
+        *battle = default();
+        *debug = default();
+        *social_accum = default();
+        *battle_accum = default();
+        *debug_accum = default();
+    }
+    *was = now;
 }
 
 /// The player's own holds on one log window. Any of them shows every row that fits and
@@ -1266,37 +1300,48 @@ fn show_log_focus(
     }
 }
 
-/// Writes what can keep rows on each log window to the `chat_log` debug trace, when it changes:
-/// an event frame that holds the log, the waited message's rows, the rows shown and the player's
-/// own holds ([`LogInteraction`]).
+/// Everything that can restart or stop one log window's idle hide, as the `chat_log` debug
+/// trace compares it. Idle time is left out, so a restart shows only through its cause.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct LogHoldTrace {
+    kind: ChatKind,
+    event_open: bool,
+    protected_rows: usize,
+    shown_rows: usize,
+    interaction: LogInteraction,
+    /// Lines and toasts counted so far: a change is an arrival.
+    seen_server: u64,
+    seen_toasts: u64,
+    /// A change opens the whole window again.
+    zone_entry: Option<ZoneEntry>,
+    view: Option<PanelView>,
+}
+
+/// Writes a [`LogHoldTrace`] to the `chat_log` debug trace for each log window, when it changes.
 fn trace_log_holds(
     state: Res<SceneState>,
     panels: Query<(&ChatPanel, &ChatPanelDecay)>,
-    mut traced: Local<Vec<(ChatKind, bool, usize, usize, LogInteraction)>>,
+    mut traced: Local<Vec<LogHoldTrace>>,
 ) {
     let event_open = event_frame_holds_log(&state.snapshot);
     for (panel, decay) in &panels {
-        let hold = (
-            panel.kind,
+        let hold = LogHoldTrace {
+            kind: panel.kind,
             event_open,
-            decay.protected_rows,
-            decay.shown_rows,
-            decay.interaction,
-        );
-        match traced.iter_mut().find(|row| row.0 == panel.kind) {
+            protected_rows: decay.protected_rows,
+            shown_rows: decay.shown_rows,
+            interaction: decay.interaction,
+            seen_server: decay.seen_server,
+            seen_toasts: decay.seen_toasts,
+            zone_entry: decay.seen_zone_entry,
+            view: decay.seen_view,
+        };
+        match traced.iter_mut().find(|row| row.kind == panel.kind) {
             Some(row) if *row == hold => continue,
             Some(row) => *row = hold,
             None => traced.push(hold),
         }
-        debug!(
-            target: "chat_log",
-            kind = ?panel.kind,
-            event_open,
-            protected_rows = decay.protected_rows,
-            shown_rows = decay.shown_rows,
-            interaction = ?decay.interaction,
-            "log hold"
-        );
+        debug!(target: "chat_log", ?hold, "log hold");
     }
 }
 
@@ -5502,6 +5547,46 @@ mod tests {
         decay.dismiss_oldest(2.0);
         decay.tick(8, 2.0, 0.0, |_| 1);
         assert_eq!(decay.shown_rows, 8);
+    }
+
+    #[test]
+    fn a_scroll_back_ends_with_the_full_log_and_with_the_log_cursor() {
+        use kuluu_render_ui::input_mode::PassiveCursorState;
+        let cursor = |chat_expanded| {
+            InputMode::PassiveCursor(PassiveCursorState {
+                chat_expanded,
+                ..PassiveCursorState::fresh_chat()
+            })
+        };
+        let mut app = App::new();
+        app.init_resource::<ChatScroll>()
+            .init_resource::<BattleScroll>()
+            .init_resource::<DebugScroll>()
+            .init_resource::<ChatScrollAccum>()
+            .init_resource::<BattleScrollAccum>()
+            .init_resource::<DebugScrollAccum>()
+            .add_systems(Update, release_log_scroll);
+        let mut step = |mode: InputMode, rows: Option<usize>| {
+            app.insert_resource(mode);
+            if let Some(rows) = rows {
+                app.world_mut().resource_mut::<ChatScroll>().rows = rows;
+            }
+            app.update();
+            app.world().resource::<ChatScroll>().rows
+        };
+        assert_eq!(step(cursor(true), Some(3)), 3, "the open full log keeps it");
+        assert_eq!(step(cursor(false), None), 0, "closing the full log");
+        assert_eq!(
+            step(cursor(false), Some(2)),
+            2,
+            "the compact cursor keeps it"
+        );
+        assert_eq!(step(InputMode::World, None), 0, "the cursor leaves");
+        assert_eq!(
+            step(InputMode::World, Some(2)),
+            2,
+            "a scroll with no cursor, as the enhanced wheel makes, stays"
+        );
     }
 
     #[test]

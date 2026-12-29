@@ -23,6 +23,8 @@
 //!   {"query":"chat_sources"} read published Chat sources; queued read waits at most two seconds
 //!   {"query":"world_input"} read local target/mode and published pose through the same queue;
 //!     `camera` adds the chase rig and operator view rotation (null outside the game)
+//!   {"target":{"id":17719297}} make one actor the target, or {"target":{"index":7}} by zone index;
+//!     the reply is `{"query":"target","status":"ok","id":N,"act_index":N}` or a refusal
 //!   {"camera":{"pitch":0.2,"yaw":1.5,"distance":4.5}} set the chase rig angles (radians) and standoff
 //!     (yalms); any field alone, pitch and distance clamp to range, `world_input` camera reads back.
 //!     `"focal":242` sets the third-person view zoom, clamped to 242..900 (`view_focal` reads back)
@@ -114,6 +116,7 @@ mod routine_clock;
 mod rumble;
 mod scene_reads;
 mod screen_colour;
+mod select_target;
 mod state_query;
 mod sun_screen;
 #[cfg(test)]
@@ -123,6 +126,7 @@ mod unity_info;
 mod world_input;
 mod zone_lod;
 
+use super::target_selection::by_id::SelectByIdQueue;
 pub use camera_pose::CameraPoseOverride;
 use camera_pose::CameraPoseRequest;
 use camera_set::CameraSet;
@@ -130,6 +134,7 @@ use effect_draws::Read as Draw;
 use input_injection::{Injection, Request, SyntheticInput};
 use key_names::{char_keycode, digit_keycode, punctuation_key};
 use knob_query::knob_query_reply;
+use kuluu_session::debug_control::TargetSelector;
 pub use listener::serve_key_drive;
 pub use state_query::StateQuery;
 use std::net::SocketAddr;
@@ -290,6 +295,11 @@ pub enum KeyMsg {
     Echo(String),
     Resize(UVec2),
     Query(StateQuery),
+    /// Make one actor the target. The listener attaches the reply capability.
+    SelectTarget(
+        TargetSelector,
+        Option<tokio::sync::oneshot::Sender<serde_json::Value>>,
+    ),
     ReadRumble(bool, tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability attached by the listener, never decoded from a driver line.
     ReadChatSources(tokio::sync::oneshot::Sender<serde_json::Value>),
@@ -358,6 +368,9 @@ impl KeyMsg {
         }
         if v.get("modifiers").is_some() || v.get("gamepad").is_some() || v.get("reset").is_some() {
             return input_injection::parse(&v).map(Self::Injection);
+        }
+        if v.get("target").is_some() {
+            return select_target::parse(&v);
         }
         if v.get("query").is_some() {
             let query: StateQueryLine = serde_json::from_str(line).ok()?;
@@ -671,6 +684,7 @@ async fn queued_state_query_response(
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct HostControlRequests<'w, 's> {
     rumble: Option<ResMut<'w, rumble::Trace>>,
+    selections: Option<ResMut<'w, SelectByIdQueue>>,
     captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,
     bursts: Option<ResMut<'w, Messages<super::screenshot::capture_burst::BurstRequest>>>,
     closes: Option<ResMut<'w, Messages<bevy::window::WindowCloseRequested>>>,
@@ -903,6 +917,7 @@ pub fn key_drive_system(
             | KeyMsg::ReadMenuStack(..)
             | KeyMsg::ReadScene(..)
             | KeyMsg::ReadDistortionDraws(..) => unreachable!(),
+            KeyMsg::SelectTarget(to, reply) => select_target::enqueue(&mut controls, to, reply),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
                     window_state.resolution.set(size.x as f32, size.y as f32);

@@ -30,6 +30,7 @@ The fade:
 - At the switch, the client stops the routines under the zone's `weat` directory. It then starts the new weather's auto-start routines. These do not fade.
 - At the switch, the new weather's auto-run particle generators start. The old weather's generators stay until the fade ends, then stop.
 - A second change during a fade starts from the running blend: the earlier fade continues under the new one.
+- A generator of a weather takes the weight only through its per-frame op `0x50` ([Zone lights of a weather](#zone-lights-of-a-weather)).
 - A change with offset 0 ends a running fade and removes the older weathers at once.
 
 Zone-in (s2c 0x00A):
@@ -67,10 +68,54 @@ Weather directory:
 
 ### Unknowns
 
-- Whether particle density or opacity follows the fade weight. No reader of the weight in the particle code was found.
+- Whether a sound generator's volume follows the weight. 57 of the 283 sound generators under `weat` author op `0x50`; no reader of the factor on the sound side was followed.
 - What the player sees of each blended part, and how long each particle lives after its generator stops.
 - When the second name table (`fin1`, `sun1`, and so on) is selected. The zone set-up selects the first one.
 - Whether an event opcode overrides the weather, and how `f_100940f0` restores it (it reapplies the current id with length 0).
+
+## Zone lights of a weather
+
+Scenario: `Zone point light of a weather set through a s2c 0x057 fade`.
+
+### Question
+
+What does the fade weight scale on a light whose generator sits under `weat`? Which lamp do two sets write?
+
+### Rule
+
+Read statically:
+
+- Per-frame op `0x50` multiplies the element's alpha factor by the weight of the weather that owns the generator. The factor is 1 again at the start of each element update.
+- The lamp draw multiplies the authored or tracked power by that factor. It does not multiply the range or the colour by it. So time-of-day and life values of the power are scaled too.
+- The camera distance fade uses the same factor, so the two multiply.
+- An element whose factor is below 0.01 is not drawn. Its lamp keeps the last values written.
+- A generator without op `0x50` keeps its full power until its weather object is destroyed. A new one is at full power from its first draw.
+- A destroyed element writes a black lamp.
+- The lamp registry has one slot for each light id of the zone's light table. A second generator with the same id writes the same slot. No slot is allocated or evicted during a fade.
+- The weights of a second change during a fade are those of [the fade](#rule), and a restart of a running generator moves it to the newest object.
+
+Measured (zone 153, `ki03`, range 300, power 400, authored op `0x50`; sampled each 2.6 s):
+
+- Sunny to clouds: the power falls in a straight line from 400 to 0 in about 39 s. Range and colour do not change.
+- Clouds to sunny: the power rises in a straight line from 0 to 400 in about 41 s.
+- The lengths fit offsets 16 and 17. The packets' offsets were not read.
+- Zone 26 `lt01`, which has no op `0x50`, stays lit for at least 12 s after the change to clouds.
+
+### Data in this install
+
+54 light generators sit under `weat`, in 6 zone files. 18 author op `0x50`: zone 153 (`fine`, `suny`), zone 124, and `ROM3/0/47.DAT`.
+In every one of the 6 files at least two sets share a light id.
+
+### Where read
+
+- Op `0x50` handler `0x1004db39`, weight read `f_1004e620`, factor multiply `f_1004e410`.
+- Lamp draw `f_10056400` (power `+0x1a0` x `+0x1a4` x `+0x138`, range `+0x1a8` x `+0x19c`), destruction `f_10056390`.
+- Draw gate `f_100458f0`. Registry `f_10179be0` (finds a slot by id), `f_10179b00`.
+
+### Unknowns
+
+- Which of two sets writes a shared lamp last during a fade.
+- A second change and a power track during a fade were not measured.
 
 ## No weather directory
 

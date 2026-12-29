@@ -145,7 +145,7 @@ fn after_notice(
 }
 
 /// The two lines of the final creation prompt for `name`.
-fn register_prompt(dat: Option<&DatRootRes>, name: &str) -> String {
+pub(super) fn register_prompt(dat: Option<&DatRootRes>, name: &str) -> String {
     let first = lobby_text(dat, entry::REGISTER_NAME, "Register \"%s\"");
     let second = lobby_text(dat, entry::AND_BEGIN_PLAY, "and begin play?");
     format!("{}\n{second}", fill_text_fields(&first, &[name]))

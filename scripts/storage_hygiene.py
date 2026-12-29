@@ -20,6 +20,8 @@ GIB = 1024 ** 3
 DEFAULT_CAP = 16 * GIB
 DEFAULT_FREE = 32 * GIB
 LOCKS = (".cargo-build-lock", ".cargo-lock", ".cargo-artifact-lock")
+# Copies of this script from before the rename take only the second, so maintenance holds both.
+GLOBAL_LOCKS = (".storage-hygiene.lock", ".target-hygiene.lock")
 EXCLUDED = {"deps", "incremental", "examples", "build", ".fingerprint", "doc", "tmp", "cxxbridge"}
 
 
@@ -249,7 +251,8 @@ def maintain(roots, *, workspace=ROOT, apply=False, cap=DEFAULT_CAP,
             lock_root = next((p for p in roots if p.is_dir()), None)
             if lock_root is not None:
                 try:
-                    global_lock.enter_context(exclusive(lock_root / ".target-hygiene.lock", create=True))
+                    for name in GLOBAL_LOCKS:
+                        global_lock.enter_context(exclusive(lock_root / name, create=True))
                 except Busy:
                     result["skipped"].append("Another maintenance process is active")
                     result["free_after"] = shutil.disk_usage(workspace).free
