@@ -6149,10 +6149,14 @@
    "family": "world-render",
    "scenario": "Daytime ground brightness in Ru'Aun Gardens and GM Home at one Vana hour, on a fresh entry and after an event",
    "feature_id": "world-render.daytime-ground-brightness-in-ru-aun-gard-93dbc9",
-   "state": "open",
+   "state": "scored 2026-12-29 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.260",
-   "basis": "Unmatched frames of 2026-12-29: reference mid tone under an evening sky, Kuluu near white; the sky clock of the reference was not read"
+   "basis": "Unmatched frames of 2026-12-29: reference mid tone under an evening sky, Kuluu near white; the sky clock of the reference was not read",
+   "scorecard_rows": [
+    "world-render: Daytime ground brightness in Ru'Aun Gardens, GM Home, Southern San d'Oria and West Ronfaure with a running clock",
+    "world-render: Sky and light after an event that held the clock is left before its release"
+   ]
   }
  ]
 }

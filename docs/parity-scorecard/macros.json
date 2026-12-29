@@ -419,11 +419,11 @@
   {
    "family": "macros",
    "scenario": "Edit Macros grid: the cursor follows the button stepped to with Prev and Next in the edit window",
-   "status": "unverified",
-   "reason": "Kuluu 8b6a342ba against the stored reference reading: open Ctrl1, Enter on Next twice, Escape: grid cursor on Ctrl3. Golden menu-nov-l2-macros-edit-w439 --check differs on menu_stack.depth (golden 6, live 4).",
+   "status": "matched",
+   "reason": "Live pair at 84192ebdf: open Ctrl1, Right, Enter on Next twice, Escape. The grid cursor rests on Ctrl3 in both clients.",
    "bead": "kuluu-next-zdd.20.7",
-   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/m3b_kuluu.png, artifacts/implement-d433-w300/frames/mgrid3_kuluu.png",
-   "identity": "implement-d433-w300-8b6a342ba"
+   "evidence": "artifacts/implement-2d89/s60/macrogrid/result.png; artifacts/implement-2d89/s60/macrogrid/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "macros",

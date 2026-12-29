@@ -13498,9 +13498,18 @@
    "scenario": "San d'Oria opening (zone 230 event 503): sky and clouds in the first castle shot",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "With the clock held at 8:00 and weather suny, the reference shows contrasted clouds with dark blue gaps; Kuluu shows a flat pale yellow sky with faint clouds.",
+   "reason": "Seen in a Kuluu process that had logged out once: the logout removed the sky dome, so the sky showed one flat pale yellow behind faint clouds; the reference shows contrasted clouds with dark blue gaps. A fresh launch is not yet compared.",
    "bead": "kuluu-next-fk50.261",
    "evidence": "artifacts/implement-2d89/s60/opening503/sky.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Daytime ground brightness in Ru'Aun Gardens, GM Home, Southern San d'Oria and West Ronfaure with a running clock",
+   "status": "matched",
+   "reason": "Vana 11:45 to 12:27, weather fine, reference clock hold read as inactive: median ground colours agree within 2 levels per channel at all four spots, for example GM Home (28,254,219) against (29,253,218).",
+   "bead": "kuluu-next-fk50.260",
+   "evidence": "artifacts/implement-2d89/s60/bright-day/sheet.png; artifacts/implement-2d89/s60/bright-day/result.txt",
    "identity": "implement-2d89-84192ebdf"
   }
  ]
