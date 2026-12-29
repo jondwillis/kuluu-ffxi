@@ -5,10 +5,13 @@ use child_frame::{
     rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
 };
 mod distortion_mesh;
+mod element_draws;
 mod emit_gate;
 mod ground_snap;
 mod mesh_parts;
 pub mod position_proxy;
+pub use element_draws::attach_particle_element_draws;
+pub(crate) use element_draws::SortPoint;
 pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
@@ -1049,6 +1052,7 @@ struct LiveGenerator {
     mesh: Handle<Mesh>,
     // The meshes of `template.parts` after the first, which `mesh` draws.
     part_meshes: Vec<Handle<Mesh>>,
+    element_draws: element_draws::ElementDraws,
     entity: Entity,
     // An auto-run generator has no emit window. It emits until a stop or dampen stage
     // addresses it (see `auto_owner` and `origin_routine`). An actor auto-run generator also
@@ -1520,6 +1524,7 @@ impl LiveGenerator {
             emit_window_frames: 0.0,
             mesh,
             part_meshes: Vec::new(),
+            element_draws: Default::default(),
             entity,
             auto_run: false,
             birth_ordered: false,
@@ -6645,9 +6650,12 @@ pub fn sync_particle_meshes(
             if needs_rebuild(&g.built_key, &key) {
                 mesh_parts::allocate(g, &mut meshes);
                 let mut part_meshes = None;
+                let mut element_meshes = Vec::new();
+                let was_later = g.element_draws.later_draws();
                 if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
                     rebuild_mesh(g, view, &clock, &mut mesh);
                     part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
+                    element_meshes = element_draws::split(g, view, &clock, &mut mesh);
                     g.built_key = key;
                     if trace_rebuilds {
                         let row = trace
@@ -6661,6 +6669,7 @@ pub fn sync_particle_meshes(
                 if let Some(split) = part_meshes {
                     mesh_parts::store(g, split, &mut meshes);
                 }
+                element_draws::store(g, element_meshes, was_later, &mut meshes);
             }
         } else if trace_rebuilds {
             trace.gated += 1;
@@ -8231,6 +8240,7 @@ mod tests {
     mod clock_emission_rate;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
+    mod element_draw_order;
     #[cfg(not(target_arch = "wasm32"))]
     mod expiry_cleanup;
     mod generator_hand_off;
@@ -8641,6 +8651,7 @@ mod tests {
             emit_window_frames: window,
             mesh: Handle::default(),
             part_meshes: Vec::new(),
+            element_draws: Default::default(),
             entity: Entity::PLACEHOLDER,
             auto_run: false,
             birth_ordered: false,
