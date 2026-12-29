@@ -133,7 +133,16 @@ const WINDOWS: &[(&str, Clearance)] = &[
             "the_list_stays_clear_of_the_card_and_the_log",
         ),
     ),
-    ("mog_mannequin.rs", Owned("kuluu-next-eww3.19")),
+    // About 267 points. The grid pane alone is about 170, and a card with its
+    // eight lines is about 152, taller than the room even beside the panes.
+    (
+        "mog_mannequin.rs",
+        MayCover(
+            "the slot grid and a full item card are each taller than the room",
+            "mog_mannequin.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     // The list only: the equipment panel beside it has no row budget.
     (
         "monster_list.rs",

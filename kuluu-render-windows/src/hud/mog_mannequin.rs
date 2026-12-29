@@ -581,4 +581,52 @@ mod tests {
         let list = view(MogHouseMenuLevel::MannequinPick, frame(Some(6)), 0);
         assert_eq!((list.cell, list.card), (Some(14), Some(16806)));
     }
+
+    /// The window stays on the target and clear of the log, except at UI Scale
+    /// 2 on the 720-line window, and draws its whole list.
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        use crate::hud::row_budget_probe::{app, assert_fixed, cases, rects};
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, SceneSnapshot, MOG_MENU_NPC_ID};
+        let level = MogHouseMenuLevel::MannequinEquip;
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .insert_resource(SceneState {
+                    snapshot: SceneSnapshot {
+                        dialog: Some(DialogState {
+                            npc_id: MOG_MENU_NPC_ID,
+                            prompt: Some(level.prompt().into()),
+                            nums: frame(None).to_nums(),
+                            ..Default::default()
+                        }),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                })
+                .insert_resource(MogHouseMenuOwned)
+                // An empty cell, so the card holds its least height.
+                .insert_resource(InputMode::Dialog(DialogCursor {
+                    cursor: 4,
+                    ..Default::default()
+                }))
+                .add_plugins(menu_list::MenuListPlugin)
+                .add_systems(Startup, spawn_mannequin_window)
+                .add_systems(
+                    Update,
+                    update_mannequin_window.before(menu_list::MenuListSet),
+                );
+            let case = format!("{window} x{scale}");
+            assert_fixed::<MogMannequinWindow>(&mut laid, window, scale, true, &case);
+            let frame = rects::<With<MogMannequinWindow>>(&mut laid)[0];
+            let rows = rects::<With<ListRow>>(&mut laid);
+            assert_eq!(rows.len(), ROWS, "{case}");
+            assert!(
+                rows.iter().all(|row| row.max.y <= frame.max.y + 0.5),
+                "{case}: {rows:?}"
+            );
+        }
+    }
 }
