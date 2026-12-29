@@ -914,7 +914,8 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
                 .after(kuluu_render::hud::menu::refresh_dynamic_menu_rows)
                 .before(kuluu_render::hud::equipment_screen::EquipmentListSet),
             input::dispatch_target_change_system,
-            input::engage_locks_target_system,
+            input::engage_locks_target_system
+                .after(kuluu_render::scene::apply_server_retarget_system),
             input::sync_target_lock_system,
             input::publish_self_facing_system,
             sub_area_report::drop_sub_area_system,

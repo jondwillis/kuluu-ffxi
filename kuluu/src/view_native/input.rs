@@ -231,6 +231,7 @@ use tokio::sync::mpsc;
 
 use kuluu_session::state::{ActionKind, AgentCommand};
 
+use super::auto_target::AutoAttack;
 use super::command_surface::{error_message, CommandFeedback, MessageResource};
 
 mod local_movement;
@@ -1841,7 +1842,28 @@ pub fn dispatch_target_change_system(
     });
 }
 
-/// The engage lock follows the server's own status.
+/// A server retarget that takes the lock once its target lands.
+#[derive(Clone, Copy)]
+pub struct PushedLock {
+    id: u32,
+    frames_left: u8,
+}
+
+/// What the engage lock keeps of the server retargets it has read.
+#[derive(Default)]
+pub struct RetargetLock {
+    cursor: u64,
+    pending: Option<PushedLock>,
+    taken: Option<u32>,
+}
+
+/// The engage lock follows the server's retarget and its status.
+///
+/// A retarget push (s2c 0x058) locks on to the monster it names while Config
+/// Auto-target is on, whether it comes before or after the status. This is how
+/// a fight that the server starts locks, since it sets no engage goal
+/// (docs/charts/targeting-server-retarget-same-frame.md). A repeat push for
+/// the same target does not lock again.
 ///
 /// The server's animation byte turning to ATTACK is its acceptance of the
 /// engage, so a "wait longer" refusal never locks. A re-engage on another
@@ -1851,13 +1873,18 @@ pub fn dispatch_target_change_system(
 /// every route: `/attackoff`, the Disengage row and the server.
 pub fn engage_locks_target_system(
     state: Res<SceneState>,
+    events: Res<kuluu_render::EventLog>,
+    target: Res<Target>,
+    auto_target: Res<AutoAttack>,
     mut lock_on: ResMut<LockOn>,
     mut last_engaged: Local<Option<u32>>,
     mut was_engaged: Local<bool>,
+    mut retarget: Local<RetargetLock>,
 ) {
     let server_engaged = state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
     if std::mem::replace(&mut *was_engaged, server_engaged) && !server_engaged {
         lock_on.target_id = None;
+        retarget.taken = None;
     }
     let engaged_target = if server_engaged {
         match &state.snapshot.current_goal {
@@ -1872,6 +1899,42 @@ pub fn engage_locks_target_system(
         if let Some(target_id) = engaged_target {
             lock_on.target_id = Some(target_id);
         }
+    }
+
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    for g in retarget.cursor.max(first)..total {
+        if let kuluu_snapshot::ViewerEvent::TargetChanged {
+            target_id: Some(id),
+        } = events.recent[(g - first) as usize]
+        {
+            retarget.pending = (retarget.taken != Some(id)).then_some(PushedLock {
+                id,
+                frames_left: kuluu_render::scene::RETARGET_ENTITY_WAIT_FRAMES,
+            });
+        }
+    }
+    retarget.cursor = total;
+    let Some(pushed) = retarget.pending else {
+        return;
+    };
+    // A lock with no main target under it is released, so wait for the target.
+    let monster = (target.id == Some(pushed.id))
+        .then(|| state.snapshot.entities.iter().find(|e| e.id == pushed.id))
+        .flatten()
+        .filter(|e| e.is_targetable());
+    if let Some(entity) = monster {
+        retarget.pending = None;
+        retarget.taken = Some(pushed.id);
+        if auto_target.enabled && entity.kind == EntityKind::Mob {
+            lock_on.target_id = Some(pushed.id);
+        }
+    } else if state.dirty {
+        let frames_left = pushed.frames_left.saturating_sub(1);
+        retarget.pending = (frames_left > 0).then_some(PushedLock {
+            frames_left,
+            ..pushed
+        });
     }
 }
 
@@ -2815,10 +2878,13 @@ mod tests {
         schedule: impl bevy::ecs::schedule::ScheduleLabel,
     ) -> (App, mpsc::Receiver<AgentCommand>) {
         let (mut app, rx) = movement_world();
-        app.add_systems(
-            schedule,
-            (dispatch_movement_system, engage_locks_target_system),
-        );
+        app.init_resource::<kuluu_render::EventLog>()
+            .init_resource::<Target>()
+            .init_resource::<AutoAttack>()
+            .add_systems(
+                schedule,
+                (dispatch_movement_system, engage_locks_target_system),
+            );
         (app, rx)
     }
 
@@ -3415,6 +3481,83 @@ mod tests {
             Some(3),
             "a lock taken outside a fight must stay"
         );
+    }
+
+    /// A movement app with two monsters and the server retarget applied ahead
+    /// of the engage lock.
+    fn server_engage_app() -> (App, mpsc::Receiver<AgentCommand>) {
+        let (mut app, rx) = movement_app();
+        app.add_systems(
+            Update,
+            kuluu_render::scene::apply_server_retarget_system.before(engage_locks_target_system),
+        );
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.entities.push(ent(2, 3.0, 0.0));
+        scene.snapshot.entities.push(ent(3, 4.0, 0.0));
+        (app, rx)
+    }
+
+    fn push_retarget(app: &mut App, id: u32) {
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                target_id: Some(id),
+            });
+        app.update();
+    }
+
+    fn set_server_status(app: &mut App, status: u8) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = status;
+        app.update();
+    }
+
+    fn locked(app: &App) -> Option<u32> {
+        app.world().resource::<LockOn>().target_id
+    }
+
+    #[test]
+    fn a_server_engage_with_no_goal_locks_once() {
+        let (mut app, _rx) = server_engage_app();
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        assert_eq!(locked(&app), None, "the status alone names no target");
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), Some(2));
+
+        app.world_mut().resource_mut::<LockOn>().target_id = None;
+        app.update();
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), None, "the H release must hold");
+
+        push_retarget(&mut app, 3);
+        assert_eq!(locked(&app), Some(3), "another monster takes the lock");
+
+        set_server_status(&mut app, ffxi_proto::decode::animation::NONE);
+        assert_eq!(locked(&app), None);
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        push_retarget(&mut app, 3);
+        assert_eq!(locked(&app), Some(3), "a new fight locks again");
+    }
+
+    #[test]
+    fn a_server_retarget_before_the_status_locks_and_stays() {
+        let (mut app, _rx) = server_engage_app();
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), Some(2));
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        assert_eq!(locked(&app), Some(2));
+    }
+
+    #[test]
+    fn a_server_retarget_does_not_lock_with_auto_target_off() {
+        let (mut app, _rx) = server_engage_app();
+        app.world_mut().resource_mut::<AutoAttack>().enabled = false;
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        push_retarget(&mut app, 2);
+        assert_eq!(app.world().resource::<Target>().id, Some(2));
+        assert_eq!(locked(&app), None);
     }
 
     #[test]

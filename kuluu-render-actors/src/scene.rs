@@ -275,7 +275,7 @@ pub fn auto_clear_target_system(
 /// reaches it in the snapshot, so a retarget onto a mob spawning into view can
 /// beat its own entity by a frame; expiring keeps a retarget whose entity does
 /// not arrive from firing much later.
-const RETARGET_ENTITY_WAIT_FRAMES: u8 = 3;
+pub const RETARGET_ENTITY_WAIT_FRAMES: u8 = 3;
 
 #[derive(Clone, Copy)]
 pub struct PendingRetarget {
@@ -2003,7 +2003,8 @@ pub(crate) mod tests {
         );
     }
 
-    /// Engage and auto-target pushes carry no assist request and never lock.
+    /// Engage and auto-target pushes carry no assist request, so this system
+    /// does not lock for them.
     #[test]
     fn an_unrequested_retarget_does_not_lock() {
         let mut app = retarget_app();

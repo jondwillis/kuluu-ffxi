@@ -62,8 +62,8 @@ impl Plugin for LockOnPlugin {
 
 /// Armed when `/assist` is sent. The reference locks on to the target it takes
 /// from the assistee, so the retarget push that follows turns the lock on.
-/// Other retargets (engaging, auto-target after a kill) never lock. The
-/// targeting plugin owns the lock; the slash command only arms this request.
+/// The game host's engage lock owns the lock for other retargets; the slash
+/// command only arms this request.
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct AssistLockRequest {
     expires_at_secs: Option<f32>,
