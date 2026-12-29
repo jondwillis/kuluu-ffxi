@@ -13385,12 +13385,11 @@
   {
    "family": "world-render",
    "scenario": "Pso'Xja room light with server weather fine (zone 9, !pos 123.5 16 -288 9)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference loads no weather object there and lights the room warm (150,130,109); Kuluu applies fine weather and draws it blue-green (45,72,86).",
+   "status": "matched",
+   "reason": "Kuluu bcdbafd69, zone 9 at (123.5,16,-288) facing -X, server weather 0 at zone-in: event_state weather tag null, no objects (default grey record). Over 12 frames across the lamp pulse the patch averages are floor left (161,144,128) vs reference (161,141,130), floor right (154,136,118) vs (154,134,116), wall (125,109,96) vs (124,107,93); 9-10 of 12 single frames are within 10 percent (lamp-peak frames brighter). The old Kuluu blue-green room (45,72,86) is gone.",
    "bead": "kuluu-next-fk50.248",
-   "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-5f9d-w33/psoxja_stats.json; artifacts/implement-5f9d-w33/psoxja_frames/; artifacts/implement-5f9d-w33/reference/psoxja4_ref.png; docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
+   "identity": "implement-5f9d-w33-bcdbafd69"
   },
   {
    "family": "world-render",

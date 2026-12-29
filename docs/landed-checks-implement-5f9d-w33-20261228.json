@@ -1,0 +1,97 @@
+{
+ "date": "2026-12-29",
+ "worker": "implement-5f9d-w33",
+ "mode": "re-trial of four rows whose owning Beads were closed by implement-2d89",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline; stored reference halves survey-b64a-w136 (motion traces, Root help frames), survey-b64a-w28 and survey-b64a-w95 (Layout view sweeps), implement-2d89 s54 (Pso'Xja reference frame)",
+  "records": [
+   "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json",
+   "docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json",
+   "docs/psoxja-room-weather-paired-implement-2d89-20261228.json"
+  ]
+ },
+ "kuluu": {
+  "commit": "bcdbafd69",
+  "binary": "build/implement-5f9d-w33/kuluu-bcdbafd69",
+  "profile": "run-client.py --menu-profile baseline --timing (30 FPS), 1280x720 logical (2560x1440 capture)",
+  "base": "main bcdbafd69; includes fix commits 34a1d5a2f, db5a94223, 0072b0263, 99d658a80, 95166e636"
+ },
+ "server": "private local slot 1 (synthetic_provider.py local any lock acquire --why weather --from trial), characters Surveyfoun (charid 16, xssv4nat1114), Surveynat (charid 10, xssvnat1111), Shadenative (charid 8, xsjwnat1102); released after the checks",
+ "golden": "mog-house-layout-typed-commands checked Kuluu-only: match (2 paths)",
+ "beads": {
+  "kuluu-next-f6s0.27.23.23": {
+   "result": "fixed+verified; row kept different, moved to intentional (remaster-presentation)",
+   "row": "Monstrosity: walking motion of another player's monipulator",
+   "row_status": "different (reason_class intentional, intent remaster-presentation)",
+   "measure": "Zone 100, Surveyfoun as Rabbit monipulator (!addallmonstrosity, !monstrosity, Gestation removed), Surveynat watcher Kuluu motion_trace id 16. Two walks (numpad8 held 3.5 s): clips seen idl0+wlk0 only, no run0 (walk 1 434 samples 326 idl0 / 136 wlk0; walk 2 215 samples 107 idl0 / 136 wlk0). Normal-form control (!monstrosity off): wlk0/wlk1 then run0/run1 and eye3, as the stored reference control. Stored reference idles (a_ref.json idl0 230/230) because the test server sends a General-only 0x00D with species 0 (cause confirmed in implement-2d89 s58 f6s0.27.23.23).",
+   "evidence": [
+    "artifacts/implement-5f9d-w33/monwalk_summary.json",
+    "artifacts/implement-5f9d-w33/mon_walk1.json",
+    "artifacts/implement-5f9d-w33/mon_walk2.json",
+    "artifacts/implement-5f9d-w33/normal_walk.json",
+    "artifacts/implement-5f9d-w33/reference/a_ref.json",
+    "artifacts/implement-5f9d-w33/reference/d_ref.json"
+   ],
+   "next_check": "Kuluu-only: local server zone 100, Surveyfoun !addallmonstrosity and !monstrosity, Surveynat motion_trace id 16 for a 3.5 s numpad8 walk; expect wlk0 only, no run0. No reference run needed; the row is settled intentional.",
+   "ready_to_close": true
+  },
+  "kuluu-next-1yjl.133": {
+   "result": "still different (needs-fix); Bead reopened",
+   "row": "Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them",
+   "row_status": "different (reason_class needs-fix)",
+   "measure": "Own Mog House 1F (zone 230, chars.moghouse=8), Shadenative, /layout opened Layout view. Typed all 176 unique words of the survey-b64a-w28 and -w95 sweeps through the key-drive chat route. 175 of 176 lines/modes match the reference after names, dates, random roll, server poll state, toggle start state and reply lag; golden mog-house-layout-typed-commands matched. /heal toggles rest (status 0/33/0), emotes play, toggles flip, /aim prints Failed to execute command. Residual: in the Layout view Kuluu's /sitchair is in the Silent gate and does not sit (status stays 0 for 10 s), while the reference /sitchair is silent and sits (status 63, inferred from the next reference line); Kuluu's /jump is then silent (status 0) where the reference prints 'You cannot perform that action while sitting.' (The sweep itself had /heal once, so resting made /jump print the healing line; the targeted re-check cleared rest and confirmed /sitchair does not sit.)",
+   "evidence": [
+    "artifacts/implement-5f9d-w33/layout-sweep.jsonl",
+    "artifacts/implement-5f9d-w33/layout-sweep-summary.json",
+    "artifacts/implement-5f9d-w33/layout-targeted.jsonl",
+    "artifacts/implement-5f9d-w33/reference/w28-layout-sweep.jsonl",
+    "artifacts/implement-5f9d-w33/reference/w95-layout-sweep.jsonl"
+   ],
+   "next_check": "Move sitchair from LayoutAnswer::Silent to Runs in kuluu/src/view_native/slash_commands.rs (it still prints no line). Local server own Mog House 1F, /layout, /heal twice to clear rest (status 0), /sitchair -> status 63, /jump -> 'You cannot perform that action while sitting.', /sitchair -> status 0, /jump silent; confirm /sitchair still toggles in zone 100.",
+   "ready_to_close": false
+  },
+  "kuluu-next-zdd.125": {
+   "result": "fixed+verified; row moved to matched",
+   "row": "Main menu Root help lines read from the menu help table (Map and the greyed rows included)",
+   "row_status": "matched",
+   "measure": "Zone 100, Surveyfoun in monster form, Root menu opened with numpad minus. Greyed Synthesis help reads 'View the list of synthesis-related options.' matching the stored reference synth_ref.png; greyed Party reads 'Organize party settings.' and Map reads 'View map of current area.', both matching party_ref.png and map_ref.png. Greyed row text is grey in Kuluu and blue-violet in the reference (within tolerance, already noted in w136).",
+   "evidence": [
+    "artifacts/implement-5f9d-w33/root_synth_greyed_kuluu.png",
+    "artifacts/implement-5f9d-w33/root_party_greyed_kuluu.png",
+    "artifacts/implement-5f9d-w33/root_map_kuluu.png",
+    "artifacts/implement-5f9d-w33/reference/synth_ref.png",
+    "artifacts/implement-5f9d-w33/reference/party_ref.png",
+    "artifacts/implement-5f9d-w33/reference/map_ref.png"
+   ],
+   "next_check": "Kuluu-only: any character in monster form, press numpad minus, move the cursor to greyed Synthesis, Party and Map, capture the help bar; expect the three reference lines. No reference run needed.",
+   "ready_to_close": true
+  },
+  "kuluu-next-fk50.248": {
+   "result": "fixed+verified; row moved to matched",
+   "row": "Pso'Xja room light with server weather fine (zone 9, !pos 123.5 16 -288 9)",
+   "row_status": "matched",
+   "measure": "Zone 9 at (123.5,16,-288) facing -X (rot 128), server weather 0 set in zone 9 then zone-out/in so zone-in carries fine (fade length 0 drops the old weather). event_state weather: server 0, server_offset 0, tag null, objects [] (default grey record). Twelve Kuluu frames over the lamp pulse, 1280x720: patch averages floor left (161,144,128) vs reference (161,141,130), floor right (154,136,118) vs (154,134,116), wall (125,109,96) vs (124,107,93); 10/12, 9/12 and 9/12 single frames within 10 percent (lamp-peak frames brighter). Old Kuluu was blue-green (45,72,86).",
+   "evidence": [
+    "artifacts/implement-5f9d-w33/psoxja_stats.json",
+    "artifacts/implement-5f9d-w33/psoxja_frames/",
+    "artifacts/implement-5f9d-w33/reference/psoxja4_ref.png"
+   ],
+   "next_check": "Kuluu-only: local server --why weather --from trial, zone 9, !setweather 0 in zone 9, zone out and back in (or stage weather 0 before zone-in), !pos 123.5 16 -288 9, !exec player:setPos(123.5,16,-288,128), despawn nearby zone 9 mobs, capture 12 frames at 1 s; event_state weather tag null and objects [], patch averages within 10 percent of the stored reference frame.",
+   "ready_to_close": true
+  }
+ },
+ "fixtures": {
+  "changed": [
+   "local slot 1 database from --from trial (private xs account copies only; xi-trial never written)",
+   "Surveyfoun (16) entered monster form and moved to zone 9; Surveynat (10) and Shadenative (8) staged in own Mog House 1F (chars.moghouse=charid, pos_zone 230, pos 0 -0.01 0, rot 192); seven zone 9 mobs despawned; zone 9 server weather set to 0"
+  ],
+  "restored": [
+   "clients stopped with stop_client.py --key-drive 55731, 55730, 59345, 60855 (all PIDs exited or terminated)",
+   "local slot 1 released with synthetic_provider.py local 1 lock release (removes the private database and stack)",
+   "leases released with lease.py release --all and host reservation with host_capacity.py release --actor implement-5f9d-w33"
+  ],
+  "left": []
+ }
+}

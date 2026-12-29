@@ -2836,10 +2836,10 @@
    "scenario": "Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu f4a62b8ed matches the survey-b64a-w28 words except /jump, and answers every survey-b64a-w95 word with 'at this time'.",
+   "reason": "Kuluu bcdbafd69 matches 175 of 176 unique Layout-view words by line/mode or silence after names, dates, random roll, server poll state, toggle start state and reply lag (golden mog-house-layout-typed-commands matched; /heal toggles rest, emotes play, toggles flip, /aim matches). Residual: in the Layout view Kuluu's /sitchair is Silent and does not sit (status stays 0), while the reference sits silently (status 63, inferred from its next line); Kuluu's /jump is then silent (or the healing line while resting) where the reference prints 'You cannot perform that action while sitting.'",
    "bead": "kuluu-next-1yjl.133",
-   "evidence": "docs/mog-house-checks-implement-d433-w343-20261228.json",
-   "identity": "implement-d433-w343-f4a62b8ed"
+   "evidence": "artifacts/implement-5f9d-w33/layout-sweep.jsonl; artifacts/implement-5f9d-w33/layout-sweep-summary.json; artifacts/implement-5f9d-w33/layout-targeted.jsonl; artifacts/implement-5f9d-w33/reference/w28-layout-sweep.jsonl; artifacts/implement-5f9d-w33/reference/w95-layout-sweep.jsonl",
+   "identity": "implement-5f9d-w33-bcdbafd69"
   },
   {
    "family": "slash-commands",
