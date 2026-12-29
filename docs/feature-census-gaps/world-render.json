@@ -6177,7 +6177,7 @@
    "family": "world-render",
    "scenario": "Mount Zhayolm lf02 sun-glow sheet texture-stage colour and alpha at dusk (reference draw log)",
    "feature_id": "world-render.mount-zhayolm-lf02-sun-glow-sheet-textur-e4593d",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-29 implement-2d89 stage 69",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.267",
    "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py.",
