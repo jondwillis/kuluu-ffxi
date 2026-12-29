@@ -411,7 +411,7 @@ fn frame_node(width: f32, height: Option<f32>) -> impl Bundle {
     let (mut node, background, border) = menu_frame();
     node.width = px(width);
     node.flex_shrink = 0.0;
-    node.padding = UiRect::all(px(3.0));
+    node.padding = UiRect::all(px(DETAIL_PADDING));
     node.row_gap = px(0.0);
     if let Some(height) = height {
         node.height = px(height);
@@ -419,6 +419,11 @@ fn frame_node(width: f32, height: Option<f32>) -> impl Bundle {
     (node, background, border)
 }
 
+/// Padding of each framed box.
+const DETAIL_PADDING: f32 = 3.0;
+/// The cost icons' distance from the detail frame's inner right and top edges.
+const COST_INSET: f32 = 6.0;
+const COST_TOP: f32 = 3.0;
 const STATUS_WIDTH: f32 = 114.0;
 const SKILL_GAP: Length = crate::hud::style::space::GUTTER.times(4.0);
 const PANE_WIDTH: f32 = 184.0;
@@ -744,13 +749,13 @@ fn detail_box(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog
     } else {
         &entry.log_name
     };
-    detail_label(p, title.clone(), theme::TITLE);
     if attachment {
+        cost_title(p, title, entry);
         for line in entry.description.lines() {
             description_line(p, format!(" {line}"));
         }
-        cost_icons(p, entry);
     } else {
+        detail_label(p, title.clone(), theme::TITLE);
         p.spawn(Node {
             flex_wrap: FlexWrap::Wrap,
             width: px(PANE_WIDTH),
@@ -785,21 +790,33 @@ fn dot(p: &mut ChildSpawnerCommands, element: usize) {
     ));
 }
 
-/// An attachment's cost, one dot for each point of capacity it uses.
-fn cost_icons(p: &mut ChildSpawnerCommands, entry: &PuppetEntry) {
+/// An attachment's title line: its name, then its cost, one dot for each point
+/// of capacity it uses.
+fn cost_title(p: &mut ChildSpawnerCommands, title: &str, entry: &PuppetEntry) {
     p.spawn(Node {
-        position_type: PositionType::Absolute,
-        right: px(6.0),
-        top: px(3.0),
-        column_gap: px(2.0),
+        align_items: AlignItems::FlexStart,
         ..default()
     })
-    .with_children(|icons| {
-        for (element, &count) in entry.elements.iter().enumerate().take(8) {
-            for _ in 0..count {
-                dot(icons, element);
+    .with_children(|line| {
+        detail_label(line, title, theme::TITLE);
+        line.spawn(Node {
+            margin: UiRect {
+                left: Val::Auto,
+                right: px(COST_INSET - DETAIL_PADDING),
+                top: px(COST_TOP - DETAIL_PADDING),
+                ..default()
+            },
+            column_gap: px(2.0),
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|icons| {
+            for (element, &count) in entry.elements.iter().enumerate().take(8) {
+                for _ in 0..count {
+                    dot(icons, element);
+                }
             }
-        }
+        });
     });
 }
 
@@ -1065,6 +1082,67 @@ mod tests {
                 grid.single(app.world()).unwrap().align_self,
                 AlignSelf::Center
             );
+        }
+    }
+
+    /// The cost dots stand on the title line, at the frame's right, clear of
+    /// the name, at each UI Scale; at scale 1 they keep their old places.
+    #[test]
+    fn the_cost_icons_keep_their_place_on_the_title_line() {
+        use bevy::ui::UiGlobalTransform;
+        for scale in [1.0, 1.5, 2.0] {
+            let mut app = crate::hud::icon_cell::tests::layout_app();
+            app.insert_resource(UiScale(scale))
+                .add_systems(Startup, |mut commands: Commands| {
+                    let entry = PuppetEntry {
+                        id: 0,
+                        name: "Attuner".into(),
+                        log_name: String::new(),
+                        description: String::new(),
+                        family: 2,
+                        elements: [2, 0, 0, 0, 0, 0, 0, 0],
+                    };
+                    commands
+                        .spawn(frame_node(PANE_WIDTH * 2.0, None))
+                        .with_children(|detail| cost_title(detail, &entry.name, &entry));
+                });
+            for _ in 0..4 {
+                app.update();
+            }
+            let world = app.world_mut();
+            let (title, line) = world
+                .query_filtered::<(Entity, &ChildOf), With<Text>>()
+                .single(world)
+                .map(|(title, line)| (title, line.parent()))
+                .expect("one title");
+            let dots: Vec<Entity> = world
+                .query_filtered::<Entity, (With<BackgroundColor>, Without<Text>, Without<Children>)>()
+                .iter(world)
+                .collect();
+            assert_eq!(dots.len(), 2);
+            let frame = world.get::<ChildOf>(line).expect("frame").parent();
+            let rect = |entity: Entity| {
+                let computed = world.get::<ComputedNode>(entity).expect("laid out");
+                let transform = world.get::<UiGlobalTransform>(entity).expect("laid out");
+                Rect::from_center_size(transform.translation / scale, computed.size() / scale)
+            };
+            let (title, frame) = (rect(title), rect(frame));
+            let mut dots: Vec<Rect> = dots.into_iter().map(rect).collect();
+            dots.sort_by(|a, b| a.min.x.total_cmp(&b.min.x));
+            assert!(title.max.x <= dots[0].min.x + 0.5, "scale {scale}");
+            assert!(dots[0].max.x <= dots[1].min.x + 0.5, "scale {scale}");
+            assert!(
+                frame.contains(dots[0].min) && frame.contains(dots[1].max),
+                "scale {scale}: {dots:?} outside {frame:?}"
+            );
+            if scale == 1.0 {
+                // The old offsets were measured inside the 1 point border, and
+                // each dot stands 3 points under its column's top.
+                let right = frame.max.x - 1.0 - COST_INSET;
+                assert!((dots[1].max.x - right).abs() <= 1.0, "{dots:?}");
+                let top = frame.min.y + 1.0 + COST_TOP + 3.0;
+                assert!((dots[1].min.y - top).abs() <= 1.0, "{dots:?}");
+            }
         }
     }
 }

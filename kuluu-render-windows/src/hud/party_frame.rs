@@ -1176,38 +1176,57 @@ fn spawn_row_ref(
             );
             return;
         }
-        Gauge::new(GaugeKind::Mp, 1.0, m.mp_pct as f32)
-            .margin(UiRect::px(
-                0.0,
-                REF_MP_GAUGE_RIGHT_PX,
-                REF_MP_GAUGE_DROP_PX,
-                0.0,
-            ))
-            .spawn(row);
-        // Absolute numerals cannot move the gauge when their width or visibility changes.
+        spawn_mp_line(row, m, s.show_tp);
+    });
+}
+
+/// The line of the MP gauge and the two numerals that stand over it. The line
+/// takes the gauge's height alone, and each numeral ends at its own column's
+/// right edge, so a numeral's width or visibility moves nothing.
+fn spawn_mp_line(row: &mut ChildSpawnerCommands, m: &kuluu_snapshot::PartyMember, show_tp: bool) {
+    let height = GaugeKind::Mp.art().rows as f32 + REF_MP_GAUGE_DROP_PX;
+    row.spawn(Node {
+        display: Display::Grid,
+        width: Val::Percent(100.0),
+        grid_template_columns: vec![
+            GridTrack::flex(1.0),
+            GridTrack::rem(Length::points(REF_TP_RIGHT_PX - REF_HP_GAUGE_RIGHT_PX).rem()),
+            GridTrack::rem(Length::points(REF_HP_GAUGE_RIGHT_PX).rem()),
+        ],
+        grid_template_rows: vec![GridTrack::rem(Length::points(height).rem())],
+        ..default()
+    })
+    .with_children(|line| {
+        line.spawn(Node {
+            grid_row: GridPlacement::start(1),
+            grid_column: GridPlacement::start_span(1, 3),
+            justify_self: JustifySelf::End,
+            align_self: AlignSelf::Start,
+            ..default()
+        })
+        .with_children(|gauge| {
+            Gauge::new(GaugeKind::Mp, 1.0, m.mp_pct as f32)
+                .margin(UiRect::px(
+                    0.0,
+                    REF_MP_GAUGE_RIGHT_PX,
+                    REF_MP_GAUGE_DROP_PX,
+                    0.0,
+                ))
+                .spawn(gauge);
+        });
         // The MP numeral ends where the HP gauge ends and overlaps the MP gauge.
         style::spawn_outlined(
-            row,
-            Node {
-                position_type: PositionType::Absolute,
-                right: pt(REF_HP_GAUGE_RIGHT_PX),
-                bottom: pt(-REF_MP_DROP_PX),
-                ..default()
-            },
+            line,
+            mp_numeral_node(2),
             RefRowText::Mp,
             &m.mp.to_string(),
             style::text_size::VALUE.pt(),
             theme::TEXT,
         );
-        if s.show_tp {
+        if show_tp {
             style::spawn_outlined(
-                row,
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: pt(REF_TP_RIGHT_PX),
-                    bottom: pt(-REF_MP_DROP_PX),
-                    ..default()
-                },
+                line,
+                mp_numeral_node(1),
                 RefRowText::Tp,
                 &m.tp.to_string(),
                 style::text_size::VALUE.pt(),
@@ -1215,6 +1234,19 @@ fn spawn_row_ref(
             );
         }
     });
+}
+
+/// A numeral in grid column `column` of the MP line, standing on its bottom
+/// edge and reaching above it.
+fn mp_numeral_node(column: i16) -> Node {
+    Node {
+        grid_row: GridPlacement::start(1),
+        grid_column: GridPlacement::start(column),
+        justify_self: JustifySelf::End,
+        align_self: AlignSelf::End,
+        margin: UiRect::bottom(pt(-REF_MP_DROP_PX)),
+        ..default()
+    }
 }
 
 /// A row line with the leader marks at its start and its content at its end.
