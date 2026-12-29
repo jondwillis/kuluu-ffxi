@@ -5054,10 +5054,10 @@ pub enum AgentCommand {
         z: f32,
         blocked: bool,
     },
-    /// Client-side height repair for the under-every-floor wedge (kuluu-mo4q).
-    /// The identity and horizontal coordinates identify the position whose
-    /// height was diagnosed; the session applies `z` only while they still
-    /// match.
+    /// Client-side correction of a position: the under-every-floor wedge
+    /// (kuluu-mo4q) and the settle of a placement. The identity and horizontal
+    /// coordinates identify the position that was diagnosed; the session applies
+    /// `z` and `settled` only while they still match.
     GroundCorrection {
         #[serde(default)]
         zone_id: u16,
@@ -5067,6 +5067,9 @@ pub enum AgentCommand {
         y: f32,
         z: f32,
         heading: u8,
+        /// Horizontal position where a placement settled. `None` corrects the height alone.
+        #[serde(default)]
+        settled: Option<[f32; 2]>,
     },
 
     /// Free-text answer to a client-local text-entry dialog frame (currently
@@ -6192,6 +6195,19 @@ impl AgentCommand {
     /// boundaries reject these before planning, persistence, or transport.
     pub fn non_finite_field(&self) -> Option<&'static str> {
         let fields: &[(&'static str, f32)] = match self {
+            AgentCommand::GroundCorrection {
+                x,
+                y,
+                z,
+                settled: Some([to_x, to_y]),
+                ..
+            } => &[
+                ("x", *x),
+                ("y", *y),
+                ("z", *z),
+                ("settled x", *to_x),
+                ("settled y", *to_y),
+            ],
             AgentCommand::Move { x, y, z, .. }
             | AgentCommand::GroundCorrection { x, y, z, .. }
             | AgentCommand::EventWalkResolved { x, y, z, .. }

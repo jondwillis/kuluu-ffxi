@@ -122,32 +122,43 @@ Zone file 330. Coordinates are x, height, z.
 | side | x = -40 | z 0 to 4 and beyond | +x | -8.6 to 1.667 |
 | step | z = 0 | x -40 to -36 | -z | 1.667 to 2.1 |
 
-The floor is at height 2.1. The reference stands at (-39.64, -0.71); Kuluu stands at (-40, 0).
+The floor is at height 2.1. After the zone-argument `!pos`, the reference stands at (-39.64, -0.71); Kuluu stands at (-40, 0).
 
 ### Rule read from the code
 
 The face test (`f_101708f0`) skips a wall face whose closest point is the sphere centre itself (`0x10170b35`).
 All three faces pass through the exact sent point. Their matrices are identity with a whole translation, so the distance is exactly zero.
 So the code gives no push from the exact point, as Kuluu does.
+An in-zone `!pos -40 0 0` stays at (-40, 0) in the reference.
 
-### Offline replay
+### Frames after the placement
 
-- Start 0.0001 to 0.01 yalms off the faces on the open side, in x or in z:
-  - The chamfer pushes 0.5 along its normal, to (-39.646, -0.354).
-  - One grounded gravity step then puts the march point under the top of the step face. That face pushes 0.354, to (-39.646, -0.707).
-- Start on the faces or behind them: no push.
-- Start one `f32` step (0.0000038) off: (-39.5, 0) or (-39.75, -0.75). The reference shows neither.
+Each frame of the reference solves the standing sphere and then one gravity step, until a floor holds the body.
+An offline replay of that loop gives the reference's x, z and height for all seven in-zone `!pos x 0 z` starts, within 0.001 yalm.
 
-The rest matches the reference within 0.01. The cause of the first offset is not known.
+| Start | Reference rest (x, z, height) | Push |
+| --- | --- | --- |
+| (-40, 0), (-40.001, 0), (-40, 2) | stays | none |
+| (-39.999, 0), (-40, -0.001) | (-39.646, -0.707), 1.751 | chamfer 0.5, then the step 0.354 |
+| (-39.998, -0.002) | (-39.498, -0.002), 1.641 | side 0.5 |
+| (-39.99, 0.01) | (-39.490, 0.01), 1.638 | side 0.5 |
+
+- One pass takes only the nearest wall. At (-39.998, -0.002) the side face is nearer than the chamfer. At (-39.99, 0.01) the chamfer distance is zero, so it gives no push.
+- A push along x alone leaves the body over the ledge at 1.667, so the march point stays above the step face.
+- The chamfer push leaves the ledge. A later gravity step then puts the march point under the step top.
+
+The same loop gives the zone 47 and Selbina dock points.
 
 ### Kuluu
 
-`settle_placement` lacks the gravity step after the descent. Its height on the floor holds the march point over the step face.
-No change is made while the offset is unexplained.
+- `settle_placement` runs these frames. It takes the older descent when a frame has no ground, or when the rest is 0.5 under the column floor (a lift deck).
+- A zone-in that starts on the floor keeps the older descent (`settle_on_floor`).
+- The session drops moves for 1 s after an in-zone placement and re-sends the sent point. `GroundCorrection` now carries the settled point, so the push reaches it.
 
 ### Unknowns
 
-- The reference's own x and z at full precision after this arrival.
+- `!pos -40 0 0 230`, with the zone argument, pushed the reference to (-39.646, -0.707). The exact point gives no push by the code, so its start differs by an unknown offset.
+- The new code was not compiled or run.
 
 ## Data for these scenarios
 
