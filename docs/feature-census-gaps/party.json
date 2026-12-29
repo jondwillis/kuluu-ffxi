@@ -3,6 +3,7 @@
   {
    "family": "party",
    "scenario": "Party list: member HP, MP and TP values and their colour thresholds",
+   "feature_id": "party.party-list-member-hp-mp-and-tp-values-an-afb071",
    "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Solo/party",
    "existing_row": "party: Party list: member HP and MP values",
    "reachability": "LSB trial/private, two or more characters",
@@ -26,6 +27,7 @@
   {
    "family": "party",
    "scenario": "Invitation timeout lines for both sides",
+   "feature_id": "party.invitation-decline-decline-inviter-and-i-a16eb8",
    "basis": "docs/feature-census-system-messages.json message.party; Square Enix Support FAQ: Duration of a Party Invitation (90 seconds).",
    "existing_row": "party: Invitation timeout lines",
    "reachability": "LSB upstream (checked 2026-11-29) has no invite-expiry timer; PendingInvite is cleared only on 0x074 answer or zone removal, and s2c 0x0DE GROUP_SOLICIT_NO is declared but 'TODO: Unimplemented'. Needs a provider that sends 0x0DE, or a packet-replay fixture.",
@@ -54,6 +56,7 @@
   {
    "family": "party",
    "scenario": "Invitation decline (/decline): inviter and invitee lines",
+   "feature_id": "party.invitation-decline-decline-inviter-and-i-a16eb8",
    "basis": "docs/feature-census-system-messages.json message.party",
    "existing_row": "party: Invitation decline (/decline): inviter and invitee lines",
    "reachability": "LSB trial/private, two or more characters",
@@ -69,6 +72,7 @@
   {
    "family": "party",
    "scenario": "Leader kicks a member (/pcmd kick) and passes leadership (/pcmd leader)",
+   "feature_id": "party.leader-kicks-a-member-pcmd-kick-and-pass-c79c93",
    "basis": "docs/feature-census-system-messages.json message.party (leader restrictions)",
    "existing_row": "party: Leader kicks a member (/pcmd kick): lists update",
    "reachability": "LSB trial/private, two or more characters",
@@ -85,6 +89,7 @@
   {
    "family": "party",
    "scenario": "Level Sync: leader designates and removes sync from the menu with confirmation prompts",
+   "feature_id": "party.level-sync-leader-designates-and-removes-baefa7",
    "basis": "docs/feature-census-menu-data.json menu-data.level-sync; docs/feature-census-battle-messages.json battle-message.sync",
    "existing_row": "party: Level Sync: designate and remove with confirmation prompts",
    "reachability": "LSB trial/private, two or more characters",
@@ -100,6 +105,7 @@
   {
    "family": "party",
    "scenario": "Member leaves the party (/pcmd leave) and both lists update",
+   "feature_id": "party.member-leaves-the-party-pcmd-leave-and-b-e49ca5",
    "basis": "docs/feature-census-system-messages.json message.party",
    "existing_row": "party: Member leaves the party (/pcmd leave) and both lists update",
    "reachability": "LSB trial/private, two or more characters",
@@ -111,6 +117,7 @@
   {
    "family": "party",
    "scenario": "Party > Invite from the menu with a player targeted",
+   "feature_id": "party.party-invite-from-the-menu-with-a-player-9b0608",
    "basis": "docs/feature-census-menu-data.json menu-data.party-applications",
    "existing_row": "party-menu: Invite from the menu with a player targeted",
    "reachability": "LSB trial/private, two or more characters",
@@ -124,6 +131,7 @@
   {
    "family": "party",
    "scenario": "Party list: member in another zone or out of range drawn dim with zone",
+   "feature_id": "party.party-list-member-in-another-zone-or-out-427327",
    "basis": "knowledge of the retail client",
    "existing_row": "party: Party list: member in another zone drawn dim with zone",
    "reachability": "LSB trial/private, two or more characters",
@@ -143,6 +151,7 @@
   {
    "family": "party",
    "scenario": "/random result is visible to all nearby PCs, including party members",
+   "feature_id": "party.random-result-is-visible-to-all-nearby-p-9ef33e",
    "basis": "Square Enix FFXI manual, Text Commands (/random); docs/feature-census-commands.json /random.",
    "existing_row": "slash-commands: /random with no argument, outdoors",
    "reachability": "LSB trial/private, two or more characters",
@@ -165,6 +174,7 @@
   {
    "family": "party",
    "scenario": "Alliance leader changes and kick (/acmd leader, /acmd kick)",
+   "feature_id": "party.alliance-leader-changes-and-kick-acmd-le-4938e3",
    "basis": "docs/feature-census-commands.json command.alliancecmd (/acmd); Square Enix FFXI manual, Alliance section; docs/feature-census-system-messages.json message.party.",
    "existing_row": "party: '/acmd breakup' dissolves the alliance and removes the list",
    "reachability": "LSB: leader uses c2s 0x077 (Kind=Alliance, SetAllianceLeader); kick uses c2s 0x071 (Kind=Alliance)",
@@ -189,6 +199,7 @@
   {
    "family": "party",
    "scenario": "Master Level Sync notification text and Level Sync line colours",
+   "feature_id": "party.master-level-sync-notification-text-and-993848",
    "basis": "docs/feature-census-system-messages.json message.party (error ranges 159 and 195-198; system ranges 11-12); Square Enix Nov 10 2021 update documents Master Level Sync.",
    "existing_row": null,
    "reachability": "LSB upstream has no master level storage or packets; a fixture would replay s2c 0x009 std message MesNo 324 with a numeric parameter.",
@@ -211,6 +222,7 @@
   {
    "family": "party",
    "scenario": "Party Request: bare /partyrequestcmd response, outdoors",
+   "feature_id": "party.party-request-bare-partyrequestcmd-respo-4be844",
    "basis": "docs/command-sweep-20261111.json; Square Enix Sep 16 2015 update documents /recruit, /recruitlist and /partyrequestcmd.",
    "existing_row": "slash-commands: /partyrequestcmd with no argument, outdoors",
    "reachability": "LSB trial/private, two or more characters",
@@ -226,6 +238,7 @@
   {
    "family": "party",
    "scenario": "Party Request: create, view, accept and clear recruitment requests",
+   "feature_id": "party.party-request-create-view-accept-and-cle-fac166",
    "basis": "Square Enix Sep 16 2015 update describes request creation, 30-day request history, View Request, invite/delete and clearing history.",
    "existing_row": "party: Party submenu rows not leader / solo: Seek Party, Find Member, Request, View Request, Autogroup, Languages",
    "reachability": "/partyrequestcmd add/remove reachable via 0x11C IPC relay; /recruit history has no LSB provider",
@@ -250,6 +263,7 @@
   {
    "family": "party",
    "scenario": "Party invite sound selection",
+   "feature_id": "party.party-invite-sound-selection-e94298",
    "basis": "docs/feature-census-menu-data.json menu-data.party-applications; Square Enix Sep 16 2015 update; unpacked FFXiMain table evidence in kuluu-next-8s0.",
    "existing_row": null,
    "reachability": "invite packet only; sound client-side",
@@ -271,6 +285,7 @@
   {
    "family": "party",
    "scenario": "Party list: cursor marker on the party member being targeted",
+   "feature_id": "party.party-list-cursor-marker-on-the-party-me-76e044",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private, two or more characters",
@@ -290,6 +305,7 @@
   {
    "family": "party",
    "scenario": "Party member's targeted Check (Equipment of a member via Party > Member List)",
+   "feature_id": "party.party-member-s-targeted-check-equipment-5a53c1",
    "basis": "docs/ui-menu-inventory.md Party",
    "existing_row": "party-menu: Party Leader: Member List window",
    "reachability": "LSB trial/private, two or more characters",
@@ -309,6 +325,7 @@
   {
    "family": "party",
    "scenario": "Master Level Sync with master-level state set (0x061)",
+   "feature_id": "party.master-level-sync-with-master-level-stat-e513ed",
    "basis": "docs/feature-census-system-messages.json message.party (error ranges 159 and 195-198; system ranges 11-12); Square Enix Nov 10 2021 update documents Master Level Sync.",
    "existing_row": null,
    "reachability": "LSB upstream has no master level storage or packets; a fixture would replay s2c 0x009 std message MesNo 324 with a numeric parameter.",
@@ -338,6 +355,7 @@
    "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
    "family": "party",
    "scenario": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
+   "feature_id": "party.party-list-own-party-member-status-effec-5f4058",
    "owner_bead": "kuluu-next-vxne.20",
    "reason": "Reference showed no icon for a same-party member with Protect and Shell. Find the display condition (target window, F-key target, Party Icon Display) and observe Kuluu with a same-party member carrying effects.",
    "residual_of": "config: Config > Misc. 3: Party Icon Display for an alliance peer",
@@ -359,6 +377,7 @@
    "reachability": "LSB trial: xi-trial Bastok Mines, same alliance-three-client fixture; Trialdk in the viewer's party with Protect and Shell by !addeffect, held with F2",
    "family": "party",
    "scenario": "Own-party member held by F2 with status effects: lower-left panel icons with Party Icon Display ON and OFF",
+   "feature_id": "config.config-misc-3-party-icon-display-off-wit-2dff03",
    "owner_bead": "kuluu-next-vxne.20",
    "reason": "Neither client changes the Party rows with Party Icon Display. Hold the same-party member with F2 on both clients and compare the lower-left panel for effect icons in ON and OFF.",
    "residual_of": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
@@ -371,6 +390,7 @@
   {
    "family": "party",
    "scenario": "Interaction pair: party invite prompt arriving during a playable event or a synthesis (prompt timing and input focus)",
+   "feature_id": "party.interaction-pair-party-invite-prompt-arr-f7085d",
    "owner_bead": "kuluu-next-f6s0.72.17",
    "priority": 2,
    "confidence": "exists",
@@ -390,6 +410,7 @@
   {
    "family": "party",
    "scenario": "Interaction pair residual: party invite prompt arriving during a synthesis (prompt timing and input focus)",
+   "feature_id": "party.interaction-pair-residual-party-invite-p-93b14c",
    "owner_bead": "kuluu-next-f6s0.72.22",
    "priority": 2,
    "confidence": "exists",
@@ -410,6 +431,7 @@
   {
    "family": "party",
    "scenario": "Name with an underscore in the party list and Wide Scan list",
+   "feature_id": "party.name-with-an-underscore-in-the-party-lis-c19ed3",
    "basis": "Party and wide-scan paths turn '_' into spaces in Kuluu; reference not observed",
    "reachability": "Local server or synthetic provider: a party member or trust and a wide-scan entry whose wire name has '_'; compare both clients",
    "owner_bead": "kuluu-next-fozq",
@@ -429,6 +451,7 @@
   {
    "family": "party",
    "scenario": "Party menu Alliance > Dissolve: confirmation, request sent, lines and party list on both sides",
+   "feature_id": "party.party-menu-alliance-dissolve-confirmatio-742bf9",
    "basis": "Reference request not observed (2026-12-24 static audit). Only /acmd breakup has a row.",
    "reachability": "Two parties in an alliance; leader picks Alliance then Dissolve; record packets, chat and lists on both clients.",
    "owner_bead": "kuluu-next-zdd.6.15",
@@ -451,6 +474,7 @@
   {
    "family": "party",
    "scenario": "Party menu Chg. Leader and Rmv. Member: the member pick result, request sent, lines and party list",
+   "feature_id": "party.party-menu-chg-leader-and-rmv-member-the-4cf770",
    "basis": "Member name label and help bar have rows; the pick outcome has none. Command forms (/pcmd) are covered separately.",
    "reachability": "Two-member party; leader picks each row then the member; record packets, chat and lists on both clients.",
    "owner_bead": "kuluu-next-zdd.6.16",
@@ -474,6 +498,7 @@
   {
    "family": "party",
    "scenario": "Party menu Autogroup row when solo: toggle result, chat line, row label and flag",
+   "feature_id": "party.party-menu-autogroup-row-when-solo-toggl-416d43",
    "basis": "Row presence matched; the toggle from the menu was not paired (2026-12-24 static audit).",
    "reachability": "Solo character: Party > Autogroup twice; record packets, chat and icon on both clients.",
    "owner_bead": "kuluu-next-zdd.6.17",
@@ -497,6 +522,7 @@
   {
    "family": "party",
    "scenario": "Rearranged party order after a member leaves or joins, and the <pN> tokens that follow it",
+   "feature_id": "party.rearranged-party-order-after-a-member-le-8415f4",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.37.21",
@@ -512,6 +538,7 @@
   {
    "family": "party",
    "scenario": "Party row cursor marker colour beyond the command's range and at its limit",
+   "feature_id": "party.party-row-cursor-marker-colour-beyond-th-a04fb9",
    "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.37.22",

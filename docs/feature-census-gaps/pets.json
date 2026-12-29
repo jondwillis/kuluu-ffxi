@@ -3,6 +3,7 @@
   {
    "family": "pets",
    "scenario": "Pet out of range or dies: pet box removal and lines",
+   "feature_id": "pets.pet-out-of-range-or-dies-pet-box-removal-aee748",
    "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -22,6 +23,7 @@
   {
    "family": "pets",
    "scenario": "Pet name with an underscore after pet sync and rename (s2c 0x067 and 0x068): text on nameplate and HUD",
+   "feature_id": "pets.pet-name-with-an-underscore-after-pet-sy-b9c55d",
    "basis": "kuluu-next-gwfn kept wire names verbatim only in 0x00E; pet paths untested; reference not observed",
    "reachability": "Local server: stage a pet whose wire name has '_' and compare the text in both clients",
    "owner_bead": "kuluu-next-fozq",

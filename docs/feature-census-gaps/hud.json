@@ -3,6 +3,7 @@
   {
    "family": "hud",
    "scenario": "Countdown messages (System Lv. 3) display",
+   "feature_id": "content.limbus-instance-entry-time-limit-and-flo-ac9b28",
    "basis": "docs/feature-census-october-config-chat.json (System Lv. 3 Countdowns)",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -22,6 +23,7 @@
   {
    "family": "hud",
    "scenario": "Region Info outside Conquest areas: non-Conquest message",
+   "feature_id": "hud.region-info-outside-conquest-areas-non-c-a64c49",
    "basis": "docs/feature-census-system-messages.json message.region",
    "existing_row": "root-menu: Root menu row Region Info: four-row list",
    "reachability": "LSB upstream: Conquest system; a true non-Conquest area such as Al Taieu. The eligible-area control is already matched; the Al Taieu notice branch is open.",
@@ -45,6 +47,7 @@
   {
    "family": "hud",
    "scenario": "Screenshot write failure notice",
+   "feature_id": "hud.screenshot-write-failure-notice-55cb84",
    "basis": "Pinned November hidden-window capture, missing reference album and unwritable Kuluu output. See artifacts/screenshot-census-568a/trial.json.",
    "existing_row": "hud: Screenshot write failure notice",
    "reachability": "client-local (no server dependency)",
@@ -56,6 +59,7 @@
   {
    "family": "hud",
    "scenario": "Treasure pool, chat and status HUD at other aspect ratios and window sizes",
+   "feature_id": "hud.treasure-pool-chat-and-status-hud-at-oth-59a610",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "Client-local; relaunch the reference with --window 960x720 / 1280x720 / 1680x720 (no --ui), plus a mob kill with a drop for the treasure pool.",
@@ -86,6 +90,7 @@
   {
    "family": "hud",
    "scenario": "Screenshot key with windows visible: file and log line",
+   "feature_id": "hud.screenshot-key-with-windows-visible-file-cbb638",
    "basis": "Private reference album remains empty; Kuluu creates numbered PNG. Square Enix Basic Actions guide: https://www.playonline.com/ff11newplayer/tips/en/list.html. See artifacts/screenshot-census-568a/trial.json.",
    "existing_row": "hud: Screenshot key with windows visible: file and log line",
    "reachability": "Two leased characters outdoors with isolated writable capture paths.",
@@ -97,6 +102,7 @@
   {
    "family": "hud",
    "scenario": "Screenshot key with windows hidden: album file and save confirmation",
+   "feature_id": "hud.screenshot-key-with-windows-hidden-album-e7b503",
    "basis": "Reference writes JPEG and confirms count; Kuluu produces host PNG. Square Enix Basic Actions guide: https://www.playonline.com/ff11newplayer/tips/en/list.html. See artifacts/screenshot-census-568a/trial.json.",
    "existing_row": "hud: Screenshot key with windows hidden: album file and save confirmation",
    "reachability": "Two leased characters outdoors with isolated writable capture paths.",
@@ -108,6 +114,7 @@
   {
    "family": "hud",
    "scenario": "Screenshot album capacity: refuse at 200 files and resume after freeing a slot",
+   "feature_id": "hud.screenshot-album-capacity-refuse-at-200-3b9f9f",
    "basis": "November baseline reference reports 200/200, refuses the next capture and resumes after moving one fixture JPEG. See artifacts/screenshot-census-568a/trial.json.",
    "existing_row": "hud: Screenshot album capacity: refuse at 200 files and resume after freeing a slot",
    "reachability": "Private game fixture with writable sibling Viewer album and seeded JPEGs.",
@@ -119,6 +126,7 @@
   {
    "family": "hud",
    "scenario": "Zone arrival: centred area-name banner on the baseline profile",
+   "feature_id": "hud.zone-arrival-centred-area-name-banner-on-831875",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.56",
    "priority": 3,
@@ -137,6 +145,7 @@
   {
    "family": "hud",
    "scenario": "UI quad with a non-default TexCoordFlags or BlendFactor (kind 0x31)",
+   "feature_id": "hud.ui-quad-with-a-non-default-texcoordflags-cdac2f",
    "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: partial reader; non-default values not paired",
    "existing_row": null,
    "reachability": "reachable",
@@ -155,6 +164,7 @@
   {
    "family": "hud",
    "scenario": "Compass dot vertical gate for other players and NPCs 2 to 4 yalms above or below",
+   "feature_id": "hud.compass-dot-vertical-gate-for-other-play-a2d767",
    "basis": "implement-6da8-w5 2026-12-11: not observed on either client",
    "reachability": "The runsheet B3 poses do not isolate it (survey-b64a-w38 2026-12-27: lower poses snap to y -7.48 and the Sawyer/Hilda dots overlap). Use an NPC pair at least 3 yalm apart across and 2 to 4 apart in height, or read per-dot state on both clients.",
    "owner_bead": "kuluu-next-rvly.37",
@@ -173,6 +183,7 @@
   {
    "family": "hud",
    "scenario": "Compass dots for the current target and pet, and mob dot range as NIN",
+   "feature_id": "hud.compass-dots-for-the-current-target-and-d6ee5c",
    "basis": "implement-6da8-w5 2026-12-11: target and pet tint and NIN range not observed",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section A5",
    "owner_bead": "kuluu-next-rvly.37",
@@ -190,6 +201,7 @@
   {
    "family": "hud",
    "scenario": "Help caption scroll pause on the first long hint of a new process and on pointer hover",
+   "feature_id": "hud.help-caption-scroll-pause-on-the-first-l-904b13",
    "basis": "survey-01a1a8eb 2026-11-05 reference: 31 frames after loading in six trials; Kuluu fresh use and hover not paired",
    "reachability": "960x540, open Equipment to a long hint in a fresh process and after reopen, and by pointer hover, on both clients",
    "owner_bead": "kuluu-next-sfv4.3",
@@ -218,6 +230,7 @@
   {
    "family": "hud",
    "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
+   "feature_id": "hud.ctrl-or-alt-macro-palette-x-position-wit-70dc35",
    "basis": "Source-derived from pin 4cb22de; Kuluu main reserves the inset only for the vitals gauge; stage 23 checked Kuluu only (2026-12-26, not on main); reference not observed",
    "reachability": "Inside Charming Trio with the countdown visible and not engaged, open the Ctrl palette on both clients and compare palette x",
    "owner_bead": "kuluu-next-ucg3.4.1",
@@ -236,6 +249,7 @@
   {
    "family": "hud",
    "scenario": "Party frame job icon slot on solo, leader and member rows: what it shows and whether it hides with the job column off",
+   "feature_id": "hud.party-frame-job-icon-slot-on-solo-leader-83f899",
    "basis": "Kuluu party_frame.rs uses placeholder text in the slot; reference not observed",
    "reachability": "Two characters; frame the party rows solo, as leader and as member on both clients",
    "owner_bead": "kuluu-next-ucg3.14",
@@ -253,6 +267,7 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map pan: where scrolling starts and stops in all four directions",
+   "feature_id": "hud.region-info-conquest-map-pan-where-scrol-2009c1",
    "basis": "Reference holds recorded only a partial lower edge; upper, left and right edges not observed. Kuluu uses unobserved band constants.",
    "reachability": "Open the Conquest map, hold each direction from the opening position on both clients, record onset and stop positions.",
    "owner_bead": "kuluu-next-zdd.23.10",
@@ -273,6 +288,7 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map left open for five minutes and reopened: data requests and displayed data refresh",
+   "feature_id": "hud.region-info-conquest-map-left-open-for-f-952296",
    "basis": "Reference re-requests on a later selector Enter; the refresh policy while open is not observed. Kuluu requests once per zone context.",
    "reachability": "Keep the map open five minutes, then reopen; record outgoing requests and the drawn data on both clients.",
    "owner_bead": "kuluu-next-zdd.23.10",
@@ -291,6 +307,7 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
+   "feature_id": "hud.region-info-conquest-map-after-a-weekly-443940",
    "basis": "Matched rows cover the eligible and non-Conquest entry and the tally line text. Map refresh and the no-change case not observed.",
    "reachability": "Isolated local server only; never the shared clock or Conquest table. Two clients, change one region, run !updateconquest 1, compare lines and the map before and after.",
    "owner_bead": "kuluu-next-zdd.23.12",
@@ -310,6 +327,7 @@
   {
    "family": "hud",
    "scenario": "Compass and clock while these windows are open: Party Member List, GM tell window, fishing ranking board, Search area list with the chat log shown",
+   "feature_id": "hud.compass-and-clock-while-these-windows-ar-74d6e0",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.118",
@@ -328,6 +346,7 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map after a GM tally-end that resends unchanged data",
+   "feature_id": "hud.region-info-conquest-map-after-a-gm-tall-ffff44",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.23.12",
@@ -349,6 +368,7 @@
   {
    "family": "hud",
    "scenario": "Compass dot of the pet and of a targeted mob or player, and the mob dot range as NIN",
+   "feature_id": "hud.compass-dot-of-the-pet-and-of-a-targeted-178c61",
    "state": "scored 2026-12-27 (survey-b64a-w59)",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.37",
@@ -365,6 +385,7 @@
   {
    "family": "hud",
    "scenario": "Compass dot of the pet, and the mob dot range as NIN",
+   "feature_id": "hud.compass-dot-of-the-pet-and-the-mob-dot-r-20068e",
    "scorecard_rows": [
     "hud: Compass dot of the player's own pet and of another player's pet at the same height",
     "hud: Compass monster dot as NIN: drawn up to 36 yalms",
@@ -382,6 +403,7 @@
   {
    "family": "hud",
    "scenario": "Compass pet dot: party tint, a pet more than 4 yalms below its owner, and the zone and job conditions",
+   "feature_id": "hud.compass-pet-dot-party-tint-a-pet-more-th-4a908a",
    "state": "scored 2026-12-27 (survey-b64a-w88)",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.37",
@@ -396,6 +418,7 @@
   {
    "family": "hud",
    "scenario": "Compass pet and party dots under the job and zone conditions",
+   "feature_id": "hud.compass-pet-and-party-dots-under-the-job-312ec8",
    "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.37",
@@ -410,6 +433,7 @@
   {
    "family": "hud",
    "scenario": "Help caption under a busy animation: hint hidden and its wait held; a focus change to the same hint restarts the wait",
+   "feature_id": "hud.help-caption-under-a-busy-animation-hint-585524",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-sfv4.3",

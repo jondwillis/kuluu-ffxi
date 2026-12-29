@@ -3,6 +3,7 @@
   {
    "family": "auction",
    "scenario": "Auction sale notice when an item sells",
+   "feature_id": "auction.auction-sale-notice-when-an-item-sells-3c3c21",
    "basis": "docs/feature-census-system-messages.json message.auction (sale notices)",
    "existing_row": "auction: Auction sale notice when an item sells",
    "reachability": "LSB trial/private, two or more characters",
@@ -14,6 +15,7 @@
   {
    "family": "auction",
    "scenario": "Auction listing expiry and return through the delivery box",
+   "feature_id": "auction.auction-listing-expiry-and-return-throug-9c3a65",
    "basis": "docs/feature-census-commerce.json unresolved.auction; docs/feature-census-system-messages.json message.auction",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -33,6 +35,7 @@
   {
    "family": "auction",
    "scenario": "Auction listing limit (seven listings) refusal",
+   "feature_id": "auction.auction-listing-limit-seven-listings-ref-1d89ef",
    "basis": "docs/feature-census-system-messages.json message.auction (listing limits)",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -53,6 +56,7 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: Body category re-entry and sort retention",
+   "feature_id": "auction.auction-sort-body-category-re-entry-and-34352c",
    "basis": "Pinned November reference artifacts/f6s0.41-c7a1/ref/NOTES.md and closed kuluu-next-f6s0.47",
    "existing_row": "auction: Auction item menu: Price History, Bid, Sort rows",
    "reachability": "Paired auction Body category fixture",
@@ -72,6 +76,7 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: resistance value ordering and ties",
+   "feature_id": "auction.auction-sort-resistance-value-ordering-a-d21794",
    "basis": "Pinned November reference artifacts/f6s0.41-c7a1/ref/NOTES.md and closed kuluu-next-f6s0.46",
    "existing_row": "auction: Auction item menu: Price History, Bid, Sort rows",
    "reachability": "Paired auction resistance fixture",
@@ -91,6 +96,7 @@
   {
    "family": "auction",
    "scenario": "Auction Sell: all rows unsellable, dim-row Enter and detail card grouping",
+   "feature_id": "auction.auction-sell-all-rows-unsellable-dim-row-0017c4",
    "basis": "Unreached controls in the populated November comparison and kuluu-next-psyi",
    "existing_row": "auction: Sell list rows: unsellable rows dim, icon count, short names",
    "reachability": "Trial auction with mixed and all-unsellable inventory fixtures",
@@ -112,6 +118,7 @@
   {
    "family": "auction",
    "scenario": "Interaction pair: auction bid result arriving after the screen closes by range or zone (chat line count and no reopened screen)",
+   "feature_id": "auction.interaction-pair-auction-bid-result-arri-771ebf",
    "owner_bead": "kuluu-next-56mk.6",
    "priority": 2,
    "confidence": "exists",
@@ -134,6 +141,7 @@
   {
    "family": "auction",
    "scenario": "Auction bid result lines, success and failure, for a paired item such as cesti: counter noun",
+   "feature_id": "auction.auction-bid-result-lines-success-and-fai-46e93c",
    "basis": "Reference not observed. Kuluu omits pair of; the confirm question keeps it in both clients.",
    "reachability": "Auction counter with a cesti listing; bid once below and once at the price in both clients and capture the lines.",
    "owner_bead": "kuluu-next-56mk.17",
@@ -152,6 +160,7 @@
   {
    "family": "auction",
    "scenario": "Auction House Open and Sales Status: c2s 0x04C requests and the delay until the window shows",
+   "feature_id": "auction.auction-house-open-and-sales-status-c2s-d0f12b",
    "basis": "kuluu-next-dth reference 2026-10-28: Open cmd 0x02 answered by 0x04E 0x0A after about 334 ms; Sales Status sends 0x05 then 0x0D after about 366 ms; Kuluu answers Open at once; no paired run",
    "reachability": "Open the Auction House and Sales Status at a counter on both clients; tap 0x04C and 0x04E and time the window",
    "owner_bead": "kuluu-next-maa",
@@ -171,6 +180,7 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: By Level and Job applied on the Body list, row order, tie order and retention after category re-entry",
+   "feature_id": "auction.auction-sort-by-level-and-job-applied-on-5ed41f",
    "basis": "2026-11-28 survey-8409-j paired By Resistance only; Job and By Level not paired on either client.",
    "reachability": "Auction counter, Bid > Armor > Body > Sort; apply By Level and Job separately, capture the first 40 rows, leave and re-enter the category, compare order and ties.",
    "owner_bead": "kuluu-next-vl4f",
@@ -191,6 +201,7 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: a second sort order chosen after a first one in the same category (stacked keys versus replacement) and its retention on re-entry",
+   "feature_id": "auction.auction-sort-a-second-sort-order-chosen-e9cfbf",
    "basis": "Reference not observed live. 2026-12-26 source reading: the reference keeps an ordered key list per category and appends; Kuluu keeps one key and replaces it. Source reading note of 2026-12-26 is on a stage branch, not on main (it describes commit 6523c4110, which is not on main).",
    "reachability": "Bid > Armor > Body > Sort > By Defense, then Sort > By Resistance; compare row order and order after re-entry.",
    "owner_bead": "kuluu-next-vl4f",
@@ -209,6 +220,7 @@
   {
    "family": "auction",
    "scenario": "Auction Sort menu rows in a category without an equipment sort menu (one on/off row versus a two-row menu)",
+   "feature_id": "auction.auction-sort-menu-rows-in-a-category-wit-2eaace",
    "basis": "Reference not observed live. 2026-12-26 source reading: such categories have one on/off row in the reference and a two-row menu in Kuluu. Source reading note of 2026-12-26 is on a stage branch, not on main (it describes commit 6523c4110, which is not on main).",
    "reachability": "Bid on a non-equipment category, open Sort, capture the rows, toggle and compare order.",
    "owner_bead": "kuluu-next-vl4f",
@@ -227,6 +239,7 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: two stacked sort keys after the category is left and entered again",
+   "feature_id": "auction.auction-sort-two-stacked-sort-keys-after-1f72f4",
    "state": "scored 2026-12-27 (survey-b64a-w30)",
    "priority": 3,
    "owner_bead": "kuluu-next-vl4f",

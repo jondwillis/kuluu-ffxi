@@ -3,6 +3,7 @@
   {
    "family": "world-render",
    "scenario": "Observed monster-family samples: idle/model plus walk, attack and special-move animations",
+   "feature_id": "world-render.observed-monster-family-samples-idle-mod-b0b675",
    "basis": "knowledge of the retail client; docs/feature-census-world.json unverified (actor diversity)",
    "existing_row": "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations",
    "reachability": "LSB trial/private",
@@ -21,6 +22,7 @@
   {
    "family": "world-render",
    "scenario": "Other players drawn with their race, face, hair and equipped gear",
+   "feature_id": "world-render.other-players-drawn-with-their-race-face-e6fcc0",
    "basis": "knowledge of the retail client; docs/feature-census-world.json unverified (actor diversity)",
    "existing_row": "world-render: Other players drawn with their race, face, hair and equipped gear",
    "reachability": "LSB trial/private, two or more characters",
@@ -36,6 +38,7 @@
   {
    "family": "world-render",
    "scenario": "Forced remote-player zone-out: nameplate disappears before the model",
+   "feature_id": "world-render.forced-remote-player-zone-out-nameplate-0e13c4",
    "basis": "docs/feature-census-world.json unverified (despawn)",
    "existing_row": "zone: Zone arrival: other players and NPCs fade in",
    "reachability": "LSB trial/private, two or more characters",
@@ -51,6 +54,7 @@
   {
    "family": "world-render",
    "scenario": "Spell casting samples: white magic, black magic and Utsusemi aura",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "knowledge of the retail client",
    "existing_row": "jobs: Ninjutsu: Utsusemi cast effect",
    "reachability": "LSB trial/private",
@@ -68,6 +72,7 @@
   {
    "family": "world-render",
    "scenario": "Weather change during play: transition between weathers",
+   "feature_id": "world-render.weather-change-during-play-transition-be-131200",
    "basis": "docs/feature-census-world.json unverified (sky transitions)",
    "existing_row": "world-render: Squall: dark cloud sky after a weather change",
    "reachability": "LSB trial/private with GM setup",
@@ -83,6 +88,7 @@
   {
    "family": "world-render",
    "scenario": "Weather visuals for sandstorm, heat wave, wind, thunderstorm lightning and aurora",
+   "feature_id": "world-render.weather-visuals-for-sandstorm-heat-wave-ed8444",
    "basis": "docs/feature-census-world.json unverified (weather IDs); docs/feature-census-weather-hud.json",
    "existing_row": "world-render: Weather particles: rain (forced)",
    "reachability": "LSB trial/private with GM setup",
@@ -101,6 +107,7 @@
   {
    "family": "world-render",
    "scenario": "Clock-controlled NPCs and props appear by Vana'diel time",
+   "feature_id": "world-render.clock-controlled-npcs-and-props-appear-b-99088a",
    "basis": "docs/feature-census-world.json unverified (clock-controlled NPCs)",
    "existing_row": null,
    "reachability": "LSB upstream, checked 2026-11-29. Lower Jeuno streetlamps: Zone.lua onGameHour at 01/05/18 h; Community_Service.lua uses OPEN_DOOR for lit and CLOSE_DOOR for unlit on STREETLAMP_OFFSET+0..11. Ro'Maeve moongates: handleFullMoon at full moon, 18:00-06:00, opens MOONGATE_OFFSET..+7. Use a clock lease, or force the state with !exec setAnimation.",
@@ -147,6 +154,7 @@
   {
    "family": "world-render",
    "scenario": "Day/night full cycle: sky colours at every hour",
+   "feature_id": "world-render.day-night-full-cycle-sky-colours-at-ever-633152",
    "basis": "docs/feature-census-world.json unverified (full-day coverage)",
    "existing_row": "world-render: Dusk sky colour",
    "reachability": "Client-local; a server:lock lease on the lock server plus GM time, with !setweather holding the weather. Fixture: Selbina sea edge.",
@@ -173,6 +181,7 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footprints on snow and ripples in shallow water",
+   "feature_id": "world-render.footstep-effects-footprints-on-snow-and-337fc9",
    "basis": "docs/feature-census-october-config-effects.json Footstep Effects",
    "existing_row": "world-render: Footstep Effects: dust when running on sand",
    "reachability": "LSB upstream: Beaucedine Glacier (111) or Xarcabard snow and any shallow-water edge, reached with !zone/!pos. Client-local effect.",
@@ -193,6 +202,7 @@
   {
    "family": "world-render",
    "scenario": "Moon phase and moon size in the night sky",
+   "feature_id": "world-render.moon-phase-and-moon-size-in-the-night-sk-df22a8",
    "basis": "docs/feature-census-world.json unverified (moon phases)",
    "existing_row": "hud: Moon phase on the HUD (no icon in either)",
    "reachability": "Client-local. Phase follows the Vana day count (84-day cycle), so it needs a GM date advance under a server:lock lease on the lock server, or natural time. Use a weather whose sky set has a moon (not Selbina clod).",
@@ -214,6 +224,7 @@
   {
    "family": "world-render",
    "scenario": "Mounts other than the chocobo: models and riding poses",
+   "feature_id": "world-render.mounts-other-than-the-chocobo-models-and-0556a4",
    "basis": "knowledge of the retail client",
    "existing_row": "transport: Mount: chocobo model and riding pose",
    "reachability": "!mount <id|NAME> (permission 1, ids 0-39) and !addallmounts. LSB data/enums/mount.yaml lists all 40 ids; id 1 and id 34 reuse the chocobo pose.",
@@ -234,6 +245,7 @@
   {
    "family": "world-render",
    "scenario": "Moving platforms in motion: lift rider grounding",
+   "feature_id": "world-render.moving-platforms-in-motion-lift-rider-gr-dae789",
    "basis": "docs/feature-census-world.json unverified (moving geometry)",
    "existing_row": "world-render: Lift: standing height on the deck",
    "reachability": "Reachable: LSB ship schedules (zone.yaml mhaura_selbina_boat) and lift animation bytes. Ferry decks are separate static zones (220/221/227/228), so ship 'motion' is a moving backdrop; lifts (Palborough @3z0) are the real moving-support case.",
@@ -254,6 +266,7 @@
   {
    "family": "world-render",
    "scenario": "Ships in motion: rider grounding on the deck during a passage",
+   "feature_id": "world-render.moving-platforms-in-motion-lift-rider-gr-dae789",
    "basis": "docs/feature-census-world.json unverified (moving geometry)",
    "existing_row": "world-render: Lift: standing height on the deck",
    "reachability": "Reachable: LSB ship schedules (zone.yaml mhaura_selbina_boat) and lift animation bytes. Ferry decks are separate static zones (220/221/227/228), so ship 'motion' is a moving backdrop; lifts (Palborough @3z0) are the real moving-support case.",
@@ -280,6 +293,7 @@
   {
    "family": "world-render",
    "scenario": "Relic/Empyrean weapon glow (Weapon Effect)",
+   "feature_id": "world-render.relic-empyrean-weapon-glow-weapon-effect-961b44",
    "basis": "docs/feature-census-october-config-effects.json Weapon Effect",
    "reachability": "LSB upstream: !additem relic/empyrean, !gotoid beside a low mob. Glow is the '!w01'/'!w11' scheduler started from actor field +0x840 pending bits.",
    "owner_bead": "kuluu-next-vxne.6.5",
@@ -298,6 +312,7 @@
   {
    "family": "world-render",
    "scenario": "Scheduled lamp switching at dusk and dawn",
+   "feature_id": "world-render.scheduled-lamp-switching-at-dusk-and-daw-6eb024",
    "basis": "docs/feature-census-world.json unverified (scheduled lamp switching)",
    "existing_row": "world-render: Lamp glow shape at dusk",
    "reachability": "Reachable with a clock lease: Southern San d'Oria lamp at !pos -52 -2.5 -9 230 and Northern at !pos -207.5 -7.2 102.4 231, sampling Vana 17:30-20:30 and 05:30-07:45 (natural clock or !addtime, permission 5).",
@@ -324,6 +339,7 @@
   {
    "family": "world-render",
    "scenario": "Waterfalls, rivers and lava surfaces",
+   "feature_id": "world-render.waterfalls-rivers-and-lava-surfaces-2f47f6",
    "basis": "knowledge of the retail client",
    "existing_row": "world-render: Harbour water colour, opacity and ripple scale",
    "reachability": "Client-local, reachable by !pos: North Gustaberg (106) fall at !pos -200 5.7 459.3 106 and river at !pos -460 101.2 380 106; La Theine (102) fall spray at !pos 369.8 51.4 296.8 102 and pond at !pos 13.1 20.8 104.6 102; lava unresolved (Ifrit's Cauldron DAT file 305 is not mapped in this install).",
@@ -351,6 +367,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Still pond water surface: La Theine pond from the rim pose in rain",
+   "feature_id": "world-render.still-pond-water-surface-la-theine-pond-17a314",
    "basis": "Residual of 'Waterfalls, rivers and lava surfaces' after its five rows were paired (survey-5ef9 split 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
@@ -372,6 +389,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "North Gustaberg kt river line from its floorless pose (-290 102 380 106): surface and far-tile fade",
+   "feature_id": "world-render.north-gustaberg-kt-river-line-from-its-f-c83fca",
    "basis": "Residual of 'Waterfalls, rivers and lava surfaces' (survey-5ef9 split 2026-12-03); w82/w89 found the only river view is floorless.",
    "existing_row": null,
    "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
@@ -393,6 +411,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "North Gustaberg kt river line surface and far-tile fade at a held floorless pose",
+   "feature_id": "world-render.north-gustaberg-kt-river-line-surface-an-7b9ba3",
    "basis": "Residual of 'North Gustaberg kt river line from its floorless pose (-290 102 380 106): surface and far-tile fade' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: North Gustaberg kt river line from its floorless pose (-290 102 380 106): surface and far-tile fade",
@@ -411,6 +430,7 @@
   {
    "family": "world-render",
    "scenario": "Zeruhn Mines river far-tile fade band (op 0x2E near 80, far 100 yalms) and La Theine waterfall spray",
+   "feature_id": "world-render.zeruhn-mines-river-far-tile-fade-band-op-66e4d1",
    "basis": "Residual of the Waterfalls, rivers and lava surfaces gap after the paired river flow and look trial (survey-f8a8-w11).",
    "existing_row": "world-render: Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge",
    "reachability": "Client-local on xi-trial. River fade: stand on the bridge, turn the view along the river (z axis) in both clients with equal yaw, count visible tiles at 40-yalm steps. Spray: !pos 369.8 51.4 296.8 102.",
@@ -448,6 +468,7 @@
    "priority": 1,
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
+   "feature_id": "world-render.monster-family-animation-coverage-beyond-074b86",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator). | synmob in any open zone (one model per zone, about 7 per restart) for every remaining group; natural spawns only for fixture groups that have spawn rows.",
    "state": "scored 2026-12-08 (survey-8d0c-w55, docs/monster-family-death-rows-survey-8d0c-w55-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): the last two branches are paired. Death rows of the w49 weapon legs (great sword, great katana, scythe) rescored from captured traces and frames: same ded and cor clips and timing, body gone in both, Kuluu adds a third layer (w7r7.52) and its plate outlasts the corpse (w7r7.18); sample-leg death rows scored where a clip exists (gras, baha different; socc matched). Race 7 slot 2 layer: six new legs did not reproduce the w34 single occurrence; the reference plays slots 0 and 1 only, so the difference is the Kuluu third layer (w7r7.52). Scored on strict pairing plus the user's 2026-12-08 alias decision: the 30-group stratified NPC sample (w52, w53, w54) stands for the other 163 unpaired NPC skeleton groups, which close as aliases; further models of paired skeleton groups close as aliases of the paired model. All differing rows are needs-fix with Beads. Previous: partial: survey-8d0c 2026-12-08 alias decision (user 2026-12-08: sample, then alias): the stratified sample of docs/monster-family-npc-sample-plan-survey-8d0c-20261208.json (30 groups, w52/w53/w54: 12 matched, 18 needs-fix on w7r7.52/.61/.62/.63/.65) stands for the other 163 unpaired NPC/unknown skeleton groups listed in its unpaired_population; they close as aliases of that sample. Further models of an already paired skeleton group close as aliases of that group's paired model (same skeleton and motion set). Unpaired branches left: scoring of the captured death rows of the w49/w53 weapon and sample legs (nameplate defect w7r7.18); race 7 slot 2 layer at death. Previous: partial: survey-8d0c-w53 2026-12-08 (docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): stratified NPC sample batch index 1, ten groups one spawn each: amu 987, hoso 993, komo 2343 (matched, no body in either client), socc 1160 (matched), brut 2316, feni 2467, moke 1522 (Kuluu draws a boss prop, phoenix and towers where the reference draws nothing, w7r7.65), h_sv 2708 and pri 1446 (eye3 and start clips, w7r7.52 and w7r7.61), toum 2404 (washed-out glow, w7r7.62): 4 matched, 6 different, all needs-fix. Earlier legs' mobs stay in both clients; only the new id was traced. Previous: partial: survey-8d0c-w52 2026-12-08 (docs/monster-family-npc-sample-b0-survey-8d0c-w52-20261208.json, local slot 1, synmob in Cirdas Caverns 270, synthetic provider): sample plan batch index 0, 10 unpaired NPC skeleton groups (2hs8, bas_, earb, h_ho, head, kan-, meik, part, sao, toum): 4 matched, 6 different (needs-fix: kuluu-next-w7r7.63 draws geometry the reference does not, on 1268, 1388, 1519, 1315, 2785; h_ho 2449 eye3 blinks w7r7.52 and start clip w7r7.61). Previous: partial: survey-8d0c-w54 2026-12-08 (docs/monster-family-npc-sample-b2-survey-8d0c-w54-20261208.json, local slot 2, synmob in Cirdas Caverns 270, synthetic provider): sample plan batch index 2, 10 unpaired NPC skeleton groups (baha, dpie, gras, hash, isu, m_le, nyum, san_, toum x2): 4 matched, 6 different (needs-fix: kuluu-next-w7r7.63 draws geometry the reference does not, .52 blinks, .61 start clips). Previous: partial: survey-8d0c-w51 2026-12-08 (docs/monster-family-closer-view-survey-8d0c-w51-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): closer view with a matched camera standoff: reference eye standoff read from the motion log is 4.00 yalms, equal to Kuluu 4.0 (matched, no adjustment needed; the wheel changes focal length only). Great sword shows white gloves and no weapon in both clients at the far and 18-notch zooms (matched). Framing at zone-in zoom differs (Kuluu figures about 1.4 times taller; reference zoom is not 350 on this launch; needs-fix, kuluu-next-ray3): 3 matched, 1 different. Unpaired branches: death rows of the weapon legs (w7r7.18); race 7 slot 2 layer at death; roughly 250 further unknown NPC skeleton groups; other models of the sampled groups. Previous: partial: survey-8d0c-w50 2026-12-08 (docs/monster-family-more-branches-survey-8d0c-w50-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): paired pursuit locomotion of gob_ model 498 (different, w7r7.55) and model 1012 (different, w7r7.53), and 12 NPC skeleton groups one spawn each: decor props san_ 763, bas_ 764, win_ 769 (clip timeline different, w7r7.60), humanoid rouj 90, miko 75, tyun 98, oba 102, fuji 106 (eye3 gap, w7r7.52; fuji also w7r7.61), mogu 82 (matched), moog 2359 (start clips, w7r7.61), h_ar 2678 and hade 2673 (glow and blade effects, w7r7.62): 1 matched, 13 different, all needs-fix. Unpaired branches: closer view with a matched camera standoff (needs a reference launched with FFXI_MOTIONLOG, scripts/camera_view.py; not attempted); death rows of the weapon legs (w7r7.18); race 7 slot 2 layer at death; roughly 250 further unknown NPC skeleton groups; other models of the sampled groups. Previous: partial: survey-8d0c-w49 2026-12-08 (docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): paired great sword, great katana and scythe weapon looks (model and melee different, w7r7.52; neither client draws a weapon), the ink0 and ink1 question (reference one-shot clip, not weapon dependent: absent on great sword, great katana and repeats of polearm and katana; undecided row), weapon draw at a closer framing (matched, no weapon in either) and the 18-yalm run fixture (works after updateEnmity plus a no-zone !pos away; locomotion differs, w7r7.55). Unpaired branches: closer view with a matched camera standoff (reference standoff is fixed, wheel changes focal length; needs a motion-log launch); death rows of these legs not rescored (w7r7.18); race 7 slot 2 layer at death; NPC skeleton groups beyond 1293, 2712 and 2423; locomotion of gob_ 498 and ork 1012; other models of the sampled groups. Previous: partial: survey-8d0c-w41 2026-12-08 (docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider; host load 19 to 45): paired Hume M weapon looks hand to hand, dagger, polearm, katana and club plus race 6 gear. Model and combat rows different (eye3 and third layer, w7r7.52; the reference also starts ink0 and ink1 on the dagger, polearm, katana and club legs, cause unknown, unscored). Neither client draws any weapon. Chasing locomotion row different on all 6 legs (reference wlk0 and wlk1 first then alternating wlk0 and run0; Kuluu run0 first and wlk0 last, new Bead w7r7.55). Race 6 walk now observed in both clients (wlk0, wlk1). The w36 missing reference wlk came from the '!pos ... 270' trigger that re-zones both clients; '!pos' without a zone argument works. Run locomotion became reachable at 8 yalms with that trigger (both play run0 and run1). Unpaired branches: run locomotion: synmob does not pursue; needs a fixture that makes the mob chase (18-yalm fixture, w34 and w36 attempts); weapon draw at a closer view; other weapon types (great katana, great sword, scythe); death rows of these legs not rescored (w7r7.18); race 7 slot 2 layer at death; NPC skeleton groups beyond 1293, 2712 and 2423; locomotion of gob_ 498 and ork 1012; other models of the sampled groups. Previous: partial: survey-8d0c-w36 2026-12-08 (docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider; host load above 100, presence only): walk locomotion of races 2, 4, 5 and 7 gear looks matched (both clients play wlk0 and wlk1; the Kuluu third layer is w7r7.52); race 6 death matched on clip presence. Run locomotion on race looks stays unpaired: the mob does not leave its spawn to pursue a player 18 yalms away in either client, so neither plays a run clip. Race 6 walk stays unpaired (reference logged no wlk in two legs, load-suspect). Previous: partial: survey-8d0c-w34 2026-12-08 (docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): branch 1 paired weapon-type looks on Hume M (sword, great axe, staff, bow): no clip name depends on the weapon and neither client draws the weapon at the fixed 4.0 standoff (eye3 and third-layer diff, w7r7.52; corpse hold, w7r7.18). Branch 2 paired gear looks on races 2, 4, 5, 6 and 7 (model and combat rows different, w7r7.52; death rows different for races 2, 4, 5, 7, w7r7.18; race 6 death unpaired) and repeated the race 3 gear walk (matched). Branch 3 run locomotion: unpaired, no run clip in the reference in 8 attempts. Unpaired: run locomotion on race looks, walk locomotion of races 2 and 4 to 7 (reference actor left its list), race 6 death, weapon types dagger, polearm, katana, club and hand to hand, weapon draw at a closer view, race 7 slot 2 layer at death (one occurrence), NPC skeleton groups beyond 1293, 2712 and 2423, locomotion of gob_ 498 and ork 1012, other models of the sampled groups. partial: survey-8d0c-w30 2026-12-07 (docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): branch 1 paired gear looks on race 1 Hume M, 3 Elvaan M and 8 Galka (body and legs render alike; eye3 and third-layer diff, w7r7.52; corpse hold, w7r7.18). Branch 2 paired walk locomotion on Galka and Hume M looks (matched) and monster models skel 570 and tonb 1179 (matched), plus idle and attack clips of gob_ 498 and skel 570 (matched) and tonb 1179; model 1012 differs (Kuluu draws a red disc, w7r7.53). Branch 3 paired NPC models 1293 (differs, w7r7.54), 2712 (eye3, w7r7.52) and 2423 (matched). Unpaired: weapon-type clip checks (no weapon visible), gear on races 2 and 4 to 7, run locomotion on race looks, locomotion of gob_ 498, ork 1012 and race 3 gear, other NPC models, other models of the sampled groups. partial: survey-8d0c-w27 2026-12-07 (docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json, local slot 0, synmob --race in Cirdas Caverns 270, synthetic provider): paired all 8 player-race skeleton groups (Hume M/F, Elvaan M/F, Tarutaru M/F, Mithra, Galka; bare look). Model rows: different on 8 (reference plays eye3 blink on slot 3, Kuluu none and an extra third layer, w7r7.52). Death rows: different on 8 (reference drops the corpse actor about 18 to 21 s after death, Kuluu keeps it, w7r7.18). Not run: NPC skeleton groups, gear looks, locomotion. partial: survey-8d0c-w23 2026-12-07 (docs/monster-family-tier6-paired-observations-20261208-survey-8d0c-w23.json, local slot 2, synmob in Cirdas Caverns 270, synthetic provider): paired 14 more tier 6 models, evil 422 (group 168), 454 (177), gob_ 486 (65), 672 (181), ork 612 (0), 1046 (197), tonb 1178, 1195 (306), saha 1303, 1318 (332), skel 578, 1750 (188) and mame 300, 738 (23). Model rows: matched 14 (evil 454 draws no body or plate in either client and plays no attack clip; Kuluu starts cor5 after ded5, the reference does not, unscored). Death rows: different on 13 (reference drops the actor about 18 to 23 s after death, Kuluu keeps it and its plate, w7r7.18); evil 454 matched. Both clients confirmed in zone 270 before the legs. Not run: player-race and NPC skeleton groups, locomotion, other models of these groups. partial: survey-8d0c-w13 2026-12-07 (docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w13.json, local slot 1, synmob in Cirdas Caverns 270, synthetic provider): paired 16 more tier 6 models, e_de 67, 833 (group 39), m_po 412, 413 (163), 414, 415 (164), beel 516, 2930 (182), hari 828, 829 (248), dino 1352, 2927 (344), shel 1361, 1362 (349) and shad 2940, 3604 (167), plus locomotion on m_po 413, dino 1352, shad 2940 and shel 1361. Model rows: matched 13 (hari draws no body in either client); different 3: e_de 67 and 833 (reference plays an eye3 blink about every 6 s, Kuluu none, new Bead w7r7.51) and dino 2927 (reference loops wlk0, Kuluu idl0, w7r7.44). Death rows: different on every leg with a plate or corpse (reference drops the actor 16 to 25 s after death, Kuluu keeps it and its plate, w7r7.18); e_de, hari and dino 2927 play no death clip in either client. Locomotion rows matched (Kuluu adds 0.5 to 2 s of spawn-pose clips, unscored). m_po, beel and shad overlap the w329 legs and agree with them. Not run: player-race and NPC skeleton groups, unlisted models of groups already run (evil siblings, ork, tonb, saha, skel, mame other models), locomotion on other models.\n\n2026-12-07 (survey-131d-w329, local slot 0 synthetic provider, synmob): paired 30 tier 6 legs in 28 groups, one model per group: mame 300 (23), kaka 430 (172), evil 450 (177), gob_ 497, 505 (180, 181), skel 569 (188), ork 627 (197), demo 698, 745 (201, 212), tonb 1177, 1239 (306, 310), saha 1301 (332), baha 1074, 1307 (286, 333), kumo 1353 (345), kiri 1365 (351), m_po 412, 413 (163, 164), beel 516, 2930 (182), shad 2940, 3604 (167), trol 1680, 1705 (416, 417), imp 1726 (422), blac 1799 (436), hydr 1796 (435), chim 1805 (438), skul 1841 (451), garg 2147 (491); see docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json. 26 model rows matched (tall bodies compared on the visible part only) and 4 differ (evil 450 w7r7.49; baha 1074 w7r7.47; trol 1680 and 1705 w7r7.33); death rows: 18 differ only by the lingering plate (w7r7.18), 2 trol rows differ (w7r7.33 and w7r7.18) and the garg row differs (new Bead w7r7.50, Kuluu starburst at corpse removal). Every death row with a plate in frame shows the w7r7.18 plate that lingers in Kuluu. Remaining unpaired groups: e_de 39, hari 248, dino 344, buta 347, shel 349, and player-race and NPC skeleton groups.\n\npartial: survey-8d0c-w10 2026-12-07 (docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json, local slot 1, synmob in Cirdas Caverns 270, synthetic provider): paired 26 more tier 6 models, evil 450, 459 (group 177), buta 1357 (347), gob_ 497, 505 (180, 181), kaka 430 (172), mame 301 (23), skel 569 (188), demo 698, 745 (201, 212), tonb 1177, 1239 (306, 310), saha 1301 (332), kumo 1353 (345), kiri 1365 (351), baha 1074 (286), 1307 (333), ork 1011 (197), trol 1680, 1705 (416, 417), imp 1726 (422), blac 1799 (436), hydr 1796 (435), chim 1805 (438), skul 1841 (451) and garg 2147 (491), plus locomotion (trace installed before !synmob) on buta 1357 and ork 1011. Model rows: matched 24 (small mobs rest on visible fragments and clip sets because they stand behind the player); different 2: baha 1074 (Kuluu draws a giant dragon where the reference shows a speck, w7r7.34) and garg 2147 (Kuluu adds a starburst, w7r7.39). Death rows: different on every leg, the reference drops the corpse actor 18 to 23 s after death while Kuluu keeps it and its plate (w7r7.18), and trol 1680 plays a collapse the reference does not (w7r7.33); buta, skel, kiri, hydr and chim also show Kuluu removing the body before the reference (w7r7.12). Locomotion rows matched (run0, wlk0, btl0 in both). Not run: tier 6 groups e_de 39, m_po 163 and 164, beel 182, hari 248, dino 344, shel 349, shad 167 (2940, 3604), player-race and NPC skeleton groups, unlisted models of the groups run, locomotion on other models | earlier: \npartial: survey-8d0c-w9 2026-12-07 (docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w9.json, local slot 1, synmob in Cirdas Caverns 270, synthetic provider): paired wyve 316, 317, 319 and bat2 260. Model rows matched on all four (wyve bodies and clip sets agree; bat2 260 draws no body in either client). Death rows on wyve 316, 317 and 319 differ on corpse removal timing and dissolve (Kuluu removes the body before the reference, w7r7.12); no nameplate lingered in these frames. Not run: tier 6 groups outside the w310 to w324 and w8d0c documents, locomotion | earlier: \n2026-12-07 (survey-131d-w324, local slot 0 synthetic provider, synmob): paired tier 6 bat2 260 (group 100), tige 2248, 2386 (125), eys 386, 387 (154), kotr 392 (156), usa 335, 1937 (105), muka 2107, 2243 (115), coka 289 (116), craw 397 (157), mant 403 (159), beet 410, 411 (161), shad 421 (167), cgia 433, 434 (173) and ika 528 (186); see docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json. All 19 model rows matched; the 15 death rows with a plate in frame differ only in that Kuluu keeps the Synmob nameplate after the corpse is gone (w7r7.18); mant 403, shad 421, cgia 433 and 434 had no plate in frame. wyve 316, 317, 319 were already paired in the w317 document. Targeting: Kuluu Auto-target OFF case run, Kuluu keeps no target when attacked (kuluu-next-n2df.21). Remaining tier 6 groups are listed in the w324 document not_run. 2026-12-07 (survey-131d-w322, local slot 0 synthetic provider, synmob): paired tier 6 moru 379, 383, 2230, 2384, 2923, 3599 (group 153), utur 1137 to 1141, 1143, 1144 (groups 296 and 297, framed whole in Southern San d'Oria), bat 2372, 261, 263, 1346, wyve 1938, 398, 399, 1935, 2245, 2387 and liza 2782; see docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json. Bodies match except utur 1139 and 1141 (pale flat wedge, w7r7.39); Kuluu keeps the nameplate after death on every leg with a plate in frame (w7r7.18) and a sparkle at the corpse spot on utur 1143 and 1144 (w7r7.12). Not run: wyve 316, 317, 319, bat2 260 and tier 6 groups outside the w310 to w322 documents. partial: survey-131d-w320 2026-12-07 (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json, local slot 1, synmob in Cirdas Caverns 270, synthetic provider): paired the last 42 tier 5 groups, 378 choj (model 1501) through 768 tar (model 3140), with the reference camera read each leg (mob on screen in all 42). Model rows: matched 25 (player-race figures with the same clips, tiny object props, crates); different 17 (props and pets: Kuluu draws a banner frame or slab where the reference shows a speck, w7r7.34; reference wlk0 where Kuluu plays idl0 on mit 2250, huf 2261, gal 1540, gold 2736 and choc 2875, w7r7.44; warp 2826 and 2827 purple wash, w7r7.41; orb 2271 Kuluu omits the speck, w7r7.49). Death rows: different 29 (Kuluu keeps the Synmob nameplate, w7r7.18, on 25 legs; flags 2310, 2311, 2313 and warp 2826, 2827 keep flames or crystal glow, w7r7.12 and w7r7.26); 13 not scored because no nameplate was visible on either client at any frame. Matched death rows: 0. Tier 5 list complete; no not_run group remains in it. | earlier: \npartial: survey-131d-w321 2026-12-07 (docs/monster-family-tier6-paired-observations-20261207-survey-131d-w321.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): paired tier 6 variants tren 388 (model row only) and 390, uzak 3614 to 3618, vaz 3625 to 3628, kani 357, 358, 366, 2873, 2965, 2966, bomb 2964, gole 305, 307 and joke 2063, 2102, 2210 to 2213, 2398, 2399. Matched model rows: tren 388 and 390, uzak 3616 and 3617, kani, bomb 2964, gole; different: uzak 3614 (w7r7.19), uzak 3615 and 3618, vaz 3625 to 3628 and joke (w7r7.39). Kuluu keeps the Synmob nameplate after the corpse is gone on every leg with a label in frame (w7r7.18); tren 390 also keeps a glow (w7r7.26). utur 1137 to 1144 not scored (body above the frame). Not run: moru variants, utur, other tier 6 groups | earlier: \npartial: survey-131d-w319 2026-12-07 (docs/monster-family-tier6-paired-observations-20261207-survey-131d-w319.json, local slot 1, synmob in Cirdas Caverns 270, synthetic provider): paired tier 6 variants sabo 372, 373, 375, uzak 1110, 1111, vaz 1121, 1122, utur 1132, 1133, kani 355, 356, joke 2061, 2062, gole 304, moru 378 (model row only) and bomb 2244. Matched model rows: sabo, uzak 1110, kani, bomb 2244, moru 378; different with kuluu-next-w7r7.39: uzak 1111, vaz 1121 and 1122, utur 1132 and 1133, joke 2061 and 2062. Kuluu keeps the Synmob nameplate after the corpse is gone on every leg with a label in frame (w7r7.18). Group labels corrected: bomb 278 is group 111, para 276 is group 109. Not run: tren, moru other variants, remaining uzak, vaz, utur, kani, joke, gole, bomb variants and other tier 6 groups | earlier: \npartial: survey-131d-w318 2026-12-07 (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): paired 21 more tier 5 groups, 1244 to 1295 (npc props) and 1421 to 1472 (player-race), with the reference camera read each leg (eye, and the mob feet projected on screen) so the mob is shown in frame on both sides. Model rows: matched 3 (mit 1428, tar 1433 and gal 1430, same pose); different 18 (props: Kuluu draws a body where the reference shows nothing, a speck or sparkles, w7r7.34, plus a flat white disc on 1248, w7r7.39; player-race: reference plays wlk0 where Kuluu plays idl0, w7r7.44). Death rows: matched 12 (props gone by death12 in both); different 9 (Kuluu keeps the Synmob nameplate, w7r7.18; sparkles kept on 1247, w7r7.12). Not run: 42 groups, next 378 choj (model 1501), see the doc not_run. | earlier: \npartial: survey-131d-w317 2026-12-07 (docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json, local slot 1, synmob in Cirdas Caverns 270, synthetic provider): paired tier 6 variants ghos 368, 369, 371, coel 348 to 350, liza 328, 329, 331, 2242, bomb 280, 281, 290, 291, bat 257, 1345, ahri 265, 266, 2109, para 277, 1934, wyve 317 to 319 and tige 309. All model rows matched; Kuluu keeps the grey Synmob nameplate after the corpse is gone (w7r7.18); ahri and wyve 319 have no label verdict. Not run: liza 2782, sabo 372, 373, 375 and variants of uzak, vaz, utur, kani, joke, gole, tren, moru, other tier 6 groups | earlier: \npartial: survey-131d-w316 2026-12-07 (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w316.json, local slot 0, synmob in Cirdas Caverns 270, synthetic provider): paired 5 more tier 5 npc groups, bas 1240, 1241, 1242, san 1243, bas 1268. Model rows: all 5 different (Kuluu draws a flat quad where the reference shows a speck, w7r7.39; Kuluu draws a prop frame where the reference shows only a speck or sparkles, w7r7.34; effect-class glow burst drawn as panels, w7r7.41). Death rows: matched 2; different 3 (sparkles or light fragments kept after death, w7r7.12). Not scored: groups 1244 to 1442 were run, but the reference camera framed the players small or close and the mob was not shown to be in frame, so they stay in not_run until rerun with a camera reset. Next: 1244 bas_ san_ onward (see the doc not_run).",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
@@ -1701,6 +1722,7 @@
    "priority": 1,
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors, bomb and buta: ahriman, yagudo, evil weapon, antlion (and unsampled symbols)",
+   "feature_id": "world-render.monster-family-animation-coverage-beyond-9eb28f",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
    "state": "scored 2026-12-08 (survey-8d0c: finite list in docs/monster-family-remaining-groups-survey-8d0c-w42-20261208.json fully paired by w43, w46, w47, w48 under strict closure; 223 rows: 82 matched, 141 needs-fix with Beads)",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
@@ -1987,6 +2009,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Remote player logout fade-out and cleanup",
+   "feature_id": "world-render.remote-player-logout-fade-out-and-cleanu-ba0426",
    "reachability": "LSB trial/private, two or more characters",
    "state": "scored 2026-11-28",
    "reason": "The linked row covers forced zone-out order. Observe a player logging out and compare nameplate/model fade, timing, and cleanup.",
@@ -2010,6 +2033,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Spell casting animation and aura for remaining magic schools",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "reachability": "LSB upstream (checked 2026-11-29): !addallspells plus a low mob. Blue magic needs set_blue_spells staging (kuluu-next-xfr0). Align capture start to the cast-start packet.",
    "state": "scored 2026-12-09 (all four branches paired by survey-131d-w544 with scripts/cast_capture.py: Raiton: Ichi, Slow/Blind/Sleep, self-targeted Metallic Body, saved-profile timing pair; docs/spell-cast-residual-survey-131d-w544-20261209.json). Earlier: partial: scored 2026-12-01 divine (Banish), enfeebling (Paralyze), ninjutsu (Katon: Ichi) and blue (Sandspin) matched; dark (Drain) differs in the resolution burst; summoning, songs, geomancy, enhancing, healing and black magic were earlier rows. Only the aura phase before the hit is paired; hit and damage phases need a view of the target.",
    "reason": "Cure, Stone, and Utsusemi are sampled. Identify remaining player-visible magic schools and compare cast motion and aura for each.",
@@ -2053,6 +2077,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Spell cast target hit phase and the Silence, Bind, Dia and Bio casts",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "reachability": "LSB upstream (checked 2026-12-09): !addallspells on RDM99 or BLM99 plus a low synmob target. The hit phase needs the camera to face the target.",
    "state": "scored 2026-12-09 (survey-131d-w547): hit phase on the target paired for Dia and Silence (matched), Bio (different, needs-fix kuluu-next-fk50.133) and Bind (different, needs-fix kuluu-next-fk50.114). Hit phase of the other spells was not re-captured.",
    "reason": "Residual of the parent. Silence, Bind, Dia and Bio were not cast. Enfeebling needs an RDM or BLM main.",
@@ -2073,6 +2098,7 @@
   {
    "family": "world-render",
    "scenario": "Al Zahbi crowd: render active characters without the former display cap",
+   "feature_id": "world-render.al-zahbi-crowd-render-active-characters-143140",
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "LSB applies the same 32-PC/45-yalm spawn cap in every zone, with no Al Zahbi rule (zone_entities.cpp, checked 2026-11-29). Only a Trust or synthetic-replay crowd in Al Zahbi, compared with a control zone, can test a client-side zone-48 exemption.",
@@ -2092,6 +2118,7 @@
   {
    "family": "world-render",
    "scenario": "Yorcia Weald terrain: removed bushes no longer obstruct movement or sight",
+   "feature_id": "world-render.yorcia-weald-terrain-removed-bushes-no-l-c41d18",
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "Reachable (zone 263 exists on LSB, and terrain is client data), but the former sites cannot be located locally: only the post-change game 30261102_0 is installed, and the official text names no sites.",
@@ -2116,6 +2143,7 @@
   {
    "family": "world-render",
    "scenario": "Temenos Limbus: display the updated color for ??? markers",
+   "feature_id": "world-render.temenos-limbus-display-the-updated-color-3e0ffd",
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "No provider: LSB upstream Temenos has empty npc and mob tables in IDs.lua, and none of the 36 battlefield scripts are for Temenos or Limbus. Needs a GM-placed 16929269 (model 2423) on an isolated server with varied animation bytes, or a replay of a retail 0x00E.",
@@ -2139,6 +2167,7 @@
   {
    "family": "world-render",
    "scenario": "Remote viewer sees /displayhead change headgear visibility",
+   "feature_id": "world-render.remote-viewer-sees-displayhead-change-he-babdb2",
    "basis": "Official Square Enix documentation and the current game binary identify the remote-visible /displayhead feature; the static actor-look comparison does not cover a state transition.",
    "existing_row": "world-render: Other players drawn with their race, face, hair and equipped gear",
    "reachability": "LSB publishes the head state only in the spawn look; after the toggle it sends 0x00D mask 0x04 without look data. A live update can only be tested by replaying a synthetic 0x00D look update, which is the same client path as the matched remote gear-change row.",
@@ -2161,6 +2190,7 @@
   {
    "family": "world-render",
    "scenario": "Sun disk and lens flare: elements, visibility and occlusion by scenery",
+   "feature_id": "world-render.sun-disk-and-lens-flare-elements-visibil-bf8ca7",
    "basis": "Zone DATs ship sun and flare meshes (suny, lf01-lf0x; FFXiMain.dll 30261102_0 holds the 'suny' weather/sky literal) and Kuluu's lens_flare.rs records a reference Selbina suny/lf01 draw; no scorecard row compares the flare elements or their occlusion. Found by the native-composition discovery audit (LensFlarePlugin, CelestialParticlesPlugin).",
    "existing_row": "world-render: Dawn sky colour",
    "reachability": "Client-local; any outdoor zone whose weather ships a lens-flare chain (weat/<w>/lf0x). Use Selbina suny lf01 at Vana 11:00-13:00 (clock lease) with a building edge crossing the sun box.",
@@ -2187,6 +2217,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
+   "feature_id": "world-render.sun-disk-and-lens-flare-elements-visibil-bf8ca7",
    "basis": "Residual of 'Sun disk and lens flare: elements, visibility and occlusion by scenery' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
@@ -2212,6 +2243,7 @@
   {
    "family": "world-render",
    "scenario": "Screen-space distortion drawn by visual effects",
+   "feature_id": "world-render.screen-space-distortion-drawn-by-visual-965b33",
    "basis": "Kuluu registers DistortionPassPlugin and Bead kuluu-next-fk50.31 tracks the reference distortion-model effect \"where the reference visibly draws it\"; no scorecard row or census gap names the effect. Found by the native-composition discovery audit.",
    "existing_row": "combat: Skillchain visual effect on the target (Detonation)",
    "reachability": "Reachable: !addspell 59/56 (0x22 haze: Silence ROM/10/67.DAT, Slow ROM/10/64.DAT) and 58/258 (0x00100000 meshes: Paralyze ROM/10/66.DAT, Bind ROM/12/3.DAT) cast on a mob; zone-only: West Ronfaure (zone 100) waterfall haze at !pos -293.47 -39.77 137.4; negative control !setweather 5 in zone 103.",
@@ -2237,6 +2269,7 @@
   {
    "family": "world-render",
    "scenario": "Default 3D view field of view and zoom",
+   "feature_id": "world-render.default-3d-view-field-of-view-and-zoom-8ee164",
    "basis": "Found 2026-12-01 by survey-d4e1-w7 at Selbina (docs/server-clock-world-paired-observations-20261201.json fov_difference).",
    "existing_row": null,
    "reachability": "reachable: two clients, control-port camera readback",
@@ -2252,6 +2285,7 @@
   {
    "family": "world-render",
    "scenario": "Scene light at 06:00 Vana: moon-to-sun light swap",
+   "feature_id": "world-render.scene-light-at-06-00-vana-moon-to-sun-li-42f6b9",
    "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: only the 18:00 swap row exists; reference blends 0.1 per update",
    "existing_row": null,
    "reachability": "Lock server: !addtime to just before 06:00 in an open zone; burst-capture the light change in both clients",
@@ -2276,6 +2310,7 @@
   {
    "family": "world-render",
    "scenario": "Zone placement LOD level switch distance",
+   "feature_id": "world-render.zone-placement-lod-level-switch-distance-66267f",
    "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: LOD band selection is not traced (dwfc.8.1)",
    "existing_row": null,
    "reachability": "Solo: walk away from a large zone placement along a fixed line; record the distance where the model level changes in both clients",
@@ -2298,6 +2333,7 @@
   {
    "family": "world-render",
    "scenario": "Zone textures with '#' prefix (clamped, alpha test off) and '_' cutout foliage edges",
+   "feature_id": "world-render.zone-textures-with-prefix-clamped-alpha-708d45",
    "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: reference treats '#' textures as clamped with alpha test off; Kuluu has no '#' branch (dwfc.8.2 Q1)",
    "existing_row": null,
    "reachability": "Solo: frame a zone surface using a '#' texture and a '_' foliage cutout at matched camera in both clients",
@@ -2316,6 +2352,7 @@
   {
    "family": "world-render",
    "scenario": "Mirrored zone placement face winding (model word +0xd4)",
+   "feature_id": "world-render.mirrored-zone-placement-face-winding-mod-0d6260",
    "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: +0xd4 chooses CW or CCW culling; its writer is not traced (dwfc.8.2 Q2)",
    "existing_row": null,
    "reachability": "Solo: frame a known mirrored placement in both clients and check for missing or inside-out faces",
@@ -2334,6 +2371,7 @@
   {
    "family": "world-render",
    "scenario": "Indoor lighting when the zone environment record sets the indoor bit",
+   "feature_id": "world-render.indoor-lighting-when-the-zone-environmen-221d9b",
    "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: indoor light block caller unresolved",
    "existing_row": null,
    "reachability": "Solo: stand in an indoor zone (a Mog House or Ru'Lude Gardens palace interior) and compare lighting in both clients",
@@ -2352,6 +2390,7 @@
   {
    "family": "world-render",
    "scenario": "Moon tint across weekdays at a fixed moon phase",
+   "feature_id": "world-render.moon-tint-across-weekdays-at-a-fixed-moo-67f760",
    "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: moon tint tables 0x4E/0x4F; the HUD moon row does not cover them; Kuluu has a fallback weekday tint",
    "existing_row": null,
    "reachability": "Lock server: fix the moon phase and step !addtime across weekdays at night; capture the moon in both clients",
@@ -2374,6 +2413,7 @@
   {
    "family": "world-render",
    "scenario": "Door opened by an event: animation, render gate and state after the event ends",
+   "feature_id": "world-render.door-opened-by-an-event-animation-render-bed7de",
    "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: event-written door status values and the +0x120 render-bit gate are not traced; the existing door row is server-driven only",
    "existing_row": null,
    "reachability": "Solo: trigger an event that opens a door (a mission or quest cutscene door), capture during and after the event in both clients",
@@ -2394,6 +2434,7 @@
   {
    "family": "world-render",
    "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78",
+   "feature_id": "world-render.cutscene-weather-override-with-opcode-0x-8ca906",
    "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the reference restores zone weather on 0x78 (0x100940f0); Kuluu thaw does not",
    "existing_row": null,
    "reachability": "Lock server: play a cutscene that sets the clock and weather, then capture weather after it ends in both clients",
@@ -2413,6 +2454,7 @@
   {
    "family": "world-render",
    "scenario": "Mog House and indoor background clear colour",
+   "feature_id": "world-render.mog-house-and-indoor-background-clear-co-1fcbfb",
    "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the indoor clear colour has no pinned reader (dwfc.8.3)",
    "existing_row": null,
    "reachability": "Solo: in a Mog House and an indoor zone, frame open background at matched camera in both clients",
@@ -2432,6 +2474,7 @@
   {
    "family": "world-render",
    "scenario": "Zone texture shimmer at distance on the baseline profile (mip chain depth)",
+   "feature_id": "world-render.zone-texture-shimmer-at-distance-on-the-b4ba1c",
    "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: f_10039830 stores 1 or 2 mip levels from config byte [0x10457aac]+0xB; Kuluu comment claims mip 0 only",
    "existing_row": null,
    "reachability": "Solo: frame a long ground texture run at matched camera on the baseline profile; compare distant aliasing in both clients",
@@ -2450,6 +2493,7 @@
   {
    "family": "world-render",
    "scenario": "Cloud layer drift speed",
+   "feature_id": "world-render.cloud-layer-drift-speed-5997d7",
    "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: cloud UV scroll time base is not traced (dwfc.8.6)",
    "existing_row": null,
    "reachability": "Solo: frame the sky in an open zone for 60 s at matched camera; measure cloud displacement in both clients",
@@ -2469,6 +2513,7 @@
   {
    "family": "world-render",
    "scenario": "Distant fog under overcast cld2 weather versus clear cld1",
+   "feature_id": "world-render.distant-fog-under-overcast-cld2-weather-8c020e",
    "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the per-generator fog-off bit is not identified (fk50.95)",
    "existing_row": null,
    "reachability": "Lock server: set clear then cloudy weather in an open zone; capture distant fog at matched camera in both clients",
@@ -2492,6 +2537,7 @@
   {
    "family": "world-render",
    "scenario": "Particle colour drift under per-frame op 0x0C",
+   "feature_id": "world-render.particle-colour-drift-under-per-frame-op-beff26",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: reference adds trunc(m x dt seconds) (0x1004d822); Kuluu adds floor(m x frames/30) at 60 Hz, twice the rate",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
@@ -2510,6 +2556,7 @@
   {
    "family": "world-render",
    "scenario": "Particle path under the 0x29 to 0x2B sine oscillation ops",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: reference amplitude, frequency and creation heading (op 0x3D) differ from Kuluu by pi/4 and pi/3 factors",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
@@ -2529,6 +2576,7 @@
   {
    "family": "world-render",
    "scenario": "Child generator effects (creation op 0x44): Curaga jus1 central burst",
+   "feature_id": "world-render.child-generator-effects-creation-op-0x44-9d9ad6",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: child and parent-copy ops 0x45-0x49, 0x98-0x9a and the death-burst section are not traced",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
@@ -2547,6 +2595,7 @@
   {
    "family": "world-render",
    "scenario": "UV scroll on a generator with several elements: Blink and Stoneskin sequence, timing and colour",
+   "feature_id": "world-render.uv-scroll-on-a-generator-with-several-el-f37e94",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: per-frame ops 0x27/0x28 write per-element +0x120/+0x124; Kuluu shares one offset per generator",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
@@ -2566,6 +2615,7 @@
   {
    "family": "world-render",
    "scenario": "Ice Spikes velocity rotation (per-frame op 0x26)",
+   "feature_id": "world-render.ice-spikes-velocity-rotation-per-frame-o-c12c20",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: reference rotates the velocity slot once per update with no frame step (0x1004c555)",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
@@ -2584,6 +2634,7 @@
   {
    "family": "world-render",
    "scenario": "Particle colour from ops 0x17 and 0x0B and additive colour at dusk",
+   "feature_id": "world-render.particle-colour-from-ops-0x17-and-0x0b-a-1a209d",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: reference 0x1A adds signed rand % v to rgb only (0x10051e4f); 0x17 wraps u8; 0x0B drops the fraction and drifts alpha",
    "existing_row": null,
    "reachability": "Solo: trigger an effect that uses this op on a rendered target or zone emitter; burst-capture at matched camera in both clients",
@@ -2605,6 +2656,7 @@
   {
    "family": "world-render",
    "scenario": "La Theine waterfall spray (effe/wata) sway",
+   "feature_id": "world-render.la-theine-waterfall-spray-effe-wata-sway-6bb399",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: the sway uses the 0x29-0x2B oscillation ops",
    "existing_row": null,
    "reachability": "LSB trial shared server, La Theine Plateau (zone 102), any time and weather (no gate; docs/sgqb-spray-gate-research-20261203.md)",
@@ -2626,6 +2678,7 @@
   {
    "family": "world-render",
    "scenario": "Particle distance fade (op 0x2E) kill flag, route R1: Korroloka Tunnel smoke sk06 at 2.6 to 21.7 yalms (paired part)",
+   "feature_id": "world-render.particle-distance-fade-op-0x2e-kill-flag-9eb28c",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared; FM-C2: Kuluu drops the sec3 0x2E kill bit (103 records, for example ROM9/6/116.DAT sb01), owned by dwfc.5.5",
    "existing_row": null,
    "reachability": "solo on xi-trial: !pos -31 1.2 -31 173, step west along z -35 (done)",
@@ -2656,6 +2709,7 @@
     "provider": "client-local"
    },
    "scenario": "Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01 (flag set, singleton) beside br02 and br03 (flag clear) fade alike between 30 and 40 yalms",
+   "feature_id": "world-render.particle-distance-fade-op-0x2e-route-r2-e89368",
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
    "state": "scored 2026-12-04 (survey-0a90-w24, local slot 1, Vana night): live-element census br00..br03 equals 1 in both clients at 4 to 65 yalm generator distance, flag set or clear; no difference to isolate; one scorecard row. The window glow view is the residual gap. | Earlier: open: residual of the R1 gap scored by survey-f8a8-w93 2026-12-03; R2 needs the server clock for night and was not run.",
    "bundle": "kuluu-next-sgqb",
@@ -2679,6 +2733,7 @@
     "route_survey_5ef9_w3": "docs/effects-gap-routes-survey-5ef9-20261203.md Gap B: zone 283 Silver Knife lamps t_ad/effe/sd03 (18 finite-life flag-set emitters); !pos -40 -4.4 38 283, same-zone !pos -40 -4.4 100 for 1 s, back; capture 30 fps."
    },
    "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
+   "feature_id": "world-render.particle-distance-fade-op-0x2e-kill-flag-533e78",
    "reachability": "xi-trial, client-local: zone 283 Silver Knife lamps by same-zone teleport into the void (route in triage.route_survey_5ef9_w3).",
    "state": "scored 2026-12-04 (survey-0a90-w2): Silver Knife sd03 census paired, different, needs-fix (row in parity scorecard). | 2026-12-05 survey-67d9-p7 added a second route (Kazham br00..br03 census with elements): see R2 visual gap.",
    "bundle": "kuluu-next-sgqb",
@@ -2703,6 +2758,7 @@
    ],
    "family": "world-render",
    "scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+   "feature_id": "world-render.gathering-sparkle-models-efon-efof-pop0-1d9760",
    "basis": "docs/temenos-qqq-marker-research-20261202.md (zz50 a703126e) static",
    "reachability": "0x00E injection on the lock server",
    "owner_bead": "kuluu-next-fk50.46.3",
@@ -2717,6 +2773,7 @@
   {
    "family": "world-render",
    "scenario": "Scheduler StopRoutine (0x5F) with two same-model actors on screen",
+   "feature_id": "world-render.scheduler-stoproutine-0x5f-with-two-same-6d0f69",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference stop (0x10059B95) ends every running copy of the routine with no actor filter; Kuluu stops only the same actor",
    "existing_row": null,
    "reachability": "Two-client or field: two same-model actors run the same routine; trigger the stop on one and capture both in both clients",
@@ -2735,6 +2792,7 @@
   {
    "family": "world-render",
    "scenario": "Effect dampen (0x1E) tail on a live generator",
+   "feature_id": "world-render.effect-dampen-0x1e-tail-on-a-live-genera-619158",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: whether 0x1E force-expires live particles is not traced; the brazier haze row tests absence only",
    "existing_row": null,
    "reachability": "Solo: trigger an effect whose routine ends with 0x1E and one ending with 0x2D; burst-capture the tail in both clients",
@@ -2753,6 +2811,7 @@
   {
    "family": "world-render",
    "scenario": "Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
+   "feature_id": "menus-level-2.cast-time-bar-duration-against-the-cast-162471",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: Kuluu SKELETON_FRAME_DIVISOR 2 has no identified reference counterpart",
    "existing_row": null,
    "reachability": "Solo: run one emote or spell routine at each frame cap in Kuluu and the reference default; compare durations",
@@ -2771,6 +2830,7 @@
   {
    "family": "world-render",
    "scenario": "Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "feature_id": "world-render.camera-route-attach-modes-2-3-6-and-15-i-f5999b",
    "basis": "FM-C1 formats audit docs/reference-citation-formats-dat-contracts.json: jump table 0x1003c650 has handlers for all 28 modes; Kuluu treats modes 2, 3, 6 and 15 as world space or caster-relative; 25 shipped routes use them",
    "existing_row": null,
    "reachability": "Solo: identify a cutscene or spell that plays a route with mode 3 or 6 (statically first); capture camera framing in both clients",
@@ -2790,6 +2850,7 @@
   {
    "family": "world-render",
    "scenario": "PC model skirt selector table 2 and equipment model fallback",
+   "feature_id": "world-render.pc-model-skirt-selector-table-2-and-equi-248662",
    "basis": "FM-C1 formats audit docs/reference-citation-formats-dat-contracts.json: the skirt selector, third table at 0x1035e7a0 and slot<<12 fallback are not covered by the armour rows",
    "existing_row": null,
    "reachability": "Solo: equip a body piece that uses skirt table 2 and one with no model entry; capture idle and run in both clients",
@@ -2809,6 +2870,7 @@
   {
    "family": "world-render",
    "scenario": "Tilted spawn spread ring (0x07 authored rotation)",
+   "feature_id": "world-render.particle-colour-from-ops-0x17-and-0x0b-a-1a209d",
    "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu ignores 0x07 rotation (2952 records) and builds the 0x06 radius differently (1837 records); example ROM9/0/13.DAT gw33",
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
@@ -2827,6 +2889,7 @@
   {
    "family": "world-render",
    "scenario": "Point-list spawn selection (sec2 0x4E/0x4F) cycling",
+   "feature_id": "world-render.point-list-spawn-selection-sec2-0x4e-0x4-7dbccc",
    "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu parses 0x4E/0x4F (654 records) but never applies them",
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
@@ -2846,6 +2909,7 @@
   {
    "family": "world-render",
    "scenario": "Negative-life particle generators end on their first update",
+   "feature_id": "world-render.negative-life-particle-generators-end-on-d2c59b",
    "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu reads op 0x01 life as u16; examples ROM/0/123.DAT dis1 and ROM3/0/8.DAT b164",
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
@@ -2870,6 +2934,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Negative-life generator b164 (scheduler brmn, zone 9) ends on its first update",
+   "feature_id": "world-render.negative-life-generator-b164-scheduler-b-015ac2",
    "residual_of": "world-render: Negative-life particle generators end on their first update",
    "state": "scored 2026-12-06 survey-131d-w169: !entityvisual brmn at Pso'Xja (xi-trial, 0x039 received by Kuluu): frames matched (no crhn drawn either side, 12 s); census differs (reference brmn instance running with 0 live and brmp b164 live 1, Kuluu holds no b164 instance; needs-fix dwfc.5.3). Evidence docs/effects-particle-survey-131d-w169-20261206.json.",
    "reachability": "xi-trial solo: !pos 123.5 16 -288 9, !entityvisual brmn in each client; census --id b164 --elements",
@@ -2885,6 +2950,7 @@
   {
    "family": "world-render",
    "scenario": "Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)",
+   "feature_id": "world-render.generator-kinds-0x23-0x2c-0x5a-and-0x5c-ab97d1",
    "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu's parser rejects these 23 generators; the reference factory creates elements for all four",
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
@@ -2914,6 +2980,7 @@
   {
    "family": "world-render",
    "scenario": "Eased keyframe tracks (track flags & 0xF nonzero) on effect fades, for example ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da",
+   "feature_id": "world-render.eased-keyframe-tracks-track-flags-0xf-no-f51ed1",
    "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: reference selects eased samplers 0x100546f0/0x100547a0 (w = 2f^2 per half) for 84275 of 483031 track records; Kuluu samples all tracks linearly",
    "existing_row": null,
    "reachability": "client-local",
@@ -2933,6 +3000,7 @@
   {
    "family": "world-render",
    "scenario": "Eased keyframe curve shape: Shell hexagram diameter against time at 30 fps or faster in both clients",
+   "feature_id": "world-render.eased-keyframe-curve-shape-shell-hexagra-f0e478",
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 4,
    "confidence": "exists",
@@ -2946,6 +3014,7 @@
   {
    "family": "world-render",
    "scenario": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
+   "feature_id": "world-render.position-track-effects-with-a-nonzero-ba-4fdec1",
    "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: reference adds the track to the spawn position (sec2 0x21-0x23, sec3 0x0F-0x11); Kuluu treats keys as absolute; 4947 of 5765 position-track generators affected",
    "existing_row": null,
    "reachability": "client-local",
@@ -2964,6 +3033,7 @@
   {
    "family": "world-render",
    "scenario": "Position-track offset: Holy II and Quake routes",
+   "feature_id": "world-render.position-track-offset-holy-ii-and-quake-58b75f",
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
@@ -2983,6 +3053,7 @@
   {
    "family": "world-render",
    "scenario": "Position-track offset: Hennetiel nam3/nam4 MAPSCHEDULOR route (s2c 0x039)",
+   "feature_id": "world-render.position-track-offset-hennetiel-nam3-nam-e17ce7",
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
@@ -3003,6 +3074,7 @@
   {
    "family": "world-render",
    "scenario": "Batched 0x56 ambient cloud with a sec3 0x2C factor (ROM9/0/7.DAT mos1)",
+   "feature_id": "world-render.batched-0x56-ambient-cloud-with-a-sec3-0-b4b18e",
    "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: 0x56 batching copies a sec3 0x2C factor that Kuluu omits",
    "existing_row": null,
    "reachability": "client-local",
@@ -3029,6 +3101,7 @@
   {
    "family": "world-render",
    "scenario": "Sun and sky generator eased colour at dawn and dusk (ROM4/0/14.DAT sun2)",
+   "feature_id": "world-render.sun-and-sky-generator-eased-colour-at-da-a4cc59",
    "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: sun and sky generators use eased time-of-day tracks; Kuluu samples them linearly",
    "existing_row": null,
    "reachability": "lock-server",
@@ -3051,6 +3124,7 @@
   {
    "family": "world-render",
    "scenario": "Title screen loop over several cycles: mov* picks and the expansion-gated 0xAF ex* clip in ROM/0/23.DAT",
+   "feature_id": "world-render.title-screen-loop-over-several-cycles-mo-eeff01",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: 0xAF is a random block gated by account and install expansion masks; Kuluu runs every member",
    "existing_row": null,
    "reachability": "client-local",
@@ -3072,6 +3146,7 @@
   {
    "family": "world-render",
    "scenario": "Scheduler timing after a 0x3D random block whose opening delay is nonzero",
+   "feature_id": "world-render.scheduler-timing-after-a-0x3d-random-blo-2af9e0",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: reference charges only the closing stage delay; Kuluu charges the opening delay",
    "existing_row": null,
    "reachability": "client-local",
@@ -3092,6 +3167,7 @@
   {
    "family": "world-render",
    "scenario": "Scheduler routine with a negative stage delay or duration (for example ROM4/0/1.DAT into)",
+   "feature_id": "world-render.scheduler-routine-with-a-negative-stage-496677",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: reference reads delay and duration as signed 16-bit; Kuluu reads unsigned, so 11 shipped negative stages stall",
    "existing_row": null,
    "reachability": "client-local",
@@ -3112,6 +3188,7 @@
   {
    "family": "world-render",
    "scenario": "Effect attached through a 0x15 or 0x22 position proxy while the caster moves: stays or follows",
+   "feature_id": "world-render.effect-attached-through-a-0x15-or-0x22-p-39cb74",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: stages 0x15/0x16/0x22/0x23 build a position proxy actor; Kuluu ignores 0x16/0x23 and no runtime uses them",
    "existing_row": null,
    "reachability": "client-local",
@@ -3130,6 +3207,7 @@
   {
    "family": "world-render",
    "scenario": "Weather table 2 selection (fin1..dar1) per zone",
+   "feature_id": "world-render.weather-table-2-selection-fin1-dar1-per-35f3b6",
    "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: reference SetWeatherTable can select a second table; Kuluu has no selection",
    "existing_row": null,
    "reachability": "reachable",
@@ -3160,6 +3238,7 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-w52.json",
    "scenario": "Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients",
+   "feature_id": "world-render.scheduler-timing-auto-attack-swing-at00-ee4b69",
    "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window). survey-19ec-sf1: no spawn on xi-trial (needs xi-survey lock) and Kuluu capture is 10 fps; see kuluu-next-dwfc.4.15.",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
@@ -3179,6 +3258,7 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: Kuluu capped at 30 FPS matches the reference 30 FPS for routine and skeleton timing",
+   "feature_id": "world-render.scheduler-timing-kuluu-capped-at-30-fps-94238a",
    "reason": "Run Kuluu --graphics-profile saved with a HOME whose graphics.json caps 30 FPS (route used by w62), then compare a timed routine and the swing. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window).",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
@@ -3199,6 +3279,7 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: reference under host load (FFXI_FPS_LIMIT=24 arm) slows while Kuluu keeps real time",
+   "feature_id": "world-render.scheduler-timing-reference-under-host-lo-ccd48d",
    "reason": "The baseline launcher forces FFXI_FPS_LIMIT=0; run a non-baseline reference arm and record it. h81 expects the reference to slow (candidate intentional/reference-defect).",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
@@ -3219,6 +3300,7 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: routine and skeleton timing at 120 FPS in both clients",
+   "feature_id": "world-render.scheduler-timing-routine-and-skeleton-ti-b2bd32",
    "reason": "The reference needs a non-baseline host frame option for 120 FPS; record the option and compare a timed routine and the swing.",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
@@ -3232,6 +3314,7 @@
   {
    "family": "world-render",
    "scenario": "Parent-death burst of a generator that spawns child generators",
+   "feature_id": "world-render.parent-death-burst-of-a-generator-that-s-a3f24c",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: child and parent-copy ops 0x45-0x49, 0x98-0x9a and the death-burst section are not traced",
    "existing_row": null,
    "reachability": "Solo: trigger the effect, identify the death-burst generator statically first; burst-capture the end of the parent in both clients",
@@ -3251,6 +3334,7 @@
   {
    "family": "world-render",
    "scenario": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
+   "feature_id": "world-render.uv-scroll-motion-across-frames-for-multi-01c672",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: per-frame ops 0x27/0x28 write per-element +0x120/+0x124; Kuluu shares one offset per generator",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
@@ -3271,6 +3355,7 @@
   {
    "family": "world-render",
    "scenario": "UV scroll rate and direction of a single Blink or Stoneskin element at 30 fps or faster on a quiet host",
+   "feature_id": "world-render.uv-scroll-on-a-generator-with-several-el-f37e94",
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 4,
    "confidence": "exists",
@@ -3289,6 +3374,7 @@
   {
    "family": "world-render",
    "scenario": "Particle colour from op 0x1A (signed random rgb spread)",
+   "feature_id": "world-render.particle-colour-from-op-0x1a-signed-rand-87d881",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: reference 0x1A adds signed rand % v to rgb only (0x10051e4f); 0x17 wraps u8; 0x0B drops the fraction and drifts alpha",
    "existing_row": null,
    "reachability": "Solo: trigger an effect that uses this op on a rendered target or zone emitter; burst-capture at matched camera in both clients",
@@ -3310,6 +3396,7 @@
   {
    "family": "world-render",
    "scenario": "Pixel colour sample of the Flarelet aura peak isolating the 0x1A spread",
+   "feature_id": "world-render.pixel-colour-sample-of-the-flarelet-aura-b7a5dd",
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
@@ -3326,6 +3413,7 @@
   {
    "family": "world-render",
    "scenario": "Effect stop (0x2D) on a live generator or haze field",
+   "feature_id": "world-render.effect-stop-0x2d-on-a-live-generator-or-c72377",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: whether 0x1E force-expires live particles is not traced; the brazier haze row tests absence only",
    "reachability": "Solo: trigger an effect whose routine ends with 0x1E and one ending with 0x2D; burst-capture the tail in both clients",
    "owner_bead": "kuluu-next-dwfc.4.9",
@@ -3350,6 +3438,7 @@
   {
    "family": "world-render",
    "scenario": "Spawn spread 0x06 base radius",
+   "feature_id": "world-render.spawn-spread-0x06-base-radius-09eeac",
    "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu ignores 0x07 rotation (2952 records) and builds the 0x06 radius differently (1837 records); example ROM9/0/13.DAT gw33",
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
@@ -3369,6 +3458,7 @@
   {
    "family": "world-render",
    "scenario": "Effect through a 0x15 (Fira cas0) or 0x16 position proxy while caster or target moves",
+   "feature_id": "world-render.effect-through-a-0x15-fira-cas0-or-0x16-d75c60",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: stages 0x15/0x16/0x22/0x23 build a position proxy actor; Kuluu ignores 0x16/0x23 and no runtime uses them",
    "existing_row": null,
    "reachability": "client-local",
@@ -3389,6 +3479,7 @@
   {
    "family": "world-render",
    "scenario": "Effect through a 0x23 position proxy while the target moves (Blink or Ice Spikes on a wandering mob)",
+   "feature_id": "world-render.effect-through-a-0x23-position-proxy-whi-b66f5f",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: stages 0x15/0x16/0x22/0x23 build a position proxy actor; Kuluu ignores 0x16/0x23 and no runtime uses them",
    "existing_row": null,
    "reachability": "client-local",
@@ -3408,6 +3499,7 @@
   {
    "family": "world-render",
    "scenario": "Target window header icon: Ballista BallistaInfo 0-7 shield and wyvern/griffon replacing the new-adventurer flag",
+   "feature_id": "world-render.target-header-icon-for-remote-ballistain-eaecc1",
    "basis": "Bead kuluu-next-bobe; paired lock2 B1",
    "existing_row": "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
    "reachability": "synthetic-provider: nameplate-0x00d-remote-alleg6-bi0..bi7 rendered with the remote id and index",
@@ -3422,6 +3514,7 @@
   {
    "family": "world-render",
    "scenario": "Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
+   "feature_id": "world-render.target-window-header-icon-precedence-for-323037",
    "basis": "Bead kuluu-next-bobe residual after the paired BallistaInfo part",
    "existing_row": null,
    "reachability": "lock server: !setflag-style GM commands on a remote Kuluu or reference character; self target by /target <me>",
@@ -3444,6 +3537,7 @@
   {
    "family": "world-render",
    "scenario": "Event door: values other than status 8 and 9 (opcode 0x4F transport status in airship and ship board events)",
+   "feature_id": "world-render.event-door-values-other-than-status-8-an-d72c58",
    "basis": "split from the paired scene trial 2026-12-02 survey-scene2; narrowed 2026-12-02 survey-rs1: every shipped 0x4F sits in a transport block, and the render-bit gate split to its own excluded gap",
    "scorecard_rows": [
     "world-render: Airship board event 0x4F transport status: Port Jeuno San d'Oria berth event 10010 at the natural departure",
@@ -3465,6 +3559,7 @@
   {
    "family": "world-render",
    "scenario": "Event door: entity +0x120 bit 0x4 render gate (opcode 0xAB sub 3) on status writes 0x4C, 0x4D and 0x4F",
+   "feature_id": "world-render.event-door-entity-0x120-bit-0x4-render-g-57cd7e",
    "basis": "split 2026-12-02 survey-rs1 from 'Event door: values other than status 8 and 9'",
    "existing_row": null,
    "reachability": "Not reachable in shipped data. Only 0xAB sub 3 sets the bit and sub 4 clears it, on the thread's own actor; the status writes also act on their own actor. In the installed zone event DATs, 296 actors use 0xAB sub 3 or 4 and none of them writes 0x4C, 0x4D or 0x4F.",
@@ -3483,6 +3578,7 @@
   {
    "family": "world-render",
    "scenario": "Camera route attach mode 6 (zone 80 event 175)",
+   "feature_id": "world-render.camera-route-attach-mode-6-zone-80-event-f0b143",
    "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
    "existing_row": null,
    "reachability": "Route B in docs/solo-event-scene-routes-20261202.md: !zone 80, trigger NPC index 684, !cs 175 80 72; capture both clients with fixed sampling.",
@@ -3504,6 +3600,7 @@
   {
    "family": "world-render",
    "scenario": "Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175",
+   "feature_id": "world-render.camera-route-attach-mode-6-shots-e094-e0-7fcaee",
    "basis": "split from the survey-scene3 rerun 2026-12-02: reference plays the whole Mayakov scene; Kuluu stops cue and dialog output after e040",
    "existing_row": null,
    "reachability": "Zone 80 !cs 175 80 72; Kuluu event stalls after the e040 line, so the mode-6 camera chunks never run in Kuluu. Needs: the Kuluu stall after e040 fixed first",
@@ -3527,6 +3624,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Camera route attach mode 6 shot framing (e094, e098, e161) in zone 80 event 175",
+   "feature_id": "world-render.camera-route-attach-mode-6-zone-80-event-f0b143",
    "basis": "Residual of 'Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175",
@@ -3546,6 +3644,7 @@
   {
    "family": "world-render",
    "scenario": "Camera route attach mode 2 (zone 230 event 955, camera k020)",
+   "feature_id": "world-render.camera-route-attach-mode-2-zone-230-even-5bb33e",
    "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
    "existing_row": null,
    "reachability": "!zone 230, !pos -84.4 -6.9 91.1, target Amaura, !cs 955 649992904 0 0 0 156286100 19935 0 4 (routes doc).",
@@ -3566,6 +3665,7 @@
   {
    "family": "world-render",
    "scenario": "Camera route attach mode 15 (ROM/231/62.DAT chunk rtes)",
+   "feature_id": "world-render.camera-route-attach-mode-15-rom-231-62-d-80cbd6",
    "basis": "split from the survey-scene3 pass 2026-12-02: the install has one mode-15 camera and no shipped event, spell or ability reaches it",
    "existing_row": null,
    "reachability": "No trigger: scheduler rtes is named by no event opcode in any zone event DAT (289734 hits scanned) and file 57182 loads only in zone 89 event 28, which names other routines",
@@ -3584,6 +3684,7 @@
   {
    "family": "world-render",
    "scenario": "Zone 80 !cs 155: which camera route draws the opening shot and whether Kuluu's black frame comes from its attach mode",
+   "feature_id": "world-render.camera-route-attach-modes-2-3-6-and-15-i-f5999b",
    "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
    "existing_row": null,
    "reachability": "Read the chunk modes for the w300 tag in ROM/231/55.DAT (dat 57175) statically and replay Kuluu with the route forced to world space; compare against the reference plaza shot.",
@@ -3604,6 +3705,7 @@
   {
    "family": "world-render",
    "scenario": "Breakga (spell 365) effect, cast by a monster",
+   "feature_id": "world-render.breakga-spell-365-effect-cast-by-a-monst-8d9fd4",
    "basis": "survey-fx9 2026-12-02: xi-trial spell_list job mask for Breakga is empty, so a player cannot cast it (reference: 'Surveytwor cannot cast Breakga'). The effect needs a monster caster.",
    "existing_row": null,
    "reachability": "Lock server: spawn a monster that casts Breakga (mob_spell_lists) near the pair and burst-capture the cast in both clients",
@@ -3627,6 +3729,7 @@
   {
    "family": "world-render",
    "scenario": "Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw",
+   "feature_id": "world-render.screen-space-distortion-on-enemy-target-6148bb",
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
@@ -3648,6 +3751,7 @@
   {
    "family": "world-render",
    "scenario": "Outdoor zone lighting follows the Vana hour in direction and proportion (La Theine Plateau, indoor bit clear, weather 1)",
+   "feature_id": "world-render.outdoor-zone-lighting-follows-the-vana-h-e7101e",
    "basis": "docs/lod-indoor-static-routes-20261202.md section 2: zone 102 has weat records at 00:00, 05:00, 06:00, 12:00, 17:00 and 18:00",
    "existing_row": null,
    "reachability": "Solo on xi-survey: !setweather the same weather in both clients, !addtime to Vana 12:00, 00:00, 06:00, zone out and in, pitch 0 camera that the reference can reach at the waterfall site",
@@ -3679,6 +3783,7 @@
     "provider": "client-local"
    },
    "scenario": "Outdoor zone lighting absolute level per Vana hour at matched focal (La Theine Plateau, weather 1; residual of the hour-proportion pairing)",
+   "feature_id": "world-render.outdoor-zone-lighting-absolute-level-per-a53f95",
    "residual_of": "Outdoor zone lighting follows the Vana hour in direction and proportion (La Theine Plateau, indoor bit clear, weather 1)",
    "scorecard_rows": [
     "world-render: La Theine outdoor absolute lighting level at noon and midnight at matched framing (weather 1)"
@@ -3688,6 +3793,7 @@
   {
    "family": "world-render",
    "scenario": "Temenos Limbus: ??? marker models 2424 and 2422 and the 2423 to 2424 in-place change",
+   "feature_id": "world-render.temenos-limbus-marker-models-2424-and-24-e2f804",
    "basis": "Residual of the scored gap \"Temenos Limbus: display the updated color for ??? markers\" (survey-f8a8-w103 2026-12-03)",
    "existing_row": null,
    "reachability": "No provider: LSB upstream Temenos has empty npc and mob tables in IDs.lua, and none of the 36 battlefield scripts are for Temenos or Limbus. Needs a GM-placed 16929269 (model 2423) on an isolated server with varied animation bytes, or a replay of a retail 0x00E.",
@@ -3704,6 +3810,7 @@
   {
    "family": "world-render",
    "scenario": "Target header icon for remote BallistaInfo 0-7: Kuluu header capture with id-based target selection",
+   "feature_id": "world-render.target-header-icon-for-remote-ballistain-eaecc1",
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
    "confidence": "exists",
@@ -3717,6 +3824,7 @@
   {
    "family": "world-render",
    "scenario": "Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
+   "feature_id": "world-render.target-window-header-icon-allegiance-8-9-a3784c",
    "basis": "Split from the non-Ballista header precedence gap by survey-4ce9 2026-12-03",
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
@@ -3739,6 +3847,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Plate marker precedence: BallistaInfo bi0..bi7 and seeking against allegiance 6 and 2 (D3)",
+   "feature_id": "world-render.plate-marker-precedence-ballistainfo-bi0-b6954a",
    "basis": "Residual of the allegiance 8/9 header gap after survey-a0a0-w6 (2026-12-04) scored 8 and 9.",
    "existing_row": null,
    "residual_of": "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
@@ -3758,6 +3867,7 @@
   {
    "family": "world-render",
    "scenario": "Zone DAT with a duplicated effect directory (La Theine effe/wata twice in ROM/0/115.DAT): the reference runs both generator copies, Kuluu drops exact duplicates (particle density)",
+   "feature_id": "world-render.zone-dat-with-a-duplicated-effect-direct-484b8a",
    "basis": "static research 2026-12-03 survey-4ce9-w25, docs/sgqb-spray-gate-research-20261203.md (recomp f_10047ce0 at pin 4cb22de1; Kuluu generator dedup)",
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
@@ -3780,6 +3890,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Look change from an s2c 0x00E with only SendFlg 0x01 set: spawn shimmer and model",
+   "feature_id": "world-render.look-change-from-an-s2c-0x00e-with-only-51b517",
    "basis": "Residual of 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
@@ -3796,6 +3907,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Still pond water surface: La Theine pond from the rim pose (-30, 17.7, 105) in daytime fine weather",
+   "feature_id": "world-render.still-pond-water-surface-la-theine-pond-dc3fce",
    "basis": "Residual after survey-solo-w3 paired the rim pose in rain 2026-12-04.",
    "existing_row": null,
    "residual_of": "world-render: Still pond water surface: La Theine pond from the rim pose in rain",
@@ -3815,6 +3927,7 @@
   {
    "family": "world-render",
    "scenario": "Target window header: own name colour on a self target (T7 self follow-up)",
+   "feature_id": "world-render.target-window-header-own-name-colour-on-484f5e",
    "basis": "Residual of the T7 self header icon row after survey-a0a0-w71 left the name colour unconfirmed.",
    "existing_row": null,
    "owner_bead": "kuluu-next-5hv6",
@@ -3830,6 +3943,7 @@
   {
    "family": "world-render",
    "scenario": "Position-track offset: Phantom Roll (Ninja, Wizard's) effect around the caster",
+   "feature_id": "world-render.position-track-offset-phantom-roll-ninja-fc275b",
    "owner_bead": "kuluu-next-dwfc.5.19",
    "priority": 4,
    "confidence": "exists",
@@ -3841,6 +3955,7 @@
   {
    "family": "world-render",
    "scenario": "Particle colour 0x1A via ability effect files: Clarion Call, Overkill, Mikage and Astral Conduit paired",
+   "feature_id": "world-render.particle-colour-0x1a-via-ability-effect-cfd9ab",
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
@@ -3867,6 +3982,7 @@
     "provider": "client-local"
    },
    "scenario": "Particle distance fade (op 0x2E) route R2 visual: Kazham window glow br00/br01 versus br02/br03 between 30 and 40 yalms with the windows in frame",
+   "feature_id": "world-render.particle-distance-fade-op-0x2e-route-r2-e89368",
    "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
    "state": "scored 2026-12-05 (survey-67d9-p26, docs/effects-particle-paired-observations-survey-67d9-p26-20261205.json): shared xi-trial at Vana night, pose from emitter_sightlines at eye 33, 36 and about 40 yalms, 20 fps Kuluu vs 28 fps reference sequences: lit windows and lantern the same in both, stable over 6 to 8 s; bright pixels within 8 percent. Beyond-far sample not reachable (foliage). Kill state stays the census row under dwfc.5.5.",
    "bundle": "kuluu-next-sgqb",
@@ -3947,7 +4063,11 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d"
+   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d",
+   "feature_id_aliases": [
+    "world-render.zone-scene-wind-pair-source-0x97-save-slot",
+    "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback"
+   ]
   },
   {
    "family": "world-render",
@@ -3995,6 +4115,7 @@
     "world-render: Sun glare box width at 1024x768 (Selbina 248, weather 0, state readback of the occlusion box)"
    ],
    "scenario": "Sun flare box scaling at a 1024x768 window (width ratio 0.8 and height ratio 1.067 in the reference)",
+   "feature_id": "world-render.sun-flare-box-scaling-at-a-1024x768-wind-baa8fa",
    "basis": "Branch B3 of the residual run sheet; not run in survey-131d-w31 (needs a relaunch of both clients at 1024x768).",
    "reachability": "Lock server clock plus a 1024x768 relaunch; Selbina 248 look-rot 138 pitch 0.236 at Vana 17.1.",
    "state": "scored: 2026-12-05 (survey-67d9-p45, kuluu-next-fk50.101.3) live paired readback at both sizes. Reference 80x45 then 64x48 (ratio 0.800 x 1.067). Kuluu 80x45 then 85.33x48 (1.067 x 1.067). Width differs: needs-fix Bead kuluu-next-fk50.101.5.",
@@ -4019,6 +4140,7 @@
     "world-render: Sun screen position in zone 291 Reisenjima at equal sun direction (look-rot 121, matched camera, 1280x720, state readback)"
    ],
    "scenario": "Sun position and flare in zone 291 Reisenjima (zone tilt 36 degrees)",
+   "feature_id": "world-render.sun-position-and-flare-in-zone-291-reise-7bc1e9",
    "basis": "Branch B4 of the residual run sheet; the tried pose (-502 -19.4 -484) is under a bamboo canopy and shows no sky in either client (survey-131d-w31 2026-12-05).",
    "reachability": "Lock server clock; find an open-sky pose with emitter_sightlines.py 291 --prefer-sky, then look-rot 121 pitch 0.232 at Vana 16.9.",
    "state": "scored 2026-12-05 (survey-67d9-p43, kuluu-next-fk50.101.4): state readback pair at equal sun direction in zone 291 -250 -85 430. Sun direction matched (1.2e-5, tilt applied in both; the w42 6 deg right and 3 deg higher is a camera difference, not a direction). Sun screen position different needs-fix kuluu-next-fk50.90 (aspect 1.0546) with kuluu-next-ray3 (reference zoom focal 410 against 350). Flare presence and disc pixels still unpaired (white-out). Residual: re-read screen position after fk50.90 and ray3 land. 2026-12-08 survey-131d-w391: needs moved from kuluu-next-fk50.101.4 (closed harness) to kuluu-next-fk50.90, the open FOV Bead the screen-position re-read waits on (kuluu-next-ray3 also applies). | Earlier: partial: scored 2026-12-05 (survey-131d-w42) sun beside the body: tilt position different needs-fix kuluu-next-fk50.101.2 (Kuluu sun about 6 deg right and 3 deg higher); flare presence unpaired (reference glow saturated). | Earlier: open: open-sky pose -250 -85 430 framed 2026-12-05 (survey-67d9-p35), HUD 16:46 weather 0 and 16:47 weather 1, camera pitch matched within 0.006 (slope-clamped to 0.13). Reference sky white-clips around the sun, Kuluu does not (row different needs-fix fk50.94). Disc position and 36 degree tilt unpaired: no disc separable in either frame, and Kuluu draws the character larger so the horizon sits 40 px higher. Next: a weather id or hour that dims the sky (try 2 clouds at 15:00 to 16:00), or the reference sun projection readback.",
@@ -4030,6 +4152,7 @@
   {
    "family": "world-render",
    "scenario": "Lower Jeuno default view: Kuluu submits 8 actors the reference never draws (idx 47,48,62,71,125-127,195) and omits Naruru 21 and Panta-Putta 22",
+   "feature_id": "world-render.lower-jeuno-default-view-kuluu-submits-8-2b0520",
    "owner_bead": "kuluu-next-vxne.15",
    "priority": 3,
    "confidence": "exists",
@@ -4045,6 +4168,7 @@
   {
    "family": "world-render",
    "scenario": "Near-camera actor fade by actor class: other players, NPCs and large-model actors",
+   "feature_id": "world-render.near-camera-actor-fade-by-actor-class-ot-644dfd",
    "basis": "docs/near-camera-actor-fade-reference-impl-hide-w60-20261205.json rule; player and NPC factor paired in kuluu-next-dwfc.5.24, large-model variant static only",
    "existing_row": "camera: Near-camera actor fade: partial opacity with the eye 0.35 to 0.4 from the player (zone 47 !pos -1.7 -8.0 -1.3 and -1.2 -8.0 -1.3)",
    "reachability": "local server slot 0 (Mhaura dynamic NPC looks 792, 794, 404)",
@@ -4062,6 +4186,7 @@
   {
    "family": "world-render",
    "scenario": "Burst (spell 212) spell effect: green lightning column and flash on the target",
+   "feature_id": "world-render.burst-spell-212-spell-effect-green-light-ab2337",
    "basis": "paired observation survey-67d9-p110 2026-12-06; spell effect visuals are outside the monster family rows",
    "existing_row": "world-render: Omaern_blm (Al'Taieu 16912500, model 1371) casts Burst (spell 212): spell effect on the target (synthetic provider, not LSB-produced behaviour)",
    "reachability": "synthetic provider: castSpell(212, player) from a spawned Omaern_blm or a leveled BLM on local slot 0",
@@ -4077,6 +4202,7 @@
   {
    "family": "world-render",
    "scenario": "Walk of Echoes (182) stand -200 12 227 after !pos: self height and platform terrain view",
+   "feature_id": "world-render.walk-of-echoes-182-stand-200-12-227-afte-b654f7",
    "basis": "Zone 182 terrain is client data; paired observation only.",
    "existing_row": null,
    "reachability": "Reachable on a local lock server with !zone 182 and !pos -200 12 227 182.",
@@ -4098,6 +4224,7 @@
   {
    "family": "world-render",
    "scenario": "Event scheduler opcode 0x60 subs 0 and 1 (no shipped event uses them)",
+   "feature_id": "world-render.event-scheduler-opcode-0x60-subs-0-and-1-840f02",
    "basis": "docs/census/event-vm-opcodes.md",
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 4,
@@ -4110,6 +4237,7 @@
   {
    "family": "world-render",
    "scenario": "Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference",
+   "feature_id": "world-render.unsent-s2c-0x054-0x064-and-0x10f-synthet-10afe3",
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
@@ -4130,6 +4258,7 @@
   {
    "family": "world-render",
    "scenario": "Interaction pair: server-pushed weather change while a playable event runs (sky timing and restore at event end)",
+   "feature_id": "world-render.interaction-pair-server-pushed-weather-c-7b066c",
    "owner_bead": "kuluu-next-f6s0.72.17",
    "priority": 2,
    "confidence": "exists",
@@ -4151,6 +4280,7 @@
   {
    "family": "world-render",
    "scenario": "Interaction pair residual: server-pushed weather change mid-event, sky appearance and restore in a daylight outdoor zone",
+   "feature_id": "world-render.interaction-pair-residual-server-pushed-5d7e4b",
    "owner_bead": "kuluu-next-f6s0.72.23",
    "priority": 2,
    "confidence": "exists",
@@ -4174,6 +4304,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Moon phase in the night sky: remaining 7-day steps (N=1,3,5,7,9,10,11) and apparent moon size",
+   "feature_id": "world-render.moon-phase-and-moon-size-in-the-night-sk-df22a8",
    "basis": "Residual of the Moon phase gap: survey-485f-w30 paired Selbina 03:00 at N=0,2,4,6,8 seven-day steps; N=10 was withheld (Kuluu inconsistent), odd steps and N=11 were not run, and apparent size was not measured.",
    "existing_row": null,
    "residual_of": "world-render: Moon phase and moon size in the night sky",
@@ -4197,6 +4328,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Sun lens flare at a centred sun: 25/50/100 percent occluder fractions at identical pitch, disc above frame (top glow) and rain with the sun up",
+   "feature_id": "world-render.sun-lens-flare-at-a-centred-sun-25-50-10-23e9bc",
    "basis": "Residual of the centred-sun gap: survey-131d-w31 and survey-131d-w11 left these branches unpaired because camera pitch differed and no clear window or rain window was used.",
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
@@ -4224,6 +4356,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Scheduler routines 0x038/0x03A: fileNum other than 1, NPC casters, routine effects and other 0x038 keys",
+   "feature_id": "world-render.scheduler-routines-0x038-0x03a-filenum-o-1cb26f",
    "basis": "Residual of the scheduler routines gap: survey-131d-w287 paired the 0x03A action types and 0x038 sswh on a PC; fileNum other than 1, NPC casters, particle and sound effects, and 0x038 keys beyond sswh/hits/efon/efof were not run.",
    "existing_row": null,
    "residual_of": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
@@ -4252,6 +4385,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Scheduler routines 0x038/0x03A: sound, further fileNum values, further 0x038 keys and further NPC models",
+   "feature_id": "effects.effect-or-sound-played-by-a-scheduler-th-8a54f1",
    "basis": "Residual of the fileNum/NPC/effects residual (survey-131d-w397): the routines' sound, fileNum values other than 1-4, 10, 100, 500, 0x038 keys beyond the 14 tried, and NPC models other than the Elvaan female town NPC were not paired.",
    "existing_row": null,
    "residual_of": "world-render: Scheduler routines 0x038/0x03A: fileNum other than 1, NPC casters, routine effects and other 0x038 keys",
@@ -4295,7 +4429,7 @@
    "scorecard_rows": [
     "world-render: Event wind pair (opcode 0x97): rest pair, override during the event, saved pair and restore at event end (zone 231 event 9, zone 230 rest)"
    ],
-   "feature_id": "world-render.zone-scene-wind-pair-source-0x97-save-slot"
+   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d"
   },
   {
    "family": "world-render",
@@ -4315,12 +4449,13 @@
    "scorecard_rows": [
     "world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2"
    ],
-   "feature_id": "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback",
+   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d",
    "branch_review": "2026-12-09 survey-131d-n526: a server weather packet during the event is the existing gap 'Interaction pair: server-pushed weather change while a playable event runs' (f6s0.72.17)."
   },
   {
    "family": "world-render",
    "scenario": "Spell casting animation: other ninjutsu, self-targeted blue spells, other enfeebling spells and saved-profile timing",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "knowledge of the retail client",
    "reachability": "LSB upstream (checked 2026-11-29): !addallspells plus a low mob. Blue magic needs set_blue_spells staging (kuluu-next-xfr0). Align capture start to the cast-start packet.",
    "owner_bead": "kuluu-next-ekhs",
@@ -4351,6 +4486,7 @@
   {
    "family": "world-render",
    "scenario": "Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
+   "feature_id": "world-render.walked-scheduler-routines-with-a-negativ-0c1560",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: reference reads delay and duration as signed 16-bit; Kuluu reads unsigned, so 11 shipped negative stages stall",
    "reachability": "client-local",
    "owner_bead": "kuluu-next-5j7f",
@@ -4374,6 +4510,7 @@
   {
    "family": "world-render",
    "scenario": "Outer Ra'Kaznar door d1s1 routine with a negative d1kl delay (zones 133, 189, 275)",
+   "feature_id": "world-render.outer-ra-kaznar-door-d1s1-routine-with-a-80785a",
    "basis": "Residual of the walked negative-delay routines gap: d1s1 (file ROM9/0/22.DAT, 0x03 d1kl delay -195) is the only shipped negative-delay routine not walked in survey-131d-w543.",
    "reachability": "client-local",
    "owner_bead": "kuluu-next-l99n",
@@ -4395,6 +4532,7 @@
   {
    "family": "world-render",
    "scenario": "Scheduler routines 0x038/0x03A: Tarutaru and door NPC families, DAT-only keys and untried fileNum values",
+   "feature_id": "world-render.scheduler-routines-0x038-0x03a-tarutaru-9922f0",
    "basis": "The reference makes one actor play a named four-character scheduler routine aimed at a second actor (0x038, for example the fishing hits/hitl routines during a fight) and plays a cast or use animation by action type (0x03A). Event-driven scheduler links are scored separately. Packets: s2c 0x038, s2c 0x03A.",
    "reachability": "0x038 during a fishing fight on LSB; 0x03A needs a trigger trace or a synthetic-provider recipe.",
    "owner_bead": "kuluu-next-ypv7",
@@ -4431,6 +4569,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Scheduler routines 0x038 open and clos on door _0g1: leaf motion and effect response",
+   "feature_id": "world-render.scheduler-routines-0x038-open-and-clos-o-99a2ca",
    "basis": "Residual of 'Scheduler routines 0x038/0x03A: Tarutaru and door NPC families, DAT-only keys and untried fileNum values' after its motion-clip rows were paired (survey-8d0c-w128 split 2026-12-09). A door has no motion layer, so open and clos act on the leaf and effect nodes only.",
    "reachability": "Local slot synthetic provider: zone 16, door 16843054 (index 302) from !pos -279.97 0.54 274.0 16; inject sched-0x038-routine with open and clos on the door; equal camera yaw and pitch toward the door in both clients; 30 fps door-crop frames plus a census of ids new since before the inject.",
    "state": "scored 2026-12-09 (survey-8d0c-w136): paired on local slot 1, doorway framed in both clients. Open and clos show a shimmer sheet in the reference and nothing in Kuluu; different, needs-fix kuluu-next-z8nz. 0x03A type 0 on the door matched.",
@@ -4448,6 +4587,7 @@
   {
    "family": "world-render",
    "scenario": "Outer Ra'Kaznar: d1kl cleanup after the d1s0 particle loop starts",
+   "feature_id": "world-render.outer-ra-kaznar-d1kl-cleanup-after-the-d-0976ba",
    "basis": "Pinned game 30261102_0 ROM9/0/22.DAT, SHA-256 de2548fdcf1148bb17449dbe0a865194df2210b85ceb7ae43670785919356caf: d1s0 starts lop1; d1kl stops lop1 and dampens up20/up10.",
    "reachability": "Synthetic provider. Zone 133 on an ephemeral local server. Send !entityvisual d1s0 via the same MAPSCHEDULOR 0x039 path that w550 used for d1s1, then !entityvisual d1s1. Confirm both loop generators start before scoring cleanup.",
    "owner_bead": "kuluu-next-fk50.134",
@@ -4469,6 +4609,7 @@
   {
    "family": "world-render",
    "scenario": "Weather Effects OFF: whether persistent sky elements such as clouds are drawn",
+   "feature_id": "world-render.weather-effects-off-whether-persistent-s-35ad90",
    "state": "scored 2026-12-26 (implement-084c-w710)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.207",
@@ -4480,6 +4621,7 @@
   {
    "family": "world-render",
    "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
+   "feature_id": "world-render.indoor-sky-colour-weather-record-byte-94-d3a036",
    "state": "scored 2026-12-28 (survey-1bba-w10)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.12",
@@ -4501,6 +4643,7 @@
   {
    "family": "world-render",
    "scenario": "Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12",
+   "feature_id": "world-render.local-player-ground-shadow-shape-and-len-f6dc5f",
    "basis": "Kuluu only, 2026-11-10 (minimal-ui graphics): long blocky shadow at 3:55. Reference seen only at 17:12, elsewhere.",
    "reachability": "Both clients at the same Bastok Markets spot; set Vana time with !addtime on a local server, capture both hours, restore time.",
    "owner_bead": "kuluu-next-2abi",
@@ -4518,6 +4661,7 @@
   {
    "family": "world-render",
    "scenario": "Sub-area interior activation on leaving: the position where the interior and shell swap back, walking out through the doorway",
+   "feature_id": "world-render.sub-area-interior-activation-on-leaving-8859c6",
    "basis": "Reference not observed; Kuluu latch set and clear rules are inference (ffxi-dat/src/sub_area.rs).",
    "reachability": "Zone 231 or 236 house interior; walk in and out on a fixed line in both clients and record draw set and position per frame.",
    "owner_bead": "kuluu-next-7r2t",
@@ -4536,6 +4680,7 @@
   {
    "family": "world-render",
    "scenario": "Undeclared placeholder shell link in a zone that has one: drawn geometry and collision on approach and entry",
+   "feature_id": "world-render.undeclared-placeholder-shell-link-in-a-z-b1b1ca",
    "basis": "Desk scan 2026-12-27 (survey-b64a-w13): zones 236 (link 315), 185 and 294 (link 328), 188 and 297 (link 431) have one undeclared link each. Neither client observed.",
    "reachability": "Port Bastok: !pos -40 9 -77.3 236, walk east to the shell at x -28 to -12, z -83 to -71; then !pos -20 7.2 -77.3 236 for the inside. Compare drawn geometry and contact in both clients. Second choice: !pos -6.5 1.4 -97 185.",
    "owner_bead": "kuluu-next-7r2t",
@@ -4554,6 +4699,7 @@
   {
    "family": "world-render",
    "scenario": "Actor motion for models whose motion files take the file-specific translation rewrite: pose per frame against an unaffected control",
+   "feature_id": "world-render.actor-motion-for-models-whose-motion-fil-b71e40",
    "basis": "Static research 2026-12-27 (survey-b64a-w13). survey-b64a-w106 summoned Water Spirit: Kuluu draws no dome body (kuluu-next-fk50.230), so joint 7 and 8 pose could not be compared; Earth Spirit and the rock throw not run.",
    "reachability": "Marker: field zone, Summoner casts Water Spirit (model 12); record joints 7 and 8 per frame while it idles; control Earth Spirit (model 11). Scale: Titan Megalith Throw (category 13, animation 51), rock size per frame; control injected mob skill animation 549. Repeat in both clients.",
    "owner_bead": "kuluu-next-16kj",
@@ -4578,6 +4724,7 @@
   {
    "family": "world-render",
    "scenario": "Shadows High on a mob with cut-out texture edges: whether holes show in the ground silhouette, and the silhouette edge",
+   "feature_id": "world-render.shadows-high-on-a-mob-with-cut-out-textu-97b389",
    "basis": "Static reading only 2026-12-25 (implement-084c-w386): reference draws silhouettes solid; Kuluu uses texture coverage. Not observed.",
    "reachability": "Config Shadows High, local server !synmob hold 388 (Walking Tree; ROM/5/46.DAT DXT3 textures hold fully transparent texels) at 3 yalms, camera pitched down, capture both clients.",
    "owner_bead": "kuluu-next-ctw2.3.1.5",
@@ -4596,6 +4743,7 @@
   {
    "family": "world-render",
    "scenario": "Hume male with alternate armor sets (model 1 and model 7 in all five slots) and a gun: idle and run body and ranged-subtree pose",
+   "feature_id": "world-render.hume-male-with-alternate-armor-sets-mode-c3aae6",
    "basis": "Original matrix evaluation only, 2026-11-23; no paired rendered pixels for these armor fixtures.",
    "reachability": "Set the two armor looks on a Hume male with gun 9559, stand and run in both clients, capture the same camera.",
    "owner_bead": "kuluu-next-djvk",
@@ -4615,6 +4763,7 @@
   {
    "family": "world-render",
    "scenario": "Surfaces drawn from textures with IMGINFO flag 0x80 or 0x81: colour and transparency",
+   "feature_id": "world-render.surfaces-drawn-from-textures-with-imginf-165d4f",
    "basis": "2026-12-27 desk scan: no installed Img chunk has flag 0x80; 0x81 is in 32 files, among them actor models 1-3, 5-7 and 417. Not observed in either client. Kuluu routes both flags through the palettized decoder.",
    "reachability": "!costume 1 and !costume 417 on the shared server (unchecked that both draw); runsheet block A5.",
    "owner_bead": "kuluu-next-dr9d",
@@ -4633,6 +4782,7 @@
   {
    "family": "world-render",
    "scenario": "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot",
+   "feature_id": "world-render.equipment-model-id-past-the-slot-count-o-002773",
    "basis": "Static reading only (reference falls back to slot << 12); neither client observed.",
    "reachability": "GM look change on a PC to an out-of-range equipment model id, compare the drawn slot in both clients.",
    "owner_bead": "kuluu-next-dwfc.5.2",
@@ -4651,6 +4801,7 @@
   {
    "family": "world-render",
    "scenario": "Effect through a 0x23 position proxy on a target that keeps moving for the whole effect: stays or follows",
+   "feature_id": "world-render.effect-through-a-0x23-position-proxy-on-df3f2e",
    "basis": "2026-12-27 survey-b64a-w102: paired with Viruna in both runner directions; follows in both clients.",
    "reachability": "Cast Ice Spikes or Blink on a partner already running, or use a wandering mob, and capture both clients.",
    "owner_bead": "kuluu-next-dwfc.5.62",
@@ -4678,6 +4829,7 @@
   {
    "family": "world-render",
    "scenario": "Mount departure and cutscene program durations at a low frame rate",
+   "feature_id": "world-render.mount-departure-and-cutscene-program-dur-39d17a",
    "basis": "Unmeasured in the reference; Kuluu uses host time.",
    "reachability": "Dismount and play one timed cutscene program in both clients at normal and lowered frame rate.",
    "owner_bead": "kuluu-next-dwfc.5.42",
@@ -4701,6 +4853,7 @@
   {
    "family": "world-render",
    "scenario": "Mount models with ids outside 1-4, 6-8, 10, 11, 17, 21, 29 and 30 (crawler, red crab, goobbue, raaz and later ids): model, scale and rider seat",
+   "feature_id": "world-render.mount-models-with-ids-outside-1-4-6-8-10-8c938b",
    "basis": "Paired 2026-12-01 for ids 3,4,6,7,8,10,11,17,21,29,30 and 2026-11-28 for Raptor; no other id observed on either client.",
    "reachability": "xi-trial, two-client pair: !mount <id> per id from the server xi.mount enum, !deleffect 252 between mounts (never same-zone !pos). Sample side and rear frames of the own rider.",
    "owner_bead": "kuluu-next-f6s0.30.8",
@@ -4722,6 +4875,7 @@
   {
    "family": "world-render",
    "scenario": "Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
+   "feature_id": "world-render.mount-model-idle-loop-period-per-id-own-b80261",
    "basis": "Rider clip and remote model paired 2026-12-26. Still unobserved: the mount actor idle clip and loop length in the reference.",
    "reachability": "xi-trial, two-client pair: !mount 3, 8 and 10, stand still 20 s, sample video of own rider and of the other player mounted.",
    "owner_bead": "kuluu-next-f6s0.30.8",
@@ -4740,6 +4894,7 @@
   {
    "family": "world-render",
    "scenario": "Docked Selbina ferry after a late zone-in: wake foam under the pier and over the hull during the first 40 seconds",
+   "feature_id": "world-render.docked-selbina-ferry-after-a-late-zone-i-995deb",
    "basis": "Kuluu f6b75306f draws foam 18 to 24 s after zone-in (implement-c399-w47); reference not observed.",
    "reachability": "Both clients with --timing: enter Selbina at least 60 s after the ferry docks, !pos 46 1.04 -47.5 248, look-rot 121, one frame a second from 0 to 40 s.",
    "owner_bead": "kuluu-next-f6s0.30.21",
@@ -4758,6 +4913,7 @@
   {
    "family": "world-render",
    "scenario": "Cross-zone placement off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): landing position, first grounded frame and position updates",
+   "feature_id": "world-render.cross-zone-placement-off-the-mesh-in-por-9efa4b",
    "basis": "Seen in survey trial w13 on Kuluu; not re-run on current Kuluu, reference not compared. The Carpenters' Landing case is matched.",
    "reachability": "xi-trial, leased pair: from another zone !pos 60.5 -16 -125 232; sample position, frames and sent positions before any movement input.",
    "owner_bead": "kuluu-next-f6s0.62",
@@ -4776,6 +4932,7 @@
   {
    "family": "world-render",
    "scenario": "Zone placement set loaded after a zone-in at La Theine !pos 383 41.718 272: placement and drawn counts over repeated zone-ins",
+   "feature_id": "world-render.zone-placement-set-loaded-after-a-zone-i-0c8a4f",
    "basis": "Kuluu main ba4aa9e7f gave 2434, 2530 or 2614 placements (2026-12-24); stage 23 build 5114af0e3 gave 2434 three times (2026-12-26, not on main); reference not observed",
    "reachability": "Zone 102, !pos 383 41.718 272, three zone-ins per client; reference placement draw count via the reference-client draw log; Kuluu placement census",
    "owner_bead": "kuluu-next-f6s0.67.96",
@@ -4793,6 +4950,7 @@
   {
    "family": "world-render",
    "scenario": "Point lights applied to one actor model and one zone chunk beside two lamps at night",
+   "feature_id": "world-render.point-lights-applied-to-one-actor-model-9e7805",
    "basis": "survey-485f-w22 2026-12-01 reference draw log: actors carried directionals only, chunks at most 2 point lights; Kuluu per-draw lights not read",
    "reachability": "Northern San d'Oria zone 231 at Vana 22:00 beside two lamps; reference draw log, Kuluu per-draw light readback",
    "owner_bead": "kuluu-next-fk50.227",
@@ -4824,6 +4982,7 @@
   {
    "family": "world-render",
    "scenario": "Projected shadows falling onto an actor's model",
+   "feature_id": "world-render.projected-shadows-falling-onto-an-actor-2c2105",
    "basis": "kuluu-next-fk50.36 lists shadow receive (faithful_shadow_receive) as unknown; reference not observed",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A4.",
    "owner_bead": "kuluu-next-fk50.39",
@@ -4842,6 +5001,7 @@
   {
    "family": "world-render",
    "scenario": "Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
+   "feature_id": "world-render.another-player-mounted-after-spawning-by-84b0f9",
    "basis": "Settled 2026-12-27: with 0x00D mount index 0 the reference draws nothing; with an index set both clients draw rider, mount and nameplate at once.",
    "reachability": "Two characters in West Ronfaure, reference as observer, one fresh login: GM !mount 2; dismount, /mount Raptor; dismount, GM !mount 2. Read MountIndex from the 0x00D tap each time.",
    "owner_bead": "kuluu-next-qefrj",
@@ -4861,6 +5021,7 @@
   {
    "family": "world-render",
    "scenario": "Thunder bolt (thd1) screen size, peak brightness and fade-out distance at matched element distance",
+   "feature_id": "world-render.thunder-bolt-thd1-screen-size-peak-brigh-e2eaa8",
    "basis": "Paired capture r30 2026-11-29 (172a41bb): three Kuluu bolts looked smaller and dimmer than near reference bolts; distances not matched; reference fades between 262 and 308 units",
    "reachability": "Weather 14 (!setweather) at the r30 pose in Behemoth's Dominion; log element distance per visible bolt with the reference generator element logs and Kuluu particle trace",
    "owner_bead": "kuluu-next-fk50.78",
@@ -4884,6 +5045,7 @@
   {
    "family": "world-render",
    "scenario": "Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
+   "feature_id": "world-render.delay-from-the-first-0x00d-of-a-player-w-c98355",
    "basis": "survey-c8a2-wc 2026-11-30 Southern San d'Oria: reference watcher drew the returner shortly after return, Kuluu had not after 14 s; host load 12-36",
    "reachability": "Unloaded host; watcher in each client; departer leaves by !zone and returns by walking and by !zone; record 0x00D receipt and first drawn frame, three runs each",
    "owner_bead": "kuluu-next-fk50.85",
@@ -4913,6 +5075,7 @@
   {
    "family": "world-render",
    "scenario": "Particle sheet orientation for batched 0x4001 and for 0x4000-alone generators at two camera pitches",
+   "feature_id": "world-render.particle-sheet-orientation-for-batched-0-af6768",
    "basis": "Rule read statically and checked against the implement-e757-w42 draw logs (implement-084c-w766): 0x4001 faces the screen, batched or not; 0x4000 alone turns about the vertical only. fir1..fir9 are not batched, and the unrotated matrix once given for in10 is an actor shadow. Kuluu follows the rule in code (uncompiled); no paired check of a batched 0x4001 sheet yet",
    "reachability": "Castle Oztroja (zone 151) Torch Stand _m70 at -97.134 24.25 -105.979, generators hi and hi2 in directory eva1 (batched 0x4001); Western Altepa (zone 125) in10 at -29.99 12.01 -45.09 (0x4000); Xarcabard [S] (zone 137) fir1 at -415.1 -46.2 15.1 (single 0x4001). Reference and Kuluu particle census with elements at two pitches; reference draw log for the axes",
    "owner_bead": "kuluu-next-fk50.151",
@@ -4931,6 +5094,7 @@
   {
    "family": "world-render",
    "scenario": "Zone placements drawn when the camera eye and the player stand over different collision objects, and on a second floor (visibility list selection)",
+   "feature_id": "world-render.zone-placements-drawn-when-the-camera-ey-d388dd",
    "basis": "Static read 2026-12-23: reference picks the list under the camera eye; Kuluu code now does the same; no paired drawn-set comparison",
    "reachability": "Third person on a Mount Zhayolm ridge and a multi-floor pose in zone 230; compare the Kuluu drawn placements against the reference draw log",
    "owner_bead": "kuluu-next-fk50.157",
@@ -4949,6 +5113,7 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes near water brightness at noon with surf phases matched (zone 103, Vana about 12.3, weather 1)",
+   "feature_id": "world-render.valkurm-dunes-near-water-brightness-at-n-dc7a29",
    "basis": "implement-084c-w503 2026-12-25: near water 0.71 to 0.86 Kuluu/reference over three pairs with unaligned surf phase; night 1.007",
    "reachability": "Zone 103 pose of kuluu-next-fk50.194 at Vana 12; at least 10 pairs or pairs matched by surf phase",
    "owner_bead": "kuluu-next-fk50.198",
@@ -4967,6 +5132,7 @@
   {
    "family": "world-render",
    "scenario": "Distant lamp halos at the report movie's opening vista: outline, quad edges, alpha and size at two distances",
+   "feature_id": "world-render.distant-lamp-halos-at-the-report-movie-s-acc219",
    "basis": "User movie 2026-11-07 (Kuluu only, build and settings unknown) shows rectangular halos; reference not observed",
    "reachability": "Selbina, zone 248, shared server. Vana 16:50-17:10, clear sky. Start near !pos 36 -10.7 34.6 248 (map grid I-8), camera behind the north side looking south to south-southwest at the pier lamps past the dhalmel pen. Second distance: walk to half the range. Match the vista by eye with report.mov.",
    "owner_bead": "kuluu-next-lwfe",
@@ -4986,6 +5152,7 @@
   {
    "family": "world-render",
    "scenario": "Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge",
+   "feature_id": "world-render.character-shadow-on-selbina-stone-ground-97b1ff",
    "basis": "User screenshots 2026-11-07/08 (Kuluu only): straight boundary divides the shadow; reference not observed at this pose",
    "reachability": "Zone 248 at X 17.75 Y -14.56 Z 59.99 rot 71, Vana 19:35, matched shadow settings; still pose and slow steps across the stair lip on both clients",
    "owner_bead": "kuluu-next-lxgn",
@@ -5003,6 +5170,7 @@
   {
    "family": "world-render",
    "scenario": "La Theine drawn weather against the s2c 0x057 weather id on one server tick",
+   "feature_id": "world-render.la-theine-drawn-weather-against-the-s2c-61e66e",
    "basis": "w-pair-4 2026-12-11, local slot 1: Kuluu drew Rain while the reference drew none, noted in passing",
    "reachability": "Both clients in La Theine (102); record 0x057 and the drawn weather on the same tick, after zone-in and after a weather change",
    "owner_bead": "kuluu-next-n3hr",
@@ -5031,6 +5199,7 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: live footmark particle element count and element ages behind a running character while both clients run at once",
+   "feature_id": "world-render.footstep-effects-live-footmark-particle-9daf04",
    "basis": "2026-12-13 impl-cc-w-p3 paired night census, local server: reference peak 15-19 under paired load with extra elements at irregular ages, reference solo run peak 7 at 20-frame spacing, Kuluu peak 9. Cause unexplained; extra elements may be a host-load effect.",
    "reachability": "Local server, night, pitched camera, 4.5 s run with Config > Misc. 2 Footstep Effects ON; take reference_particle_census --elements in a solo and a paired run and compare element ages with the Kuluu census.",
    "owner_bead": "kuluu-next-uv3r",
@@ -5065,6 +5234,7 @@
   {
    "family": "world-render",
    "scenario": "Actor lighting on hair and face parts and the shadow floor: paired crops at noon and 16:55 sunny weather",
+   "feature_id": "world-render.actor-lighting-on-hair-and-face-parts-an-f57e53",
    "basis": "Reference not observed for hair or face draw state. 2026-12-25 stale sweep confirms FFXI_SHADOW_FLOOR 0.45 is still in Kuluu; torso matched after bd6d46e.",
    "reachability": "Record reference material, vertex colour and light state on hair and face draws first, then capture both clients at noon and 16:55 sunny with the same character and pose; compare crops within 6/255.",
    "owner_bead": "kuluu-next-uv06",
@@ -5082,6 +5252,7 @@
   {
    "family": "world-render",
    "scenario": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs",
+   "feature_id": "world-render.monster-family-signature-actions-mobskil-21c0a5",
    "basis": "Paired special-move rows exist for about twenty families (skeleton, yagudo, antica, bat, worm and others). The remaining-groups sweep scored model, idle, melee and death; its earlier legs record signature actions as not run.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D3 (52-family queue)",
    "owner_bead": "kuluu-next-w7r7",
@@ -5126,6 +5297,7 @@
   {
    "family": "world-render",
    "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)",
+   "feature_id": "world-render.actor-model-variant-2-idle-second-idle-w-972006",
    "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
    "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
    "owner_bead": "kuluu-next-16kj.2",
@@ -5156,6 +5328,7 @@
   {
    "family": "world-render",
    "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
+   "feature_id": "world-render.title-screen-flythrough-in-ru-aun-garden-c4ecc9",
    "basis": "2026-12-02 user recording. 2026-12-25 Kuluu-only burst at 13.1 fps saw none under midday light; reference not observed.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section T1.",
    "owner_bead": "kuluu-next-zf1e",
@@ -5171,6 +5344,7 @@
   {
    "family": "world-render",
    "scenario": "Zone 70 rain sky brightness with Weather Effects ON at one Vana hour in both clients",
+   "feature_id": "world-render.zone-70-rain-sky-brightness-with-weather-4f7352",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-yjb4j",
@@ -5182,6 +5356,7 @@
   {
    "family": "world-render",
    "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
+   "feature_id": "world-render.shadows-high-ground-shadow-extent-and-sl-cf3484",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.206",
@@ -5200,6 +5375,7 @@
   {
    "family": "world-render",
    "scenario": "Selbina at night, ground light under the house beyond the stair (17.752 -14.5586 59.993)",
+   "feature_id": "world-render.selbina-at-night-ground-light-under-the-d8601c",
    "state": "scored 2026-12-26 (implement-084c-w725)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.208",
@@ -5212,6 +5388,7 @@
   {
    "family": "world-render",
    "scenario": "Batched particle sheets with setup word 0x0004 or 0x0000 (Ifrit's Cauldron rain sheet, crab water tm05): quad orientation at two camera yaws",
+   "feature_id": "world-render.batched-particle-sheets-with-setup-word-9918aa",
    "state": "charted 2026-12-27",
    "priority": 3,
    "basis": "Reference half recorded in Jugner Forest rain (implement-084c-w766): batched ~1ra (0x0004) and ~1h (0x0000) quads stay fixed in the world at three pitches and several yaws. Kuluu drew them on the screen basis; the fix is written, uncompiled, not compared",
@@ -5230,6 +5407,7 @@
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria plaza ground at (58,-0.5,2): flat pale colour in the reference, textured stone in Kuluu",
+   "feature_id": "world-render.southern-san-d-oria-plaza-ground-at-58-0-151366",
    "state": "scored",
    "priority": "3",
    "owner_bead": "kuluu-next-fk50.210",
@@ -5248,6 +5426,7 @@
   {
    "family": "world-render",
    "scenario": "A mounted remote player after the observer re-spawns them, and /mount seen by Kuluu",
+   "feature_id": "world-render.a-mounted-remote-player-after-the-observ-2c0ff9",
    "state": "scored 2026-12-27 survey-b64a-w37: matched; /mount seen by Kuluu cites kuluu-next-qefrj",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.214",
@@ -5263,6 +5442,7 @@
   {
    "family": "world-render",
    "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
+   "feature_id": "world-render.event-death-and-swing-motion-stages-with-af512b",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
@@ -5283,6 +5463,7 @@
   {
    "family": "world-render",
    "scenario": "Actor shadow receive seen from the receiver's lit side, with a reference draw log",
+   "feature_id": "world-render.actor-shadow-receive-seen-from-the-recei-2f2292",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.39",
@@ -5303,6 +5484,7 @@
   {
    "family": "world-render",
    "scenario": "Sub-area interior clear condition: what makes the reference drop an entered interior (beyond a 30 yalm walk away)",
+   "feature_id": "world-render.sub-area-interior-clear-condition-what-m-8854ee",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.244",
@@ -5322,6 +5504,7 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok door-side lamp halos at night seen from (-40,-77.3): Kuluu halo against a plain lamp in the reference",
+   "feature_id": "world-render.port-bastok-door-side-lamp-halos-at-nigh-7fcf32",
    "state": "scored 2026-12-27 (survey-b64a-w65): different, needs-fix kuluu-next-fk50.223; pillar difference kuluu-next-fk50.224",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.219",
@@ -5336,6 +5519,7 @@
   {
    "family": "world-render",
    "scenario": "Non-chocobo mount standing idle: idle loop of mount ids other than tiger, morbol and fenrir",
+   "feature_id": "world-render.non-chocobo-mount-standing-idle-idle-loo-8825a5",
    "basis": "2026-12-27 survey-b64a-w52 paired ids 3, 8 and 10 only",
    "state": "scored 2026-12-27 survey-b64a-w72 (own view; other viewer is a residual gap)",
    "priority": 3,
@@ -5351,6 +5535,7 @@
   {
    "family": "world-render",
    "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
+   "feature_id": "world-render.own-character-shadow-direction-at-night-4949d7",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.222",
@@ -5370,6 +5555,7 @@
   {
    "family": "world-render",
    "scenario": "Effect after routine command 0x9C or 0x9D on an actor that turns or animates",
+   "feature_id": "world-render.effect-after-routine-command-0x9c-or-0x9-906b78",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.5.63",
@@ -5391,6 +5577,7 @@
   {
    "family": "world-render",
    "scenario": "Mount idle standing seen by another player, the other mount ids: loop and pose",
+   "feature_id": "world-render.mount-idle-standing-seen-by-another-play-9c73c0",
    "basis": "survey-b64a-w72 2026-12-27 paired own view only; !mount leaves the remote MountIndex 0.",
    "reachability": "!addallmounts, /mount <name> on one client, watch from the other (60 s recast between mounts).",
    "owner_bead": "kuluu-next-f6s0.30.29",
@@ -5409,6 +5596,7 @@
   {
    "family": "world-render",
    "scenario": "Monster-family signature actions not yet paired (queue from liza on, and hydr)",
+   "feature_id": "world-render.monster-family-signature-actions-not-yet-bac73a",
    "state": "scored 2026-12-27 (survey-b64a-w94): the queue from liza through wyve and hydr are paired, 18 matched and 5 needs-fix (kuluu-next-w7r7.173 to .177). Families with no scripted skill are a separate gap.",
    "priority": 1,
    "owner_bead": "kuluu-next-w7r7",
@@ -5446,6 +5634,7 @@
   {
    "family": "world-render",
    "scenario": "Player who re-enters the zone: seconds from the first s2c 0x00D to the first drawn frame, paired on a quiet host",
+   "feature_id": "world-render.delay-from-the-first-0x00d-of-a-player-w-c98355",
    "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched under load; walking return not run",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.85",
@@ -5460,6 +5649,7 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle for the ids not yet paired, and rider pose and loop period for every id",
+   "feature_id": "world-render.remote-mount-idle-for-the-ids-not-yet-pa-f3f82d",
    "state": "scored 2026-12-27 survey-b64a-w106",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
@@ -5475,6 +5665,7 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks in shallow water (ground material 8), and their size on a small and a large body",
+   "feature_id": "world-render.footstep-effects-footmarks-in-shallow-wa-fbf673",
    "state": "scored 2026-12-27 survey-b64a-w106",
    "priority": 3,
    "owner_bead": "kuluu-next-uv3r",
@@ -5497,6 +5688,7 @@
   {
    "family": "world-render",
    "scenario": "Monster families with no scripted mob skill have no signature-action pair",
+   "feature_id": "world-render.monster-families-with-no-scripted-mob-sk-dcff5f",
    "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-w7r7",
@@ -5540,6 +5732,7 @@
   {
    "family": "world-render",
    "scenario": "Monster families without a scripted mob skill whose model files hold no special action",
+   "feature_id": "world-render.monster-families-without-a-scripted-mob-940dde",
    "state": "excluded 2026-12-27 (desk)",
    "priority": 2,
    "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
@@ -5552,6 +5745,7 @@
   {
    "family": "world-render",
    "scenario": "Monster families without a scripted mob skill whose special actions add no new mechanism",
+   "feature_id": "world-render.monster-families-without-a-scripted-mob-64556b",
    "state": "alias 2026-12-27",
    "priority": 2,
    "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg",
@@ -5568,6 +5762,7 @@
   {
    "family": "world-render",
    "scenario": "Monster families with special motion clips and no known effect resource",
+   "feature_id": "world-render.monster-families-with-special-motion-cli-897d53",
    "state": "retail-only 2026-12-27",
    "priority": 2,
    "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
@@ -5581,6 +5776,7 @@
   {
    "family": "world-render",
    "scenario": "A partial s2c 0x00D for a player the client does not hold: discarded or drawn",
+   "feature_id": "world-render.a-partial-s2c-0x00d-for-a-player-the-cli-0ddf50",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.85",
@@ -5598,6 +5794,7 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle: mount ids 1, 3, 8, 10, 18 and 19, the full reference view of 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
+   "feature_id": "world-render.remote-mount-idle-mount-ids-1-3-8-10-18-6e293d",
    "state": "scored 2026-12-27 survey-b64a-w122",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
@@ -5613,6 +5810,7 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: drawn footmark element scale in Kuluu against the reference 0.15 by 0.19",
+   "feature_id": "world-render.footstep-effects-drawn-footmark-element-1f10de",
    "state": "scored 2026-12-28 survey-b64a-w127",
    "priority": 3,
    "owner_bead": "kuluu-next-uv3r",
@@ -5628,6 +5826,7 @@
   {
    "family": "world-render",
    "scenario": "Water Spirit (model 12) idle: drawn body",
+   "feature_id": "world-render.water-spirit-model-12-idle-drawn-body-209fc5",
    "state": "scored 2026-12-27 survey-b64a-w106",
    "priority": 2,
    "owner_bead": "kuluu-next-fk50.230",
@@ -5642,6 +5841,7 @@
   {
    "family": "world-render",
    "scenario": "Zone visibility list when the camera eye and the player stand over different collision objects",
+   "feature_id": "world-render.zone-visibility-list-when-the-camera-eye-3a7c2e",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.157",
@@ -5661,6 +5861,7 @@
   {
    "family": "world-render",
    "scenario": "Zone point lights with a life intensity track: period and range of one auto-run light over 10 s",
+   "feature_id": "world-render.zone-point-lights-with-a-life-intensity-fe06db",
    "state": "scored 2026-12-28",
    "priority": 2,
    "owner_bead": "kuluu-next-fk50.235",
@@ -5676,6 +5877,7 @@
   {
    "family": "world-render",
    "scenario": "Zone point lights with position tracks: height of one moving light over its period",
+   "feature_id": "world-render.zone-point-lights-with-position-tracks-h-8dcf87",
    "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.236",
@@ -5691,6 +5893,7 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle: the full reference view of ids 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
+   "feature_id": "world-render.remote-mount-idle-the-full-reference-vie-64872f",
    "state": "scored 2026-12-28 survey-b64a-w132",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
@@ -5707,6 +5910,7 @@
   {
    "family": "world-render",
    "scenario": "Own character takes model variant 2 from the s2c 0x037 bits 29 and 30 at 0x34",
+   "feature_id": "world-render.own-character-takes-model-variant-2-from-1f6c8e",
    "state": "retail-only",
    "priority": 4,
    "owner_bead": "kuluu-next-16kj.2",
@@ -5717,6 +5921,7 @@
   {
    "family": "world-render",
    "scenario": "Zone point light with a life intensity or range track: intensity over one period, the dark time between elements, and its start at zone load",
+   "feature_id": "world-render.zone-point-light-with-a-life-intensity-o-6e8735",
    "state": "charted 2026-12-28; the period is scored, the dark time between elements and the start at zone load are not paired",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.235",
@@ -5738,6 +5943,7 @@
   {
    "family": "world-render",
    "scenario": "Zone point light that moves on position tracks: drawn position over one period and the chunks it lights",
+   "feature_id": "world-render.zone-point-light-that-moves-on-position-8bc5d1",
    "state": "charted 2026-12-28; the period and brightness are scored, the chunks each light reaches are not paired",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.236",
@@ -5756,6 +5962,7 @@
   {
    "family": "world-render",
    "scenario": "Mount model idle loop period, per id, own view and another player",
+   "feature_id": "world-render.mount-model-idle-loop-period-per-id-own-b80261",
    "state": "alias 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
@@ -5772,6 +5979,7 @@
   {
    "family": "world-render",
    "scenario": "Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 09:00 and 17:00)",
+   "feature_id": "world-render.sky-dome-start-and-end-while-weather-rec-7bca89",
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.12",
@@ -5790,6 +5998,7 @@
   {
    "family": "world-render",
    "scenario": "Weather fade in an ev01 area whose zone ships neither the new weather nor suny (zone 201, !setweather 11 then 0)",
+   "feature_id": "world-render.weather-fade-in-an-ev01-area-whose-zone-e8b1fc",
    "state": "scored 2026-12-28 (survey-b64a-w144)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.250",
@@ -5802,6 +6011,7 @@
   {
    "family": "world-render",
    "scenario": "a child particle placed by sec2 0x9B moves along its own attach axes (weapon 60hm/00ka miz1)",
+   "feature_id": "effects.child-particle-with-creation-op-0x9b-own-006a6d",
    "state": "scored 2026-12-28 (survey-b64a-w145)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.254",
@@ -5814,6 +6024,7 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks with the camera at its farthest zoom",
+   "feature_id": "world-render.footstep-effects-footmarks-with-the-came-f3ee30",
    "state": "scored 2026-12-28",
    "priority": "4",
    "owner_bead": "kuluu-next-uv3r",
@@ -5826,6 +6037,7 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks at the reference's maximum camera zoom, if it passes 7.4 yalms",
+   "feature_id": "world-render.footstep-effects-footmarks-at-the-refere-808a17",
    "state": "excluded 2026-12-28 (survey-b64a): no such state",
    "priority": 4,
    "owner_bead": "kuluu-next-uv3r",
@@ -5837,6 +6049,7 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17 played a second time in one visit: the p_e4 light is dark at the first line",
+   "feature_id": "world-render.stellar-fulcrum-event-17-played-a-second-66caaa",
    "state": "scored 2026-12-28 (implement-2d89, stage 56)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.245",
@@ -5850,6 +6063,7 @@
   {
    "family": "world-render",
    "scenario": "auto-run effects of town interiors (sub-area files: shops, guilds), generator list in both clients",
+   "feature_id": "world-render.auto-run-effects-of-town-interiors-sub-a-0710ed",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.257",

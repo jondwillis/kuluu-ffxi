@@ -3,6 +3,7 @@
   {
    "family": "effects",
    "scenario": "Little Comet releases a brief burst of sparks above the user",
+   "feature_id": "effects.little-comet-releases-a-brief-burst-of-s-9ab7b3",
    "basis": "November original usable-item DAT 74, entry 4169, and paired action sequences. See artifacts/little-comet-568a/trial.json.",
    "existing_row": "effects: Little Comet releases a brief burst of sparks above the user",
    "reachability": "Use one Little Comet from a stack of two in West Ronfaure. Capture the user, action line, inventory count and effect sequence.",
@@ -14,6 +15,7 @@
   {
    "family": "effects",
    "scenario": "Effect or sound played by a scheduler that uses opcode 0x78 with a kind 0x3D resource",
+   "feature_id": "effects.effect-or-sound-played-by-a-scheduler-th-8a54f1",
    "basis": "Static original probes only (artifacts/death-branch-original-20261108); neither client observed on a scenario.",
    "reachability": "Identify a shipped scheduler that uses 0x78, trigger it in both clients and compare frames and audio.",
    "owner_bead": "kuluu-next-3njr",
@@ -32,6 +34,7 @@
   {
    "family": "effects",
    "scenario": "Ethereal Junction effect seen from front, side and above over a full cycle: exposed dark faces, swirl and ground ring",
+   "feature_id": "effects.ethereal-junction-effect-seen-from-front-dd8bed",
    "basis": "Kuluu only (user screenshot 2026-11-08); actor, zone and asset unknown; reference not observed.",
    "reachability": "Ethereal Junction npc 17207878 in Batallia Downs at (-636.72, -24.13, 404.17), model 2447, animation_sub 5 (data/zones/batallia_downs/npcs.yaml); orbit it in both clients over one effect cycle. Unchecked: that the 2026-11-08 screenshot shows this actor.",
    "owner_bead": "kuluu-next-b3hg",
@@ -49,6 +52,7 @@
   {
    "family": "effects",
    "scenario": "Scheduler routine started on an actor whose model is not yet loaded: skipped or played late",
+   "feature_id": "effects.scheduler-routine-started-on-an-actor-wh-4c05ab",
    "basis": "Static rule only (docs/home-point-bind-effect-research-20261202.md); neither client observed.",
    "reachability": "Trigger an actor animation packet on an actor as it first spawns (synthetic provider) and compare both clients.",
    "owner_bead": "kuluu-next-dwfc.4.2",
@@ -72,6 +76,7 @@
   {
    "family": "effects",
    "scenario": "Particle element ages and afterimage length at a low frame rate",
+   "feature_id": "effects.particle-element-ages-and-afterimage-len-ec6ab3",
    "basis": "Unmeasured in the reference; Kuluu uses host time.",
    "reachability": "Cast one spell with an afterimage and long particles in both clients at normal and lowered frame rate and time the spans.",
    "owner_bead": "kuluu-next-dwfc.5.42",
@@ -96,6 +101,7 @@
   {
    "family": "effects",
    "scenario": "Body tint from routine colour stages 0x29/0x2A with a strongly non-neutral final RGB on a monster (mob skill 1456 clor, RGB 3,2,7) under strong scene ambient",
+   "feature_id": "effects.body-tint-from-routine-colour-stages-0x2-d9f48f",
    "basis": "Reference 2026-12-20 (w88): th6 writes RGB/128 into material ambient with under 3 percent body change. Kuluu draws only alpha. No other routine observed in either client.",
    "reachability": "Fight fixture or GM injectActionPacket category 11 for mob skill 1456; capture torso RGB before, during and after in both clients at a brightly lit spot.",
    "owner_bead": "kuluu-next-dwfc.15",
@@ -114,6 +120,7 @@
   {
    "family": "effects",
    "scenario": "Survival Guide departure (DAT 2922 sub0): departing target body colour over frames 199-260, around effect opcode 0xB2",
+   "feature_id": "effects.survival-guide-departure-dat-2922-sub0-d-7fe8ca",
    "basis": "docs/effect-scheduler-opcodes-20-b2-56-20261221.json 2026-12-21: static read; Kuluu logs 0xB2 as unhandled. Neither client sampled for colour.",
    "reachability": "Use a Survival Guide to depart in both clients; capture a burst and sample the body RGB over sub0 frames 199-260.",
    "owner_bead": "kuluu-next-f6s0.20.39",
@@ -133,6 +140,7 @@
   {
    "family": "effects",
    "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
+   "feature_id": "effects.effects-that-draw-the-4-bit-ji-textures-31b97e",
    "basis": "implement-3471-w185 census 2026-12-21 and implement-084c-w522 decode 62230f78b (on main); reference not observed; which routine draws them not identified. 2026-12-27 survey-b64a-w116 live: the Strange Apparatus (entity 17555994) is present after about a minute in the zone and the pool frames match in both clients. No event was started: /target by name, /targetnpc and tab did not select it. The server onTrigger starts event 11 and onTrade event 13; try those next.",
    "reachability": "Route that runs moji: !pos -260 7 -144 190; pair_drive face -260 7 -145 -260.01 -142.05; /targetnpc; Enter and finish event 11; !cs 13 0 0 1474 0 0 0 0 0; Enter once on the first message, then wait. Event 13 with num[7] not 0 refuses; events 11 and 12 have no moji.",
    "owner_bead": "kuluu-next-fk50.242",
@@ -150,6 +158,7 @@
   {
    "family": "effects",
    "scenario": "Particle generators of one normal melee hit sent by the server",
+   "feature_id": "effects.particle-generators-of-one-normal-melee-8a0a9e",
    "basis": "implement-084c-w567 2026-12-25 zone 230: injected hit gives damv dam0/dam1 in the reference and hit1 g010-g013 in Kuluu; real normal hit not compared",
    "reachability": "Local server synmob, the player attacks an unkillable mob; sample the reference and Kuluu generator census faster than the 0.2 s hit lifetime. docs/runsheets/gap-effects-survey-b64a-w14-20261227.md A4.",
    "owner_bead": "kuluu-next-oloio",
@@ -170,6 +179,7 @@
   {
    "family": "effects",
    "scenario": "Routine colour stage clor on a monster caster under strong scene ambient (outdoor day): body colour during the 0.8 s stage",
+   "feature_id": "effects.routine-colour-stage-clor-on-a-monster-c-a47d6c",
    "state": "charted 2026-12-27",
    "priority": 4,
    "basis": "Player caster in dim cave ambient shows no tint in either client (2026-12-27). The reference writes RGB/128 into material ambient, so strong ambient is the case that could show.",
@@ -192,6 +202,7 @@
   {
    "family": "effects",
    "scenario": "Particle generators of a non-critical damaging melee hit by a player with a sword or other blade",
+   "feature_id": "effects.particle-generators-of-a-non-critical-da-c71a96",
    "state": "scored 2026-12-27 (survey-b64a-w114)",
    "priority": 4,
    "basis": "The 2026-12-27 pair saw criticals, 0-damage hits and misses only.",
@@ -206,6 +217,7 @@
   {
    "family": "effects",
    "scenario": "Particle death burst (section 4 op 0x01): burst copies the rotation, colour and scale of the dying particle (ROM/104/4.DAT ef_1/1081/g006)",
+   "feature_id": "effects.particle-death-burst-section-4-op-0x01-b-2147ae",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.25",
@@ -219,6 +231,7 @@
   {
    "family": "effects",
    "scenario": "Child particles after the parent particle dies: count per frame until they end (Curaga jus1 and jus2)",
+   "feature_id": "effects.child-particles-after-the-parent-particl-b4bfad",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.27",
@@ -232,6 +245,7 @@
   {
    "family": "effects",
    "scenario": "Melee hit spark on a monster struck by the player from its front, side and back: side of the body the spark stands on",
+   "feature_id": "combat.melee-hit-spark-position-on-the-victim-w-f6d8fc",
    "state": "scored 2026-12-27 (survey-b64a-w114)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.2",
@@ -246,6 +260,7 @@
   {
    "family": "effects",
    "scenario": "Routine colour stage 0xA1 (file 61548 clor): the target's first black dip and the jump to the final colour when the fade is cut",
+   "feature_id": "effects.routine-colour-stage-0xa1-file-61548-clo-424181",
    "state": "charted 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.2",
@@ -263,6 +278,7 @@
   {
    "family": "effects",
    "scenario": "Routine colour lock 0x88 against overlay colour stages 0x46 and 0x47 of another routine",
+   "feature_id": "effects.routine-colour-lock-0x88-against-overlay-96a3ac",
    "state": "scored 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.3",
@@ -284,6 +300,7 @@
   {
    "family": "effects",
    "scenario": "Child particle that takes over from its parent keeps the parent's texture offset (sec2 0x4A) and adds its colour draw to the copied colour (0x48, 0x17)",
+   "feature_id": "effects.child-particle-that-takes-over-from-its-c7ef4f",
    "state": "scored 2026-12-28 (survey-b64a-w145): the 0x4A texture offset. The 0x17 draw after the 0x48 copy has its own gap",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.251",
@@ -296,6 +313,7 @@
   {
    "family": "effects",
    "scenario": "Stage 0x3F replacement particles start from the colour, place and rotation of the elements they replace (fade-out of the Strange Apparatus monitor)",
+   "feature_id": "effects.stage-0x3f-replacement-particles-start-f-325ae5",
    "state": "scored 2026-12-28 (survey-b64a-w145): Devotion paired; the monitor fade has the reference half, and the next check of kuluu-next-fk50.252 runs Kuluu on it",
    "priority": 2,
    "owner_bead": "kuluu-next-fk50.252",
@@ -308,6 +326,7 @@
   {
    "family": "effects",
    "scenario": "child particle with creation op 0x9B: own base, spread, velocity and rotation axes",
+   "feature_id": "effects.child-particle-with-creation-op-0x9b-own-006a6d",
    "state": "alias 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.254",
@@ -321,6 +340,7 @@
   {
    "family": "effects",
    "scenario": "child particle started by a parent whose texture offset moves (op 0x4A), and the 0x17 colour draw after the copy",
+   "feature_id": "effects.child-particle-that-takes-over-from-its-c7ef4f",
    "state": "alias 2026-12-28: same case as the gap 'Child particle that takes over from its parent'; the 0x17 draw has its own gap",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.251",
@@ -334,6 +354,7 @@
   {
    "family": "effects",
    "scenario": "stage 0x3F replacement generator takes each replaced element's colour, place and rotation",
+   "feature_id": "effects.stage-0x3f-replacement-particles-start-f-325ae5",
    "state": "alias 2026-12-28: same case as the gap 'Stage 0x3F replacement particles'",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.252",
@@ -347,6 +368,7 @@
   {
    "family": "effects",
    "scenario": "Child particle with a random colour range after the parent colour copy (sec2 0x48, then 0x17): the draw is added to the copied colour",
+   "feature_id": "effects.child-particle-with-a-random-colour-rang-49d96b",
    "state": "charted 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.251",

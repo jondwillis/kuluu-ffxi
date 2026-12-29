@@ -3,6 +3,7 @@
   {
    "family": "trust",
    "scenario": "Trust summon refusals: in party not leader, maximum companions, duplicate trust",
+   "feature_id": "trust.trust-summon-refusals-in-party-not-leade-b5eb18",
    "basis": "docs/feature-census-system-messages.json message.trust",
    "existing_row": "trust: Trust summon refusal: in a party and not the leader",
    "reachability": "LSB trial/private, two or more characters",
@@ -24,6 +25,7 @@
   {
    "family": "trust",
    "scenario": "Trust combat behaviour: trust engages, casts and speaks during a fight",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "docs/feature-census-completeness.json rank 3",
    "existing_row": "combat: Trust summon fights for the master (Thunder V defeats the engaged mob)",
    "reachability": "LSB trial/private",
@@ -43,6 +45,7 @@
   {
    "family": "trust",
    "scenario": "Trust automatic dismissal on zoning",
+   "feature_id": "trust.trust-automatic-dismissal-on-zoning-e26408",
    "basis": "docs/feature-census-system-messages.json message.trust",
    "existing_row": "trust: Trust /refa all farewell and Solo party title",
    "reachability": "reachable; LSB despawns trusts on zone-out, disband, member removal, a PC joining, leader pass, battlefield and Mog House entry",
@@ -64,6 +67,7 @@
   {
    "family": "trust",
    "scenario": "Trust dismissal on leader pass",
+   "feature_id": "trust.trust-dismissal-on-leader-pass-b800e2",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
@@ -87,6 +91,7 @@
   {
    "family": "trust",
    "scenario": "Trust automatic dismissal when another player joins the party",
+   "feature_id": "trust.trust-automatic-dismissal-when-another-p-e0cf82",
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
@@ -103,6 +108,7 @@
   {
    "family": "trust",
    "scenario": "Trust dismissal on battlefield entry and Mog House entry",
+   "feature_id": "trust.trust-dismissal-on-battlefield-entry-and-460c2a",
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
@@ -130,6 +136,7 @@
     "provider": "needs-lock-server-overlay"
    },
    "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
+   "feature_id": "trust.trust-dismissal-messages-and-model-despa-48f304",
    "state": "scored 2026-12-04 survey-a0a0-w50: paired on a local lock server with visible GM level 3 (no overlay); both clients remove the Trust silently on Mog House entry",
    "scorecard_rows": [
     "trust: Trust dismissal on Mog House entry (visible GM level 3 lets a Trust be called in Southern San d'Oria): silent removal, Solo party row"
@@ -149,6 +156,7 @@
     "provider": "reachable-with-staging"
    },
    "scenario": "Trust dismissal messages and model despawn on battlefield entry",
+   "feature_id": "trust.trust-dismissal-messages-and-model-despa-1b1f1e",
    "state": "scored: partial 2026-12-03 (survey-5ef9-w17): model/party row removal matched; Burning Circle menu different (kuluu-next-yxn4.97).",
    "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first.",
    "scorecard_rows": [
@@ -162,6 +170,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Trust battlefield entry: Kuluu chat lines on entry (no dismissal line, level restriction, Soul Gem, time limit) and Trust count after exit",
+   "feature_id": "trust.trust-battlefield-entry-kuluu-chat-lines-8eee25",
    "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
    "existing_row": null,
    "residual_of": "trust: Trust dismissal messages and model despawn on battlefield entry",
@@ -179,6 +188,7 @@
   {
    "family": "trust",
    "scenario": "Trust: party invite refusal lines while alter egos are present",
+   "feature_id": "trust.trust-party-invite-refusal-lines-while-a-96f9ed",
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
@@ -197,6 +207,7 @@
   {
    "family": "trust",
    "scenario": "/hidetrust on: a lasting effect on the hidden alter ego",
+   "feature_id": "trust.hidetrust-on-a-lasting-effect-on-the-hid-ff7890",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20.5",

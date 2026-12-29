@@ -373,8 +373,25 @@ def set_fields(gap_key, assignments, docs=None, root=None):
     raise KeyError(f'no gap {gap_key!r}')
 
 
+def _feature_id_for(gap, doc, docs):
+    """Return the derived feature ID for a new gap, using the scorecard next to the gap shards when present."""
+    import census_feature_ids
+    try:
+        rows = store.load_rows(Path(docs) / Path(store.SHARD_DIR).name)
+    except (OSError, ValueError, KeyError):
+        rows = []
+    features, _ = census_feature_ids.build(doc['gaps'], rows)
+    for fid, feature in features.items():
+        if key_of(gap) in feature['gaps']:
+            return fid
+    return census_feature_ids.derive_id(key_of(gap))
+
+
 def add_gap(gap_key, assignments, docs=None, root=None):
-    """Append an open gap named `<family>: <scenario>` and return the files written."""
+    """Append an open gap named `<family>: <scenario>` and return the files written.
+
+    A gap without an explicit feature_id gets the derived ID of its feature, so every gap carries one.
+    """
     root, docs = _resolve(docs, root)
     family, _, scenario = gap_key.partition(': ')
     if not family.strip() or not scenario.strip():
@@ -384,7 +401,16 @@ def add_gap(gap_key, assignments, docs=None, root=None):
     doc = _read_shards(docs / Path(SHARD_DIR).name)
     if any(key_of(gap) == gap_key for gap in doc['gaps']):
         raise ValueError(f'gap {gap_key!r} exists; use set')
-    doc['gaps'].append({'family': family, 'scenario': scenario, 'state': 'open', 'priority': 3, **assignments})
+    new_gap = {'family': family, 'scenario': scenario, 'state': 'open', 'priority': 3, **assignments}
+    doc['gaps'].append(new_gap)
+    if not new_gap.get('feature_id'):
+        fid = _feature_id_for(new_gap, doc, docs)
+        ordered = {}
+        for key, value in new_gap.items():
+            ordered[key] = value
+            if key == 'scenario':
+                ordered['feature_id'] = fid
+        doc['gaps'][-1] = ordered
     return save(doc, docs)
 
 

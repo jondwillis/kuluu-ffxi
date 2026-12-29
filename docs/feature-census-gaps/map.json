@@ -3,6 +3,7 @@
   {
    "family": "map",
    "scenario": "Map: floor change in multi-floor zones",
+   "feature_id": "map.map-floor-change-in-multi-floor-zones-174e8b",
    "basis": "docs/feature-census-navigation.json navigation.change-map (floors)",
    "existing_row": "hud: Clock position label in Garlaige Citadel (multi-map dungeon)",
    "reachability": "LSB trial/private",
@@ -18,6 +19,7 @@
   {
    "family": "map",
    "scenario": "Map: same-party member position on full Map and minimap",
+   "feature_id": "map.map-same-party-member-position-on-full-m-687c26",
    "basis": "Original census assertion about party-position markers; the pinned reference comparison is unresolved.",
    "existing_row": null,
    "reachability": "Two characters in one party in the same mapped zone, on a Kuluu build after 839504a3c. One row is left: Map Markers lists in-zone party members and draws their marker.",
@@ -40,6 +42,7 @@
   {
    "family": "map",
    "scenario": "Map: allied-party member position on full Map and minimap",
+   "feature_id": "map.map-allied-party-member-position-on-full-b73465",
    "basis": "Original census assertion about alliance-position markers; the pinned reference comparison is unresolved.",
    "existing_row": null,
    "reachability": "LSB upstream (checked 2026-11-29): alliance via /acmd add and /join is matched on trial. Needs 3 leased characters in one mapped zone.",
@@ -63,6 +66,7 @@
   {
    "family": "map",
    "scenario": "Map: refusal with no map for the zone (“You do not possess a map”)",
+   "feature_id": "map.map-refusal-with-no-map-for-the-zone-you-ae7da9",
    "basis": "docs/feature-census-system-messages.json message.traversal (unavailable maps)",
    "existing_row": "map: Map: refusal with no map for the zone (You do not possess a map)",
    "reachability": "LSB trial/private",
@@ -78,6 +82,7 @@
   {
    "family": "map",
    "scenario": "Map: zoom in/out and pan",
+   "feature_id": "map.map-zoom-in-out-and-pan-c60b76",
    "basis": "docs/feature-census-navigation.json unobserved navigation.change-map (pan, zoom)",
    "existing_row": "map: Map: title, zone name, grid cell and side menu rows",
    "reachability": "LSB trial/private",
@@ -94,6 +99,7 @@
   {
    "family": "map",
    "scenario": "Wide Scan: select and track an actor, lose and reacquire it",
+   "feature_id": "map.wide-scan-select-and-track-an-actor-lose-ac65dd",
    "basis": "docs/feature-census-navigation.json navigation.wide-scan",
    "existing_row": "map: Wide Scan: creature list and map dots",
    "reachability": "LSB trial/private",
@@ -114,6 +120,7 @@
   {
    "family": "map",
    "scenario": "Map markers: persistence across a zone transition and logout/login",
+   "feature_id": "map.map-markers-persistence-across-a-zone-tr-e19cd2",
    "basis": "docs/feature-census-navigation.json navigation.personal-marker",
    "existing_row": "map: Markers: placement cursor, Enter fixes the marker, then name entry",
    "reachability": "LSB trial/private",
@@ -133,6 +140,7 @@
   {
    "family": "map",
    "scenario": "Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+   "feature_id": "activities.chocobo-hot-and-cold-field-marker-distan-a84b07",
    "basis": "Paired November trial in artifacts/city-map-markers-568a/trial.json. Southern San d’Oria zone messages 12312–12319.",
    "existing_row": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
    "reachability": "Southern San d’Oria, NPC Rumoie. Area map ownership controls event 863 or 864.",
@@ -148,6 +156,7 @@
   {
    "family": "map",
    "scenario": "Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+   "feature_id": "activities.chocobo-hot-and-cold-field-marker-distan-a84b07",
    "basis": "Paired November trial in artifacts/city-map-markers-568a/trial.json. Southern San d’Oria zone messages 12312–12319.",
    "existing_row": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
    "reachability": "Southern San d’Oria, NPC Rumoie. Area map ownership controls event 863 or 864.",
@@ -163,6 +172,7 @@
   {
    "family": "map",
    "scenario": "Rumoie refuses landmark annotation without the San d’Oria area map",
+   "feature_id": "map.rumoie-refuses-landmark-annotation-witho-0e238d",
    "basis": "Paired November trial in artifacts/city-map-markers-568a/trial.json. Southern San d’Oria zone messages 12312–12319.",
    "existing_row": "map: Rumoie refuses landmark annotation without the San d’Oria area map",
    "reachability": "Southern San d’Oria, NPC Rumoie. Area map ownership controls event 863 or 864.",
@@ -178,6 +188,7 @@
   {
    "family": "map",
    "scenario": "City landmark annotation: repeat a tour, preserve manual markers and review marked city maps after relogging",
+   "feature_id": "activities.chocobo-hot-and-cold-field-marker-distan-a84b07",
    "basis": "Official March 2007 city marker NPC addition https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html. Southern San d’Oria and Port Bastok DAT dialogue invites repeat marking.",
    "existing_row": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
    "reachability": "Isolated character marker storage, pre-existing manual slot, eligible city map and second login. Expand coverage to the other four documented city services.",
@@ -199,6 +210,7 @@
   {
    "family": "map",
    "scenario": "Rumoie’s missing-map refusal: key-item case and color",
+   "feature_id": "map.rumoie-s-missing-map-refusal-key-item-ca-73b899",
    "basis": "November paired refusal. See artifacts/city-map-markers-568a/trial.json and both refusal frames.",
    "existing_row": "map: Rumoie’s missing-map refusal: key-item case and color",
    "reachability": "Rumoie, both characters missing regional map KI 385.",
@@ -214,6 +226,7 @@
   {
    "family": "map",
    "scenario": "Map: empty marker slot menu default focus skips disabled Mark",
+   "feature_id": "map.map-empty-marker-slot-menu-default-focus-675372",
    "basis": "Paired current-pin/current-source menu captures in West Ronfaure; see the classified scorecard row.",
    "existing_row": "menus-level-2: Map > Markers list and slot menu",
    "reachability": "LSB trial/private, mapped zone with an empty marker slot.",
@@ -229,6 +242,7 @@
   {
    "family": "map",
    "scenario": "Map: allied-party member marker position, update timing and cleanup on the full Map",
+   "feature_id": "map.map-allied-party-member-marker-position-0ac650",
    "basis": "Original census assertion about alliance-position markers; the pinned reference comparison is unresolved.",
    "existing_row": null,
    "reachability": "LSB upstream (checked 2026-11-29): alliance via /acmd add and /join is matched on trial. Needs 3 leased characters in one mapped zone.",
@@ -253,6 +267,7 @@
   {
    "family": "map",
    "scenario": "Map: allied-party marker cleanup when the peer changes zone",
+   "feature_id": "map.map-allied-party-marker-cleanup-when-the-e78b38",
    "basis": "Split from the alliance-three-client Map gap (survey-19ec-al1); not run in the 2026-12-03 trial.",
    "existing_row": null,
    "reachability": "xi-trial: reuse the fixture in docs/alliance-map-party-icon-trial-20261203.json; peer zones out with !zone while allied.",
@@ -322,6 +337,7 @@
   {
    "family": "map",
    "scenario": "Event map opcode 0xA8 sub 1 (no shipped event uses it)",
+   "feature_id": "map.event-map-opcode-0xa8-sub-1-no-shipped-e-2311c6",
    "basis": "docs/census/event-vm-opcodes.md",
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 4,
@@ -334,6 +350,7 @@
   {
    "family": "map",
    "scenario": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
+   "feature_id": "map.full-map-teleport-point-markers-home-poi-e58373",
    "basis": "Desk trace (kuluu-next-f6s0.66, implement-c262-w18, 2026-12-12): each Full Map open sends c2s 0x114; the s2c 0x063 type 6 reply holds 64 bytes of registration bitsets; the map lists marker records 0xF600+group from file 55504 for the shown zone and sub-map, by category, and marks each as registered or not. No scorecard row or gap names these markers. Packets: c2s 0x114, s2c 0x063 type 6. Split 2026-12-13: this gap now covers Home Point and Survival Guide; the other categories moved to a residual gap.",
    "reachability": "LSB answers c2s 0x114 with GP_SERV_COMMAND_MISCDATA::HOMEPOINTS (s2c 0x063). Open the Full Map in a zone with one registered and one unregistered Home Point or Survival Guide on a leased character; xi.packets shows the request and reply.",
    "owner_bead": "kuluu-next-rvly.39",
@@ -355,6 +372,7 @@
   {
    "family": "map",
    "scenario": "Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
+   "feature_id": "map.interaction-pair-full-map-open-when-k-o-840eaa",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. The window table marks map0, mapframe, mapv2, mapv3, scanlist, mapscan and maplist as persistent: they close only at zone change and lobby return. Paired evidence contradicts this for event start: artifacts/yxn4.35-c7a1 (2026-11-23) shows the map closes at !cs 324. map0 has no custom broadcast handler, so another path closes it at event start. K.O. and engage with the map open are not observed.",
    "reachability": "Local LSB: /map then engage a Forest Hare; /map then !hp 0 for K.O.; /map then !cs <id>.",
    "owner_bead": "kuluu-next-f6s0.72.33",
@@ -377,6 +395,7 @@
   {
    "family": "map",
    "scenario": "Full Map: Waypoint, Telepoint, Atmos, Atmos(S), Eschan Portal and Ethereal Ingress markers with registered state (c2s 0x114, s2c 0x063 type 6)",
+   "feature_id": "map.full-map-waypoint-telepoint-atmos-atmos-d13407",
    "basis": "Residual of the split on 2026-12-13 (survey-7861-w2). The Home Point and Survival Guide branch is scored by two map rows. The categories 1 Telepoint, 3 Waypoint, 6 Atmos, 9 Atmos(S), 10 Eschan Portal and 11 Ethereal Ingress were not observed: Northern San d'Oria has none. Registered bitsets: Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38. Trial 2026-12-13: Waypoint (Western Adoulin) and Eschan Portal (Escha - Zi'Tah) observed and scored; the registered state dims unregistered Waypoint icons. Remaining: Telepoint, Atmos, Atmos(S), Ethereal Ingress; a zone with them is needed. Trial 2026-12-13 (survey-7861-w5): Telepoint (La Theine Plateau), Atmos (Abyssea - Konschtat) and Atmos(S) (East Ronfaure [S]) observed and scored. Ethereal Ingress: the reference does not render Reisenjima or open its Full Map (kuluu-next-6unb). The registered state of Telepoint and Atmos(S): LSB sends zero, so injection fixtures map-registration-0x063-type6-none and -all (kuluu-next-9vam) set the bytes; the icon pulses in alpha and reaches the same peak and tint clear or set (docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json).",
    "reachability": "Set char_unlocks waypoints, eschan_portals or the 0x063 bitset bytes on a local lock slot (the 0x063 block mirrors the char_unlocks blobs), then open the Full Map in a zone whose records 0xF600+group (file 55504) hold those categories. Compare registered and unregistered icons.",
    "owner_bead": "kuluu-next-rvly.39",
@@ -405,6 +424,7 @@
   {
    "family": "map",
    "scenario": "Change Map floor page for a zone with several owned maps: rows and selection",
+   "feature_id": "map.change-map-floor-page-for-a-zone-with-se-f9f243",
    "basis": "kuluu-next-rvly.3 (a86cde91): no reference frame of the Floors page",
    "reachability": "Own several maps of one zone (Windurst Waters), Map > Change Map > Current Area on both clients",
    "owner_bead": "kuluu-next-rvly.7",
@@ -423,6 +443,7 @@
   {
    "family": "map",
    "scenario": "Change Map region list with only some of a region's zone maps owned, and names of the unnamed region ids",
+   "feature_id": "map.change-map-region-list-with-only-some-of-957374",
    "basis": "kuluu-next-rvly.3: partial ownership unobserved; Kuluu lists owned zones in table order; region ids 34-41 partly inferred",
    "reachability": "Grant a partial set of one region's map key items and compare rows, counts and order",
    "owner_bead": "kuluu-next-rvly.7",
@@ -442,6 +463,7 @@
   {
    "family": "map",
    "scenario": "Current Area map scale and margin when the Map window opens",
+   "feature_id": "map.current-area-map-scale-and-margin-when-t-d4d6aa",
    "basis": "kuluu-next-rvly.3 and y646 note: the reference draws the map smaller with parchment around it, Kuluu opens at zoom 2.0; no paired measurement",
    "reachability": "Open Map and Change Map > Current Area in one zone on both clients at matched window size and measure the map bounds",
    "owner_bead": "kuluu-next-rvly.7",
@@ -460,6 +482,7 @@
   {
    "family": "map",
    "scenario": "Wide Scan tracking clear on despawn of a target 30 to 87 yalms away, with clear latency in frame timestamps",
+   "feature_id": "map.wide-scan-tracking-clear-on-despawn-of-a-e715ef",
    "basis": "implement-b978-w40 2026-12-23 matched clear near the player (3.2-4.4 s) and retention at 151 yalms; Kuluu clears only within an unmeasured 30 yalms; intermediate distance not observed",
    "reachability": "West Ronfaure, track a Wild Rabbit and despawn it at about 50 and 80 yalms on both clients; timestamp the clear",
    "owner_bead": "kuluu-next-rvly.16",
@@ -478,6 +501,7 @@
   {
    "family": "map",
    "scenario": "Marker placement after panning the map away from the player: whether the view recentres, and which keys move the placement cursor",
+   "feature_id": "map.marker-placement-after-panning-the-map-a-03e345",
    "basis": "survey-uncharted95 2026-11-29 reference trial: no recentre, D moved the placement cursor; settings not read back; Kuluu not compared",
    "reachability": "Open /map, pan away with D, Markers > empty slot > Markers, move the cursor with each key on both clients",
    "owner_bead": "kuluu-next-rvly.24",
@@ -496,6 +520,7 @@
   {
    "family": "map",
    "scenario": "Manual map marker rename and deletion retained across relog",
+   "feature_id": "map.manual-map-marker-rename-and-deletion-re-71bba2",
    "basis": "survey-8409-n 2026-11-28 matched one marker across a zone change and relog; rename and deletion not observed",
    "reachability": "Place two named markers, rename one and delete one, log out and in, compare slots and labels on both clients",
    "owner_bead": "kuluu-next-rvly.25",
@@ -514,6 +539,7 @@
   {
    "family": "map",
    "scenario": "Southern San d'Oria event 503 map sequence: Escape locked, map opened with the Ailevia marker, held over the coupon line, closed, and marker kept",
+   "feature_id": "map.southern-san-d-oria-event-503-map-sequen-9acf4c",
    "basis": "UI-C9 citation audit: Kuluu code and tests claim these from legacy notes; no identified reference capture",
    "reachability": "Resolve the actor that runs event 503 in zone 230 from ROM/21/39.DAT, start it on both clients, press Escape, then open the map afterwards",
    "owner_bead": "kuluu-next-rvly.30",
@@ -532,6 +558,7 @@
   {
    "family": "map",
    "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
+   "feature_id": "map.grid-cell-letters-and-numbers-on-both-si-41017a",
    "state": "scored 2026-12-26",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.141",
@@ -540,6 +567,7 @@
   {
    "family": "map",
    "scenario": "Change Map and Markers lists: held arrow at the first and last row, and repeat rate",
+   "feature_id": "input.held-d-pad-repeat-rate-in-a-menu-at-a-lo-ebc545",
    "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.132",
@@ -562,6 +590,7 @@
   {
    "family": "map",
    "scenario": "Plain Full Map markers of categories ZoneChange, Up and Down: icon, colour and whether they show",
+   "feature_id": "map.plain-full-map-markers-of-categories-zon-acc2a7",
    "state": "scored 2026-12-27 (survey-b64a-w78): reference draws all three, Kuluu none",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.51",
@@ -576,6 +605,7 @@
   {
    "family": "map",
    "scenario": "marker placement cursor follows the mouse, and a held modifier pans the map at double speed",
+   "feature_id": "map.marker-placement-after-panning-the-map-a-03e345",
    "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.61",
@@ -588,6 +618,7 @@
   {
    "family": "map",
    "scenario": "Markers: start point of the placement cursor after the map was panned",
+   "feature_id": "map.markers-start-point-of-the-placement-cur-8c9a44",
    "state": "scored 2026-12-28 survey-b64a-w152: matched in a paired trial (c2bbe071a, Compact 2). docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.56",
@@ -599,6 +630,7 @@
   {
    "family": "map",
    "scenario": "Markers: the new marker lands at the placement cursor point after key moves",
+   "feature_id": "map.markers-the-new-marker-lands-at-the-plac-7af796",
    "state": "scored 2026-12-28 survey-b64a-w152: matched in a paired trial (c2bbe071a, Compact 2). docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.56",

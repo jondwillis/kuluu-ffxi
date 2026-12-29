@@ -3,6 +3,7 @@
   {
    "family": "camera",
    "scenario": "Settled engaged-lock eye height and pitch with the target straight ahead, from a matched start pose at 30 FPS",
+   "feature_id": "camera.settled-engaged-lock-eye-height-and-pitc-d3bcbb",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-rlxx8",
@@ -18,6 +19,7 @@
   {
    "family": "camera",
    "scenario": "Settled camera pitch of a mounted player after a server position set",
+   "feature_id": "camera.settled-camera-pitch-of-a-mounted-player-7a727d",
    "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-wws.37",
@@ -43,6 +45,7 @@
   {
    "family": "camera",
    "scenario": "Chase camera framing while riding a large mount (adamantoise, mount id 25) at default distance",
+   "feature_id": "camera.chase-camera-framing-while-riding-a-larg-552d61",
    "basis": "survey-b64a-w72 2026-12-27: Kuluu drew large mounts bigger and the adamantoise rider out of view; camera distance was not matched.",
    "reachability": "!mount 25 on both, set both cameras to one distance with camera_view.py, compare rider and mount framing.",
    "owner_bead": "kuluu-next-f6s0.30.29",

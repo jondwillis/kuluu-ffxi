@@ -3,6 +3,7 @@
   {
    "family": "content",
    "scenario": "Battlefield loss: forced K.O. expulsion pose and time-up duration",
+   "feature_id": "content.battlefield-loss-forced-k-o-expulsion-po-c71658",
    "basis": "knowledge of the retail client",
    "existing_row": "content: Battlefield forced expulsion: K.O. pose after zoning",
    "reachability": "LSB trial/private",
@@ -19,6 +20,7 @@
   {
    "family": "content",
    "scenario": "Battlefield win: reward chest and exit",
+   "feature_id": "content.battlefield-win-reward-chest-and-exit-d3e20f",
    "basis": "knowledge of the retail client",
    "existing_row": "content: Battlefield win: reward chest and exit",
    "reachability": "LSB trial/private",
@@ -30,6 +32,7 @@
   {
    "family": "content",
    "scenario": "Abyssea: light tier lines and visitant exit countdown lines",
+   "feature_id": "content.abyssea-light-tier-lines-and-visitant-ex-fa8c04",
    "basis": "docs/feature-census-battle-messages.json battle-message.expedition",
    "existing_row": "content: Abyssea entry (Cavernous Maw): maw line and warp menu",
    "reachability": "LSB upstream: visitant warnings (effects/visitant.lua), /heal time and lights lines (effects/healing.lua -> abyssea.lua displayTimeRemaining/displayAbysseaLights), per-kill light tier lines, Atma_Infusionist event 2003, Conflux Surveyor event 2001; stage with !addabytime, !addlights, !addallatma.",
@@ -52,6 +55,7 @@
   {
    "family": "content",
    "scenario": "Assault: objectives display, time remaining and Leujaoam rewards",
+   "feature_id": "content.assault-objectives-display-time-remainin-ffe70a",
    "basis": "knowledge of the retail client",
    "existing_row": "instances: Assault start lines (mission name, minutes)",
    "reachability": "reachable (LSB upstream 76de4fbc, checked 2026-11-29): !instance 6900; container.lua sends start 7467+id then TIME_TO_COMPLETE 7528; instance.lua warnings at 600/300/60/30/10 s; setProgress(15) then Lockbox and Rune of Release for points. LSB sends no 0x075 countdown for instances.",
@@ -73,6 +77,7 @@
   {
    "family": "content",
    "scenario": "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "basis": "docs/feature-census-menu-data.json menu-data.ballista; docs/feature-census-battle-messages.json battle-message.pvp",
    "existing_row": "instances: PvP registration (Ballista, Brenner)",
    "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode1, -mode2-scoreboard, !setallegiance 2; HUD only, no match engine",
@@ -112,6 +117,7 @@
   {
    "family": "content",
    "scenario": "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
+   "feature_id": "content.besieged-attack-announcements-imperial-s-c62391",
    "basis": "docs/feature-census-battle-messages.json battle-message.expedition (Besieged points); docs/feature-census-layout-data.json beseige1/2, imperial; Square Enix May 12, 2025 and Aug. 12, 2025 updates: https://www.playonline.com/ff11us/topics/backnumber/202505/development.html and https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html",
    "existing_row": "menus-level-2: Region Info > Besieged map and status panel",
    "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): '!besieged cs <mamool|troll|undead> <start|win|loss> [leader]' in Al Zahbi plays siege cutscenes 5-13 with music 142; besieged_system.cpp returns fixed stub values; no attack engine, morale gauge or battle HUD. Check the image carries the command.",
@@ -134,6 +140,7 @@
   {
    "family": "content",
    "scenario": "Campaign battle: Allied Notes, campaign results and ops",
+   "feature_id": "content.campaign-battle-allied-notes-campaign-re-2dd6e9",
    "basis": "docs/feature-census-layout-data.json camparea, campresu, allied",
    "existing_row": "menus: Region Info > Campaign map view",
    "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): no Campaign battle engine; campaign::SendUpdate never called and c2s 0x05A has the 0x071 CAMPAIGN sends commented out, so Region Info results/allied pages get no data; Allied Notes balance (0x113) and sigil NPC menus reachable.",
@@ -154,6 +161,7 @@
   {
    "family": "content",
    "scenario": "Delve, Skirmish and Coalition assignments (Adoulin)",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "knowledge of the retail client",
    "existing_row": "menus: Region Info > Colonization map with Coalition Rank and Bayld boxes",
    "reachability": "LSB upstream: instance.lua comments out Skirmish/Fractures/Alluvion entries; Coalition exists only as quest-log enum PROCURE_*; no assignment NPC scripts in either Adoulin city.",
@@ -175,6 +183,7 @@
   {
    "family": "content",
    "scenario": "Dynamis: time extension and remaining-time warnings",
+   "feature_id": "content.dynamis-time-extension-and-remaining-tim-00244b",
    "basis": "docs/feature-census-battle-messages.json battle-message.expedition (Dynamis time extension/warning)",
    "existing_row": "content: Dynamis entry (Trail Markings): pebble line, warp line and warp menu",
    "reachability": "reachable (LSB upstream 76de4fbc, checked 2026-11-29): zone-text path only (Dynamis-Bastok 7339-7344 via effects/dynamis.lua and !adddynatime). Battle messages 448/449 are not sent by LSB; they need packet replay.",
@@ -195,6 +204,7 @@
   {
    "family": "content",
    "scenario": "Free-trial account restrictions on tells and level",
+   "feature_id": "content.free-trial-account-restrictions-on-tells-49258c",
    "basis": "docs/feature-census-system-messages.json message.account-boundary",
    "existing_row": null,
    "reachability": "LSB has no trial-account concept (inference from the earlier grep and the missing lobby codes). The text is already compared via forced system messages 257-259. The behaviour needs a provider that has trial accounts.",
@@ -219,6 +229,7 @@
   {
    "family": "content",
    "scenario": "Hall capacity selection for five named halls",
+   "feature_id": "content.hall-capacity-selection-for-five-named-h-ebe521",
    "basis": "docs/feature-census-menu-data.json menu-data.hall-capacity",
    "existing_row": null,
    "reachability": "menu only (LSB upstream 76de4fbc, checked 2026-11-29): Mayuyu.lua event 8008 (0, legendary title, capacity KI 1458 +1 / 1453 +2), no update/finish handler; Saarlan.lua sells the tome pages. Stage KIs with !addkeyitem.",
@@ -240,6 +251,7 @@
   {
    "family": "content",
    "scenario": "Maze Monger runes and vouchers",
+   "feature_id": "content.maze-monger-runes-and-vouchers-5cf38f",
    "basis": "docs/feature-census-menu-data.json menu-data.maze",
    "existing_row": null,
    "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): ENABLE_MMM=0 gates Goldagrik 20004/20006 and Chatnachoq 10095; s2c 0x0AD voucher/rune bitsets are sent at login regardless and after learnMazeVoucher/learnMazeRune; no tabula rune-attach event provider.",
@@ -268,6 +280,7 @@
   {
    "family": "content",
    "scenario": "Mog Bonanza: marble purchase and number choice",
+   "feature_id": "content.mog-bonanza-marble-purchase-and-number-c-76db1a",
    "basis": "knowledge of the retail client",
    "existing_row": "content: Mog Bonanza Moogle: top menu (What would you like to do? See winning numbers. / Learn how to claim a prize. / Nothing.)",
    "reachability": "LSB events/mog_bonanza.lua plus four Bonanza_Moogle.lua NPCs (event base 824/467/912/503). Needs the dated window shifted (private server) and gil >= 200000.",
@@ -295,6 +308,7 @@
   {
    "family": "content",
    "scenario": "Monstrosity: species change, instincts and Pankration participation",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "docs/feature-census-menu-data.json menu-data.monstrosity; docs/feature-census-battle-messages.json battle-message.monstrosity",
    "existing_row": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
    "reachability": "LSB upstream: species and instinct changes come from c2s 0x102 EXTENDED_JOB mon_data in the Feretory (monstrosity::HandleEquipChangePacket); replies are s2c 0x044 MON and 0x063 monstrosity; Teyrnon event 7 buys instincts. Pankration: soul plate and reflector exdata plus Zandjarl only; no cage or match provider.",
@@ -331,6 +345,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Monstrosity: species change paired in the Customization window",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "Residual of 'Monstrosity: species change, instincts and Pankration participation' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "content: Monstrosity: species change, instincts and Pankration participation",
@@ -351,6 +366,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Monstrosity: instinct equip paired in the Customization window (Faculties)",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "Residual of 'Monstrosity: species change, instincts and Pankration participation' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "content: Monstrosity: species change, instincts and Pankration participation",
@@ -369,6 +385,7 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle entry and floor 1 transfer lines, and Salvage instance entry",
+   "feature_id": "content.nyzul-isle-entry-and-floor-1-transfer-li-7cc29c",
    "basis": "Square Enix June 10, 2025 update describes renewed Limbus battle content that permits multiple players: https://www.playonline.com/pcd/topics/ff11us/2506/development.html. Retail lead only; pinned scenario unverified.",
    "existing_row": null,
    "reachability": "split (LSB upstream 76de4fbc, checked 2026-11-29): Nyzul (!instance 7704) and Salvage (!instance 7300, plus Arrapago/Bhaflau/Silver Sea Remnants) reachable; Einherjar implemented but EINHERJAR_ENABLED=false (runtime flip needed); Limbus no-provider (no battlefields, no NPCs).",
@@ -392,6 +409,7 @@
   {
    "family": "content",
    "scenario": "Odyssey, Sortie and Domain Invasion gauges",
+   "feature_id": "content.limbus-instance-entry-time-limit-and-flo-ac9b28",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "Odyssey/Sortie: no provider upstream. Domain Invasion: GM '!naga' (perm 5, Escha Ru'Aun) gives ELVORSEAL and a blue s2c 0x075 fence with GateId 13 around Naga Raja; no phase or points gauge.",
@@ -419,6 +437,7 @@
   {
    "family": "content",
    "scenario": "Other seasonal events (Harvest Festival, Sunbreeze, Doll Festival, flower viewing)",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "docs/feature-census-battle-messages.json battle-message.seasonal",
    "existing_row": null,
    "reachability": "Only Harvest Festival is reachable (HALLOWEEN_2005=1 and HALLOWEEN_YEAR_ROUND=1; harvest_festivals.lua, 2005 version only). Sunbreeze, Doll Festival and Hanami have no LSB scripts (no-provider). Split the row per event.",
@@ -448,6 +467,7 @@
   {
    "family": "content",
    "scenario": "Reive momentum gauge and Wildskeeper Reives",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "knowledge of the retail client",
    "existing_row": "content: Reive entry (Colonization Reives, Ceizak Battlegrounds)",
    "reachability": "LSB upstream colonization_reives.lua still has TODOs for announcement, fence and rewards; no momentum data and no Wildskeeper script.",
@@ -477,6 +497,7 @@
   {
    "family": "content",
    "scenario": "Voidwatch: rift, pyxis rewards and cruor/light lines",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "knowledge of the retail client",
    "existing_row": "content: Voidwatch entry",
    "reachability": "LSB upstream: ENABLE_VOIDWATCH '(Not Implemented)'; no Planar Rift or Riftworn Pyxis scripts, only quest enums 100-105.",
@@ -507,6 +528,7 @@
   {
    "family": "content",
    "scenario": "The Geomagnetron: attune at a Geomagnetic Fount",
+   "feature_id": "activities.chocobo-circuit-grandstand-entry-with-a-c01e06",
    "basis": "Paired Garlaige Citadel actor 17596866 and original November zone DAT 6620 messages 7176–7178. See docs/geomagnetic-fount-observations-20261122.json and artifacts/geomagnetron-568a/trial.json.",
    "existing_row": "transport: Geomagnetic Fount: report first and repeated attunement",
    "reachability": "Paired live actor interaction with the active mission, then repeat and inactive branches",
@@ -524,6 +546,7 @@
   {
    "family": "content",
    "scenario": "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex",
+   "feature_id": "content.odyssey-collect-the-additional-mog-segme-cda986",
    "basis": "Square Enix May 10, 2021 update, https://forum.square-enix.com/ffxi/threads/58129. Original Rabao zone text fid 6667 identifies the segment exchange and Gaol menus.",
    "existing_row": null,
    "reachability": "LSB upstream has no Otherworldly Vortex, Pilgrim Moogle or Sheol logic; only the s2c 0x118 mog_segments balance can be staged by SQL.",
@@ -547,6 +570,7 @@
   {
    "family": "content",
    "scenario": "Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix May 10, 2021 update, https://forum.square-enix.com/ffxi/threads/58129. Original Rabao zone text fid 6667 identifies the segment exchange and Gaol menus.",
    "existing_row": null,
    "reachability": "LSB upstream: no Rabao exchange or Gaol provider. The synthetic provider (qm5 overlay) drives the menus, quantity step, status 629 and line 7259; the server-owned purchase reply and foray award are in the residual gap.",
@@ -580,6 +604,7 @@
   {
    "family": "content",
    "scenario": "Odyssey: Pilgrim Moogle purchase settlement and Gaol foray reinforcement points",
+   "feature_id": "content.odyssey-pilgrim-moogle-purchase-settleme-9ec13a",
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
@@ -594,6 +619,7 @@
   {
    "family": "content",
    "scenario": "Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix May 10, 2021 update, https://forum.square-enix.com/ffxi/threads/58129. Original Rabao zone text fid 6667 identifies the segment exchange and Gaol menus.",
    "existing_row": null,
    "reachability": "LSB upstream: no Gaol or reinforcement-point logic.",
@@ -620,6 +646,7 @@
   {
    "family": "content",
    "scenario": "Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Pinned Rabao fid 6667 messages 10331–10344 and Norg fid 6672 messages 10771–10784. Mileon explains the fee, shared tally and threshold bonuses during the paired trial.",
    "existing_row": null,
    "reachability": "Rabao Mileon.lua event 100: 100 gil wager, shared tally in NPC local var, per-day Played var, threshold 400.",
@@ -647,6 +674,7 @@
   {
    "family": "content",
    "scenario": "Venture Roll: read the rules and join or leave a table with its area-specific entry fee",
+   "feature_id": "content.venture-roll-read-the-rules-and-join-or-a3c2cb",
    "basis": "Square Enix March 2007 update https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html. Pinned Lower Jeuno fid 6665 messages 9606 and 9626–9629 identify the table and its rulebook.",
    "existing_row": null,
    "reachability": "Same as above; the rules pages already pair via a local event, but join, leave and fee need a custom provider.",
@@ -671,6 +699,7 @@
   {
    "family": "content",
    "scenario": "Venture Roll: double up, hold fast, bust and collect the table payout",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix March 2007 update https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html. Pinned Lower Jeuno fid 6665 messages 9613 and 9627–9629 support the player actions.",
    "existing_row": null,
    "reachability": "Game_Table.lua onTrigger is a TODO on upstream base too; needs a custom table provider or event-replay fixture.",
@@ -701,6 +730,7 @@
   {
    "family": "content",
    "scenario": "Luto Mewrilah opens the Adventuring Fellow Hume male name list",
+   "feature_id": "content.luto-mewrilah-opens-the-adventuring-fell-bf7618",
    "basis": "Upper Jeuno event 10031, Unlisted Qualities. Original zone text and trial evidence in artifacts/fellow-rendezvous-568a/.",
    "existing_row": "npc: Luto Mewrilah offers Unlisted Qualities and opens the Hume male name list",
    "reachability": "Visit Upper Jeuno with an eligible unstarted quest and inspect race and name choices.",
@@ -716,6 +746,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
+   "feature_id": "content.adventuring-fellow-choose-a-combat-style-d46eb8",
    "basis": "https://www.playonline.com/pcd/update/ff11us/20051011YY3BV1/detail.html. November Northern San d’Oria text 13630 and 13645.",
    "existing_row": null,
    "reachability": "synthetic-provider (event-overlay): fixture rendezvous-point-talk-779-781",
@@ -737,6 +768,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: choose a combat style (13744-13755) and its acknowledgement (13756-13767), and the post-Yes 'What do you say?' query",
+   "feature_id": "content.adventuring-fellow-choose-a-combat-style-d46eb8",
    "owner_bead": "kuluu-next-f6s0.27.15",
    "priority": 3,
    "confidence": "exists",
@@ -757,6 +789,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
+   "feature_id": "content.adventuring-fellow-change-headwear-and-f-c7aa9c",
    "basis": "https://www.playonline.com/pcd/update/ff11us/20051213fMt7e1/detail.html. November Northern San d’Oria text 13951 and 13965.",
    "existing_row": null,
    "reachability": "synthetic-provider (event-overlay): fixture rendezvous-point-talk-779-781",
@@ -778,6 +811,7 @@
   {
    "family": "content",
    "scenario": "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+   "feature_id": "content.geas-fete-grimslight-admission-key-item-4378a2",
    "basis": "Square Enix May and June 2015 updates and the pinned November Zi’Tah actor archive ROM/332/109.DAT.",
    "reachability": "LSB upstream: no Grimslight script and no geas, tribulens or grisly logic.",
    "owner_bead": "kuluu-next-f6s0.27.18",
@@ -818,6 +852,7 @@
   {
    "family": "content",
    "scenario": "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
+   "feature_id": "content.domain-invasion-dremi-teleport-to-the-ta-2b9fea",
    "basis": "Square Enix August 2015 update https://forum.square-enix.com/ffxi/threads/47901 and November ROM/337/66.DAT Dremi actor 0x011212ef.",
    "reachability": "LSB upstream: still no Dremi script; VORSEAL is defined in status_effects.yaml only.",
    "owner_bead": "kuluu-next-f6s0.27.17",
@@ -858,6 +893,7 @@
   {
    "family": "content",
    "scenario": "Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+   "feature_id": "content.domain-invasion-dremi-teleport-to-the-ta-2b9fea",
    "basis": "Square Enix December 2019 update documents admission, the encounter sequence and redemption. The exact gauge and rendered contracts still need pinned observation.",
    "reachability": "LSB upstream GM '!naga' (perm 5, Escha Ru'Aun 289): ELVORSEAL plus s2c 0x075 blue fence (r25, GateId 13), Naga Raja spawn, teleport to (0,-43.775,-238); repeat to clear. Zone trigger re-sends the fence on entry and exit. No admission NPC, Unity notices, phases or points award; Zurim redemption is separate.",
    "owner_bead": "kuluu-next-f6s0.27.16",
@@ -899,6 +935,7 @@
   {
    "family": "content",
    "scenario": "Battlefield loss: K.O. wipe and expulsion message order",
+   "feature_id": "content.battlefield-loss-k-o-wipe-and-expulsion-82a904",
    "basis": "November battlefield loss captures show the forced K.O. pose and time-up duration, but no exact scorecard row covers the full wipe/expulsion line sequence.",
    "existing_row": "content: Battlefield forced expulsion: K.O. pose after zoning",
    "reachability": "LSB upstream battlefield.lua handleWipe: all players dead sends THE_PARTY_WILL_BE_REMOVED (param 3); more than 3 min of battlefield time sets LOST and sends PARTY_MEMBERS_HAVE_FALLEN, then cleanup with LEAVE_CODE_LOSE and an empty s2c 0x075; a raise within 3 min cancels the wipe.",
@@ -923,6 +960,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Adventuring Fellow: choose face, personality and height; confirm a name and review remaining race/name pages",
+   "feature_id": "content.adventuring-fellow-choose-face-personali-d6a63c",
    "reachability": "reachable-with-staging (LSB upstream 76de4fbc, checked 2026-11-29): Unlisted_Qualities.lua with addQuest(3,77) and Quest[3][77]Data=15728640; Akta 10103 height, Kuah 20000 face, Red Ghost 320 personality; remaining rows, rejection and name confirmation unpaired.",
    "state": "scored 2026-12-01",
    "reason": "The existing paired row covers only the Hume male name list. The official update confirms appearance choices, but it does not establish pinned-reference menu order, cancellation, confirmation, or resulting fellow state. Pair those behaviors in the reference and Kuluu.",
@@ -947,6 +985,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: earn Fellow Points and exchange them for fellow items",
+   "feature_id": "content.adventuring-fellow-earn-fellow-points-an-89fdde",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "synthetic-provider (event-overlay + packet-injection): fixtures ajahkeem-fellow-points-10104-10106 and currency-fellow-points-0x113; earning not simulated",
@@ -972,6 +1011,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
+   "feature_id": "chat.adventuring-fellow-fellow-speech-lines-f-437a8a",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "reachability": "synthetic-provider (packet-injection): 0x00E fellow spawn recipe plus !setallegiance staging for Allied Tag; not yet a fixture",
    "owner_bead": "kuluu-next-f6s0.27.2",
@@ -993,6 +1033,7 @@
   {
    "family": "content",
    "scenario": "Campaign battle: physician NPCs heal and enhance nearby allied troops",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "reachability": "synthetic-provider (mob-overlay): GM-spawned mob script drives generic 0x028 action; likely alias of generic NPC action rows",
    "owner_bead": "kuluu-next-f6s0.27.61",
@@ -1022,6 +1063,7 @@
   {
    "family": "content",
    "scenario": "Campaign battle: Allied Forces generals use their unique abilities",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "reachability": "synthetic-provider (mob-overlay): GM-spawned mob script uses an ability; likely alias of generic NPC action rows",
    "owner_bead": "kuluu-next-f6s0.27.61",
@@ -1052,6 +1094,7 @@
   {
    "family": "content",
    "scenario": "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
+   "feature_id": "content.einherjar-enter-wings-i-iii-through-a-re-36498d",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "reachable-with-staging (LSB upstream 76de4fbc, checked 2026-11-29): globals/einherjar implemented; set EINHERJAR_ENABLED true (settings or runtime !exec), level >= 60 and TOAU Immortal Sentries; _260 Smoldering Lamp trade -> event 2 reservation (Glowing Lamp), Glowing Lamp trade -> event 3 entry.",
@@ -1076,6 +1119,7 @@
   {
    "family": "content",
    "scenario": "Besieged: encounter Level 12 beastmen and their visible battle feedback",
+   "feature_id": "content.besieged-encounter-level-12-beastmen-and-41cf42",
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "synthetic-provider (packet-serve + mob-overlay): besieged-0x05e-region-info for the level field; battle feedback by mob overlay",
@@ -1098,6 +1142,7 @@
   {
    "family": "content",
    "scenario": "Besieged: Level 12 Region Info level field and Besieged-specific battle behaviour",
+   "feature_id": "content.besieged-level-12-region-info-level-fiel-860039",
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "synthetic-provider (packet-serve + mob-overlay): besieged-0x05e-region-info for the level field; battle feedback by mob overlay",
@@ -1120,6 +1165,7 @@
   {
    "family": "content",
    "scenario": "Dynamis-Divergence: enter the shared area through the solo entrance",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Nov. 10, 2025 version update: https://www.playonline.com/pcd2/topics/ff11us/2511/news.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "LSB upstream: all four Dynamis-*_[D] zones contain only IDs.lua and Zone.lua; trust.lua and roe_records.lua carry TODOs for Divergence.",
@@ -1155,6 +1201,7 @@
   {
    "family": "content",
    "scenario": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
+   "feature_id": "content.the-orb-s-radiance-award-mission-gated-e-a5b0e1",
    "basis": "Square Enix Nov. 10, 2025 version update: https://www.playonline.com/pcd2/topics/ff11us/2511/news.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "LSB upstream: only mission enum THE_ORBS_RADIANCE=224; missions/rov ends at 2_25 and there is no battlefield script.",
@@ -1180,6 +1227,7 @@
   {
    "family": "content",
    "scenario": "Adoulin notorious monsters: reward-box eligibility, opening and expiry",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix August 2026 version update; discovery lead, not pinned-client observation",
    "reachability": "LSB upstream: no reward-box script in the Adoulin field zones and no Orvail Box Key item (only Orvail equipment enums).",
    "owner_bead": "kuluu-next-f6s0.27.27",
@@ -1213,6 +1261,7 @@
   {
    "family": "content",
    "scenario": "Phantom Gems Box: daily eligible selection and claim",
+   "feature_id": "content.phantom-gems-box-daily-eligible-selectio-753c15",
    "basis": "Official update or campaign announcement; discovery lead, not pinned executable behavior",
    "reachability": "No script upstream. A synthetic fixture needs event 3002/893/897 injection plus a custom settlement handler. Actor id mismatch (Trisvain 17723820 vs Box 17723821) must be fixed first.",
    "owner_bead": "kuluu-next-f6s0.27.25",
@@ -1232,6 +1281,7 @@
   {
    "family": "content",
    "scenario": "Abyssea campaign chest: first claim and repeat refusal",
+   "feature_id": "content.abyssea-campaign-chest-first-claim-and-r-a12c10",
    "basis": "Official update or campaign announcement; discovery lead, not pinned executable behavior",
    "reachability": "No Abyssea_Campaign script in Port_Jeuno npcs. A synthetic fixture needs events 362-364 on actor 17784983 and a custom claimed flag.",
    "owner_bead": "kuluu-next-f6s0.27.26",
@@ -1250,6 +1300,7 @@
   {
    "family": "content",
    "scenario": "Shami's Trove: select and open one of three reward chests",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official campaign announcement and trial-server source leads; not pinned executable behavior",
    "reachability": "Port_Jeuno Shami.lua is the BCNM orb seller, not the Trove. No Coffer/Crate/Chest scripts. Actors 17784990-92 (tags 451-453) are YAML-only; need an isolated provider with actor-bound startEvent.",
    "owner_bead": "kuluu-next-f6s0.27.30",
@@ -1269,6 +1320,7 @@
   {
    "family": "content",
    "scenario": "Super Kupowers: zone-entry notices identify active powers in affected areas",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official Mog Tablet guide; discovery lead, not pinned executable behavior",
    "reachability": "LSB xi.mogTablet.onZoneIn is an empty TODO with no caller; only the diagnostic hook works. Message id is MOG_TABLET_BASE+15 (Valkurm 22+15=37). The duplicate callback is Kuluu's fault: it sends C2S 0x00A twice (kuluu-session/src/session/mod.rs:577-579, 300 ms apart), and LSB 0x00a_login.cpp queues AfterZoneIn for every 0x00A.",
    "owner_bead": "kuluu-next-f6s0.27.39",
@@ -1288,6 +1340,7 @@
   {
    "family": "content",
    "scenario": "Limbus furnace: craft and reinforce equipment with area units and matter",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official September 2025 version update: https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update",
    "reachability": "synthetic-provider (event-overlay): fixture limbus-furnace-temenos-1033-1039; units via 0x118",
    "owner_bead": "kuluu-next-f6s0.27.40",
@@ -1315,6 +1368,7 @@
   {
    "family": "content",
    "scenario": "Limbus: encounter notorious monsters and receive battle feedback",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official September 2025 version update: https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update",
    "reachability": "synthetic-provider (mob-overlay): GM-spawned NM script for generic actor/action feedback; Temenos 7287-7291 text static",
    "owner_bead": "kuluu-next-f6s0.27.42",
@@ -1343,6 +1397,7 @@
   {
    "family": "content",
    "scenario": "Limbus: inspect and open matter treasure chests under different tally states",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official September 2025 version update: https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update",
    "reachability": "synthetic-provider (event-overlay): fixtures limbus-coffer-temenos-1027..1030, limbus-coffer-apollyon-124-127",
    "owner_bead": "kuluu-next-f6s0.27.41",
@@ -1366,6 +1421,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Limbus matter coffer open path and reward feedback under different tally states",
+   "feature_id": "content.limbus-matter-coffer-open-path-and-rewar-f78c76",
    "basis": "Residual of 'Limbus: inspect and open matter treasure chests under different tally states' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "content: Limbus: inspect and open matter treasure chests under different tally states",
@@ -1387,6 +1443,7 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+   "feature_id": "content.a-m-a-n-trove-enter-a-battlefield-and-ch-ddc73d",
    "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
    "reachability": "LSB upstream implements the Trove: battlefields 24/25, 89/90, 120/121 (Horlais, Waughroon, Balga), Mars Orb 9275 and Venus Orb 9276 via !additem, entry BC_Entrance, exit Burning_Circle, 30 min, ENABLE_AMAN_TROVE=1, Greyson (Lower Jeuno) events 20082-20085. Needs upstream scripts deployed or overlaid.",
    "owner_bead": "kuluu-next-f6s0.27.22",
@@ -1409,6 +1466,7 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
+   "feature_id": "content.a-m-a-n-trove-chest-feedback-appearance-5c1150",
    "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
    "reachability": "LSB upstream aman_trove.lua: chest open sends tier lines 7989-7992 to the arena, can switch a chest to gold or rainbow (UPDATE_ALL_MOB), mimic reveal and Ka-thwack, coffer awards best tier first via the treasure pool plus gil bonus 7993; the remaining-outcome hints 7994-7999 are not sent.",
    "owner_bead": "kuluu-next-f6s0.27.22",
@@ -1429,6 +1487,7 @@
   {
    "family": "content",
    "scenario": "Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi",
+   "feature_id": "audio.airship-and-ferry-voyage-music-41addf",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
@@ -1461,6 +1520,7 @@
   {
    "family": "content",
    "scenario": "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
+   "feature_id": "content.valentine-s-day-town-decorations-and-val-d17e7a",
    "basis": "LSB 73e01519 data/zones/*/npcs.yaml placement (models 1287, 1293, 1294 high confidence; 1285, 1302 medium) beside the Valentione Single NPCs; docs/survey-485f-h10-decoration-models-20261201.json",
    "existing_row": null,
    "reachability": "Lock server: !exec GetNPCByID(17719826):setStatus(xi.status.NORMAL) in zone 230, view from -150,-2,60; restore DISAPPEAR. Seasonal gate is per-NPC 0x00E (docs/survey-485f-h6-seasonal-gate-research-20261201.json).",
@@ -1487,6 +1547,7 @@
    ],
    "family": "content",
    "scenario": "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)",
+   "feature_id": "chat.adventuring-fellow-fellow-speech-lines-f-437a8a",
    "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866)",
    "reachability": "needs a fellow in party (0x00E fellow recipe, registry gap 37)",
    "owner_bead": "kuluu-next-f6s0.27.2",
@@ -1504,6 +1565,7 @@
    ],
    "family": "content",
    "scenario": "Einherjar: fewer-than-six-members lines 8078 and 8079",
+   "feature_id": "content.einherjar-fewer-than-six-members-lines-8-2289de",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
    "reachability": "LSB never sends them; synthetic message injection on the lock server",
    "owner_bead": "kuluu-next-f6s0.27.69.2",
@@ -1524,6 +1586,7 @@
    ],
    "family": "content",
    "scenario": "Einherjar gate events 17, 18 and 19 (possibly Odin or The Rider Cometh)",
+   "feature_id": "content.einherjar-gate-events-17-18-and-19-possi-a78416",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
    "reachability": "event overlay on the Entry Gate; lock server",
    "owner_bead": "kuluu-next-f6s0.27.69.2",
@@ -1542,6 +1605,7 @@
    ],
    "family": "content",
    "scenario": "Einherjar event 5 temporary item picker",
+   "feature_id": "content.einherjar-event-5-temporary-item-picker-2d430a",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
    "reachability": "event overlay; lock server",
    "owner_bead": "kuluu-next-f6s0.27.69.2",
@@ -1563,6 +1627,7 @@
    ],
    "family": "content",
    "scenario": "Einherjar feather quiz and Odin's Chamber lines (8012-8053)",
+   "feature_id": "content.einherjar-feather-quiz-and-odin-s-chambe-05be2b",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
    "reachability": "event overlay; lock server",
    "owner_bead": "kuluu-next-f6s0.27.69.2",
@@ -1574,6 +1639,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: Allied Tag summon refusal message",
+   "feature_id": "content.adventuring-fellow-allied-tag-summon-ref-cc2a99",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
@@ -1585,6 +1651,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: eligible past-area list for summoning",
+   "feature_id": "content.adventuring-fellow-eligible-past-area-li-ab909e",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
@@ -1596,6 +1663,7 @@
   {
    "family": "content",
    "scenario": "Odyssey: Sheol zone text line 7249 at the Otherworldly Vortex",
+   "feature_id": "content.odyssey-sheol-zone-text-line-7249-at-the-ce99a8",
    "basis": "Square Enix May 10, 2021 update, https://forum.square-enix.com/ffxi/threads/58129. Original Rabao zone text fid 6667 identifies the segment exchange and Gaol menus.",
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
@@ -1607,6 +1675,7 @@
   {
    "family": "content",
    "scenario": "Abyssea: Visitant status icon and remaining-time display",
+   "feature_id": "content.abyssea-visitant-status-icon-and-remaini-40c9ac",
    "owner_bead": "kuluu-next-f6s0.27.71",
    "priority": 3,
    "confidence": "exists",
@@ -1624,6 +1693,7 @@
   {
    "family": "content",
    "scenario": "Abyssea: Atma infusion and Atma lines",
+   "feature_id": "content.abyssea-atma-infusion-and-atma-lines-d7190f",
    "owner_bead": "kuluu-next-f6s0.27.48",
    "priority": 3,
    "confidence": "exists",
@@ -1642,6 +1712,7 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle: floor objective display and floors beyond floor 1",
+   "feature_id": "content.nyzul-isle-floor-objective-display-and-f-c5f286",
    "owner_bead": "kuluu-next-f6s0.27.72",
    "priority": 3,
    "confidence": "exists",
@@ -1665,6 +1736,7 @@
   {
    "family": "content",
    "scenario": "Salvage: instance HUD, cells and floor progress beyond entry",
+   "feature_id": "content.nyzul-isle-entry-and-floor-1-transfer-li-7cc29c",
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
@@ -1684,6 +1756,7 @@
   {
    "family": "content",
    "scenario": "Salvage: time limit, cells and floor progress after entry",
+   "feature_id": "content.salvage-time-limit-cells-and-floor-progr-75e907",
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
@@ -1708,6 +1781,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
+   "feature_id": "content.salvage-floor-2-socket-and-slot-npc-line-6a5476",
    "basis": "Residual after survey-5ef9-w72 scored the countdown lines 2026-12-04.",
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
@@ -1728,6 +1802,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Salvage: cell uses not yet paired (Stratus, Cirrocumulus, Virga, Pannus, Fractus, Congestus, Velum, Pileus, Mediocris, Humilus, Spissatus) and the Castellanus line in Kuluu",
+   "feature_id": "content.salvage-cell-uses-not-yet-paired-stratus-28ce99",
    "basis": "Residual after survey-5ef9-w72 paired Cumulus, Radiatus, Undulatus and Nimbus cells 2026-12-04.",
    "existing_row": null,
    "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
@@ -1745,6 +1820,7 @@
   {
    "family": "content",
    "scenario": "Limbus: instance entry, time limit and floor progress, including renewed multi-player Limbus",
+   "feature_id": "content.limbus-instance-entry-time-limit-and-flo-ac9b28",
    "owner_bead": "kuluu-next-f6s0.27.74",
    "priority": 3,
    "confidence": "exists",
@@ -1763,6 +1839,7 @@
   {
    "family": "content",
    "scenario": "Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing Lamp entry",
+   "feature_id": "content.einherjar-chamber-music-re-entry-and-bat-d79db3",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "reachable-with-staging (LSB upstream 76de4fbc, checked 2026-11-29): globals/einherjar implemented; set EINHERJAR_ENABLED true (settings or runtime !exec), level >= 60 and TOAU Immortal Sentries; _260 Smoldering Lamp trade -> event 2 reservation (Glowing Lamp), Glowing Lamp trade -> event 3 entry.",
@@ -1785,6 +1862,7 @@
   {
    "family": "content",
    "scenario": "Limbus: renewed multi-player entry and renewed-entry rules",
+   "feature_id": "content.limbus-renewed-multi-player-entry-and-re-ef35cc",
    "owner_bead": "kuluu-next-f6s0.27.74",
    "priority": 3,
    "confidence": "exists",
@@ -1796,6 +1874,7 @@
   {
    "family": "content",
    "scenario": "Limbus furnace events 1034-1039: reinforce, create and trade outcomes with real parameters",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
@@ -1811,6 +1890,7 @@
   {
    "family": "content",
    "scenario": "Pankration participation: cage entry, match registration and match flow",
+   "feature_id": "content.pankration-participation-cage-entry-matc-446cdc",
    "owner_bead": "kuluu-next-f6s0.27.24",
    "priority": 3,
    "confidence": "exists",
@@ -1822,6 +1902,7 @@
   {
    "family": "content",
    "scenario": "Besieged: morale gauge and battle HUD during an attack",
+   "feature_id": "content.besieged-morale-gauge-and-battle-hud-dur-f3be0d",
    "basis": "Split from census gap 'Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
    "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
@@ -1834,6 +1915,7 @@
   {
    "family": "content",
    "scenario": "Besieged: Region Info returns to the LSB zero state after the 0x05E shim is disabled",
+   "feature_id": "content.besieged-region-info-returns-to-the-lsb-c9033a",
    "basis": "Split from census gap 'Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
    "owner_bead": "kuluu-next-f6s0.27.60.1",
    "priority": 3,
@@ -1848,6 +1930,7 @@
   {
    "family": "content",
    "scenario": "Besieged: Level 12 Besieged-specific battle behaviour",
+   "feature_id": "content.besieged-level-12-besieged-specific-batt-ef3884",
    "basis": "Split from census gap 'Besieged: Level 12 Region Info level field and Besieged-specific battle behaviour' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
    "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
@@ -1860,6 +1943,7 @@
   {
    "family": "content",
    "scenario": "Campaign Region Info: 0x071 mode 2 partial (offset+13<26) and header-update paths",
+   "feature_id": "content.campaign-region-info-0x071-mode-2-partia-452457",
    "basis": "Split from census gap 'Campaign battle: Allied Notes, campaign results and ops' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "priority": 3,
@@ -1874,6 +1958,7 @@
   {
    "family": "content",
    "scenario": "Campaign: Allied Notes row in the currencies menu with staged allied_notes",
+   "feature_id": "content.campaign-allied-notes-row-in-the-currenc-df7dfd",
    "basis": "Split from census gap 'Campaign battle: Allied Notes, campaign results and ops' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "priority": 3,
@@ -1891,6 +1976,7 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Besieged 0x05F night music slot switches the Al Zahbi track during the Vana'diel night period",
+   "feature_id": "content.besieged-0x05f-night-music-slot-switches-9a077d",
    "state": "scored: survey-67d9-p32 2026-12-05 (docs/lock-bundle-4y3c-paired-observations-p32-20261205.json): night slot switches 178 to 142 in both clients, slot 8 ignored, day slot silent at night; matched",
    "owner_bead": "kuluu-next-f6s0.27.60",
    "residual_of": "content: Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi",
@@ -1912,6 +1998,7 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Colonization Region Info: which page fields come from s2c 0x071 mode 3 (reference packet capture with and without the shim)",
+   "feature_id": "content.colonization-region-info-which-page-fiel-188f8b",
    "state": "scored: survey-a0a0-w75 2026-12-04 (docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json): reference draws rank box and Bayld from 0x071 mode 3, Kuluu draws neither",
    "owner_bead": "kuluu-next-f6s0.27.59",
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
@@ -1926,6 +2013,7 @@
    "confidence": "exists",
    "basis": "residual split 2026-12-03 survey-4ce9-w21 (docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json)",
    "scenario": "Coalition assignment journal and Delve/Skirmish entry menus (Task Delegator 2007, Forri-Porri 7600)",
+   "feature_id": "content.coalition-assignment-journal-and-delve-s-481ec4",
    "state": "scored 2026-12-04 (survey-a0a0-w66, docs/lock-bundle-4y3c-paired-observations-w66-20261204.json): Coalition journal pages differ (Kuluu Quests not available, needs-fix zdd.26.3); Ceizak Delve fracture 5501 prompts matched. Task Delegator and Forri-Porri matched earlier (w53).",
    "owner_bead": "kuluu-next-f6s0.27.59",
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
@@ -1938,6 +2026,7 @@
   {
    "family": "content",
    "scenario": "Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing",
+   "feature_id": "content.einherjar-chamber-music-key-item-line-80-1ad92b",
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
@@ -1961,6 +2050,7 @@
   {
    "family": "content",
    "scenario": "Einherjar: key item line 8059, event 3 re-entry row and chamber expiry lines after Glowing Lamp entry",
+   "feature_id": "content.einherjar-key-item-line-8059-event-3-re-5925a8",
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
@@ -1981,6 +2071,7 @@
   {
    "family": "content",
    "scenario": "Maze tabula: R01 view-only mode, rune rotation key and placement error sound",
+   "feature_id": "content.maze-tabula-r01-view-only-mode-rune-rota-d91559",
    "owner_bead": "kuluu-next-f6s0.27.58",
    "priority": 3,
    "confidence": "exists",
@@ -2005,6 +2096,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Ballista: remote FlammeFlg glyph on a 0x067/0x068 fixture (C1.4)",
+   "feature_id": "content.ballista-remote-flammeflg-glyph-on-a-0x0-0c81d2",
    "basis": "Residual of 'Ballista/Conflict match: Petra, Gate Breach, chevrons and results' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
@@ -2021,6 +2113,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Salvage: Kuluu prints \"The device doesn't respond...\" once after the first floor 1 to floor 2 transfer",
+   "feature_id": "content.salvage-kuluu-prints-the-device-doesn-t-13350a",
    "basis": "Residual of survey-5ef9-w88 floor 2 trial 2026-12-04: one Kuluu-only line after the Yes transfer; the reference printed nothing. Two later transfers printed nothing extra.",
    "existing_row": "content: Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
    "residual_of": "content: Salvage: floor 2 Socket and Slot NPC lines 7454/7455",
@@ -2049,6 +2142,7 @@
     "route_w83": "survey-f8a8-w83 2026-12-03: payout is producible. Overlays Zi_qm, Ru_qm_tribulens and Reis_qm take gfReward 2: after the success lines they call addCurrency escha_silt (gfSilt, default 100) and escha_beads (gfBeads, default 5), the same call the image's bead_pouch item uses, and print 7713 and 7715 with the real totals. Stage a start balance with !addcurrency escha_silt N. Reopen Status > Currencies 2 to read the totals. Amounts are probes; mob-kill award is not staged. Bundle kuluu-next-9mxi."
    },
    "scenario": "Geas Fete: 'A monster appears!' line channel and order and Return to Home Point default cursor after death",
+   "feature_id": "content.geas-fete-a-monster-appears-line-channel-87fdc4",
    "existing_row": null,
    "state": "scored 2026-12-05 survey-131d-w83 (docs/geas-fete-loss-survey-131d-w83-20261205.json): reference mode 142 puts one '??? : A monster appears!' before the tooth line and one after the time limit; Kuluu prints two on the say channel after the time limit (rows updated, kuluu-next-f6s0.27.18.4). | scored 2026-12-05 survey-131d-w82: Return to Home Point? cursor on No in both again; Kuluu draws an empty top help bar the reference hides (different, needs-fix kuluu-next-f6s0.27.18.6). | scored 2026-12-04 survey-a0a0-w11 (9mxi leg H, docs/lock-bundle-9mxi-legH-paired-observations-20261204.json): 'A monster appears!' is a say line without the '??? : ' prefix in Kuluu against mode 142 with the prefix in the reference, two samples (different, needs-fix kuluu-next-f6s0.27.18.4); Return to Home Point? cursor on No in both on this sample. Earlier: open: survey-4ce9-w56 2026-12-03 saw a mode 142 line in the reference and a say-channel line in Kuluu with a different order, and a Return to Home Point? cursor on Yes (reference) against No (Kuluu), one sample each",
    "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27",
@@ -2065,6 +2159,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Limbus Apollyon Coffer #1 open path (7304 and 7333 lines, Murky matter) and coffer open-motion timing against the Obtained line",
+   "feature_id": "content.limbus-apollyon-coffer-1-open-path-7304-acb0be",
    "basis": "Residual of 'Limbus: inspect and open matter treasure chests under different tally states' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "residual_of": "content: Limbus matter coffer open path and reward feedback under different tally states",
    "reachability": "Needs the server route for the battlefield coffer open request and reward events (kuluu-next-f6s0.27.41.1).",
@@ -2087,6 +2182,7 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: time-up expulsion, win exit and Waughroon and Balga entry menu rows",
+   "feature_id": "content.a-m-a-n-trove-time-up-expulsion-win-exit-db411b",
    "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
    "reachability": "LSB upstream implements the Trove: battlefields 24/25, 89/90, 120/121 (Horlais, Waughroon, Balga), Mars Orb 9275 and Venus Orb 9276 via !additem, entry BC_Entrance, exit Burning_Circle, 30 min, ENABLE_AMAN_TROVE=1, Greyson (Lower Jeuno) events 20082-20085. Needs upstream scripts deployed or overlaid.",
    "owner_bead": "kuluu-next-f6s0.27.22",
@@ -2109,6 +2205,7 @@
   {
    "family": "content",
    "scenario": "Odyssey: three-battle reinforcement-point counter and the enhanced amplifier item id",
+   "feature_id": "content.odyssey-three-battle-reinforcement-point-c398de",
    "basis": "Residual of the Odyssey enhanced amplifier gap after the 7259 line text was paired (survey-jo28-w35 2026-12-04).",
    "existing_row": null,
    "owner_bead": "kuluu-next-f6s0.27.10",
@@ -2121,6 +2218,7 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Elvorseal ribbon icon (status 603) after clean",
+   "feature_id": "content.domain-invasion-elvorseal-ribbon-icon-st-0c5980",
    "basis": "Square Enix December 2019 update; w77 did not recheck the ribbon after clean.",
    "reachability": "Reachable: !syndomain run on the jo28 lock server.",
    "owner_bead": "kuluu-next-f6s0.27.86",
@@ -2142,6 +2240,7 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Dremi area blessings list and DI explanations menu",
+   "feature_id": "content.domain-invasion-dremi-area-blessings-lis-a48a7b",
    "basis": "Square Enix December 2019 update; research doc rows 'area blessings list shows only active blessings' and 'DI explanations menu rows and lines'.",
    "reachability": "Reachable: Dremi overlay dremi-talk-9700-9704 with vsBless and vsScen 3.",
    "owner_bead": "kuluu-next-f6s0.27.87",
@@ -2164,6 +2263,7 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Affi and Shiftrix id variants of the Dremi menu",
+   "feature_id": "content.domain-invasion-dremi-teleport-to-the-ta-2b9fea",
    "basis": "Square Enix December 2019 update; Affi and Shiftrix run the same script with Zi'Tah and Reisenjima ids.",
    "reachability": "Reachable: overlays geas-fete-qm-affi-register-9200-9708 and vorseal-shiftrix-9700-9704; DI probes may need adding.",
    "owner_bead": "kuluu-next-f6s0.27.90",
@@ -2190,6 +2290,7 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim Domain Points vendor, tier menu and item list",
+   "feature_id": "content.domain-invasion-zurim-domain-points-vend-36e3ce",
    "basis": "Pinned Norg ROM2/13/49.DAT event 9512 (Zurim 0x010fc090).",
    "reachability": "Norg Zurim: talk once (busy 9510), confirm with Enter, retarget and talk again in the same session; fallback npcs/Zurim.lua opens 9512 vendor with Domain Points (see Bead notes runsheet).",
    "owner_bead": "kuluu-next-f6s0.27.16.1",
@@ -2214,6 +2315,7 @@
   {
    "family": "content",
    "scenario": "Escha Ru’Aun Vorseal activation on zone entry and free reactivation after expiry",
+   "feature_id": "content.escha-ru-aun-vorseal-activation-on-zone-b6f412",
    "basis": "Residual of 'content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation' after the purchase, return, glow, wane and reapply rows were paired (survey-67d9-p87 2026-12-06). Square Enix August 2015 update https://forum.square-enix.com/ffxi/threads/47901 describes activation on entry and free reactivation after expiry.",
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
@@ -2236,6 +2338,7 @@
   {
    "family": "content",
    "scenario": "Domain Invasion Zurim vendor: inventory-full refusal, list paging rows and the tier 1200 list",
+   "feature_id": "content.domain-invasion-zurim-vendor-inventory-f-2a0b50",
    "basis": "Pinned Norg ROM2/13/49.DAT event 9512 (Zurim 0x010fc090).",
    "reachability": "Norg Zurim: talk once (busy 9510), confirm with Enter, retarget and talk again in the same session; fallback npcs/Zurim.lua opens 9512 vendor with Domain Points (see Bead notes runsheet).",
    "owner_bead": "kuluu-next-bjbk",
@@ -2259,6 +2362,7 @@
   {
    "family": "content",
    "scenario": "Geas Fete: kill by a character own attack and monster removal frame on loss",
+   "feature_id": "content.geas-fete-grimslight-admission-key-item-4378a2",
    "basis": "Square Enix May and June 2015 updates and the pinned November Zi’Tah actor archive ROM/332/109.DAT.",
    "reachability": "LSB upstream: no Grimslight script and no geas, tribulens or grisly logic.",
    "owner_bead": "kuluu-next-zfrm",
@@ -2286,6 +2390,7 @@
   {
    "family": "content",
    "scenario": "Domain Invasion Dremi: Teleport to the target monster landing and the Kuluu-only effect-wears-off chat line",
+   "feature_id": "content.domain-invasion-dremi-teleport-to-the-ta-2b9fea",
    "basis": "Square Enix December 2019 update; Affi and Shiftrix run the same script with Zi'Tah and Reisenjima ids.",
    "reachability": "Reachable: overlays geas-fete-qm-affi-register-9200-9708 and vorseal-shiftrix-9700-9704; DI probes may need adding.",
    "owner_bead": "kuluu-next-of1q",
@@ -2309,6 +2414,7 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: chest open animation, tier-line sizes, hints, final chest look, mimic, Ka-thwack, pool order and gil line",
+   "feature_id": "content.a-m-a-n-trove-chest-open-animation-tier-19201d",
    "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
    "reachability": "LSB upstream aman_trove.lua: chest open sends tier lines 7989-7992 to the arena, can switch a chest to gold or rainbow (UPDATE_ALL_MOB), mimic reveal and Ka-thwack, coffer awards best tier first via the treasure pool plus gil bonus 7993; the remaining-outcome hints 7994-7999 are not sent.",
    "owner_bead": "kuluu-next-f6s0.27.22",
@@ -2346,6 +2452,7 @@
   {
    "family": "content",
    "scenario": "Geas Fete: retail silt and bead payout amounts and loss order",
+   "feature_id": "content.geas-fete-retail-silt-and-bead-payout-am-4c4011",
    "state": "retail-only",
    "residual_of": "content: Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
    "owner_bead": "kuluu-next-f6s0.27.18",
@@ -2360,6 +2467,7 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: chest-open sound by spoils tier",
+   "feature_id": "content.a-m-a-n-trove-chest-open-sound-by-spoils-86e46b",
    "basis": "Paired coverage of the isolated tier text and generic chest animation at all four forced Venus tiers.",
    "reachability": "Paired on the isolated Horlais trove-chests fixture. Retail tier-specific cue selection is tracked in the residual.",
    "owner_bead": "kuluu-next-f6s0.27.22.10",
@@ -2381,6 +2489,7 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: retail size-specific chest-open cue selection",
+   "feature_id": "content.a-m-a-n-trove-retail-size-specific-chest-ca7fee",
    "owner_bead": "kuluu-next-f6s0.27.22.10.2",
    "priority": 3,
    "confidence": "exists",
@@ -2393,6 +2502,7 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: retail conditions for remaining-outcome hint lines",
+   "feature_id": "content.a-m-a-n-trove-retail-conditions-for-rema-6b7b93",
    "owner_bead": "kuluu-next-f6s0.27.22.12",
    "priority": 4,
    "confidence": "exists",
@@ -2405,6 +2515,7 @@
   {
    "family": "content",
    "scenario": "First Burning Circle item trade after a Charming Trio win or loss exit without re-zoning: event release, status and first trade response",
+   "feature_id": "content.first-burning-circle-item-trade-after-a-75a709",
    "basis": "artifacts/parity-survey-e366p/b18 (November): Kuluu trades rejected as InEvent after the win warp; reference not observed.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section C1",
    "owner_bead": "kuluu-next-f6s0.27.11",
@@ -2423,6 +2534,7 @@
   {
    "family": "content",
    "scenario": "Rendezvous Point fellow menus in Port Bastok (events 347/350/351), Windurst Waters (903/914/915), Windurst Woods 243 (10069/10071/10072) and zone 50 (964-966): rows, lines and option order",
+   "feature_id": "content.rendezvous-point-fellow-menus-in-port-ba-1bd5d3",
    "basis": "Only Northern San d'Oria (zone 231) paired, 2026-12-02 to 12-04. Other cities not observed.",
    "reachability": "Synthetic provider rendezvous fixtures for zones 236, 238, 243 and 50 (rpScen presets); capture c2s 0x05B option order in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.15.2",
@@ -2443,6 +2555,7 @@
   {
    "family": "content",
    "scenario": "Rendezvous Point branches in zone 231: top-menu and combat-style hide masks, headwear kept, fashion None and not sure, and the level report two-update lines",
+   "feature_id": "content.rendezvous-point-branches-in-zone-231-to-daab5c",
    "basis": "docs/adventuring-fellow-research-20261202.md proposes these rows; the w17 run took first rows only.",
    "reachability": "rpScen presets 2 to 8 on rendezvous-point-talk-779-781 (zone 231, actor 17723650) in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.15.2",
@@ -2465,6 +2578,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options",
+   "feature_id": "content.adventuring-fellow-promyvion-rendezvous-c88602",
    "basis": "Static research 2026-12-02 (survey-e1c4-zz8, pin 4cb22de); reference not observed.",
    "reachability": "Fixtures promyvion-fellow-talk-53-58 (Rendezvous Point event 53 is a bare END; fellow lines and two menus are events 53-58 of the zone's unnamed actor) and rendezvous-point-talk-779-781 with rpEmpty 1 (entry lines 14004 and 14016). Inputs: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1a, steps P1-P5 and Q3. Unchecked: the unnamed actor draws and can be targeted; the retail actor choice is inferred. Unvalidated in a client.",
    "owner_bead": "kuluu-next-f6s0.27.15.3",
@@ -2484,6 +2598,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: battle submenus for combat signals and weapon skills (rows, defaults, update options and return to the top menu)",
+   "feature_id": "content.adventuring-fellow-battle-submenus-for-c-ca71f6",
    "basis": "Static research 2026-12-02 (text ids 13683-13743); reference not observed.",
    "reachability": "Fixture rendezvous-point-talk-779-781, rpScen 1, no extra selector: the submenus read no update reply (static walk). Inputs and expected rows and options: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1a, steps F1-F6. Unvalidated in a client.",
    "owner_bead": "kuluu-next-f6s0.27.15.3",
@@ -2502,6 +2617,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: quests submenu, chat topics and the lost key item row at the Rendezvous Point",
+   "feature_id": "content.adventuring-fellow-quests-submenu-chat-t-cecfca",
    "basis": "Static research 2026-12-02 (13949 quests menu, 13804-13947 lines); reference not observed.",
    "reachability": "Fixture rendezvous-point-talk-779-781, rpScen 1 with rpZone, rpQuest or rpEmpty. Static walk: the quests row prints one line and opens no submenu (13949 is not referenced); chat needs Talk p0 = zone id; the item row sends 4. Inputs: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1a, steps Q1-Q3, C1, K1. Unvalidated in a client.",
    "owner_bead": "kuluu-next-f6s0.27.15.3",
@@ -2520,6 +2636,7 @@
   {
    "family": "content",
    "scenario": "Dremi \"View grisly trinket notes\": note rows and required item lists for a staged bit set",
+   "feature_id": "content.dremi-view-grisly-trinket-notes-note-row-a078f0",
    "basis": "Static research 2026-12-02; no paired observation recorded, reference not observed.",
    "reachability": "Stateful Lua overlay on fixture dremi-talk-9700-9704, Escha Ru'Aun zone 289, Dremi 17961711 at (-10,-34,-457,64); scenarios per the research doc staging recipe. Choose View grisly trinket notes and reply option 8 with trinket bits in p7.",
    "owner_bead": "kuluu-next-f6s0.27.17.2",
@@ -2538,6 +2655,7 @@
   {
    "family": "content",
    "scenario": "Dremi events 9702-9704: trinket key item pick rows, hidden rows and end option word",
+   "feature_id": "content.dremi-events-9702-9704-trinket-key-item-21a28c",
    "basis": "Static research 2026-12-02; 9701-9704 were unknown at zero params (2026-12-02); no paired observation recorded.",
    "reachability": "Stateful Lua overlay on fixture dremi-talk-9700-9704, Escha Ru'Aun zone 289, Dremi 17961711 at (-10,-34,-457,64); scenarios per the research doc staging recipe. Talk through 9702, 9703 and 9704 with non-zero hide masks and pick one row each.",
    "owner_bead": "kuluu-next-f6s0.27.17.2",
@@ -2556,6 +2674,7 @@
   {
    "family": "content",
    "scenario": "Dremi key item menu: tribulens price for purchase counts 3 to 5 and the new area blessing zone line",
+   "feature_id": "content.dremi-key-item-menu-tribulens-price-for-daa6e9",
    "basis": "Static research 2026-12-02 gives the price formula and line ids 7621/7740/7670; only one tribulens price line was paired.",
    "reachability": "Stateful Lua overlay on fixture dremi-talk-9700-9704, Escha Ru'Aun zone 289, Dremi 17961711 at (-10,-34,-457,64); scenarios per the research doc staging recipe. Reply option 3 with p0 = 3, 4 and 5 and read the price; inject zone message 7740 and compare the line.",
    "owner_bead": "kuluu-next-f6s0.27.17.2",
@@ -2574,6 +2693,7 @@
   {
    "family": "content",
    "scenario": "Geas Fete: Ru'Aun and Reisenjima ??? Proffer menu rows and accept lines against the zone message ids",
+   "feature_id": "content.geas-fete-ru-aun-and-reisenjima-proffer-b2749f",
    "basis": "Static research 2026-12-02; paired runs covered Zi'Tah only, reference not observed in zones 289 and 291.",
    "reachability": "Geas Fete synthetic overlay (event 9200 family) extended to zones 289 and 291; open the ??? menu and accept one row in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.18.2",
@@ -2593,6 +2713,7 @@
   {
    "family": "content",
    "scenario": "Geas Fete: ??? refusal lines for not party leader and the other server refusals (7689-7696, 7718), colour and return to the menu",
+   "feature_id": "content.geas-fete-refusal-lines-for-not-party-le-5fe945",
    "basis": "Static research 2026-12-02; only the missing key item refusal was paired.",
    "reachability": "Geas Fete synthetic overlay at a Zi'Tah ???; reply p0 = -1 with each refusal zone message and compare the line and reopened menu.",
    "owner_bead": "kuluu-next-f6s0.27.18.2",
@@ -2611,6 +2732,7 @@
   {
    "family": "content",
    "scenario": "Escha Grimslight event 900 with key item held: break, success, nothing and inventory-full lines (7333-7339)",
+   "feature_id": "content.escha-grimslight-event-900-with-key-item-d5a421",
    "basis": "Only the zero-param refusal line was paired (2026-12-02); reference not observed with other params.",
    "reachability": "Event overlay on the Zi'Tah Grimslight 0x0112022c, event 900 with non-zero params per outcome; compare lines in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.18.3",
@@ -2629,6 +2751,7 @@
   {
    "family": "content",
    "scenario": "Escha chests: combination lock and high/low prompts and result lines (7620-7633, 7727-7746)",
+   "feature_id": "content.escha-chests-combination-lock-and-high-l-d0512d",
    "basis": "Static research 2026-12-02; reference not observed.",
    "reachability": "LSB has no Escha chest script; map the chest events from the Escha DAT, then drive them by event overlay or zone message injection.",
    "owner_bead": "kuluu-next-f6s0.27.18.3",
@@ -2649,6 +2772,7 @@
   {
    "family": "content",
    "scenario": "Register of Deeds: Victory tallies result lines with Domain Invasion boss defeat counts (7685/7804/7831)",
+   "feature_id": "content.register-of-deeds-victory-tallies-result-7dc9fd",
    "basis": "Static research 2026-12-02; the query rows were paired (2026-12-04) but the tally lines were not observed.",
    "reachability": "Event 9708 on the Register of Deeds (288 id 17957450) with staged counts; choose Victory tallies in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.18.3",
@@ -2667,6 +2791,7 @@
   {
    "family": "content",
    "scenario": "Monstrosity defeat prompt: K.O. window text, Time Limit, Retry and Cancel rows and the packet each sends",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "Reference 2026-12-02: K.O. window, \"Retry in the same area?\", Time Limit 59:53, Retry/Cancel, Retry sends c2s 0x01A category 0x0B param 2. Kuluu not observed; Cancel unexercised.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section B2",
    "owner_bead": "kuluu-next-f6s0.27.23.11",
@@ -2687,6 +2812,7 @@
   {
    "family": "content",
    "scenario": "Monstrosity: menu windows the client reopens or drops after switching to and from monster form (monipulator-only and normal-only window flags)",
+   "feature_id": "content.monstrosity-menu-windows-the-client-reop-451ceb",
    "basis": "Static research 2026-12-02 (restore flags 0x04000000 and 0x08000000 at 0x101609b0); reference not observed. Kuluu has no window-restore feature (2026-12-26).",
    "reachability": "First list the menu layouts whose window flags hold either bit. On a MON-capable reference character open such a window, become MON and back without closing it, and record which windows reopen and when; repeat in Kuluu.",
    "owner_bead": "kuluu-next-f6s0.27.23.12",
@@ -2705,6 +2831,7 @@
   {
    "family": "content",
    "scenario": "Monstrosity: party-list name of another party member in monster form (species name)",
+   "feature_id": "content.monstrosity-party-list-name-of-another-p-3bbdbc",
    "basis": "2026-12-02: unobserved, Party greyed in monster form and no invite obtained.",
    "reachability": "retail-only",
    "owner_bead": "kuluu-next-f6s0.27.23.13",
@@ -2724,6 +2851,7 @@
   {
    "family": "content",
    "scenario": "Monstrosity: model drawn for another player in monster form",
+   "feature_id": "content.monstrosity-model-drawn-for-another-play-bdfbc2",
    "basis": "Reference 2026-12-02 drew a small dark raptor-like model; Kuluu was not framed (lockon unsupported).",
    "reachability": "xi-trial leased pair in one zone, one in monster form; frame the remote actor by camera in each observer client.",
    "owner_bead": "kuluu-next-f6s0.27.23.13",
@@ -2742,6 +2870,7 @@
   {
    "family": "content",
    "scenario": "Phantom Gems Box: Yes on the confirmation, award lines and repeat-claim or already-held dialogue (events 3002, 893, 897)",
+   "feature_id": "content.phantom-gems-box-yes-on-the-confirmation-e03a73",
    "basis": "Selection and default No paired 2026-12-01; claim unstaged, events 893/897 not observed in either client.",
    "reachability": "Event overlay on box actor 17723820 (zone 231): answer Yes on event 3002, replay 893 and 897 with resource args 18368-18371, inject the key item receipt; compare in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.25",
@@ -2762,6 +2891,7 @@
   {
    "family": "content",
    "scenario": "Abyssea campaign chest: refusal or reduced gift list when the gifts were already claimed (event 362 params)",
+   "feature_id": "content.abyssea-campaign-chest-refusal-or-reduce-cac2c0",
    "basis": "2026-12: paired with all-ones params only; \"First claim versus repeat refusal is server state and was not exercised\".",
    "reachability": "Decode event 362 branches, then event overlay on actor 17784983 (zone 246) with cleared gift bits; complete quest 8/160 first; compare lines in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.26",
@@ -2780,6 +2910,7 @@
   {
    "family": "content",
    "scenario": "Shami's Trove chests (events 451-453) with a Shami's Key held: prompts, choice, reward and already-used lines",
+   "feature_id": "content.shami-s-trove-chests-events-451-453-with-5da846",
    "basis": "2026-12: zero-param Coffer and Crate/Chest animation paired; key-held and used states not observed.",
    "reachability": "Decode events 451-453 params; event overlay on actors 17784990-92 (zone 246), setStatus(0) then !zone 246; stage key and no-key params and compare.",
    "owner_bead": "kuluu-next-f6s0.27.30",
@@ -2796,6 +2927,7 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows",
+   "feature_id": "content.adoulin-task-delegator-event-2007-for-a-f87a55",
    "basis": "2026-12: only greetings and the unregistered refusal were paired (w53). 2026-12-27 static walk (w26): start parameter p0 holds registration, not the key item. The event sets the star parameters to 0 before both menus, so no start value draws a star there.",
    "reachability": "Overlay coalition-task-delegator-2007 with synTdP0 121 (registered, 7 imprimaturs) or 3705 (rank 7); steps T1-T10 in docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1b. Western Adoulin (-86.6, 3.324, 18.0).",
    "owner_bead": "kuluu-next-f6s0.27.59.2",
@@ -2815,6 +2947,7 @@
   {
    "family": "content",
    "scenario": "Adoulin Forri-Porri (7600) and Ornery Dhole (7599) exchange menus: header with Mweya Plasm or Obsidian Fragments balance and item rows",
+   "feature_id": "content.adoulin-forri-porri-7600-and-ornery-dhol-7acac6",
    "basis": "2026-12: only the refusal lines and Proceed prompt were paired; exchange header untrialled.",
    "reachability": "Lock server overlays delve-forri-porri-7600 and skirmish-ornery-dhole-7599 with eligible params; Forri-Porri (59.3, -0.75, -68.5), Ornery Dhole (72.5, -0.75, -82.5).",
    "owner_bead": "kuluu-next-f6s0.27.59.2",
@@ -2833,6 +2966,7 @@
   {
    "family": "content",
    "scenario": "Campaign Arbiter (Bastok Markets [S]) main menu and information submenu rows and lines",
+   "feature_id": "content.campaign-arbiter-bastok-markets-s-main-m-1b17b5",
    "basis": "Research doc 2026-12-02: proposed row untested; neither client observed.",
    "reachability": "xi-trial leased pair if the image ships the [S] NPC scripts, else event overlay on xi-survey; Talk to the Arbiter and open Information on the Allied Campaign.",
    "owner_bead": "kuluu-next-f6s0.27.61.5",
@@ -2851,6 +2985,7 @@
   {
    "family": "content",
    "scenario": "Campaign union registration and transfer menus: rows, confirmations and lines",
+   "feature_id": "content.campaign-union-registration-and-transfer-f04cba",
    "basis": "Research doc 2026-12-02: proposed row untested; neither client observed.",
    "reachability": "Talk to a union NPC in a [S] city on xi-trial if scripted, else event overlay; compare registration and transfer paths (zone text 7369-7381).",
    "owner_bead": "kuluu-next-f6s0.27.61.5",
@@ -2869,6 +3004,7 @@
   {
    "family": "content",
    "scenario": "Einherjar reservation chamber list with Wing II, Wing III and Odin feather masks: rows and accepted or refused end options including chambers 10 and 11",
+   "feature_id": "content.einherjar-reservation-chamber-list-with-f088ba",
    "basis": "Research doc 2026-12-02; paired runs recorded Wing I masks only (w63, p95). Open question 6 unanswered.",
    "reachability": "Lock server fixture einherjar-runtime-enable with feather key items per wing; trade the Smoldering Lamp, pick each chamber, record rows and c2s 0x05B option.",
    "owner_bead": "kuluu-next-f6s0.27.69.2",
@@ -2887,6 +3023,7 @@
   {
    "family": "content",
    "scenario": "Einherjar event 4 fade-in from black: time below luma 0.01 and the luma curve over the first 0.5 s",
+   "feature_id": "content.einherjar-event-4-fade-in-from-black-tim-6ccae9",
    "basis": "2026-12-24: reference 1.08-1.17 s, stored Kuluu frames 1.02-1.63 s on a loaded host; black hold at 0.001 matched.",
    "reachability": "Host with no builds queued; 5 timed Kuluu runs of event 4 (frame gaps under 50 ms) against the stored reference runs.",
    "owner_bead": "kuluu-next-f6s0.27.69.8",
@@ -2913,6 +3050,7 @@
   {
    "family": "content",
    "scenario": "Rendezvous Point combat-style, headwear and fashion sub-menus in Windurst Woods (10069) and Aht Urhgan Whitegate (966)",
+   "feature_id": "content.rendezvous-point-combat-style-headwear-a-92680b",
    "state": "scored 2026-12-27 (survey-b64a-w62): docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.15.2",
@@ -2926,6 +3064,7 @@
   {
    "family": "content",
    "scenario": "Abyssea campaign chest open and close animation during event 362",
+   "feature_id": "content.abyssea-campaign-chest-open-and-close-an-099da1",
    "state": "scored 2026-12-27 (survey-b64a-w91): docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json",
    "scorecard_rows": [
     "content: Abyssea campaign chest lid: closed, open and close animation during event 362 (synthetic provider, not LSB-produced behaviour)"
@@ -2938,6 +3077,7 @@
   {
    "family": "content",
    "scenario": "Campaign Arbiter information topics after the first page, and the menu rows below the third",
+   "feature_id": "content.campaign-arbiter-information-topics-afte-90e638",
    "state": "scored 2026-12-27 (survey-b64a-w62): docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.61.5",
@@ -2951,6 +3091,7 @@
   {
    "family": "content",
    "scenario": "Campaign union pick, transfer and resign confirmations at the Arbiter and the union officer (event 460)",
+   "feature_id": "content.campaign-union-pick-transfer-and-resign-a973fd",
    "state": "scored 2026-12-27 (survey-b64a-w62): docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.61.5",
@@ -2965,6 +3106,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: Rendezvous Point quest lines with rpQuest 1, 2, 5 and 14, the rpEmpty entry lines and the other chat topics",
+   "feature_id": "content.adventuring-fellow-rendezvous-point-ques-cc3a03",
    "state": "scored 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.15.3",
@@ -2979,6 +3121,7 @@
   {
    "family": "content",
    "scenario": "Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu",
+   "feature_id": "content.adoulin-forri-porri-item-rows-and-balanc-feca9e",
    "state": "scored 2026-12-27 (survey-b64a-w31): X1-X8 and D1-D7 matched; unrun pages split to a residual",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
@@ -2993,6 +3136,7 @@
   {
    "family": "content",
    "scenario": "Escha two-digit combination lock as a menu flow (queries 7728, 7729)",
+   "feature_id": "content.escha-two-digit-combination-lock-as-a-me-8c3951",
    "state": "retail-only",
    "priority": 4,
    "basis": "No Escha event references 7728-7744; the event id and parameters the retail server uses are unknown. Result lines are paired as zone messages.",
@@ -3005,6 +3149,7 @@
   {
    "family": "content",
    "scenario": "Escha chest lines 7620, 7621 and 7625",
+   "feature_id": "content.escha-chest-lines-7620-7621-and-7625-f243e6",
    "state": "scored",
    "priority": 4,
    "basis": "Not in the w7 scripts; not observed in either client.",
@@ -3019,6 +3164,7 @@
   {
    "family": "content",
    "scenario": "Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
+   "feature_id": "content.register-of-deeds-victory-tallies-in-ru-3d8d46",
    "state": "scored 2026-12-27 survey-b64a-w43 (docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json): Ru'Aun matched; Reisenjima in the residual gap",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
@@ -3033,6 +3179,7 @@
   {
    "family": "content",
    "scenario": "Geas Fete: answer No at Commence battle? (Proffer list reopens or the event ends) and the packet order of an accepted offer",
+   "feature_id": "content.geas-fete-grimslight-admission-key-item-4378a2",
    "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.18.2",
@@ -3047,6 +3194,7 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator report row for a finished coalition assignment",
+   "feature_id": "content.adoulin-task-delegator-report-row-for-a-78f138",
    "state": "scored 2026-12-27 (survey-b64a-w55): docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
@@ -3061,6 +3209,7 @@
   {
    "family": "content",
    "scenario": "Adoulin exchange pages not yet paired: Forri-Porri second material page and other five equipment areas, and the Ornery Dhole augmentation menu (12277)",
+   "feature_id": "content.adoulin-exchange-pages-not-yet-paired-fo-2dd59d",
    "state": "scored 2026-12-27 (survey-b64a-w55): docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
@@ -3075,6 +3224,7 @@
   {
    "family": "content",
    "scenario": "Register of Deeds Victory tallies in Reisenjima (7831): boss name and counts",
+   "feature_id": "content.register-of-deeds-victory-tallies-in-rei-a91e47",
    "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
@@ -3087,6 +3237,7 @@
   {
    "family": "content",
    "scenario": "First Burning Circle item trade after a Charming Trio loss exit without re-zoning",
+   "feature_id": "content.first-burning-circle-item-trade-after-a-0ad424",
    "basis": "Win exit paired by survey-b64a-w44; the loss exit was not run.",
    "reachability": "Same login as the win leg with a fresh orb per character: !hp 0 inside, wait about 190 s for the exit, then trade through both trade windows. docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section C1.",
    "residual_of": "content: First Burning Circle item trade after a Charming Trio win or loss exit without re-zoning: event release, status and first trade response",
@@ -3105,6 +3256,7 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator Report submenu assignment-type rows and the report flow",
+   "feature_id": "content.adoulin-task-delegator-report-submenu-as-39ce7c",
    "state": "scored 2026-12-27 (survey-b64a-w64): docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.4",
@@ -3119,6 +3271,7 @@
   {
    "family": "content",
    "scenario": "Adoulin Forri-Porri item lists for Ceizak, Hennetiel, Morimar, Yorcia and Marjami",
+   "feature_id": "content.adoulin-forri-porri-item-lists-for-ceiza-13ee00",
    "state": "scored 2026-12-27 (survey-b64a-w64): docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.5",
@@ -3133,6 +3286,7 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator report flow: Signboard and Emblem votes, area-list Cancel and a Clear the way report",
+   "feature_id": "content.adoulin-task-delegator-report-flow-signb-2e7356",
    "state": "scored 2026-12-27 (survey-b64a-w78)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.6",
@@ -3150,6 +3304,7 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: Promyvion-Holla and Mea fellow points, events 55 to 58, personality 12 wording and the variation of the first line of event 54",
+   "feature_id": "content.adventuring-fellow-promyvion-holla-and-m-5139cd",
    "state": "scored 2026-12-27 survey-b64a-w89 (Holla; Mea not run)",
    "priority": 4,
    "confidence": "exists",
@@ -3166,6 +3321,7 @@
   {
    "family": "content",
    "scenario": "Mog Garden node model when no harvests remain, and on zone entry with depleted words set",
+   "feature_id": "content.mog-garden-node-model-when-no-harvests-r-f2102f",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.24.15.3",

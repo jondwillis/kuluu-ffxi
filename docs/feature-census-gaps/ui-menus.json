@@ -3,6 +3,7 @@
   {
    "family": "ui-menus",
    "scenario": "Equipment set editor: page save time, name length limit, Escape in rename and after Edit, /equipset error and help header",
+   "feature_id": "ui-menus.equipment-set-editor-page-save-time-name-b06228",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.103",
@@ -23,6 +24,7 @@
   {
    "family": "ui-menus",
    "scenario": "Fighting with own status 1: the engaged Commands list stays on screen after chat, a weapon skill, an item on oneself, Check, an event and a fight that starts from the field",
+   "feature_id": "ui-menus.fighting-with-own-status-1-the-engaged-c-553083",
    "state": "scored 2026-12-28 (survey-b64a-w151): all but an event during a fight, which has its own gap",
    "priority": 1,
    "owner_bead": "kuluu-next-ptu4.42",
@@ -43,6 +45,7 @@
   {
    "family": "ui-menus",
    "scenario": "Fighting: an event starts and ends while own status stays 1; whether the engaged Commands list comes back when the event ends",
+   "feature_id": "ui-menus.fighting-an-event-starts-and-ends-while-73b60c",
    "state": "retail-only 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-ptu4.42",
