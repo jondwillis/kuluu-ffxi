@@ -6150,10 +6150,18 @@
    "family": "world-render",
    "scenario": "one caster casts the same effect on two targets while the first still runs (0x1E/0x2D stage selection)",
    "feature_id": "world-render.one-caster-casts-the-same-effect-on-two-06b3f0",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.4.48",
-   "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live."
+   "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live.",
+   "chart": "docs/charts/effects-stage-stop-target.md#effect-stop-stage-with-two-targets",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial showed two overlapping casts",
+    "How often a player sees it",
+    "Which shipped effects have no target"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
