@@ -197,6 +197,8 @@ pub struct Picker {
     pub cursor: usize,
     /// The first list row on screen.
     pub top: usize,
+    /// Rows the list window draws: Left and Right move by this many.
+    pub page_rows: usize,
     pub filter: Option<u8>,
     pub filter_cursor: u8,
     /// The held rune's box corner. It keeps its place between runes.
@@ -214,6 +216,7 @@ impl Picker {
             mode: if editable { Mode::Vouchers } else { Mode::View },
             cursor: 0,
             top: 0,
+            page_rows: LIST_ROWS,
             filter: None,
             filter_cursor: 0,
             position: (0, 0),
@@ -348,7 +351,8 @@ impl Picker {
     }
 
     /// Moves the list cursor. Up and Down stop at the ends; Left and Right
-    /// page, keeping the cursor on the same screen row.
+    /// page, keeping the cursor on the same screen row. In a window that draws
+    /// fewer rows they move the cursor by the rows drawn.
     fn move_list(&mut self, catalog: &Catalog, input: Input) -> bool {
         let len = self.rows(catalog).len();
         if len == 0 {
@@ -358,6 +362,12 @@ impl Picker {
         match input {
             Input::Up => self.cursor = self.cursor.saturating_sub(1),
             Input::Down => self.cursor = (self.cursor + 1).min(len - 1),
+            Input::Left if self.page_rows < LIST_ROWS => {
+                self.cursor = self.cursor.saturating_sub(self.page_rows);
+            }
+            Input::Right if self.page_rows < LIST_ROWS => {
+                self.cursor = (self.cursor + self.page_rows).min(len - 1);
+            }
             Input::Left | Input::Right => {
                 let row = self.cursor - self.top;
                 self.top = if input == Input::Left {
@@ -739,6 +749,22 @@ mod tests {
                 commit: Some(picker.tabula.encode())
             })
         );
+    }
+
+    #[test]
+    fn left_and_right_move_by_the_rows_a_cut_window_draws() {
+        let catalog = catalog();
+        let mut picker = open();
+        run(&mut picker, &[Input::Confirm]);
+        assert_eq!(picker.rows(&catalog).len(), 5);
+        picker.page_rows = 2;
+        let start = picker.cursor;
+        run(&mut picker, &[Input::Right]);
+        assert_eq!(picker.cursor, start + 2);
+        run(&mut picker, &[Input::Right, Input::Right]);
+        assert_eq!(picker.cursor, 4);
+        run(&mut picker, &[Input::Left]);
+        assert_eq!(picker.cursor, 2);
     }
 
     #[test]

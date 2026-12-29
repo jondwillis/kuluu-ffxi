@@ -25,6 +25,7 @@ use super::trade::PLACED_TINT;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, BudgetFrame, BudgetSlot, RowBudget};
 
 pub const ROOT_HELP: &str = "View the list of synthesis-related options.";
 /// The side menu's title and the help-bar title of the Synthesis window.
@@ -60,6 +61,10 @@ const LIST_WIDTH: Length = Length::points(182.0);
 const DETAIL_WIDTH: Length = Length::points(366.0);
 const CELL: Length = Length::points(exchange_panes::CELL_PX);
 const ROW_ICON: Length = Length::points(list_view::ROW_ICON_PX);
+/// The window frame's row gap, which the list boxes keep between rows.
+const LIST_ROW_GAP_PX: f32 = 2.0;
+/// Points from one list row's top to the next.
+const ROW_PITCH_PX: f32 = list_view::ROW_HEIGHT_PX + LIST_ROW_GAP_PX;
 
 /// A page of the Synthesis route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -242,6 +247,9 @@ pub struct SynthesisGrid {
     /// Some while the count control (No. of Items) has the hand.
     pub quantity: Option<StackCount>,
     pub viewport: ListViewport,
+    /// Rows of the material list that stand clear of the chat log, from its
+    /// [`RowBudget`].
+    pub page_rows: usize,
 }
 
 impl SynthesisGrid {
@@ -255,6 +263,7 @@ impl SynthesisGrid {
             picker_memory: 0,
             quantity: None,
             viewport: ListViewport::default(),
+            page_rows: LIST_ROWS,
         }
     }
 
@@ -305,7 +314,7 @@ impl SynthesisGrid {
     pub fn picker_step(&mut self, total: usize, down: bool) {
         if let Some(cursor) = self.picker.as_mut() {
             *cursor = list_view::step_cursor(*cursor, total, down);
-            self.viewport.follow(*cursor, total);
+            self.viewport.follow_rows(*cursor, total, self.page_rows);
             self.picker_memory = *cursor;
         }
     }
@@ -313,9 +322,13 @@ impl SynthesisGrid {
     /// Right pages the list down and Left pages it up.
     pub fn picker_page(&mut self, total: usize, forward: bool) {
         if let Some(cursor) = self.picker.as_mut() {
-            *cursor = list_view::page_cursor(*cursor, total, forward);
-            self.viewport.page(forward, total);
-            self.viewport.follow(*cursor, total);
+            *cursor = if forward {
+                (*cursor + self.page_rows).min(total.saturating_sub(1))
+            } else {
+                cursor.saturating_sub(self.page_rows)
+            };
+            self.viewport.page_by(forward, total, self.page_rows);
+            self.viewport.follow_rows(*cursor, total, self.page_rows);
             self.picker_memory = *cursor;
         }
     }
@@ -538,6 +551,7 @@ impl Plugin for SynthesisPresentationPlugin {
                     spawn_surfaces,
                     place_crystal_card,
                     (
+                        fit_material_page,
                         update_crystal_list,
                         update_window,
                         update_pane_input,
@@ -678,7 +692,8 @@ fn spawn_rows(list: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
             RowIcon(slot),
             SynthText::RowCount(slot),
             SynthText::RowName(slot),
-        );
+        )
+        .insert(BudgetSlot(slot));
     }
 }
 
@@ -730,6 +745,7 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
     commands
         .spawn((
             CrystalSurface,
+            RowBudget::new(LIST_ROWS, ROW_PITCH_PX),
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
@@ -745,16 +761,18 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
             list.width = LIST_WIDTH.val();
             list.flex_direction = FlexDirection::Column;
             list.padding = list_padding();
-            root.spawn((list, fill, border)).with_children(|rows| {
-                spawn_rows(rows, placeholder);
-                spawn_list_scrollbar(rows);
-            });
+            root.spawn((list, fill, border, BudgetFrame))
+                .with_children(|rows| {
+                    spawn_rows(rows, placeholder);
+                    spawn_list_scrollbar(rows);
+                });
         });
     // The card stands apart from the list; `place_crystal_card` moves it.
     commands
         .spawn((
             CrystalSurface,
             CrystalCard,
+            BudgetCard,
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::OnChat),
             Node::default(),
@@ -841,6 +859,7 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
     commands
         .spawn((
             WindowSurface,
+            RowBudget::new(LIST_ROWS, ROW_PITCH_PX),
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
@@ -922,18 +941,22 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 list.flex_direction = FlexDirection::Column;
                 list.padding = list_padding();
                 upper
-                    .spawn((ListPane, list, fill, border))
+                    .spawn((ListPane, list, fill, border, BudgetFrame))
                     .with_children(|rows| {
                         spawn_rows(rows, placeholder);
                         spawn_list_scrollbar(rows);
                     });
             });
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
-                column_gap: space::GUTTER.val(),
-                ..default()
-            })
+            root.spawn((
+                // The row under the panes and the gap above it.
+                BudgetFixed(space::GUTTER.times(3.0).pt()),
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexStart,
+                    column_gap: space::GUTTER.val(),
+                    ..default()
+                },
+            ))
             .with_children(|lower| {
                 spawn_quantity_box(lower);
                 // The reference strip under this window is the translucent body in both
@@ -1252,6 +1275,7 @@ fn update_crystal_list(
     widgets: RowWidgets,
     mut detail_icon: DetailIconQuery,
     surface: Query<(), With<CrystalSurface>>,
+    budgets: Query<&RowBudget, With<CrystalSurface>>,
 ) {
     let PageState {
         mode,
@@ -1271,7 +1295,8 @@ fn update_crystal_list(
         return;
     }
     let crystals = screen.crystals();
-    viewport.0.follow(cursor, crystals.len());
+    let page_rows = budgets.single().map_or(LIST_ROWS, RowBudget::visible);
+    viewport.0.follow_rows(cursor, crystals.len(), page_rows);
     let rows: Vec<RowView> = crystals
         .iter()
         .map(|row| RowView {
@@ -1314,12 +1339,38 @@ fn dim_history_options(
     }
 }
 
+/// Gives the material list the rows its window's budget allows, and keeps the
+/// cursor row on the page.
+fn fit_material_page(
+    budgets: Query<&RowBudget, With<WindowSurface>>,
+    mut screen: ResMut<SynthesisScreen>,
+) {
+    let Ok(rows) = budgets.single().map(RowBudget::visible) else {
+        return;
+    };
+    let total = screen.rows.len();
+    if screen
+        .grid
+        .as_ref()
+        .is_none_or(|grid| grid.page_rows == rows)
+    {
+        return;
+    }
+    if let Some(grid) = screen.grid.as_mut() {
+        grid.page_rows = rows;
+        if let Some(cursor) = grid.picker {
+            grid.viewport.follow_rows(cursor, total, rows);
+        }
+    }
+}
+
 /// The scrollbar of whichever list is on screen: the crystals, the materials
 /// or History.
 fn update_scrollbar(
     mode: Option<Res<InputMode>>,
     screen: Res<SynthesisScreen>,
     viewport: Res<CrystalViewport>,
+    budgets: Query<&RowBudget, Or<(With<CrystalSurface>, With<WindowSurface>)>>,
     mut track: Query<&mut Node, (With<SynthScrollTrack>, Without<SynthScrollThumb>)>,
     mut thumb: Query<&mut Node, (With<SynthScrollThumb>, Without<SynthScrollTrack>)>,
 ) {
@@ -1336,7 +1387,8 @@ fn update_scrollbar(
         SynthesisPage::Root => return,
     };
     if let (Ok(mut track), Ok(mut thumb)) = (track.single_mut(), thumb.single_mut()) {
-        list_view::apply_scrollbar(&mut track, &mut thumb, start, total);
+        let page = budgets.single().map_or(LIST_ROWS, RowBudget::visible);
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, start, total, page);
     }
 }
 
@@ -1377,6 +1429,7 @@ fn update_window(
     mut images: WindowIcons,
     chrome: WindowChrome,
     surface: Query<(), With<WindowSurface>>,
+    budgets: Query<&RowBudget, With<WindowSurface>>,
 ) {
     let PageState {
         mode,
@@ -1461,7 +1514,8 @@ fn update_window(
                     })
                     .collect()
             };
-            viewport.0.follow(cursor, rows.len());
+            let page_rows = budgets.single().map_or(LIST_ROWS, RowBudget::visible);
+            viewport.0.follow_rows(cursor, rows.len(), page_rows);
             let view = WindowView {
                 crystal: entry.map(|recipe| recipe.crystal),
                 crystal_missing: plan.is_some_and(|plan| plan.crystal_missing),
@@ -2047,5 +2101,113 @@ mod tests {
             });
         app.update();
         assert_eq!(colors(&mut app), [theme::TEXT; 2]);
+    }
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    /// Writes a description of five lines, as a long item's card draws. A test
+    /// app has no item DAT to take one from.
+    fn describe_at_length(mut texts: Query<(&SynthText, &mut Text)>) {
+        for (role, mut text) in &mut texts {
+            if *role == SynthText::DetailBody {
+                text.0 = "Lightning Crystal\nDMG:12 Delay:240\n".repeat(2) + "Lv.99";
+            }
+        }
+    }
+
+    fn open(window: UVec2, scale: f32, page: SynthesisPage) -> App {
+        let mut laid = app(window, scale);
+        let mut stack = MenuStack::default();
+        stack.push(SynthesisPage::Root.kind());
+        stack.push(page.kind());
+        laid.insert_resource(InputMode::Menu(stack))
+            .init_resource::<SceneState>()
+            .add_plugins(SynthesisPresentationPlugin)
+            .add_systems(
+                PostUpdate,
+                describe_at_length.before(bevy::ui::UiSystems::Prepare),
+            );
+        // Twenty stacks of each kind, so the lists are full.
+        let rows: Vec<BagRow> = (0..40)
+            .map(|i| BagRow {
+                index: i + 1,
+                item_no: if i % 2 == 0 { 4096 } else { 4309 },
+                quantity: 12,
+                locked: false,
+            })
+            .collect();
+        let history = vec![
+            Recipe {
+                product: 4536,
+                crystal: 4096,
+                materials: [4309; SLOTS],
+            };
+            20
+        ];
+        let mut screen = laid.world_mut().resource_mut::<SynthesisScreen>();
+        screen.grid = Some(SynthesisGrid::open(rows[0]));
+        screen.capacity = 80;
+        screen.rows = rows;
+        screen.history = history;
+        laid
+    }
+
+    #[test]
+    fn the_crystal_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        for (window, scale) in cases() {
+            let mut laid = open(window, scale, SynthesisPage::Crystals);
+            settle(&mut laid);
+            let case = format!("{window} x{scale}");
+            let frame = rects::<(With<CrystalSurface>, With<RowBudget>)>(&mut laid)[0];
+            let rows = rects::<With<BudgetSlot>>(&mut laid);
+            assert_rows_clear(
+                &mut laid,
+                frame,
+                &rows,
+                list_view::ROW_HEIGHT_PX * scale,
+                &case,
+            );
+            if scale == 1.0 {
+                assert_eq!(rows.len(), LIST_ROWS, "{case}");
+            }
+        }
+    }
+
+    /// The grid pane and the detail card do not shrink, so only the list is
+    /// cut.
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            for page in [SynthesisPage::Grid, SynthesisPage::History] {
+                let mut laid = open(window, scale, page);
+                settle(&mut laid);
+                let case = format!("{window} x{scale} {page:?}");
+                // The Options box is a second window surface, without a budget.
+                let frame = rects::<(With<WindowSurface>, With<RowBudget>)>(&mut laid)[0];
+                assert!(
+                    frame.min.cmpge(Vec2::splat(-0.5)).all()
+                        && frame.max.cmple(window.as_vec2() + 0.5).all(),
+                    "{case}: {frame:?}"
+                );
+                let rows = rects::<With<BudgetSlot>>(&mut laid);
+                if !(window.y == 720 && scale == 2.0) {
+                    assert_rows_clear(
+                        &mut laid,
+                        frame,
+                        &rows,
+                        list_view::ROW_HEIGHT_PX * scale,
+                        &case,
+                    );
+                }
+                if scale == 1.0 {
+                    assert_eq!(rows.len(), LIST_ROWS, "{case}");
+                }
+            }
+        }
     }
 }

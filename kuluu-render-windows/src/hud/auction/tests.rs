@@ -1556,3 +1556,129 @@ fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
         }
     }
 }
+
+/// Draws every row of the item card, as a weapon with a long description
+/// does. A test app has no item DAT to take one from.
+fn describe_at_length(mut texts: Query<(&AhText, &mut Text, &mut Node)>) {
+    for (role, mut text, mut node) in &mut texts {
+        if matches!(role.0, Role::DetailRow(_)) {
+            text.0 = "DMG:120 Delay:504".to_string();
+            node.display = Display::Flex;
+        }
+    }
+}
+
+/// The Price History screen with ten sales. Its lines and item card are inside
+/// the screen up to UI Scale 1.5; at 2 the foot of the card may leave it.
+#[test]
+fn the_history_screen_is_clear_of_the_log_or_may_cover_it() {
+    use crate::hud::left_stack_table::may_cover_from;
+    use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+
+    let from = may_cover_from("auction.rs");
+    for (window, scale) in cases().filter(|(window, _)| window.y == 720) {
+        let mut laid = app(window, scale);
+        let mut state = SceneState::default();
+        state.snapshot.auction.history =
+            kuluu_snapshot::AuctionHistory::Entries(kuluu_snapshot::AhHistoryView {
+                item_id: 4148,
+                category: 33,
+                sales: antidote_sales()
+                    .into_iter()
+                    .cycle()
+                    .take(HISTORY_ROWS)
+                    .collect(),
+                ..Default::default()
+            });
+        laid.insert_resource(state)
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<EventLog>()
+            .add_message::<ToastEvent>()
+            .add_plugins(AuctionPresentationPlugin::new(Startup))
+            .add_systems(
+                PostUpdate,
+                describe_at_length.before(bevy::ui::UiSystems::Prepare),
+            );
+        let case = format!("{window} x{scale}");
+        let mut screen = laid.world_mut().resource_mut::<AuctionScreenState>();
+        screen.active = true;
+        screen.screen = AhScreen::History {
+            return_to: HistoryReturn::Catalog,
+        };
+        settle(&mut laid);
+        let target = window.as_vec2();
+        let lines = rects::<With<AhHistLine>>(&mut laid);
+        assert_eq!(lines.len(), HISTORY_ROWS, "{case}");
+        for line in &lines {
+            assert!(
+                line.min.cmpge(Vec2::splat(-0.5)).all() && line.max.cmple(target + 0.5).all(),
+                "{case}: {line:?}"
+            );
+        }
+        // The item card is the lowest of the window's frames.
+        let card = *rects::<With<AhFrame>>(&mut laid)
+            .last()
+            .expect("the item card");
+        assert!(card.min.y < target.y, "{case}: {card:?}");
+        if scale < 2.0 {
+            assert!(card.max.cmple(target + 0.5).all(), "{case}: {card:?}");
+        }
+        if scale < from {
+            assert_rows_clear(&mut laid, card, &[], 0.0, &case);
+        }
+    }
+}
+
+/// The two Price Set screens: the bid's with its item card, the sale's with
+/// ten sales.
+#[test]
+fn the_price_set_screens_are_clear_of_the_log_or_may_cover_it() {
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+    let bid = AhScreen::BidPrice {
+        item_no: 4148,
+        stack: false,
+        spinner: DigitSpinner::price_set(PRICE_CAP),
+    };
+    let sale = AhScreen::SellPrice {
+        sell: SellPick {
+            inv_slot: 4,
+            item_no: 4148,
+            quantity: 1,
+        },
+        stack: false,
+        spinner: DigitSpinner::price_set(PRICE_CAP),
+    };
+    for (window, scale) in cases() {
+        for price_set in [bid.clone(), sale.clone()] {
+            let mut laid = app(window, scale);
+            let mut state = SceneState::default();
+            state.snapshot.auction.history =
+                kuluu_snapshot::AuctionHistory::Entries(kuluu_snapshot::AhHistoryView {
+                    item_id: 4148,
+                    category: 33,
+                    sales: antidote_sales()
+                        .into_iter()
+                        .cycle()
+                        .take(HISTORY_ROWS)
+                        .collect(),
+                    ..Default::default()
+                });
+            laid.insert_resource(state)
+                .init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .init_resource::<EventLog>()
+                .add_message::<ToastEvent>()
+                .add_plugins(AuctionPresentationPlugin::new(Startup))
+                .add_systems(
+                    PostUpdate,
+                    describe_at_length.before(bevy::ui::UiSystems::Prepare),
+                );
+            let case = format!("{window} x{scale} {price_set:?}");
+            let mut screen = laid.world_mut().resource_mut::<AuctionScreenState>();
+            screen.active = true;
+            screen.screen = price_set;
+            assert_fixed::<AuctionScreenRoot>(&mut laid, window, scale, true, &case);
+        }
+    }
+}

@@ -4,6 +4,8 @@ mod list_name;
 pub use event_view::EventMapSelection;
 #[cfg(test)]
 mod event_view_tests;
+#[cfg(test)]
+mod layout_tests;
 mod marker_menu;
 mod no_map_stamp;
 #[cfg(test)]
@@ -60,6 +62,7 @@ use kuluu_render_core::target_state::Target;
 use kuluu_render_ui::hud_hide::HudHideExempt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::nameplate_color::NameColorTable;
+use kuluu_render_ui::row_budget::RowBudget;
 
 use super::style::{map_backdrop_alpha, MAP_IMAGE_ALPHA};
 
@@ -203,8 +206,8 @@ const CHANGE_MAP_WIDTH_SCALE: f32 = 3.25;
 /// Rows the reference Wide Scan list shows at once.
 const WIDESCAN_VISIBLE_ROWS: usize = 10;
 
-/// Rows one page of the submode list shows, and so how far left and right
-/// move its cursor.
+/// Rows of a full page of the submode list. [`MapScreenState::page_rows`]
+/// gives the rows the open list shows.
 pub fn visible_rows(mode: MapSubMode) -> usize {
     match mode {
         MapSubMode::WideScan => WIDESCAN_VISIBLE_ROWS,
@@ -469,6 +472,9 @@ pub struct MapScreenState {
     /// The first row of the Wide Scan or Change Map list, which scrolls only
     /// when the cursor leaves the page.
     pub list_view: ListViewport,
+    /// Rows of the Wide Scan list that stand clear of the chat log, from its
+    /// [`RowBudget`]. `None` until a layout measured the list.
+    pub widescan_page: Option<usize>,
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
@@ -586,6 +592,15 @@ const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
 
 impl MapScreenState {
+    /// Rows one page of the open submode list shows, and so how far left and
+    /// right move its cursor.
+    pub fn page_rows(&self) -> usize {
+        match self.mode {
+            MapSubMode::WideScan => self.widescan_page.unwrap_or(WIDESCAN_VISIBLE_ROWS),
+            mode => visible_rows(mode),
+        }
+    }
+
     /// Reset to the command submenu (Map open and close). The zoom and the
     /// command menu row stay: the reference reopens the map as it was closed.
     pub fn reset(&mut self) {
@@ -1303,6 +1318,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             MenuList::default(),
             menu_list::RowText::default(),
             panel_box(MapSubMode::default()).1,
+            // Only the Wide Scan list takes its page from the budget.
+            RowBudget::new(WIDESCAN_VISIBLE_ROWS, WIDESCAN_ROW_PITCH.pt()),
             HudPlace::at(panel_region(MapSubMode::default())),
             HudHideExempt,
             n,
@@ -1821,7 +1838,7 @@ pub(super) fn update_map_panel(
         let zone = map_state.displayed_zone(snap.zone_id).unwrap_or(0);
         let slots = map_markers.listed(zone, map_state.event_view);
         let rows = panel_rows(&map_state, snap, &slots, &catalog, &party.pins);
-        let visible = visible_rows(map_state.mode);
+        let visible = map_state.page_rows();
         let start = if scrolls(map_state.mode) {
             map_state.list_view.start
         } else {

@@ -11,8 +11,8 @@ use ffxi_dat::menu_text::{
 use ffxi_proto::maze::{tabula_editable, TabulaExdata, Unlocks, RUNE_BASE, VOUCHER_BASE};
 use kuluu_render::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use kuluu_render::hud::maze_monger::{
-    CellState, ListRow, MazeCellClicked, MazeFilterClicked, MazePickerView, MazeRowClicked, Piece,
-    RowTone, Window,
+    CellState, ListRow, MazeCellClicked, MazeFilterClicked, MazePageRows, MazePickerView,
+    MazeRowClicked, Piece, RowTone, Window,
 };
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_snapshot::SceneSnapshot;
@@ -191,6 +191,7 @@ pub fn maze_input_system(
     cmd_tx: Res<CommandTx>,
     mut mode: ResMut<InputMode>,
     mut sounds: MazeSounds,
+    page_rows: Res<MazePageRows>,
 ) {
     let MazeEvents {
         keys: mut events,
@@ -266,6 +267,7 @@ pub fn maze_input_system(
     let empty = Catalog::default();
     let catalog = session.texts.as_ref().map_or(&empty, |t| &t.catalog);
     let mut outcomes: Vec<Outcome> = Vec::new();
+    open.picker.page_rows = page_rows.0;
     for event in keys {
         let Some(input) = input_for(&bindings, &event) else {
             continue;

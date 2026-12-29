@@ -1,42 +1,49 @@
 //! Every window of the left stack, and what shows that its largest content
 //! stays clear of the chat log at UI Scale 1, 1.5 and 2: the window's own
-//! layout test, the Bead that owns the window until it has one, or the recorded
-//! decision that it may cover the log at UI Scale 2.
+//! layout test, or the recorded decision that it may cover the log from a
+//! stated UI Scale up.
 
 use std::path::Path;
 
 enum Clearance {
     /// The file and the name of the layout test.
     Tested(&'static str, &'static str),
-    Owned(&'static str),
-    /// May cover the log at UI Scale 2 on a 1280x720 window, where about 146
-    /// points stand between the top row and the log (an estimate from source
-    /// constants). The texts are why it takes no row budget, and the file and
-    /// name of the layout test that holds it clear in every other case.
-    MayCover(&'static str, &'static str, &'static str),
+    /// May cover the log from this UI Scale up on a 1280x720 window. About 146
+    /// points stand between the top row and the log at scale 2, and about 270
+    /// at 1.5 (estimates from source constants). The texts are why it takes no
+    /// row budget, and the file and name of the layout test that holds it
+    /// clear in every other case.
+    MayCover(f32, &'static str, &'static str, &'static str),
 }
 
-use Clearance::{MayCover, Owned, Tested};
+use Clearance::{MayCover, Tested};
+
+/// The smallest scale at which most windows may cover the log.
+const SHORT_WINDOW: f32 = 2.0;
+
+/// For content that is bounded and that the player opened on purpose.
+const OPENED_ON_PURPOSE: f32 = 1.5;
 
 const LIST_TEST: &str = "the_list_stays_clear_of_the_log_at_each_size_and_scale";
 
 const MAY_COVER_TEST: &str = "the_window_is_clear_of_the_log_or_may_cover_it";
 
-/// Windows without a list, or whose list has no row budget.
-const FIXED: Clearance = Owned("kuluu-next-eww3.21");
-
 /// One entry for each file under `hud` that places a surface in the left stack.
 const WINDOWS: &[(&str, Clearance)] = &[
+    // The Price Set screens may cover the log at UI Scale 2; the History screen
+    // is in `SCREENS_THAT_MAY_COVER`.
     ("auction.rs", Tested("auction/tests.rs", LIST_TEST)),
     (
         "automaton_equipment.rs",
         MayCover(
+            SHORT_WINDOW,
             "a grid, status column and detail box, none of them a list",
             "automaton_equipment.rs",
             MAY_COVER_TEST,
         ),
     ),
     ("bazaar_view.rs", Tested("bazaar_view.rs", LIST_TEST)),
+    // The status and points column may cover the log at UI Scale 2.
     (
         "blue_spell_editor.rs",
         Tested(
@@ -44,10 +51,19 @@ const WINDOWS: &[(&str, Clearance)] = &[
             "the_panes_take_the_rows_that_clear_the_log_at_each_size_and_scale",
         ),
     ),
-    ("check_view.rs", FIXED),
+    (
+        "check_view.rs",
+        MayCover(
+            OPENED_ON_PURPOSE,
+            "the slot grid and item card are bounded, and the player opens them",
+            "check_view.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     (
         "chocobet.rs",
         MayCover(
+            SHORT_WINDOW,
             "the eight entrants and the pair board have no cursor to scroll by",
             "chocobet.rs",
             MAY_COVER_TEST,
@@ -78,6 +94,7 @@ const WINDOWS: &[(&str, Clearance)] = &[
     (
         "equipment_screen.rs",
         MayCover(
+            SHORT_WINDOW,
             "the status column and gil box hold no list",
             "equipment_screen.rs",
             MAY_COVER_TEST,
@@ -119,12 +136,17 @@ const WINDOWS: &[(&str, Clearance)] = &[
     (
         "macro_editor.rs",
         MayCover(
+            SHORT_WINDOW,
             "the edit window is a form, not a list; the grid stays clear",
             "macro_editor.rs",
             MAY_COVER_TEST,
         ),
     ),
-    ("map_screen.rs", FIXED),
+    // The Wide Scan list.
+    (
+        "map_screen.rs",
+        Tested("map_screen/layout_tests.rs", LIST_TEST),
+    ),
     (
         "maze_monger.rs",
         Tested(
@@ -144,12 +166,14 @@ const WINDOWS: &[(&str, Clearance)] = &[
     (
         "mog_mannequin.rs",
         MayCover(
+            SHORT_WINDOW,
             "the slot grid and a full item card are each taller than the room",
             "mog_mannequin.rs",
             MAY_COVER_TEST,
         ),
     ),
-    // The list only: the equipment panel beside it has no row budget.
+    // The equipment panel beside the list has no row budget and may cover the
+    // log at UI Scale 2.
     (
         "monster_list.rs",
         Tested(
@@ -163,18 +187,44 @@ const WINDOWS: &[(&str, Clearance)] = &[
         Tested("party_member_list.rs", LIST_TEST),
     ),
     ("player_search.rs", Tested("player_search.rs", LIST_TEST)),
-    ("region_maps.rs", FIXED),
+    (
+        "region_maps.rs",
+        MayCover(
+            SHORT_WINDOW,
+            "a map data panel holds no list",
+            "region_maps.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     ("shop.rs", Tested("shop.rs", LIST_TEST)),
     (
         "status_panel.rs",
         MayCover(
+            SHORT_WINDOW,
             "a page has no paging, so a cut row is lost",
             "status_panel.rs",
             MAY_COVER_TEST,
         ),
     ),
-    ("status_sidebar.rs", FIXED),
-    ("synthesis.rs", FIXED),
+    (
+        "status_sidebar.rs",
+        MayCover(
+            SHORT_WINDOW,
+            "a fixed column of name, vitals, attributes and experience",
+            "status_sidebar.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
+    // The crystal list stays clear. The Synthesis window may cover the log.
+    (
+        "synthesis.rs",
+        MayCover(
+            SHORT_WINDOW,
+            "the grid pane and the detail card do not shrink",
+            "synthesis.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     (
         "view_house.rs",
         Tested(
@@ -183,6 +233,31 @@ const WINDOWS: &[(&str, Clearance)] = &[
         ),
     ),
 ];
+
+/// Screens with their own entry beside the file's: the file, and the
+/// decision for the screen.
+const SCREENS_THAT_MAY_COVER: &[(&str, Clearance)] = &[(
+    "auction.rs",
+    MayCover(
+        OPENED_ON_PURPOSE,
+        "the Price History lines and item card are bounded, and the player opens them",
+        "auction/tests.rs",
+        "the_history_screen_is_clear_of_the_log_or_may_cover_it",
+    ),
+)];
+
+/// The smallest UI Scale at which the recorded decision lets `file`'s window,
+/// or its screen with its own entry, cover the log on a 720-line window.
+pub(super) fn may_cover_from(file: &str) -> f32 {
+    SCREENS_THAT_MAY_COVER
+        .iter()
+        .chain(WINDOWS)
+        .find_map(|(name, clearance)| match clearance {
+            MayCover(from, ..) if *name == file => Some(*from),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("{file} has no decision to cover the log"))
+}
 
 /// The files under `dir`, as paths from `root`, whose code outside tests names
 /// the left stack.
@@ -213,7 +288,7 @@ fn placing_files(root: &Path, dir: &Path, found: &mut Vec<String>) {
 }
 
 #[test]
-fn every_left_stack_window_has_a_clearance_test_or_an_owner() {
+fn every_left_stack_window_has_a_clearance_test() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/hud");
     let mut found = Vec::new();
     placing_files(&root, &root, &mut found);
@@ -221,14 +296,14 @@ fn every_left_stack_window_has_a_clearance_test_or_an_owner() {
     let mut listed: Vec<&str> = WINDOWS.iter().map(|(file, _)| *file).collect();
     listed.sort_unstable();
     assert_eq!(found, listed);
-    for (file, clearance) in WINDOWS {
+    for (file, clearance) in WINDOWS.iter().chain(SCREENS_THAT_MAY_COVER) {
         match clearance {
             Tested(test_file, test) => {
                 let source = std::fs::read_to_string(root.join(test_file)).expect(test_file);
                 assert!(source.contains(&format!("fn {test}(")), "{file}: {test}");
             }
-            Owned(bead) => assert!(bead.starts_with("kuluu-next-eww3."), "{file}: {bead}"),
-            MayCover(reason, test_file, test) => {
+            MayCover(from, reason, test_file, test) => {
+                assert!([SHORT_WINDOW, OPENED_ON_PURPOSE].contains(from), "{file}");
                 assert!(!reason.is_empty(), "{file}");
                 let source = std::fs::read_to_string(root.join(test_file)).expect(test_file);
                 assert!(source.contains(&format!("fn {test}(")), "{file}: {test}");

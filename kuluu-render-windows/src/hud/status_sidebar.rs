@@ -1636,3 +1636,76 @@ mod tests {
         assert!(status_list_is_current(&InputMode::Chat(line)));
     }
 }
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    /// A level 99 player with a support job, four-figure vitals and raised
+    /// attributes, with and without master levels.
+    fn snapshot(master: bool) -> kuluu_snapshot::SceneSnapshot {
+        kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(7),
+            party: vec![kuluu_snapshot::PartyMember {
+                id: 7,
+                act_index: 0,
+                name: Some("Surveythrr".into()),
+                hp: 1888,
+                mp: 1234,
+                tp: 3000,
+                hp_pct: 100,
+                mp_pct: 100,
+                zone_no: 0,
+                main_job: 16,
+                main_job_lv: 99,
+                sub_job: 3,
+                sub_job_lv: 59,
+                is_party_leader: false,
+                is_alliance_leader: false,
+                party_no: 0,
+                is_level_sync: false,
+                in_mog_house: false,
+            }],
+            stats: Some(kuluu_snapshot::CharStats {
+                str_: 120,
+                dex: 120,
+                vit: 120,
+                agi: 120,
+                int_: 120,
+                mnd: 120,
+                chr: 120,
+                bonus: [115; 7],
+                hp_max: 1888,
+                exp: 43_999,
+                exp_next: 44_000,
+                mastery_flags: u8::from(master),
+                master_level: 50,
+                exemplar_points: 123_456,
+                exemplar_next: 200_000,
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            for master in [false, true] {
+                let mut laid = app(window, scale);
+                let mut stack = MenuStack::root();
+                stack.push(MenuKind::Status);
+                laid.insert_resource(InputMode::Menu(stack))
+                    .insert_resource(SceneState {
+                        snapshot: snapshot(master),
+                        ..Default::default()
+                    })
+                    .add_plugins(StatusSidebarPlugin::new(Startup));
+                let case = format!("{window} x{scale} master {master}");
+                assert_fixed::<StatusSidebar>(&mut laid, window, scale, true, &case);
+            }
+        }
+    }
+}
