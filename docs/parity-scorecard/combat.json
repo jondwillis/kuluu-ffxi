@@ -2990,12 +2990,11 @@
   {
    "family": "combat",
    "scenario": "Rest height of a damage number over a mob",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Same eye and view in both. A Stone number rests about 1.2 times as high above the mob's feet in Kuluu: 14 px at 5 yalms and 8 px at 12 yalms at 720p.",
+   "status": "matched",
+   "reason": "Stage 65, live pair with one eye: the Stone number rests on the same pixel row within 1 px at 12 yalms on models 268 and 296 and at 5 yalms on model 296. At 5 yalms on model 268 the body hides part of the number; the visible digits are level.",
    "bead": "kuluu-next-fk50.241",
-   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
-   "identity": "survey-1bba-w7-6ce364a52"
+   "evidence": "artifacts/implement-2d89/s65/fk50.241/num268.png; artifacts/implement-2d89/s65/fk50.241/num296_zoom.png; artifacts/implement-2d89/s65/fk50.241/result-268.txt; artifacts/implement-2d89/s65/fk50.241/result-296.txt",
+   "identity": "implement-2d89-23a9fc28e"
   },
   {
    "family": "combat",
