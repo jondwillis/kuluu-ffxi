@@ -3428,7 +3428,7 @@ fn parse_cast_of_kind(ctx: &SlashCtx, kind: MagicType) -> SlashOutcome {
         },
     };
     if of_kind {
-        parse_cast(ctx)
+        cast_spell(ctx, command_error)
     } else {
         command_error(ctx)
     }
@@ -3457,15 +3457,24 @@ fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
         })
 }
 
+fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
+    cast_spell(ctx, |ctx| {
+        combat::refuse_action_line(ctx, &split_command_args(ctx.rest))
+    })
+}
+
 /// Every form the reference could not use printed the command error: no
 /// spell, an unknown spell, no target argument (self-only spells included),
 /// and a target word that resolves to nobody. In the Mog House a known spell
 /// with no target prints only the area refusal
 /// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json).
-fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
+/// `refuse` answers a spell the player cannot use: an unknown name, one not learned or one
+/// the job cannot cast. `/ninjutsu` and `/song` give the error at once; their order with a
+/// sub-target word is unobserved.
+fn cast_spell(ctx: &SlashCtx, refuse: fn(&SlashCtx) -> SlashOutcome) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
     let Some(spell_id) = args.first().and_then(|name| spell_id(ctx, name)) else {
-        return command_error(ctx);
+        return refuse(ctx);
     };
     // The reference refuses a spell the player has not learned as it refuses
     // an unknown name, and sends nothing.
@@ -3474,7 +3483,7 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
         .spells_known
         .is_some_and(|known| !u16::try_from(spell_id).is_ok_and(|id| known.contains(&id)))
     {
-        return command_error(ctx);
+        return refuse(ctx);
     }
     // A learned spell the job cannot cast fails the same way.
     if ctx
@@ -3482,7 +3491,7 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
         .job_refuses_spell
         .is_some_and(|refuses| u16::try_from(spell_id).is_ok_and(refuses))
     {
-        return command_error(ctx);
+        return refuse(ctx);
     }
     let ((target_id, target_index), used) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, used)) => (pair, used),
@@ -9120,6 +9129,115 @@ pub(crate) mod tests {
                 "{line}"
             );
         }
+    }
+
+    fn parse_action_line(line: &str, facts: SlashFacts) -> SlashOutcome {
+        let entities = vec![
+            ent(1, "Self", EntityKind::Pc, 0.0, 0.0),
+            ent(7, "Mob", EntityKind::Mob, 2.0, 0.0),
+        ];
+        let surface = test_surface().with_spells(test_spells());
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &surface,
+            &entities,
+            origin(),
+            Some(7),
+            None,
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            facts,
+        )
+    }
+
+    /// The lines Kuluu refuses: an unknown spell, one not learned, one the job cannot
+    /// cast, and an ability the player lacks or that does not exist.
+    fn assert_refused_lines(target: &str, check: impl Fn(&str, SlashOutcome)) {
+        let refuses_cure = |spell: u16| spell == 1;
+        for (line, known) in [
+            ("/ma \"Zzzqq\"", &[1][..]),
+            ("/ma \"Cure\"", &[][..]),
+            ("/ma \"Cure\"", &[1][..]),
+            ("/ja \"Zzzqq\"", &[][..]),
+            ("/ja \"Mighty Strikes\"", &[][..]),
+        ] {
+            let line = format!("{line} {target}");
+            for pick in [None, Some(7)] {
+                let facts = SlashFacts {
+                    spells_known: Some(known),
+                    job_refuses_spell: Some(&refuses_cure),
+                    abilities: Some(AbilityFacts { job: &[], pet: &[] }),
+                    sub_target_pick: pick,
+                    ..Default::default()
+                };
+                if pick.is_none() {
+                    check(&line, parse_action_line(&line, facts));
+                } else if sub_target_token(target).is_some() {
+                    let confirmed = parse_action_line(&line, facts);
+                    assert!(is_command_error(&confirmed, &line), "{line}: {confirmed:?}");
+                }
+            }
+        }
+    }
+
+    /// The cursor comes first and the error follows the confirm; a cancel runs
+    /// nothing, so the held outcome is all that a cancelled line prints.
+    #[test]
+    fn a_refused_action_line_holds_for_the_sub_target_cursor() {
+        assert_refused_lines("<stnpc>", |line, out| match out {
+            SlashOutcome::HoldForSubTarget {
+                narrow: Some(flags),
+            } => assert_eq!(flags, STNPC_FLAGS, "{line}"),
+            other => panic!("{line}: expected a held line, got {other:?}"),
+        });
+        assert_refused_lines("<st>", |line, out| {
+            assert!(
+                matches!(out, SlashOutcome::HoldForSubTarget { narrow: None }),
+                "{line}: {out:?}"
+            );
+        });
+    }
+
+    #[test]
+    fn a_refused_action_line_without_a_sub_target_word_errors_at_once() {
+        assert_refused_lines("<me>", |line, out| {
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        });
+    }
+
+    #[test]
+    fn a_usable_action_line_still_opens_its_own_cursor() {
+        let held = |line: &str| {
+            parse_action_line(
+                line,
+                SlashFacts {
+                    spells_known: Some(&[1]),
+                    abilities: Some(AbilityFacts {
+                        job: &[16],
+                        pet: &[],
+                    }),
+                    ..Default::default()
+                },
+            )
+        };
+        assert!(matches!(
+            held("/ma \"Cure\" <stnpc>"),
+            SlashOutcome::OpenSubTarget {
+                action: kuluu_render::input_mode::SubTargetAction::Spell(1),
+                ..
+            }
+        ));
+        assert!(matches!(
+            held("/ja \"Mighty Strikes\" <stnpc>"),
+            SlashOutcome::OpenSubTarget {
+                action: kuluu_render::input_mode::SubTargetAction::Ability(16),
+                ..
+            }
+        ));
     }
 
     /// The reference kept `/check <st>` for its cursor (kuluu-next-1yjl.30):
