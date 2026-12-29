@@ -594,6 +594,19 @@ pub(super) fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// The refusal of a `/ma` or `/ja` line. With a sub-target word the reference opens the
+/// cursor first and prints nothing; the confirm runs the line again, which then prints the
+/// command error, and a cancel prints nothing. This held for a spell not learned, one the
+/// job cannot use, a name that does not exist and an ability the job lacks.
+pub(super) fn refuse_action_line(c: &SlashCtx, args: &[String]) -> SlashOutcome {
+    match args.get(1).and_then(|word| sub_target_token(word)) {
+        Some(narrow) if c.facts.sub_target_pick.is_none() => {
+            SlashOutcome::HoldForSubTarget { narrow }
+        }
+        _ => command_error(c),
+    }
+}
+
 /// A job ability typed by number or by name. An install that names its
 /// abilities accepts only those names ("Corsair's Roll"), as the reference
 /// does; the built-in names serve a run with no readable install.
@@ -610,8 +623,17 @@ fn job_ability_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
 pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
     let Some(ability_id) = args.first().and_then(|name| job_ability_id(ctx, name)) else {
-        return command_error(ctx);
+        return refuse_action_line(ctx, &args);
     };
+    // The reference refuses an ability the player does not have and sends nothing
+    // (docs/parity-scorecard/chat.json, "Failed typed command echoes the line").
+    if ctx
+        .facts
+        .abilities
+        .is_some_and(|a| !u16::try_from(ability_id).is_ok_and(|id| a.job.contains(&id)))
+    {
+        return refuse_action_line(ctx, &args);
+    }
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, _)) => (pair, 0),
         // A self-only ability typed with no target fires at the player without
