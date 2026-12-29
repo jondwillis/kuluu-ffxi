@@ -244,6 +244,45 @@ mod tests {
         app
     }
 
+    /// The baseline profile composes the staged creation over the race movie;
+    /// the enhanced profile keeps the one-page form and its turning preview.
+    #[test]
+    fn the_profile_chooses_staged_creation_or_the_one_page_form() {
+        use crate::view_native::launcher_ui::{add_lobby_screens, SignInLanding};
+        use crate::view_native::AppPhase;
+        let profile_app = |baseline| {
+            let mut app = App::new();
+            app.add_plugins((
+                MinimalPlugins,
+                StatesPlugin,
+                bevy::asset::AssetPlugin::default(),
+            ))
+            .init_asset::<Mesh>()
+            .insert_state(AppPhase::Launcher)
+            .add_sub_state::<LauncherState>()
+            .init_resource::<SignInLanding>()
+            .add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::LauncherNav>();
+            add_lobby_screens(&mut app, baseline);
+            app
+        };
+
+        let baseline = profile_app(true);
+        assert!(baseline.world().contains_resource::<CreationStage>());
+        assert!(baseline.world().contains_resource::<CreationFlow>());
+        assert_eq!(
+            *baseline.world().resource::<PreviewStyle>(),
+            PreviewStyle::STAGED
+        );
+
+        let enhanced = profile_app(false);
+        assert!(!enhanced.world().contains_resource::<CreationStage>());
+        assert_eq!(
+            *enhanced.world().resource::<PreviewStyle>(),
+            PreviewStyle::FORM
+        );
+    }
+
     fn goto(app: &mut App, state: LauncherState) {
         app.world_mut()
             .resource_mut::<NextState<LauncherState>>()
