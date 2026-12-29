@@ -5906,6 +5906,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.172",
    "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py."
+  },
+  {
+   "family": "world-render",
+   "scenario": "one caster casts the same effect on two targets while the first still runs (0x1E/0x2D stage selection)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.48",
+   "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live."
   }
  ]
 }
