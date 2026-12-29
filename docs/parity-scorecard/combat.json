@@ -3115,6 +3115,16 @@
    "bead": "kuluu-next-dwfc.7.18",
    "evidence": "artifacts/implement-2d89/s64/dwfc.7.18-swings.txt",
    "identity": "implement-2d89-7ee8670a5"
+  },
+  {
+   "family": "combat",
+   "scenario": "Fight that the server starts (GM player:engage, no /attack): target lock and camera swing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference locks the target and swings the camera to it. Kuluu shows the target with no Locked tag and keeps the camera.",
+   "bead": "kuluu-next-f6s0.150",
+   "evidence": "artifacts/implement-2d89/s65/server-engage-lock/engaged_ref.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_kuluu.png",
+   "identity": "implement-2d89-23a9fc28e"
   }
  ]
 }
