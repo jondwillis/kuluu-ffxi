@@ -437,7 +437,6 @@ fn text(label: &str, selected: bool) -> impl Bundle {
     )
 }
 
-/// A pointer row of a ranking page.
 /// A row that takes the cursor. Its [`spawn_orb`] column starts it.
 fn row_bundle(index: usize, row: &MenuProviderRow, projection: &MenuProjection) -> impl Bundle {
     (

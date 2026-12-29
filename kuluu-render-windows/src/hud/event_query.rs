@@ -1418,8 +1418,6 @@ mod tests {
         assert_eq!(element_run("Yes."), None);
     }
 
-    /// A 15-row item list (Dremi temporary items) takes the same three-row
-    /// window and scroll bar as any other selection, not the centred panel.
     /// The query window alone, laid out with the bundled font.
     fn laid_out(scale: f32, dialog: DialogState) -> App {
         let mut app = crate::hud::icon_cell::tests::layout_app();
@@ -1517,6 +1515,8 @@ mod tests {
         }
     }
 
+    /// A 15-row item list (Dremi temporary items) takes the same three-row
+    /// window and scroll bar as any other selection, not the centred panel.
     #[test]
     fn long_item_selection_uses_three_rows_and_a_scroll_bar() {
         let mut app = app(true);
