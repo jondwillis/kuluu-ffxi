@@ -17,7 +17,8 @@ Bead: `kuluu-next-ptu4.29` (also informs `kuluu-next-dwfc.4.14`). Static researc
 - Bit 2 of that dword is copied to actor field `+0x12c` bit 23 (`0x00800000`), at `0x1009c42a`..`0x1009c456`.
   The actor is the entry for the packet's target index in the actor table at `0x10481ca0`.
 - The 0x0D handler (`0x10099ae0`) writes the same actor bit at `0x1009a77f`. PCs can carry the flag as well.
-- The bit is stored as state and is overwritten by each later status-section update. LSB sets it only in the spawn packet.
+- The bit is stored as state and is overwritten by each later status-section update. For a pet, LSB sets it only in the spawn packet.
+  For a trust, LSB sets it in every 0x00E (byte `0x28`, value `0x45`).
 - Kuluu: this is `PosHead.flags3` bit 2 (`ffxi-proto/src/decode/entity.rs`). `mod flags3` has no constant for it yet.
 
 ## 2. What the flag triggers
@@ -83,7 +84,7 @@ The avatar is transparent from model build. The `0x29` ActorFadeOnCaster stages 
 - The running routine is started with the model as caster and target. It is deleted with that actor (see Reason classes).
   Zone change discards all actor models.
 - If a later build of the same actor happens while the actor bit is still set, it requests `spop` again.
-  An example is leaving and re-entering draw range before any status update clears the bit. This is not traced.
+  The return after `/hidetrust off` shows it live (docs/charts/trust-hidden-alter-ego-effects.md#return-after-hidetrust-off).
 
 ## Kuluu mapping
 
