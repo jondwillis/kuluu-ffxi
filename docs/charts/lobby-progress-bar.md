@@ -42,3 +42,16 @@ Unknowns:
 - Whether the network handlers raise the progress value inside a stage. Stage start writes 0, except 15 for state 6.
 - The recorded name-check fill of about 85% fits type 3 after states 1, 20 and 4 (41 of 49, 84%). This mapping is inferred.
 - How the bar's menu turns the fraction into pixels.
+
+## Observed on the pinned reference (2026-12-28)
+
+`docs/lobby-progress-bar-register-observation-20261228.json`, artifacts `artifacts/implement-5f9d-w27/lobbybar/`.
+A reply-holding view proxy (4 s per reply) and a created character on a fresh local slot gave these type 3 values:
+
+- The bar track is 256 px wide from x 511.5 to 767.5; the fill quad width is 256 times the fraction.
+- The name check is type 4: 24 of 31 (198.19 px) under text 23, as in the 2026-12-26 record.
+- On this run state 20 was absent (total 39). Under text 22, "Registering character data onto the lobby server.", the fill was 24 of 39 (157.54 px), held for the whole 0x21 wait.
+- After the 0x21 reply the fill stepped through 33, 34 and 35 of 39 within about 0.2 s while 0x1F went out.
+- Under text 8, "Acquiring character list.", the fill was 36 of 39 (236.31 px), held for the whole 0x20 wait.
+- After the 0x20 reply the fill was 100% for about 10 frames at 30 FPS, then the box closed for the "Player data registered." notice.
+- The type 3 state 20 condition saw 0x104cb5e0 = 2, +0x136ac = 0, +0x13690 = 298582024 and its socket field 4, so state 20 was skipped. The 49-step branch was not observed live.

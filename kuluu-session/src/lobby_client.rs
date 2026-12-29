@@ -224,6 +224,17 @@ pub enum SignInStep {
     ServerData,
 }
 
+/// The request a character registration waits on, in the order it sends them
+/// (docs/lobby-progress-bar-register-observation-20261228.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CreateStep {
+    /// The 0x21 register, answered by its reply.
+    #[default]
+    Registering,
+    /// The character list fetch after the registration was accepted.
+    AcquiringList,
+}
+
 pub struct LobbyClient {
     pub host: String,
     pub data_port: u16,
@@ -241,6 +252,7 @@ pub struct LobbyClient {
     pub file_sum: Option<u32>,
     kept: KeptSlot,
     step: watch::Sender<SignInStep>,
+    create_step: watch::Sender<CreateStep>,
 }
 
 /// S2C 0x05: the lobby admitted the client version; the bitmasks say which
@@ -403,6 +415,7 @@ pub struct LobbyHandle {
     kept: KeptSlot,
     /// The account whose sign-in a successful select keeps.
     keep_for: Option<String>,
+    create_step: watch::Sender<CreateStep>,
 }
 
 /// A world the 0x23 list offers for a new character.
@@ -555,6 +568,7 @@ impl LobbyHandle {
             .await
             .context("0x21 register character response")?;
         self.wire.on_key_advancing_reply();
+        self.create_step.send_replace(CreateStep::AcquiringList);
 
         let req_a1 = build_data_a1(auth.account_id, 0, &self.wire.data_identifier());
         self.data.write_all(&req_a1).await?;
@@ -766,6 +780,7 @@ impl LobbyClient {
             file_sum: None,
             kept: KeptSlot::default(),
             step: watch::Sender::new(SignInStep::default()),
+            create_step: watch::Sender::new(CreateStep::default()),
         }
     }
 
@@ -777,6 +792,17 @@ impl LobbyClient {
     /// Puts the step back to the first before a new sign-in.
     pub fn restart_sign_in_steps(&self) {
         self.step.send_replace(SignInStep::default());
+    }
+
+    /// The step a running character registration waits on, for a progress
+    /// line.
+    pub fn create_steps(&self) -> watch::Receiver<CreateStep> {
+        self.create_step.subscribe()
+    }
+
+    /// Puts the step back to the first before a new registration.
+    pub fn restart_create_steps(&self) {
+        self.create_step.send_replace(CreateStep::default());
     }
 
     pub fn with_version_code(mut self, version_code: Option<String>) -> Self {
@@ -900,6 +926,7 @@ impl LobbyClient {
             auth: auth.clone(),
             kept: self.kept.clone(),
             keep_for: None,
+            create_step: self.create_step.clone(),
         })
     }
 
@@ -984,6 +1011,7 @@ impl LobbyClient {
         read_create_reply(&mut view, "register character")
             .await
             .context("0x21 register character response")?;
+        self.create_step.send_replace(CreateStep::AcquiringList);
 
         Ok(())
     }
