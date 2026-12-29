@@ -15,6 +15,8 @@ use kuluu_snapshot::ViewerEvent;
 #[cfg(test)]
 mod bgm_pipeline_tests;
 mod bgm_switch;
+#[cfg(test)]
+mod departure_tests;
 mod event_gain;
 mod readout;
 pub use readout::{publish_music_readout_system, EventMusicReadout};
@@ -91,6 +93,14 @@ pub struct BgmSlots {
     /// Where the zone track continues after battle or fishing.
     pub zone_resume: Option<ZoneResume>,
 
+    /// A cutscene ended in an earlier drain; the zone-out that follows it is a
+    /// transport or event-end departure.
+    pub cutscene_ended: bool,
+    /// The cutscene session is open.
+    pub cutscene_open: bool,
+    /// The open cutscene set the music with its own 0x5C cue.
+    pub cutscene_set_music: bool,
+
     pub stream: StreamStop,
 }
 
@@ -110,6 +120,9 @@ impl Default for BgmSlots {
             bgm_cursor: None,
             bgm_end: None,
             zone_resume: None,
+            cutscene_ended: false,
+            cutscene_open: false,
+            cutscene_set_music: false,
             stream: StreamStop::default(),
         }
     }
@@ -403,22 +416,53 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
     let first_global = total.saturating_sub(events.recent.len() as u64);
 
     let start = (slots.event_cursor as u64).max(first_global);
+    // A cutscene that ended in an earlier drain marks an event-end departure: the Selbina ferry
+    // fades the field track out at the zone-out that follows boarding event 200
+    // (docs/transport-ferry-departure-music-implement-5f9d-w24-20261228.json). A cutscene the
+    // zone-out itself closes ends in the same drain and is not a departure.
+    let mut departure_armed = slots.cutscene_ended;
+    let mut ended_now = false;
     for g in start..total {
         match &events.recent[(g - first_global) as usize] {
+            ViewerEvent::CutsceneStarted { .. } => {
+                slots.cutscene_open = true;
+                slots.cutscene_set_music = false;
+                slots.cutscene_ended = false;
+                departure_armed = false;
+                ended_now = false;
+            }
+            ViewerEvent::CutsceneEnded => {
+                slots.cutscene_open = false;
+                ended_now = true;
+            }
             // The zone-out half (to ZONE_UNKNOWN) leaves the old track playing through the
             // reconnect and the load. The arrival clears the slots in the same drain that the
             // new zone's 0x00A MusicNum refills them, so a changed track fades only then and
             // an unchanged one never restarts (reference zone change, kuluu-next-zm81.41).
+            // A departure clears them at the zone-out instead, except when the cutscene set the
+            // track itself: the airship keeps 128 through the cabin zone change
+            // (docs/transport-music-paired-observations-survey-b64a-w97-20261227.json).
             // Every volume returns to full in one step, so a faded stream that carries over is
             // audible again (static reading, kuluu-next-zm81.55).
-            ViewerEvent::ZoneChanged { to, .. } if *to != kuluu_snapshot::ZONE_UNKNOWN => {
-                slots.tracks = [None; SLOT_COUNT];
-                slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
-                slots.live_gain = UNITY_SLOT_GAIN;
-                slots.live_ramp = None;
-                slots.zone_resume = None;
+            ViewerEvent::ZoneChanged { to, .. } => {
+                let departure = *to == kuluu_snapshot::ZONE_UNKNOWN;
+                if !departure || (departure_armed && !slots.cutscene_set_music) {
+                    slots.tracks = [None; SLOT_COUNT];
+                    slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
+                    slots.live_gain = UNITY_SLOT_GAIN;
+                    slots.live_ramp = None;
+                    slots.zone_resume = None;
+                }
+                departure_armed = false;
+                ended_now = false;
+                slots.cutscene_ended = false;
+                slots.cutscene_open = false;
+                slots.cutscene_set_music = false;
             }
             ViewerEvent::MusicChanged { slot, track_id } => {
+                if slots.cutscene_open {
+                    slots.cutscene_set_music = true;
+                }
                 slots.zone_resume = None;
                 let s = *slot as usize;
                 if s < SLOT_COUNT {
@@ -439,6 +483,9 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
             ViewerEvent::EventMusicRestart => slots.stream.restart_asked = true,
             _ => {}
         }
+    }
+    if ended_now {
+        slots.cutscene_ended = true;
     }
     slots.event_cursor = total as usize;
 }
