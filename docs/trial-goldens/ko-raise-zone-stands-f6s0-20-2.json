@@ -1,14 +1,14 @@
 {
  "name": "ko-raise-zone-stands-f6s0-20-2",
  "specs": [
-  "player.status"
+  "player.status_server=player.status"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "kuluu-next-kbfc3: stored value moved from player.status to player.status_server. Idle after raise, 0. The after-raise read was 3 first and 0 last, so wait before the check. Paired read 2026-12-28 on stage 57 matched the reference server status to Kuluu player.status. Evidence: artifacts/implement-2d89/s56/checks/b87_statusserver/result.txt. Kuluu-only check pending.",
  "recorded_at": 1797213616,
  "ref": {
-  "player.status": 0
+  "player.status_server": 0
  },
  "ref_missing": []
 }

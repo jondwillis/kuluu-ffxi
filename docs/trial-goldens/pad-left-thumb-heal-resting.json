@@ -1,14 +1,14 @@
 {
  "name": "pad-left-thumb-heal-resting",
  "specs": [
-  "player.status"
+  "player.status_server=player.status"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "kuluu-next-kbfc3: stored value moved from player.status to player.status_server. Resting, 33. Paired read 2026-12-28 on stage 57 matched the reference server status to Kuluu player.status. Evidence: artifacts/implement-2d89/s56/checks/b87_statusserver/result.txt. Kuluu-only check pending.",
  "recorded_at": 1796680974,
  "ref": {
-  "player.status": 33
+  "player.status_server": 33
  },
  "ref_missing": []
 }
