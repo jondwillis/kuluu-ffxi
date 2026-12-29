@@ -431,6 +431,23 @@
    "scorecard_rows": [
     "instances: Brenner instruction subjects 2 to 8, Return and Quit (Afdeen event 178, synthetic provider)"
    ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: /quarry in a match sends c2s 0x01A action 0x15",
+   "feature_id": "instances.ballista-quarry-in-a-match-sends-c2s-0x0-94b44f",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.2.40",
+   "basis": "Static read; Kuluu's /quarry refuses inside a match (kuluu/src/view_native/slash_commands.rs)",
+   "reachability": "Synthetic provider, zone 104, !setallegiance 3, ballista-0x0e6-mode2 fixture, reference c2s tap",
+   "chart": "docs/charts/instances-quarry-command.md#quarry-in-a-conflict-match",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether Enter on the Quarry row uses this path",
+    "What the server answers"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

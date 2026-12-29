@@ -1671,10 +1671,18 @@
    "family": "combat",
    "scenario": "F1, Escape and party keys on the main target while engaged, unlocked and locked on",
    "feature_id": "combat.f1-escape-and-party-keys-on-the-main-tar-b65066",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7",
-   "basis": "Kuluu suppresses_retarget refuses clear, party slot, tab and click while engaged or locked; only Tab is paired. Reference not observed. Check script build/implement-2d89/checks/q_engaged_target_keys.py."
+   "basis": "Kuluu suppresses_retarget refuses clear, party slot, tab and click while engaged or locked; only Tab is paired. Reference not observed. Check script build/implement-2d89/checks/q_engaged_target_keys.py.",
+   "chart": "docs/charts/targeting-keys-while-engaged.md#target-keys-on-the-main-target-while-engaged",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial pressed F2 to F6 with a party member present while engaged",
+    "The key of code 0x11",
+    "How often an engaged player has no valid target; there the reference selects and Kuluu refuses"
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }
