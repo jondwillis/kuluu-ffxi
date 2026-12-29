@@ -111,7 +111,45 @@ The column of either point has these up-facing faces: the rim at 2.8, on its edg
 - The recovery of a body under every floor also asks it. That recovery put the body on the beam: the rim is steeper than its floor limit, so the beam was the only floor in the column.
 - A zone-in keeps the snap to the rim. No reference reading of a zone-in at such a point exists.
 
-## Data for both scenarios
+## A placement on the corner of a pillar
+
+Scenario: `!pos -40 0 0 230`, arrived from another zone. The point lies on the faces of a stone pillar, not inside it.
+Zone file 330. Coordinates are x, height, z.
+
+| Face | Plane | Extent | Normal | Height |
+| --- | --- | --- | --- | --- |
+| chamfer | x - z = -40 | from (-40, 0) to (-44, -4) | +x, -z | -8.6 to 2.1 |
+| side | x = -40 | z 0 to 4 and beyond | +x | -8.6 to 1.667 |
+| step | z = 0 | x -40 to -36 | -z | 1.667 to 2.1 |
+
+The floor is at height 2.1. The reference stands at (-39.64, -0.71); Kuluu stands at (-40, 0).
+
+### Rule read from the code
+
+The face test (`f_101708f0`) skips a wall face whose closest point is the sphere centre itself (`0x10170b35`).
+All three faces pass through the exact sent point. Their matrices are identity with a whole translation, so the distance is exactly zero.
+So the code gives no push from the exact point, as Kuluu does.
+
+### Offline replay
+
+- Start 0.0001 to 0.01 yalms off the faces on the open side, in x or in z:
+  - The chamfer pushes 0.5 along its normal, to (-39.646, -0.354).
+  - One grounded gravity step then puts the march point under the top of the step face. That face pushes 0.354, to (-39.646, -0.707).
+- Start on the faces or behind them: no push.
+- Start one `f32` step (0.0000038) off: (-39.5, 0) or (-39.75, -0.75). The reference shows neither.
+
+The rest matches the reference within 0.01. The cause of the first offset is not known.
+
+### Kuluu
+
+`settle_placement` lacks the gravity step after the descent. Its height on the floor holds the march point over the step face.
+No change is made while the offset is unexplained.
+
+### Unknowns
+
+- The reference's own x and z at full precision after this arrival.
+
+## Data for these scenarios
 
 ### Inputs
 
