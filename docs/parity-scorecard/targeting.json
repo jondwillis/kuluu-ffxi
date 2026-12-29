@@ -1357,9 +1357,9 @@
    "scenario": "F1 while a spell's target cursor is up (engaged, Magic > Cure, Tab to another player): the cursor returns to the player",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference: F1 moves the cursor and the Target window back to the own character. Kuluu: the cursor stays on the other player.",
+   "reason": "Reference: F1 and F7 move the cursor to the own character, F2 and F9 to the party member, F8 and F10 to the monster. Kuluu: no function key moves the cursor.",
    "bead": "kuluu-next-ptu4.47",
-   "evidence": "artifacts/implement-2d89/s68/f1-spell-cursor/sheet.png; artifacts/implement-2d89/s68/f1-spell-cursor/result.txt",
+   "evidence": "artifacts/implement-2d89/s68/f1-spell-cursor/sheet.png; artifacts/implement-2d89/s68/f1-spell-cursor/result.txt; artifacts/implement-2d89/s68/f1-spell-cursor/reference-f-keys.png; artifacts/implement-2d89/s68/f1-spell-cursor/f-keys-result.txt",
    "identity": "implement-2d89-5d144e247"
   }
  ]
