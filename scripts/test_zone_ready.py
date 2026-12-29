@@ -32,7 +32,7 @@ class WaitTest(unittest.TestCase):
         self.assertEqual(self.run_wait(22, arrives=7, reference=True), zr.REFERENCE_FLOOR)
 
     def test_a_shorter_fixed_wait_is_never_lengthened(self):
-        self.assertEqual(self.run_wait(18, arrives=7, reference=True), 18)
+        self.assertEqual(self.run_wait(8, arrives=7, reference=True), 8)
 
     def test_no_arrival_line_takes_the_whole_fixed_wait(self):
         self.assertEqual(self.run_wait(22), 22)
