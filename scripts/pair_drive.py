@@ -20,6 +20,10 @@ Verbs (--side ref|kuluu|both, default both):
                        with a rotation), so /attack sees the target. Run after !pos; untested live
   hold-mob ID X Y Z    pin a spawned mob (NO_MOVE, unkillable) and place it at X Y Z, sent once from --side
                        (default ref): GM lines change the server, not one client. Held a spawned mob 10+ s live (w74); run it after !mobhere has settled
+  target ID            make the actor with server id ID the target on each side; --index reads ID as a zone
+                       index. Kuluu: key-drive {"target":...}, refused while a menu, event or lock holds the
+                       target. Reference: scripts/reference_target.py's set, read back from its Target window
+                       (unchecked live for an id and for a player)
   text TEXT            type literal text into an open text field
   state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
@@ -89,6 +93,7 @@ optional "side". Fields by verb:
   {"do":"chat","line":"!pos 0 0 0 230","ref_line":"...","kuluu_line":"...","route":"auto"}
   {"do":"slash","line":"/help","timeout":8,"settle":1.0}   (Escape until no menu is open, send, then return only the new chat_log lines
      per side; a side whose chat_log seq never grows records "timeout":true and no lines)
+  {"do":"target","id":17719297}   (or "index":7)
   {"do":"text","text":"abc"}   {"do":"reset"}   {"do":"sleep","s":1.5}
   {"do":"state","path":"menu"}   {"do":"wait","expr":"menu==handover","timeout":20}
   {"do":"capture","name":"a1","out":"DIR","expect_change":true,"max_skew":0.5}
@@ -145,6 +150,7 @@ import client_pacing  # noqa: E402
 import key_drive_reply  # noqa: E402
 import pair_audio  # noqa: E402
 import pair_state  # noqa: E402
+import reference_target  # noqa: E402
 import reference_text  # noqa: E402
 import slash_line  # noqa: E402
 import trial_timing  # noqa: E402
@@ -831,6 +837,24 @@ class Reference:
         except (reference_text.TextError, RuntimeError, OSError) as err:
             raise DriveError(f"reference {mode} push: {err}")
 
+    def lua(self, code):
+        return self.call("lua", {"code": code})
+
+    def select_target(self, selector):
+        """Make the actor named by {"id": N} or {"index": N} the target and return the Target window readback."""
+        index, server_id = selector.get("index"), selector.get("id")
+        try:
+            if index is None:
+                index = (self.lua(reference_target.find_id_code(server_id)) or {}).get("index")
+                if index is None:
+                    raise DriveError(f"reference has no loaded actor with id {server_id}")
+            out = reference_target.select(self, index=index)
+        except ValueError as err:
+            raise DriveError(f"reference target: {err}")
+        if not out.get("called") or (server_id is not None and out.get("id") != server_id):
+            raise DriveError(f"reference did not take the target: {json.dumps(out)}")
+        return out
+
     def screenshot(self, png_path, keep_raw=False):
         raw = reference_capture_path()
         self.call("capture", {"path": str(raw)})
@@ -964,6 +988,13 @@ class Kuluu:
             if reply.get("query") == name:
                 return reply
         raise DriveError(f"no reply to key-drive query {name!r}")
+
+    def select_target(self, selector):
+        """Make the actor named by {"id": N} or {"index": N} the target; the client's reply names both."""
+        for reply in self.drive([{"target": selector}], read=self.timeout):
+            if reply.get("query") == "target":
+                return reply
+        raise DriveError("no reply to the key-drive target line")
 
     def state(self):
         if self.key_port:
@@ -1523,6 +1554,14 @@ class Pair:
         self.last_send = self.clock()
         return out
 
+    def target(self, selector, side="both"):
+        """Select one actor on each side by {"id": N} or {"index": N}."""
+        self.sides(side)
+        self._require(side, "target")
+        out = {name: client.select_target(selector) for name, client in self.sides(side)}
+        self.last_send = self.clock()
+        return out
+
     def text(self, text, side="both"):
         self.sides(side)
         self._require(side, "text")
@@ -2078,6 +2117,8 @@ def run_step(pair, step):
     elif verb == "hold-mob":
         return {"hold_mob": pair.hold_mob(int(step["id"]), *(float(step[k]) for k in ("x", "y", "z")),
                                           step.get("side", "ref"))}
+    elif verb == "target":
+        return {"target": pair.target(step_selector(step), side)}
     elif verb == "text":
         pair.text(step["text"], side)
     elif verb == "reset":
@@ -2127,6 +2168,14 @@ def run_step(pair, step):
     return {}
 
 
+def step_selector(step):
+    """The {"id": N} or {"index": N} a target step names."""
+    picked = {key: int(step[key]) for key in ("id", "index") if key in step}
+    if len(picked) != 1:
+        raise DriveError("target takes exactly one of id, index")
+    return picked
+
+
 def error_code(err):
     return {WaitTimeout: EXIT_TIMEOUT, ProducerDied: EXIT_DEAD, CaptureNotFresh: EXIT_STALE,
             StateMismatch: EXIT_MISMATCH}.get(type(err), EXIT_ERROR)
@@ -2134,7 +2183,7 @@ def error_code(err):
 
 STEP_FIELDS = {
     "key": ("keys",), "chat": ("line",), "slash": ("line",), "face": ("x", "y", "z", "tx", "tz"),
-    "hold-mob": ("id", "x", "y", "z"), "text": ("text",), "reset": (), "hold": ("mods",), "release": (),
+    "hold-mob": ("id", "x", "y", "z"), "target": (), "text": ("text",), "reset": (), "hold": ("mods",), "release": (),
     "sleep": ("s",), "audio": ("phase",), "state": (), "wait": ("expr",), "capture": ("name",),
     "compare": ("paths",), "golden": ("name",), "menu_goto": ("label",), "menu_seek": ("label",),
     "font_color_set": ("row", "rgb"), "walk": ("waypoints",), "note": (),
@@ -2164,6 +2213,8 @@ def check_script(lines):
                         kuluu_key(name)
                     if side != "kuluu":
                         ref_key(name)
+            elif verb == "target":
+                step_selector(step)
             elif verb == "wait":
                 predicate(step["expr"])
             elif verb == "hold":
@@ -2400,6 +2451,9 @@ def build_parser():
     hm.add_argument("id", type=int)
     for name in ("x", "y", "z"):
         hm.add_argument(name, type=float)
+    tg = sub.add_parser("target", parents=[common], help="select an actor by server id or zone index")
+    tg.add_argument("id", type=int)
+    tg.add_argument("--index", action="store_true", help="read ID as a zone index (ActIndex)")
     sub.add_parser("text", parents=[common]).add_argument("text")
     s = sub.add_parser("state", parents=[common])
     s.add_argument("--path")
@@ -2517,6 +2571,8 @@ def _run_verb(args):
             print(json.dumps(pair.face(args.x, args.y, args.z, args.tx, args.tz, args.side)))
         elif args.verb == "hold-mob":
             print(json.dumps(pair.hold_mob(args.id, args.x, args.y, args.z, args.side if args.side != "both" else "ref")))
+        elif args.verb == "target":
+            print(json.dumps(pair.target({"index" if args.index else "id": args.id}, args.side)))
         elif args.verb == "text":
             pair.text(args.text, args.side)
         elif args.verb == "state":

@@ -23,8 +23,34 @@ pub struct DebugControl {
     census_seq: u64,
     census_filter: Option<[u8; 4]>,
     census_reply: Option<ParticleCensusReply>,
+    target_seq: u64,
+    target_request: Option<TargetSelector>,
+    target_reply: Option<TargetSelectOutcome>,
     motion_trace: crate::motion_trace::MotionTraceRecorder,
 }
+
+/// The actor a `select_target` request names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TargetSelector {
+    /// The server id (UniqueNo).
+    Id(u32),
+    /// The zone index (ActIndex).
+    Index(u16),
+}
+
+/// The actor the window host made the target.
+///
+/// It serializes as `{"type":"target_selected",...}`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "type", rename = "target_selected")]
+pub struct SelectedTarget {
+    pub id: u32,
+    pub act_index: u16,
+}
+
+/// The window host's answer: the selected actor, or why the target is unchanged.
+pub type TargetSelectOutcome = Result<SelectedTarget, String>;
 
 /// The window host's answer to one `particle_census` socket command.
 ///
@@ -132,6 +158,44 @@ impl DebugControl {
     pub fn post_particle_census(&mut self, reply: ParticleCensusReply) {
         if reply.seq == self.census_seq {
             self.census_reply = Some(reply);
+        }
+    }
+
+    /// Ask the window host to select an actor. Returns the sequence number that
+    /// [`Self::take_target_reply`] matches. A newer request replaces an unanswered one.
+    pub fn request_target(&mut self, selector: TargetSelector) -> u64 {
+        self.target_seq = self.target_seq.wrapping_add(1);
+        self.target_request = Some(selector);
+        self.target_reply = None;
+        self.target_seq
+    }
+
+    /// Take the unhandled selection request and its sequence number.
+    pub fn take_target_request(&mut self) -> Option<(u64, TargetSelector)> {
+        let selector = self.target_request.take()?;
+        Some((self.target_seq, selector))
+    }
+
+    /// Store the window host's answer. A reply for a superseded request is dropped.
+    pub fn post_target_reply(&mut self, seq: u64, outcome: TargetSelectOutcome) {
+        if seq == self.target_seq {
+            self.target_reply = Some(outcome);
+        }
+    }
+
+    /// Take the answer to request `seq`, once the window host has posted it.
+    pub fn take_target_reply(&mut self, seq: u64) -> Option<TargetSelectOutcome> {
+        if seq == self.target_seq {
+            self.target_reply.take()
+        } else {
+            None
+        }
+    }
+
+    /// Withdraw request `seq`, so a window host that answers late does not select.
+    pub fn cancel_target_request(&mut self, seq: u64) {
+        if seq == self.target_seq {
+            self.target_request = None;
         }
     }
 

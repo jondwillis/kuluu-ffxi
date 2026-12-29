@@ -5323,6 +5323,19 @@ pub enum AgentCommand {
         id: Option<String>,
     },
 
+    /// Make one loaded actor of any kind the client's target, as a Tab or click
+    /// selection does. Give exactly one of `target_id` (server id) and
+    /// `target_index` (ActIndex). The answer is a `{"type":"target_selected",...}`
+    /// line, or an error event that leaves the target unchanged. Intercepted by the
+    /// socket decoder and answered by the window host, which owns the target
+    /// (`crate::debug_control::SelectedTarget`).
+    SelectTarget {
+        #[serde(default)]
+        target_id: Option<u32>,
+        #[serde(default)]
+        target_index: Option<u16>,
+    },
+
     /// Record or read the per-actor motion playback trace, as one
     /// `{"type":"motion_trace",...}` line. `start` clears the buffer and records
     /// one sample per frame for the server ids in `ids`, or every actor.

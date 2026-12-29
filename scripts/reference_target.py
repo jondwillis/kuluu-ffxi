@@ -46,6 +46,14 @@ return { called = called, name = g.target_window('Name'), id = g.target_window('
          hpp = g.target_window('HPPercent') }
 """
 
+FIND_ID = """
+local g = xi.game
+for i = 0, @MAX@ - 1 do
+  if g.entity(i, 'ServerId') == @ID@ then return { index = i } end
+end
+return {}
+"""
+
 READ = """
 local g = xi.game
 return { name = g.target_window('Name'), id = g.target_window('ServerId'), hpp = g.target_window('HPPercent') }
@@ -58,6 +66,12 @@ def lua_string(text):
 
 def find_code(name):
     return FIND.replace("@NAME@", lua_string(name)).replace("@MAX@", str(MAX_INDEX))
+
+
+def find_id_code(server_id):
+    if not isinstance(server_id, int) or not 0 < server_id <= 0xFFFFFFFF:
+        raise ValueError("server id out of range")
+    return FIND_ID.replace("@ID@", str(server_id)).replace("@MAX@", str(MAX_INDEX))
 
 
 def set_code(index):
