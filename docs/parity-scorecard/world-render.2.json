@@ -13468,12 +13468,11 @@
   {
    "family": "world-render",
    "scenario": "Town interior auto-run particle effects (Bastokan Consulate 357, Bastok Mines 265 and 266, Culinarians Guild 380): lamp halos, lantern and stove flames while the interior is loaded",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference runs the interior files effect generators (sconce halos, lantern and stove flames). Kuluu c2bbe071a lists none of them and draws none, although it loads the interior. Its zone_particles reads only the zone DAT.",
+   "status": "matched",
+   "reason": "Stages 59 and 60: interiors 357, 265, 266 and 380 run the same effect generators in both clients. Inside frames agree, with the ceiling lamp's flame and halo at the same place and size in interior 265 (84192ebdf).",
    "bead": "kuluu-next-fk50.257",
-   "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json; artifacts/survey-b64a-w153/sheet357.png, lamps357.png, sheet265.png, sheet380.png",
-   "identity": "b64a-w153-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s60/flame257/sheet.png; artifacts/implement-2d89/s60/flame257/lamp.png; artifacts/implement-2d89/s59/fk50.257/",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "world-render",
@@ -13493,6 +13492,16 @@
    "bead": "kuluu-next-fk50.259",
    "evidence": "artifacts/implement-2d89/s59/fk50.257.c/mines2_in_ref.png; artifacts/implement-2d89/s59/fk50.257.c/mines2_in_kuluu.png",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "world-render",
+   "scenario": "San d'Oria opening (zone 230 event 503): sky and clouds in the first castle shot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With the clock held at 8:00 and weather suny, the reference shows contrasted clouds with dark blue gaps; Kuluu shows a flat pale yellow sky with faint clouds.",
+   "bead": "kuluu-next-fk50.261",
+   "evidence": "artifacts/implement-2d89/s60/opening503/sky.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
