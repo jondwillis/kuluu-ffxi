@@ -90,6 +90,22 @@ pub struct ActorStatusGate {
 }
 
 impl ActorStatusGate {
+    /// The gate of an entity at its first record, which applies the wire byte at once.
+    pub fn first_seen(wire: u8) -> Self {
+        Self {
+            applied: Some(wire),
+            ..Self::default()
+        }
+    }
+
+    /// This gate, or the one the entity carried before its actor was built.
+    pub fn or_carried(self, carried: Option<&Self>) -> Self {
+        match (self.applied, carried) {
+            (None, Some(carried)) => *carried,
+            _ => self,
+        }
+    }
+
     /// Steps the gate by `dt` seconds. `wire` is the latest status byte, `busy_count` the running
     /// action routines that name the actor, and `cancel` a K.O. or zone change. Returns the
     /// applied status byte.

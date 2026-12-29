@@ -9331,6 +9331,10 @@ pub struct FrameScratch {
     dying_routines: Vec<u32>,
     /// The animation byte last observed per non-PC entity, for [`settled_state_routine`].
     prev_animation: HashMap<u32, u8>,
+    /// The status gate of each seen entity, which outlives its actor. A status that changes while
+    /// a model loads is applied when the model is ready, as in the reference (30261102_0, VA
+    /// 0x1008EB65). Pruned to the live ids.
+    status_gates: HashMap<u32, crate::self_battle_status::ActorStatusGate>,
     /// The actor root each entity's model-ready step last ran on. Cross-frame memory like
     /// `special_mem`, pruned to the same live ids and cleared while the entity is hidden. See
     /// [`rebuilt_root_inits`] and [`model_ready_routines`].
@@ -9837,6 +9841,11 @@ pub fn tick_live_ffxi_actors(
             {
                 special_routines.push((e.id, routine));
             }
+            if !is_self {
+                frame_scratch.status_gates.entry(e.id).or_insert_with(|| {
+                    crate::self_battle_status::ActorStatusGate::first_seen(e.animation)
+                });
+            }
             if e.kind != kuluu_snapshot::EntityKind::Pc {
                 let previous = frame_scratch.prev_animation.insert(e.id, e.animation);
                 let built_before = previous
@@ -10019,6 +10028,9 @@ pub fn tick_live_ffxi_actors(
         special_mem.retain(|id, _| live_ids.contains(id));
         frame_scratch
             .init_roots
+            .retain(|id, _| live_ids.contains(id));
+        frame_scratch
+            .status_gates
             .retain(|id, _| live_ids.contains(id));
         frame_scratch.actors_built.keep_only(live_ids);
     }
@@ -10457,6 +10469,7 @@ pub fn tick_live_ffxi_actors(
         .collect();
     let dt = time.delta_secs();
 
+    let status_gates = &frame_scratch.status_gates;
     let motion = &*motion;
     q_actors.par_iter_mut().for_each(
         |(_entity, mut actor, actor_global, mut vis, dead_from_action)| {
@@ -10513,6 +10526,10 @@ pub fn tick_live_ffxi_actors(
                 .decide(pose_gate, is_self || drives_from_self_input);
             let sample = motion.sample(motion_id).unwrap_or_default();
 
+            if !zone_changed {
+                actor.observed_battle =
+                    actor.observed_battle.or_carried(status_gates.get(&world_id));
+            }
             let applied_before = actor.observed_battle.applied();
             let observed_status = snap.and_then(|seen| {
                 crate::self_battle_status::step_seen_status(
@@ -10973,6 +10990,11 @@ pub fn tick_live_ffxi_actors(
     }
 
     for (_, actor, _, _, _) in &q_actors {
+        if actor.observed_battle.applied().is_some() {
+            if let Some(gate) = frame_scratch.status_gates.get_mut(&actor.world_id) {
+                *gate = actor.observed_battle;
+            }
+        }
         if actor.pose_schedule.holds() {
             continue;
         }

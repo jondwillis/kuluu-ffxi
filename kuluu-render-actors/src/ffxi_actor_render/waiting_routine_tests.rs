@@ -228,6 +228,27 @@ fn the_battle_routines_start_with_the_applied_status() {
 }
 
 #[test]
+fn a_status_that_changes_while_the_model_loads_starts_its_routine_with_the_actor() {
+    use crate::self_battle_status::ActorStatusGate;
+    use ffxi_proto::decode::animation::{ATTACK, NONE};
+    const FRAME: f32 = 1.0 / 60.0;
+    let on_build = |first_seen: u8, wire: u8| {
+        let carried = ActorStatusGate::first_seen(first_seen);
+        let mut gate = ActorStatusGate::default().or_carried(Some(&carried));
+        let before = gate.applied();
+        applied_battle_routine(before, Some(gate.step(wire, 0, false, FRAME)))
+    };
+    assert_eq!(on_build(NONE, ATTACK), Some((*b"ntob", false)));
+    assert_eq!(on_build(ATTACK, NONE), Some((*b"bton", false)));
+    assert_eq!(on_build(ATTACK, ATTACK), None, "first seen engaged");
+    let mut built = ActorStatusGate::first_seen(ATTACK);
+    built.step(NONE, 1, false, FRAME);
+    built.step(NONE, 0, false, FRAME);
+    let stale = ActorStatusGate::first_seen(ATTACK);
+    assert_eq!(built.or_carried(Some(&stale)).applied(), Some(NONE));
+}
+
+#[test]
 fn entering_and_leaving_the_settled_state_start_its_routines() {
     use ffxi_proto::decode::animation::{ATTACK, DEATH, HEALING, NONE};
     const SETTLED: u8 = SETTLED_STATE_ANIMATION;
