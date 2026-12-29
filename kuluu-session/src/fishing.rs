@@ -80,9 +80,12 @@ const TIMEOUT_WARN_SECS: f32 = 7.0;
 /// (`docs/fishing-arrow-visible-span-paired-observations-20261205.json`).
 const ARROW_DRAW_DELAY_TICKS: i32 = 6;
 
-/// Give up waiting for the server to confirm a cast after this long (watchdog for a
-/// rejection whose EVENTUCOFF release we never observed).
-const CAST_CONFIRM_TIMEOUT_SECS: f32 = 6.0;
+/// Whether a self status byte clears the fishing busy flag. The reference clears it on
+/// combined statuses 1-62 except 6 and 51-53
+/// (`docs/fishing-cast-busy-observations.md`).
+fn clears_fishing_busy(status: u8) -> bool {
+    matches!(status, 1..=62) && !matches!(status, 6 | 51..=53)
+}
 
 /// One thing the machine wants the surrounding runtime to do.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -242,13 +245,10 @@ fn prompt_duration(delay: u16, draw: u16, golden: bool) -> i32 {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum State {
     Idle,
-    /// Sent the start action; awaiting the server's FISHING_START confirmation. `waited`
-    /// guards against a rejected cast (no rod/bait/fishing spot) where the server replies
-    /// with EVENTUCOFF + a message but never FISHING_START — if EVENTUCOFF is missed we
-    /// still recover instead of stranding here.
-    Casting {
-        waited: f32,
-    },
+    /// Sent the start action; awaiting the server's FISHING_START confirmation. The
+    /// reference has no cast timeout, so only an explicit server or lifecycle event ends it
+    /// (`docs/fishing-cast-busy-observations.md`).
+    Casting,
     /// Cast confirmed; counting the hook delay down before requesting a hook check.
     Waiting {
         remaining: f32,
@@ -288,6 +288,10 @@ pub struct FishingMachine {
     random: PromptRandom,
     /// The last self 0x037 status, which outlives a fishing session.
     server_status: u8,
+    /// The reference's fishing busy flag: set by a sent fish action and cleared only by
+    /// an active status, 0x052 type 4, or a zone/disconnect teardown
+    /// (`docs/fishing-cast-busy-observations.md`).
+    cast_pending: bool,
 }
 
 impl FishingMachine {
@@ -314,6 +318,7 @@ impl FishingMachine {
             prompt_clock: PromptClock::default(),
             random: PromptRandom { state: seed },
             server_status: 0,
+            cast_pending: false,
         }
     }
 
@@ -326,18 +331,24 @@ impl FishingMachine {
     pub fn phase(&self) -> Option<u8> {
         match self.state {
             State::Idle => None,
-            State::Casting { .. } | State::Waiting { .. } | State::CheckingHook => Some(0),
+            State::Casting | State::Waiting { .. } | State::CheckingHook => Some(0),
             State::Fighting(_) | State::Ending => Some(1),
             State::Finishing { result, .. } | State::Releasing { result } => Some(result),
         }
     }
 
-    /// Player requested `/fish`. No-op if already fishing.
+    /// Whether the reference fishing busy flag is set.
+    pub fn is_cast_pending(&self) -> bool {
+        self.cast_pending
+    }
+
+    /// Player requested `/fish`. A repeat while busy or fishing is silent.
     pub fn start(&mut self) -> Vec<FishingOut> {
-        if self.is_active() {
+        if self.cast_pending || !matches!(self.state, State::Idle | State::Casting) {
             return Vec::new();
         }
-        self.state = State::Casting { waited: 0.0 };
+        self.state = State::Casting;
+        self.cast_pending = true;
         vec![FishingOut::StartCast]
     }
 
@@ -351,7 +362,7 @@ impl FishingMachine {
         if matches!(self.server_status, FISHING_START | FISHING_START_OLD)
             || !matches!(
                 self.state,
-                State::Casting { .. } | State::Waiting { .. } | State::Idle
+                State::Casting | State::Waiting { .. } | State::Idle
             )
         {
             return;
@@ -370,9 +381,16 @@ impl FishingMachine {
     }
 
     /// Record the status of every self 0x037, so [`Self::on_cast`] can tell a change from
-    /// a repeat.
+    /// a repeat. An active status also clears the fishing busy flag and ends a cast that
+    /// the server never confirmed.
     pub fn on_server_status(&mut self, status: u8) {
         self.server_status = status;
+        if clears_fishing_busy(status) {
+            self.cast_pending = false;
+            if matches!(self.state, State::Casting) {
+                self.state = State::Idle;
+            }
+        }
     }
 
     /// The server released the fishing lock (s2c 0x052 EVENTUCOFF, mode Fishing): a
@@ -381,6 +399,7 @@ impl FishingMachine {
     /// vendor/server/src/map/utils/fishingutils.cpp (StartFishing / InterruptFishing).
     pub fn abort(&mut self) {
         self.state = State::Idle;
+        self.cast_pending = false;
         self.recovery_clock = RecoveryClock::default();
         self.prompt_clock = PromptClock::default();
     }
@@ -388,6 +407,7 @@ impl FishingMachine {
     /// The server ended fishing (s2c 0x052). A pending natural monster Release survives
     /// it, as it survives the phase clear; every other state resets as in [`Self::abort`].
     pub fn on_server_end(&mut self) {
+        self.cast_pending = false;
         if !matches!(self.state, State::Finishing { result: 5, .. }) {
             self.abort();
         }
@@ -587,15 +607,7 @@ impl FishingMachine {
         let prompt_units = self.prompt_clock.advance(elapsed);
         let dt = elapsed.as_secs_f32();
         match &mut self.state {
-            State::Casting { waited } => {
-                *waited += dt;
-                // The server normally confirms the cast within a frame or two; if it never
-                // does (rejection whose EVENTUCOFF we missed), give up rather than strand.
-                if *waited >= CAST_CONFIRM_TIMEOUT_SECS {
-                    self.state = State::Idle;
-                }
-                Vec::new()
-            }
+            State::Casting => Vec::new(),
             State::Waiting {
                 remaining,
                 lockout,
@@ -1340,6 +1352,7 @@ mod tests {
         let mut m = FishingMachine::with_seed(true, 0);
         assert_eq!(m.start(), vec![FishingOut::StartCast]);
         assert!(m.is_active());
+        assert!(m.is_cast_pending());
         assert_eq!(m.phase(), Some(0));
         // Already fishing: a second /fish does nothing.
         assert!(m.start().is_empty());
@@ -1776,19 +1789,78 @@ mod tests {
     }
 
     #[test]
-    fn cast_watchdog_recovers_if_confirmation_missed() {
+    fn unconfirmed_cast_stays_busy_past_six_seconds_and_repeat_fish_is_silent() {
         let mut m = FishingMachine::with_seed(true, 0);
-        m.start(); // Casting, awaiting FISHING_START
+        assert_eq!(m.start(), vec![FishingOut::StartCast]);
         for _ in 0..200 {
-            m.tick(0.1);
-            if !m.is_active() {
-                break;
-            }
+            assert!(m.tick(0.1).is_empty());
         }
-        assert!(
-            !m.is_active(),
-            "a never-confirmed cast must not strand in Casting"
-        );
+        assert!(m.is_active());
+        assert!(m.is_cast_pending());
+        assert_eq!(m.phase(), Some(0));
+        assert!(m.start().is_empty());
+    }
+
+    #[test]
+    fn server_end_clears_cast_pending_and_allows_recast() {
+        let mut m = FishingMachine::with_seed(true, 0);
+        m.start();
+        for _ in 0..100 {
+            m.tick(0.1);
+        }
+        m.on_server_end();
+        assert!(!m.is_active());
+        assert!(!m.is_cast_pending());
+        assert_eq!(m.start(), vec![FishingOut::StartCast]);
+    }
+
+    #[test]
+    fn abort_clears_cast_pending_and_allows_recast() {
+        let mut m = FishingMachine::with_seed(true, 0);
+        m.start();
+        for _ in 0..100 {
+            m.tick(0.1);
+        }
+        m.abort();
+        assert!(!m.is_active());
+        assert!(!m.is_cast_pending());
+        assert_eq!(m.start(), vec![FishingOut::StartCast]);
+    }
+
+    #[test]
+    fn active_status_clears_cast_pending_and_allows_recast() {
+        for status in [1, 5, 7, 37, 44, 49, 50, 54, 55, 56, 57, 62] {
+            let mut m = FishingMachine::with_seed(true, 0);
+            m.start();
+            m.tick(7.0);
+            m.on_server_status(status);
+            assert!(!m.is_cast_pending(), "status {status}");
+            assert_eq!(m.start(), vec![FishingOut::StartCast], "status {status}");
+        }
+    }
+
+    #[test]
+    fn statuses_outside_the_clear_set_keep_cast_pending() {
+        for status in [0, 6, 51, 52, 53, 63] {
+            let mut m = FishingMachine::with_seed(true, 0);
+            m.start();
+            m.tick(7.0);
+            m.on_server_status(status);
+            assert!(m.is_cast_pending(), "status {status}");
+            assert!(m.is_active(), "status {status}");
+            assert!(m.start().is_empty(), "status {status}");
+        }
+    }
+
+    #[test]
+    fn fishing_start_confirmation_clears_busy_but_stays_active() {
+        let mut m = FishingMachine::with_seed(true, 0);
+        m.start();
+        m.on_cast(5);
+        m.on_server_status(FISHING_START);
+        assert!(!m.is_cast_pending());
+        assert!(m.is_active());
+        assert!(m.start().is_empty());
     }
 
     #[test]
