@@ -132,6 +132,19 @@ Not compiled or compared live yet.
 - Not covered: the task-graph executor, `0x09` links, blocking links, and a start whose only object is behind `0x2B`.
   So the `dada` start does not shorten the end of `ati?`.
 
+Updates earlier at each visible stage under this rule, from the DAT files:
+
+| Routine line | Updates earlier |
+| --- | --- |
+| Player `ati0`, `ati1`: `dada` and after | 1 |
+| Player `cni0`: `dcnt` and after | 1 |
+| Model 268 `ati0`, `ati1`, `ati2` | 0 |
+| Fighter's Roll (`ROM/164/55`): `xc01`, `yc01`, `sub0` and `trg0` | 0, 1, 2, 2 |
+| Elvaan motion row (`ROM/192/98`): `c2c0`, `c3c0`, `c4c0`, `t4t0` lines | at most 1, 3, 3, 1 |
+| Ground ring (`ROM/369/5`): `main`, `cst2`, `tgt1` lines | at most 2, 1, 2 |
+
+The last two lines also count calls that a branch may guard.
+
 ## Not measured
 
 - Spell, item, ability, event, NPC turn and death starts. They keep the old timing.
