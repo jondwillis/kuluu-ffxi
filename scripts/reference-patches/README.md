@@ -139,14 +139,17 @@ Say and linkshell lines read `[1,2]` with `split` false. Turning the rows ON in 
 
 ## Fog and light draw log
 
-`fog-light-drawlog.patch` (sha256 `49bbb69e...9174dfba`, see `fog-light-drawlog.json` and Bead `kuluu-next-fk50.108`) changes only `cap_draw` in `runtime/portable/d3d8.c`.
-It applies at the plain pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`. It is commit `c99668e` on branch `kuluu/fog-light-drawlog-20261203`.
+`fog-light-drawlog.patch` (sha256 `675252c7...5faeb2fd`, see `fog-light-drawlog.json` and Bead `kuluu-next-fk50.108`) changes only `cap_draw` in `runtime/portable/d3d8.c`.
+It applies at the plain pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`. Its first form is commit `c99668e` on branch `kuluu/fog-light-drawlog-20261203`.
+The `lightpos` line was added later. The `xi-ref-fog` build does not print it until you apply this patch again and rebuild.
 The source clone and Mac mini build are in `/Volumes/Kuluu/src/xi-ref-fog`.
 
-Each draw in an `FFXI_DRAWLOG` capture gains two lines:
+Each draw in an `FFXI_DRAWLOG` capture gains three lines:
 
 - `fogrs en .. table .. vertex .. range .. start .. end .. density .. color .. lighting .. ambient ..`: render states 28, 35, 140, 48, 36, 37, 38, 34, 137 and 139 as the game set them.
+- `lightpos <n>` and one `[<index> pos <x y z> range <f> atten <a0 a1 a2>]` per enabled light. It stands before `lights`.
 - `lights <n>` and one `[<index> type <t> diffuse <r g b> dir <x y z>]` per enabled light. Type 1 is point, 2 spot, 3 directional. The direction is in world space.
+- `scripts/pair_draw_lights.py` pairs these lines with the Kuluu `draw_lights` reply.
 
 Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
 Launch with `FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --reference-root <clone> --reference-profile baseline`.

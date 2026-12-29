@@ -199,7 +199,7 @@ The reply is `{"query":"draw_lights","status":"ok","sources":{"actors","chunks"}
 - `placement` is null for a placement with one mesh variant; identify it by `position`.
 - `caps` holds the limits in force: `actor_point` is 1, or `model_light_count` with point shadows. `chunk_point` is 4.
 - "Drawn" means visible to any view in the last frame.
-- Pair it with the reference draw log (`scripts/reference-patches/fog-light-drawlog.patch`). That log has no point position or range.
+- Pair it with the reference draw log (`scripts/reference-patches/fog-light-drawlog.patch`). `scripts/pair_draw_lights.py --reference <log> --kuluu <reply.json>` prints both sides per actor and chunk.
 
 ### Fog range
 
