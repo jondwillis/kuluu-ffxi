@@ -39,9 +39,11 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    DrawBasis, DrawPriority, KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef,
-    ParticleMeshKind, PointPick, TransformSlot,
+    d3m_halves_untextured_alpha, d3m_tfactor_alpha, DrawBasis, DrawPriority, KeyFrameTrack,
+    ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick, TransformSlot,
 };
+#[cfg(test)]
+use ffxi_dat::particle_gen::{D3M_BLEND_BYTE_44, D3M_TFACTOR_PROMOTED};
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 use ffxi_dat::ChunkKind;
 
@@ -711,17 +713,10 @@ const SHEET_DRAW_PATH: D3mDrawPath = D3mDrawPath::D3m;
 // CMoD3mElem.cpp CMoD3mElem::DoMMBDraw — DoMMBDraw forces the ignore-texture-alpha table at this blend byte,
 // whatever the render-state bit says.
 const D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE: u8 = 0x64;
-// On the D3m path, blend byte 0x44 changes two things. A TEXTUREFACTOR alpha at or above 0x7F is
-// promoted to 0xFF before the stage math, and a D3m with no textured subset draws stage 0 alpha
-// as MODULATE2X instead of MODULATE4X. The MMB path does neither
-// (docs/particle-mesh-stage-tables-observations-20261129.json, draw_paths).
-const D3M_BLEND_BYTE_44: u8 = 0x44;
 // On the D3m path, blend byte 0x49 draws a textured subset as a white source with the blend
 // DESTCOLOR / SRCALPHA, which brightens the destination by (1 + alpha)
 // (docs/particle-mesh-stage-tables-observations-20261129.json, d3m_path textured_blend_0x49).
 const D3M_BLEND_BYTE_49: u8 = 0x49;
-const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
-const D3M_TFACTOR_PROMOTED: f32 = 1.0;
 
 const LAMP_HALO_INIT_ALPHA_MAX: f32 = 0.2;
 
@@ -791,7 +786,7 @@ pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPat
 
 /// Whether a textureless D3m takes the halved alpha gain of blend byte 0x44.
 pub(crate) fn d3m_untextured_alpha_2x(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
-    path == D3mDrawPath::D3mUntextured && def.blend_byte == D3M_BLEND_BYTE_44
+    path == D3mDrawPath::D3mUntextured && d3m_halves_untextured_alpha(def.blend_byte)
 }
 
 /// Whether a textured D3m brightens the destination as blend byte 0x49 does.
@@ -806,10 +801,8 @@ fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f
     if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
         && def.mesh_kind == ParticleMeshKind::StaticMesh
         && !is_specular_element(def)
-        && def.blend_byte == D3M_BLEND_BYTE_44
-        && alpha >= D3M_TFACTOR_PROMOTE_MIN
     {
-        D3M_TFACTOR_PROMOTED
+        d3m_tfactor_alpha(def.blend_byte, alpha)
     } else {
         alpha
     }

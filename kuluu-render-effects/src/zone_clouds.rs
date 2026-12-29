@@ -10,7 +10,10 @@ use bevy::prelude::*;
 use ffxi_dat::chunk::{walk_tree, ChunkNode};
 use ffxi_dat::generator::{CloudGeneratorDef, Generator};
 use ffxi_dat::mmb::{self, parse_models};
-use ffxi_dat::particle_gen::{AttachType, KeyFrameTrack, ParticleBlend, ParticleGeneratorDef};
+use ffxi_dat::particle_gen::{
+    d3m_halves_untextured_alpha, d3m_tfactor_alpha, AttachType, KeyFrameTrack, ParticleBlend,
+    ParticleGeneratorDef,
+};
 use ffxi_dat::texture::decode_texture;
 use ffxi_dat::weather::{weather_type_id_or_default, WeatSet, WeatherTypeId};
 use ffxi_dat::ChunkKind;
@@ -102,6 +105,8 @@ struct CloudLayer {
     /// The generator's initial colour alpha, which the reference keeps as the
     /// TEXTUREFACTOR alpha all day (`clod` 0x4E).
     tfactor_alpha: f32,
+    /// The blend byte of a generator sheet whose D3m lists no material.
+    untextured_d3m: Option<u8>,
     // research/xim TextureCoordinateUpdater: per-frame UV-translate wind velocity.
     uv_scroll: Vec2,
     /// The generator's 0x09 rotation and 0x0B spin (radians per 60 Hz frame).
@@ -158,6 +163,7 @@ struct CloudLayerBuild {
     material: Handle<FfxiZoneMaterial>,
     placement: CloudPlacement,
     tfactor_alpha: f32,
+    untextured_d3m: Option<u8>,
     uv_scroll: Vec2,
     turn: SheetTurn,
     tracks: CloudColorTracks,
@@ -351,6 +357,13 @@ fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)
     Some((mesh, half_xz, (!name.is_empty()).then_some(name)))
 }
 
+/// Whether the `weat` container holds a D3m of this name that lists no material.
+fn is_untextured_d3m(set: &WeatSet, link: [u8; 4]) -> bool {
+    set.first_named(ChunkKind::D3m, link)
+        .and_then(|c| ffxi_dat::d3m::D3m::parse(c.chunk.name, c.chunk.data).ok())
+        .is_some_and(|d3m| d3m.material_count == 0)
+}
+
 // Generators and colour tracks come from the set's own directory. Meshes and textures
 // resolve by name across the whole `weat` container (WeatSet).
 fn build_cloud_layers(
@@ -405,12 +418,17 @@ fn build_cloud_layers(
                 })
             })
             .and_then(|chunk| texture_of(chunk?));
+        let named_canopy = CLOUD_CANOPY_GENERATOR_NAMES.contains(&c.chunk.name);
         let material = materials.add(cloud_material(
             texture,
             def.fog_enabled,
             stages.blend,
-            CLOUD_CANOPY_GENERATOR_NAMES.contains(&c.chunk.name),
+            named_canopy,
         ));
+        // The reference draws the D3m of a linked name before its MMB, so the D3m's material
+        // list picks the stage table even when the MMB copy supplies the mesh here.
+        let untextured_d3m =
+            (!named_canopy && is_untextured_d3m(&set, def.linked_id)).then_some(stages.blend_byte);
 
         let placement = CloudPlacement {
             scale: Vec3::from_array(def.scale),
@@ -429,6 +447,7 @@ fn build_cloud_layers(
             material,
             placement,
             tfactor_alpha: stages.init_color[3],
+            untextured_d3m,
             uv_scroll: Vec2::from_array(def.uv_scroll),
             turn: SheetTurn::from_stages(&stages),
             tracks: resolve_color_tracks(parent, &def, stages.init_color),
@@ -514,6 +533,7 @@ fn build_star_generator(
             material,
             placement: placement.clone(),
             tfactor_alpha: stages.init_color[3],
+            untextured_d3m: None,
             uv_scroll: Vec2::ZERO,
             turn: SheetTurn {
                 per_frame: Vec3::ZERO,
@@ -779,6 +799,7 @@ fn spawn_cloud_layers(
                         set,
                         placement: layer.placement,
                         tfactor_alpha: layer.tfactor_alpha,
+                        untextured_d3m: layer.untextured_d3m,
                         uv_scroll: layer.uv_scroll,
                         turn: layer.turn,
                         spawned_at: now_secs,
@@ -803,14 +824,32 @@ fn spawn_cloud_layers(
 /// reference keeps each set's RGB on its own track during a transition and moves only
 /// the alpha.
 fn cloud_tint(layer: &CloudLayer, day_fraction: f32, weight: f32) -> Vec4 {
-    tint_from_tracks(
+    let mut tint = tint_from_tracks(
         &layer.tracks,
         layer.tfactor_alpha,
         day_fraction,
         weight,
         layer.star,
-    )
+    );
+    if let Some(blend_byte) = layer.untextured_d3m {
+        tint.w = untextured_d3m_alpha(blend_byte, tint.w);
+    }
+    tint
 }
+
+/// The TEXTUREFACTOR alpha an untextured D3m sheet hands the generator table. That table's alpha
+/// stage is 4x (`zone_ffxi.wesl` `sky_canopy_stages`), so the 2x case halves the factor.
+fn untextured_d3m_alpha(blend_byte: u8, alpha: f32) -> f32 {
+    let alpha = d3m_tfactor_alpha(blend_byte, alpha);
+    if d3m_halves_untextured_alpha(blend_byte) {
+        alpha * HALVED_ALPHA_GAIN_SCALE
+    } else {
+        alpha
+    }
+}
+
+/// 2x over 4x: the two alpha gains of an untextured D3m.
+const HALVED_ALPHA_GAIN_SCALE: f32 = 0.5;
 
 fn tint_from_tracks(
     tracks: &CloudColorTracks,
@@ -1018,6 +1057,7 @@ mod tests {
         assert!(resolved(&app, *b"rain"));
     }
     const RIVERNE_B01_ZONE: u16 = 29;
+    const MOUNT_ZHAYOLM: u16 = 61;
 
     fn read_zone_dat(root: &ffxi_dat::DatRoot, file_id: u32) -> Option<Vec<u8>> {
         let location = root.resolve(file_id).ok()?;
@@ -1256,6 +1296,46 @@ mod tests {
         assert_eq!(tint_alpha(b"cld3", 8.0), 0x13);
         assert_eq!(tint_alpha(b"cld4", 8.0), 0x13);
         assert_eq!(layers.iter().filter(|l| !l.star).count(), 4, "{alphas:?}");
+    }
+
+    /// Mount Zhayolm's `lf02` glow sheets share the untextured D3m `sunl`; only `sun2` draws at
+    /// blend byte 0x44.
+    #[test]
+    fn real_dat_zhayolm_sun2_takes_the_halved_alpha_gain() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(MOUNT_ZHAYOLM), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"suny").expect("suny");
+        let layers = build_cloud_layers(
+            set,
+            &mut Assets::default(),
+            &mut Assets::default(),
+            &mut Assets::default(),
+        );
+        let byte = |name: &[u8; 4]| {
+            let layer = layers.iter().find(|l| &l.name == name).expect("layer");
+            layer.untextured_d3m.expect("untextured D3m sheet")
+        };
+        assert!(d3m_halves_untextured_alpha(byte(b"sun2")));
+        assert!(!d3m_halves_untextured_alpha(byte(b"sun3")));
+        assert!(!d3m_halves_untextured_alpha(byte(b"sun4")));
+    }
+
+    #[test]
+    fn an_untextured_d3m_sheet_halves_and_promotes_at_blend_byte_44_only() {
+        const BLEND: u8 = 0x44;
+        const ADDITIVE: u8 = 0x48;
+        let just_under = 0x7E as f32 / u8::MAX as f32;
+        let at_threshold = 0x7F as f32 / u8::MAX as f32;
+        assert_eq!(untextured_d3m_alpha(BLEND, just_under), just_under / 2.0);
+        assert_eq!(untextured_d3m_alpha(BLEND, at_threshold), 0.5);
+        assert_eq!(untextured_d3m_alpha(ADDITIVE, at_threshold), at_threshold);
     }
 
     /// The reference draws Riverne B01's `map1` with a reverse subtract over its night sky.
@@ -1573,6 +1653,7 @@ mod tests {
                 scale_tracks: [None, None, None],
             },
             tfactor_alpha: TFACTOR_ALPHA,
+            untextured_d3m: None,
             uv_scroll: Vec2::ZERO,
             turn: SheetTurn::default(),
             spawned_at: 0.0,
@@ -1640,6 +1721,7 @@ mod tests {
                 scale_tracks: [None, None, None],
             },
             tfactor_alpha: 1.0,
+            untextured_d3m: None,
             uv_scroll: Vec2::ZERO,
             turn: SheetTurn::default(),
             spawned_at: 0.0,

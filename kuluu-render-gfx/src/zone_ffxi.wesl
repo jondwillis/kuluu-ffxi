@@ -272,7 +272,8 @@ fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec
 // table. The reference logs tss0 MODULATE2X(DIFFUSE, TEXTURE) on colour and alpha, then
 // tss1 MODULATE2X on colour and MODULATE4X on alpha with the TEXTUREFACTOR, unlit, so the
 // diffuse is the vertex colour. A sheet with no texture, such as the `lf*` glow mesh `sunl`,
-// takes only the second step on its diffuse, as the reference's untextured star mesh does.
+// takes only the second step on its diffuse, as the reference's untextured star mesh does. At
+// blend byte 0x44 that step's alpha is 2x; zone_clouds.rs halves the TEXTUREFACTOR alpha for it.
 @if(FFXI_SKY_SHEET_GENERATOR)
 fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec4<f32> {
     let diffuse = vec4<f32>(vertex.rgb, vertex.a * VERTEX_ALPHA_TO_BYTE_SCALE);
