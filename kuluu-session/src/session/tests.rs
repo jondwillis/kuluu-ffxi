@@ -3389,6 +3389,12 @@ fn a_sub_packet_numbered_at_or_below_the_previous_datagram_is_dropped() {
     assert_eq!(kept(Some(100), &[99, 100, 101, 102]), [101, 102]);
     assert_eq!(kept(Some(0xFFFF), &[0xFFFE, 0xFFFF, 0]), [0]);
     assert_eq!(kept(None, &[0, 100]), [0, 100]);
+    // 0x7FFF and 0x8000 ahead are kept; 0x8001 ahead is 0x7FFF behind, so it is taken.
+    assert_eq!(kept(Some(100), &[0x8063, 0x8064, 0x8065]), [0x8063, 0x8064]);
+    assert_eq!(
+        kept(Some(0x9000), &[0x0FFF, 0x1000, 0x1001]),
+        [0x0FFF, 0x1000]
+    );
 }
 
 /// The three newly-handled family members must each reach chat. Every LSB
