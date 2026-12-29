@@ -210,11 +210,10 @@ pub mod space {
     /// whose top rules the reference draws at y 48 of 720.
     pub const WINDOW_TOP_INSET: Length = Length::points(1.0);
 
-    /// Start inset of the status icon row inside the left HUD column, as a
-    /// percentage of that column's width. The reference starts the row at
-    /// 11.25 % of a 1280-wide window (x = 144). That is 11.2 % of the
-    /// 1134-wide left column inside the grid margin.
-    pub const STATUS_ROW_START_PERCENT: f32 = 11.2;
+    /// Width of the column before the status icons. The reference's engaged
+    /// gauge and time-limit box span x 16 to 144 of 1280, and its status icon
+    /// row starts at x 144 whether or not either one shows.
+    pub const STATUS_SLOT_WIDTH: Length = Length::points(128.0);
 
     /// Retail stacks the self, target, and party panels in one right-hand
     /// column, so their width, inset, and gap are a shared contract, not
@@ -866,9 +865,9 @@ pub mod theme {
     /// a tenth too dark (docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json).
     pub const REGION_SHEET_TINT: Color = Color::srgb_u8(173, 175, 187);
     /// The dark red emblem and grey-blue square of the beastmen's crest on the
-    /// Conquest map.
-    pub const CONQUEST_BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
-    pub const CONQUEST_BEASTMEN_FACE: Color = Color::srgb_u8(138, 150, 176);
+    /// Region Info maps.
+    pub const BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
+    pub const BEASTMEN_FACE: Color = Color::srgb_u8(138, 150, 176);
 
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
@@ -985,8 +984,8 @@ pub mod theme {
     /// The soft dark edge below and right of a pill label, in place of the
     /// full outline ring of other rows (same record).
     pub const PILL_SHADOW: Color = Color::srgba_u8(10, 10, 26, 115);
-    /// The purple city label of the reference Conquest map.
-    pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
+    /// The purple city label of the reference Conquest and Campaign maps.
+    pub const CITY_LABEL: Color = Color::srgb_u8(180, 164, 255);
     /// The pink beastman stronghold names of the reference Campaign map.
     pub const STRONGHOLD_LABEL: Color = Color::srgb_u8(255, 156, 255);
     /// The gold front names of the same map, sampled from the reference Campaign map.

@@ -48,7 +48,7 @@ impl Plugin for CombatVitalsPresentationPlugin {
 
 /// Panel span. The reference panel is a little wider than the right-column
 /// panels, which leaves the gauges about as long as the Solo HP gauge.
-pub(super) const PANEL_WIDTH: Length = Length::points(128.0);
+pub(super) const PANEL_WIDTH: Length = style::space::STATUS_SLOT_WIDTH;
 const PANEL_PADDING: UiRect = UiRect::axes(Length::points(4.0).val(), Length::points(5.0).val());
 /// Row pitch. Glyphs are taller than the gauges, so rows have a fixed height
 /// and the text centres on its gauge.
@@ -217,7 +217,7 @@ fn spawn_surface(commands: &mut Commands, key: SurfaceKey, shown: Shown) {
     let root = commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
-            HudPlace::at(HudRegion::StatusIcons).order(HudRegion::VITALS_ORDER),
+            HudPlace::at(HudRegion::StatusSlot).order(HudRegion::VITALS_ORDER),
             node,
             frame,
             Pickable::IGNORE,

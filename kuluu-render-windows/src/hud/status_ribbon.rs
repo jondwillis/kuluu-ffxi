@@ -1,4 +1,4 @@
-use crate::hud::style::{pt, space};
+use crate::hud::style::pt;
 use bevy::picking::hover::Hovered;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -651,7 +651,6 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::StatusIcons),
             Node {
                 width: pt(row_width),
-                margin: UiRect::left(Val::Percent(space::STATUS_ROW_START_PERCENT)),
                 flex_direction: FlexDirection::Row,
                 flex_wrap: FlexWrap::Wrap,
                 align_items: AlignItems::FlexStart,
@@ -1302,8 +1301,9 @@ mod tests {
             pt(ICONS_PER_ROW as f32 * (ICON_SIZE_PX + MIN_ICON_GAP_PX))
         );
         assert_eq!(
-            ribbon.margin.left,
-            Val::Percent(space::STATUS_ROW_START_PERCENT)
+            ribbon.margin,
+            UiRect::default(),
+            "the HUD slot before the row sets its start"
         );
         assert_eq!(ICONS_PER_ROW, 9, "the reference wraps nine icons per row");
         assert_eq!(ICON_SIZE_PX, 24.0);
