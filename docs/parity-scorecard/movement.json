@@ -882,10 +882,10 @@
    "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn into the lower corner: drawn facing while held and after release",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-28 implement-5f9d-w20, paired on laptop, Kuluu 0ce960bca with the measured-interval step, reference 4cb22de/30261102_0 baseline --timing, local slot 1 zone 232, 3 runs each. Release facing and reversals agree (reference -2.212..-2.203, Kuluu -2.145..-2.092; 0 reversals both). Held facing min is now inside the reference range widened by 4 bytes (reference -3.109..-3.105, Kuluu -3.098..-3.039; before -3.53). Rest facing still differs: reference -2.018..-2.015 (3 of 3), Kuluu -2.513, -0.957, -0.929 (stored mini trial: reference -3.12, Kuluu -1.89 or -0.96). The stored reference rest differs from this host's reference rest, so the scenario's camera or timing needs the w29 driver to pair against the stored half.",
+   "reason": "2026-12-28 implement-5f9d-w30, paired on laptop, pin 4cb22de, game 30261102_0, Kuluu ce7d80edb, baseline --timing, local slot 0 zone 232, w29 driver method (reference camera theta read from FFXI_MOTIONLOG). 12 clean reference and 12 clean Kuluu runs; Kuluu run 75 is left out as a client stall (46 moving frames, contact gap 2.5 s). Path deviation 0.008-0.027 yalm (limit 0.215); rest points 0.003-0.139 yalm (limit 0.268). The laptop reference now rests at -3.14..-0.59 (8 of 12 near -3.13), matching the stored mini half (-3.12); w20's -2.015 came from its drive_wall, which did not read the reference camera. Release facing, held max and min are inside the widened range. Rest facing differs: Kuluu -3.823..-0.929, with runs 31 (-3.409) and 66 (-3.823) below the widened -3.241; large post-release turns |turn|>0.5 rad are 10/12 reference against 8/11 Kuluu (Fisher p=0.64). The MotionFacing rule replays the recorded rest on 11 of 12 reference runs within 0.02 rad (turn-5 off 0.33) and every Kuluu run to 1e-7; the rest difference is the lower-corner jitter phase at release (Kuluu 119-120 frames against reference 117-118), 0cy.42's host frame-pacing question.",
    "bead": "kuluu-next-0cy.42",
-   "evidence": "artifacts/implement-5f9d-w20/{ref,kul}-wall*.txt, runs-ref-wall.jsonl, runs-kuluu-wall.jsonl, drive_wall.py, wall.txt",
-   "identity": "implement-5f9d-w20-0ce960bca"
+   "evidence": "artifacts/implement-5f9d-w30/{runs-turn.jsonl, ref-turn-*.txt, kul-turn-*.txt, summary-turn.json, compare-turn.txt, drive.py, analyze.py, compare.py, replay.py}; docs/convex-wall-paired-observations-implement-c399-w29-20261224.json traces.turn",
+   "identity": "implement-5f9d-w30-ce7d80edb"
   },
   {
    "family": "movement",
@@ -1392,10 +1392,10 @@
    "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: drawn facing while held and after release",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "3 clean Kuluu runs against 4 stored clean reference runs. Release (-1.672, -1.692, -1.49 against -1.635..-1.455), held max (-0.78..-0.696 against -0.765..-0.760) and min (-1.933) are inside the reference range widened by 0.098 rad; 0 reversals both. Rest facing: Kuluu -1.672, -1.783, +0.173 against reference -1.635..+0.155 (widened -1.733..+0.253): run 41 rests at -1.783, 0.05 rad below the widened range. The post-release rest state depends on the wall-jitter phase at release (0cy.42); the reference rest values span -2.824..+0.155 across its plain and turn6 runs.",
+   "reason": "2026-12-28 implement-5f9d-w30, paired on laptop, pin 4cb22de, game 30261102_0, Kuluu ce7d80edb, baseline --timing, local slot 0 zone 232. 20 clean reference and 16 clean Kuluu runs, plus 3 stored w23 clean Kuluu runs. Path deviation 0.005-0.078 yalm (limit 0.188); rest points 0.001-0.053 yalm (limit 0.406). Release facing, held max and min are inside the reference range widened by 4 bytes; 0 reversals. Rest facing differs: reference -2.236..+0.221, Kuluu -3.277..+0.173; 5 of 19 Kuluu runs rest below -2.3 against 0 of 20 reference (Fisher p=0.02), while large post-release turns |turn|>0.5 rad are 7/20 against 6/19 (Fisher p=1.0). The MotionFacing rule replays every recorded rest byte on both clients (Kuluu to 1e-7 rad, reference plain within 0.054 rad), so the rest difference is the contact-jitter orbit phase at release: Kuluu's 4 s hold spans 119-120 moving frames at its 33-35 ms frames against reference 117-118 at 34-35 ms; this is 0cy.42's host frame-pacing open question.",
    "bead": "kuluu-next-0cy.42",
-   "evidence": "docs/convex-wall-paired-observations-implement-5f9d-w23-20261228.json (implement-5f9d-w23; Kuluu bd24ee852 on laptop local slot 1 zone 232, stored reference 4cb22de/30261102_0 from implement-c399-w29, results.plain); artifacts/implement-5f9d-w23/convex/",
-   "identity": "implement-5f9d-w23-bd24ee852"
+   "evidence": "artifacts/implement-5f9d-w30/{runs-plain.jsonl, ref-plain-*.txt, kul-plain-*.txt, summary-plain.json, compare-plain.txt, replay-w23.txt, drive.py, analyze.py, compare.py, replay.py}; stored w23 Kuluu traces artifacts/implement-5f9d-w23/convex/",
+   "identity": "implement-5f9d-w30-ce7d80edb"
   },
   {
    "family": "movement",
