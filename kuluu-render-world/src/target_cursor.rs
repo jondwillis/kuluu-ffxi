@@ -603,9 +603,9 @@ fn place_target_cursor(
     time: Res<Time>,
     settings: Option<Res<kuluu_render_gfx::graphics::settings::GraphicsSettings>>,
     ui_scale: Option<Res<UiScale>>,
-    (lettering, full_size): (
+    (lettering, marks): (
         Option<Res<crate::nameplate_billboard::NameplateLettering>>,
-        Option<Res<crate::nameplate_billboard::FullSizeNames>>,
+        Option<Res<crate::actor_marks::MarkedActors>>,
     ),
     layout: Option<Res<kuluu_render_core::mog_view_state::MogLayoutView>>,
     cameras: Query<(&Camera, &Transform), With<OperatorCamera>>,
@@ -695,7 +695,7 @@ fn place_target_cursor(
         }
         let placement = visual.map_or(*t, |position| position.transform(t));
         let anchor = nameplate_anchor(&placement, locator, mounted)?;
-        let full_size = full_size.as_deref().is_some_and(|names| names.contains(id));
+        let full_size = marks.as_deref().is_some_and(|marks| marks.contains(id));
         cursor_tip(
             camera,
             cam_t,

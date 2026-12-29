@@ -2,10 +2,11 @@
 //! (docs/charts/nameplate-target-pulse.md).
 
 use super::target_alpha_pulse;
+use crate::actor_marks::open_cursor;
 use bevy::prelude::*;
 use kuluu_render_actors::scene::Target;
 use kuluu_render_core::frame_clock::RETAIL_FPS;
-use kuluu_render_ui::input_mode::{InputMode, SubTargetState};
+use kuluu_render_ui::input_mode::InputMode;
 
 /// The part of a reference frame a rendered frame may fall short by and still step, so pacing
 /// jitter at 30 FPS does not skip a step.
@@ -80,15 +81,6 @@ impl PulseRegion {
     }
 }
 
-/// The open sub-target cursor, also under a chat line.
-pub(super) fn open_cursor(mode: Option<&InputMode>) -> Option<&SubTargetState> {
-    match mode {
-        Some(InputMode::SubTarget(state)) => Some(state),
-        Some(InputMode::Chat(buffer)) => buffer.under_sub_target.as_deref(),
-        _ => None,
-    }
-}
-
 /// The sub-target candidate while a sub-target cursor is open, else the main target.
 fn pulse_actor(mode: Option<&InputMode>, target: Option<u32>) -> Option<u32> {
     open_cursor(mode)
@@ -112,7 +104,7 @@ pub(super) fn step_nameplate_pulse(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render_ui::input_mode::SubTargetAction;
+    use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
 
     fn cursor_on(candidate: u32) -> InputMode {
         let mut state = SubTargetState::open(SubTargetAction::PickSub, 0, InputMode::World);

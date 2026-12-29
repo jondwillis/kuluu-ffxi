@@ -1,8 +1,6 @@
-mod full_size;
 mod owned;
 mod pulse;
 
-pub use full_size::FullSizeNames;
 use pulse::pulse_alpha;
 pub use pulse::{NameplatePulse, PulseRegion};
 
@@ -402,7 +400,7 @@ pub fn spawn_nameplate_billboard(
 #[derive(SystemParam)]
 pub struct RasterInputs<'w> {
     pulse: Option<Res<'w, NameplatePulse>>,
-    full_size: Option<Res<'w, FullSizeNames>>,
+    marks: Option<Res<'w, crate::actor_marks::MarkedActors>>,
     pub font: Res<'w, BillboardFont>,
     pub owned_font: Option<Res<'w, OwnedNameplateFont>>,
     pub name_colors: Res<'w, kuluu_render_ui::nameplate_color::NameColorTable>,
@@ -567,16 +565,10 @@ impl Plugin for NameplateBillboardPlugin {
             Update,
             pulse::step_nameplate_pulse.before(update_nameplate_billboards_system),
         );
-        let full_size = full_size::publish_full_size_names
-            .after(kuluu_render_actors::scene::sync_entities_system)
-            .before(update_nameplate_billboards_system);
-        #[cfg(not(target_arch = "wasm32"))]
-        let full_size = full_size.after(crate::area_effect_indicator::AreaEffectPreviewSet);
-        app.init_resource::<FullSizeNames>()
-            .add_systems(Update, full_size);
         let plates = update_nameplate_billboards_system
             .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
             .after(crate::nameplate::update_nameplates_system)
+            .after(crate::actor_marks::ActorMarksSet)
             .after(kuluu_render_actors::scene::sync_entities_system)
             .after(kuluu_render_actors::scene::apply_invis_flag_system)
             .after(kuluu_render_actors::despawn_sequence::DespawnSequenceSystems)
@@ -916,9 +908,9 @@ pub fn update_nameplate_billboards_system(
             }
             Some(legible_scale) => {
                 let full_size = raster
-                    .full_size
+                    .marks
                     .as_deref()
-                    .is_some_and(|names| names.contains(np.entity_id));
+                    .is_some_and(|marks| marks.contains(np.entity_id));
                 let depth_scale =
                     plate_depth_scale(view_depth, legible_scale, aspect.window_shaped, full_size);
                 let (scale, across) = if aspect.window_shaped {
@@ -1188,8 +1180,8 @@ pub fn window_shaped_plate_scale(view_depth_yalms: f32, legible_scale: f32) -> f
     scale_for_view_depth(view_depth_yalms).unwrap_or(legible_scale)
 }
 
-/// The depth scale of a drawn plate. A `full_size` name (see [`FullSizeNames`]) has the near
-/// size at every drawn depth; its icons and outline are in the same raster and follow it.
+/// The depth scale of a drawn plate. A marked actor's name is `full_size`: it has the
+/// near size at every drawn depth. Its icons and outline are in the same raster and follow it.
 fn plate_depth_scale(
     view_depth_yalms: f32,
     legible_scale: f32,
@@ -2746,24 +2738,29 @@ mod tests {
 
     #[test]
     fn a_full_size_name_ignores_its_depth_until_the_mark_ends() {
+        use crate::actor_marks::MarkedActors;
         const DEPTH: f32 = 20.0;
+        let marked = |id| MarkedActors {
+            cursor: Some(id),
+            ..default()
+        };
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -DEPTH), Some(100));
         // The first frame rasters the plate, the second sizes the new raster.
         app.update();
         app.update();
         let scale = |app: &App| app.world().get::<Transform>(plate).unwrap().scale;
         let far = scale(&app);
-        app.insert_resource(FullSizeNames(vec![2]));
+        app.insert_resource(marked(2));
         app.update();
         assert_eq!(scale(&app), far, "another actor's mark");
-        app.insert_resource(FullSizeNames(vec![1]));
+        app.insert_resource(marked(1));
         app.update();
         let growth = scale(&app) / far;
         let want = 1.0 / legibility_scale_for_view_depth(DEPTH).unwrap();
         assert!(want > 1.0);
         assert!((growth.x - want).abs() < 1e-4, "{growth:?}");
         assert!((growth.y - want).abs() < 1e-4, "{growth:?}");
-        app.insert_resource(FullSizeNames::default());
+        app.insert_resource(MarkedActors::default());
         app.update();
         assert_eq!(scale(&app), far, "the distance size returns at once");
     }

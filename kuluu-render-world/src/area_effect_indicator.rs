@@ -1,15 +1,15 @@
 //! The area of a spell while its target is chosen: the reference draws a blue perimeter
 //! and a level disc just above the sub-target's feet when Area Display is on, and with
-//! Target Expressions on it pulses the party or monsters inside
+//! Target Expressions also on it pulses the party or monsters inside
 //! (docs/november-field-survey-20261120.json trial "Army's Paeon";
 //! docs/area-cursor-monster-pulse-paired-observations-20261208.json and the other
 //! docs/area-cursor-*.json records).
 //!
 //! [`AreaEffectIndicatorPlugin`] owns [`AreaEffectPreview`], [`AreaEffectMembers`], the
 //! geometry and the pulse.
-//! The pick, the spell catalogue and the applied switches stay with their owners; the
-//! plugin only reads them. Omitting the plugin leaves target selection and the cast
-//! unchanged.
+//! The pick, the spell catalogue, the Target Expressions switch and the marks of
+//! [`crate::actor_marks`] stay with their owners; the plugin only reads them. Omitting the
+//! plugin leaves target selection and the cast unchanged.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
@@ -27,7 +27,7 @@ use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinRegistry;
 use kuluu_render_ui::input_mode::{GroundPoint, InputMode, SubTargetAction};
 use kuluu_snapshot::EntityKind;
 
-use crate::target_strobe::{sub_target_pulse_system, TargetExpressions};
+use crate::actor_marks::{ActorMarksSet, MarkedActors};
 
 /// Yalms the ring and disc stand above the centre's feet, fitted to paired frames
 /// (docs/area-cursor-paired-observations-20261222.json).
@@ -134,7 +134,7 @@ pub struct AreaEffectPreview {
 }
 
 /// The actors the current pick's circle would affect, whatever the applied switches say.
-/// The model pulse and the overhead names read it.
+/// [`crate::actor_marks`] marks them.
 #[derive(Resource, Debug, Clone, PartialEq, Eq, Default)]
 pub struct AreaEffectMembers(pub Vec<u32>);
 
@@ -146,7 +146,7 @@ pub struct AreaEffectIndicatorPlugin;
 impl Plugin for AreaEffectIndicatorPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<AreaEffectDisplay>()
-            .init_resource::<TargetExpressions>()
+            .init_resource::<MarkedActors>()
             .init_resource::<AreaEffectPreview>()
             .init_resource::<AreaEffectMembers>()
             .add_systems(
@@ -155,13 +155,17 @@ impl Plugin for AreaEffectIndicatorPlugin {
                     publish_preview_system,
                     draw_indicator_system,
                     pick_area_members_system,
-                    // An actor that both pulses mark shows the area pulse.
-                    pulse_area_actors_system.after(sub_target_pulse_system),
                 )
                     .chain()
                     .in_set(AreaEffectPreviewSet)
                     .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
                     .after(kuluu_render_actors::scene::sync_entities_system),
+            )
+            .add_systems(
+                Update,
+                pulse_area_actors_system
+                    .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
+                    .after(ActorMarksSet),
             );
     }
 }
@@ -262,8 +266,7 @@ fn pick_area_members_system(
 
 fn pulse_area_actors_system(
     time: Res<Time>,
-    members: Res<AreaEffectMembers>,
-    expressions: Res<TargetExpressions>,
+    marks: Res<MarkedActors>,
     actors: Query<&FfxiRenderActor>,
     registry: Option<ResMut<FfxiSkinRegistry>>,
     mut lit: Local<Vec<u32>>,
@@ -271,11 +274,7 @@ fn pulse_area_actors_system(
     let Some(mut registry) = registry else {
         return;
     };
-    let members = if expressions.0 {
-        members.0.clone()
-    } else {
-        Vec::new()
-    };
+    let members = &marks.area;
     let phase = pulse_phase(time.elapsed_secs());
     for actor in &actors {
         let id = actor.world_id;
@@ -290,7 +289,7 @@ fn pulse_area_actors_system(
             registry.instance_mut(slot).area_pulse = value;
         }
     }
-    *lit = members;
+    lit.clone_from(members);
 }
 
 #[derive(Component)]

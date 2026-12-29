@@ -106,7 +106,7 @@ Without the replacing stages, a full `(3,2,7)` would give `(3,2,7)` with no dire
 - The diffuse, ambient and direction values of the zone lights, and the environment ambient of a real outdoor day.
 - A render option can scale environment ambient below 0.8 on every channel (`f_1018a3d0`). Its value was not read.
 - An actor field (`+0xa8`) selects one of two environment sets. What sets it for a player or a monster was not read.
-- A flag-driven ambient pulse in `f_100cb4e0` (actor `+0x840`) also changes `Ga`. Its trigger was not followed.
+- A flag-driven ambient pulse in `f_100cb4e0` (actor `+0x840`) also changes `Ga`. Its triggers are in `nameplate-lettering-size.md`, "Model pulse".
 - Whether weapons, mounts or other attached models read the same stored colour.
 - How the offscreen composite turns the draw opacity into screen opacity (`f_1001d3b0`).
 - The entity update `f_100973f0` writes neutral while entity flag `+0x120` bit 9 is set and actor `+0x84` is 0.

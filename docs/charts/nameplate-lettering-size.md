@@ -122,14 +122,14 @@ Which state gives a distant name the near size, which actors does it cover, and 
   It also scales the second string that is drawn with the name.
 - The anchor does not change. It is projected before the factor applies, so the height above the head stays.
 - The tests that hide a name run first. The mark does not show a name that is not drawn.
-- The same writes set bit `0x200`, the brightness pulse of the actor's model. Name size and model pulse share their conditions.
+- The same writes set bit `0x200`, which keeps the brightness pulse of the actor's model going. See "Model pulse" below.
 
 ### Observed
 
 - Stored reference frames, `/ma "Cure"`, 1280x720, West Ronfaure, two players:
   `<st>` at 20.2, 20.45 and 21.2 yalms and `<stpt>` at 21.2 yalms draw the name at full size. The "?" grows by the same factor.
   `<st>` at 21.6 yalms, and no cursor at 20.2 and 21.2 yalms, draw the distance size. A plain main target does too.
-- The model pulse needs the sub-target cursor and Target Expressions ON, also on an NPC and a monster
+- The lasting model pulse needs the sub-target cursor and Target Expressions ON, also on an NPC and a monster
   (`docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json`).
   An area spell pulses the members in its circle (`docs/area-cursor-monster-pulse-paired-observations-20261208.json`).
 - Read from code only, for the name size: Target Expressions OFF, Area Display OFF, area members, NPC and monster candidates, and commands other than Cure.
@@ -143,11 +143,53 @@ Which state gives a distant name the near size, which actors does it cover, and 
   - `f_102038c0`, the party row marker: needs an open party cursor (target object `+0x59`) and a colour other than `0xe0d04040`.
   - `f_1008f360`, called from the actor update `f_1008f740` for the circle (`f_1008f2f0`): needs area kind 2.
     Radius `f_1009aec0`, height gap squared `0x1032b98c` (64.0), member test `f_1008f500`.
+- The Target window's draw returns before the mark while its field `+0x65` is set. The window then shows a fixed text.
+  Three places set it: a fishing fight (`f_10088bd0`, text "Fish"), an event that writes the window's text (`f_100b0a00`, opcode `0xb4` case 2),
+  and the job change menu (`f_1024db60`). `f_10151ee0` and `f_1024dcb0` clear it. No command cursor is expected in these states (inferred).
 - Range colour: `f_10151b70` and `f_10151be0` (`docs/sub-target-range-colour-research-implement-d433-w345-20261228.md`).
 - Switches: `f_10194e60(7)` reads bit 7 of option `0x99`, Target Expressions, where set is OFF.
   `f_101598c0` reads option `0xc0`, Area Display.
 
 ### Unknowns
 
-- The Target window's draw returns before the mark while its field `+0x65` is set. What sets that field was not read.
 - Which actors area kinds other than 2 cover. They mark nobody.
+
+## Model pulse
+
+Scenario: `Model of a sub-target candidate, a <stpt> row member and an area member, in and out of range`.
+
+### Question
+
+Which states start the brightness pulse of an actor's model, and when does it stop?
+
+### Rule
+
+- Two causes start the pulse. The mark of the section above is one. It keeps the pulse going for as long as it is set.
+- The other cause is selection. An actor that becomes the target pulses three times, then stops.
+  While a command waits for its target, the arrow's candidate is that target. The arrow's colour and Target Expressions are not read.
+- The member on a `<stpt>` or `<stal>` row is not the target, so only the mark pulses it.
+- One pulse lasts 40 units of the frame time, which counts sixtieths of a second. It rises for one half and falls for the other.
+- When the mark ends, the pulse runs on to the end of its count: at most three pulses.
+
+### Observed
+
+- Stored reference series, `/ma "Cure" <stpt>`, 24 frames a step over about 10 s
+  (`artifacts/implement-2d89/s56/checks/markpulse/`). Mean luminance of the member's trunk:
+  26 to 57 at 20.2 yalms, 33 to 65 at 21.2 yalms, 35 to 36 at 21.6 yalms under a red marker.
+- Stored reference frames, `/ma "Cure" <st>` at 21.6 yalms under a red arrow, about 1.6 s after the last cursor key
+  (`artifacts/implement-2d89/s56/checks/subtarget/`):
+  88.7 with the cursor and 79.4 without it. At 21.2 yalms the pair is 87.9 and 76.2. The name stays small at 21.6 yalms.
+  One frame does not tell a short pulse from a lasting one.
+- With Target Expressions OFF, the model was flat from 2.5 s after the cursor opened
+  (`docs/config-targeting-paired-observations-20261202.json`, case A). Three pulses take about 2 s.
+- Read from code only: the count of three, the pulses of a newly selected main target, the run-on after the mark, and Area Display OFF.
+
+### Where it was read
+
+- Pulse: `f_100cb4e0` from `0x100cb965`. Actor `+0x844` holds the time left, `+0x840` bits `0x6000000` the count, bit `0x4` "already started".
+- The target test there calls `f_101592c0`, entry 0 of the target object `0x10579924`. During a command cursor that entry holds the candidate:
+  `f_1015aa10` saves the main target in entry 1, `f_10159110` writes the candidate.
+
+### Unknowns
+
+- The length of the pulse on a red candidate, and the pulse of a new main target, in play.
