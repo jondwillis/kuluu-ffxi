@@ -5479,12 +5479,11 @@
   {
    "family": "npc",
    "scenario": "Event 225 (zone 102): picture close, black hold, chat box return and scene fade-in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu releases the fade at black: the picture shows again for a frame and the scene returns 3.2 s after the fade start, against 4.6 s in the reference.",
+   "status": "matched",
+   "reason": "Paired on stage 69 at 25 fps or more. Seconds from the start of the fade, reference and Kuluu: black 0.98 and 0.86, chat box 2.28 and 2.16, scene fade-in 3.71 and 3.68. No picture frame after the black in either. Both also agreed on an earlier reference run (2.24 and 3.63), so the older stored 2.8 and 4.6 s are not the reference's normal timing.",
    "bead": "kuluu-next-dwfc.3.21",
-   "evidence": "docs/event-picture-exit-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-1674b0b21"
+   "evidence": "artifacts/implement-2d89/s69/event225-exit/sheet.png; artifacts/implement-2d89/s69/event225-exit/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "npc",
