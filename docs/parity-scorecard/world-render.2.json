@@ -13452,12 +13452,11 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17 sky shots: ground shadows of hidden actors on the walkways",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no shadow there. Kuluu draws dark round blobs on the walkways.",
+   "status": "matched",
+   "reason": "Stage 58: no dark round blob on either walkway in frames 49 to 55; stage 56 drew two. The walkways look the same as the reference.",
    "bead": "kuluu-next-fk50.256",
-   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/",
-   "identity": "implement-2d89-d5fd880d0"
+   "evidence": "artifacts/implement-2d89/s58/fk50.256/; artifacts/implement-2d89/s56/checks/fk50.ev17/",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "world-render",
