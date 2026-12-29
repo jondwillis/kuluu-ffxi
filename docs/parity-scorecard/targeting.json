@@ -1355,12 +1355,11 @@
   {
    "family": "targeting",
    "scenario": "F1 while a spell's target cursor is up (engaged, Magic > Cure, Tab to another player): the cursor returns to the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: F1 and F7 move the cursor to the own character, F2 and F9 to the party member, F8 and F10 to the monster. Kuluu: no function key moves the cursor.",
+   "status": "matched",
+   "reason": "Engaged, party of two, Magic > Cure with the cursor up, stage 69: F1 puts the cursor on the own character five times of five, after F2, F7, F8 and F10 in both clients. F2, F7, F8 and F10 also pick the same target as the reference.",
    "bead": "kuluu-next-ptu4.47",
-   "evidence": "artifacts/implement-2d89/s68/f1-spell-cursor/sheet.png; artifacts/implement-2d89/s68/f1-spell-cursor/result.txt; artifacts/implement-2d89/s68/f1-spell-cursor/reference-f-keys.png; artifacts/implement-2d89/s68/f1-spell-cursor/f-keys-result.txt",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/sub-target-keys/target-windows.png; artifacts/implement-2d89/s69/sub-target-keys/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }

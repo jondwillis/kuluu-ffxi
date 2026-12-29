@@ -3150,6 +3150,16 @@
    "bead": "kuluu-next-dwfc.28",
    "evidence": "artifacts/implement-2d89/s69/counter-number/times.txt; artifacts/implement-2d89/s69/counter-number/counter0.png; artifacts/implement-2d89/s69/counter-number/counter1.png; artifacts/implement-2d89/s69/counter-number/melee-result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target window under a sub-target cursor on the locked monster (engaged, Cure, F8): lock frame and Locked label",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows no frame, side arrows or Locked label while the sub-target cursor is on the locked monster; Kuluu keeps them.",
+   "bead": "kuluu-next-ptu4.48",
+   "evidence": "artifacts/implement-2d89/s69/sub-target-keys/target-windows.png; artifacts/implement-2d89/s69/sub-target-keys/reference-locked-before.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
