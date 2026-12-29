@@ -2588,6 +2588,40 @@ mod tests {
         assert!(after.distance(tilted) > 0.5 * before.distance(tilted));
     }
 
+    /// Frames at 30 FPS, the baseline rate, that settle the eased direction.
+    const SETTLE_FRAMES: u32 = 900;
+
+    fn settle(light: &mut ShadowLight, hour: f32) -> Vec3 {
+        for _ in 0..SETTLE_FRAMES {
+            light.advance(kuluu_render_gfx::sun_moon::sun_direction(hour), 2.0);
+        }
+        light.direction()
+    }
+
+    /// A direction that has passed noon stays beside the vertical: while the sun is only a little
+    /// to the west, each step from x = 0.01 ends inside the 0.01 band again
+    /// (docs/charts/world-render-actor-shadow-direction.md#noon-hold).
+    #[test]
+    fn a_direction_eased_through_noon_holds_the_vertical_past_12_45() {
+        let mut light = ShadowLight::default();
+        let noon = light.advance(kuluu_render_gfx::sun_moon::sun_direction(12.0), f32::MAX);
+        assert!((noon.x - 0.01).abs() < 1e-3, "{noon}");
+
+        let held = settle(&mut light, 12.75);
+        assert!((held.x - 0.01).abs() < 1e-3, "{held}");
+
+        let afternoon = settle(&mut light, 15.0);
+        assert!(afternoon.x < -0.7, "{afternoon}");
+    }
+
+    /// The first step after a zone load is a whole one, so it takes the sun at once.
+    #[test]
+    fn a_new_direction_takes_the_sun_of_12_45() {
+        let sun = kuluu_render_gfx::sun_moon::sun_direction(12.75);
+        let dir = ShadowLight::default().advance(sun, f32::MAX);
+        assert!(dir.distance(sun) < 1e-5, "{dir} against {sun}");
+    }
+
     #[test]
     fn a_highlight_follows_the_eased_light_and_falls_back_to_a_settled_one() {
         let mut eased = ShadowLight::default();
