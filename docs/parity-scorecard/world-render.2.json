@@ -13566,6 +13566,26 @@
    "bead": "kuluu-next-dwfc.8.15",
    "evidence": "artifacts/implement-5f9d-w60/reference-constants.json | docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
    "identity": "implement-5f9d-w60-7f4741ea2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Inside of the Southern San d'Oria gate arch seen from the lawn (zone 230, look to -z from -37 2 -5, 12:44, clear): darkness and haze",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Equal cameras: the inside of the arch reads (31,30,31) in the reference and (46,47,50) in Kuluu; the walls around it agree within 1 level.",
+   "bead": "kuluu-next-fk50.271",
+   "evidence": "artifacts/implement-2d89/s68/sandoria-equal-camera/view1_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view1_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/zoom.png; artifacts/implement-2d89/s68/sandoria-equal-camera/result.txt",
+   "identity": "implement-2d89-5d144e247"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character ground shadow just after noon (zone 230, 12:40 to 12:51, clear): direction",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shadow lies straight under the feet; the Kuluu shadow is shifted about 0.25 yalm to the east.",
+   "bead": "kuluu-next-fk50.272",
+   "evidence": "artifacts/implement-2d89/s68/sandoria-equal-camera/view0_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view0_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view2_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view2_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view3_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view3_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/zoom.png",
+   "identity": "implement-2d89-5d144e247"
   }
  ]
 }
