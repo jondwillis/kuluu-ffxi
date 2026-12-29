@@ -64,7 +64,12 @@ const WRAPPED_INDENT: Length = Length::points(3.0);
 pub(super) struct RowPitch(pub Length);
 /// Marks a row that opens a list with the right key.
 const SIDEWAYS_MARK: &str = ">";
-const PILL_SIDEWAYS_MARK: &str = "\u{25ba}";
+/// The solid triangle a choice bar draws for the same thing, as the reference's: its base and
+/// the odd row count that makes its height.
+const PILL_MARK_WIDTH: f32 = 10.0;
+const PILL_MARK_ROWS: u8 = 11;
+/// How far the triangle's dark edge stands below and right of it.
+const PILL_MARK_DROP: f32 = 1.0;
 /// Room between a question and its answers.
 const QUESTION_GAP: Length = Length::points(24.0);
 /// The reference's in-game question box, 252 by 88 at 1280x720, with the
@@ -488,6 +493,7 @@ impl Plugin for MenuListPlugin {
                 )
                     .chain(),
                 draw_row_icons,
+                draw_pill_marks,
                 draw_row_counts,
                 row_art::draw,
                 row_badge::draw,
@@ -964,8 +970,63 @@ fn spawn_slot_rows(
                 style::text_font(NOTE_SIZE),
                 TextColor(theme::MUTED),
             ));
+            spawn_pill_mark(row);
         });
         mark(&mut row, slot);
+    }
+}
+
+/// The triangle of a choice bar that opens a list.
+#[derive(Component)]
+struct PillSidewaysMark;
+
+/// Spawns the hidden triangle of a slot, inside the right end of its bar and out of the row
+/// flow.
+fn spawn_pill_mark(row: &mut ChildSpawnerCommands) {
+    let height = f32::from(PILL_MARK_ROWS);
+    let spans = pixel_shape::side_triangle(PILL_MARK_WIDTH, PILL_MARK_ROWS, false);
+    row.spawn((
+        PillSidewaysMark,
+        Node {
+            display: Display::None,
+            position_type: PositionType::Absolute,
+            right: ROW_END.val(),
+            width: style::pt(PILL_MARK_WIDTH),
+            height: style::pt(height),
+            ..default()
+        },
+    ))
+    .with_children(|mark| {
+        pixel_shape::spawn_dropped_shape(
+            mark,
+            PILL_MARK_WIDTH,
+            height,
+            &spans,
+            Color::WHITE,
+            PILL_MARK_DROP,
+            style::text_outline().color,
+        );
+    });
+}
+
+/// Shows the triangle on each choice bar that opens a list.
+fn draw_pill_marks(
+    lists: Query<(&MenuList, &Children), Changed<MenuList>>,
+    slots: Query<(&MenuListSlot, &Children)>,
+    mut marks: Query<&mut Node, With<PillSidewaysMark>>,
+) {
+    for (list, list_children) in &lists {
+        for (slot, children) in list_children.iter().filter_map(|row| slots.get(row).ok()) {
+            let shown = list
+                .rows
+                .get(slot.0)
+                .is_some_and(|row| row.pill && row.sideways);
+            for child in children.iter() {
+                if let Ok(mut node) = marks.get_mut(child) {
+                    set_display(&mut node, if shown { Display::Flex } else { Display::None });
+                }
+            }
+        }
     }
 }
 
@@ -1635,7 +1696,7 @@ fn draw_menu_lists(
                             Display::None
                         },
                     ),
-                    RowPart::Mark => draw_mark(row, &mut node, &mut text, &mut color),
+                    RowPart::Mark => draw_mark(row, &mut node),
                     RowPart::Label | RowPart::Heading | RowPart::Trailing | RowPart::Question => {}
                 }
             }
@@ -1838,47 +1899,17 @@ fn draw_label_strokes(
     }
 }
 
-/// The mark of a row that opens a list: a chevron at the row end, or a solid
-/// white triangle inside the right end of a choice bar, out of the row flow.
-fn draw_mark(
-    row: &MenuListRow,
-    node: &mut Mut<Node>,
-    text: &mut Mut<Text>,
-    color: &mut Mut<TextColor>,
-) {
+/// The chevron at the end of a plain row that opens a list. A choice bar draws its triangle
+/// instead ([`draw_pill_marks`]).
+fn draw_mark(row: &MenuListRow, node: &mut Mut<Node>) {
     set_display(
         node,
-        if row.sideways {
+        if row.sideways && !row.pill {
             Display::Flex
         } else {
             Display::None
         },
     );
-    let (position, right, mark, tint) = if row.pill {
-        (
-            PositionType::Absolute,
-            ROW_END.plus(LABEL_INSET).val(),
-            PILL_SIDEWAYS_MARK,
-            theme::TEXT,
-        )
-    } else {
-        (
-            PositionType::Relative,
-            Val::Auto,
-            SIDEWAYS_MARK,
-            theme::MUTED,
-        )
-    };
-    if node.position_type != position {
-        node.position_type = position;
-    }
-    if node.right != right {
-        node.right = right;
-    }
-    set_text(text, mark);
-    if color.0 != tint {
-        color.0 = tint;
-    }
 }
 
 /// A count over each row's picture, one entry per slot. A list node carries
@@ -2026,6 +2057,7 @@ pub(super) mod probe {
                 draw_menu_lists,
                 draw_label_strokes,
                 draw_label_spans,
+                draw_pill_marks,
                 row_art::draw,
                 row_badge::draw,
             )
@@ -2083,10 +2115,11 @@ pub(super) mod probe {
                     .find(|child| part(*child, |part| matches!(part, RowPart::Note)))
                     .filter(|note| displayed(*note))
                     .map(|note| world.get::<Text>(note).expect("note text").0.clone());
-                let sideways = children
-                    .iter()
-                    .find(|child| part(*child, |part| matches!(part, RowPart::Mark)))
-                    .is_some_and(displayed);
+                let sideways = children.iter().any(|child| {
+                    (part(child, |part| matches!(part, RowPart::Mark))
+                        || world.get::<PillSidewaysMark>(child).is_some())
+                        && displayed(child)
+                });
                 Some(Shown {
                     slot,
                     entity,

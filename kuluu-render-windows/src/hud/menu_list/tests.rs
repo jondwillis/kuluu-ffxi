@@ -446,6 +446,36 @@ fn cells_and_icons(app: &App, list: Entity) -> Vec<(Entity, Entity)> {
 }
 
 #[test]
+fn a_choice_bar_draws_its_triangle_as_a_shape() {
+    let mut list = MenuList {
+        rows: rows(&["Magic", "Abilities"]),
+        ..default()
+    };
+    for row in &mut list.rows {
+        row.pill = true;
+    }
+    list.rows[0].sideways = true;
+    let (app, list) = app(list);
+    let shown = shown(app.world(), list);
+    assert!(shown[0].sideways);
+    assert!(!shown[1].sideways);
+    let world = app.world();
+    let mark = world
+        .get::<Children>(shown[0].entity)
+        .expect("row parts")
+        .iter()
+        .find(|child| world.get::<PillSidewaysMark>(*child).is_some())
+        .expect("a triangle node");
+    let node = world.get::<Node>(mark).expect("node");
+    assert_eq!(node.display, Display::Flex);
+    assert_eq!(
+        (node.width, node.height),
+        (style::pt(10.0), style::pt(11.0))
+    );
+    assert!(world.get::<Text>(mark).is_none());
+}
+
+#[test]
 fn an_empty_slot_pill_row_still_draws_its_pill_and_icon() {
     let icon_color = Color::srgb_u8(128, 46, 96);
     let mut slots = rows(&["", "", "Home"]);
