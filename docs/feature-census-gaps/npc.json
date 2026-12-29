@@ -1887,6 +1887,22 @@
    "confidence": "lead",
    "basis": "survey-b64a-w90 2026-12-27, seen once: Kuluu stayed on the first line through about 20 Enter presses after the delivery trial; after a relaunch the event ran to its end.",
    "reachability": "Send and cancel one parcel at the delivery box, close it, start event 3535 and press Enter, twice in each client; then the same without the delivery session."
+  },
+  {
+   "family": "npc",
+   "scenario": "A status 7 NPC whose model is not marker-class (battlefield and event NPCs) is not drawn, targetable or on the Compass outside an event that shows it",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.66",
+   "basis": "static read of pin 4cb22de1, game 30261102_0: 0x00E status bits 1 and 2 reach entity+0x120 0x4000/0x40000, the per-actor update 0x1008e4d0 hides on them; implemented uncompiled under kuluu-next-rvly.66; LSB data has 44 such entries, for example Volto Oscuro and Maat; needs a paired trial"
+  },
+  {
+   "family": "npc",
+   "scenario": "An NPC with server status 4 or 5 is not drawn outside an event, and a status 5 NPC has no Compass dot",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.66",
+   "basis": "static read of pin 4cb22de1 (0x1008e4d0 and 0x10098210 reject status bits 1 and 2); Kuluu draws status 4 and 5 NPCs, and status 5 stays targetable; LSB data has status_5 on Mumor, Uka Totlihn and Ullegore; own player status 4 is a separate path"
   }
  ]
 }

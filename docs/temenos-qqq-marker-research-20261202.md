@@ -161,6 +161,13 @@ per model file.
   (`0x102219c0`) calls it, and the reference draws no dot for models 51,
   52 and 2421 in Port Bastok. The "status 2 or 7" claims in this file
   are wrong.
+- Second reading 2026-12-28 (`kuluu-next-rvly.66`, static). The 0x00E status
+  byte bits 1 and 2 become `entity+0x120` bits `0x4000` and `0x40000`. The
+  per-actor update (`0x1008e4d0`) hides the actor on either bit, and the test
+  `0x10098210` rejects it, whatever the model. So status 7 hides any model.
+  The callers of `0x10098210` are the Compass draw (`0x102219c0`), the
+  `/follow` command (`0x1007e190`) and two loops of the own-actor movement update
+  (`0x100a6240`). It is no draw, name or targeting gate.
 
 ### Observable specification (source-derived, unobserved)
 

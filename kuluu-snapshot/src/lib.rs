@@ -600,9 +600,6 @@ pub struct Entity {
 /// First slot index of server-created entities. Zone entities lie below 0x400 and players below 0x700.
 pub const DYNAMIC_INDEX_START: u16 = 0x700;
 
-/// The status byte, which LSB does not name, that hides a [`Entity::marker_gated`] actor.
-pub const MARKER_GATE_STATUS: u8 = 7;
-
 /// The model ids the reference's marker-class predicate accepts (30261102_0,
 /// `docs/temenos-qqq-marker-research-20261202.md`).
 const MARKER_CLASS_MODELS: [std::ops::RangeInclusive<u16>; 6] = [
@@ -624,6 +621,9 @@ pub mod status_type {
     pub const INVISIBLE: u8 = 3;
     pub const STATUS_4: u8 = 4;
     pub const CUTSCENE_ONLY: u8 = 6;
+    /// `status_7` in LSB's zone data, which gives it no other name. The reference hides such an
+    /// actor whatever its model (`docs/temenos-qqq-marker-research-20261202.md`).
+    pub const STATUS_7: u8 = 7;
     pub const STATUS_18: u8 = 18;
     pub const SHUTDOWN: u8 = 20;
 }
@@ -759,25 +759,17 @@ impl Entity {
         )
     }
 
-    /// A [`Self::marker_class_model`] at [`MARKER_GATE_STATUS`]. No reference reading backs the
-    /// status: the executable test behind this gate compares the look kind, not the status byte
-    /// (`docs/temenos-qqq-marker-research-20261202.md`).
-    pub fn marker_gated(&self) -> bool {
-        self.status == MARKER_GATE_STATUS && self.marker_class_model()
-    }
-
     /// LSB STATUS_TYPE::INVISIBLE: the server hides the model entirely —
     /// worms between dive and surface (vendor/server/src/map/ai/controllers/
     /// mob_controller.cpp). The vendored source only sets it on mobs; players
     /// phase via namevis 0x80 instead. Hides model + nameplate; targeting is
     /// already gated by [`Entity::status_selectable`].
     ///
-    /// It also covers [`Self::marker_gated`] and [`Self::visibility_gated`] actors.
+    /// It also covers [`status_type::STATUS_7`] and [`Self::visibility_gated`] actors.
     pub fn is_invisible(&self) -> bool {
-        self.status == status_type::INVISIBLE
+        matches!(self.status, status_type::INVISIBLE | status_type::STATUS_7)
             || (self.status == status_type::DISAPPEAR
                 && matches!(self.look, Some(EntityLook::Transport { .. })))
-            || self.marker_gated()
             || self.visibility_gated()
     }
 
@@ -817,7 +809,7 @@ impl Entity {
         use status_type::*;
         !matches!(
             self.status,
-            DISAPPEAR | INVISIBLE | STATUS_4 | CUTSCENE_ONLY | STATUS_18 | SHUTDOWN
+            DISAPPEAR | INVISIBLE | STATUS_4 | CUTSCENE_ONLY | STATUS_7 | STATUS_18 | SHUTDOWN
         )
     }
 
@@ -863,7 +855,7 @@ impl Entity {
     /// hidden, and the reference's Tab takes no hidden actor
     /// (docs/tab-target-cycle-reference-spec-20261221.md, Candidates).
     pub fn is_targetable(&self) -> bool {
-        if !self.status_selectable() || self.marker_gated() || self.visibility_gated() {
+        if !self.status_selectable() || self.visibility_gated() {
             return false;
         }
         if self.char_flags.untargetable {
@@ -6605,39 +6597,22 @@ mod tests {
     }
 
     #[test]
-    fn a_marker_class_model_is_gated_at_status_seven_only() {
-        let marker = |modelid, status| Entity {
-            id: 1,
-            act_index: 1,
+    fn status_seven_hides_an_actor_of_any_model() {
+        let base = sample_snapshot().entities.remove(0);
+        let npc = |modelid, status| Entity {
             kind: EntityKind::Npc,
-            name: None,
-            pos: Vec3::default(),
-            heading: 0,
-            hp_pct: Some(100),
-            bt_target_id: 0,
-            face_target: 0,
-            position_update: None,
-            claim_id: 0,
-            speed: 0,
-            speed_base: 0,
             look: Some(EntityLook::Standard { modelid }),
-            animation: 0,
-            animationsub: 0,
-            mount: None,
             status,
-            char_flags: Default::default(),
-            monstrosity: false,
-            monster_name: None,
-            costume: None,
-            name_vis: None,
+            ..base.clone()
         };
-        assert!(marker(2423, MARKER_GATE_STATUS).is_invisible());
-        assert!(!marker(2423, MARKER_GATE_STATUS).is_targetable());
-        assert!(marker(2423, status_type::NORMAL).is_targetable());
-        assert!(marker(1336, MARKER_GATE_STATUS).is_targetable());
-        assert!(marker(52, MARKER_GATE_STATUS).is_invisible());
-        assert!(!marker(2423, status_type::NORMAL).is_invisible());
-        assert!(!marker(1336, MARKER_GATE_STATUS).is_invisible());
+        for modelid in [52, 1336, 2423] {
+            let hidden = npc(modelid, status_type::STATUS_7);
+            assert!(hidden.is_invisible(), "model {modelid}");
+            assert!(!hidden.is_targetable(), "model {modelid}");
+            let shown = npc(modelid, status_type::NORMAL);
+            assert!(!shown.is_invisible(), "model {modelid}");
+            assert!(shown.is_targetable(), "model {modelid}");
+        }
     }
 
     #[test]
