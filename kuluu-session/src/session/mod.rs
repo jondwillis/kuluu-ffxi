@@ -2206,7 +2206,7 @@ pub async fn run_event_folder_with_action_receipts(
             );
             let pet_ownership = s.pet_ownership_receipt();
             let control_lock = s.control_lock;
-            let held_preview = s.held_self_preview_until;
+            let held_preview = s.self_preview_held;
             let changed = s.apply_event(&event);
             if let Some(receipts) = receipts.as_mut() {
                 receipts.observe(&event, s, entry.context_epoch);
@@ -2216,7 +2216,7 @@ pub async fn run_event_folder_with_action_receipts(
                 let other_changed = !entity_only
                     || pet_ownership != s.pet_ownership_receipt()
                     || control_lock != s.control_lock
-                    || held_preview != s.held_self_preview_until
+                    || held_preview != s.self_preview_held
                     || vitals_ready != s.self_vitals_ready
                     || status_receipt != s.received_self_server_status
                     || mode_receipts != (s.received_self_login_form, s.received_clistatus_main_job)
