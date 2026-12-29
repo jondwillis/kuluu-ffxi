@@ -4697,11 +4697,13 @@ fn stop_generator_sound(
     stops: &mut Option<ResMut<Messages<crate::audio::SfxStop>>>,
     owner: Entity,
     generator: [u8; 4],
+    target: Option<Entity>,
 ) {
     if let Some(stops) = stops.as_mut() {
         stops.write(crate::audio::SfxStop(crate::audio::SfxSource {
             owner,
             generator,
+            target,
         }));
     }
 }
@@ -4877,7 +4879,13 @@ pub fn dispatch_cast_routine_started(
                 if let Some(active) = ActiveScheduler::effects_only(&lookup, &interrupt.id) {
                     for timed in &active.stages {
                         if timed.stage.kind == StageKind::ParticleDampen {
-                            stop_generator_sound(&mut sound_stops, actor_entity, timed.stage.id);
+                            // The interrupt tears the whole cast down, whatever its target.
+                            stop_generator_sound(
+                                &mut sound_stops,
+                                actor_entity,
+                                timed.stage.id,
+                                None,
+                            );
                         }
                     }
                 }
@@ -5790,7 +5798,8 @@ pub fn dispatch_stop_particle_stages(
         if ev.stage.stage.kind != StageKind::StopParticle {
             continue;
         }
-        sim.stop_generator_before(ev.actor, ev.stage.stage.id, message.id);
+        let target = Some(ev.routine_target());
+        sim.stop_generator_before(ev.actor, target, ev.stage.stage.id, message.id);
     }
 }
 
@@ -5811,9 +5820,10 @@ pub fn dispatch_particle_dampen_stages(
         if ev.stage.stage.kind != StageKind::ParticleDampen {
             continue;
         }
-        sim.dampen_generator_before(ev.actor, ev.stage.stage.id, message.id);
+        let target = Some(ev.routine_target());
+        sim.dampen_generator_before(ev.actor, target, ev.stage.stage.id, message.id);
         distortion.dampen_owned_by(ev.actor, ev.stage.stage.id);
-        stop_generator_sound(&mut sound_stops, ev.actor, ev.stage.stage.id);
+        stop_generator_sound(&mut sound_stops, ev.actor, ev.stage.stage.id, target);
     }
 }
 

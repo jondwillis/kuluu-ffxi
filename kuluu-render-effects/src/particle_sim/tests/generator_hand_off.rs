@@ -157,6 +157,7 @@ fn moved_generator() -> LiveGenerator {
     g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
     g.origin_routine = Some(RoutineOrigin {
         owner: Entity::from_bits(OWNER_BITS),
+        target: None,
         gen_id: REPLACED,
         routine: *b"s000",
     });

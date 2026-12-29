@@ -333,7 +333,7 @@ impl ParticleSimulator {
     // research/xim EffectRoutineParser.kt parseSection2 StopParticleGeneratorRoutine — emission ceases
     // but the already-live particles play out their lifetime.
     pub fn stop_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
-        self.stop_generator_before(owner, gen_id, usize::MAX);
+        self.stop_generator_before(owner, None, gen_id, usize::MAX);
     }
 
     /// [`Self::stop_generator`] for the stop stage with message id `stage`: generators that a
@@ -342,9 +342,15 @@ impl ParticleSimulator {
     /// An element with life 0 has no lifetime to play out, so the stop ends it.
     /// No reference observation covers a stop on such an element yet; ending it keeps a
     /// dur=0 cast aura from standing after its `stbk` stop.
-    pub fn stop_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
+    pub fn stop_generator_before(
+        &mut self,
+        owner: Entity,
+        target: Option<Entity>,
+        gen_id: [u8; 4],
+        stage: usize,
+    ) {
         for g in &mut self.generators {
-            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
+            if g.reached_by(owner, target, gen_id) && g.started_before(stage) {
                 g.stopped = true;
                 g.drop_endless_elements(false);
             }
@@ -355,15 +361,21 @@ impl ParticleSimulator {
     // unlike StopParticle the already-live particles are force-expired at once (their audio
     // fades out there; this engine's particle generators carry no audio).
     pub fn dampen_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
-        self.dampen_generator_before(owner, gen_id, usize::MAX);
+        self.dampen_generator_before(owner, None, gen_id, usize::MAX);
     }
 
     /// [`Self::dampen_generator`] for the dampen stage with message id `stage`. A routine that
     /// dampens a generator's leftovers and then restarts it in the same frame keeps the new
     /// instance.
-    pub fn dampen_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
+    pub fn dampen_generator_before(
+        &mut self,
+        owner: Entity,
+        target: Option<Entity>,
+        gen_id: [u8; 4],
+        stage: usize,
+    ) {
         for g in &mut self.generators {
-            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
+            if g.reached_by(owner, target, gen_id) && g.started_before(stage) {
                 g.stopped = true;
                 g.particles.clear();
             }
@@ -637,6 +649,8 @@ impl ParticleSimulator {
 #[derive(Clone, Copy)]
 struct RoutineOrigin {
     owner: Entity,
+    // The target object of the routine; `None` for an actor auto-run start, which has no routine.
+    target: Option<Entity>,
     gen_id: [u8; 4],
     routine: [u8; 4],
 }
@@ -1602,6 +1616,21 @@ impl LiveGenerator {
         self.stage_origin()
             .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
             || self.auto_owner == Some((owner, gen_id))
+    }
+
+    /// Whether a 0x2D stop or 0x1E dampen stage of `owner`'s routine on `target` ends this
+    /// generator. `None` is a stop with no routine, which ends every target's.
+    fn reached_by(&self, owner: Entity, target: Option<Entity>, gen_id: [u8; 4]) -> bool {
+        if !self.addressed_by(owner, gen_id) {
+            return false;
+        }
+        let def = &self.def;
+        stage_reaches_every_target(def.attach_mode, def.continuous, def.max_life_frames)
+            || self
+                .stage_origin()
+                .and_then(|o| o.target)
+                .zip(target)
+                .is_none_or(|(started, stopped)| started == stopped)
     }
 
     /// The owner and name by which a stage 0x3F finds this generator.
@@ -2846,9 +2875,15 @@ pub fn spawn_particle_generators(
                 }
                 let global_assets = global.as_ref().map(|g| &g.assets);
                 if let Some(se_id) = generator_se_id(sound_assets, global_assets, &sound.sep_id) {
+                    let every_target = stage_reaches_every_target(
+                        sound.attach_mode,
+                        sound.continuous,
+                        sound.max_life_frames,
+                    );
                     let source = Some(crate::audio::SfxSource {
                         owner: ev.actor,
                         generator: gen_id,
+                        target: (!every_target).then(|| ev.routine_target()),
                     });
                     let aimed_at = target.entity;
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
@@ -2910,6 +2945,7 @@ pub fn spawn_particle_generators(
                                 directory: local_dir,
                                 origin: RoutineOrigin {
                                     owner: ev.actor,
+                                    target: Some(ev.routine_target()),
                                     gen_id,
                                     routine: ev.scheduler,
                                 },
@@ -2954,6 +2990,7 @@ pub fn spawn_particle_generators(
                             directory: local_dir,
                             origin: RoutineOrigin {
                                 owner: ev.actor,
+                                target: Some(ev.routine_target()),
                                 gen_id,
                                 routine: ev.scheduler,
                             },
@@ -3197,6 +3234,7 @@ pub fn spawn_particle_generators(
             emission: ordinary.map_or(EmissionClock::Legacy, EmissionClock::Ordinary),
             origin_routine: Some(RoutineOrigin {
                 owner: ev.actor,
+                target: Some(ev.routine_target()),
                 gen_id,
                 routine: ev.scheduler,
             }),
@@ -4696,6 +4734,7 @@ fn lineage_origin(generators: &[LiveGenerator], mut index: usize) -> Option<Rout
         if let Some((owner, gen_id)) = g.auto_owner {
             return Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id,
                 routine: [0; 4],
             });
@@ -4824,6 +4863,12 @@ fn instantiate_child_generators(
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
         let stage_target = sim.generators[r.factory_owner].stage_target;
         let lineage = lineage_origin(&sim.generators, r.factory_owner);
+        let factory = &sim.generators[r.factory_owner].def;
+        let every_target = stage_reaches_every_target(
+            factory.attach_mode,
+            factory.continuous,
+            factory.max_life_frames,
+        );
         match &f.payload {
             ChildPayload::Sound {
                 se_id,
@@ -4848,6 +4893,7 @@ fn instantiate_child_generators(
                 let source = lineage.map(|o| crate::audio::SfxSource {
                     owner: o.owner,
                     generator: o.gen_id,
+                    target: o.target.filter(|_| !every_target),
                 });
                 play_generator_sound(
                     *se_id,
@@ -5348,6 +5394,14 @@ fn zone_draw_distance(draw: Option<&kuluu_render_gfx::dat_mzb::DrawDistance>) ->
 
 // A continuous or life-0 generator emits without testing its range (rule A of
 // docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json).
+/// Whether a 0x1E or 0x2D stage ends the generator for every target: an unattached continuous or
+/// life-0 one. Any other generator loses only the instance whose caster and target are the
+/// routine's (docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json
+/// rule_B).
+fn stage_reaches_every_target(attach_mode: u8, continuous: bool, max_life_frames: f32) -> bool {
+    attach_mode == 0 && (continuous || max_life_frames == 0.0)
+}
+
 fn range_exempt(def: &ParticleGeneratorDef) -> bool {
     def.continuous || def.max_life_frames == 0.0
 }
@@ -8761,6 +8815,7 @@ mod tests {
         let mut generator = live(def(1.0, 1.0, 1), 1.0);
         generator.origin_routine = Some(RoutineOrigin {
             owner: mob,
+            target: None,
             gen_id: *b"fls2",
             routine: *b"main",
         });
@@ -8838,6 +8893,7 @@ mod tests {
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gr01",
             routine: *b"cate",
         });
@@ -12460,6 +12516,7 @@ mod tests {
         let mut g = live(def(LIFE_FRAMES, 1.0, 1), LONG_WINDOW_FRAMES);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"cabk",
         });
@@ -12510,6 +12567,7 @@ mod tests {
         let mut g = live(d, 0.0);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"cabk",
         });
@@ -12553,6 +12611,7 @@ mod tests {
             let mut g = live(d, 0.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id: *b"gn10",
                 routine: *b"cabk",
             });
@@ -12726,6 +12785,7 @@ mod tests {
             let mut g = live(def(0.0, 1.0, 1), 0.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id: *b"tm00",
                 routine: *b"efon",
             });
@@ -12769,6 +12829,7 @@ mod tests {
         let mut g = live(orb, routine_emit_window(&orb, 0));
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"cba1",
             routine: *b"cst1",
         });
@@ -12792,6 +12853,7 @@ mod tests {
             let mut g = live(def(life, 1.0, 1), 0.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner,
+                target: None,
                 gen_id: *b"gn1s",
                 routine: *b"ner1",
             });
@@ -12853,6 +12915,7 @@ mod tests {
             let mut g = live(def(4.0, 1.0, 1), 600.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner: o,
+                target: None,
                 gen_id: *gen_id,
                 routine: *b"cabk",
             });
@@ -12909,6 +12972,7 @@ mod tests {
             let mut model = live(def(0.0, 1.0, 1), 0.0);
             model.origin_routine = Some(RoutineOrigin {
                 owner: wire,
+                target: None,
                 gen_id: *b"gl06",
                 routine: *b"init",
             });
@@ -12916,6 +12980,7 @@ mod tests {
             let mut action = live(def(4.0, 1.0, 1), 600.0);
             action.origin_routine = Some(RoutineOrigin {
                 owner: wire,
+                target: None,
                 gen_id: *b"cba1",
                 routine: *b"cba1",
             });
@@ -12972,6 +13037,7 @@ mod tests {
         let mut parent = live(def(4.0, 1.0, 1), 600.0);
         parent.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"open",
         });
@@ -13002,6 +13068,7 @@ mod tests {
         let mut g = live(d, 600.0);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"hik0",
             routine: *b"open",
         });
@@ -17847,6 +17914,7 @@ mod tests {
         let mut g = live(def(100.0, 1.0, 1), 5.0);
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"box0",
             routine: *b"init",
         });
@@ -17908,6 +17976,7 @@ mod tests {
             g.auto_run = auto_run;
             g.origin_routine = Some(RoutineOrigin {
                 owner: who,
+                target: None,
                 gen_id: *b"rr00",
                 routine: *b"efon",
             });
@@ -17931,6 +18000,7 @@ mod tests {
             let mut g = live(def(100.0, 1.0, 1), 5.0);
             g.origin_routine = Some(RoutineOrigin {
                 owner: who,
+                target: None,
                 gen_id: *b"isi0",
                 routine: *b"init",
             });
@@ -19971,6 +20041,60 @@ mod tests {
         g.emit_accum = g.def.frames_per_emission;
     }
 
+    /// One generator name of one owner, live once for each of two targets.
+    fn cast_twice(continuous: bool) -> (ParticleSimulator, Entity, [Entity; 2]) {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let targets = [8, 9].map(|i| Entity::from_raw_u32(i).unwrap());
+        let mut sim = ParticleSimulator::default();
+        for target in targets {
+            let mut pd = def(60.0, 30.0, 1);
+            if continuous {
+                pd.continuous = true;
+                pd.attach_mode = 0;
+            }
+            let mut g = live(pd, f32::MAX);
+            g.origin_routine = Some(RoutineOrigin {
+                owner,
+                target: Some(target),
+                gen_id: *b"kr00",
+                routine: *b"sub1",
+            });
+            prime(&mut g);
+            sim.generators.push(g);
+        }
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS);
+        let sim = world.remove_resource::<ParticleSimulator>().unwrap();
+        assert!(sim.generators.iter().all(|g| !g.particles.is_empty()));
+        (sim, owner, targets)
+    }
+
+    #[test]
+    fn a_dampen_stage_for_one_target_leaves_the_elements_of_another() {
+        let (mut sim, owner, [_, b]) = cast_twice(false);
+        sim.dampen_generator_before(owner, Some(b), *b"kr00", usize::MAX);
+        assert!(!sim.generators[0].stopped && !sim.generators[0].particles.is_empty());
+        assert!(sim.generators[1].stopped && sim.generators[1].particles.is_empty());
+    }
+
+    #[test]
+    fn a_stop_stage_for_one_target_leaves_another_emitting() {
+        let (mut sim, owner, [_, b]) = cast_twice(false);
+        sim.stop_generator_before(owner, Some(b), *b"kr00", usize::MAX);
+        assert!(!sim.generators[0].stopped);
+        assert!(sim.generators[1].stopped);
+    }
+
+    #[test]
+    fn a_dampen_stage_ends_an_unattached_continuous_generator_for_every_target() {
+        let (mut sim, owner, [_, b]) = cast_twice(true);
+        sim.dampen_generator_before(owner, Some(b), *b"kr00", usize::MAX);
+        assert!(sim
+            .generators
+            .iter()
+            .all(|g| g.stopped && g.particles.is_empty()));
+    }
+
     // research/xim ParticleInitializers.kt ChildGeneratorSetup — each parent particle gets its own
     // child generator instance, anchored at the particle's position. fpe=30 keeps emission to the
     // primed first burst so one frame tick emits exactly ppe+1 = 2 particles.
@@ -20222,6 +20346,7 @@ mod tests {
         let mut g = live(d, routine_emit_window(&d, 0));
         g.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"b164",
             routine: *b"brmn",
         });
@@ -20396,6 +20521,7 @@ mod tests {
         let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
         parent.origin_routine = Some(RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn1s",
             routine: *b"cawh",
         });
@@ -20430,6 +20556,7 @@ mod tests {
                 Some(crate::audio::SfxSource {
                     owner,
                     generator: *b"gn1s",
+                    target: None,
                 })
             );
         }
@@ -20959,6 +21086,7 @@ mod tests {
         let owner = Entity::from_raw_u32(7).unwrap();
         let origin = RoutineOrigin {
             owner,
+            target: None,
             gen_id: *b"gn10",
             routine: *b"open",
         };

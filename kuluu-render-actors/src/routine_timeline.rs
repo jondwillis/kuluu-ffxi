@@ -1859,6 +1859,13 @@ pub struct SchedulerStageEvent {
     pub scheduler: [u8; 4],
 }
 
+impl SchedulerStageEvent {
+    /// The routine's target object. A routine that names no target acts on its own actor.
+    pub fn routine_target(&self) -> Entity {
+        self.target.unwrap_or(self.actor)
+    }
+}
+
 /// The routine-DAT asset tier for `ev`: the emitting routine's own effect DAT assets when it
 /// carries them, else the entity's [`ActionAssets`].
 pub fn stage_dat_assets<'a>(

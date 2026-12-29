@@ -24,6 +24,7 @@ fn fixture_zone() -> ParticleSimulator {
     let mut routine = live(def(400.0, 50.0, 1), 1.0e9);
     routine.origin_routine = Some(RoutineOrigin {
         owner: Entity::PLACEHOLDER,
+        target: None,
         gen_id: *b"wta4",
         routine: *b"sp00",
     });
@@ -132,6 +133,7 @@ fn census_filter_selects_a_directory_or_one_id() {
 fn census_lists_an_immediate_linked_generator_under_its_own_id() {
     let origin = RoutineOrigin {
         owner: Entity::PLACEHOLDER,
+        target: None,
         gen_id: *b"sh00",
         routine: *b"main",
     };
