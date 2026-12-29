@@ -4595,10 +4595,10 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 30 FPS run on bcdbafd69: the 0x6B idle returns of .133 now match (781 aak0 end 123.41 vs 123.36; 780/782 338.18 vs 338.21; 782 adx0 end 381.72 vs 381.77). Remaining: 17846785 blends idl0 and wlk0 into run0 at its 169.66 s placement and jumps the run phase (.86.11); the reference restarts every playing clip at 199.77 and 426.10 s and restarts idle on already-idle 785 at 296.87 s, Kuluu continues (.86.12); Kuluu runs 1.2 s ahead after 425 s and 2.0 s ahead at the 471 s placement, 782 ad80 0.48 s early (.86.13); 780 plays abf0 while hidden (.67.120 residue).",
+   "reason": "Paired 30 FPS run on bcdbafd69: the 0x6B idle returns of .133 now match (781 aak0 end 123.41 vs 123.36; 780/782 338.18 vs 338.21; 782 adx0 end 381.72 vs 381.77). Remaining: 17846785 blends idl0 and wlk0 into run0 at its 169.66 s placement and jumps the run phase (.86.11); the reference restarts every playing clip at 199.77 and 426.10 s and restarts idle on already-idle 785 at 296.87 s, Kuluu continues (.86.12); 780 plays abf0 while hidden (.67.120 residue). .86.13: the Kuluu event trace on the same schedule matches the reference in updates over 0x2495-0x258A (1351 Kuluu ticks vs 1350 reference frames; each 0x1C wait +1 update, each 0x23 message cycle -1, net 0), so no wait is short. The 1.2-2.0 s clip lead is the reference host frame pace (34.20 vs 34.00 ms: 0.33 s over 1586 frames), small per-opcode yield differences, and clip-start latency after actor opcodes (wlk0 0.16 s after 0x1F vs 0.85 s in the reference; placement/final idl0 0.0-0.4 s after the 0x80 block/0xB6 vs 0.8-1.4 s).",
    "bead": "kuluu-next-f6s0.67.133",
-   "evidence": "docs/landed-checks-implement-5f9d-w35-20261228.json",
-   "identity": "implement-5f9d-w35-bcdbafd69",
+   "evidence": "docs/landed-checks-implement-5f9d-w37-20261228.json; artifacts/implement-5f9d-w37/kuluu-event-trace.json.gz; artifacts/implement-5f9d-w37/waits-0x2495-0x258A.json; artifacts/implement-5f9d-w35/ev36/ref-event-trace.json.gz",
+   "identity": "implement-5f9d-w37-bcdbafd69",
    "needs": [
     "kuluu-next-f6s0.67.133",
     "kuluu-next-f6s0.67.86.11",

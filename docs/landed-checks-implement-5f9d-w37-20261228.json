@@ -1,0 +1,55 @@
+{
+ "id": "landed-checks-implement-5f9d-w37-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w37",
+ "base": "195b66d12 (source bcdbafd69; main differs by docs only)",
+ "beads": [
+  "kuluu-next-f6s0.67.86.13"
+ ],
+ "changes": {
+  "kuluu-next-f6s0.67.86.13": "No Rust source change. Kuluu-only event 36 replay with reference_event_trace.py --socket start/read/stop on the stored key schedule, compared with the reference event trace of artifacts/implement-5f9d-w35/ev36/ref-event-trace.json.gz. The waits of pc 0x2495-0x258A match the reference in updates, so the short-wait premise does not hold on bcdbafd69; the clip lead is host frame pace plus clip-start latency after actor opcodes."
+ },
+ "identity": {
+  "kuluu": "commit bcdbafd69 (main 195b66d12 docs only), binary build/implement-5f9d-w35/kuluu-bcdbafd69, run-client.py --menu-profile baseline --timing (30 FPS), agent socket from the launch, key-drive port 64125",
+  "reference": "stored reference event trace of implement-5f9d-w35, pin 4cb22de1, game 30261102_0, 15942 samples, 690 transitions, 0 errors; stored paired motion traces artifacts/implement-5f9d-w35/ev36/",
+  "server": "shared xi-trial; Kuluu character Surveynat (svnat1111, charid 10), zone 261",
+  "host": "laptop"
+ },
+ "scenario": {
+  "setup": "Client launched already in zone 261; pair_drive.py replay-keys docs/trial-goldens/event-36-ceizak-keys.json --side kuluu --anchor mark ran the schedule setup (!zone 261, sleep 20, !hp 9999, walk, sleep 5), start !cs 36 and 87 keys (all late by 0.011 s or less, exit 0).",
+  "event_trace": "reference_event_trace.py --socket SOCK start --max 65536 before the replay; read --out build/implement-5f9d-w37/kuluu-event-trace.json after FIN; stop. 1260 transitions, 0 dropped. Event scene tasks pc 0 at t_mono 608812.5096 (2026-12-29T04:23:11.85Z, 0.22 s after the !cs 36 send); mark line observed 20.784 s after the send.",
+  "compare": "python3 scripts/reference_event_trace.py compare --kuluu kuluu-event-trace.json --reference ref-event-trace.json --id 17846829, plus a row-by-row table of pc 0x2495-0x258A."
+ },
+ "checks": {
+  "build": "not rebuilt: no Rust source changed; ran the existing bcdbafd69 binary",
+  "test": "not run: no Rust source changed",
+  "clippy": "not run: no Rust source change",
+  "source_shape": "not run: no Rust source change",
+  "evidence": "artifacts/implement-5f9d-w37/kuluu-event-trace.json.gz; artifacts/implement-5f9d-w37/compare-controller.txt; artifacts/implement-5f9d-w37/waits-0x2495-0x258A.json; artifacts/implement-5f9d-w37/replay.log; artifacts/implement-5f9d-w37/kuluu.log"
+ },
+ "result": {
+  "waits_0x2495_0x258A": "No wait differs from the reference by more than 2 updates. Over 0x2495-0x258A the reference takes 1350 frames in 46.1732 s (34.202 ms/frame); Kuluu takes 1351 ticks of 34 ms in 45.9333 s. Each 0x1C wait is 1 update longer in Kuluu than the reference frame count (30 units: 16 vs 15; 240: 120 vs 119, 121 vs 120; 270: 135 vs 134; 120: 61 vs 60). Each 0x23 timed-message cycle is 1 update shorter in Kuluu because Kuluu records the message wait at the opening 0x48/0x2B and 0x23 at release (240 ticks: 121 Kuluu ticks vs 122 reference frames; 360 ticks: 182 vs 182). The +1 and -1 cancel: 1586 frames 0x2453-0x258A against 1586 Kuluu ticks. The compare rows at 0x48/0x23 are opposite pairs (+4.08/-4.14) and are not wait differences.",
+  "script_drift": "In updates the script matches. In wall time Kuluu is -0.28 s at 0x2495, -0.45 s at 0x24B7, -0.59 s at 0x258A, -0.65 s at 0x2669 and -0.97 s at the end (compare cumulative, 0x23 rows collapsed). 0.33 s of the 0x2453-0x258A span is the host frame pace (reference 34.20 ms/frame against Kuluu's 34.0 ms tick); the rest is per-opcode yield-frame differences (the reference ends a frame on 0x45/0x52/0x68/0x6A/0x7A and similar, Kuluu runs the next wait opcode in the same update).",
+  "clip_lead_cause": "The w35 clip lead decomposes into the script wall drift above plus clip-start latency after the same script opcode. Reference 17846780 wlk0 starts 0.86 s after the 0x1F MOVE at 0x062D (event 478.71 -> 479.57; drawn position stays at [342, 9.96, -492.5] until 479.54), Kuluu 0.16 s after (0x062D at t0+472.45, wlk0 at 478.19). Placement idl0: reference 0x26C5 (0x80 block pass) at 471.92, idl0 at 472.68-472.82 (+0.76-0.90 s); Kuluu idl0 at the 0x2669 start of the 0x80 block (470.72-471.08). Final idl0: reference 0xB6 look change at 502.88, idl0 at 504.27 (+1.39 s); Kuluu 0xB6 at t0+496.46 (event 502.04), idl0 at 502.29-502.46 (+0.25-0.42 s).",
+  "ad80": "Reference 0x0D52 0x6F -> 0x0D53 0x76 -> 0x0D67 0x2B takes 7+5+1 = 13 frames (0.240+0.170+0.035 s); Kuluu takes 9+3+1 = 13 ticks (0.306+0.102+0.035 s). The 0.48 s lead is not this wait; it is the earlier script wall drift plus clip-start latency after 0x2B.",
+  "cause": "Not the event VM wait clock (arm_wait 0x1C/0x23 or the timed message clock). The 425-471 span matches in updates on bcdbafd69. The observed lead is (1) the reference host frame pace and small per-opcode frame-yield differences and (2) actor clip-start latency after the 0x1F MOVE and the 0x80 LOADWAIT/0xB6 look-change sequence (model loader / movement start), outside this Bead's owner."
+ },
+ "rows": {
+  "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787": "stays different, needs-fix under kuluu-next-f6s0.67.86 and its needs; no paired run this cycle because no event wait differs. The .86.13 event-wait premise is ruled out; the remaining timing lead belongs to the model/placement clip-start path (0x80 block and 0xB6 look change) and the 0x1F move start."
+ },
+ "next_checks": {
+  "kuluu-next-f6s0.67.86.13": "File or retarget the clip-start latency: one Kuluu-only event 36 run with motion_trace.py plus reference_event_trace.py on the same schedule, comparing the placement idl0 and final idl0 against 0x2669/0x26C5 and 0xB6, and wlk0 against 0x1F, to name the owner (model_loader residency after 0xB6 versus 0x80 block release; move start/turn after 0x1F). No arm_wait or tick_pass change is supported by the trace."
+ },
+ "fixtures": {
+  "changed": [
+   "shared xi-trial: Surveynat left in zone 261; the event 36 replay ran on the client (client-side event, no server rows changed); !hp 9999 was already the fixture"
+  ],
+  "restored": [
+   "client stopped with stop_client.py --key-drive 64125 (pid 34127 exited)",
+   "local servers: none",
+   "leases released with lease.py release --all",
+   "reservation released with host_capacity.py release --actor implement-5f9d-w37"
+  ],
+  "left": []
+ }
+}
