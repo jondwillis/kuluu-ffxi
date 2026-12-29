@@ -19,6 +19,35 @@
     "Whether a forced close loses the unsaved page"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting with own status 1: the engaged Commands list stays on screen after chat, a weapon skill, an item on oneself, Check, an event and a fight that starts from the field",
+   "state": "scored 2026-12-28 (survey-b64a-w151): all but an event during a fight, which has its own gap",
+   "priority": 1,
+   "owner_bead": "kuluu-next-ptu4.42",
+   "basis": "User report 2026-12-28. The Bead holds the static reference rule and the Kuluu routes A to L read from code; some reference routes were observed, Kuluu was not run.",
+   "reachability": "Shared server, leased pair, one mob: engage; open chat and cancel; open chat and /echo; weapon skill, spell and Potion on oneself; Check; Escape and pad B after each. The acceptance of kuluu-next-ptu4.42 lists the steps.",
+   "scorecard_rows": [
+    "ui-menus: Fighting: Escape, the menu key and pad B leave the engaged Commands list open",
+    "ui-menus: Fighting: Cure chosen from the engaged Commands list returns to the list",
+    "ui-menus: Fighting: opening, sending or cancelling a chat line keeps the engaged Commands list",
+    "ui-menus: Fighting: a weapon skill or job ability chosen from the engaged Commands list returns to the list",
+    "ui-menus: Fighting: a Potion used on oneself from the engaged Commands list Items row keeps the list",
+    "ui-menus: Fighting: the engaged Commands list stays after the Check row",
+    "ui-menus: Fighting: a fight started by the server from the field or during chat opens the engaged Commands list",
+    "ui-menus: Fighting: the Check row waits for a second Confirm before it checks"
+   ],
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: an event starts and ends while own status stays 1; whether the engaged Commands list comes back when the event ends",
+   "state": "retail-only 2026-12-28",
+   "priority": 4,
+   "owner_bead": "kuluu-next-ptu4.42",
+   "residual_of": "ui-menus: Fighting with own status 1: the engaged Commands list stays on screen after chat, a weapon skill, an item on oneself, Check, an event and a fight that starts from the field",
+   "basis": "Static reading in the Bead: no automatic reopen; world Confirm on the target opens the list. No trial: LSB never keeps status 1 across an event (LandSandBoat base, src/map/entities/char_entity.cpp, tryStartNextEvent: own status becomes 4 at the start and 0 at the end), and !cs 12 ended the fight in the w151 trial."
   }
  ]
 }
