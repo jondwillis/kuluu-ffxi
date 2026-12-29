@@ -1044,10 +1044,21 @@ pub(crate) fn pick_shadowed(
     candidates.iter().take(count).map(|c| c.0).collect()
 }
 
+/// The indices in [`ActiveSceneLights`] of the lamps that draw a shadow map.
+#[derive(Resource, Debug, Default, PartialEq, Eq)]
+pub struct ShadowedLamps(pub Vec<usize>);
+
 fn select_shadowed_zone_lights(
     settings: crate::graphics::enhanced::GraphicsLevers,
     cam: Query<&GlobalTransform, With<kuluu_render_core::view_camera::OperatorCamera>>,
-    mut q: Query<(Entity, &GlobalTransform, &Visibility, &mut PointLight), With<FaithfulZoneLight>>,
+    mut q: Query<(
+        Entity,
+        &GlobalTransform,
+        &Visibility,
+        &mut PointLight,
+        &FaithfulZoneLight,
+    )>,
+    mut shadowed: ResMut<ShadowedLamps>,
 ) {
     let count = if settings.point_shadows() {
         settings.shadowed_lights as usize
@@ -1061,7 +1072,7 @@ fn select_shadowed_zone_lights(
         .map(|c| c.translation())
         .filter(|_| count > 0)
     {
-        for (e, gt, vis, pl) in &q {
+        for (e, gt, vis, pl, _) in &q {
             if *vis == Visibility::Hidden {
                 continue;
             }
@@ -1074,12 +1085,20 @@ fn select_shadowed_zone_lights(
     }
     let chosen = pick_shadowed(&mut candidates, count, SHADOW_HANDOVER_MARGIN);
     let mut switched = 0usize;
-    for (e, _, _, mut pl) in &mut q {
+    let mut lamps = Vec::new();
+    for (e, _, _, mut pl, source) in &mut q {
         let want = chosen.contains(&e);
+        if want {
+            lamps.push(source.index);
+        }
         if pl.shadow_maps_enabled != want {
             pl.shadow_maps_enabled = want;
             switched += 1;
         }
+    }
+    lamps.sort_unstable();
+    if shadowed.0 != lamps {
+        shadowed.0 = lamps;
     }
     if switched > 0 {
         info!(
@@ -1100,6 +1119,7 @@ impl Plugin for ZonePointLightsPlugin {
         app.add_systems(Update, select_shadowed_zone_lights);
         app.init_resource::<ZonePointLights>()
             .init_resource::<ActiveSceneLights>()
+            .init_resource::<ShadowedLamps>()
             .init_resource::<RoutineDrivenLights>()
             .add_systems(
                 Update,

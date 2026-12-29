@@ -10,9 +10,9 @@
 //! picks the draw; research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp
 //! `DrawTerrainShadow`, `DrawSystemShadow` and `DrawProjectedTextureShadow` lay it down.
 //!
-//! The enhanced `character_shadow_cast` setting replaces this with sun shadow maps, so
-//! the plugin draws nothing while that setting is on and `EnhancedCharacterShadowCastPlugin`
-//! is registered.
+//! One light lays one ground shadow for one actor. An actor yields this shadow while the light
+//! that would lay it draws a real shadow map that the actor casts into: a lamp in
+//! [`ShadowedLamps`], else a sun or moon light with its map on.
 
 mod silhouette_pool;
 
@@ -50,6 +50,7 @@ use kuluu_render_gfx::skinned_ffxi_material::{FfxiSkinRegistry, FfxiSkinSlot};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
 use kuluu_render_gfx::weather::ZoneViewCamera;
 use kuluu_render_gfx::weather::{ZoneDirectionalLighting, ZoneWeather};
+use kuluu_render_gfx::zone_point_lights::ShadowedLamps;
 use silhouette_pool::{
     draw_silhouette_slots, mark_hidden_body_shadows, own_silhouette_texels,
     place_silhouette_casters, spawn_silhouette_slots, SilhouetteCasterMaterial, SilhouetteFrame,
@@ -696,6 +697,32 @@ fn area_under(
     weather?.sample_for_area(ground.area, minutes?)
 }
 
+/// Whether the light that lays this actor's ground shadow draws it in a real shadow map, so the
+/// ground shadow yields. `lamp` is the lamp that lays it, else the sun, moon or area light does.
+/// An indoor area, or an overhead area in a zone without that light, has a light that no sun or
+/// moon map draws.
+fn real_shadow_lays(
+    casts: bool,
+    lamp: Option<usize>,
+    shadowed_lamps: &[usize],
+    area: Option<&ffxi_dat::weather::WeatherRecord>,
+    zone_overhead: bool,
+    sun_map: bool,
+) -> bool {
+    if !casts {
+        return false;
+    }
+    match lamp {
+        Some(lamp) => shadowed_lamps.contains(&lamp),
+        None => {
+            sun_map
+                && area.is_none_or(|record| {
+                    !record.indoors && (!record.overhead_light || zone_overhead)
+                })
+        }
+    }
+}
+
 /// An event took this drawn model's ground shadow (opcode 0xC0). The reference
 /// keeps it off when the event clears the bit again, until the model is replaced.
 #[derive(Component)]
@@ -818,11 +845,7 @@ fn actor_bounds(
 fn update_character_shadows(
     mut commands: Commands,
     (state, mut pool): (Res<CharacterShadowAssets>, ResMut<SilhouettePool>),
-    (settings, owners, config): (
-        Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
-        Option<Res<kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners>>,
-        Option<Res<ConfigFieldValues>>,
-    ),
+    (config, shadowed): (Option<Res<ConfigFieldValues>>, Option<Res<ShadowedLamps>>),
     (scene, geom, weather, clock, mut ground_memo): (
         Option<Res<kuluu_render_core::snapshot::SceneState>>,
         Option<Res<MzbCollisionGeometry>>,
@@ -837,15 +860,7 @@ fn update_character_shadows(
         (&DirectionalLight, &GlobalTransform, Has<IsSun>),
         Or<(With<IsSun>, With<IsMoon>)>,
     >,
-    eye: Query<
-        (
-            &GlobalTransform,
-            Has<crate::camera::OperatorCamera>,
-            Option<&VisibleEntities>,
-            Option<&Camera>,
-        ),
-        With<ZoneViewCamera>,
-    >,
+    eye: Query<(&GlobalTransform, Option<&VisibleEntities>, Option<&Camera>), With<ZoneViewCamera>>,
     mut actors: Query<
         (
             Entity,
@@ -867,12 +882,19 @@ fn update_character_shadows(
         (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
         With<FfxiActorMeshChild>,
     >,
-    (parents, render_actors, taken, over_limit): (
+    (parents, render_actors, taken, over_limit, casting_meshes): (
         Query<&ChildOf>,
         Query<&FfxiRenderActor>,
         Query<(), With<ShadowTakenByEvent>>,
         // Marked after this frame's view pass, which runs later: the shadow lags it by one frame.
         Query<(), With<BudgetCulled>>,
+        Query<
+            Entity,
+            (
+                With<FfxiActorMeshChild>,
+                Without<bevy::light::NotShadowCaster>,
+            ),
+        >,
     ),
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
     others: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
@@ -881,18 +903,10 @@ fn update_character_shadows(
     let Some(entities) = state.ready.as_ref() else {
         return;
     };
-    // Sun casting replaces this shadow only while its enhancement plugin owns it.
-    let owners =
-        kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners::of(owners.as_deref());
-    let eye = eye.single().ok().filter(|(_, operator, _, _)| {
-        !operator
-            || !settings
-                .as_ref()
-                .is_some_and(|s| owners.character_shadow_cast(s))
-    });
+    let eye = eye.single().ok();
     let quality = RetailCharacterShadowQuality::from_values(config.as_deref());
     let off = quality == RetailCharacterShadowQuality::Off;
-    let (Some(geom), Some((eye, _, view, camera)), false) = (geom, eye, off) else {
+    let (Some(geom), Some((eye, view, camera)), false) = (geom, eye, off) else {
         set_shown(&mut visibility, entities.blob, false);
         set_shown(&mut visibility, entities.quad, false);
         pool.free_all();
@@ -905,6 +919,20 @@ fn update_character_shadows(
     let ticks = time.delta_secs() * TICKS_PER_SECOND;
     let zone_light = toward_light(zone_lighting.as_deref(), &lights);
     let minutes = clock.as_deref().map(vana_minutes);
+    let sun_map = lights.iter().any(|(light, _, _)| light.shadow_maps_enabled);
+    let zone_overhead = weather
+        .as_deref()
+        .and_then(|weather| weather.current)
+        .is_some_and(|record| record.overhead_light);
+    let casting: HashSet<Entity> = casting_meshes
+        .iter()
+        .filter_map(|mesh| {
+            parents
+                .iter_ancestors(mesh)
+                .find(|actor| actors.contains(*actor))
+        })
+        .collect();
+    let shadowed = shadowed.as_deref().map_or(&[][..], |lamps| &lamps.0[..]);
 
     // Only High asks what the view drew, because only a drawn actor casts a silhouette.
     let (mut bounds, in_view) = actor_bounds(
@@ -994,12 +1022,12 @@ fn update_character_shadows(
         if feet.y > eye.y + ABOVE_EYE_CUTOFF {
             continue;
         }
-        let light = body
-            .and_then(FfxiRenderActor::shadow_point_light)
-            .unwrap_or_else(|| {
-                let area = area_under(feet, &geom, &mut ground_memo, weather.as_deref(), minutes);
-                actor_toward_light(area.as_ref(), zone_light)
-            });
+        let lamp_light = body.and_then(FfxiRenderActor::shadow_point_light);
+        let area = lamp_light
+            .is_none()
+            .then(|| area_under(feet, &geom, &mut ground_memo, weather.as_deref(), minutes))
+            .flatten();
+        let light = lamp_light.unwrap_or_else(|| actor_toward_light(area.as_ref(), zone_light));
         let dir = match shadow_light {
             Some(mut s) => s.advance(light, ticks),
             None => {
@@ -1009,6 +1037,16 @@ fn update_character_shadows(
                 dir
             }
         };
+        // Mounted, the player's silhouette is the mount's, so the mount's casting counts.
+        let casts = casting.contains(&entity)
+            || (is_self
+                && attachments
+                    .mount
+                    .is_some_and(|mount| casting.contains(&mount)));
+        let lamp = body.and_then(FfxiRenderActor::shadow_lamp);
+        if real_shadow_lays(casts, lamp, shadowed, area.as_ref(), zone_overhead, sun_map) {
+            continue;
+        }
         let zone = scene
             .as_ref()
             .and_then(|scene| scene.snapshot.area_zone.or(scene.snapshot.zone_id));
@@ -2214,28 +2252,103 @@ mod tests {
         }
     }
 
+    fn sun_with_map(world: &mut World, shadow_maps_enabled: bool) -> Entity {
+        world
+            .spawn((
+                IsSun,
+                DirectionalLight {
+                    shadow_maps_enabled,
+                    ..default()
+                },
+                GlobalTransform::default(),
+            ))
+            .id()
+    }
+
     #[test]
-    fn the_enhanced_shadow_map_owner_hides_the_baseline_shadow() {
-        use kuluu_render_core::graphics_settings::GraphicsSettings;
-        use kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners;
+    fn an_actor_yields_the_ground_shadow_to_a_real_map_that_includes_it() {
         let mut world = floor_world(SHADOWS_NORMAL);
-        let player = actor_at_origin(&mut world, SELF_ID, 1.0).0;
+        let (player, self_mesh) = actor_at_origin(&mut world, SELF_ID, 1.0);
         world.entity_mut(player).insert(IsSelf);
         mob_ahead(&mut world, 5.0);
         mob_ahead(&mut world, 25.0);
+        // A map that the actors cast into, but no map drawn: indoors, or no caster selected.
+        let sun = sun_with_map(&mut world, false);
         run_ground_shadows(&mut world);
         assert_eq!(blob_and_quad(&world), [Visibility::Inherited; 2]);
         assert_eq!(live_silhouettes(&world), HashSet::from([player]));
 
-        world.insert_resource(GraphicsSettings {
-            character_shadow_cast: true,
-            ..default()
-        });
-        world.insert_resource(EnhancedGraphicsOwners::all());
+        world
+            .get_mut::<DirectionalLight>(sun)
+            .unwrap()
+            .shadow_maps_enabled = true;
         run_ground_shadows(&mut world);
         assert_eq!(blob_and_quad(&world), [Visibility::Hidden; 2]);
         assert_eq!(active_cameras(&world), 0);
         assert!(live_silhouettes(&world).is_empty());
+
+        world
+            .entity_mut(self_mesh)
+            .insert(bevy::light::NotShadowCaster);
+        run_ground_shadows(&mut world);
+        assert_eq!(live_silhouettes(&world), HashSet::from([player]));
+    }
+
+    #[test]
+    fn each_ground_shadow_yields_only_to_its_own_light() {
+        use ffxi_dat::weather::WeatherRecord;
+        let indoor = WeatherRecord {
+            indoors: true,
+            ..Default::default()
+        };
+        let overhead = WeatherRecord {
+            overhead_light: true,
+            ..Default::default()
+        };
+        let outdoor = WeatherRecord::default();
+        assert!(real_shadow_lays(true, Some(2), &[0, 2], None, false, false));
+        assert!(!real_shadow_lays(true, Some(1), &[0, 2], None, false, true));
+        assert!(!real_shadow_lays(false, Some(2), &[2], None, false, true));
+        assert!(real_shadow_lays(
+            true,
+            None,
+            &[],
+            Some(&outdoor),
+            false,
+            true
+        ));
+        assert!(!real_shadow_lays(
+            true,
+            None,
+            &[],
+            Some(&indoor),
+            false,
+            true
+        ));
+        assert!(!real_shadow_lays(
+            true,
+            None,
+            &[],
+            Some(&overhead),
+            false,
+            true
+        ));
+        assert!(real_shadow_lays(
+            true,
+            None,
+            &[],
+            Some(&overhead),
+            true,
+            true
+        ));
+        assert!(!real_shadow_lays(
+            true,
+            None,
+            &[0],
+            Some(&outdoor),
+            false,
+            false
+        ));
     }
 
     #[test]

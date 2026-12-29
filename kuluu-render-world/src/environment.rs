@@ -12,7 +12,7 @@ use bevy::prelude::*;
 
 use kuluu_render_actors::scene::EntityMesh;
 use kuluu_render_core::schedule_sets::ActorPresentationSet;
-use kuluu_render_gfx::sun_moon::sun_moon_system;
+use kuluu_render_gfx::sun_moon::{gate_sun_moon_shadow_maps, sun_moon_system};
 use kuluu_render_gfx::weather::{
     apply_zone_weather, WeatherPlugin, WeatherSampleSet, ZoneWeatherScenePlugin,
 };
@@ -100,6 +100,9 @@ impl Plugin for SunAndMoonPlugin {
                         .after(apply_zone_atmosphere_system)
                         .before(apply_weather_to_sun_system)
                         .run_if(any_with_component::<kuluu_render_gfx::weather::ZoneViewCamera>),
+                    gate_sun_moon_shadow_maps
+                        .after(sun_moon_system)
+                        .after(apply_weather_to_sun_system),
                 ),
             )
             .configure_sets(Update, WeatherSampleSet.before(sun_moon_system));

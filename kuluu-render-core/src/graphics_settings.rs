@@ -2156,6 +2156,25 @@ impl EnhancedGraphicsOwners {
         self.owns(EnhancedLever::PointShadows) && settings.dynamic_lights.point_shadows_enabled()
     }
 
+    /// At least one lamp draws a shadow map.
+    pub fn lamp_shadows(&self, settings: &GraphicsSettings) -> bool {
+        self.point_shadows(settings) && settings.shadowed_lights > 0
+    }
+
+    /// Actor meshes are shadow casters. Bevy has one caster mark for a mesh, so an actor that
+    /// casts into a lamp map also casts into a sun map that draws.
+    pub fn actors_cast_shadows(&self, settings: &GraphicsSettings) -> bool {
+        self.character_shadow_cast(settings) || self.lamp_shadows(settings)
+    }
+
+    /// The sun and moon shadow maps have something to draw or to shape: actors, scenery or the
+    /// volumetric light shafts.
+    pub fn sun_maps_wanted(&self, settings: &GraphicsSettings) -> bool {
+        self.character_shadow_cast(settings)
+            || self.zone_shadow_cast(settings)
+            || self.volumetric_fog(settings)
+    }
+
     pub fn texture_filtering(&self, settings: &GraphicsSettings) -> TextureFiltering {
         if self.owns(EnhancedLever::TextureFiltering) {
             settings.texture_filtering
@@ -2234,6 +2253,10 @@ impl GraphicsLevers<'_> {
 
     pub fn character_shadow_cast(&self) -> bool {
         self.owners().character_shadow_cast(&self.settings)
+    }
+
+    pub fn actors_cast_shadows(&self) -> bool {
+        self.owners().actors_cast_shadows(&self.settings)
     }
 
     pub fn zone_shadow_cast(&self) -> bool {
