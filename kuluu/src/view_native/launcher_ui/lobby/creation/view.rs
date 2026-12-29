@@ -21,9 +21,14 @@ use super::model::{self, CreationStage};
 use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS};
 use super::CreationFlow;
 use crate::view_native::launcher_backdrop::nation::NationBackdrop;
+use crate::view_native::launcher_ui::async_work::{
+    spawn_progress_content, CHECK_BAR_FILL, PROGRESS_BOX_WIDTH_PX,
+};
 use crate::view_native::launcher_ui::char_create::{name_entry, NAME_MAX_LETTERS};
 use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
-use crate::view_native::launcher_ui::common::{CommitSendsEnter, DefaultFocusTarget};
+use crate::view_native::launcher_ui::common::{
+    spawn_static_panel, CommitSendsEnter, DefaultFocusTarget,
+};
 use crate::view_native::launcher_ui::lobby_dialog::{dialog_text, PendingLobbyNotice};
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
@@ -61,6 +66,14 @@ pub(super) struct PassHint;
 /// The progress or refusal box over the stage.
 #[derive(Component)]
 pub(super) struct BoxRoot;
+
+/// The filled part of the name-check bar.
+#[derive(Component)]
+pub(super) struct NameCheckProgressFill;
+
+/// The line of the name-check progress box.
+#[derive(Component)]
+struct NameCheckProgressLine;
 
 /// The heading of the chosen nation.
 #[derive(Component)]
@@ -748,8 +761,14 @@ pub(super) fn redraw_box(
         ))
         .with_children(|screen| {
             if !ok {
-                screen.spawn(panel()).with_children(|body| {
-                    body.spawn(label(text));
+                spawn_static_panel(screen, PROGRESS_BOX_WIDTH_PX, |panel| {
+                    spawn_progress_content(
+                        panel,
+                        NameCheckProgressLine,
+                        NameCheckProgressFill,
+                        text,
+                        CHECK_BAR_FILL,
+                    );
                 });
                 return;
             }
@@ -1032,6 +1051,27 @@ mod tests {
             .collect();
         fills.sort_by_key(|(at, _)| *at);
         assert_eq!(fills, [(0, Color::NONE), (1, theme::CURSOR_BG)]);
+    }
+
+    #[test]
+    fn the_name_check_box_draws_the_reference_bar_fill() {
+        let mut world = World::new();
+        world.init_resource::<CreationRefusal>();
+        world.insert_resource(LobbyRequest::CheckWanted);
+        world.spawn(CreationRoot);
+        world.run_system_once(redraw_box).unwrap();
+        world.flush();
+        let fill = world
+            .query_filtered::<&Node, With<NameCheckProgressFill>>()
+            .single(&world)
+            .expect("one bar fill");
+        let Val::Percent(percent) = fill.width else {
+            panic!("the fill width is a share of the track");
+        };
+        assert!(
+            (percent - 24.0 / 31.0 * 100.0).abs() < 0.01,
+            "the name check waits at 24 of 31 steps, not {percent}%"
+        );
     }
 
     #[test]
