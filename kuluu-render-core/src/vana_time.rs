@@ -176,13 +176,19 @@ pub fn vana_minutes_since_epoch(earth_unix_secs: u64) -> u64 {
     earth_since_vana.saturating_mul(25) / 60
 }
 
-// research/xim EnvironmentManager.kt getFullDayInterpolation: the clock-driven
-// color tracks (ParticleUpdaters.kt ClockValueUpdater) sample at the fraction
-// of the Vana'diel day elapsed, in [0, 1). One Vana day = 1440 Vana minutes.
-pub fn full_day_fraction(earth_unix_secs: u64) -> f32 {
-    let total_v_min = vana_minutes_since_epoch(earth_unix_secs);
-    const VANA_MINUTES_PER_DAY: u64 = 24 * 60;
-    (total_v_min % VANA_MINUTES_PER_DAY) as f32 / VANA_MINUTES_PER_DAY as f32
+const VANA_SECS_PER_EARTH_SEC: f64 = 25.0;
+const VANA_SECS_PER_DAY: f64 = 86_400.0;
+/// An Earth Unix time carries a few millionths of a Vana'diel second of `f64` rounding, which
+/// must not floor a whole Vana'diel second down to the one before it.
+const VANA_SECOND_ROUNDING: f64 = 1e-4;
+
+/// The fraction of the Vana'diel day that time-of-day keyframe tracks are sampled at, in
+/// [0, 1): whole Vana'diel seconds into the day / 86400
+/// (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json).
+pub fn full_day_fraction(earth_unix_secs: f64) -> f32 {
+    let vana_secs = (earth_unix_secs - EARTH_EPOCH_UNIX as f64).max(0.0) * VANA_SECS_PER_EARTH_SEC;
+    let into_day = (vana_secs + VANA_SECOND_ROUNDING).floor() % VANA_SECS_PER_DAY;
+    (into_day / VANA_SECS_PER_DAY) as f32
 }
 
 // research/XIClient/src/XIClient/source/World/XiDateTime.cpp XiDateTime::ConvertEarthSecondsToVanaHour
@@ -476,15 +482,27 @@ mod tests {
 
     #[test]
     fn full_day_fraction_spans_the_vana_day() {
-        assert!((full_day_fraction(EARTH_EPOCH_UNIX) - 0.0).abs() < 1e-6);
+        let at = |earth_secs: u64| full_day_fraction((EARTH_EPOCH_UNIX + earth_secs) as f64);
+        assert_eq!(at(0), 0.0);
         // 12 Vana hours after epoch == midday == 0.5.
-        let half = EARTH_EPOCH_UNIX + 12 * EARTH_SECS_PER_VANA_HOUR;
-        assert!((full_day_fraction(half) - 0.5).abs() < 1e-6);
+        assert_eq!(at(12 * EARTH_SECS_PER_VANA_HOUR), 0.5);
         // A full day later wraps back to 0.0.
-        assert!((full_day_fraction(EARTH_EPOCH_UNIX + EARTH_SECS_PER_VANA_DAY) - 0.0).abs() < 1e-6);
+        assert_eq!(at(EARTH_SECS_PER_VANA_DAY), 0.0);
         // Always strictly below 1.0.
-        let late = EARTH_EPOCH_UNIX + 23 * EARTH_SECS_PER_VANA_HOUR;
-        assert!(full_day_fraction(late) < 1.0);
+        assert!(at(EARTH_SECS_PER_VANA_DAY - 1) < 1.0);
+    }
+
+    #[test]
+    fn full_day_fraction_steps_in_whole_vana_seconds() {
+        const DAY_SECS: f32 = 86_400.0;
+        let at = |earth_secs: f64| full_day_fraction(EARTH_EPOCH_UNIX as f64 + earth_secs);
+        assert_eq!(at(1.0), 25.0 / DAY_SECS);
+        let noon_and_30 = (12 * 3600 + 30) as f64;
+        assert_eq!(
+            at(noon_and_30 / VANA_SECS_PER_EARTH_SEC),
+            noon_and_30 as f32 / DAY_SECS
+        );
+        assert_eq!(at(1.02), at(1.0), "a part of a Vana second does not step");
     }
 
     #[test]

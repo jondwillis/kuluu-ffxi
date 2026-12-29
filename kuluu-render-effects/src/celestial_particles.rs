@@ -449,9 +449,7 @@ fn track_celestial_bodies(
 ) {
     let day = vana_day_index(&vana_clock);
     sim.set_celestial_clock(CelestialClock {
-        // research/xim EnvironmentManager getFullDayInterpolation: the fraction of the
-        // Vana'diel day the ClockValueUpdater curves are sampled at.
-        day_fraction: (sky.hour / 24.0).rem_euclid(1.0),
+        day_fraction: kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_now()),
         day_of_week: (day % ffxi_dat::particle_gen::DAYS_OF_WEEK as u64) as usize,
         moon_phase: moon_phase_frame(sky.moon_phase),
         ..Default::default()

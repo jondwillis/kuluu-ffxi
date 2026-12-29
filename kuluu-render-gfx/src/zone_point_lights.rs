@@ -435,7 +435,7 @@ pub fn build_active_scene_lights(
     mut active: ResMut<ActiveSceneLights>,
 ) {
     let eye = cameras.iter().next().map(GlobalTransform::translation);
-    let day = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
+    let day = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_now());
     let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
     let age = start.age(faithful.file_id, now);
     let sky: Vec<(WeatherTypeId, f32)> = transition.iter().flat_map(|t| t.weights()).collect();
@@ -1697,6 +1697,31 @@ mod tests {
         let start = lamp.evaluate(0.0, 0.0, None).color;
         assert!((start.x - 38.0 / 128.0).abs() <= 1.0 / 128.0);
         assert!((start.z - 1.0).abs() <= 1.0 / 128.0);
+    }
+
+    #[test]
+    fn a_time_of_day_colour_track_steps_within_one_vana_minute() {
+        const TICKS_PER_VANA_SECOND: f64 = 60.0;
+        // Rises from 0 to 1 over the first Vana minute of the day.
+        const MINUTE_OF_DAY: f32 = 1.0 / 1440.0;
+        let rise = track(vec![(0.0, 0.0), (MINUTE_OF_DAY, 1.0), (1.0, 1.0)]);
+        let lamp = ZonePointLight {
+            color_tracks: [Some(std::sync::Arc::new(rise)), None, None],
+            ..light(Vec3::ZERO, 8.0)
+        };
+        let mut app = weather_app(vec![lamp], b"suny");
+        let mut red_at = |vana_second: f64| {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::vana_time::VanaClock>()
+                .set_title_time(vana_second * TICKS_PER_VANA_SECOND);
+            app.update();
+            app.world().resource::<ActiveSceneLights>().lights[0]
+                .color
+                .x
+        };
+        let early = red_at(10.5);
+        let late = red_at(50.5);
+        assert!(early < late, "{early} then {late}");
     }
 
     #[test]

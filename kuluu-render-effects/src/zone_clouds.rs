@@ -865,8 +865,7 @@ fn drive_zone_clouds(
     let stars_off = sky_fx.is_some_and(|ov| ov.stars);
     let cam_pos = cam_q.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);
     let basis = ffxi_to_bevy_basis();
-    let day_fraction =
-        kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
+    let day_fraction = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_now());
     let now = time.elapsed_secs();
     let frames = now * ROUTINE_FPS;
     let shares = state.set_shares(&transition);
