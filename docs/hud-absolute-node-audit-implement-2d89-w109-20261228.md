@@ -99,7 +99,7 @@ Paths are relative to kuluu-render-windows/src.
 | hud/event_map_preview.rs | 580 | decoration |  |
 | hud/event_picture.rs | 276 | decoration |  |
 | hud/event_picture.rs | 293 | decoration |  |
-| hud/event_query.rs | 390 | content placement | the `at` helper places the choice rows at fixed tops (its pointer use is decoration): a flex column of rows |
+| hud/event_query.rs | 390 | content placement | CONVERTED (kuluu-next-eww3.13): a flex column of title and rows; the `at` helper now places only the pointer (decoration) |
 | hud/event_query.rs | 581 | decoration |  |
 | hud/event_subtitle.rs | 77 | screen anchor |  |
 | hud/exchange_panes.rs | 62 | screen anchor |  |
