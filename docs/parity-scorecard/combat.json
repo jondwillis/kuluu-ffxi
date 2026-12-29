@@ -3135,12 +3135,11 @@
   {
    "family": "combat",
    "scenario": "Area spell cursor (Banishga <stnpc>): strength and spread of the blue ground disc",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Blue added to the plain frame, maximum over 34 frames in 7 s: near the feet reference 9, Kuluu 22; left ground 3 against 26; far ground 17 against 20; the character's shins 10 against 35. The reference's disc is clear in the middle; Kuluu's is even and covers the legs.",
+   "status": "matched",
+   "reason": "Stage 69 draws the effect of DAT file 52743. Curaga <stpc> in both clients at one camera: blue added to the ground agrees within 0.5 levels in four ground boxes. Banishga <stnpc> beside the monster agrees with the stored reference series within 1.3 levels (near feet 9.3/8.7, left 2.6/2.8, far 17.1/16.5, shins 8.4/9.6). When the reference draws the hostile ring at all is a separate row.",
    "bead": "kuluu-next-vxne.23.4",
-   "evidence": "artifacts/implement-2d89/s68/area-disc/tint.txt; artifacts/implement-2d89/s68/area-disc/sheet.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/area-disc/result.txt; artifacts/implement-2d89/s69/area-disc/area-display-on.png; artifacts/implement-2d89/s68/area-disc/tint.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",

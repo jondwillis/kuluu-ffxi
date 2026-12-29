@@ -3728,6 +3728,16 @@
    "bead": "kuluu-next-agai.1",
    "evidence": "artifacts/implement-d433-w325/shadow/high_crops.png",
    "identity": "implement-d433-w325-cbccdf364"
+  },
+  {
+   "family": "config",
+   "scenario": "Area spell cursor on a monster (Banishga <stnpc>): when the ring and disc are drawn",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With Area Display ON the reference drew no ring on the monster in five runs and drew it in one earlier run of the same day; Kuluu draws it every time. The condition is not named yet.",
+   "bead": "kuluu-next-vxne.23.5",
+   "evidence": "artifacts/implement-2d89/s69/area-disc/result.txt; artifacts/implement-2d89/s69/area-disc/area-display-on.png; artifacts/implement-2d89/s68/area-disc/sheet.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
