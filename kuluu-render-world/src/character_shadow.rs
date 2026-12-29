@@ -45,6 +45,7 @@ use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::config_values::{ConfigFieldValues, ConfigKey};
 use kuluu_render_core::element_sort::GROUND_SHADOW_SORT_BIAS;
+use kuluu_render_core::frame_clock::{MeanFrameClock, ROUTINE_FPS};
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
 use kuluu_render_gfx::skinned_ffxi_material::{FfxiSkinRegistry, FfxiSkinSlot};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
@@ -101,7 +102,6 @@ const ABOVE_EYE_CUTOFF: f32 = 2.0;
 
 /// `ShadowRenderer::Init`: per-tick easing toward the light, at the game's 60 ticks a second.
 const EASE_PER_TICK: f32 = 0.04;
-const TICKS_PER_SECOND: f32 = 60.0;
 /// Below this elevation the direction's height is reset to `sin(60°)` times its horizontal
 /// length, which leaves it near 41°.
 const MIN_ELEVATION: f32 = FRAC_PI_3;
@@ -853,7 +853,7 @@ fn update_character_shadows(
         Option<Res<kuluu_render_core::vana_time::VanaClock>>,
         Local<GroundLightingMemo>,
     ),
-    time: Res<Time>,
+    (time, mut mean_frames): (Res<Time>, Local<MeanFrameClock>),
     mut meshes: ResMut<Assets<Mesh>>,
     zone_lighting: Option<Res<ZoneDirectionalLighting>>,
     lights: Query<
@@ -916,7 +916,7 @@ fn update_character_shadows(
     let own_texels = own_silhouette_texels(camera.and_then(Camera::physical_viewport_size));
     let forward = eye.forward().as_vec3();
     let eye = eye.translation();
-    let ticks = time.delta_secs() * TICKS_PER_SECOND;
+    let ticks = mean_frames.advance(time.delta_secs() * ROUTINE_FPS);
     let zone_light = toward_light(zone_lighting.as_deref(), &lights);
     let minutes = clock.as_deref().map(vana_minutes);
     let sun_map = lights.iter().any(|(light, _, _)| light.shadow_maps_enabled);
@@ -2612,6 +2612,22 @@ mod tests {
 
         let afternoon = settle(&mut light, 15.0);
         assert!(afternoon.x < -0.7, "{afternoon}");
+    }
+
+    /// Uneven frames around 30 FPS count two ticks each on the reference's frame clock, so a
+    /// 50 ms frame does not end the hold early.
+    #[test]
+    fn uneven_frames_keep_the_noon_hold() {
+        const UNEVEN_FRAMES: [f32; 5] = [2.0, 1.75, 3.0, 1.75, 2.0];
+        let mut clock = MeanFrameClock::default();
+        let mut light = ShadowLight::default();
+        light.advance(kuluu_render_gfx::sun_moon::sun_direction(12.0), f32::MAX);
+        for frames in UNEVEN_FRAMES.into_iter().cycle().take(900) {
+            let ticks = clock.advance(frames);
+            light.advance(kuluu_render_gfx::sun_moon::sun_direction(12.75), ticks);
+        }
+        let held = light.direction();
+        assert!((held.x - 0.01).abs() < 1e-3, "{held}");
     }
 
     /// The first step after a zone load is a whole one, so it takes the sun at once.

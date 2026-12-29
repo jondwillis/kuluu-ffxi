@@ -113,6 +113,8 @@ The reference lays the silhouette under the feet. Kuluu lays it about 0.25 yalm 
 - From x = 0.01 the next step gives `0.01 + (target - 0.01) * t`. It is inside the band again when `(0.01 - target) * t < 0.02`.
 - So the vector stays at x = +0.01 after noon. The shadow lies 0.01 yalm per yalm of height to the west.
 - The hold ends when the target passes `0.01 - 0.02 / t`: about 13:58 at 60 FPS, 12:56 at 30 FPS, 12:27 at 15 FPS.
+- Frame units are the mean of the last four frame times, cut to a whole number (combat-low-frame-rate-clocks.md, "Shared clock").
+  So uneven frames near 30 FPS still count 2. A clock that takes each frame's own time ends the hold at the first long frame.
 - The hold needs a vector that starts beside the vertical, or that passed noon. A vector that starts at zero in the
   afternoon takes the target in its first step, when `|target| * t` is 0.01 or more.
 
@@ -131,10 +133,15 @@ Kuluu gives a new actor a whole first step, so it shows the "no hold" column aft
 
 ### Unknowns
 
-- The start value of the two vectors for a new actor in the reference. No constructor was found.
-- Whether the first frames after a zone load give a vertical or empty direction. Either one starts the hold.
-- Whether the player's actor keeps its vectors across a zone change.
-- That `ActorPointer` is the object that holds these vectors. The offsets come from its shadow function.
+- The exact minute at which the hold ends in the reference. It still held at 12:51.
+
+### Live readings, 2026-12-29
+
+Both clients at 30 FPS, zone 230 at `!pos -37 2 -5` (`artifacts/implement-2d89/s68/noon-shadow/`).
+
+- After a load at 12:40 or 15:00 the reference's vectors are zero for 0.9 s. The second one then takes the sun in one step. No hold.
+- With the character in place since 11:55, the second vector reads (0.010, -1.000, 0) at each sample from 12:04 to 12:51.
+- Kuluu 5d144e247 held at 12:38 and followed the sun by 12:42. It eased by each frame's own time.
 
 ### Value to read live
 

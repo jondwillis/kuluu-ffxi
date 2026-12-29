@@ -33,13 +33,14 @@ pub struct MeanFrameClock {
 impl MeanFrameClock {
     /// Records a frame of `frames` [`ROUTINE_FPS`] frames and returns the time a timer on this
     /// clock advances by. The reference holds no frame shorter than its divisor. Kuluu has no
-    /// such pacing, so a mean under the divisor passes the frame's own time through.
+    /// such pacing, so under a mean below the divisor a frame counts its own time, and at most
+    /// the divisor.
     pub fn advance(&mut self, frames: f32) -> f32 {
         self.recent[self.next] = frames;
         self.next = (self.next + 1) % self.recent.len();
         let mean = self.recent.iter().sum::<f32>() / self.recent.len() as f32;
         if mean < REFERENCE_FRAME_DIVISOR {
-            frames
+            frames.min(REFERENCE_FRAME_DIVISOR)
         } else {
             mean.trunc().min(MEAN_FRAME_MAX)
         }
@@ -69,5 +70,14 @@ mod tests {
         for _ in 0..8 {
             assert_eq!(clock.advance(0.5), 0.5);
         }
+    }
+
+    #[test]
+    fn a_long_frame_among_short_ones_counts_the_divisor() {
+        let mut clock = MeanFrameClock::default();
+        for _ in 0..4 {
+            clock.advance(1.5);
+        }
+        assert_eq!(clock.advance(2.75), REFERENCE_FRAME_DIVISOR);
     }
 }
