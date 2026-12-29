@@ -164,6 +164,12 @@ Recipe (lock server `xi-survey`, one leased pair):
 5. Optional: `!exec player:setLocalVar('synKI', 2297)` changes the name slot. `synR7` 3 gives the silent cancel. Reset both to 0.
 6. Compare text, menu rows and order in both clients.
 
+### F4b. Ceizak Skirmish prompts 8008, 8022 and 8025 (implement-2d89-w184, 2026-12-29)
+
+No event in the installed game shows these three ids against the Ceizak table.
+The same prompt texts sit at other ids in other zones, where events 5502, 5515 and 5517 show them.
+Evidence and limits: `docs/adoulin-skirmish-prompt-source-static-implement-2d89-w184-20261229.json`.
+
 ### F5. Currency exchange and waypoint menus
 
 - Exchange header (Western Adoulin 12043): "What will you do? ([Bayld/Obs. Frag./Corpuscles]: n)". Line 12041 is the redemption line.
