@@ -291,7 +291,7 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
 
 // Blend byte 0x49 sets SRCALPHA / ONE on the element. Only the textured D3m draw replaces that
 // state (d3m_dest_color_blend); the other draw paths stay additive.
-const ADDITIVE_BLEND_BYTE_49: u8 = 0x49;
+pub(crate) const ADDITIVE_BLEND_BYTE_49: u8 = 0x49;
 
 fn def_blend_mode(def: &ParticleGeneratorDef, path: D3mDrawPath) -> D3mBlendMode {
     if def.blend_byte == ADDITIVE_BLEND_BYTE_49 && path != D3mDrawPath::D3m && !def.zone_projected {

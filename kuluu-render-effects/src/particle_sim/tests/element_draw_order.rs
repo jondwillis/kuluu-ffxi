@@ -1,7 +1,10 @@
 //! Where depth-sorted elements sort
-//! (docs/particle-depth-key-origin-static-read-implement-2d89-w80-20261228.json).
+//! (docs/particle-depth-key-origin-static-read-implement-2d89-w80-20261228.json), and which sprite
+//! generators draw their elements one by one
+//! (docs/particle-sprite-draw-turns-implement-2d89-w128-20261228.json).
 
 use super::*;
+use ffxi_dat::particle_gen::ParticleBlend;
 use std::collections::HashMap;
 
 const VIEW: CameraView = CameraView {
@@ -133,4 +136,150 @@ fn a_spray_keeps_one_draw_and_a_pinned_generator_has_no_point() {
     sim.generators.extend([spray, pinned]);
     let entities: Vec<_> = sim.depth_sort_points().map(|(entity, _)| entity).collect();
     assert_eq!(entities, [spray_entity]);
+}
+
+/// One frame of the Red Lotus Blade burst in the reference draw log, in the logged draw order.
+/// Each entry is an element origin in view space: right, up and depth.
+/// Reference observation: `docs/particle-sprite-draw-turns-implement-2d89-w128-20261228.json`.
+const FIRE_BEHIND_THE_SMOKE: [[f32; 3]; 13] = [
+    [-0.272, 0.333, 4.837],
+    [-0.173, 0.311, 4.764],
+    [-0.116, 0.069, 4.705],
+    [0.226, 0.115, 4.69],
+    [0.362, 0.599, 4.68],
+    [0.128, 0.746, 4.622],
+    [-0.406, 0.026, 4.557],
+    [-0.365, 0.536, 4.531],
+    [-0.132, -0.035, 4.53],
+    [0.342, 0.115, 4.518],
+    [-0.118, 0.758, 4.403],
+    [0.337, 0.037, 4.355],
+    [0.187, -0.095, 4.326],
+];
+const SMOKE: [[f32; 3]; 15] = [
+    [0.0, 0.509, 4.23],
+    [0.0, 0.532, 4.222],
+    [0.0, 0.554, 4.214],
+    [0.0, 0.574, 4.206],
+    [0.0, 0.592, 4.199],
+    [0.0, 0.609, 4.193],
+    [0.0, 0.626, 4.187],
+    [0.0, 0.641, 4.181],
+    [0.0, 0.655, 4.176],
+    [0.0, 0.668, 4.171],
+    [0.0, 0.68, 4.166],
+    [0.0, 0.692, 4.162],
+    [0.0, 0.702, 4.158],
+    [0.0, 0.712, 4.154],
+    [0.0, 0.722, 4.151],
+];
+const FIRE_BEFORE_THE_SMOKE: [[f32; 3]; 11] = [
+    [-0.061, -0.168, 4.148],
+    [0.108, -0.148, 4.141],
+    [-0.048, 0.074, 4.12],
+    [0.119, -0.064, 4.109],
+    [0.103, 0.415, 4.089],
+    [0.064, 0.181, 4.058],
+    [-0.085, 0.193, 4.021],
+    [0.088, 0.206, 3.945],
+    [0.031, 0.12, 3.944],
+    [0.14, 0.329, 3.941],
+    [0.056, 0.183, 3.872],
+];
+const ADDITIVE: (ParticleBlend, u8) = (ParticleBlend::Additive, 0x48);
+const SOURCE_ALPHA: (ParticleBlend, u8) = (ParticleBlend::Blend, 0x44);
+
+/// A sprite generator with one element at each view-space place.
+fn sprites(
+    world: &mut World,
+    (blend, blend_byte): (ParticleBlend, u8),
+    places: &[[f32; 3]],
+) -> LiveGenerator {
+    let mut g = column(world, &vec![1.0; places.len()]);
+    g.def.mesh_kind = ParticleMeshKind::SpriteSheet;
+    g.def.blend = blend;
+    g.def.blend_byte = blend_byte;
+    for (p, &[right, up, depth]) in g.particles.iter_mut().zip(places) {
+        p.pos = Vec3::new(right, up, -depth);
+    }
+    g
+}
+
+/// The number of draws of each generator after [`element_draws::find_turns`].
+fn draw_counts(generators: &mut [LiveGenerator]) -> Vec<usize> {
+    element_draws::find_turns(generators, VIEW, &CelestialClock::default());
+    generators.iter_mut().map(|g| build(g).len()).collect()
+}
+
+#[test]
+fn a_third_of_the_fire_sprites_draw_after_the_last_smoke_sprite() {
+    let mut world = World::new();
+    let fire = [&FIRE_BEHIND_THE_SMOKE[..], &FIRE_BEFORE_THE_SMOKE[..]].concat();
+    let mut generators = vec![
+        sprites(&mut world, ADDITIVE, &fire),
+        sprites(&mut world, SOURCE_ALPHA, &SMOKE),
+    ];
+    let names = ["fire", "smoke"];
+    let counts = draw_counts(&mut generators);
+    assert_eq!(counts, [fire.len(), SMOKE.len()]);
+
+    let mut draws = HashMap::new();
+    for ((g, name), count) in generators.iter_mut().zip(names).zip(counts) {
+        draws.insert(g.entity, name);
+        for _ in 1..count {
+            let child = world.spawn_empty().id();
+            draws.insert(child, name);
+            g.element_draws.attach(child);
+        }
+    }
+    let mut sim = ParticleSimulator::default();
+    sim.generators.extend(generators);
+    let mut drawn: Vec<_> = sim
+        .depth_sort_points()
+        .map(|(entity, point)| (draws[&entity], point.at.z + point.tie))
+        .collect();
+    drawn.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let order: Vec<_> = drawn.into_iter().map(|(name, _)| name).collect();
+    let expected = [
+        vec!["fire"; FIRE_BEHIND_THE_SMOKE.len()],
+        vec!["smoke"; SMOKE.len()],
+        vec!["fire"; FIRE_BEFORE_THE_SMOKE.len()],
+    ]
+    .concat();
+    assert_eq!(order, expected);
+}
+
+#[test]
+fn sprites_keep_one_draw_when_their_order_cannot_show() {
+    let mut world = World::new();
+    let near = [[0.0, 0.0, 4.0], [0.0, 0.1, 4.4]];
+    let behind = [[0.0, 0.0, 6.0], [0.0, 0.1, 6.4]];
+    let beside = [[9.0, 0.0, 4.0], [9.0, 0.1, 4.4]];
+    for (blend, places) in [
+        (ADDITIVE, near),
+        (SOURCE_ALPHA, behind),
+        (SOURCE_ALPHA, beside),
+    ] {
+        let mut pair = [
+            sprites(&mut world, ADDITIVE, &near),
+            sprites(&mut world, blend, &places),
+        ];
+        assert_eq!(draw_counts(&mut pair), [1, 1], "{blend:?} {places:?}");
+    }
+}
+
+#[test]
+fn sprites_join_into_one_draw_when_the_other_generator_leaves() {
+    let mut world = World::new();
+    let places = [[0.0, 0.0, 4.0], [0.0, 0.1, 4.4]];
+    let mut pair = vec![
+        sprites(&mut world, ADDITIVE, &places),
+        sprites(&mut world, SOURCE_ALPHA, &places),
+    ];
+    assert_eq!(draw_counts(&mut pair), [2, 2]);
+    assert!(!pair[0].element_draws.needs_split());
+    pair.pop();
+    element_draws::find_turns(&mut pair, VIEW, &CelestialClock::default());
+    assert!(pair[0].element_draws.needs_split());
+    assert_eq!(build(&mut pair[0]).len(), 1);
 }

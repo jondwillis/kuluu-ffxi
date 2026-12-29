@@ -6534,6 +6534,13 @@ pub fn sync_particle_meshes(
     let parents: std::collections::HashSet<_> = sim.generators.iter().map(|g| g.entity).collect();
     let mut reap = std::collections::BTreeSet::new();
     let mut despawned = Vec::new();
+    if has_camera {
+        let view = CameraView {
+            rot: cam_rot,
+            pos: cam_pos,
+        };
+        element_draws::find_turns(&mut sim.generators, view, &clock);
+    }
     for (i, g) in sim.generators.iter_mut().enumerate() {
         // The mesh entity despawns with its actor (auto-run generators are
         // children of the actor root) or its zone set; reap the simulator entry when
@@ -6655,7 +6662,7 @@ pub fn sync_particle_meshes(
         }
         if drawable {
             let key = mesh_key(g, view, &clock);
-            if needs_rebuild(&g.built_key, &key) {
+            if needs_rebuild(&g.built_key, &key) || g.element_draws.needs_split() {
                 mesh_parts::allocate(g, &mut meshes);
                 let mut part_meshes = None;
                 let mut element_meshes = Vec::new();
