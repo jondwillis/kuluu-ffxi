@@ -344,9 +344,14 @@ fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)
         return Some((mesh, half_xz, mmb_texture_name(&decrypted)));
     }
     let chunk = set.first_named(ChunkKind::D3m, link)?;
-    let d3m = ffxi_dat::d3m::D3m::parse(chunk.chunk.name, chunk.chunk.data).ok()?;
+    let mut d3m = ffxi_dat::d3m::D3m::parse(chunk.chunk.name, chunk.chunk.data).ok()?;
     if d3m.vertices.is_empty() {
         return None;
+    }
+    if d3m.material_count == 0 {
+        for v in &mut d3m.vertices {
+            v.color = untextured_d3m_vertex_color(v.color);
+        }
     }
     let half_xz = d3m
         .vertices
@@ -356,6 +361,17 @@ fn link_mesh(set: &WeatSet, link: [u8; 4]) -> Option<(Mesh, f32, Option<String>)
     let name = d3m.texture_name_tokens().1;
     Some((mesh, half_xz, (!name.is_empty()).then_some(name)))
 }
+
+/// The colour of an untextured D3m vertex in the units of an MMB copy, which the sky sheet
+/// shader reads. The reference doubles a D3m's vertex colours once and clamps them at 1
+/// (docs/charts/world-render-lf-glow-sheets.md). `color` is already doubled; an MMB copy carries
+/// that alpha twice as large ([`mmb::VERTEX_ALPHA_DIVISOR`]).
+fn untextured_d3m_vertex_color(color: [f32; 4]) -> [f32; 4] {
+    let [r, g, b, a] = color.map(|c| c.min(1.0));
+    [r, g, b, a * D3M_TO_MMB_ALPHA]
+}
+
+const D3M_TO_MMB_ALPHA: f32 = mmb::VERTEX_COLOR_DIVISOR / mmb::VERTEX_ALPHA_DIVISOR;
 
 /// Whether the `weat` container holds a D3m of this name that lists no material.
 fn is_untextured_d3m(set: &WeatSet, link: [u8; 4]) -> bool {
@@ -1325,6 +1341,15 @@ mod tests {
         assert!(d3m_halves_untextured_alpha(byte(b"sun2")));
         assert!(!d3m_halves_untextured_alpha(byte(b"sun3")));
         assert!(!d3m_halves_untextured_alpha(byte(b"sun4")));
+    }
+
+    #[test]
+    fn an_untextured_d3m_vertex_reads_as_its_mmb_copy_does() {
+        assert_eq!(
+            untextured_d3m_vertex_color([1.5, 0.5, 0.25, 0.484375]),
+            [1.0, 0.5, 0.25, 0.96875]
+        );
+        assert_eq!(untextured_d3m_vertex_color([0.0, 0.0, 0.0, 1.5])[3], 2.0);
     }
 
     #[test]
