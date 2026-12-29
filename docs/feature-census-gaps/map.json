@@ -643,10 +643,35 @@
    "family": "map",
    "scenario": "Wide Scan entry the reference cannot name (no zone-table row, or CHAR with empty sName)",
    "feature_id": "map.wide-scan-entry-the-reference-cannot-nam-326542",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.9.4",
-   "basis": "static read of list builder 0x101FCAC0, pin 4cb22de1 (implement-2d89-w136)"
+   "basis": "static read of list builder 0x101FCAC0, pin 4cb22de1 (implement-2d89-w136)",
+   "chart": "docs/charts/map-wide-scan-unnamed-entry.md#entry-without-a-name",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the window shows when every entry is skipped",
+    "Whether a server sends an entry for a target index of 0x400 or more, and so shows a borrowed or none name",
+    "Look of the shown rows and the time the list takes to fill"
+   ],
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan index rules: name by the low ten bits of ActIndex, 0x900 limit, repeated ActIndex, ascending order",
+   "feature_id": "map.wide-scan-index-rules-name-by-the-low-te-edab37",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.69",
+   "basis": "Split from the unnamed-entry gap by survey-2c21; the chart holds both",
+   "reachability": "Local server: injected s2c 0x0F6 and 0x0F4 in zone 102 or 116",
+   "chart": "docs/charts/map-wide-scan-unnamed-entry.md#entry-without-a-name",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a server sends an entry at ActIndex 0x400 or more",
+    "The window when every entry is skipped"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

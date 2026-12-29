@@ -72,7 +72,15 @@
    "confidence": "exists",
    "state": "charted 2026-12-29",
    "evidence": "docs/default-chase-frame-static-read-implement-5f9d-w59-20261228.json; docs/reference-citation-actors-camera-contracts.json citations c33 and c46",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "chart": "docs/charts/camera-default-chase-frame.md#default-chase-frame-at-a-route-end",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial ran a route that ends this way",
+    "Which event shows this frame",
+    "How the live chase camera takes over after the substituted frame"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

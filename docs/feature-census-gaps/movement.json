@@ -685,9 +685,10 @@
    ],
    "chart_kuluu": "differs",
    "scorecard_rows": [
-    "Patrolling NPC: first clip after a body model change while it walks its route (Zon-Fobun)"
+    "movement: Patrolling NPC: first clip after a body model change while it walks its route (Zon-Fobun)"
    ],
-   "feature_id": "movement.patrolling-npc-motion-first-pose-after-a-1cbb40"
+   "feature_id": "movement.patrolling-npc-motion-first-pose-after-a-1cbb40",
+   "chart_held": true
   },
   {
    "family": "movement",
@@ -778,6 +779,7 @@
   {
    "family": "movement",
    "scenario": "/follow on a marker-class NPC (Home Point, Auction Counter, house door model) is refused, and a running follow ends when the target turns hidden",
+   "feature_id": "movement.follow-on-a-marker-class-npc-home-point-b9638b",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.66",

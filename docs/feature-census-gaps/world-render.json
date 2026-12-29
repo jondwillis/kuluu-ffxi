@@ -5405,7 +5405,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5464,7 +5465,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "combat: Playback rate of event, death and swing clips whose stage duration differs from the clip length"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5505,7 +5507,11 @@
     "Extent of interior geometry relative to the door region"
    ],
    "chart_kuluu": "differs",
-   "feature_id": "world-render.sub-area-interior-clear-condition-what-m-8854ee"
+   "feature_id": "world-render.sub-area-interior-clear-condition-what-m-8854ee",
+   "chart_held": true,
+   "scorecard_rows": [
+    "world-render: Sub-area interior stays loaded after a walk away of 30 and about 100 yalms and drops when another interior is entered (Northern San d'Oria 357 to 354)"
+   ]
   },
   {
    "family": "world-render",
@@ -5559,7 +5565,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Own character night shadow direction under zone lamps (Windurst Waters 238)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
