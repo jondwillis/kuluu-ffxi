@@ -1,8 +1,7 @@
 use super::*;
 use kuluu_render_ui::input_mode::{ChatBuffer, MenuStack};
 
-#[test]
-fn a_chat_line_over_a_list_window_empties_the_bar_until_it_closes() {
+fn bar_app() -> App {
     let mut app = App::new();
     app.init_resource::<Time<Real>>()
         .init_resource::<InputMode>()
@@ -15,27 +14,52 @@ fn a_chat_line_over_a_list_window_empties_the_bar_until_it_closes() {
         .init_resource::<crate::hud::auction::AuctionSellInventory>()
         .init_resource::<crate::hud::shop::ShopScreenState>()
         .add_plugins(MenuHelpBarPlugin::new(Startup));
-    let texts = |app: &mut App| {
-        let world = app.world_mut();
-        let shown = world
-            .query_filtered::<&Node, With<MenuHelpBar>>()
-            .single(world)
-            .unwrap()
-            .display;
-        let title = world
-            .query_filtered::<&Text, With<MenuHelpTitle>>()
-            .single(world)
-            .unwrap()
-            .0
-            .clone();
-        let hint = world
-            .query_filtered::<&Text, With<MenuHelpHint>>()
-            .single(world)
-            .unwrap()
-            .0
-            .clone();
-        (shown, title, hint)
-    };
+    app
+}
+
+/// The bar's display, title and help line.
+fn texts(app: &mut App) -> (Display, String, String) {
+    let world = app.world_mut();
+    let shown = world
+        .query_filtered::<&Node, With<MenuHelpBar>>()
+        .single(world)
+        .unwrap()
+        .display;
+    let title = world
+        .query_filtered::<&Text, With<MenuHelpTitle>>()
+        .single(world)
+        .unwrap()
+        .0
+        .clone();
+    let hint = world
+        .query_filtered::<&Text, With<MenuHelpHint>>()
+        .single(world)
+        .unwrap()
+        .0
+        .clone();
+    (shown, title, hint)
+}
+
+#[test]
+fn the_full_screen_log_keeps_an_empty_bar() {
+    let mut app = bar_app();
+    let mut log = kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat();
+    app.insert_resource(InputMode::PassiveCursor(log));
+    app.update();
+    assert_eq!(texts(&mut app).1, crate::hud::log_view::LOG_WINDOW_TITLE);
+
+    log.chat_expanded = true;
+    app.insert_resource(InputMode::PassiveCursor(log));
+    app.update();
+    assert_eq!(
+        texts(&mut app),
+        (Display::Flex, String::new(), String::new())
+    );
+}
+
+#[test]
+fn a_chat_line_over_a_list_window_empties_the_bar_until_it_closes() {
+    let mut app = bar_app();
     for kind in [MenuKind::Items, MenuKind::Status] {
         let window = InputMode::Menu(MenuStack::direct(kind));
         app.insert_resource(window.clone());

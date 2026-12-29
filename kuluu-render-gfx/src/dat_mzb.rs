@@ -715,6 +715,35 @@ pub const REMOTE_GROUND_UP_REACH: f32 = 15.0;
 /// The noise that the high ray origin of a column query leaves in a hit height, in yalms.
 const COLUMN_HIT_NOISE: f32 = 1e-4;
 
+/// Faces whose heights in a column differ by less than this meet at an edge there.
+const SEAM_HEIGHT: f32 = 1e-3;
+
+/// The face that a reference floor probe keeps while it walks its faces.
+///
+/// A later face replaces the kept one only when it is strictly nearer to the probe's start. The
+/// kept squared distance is single precision and the new one is not. So of faces that meet at one
+/// height, the last wins when that distance rounds up and the first wins when it does not. The
+/// probe read (-701, 116) and (-700, 116) of zone 105 gives the first and the last face.
+struct NearestFace {
+    distance_sq: f32,
+    normal: Option<Vec3>,
+}
+
+impl NearestFace {
+    const EMPTY: Self = Self {
+        distance_sq: f32::INFINITY,
+        normal: None,
+    };
+
+    fn offer(&mut self, start: f32, height: f32, normal: Vec3) {
+        let distance_sq = (f64::from(start) - f64::from(height)).powi(2);
+        if distance_sq < f64::from(self.distance_sq) {
+            self.distance_sq = distance_sq as f32;
+            self.normal = Some(normal);
+        }
+    }
+}
+
 /// The per-zone span of [`MzbCollisionGeometry::ground_remote`], in yalms.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RemoteGroundWindow {
@@ -1266,12 +1295,16 @@ impl MzbCollisionGeometry {
         let up_end = up_start + REMOTE_GROUND_UP_REACH - COLUMN_HIT_NOISE;
         let mut down_hit: Option<(f32, Vec3)> = None;
         let mut up_hit: Option<(f32, Vec3)> = None;
+        let mut down_faces: Vec<(f32, Vec3)> = Vec::new();
         self.for_each_hit_in_column(xz, |_, _, hit_y, normal| {
             if !accepts(normal) {
                 return;
             }
             let on_down = hit_y <= down_start && hit_y > down_end;
             let on_up = hit_y >= up_start && hit_y < up_end;
+            if on_down {
+                down_faces.push((hit_y, normal));
+            }
             if on_down && down_hit.is_none_or(|(prev, _)| hit_y > prev) {
                 down_hit = Some((hit_y, normal));
             }
@@ -1279,7 +1312,43 @@ impl MzbCollisionGeometry {
                 up_hit = Some((hit_y, normal));
             }
         });
+        let down_hit = down_hit.map(|(height, normal)| {
+            let on_seam = down_faces
+                .iter()
+                .any(|(other, facing)| height - other < SEAM_HEIGHT && *facing != normal);
+            let seam = on_seam
+                .then(|| self.seam_floor_normal(xz, down_start, height, &accepts))
+                .flatten();
+            (height, seam.unwrap_or(normal))
+        });
         down_hit.or(up_hit)
+    }
+
+    /// The normal that the reference probe takes where faces of different slopes meet at `height`,
+    /// for a segment that starts at `start`. It walks the contact cells in their order and keeps
+    /// one face by the rule of [`NearestFace`]. `None` when contact metadata is missing.
+    fn seam_floor_normal(
+        &self,
+        xz: Vec2,
+        start: f32,
+        height: f32,
+        accepts: impl Fn(Vec3) -> bool,
+    ) -> Option<Vec3> {
+        let mut nearest = NearestFace::EMPTY;
+        self.visit_contact_cells(Vec3::new(xz.x, height, xz.y), |step| {
+            let CellStep::Face(contact) = step else {
+                return;
+            };
+            let normal = contact.normal.normalize_or_zero();
+            if !accepts(normal) {
+                return;
+            }
+            let crossing = column_hit_y(contact.vertices, xz).map(|crossing| crossing as f32);
+            if let Some(crossing) = crossing.filter(|y| (y - height).abs() < SEAM_HEIGHT) {
+                nearest.offer(start, crossing, normal);
+            }
+        })?;
+        nearest.normal
     }
 
     /// [`Self::ground_nearest`] restricted to floors the walker could actually
@@ -4558,6 +4627,78 @@ pub mod ground_tests {
         MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[instance], None))
     }
 
+    /// A steep and a flat face that share the edge z = 0 at height 0, the steep one first in the
+    /// contact walk. The edge is a contact cell border.
+    #[cfg(test)]
+    fn seam_floors() -> MzbCollisionGeometry {
+        let sub = |apex: [f32; 3], normal: [f32; 3]| MzbSubMesh {
+            positions: vec![[-2.0, 0.0, 0.0], [2.0, 0.0, 0.0], apex],
+            indices: vec![0, 1, 2],
+            tri_terrain: vec![0],
+            tri_normal: vec![normal],
+            tri_camera_transparent: vec![false],
+            tri_contact_valid: vec![true],
+            flags: 0,
+        };
+        let instance = |submesh_idx, row| MzbInstance {
+            submesh_idx,
+            bevy_transform: Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: Mat4::IDENTITY,
+                normal_transform: Mat3::IDENTITY,
+                reverse_winding: false,
+                deferred: false,
+                object_index: Some(0),
+                source_cell: (16, row),
+                vertical_bounds: [-4.0, 4.0],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+                map_number: 0,
+                place_code: false,
+            }),
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(
+            &[
+                sub([0.0, -1.5, 2.0], SEAM_STEEP.to_array()),
+                sub([0.0, 0.0, -2.0], [0.0, 1.0, 0.0]),
+            ],
+            &[instance(0, 15), instance(1, 16)],
+            None,
+        ))
+    }
+
+    /// The normal of the plane y = -0.75 z.
+    #[cfg(test)]
+    const SEAM_STEEP: Vec3 = Vec3::new(0.0, 0.8, 0.6);
+
+    #[test]
+    fn the_rounding_of_the_kept_distance_picks_the_face_on_a_seam() {
+        let geom = seam_floors();
+        let normal = |z: f32, start_above: f32| {
+            let window = RemoteGroundWindow {
+                start_above,
+                down: 1.0,
+            };
+            geom.ground_remote_floor(Vec2::new(0.0, z), 0.0, window)
+                .expect("a floor")
+                .1
+        };
+        // The square of 0.3 rounds down in single precision, and that of 0.4 rounds up.
+        assert!(normal(0.0, 0.3).distance(SEAM_STEEP) < 1e-5);
+        assert!(normal(0.0, 0.4).distance(Vec3::Y) < 1e-5);
+        for start_above in [0.3, 0.4] {
+            assert!(normal(0.5, start_above).distance(SEAM_STEEP) < 1e-5);
+            assert!(normal(-0.5, start_above).distance(Vec3::Y) < 1e-5);
+        }
+    }
+
     /// [`slab_block`] with every face on terrain nibble 9 and one water surface per slab.
     #[cfg(test)]
     fn water_slabs(slabs: &[(f32, Option<f32>)]) -> MzbCollisionGeometry {
@@ -7390,6 +7531,53 @@ mod real_dat_remote_ground_tests {
                 "{name}: drawn {} vs reference {drawn}",
                 -floor
             );
+        }
+    }
+}
+
+/// The face that the floor query takes on a grid edge where slopes meet, at the two points of
+/// Batallia Downs where the reference's stored floor normal was read.
+#[cfg(test)]
+mod real_dat_seam_normal_tests {
+    use super::*;
+
+    const BATALLIA_DOWNS: u16 = 105;
+
+    #[test]
+    fn real_dat_batallia_seam_takes_the_face_the_reference_takes() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        AsyncComputeTaskPool::get_or_init(Default::default);
+        let file =
+            ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(BATALLIA_DOWNS), None).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+        let geom = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file),
+        ));
+        let placed = RemoteGroundWindow {
+            start_above: 0.5,
+            down: 0.5,
+        };
+        // (server x, floor height, reference normal). FFXI height grows downward.
+        let cases = [
+            (-701.0, -15.05, [0.03856, -0.77113, 0.63551]),
+            (-700.0, -15.0, [-0.04994, -0.99875, 0.0]),
+        ];
+        for (x, height, [nx, ny, nz]) in cases {
+            for window in [RemoteGroundWindow::DEFAULT, placed] {
+                let (floor, normal) = geom
+                    .ground_remote_floor(Vec2::new(x, -116.0), 15.05, window)
+                    .unwrap_or_else(|| panic!("x {x} has a floor"));
+                assert!((-floor - height).abs() < 1e-3, "x {x}: {floor}");
+                let reference = Vec3::new(nx, -ny, -nz);
+                assert!(
+                    normal.distance(reference) < 1e-3,
+                    "x {x}: {normal} vs reference {reference}"
+                );
+            }
         }
     }
 }
