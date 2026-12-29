@@ -6677,6 +6677,72 @@ mod tests {
         }
     }
 
+    /// The arrows turn and tilt the camera only in a mode that leaves them unread. A window that
+    /// reads them holds the camera still.
+    #[test]
+    fn a_window_that_reads_the_arrows_holds_the_camera_still() {
+        use kuluu_render::input_mode::{PassiveCursorState, SubTargetAction, SubTargetState};
+
+        let pick = SubTargetState {
+            provider_origin: None,
+            item_origin: None,
+            action: SubTargetAction::PickSub,
+            flags: 0,
+            candidate_filter: None,
+            typed_spell: false,
+            candidate: None,
+            party: None,
+            ground_spell: false,
+            ground: None,
+            return_to: Box::new(InputMode::World),
+            pending_switch: None,
+            pending_since: None,
+            pick_range: None,
+        };
+        let modes = [
+            (InputMode::World, true),
+            (InputMode::SubTarget(pick), true),
+            (InputMode::Chat(ChatBuffer::empty()), false),
+            (InputMode::Menu(MenuStack::root()), false),
+            (InputMode::Trade, false),
+            (
+                InputMode::Dialog(kuluu_render::DialogCursor::default()),
+                false,
+            ),
+            (InputMode::GmTell(0), false),
+            (
+                InputMode::PassiveCursor(PassiveCursorState::default()),
+                false,
+            ),
+            (InputMode::DeliveryBox, false),
+            (InputMode::Check, false),
+            (InputMode::Bazaar, false),
+            (InputMode::Auction, false),
+            (InputMode::Shop, false),
+        ];
+        for (mode, turns) in modes {
+            for key in [
+                KeyCode::ArrowLeft,
+                KeyCode::ArrowRight,
+                KeyCode::ArrowUp,
+                KeyCode::ArrowDown,
+            ] {
+                let mut drive = MoveDrive::new();
+                *drive.app.world_mut().resource_mut::<InputMode>() = mode.clone();
+                drive.tick();
+                let aim = |drive: &MoveDrive| {
+                    let chase = drive.app.world().resource::<ChaseCamera>();
+                    (chase.yaw, chase.pitch)
+                };
+                let before = aim(&drive);
+                drive.press(key);
+                drive.tick();
+                drive.tick();
+                assert_eq!(aim(&drive) != before, turns, "{mode:?} {key:?}");
+            }
+        }
+    }
+
     /// Under every preset, a reel-bound key turns neither the camera nor the character during
     /// the fight, and a camera key outside the reel binds still turns the camera
     /// (docs/fishing-paired-observations-implement-2660-w50-20261219.json).
