@@ -276,12 +276,9 @@ pub(super) fn update_target_lock_art_system(
         (With<TargetLockArt>, Without<TargetLockRow>),
     >,
 ) {
-    let shown_target = match &*mode {
-        kuluu_render_ui::input_mode::InputMode::SubTarget(st) => st.candidate.or(target.id),
-        _ => target.id,
-    };
+    let actor = shown_target(Some(&mode), target.id);
     let locked = state.snapshot.stage == kuluu_snapshot::Stage::InZone
-        && shown_target.is_some_and(|id| {
+        && actor.is_some_and(|id| {
             lock_on.target_id == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
         });
     let comparison = art_selection.as_deref().copied().unwrap_or_default()
@@ -435,20 +432,34 @@ fn owned_marker_image(code: u8) -> Option<Image> {
     ))
 }
 
-/// Shows the header marker the shared resolver picks for the current target
+/// The actor the Target box shows: the sub-target cursor's candidate while one
+/// is up, else the main target. The box's name, header marker and lock art, and
+/// the party row's arrow, all read it.
+pub(crate) fn shown_target(
+    mode: Option<&kuluu_render_ui::input_mode::InputMode>,
+    target: Option<u32>,
+) -> Option<u32> {
+    match mode {
+        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) => st.candidate.or(target),
+        _ => target,
+    }
+}
+
+/// Shows the header marker the shared resolver picks for the shown actor
 /// (`nameplate_marker::header_marker`). The glyph is recomputed from the
 /// snapshot each frame, so it follows despawn and zone change with the entity.
 /// Without the UI DATs it stays hidden.
 pub fn update_target_marker_system(
     mut commands: Commands,
     target: Res<Target>,
+    mode: Option<Res<kuluu_render_ui::input_mode::InputMode>>,
     state: Res<SceneState>,
     mut atlas: ResMut<kuluu_render_ui::ui_element_atlas::UiElementAtlas>,
     dat_root: Res<kuluu_render_ui::ui_element_atlas::UiElementDatRoot>,
     mut images: ResMut<Assets<Image>>,
     mut icons: Query<(Entity, Option<&TargetMarkerGlyph>, &mut Visibility), With<TargetMarkerIcon>>,
 ) {
-    let wanted = target.id.and_then(|id| {
+    let wanted = shown_target(mode.as_deref(), target.id).and_then(|id| {
         state
             .snapshot
             .entities
@@ -748,7 +759,9 @@ pub fn update_target_panel_system(
     };
 
     let target_id = match &*mode {
-        kuluu_render_ui::input_mode::InputMode::SubTarget(st) => st.candidate.or(target.id),
+        kuluu_render_ui::input_mode::InputMode::SubTarget(_) => {
+            shown_target(Some(&mode), target.id)
+        }
         // The reference hides the target window on the Map screen and keeps the
         // selection (docs/menu-weather-reference-check-implement-d433-w86-20261225.json).
         #[cfg(not(target_arch = "wasm32"))]
@@ -1746,6 +1759,25 @@ mod tests {
         assert!(!shown(&mut world));
         world.resource_mut::<Target>().id = None;
         assert!(!shown(&mut world));
+    }
+
+    /// A menu or typed sub-target cursor hands the box to its candidate; with
+    /// no candidate and without a cursor the main target keeps it.
+    #[test]
+    fn the_shown_actor_is_the_cursor_candidate() {
+        use kuluu_render_ui::input_mode::{InputMode, SubTargetAction, SubTargetState};
+        for typed_spell in [false, true] {
+            let mut sub = SubTargetState::open(SubTargetAction::PickSub, 0, InputMode::World);
+            sub.typed_spell = typed_spell;
+            sub.candidate = Some(2);
+            let mode = InputMode::SubTarget(sub.clone());
+            assert_eq!(shown_target(Some(&mode), Some(1)), Some(2));
+            sub.candidate = None;
+            let mode = InputMode::SubTarget(sub);
+            assert_eq!(shown_target(Some(&mode), Some(1)), Some(1));
+        }
+        assert_eq!(shown_target(Some(&InputMode::World), Some(1)), Some(1));
+        assert_eq!(shown_target(None, None), None);
     }
 
     /// Uses the belligerent glyph, whose art is Kuluu-owned, so no install is needed.

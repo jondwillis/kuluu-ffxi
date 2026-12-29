@@ -480,10 +480,10 @@ struct RowPointerArt {
     party_cursor: Option<CommandReach>,
 }
 
-/// Shows the row marker on the main target's row and steps it through the
-/// `anc_l` cycle. While the Party menu's member picker is open, the marker
-/// shows the picker's row instead, and a typed `<st>`, `<stpt>` or `<stal>`
-/// cursor shows its own row. The party-row cursor of the last two colours the
+/// Shows the row marker on the row of the actor the Target box shows and steps
+/// it through the `anc_l` cycle. While the Party menu's member picker is open,
+/// the marker shows the picker's row instead, and an `<stpt>` or `<stal>`
+/// cursor shows its own row. The party-row cursor of those two colours the
 /// marker blue-violet, yellow at the pending command's range and red beyond it.
 /// The owned marker needs no installed art.
 /// The comparison marker stays hidden without the UI DATs.
@@ -534,10 +534,7 @@ fn update_party_row_pointer_system(
         Some(kuluu_render_ui::input_mode::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
             stack.party_pick.as_ref().and_then(|pick| pick.member())
         }
-        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) if st.typed_spell => {
-            st.candidate
-        }
-        _ => target.id,
+        mode => crate::hud::target_panel::shown_target(mode, target.id),
     };
     let art = RowPointerArt {
         provider: selection,

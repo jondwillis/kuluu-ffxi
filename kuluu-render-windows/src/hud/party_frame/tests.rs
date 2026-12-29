@@ -1175,6 +1175,33 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     assert!(!coloured(&mut app));
 }
 
+/// A spell cursor opened from the menu carries no party rows; the plain marker
+/// follows its candidate's row.
+#[test]
+fn a_menu_spell_cursor_marks_its_candidates_row() {
+    use kuluu_render_ui::input_mode::{InputMode, SubTargetAction, SubTargetState};
+    let mut app = App::new();
+    app.init_resource::<HudCursorArt>()
+        .init_resource::<Time>()
+        .insert_resource(Target { id: Some(8) })
+        .add_systems(Update, update_party_row_pointer_system);
+    let own = app
+        .world_mut()
+        .spawn((PartyRowPointer(7), Visibility::Hidden))
+        .id();
+    let targeted = app
+        .world_mut()
+        .spawn((PartyRowPointer(8), Visibility::Hidden))
+        .id();
+    let mut state = SubTargetState::open(SubTargetAction::PickSub, 0, InputMode::World);
+    state.candidate = Some(7);
+    app.insert_resource(InputMode::SubTarget(state));
+    app.update();
+    app.update();
+    let shown = |app: &App, e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited;
+    assert!(shown(&app, own) && !shown(&app, targeted));
+}
+
 #[test]
 fn the_row_marker_reads_the_members_distance_against_the_command_range() {
     let cure = kuluu_render_ui::input_mode::CommandRange::of_record_code(12).unwrap();
