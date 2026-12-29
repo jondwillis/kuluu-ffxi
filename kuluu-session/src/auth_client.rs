@@ -296,6 +296,11 @@ pub struct AuthSession {
 
     #[serde(default)]
     pub auth_code: LobbyAuthCode,
+
+    /// The retained PlayOnline sign-in. Only an in-house PlayOnline login sets
+    /// it, so no other server is ever sent a PlayOnline status request.
+    #[serde(skip)]
+    pub playonline: Option<crate::pol_inhouse::PolSession>,
 }
 
 impl AuthSession {
@@ -303,6 +308,19 @@ impl AuthSession {
     /// handoff supplies; both LSB auth flavors leave it zero.
     pub fn is_playonline(&self) -> bool {
         !self.auth_code.is_none()
+    }
+
+    /// Fill the lobby value and authCode from the PlayOnline sign-in once its
+    /// lobby status request has answered.
+    pub fn resolve_playonline(&mut self) {
+        if let Some(lobby) = self
+            .playonline
+            .as_ref()
+            .and_then(crate::pol_inhouse::PolSession::lobby_session)
+        {
+            self.session_hash = lobby.value;
+            self.auth_code = LobbyAuthCode(lobby.auth_code);
+        }
     }
 }
 
@@ -538,6 +556,7 @@ impl AuthClient {
             account_id,
             session_hash,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         })
     }
 
@@ -589,6 +608,7 @@ impl AuthClient {
             account_id,
             session_hash,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         })
     }
 
@@ -929,6 +949,7 @@ mod tests {
             account_id: 1,
             session_hash,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         }
     }
 

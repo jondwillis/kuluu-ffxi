@@ -11815,12 +11815,11 @@
   {
    "family": "world-render",
    "scenario": "Event haze start (zone 31 !cs 15 gds0): the event page and delay at which the haze starts",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the haze from about 9.6 s after !cs 15, before the first page. The reference starts it 5.6 s after the Enter on page 5; Kuluu matches that second start but also has the early span.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28: both draw no gds0 before the Enter on page 5. Kuluu first gds0 element 6.33 s after the page-5 Enter (36.56 s after the !cs 15 send); reference 6.42 s (37.46 s; running at 6.11 s). Page shows agree within 1.1 s over pages 1-7. Kuluu's first str0 gds0 start is skipped by the actor effect block; the second str0 starts it.",
    "bead": "kuluu-next-f6s0.18.117",
-   "evidence": "docs/event-haze-start-page-paired-implement-084c-w744-20261226.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w21/paired-run3-summary.json; artifacts/implement-5f9d-w21/paired-run3.jsonl; artifacts/implement-5f9d-w21/cs15.py; artifacts/implement-5f9d-w21/kuluu-gate-trace.txt",
+   "identity": "implement-5f9d-w21-8cd28f02d"
   },
   {
    "family": "world-render",
@@ -13195,12 +13194,12 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: blue light on the core rings and fortress pods in the sky shots",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 29fae3e3a paired: the reference lights the rings round the core and the fortress pod rims blue; Kuluu draws neither.",
+   "reason": "Both clients light the core rings and the pods blue in the sky shot, and the room of the beam shot has the same blue-violet light.",
    "bead": "kuluu-next-fk50.233",
-   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
-   "identity": "b64a-w110-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s55/ev17/sheet-rings.png; artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-beamc.png; docs/stellar-fulcrum-beam-sky-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "world-render",
@@ -13446,9 +13445,19 @@
    "scenario": "Stellar Fulcrum event 17: white core of the light beam at 'It... It cannot be!'",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The core column reads (255,255,255) in the reference and (221,225,217) in Kuluu stage 56, where it is also wider and softer.",
+   "reason": "Kuluu stage 57 draws the core pure white, as the reference, but its saturated part is 91 px wide against 39 px and lacks the darker stripes.",
    "bead": "kuluu-next-fk50.255",
-   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/beam_ref.png; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_kuluu.png",
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-beamc.png; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_census_hukt.json",
+   "identity": "implement-2d89-bfff9102d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17 sky shots: ground shadows of hidden actors on the walkways",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no shadow there. Kuluu draws dark round blobs on the walkways.",
+   "bead": "kuluu-next-fk50.256",
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/",
    "identity": "implement-2d89-d5fd880d0"
   }
  ]

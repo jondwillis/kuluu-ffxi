@@ -145,10 +145,11 @@ fn cipher_encrypt(data: &[u8]) -> (Vec<u8>, [u8; 8]) {
     AssemblyCipher::new(CIPHER_KEY).stream(data)
 }
 
-/// The 0x24-byte community request payload. It carries the world/service
-/// selection only; the member is bound by the request header authenticator.
-/// The world select sends the head of this same buffer and its reply fills
-/// the rest, so `SelectReply::confirm` is what normally builds one.
+/// The 0x24-byte buffer the world select sends its head from. The Viewer's
+/// reading names its offsets as a world/service selection; the game's cmd 4
+/// sub 5 body is the presence status in `crate::status::StatusFields`
+/// (`docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md`).
+/// The member is bound by the request header authenticator.
 pub struct CommunityRequest {
     /// polcore `0x1001d7e0`: which of the account's content entries to play,
     /// as the six-bit ordinal the Viewer shows as "Content ID-N". It is not a
@@ -275,9 +276,10 @@ impl SelectReply {
         })
     }
 
-    /// The community request this reply establishes. `previous` supplies the
-    /// content index when the reply named no world, which is how polcore's
-    /// globals behave: that case leaves the stored index alone.
+    /// The selection this reply establishes, as the Viewer's reading names
+    /// it. `previous` supplies the content index when the reply named no
+    /// world, which is how polcore's globals behave: that case leaves the
+    /// stored index alone. The lobby status request does not use it.
     pub fn confirm(&self, previous: &CommunityRequest) -> CommunityRequest {
         CommunityRequest {
             content_index: self.content_index.unwrap_or(previous.content_index),

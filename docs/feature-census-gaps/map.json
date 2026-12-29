@@ -584,6 +584,22 @@
     "map: Marker placement: the mouse moves the cursor, and held Alt pans the map at double speed",
     "map: Markers: placement cursor, Enter fixes the marker, then name entry"
    ]
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: start point of the placement cursor after the map was panned",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.56",
+   "basis": "Trial w108 2026-12-27: the reference cursor starts at the same screen point as before the pan; Kuluu started at the player's place. Kuluu changed in stage 53 and this case was not checked again."
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: the new marker lands at the placement cursor point after key moves",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.56",
+   "basis": "The stage 56 check of kuluu-next-rvly.56 measured the cursor steps only. Neither client was compared after Enter fixes the marker."
   }
  ]
 }

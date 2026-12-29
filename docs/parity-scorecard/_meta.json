@@ -3864,6 +3864,17 @@
    "host": "mini, one pair, builds running beside it",
    "date": "2026-12-28"
   },
+  "implement-2d89-bfff9102d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "bfff9102d",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage57",
+   "server": "private local slot 0, lazy",
+   "host": "mini, one pair, builds running beside it",
+   "date": "2026-12-28"
+  },
   "b64a-w148-c2bbe071a": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -3872,6 +3883,17 @@
    "kuluu_commit": "c2bbe071a",
    "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
    "server": "local lazy server (inject)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "b64a-w151-c2bbe071a": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "c2bbe071a",
+   "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
+   "server": "local slot 0 (--why overlay, lazy)",
    "host": "laptop",
    "date": "2026-12-28"
   },
@@ -3894,6 +3916,28 @@
    "kuluu_commit": "13afa9a8d",
    "kuluu_profile": "run-client.py --menu-profile baseline --timing --sound --master-volume 0, RUST_LOG=info,audio=info, executable build/implement-5f9d-w17/kuluu-13afa9a8d",
    "server": "private local slot 1 (--why transport, full), characters Surveysixr/Surveysixn (xssv6ref1114/xssv6nat1114), !pos 10 -2.4 -68 248 with !addkeyitem 101, vana_step.py to Vana 15:40",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w22-f7c9d3355": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (30 FPS), build/reference-pol-stub with --pol-status stdio",
+   "kuluu_commit": "f7c9d3355",
+   "kuluu_profile": "run-client.py baseline --graphics-profile saved",
+   "server": "local slot 0 (pre-check, --why other), local slot 1 (post-check, --why other)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w21-8cd28f02d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (30 FPS), 1280x720",
+   "kuluu_commit": "8cd28f02d",
+   "kuluu_profile": "run-client.py baseline --timing (30 FPS), menu baseline",
+   "server": "local synthetic provider slot 2 (--why inject --zones 31,102,234)",
    "host": "laptop",
    "date": "2026-12-28"
   }

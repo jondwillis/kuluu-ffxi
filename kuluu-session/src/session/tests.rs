@@ -8360,6 +8360,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
+        playonline: None,
     };
     let bootstrap = fixture_bootstrap();
     let (commands, mut command_rx) = mpsc::channel(1);
@@ -8682,6 +8683,7 @@ async fn enterzone_in_gameok_reply() {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
+        playonline: None,
     };
     let bootstrap = fixture_bootstrap();
     let (events, _event_rx) = crate::event_bus::EventSender::channel(256);
@@ -8885,6 +8887,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
+        playonline: None,
     };
     let bootstrap = fixture_bootstrap();
     let (events, mut event_rx) = crate::event_bus::EventSender::channel(1024);
@@ -10196,6 +10199,7 @@ async fn key_item_late_table_scenario() {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
+        playonline: None,
     };
     let bootstrap = fixture_bootstrap();
     let (events, mut event_rx) = crate::event_bus::EventSender::channel(256);
