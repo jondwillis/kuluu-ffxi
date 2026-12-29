@@ -418,12 +418,12 @@
    "owner_bead": "kuluu-next-7m8.27.30",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (implement-5f9d-w27): paired reference capture on local slot 0 with a 4 s reply-holding view proxy. Reference drawlog fill widths: name check 198.19 px (24/31), Register 157.54 px (24/39), 'Acquiring character list.' 236.31 px (36/39), then 100% for about 10 frames at 30 FPS. Kuluu 375f601d1 matches: name check 0.77244, Register 0.61428, acquiring list 0.92285 of the 256 px track. State 20 was absent on the run (0x104cb5e0=2, +0x136ac=0, +0x13690 socket field 4); the 49-step branch was not observed live. Row 'Lobby progress bar: name check 24/31, Register 24/39, character list 36/39, then 100% for 10 frames' matched. docs/lobby-progress-bar-register-observation-20261228.json; artifacts/implement-5f9d-w27/lobbybar/",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "xi-trial"
    },
-   "evidence": "docs/lobby-progress-bar-observation-20261221.json",
+   "evidence": "docs/lobby-progress-bar-observation-20261221.json | implement-5f9d-w27 2026-12-28: docs/lobby-progress-bar-register-observation-20261228.json; artifacts/implement-5f9d-w27/lobbybar/ (reference win/ref frames and drawlog d0065-d0072, Kuluu kuluu/ frames)",
    "chart": "docs/charts/lobby-progress-bar.md#fill-value-during-a-lobby-wait",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -431,7 +431,10 @@
     "Whether network handlers raise progress inside a stage",
     "How the menu turns the fraction into pixels"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "Lobby progress bar: name check 24/31, Register 24/39, character list 36/39, then 100% for 10 frames"
+   ]
   },
   {
    "family": "lobby",
