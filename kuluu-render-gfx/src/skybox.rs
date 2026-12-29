@@ -5,7 +5,6 @@ use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 
 use crate::weather::ZoneWeather;
-use kuluu_render_core::components::InGameEntity;
 
 /// World radius the camera-centred gradient dome is drawn at. Everything else
 /// sky — canopy rim, sun and moon discs — is placed inside it.
@@ -224,6 +223,8 @@ mod frustum_shell_tests {
 #[derive(Component)]
 pub struct SkyboxSphere;
 
+/// Runs once at startup, so the dome carries no `InGameEntity`: the teardown on a return to
+/// the launcher would despawn it, and every later login would show the clear colour as sky.
 fn spawn_skybox_sphere(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -232,7 +233,6 @@ fn spawn_skybox_sphere(
     let mesh = meshes.add(Sphere::new(SKYBOX_RADIUS).mesh().uv(32, 16));
     let material = materials.add(SkyboxGradientMaterial::default());
     commands.spawn((
-        InGameEntity,
         SkyboxSphere,
         Mesh3d(mesh),
         MeshMaterial3d(material),
@@ -372,6 +372,20 @@ mod dome_colour_tests {
 
     const SELBINA: u16 = 248;
     const NOON_MINUTES: u32 = 12 * 60;
+
+    #[test]
+    fn the_dome_outlives_the_in_game_teardown() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<SkyboxGradientMaterial>>()
+            .add_systems(Startup, spawn_skybox_sphere);
+        app.update();
+        let world = app.world_mut();
+        let mut domes = world
+            .query_filtered::<Has<kuluu_render_core::components::InGameEntity>, With<SkyboxSphere>>(
+            );
+        assert_eq!(domes.iter(world).collect::<Vec<_>>(), [false]);
+    }
 
     #[test]
     fn the_dome_is_hidden_only_for_a_record_that_draws_no_sky() {
