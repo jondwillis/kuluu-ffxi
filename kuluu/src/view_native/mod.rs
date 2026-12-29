@@ -696,7 +696,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         ),
     );
 
-    app.add_plugins(client_configuration::ClientConfigurationPlugins::load(
+    app.add_plugins(client_configuration::ClientConfigurationPlugins::new(
         loaded_graphics,
         mute,
     ));

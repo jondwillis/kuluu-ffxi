@@ -2,20 +2,21 @@
 //! domain writes its file back.
 //!
 //! The graphics file is loaded ahead of the window, which opens in the saved mode
-//! ([`LoadedGraphics`]). Every other domain loads when [`ClientConfigurationPlugins`] joins the
-//! app. The stores own their paths, formats and defaults, and keep a damaged file aside as
-//! `<name>.damaged`. Disable a `*PersistencePlugin` member to run a domain read-only.
+//! ([`LoadedGraphics`]). Every other domain reads its file when its `*ConfigurationPlugin`
+//! member builds. The stores own their paths, formats and defaults, and keep a damaged file
+//! aside as `<name>.damaged`. Disable a `*PersistencePlugin` member to run a domain read-only;
+//! disable its `*ConfigurationPlugin` member too, and the domain touches no file.
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera_preferences::CameraPreferences;
 use kuluu_render::hud_settings::ChatLayout;
-use kuluu_render::{Bindings, GraphicsSettings, HudSettings, InputFeedbackSettings, PadBindings};
+use kuluu_render::{GraphicsSettings, HudSettings, InputFeedbackSettings};
 
 use crate::audio_store::{AudioStateRes, AudioStore};
 use crate::graphics_store::{GraphicsStateRes, GraphicsStore, StoredSettings};
-use crate::keybinds_store::{KeybindsStateRes, KeybindsStore, PersistedKeybinds};
+use crate::keybinds_store::{KeybindsStateRes, KeybindsStore};
 use crate::padbinds_store::{PadBindsStore, PadBindsStoreRes};
 use crate::platform::PlatformProfile;
 
@@ -94,16 +95,23 @@ impl Plugin for GraphicsPersistencePlugin {
     }
 }
 
-#[derive(Clone)]
+/// Loads `audio.json` from `store`, or from the client's own path without one.
 struct AudioConfigurationPlugin {
-    state: AudioMuteState,
-    store: AudioStore,
+    mute: bool,
+    store: Option<AudioStore>,
 }
 
-impl AudioConfigurationPlugin {
-    fn new(saved: AudioMuteState, store: AudioStore, mute: bool) -> Self {
+impl Plugin for AudioConfigurationPlugin {
+    fn build(&self, app: &mut App) {
+        let (saved, store) = match &self.store {
+            Some(store) => (
+                crate::audio_store::load_or_default_from(store),
+                store.clone(),
+            ),
+            None => crate::audio_store::load_or_default(),
+        };
         // `--mute` wins over the file for both categories; the saved master volume stays.
-        let state = if mute {
+        let state = if self.mute {
             AudioMuteState {
                 bgm: true,
                 sfx: true,
@@ -112,16 +120,8 @@ impl AudioConfigurationPlugin {
         } else {
             saved
         };
-        Self { state, store }
-    }
-}
-
-impl Plugin for AudioConfigurationPlugin {
-    fn build(&self, app: &mut App) {
-        app.insert_resource(self.state)
-            .insert_resource(AudioStateRes {
-                store: self.store.clone(),
-            });
+        app.insert_resource(state)
+            .insert_resource(AudioStateRes { store });
     }
 }
 
@@ -136,35 +136,28 @@ impl Plugin for AudioPersistencePlugin {
     }
 }
 
-#[derive(Clone)]
+/// Loads `keybinds.json` from `store`, or from the client's own path without one.
 struct KeybindsConfigurationPlugin {
-    bindings: Bindings,
-    persisted: PersistedKeybinds,
-    store: KeybindsStore,
-}
-
-impl KeybindsConfigurationPlugin {
-    fn load() -> Self {
-        let (bindings, persisted) = crate::keybinds_store::load_or_default();
-        let store = KeybindsStore::new(
-            KeybindsStore::default_path()
-                .unwrap_or_else(|_| std::env::temp_dir().join("ffxi-keybinds.json")),
-        );
-        Self {
-            bindings,
-            persisted,
-            store,
-        }
-    }
+    store: Option<KeybindsStore>,
 }
 
 impl Plugin for KeybindsConfigurationPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(self.bindings.clone())
-            .insert_resource(KeybindsStateRes {
-                store: self.store.clone(),
-                persisted: self.persisted.clone(),
-            });
+        let ((bindings, persisted), store) = match &self.store {
+            Some(store) => (
+                crate::keybinds_store::load_or_default_from(store),
+                store.clone(),
+            ),
+            None => (
+                crate::keybinds_store::load_or_default(),
+                KeybindsStore::new(
+                    KeybindsStore::default_path()
+                        .unwrap_or_else(|_| std::env::temp_dir().join("ffxi-keybinds.json")),
+                ),
+            ),
+        };
+        app.insert_resource(bindings)
+            .insert_resource(KeybindsStateRes { store, persisted });
     }
 }
 
@@ -180,22 +173,22 @@ impl Plugin for KeybindsPersistencePlugin {
     }
 }
 
+/// Loads `gamepad.json` from `store`, or from the client's own path without one.
 struct PadBindsConfigurationPlugin {
-    bindings: PadBindings,
-    store: PadBindsStore,
-}
-
-impl PadBindsConfigurationPlugin {
-    fn load() -> Self {
-        let (bindings, store) = crate::padbinds_store::load_or_default();
-        Self { bindings, store }
-    }
+    store: Option<PadBindsStore>,
 }
 
 impl Plugin for PadBindsConfigurationPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(self.bindings.clone())
-            .insert_resource(PadBindsStoreRes(self.store.clone()));
+        let (bindings, store) = match &self.store {
+            Some(store) => (
+                crate::padbinds_store::load_or_default_from(store),
+                store.clone(),
+            ),
+            None => crate::padbinds_store::load_or_default(),
+        };
+        app.insert_resource(bindings)
+            .insert_resource(PadBindsStoreRes(store));
     }
 }
 
@@ -232,13 +225,12 @@ pub(super) struct ClientConfigurationPlugins {
 }
 
 impl ClientConfigurationPlugins {
-    pub(super) fn load(graphics: LoadedGraphics, mute: bool) -> Self {
-        let (audio, audio_store) = crate::audio_store::load_or_default();
+    pub(super) fn new(graphics: LoadedGraphics, mute: bool) -> Self {
         Self {
             graphics,
-            audio: AudioConfigurationPlugin::new(audio, audio_store, mute),
-            keybinds: KeybindsConfigurationPlugin::load(),
-            pad: PadBindsConfigurationPlugin::load(),
+            audio: AudioConfigurationPlugin { mute, store: None },
+            keybinds: KeybindsConfigurationPlugin { store: None },
+            pad: PadBindsConfigurationPlugin { store: None },
         }
     }
 }
@@ -274,9 +266,10 @@ impl PluginGroup for ClientConfigurationPlugins {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::keybinds_store::PersistedKeybinds;
     use crate::padbinds_store::PersistedPadBinds;
     use crate::platform::FormFactor;
-    use kuluu_render::Preset;
+    use kuluu_render::{PadBindings, Preset};
     use std::path::{Path, PathBuf};
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -494,58 +487,147 @@ mod tests {
 
     #[test]
     fn launch_mute_silences_both_categories_and_keeps_the_volume() {
-        let saved = AudioMuteState {
-            master: 0.5,
-            ..default()
-        };
-        let muted = AudioConfigurationPlugin::new(saved, AudioStore::new(tmp_path("mute")), true);
-        assert!(muted.state.bgm && muted.state.sfx);
-        assert_eq!(muted.state.master, 0.5);
+        let path = tmp_path("mute");
+        AudioStore::new(&path)
+            .save(&AudioMuteState {
+                master: 0.5,
+                ..default()
+            })
+            .unwrap();
+        let mut app = App::new();
+        app.add_plugins(AudioConfigurationPlugin {
+            mute: true,
+            store: Some(AudioStore::new(&path)),
+        });
+        let state = app.world().resource::<AudioMuteState>();
+        assert!(state.bgm && state.sfx);
+        assert_eq!(state.master, 0.5);
+        let _ = std::fs::remove_file(&path);
     }
 
+    /// A damaged file shows a read: loading it renames it.
     #[test]
-    fn a_domain_writes_its_file_only_with_its_persistence_member() {
-        for persist in [false, true] {
-            let graphics_path = tmp_path("persist-graphics");
-            let audio_path = tmp_path("persist-audio");
+    fn a_composition_without_a_domains_members_touches_no_file() {
+        for compose in [false, true] {
+            let paths = [
+                damaged("untouched-audio"),
+                damaged("untouched-keybinds"),
+                damaged("untouched-pad"),
+            ];
+            let audio = AudioConfigurationPlugin {
+                mute: false,
+                store: Some(AudioStore::new(&paths[0])),
+            };
+            let keybinds = KeybindsConfigurationPlugin {
+                store: Some(KeybindsStore::new(&paths[1])),
+            };
+            let pad = PadBindsConfigurationPlugin {
+                store: Some(PadBindsStore::new(&paths[2])),
+            };
             let mut app = App::new();
-            app.add_plugins((
-                graphics(&graphics_path, &PlatformProfile::default(), false),
-                AudioConfigurationPlugin::new(default(), AudioStore::new(&audio_path), false),
-            ));
-            if persist {
-                app.add_plugins((GraphicsPersistencePlugin, AudioPersistencePlugin));
+            if compose {
+                app.add_plugins((audio, keybinds, pad));
             }
+            app.add_plugins((
+                GraphicsPersistencePlugin,
+                AudioPersistencePlugin,
+                KeybindsPersistencePlugin,
+                PadBindsPersistencePlugin,
+            ));
             app.update();
-            assert_eq!(graphics_path.exists(), persist);
-            assert_eq!(audio_path.exists(), persist);
-            let _ = std::fs::remove_file(&graphics_path);
-            let _ = std::fs::remove_file(&audio_path);
+            for path in paths {
+                let mut aside = path.as_os_str().to_owned();
+                aside.push(".damaged");
+                let aside = PathBuf::from(aside);
+                assert_eq!(aside.exists(), compose);
+                if !compose {
+                    assert_eq!(std::fs::read(&path).unwrap(), b"{ not json");
+                }
+                let _ = std::fs::remove_file(&path);
+                let _ = std::fs::remove_file(aside);
+            }
         }
     }
 
+    /// Omitting one persistence member leaves its file unwritten, so no other system writes
+    /// it. The files that are written hold the normalized values.
     #[test]
-    fn keybinds_are_written_only_with_their_persistence_member() {
-        for persist in [false, true] {
-            let path = tmp_path("persist-keybinds");
-            let persisted = PersistedKeybinds::from_preset(Preset::FIRST_RUN);
+    fn each_domain_has_one_writer_that_saves_accepted_changes() {
+        const DOMAINS: usize = 4;
+        for omitted in 0..=DOMAINS {
+            let paths: [PathBuf; DOMAINS] = ["graphics", "audio", "keybinds", "pad"].map(tmp_path);
+            GraphicsStore::new(&paths[0])
+                .save(&StoredSettings {
+                    hud: HudSettings {
+                        chat_layout: ChatLayout::Tabbed,
+                        ..default()
+                    },
+                    ..default()
+                })
+                .unwrap();
             let mut app = App::new();
-            app.add_plugins(KeybindsConfigurationPlugin {
-                bindings: persisted.clone().into_bindings(),
-                persisted,
-                store: KeybindsStore::new(&path),
-            });
-            if persist {
+            app.add_plugins((
+                graphics(&paths[0], &PlatformProfile::default(), true),
+                AudioConfigurationPlugin {
+                    mute: false,
+                    store: Some(AudioStore::new(&paths[1])),
+                },
+                KeybindsConfigurationPlugin {
+                    store: Some(KeybindsStore::new(&paths[2])),
+                },
+                PadBindsConfigurationPlugin {
+                    store: Some(PadBindsStore::new(&paths[3])),
+                },
+            ));
+            if omitted != 0 {
+                app.add_plugins(GraphicsPersistencePlugin);
+            }
+            if omitted != 1 {
+                app.add_plugins(AudioPersistencePlugin);
+            }
+            if omitted != 2 {
                 app.add_plugins(KeybindsPersistencePlugin);
             }
+            if omitted != 3 {
+                app.add_plugins(PadBindsPersistencePlugin);
+            }
             app.update();
-            assert!(!path.exists(), "startup writes nothing");
+            assert!(!paths[2].exists() && !paths[3].exists(), "nothing changed");
+            for path in &paths {
+                let _ = std::fs::remove_file(path);
+            }
+
+            let inverted = !PadBindings::retail().invert_camera_y;
+            app.world_mut().resource_mut::<HudSettings>().ui_scale = 1.5;
+            app.world_mut().resource_mut::<AudioMuteState>().master = 0.25;
             app.world_mut()
                 .resource_mut::<KeybindsStateRes>()
                 .apply_preset(Preset::Standard);
+            app.world_mut()
+                .resource_mut::<PadBindings>()
+                .invert_camera_y = inverted;
             app.update();
-            assert_eq!(path.exists(), persist);
-            let _ = std::fs::remove_file(&path);
+
+            for (domain, path) in paths.iter().enumerate() {
+                assert_eq!(path.exists(), domain != omitted, "{}", path.display());
+            }
+            if omitted == DOMAINS {
+                let saved = GraphicsStore::new(&paths[0]).load().unwrap().unwrap();
+                assert_eq!(saved.hud.ui_scale, 1.5);
+                assert_eq!(saved.hud.chat_layout, ChatLayout::Tabbed);
+                let saved = crate::audio_store::load_or_default_from(&AudioStore::new(&paths[1]));
+                assert_eq!(saved.master, 0.25);
+                assert_eq!(
+                    KeybindsStore::new(&paths[2]).load().unwrap(),
+                    Some(PersistedKeybinds::from_preset(Preset::Standard))
+                );
+                let saved =
+                    crate::padbinds_store::load_or_default_from(&PadBindsStore::new(&paths[3]));
+                assert_eq!(saved.invert_camera_y, inverted);
+            }
+            for path in &paths {
+                let _ = std::fs::remove_file(path);
+            }
         }
     }
 
@@ -554,15 +636,15 @@ mod tests {
         let path = tmp_path("group");
         let group = ClientConfigurationPlugins {
             graphics: graphics(&path, &PlatformProfile::default(), false),
-            audio: AudioConfigurationPlugin::new(default(), AudioStore::new(&path), false),
+            audio: AudioConfigurationPlugin {
+                mute: false,
+                store: Some(AudioStore::new(&path)),
+            },
             keybinds: KeybindsConfigurationPlugin {
-                bindings: PersistedKeybinds::from_preset(Preset::FIRST_RUN).into_bindings(),
-                persisted: PersistedKeybinds::from_preset(Preset::FIRST_RUN),
-                store: KeybindsStore::new(&path),
+                store: Some(KeybindsStore::new(&path)),
             },
             pad: PadBindsConfigurationPlugin {
-                bindings: PadBindings::retail(),
-                store: PadBindsStore::new(&path),
+                store: Some(PadBindsStore::new(&path)),
             },
         }
         .build()
