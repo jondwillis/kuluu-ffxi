@@ -536,12 +536,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery box: taking a Rare item that the character already holds: both lines, order and colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Same two lines, but Kuluu prints them in the other order and the one-item line has no chat mode (reference 123).",
+   "status": "matched",
+   "reason": "Both print the one-item line in mode 123, then the possession line in mode 121, and the parcel stays.",
    "bead": "kuluu-next-zdd.162",
-   "evidence": "artifacts/implement-2d89/s59/zdd.6.2.4.d/result.txt; artifacts/implement-2d89/s59/zdd.6.2.4.d/sheet.png",
-   "identity": "implement-2d89-58080cd07"
+   "evidence": "artifacts/implement-2d89/s62/zdd.6.2.4/result.txt; artifacts/implement-2d89/s62/zdd.6.2.4/sheet.png",
+   "identity": "implement-2d89-f8d468baf"
   },
   {
    "family": "delivery",
