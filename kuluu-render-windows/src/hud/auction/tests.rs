@@ -1521,3 +1521,38 @@ fn sell_rows_dim_an_augment_that_adds_ex() {
         [(BRONZE_CAP, false), (BRONZE_CAP, true)]
     );
 }
+
+#[test]
+fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+    use crate::hud::row_budget_probe::{app, assert_budgeted, cases};
+    for (window, scale) in cases() {
+        let mut laid = app(window, scale);
+        laid.insert_resource(SceneState::default())
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<EventLog>()
+            .add_message::<ToastEvent>()
+            .add_plugins(AuctionPresentationPlugin::new(Startup));
+        for cursor in [0, SALES_SLOTS - 1, 0] {
+            let mut screen = laid.world_mut().resource_mut::<AuctionScreenState>();
+            screen.active = true;
+            screen.screen = AhScreen::SalesStatus { cursor };
+            let case = format!("{window} x{scale} cursor {cursor}");
+            let visible = assert_budgeted::<AuctionScreenRoot>(
+                &mut laid,
+                scale,
+                CATALOG_ROWS,
+                list_view::ROW_HEIGHT_PX,
+                &case,
+            );
+            let start = laid
+                .world()
+                .resource::<AuctionScreenState>()
+                .sales_top(cursor);
+            assert!(
+                (start..start + visible).contains(&cursor),
+                "{case}: {start}"
+            );
+        }
+    }
+}
