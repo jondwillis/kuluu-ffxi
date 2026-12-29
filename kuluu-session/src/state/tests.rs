@@ -4422,6 +4422,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SelfCastEnded { .. } => (),
         AgentEvent::EntityEmoted { .. } => (),
         AgentEvent::EntityJumped { .. } => (),
+        AgentEvent::ActorNameRewritten { .. } => (),
         AgentEvent::EmoteListUpdated { .. } => (),
         AgentEvent::KeyRotated { .. } => (),
         AgentEvent::Disconnected { .. } => (),

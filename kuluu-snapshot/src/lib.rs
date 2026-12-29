@@ -5214,7 +5214,8 @@ pub enum CutsceneCue {
     },
     /// 0xB5 case 0: set `actor`'s display name to `name` (the event's work
     /// string, filled from an inline literal or the s2c 0x005D PENDINGSTR
-    /// table); released like every other cue at [`ViewerEvent::CutsceneEnded`].
+    /// table). The name outlives [`ViewerEvent::CutsceneEnded`], until
+    /// [`ViewerEvent::ActorNameRewritten`], a despawn, a zone change or session loss.
     /// research/XiEvents/OpCodes/0x00B5.md,
     /// vendor/server/src/map/packets/s2c/0x05d_pendingstr.cpp
     EntityName {
@@ -5733,6 +5734,10 @@ pub enum ViewerEvent {
 
     /// The server dropped the local player's sub-area interior.
     SubAreaDropped,
+    /// The server wrote the name of actor `id` again after a 0xB5 rename, which ends that rename.
+    ActorNameRewritten {
+        id: u32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

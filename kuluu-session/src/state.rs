@@ -3147,6 +3147,7 @@ impl SessionState {
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
             | AgentEvent::EntityJumped { .. }
+            | AgentEvent::ActorNameRewritten { .. }
             | AgentEvent::HumanInControl { .. }
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
@@ -4900,6 +4901,11 @@ pub enum AgentEvent {
     ActorModelRadiusReceived {
         id: u32,
         tenths: u8,
+    },
+
+    /// A server update wrote the name of actor `id` again after an event's 0xB5 rename.
+    ActorNameRewritten {
+        id: u32,
     },
 }
 

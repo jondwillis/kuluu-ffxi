@@ -1243,12 +1243,14 @@ mod tests {
     }
 
     /// A 0xB5 rename resolves its actor to a server id (the local player
-    /// through the table's self id) and holds the name until the session ends.
-    /// research/XiEvents/OpCodes/0x00B5.md
+    /// through the table's self id). The event's end keeps the name; a server
+    /// name write, a despawn or a zone change ends it
+    /// (docs/packet-audit-static-answers-implement-2d89-w140-20261228.json).
     #[test]
-    fn an_entity_name_cue_overrides_the_plate_name_until_session_end() {
+    fn an_entity_name_cue_outlives_the_event_until_the_name_is_written_again() {
         const SELF: u32 = 0x010E_6001;
         const NPC: u32 = 0x010E_6032;
+        const OTHER: u32 = 0x010E_6033;
         let mut app = test_app();
         app.world_mut()
             .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
@@ -1266,20 +1268,30 @@ mod tests {
             &mut app,
             name_cue(kuluu_snapshot::CutsceneActor::LocalPlayer),
         );
-        push(
-            &mut app,
-            name_cue(kuluu_snapshot::CutsceneActor::Entity { server_id: NPC }),
-        );
-        step(&mut app, 1.0);
-        let names = app.world().resource::<EventNameOverrides>();
-        assert_eq!(names.get(SELF), Some("Sajj'aka"));
-        assert_eq!(names.get(NPC), Some("Sajj'aka"));
-
+        for server_id in [NPC, OTHER] {
+            push(
+                &mut app,
+                name_cue(kuluu_snapshot::CutsceneActor::Entity { server_id }),
+            );
+        }
         push(&mut app, ViewerEvent::CutsceneEnded);
         step(&mut app, 1.0);
         let names = app.world().resource::<EventNameOverrides>();
-        assert_eq!(names.get(SELF), None, "cleared at session end");
-        assert_eq!(names.get(NPC), None, "cleared at session end");
+        for id in [SELF, NPC, OTHER] {
+            assert_eq!(names.get(id), Some("Sajj'aka"), "kept past the event");
+        }
+
+        push(&mut app, ViewerEvent::ActorNameRewritten { id: NPC });
+        push(&mut app, ViewerEvent::EntityRemoved { id: OTHER });
+        step(&mut app, 1.0);
+        let names = app.world().resource::<EventNameOverrides>();
+        assert_eq!(names.get(NPC), None);
+        assert_eq!(names.get(OTHER), None);
+        assert_eq!(names.get(SELF), Some("Sajj'aka"));
+
+        push(&mut app, ViewerEvent::ZoneChanged { from: None, to: 1 });
+        step(&mut app, 1.0);
+        assert_eq!(app.world().resource::<EventNameOverrides>().get(SELF), None);
     }
 
     #[test]

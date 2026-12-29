@@ -775,7 +775,10 @@ pub fn drain_cutscene_events(
                 log_scheduler_cue(cue, now, &mut log);
                 if let CutsceneCue::EntityName { actor, name } = cue {
                     if let Some(id) = cutscene_actor_server_id(table.self_id(), *actor) {
-                        names.set(id, event_name_string(name));
+                        // The reference gives a monipulator no event name.
+                        if !table.get(id).is_some_and(|r| r.entity.monstrosity) {
+                            names.set(id, event_name_string(name));
+                        }
                     }
                 }
             }
@@ -785,7 +788,9 @@ pub fn drain_cutscene_events(
                 fade.release(programs.fade_in());
                 frame.clear();
                 clear_screen_add(&mut add, &mut log, now, "cutscene_ended");
-                names.clear();
+            }
+            ViewerEvent::ActorNameRewritten { id } | ViewerEvent::EntityRemoved { id } => {
+                names.remove(*id);
             }
             // Belt and braces: the producer guarantees a CutsceneEnded on both of these, so
             // reaching them with the screen still held means that guarantee broke.
@@ -921,12 +926,13 @@ fn event_name_string(name: &[u8; 16]) -> String {
     String::from_utf8_lossy(&name[..end]).into_owned()
 }
 
-/// Display names a running event overrode (0xB5 case 0, fed by an inline
-/// literal or the s2c 0x005D PENDINGSTR table), keyed by entity server id.
-/// Event-scoped like every other cue: cleared at [`ViewerEvent::CutsceneEnded`]
-/// so the server-authored name returns. The nameplate pass reads these ahead
-/// of the entity-table record.
-/// research/XiEvents/OpCodes/0x00B5.md
+/// Display names events gave actors (0xB5 case 0, fed by an inline literal or
+/// the s2c 0x005D PENDINGSTR table), keyed by entity server id. The nameplate
+/// pass reads these ahead of the entity-table record. The reference writes the
+/// name onto the actor, so the event's end keeps it. It goes when the server
+/// writes the name again, when the actor despawns, and at a zone change or
+/// session loss
+/// (docs/packet-audit-static-answers-implement-2d89-w140-20261228.json).
 #[derive(Resource, Debug, Default)]
 pub struct EventNameOverrides {
     names: HashMap<u32, String>,
@@ -939,6 +945,10 @@ impl EventNameOverrides {
 
     pub fn get(&self, id: u32) -> Option<&str> {
         self.names.get(&id).map(String::as_str)
+    }
+
+    pub fn remove(&mut self, id: u32) {
+        self.names.remove(&id);
     }
 
     pub fn clear(&mut self) {

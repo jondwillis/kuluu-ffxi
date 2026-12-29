@@ -3261,6 +3261,9 @@ pub struct CutsceneScope {
     /// index. The latest rename wins. A script resets its own renames, so
     /// these outlive the event and drop only with the zone.
     speaker_names: std::collections::HashMap<u16, String>,
+    /// Actors that hold an event's 0xB5 name in the viewer, which no server update has
+    /// written over yet.
+    renamed: std::collections::HashSet<CutsceneActor>,
 }
 
 mod area_picker;
@@ -3343,6 +3346,9 @@ impl CutsceneScope {
                 }
                 if let CutsceneCue::LocalMode { mode } = cue {
                     self.local_mode = mode;
+                }
+                if let CutsceneCue::EntityName { actor, .. } = cue {
+                    self.renamed.insert(actor);
                 }
                 if let CutsceneCue::EntityName {
                     actor: CutsceneActor::Entity { server_id },
@@ -3557,6 +3563,7 @@ impl CutsceneScope {
             EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
         ) {
             self.speaker_names.clear();
+            self.renamed.clear();
             self.actors = Default::default();
         } else if self.open || self.published || self.actors.has_event() {
             self.actors.finish(event_tx);
@@ -3606,6 +3613,28 @@ impl CutsceneScope {
 
     pub fn is_open(&self) -> bool {
         self.open
+    }
+
+    /// Ends the 0xB5 rename of the actor in `head` when a server update writes its name again or
+    /// removes it. The reference writes the name onto the actor, so the event's end keeps it
+    /// (docs/packet-audit-static-answers-implement-2d89-w140-20261228.json).
+    pub(crate) fn server_wrote_name(
+        &mut self,
+        head: &ffxi_proto::decode::PosHead,
+        self_id: u32,
+        event_tx: &EventSender,
+    ) {
+        let id = head.unique_no;
+        let mut renamed = self
+            .renamed
+            .remove(&CutsceneActor::Entity { server_id: id });
+        if id == self_id {
+            renamed |= self.renamed.remove(&CutsceneActor::LocalPlayer);
+        }
+        if renamed {
+            self.speaker_names.remove(&head.act_index);
+            let _ = event_tx.send(AgentEvent::ActorNameRewritten { id });
+        }
     }
 }
 
