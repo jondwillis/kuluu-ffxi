@@ -1,0 +1,67 @@
+{
+ "title": "Paired check of the accepted expansion entry cutscenes: Seekers of Adoulin event 878 and Rhapsodies of Vana'diel event 30035",
+ "actor": "implement-5f9d-w18",
+ "date": "2026-12-28",
+ "beads": ["kuluu-next-f6s0.18.114"],
+ "identity": "implement-5f9d-w18-029f26ec2",
+ "kuluu": "build/implement-5f9d-w18/kuluu-029f26ec2 (native-window, debug optimized) from commit 029f26ec2; run-client.py baseline minimal-ui --timing (30 FPS); shared xi-trial; Trialyk charid 89 account tp25nat1212",
+ "reference": "run-reference.py --reference-profile baseline --timing --character Trialyr (charid 88, account tp25ref1212), build/reference-november pin 4cb22de1a999, game 30261102_0, launch baseline-3ml56xcp, control port 54301; shared xi-trial",
+ "server": "shared xi-trial; GM staging !setmissionstatus <char> 0 12 0 and !addmission 13 0; both chars restored to log12 (0,0,3,0,0), log13 (3,0,1,1,1), zone 230, pos -98 0 -50",
+ "host": "laptop",
+ "fix": "ffxi-event/src/vm.rs: select_choice clears the shared message marker and pending message, so an answered event query closes even after an outbox MESSAGE line (Seekers event 878 system line). Regression test in ffxi-event/src/runner/tests/menu_mask_tests.rs an_answered_query_closes_after_an_outbox_message.",
+ "reference_evidence": [
+  "artifacts/implement-5f9d-w18/ref-rov/prompt-default.png",
+  "artifacts/implement-5f9d-w18/ref-rov/prompt-yes.png",
+  "artifacts/implement-5f9d-w18/ref-rov/rov-*.png",
+  "artifacts/implement-5f9d-w18/ref-rov/timing.json",
+  "artifacts/implement-5f9d-w18/ref-rov/rov-end-*.png",
+  "artifacts/implement-5f9d-w18/ref-soa/prompt_ref.png",
+  "artifacts/implement-5f9d-w18/ref-soa/prompt-yes.png",
+  "artifacts/implement-5f9d-w18/ref-soa/soa-*.png",
+  "artifacts/implement-5f9d-w18/ref-soa/line-*.png",
+  "artifacts/implement-5f9d-w18/ref-soa/after11-*.png",
+  "artifacts/implement-5f9d-w18/ref-soa/final-end-*.png",
+  "artifacts/implement-5f9d-w18/ref-soa/timing.json",
+  "artifacts/implement-5f9d-w18/ref-soa/end_timing.json"
+ ],
+ "kuluu_evidence": [
+  "artifacts/implement-5f9d-w18/kuluu-final/log.txt",
+  "artifacts/implement-5f9d-w18/kuluu-final/events.jsonl",
+  "artifacts/implement-5f9d-w18/kuluu-final/rov-prompt-default.png",
+  "artifacts/implement-5f9d-w18/kuluu-final/sheet-soa.png",
+  "artifacts/implement-5f9d-w18/kuluu-final/sheet-rov.png",
+  "artifacts/implement-5f9d-w18/kuluu-final/repeat.png",
+  "artifacts/implement-5f9d-w18/kuluu-final-soa/log.txt",
+  "artifacts/implement-5f9d-w18/kuluu-final-soa/soa-*.png",
+  "artifacts/implement-5f9d-w18/kuluu-final-soa/sheet.png",
+  "artifacts/implement-5f9d-w18/kuluu-final-soa/repeat.png"
+ ],
+ "checks": {
+  "unit_test": "cargo.py test -p ffxi-event --lib menu_mask: 3 passed, 0 failed",
+  "clippy": "cargo.py clippy -p ffxi-event --all-targets -- -D warnings -A clippy::disallowed_methods: passed",
+  "source_shape": "check-source-shape.py: passed",
+  "prompt": "Both clients show the bottom-left query over black, title Start Seekers of Adoulin? / Start Rhapsodies of Vana'diel?, rows Yes (View cutscene). and Maybe later., default cursor Maybe later; Up selects Yes; Enter accepts.",
+  "seekers": "After accept the query closes at once (reference soa-0.35; Kuluu soa-0.40 with 029f26ec2). Establishing shot with the purple system line, two-shot at line 1, lines 1-12 text and order, per-line shots including line 7 two-shot C, Enter gate (line 6/7 shot delays 1.4 s and 2.6 s), world camera restored at line 11, close-up Anilla line 12, event end 1.2-1.4 s after Enter on line 12. Completion log12 (0,0,1,0,0), log13 (2,0,0,1,1); repeat zone-in showed no prompt and no event.",
+  "rhapsodies": "Prompt and default cursor match. Centered 'The crystal resonates deep within your soul!' on black to 3.4 s, black hold, scene fade-in and shot sequence match the reference frames (doorway crystal, floor spot, rays, low-angle crystal, dark arch, lavender fill, dark arch, blue crystal). Line 1 at 34.61 s (reference 33.54 s in this run), line 2 shot low-angle dark arch, Enter on line 2 ends at 18.3 s. Completion log13 (2,0,0,1,1).",
+  "differences": [
+   "Rhapsodies closing: reference plays a camera rise and the Rhapsodies of Vana'diel / FINAL FANTASY XI logo card over the crystal (scheduler DAT 70790 main, frames ref-rov/rov-end-00..11); Kuluu stays on the front crystal view and shows no logo.",
+   "Seekers line 12 arrives 4.0 s after Enter on line 11; the reference showed it at 9.1 s after the same Enter.",
+   "An Enter sent 0.6 s after Rhapsodies line 1 took 3.18 s to show line 2; the reference observation pressed after a long hold and saw line 2 in 0.35 s."
+  ]
+ },
+ "rows": [
+  {
+   "scenario": "Expansion entry: Start Rhapsodies of Vana'diel? Yes (View cutscene) cutscene and hand-back",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observed": "Query, default cursor, shot sequence, both lines and completion match; closing logo card missing and event ends 18.3 s after Enter on line 2; line 1 arrives about 1.0 s late."
+  },
+  {
+   "scenario": "Expansion entry: Start Seekers of Adoulin? Yes (View cutscene) cutscene and hand-back",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observed": "Query dismissal fixed in 029f26ec2; prompt, establishing shot, 12 lines and shots, Enter gate, completion and repeat suppression match; line 12 arrives 4.0 s after Enter on line 11 against 9.1 s in the reference."
+  }
+ ],
+ "next_check": "Launch build/implement-5f9d-w18/kuluu-029f26ec2 or later on xi-trial Trialyk with log12 (0,0,0,0,0), log13 (0,0,1,1,1), zone 231; accept Start Seekers of Adoulin? Yes and check the query closes at t=0, lines 1-12 and completion; accept Start Rhapsodies of Vana'diel? Yes and check the closing logo card from scheduler DAT 70790 main and the line 12/line 1 timing."
+}
