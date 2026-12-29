@@ -1102,6 +1102,8 @@ pub struct ParticleGeneratorDef {
     pub tod_color_driven: [bool; TOD_COLOR_CHANNELS],
     /// Interpolation for each time-of-day colour channel track.
     pub tod_color_track_curves: [KeyFrameCurve; TOD_COLOR_CHANNELS],
+    /// Repeats per Vana'diel day of each colour channel track (see [`tod_repeat_count`]).
+    pub tod_color_track_repeats: [u16; TOD_COLOR_CHANNELS],
 
     // The time-of-day scale curves: initializer 0x64..0x66 name a keyframe track per scale
     // axis (the 0x60..0x63 payload shape), and section-3 0x40..0x42 arm it. Each frame the
@@ -1113,6 +1115,8 @@ pub struct ParticleGeneratorDef {
     pub tod_scale_driven: [bool; TOD_SCALE_AXES],
     /// Interpolation for each time-of-day scale axis track.
     pub tod_scale_track_curves: [KeyFrameCurve; TOD_SCALE_AXES],
+    /// Repeats per Vana'diel day of each scale axis track (see [`tod_repeat_count`]).
+    pub tod_scale_track_repeats: [u16; TOD_SCALE_AXES],
 
     // sec2 0x68 KeyFrameValueSetup ("ToD Volume") + section-3 ClockValueUpdater 0x43: a
     // keyframe track sampled at the full-day interpolation that multiplies the element's
@@ -1967,9 +1971,11 @@ pub(crate) struct GeneratorSections {
     pub(crate) tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS],
     pub(crate) tod_color_driven: [bool; TOD_COLOR_CHANNELS],
     pub(crate) tod_color_track_curves: [KeyFrameCurve; TOD_COLOR_CHANNELS],
+    pub(crate) tod_color_track_repeats: [u16; TOD_COLOR_CHANNELS],
     pub(crate) tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES],
     pub(crate) tod_scale_driven: [bool; TOD_SCALE_AXES],
     pub(crate) tod_scale_track_curves: [KeyFrameCurve; TOD_SCALE_AXES],
+    pub(crate) tod_scale_track_repeats: [u16; TOD_SCALE_AXES],
     pub(crate) tod_volume_track: Option<[u8; 4]>,
     pub(crate) tod_volume_curve: KeyFrameCurve,
     pub(crate) moon_phase_sprite: bool,
@@ -2237,9 +2243,11 @@ impl ParticleGeneratorDef {
             tod_color_tracks: s.tod_color_tracks,
             tod_color_driven: s.tod_color_driven,
             tod_color_track_curves: s.tod_color_track_curves,
+            tod_color_track_repeats: s.tod_color_track_repeats,
             tod_scale_tracks: s.tod_scale_tracks,
             tod_scale_driven: s.tod_scale_driven,
             tod_scale_track_curves: s.tod_scale_track_curves,
+            tod_scale_track_repeats: s.tod_scale_track_repeats,
             tod_volume_track: s.tod_volume_track,
             moon_phase_sprite: s.moon_phase_sprite,
             uv_scroll: s.uv_scroll,
@@ -2479,8 +2487,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut depth_write = false;
     let mut tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS] = [None; TOD_COLOR_CHANNELS];
     let mut tod_color_track_curves = [KeyFrameCurve::Linear; TOD_COLOR_CHANNELS];
+    let mut tod_color_track_repeats = [0u16; TOD_COLOR_CHANNELS];
     let mut tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES] = [None; TOD_SCALE_AXES];
     let mut tod_scale_track_curves = [KeyFrameCurve::Linear; TOD_SCALE_AXES];
+    let mut tod_scale_track_repeats = [0u16; TOD_SCALE_AXES];
     let mut rotation_velocity = None;
     let mut rotation_velocity_variance = None;
     let mut scale_velocity = None;
@@ -2979,8 +2989,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 let channel = (opcode - 0x60) as usize;
                 tod_color_tracks[channel] = track_id(body, payload + 4);
                 if payload + 12 <= body.len() {
-                    tod_color_track_curves[channel] =
-                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                    let flags = u32_le(body, payload + 8);
+                    tod_color_track_curves[channel] = KeyFrameCurve::from_flags(flags);
+                    tod_color_track_repeats[channel] = tod_repeat_count(flags);
                 }
             }
             // The same KeyFrameValueSetup shape bound to the time-of-day scale axes, armed
@@ -2991,8 +3002,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 let axis = (opcode - SEC2_OPCODE_TOD_SCALE_X_TRACK) as usize;
                 tod_scale_tracks[axis] = track_id(body, payload + 4);
                 if payload + 12 <= body.len() {
-                    tod_scale_track_curves[axis] =
-                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                    let flags = u32_le(body, payload + 8);
+                    tod_scale_track_curves[axis] = KeyFrameCurve::from_flags(flags);
+                    tod_scale_track_repeats[axis] = tod_repeat_count(flags);
                 }
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler — "ToD Volume".
@@ -3771,9 +3783,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             tod_color_tracks,
             tod_color_driven,
             tod_color_track_curves,
+            tod_color_track_repeats,
             tod_scale_tracks,
             tod_scale_driven,
             tod_scale_track_curves,
+            tod_scale_track_repeats,
             moon_phase_sprite,
             uv_scroll,
             uv_tracks,
@@ -4397,6 +4411,17 @@ impl KeyFrameCurve {
     }
 }
 
+const TOD_REPEAT_SHIFT: u32 = 5;
+const TOD_REPEAT_MASK: u32 = 0x1FF;
+
+/// The number of times a time-of-day track repeats in one Vana'diel day, from bits 5..13 of its
+/// setup record's flags word; 0 plays it once over the day. The reference samples such a track
+/// at `fmod(day_fraction * count, 1.0)`
+/// (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json).
+pub fn tod_repeat_count(flags: u32) -> u16 {
+    ((flags >> TOD_REPEAT_SHIFT) & TOD_REPEAT_MASK) as u16
+}
+
 fn track_id(b: &[u8], off: usize) -> Option<[u8; 4]> {
     let id = DatId::from(b, off);
     (!id.is_zero()).then_some(id.0)
@@ -4714,6 +4739,27 @@ mod tests {
             [Some(*b"ksr1"), Some(*b"ksg1"), Some(*b"ksb1"), None]
         );
         assert_eq!(def.tod_color_driven, [true, false, true, false]);
+    }
+
+    #[test]
+    fn tod_track_flags_word_gives_the_repeat_count_and_the_curve() {
+        for (flags, repeats, curve) in [
+            (0x300u32, 24u16, KeyFrameCurve::Linear),
+            (0, 0, KeyFrameCurve::Linear),
+            (1, 0, KeyFrameCurve::Eased),
+        ] {
+            let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+            let mut p = vec![0u8; 4];
+            p.extend_from_slice(b"s1ta");
+            p.extend_from_slice(&flags.to_le_bytes());
+            sec2.extend(op(0x63, 4, &p));
+            let body = build(&sec2, 1, 1);
+
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(def.tod_color_tracks[3], Some(*b"s1ta"));
+            assert_eq!(def.tod_color_track_repeats, [0, 0, 0, repeats]);
+            assert_eq!(def.tod_color_track_curves[3], curve, "flags {flags:#x}");
+        }
     }
 
     // Section-2 0x64..0x66 name a time-of-day scale track per axis and section-3 0x40..0x42

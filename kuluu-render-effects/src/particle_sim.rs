@@ -6821,6 +6821,16 @@ pub fn sync_particle_meshes(
     }
 }
 
+// Where a time-of-day track is sampled: `repeats` passes over the Vana'diel day, or one when 0
+// (`ffxi_dat::particle_gen::tod_repeat_count`).
+fn tod_progress(day_fraction: f32, repeats: u16) -> f32 {
+    if repeats == 0 {
+        day_fraction
+    } else {
+        (day_fraction * f32::from(repeats)).rem_euclid(1.0)
+    }
+}
+
 // The per-particle half of a draw. The other half is the template's per-vertex colour, folded
 // in by `vertex_color` once per vertex.
 struct ParticleDraw {
@@ -6931,11 +6941,13 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     let (Vec2 { x: sx, y: sy }, track_scale_z) = life_scale(g, p, progress);
     // sec2 0x64..0x66 time-of-day scale tracks, armed by sec3 0x40..0x42: the track sampled
     // at the day fraction replaces the axis outright, after the life-progress tracks above.
-    let tod_scale = g
-        .tracks
-        .tod_scale
-        .each_ref()
-        .map(|t| t.as_ref().map(|t| t.sample(clock.day_fraction)));
+    let tod_scale: [Option<f32>; ffxi_dat::particle_gen::TOD_SCALE_AXES] =
+        std::array::from_fn(|axis| {
+            let progress = tod_progress(clock.day_fraction, g.def.tod_scale_track_repeats[axis]);
+            g.tracks.tod_scale[axis]
+                .as_ref()
+                .map(|t| t.sample(progress))
+        });
     let sx = tod_scale[0].unwrap_or(sx);
     let sy = tod_scale[1].unwrap_or(sy);
     // sec3 0x5A replaces all three axes from the element's ordering key, after the tracks.
@@ -6953,7 +6965,10 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         let Some(track) = track.as_ref().filter(|_| g.def.tod_color_driven[channel]) else {
             continue;
         };
-        let v = track.sample(clock.day_fraction);
+        let v = track.sample(tod_progress(
+            clock.day_fraction,
+            g.def.tod_color_track_repeats[channel],
+        ));
         match channel {
             TOD_ALPHA_CHANNEL => tod_alpha *= v,
             _ => rgb[channel] = v,
@@ -8464,10 +8479,12 @@ mod tests {
             tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_color_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
                 ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+            tod_color_track_repeats: [0; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_scale_tracks: [None; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             tod_scale_driven: [false; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             tod_scale_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
                 ffxi_dat::particle_gen::TOD_SCALE_AXES],
+            tod_scale_track_repeats: [0; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             moon_phase_sprite: false,
             attach_mode: ffxi_dat::particle_gen::attach_mode::SOURCE,
             attach_eid: 0,
@@ -14813,6 +14830,30 @@ mod tests {
             dusk > dawn,
             "red channel must follow the day fraction: {dawn} -> {dusk}"
         );
+    }
+
+    #[test]
+    fn a_repeating_time_of_day_track_runs_once_in_each_repeat_of_the_day() {
+        const HOURLY: u16 = 24;
+        let mut def = def(1.0, 1.0, 1);
+        def.tod_color_driven = [false, false, false, true];
+        let mut g = celestial(def);
+        g.tracks.tod_color[TOD_ALPHA_CHANNEL] = Some(ramp(0.0, 1.0));
+        let at = |g: &LiveGenerator, day_fraction: f32| {
+            let clock = CelestialClock {
+                day_fraction,
+                ..Default::default()
+            };
+            particle_draw(g, &g.particles[0], &clock).fade / g.alpha_scale
+        };
+
+        assert!(
+            (at(&g, 0.25) - 0.25).abs() < 1e-5,
+            "count 0: the day fraction"
+        );
+        g.def.tod_color_track_repeats[TOD_ALPHA_CHANNEL] = HOURLY;
+        assert!(at(&g, 0.25).abs() < 1e-5);
+        assert!((at(&g, 0.26) - 0.24).abs() < 1e-5);
     }
 
     // sec3 0x5A replaces the element scale from its ordering key: grw1's wash (init scale 1,

@@ -6157,6 +6157,15 @@
     "world-render: Daytime ground brightness in Ru'Aun Gardens, GM Home, Southern San d'Oria and West Ronfaure with a running clock",
     "world-render: Sky and light after an event that held the clock is left before its release"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "sakura petal effect saku suk1 (ROM/97/12.DAT) alpha cycle over the Vana'diel day",
+   "feature_id": "world-render.sakura-petal-effect-saku-suk1-rom-97-12-ca3112",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.8.14",
+   "basis": "Static reading only, no trial: updater 0x3F samples track s1ta at fmod(day_fraction * 24, 1.0), one cycle per Vana hour (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu applies the repeat count since this Bead; uncompiled and unseen."
   }
  ]
 }
