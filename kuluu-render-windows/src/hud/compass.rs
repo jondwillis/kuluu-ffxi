@@ -625,18 +625,15 @@ impl CompassMobLatch {
     }
 }
 
-/// An NPC whose position word keeps the server height (bit 0x8000), such as a
-/// door or an auction counter, can be targeted but has no Compass dot
-/// (docs/paired-questions-implement-d433-w259-20261227.json).
+/// A marker-class body, such as a home point or an auction counter, can be targeted but has
+/// no Compass dot. The reference draw (0x102219c0) asks its actor test (0x10098210), which
+/// rejects a standard look with such a model id and reads no position-word bit. A player
+/// drawn as one whole model is not a standard look there.
 fn omitted_from_radar(
     kind: EntityKind,
     record: &kuluu_render_core::entity_table::EntityRecord,
 ) -> bool {
-    kind == EntityKind::Npc
-        && record
-            .entity
-            .position_update
-            .is_some_and(|update| update.keeps_server_height)
+    kind != EntityKind::Pc && record.entity.marker_class_model()
 }
 
 /// Dot opacity for a height difference from the player, or `None` for no dot.

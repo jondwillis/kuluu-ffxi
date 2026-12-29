@@ -154,6 +154,13 @@ per model file.
   the new model id at `entity+0xFC` and sets a flag bit in
   `entity+0x128` for the same ranges.
 - Neither path has a zone 37 or model 2423 branch.
+- Correction 2026-12-28 (`kuluu-next-rvly.47`, static): `entity+0xEE` is
+  the look kind that the 0x00E handler (`0x1009b550`) writes, not the
+  status. 2 is a standard look and 7 is look size 6. So the test rejects
+  a standard-look marker-class model at any status. The Compass draw
+  (`0x102219c0`) calls it, and the reference draws no dot for models 51,
+  52 and 2421 in Port Bastok. The "status 2 or 7" claims in this file
+  are wrong.
 
 ### Observable specification (source-derived, unobserved)
 
