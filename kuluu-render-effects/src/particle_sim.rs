@@ -978,6 +978,7 @@ enum ChildPayload {
         near: f32,
         far: f32,
         vertical_weight: f32,
+        release_frames: f32,
     },
     Distortion {
         haze_offset: f32,
@@ -2591,6 +2592,7 @@ fn play_generator_sound(
     near: f32,
     far: f32,
     vertical_weight: f32,
+    release_frames: f32,
     origin_pos: Vec3,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
 ) {
@@ -2598,6 +2600,7 @@ fn play_generator_sound(
     sfx_writer.write(crate::audio::SfxEvent {
         source,
         aimed_at,
+        release_frames,
         ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
     });
 }
@@ -2818,6 +2821,7 @@ pub fn spawn_particle_generators(
                             sound.near,
                             sound.far,
                             sound_vertical_weight(sound),
+                            sound.max_life_frames,
                             origin,
                             &mut sfx_writer,
                         ),
@@ -2825,6 +2829,7 @@ pub fn spawn_particle_generators(
                             sfx_writer.write(crate::audio::SfxEvent {
                                 source,
                                 aimed_at,
+                                release_frames: sound.max_life_frames,
                                 ..crate::audio::SfxEvent::new(se_id)
                             });
                         }
@@ -4753,6 +4758,7 @@ fn instantiate_child_generators(
                 near,
                 far,
                 vertical_weight,
+                release_frames,
             } => {
                 if tracing {
                     let line = format!(
@@ -4778,6 +4784,7 @@ fn instantiate_child_generators(
                     *near,
                     *far,
                     *vertical_weight,
+                    *release_frames,
                     r.pos,
                     sfx_writer,
                 );
@@ -5057,6 +5064,7 @@ fn resolve_child_bindings(
                             near: sound.near,
                             far: sound.far,
                             vertical_weight: sound_vertical_weight(sound),
+                            release_frames: sound.max_life_frames,
                         },
                         children: Vec::new(),
                     });
@@ -20002,6 +20010,7 @@ mod tests {
                 near: 0.0,
                 far: 30.0,
                 vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
+                release_frames: 0.0,
             },
             children: Vec::new(),
         });
@@ -20040,6 +20049,7 @@ mod tests {
                 near: 0.0,
                 far: 30.0,
                 vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
+                release_frames: 0.0,
             },
             children: Vec::new(),
         });

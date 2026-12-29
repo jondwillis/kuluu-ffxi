@@ -26,6 +26,7 @@ mod freed_actor;
 mod message_sound_tests;
 mod party_cause;
 mod pcm;
+mod release;
 mod resume;
 pub mod se_mixer;
 mod slot_ramp;
@@ -1026,7 +1027,14 @@ pub fn play_sfx_system(
             player.insert(voice);
         }
         if let Some(source) = ev.source {
-            player.insert(source);
+            player.insert((
+                source,
+                release::SfxRelease {
+                    frames: ev.release_frames,
+                    level: mix.amplitude,
+                    pan: mix.pan,
+                },
+            ));
         }
         if let Some(actor) = ev.aimed_at {
             player.insert(SfxAimedAt(actor));
@@ -1047,17 +1055,21 @@ pub fn play_sfx_system(
     }
 }
 
-/// Ends the voices whose generator a [`SfxStop`] names. It runs after [`play_sfx_system`], so a voice that
-/// starts on the same frame ends too.
+/// Ends the voices whose generator a [`SfxStop`] names ([`release::end_voice`]). It runs after
+/// [`play_sfx_system`], so a voice that starts on the same frame ends too.
 fn stop_sfx_voices(
     mut stops: MessageReader<SfxStop>,
-    voices: Query<(Entity, &SfxSource, &OneShotSfxId)>,
+    voices: Query<(
+        Entity,
+        &SfxSource,
+        &OneShotSfxId,
+        Option<&release::SfxRelease>,
+    )>,
     mut commands: Commands,
 ) {
     for SfxStop(source) in stops.read() {
-        for (entity, _, sound) in voices.iter().filter(|(_, owner, _)| *owner == source) {
-            info!(target: "audio::sfx", se_id = sound.0, generator = ?source.generator, "sfx stopped");
-            commands.entity(entity).try_despawn();
+        for (entity, _, sound, ramp) in voices.iter().filter(|(_, owner, ..)| *owner == source) {
+            release::end_voice(&mut commands, entity, sound.0, source.generator, ramp);
         }
     }
 }
@@ -1228,6 +1240,7 @@ impl Plugin for AudioPlugin {
                     play_sfx_system,
                     stop_sfx_voices,
                     update_sfx_voices,
+                    release::tick_voice_releases,
                     tick_audio_fades,
                     apply_master_volume_on_change,
                 )
