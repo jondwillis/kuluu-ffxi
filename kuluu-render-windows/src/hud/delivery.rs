@@ -1006,7 +1006,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                                 DeliveryText(Role::RecipientValue),
                                                 Text::new(""),
                                                 list_view::list_row_text_style(),
-                                                TextColor(theme::TEXT),
+                                                TextColor(theme::LIST_TEXT),
                                                 TextLayout::no_wrap(),
                                             ));
                                         },
@@ -1094,7 +1094,7 @@ fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, indent: f32) {
         DeliveryText(role),
         TintedText::default(),
         list_view::list_row_text_style(),
-        TextColor(theme::TEXT),
+        TextColor(theme::LIST_TEXT),
         Node {
             display: Display::None,
             padding: UiRect::left(pt(indent)),
@@ -1710,13 +1710,13 @@ fn text_value(
         // "Sender:" line above the name.
         Role::RecipientLabel if !outgoing => (
             "Sender:".to_string(),
-            theme::TEXT,
+            theme::LIST_TEXT,
             focused_sender(d, screen).is_some(),
         ),
-        Role::RecipientLabel => (recipient_label(d, screen), theme::TEXT, outgoing),
+        Role::RecipientLabel => (recipient_label(d, screen), theme::LIST_TEXT, outgoing),
         Role::RecipientValue => {
             let color = if screen.recipient_buf.is_some() {
-                theme::TEXT
+                theme::LIST_TEXT
             } else {
                 COMMITTED_NAME
             };
@@ -1759,9 +1759,9 @@ fn text_value(
             }
             None => (String::new(), theme::TEXT, false),
         },
-        Role::DetailName => (detail_name.to_string(), theme::TEXT, true),
+        Role::DetailName => (detail_name.to_string(), theme::LIST_TEXT, true),
         Role::DetailRow(i) => match detail_rows.get(i) {
-            Some(line) => (line.clone(), theme::TEXT, true),
+            Some(line) => (line.clone(), theme::LIST_TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
         Role::InvRow(i) => match rows.get(inv_start + i) {
@@ -1770,7 +1770,7 @@ fn text_value(
         },
         Role::InvQty(i) => match rows.get(inv_start + i) {
             Some(r) => match crate::hud::item_screen::stack_count_label(r.item_no, r.quantity) {
-                Some(label) => (label, theme::TEXT, true),
+                Some(label) => (label, theme::LIST_TEXT, true),
                 None => (String::new(), theme::TEXT, false),
             },
             None => (String::new(), theme::TEXT, false),

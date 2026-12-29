@@ -465,7 +465,7 @@ fn the_cursor_leaves_bid_list_names_white_or_pink() {
         ..Default::default()
     });
     let mut state = AuctionScreenState::default();
-    for (cursor, want) in [(0, theme::TEXT), (1, STACK_ROW_NAME)] {
+    for (cursor, want) in [(0, theme::LIST_TEXT), (1, STACK_ROW_NAME)] {
         state.screen = AhScreen::Catalog {
             cursor,
             overlay: None,
@@ -586,13 +586,23 @@ fn bid_rows_are_yellow_for_main_job_gear_pink_for_stacks_and_white_otherwise() {
     at_row(&mut state, 3);
     assert_eq!(
         row_colors(&state, &snap),
-        [item_ui::USABLE, STACK_ROW_NAME, theme::TEXT, theme::TEXT]
+        [
+            item_ui::USABLE,
+            STACK_ROW_NAME,
+            theme::LIST_TEXT,
+            theme::LIST_TEXT
+        ]
     );
     let (mut state, snap) = body_list(WAR);
     at_row(&mut state, 3);
     assert_eq!(
         row_colors(&state, &snap),
-        [theme::TEXT, STACK_ROW_NAME, item_ui::USABLE, theme::TEXT]
+        [
+            theme::LIST_TEXT,
+            STACK_ROW_NAME,
+            item_ui::USABLE,
+            theme::LIST_TEXT
+        ]
     );
 }
 

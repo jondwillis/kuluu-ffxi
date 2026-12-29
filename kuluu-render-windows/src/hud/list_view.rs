@@ -588,7 +588,7 @@ pub(crate) fn row_lit(on_cursor: bool, count_prompt_open: bool) -> bool {
 /// not change it; the cursor bar and the pointer mark the row.
 pub fn row_color(enabled: bool) -> Color {
     if enabled {
-        theme::TEXT
+        theme::LIST_TEXT
     } else {
         theme::DISABLED_LIST_TEXT
     }
@@ -1107,8 +1107,23 @@ mod tests {
 
     #[test]
     fn a_row_the_player_cannot_act_on_dims_and_no_row_takes_a_cursor_colour() {
-        assert_eq!(row_color(true), theme::TEXT);
+        assert_eq!(row_color(true), theme::LIST_TEXT);
         assert_eq!(row_color(false), theme::DISABLED_LIST_TEXT);
+    }
+
+    /// A plain name is the brightest row ink, as on the reference, then the usable yellow, the
+    /// worn green and the dimmed rows.
+    #[test]
+    fn coloured_and_dimmed_names_stay_below_a_plain_one() {
+        use crate::hud::item_ui;
+        let light = |color: Color| color.to_linear().luminance();
+        let inks = [
+            theme::LIST_TEXT,
+            item_ui::USABLE,
+            item_ui::EQUIPPED,
+            theme::DISABLED_LIST_TEXT,
+        ];
+        assert!(inks.windows(2).all(|pair| light(pair[0]) > light(pair[1])));
     }
 
     /// Only the slot whose row shows its bar takes the focus art; its icon

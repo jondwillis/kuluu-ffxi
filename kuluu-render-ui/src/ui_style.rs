@@ -967,6 +967,9 @@ pub mod theme {
     pub const DETAIL_TITLE: Color = Color::WHITE;
     pub const DETAIL_TITLE_IN_LOG: Color = Color::srgb_u8(208, 255, 212);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// Text in the proportional list face: row names, description cards, menu rows and the
+    /// help bar. The reference draws it untinted; its smaller panel figures read as [`TEXT`].
+    pub const LIST_TEXT: Color = Color::WHITE;
     /// The small mark of a Records of Eminence record that is completed or
     /// claimable: the mean of the reference's shaded dot
     /// (docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).

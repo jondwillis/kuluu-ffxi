@@ -1186,7 +1186,7 @@ pub(super) fn update_shop_panel_system(
                 (label, tint)
             }
             ShopTextRole::DetailName => match focused_item {
-                Some(_) => (detail_name.clone(), theme::TEXT),
+                Some(_) => (detail_name.clone(), theme::LIST_TEXT),
                 // The inventory row and an emptied guild inventory list leave
                 // the box blank on the reference.
                 None if guild_sell => (String::new(), theme::MUTED),
@@ -1199,7 +1199,7 @@ pub(super) fn update_shop_panel_system(
                     .cloned()
                     .collect::<Vec<_>>()
                     .join("\n");
-                (body, theme::TEXT)
+                (body, theme::LIST_TEXT)
             }
         };
         write_game_text(&mut text, ti.as_mut(), want);
@@ -1746,7 +1746,7 @@ mod tests {
             .iter(world)
             .find(|(tag, _)| matches!(tag.0, ShopTextRole::DetailName))
             .map(|(_, color)| color.0);
-        assert_eq!(name, Some(theme::TEXT));
+        assert_eq!(name, Some(theme::LIST_TEXT));
     }
 
     /// The shop describes its focused ware on the shared item card: the plate, a white
@@ -2459,10 +2459,10 @@ mod tests {
     fn a_guild_ware_turns_orange_while_counted_and_confirmed() {
         let mut app = listing_app(guild_snapshot(&[(848, 2, 0)]));
         for (focus, colour) in [
-            (ShopFocus::List, theme::TEXT),
+            (ShopFocus::List, theme::LIST_TEXT),
             (ShopFocus::Quantity, theme::PICKED_NAME),
             (ShopFocus::Confirm, theme::PICKED_NAME),
-            (ShopFocus::List, theme::TEXT),
+            (ShopFocus::List, theme::LIST_TEXT),
         ] {
             assert_eq!(first_name_colour(&mut app, focus), colour, "{focus:?}");
         }
@@ -2475,7 +2475,11 @@ mod tests {
             ..Default::default()
         });
         for focus in [ShopFocus::Quantity, ShopFocus::Confirm] {
-            assert_eq!(first_name_colour(&mut app, focus), theme::TEXT, "{focus:?}");
+            assert_eq!(
+                first_name_colour(&mut app, focus),
+                theme::LIST_TEXT,
+                "{focus:?}"
+            );
         }
     }
 

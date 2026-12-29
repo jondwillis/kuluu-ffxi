@@ -727,7 +727,7 @@ fn update_prices_texts(
                 Some(row) => (row_price(row), row_color(row.eligible), Color::NONE),
                 None => (String::new(), theme::TEXT, Color::NONE),
             },
-            PricesText::DetailName => (detail_name.clone(), theme::TEXT, Color::NONE),
+            PricesText::DetailName => (detail_name.clone(), theme::LIST_TEXT, Color::NONE),
             PricesText::DetailBody => (
                 detail_rows
                     .iter()
@@ -735,7 +735,7 @@ fn update_prices_texts(
                     .cloned()
                     .collect::<Vec<_>>()
                     .join("\n"),
-                theme::TEXT,
+                theme::LIST_TEXT,
                 Color::NONE,
             ),
             PricesText::Price(part) => stack_count::part_style(entry.map(|e| &e.price), part),

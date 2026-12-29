@@ -180,7 +180,7 @@ fn receive_sender_is_a_label_with_a_yellow_name_below() {
     };
     assert_eq!(
         value(Role::RecipientLabel, &screen),
-        ("Sender:".to_string(), theme::TEXT, true)
+        ("Sender:".to_string(), theme::LIST_TEXT, true)
     );
     assert_eq!(
         value(Role::SenderLine, &screen),
@@ -1436,7 +1436,7 @@ fn committed_names_are_coloured_and_edits_are_plain() {
     };
     assert_eq!(color(&screen), COMMITTED_NAME);
     screen.recipient_buf = Some("Sha".into());
-    assert_eq!(color(&screen), theme::TEXT);
+    assert_eq!(color(&screen), theme::LIST_TEXT);
 }
 
 #[test]
@@ -1578,7 +1578,7 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
     };
     assert_eq!(color(0), theme::DISABLED_LIST_TEXT);
     assert_eq!(color(1), theme::DISABLED_LIST_TEXT);
-    assert_eq!(color(2), theme::TEXT);
+    assert_eq!(color(2), theme::LIST_TEXT);
 }
 
 fn list_rows(len: u8) -> Vec<InvRow> {
@@ -1706,7 +1706,7 @@ fn the_card_name_of_a_worn_list_item_takes_the_worn_colour() {
             .unwrap()
     };
     assert_eq!(name_color(&mut app, 0), ItemNameTone::Equipped.color());
-    assert_eq!(name_color(&mut app, 1), theme::TEXT);
+    assert_eq!(name_color(&mut app, 1), theme::LIST_TEXT);
 }
 
 /// The reference draws a sent parcel's icon opaque and darker, so the light

@@ -33,7 +33,7 @@ impl ItemNameTone {
     /// window's yellow token matches, and worn names with 0x80509050.
     pub fn color(self) -> Color {
         match self {
-            ItemNameTone::Plain => theme::TEXT,
+            ItemNameTone::Plain => theme::LIST_TEXT,
             ItemNameTone::Equippable => item_ui::USABLE,
             ItemNameTone::Equipped => WORN_NAME,
         }
@@ -299,7 +299,7 @@ mod tests {
 
     #[test]
     fn tones_map_to_white_yellow_and_green() {
-        assert_eq!(ItemNameTone::Plain.color(), theme::TEXT);
+        assert_eq!(ItemNameTone::Plain.color(), theme::LIST_TEXT);
         assert_eq!(ItemNameTone::Equippable.color(), item_ui::USABLE);
         assert_eq!(ItemNameTone::Equipped.color(), WORN_NAME);
     }

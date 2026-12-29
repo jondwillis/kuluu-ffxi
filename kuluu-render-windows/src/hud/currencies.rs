@@ -247,7 +247,7 @@ fn update_currency_panel(
             leading_art: Some(LeadingArt::CloseBead),
             note: Some(currency_value(&state.snapshot, page, row).to_string()),
             // Unset on the cursor row, so the value takes the list's cursor colour.
-            note_tint: (index != cursor).then_some(theme::TEXT),
+            note_tint: (index != cursor).then_some(theme::LIST_TEXT),
             ..MenuListRow::new(text.labels.get(row.label).unwrap_or_default())
         })
         .collect();

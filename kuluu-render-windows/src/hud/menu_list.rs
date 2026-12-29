@@ -847,7 +847,7 @@ fn spawn_slot_rows(
         ProportionalFace,
         LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX),
         LineHeight::default(),
-        TextColor(theme::TEXT),
+        TextColor(theme::LIST_TEXT),
         TextLayout::no_wrap(),
         style::text_outline(),
     ));
@@ -1073,7 +1073,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
             (main, MenuLabelFace),
             "",
             size,
-            theme::TEXT,
+            theme::LIST_TEXT,
             (
                 LineHeight::Px(WRAPPED_LINE_HEIGHT.pt()),
                 WRAPPED_INDENT.pt(),
@@ -1088,7 +1088,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
             (main, MenuLabelFace),
             "",
             size,
-            theme::TEXT,
+            theme::LIST_TEXT,
         ),
         RowText::List | RowText::Item | RowText::Named | RowText::Tagged => style::spawn_outlined(
             cell,
@@ -1096,7 +1096,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
             (main, ProportionalFace),
             "",
             size,
-            theme::TEXT,
+            theme::LIST_TEXT,
         ),
     }
 }
@@ -1176,7 +1176,7 @@ fn label_color(list: &MenuList, mark: CursorRow, slot: usize, row: &MenuListRow)
     } else if row.draws_pill() {
         theme::PILL_TEXT
     } else {
-        theme::TEXT
+        theme::LIST_TEXT
     }
 }
 

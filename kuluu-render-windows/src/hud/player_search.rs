@@ -95,7 +95,7 @@ const AREA_COUNT_COLUMN: Length = space::PANEL_WIDTH.times(2.5);
 fn area_row(label: &str, note: String, column: Length) -> MenuListRow {
     MenuListRow {
         note: Some(note),
-        note_tint: Some(theme::TEXT),
+        note_tint: Some(theme::LIST_TEXT),
         indent: Some(AREA_ROW_INDENT),
         label_inset: Some(AREA_LABEL_INSET),
         label_width: Some(column),

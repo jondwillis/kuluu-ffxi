@@ -117,7 +117,7 @@ pub(super) fn spawn_hint(parent: &mut ChildSpawnerCommands) {
             style::text_font(style::text_size::HELP),
             ProportionalFace,
             bevy::text::LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX),
-            TextColor(theme::TEXT),
+            TextColor(theme::LIST_TEXT),
         )
     });
 }

@@ -659,11 +659,11 @@ fn update_bazaar_view(
             BazaarRole::DetailName => match focused {
                 Some(entry) => (
                     crate::hud::item_meta::ItemDisplayName::detail(table.as_deref(), entry.item_no),
-                    theme::TEXT,
+                    theme::LIST_TEXT,
                 ),
                 None => ("Nothing for sale.".to_string(), theme::MUTED),
             },
-            BazaarRole::DetailBody => (card_rows.join("\n"), theme::TEXT),
+            BazaarRole::DetailBody => (card_rows.join("\n"), theme::LIST_TEXT),
         };
         write_game_text(&mut text, tinted.as_mut(), want);
         if color.0 != want_color {

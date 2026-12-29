@@ -188,7 +188,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                             Text::new(""),
                             text_nowrap(),
                             style::text_font(10.0),
-                            TextColor(theme::TEXT),
+                            TextColor(theme::LIST_TEXT),
                             Node {
                                 align_self: AlignSelf::FlexStart,
                                 flex_shrink: 0.0,
@@ -200,7 +200,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                             Text::new(""),
                             text_nowrap(),
                             style::text_font(10.0),
-                            TextColor(theme::TEXT),
+                            TextColor(theme::LIST_TEXT),
                             Node {
                                 align_self: AlignSelf::FlexEnd,
                                 flex_shrink: 0.0,

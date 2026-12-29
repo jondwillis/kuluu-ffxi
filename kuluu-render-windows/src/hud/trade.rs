@@ -1497,7 +1497,7 @@ pub(crate) fn update_trade_window(
                         theme::MUTED
                     } else {
                         // The cursor row keeps its colour over the bar.
-                        theme::TEXT
+                        theme::LIST_TEXT
                     };
                     (name_of(item.item_no), color)
                 }
@@ -1523,10 +1523,10 @@ pub(crate) fn update_trade_window(
             },
             TradeRole::DetailName => (
                 detail_name.clone(),
-                crate::hud::item_ui::item_name_color(shown_worn, false, false, theme::TEXT),
+                crate::hud::item_ui::item_name_color(shown_worn, false, false, theme::LIST_TEXT),
             ),
-            TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
-            TradeRole::DetailFooter => (detail_footer.clone(), theme::TEXT),
+            TradeRole::DetailBody => (detail_rows.join("\n"), theme::LIST_TEXT),
+            TradeRole::DetailFooter => (detail_footer.clone(), theme::LIST_TEXT),
             TradeRole::Count(part) => {
                 let (label, tint, fill) = stack_count::part_style(trade.quantity.as_ref(), part);
                 if let Some(mut background) = background {
@@ -2546,7 +2546,7 @@ mod tests {
         assert_eq!(texts.len(), 3);
         for (text, color) in texts {
             card_checks::assert_card_text(&world, text);
-            assert_eq!(color, theme::TEXT);
+            assert_eq!(color, theme::LIST_TEXT);
         }
         let icon = world
             .query_filtered::<Entity, With<TradeDetailIcon>>()
@@ -2625,7 +2625,7 @@ mod tests {
             .iter(&world)
             .find(|(tag, _)| matches!(tag.0, TradeRole::DetailName))
             .map(|(_, color)| color.0);
-        assert_eq!(name, Some(theme::TEXT), "the card name is not tinted");
+        assert_eq!(name, Some(theme::LIST_TEXT), "the card name is not tinted");
         let shown: Vec<String> = world
             .query::<(&TradeText, &Text, &Node)>()
             .iter(&world)

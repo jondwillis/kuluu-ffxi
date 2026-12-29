@@ -1822,7 +1822,7 @@ fn spawn_history_text(p: &mut ChildSpawnerCommands, role: Role) {
         Text::new(""),
         list_view::list_row_text_style(),
         bevy::text::LineHeight::Px(style::text_size::LIST.pt()),
-        TextColor(theme::TEXT),
+        TextColor(INK),
         TextLayout::no_wrap(),
     ));
 }
@@ -1918,6 +1918,8 @@ struct ConfirmModel {
     cursor: YesNo,
     labels: [&'static str; 2],
 }
+
+const INK: Color = theme::LIST_TEXT;
 
 /// The name colour of a Bid list stack row. The reference draws it pink with
 /// and without the cursor.
@@ -2801,7 +2803,7 @@ fn text_value(
                 r.fixed_color
                     .unwrap_or_else(|| list_view::row_color(!r.muted)),
             ),
-            None => plain(String::new(), theme::TEXT),
+            None => plain(String::new(), INK),
         },
         Role::ListRowMark(i) => plain(
             model
@@ -2842,7 +2844,7 @@ fn text_value(
                 .and_then(|h| h.rows.get(i))
                 .map(history_row_text)
                 .unwrap_or_default(),
-            theme::TEXT,
+            INK,
         ),
         Role::HistRowPrice(i) => plain(
             model
@@ -2851,10 +2853,10 @@ fn text_value(
                 .and_then(|h| h.rows.get(i))
                 .map(|s| format!("{} G", group_digits(s.price)))
                 .unwrap_or_default(),
-            theme::TEXT,
+            INK,
         ),
-        Role::DetailName => plain(detail_name.to_string(), theme::TEXT),
-        Role::DetailRow(i) => plain(detail_rows.get(i).cloned().unwrap_or_default(), theme::TEXT),
+        Role::DetailName => plain(detail_name.to_string(), INK),
+        Role::DetailRow(i) => plain(detail_rows.get(i).cloned().unwrap_or_default(), INK),
         Role::Spinner(slot) => match model.price.as_ref() {
             Some(p) => digit_spinner::slot_style(&p.spinner, slot, SpinnerUnit::Gil),
             None => (String::new(), theme::TEXT, Color::NONE),

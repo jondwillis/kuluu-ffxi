@@ -1364,8 +1364,8 @@ fn update_crystal_list(
     let (name, body) = art.detail(focused, snapshot);
     let bag_slot = crystals.get(cursor).map(|row| row.index);
     set_badges(&mut badge_rows, art.badges(focused, bag_slot, snapshot));
-    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
-    set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
+    set_text(&mut texts, SynthText::DetailName, name, theme::LIST_TEXT);
+    set_text(&mut texts, SynthText::DetailBody, body, theme::LIST_TEXT);
     if let Ok(mut image) = detail_icon.single_mut() {
         set_icon(&mut image, focused.and_then(|item_no| art.icon(item_no)));
     }
@@ -1518,7 +1518,7 @@ fn update_window(
                     color: if grid.is_placed(row.index) {
                         theme::SYNTH_PLACED_NAME
                     } else if grid.selectable(row) {
-                        theme::TEXT
+                        theme::LIST_TEXT
                     } else {
                         theme::MUTED
                     },
@@ -1554,7 +1554,7 @@ fn update_window(
                 vec![RowView {
                     item_no: None,
                     count: String::new(),
-                    color: theme::TEXT,
+                    color: theme::LIST_TEXT,
                 }]
             } else {
                 screen
@@ -1563,7 +1563,7 @@ fn update_window(
                     .map(|recipe| RowView {
                         item_no: Some(recipe.product),
                         count: String::new(),
-                        color: theme::TEXT,
+                        color: theme::LIST_TEXT,
                     })
                     .collect()
             };
@@ -1597,8 +1597,8 @@ fn update_window(
     let (detail, bag_slot) = detail.map_or((None, None), |(item_no, slot)| (Some(item_no), slot));
     let (name, body) = art.detail(detail, snapshot);
     set_badges(&mut badge_rows, art.badges(detail, bag_slot, snapshot));
-    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
-    set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
+    set_text(&mut texts, SynthText::DetailName, name, theme::LIST_TEXT);
+    set_text(&mut texts, SynthText::DetailBody, body, theme::LIST_TEXT);
     let word = view
         .crystal
         .and_then(action_word)

@@ -960,7 +960,7 @@ fn update_rows(
         }) {
             theme::MUTED
         } else {
-            theme::TEXT
+            theme::LIST_TEXT
         }));
     }
     for (tag, mut image) in &mut icons {
@@ -2036,7 +2036,7 @@ mod tests {
                 .unwrap();
             assert_eq!(
                 color.0,
-                if grey { theme::MUTED } else { theme::TEXT },
+                if grey { theme::MUTED } else { theme::LIST_TEXT },
                 "container {container}"
             );
         }
