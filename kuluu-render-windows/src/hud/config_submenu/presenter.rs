@@ -135,7 +135,7 @@ pub struct LogTitle;
 /// One Log row. Rows past the open group's last stay hidden.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LogLine {
-    row: usize,
+    pub row: usize,
 }
 
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
