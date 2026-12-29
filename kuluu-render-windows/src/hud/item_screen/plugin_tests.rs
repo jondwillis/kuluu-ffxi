@@ -437,3 +437,107 @@ fn the_list_stays_clear_of_the_card_and_the_log() {
         }
     }
 }
+
+/// A two-page card at each UI Scale: the title, its badges, the rows and the page arrow stay
+/// in the card and in order, and only the arrow stands over a row.
+#[test]
+fn a_two_page_card_holds_its_parts_at_each_ui_scale() {
+    fn spawn_card(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+        let placeholder = item_ui::transparent_placeholder(&mut images);
+        commands
+            .spawn(Node {
+                width: pt(DETAIL_WIDTH_PX),
+                flex_direction: FlexDirection::Column,
+                ..default()
+            })
+            .with_children(|col| spawn_item_detail_card_as_child(col, placeholder));
+    }
+    const ROWS: usize = 4;
+    for scale in [1.0, 1.5, 2.0] {
+        let mut app = crate::hud::icon_cell::tests::layout_app();
+        app.insert_resource(UiScale(scale))
+            .add_plugins(crate::hud::detail_badges::DetailBadgesPlugin)
+            .add_systems(Startup, spawn_card);
+        add_detail_icon_plates(&mut app);
+        app.update();
+        let world = app.world_mut();
+        let card = world
+            .query_filtered::<Entity, With<ItemDetailCard>>()
+            .single(world)
+            .unwrap();
+        world.get_mut::<Node>(card).unwrap().display = Display::Flex;
+        let mut arrows = world.query_filtered::<(Entity, &mut Node), With<ItemDetailContinue>>();
+        let (arrow, mut node) = arrows.single_mut(world).unwrap();
+        node.display = Display::Flex;
+        let badges = world
+            .query_filtered::<Entity, With<ItemDetailBadges>>()
+            .single(world)
+            .unwrap();
+        world.get_mut::<DetailBadges>(badges).unwrap().input =
+            crate::hud::detail_badges::BadgeInput {
+                item_no: 86,
+                flags: crate::hud::item_detail::flag::RARE,
+                ..default()
+            };
+        let mut title = Entity::PLACEHOLDER;
+        let mut rows = Vec::new();
+        for (entity, tag, mut text, mut tinted, mut node) in world
+            .query::<(
+                Entity,
+                &ItemText,
+                &mut Text,
+                Option<&mut TintedText>,
+                &mut Node,
+            )>()
+            .iter_mut(world)
+        {
+            match tag.0 {
+                ItemRole::DetailName => {
+                    title = entity;
+                    text.0 = "Atrophy Chapeau +3".into();
+                }
+                ItemRole::DetailRow(i) if i < ROWS => {
+                    write_game_text(&mut text, tinted.as_mut(), "<Item Level:119>".into());
+                    node.display = Display::Flex;
+                    rows.push((i, entity));
+                }
+                _ => {}
+            }
+        }
+        rows.sort();
+        for _ in 0..4 {
+            app.update();
+        }
+        let world = app.world();
+        let rect = |entity: Entity| {
+            let computed = world.get::<ComputedNode>(entity).expect("laid out");
+            let transform = world.get::<UiGlobalTransform>(entity).expect("laid out");
+            Rect::from_center_size(transform.translation, computed.size())
+        };
+        let slack = 0.5 * scale;
+        let (panel, name, marks, mark) = (rect(card), rect(title), rect(badges), rect(arrow));
+        let rows: Vec<Rect> = rows.iter().map(|&(_, entity)| rect(entity)).collect();
+        for part in [name, marks, mark].into_iter().chain(rows.iter().copied()) {
+            assert!(
+                part.min.x >= panel.min.x - slack
+                    && part.min.y >= panel.min.y - slack
+                    && part.max.x <= panel.max.x + slack
+                    && part.max.y <= panel.max.y + slack,
+                "scale {scale}: {part:?} outside {panel:?}"
+            );
+        }
+        assert!(marks.min.x >= name.max.x - slack, "scale {scale}");
+        assert!(rows[0].min.y >= name.max.y - slack, "scale {scale}");
+        for pair in rows.windows(2) {
+            assert!(pair[1].min.y >= pair[0].max.y - slack, "scale {scale}");
+        }
+        // The arrow shares the last row, one point below it, at the card's right inset.
+        let last = rows[ROWS - 1];
+        assert!(
+            (mark.max.y - (last.max.y + scale)).abs() <= slack,
+            "scale {scale}: {mark:?} {last:?}"
+        );
+        assert!((mark.max.x - (panel.max.x - (1.0 + DETAIL_INSET_X) * scale)).abs() <= slack);
+        assert!(mark.min.y >= marks.max.y - slack, "scale {scale}");
+    }
+}

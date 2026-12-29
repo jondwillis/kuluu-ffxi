@@ -21,7 +21,7 @@ use ffxi_dat::MenuTextTable;
 
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::chrome::menu_frame;
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_name_tone::{self, EquipNeeds, ItemNameTone, Wearer};
@@ -1784,14 +1784,15 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
 /// The contents of an item card. Both cards carry the same roles, so one
 /// update fills whichever is shown.
 fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
-    p.spawn((AhDetailBadges, DetailBadges::node()));
     let icon = (
         AhIcon(IconId::Detail),
         ImageNode::new(placeholder),
         KeptEmptyPlate::default(),
     );
     spawn_detail_columns(p, icon, |text| {
-        text.spawn(detail_card_text(AhText(Role::DetailName)));
+        spawn_title_row(text, TitleInset::CARD, AhDetailBadges, |title| {
+            title.spawn(detail_card_text(AhText(Role::DetailName)));
+        });
         for i in 0..style::DETAIL_ROWS_COMPACT {
             text.spawn((
                 detail_body_text(AhText(Role::DetailRow(i))),

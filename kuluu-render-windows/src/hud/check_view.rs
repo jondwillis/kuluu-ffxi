@@ -14,7 +14,7 @@ use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
 
 use crate::hud::chrome::menu_frame;
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::exchange_panes::{self, CELL_PX, GAP_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -362,7 +362,6 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
             n.width = pt(CARD_PX);
             n.min_height = pt(MESSAGE_BAR_MIN_HEIGHT_PX);
             root.spawn((CheckDetailCard, n, bg, bd)).with_children(|p| {
-                p.spawn((CheckDetailBadges, DetailBadges::node()));
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::FlexStart,
@@ -388,7 +387,9 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                         ..default()
                     })
                     .with_children(|t| {
-                        spawn_text(t, CheckRole::DetailName, 14.0, theme::TITLE);
+                        spawn_title_row(t, TitleInset::MENU, CheckDetailBadges, |title| {
+                            spawn_text(title, CheckRole::DetailName, 14.0, theme::TITLE);
+                        });
                         for i in 0..style::DETAIL_ROWS_COMPACT {
                             spawn_text(t, CheckRole::DetailRow(i), 12.0, theme::TEXT);
                         }

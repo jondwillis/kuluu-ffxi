@@ -19,7 +19,7 @@ use kuluu_snapshot::{BazaarEntry, SceneSnapshot};
 
 use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail;
@@ -374,16 +374,17 @@ fn spawn_wares_card(under: &mut ChildSpawnerCommands, placeholder: Handle<Image>
     let (mut card, fill, border) = detail_columns_frame();
     card.display = Display::Flex;
     under.spawn((card, fill, border)).with_children(|card| {
-        card.spawn((BazaarBadges, DetailBadges::node()));
         spawn_detail_columns(
             card,
             (BazaarDetailIcon, ImageNode::new(placeholder)),
             |lines| {
-                lines.spawn((
-                    detail_card_text(BazaarText(BazaarRole::DetailName)),
-                    TintedText::default(),
-                    TextLayout::no_wrap(),
-                ));
+                spawn_title_row(lines, TitleInset::CARD, BazaarBadges, |title| {
+                    title.spawn((
+                        detail_card_text(BazaarText(BazaarRole::DetailName)),
+                        TintedText::default(),
+                        TextLayout::no_wrap(),
+                    ));
+                });
                 lines.spawn((
                     detail_card_text(BazaarText(BazaarRole::DetailBody)),
                     TintedText::default(),
@@ -731,11 +732,11 @@ mod tests {
             .add_systems(Startup, spawn_bazaar_view);
         app.update();
         let world = app.world_mut();
-        let card = world
-            .query_filtered::<&ChildOf, With<BazaarBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<BazaarBadges>>()
             .single(world)
-            .expect("one badge row")
-            .0;
+            .expect("one badge row");
+        let card = crate::hud::item_screen::card_checks::card_of(world, badges);
         assert_eq!(
             world.get::<Node>(card).expect("card").width,
             detail_columns_frame().0.width

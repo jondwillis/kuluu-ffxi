@@ -14,7 +14,7 @@ use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::chrome::{menu_frame, PanelChrome};
-use super::detail_badges::DetailBadges;
+use super::detail_badges::{spawn_title_row, TitleInset};
 use super::style::{self, theme};
 use super::tinted_text::TintedText;
 
@@ -157,8 +157,8 @@ pub(super) fn spawn_gil_cover(
         });
 }
 
-/// The item card of a detail strip: the badge row, then the picture that
-/// `picture` spawns beside the item name and its card rows. The owner fills
+/// The item card of a detail strip: the picture that `picture` spawns beside
+/// the item name, its badge row and its card rows. The owner fills
 /// the text by its `name` and `row` marks and hides the rows it does not use.
 pub(super) fn spawn_item_card<R: Bundle>(
     strip: &mut ChildSpawnerCommands,
@@ -169,16 +169,16 @@ pub(super) fn spawn_item_card<R: Bundle>(
     row: impl Fn(usize) -> R,
 ) {
     strip.spawn((card, column(0.0))).with_children(|detail| {
-        detail.spawn((badges, DetailBadges::node()));
         detail.spawn(self::row(CARD_GAP_PX)).with_children(|line| {
             picture(line);
-            line.spawn(column(0.0)).with_children(|text| {
-                text.spawn(Node {
-                    align_items: AlignItems::Center,
-                    ..self::row(CARD_GAP_PX)
-                })
-                .with_children(|head| {
-                    head.spawn((
+            line.spawn(Node {
+                flex_grow: 1.0,
+                min_width: pt(0.0),
+                ..column(0.0)
+            })
+            .with_children(|text| {
+                spawn_title_row(text, TitleInset::BARE, badges, |title| {
+                    title.spawn((
                         name,
                         Text::new(""),
                         style::text_font(13.0),
