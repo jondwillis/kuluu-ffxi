@@ -889,12 +889,11 @@
   {
    "family": "audio",
    "scenario": "Event opcode 0x6A with mask 15: zone sound step to silence and back (Arrapago Reef event 12)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference puts the zone bed at the target in one write. Kuluu ramps over 1.0 s. A new fade ends the running one at its target, and mask bit 8 starts a second fade for each group.",
+   "status": "matched",
+   "reason": "Arrapago Reef event 12: the zone, effects and system groups step to 0 and back to 0.999 in one sample, as the reference puts the target in one write; no 1.0 s ramp remains.",
    "bead": "kuluu-next-dwfc.3.20",
-   "evidence": "docs/event-zone-mute-paired-survey-b64a-w137-20261228.json; artifacts/survey-b64a-w137/dwfc.3.19-z54-ref-sound.log.gz",
-   "identity": "b64a-w137-f95938931"
+   "evidence": "artifacts/implement-2d89/s64/dwfc.3.20/result.txt",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "audio",
