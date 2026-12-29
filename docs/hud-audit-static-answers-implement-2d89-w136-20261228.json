@@ -1,0 +1,14 @@
+{
+  "id": "hud-audit-static-answers-implement-2d89-w136-20261228",
+  "beads": ["kuluu-next-dwfc.9", "kuluu-next-dwfc.9.4", "kuluu-next-dwfc.9.5"],
+  "kind": "static research; no client was launched",
+  "identity": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "binary": "generated/FFXiMain.unpacked.dll"},
+  "rules": [
+    {"topic": "c2s 0x0F6 tracking end", "rule": "The only sender is the confirm callback of the Wide Scan stop-tracking question. Closing the Map sends nothing.", "locator": "builder 0x100F9570, callback 0x101F9350, question 0x101F9270", "kuluu": "agrees"},
+    {"topic": "shop close and SHOP_BUY", "rule": "The shop window code sends only 0x083, 0x084 and 0x085; no close packet. The 0x083 builder writes the count, the list index and the property index, and never writes ShopNo.", "locator": "senders called from 0x10210000-0x10213000; builder 0x100F8AB0", "limits": ["The value left in ShopNo by the send buffer was not traced."], "kuluu": "agrees; Kuluu sends ShopNo 0"},
+    {"topic": "nameplate glyph 0xAC", "rule": "Bit 1 of 0x00D Flags3 (packet byte 0x28) selects glyph 0xAC. It ranks below PlayOnline, link dead, monstrosity, team, away, GM and glyph 0x94, and above 0x9D and 0x91. The draw inserts 0xAD after every 0xAC. The same bit selects the seeking name colour.", "locator": "writer 0x1009A439, selector 0x10097500, expansion near 0x1008644D", "kuluu": "agrees"},
+    {"topic": "nameplate glyphs 0xA2 and 0xB1", "rule": "Bit 0 of packet byte 0x2B selects them, written by both 0x00D and 0x00E. A player gets 0xA2; another actor gets 0xB1.", "locator": "writers 0x1009A91B and 0x1009C70F, selector 0x100976BE", "kuluu": "agrees"},
+    {"topic": "name near cutoff", "rule": "A name is not drawn when the projected anchor's view depth is under 1.0 yalm.", "locator": "0x10082FB0", "kuluu": "agrees; already paired"},
+    {"topic": "Wide Scan row admission", "rule": "NPC and Mob rows take the name from the zone NPC name table by ActIndex and are omitted without one. CHAR rows take only the 0x0F4 sName, are omitted when it is empty, and never list the player's own index.", "locator": "0x101FCAC0, lookup 0x1008A8E0", "kuluu": "differs; kuluu-next-dwfc.9.4"}
+  ]
+}

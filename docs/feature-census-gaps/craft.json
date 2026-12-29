@@ -1209,6 +1209,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.141",
    "basis": "Named as uncovered in the tool break and point depletion gap (2026-12-22); no row or gap covers it"
+  },
+  {
+   "family": "craft",
+   "scenario": "/fish with no rod or no bait sends the action before the server refuses",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.9.5",
+   "basis": "docs/fishing-gap-research-20261202.md item 2 static rule (implement-2d89-w136)"
   }
  ]
 }

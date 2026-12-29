@@ -606,6 +606,14 @@
    "scorecard_rows": [
     "map: Markers: the new marker lands at the placement cursor point after key moves"
    ]
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan entry the reference cannot name (no zone-table row, or CHAR with empty sName)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.9.4",
+   "basis": "static read of list builder 0x101FCAC0, pin 4cb22de1 (implement-2d89-w136)"
   }
  ]
 }
