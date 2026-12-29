@@ -692,12 +692,11 @@
   {
    "family": "nameplate",
    "scenario": "Job master stars above the own name: distance of the side stars from the big star",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Side star centres stand 33 px from the big star in the reference and 39 px in Kuluu at 1280x720.",
+   "status": "matched",
+   "reason": "Own plate pair at 1280x720 with one eye: the side stars stand 33.0 and 33.5 px from the big star against 33.0 and 33.0 px; the big star is 37 x 21 px against 37 x 22.",
    "bead": "kuluu-next-fk50.262",
-   "evidence": "artifacts/implement-2d89/s60/fk50.92/720_ref_plate.png; artifacts/implement-2d89/s60/fk50.92/720_kuluu_plate.png",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s68/fk50.262/720_kuluu_plate.png; artifacts/implement-2d89/s68/fk50.262/720_ref_plate.png; artifacts/implement-2d89/s68/fk50.262/result-720.txt",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "nameplate",

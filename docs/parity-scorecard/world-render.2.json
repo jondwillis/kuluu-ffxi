@@ -13278,12 +13278,11 @@
   {
    "family": "world-render",
    "scenario": "Selbina pier lamp: flare glow over the lower lamp collar",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference glow tints the lower collar; Kuluu draws it dark",
+   "status": "matched",
+   "reason": "Equal cameras (angle 0.001 rad, eye 0.000) at Vana 17:58 and 17:00: five pier lamps at two distances read by eye in enlarged crops. The collar under each lantern is lit or dark on the same side in both clients, and the lantern head is dark in both. The script's own boxes hit a lamp only three times, so its verdict was not used.",
    "bead": "kuluu-next-fk50.240",
-   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
-   "identity": "b64a-w127-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s68/fk50.240/lamps-first-distance.png; artifacts/implement-2d89/s68/fk50.240/lamps-second-distance.png; artifacts/implement-2d89/s68/fk50.240/result.txt",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "world-render",
@@ -13398,12 +13397,11 @@
   {
    "family": "world-render",
    "scenario": "Routine stage 0x3F generator replacement: the replacement starts at the replaced element's colour, place and rotation",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Devotion nj00 to nj02: Kuluu replacement 1.00 yalm lower and about 10 percent larger; reference 100 and 220 frame fades on the zone 190 monitor not comparable in Kuluu (fk50.242).",
+   "status": "matched",
+   "reason": "Devotion nj00 to nj02: the replacement starts at the same place (jump 0), size (ratio 1.00 to 1.009), colour (within 1/255) and axes in both clients. Zone 190 monitor, both facing it: the text goes first and the frame lingers, and both are gone from the picture 2.5 s (reference) and 2.65 s (Kuluu) after Enter, on the same curve.",
    "bead": "kuluu-next-fk50.252",
-   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
-   "identity": "b64a-w145-f95938931"
+   "evidence": "artifacts/implement-2d89/s68/fk50.252/monitor-egg.png; artifacts/implement-2d89/s68/fk50.252/monitor-fade.png; artifacts/implement-2d89/s68/fk50.252/monitor-result.txt; artifacts/implement-2d89/s68/fk50.252/result.txt; artifacts/implement-2d89/s68/fk50.252/sheet-egg.png; artifacts/implement-2d89/s68/fk50.252/sheet-fade.png",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "world-render",
@@ -13560,12 +13558,50 @@
   {
    "family": "world-render",
    "scenario": "Zone point light time-of-day track sampling resolution (Empyreal Paradox c004 colour tracks across a Vana-minute boundary)",
+   "status": "matched",
+   "reason": "Zone 36 light c004, both clients read at the same moments: the colour bytes change at any phase of the 2.4 s Vana minute (phase concentration reference 0.08, Kuluu 0.05; 62 and 61 changes) and never differ by more than 1 in 1063 pairs. Not measured: the range and theta tracks and the drawn ground colour.",
+   "bead": "kuluu-next-dwfc.8.15",
+   "evidence": "artifacts/implement-2d89/s68/light-tracks/result.txt; artifacts/implement-2d89/s68/light-tracks/samples.json",
+   "identity": "implement-2d89-5d144e247"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Inside of the Southern San d'Oria gate arch seen from the lawn (zone 230, look to -z from -37 2 -5, 12:44, clear): darkness and haze",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Static read (pin 4cb22de1, game 30261102_0): the reference day fraction 0x1065dccc advances every Vana second (f_1018d880 path A floor(Vana seconds into day)/86400; path B ticks/5184000). Kuluu zone_point_lights samples light theta, range and colour tracks with full_day_fraction, which truncates to whole Vana minutes (1/1440), so lamp tracks step once per Vana minute and lag up to one Vana minute. Live paired check not yet run.",
-   "bead": "kuluu-next-dwfc.8.15",
-   "evidence": "artifacts/implement-5f9d-w60/reference-constants.json | docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
-   "identity": "implement-5f9d-w60-7f4741ea2"
+   "reason": "Equal cameras: the inside of the arch reads (31,30,31) in the reference and (46,47,50) in Kuluu; the walls around it agree within 1 level.",
+   "bead": "kuluu-next-fk50.271",
+   "evidence": "artifacts/implement-2d89/s68/sandoria-equal-camera/view1_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view1_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/zoom.png; artifacts/implement-2d89/s68/sandoria-equal-camera/result.txt",
+   "identity": "implement-2d89-5d144e247"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character ground shadow just after noon (zone 230, 12:40 to 12:51, clear): direction",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Both characters stand in zone 230 at -37 2 -5 while noon passes. The reference's shadow vector stays at (0.010, -1.000, 0) at each sample from 12:04 to 12:51. Kuluu's shadow holds at 12:38 and follows the sun by 12:42, because it eases by each frame's own time. After a load at 12:40 or 15:00 the two shadows agree.",
+   "bead": "kuluu-next-fk50.272",
+   "evidence": "artifacts/implement-2d89/s68/noon-shadow/noonpass-result.txt; artifacts/implement-2d89/s68/noon-shadow/noonpass.png",
+   "identity": "implement-2d89-5d144e247"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own character shadow at the Northern San d'Oria arrival point: laid by the zone lamp",
+   "status": "matched",
+   "reason": "Both own characters on one spot, equal exact-pose cameras, zone 231 at 131.287 -3.000 and zone 230 at 159.500 160.736: the shadow has the same direction, length and shape in both clients. The reference's vectors show that a zone lamp lays it at both places.",
+   "bead": "kuluu-next-fk50.273",
+   "evidence": "artifacts/implement-2d89/s68/lamp-shadow/result.txt; artifacts/implement-2d89/s68/lamp-shadow/sheet.png",
+   "identity": "implement-2d89-5d144e247"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier lamp flare: angle of the four long rays on each lamp",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Equal cameras at two distances: the reference turns the rays of each lamp to another angle (vertical, about 20 and 45 degrees); Kuluu draws them at 45 degrees on all five lamps.",
+   "bead": "kuluu-next-fk50.274",
+   "evidence": "artifacts/implement-2d89/s68/fk50.240/lamps-first-distance.png; artifacts/implement-2d89/s68/fk50.240/lamps-second-distance.png; artifacts/survey-b64a-w127/halo_half.png",
+   "identity": "implement-2d89-5d144e247"
   }
  ]
 }

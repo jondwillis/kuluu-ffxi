@@ -1010,6 +1010,7 @@ mod tests {
         for field in [
             GraphicsField::CharacterShadowCast,
             GraphicsField::ZoneShadowCast,
+            GraphicsField::VolumetricFog,
         ] {
             let mut s = GraphicsSettings::default();
             s.cycle(field, 1);

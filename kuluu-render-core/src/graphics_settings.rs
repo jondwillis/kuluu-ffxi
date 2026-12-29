@@ -635,8 +635,9 @@ pub struct GraphicsSettings {
     #[serde(default)]
     pub lamp_glow: LampGlow,
 
-    /// How many nearby point lights each skinned model samples. Zone surfaces
-    /// are lit by clustered forward binning instead and ignore this.
+    /// The stored value of the removed Lights per Model row. Nothing reads it; it
+    /// stays so that a settings file keeps its key. Under Lamp Shadows, skinned
+    /// models take `ffxi_dat::mzb::LIGHT_REFERENCE_COUNT` lights.
     #[serde(default = "default_model_light_count", alias = "dynamic_light_count")]
     pub model_light_count: u32,
 
@@ -1658,9 +1659,10 @@ impl GraphicsSettings {
         Tonemapping::Linear
     }
 
-    /// A sun or moon shadow map has a selected caster, so the map rows act.
+    /// A sun or moon shadow map draws, for a selected caster or for the volumetric light shafts,
+    /// so the map rows act. This is the condition of `EnhancedGraphicsOwners::sun_maps_wanted`.
     fn draws_sun_shadows(&self) -> bool {
-        self.character_shadow_cast || self.zone_shadow_cast
+        self.character_shadow_cast || self.zone_shadow_cast || self.volumetric_fog
     }
 
     /// The multisample count for the current AA mode. Dlss maps to Msaa::Off:

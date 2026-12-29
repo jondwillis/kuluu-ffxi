@@ -2769,10 +2769,10 @@
    "family": "combat",
    "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
    "status": "different",
-   "reason": "Reference shows the counter number over the struck mob 1.13 to 1.16 s after the 0x028 and the retaliation number at 1.11 to 1.12 s. Kuluu shows no counter number; its retaliation number appears at 1.43 to 1.49 s.",
+   "reason": "One film of both clients, numbers named by the packets. Counter: reference 1.12, 1.20, 1.12 s after its 0x028, Kuluu 1.31, 1.34, 1.34 s after its own. Retaliation: reference 1.21, 1.12 s, Kuluu 1.31, 1.22 s. The number stands over the struck attacker in both; Kuluu is 0.14 to 0.22 s late for a counter and 0.10 s for a retaliation (limit 0.1).",
    "bead": "kuluu-next-haqjw",
-   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
-   "identity": "survey-1bba-w7-6ce364a52",
+   "evidence": "artifacts/implement-2d89/s68/counter-number/result.txt; artifacts/implement-2d89/s68/counter-number/counter0.png; artifacts/implement-2d89/s68/counter-number/counter2.png; artifacts/implement-2d89/s68/counter-number/retaliation0.png; artifacts/implement-2d89/s68/counter-number/retaliation1.png",
+   "identity": "implement-2d89-5d144e247",
    "reason_class": "needs-fix"
   },
   {
@@ -3001,10 +3001,10 @@
    "scenario": "Area weapon skill: damage numbers release one per target in turn, the skillchain number after its effect",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Per-target numbers: reference one frame apart (1.46 and 1.49 s), Kuluu in one frame. Skillchain number: reference 2.75 s, 0.37 s after the chain flash; Kuluu 2.29 to 2.57 s, at or before its flash.",
+   "reason": "Three runs with both clients filmed: the first damage number and the chain flash agree within 0.1 s. The skillchain number shows 0.36 to 0.41 s after the flash in the reference and in the flash's own frame in Kuluu.",
    "bead": "kuluu-next-u1a63",
-   "evidence": "docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json",
-   "identity": "survey-1bba-w8-6ce364a52"
+   "evidence": "artifacts/implement-2d89/s68/skillchain-number/result.txt; artifacts/implement-2d89/s68/skillchain-number/chain0.png; artifacts/implement-2d89/s68/skillchain-number/ref-run1.png; artifacts/implement-2d89/s68/skillchain-number/runs1-2.png",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
@@ -3035,22 +3035,21 @@
   {
    "family": "combat",
    "scenario": "/heal typed during the killing swing: whether the command is sent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends nothing for /heal typed 0.6-1.0 s after the swing; Kuluu sends it.",
+   "status": "matched",
+   "reason": "Kuluu sends no 0x0E8 for /heal typed 0.60 and 0.95 s after the killing 0x028 and sends it at 1.5 s and kneels, twice each. The stored reference half drops it at 0.6 and 1.0 s and sends it at 1.5 s. Kuluu's hold ends at 1.30 to 1.35 s.",
    "bead": "kuluu-next-f6s0.138",
-   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s68/f6s0.138/result.txt",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
    "scenario": "Ranged attack hit: add-effect spark, damage splash and critical effect on the target, own and observed PC",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference plays hit3, damv and hit1 about 0.3-0.4 s after the shot; Kuluu plays only the sho1 arrow effect.",
+   "reason": "Forced critical gun shot on synmob 268, own and observed: the add-effect spark (g030 to g033) and the critical generators g140 to g143 now run in Kuluu in the update of the damage line. Still missing in Kuluu: the generators dam0 and dam1 of the damage splash and g144 of the critical, which the reference starts with the others.",
    "bead": "kuluu-next-f6s0.22.22",
-   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s68/ranged-hit/result.txt",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
@@ -3115,6 +3114,36 @@
    "bead": "kuluu-next-dwfc.7.18",
    "evidence": "artifacts/implement-2d89/s64/dwfc.7.18-swings.txt",
    "identity": "implement-2d89-7ee8670a5"
+  },
+  {
+   "family": "combat",
+   "scenario": "Fight that the server starts (GM player:engage, no /attack): target lock and camera swing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference locks the target and swings the camera to it. Kuluu shows the target with no Locked tag and keeps the camera.",
+   "bead": "kuluu-next-f6s0.150",
+   "evidence": "artifacts/implement-2d89/s65/server-engage-lock/engaged_ref.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_kuluu.png",
+   "identity": "implement-2d89-23a9fc28e"
+  },
+  {
+   "family": "combat",
+   "scenario": "Sword swing during Light Shot while engaged: the main and sub weapons are visible from the start of the swing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: both blades are back from the first frame of the swing and stay. Kuluu: both stay hidden until about 0.6 s after the gun vanishes. The gun at the feet during the swing is the same in both.",
+   "bead": "kuluu-next-dwfc.4.50",
+   "evidence": "artifacts/implement-2d89/s68/lightshot-swing/swing-and-return.png; artifacts/implement-2d89/s68/lightshot-swing/sheet0.png; artifacts/implement-2d89/s68/lightshot-swing/result.txt",
+   "identity": "implement-2d89-5d144e247"
+  },
+  {
+   "family": "combat",
+   "scenario": "Area spell cursor (Banishga <stnpc>): strength and spread of the blue ground disc",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Blue added to the plain frame, maximum over 34 frames in 7 s: near the feet reference 9, Kuluu 22; left ground 3 against 26; far ground 17 against 20; the character's shins 10 against 35. The reference's disc is clear in the middle; Kuluu's is even and covers the legs.",
+   "bead": "kuluu-next-vxne.23.4",
+   "evidence": "artifacts/implement-2d89/s68/area-disc/tint.txt; artifacts/implement-2d89/s68/area-disc/sheet.png",
+   "identity": "implement-2d89-5d144e247"
   }
  ]
 }

@@ -151,7 +151,7 @@ fn append(values: &mut VertexAttributeValues, more: VertexAttributeValues) -> Op
 }
 
 /// Puts the elements of a mesh with one draw in the reference order. That order holds until an
-/// element moves or the camera turns, and both rebuild the mesh.
+/// element moves or the camera turns, and both rebuild the mesh (`MeshKey`'s `order_view`).
 fn order_whole(g: &LiveGenerator, origins: &[(Vec3, u64)], mesh: &mut Mesh) {
     let Some((eye, forward)) = g.view_depth_axis.filter(|_| !only_adds(&g.def)) else {
         return;
