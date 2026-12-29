@@ -35,7 +35,8 @@
 //!   rises, drops and settles lower; "Miss!" mirrors that) and then holds still.
 //! - A popup appears when the attacker's routine reaches its damage callback (the hit), not on
 //!   packet arrival: a spell's number after its effect lands, a ranged number with the impact
-//!   spark. A closed skillchain's number follows the chain effect by about 0.9 s.
+//!   spark. A closed skillchain's number waits for the chain effect's own release stage
+//!   (docs/charts/combat-skillchain-number.md).
 //! - A result with several entries (several targets, or several results on one target) shows one
 //!   entry per damage callback. What the routine has not shown when it ends shows together
 //!   (docs/action-result-loop-implement-d433-w218-20261227.json).
@@ -57,7 +58,8 @@ use ab_glyph::FontArc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{
-    SchedulerStage, StageKind, RESULT_RELEASE_OPCODE, RESULT_RELEASE_SPIKES_SLOT,
+    SchedulerStage, StageKind, RESULT_RELEASE_ADDITIONAL_SLOT, RESULT_RELEASE_OPCODE,
+    RESULT_RELEASE_SPIKES_SLOT,
 };
 use ffxi_vocab::battle_message_class::is_transfer;
 use kuluu_snapshot::{BattleResultSlot, CombatPopupResult, CombatPopupText, ViewerEvent};
@@ -94,9 +96,10 @@ const CALLBACK_FALLBACK_SECS: f32 = 3.0;
 /// The same wait for every other category. A weapon skill reaches its callback about two seconds
 /// after its 0x028, Stone about 4.6 s; the reference shows Stone's number about 4.8 s after it.
 const ACTION_CALLBACK_FALLBACK_SECS: f32 = 8.0;
-/// Delay from the attacker's additional-effect stage to the skillchain number (reference:
-/// chain ring at frame 90, its number at frame 117).
-const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
+/// How long skillchain damage waits, from the additional-effect stage, for the chain effect's
+/// release stage. The latest shipped one is 177 routine frames (2.95 s); the rest of this is the
+/// effect file's load. A composition that plays no chain effect shows the number here.
+const CHAIN_RELEASE_FALLBACK_SECS: f32 = 4.0;
 /// How long skillchain damage waits for the additional-effect stage before it shows anyway.
 const SKILLCHAIN_FALLBACK_SECS: f32 = 8.0;
 /// Delay from a hit's number to its additional-effect number (reference: 0.3 to 0.4 s).
@@ -442,11 +445,13 @@ struct PendingBatch {
     armed: bool,
 }
 
-/// A number that shows at its own time: a skillchain's, after the chain effect, or an
-/// additional effect's, after the hit that carried it.
+/// A number that shows at its own time: a skillchain's, at the chain effect's release stage,
+/// or an additional effect's, after the hit that carried it.
 struct PendingChain {
     result: CombatPopupResult,
     show_at: Option<f32>,
+    /// The attacker's additional-effect stage ran, so a release stage can take this number.
+    effect_started: bool,
     deadline: f32,
 }
 
@@ -512,6 +517,7 @@ impl PendingCombatPopups {
                 .extend(chain.into_iter().map(|result| PendingChain {
                     result,
                     show_at: None,
+                    effect_started: false,
                     deadline: now + SKILLCHAIN_FALLBACK_SECS,
                 }));
         }
@@ -660,6 +666,7 @@ impl PendingCombatPopups {
                 Some(delay) => self.chains.entry(actor_id).or_default().push(PendingChain {
                     result,
                     show_at: Some(now + delay),
+                    effect_started: false,
                     deadline: now + delay,
                 }),
                 None => out.push(result),
@@ -686,9 +693,29 @@ impl PendingCombatPopups {
         self.release(actor_id, released, now, out);
     }
 
+    /// The attacker's routine reached its additional-effect stage: the chain effect starts.
     fn chain_effect(&mut self, actor_id: u32, now: f32) {
         for chain in self.chains.get_mut(&actor_id).into_iter().flatten() {
-            chain.show_at.get_or_insert(now + SKILLCHAIN_DELAY_SECS);
+            if chain.result.skillchain && !chain.effect_started {
+                chain.effect_started = true;
+                chain.deadline = now + CHAIN_RELEASE_FALLBACK_SECS;
+            }
+        }
+    }
+
+    /// The chain effect reached its release stage: the skillchain number shows.
+    fn release_chain(&mut self, actor_id: u32, out: &mut Vec<CombatPopupResult>) {
+        let Some(chains) = self.chains.get_mut(&actor_id) else {
+            return;
+        };
+        chains.retain(|chain| {
+            if chain.effect_started {
+                out.push(chain.result);
+            }
+            !chain.effect_started
+        });
+        if chains.is_empty() {
+            self.chains.remove(&actor_id);
         }
     }
 
@@ -787,6 +814,13 @@ pub(crate) fn is_damage_callback(ev: &SchedulerStageEvent) -> bool {
         ) && stage.id == kuluu_render_effects::scheduler_runtime::DADA_IMPACT_MARKER
 }
 
+/// Whether `stage` releases the number of an additional effect, which is where a chain effect
+/// shows its skillchain damage.
+fn releases_chain(stage: &SchedulerStage) -> bool {
+    stage.raw_type == RESULT_RELEASE_OPCODE
+        && u32::from_le_bytes(stage.id) == RESULT_RELEASE_ADDITIONAL_SLOT
+}
+
 /// Whether `stage` releases the number of a spikes block.
 fn releases_reaction(stage: &SchedulerStage) -> bool {
     stage.raw_type == RESULT_RELEASE_OPCODE
@@ -825,6 +859,8 @@ fn release_combat_popups(
                 .and_then(|target| q_id.get(target).ok())
                 .map(|(world, _)| world.id);
             pending.release_reaction(actor.id, attacker, &mut due);
+        } else if releases_chain(&ev.stage.stage) {
+            pending.release_chain(actor.id, &mut due);
         } else if is_damage_callback(ev) {
             pending.hit(actor.id, now, &mut due);
         } else if ev.stage.stage.kind == StageKind::AdditionalEffect {

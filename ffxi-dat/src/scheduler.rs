@@ -1981,8 +1981,12 @@ pub const COUNTER_SWING_OPCODE: u8 = 0x5C;
 
 /// Releases one held result number of the action; the +8 dword names its result slot. `sb00` to
 /// `sb09` carry it for spikes and `dcnt` for a counter or a retaliation
-/// (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
+/// (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json). `mprc`, which
+/// every chain effect's `main` links, carries it for the additional effect
+/// (docs/charts/combat-skillchain-number.md).
 pub const RESULT_RELEASE_OPCODE: u8 = 0x71;
+/// The [`RESULT_RELEASE_OPCODE`] slot of the additional effect.
+pub const RESULT_RELEASE_ADDITIONAL_SLOT: u32 = 1;
 /// The [`RESULT_RELEASE_OPCODE`] slot of the spikes block.
 pub const RESULT_RELEASE_SPIKES_SLOT: u32 = 2;
 

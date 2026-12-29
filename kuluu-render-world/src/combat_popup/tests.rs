@@ -123,12 +123,49 @@ fn a_weapon_skill_shows_one_target_per_callback_and_its_chain_later() {
     pending.hit(PLAYER, 0.0, &mut out);
     assert_eq!(out, vec![damage(PLAYER, 12)]);
     out.clear();
+    pending.release_chain(PLAYER, &mut out);
+    assert!(out.is_empty(), "no chain effect has started");
     pending.chain_effect(PLAYER, 2.0);
-    pending.expire(2.5, &mut out);
-    assert!(out.is_empty());
-    pending.expire(2.0 + SKILLCHAIN_DELAY_SECS, &mut out);
+    pending.expire(3.5, &mut out);
+    assert!(out.is_empty(), "the number waits for the release stage");
+    pending.release_chain(PLAYER, &mut out);
     assert_eq!(out, vec![chain]);
     assert!(pending.is_empty());
+}
+
+#[test]
+fn a_chain_effect_without_a_release_stage_shows_its_number_after_the_fallback() {
+    let chain = CombatPopupResult {
+        skillchain: true,
+        ..damage(HARE, 383)
+    };
+    let park = || {
+        let mut pending = PendingCombatPopups::default();
+        pending.park(
+            PLAYER,
+            ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+            &[chain],
+            0.0,
+        );
+        pending
+    };
+    let mut out = Vec::new();
+
+    let mut no_effect = park();
+    no_effect.expire(SKILLCHAIN_FALLBACK_SECS, &mut out);
+    assert_eq!(out, vec![chain]);
+    out.clear();
+
+    // A late effect stage gives the effect its full wait, and a repeated one does not extend it.
+    let mut late = park();
+    let started = SKILLCHAIN_FALLBACK_SECS - 1.0;
+    late.chain_effect(PLAYER, started);
+    late.chain_effect(PLAYER, started + 1.0);
+    late.expire(SKILLCHAIN_FALLBACK_SECS, &mut out);
+    assert!(out.is_empty());
+    late.expire(started + CHAIN_RELEASE_FALLBACK_SECS, &mut out);
+    assert_eq!(out, vec![chain]);
+    assert!(late.is_empty());
 }
 
 #[test]
@@ -284,6 +321,17 @@ fn only_the_spikes_slot_of_the_release_stage_releases_a_spikes_number() {
         &release_stage(RESULT_RELEASE_SPIKES_SLOT).stage
     ));
     assert!(!releases_reaction(&release_stage(1).stage));
+}
+
+#[test]
+fn only_the_additional_slot_of_the_release_stage_releases_a_skillchain_number() {
+    use ffxi_dat::scheduler::{RESULT_RELEASE_ADDITIONAL_SLOT, RESULT_RELEASE_SPIKES_SLOT};
+    assert!(releases_chain(
+        &release_stage(RESULT_RELEASE_ADDITIONAL_SLOT).stage
+    ));
+    assert!(!releases_chain(
+        &release_stage(RESULT_RELEASE_SPIKES_SLOT).stage
+    ));
 }
 
 #[test]
