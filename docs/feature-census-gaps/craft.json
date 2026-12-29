@@ -1201,6 +1201,14 @@
     "craft: Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end"
    ],
    "chart_held": true
+  },
+  {
+   "family": "craft",
+   "scenario": "Gathering with a full inventory: result line and lost item",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.141",
+   "basis": "Named as uncovered in the tool break and point depletion gap (2026-12-22); no row or gap covers it"
   }
  ]
 }
