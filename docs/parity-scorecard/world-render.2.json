@@ -13522,6 +13522,15 @@
    "evidence": "docs/event-clock-hold-release-static-implement-2d89-w165-20261229.json; artifacts/implement-2d89/s60/bright/result.txt; artifacts/implement-2d89/s60/clockfree/result.txt",
    "identity": "implement-2d89-84192ebdf",
    "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness",
+   "status": "matched",
+   "reason": "Wall brightness at 12 and 0 is 0.905 and 0.67 of the value at 25 in both clients, with the camera equal.",
+   "bead": "kuluu-next-fk50.39",
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/result.txt; artifacts/implement-2d89/s60/fk50.39/mog.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

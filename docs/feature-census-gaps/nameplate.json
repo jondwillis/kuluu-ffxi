@@ -578,7 +578,7 @@
    "feature_id": "nameplate.job-master-star-size-gap-to-the-name-and-442b7c",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-fk50.92",
+   "owner_bead": "kuluu-next-fk50.262",
    "basis": "Matched job master stars row scores presence and centring at 1280x720 only. Check: build/implement-2d89/checks/fk50.92.py, once per window shape."
   }
  ]

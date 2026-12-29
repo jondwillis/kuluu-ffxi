@@ -6122,10 +6122,13 @@
    "family": "world-render",
    "scenario": "Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness and fog",
    "feature_id": "world-render.clipping-plane-25-12-and-0-inside-the-mo-bf2b60",
-   "state": "open",
+   "state": "scored 2026-12-29 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.39",
-   "basis": "Matched Clipping Plane rows are outdoors or Northern San d'Oria fog ends at 13. Check: build/implement-2d89/checks/fk50.39.py Q1."
+   "basis": "Matched Clipping Plane rows are outdoors or Northern San d'Oria fog ends at 13. Check: build/implement-2d89/checks/fk50.39.py Q1.",
+   "scorecard_rows": [
+    "world-render: Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness"
+   ]
   },
   {
    "family": "world-render",
