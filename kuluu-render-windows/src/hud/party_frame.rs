@@ -548,7 +548,7 @@ fn update_party_row_pointer_system(
         Some(CommandReach::Within) => (theme::SUB_TARGET_ARROW, PARTY_CURSOR_GAIN),
         Some(CommandReach::AtLimit) => (theme::SUB_TARGET_LIMIT, PARTY_CURSOR_LIMIT_GAIN),
         Some(CommandReach::Beyond) => (theme::DANGER, PARTY_CURSOR_BEYOND_GAIN),
-        None => (theme::TEXT, Color::WHITE),
+        None => (theme::TARGET_ARROW_LIGHT, Color::WHITE),
     };
     for (entity, pointer, held, image, mut visibility) in &mut pointers {
         let current = held == Some(&art);
