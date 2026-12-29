@@ -2118,6 +2118,11 @@ impl EventVm {
     /// [`Self::dismiss_message`]).
     /// The answer closes presentation even when task preemption delays QUERYWAIT.
     pub fn select_choice(&mut self, index: Option<u32>) {
+        // The answered query closes the talk window even when an outbox
+        // MESSAGE line left the shared marker open; otherwise the query
+        // stays drawn over the cutscene until the next dialogue line.
+        self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
+        self.pending_message = None;
         if let Some(key) = self.open_frame_holder() {
             self.with_task_vm(key, |vm| vm.select_choice(index));
             self.clear_frame_holder();
