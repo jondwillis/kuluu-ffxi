@@ -11815,12 +11815,11 @@
   {
    "family": "world-render",
    "scenario": "Event haze start (zone 31 !cs 15 gds0): the event page and delay at which the haze starts",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the haze from about 9.6 s after !cs 15, before the first page. The reference starts it 5.6 s after the Enter on page 5; Kuluu matches that second start but also has the early span.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28: both draw no gds0 before the Enter on page 5. Kuluu first gds0 element 6.33 s after the page-5 Enter (36.56 s after the !cs 15 send); reference 6.42 s (37.46 s; running at 6.11 s). Page shows agree within 1.1 s over pages 1-7. Kuluu's first str0 gds0 start is skipped by the actor effect block; the second str0 starts it.",
    "bead": "kuluu-next-f6s0.18.117",
-   "evidence": "docs/event-haze-start-page-paired-implement-084c-w744-20261226.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w21/paired-run3-summary.json; artifacts/implement-5f9d-w21/paired-run3.jsonl; artifacts/implement-5f9d-w21/cs15.py; artifacts/implement-5f9d-w21/kuluu-gate-trace.txt",
+   "identity": "implement-5f9d-w21-8cd28f02d"
   },
   {
    "family": "world-render",
