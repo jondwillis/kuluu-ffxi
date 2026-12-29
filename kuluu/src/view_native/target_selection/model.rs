@@ -46,6 +46,8 @@ pub enum TargetRequest {
     Nearest(NearestPick),
     /// Step along the on-screen targets in d-pad direction.
     DpadStep(super::super::dpad_target::TargetStep),
+    /// Take the actor with this id. The control surface has already checked it.
+    Select(u32),
     /// Open the sub-target confirm step for an action, optionally narrowed.
     SubTargetStart {
         action: SubTargetAction,

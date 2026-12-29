@@ -4120,6 +4120,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Entities { .. } => (),
         AgentCommand::Screenshot { .. } => (),
         AgentCommand::ParticleCensus { .. } => (),
+        AgentCommand::SelectTarget { .. } => (),
         AgentCommand::MotionTrace { .. } => (),
         AgentCommand::EventTrace { .. } => (),
         AgentCommand::InjectInbound { .. } => (),

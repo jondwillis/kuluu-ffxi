@@ -12,7 +12,7 @@ use tokio::net::tcp::OwnedWriteHalf;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::time::Instant;
 
-use super::{knob_query_reply, queued_state_query_response, KeyMsg, Request};
+use super::{knob_query_reply, queued_state_query_response, select_target, KeyMsg, Request};
 
 /// How long a second connection may wait for the served one to close before it is refused. Longer
 /// than a state query's wait, so a driver that closes and reconnects is served.
@@ -95,6 +95,11 @@ async fn serve_connection(
                 Ok(KeyMsg::Query(query)) => queued_state_query_response(queue, query, QUERY_WAIT)
                     .await
                     .to_string(),
+                Ok(KeyMsg::SelectTarget(selector, _)) => {
+                    select_target::queued_response(queue, selector, QUERY_WAIT)
+                        .await
+                        .to_string()
+                }
                 Ok(msg) => match queue.lock() {
                     Ok(mut queue) => {
                         queue.push(msg);

@@ -156,6 +156,10 @@ class FakeKuluu:
                         reply = {"query": "world_input", "input_mode": self.input_mode}
                     elif "query" in msg:
                         continue
+                    elif msg.get("target") == {"id": 404}:
+                        reply = {"ack": False, "error": "unknown actor id 404"}
+                    elif "target" in msg:
+                        reply = {"query": "target", "status": "ok", "id": 17719297, "act_index": 1}
                     elif msg.get("key") == "nokey":
                         reply = {"ack": False, "error": "unknown key name: nokey"}
                     else:
@@ -473,6 +477,52 @@ class ClientTest(Base):
     def test_long_socket_path_is_refused(self):
         with self.assertRaises(pd.DriveError):
             pd.Kuluu("/tmp/" + "a" * 120 + ".sock")
+
+
+class TargetTest(Base):
+    """The `target` verb: Kuluu through the key-drive line, the reference through its control port."""
+
+    def reference_lua(self, found, readback):
+        def lua(code):
+            self.codes.append(code)
+            return readback if "set_target_index" in code else found
+        self.codes = []
+        self.pair.ref.lua = lua
+
+    def test_id_selects_on_both_sides(self):
+        self.reference_lua({"index": 1}, {"called": True, "id": 17719297, "name": "Moogle"})
+        out = self.pair.target({"id": 17719297})
+        self.assertEqual(self.kul.drive_lines, [{"target": {"id": 17719297}}])
+        self.assertEqual(out["kuluu"]["act_index"], 1)
+        self.assertEqual(out["ref"]["name"], "Moogle")
+        self.assertIn("== 17719297", self.codes[0])
+        self.assertIn("set_target_index(1)", self.codes[1])
+
+    def test_index_needs_no_id_search(self):
+        self.reference_lua({}, {"called": True, "id": 17719297})
+        self.pair.target({"index": 7}, "ref")
+        self.assertEqual(len(self.codes), 1)
+        self.assertIn("set_target_index(7)", self.codes[0])
+
+    def test_an_unknown_id_is_an_error_on_each_side(self):
+        with self.assertRaisesRegex(pd.DriveError, "unknown actor id 404"):
+            self.pair.target({"id": 404}, "kuluu")
+        self.reference_lua({}, {})
+        with self.assertRaisesRegex(pd.DriveError, "no loaded actor"):
+            self.pair.target({"id": 404}, "ref")
+        self.assertEqual(len(self.codes), 1)
+
+    def test_a_reference_window_naming_another_actor_is_an_error(self):
+        self.reference_lua({"index": 1}, {"called": True, "id": 5})
+        with self.assertRaisesRegex(pd.DriveError, "did not take"):
+            self.pair.target({"id": 17719297}, "ref")
+
+    def test_script_step_takes_one_selector(self):
+        self.assertEqual(pd.check_script(['{"do":"target","index":7}']), [])
+        for step in ('{"do":"target"}', '{"do":"target","id":1,"index":2}'):
+            self.assertEqual(len(pd.check_script([step])), 1, step)
+        out = pd.run_step(self.pair, {"do": "target", "id": 17719297, "side": "kuluu"})
+        self.assertEqual(out["target"]["kuluu"]["id"], 17719297)
 
 
 class CaptureTest(Base):

@@ -107,6 +107,7 @@ pub(crate) fn apply_target_request_system(
         let before = target.id;
         match request {
             TargetRequest::Clear => target.id = None,
+            TargetRequest::Select(id) => target.id = Some(*id),
             TargetRequest::Cycle(direction) => {
                 if let Ok((camera, cam_t)) = cam_q.single() {
                     let snapshot = &state.snapshot;
