@@ -1853,12 +1853,12 @@ struct ColorTransformState {
     alpha: Option<f32>,
 }
 
-// Seconds per 60 Hz frame; the 0x0C modifier scales by the update's wall seconds.
-const COLOR_TRANSFORM_FRAME_SECONDS: f32 = 1.0 / 60.0;
+// Seconds of one reference update at its 30 FPS; the 0x0C modifier scales by them.
+const COLOR_TRANSFORM_UPDATE_SECONDS: f32 = REFERENCE_TICK_FRAMES / 60.0;
 
 // The reference updates that end while an element goes from age `before` to `after`. The 0x0B step
-// drops the low byte in each update, so a colour that steps with Kuluu's own frames would fade
-// twice as fast at 60 FPS and half as fast at 15 FPS as in the 30 FPS reference.
+// drops the low byte and the 0x0C step truncates in each update, so a colour that steps with
+// Kuluu's own frames would change at a rate that depends on the frame rate.
 fn color_transform_updates(before: f32, after: f32) -> u32 {
     let updates =
         |age: f32| ((age + ORDINARY_TICK_JITTER_FRAMES) / REFERENCE_TICK_FRAMES).floor() as u32;
@@ -5542,29 +5542,31 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
                 p.scale_z_vel += accel[2] * frames;
             }
         }
-        // sec3 0x0C ColorTransformModifier: the transform itself drifts — floor(modifier ×
-        // dt/30) per channel (research/xim ParticleUpdaters.kt ColorTransformModifier). The
-        // applier reads the drifted value; no shipped generator carries both a nonzero base
-        // and a modifier, so xim's table order between them is unobservable in the data.
+        // sec3 0x0C ColorTransformModifier: the transform itself drifts, and the applier reads the
+        // drifted value. No shipped generator carries both a nonzero base and a modifier, so the
+        // table order between them is unobservable in the data.
         if let Some(ct) = p.color_transform.as_mut() {
-            // Handler 0x1004d822: each word gains trunc(modifier x wall seconds), truncating
-            // toward zero per update, as a wrapping 16-bit add.
-            if let Some(modifier) = g.def.color_transform_modifier {
-                let seconds = frames * COLOR_TRANSFORM_FRAME_SECONDS;
-                for (word, m) in ct.words.iter_mut().zip(modifier) {
-                    *word = word.wrapping_add((f32::from(m) * seconds).trunc() as i32 as i16);
+            let applier = g.def.color_transform_applier;
+            let mut alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
+            for _ in 0..color_transform_updates(age - frames, age) {
+                // Handler 0x1004d822: each word gains trunc(modifier x seconds of the update),
+                // truncating toward zero, as a wrapping 16-bit add.
+                if let Some(modifier) = g.def.color_transform_modifier {
+                    for (word, m) in ct.words.iter_mut().zip(modifier) {
+                        let gain = (f32::from(m) * COLOR_TRANSFORM_UPDATE_SECONDS).trunc();
+                        *word = word.wrapping_add(gain as i32 as i16);
+                    }
                 }
-            }
-            // Handler 0x1004d808: R, G, B and alpha each take the byte step of their word.
-            if g.def.color_transform_applier {
-                let mut alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
-                for _ in 0..color_transform_updates(age - frames, age) {
+                // Handler 0x1004d808: R, G, B and alpha each take the byte step of their word.
+                if applier {
                     let step = REFERENCE_TICK_FRAMES;
                     p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
                     p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
                     p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
                     alpha = apply_color_transform_channel(alpha, ct.words[3], step);
                 }
+            }
+            if applier {
                 ct.alpha = Some(alpha);
             }
         }
@@ -11990,7 +11992,7 @@ mod tests {
     }
 
     // Handler 0x1004d822: each word gains trunc(modifier x seconds) per update. One 1/30 s
-    // update (two 60 Hz frames) adds trunc(m / 30).
+    // update (two 60 Hz frames) adds trunc(m / 30), at any Kuluu frame rate.
     #[test]
     fn color_transform_modifier_truncates_toward_zero() {
         let run = |m: i16, frames: f32, updates: usize| -> i16 {
@@ -12015,11 +12017,9 @@ mod tests {
             30,
             "30 updates of 1/30 s add 30 for m = 45"
         );
-        assert_eq!(
-            run(45, 1.0, 60),
-            0,
-            "60 updates of 1/60 s add 0: each truncates"
-        );
+        for (frames, updates) in [(0.5, 120), (1.0, 60), (4.0, 15)] {
+            assert_eq!(run(45, frames, updates), 30, "{frames} frames a step");
+        }
     }
 
     // Handler 0x10051e4f: the 0x1A draw is a signed integer in (-|v|, |v|) added to the R, G
