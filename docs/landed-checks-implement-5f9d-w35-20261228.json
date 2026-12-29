@@ -1,0 +1,78 @@
+{
+ "id": "landed-checks-implement-5f9d-w35-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w35",
+ "base": "bcdbafd69",
+ "beads": [
+  "kuluu-next-f6s0.67.86",
+  "kuluu-next-f6s0.67.86.11",
+  "kuluu-next-f6s0.67.86.12",
+  "kuluu-next-f6s0.67.86.13"
+ ],
+ "changes": {
+  "kuluu-next-f6s0.67.86": "No Rust source change. Observation of the user animation-glitch report on current main bcdbafd69: fresh paired 30 FPS motion trace of Ceizak event 36 (zone 261, !cs 36, stored key schedule) plus a reference-only event VM trace, and a paired analysis of clip sequences, blends and timing.",
+  "kuluu-next-f6s0.67.86.11": "Filed from this run: 17846785 blends idl0 and wlk0 into run0 at its 169.66 s placement and jumps the run clip phase.",
+  "kuluu-next-f6s0.67.86.12": "Filed from this run: reference restarts every event actor's playing clip at 199.77 and 426.10 s; Kuluu continues. Also 0x6B idl0 on already-idle 17846785 at 296.87 s.",
+  "kuluu-next-f6s0.67.86.13": "Filed from this run: Kuluu runs 1.2 s ahead after the 425-445 s narration and 2.0 s ahead at the 471 s placement; 17846782 ad80 0.48 s early."
+ },
+ "identities": {
+  "kuluu": "commit bcdbafd69, cargo.py build -p kuluu --features native-window, binary build/implement-5f9d-w35/kuluu-bcdbafd69, run-client.py --menu-profile baseline --timing (30 FPS, 29.1 samples/s)",
+  "reference": "reference/xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-profile baseline --timing --accept-agreement (30 FPS, 29.0 samples/s), control port 54301",
+  "server": "shared xi-trial; characters Surveyref (svref1111, charid 9) and Surveynat (svnat1111, charid 10)",
+  "host": "laptop; load about 8 at start, other workers' reservations held"
+ },
+ "scenario": {
+  "setup": "Both clients in La Theine Plateau (102). !zone 261 on both; sleep 20; !hp 9999; hold numpad8 2.0 s; sleep 5.",
+  "event": "motion_trace.py kuluu --socket S start --ids 10,17846780..17846787,17846796 --capacity 8192 and motion_trace.py reference --port 54301 install --ids 0,17846780..17846787,17846796 --max 8192; then pair_drive.py replay-keys docs/trial-goldens/event-36-ceizak-keys.json --side both --anchor mark --no-setup. Marks: ref +50.658 s, kuluu +56.488 s after the start send. All keys late by 0.011 s or less; exit 0.",
+  "reads": "Three reads per side (seg1 at about event 200 s, seg2 at about 430 s, seg3 after the replay) merged by (frame, t_mono); event time = t_mono - 606677.0 - zero, zero ref 33.93 s, kuluu 39.76 s (5.83 s mark delta plus the reference landmark 781 aak0 end at 123.36 s).",
+  "event_trace": "Reference-only replay of the same schedule with reference_event_trace.py --port 54301 install --max 16384, read after FIN, remove; 15942 samples, 690 transitions, 0 errors. Event trace zero 607667.69 s, set by the 0x6B at pc 0x1888 (17846829) at event 338.24 s."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished in 1m50s, binary build/implement-5f9d-w35/kuluu-bcdbafd69",
+  "test": "not run: no Rust source changed",
+  "clippy": "not run: no Rust source change",
+  "source_shape": "check-source-shape.py passed",
+  "ci_gate_for_diff": "docs-only diff: no gate stage is needed",
+  "evidence": "artifacts/implement-5f9d-w35/ev36/{ref-seg1..3.json.gz,kuluu-seg1..3.json.gz,ref-event-trace.json.gz}; artifacts/implement-5f9d-w35/{analyze.py,compare3.py,sidebyside.py,evshow.py,show.py,compare3.txt,sbs-all.txt,player-sbs.txt,replay.log,replay-ref2.log,read*.log,kuluu.log,ref.log}"
+ },
+ "result": {
+  "doubled_actor": "none: each server id appears once per sample in 16982 reference and 17042 Kuluu samples.",
+  "fixed_on_this_build": [
+   "0x6B idle returns of kuluu-next-f6s0.67.133 now match: 781 aak0 end 123.41 vs 123.36 s; 780 aau0 end and 782 adm0 end 338.18 vs 338.21 s; 782 adx0 end 381.72 vs 381.77 s; 785 ab60, 780/784/785 idl0 at 296.74-297.56 vs 296.87-297.63 s.",
+   "0xAC case 1 (786 btl0) 145.27-165.72 s vs 145.33-165.77 s.",
+   "Own player event clips (sm00/sm10/sm20/wlk0/pdq0/pdr0/pds0/blu0/ri00/rx20/nod0/pfc0/pfd0/wav0) within 0.1-0.3 s; one-loop idle restart at 347.19/391.10 vs 347.34/391.16 s; mouth layer mou4 crossfade matches (end 175.59 vs 175.77 s).",
+   "388-416 s clip starts within 0.1-0.2 s (796 a3e0 389.23 vs 389.12; 782 adh0 390.53 vs 390.45; 782 aal0 is the first late one at 450.15 vs 451.34)."
+  ],
+  "differences": {
+   "kuluu-next-f6s0.67.86.11": "17846785 at 169.62-170.54 s: Kuluu fades idl0 (7.66) into run0 at 169.62, adds wlk0 (2.1) at 169.69 (run0+idl0+wlk0 blended 0.23 s), run0 frame jumps 0.49 to 3.98 at 169.76, idl0 gone 169.92, wlk0 gone 169.99, run0 alone to 170.13, second wlk0 fade (3.56) 170.13 and idl0 (10.86) 170.37. Reference keeps run0 alone through the 169.66 s placement (drawn point jumps 266.0,228.3 to 288.5,248.1 in both), then wlk0 fades in at 170.04 (2.01) and idl0 at 170.18 (8.63); run0 and wlk0 gone by 170.42.",
+   "kuluu-next-f6s0.67.86.12": "Reference restart-flagged starts at 199.77 s on player and 17846780-787,796 (idl0; 782 ad70; 783 dft0) and at 426.10 s (780/786/796 idl0; 781 abw0; 785 ab60), each fast-forwarding 3.5-4.5 clip frames per frame for 3-5 frames then normal. Kuluu has none. Also 0x6B idl0 at 296.87 s restarts idl0 on already-idle 785 in the reference only.",
+   "kuluu-next-f6s0.67.86.13": "Event-time drift: median +0.05 s or less through 425 s, then -1.18 s at 451.34 (782 aal0), -1.96 to -2.06 s at 472.7 (placement idl0, all actors), -1.37 to -1.54 s at the 478-496 s walks, -1.81 to -1.98 s at the final idl0 502.3 vs 504.27. 782 ad80 199.37 vs 199.85 (-0.48) and no00 199.95 vs 200.11 (-0.16).",
+   "known_residue": "17846780 plays abf0 at 174.20 s where the reference plays idl0 (174.15 s); hidden actor, tracked as residue of kuluu-next-f6s0.67.120. 17846786 run0 double start at 408.34/408.40 s matches the reference run0 restart 408.39 s after the same idl0+wlk0 blend. 785 0.30 s idl0 blend inside run0 is the same event as kuluu-next-99h4j but larger than the 0.25 s scored there; it is part of .86.11."
+  },
+  "reference_event_trace_windows": {
+   "199.77": "between pc 0x0D53 op 0x76 TURNCHECK (199.65) and pc 0x0D67 op 0x2B MESSAGE_ACTOR (199.82)",
+   "426.10": "between pc 0x249B op 0x23 message wait (425.49) and pc 0x249C op 0x1C (429.63)",
+   "425-471": "pc 0x2495-0x24B7: 0x48 narration, 0x23 wait 4.14-4.15 s, 0x1C wait 0.51 s (four times); 0x45 450.44; 0x1C 4.08 s; 0x52 454.55; 0x1C 4.58 s; 0xCD 459.16; 0x1C 2.05 s; 0x45 461.25; 0x55 461.28; 0x1C 1.06 s; 0x68 462.85; 0x1C 4.10 s (0x2587); 0x6A 466.99; 0x7A 471.12; actors pc 0 at 471.15; 0x80 LOADWAIT 471.37."
+  }
+ },
+ "rows": {
+  "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787": "different, needs-fix; needs kuluu-next-f6s0.67.133, .86.11, .86.12, .86.13. The 0x6B idle-return defect of .133 is fixed on bcdbafd69; the remaining differences are .86.11 (785 placement blend), .86.12 (reference clip restarts), .86.13 (1.2-2.0 s early after 425 s; 782 ad80 0.48 s early) and the 780 abf0 hidden residue of .67.120."
+ },
+ "next_checks": {
+  "kuluu-next-f6s0.67.86.11": "After a fix, paired event 36 run (same commands as scenario) and read 17846785 at 169.4-170.6 s.",
+  "kuluu-next-f6s0.67.86.12": "Reference-only event 36 replay with reference_event_trace.py plus message-window/chat timing to name the trigger of the 199.77/426.10 restarts; then coordinator reason class.",
+  "kuluu-next-f6s0.67.86.13": "Kuluu-only event 36 replay with reference_event_trace.py --socket start/read/stop on the same schedule; compare pc durations 0x2495-0x258A against artifacts/implement-5f9d-w35/ev36/ref-event-trace.json.gz."
+ },
+ "fixtures": {
+  "changed": [
+   "shared xi-trial: both leased characters moved to zone 261 by !zone 261; !hp 9999; event 36 played on both clients (client-side event, no server rows changed)"
+  ],
+  "restored": [
+   "clients stopped with stop_client.py",
+   "local servers: none",
+   "leases released with lease.py release --all",
+   "reservation released with host_capacity.py release --actor implement-5f9d-w35"
+  ],
+  "left": []
+ }
+}

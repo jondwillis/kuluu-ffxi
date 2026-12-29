@@ -4595,12 +4595,15 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 30 FPS run: aak0, aau0, adm0 and adx0 keep playing in Kuluu after script opcode 0x6B (key idl0) returns those actors to idle in the reference.",
+   "reason": "Paired 30 FPS run on bcdbafd69: the 0x6B idle returns of .133 now match (781 aak0 end 123.41 vs 123.36; 780/782 338.18 vs 338.21; 782 adx0 end 381.72 vs 381.77). Remaining: 17846785 blends idl0 and wlk0 into run0 at its 169.66 s placement and jumps the run phase (.86.11); the reference restarts every playing clip at 199.77 and 426.10 s and restarts idle on already-idle 785 at 296.87 s, Kuluu continues (.86.12); Kuluu runs 1.2 s ahead after 425 s and 2.0 s ahead at the 471 s placement, 782 ad80 0.48 s early (.86.13); 780 plays abf0 while hidden (.67.120 residue).",
    "bead": "kuluu-next-f6s0.67.133",
-   "evidence": "docs/event36-idle-return-paired-survey-b64a-w134-20261228.json",
-   "identity": "b64a-w134-18601b48a",
+   "evidence": "docs/landed-checks-implement-5f9d-w35-20261228.json",
+   "identity": "implement-5f9d-w35-bcdbafd69",
    "needs": [
-    "kuluu-next-f6s0.67.133"
+    "kuluu-next-f6s0.67.133",
+    "kuluu-next-f6s0.67.86.11",
+    "kuluu-next-f6s0.67.86.12",
+    "kuluu-next-f6s0.67.86.13"
    ]
   },
   {
