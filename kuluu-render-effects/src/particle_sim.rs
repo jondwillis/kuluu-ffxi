@@ -4205,18 +4205,53 @@ pub fn clear_routine_effects_on_zone_change(
     sim.clear_zone_routines(player);
 }
 
+/// Collects the participants of the running event from the viewer's `EventParticipant` cues.
+/// The reference still draws the routine-started effects of an event participant whose record
+/// draws no model: Rhapsodies event 30035 draws its closing logo card on a `DISAPPEAR` actor.
+fn track_event_participants(
+    events: &kuluu_render_core::snapshot::EventLog,
+    cursor: &mut u64,
+    participants: &mut std::collections::HashSet<u32>,
+) {
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    let from = (*cursor).max(first_global);
+    *cursor = total;
+    for g in from..total {
+        match &events.recent[(g - first_global) as usize] {
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { .. }
+            | kuluu_snapshot::ViewerEvent::CutsceneEnded
+            | kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => participants.clear(),
+            kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::EventParticipant { server_id },
+            } => {
+                participants.insert(*server_id);
+            }
+            _ => {}
+        }
+    }
+}
+
 /// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
 /// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]), an
 /// [`kuluu_snapshot::Entity::is_invisible`] one, one a player option withholds and one over the
 /// optional actor limit. A sparkle, or the model of a crate or a blade,
 /// is often a routine-started generator, which no hidden model root covers. A status that
-/// brings the actor back shows the same generators again.
+/// brings the actor back shows the same generators again. An actor taking part in the running
+/// event keeps its effects even when its record draws no model.
 pub fn hide_effects_of_actorless_records(
     q_world: Query<(Entity, &kuluu_render_core::components::WorldEntity)>,
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    events: Option<Res<kuluu_render_core::snapshot::EventLog>>,
     mut hidden: Local<std::collections::HashSet<Entity>>,
+    mut cursor: Local<u64>,
+    mut participants: Local<std::collections::HashSet<u32>>,
     mut sim: ResMut<ParticleSimulator>,
 ) {
+    if let Some(events) = events {
+        track_event_participants(&events, &mut cursor, &mut participants);
+    }
     for (owner, world) in &q_world {
         let actorless = table
             .as_ref()
@@ -4228,7 +4263,7 @@ pub fn hide_effects_of_actorless_records(
                     || record.withheld()
             });
         // A running routine can start a generator in any frame, so each frame hides again.
-        if actorless {
+        if actorless && !participants.contains(&world.id) {
             hidden.insert(owner);
             sim.hide_owner(owner, true);
         } else if hidden.remove(&owner) {
@@ -17724,6 +17759,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<ParticleSimulator>()
             .init_resource::<EntityTable>()
+            .init_resource::<kuluu_render_core::snapshot::EventLog>()
             .add_systems(Update, hide_effects_of_actorless_records);
         let owner = app
             .world_mut()
@@ -17765,6 +17801,27 @@ mod tests {
             let g = &app.world().resource::<ParticleSimulator>().generators[0];
             assert_eq!((g.hidden, g.stopped), (hidden, false), "withheld");
         }
+        // A participant of the running event keeps its effects even in DISAPPEAR.
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&mob(status_type::DISAPPEAR));
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 30035 });
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::EventParticipant { server_id: 1 },
+            });
+        app.update();
+        let g = &app.world().resource::<ParticleSimulator>().generators[0];
+        assert_eq!((g.hidden, g.stopped), (false, false), "event participant");
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        let g = &app.world().resource::<ParticleSimulator>().generators[0];
+        assert_eq!((g.hidden, g.stopped), (true, false), "after the event");
     }
 
     // The auto-run generators of a released model stop, and the other actor's keep running.
