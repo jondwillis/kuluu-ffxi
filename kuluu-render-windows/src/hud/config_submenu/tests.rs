@@ -901,3 +901,58 @@ fn the_log_panel_title_draws_the_shared_page_arrows() {
     sides.sort_unstable();
     assert_eq!(sides, [false, true]);
 }
+
+/// Both lists draw whole rows clear of the log and keep the cursor's row
+/// drawn; at scale 1 the Log list draws its group and Font Colors eleven rows.
+#[test]
+fn the_lists_stay_clear_of_the_log_at_each_size_and_scale() {
+    use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+    let log = ConfigListId::Log(LogWindow::One, RowGroup::Chat);
+    let fonts = ConfigListId::FontColors(RowGroup::Chat);
+    for (window, scale) in cases() {
+        for list in [log, fonts] {
+            let mut laid = app(window, scale);
+            laid.add_plugins(ConfigSubmenuPresenterPlugin::new(Startup));
+            let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+            stack.push(MenuKind::ConfigList(list));
+            laid.insert_resource(InputMode::Menu(stack));
+            settle(&mut laid);
+            let count = RowGroup::Chat.rows().len();
+            for cursor in [0, count - 1, 0] {
+                let mut cursors = laid.world_mut().resource_mut::<ConfigListCursors>();
+                cursors.log_row = cursor;
+                cursors.colors.row = cursor;
+                settle(&mut laid);
+                let case = format!("{window} x{scale} {list:?} cursor {cursor}");
+                let frame = rects::<With<ConfigListWindow>>(&mut laid)[0];
+                let (rows, height, drawn) = if list == log {
+                    let drawn: Vec<usize> = laid
+                        .world_mut()
+                        .query::<(&LogLine, &Node)>()
+                        .iter(laid.world())
+                        .filter(|(_, node)| node.display != Display::None)
+                        .map(|(line, _)| line.row)
+                        .collect();
+                    (rects::<With<LogLine>>(&mut laid), ROW_HEIGHT, drawn)
+                } else {
+                    let top = laid.world().resource::<ConfigListCursors>().colors.top;
+                    let drawn: Vec<usize> = laid
+                        .world_mut()
+                        .query::<(&ColorSlot, &Node)>()
+                        .iter(laid.world())
+                        .filter(|(_, node)| node.display != Display::None)
+                        .map(|(slot, _)| top + slot.slot)
+                        .collect();
+                    let height = ROW_HEIGHT.plus(space::GUTTER);
+                    (rects::<With<ColorSlot>>(&mut laid), height, drawn)
+                };
+                assert_rows_clear(&mut laid, frame, &rows, height.pt() * scale, &case);
+                assert!(drawn.contains(&cursor), "{case}: {drawn:?}");
+                if scale == 1.0 {
+                    let full = if list == log { count } else { COLOR_LIST_ROWS };
+                    assert_eq!(rows.len(), full, "{case}");
+                }
+            }
+        }
+    }
+}

@@ -37,6 +37,7 @@ pub struct RowBudget {
     /// Points from one row's top to the next row's top.
     pitch: f32,
     visible: usize,
+    height: f32,
 }
 
 impl RowBudget {
@@ -45,12 +46,23 @@ impl RowBudget {
             full,
             pitch,
             visible: full,
+            height: f32::INFINITY,
         }
     }
 
     /// Rows the window draws and pages by.
     pub fn visible(&self) -> usize {
         self.visible
+    }
+
+    /// The tallest the window may stand, for one that holds a set height.
+    /// [`Val::Auto`] until a layout measured it.
+    pub fn max_height(&self) -> Val {
+        if self.height.is_finite() {
+            pt(self.height)
+        } else {
+            Val::Auto
+        }
     }
 }
 
@@ -61,6 +73,8 @@ pub struct RowFit {
     pub rows: usize,
     /// The tallest the card may stand and still leave one row.
     pub card_room: f32,
+    /// The tallest the list may stand above the card.
+    pub height: f32,
 }
 
 /// Shares the points between a window's `top` and the `floor` between a card
@@ -72,6 +86,7 @@ pub fn fit_rows(top: f32, floor: f32, card: f32, chrome: f32, pitch: f32, full: 
     RowFit {
         rows: rows.min(full),
         card_room,
+        height: height.max(0.0),
     }
 }
 
@@ -139,6 +154,9 @@ pub(crate) fn fit_row_budgets(
         if budget.visible != fit.rows {
             budget.visible = fit.rows;
         }
+        if budget.height != fit.height {
+            budget.height = fit.height;
+        }
         card_room = Some(fit.card_room);
     }
     let Some(card_room) = card_room else {
@@ -184,7 +202,8 @@ mod tests {
             fit,
             RowFit {
                 rows: 1,
-                card_room: 72.0
+                card_room: 72.0,
+                height: 28.0
             }
         );
         assert_eq!(fit_rows(0.0, 5.0, 500.0, 10.0, 18.0, 10).rows, 1);

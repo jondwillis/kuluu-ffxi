@@ -17,6 +17,8 @@ use super::menu_navigation::{
 };
 use super::{chrome, list_view, menu_list, style, HudCursorArt};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::list_cursor::ListViewport;
+use kuluu_render_ui::row_budget::{BudgetFixed, RowBudget};
 use kuluu_render_ui::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
 };
@@ -99,6 +101,10 @@ struct Row {
     index: usize,
     selection: Option<MenuRowSelection>,
 }
+
+/// The keyword line under the first row.
+#[derive(Component)]
+struct Keyword;
 
 #[derive(Component)]
 struct Hand;
@@ -215,6 +221,7 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface(art.epoch),
+            RowBudget::new(HELP_DESK_ROWS.len(), ROW_HEIGHT.pt()),
             CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             node,
@@ -278,6 +285,8 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                     });
                 if index == 0 {
                     panel.spawn((
+                        Keyword,
+                        BudgetFixed(KEYWORD_GAP_ABOVE.pt() + KEYWORD_GAP_BELOW.pt()),
                         Text::new("Please enter a keyword."),
                         text_layout(),
                         style::text_font(14.0),
@@ -370,9 +379,12 @@ fn update_surface(
     dynamic: Option<Res<DynamicMenu>>,
     time: Option<Res<Time>>,
     surfaces: Query<(Entity, &Surface)>,
-    mut rows: Query<(Entity, &mut Row)>,
+    mut panels: Query<(&mut Node, &RowBudget), With<Surface>>,
+    mut rows: Query<(Entity, &mut Row, &mut Node), Without<Surface>>,
+    mut keywords: Query<&mut Visibility, (With<Keyword>, Without<HandFrame>)>,
+    mut viewport: Local<ListViewport>,
     hands: Query<(Entity, &ChildOf), With<Hand>>,
-    mut frames: Query<(&HandFrame, &mut Visibility)>,
+    mut frames: Query<(&HandFrame, &mut Visibility), Without<Keyword>>,
 ) {
     let selected = mode.as_deref().and_then(|mode| {
         let InputMode::Menu(stack) = mode else {
@@ -393,6 +405,7 @@ fn update_surface(
         return;
     }
     if surfaces.is_empty() {
+        *viewport = ListViewport::default();
         spawn_surface(&mut commands, &art);
         return;
     }
@@ -404,7 +417,33 @@ fn update_surface(
     }
     let projection = projection.expect("active projection");
     let cursor = selected.expect("active selection").1;
-    for (entity, mut row) in &mut rows {
+    let mut visible = HELP_DESK_ROWS.len();
+    for (mut node, budget) in &mut panels {
+        visible = budget.visible();
+        let room = budget.max_height();
+        if node.max_height != room {
+            node.max_height = room;
+        }
+    }
+    viewport.follow_rows(cursor, HELP_DESK_ROWS.len(), visible);
+    let drawn = viewport.start..viewport.start + visible;
+    // Hidden, not removed, so the budget's fixed room holds still.
+    for mut visibility in &mut keywords {
+        visibility.set_if_neq(if drawn.contains(&0) {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+    for (entity, mut row, mut node) in &mut rows {
+        let display = if drawn.contains(&row.index) {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
         if row.index == cursor {
             for (hand, parent) in &hands {
                 if parent.parent() != entity {
@@ -547,8 +586,44 @@ mod tests {
         );
     }
 
+    /// The entry surface draws whole rows clear of the log and keeps the
+    /// cursor's row drawn; at scale 1 it keeps its height and every row.
     #[test]
-    fn entry_owns_one_surface_and_clears_it_when_navigation_or_source_is_lost() {
+    fn the_entry_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        let last = HELP_DESK_ROWS.len() - 1;
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.insert_resource(HelpDeskPresentationReady(true))
+                .init_resource::<HelpDeskArt>()
+                .insert_resource(entry_menu())
+                .add_systems(Update, update_surface);
+            for cursor in [0, last, 0] {
+                let mut stack = kuluu_render_ui::input_mode::MenuStack::direct(entry_kind());
+                stack.current_mut().expect("a level").cursor = cursor;
+                laid.insert_resource(InputMode::Menu(stack));
+                settle(&mut laid);
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let frame = rects::<With<Surface>>(&mut laid)[0];
+                let rows = rects::<With<Row>>(&mut laid);
+                assert_rows_clear(&mut laid, frame, &rows, ROW_HEIGHT.pt() * scale, &case);
+                let drawn: Vec<usize> = laid
+                    .world_mut()
+                    .query::<(&Row, &Node)>()
+                    .iter(laid.world())
+                    .filter(|(_, node)| node.display != Display::None)
+                    .map(|(row, _)| row.index)
+                    .collect();
+                assert!(drawn.contains(&cursor), "{case}: {drawn:?}");
+                if scale == 1.0 {
+                    assert_eq!(rows.len(), HELP_DESK_ROWS.len(), "{case}");
+                    assert!((frame.height() - 248.0).abs() <= 1.0, "{case}: {frame:?}");
+                }
+            }
+        }
+    }
+
+    fn entry_menu() -> DynamicMenu {
         let mut providers = MenuProviders::default();
         let owner = MenuProviderId("help-desk-presenter-test");
         providers.register(MenuRoute::HelpDesk, owner).unwrap();
@@ -584,16 +659,23 @@ mod tests {
                 },
             )
             .unwrap();
-        let dynamic = DynamicMenu {
+        DynamicMenu {
             provider: providers
                 .projection(MenuRoute::HelpDesk, MenuPageId::ROOT)
                 .cloned(),
             ..Default::default()
-        };
-        let kind = MenuKind::Provided {
+        }
+    }
+
+    fn entry_kind() -> MenuKind {
+        MenuKind::Provided {
             route: MenuRoute::HelpDesk,
             page: MenuPageId::ROOT,
-        };
+        }
+    }
+
+    #[test]
+    fn entry_owns_one_surface_and_clears_it_when_navigation_or_source_is_lost() {
         let mut app = App::new();
         app.insert_resource(HelpDeskPresentationReady(true))
             .insert_resource(HelpDeskArt {
@@ -602,9 +684,9 @@ mod tests {
                 ..default()
             })
             .insert_resource(InputMode::Menu(
-                kuluu_render_ui::input_mode::MenuStack::direct(kind),
+                kuluu_render_ui::input_mode::MenuStack::direct(entry_kind()),
             ))
-            .insert_resource(dynamic)
+            .insert_resource(entry_menu())
             .add_systems(Update, (update_surface, ignore_hand_picking));
         app.update();
         app.update();
