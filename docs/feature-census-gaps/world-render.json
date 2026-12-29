@@ -5850,10 +5850,14 @@
   {
    "family": "world-render",
    "scenario": "auto-run effects of town interiors (sub-area files: shops, guilds), generator list in both clients",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.257",
-   "basis": "Measured for sub-area 485 only (Selbina ferry deck): the reference runs its four lamp generators, Kuluu ran none. Other interiors were not compared."
+   "basis": "Measured for sub-area 485 only (Selbina ferry deck): the reference runs its four lamp generators, Kuluu ran none. Other interiors were not compared.",
+   "scorecard_rows": [
+    "world-render: Town interior auto-run particle effects (Bastokan Consulate 357, Bastok Mines 265 and 266, Culinarians Guild 380): lamp halos, lantern and stove flames while the interior is loaded"
+   ],
+   "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json"
   }
  ]
 }
