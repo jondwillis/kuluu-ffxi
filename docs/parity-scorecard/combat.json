@@ -3134,6 +3134,16 @@
    "bead": "kuluu-next-dwfc.4.50",
    "evidence": "artifacts/implement-2d89/s68/lightshot-swing/swing-and-return.png; artifacts/implement-2d89/s68/lightshot-swing/sheet0.png; artifacts/implement-2d89/s68/lightshot-swing/result.txt",
    "identity": "implement-2d89-5d144e247"
+  },
+  {
+   "family": "combat",
+   "scenario": "Area spell cursor (Banishga <stnpc>): strength and spread of the blue ground disc",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Blue added to the plain frame, maximum over 34 frames in 7 s: near the feet reference 9, Kuluu 22; left ground 3 against 26; far ground 17 against 20; the character's shins 10 against 35. The reference's disc is clear in the middle; Kuluu's is even and covers the legs.",
+   "bead": "kuluu-next-vxne.23.4",
+   "evidence": "artifacts/implement-2d89/s68/area-disc/tint.txt; artifacts/implement-2d89/s68/area-disc/sheet.png",
+   "identity": "implement-2d89-5d144e247"
   }
  ]
 }
