@@ -25,13 +25,23 @@ use crate::particle_sim;
 
 /// The steps of a routine frame in `Update`, chained by [`configure_routine_stage_order`]. Every
 /// routine request is in place before `Clock`, so a stage is handled in the frame it is written,
-/// a routine's frame 0 included. A step whose plugin is left out keeps the order of the others.
+/// a routine's frame 0 included. A routine that the damage callback or the counter stage starts
+/// ticks in `HitChildren` or `TargetChildren`, so the steps after it see its frame 0 in that
+/// frame. A step whose plugin is left out keeps the order of the others.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum RoutineStageSet {
     /// Advances each routine once and writes its due stages.
     Clock,
     /// Starts and stops routines on their own actor, before another step reads what still runs.
     Control,
+    /// The damage callback, which starts the reaction of the struck actor.
+    DamageCallback,
+    /// The first tick of the reaction routines.
+    HitChildren,
+    /// Runs the linked routines of target stages on the target, and the counter routines.
+    TargetRoutines,
+    /// The first tick of the counter routines.
+    TargetChildren,
     /// Starts, stops and dampens generators.
     Particles,
     /// Requests the routines of spell effect stages.
@@ -40,10 +50,8 @@ pub enum RoutineStageSet {
     ParticleUpdate,
     Sounds,
     Motions,
-    /// Knock-back, flinch and the damage callback.
+    /// Knock-back and flinch.
     HitReactions,
-    /// Runs the linked routines of target stages on the target.
-    TargetRoutines,
     /// Selects the clip family that later motion ids of the actor resolve against.
     AnimationModes,
     /// The camera switches of event routines.
@@ -59,13 +67,16 @@ pub fn configure_routine_stage_order(app: &mut App) {
         (
             RoutineStageSet::Clock,
             RoutineStageSet::Control,
+            RoutineStageSet::DamageCallback,
+            RoutineStageSet::HitChildren,
+            RoutineStageSet::TargetRoutines,
+            RoutineStageSet::TargetChildren,
             RoutineStageSet::Particles,
             RoutineStageSet::SpellEffects,
             RoutineStageSet::ParticleUpdate,
             RoutineStageSet::Sounds,
             RoutineStageSet::Motions,
             RoutineStageSet::HitReactions,
-            RoutineStageSet::TargetRoutines,
             RoutineStageSet::AnimationModes,
             RoutineStageSet::ActorCamera,
             RoutineStageSet::Facing,
@@ -250,12 +261,15 @@ impl Plugin for RoutineHitPlugin {
             .init_resource::<SelfKnockback>()
             .add_systems(
                 Update,
+                dispatch_damage_callback_stages.in_set(RoutineStageSet::DamageCallback),
+            )
+            .add_systems(
+                Update,
                 (
                     collect_knockback_hits,
                     dispatch_knockback_stages,
                     dispatch_flinch_stages,
                     tick_knockbacks,
-                    dispatch_damage_callback_stages,
                     settle_dead_from_action,
                 )
                     .chain()

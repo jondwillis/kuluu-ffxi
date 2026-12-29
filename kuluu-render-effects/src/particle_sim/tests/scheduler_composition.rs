@@ -42,8 +42,8 @@ const FULL_STAGE_LOG: [(usize, StageKind, [u8; 4]); 5] = [
 /// The update that reports the end of [`routine`].
 const DONE_UPDATE: usize = 4;
 
-/// The run order of the scheduler's chained systems, as the single plugin had it. The dampen stage
-/// ends a voice from the sound step.
+/// The run order of the scheduler's chained systems. The dampen stage ends a voice from the sound
+/// step.
 const SYSTEM_ORDER: [&str; 42] = [
     "::sync_expansion_entitlement",
     "::poll_global_effect_dir",
@@ -60,6 +60,8 @@ const SYSTEM_ORDER: [&str; 42] = [
     "::fire_queued_camera_routes",
     "::tick_active_schedulers",
     "::dispatch_routine_control_stages",
+    "::dispatch_damage_callback_stages",
+    "::dispatch_target_routine_stages",
     "::spawn_actor_auto_run_particles",
     "::spawn_particle_generators",
     "::dispatch_stop_particle_stages",
@@ -78,9 +80,7 @@ const SYSTEM_ORDER: [&str; 42] = [
     "::dispatch_knockback_stages",
     "::dispatch_flinch_stages",
     "::tick_knockbacks",
-    "::dispatch_damage_callback_stages",
     "::settle_dead_from_action",
-    "::dispatch_target_routine_stages",
     "::dispatch_animation_mode_stages",
     "::dispatch_actor_camera_stages",
     "::mark_actor_camera_driver",

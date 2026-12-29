@@ -58,7 +58,7 @@ pub(super) fn dispatch_counter_swing_stages(
             continue;
         };
         let routine = counter_routine(world.kind, motion.by_id.get(&world.id));
-        run_routine_on(
+        run_child_routine_on(
             ev.actor,
             &routine,
             ev.target,
@@ -114,6 +114,81 @@ mod tests {
                 FRONT
             );
         }
+    }
+
+    #[derive(Resource, Default)]
+    struct Clips(Vec<[u8; 4]>);
+
+    fn capture_clips(mut reader: MessageReader<SchedulerStageEvent>, mut clips: ResMut<Clips>) {
+        clips.0.extend(
+            reader
+                .read()
+                .filter(|ev| ev.stage.stage.kind == StageKind::Motion)
+                .map(|ev| ev.stage.stage.id),
+        );
+    }
+
+    /// The damage callback starts `cnt0`, and `cnt0`'s stage starts `cni0`. The reference runs
+    /// both in the callback's update (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_started_cnt0_plays_the_counter_clip_in_the_same_update() {
+        let routines: HashMap<_, _> = [
+            scheduler(
+                *b"cnt0",
+                vec![
+                    record(StageKind::Unknown, COUNTER_SWING_OPCODE, [0; 4], 0),
+                    end(),
+                ],
+            ),
+            scheduler(
+                STILL,
+                vec![record(StageKind::Motion, 0x05, *b"at0?", 0), end()],
+            ),
+        ]
+        .into_iter()
+        .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
+        .collect();
+        let cnt0 =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_actor(&routines), b"cnt0")
+                .expect("cnt0 compiles")
+                .ticking_this_update();
+
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<EntityMotion>()
+            .init_resource::<Clips>()
+            .add_systems(
+                Update,
+                (
+                    tick_started_routines,
+                    dispatch_counter_swing_stages,
+                    tick_started_routines,
+                    capture_clips,
+                )
+                    .chain(),
+            );
+        let mob = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: MOB,
+                    act_index: 0,
+                    kind: EntityKind::Mob,
+                },
+                ActiveSchedulers::many(vec![cnt0]),
+            ))
+            .id();
+        app.world_mut().spawn((
+            ChildOf(mob),
+            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                MOB, routines,
+            ),
+        ));
+        app.update();
+
+        assert_eq!(app.world().resource::<Clips>().0, [*b"at0?"]);
     }
 
     /// The Orc's shape (ROM/6/109.DAT) less its sound links: `cnt0` holds the counter stage, and

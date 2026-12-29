@@ -38,22 +38,50 @@ Source: `artifacts/implement-2d89/s68/counter-number/swing-*.json` (stage 68).
 
 - The reference count is `F/2 - 2` in every round.
 - So the reference runs the whole chain after `dada` in no update. The 21 flat units of `dam0` are not charged.
-- Kuluu counts `F/2 + 1` or `F/2 + 2`.
+- Kuluu counted `F/2 + 1` or `F/2 + 2` before the change below.
 
-## Kuluu frames that the code accounts for
+## Live trace of the reference
 
-- The `0x2B` of `dada` is inlined at `F` and runs on time.
-- `fire_hit_reaction` starts `cnt0` after the clock step of that update (`scheduler_runtime.rs`).
-  `tick_active_schedulers` first runs it in the next update: one update lost.
-- `dispatch_counter_swing_stages` starts `cni0` after the clock step again: one more update lost.
-- A runtime start gets no birth units. `CALL_BIRTH_TICKS` applies only to inlined calls (`routine_timeline.rs`).
+One counter round set, mob model 268, 30 FPS (`artifacts/implement-2d89/s68/counter-number/chain-*`).
 
-These two updates give `F/2 + 1`. Without them, Kuluu would give `F/2 - 1`.
+- A frame here is the listener's frame number. The listener stamps a packet with the frame before the update that routines start in
+  (`scripts/reference_routine_trace.py`).
+- `0x028` is stamped 107. `ati0` is first seen in frame 108 with elapsed 4, and the mob's clip starts there. Then it gains 2 a frame.
+- In frame 122 `ati0` passes its `dada` delay. `dada`, `cnt0` and `cni0` are all first seen in that frame, with elapsed 6, 4 and 2.
+  The player's swing clip starts then.
+- All rounds agree: `ati?` to `dada` takes 14, 13 and 11 frames for `F` = 32, 30, 26, which is `(F - 4) / 2`.
+- First-seen elapsed: `atk0` 2; `ati0`, `ati1`, `ati2`, `vatk`, `aloc` 4; `hwat` 2 or 4; `dada` 6; `damg` 6 or 4;
+  `cnt0`, `dcnt` 4; `cni0`, `damv`, `vdam`, `hit1` 2.
+
+## Kuluu before the change
+
+- The swing routine got one update (2 ticks) in its first frame, not 4. It was one update late.
+- `fire_hit_reaction` started `cnt0` after the clock step, and `cnt0` first ran in the next update.
+- The counter stage started `cni0` after the clock step again, so one more update was lost.
+- Result: `F/2 + 1`, as measured.
+
+## Kuluu rules
+
+Not compiled or compared live yet.
+
+- `SWING_BIRTH_TICKS` (2) moves the stages of a melee swing routine earlier, so it has 4 ticks after its first update.
+  The voice routine `atk0` keeps its frames. Inlined calls keep `CALL_BIRTH_TICKS`.
+- A routine that the damage callback or the counter stage starts runs its first tick in that update
+  (`ActiveScheduler::ticking_this_update`). It gets no birth ticks.
+- The damage callback and the target routine steps now run before the particle, sound and motion steps.
+- The `0x2B` of a swing then runs `F/2 - 2` updates after the swing starts: 14, 13, 11.
+- The recorded packet counts for the Forest Hare are 15, 14, 12
+  (`docs/melee-0x2b-frame-after-call-implement-ad37-w35-20261216.json`).
+  They count from the packet stamp, which is one frame before the routines start. So they are also 14, 13, 11 updates after the start.
+
+## Not measured
+
+- Spell, item, ability, event, NPC turn and death starts. They keep the old timing.
+- Target links (`0x09`) from a running reaction still first run in the next update.
+- The swing speed 0.7 of a multi-swing round, and other frame rates than 30 FPS.
 
 ## Unknowns
 
-- One or two updates between `F/2 - 1` and the reference's `F/2 - 2`, or Kuluu's `F/2 + 2`, have no located cause.
 - Which units the walker charges for the skipped blocks of `dam0`. The `0x64`, `0x67`, `0x69` and `0x6B` handlers were not read.
 - How a routine task gets its second birth update. The task insert read (`0x10075120`) puts it before the current task.
-- Whether a routine that packet processing starts also gets two updates in its first frame.
 - The delays of the sword motion file's `cnt0` and `cni0`.
