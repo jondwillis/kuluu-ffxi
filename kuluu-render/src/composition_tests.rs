@@ -1853,3 +1853,20 @@ fn the_snapshot_chain_keeps_its_order_across_its_plugins() {
         assert!(position(pair[0]) < position(pair[1]), "{pair:?}");
     }
 }
+
+#[test]
+fn the_viewer_can_leave_out_the_routine_particles_and_sounds() {
+    use crate::scheduler_runtime::{
+        RoutineMotionPlugin, RoutineParticlePlugin, RoutineSoundPlugin, SchedulerRuntimePlugin,
+    };
+    let viewer = crate::ViewerPlugins::<EmptySource>::default().build();
+    assert!(viewer.enabled::<SchedulerRuntimePlugin>());
+    assert!(viewer.enabled::<RoutineMotionPlugin>());
+    let reduced = viewer
+        .disable::<RoutineParticlePlugin>()
+        .disable::<RoutineSoundPlugin>();
+    assert!(reduced.enabled::<SchedulerRuntimePlugin>());
+    assert!(reduced.enabled::<RoutineMotionPlugin>());
+    assert!(!reduced.enabled::<RoutineParticlePlugin>());
+    assert!(!reduced.enabled::<RoutineSoundPlugin>());
+}

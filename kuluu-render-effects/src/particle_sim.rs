@@ -8297,6 +8297,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod sandoria_lamp_tracks;
     #[cfg(not(target_arch = "wasm32"))]
+    mod scheduler_composition;
+    #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
     mod velocity_tracks;
