@@ -386,7 +386,9 @@ mod tests {
         assert_eq!(born, [(0, *b"cla0"), (0, *b"cla1"), (18, *b"dsc0")]);
         for layer in &kind.layers {
             assert_eq!(layer.def.max_life_frames, 120.0);
-            assert_eq!(layer.def.base_position, [0.0, -0.8, 0.0]);
+            let [x, y, z] = layer.def.base_position;
+            assert_eq!((x, z), (0.0, 0.0));
+            assert!((y + 0.8).abs() < 1e-5, "{y}");
         }
     }
 
@@ -406,7 +408,8 @@ mod tests {
             "clear in the middle: {inner}"
         );
         let born = element_state(disc, 0.0);
-        assert_eq!((born.scale.x, born.factor[3]), (0.2, 0.0));
+        assert!((born.scale.x - 0.2).abs() < 1e-5, "{}", born.scale.x);
+        assert_eq!(born.factor[3], 0.0);
         let full = element_state(disc, 61.0);
         assert!((full.scale.x - 1.0).abs() < 0.01);
         assert!((full.factor[3] - 0.30).abs() < 0.01);

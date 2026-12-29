@@ -1935,6 +1935,7 @@ fn forced_move_suppresses_explicit_move_command() {
 fn forced_move_takes_the_point_a_placement_settled_on() {
     let mut r = Reactor::new(step_test_cfg());
     r.observe_event(&connected(1));
+    r.state.zone_id = Some(0);
     let placed = Vec3 {
         x: 10.0,
         y: 0.0,

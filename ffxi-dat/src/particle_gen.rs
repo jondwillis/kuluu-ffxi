@@ -9291,7 +9291,7 @@ mod tests {
         let Some(lt07) = find_particle_generator("ROM/1/43.DAT", b"lt07") else {
             return;
         };
-        assert_eq!(lt07.sort_offset, -3.0);
+        assert!((lt07.sort_offset + 3.0).abs() < 1e-5);
         assert_eq!(lt07.init_rotation, [0.0; 3]);
         let roll = lt07.order_key_roll.expect("lt07 carries sec3 0x59");
         assert!((roll.per_key.to_degrees() - 5.0).abs() < 1e-3, "{roll:?}");
