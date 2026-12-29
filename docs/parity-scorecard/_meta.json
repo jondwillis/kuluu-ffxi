@@ -4160,6 +4160,17 @@
    "server": "shared xi-trial, characters Surveyfour charid 15 (sv4ref1114) and Surveyfoun charid 16 (sv4nat1114), zone 101 East Ronfaure Logging Point 17191530",
    "host": "laptop",
    "date": "2026-12-29"
+  },
+  "implement-5f9d-w54-a31ccfff0": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "static read of build/reference-november unpacked DLL 9ffe724c at pin 4cb22de1; no launch",
+   "kuluu_commit": "a31ccfff0",
+   "kuluu_profile": "static source read of main a31ccfff0; no launch",
+   "server": "none; no client or server launched",
+   "host": "laptop",
+   "date": "2026-12-29"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

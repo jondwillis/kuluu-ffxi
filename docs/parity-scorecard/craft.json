@@ -1375,6 +1375,16 @@
    "bead": "kuluu-next-f6s0.141",
    "evidence": "docs/gathering-full-inventory-observations-implement-5f9d-w49-20261228.json; artifacts/implement-5f9d-w49/kuluu-full-trade-transcript.jsonl; artifacts/implement-5f9d-w49/ref-chat-full-trade.txt; artifacts/implement-5f9d-w49/cap-pre-ok/ref/f000002.jpg",
    "identity": "implement-5f9d-w49-456694b63"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static November read (pin 4cb22de, unpacked DLL 9ffe724c): /fish sets the fishing busy flag after the action send. With actor status 0 and no 0x052 type 4 the flag persists with no timeout, and a repeat /fish is silent with no packet. Kuluu FishingMachine abandons Casting at 6.0 s, clears snapshot self_fishing and sends a second fish action on /fish; while Casting it prints the Busy refusal line. Follow-up kuluu-next-dwfc.2.21; live paired missing-confirmation trial not yet run.",
+   "bead": "kuluu-next-dwfc.2.21",
+   "evidence": "artifacts/implement-5f9d-w54/fishing-cast-busy-contract.json | docs/fishing-cast-busy-observations.md",
+   "identity": "implement-5f9d-w54-a31ccfff0"
   }
  ]
 }

@@ -455,16 +455,19 @@
       ],
       "native_contract": "Dead,engaged,self_fishing or dialog snapshots produce Busy before equipment or geometry.",
       "verdict": "partial",
-      "canonical_coverage": "Second /fish while status56 cast is refused and original cast continues.",
-      "unresolved": "Dead/engaged/dialog branches and externally forced target while busy not observed.",
+      "canonical_coverage": "Second /fish while status 56 cast is refused and original cast continues. Static November read: a repeat /fish while the reference busy flag is set is silent with no packet; the Kuluu Busy gate prints its refusal line during Casting.",
+      "unresolved": "Dead/engaged/dialog branches and externally forced target while busy not observed; the cast-pending busy branch differs and is owned by kuluu-next-dwfc.2.21.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-7m8.9.17"
+        "kuluu-next-7m8.9.17",
+        "kuluu-next-dwfc.2.21"
       ],
       "evidence_ids": [
         "target_reference",
         "target_native",
-        "boundary_reference"
+        "boundary_reference",
+        "cast_busy_contract",
+        "cast_busy_specification"
       ]
     },
     {
@@ -769,15 +772,18 @@
       ],
       "native_contract": "Idle start emits StartCast once;active start is a no-op.",
       "verdict": "partial",
-      "canonical_coverage": "One cast survives busy typed repeat and reaches realbite;installed test exact command count.",
-      "unresolved": "Wire timing,all active states and rejected cast lifecycle remain incomplete.",
+      "canonical_coverage": "One cast survives busy typed repeat and reaches real bite; installed test exact command count. Static November read: /fish checks the busy flag before the action send and returns silently when set; the action sender also returns silently for actor statuses 6,38-43,50-53,56-62; busy is set only after a successful action send and clears by 0x052 type 4, an active fishing status or zone-in init.",
+      "unresolved": "Live wire timing for the cast action and all active-state paths remain incomplete; the missing-confirmation recovery is tracked as fishing.cast-watchdog and kuluu-next-dwfc.2.21.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.2.21"
       ],
       "evidence_ids": [
         "target_reference",
         "target_native",
-        "boundary_reference"
+        "boundary_reference",
+        "cast_busy_contract",
+        "cast_busy_specification"
       ]
     },
     {
@@ -788,14 +794,18 @@
         "tick"
       ],
       "native_contract": "Native abandons unconfirmed Casting after6seconds.",
-      "verdict": "unverified",
-      "canonical_coverage": "Native unit watchdog only.",
-      "unresolved": "No reference missing-confirmation/packetloss observation;classify native recovery policy separately.",
+      "verdict": "mismatch",
+      "canonical_coverage": "November pin 4cb22de static read: the reference has no cast-confirmation timeout. Busy flag 0x10488ff9 persists with actor status 0 and no 0x052 type 4; seven .text references include no timer. It clears only by 0x052 type 4, active fishing-machine statuses (combined 1-62 except 6 and 51-53) or zone-in init. No teardown sends a packet.",
+      "unresolved": "No live missing-confirmation paired observation yet; Kuluu abandons Casting at 6.0 s and then recasts, and prints Busy for a repeat /fish while the reference is silent. Follow-up correction kuluu-next-dwfc.2.21 owns the decision and paired trial.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-dqg"
+        "kuluu-next-dqg",
+        "kuluu-next-dwfc.2.21"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "cast_busy_contract",
+        "cast_busy_specification"
+      ]
     },
     {
       "id": "fishing.hook-delay",
@@ -1185,11 +1195,14 @@
     "direction_specification": "docs/fishing-direction-observations.md",
     "direction_live": "docs/fishing-direction-live-observations.json",
     "direction_frame_provider": "artifacts/fishing-direction-research-20261105/frame-provider-contract.json",
-    "direction_verified": "docs/fishing-direction-verification.json"
+    "direction_verified": "docs/fishing-direction-verification.json",
+    "cast_busy_contract": "artifacts/implement-5f9d-w54/fishing-cast-busy-contract.json",
+    "cast_busy_specification": "docs/fishing-cast-busy-observations.md",
+    "cast_busy_asm": "artifacts/implement-5f9d-w54/asm/"
   },
   "unclaimed_quantitative_acceptance": "Only explicitly linked scoped reports claim their measured tolerances. Broader formulas,timing,pixels,probabilities,packet counts and all-race behavior remain unverified. Settled target outcomes use recorded exact presence/identity requirements.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "590f has scoped implementation verification. Continue remaining dwfc.2 contracts and7m8.33 lifecycle/rendered-identity acceptance;do not repeat covered directional classes without need.",
+  "next_observation": "590f has scoped implementation verification; 2026-12-28 static read settled fishing.machine-start and fishing.cast-watchdog (mismatch, follow-up kuluu-next-dwfc.2.21). Next concrete unresolved contracts: fishing.hook-packet-order and fishing.unrelated-phase-none, then remaining lifecycle/rendered-identity work in 7m8.33.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
