@@ -1,0 +1,95 @@
+{
+ "record": "landed-checks-implement-5f9d-w25-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w25",
+ "base": "d1dfea6df",
+ "branch": "implement-5f9d-w25",
+ "commit": "f9e7f9b66",
+ "beads": ["kuluu-next-zm81.58"],
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w25/kuluu-f9e7f9b66",
+ "change": "drain_music_events_system clears the music slots at a zone-out only when a cutscene ended in an earlier drain and that cutscene did not set the music with its own 0x5C cue. The arrival clear is unchanged. New unit tests in kuluu-render-effects/src/audio/departure_tests.rs.",
+ "checks": {
+  "build": "python3 scripts/cargo.py build -p kuluu --features native-window (main d1dfea6df, commit f9e7f9b66); binary copied to build_path",
+  "unit_tests": "python3 scripts/cargo.py test -p kuluu-render-effects --lib audio: 160 passed, 0 failed (includes audio::departure_tests::zone_out_after_a_cutscene_end_clears_the_old_track, zone_out_after_a_cutscene_that_set_the_music_keeps_the_track, zone_out_that_closes_the_cutscene_keeps_the_old_track)",
+  "clippy": "python3 scripts/cargo.py clippy -p kuluu-render-effects --all-targets -- -D warnings -A clippy::disallowed_methods: passed",
+  "source_shape": "python3 scripts/check-source-shape.py: passed (new tests in a separate file keep audio.rs under 3000 lines)",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff: exit 0; wasm check python3 scripts/cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: passed",
+  "paired_ferry_departure": "Local slot 1 --why transport (full), ports 57441,57440,57011; reference build/reference-sound-log FFXI_SOUND_LOG=1 --silent-audio --timing (control 54301); Kuluu build_path --sound --master-volume 0 --timing RUST_LOG=info,audio=info; both staged in Selbina 248 at 10 -2.4 -68 with key item 101; server clock stepped to Vana 15:51 before the 16:00 departure; dual tap on s2c 0x00A/0x00B and c2s 0x05B.",
+  "paired_zone_change": "Same session after the ferry arrival: !zone 100 then !zone 230 on both clients with the reference tap.",
+  "kuluu_same_track_zone_change": "Same session, Kuluu only: !zone 220 then !zone 221 (both track 106).",
+  "airship": "Not re-run live. The rule keeps the track when the boarding cutscene set it with 0x5C (event 10010/10011/10012/10013 set slot 0/1 to 128); unit test zone_out_after_a_cutscene_that_set_the_music_keeps_the_track covers it.",
+  "golden": "none: the deciding state is the sound log (track transition and fade times), which pair_state has no path for"
+ },
+ "ferry_departure": {
+  "reference": {
+   "c2s_0x05B_event_end": 1798508835359,
+   "s2c_0x00B_zone_out": 1798508835944,
+   "s2c_0x00A_ship_zone_in_228": 1798508838264,
+   "ambience_stop_zone_out": 1798508836403,
+   "stream_112_fade_start": 1798508838855,
+   "stream_112_fade_last_step": {"epoch_ms": 1798508839831, "vol": -4417},
+   "stream_112_stop": 1798508839855,
+   "music_106_play": 1798508840028,
+   "fade_start_after_event_end_s": 3.496,
+   "fade_start_after_0x00A_s": 0.591,
+   "fade_duration_s": 1.000,
+   "0x00A_to_106_play_s": 1.764,
+   "note": "In this run 0x00B arrived 0.585 s after the event end and the reference faded 112 at the arrival (0.59 s after the ship 0x00A). The earlier reference-only run in artifacts/implement-5f9d-w25/ferry/reference-exp.log behaved the same (fade 0.56 s after 0x00A). The stored w24 reference half faded before the cabin, 0.667 s after the event end, when 0x00B came 1.028 s after the event end."
+  },
+  "kuluu": {
+   "cutscene_200_closed": 1798508835376,
+   "s2c_0x00B_zone_out": 1798508836116,
+   "bgm_transition_112_to_None": 1798508836650,
+   "stream_112_fade_first_step": 1798508836654,
+   "stream_112_fade_last_step": 1798508837623,
+   "s2c_0x00A_ship_zone_in_228": 1798508838150,
+   "bgm_transition_None_to_106": 1798508838845,
+   "music_106_started": 1798508838997,
+   "fade_start_after_event_end_s": 1.274,
+   "fade_start_after_0x00B_s": 0.534,
+   "fade_duration_s": 0.969,
+   "0x00A_to_106_start_s": 1.847,
+   "note": "Kuluu fades 112 at the zone-out and starts 106 at the ship, the same timeline as the matched w24 Kuluu half."
+  },
+  "comparison": "Kuluu fades 112 before the ship zone-in and starts 106 0.08 s after the reference relative to 0x00A. The reference's own fade landed after the ship zone-in in both local-server runs when 0x00B came 0.585 s after the event end; the stored w24 reference half faded before the cabin. Fade length differs by 0.03 s; 106 start after 0x00A differs by 0.08 s."
+ },
+ "zone_change_100_to_230": {
+  "reference": {
+   "s2c_0x00B_zone_out": 1798508934262,
+   "s2c_0x00A_zone_in_230": 1798508937486,
+   "stream_109_fade_start": 1798508938110,
+   "stream_109_stop": 1798508939110,
+   "music_107_play": 1798508939301,
+   "fade_start_after_0x00A_s": 0.624,
+   "0x00A_to_107_play_s": 1.815,
+   "finding": "The reference kept 109 through the zone-out and faded it at the arrival, as in the stored half."
+  },
+  "kuluu": {
+   "s2c_0x00B_zone_out": 1798508934190,
+   "bgm_transition_at_zone_out": "none: 105 kept through 249 to 100 and 109 kept through 100 to 230",
+   "s2c_0x00A_zone_in_230": 1798508936220,
+   "bgm_transition_109_to_107": 1798508937548,
+   "music_107_started": 1798508938440,
+   "fade_start_after_0x00A_s": 1.328,
+   "0x00A_to_107_start_s": 2.220,
+   "note": "The Kuluu render frame after the zone-in waited 2.4 s for the zone 100 navmesh download (ffxi_nav_recast::fetch), which delayed the audio drain; the 107 start is 0.41 s later than the reference relative to 0x00A."
+  },
+  "finding": "Matched behavior: both keep the old track through the zone-out and fade it at the arrival. No regression from the zone-out clear."
+ },
+ "same_track_220_to_221": {
+  "note": "Kuluu only, GM !zone 220 then !zone 221 (both track 106).",
+  "s2c_0x00B_zone_out": "2026-12-29T01:49:36.158149Z",
+  "bgm_transition_at_zone_out": "none: 106 kept",
+  "s2c_0x00A_zone_in_221": "2026-12-29T01:49:38.194456Z",
+  "bgm_transition_at_arrival": "none: 0x05F slot 0 track 106 at 01:49:39.273112Z, active track stays (0, 106)",
+  "finding": "No fade and no restart; the stored reference halves keep a same-track zone change playing."
+ },
+ "rows": {
+  "Ferry departure: Selbina field music at the end of the boarding event": "matched (identity implement-5f9d-w25-f9e7f9b66)",
+  "Airship scheduled crossing music: Port Jeuno dock, boarding change, cabin and Port San d'Oria arrival (track ids and order)": "matched, unchanged; kept by the rule and unit test, not re-run live",
+  "Zone change: music fade-out and new-track start": "matched, unchanged; confirmed in the paired 100 to 230 run",
+  "Zone change after a s2c 0x060 volume change: the next zone's music is audible again": "matched, unchanged; same-track behavior confirmed in the Kuluu 220 to 221 run"
+ },
+ "evidence": "artifacts/implement-5f9d-w25/ferry/kuluu.log; artifacts/implement-5f9d-w25/ferry/reference.log; artifacts/implement-5f9d-w25/ferry/reference-exp.log; artifacts/implement-5f9d-w25/ferry/tap.json; artifacts/implement-5f9d-w25/zonechange/kuluu.log; artifacts/implement-5f9d-w25/zonechange/reference.log; artifacts/implement-5f9d-w25/zonechange/tap.json; artifacts/implement-5f9d-w25/zonechange/tap-ref.json",
+ "next_check": "Paired Selbina to Mhaura departure with build/implement-5f9d-w25/kuluu-f9e7f9b66 --sound --master-volume 0 RUST_LOG=info,audio=info against build/reference-sound-log FFXI_SOUND_LOG=1 --silent-audio; compare with the stored w24 reference half artifacts/implement-5f9d-w24/ferry/reference.log (fade before the cabin) because a fast 0x00B makes the reference fade at the arrival. Also re-run the airship crossing to confirm 128 continues through the cabin zone change with the 0x5C rule."
+}
