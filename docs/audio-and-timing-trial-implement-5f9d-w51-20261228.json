@@ -72,8 +72,9 @@
  "limits": [
   "The audio recording is the host output mix, not a separate track per client; attribution uses the sound event logs.",
   "The reference capture achieved 20.9 fps against 30 FPS requested; its largest gap was 0.27 s.",
-  "An earlier /bow animation-length capture was not scored: the Kuluu ScreenCaptureKit window frames were stale dark frames and the bow pose could not be separated from moving background."
+  "An earlier /bow animation-length capture was not scored: the Kuluu ScreenCaptureKit window frames were stale dark frames and the bow pose could not be separated from moving background.",
+  "The Kuluu cursor burst frames were reduced to curkul/timestamps.json and nine half-size JPEG samples after analysis; audio-timing-analysis.json holds every detected move."
  ],
- "evidence": "artifacts/implement-5f9d-w51/audio-trial/ (trial.jsonl, trial2.jsonl, trial2.out, ref.log, kuluu.log, kuluu2.log, audiorec/, curref/, curkul/, ref-audio-only.wav, kuluu-audio-only/, audio-timing-analysis.json, analyze.py)",
+ "evidence": "artifacts/implement-5f9d-w51/audio-trial/ (trial.jsonl, trial2.jsonl, trial2.out, ref.log, kuluu.log, kuluu2.log, audiorec/, curref/, curkul/timestamps.json, curkul-samples/, ref-audio-only.wav, kuluu-audio-only/, audio-timing-analysis.json, analyze.py)",
  "next_check": "Repeat the cursor-repeat run at a quiet host with capture_windows.py --audio on the reference and capture_keydrive.py --burst on Kuluu; record achieved fps and error; then use capture_windows.py --audio around one loud paired action to compare loudness or fade shape."
 }
