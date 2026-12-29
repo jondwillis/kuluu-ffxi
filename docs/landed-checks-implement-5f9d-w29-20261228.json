@@ -1,0 +1,48 @@
+{
+ "title": "Landed Kuluu-only check for the unacknowledged event update Escape (f6s0.131)",
+ "actor": "implement-5f9d-w29",
+ "date": "2026-12-29",
+ "identity": {
+  "kuluu": "branch implement-5f9d-w29 commits b239782a0 and 3f4516251, build/implement-5f9d-w29/kuluu-3f4516251 (native-window, debug optimized), run-client.py --menu-profile baseline, --timing",
+  "reference": "not launched; compared with the stored reference half in survey-b64a-w117 and docs/landed-checks-implement-5f9d-w7-20261228.json",
+  "server": "private local slot 1 (--why db), zone 230, behind fault_proxy; released",
+  "host": "laptop"
+ },
+ "kuluu-next-f6s0.131": {
+  "result": "matched",
+  "row": "npc: NPC event with an unacknowledged update: Escape",
+  "fixture": "local slot 1, zone 230 Home Point #1 (17719431, index 135) at (-84, 1, -66.4); zone_settings zoneid 230 zoneip 127.0.0.1 zoneport 54313; fault_proxy udp 54313 -> 127.0.0.1:57440; RUST_LOG=info,map_packet=trace,kuluu_session=debug,event_trace=trace; KULUU_TRACE_OUT_IDS=0x05B",
+  "inputs": "Tab to Home Point #1, Talk (Enter), Down x2, Enter on Other settings, Enter on Select by expansion, ctl --blackhole s2c 60, Enter (sends update 0x05B mode 1 EndPara 0x00010004), wait 2 s, Escape x3 and Enter during the fault, wait for the fault to clear, Escape once more",
+  "observed": {
+   "before_escape": "Held screen: menu gone, player status 4, input_mode world. The update 0x05B mode 1 EndPara 0x00010004 repeated unacknowledged; the proxy dropped 19 s2c datagrams during the fault.",
+   "escape_during_fault": "Escape x3 and Enter did nothing. The event stayed parked on ServerAck with pending_tag Some(SendTag { end_para: 65540 }); the log shows 'event cancel input accepted=true latched=false' three times. No c2s 0x05B mode 0 left, no ScriptEnded, and the held screen stayed (menu none, target none, player status 4).",
+   "after_fault_clears": "The What will you do? menu returned with 'You are now selecting by expansion.' and the cursor on Other settings.",
+   "escape_after_ack": "Escape sent c2s 0x05B mode 0 EndPara 0x40000000 and closed the cutscene session with exit=Cancelled; the player status returned to 0."
+  },
+  "expected_reference": "Escape three times and Enter did nothing; player stayed held; after the fault cleared the What will you do? menu returned (w117).",
+  "fix": "ffxi-event/src/vm.rs: EventVm::press_cancel_input drops the press while pending_tag() is Some, and apply_cancel_input skips the late query while a tag is held. kuluu-session event_commands logs accepted and latched separately.",
+  "tests": [
+   "cargo.py test -p ffxi-event --lib cancel_input_tests: 7 passed",
+   "cargo.py test -p kuluu-session --lib pending_tag: 2 passed",
+   "cargo.py clippy -p ffxi-event --all-targets -D warnings -A clippy::disallowed_methods: passed",
+   "cargo.py clippy -p kuluu-session --all-targets -D warnings -A clippy::disallowed_methods: passed",
+   "check-source-shape.py: passed"
+  ],
+  "evidence": [
+   "artifacts/implement-5f9d-w29/f6s0.131/select_by_expansion_kuluu.png",
+   "artifacts/implement-5f9d-w29/f6s0.131/after_enter_update_kuluu.png",
+   "artifacts/implement-5f9d-w29/f6s0.131/after_escape_kuluu.png",
+   "artifacts/implement-5f9d-w29/f6s0.131/menu_returned_kuluu.png",
+   "artifacts/implement-5f9d-w29/f6s0.131/after_normal_escape_kuluu.png",
+   "artifacts/implement-5f9d-w29/f6s0.131/c2s-05B-trace-excerpt.log",
+   "artifacts/implement-5f9d-w29/f6s0.131/event-trace-excerpt.log",
+   "artifacts/implement-5f9d-w29/f6s0.131/fp-kuluu.jsonl"
+  ],
+  "limit": "Escape while a 0x47 position reply is withheld in a scene task was not checked; that wait is held apart from pending_tag (vm/scene.rs position_reply_pending) and has no reference observation.",
+  "ready_to_close": "yes: the held screen, no cancel during the unacknowledged update, menu return after the ack, and normal Escape after the ack match the stored reference half"
+ },
+ "not_run": [
+  "kuluu-next-f6s0.131: reference half not relaunched; compared with the stored w117 observation",
+  "kuluu-next-f6s0.131: Escape during a 0x47 scene-task position reply wait (no reference observation)"
+ ]
+}
