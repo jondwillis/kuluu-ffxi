@@ -575,20 +575,17 @@ fn crest_for(control: Option<ConquestControl>) -> Option<Crest> {
     }
 }
 
-/// A centred disc `percent` of its parent across.
-fn crest_disc(percent: f32, color: Color) -> impl Bundle {
-    (
-        Node {
-            width: Val::Percent(percent),
-            height: Val::Percent(percent),
-            flex_shrink: 0.0,
-            border_radius: BorderRadius::MAX,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            ..default()
-        },
-        BackgroundColor(color),
-    )
+/// A disc `inset` inside each edge of its parent. Equal insets round alike, so
+/// nested discs stay concentric at every scale.
+fn crest_disc(inset: Length, border: Length) -> Node {
+    Node {
+        flex_grow: 1.0,
+        align_self: AlignSelf::Stretch,
+        margin: UiRect::all(inset.val()),
+        border: UiRect::all(border.val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    }
 }
 
 fn crest_bar(width: f32, height: f32, color: Color) -> impl Bundle {
@@ -693,14 +690,14 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
                 });
             }
             Crest::Nation(ConquestControl::Beastmen) => {
-                face.spawn(crest_disc(84.0, style::theme::BEASTMEN_INK))
-                    .with_children(|emblem| {
-                        emblem
-                            .spawn(crest_disc(58.0, style::theme::BEASTMEN_FACE))
-                            .with_children(|ring| {
-                                ring.spawn(crest_disc(50.0, style::theme::BEASTMEN_INK));
-                            });
-                    });
+                face.spawn((
+                    crest_disc(size.times(1.0 / 22.0), Length::points(0.0)),
+                    BackgroundColor(style::theme::BEASTMEN_INK),
+                ))
+                .with_child((
+                    crest_disc(size.times(5.0 / 22.0), size.times(2.0 / 22.0)),
+                    BorderColor::all(style::theme::BEASTMEN_FACE),
+                ));
             }
             Crest::Jeuno => {
                 let grey = style::theme::MUTED.darker(0.1);

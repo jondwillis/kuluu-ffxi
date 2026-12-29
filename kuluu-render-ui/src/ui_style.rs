@@ -866,8 +866,8 @@ pub mod theme {
     pub const REGION_SHEET_TINT: Color = Color::srgb_u8(173, 175, 187);
     /// The dark red emblem and grey-blue square of the beastmen's crest on the
     /// Region Info maps.
-    pub const BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
-    pub const BEASTMEN_FACE: Color = Color::srgb_u8(138, 150, 176);
+    pub const BEASTMEN_INK: Color = Color::srgb_u8(118, 14, 30);
+    pub const BEASTMEN_FACE: Color = Color::srgb_u8(110, 116, 130);
 
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
