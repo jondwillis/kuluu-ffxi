@@ -168,7 +168,7 @@ fn the_panel_is_laid_out_in_scalable_units_and_draws_no_client_art() {
     assert_eq!(node.position_type, PositionType::Relative);
     assert_eq!(
         app.world().get::<HudPlace>(root),
-        Some(&HudPlace::at(HudRegion::StatusIcons).order(HudRegion::VITALS_ORDER))
+        Some(&HudPlace::at(HudRegion::StatusSlot).order(HudRegion::VITALS_ORDER))
     );
     let all = descendants(&mut app);
     assert!(!all.is_empty());

@@ -210,11 +210,10 @@ pub mod space {
     /// whose top rules the reference draws at y 48 of 720.
     pub const WINDOW_TOP_INSET: Length = Length::points(1.0);
 
-    /// Start inset of the status icon row inside the left HUD column, as a
-    /// percentage of that column's width. The reference starts the row at
-    /// 11.25 % of a 1280-wide window (x = 144). That is 11.2 % of the
-    /// 1134-wide left column inside the grid margin.
-    pub const STATUS_ROW_START_PERCENT: f32 = 11.2;
+    /// Width of the column before the status icons. The reference's engaged
+    /// gauge and time-limit box span x 16 to 144 of 1280, and its status icon
+    /// row starts at x 144 whether or not either one shows.
+    pub const STATUS_SLOT_WIDTH: Length = Length::points(128.0);
 
     /// Retail stacks the self, target, and party panels in one right-hand
     /// column, so their width, inset, and gap are a shared contract, not
