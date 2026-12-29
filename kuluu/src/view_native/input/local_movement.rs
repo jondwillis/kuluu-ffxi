@@ -449,9 +449,9 @@ pub fn dispatch_movement_system(
     // handler clears: the key yaw (`FFXiMain.dll retail-2026-09` RVA 0x25E100 / 0x25E170) is taken only
     // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
     // pad stick and mouse, keep turning a locked camera.
-    let camera_keys = !in_picker
-        && lock_on.held_target().is_none()
+    let camera_unheld = lock_on.held_target().is_none()
         && !crate::view_native::target_selection::ground_target::holds_camera_keys(&mode, keys);
+    let camera_keys = camera_unheld && !mode.takes_arrow_keys();
     // During the fight a reel-bound key drives only the reel: it turns neither the camera nor
     // the character. The reference Full layout reels on Numpad4/6 with a still eye
     // (docs/fishing-paired-observations-implement-2660-w50-20261219.json). Other keys keep working.
@@ -533,7 +533,7 @@ pub fn dispatch_movement_system(
         }
     }
     // Home returns the camera behind the character after a swing (paired survey 131d-w293).
-    if camera_keys && keys.just_pressed(KeyCode::Home) {
+    if camera_unheld && !in_picker && keys.just_pressed(KeyCode::Home) {
         chase.yaw = super::super::camera_collision::continuous_yaw(
             chase.yaw,
             kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading),
@@ -966,12 +966,11 @@ pub fn dispatch_movement_system(
     // latch holds the run only against an idle camera, not against the player
     // actively turning it, and a held Q/E keeps it, since they steer the run
     // itself.
-    let camera_panning = bindings.pressed(Action::CameraYawLeft, keys)
-        || bindings.pressed(Action::CameraYawRight, keys)
-        || pad_cam.x != 0.0
-        || env.pointer.left
-        || env.pointer.right
-        || drive_c != 0;
+    let key_panning = !mode.takes_arrow_keys()
+        && (bindings.pressed(Action::CameraYawLeft, keys)
+            || bindings.pressed(Action::CameraYawRight, keys));
+    let camera_panning =
+        key_panning || pad_cam.x != 0.0 || env.pointer.left || env.pointer.right || drive_c != 0;
     if !steer_in_chase || ((ps != 0.0 || camera_panning) && qe == 0.0) {
         locals.steer_latch = None;
     }
