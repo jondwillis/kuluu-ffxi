@@ -241,6 +241,7 @@ impl<L: ScheduleLabel + Clone> Plugin for HudLayoutPlugin<L> {
                     order_surfaces,
                     keep_above_chat_on_screen,
                     crate::row_budget::fit_row_budgets,
+                    crate::row_budget::cut_budget_slots,
                 )
                     .chain()
                     .in_set(HudLayoutSet),

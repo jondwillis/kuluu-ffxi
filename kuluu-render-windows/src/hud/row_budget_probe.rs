@@ -4,6 +4,7 @@
 use bevy::ecs::query::QueryFilter;
 use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
+use kuluu_render_ui::row_budget::{BudgetSlot, RowBudget};
 
 use crate::hud::layout::{HudLayoutPlugin, HudPlace, HudRegion};
 
@@ -71,4 +72,31 @@ pub fn assert_rows_clear(app: &mut App, window: Rect, rows: &[Rect], height: f32
             "{case}: {row:?} {window:?}"
         );
     }
+}
+
+/// Settles, then checks the budgeted window `W`: it stands clear of the log,
+/// it draws as many whole rows as its budget, and at scale 1 a full page.
+/// Returns the rows its budget allows.
+pub fn assert_budgeted<W: Component>(
+    app: &mut App,
+    scale: f32,
+    full: usize,
+    pitch: f32,
+    case: &str,
+) -> usize {
+    settle(app);
+    let frame = rects::<With<W>>(app)[0];
+    let rows = rects::<With<BudgetSlot>>(app);
+    assert_rows_clear(app, frame, &rows, pitch * scale, case);
+    let visible = app
+        .world_mut()
+        .query_filtered::<&RowBudget, With<W>>()
+        .single(app.world())
+        .unwrap()
+        .visible();
+    assert_eq!(rows.len(), visible, "{case}");
+    if scale == 1.0 {
+        assert_eq!(visible, full, "{case}");
+    }
+    visible
 }

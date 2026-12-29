@@ -29,6 +29,20 @@ pub struct BudgetCard;
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct BudgetFixed(pub f32);
 
+/// Marks a card whose rows are all answers, so it is never cut. It counts
+/// toward the rows like any [`BudgetCard`], which it is marked with too.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct UncutCard;
+
+/// Marks a child of a budgeted window that frames its rows. Its padding and
+/// border are not rows.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct BudgetFrame;
+
+/// A row slot of a budgeted list. Slots past the visible rows are not drawn.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct BudgetSlot(pub usize);
+
 /// The row budget of the list window it is on.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct RowBudget {
@@ -105,7 +119,10 @@ pub fn top_of(node: &ComputedNode, at: &UiGlobalTransform) -> f32 {
 /// layout, so a new height settles one frame later.
 pub(crate) fn fit_row_budgets(
     floors: Query<(&ComputedNode, &UiGlobalTransform), With<ListFloor>>,
-    mut cards: Query<(&mut Node, &ComputedNode), (With<BudgetCard>, Without<RowBudget>)>,
+    mut cards: Query<
+        (&mut Node, &ComputedNode, Has<UncutCard>),
+        (With<BudgetCard>, Without<RowBudget>),
+    >,
     mut windows: Query<(
         &mut RowBudget,
         &Node,
@@ -114,6 +131,7 @@ pub(crate) fn fit_row_budgets(
         Option<&Children>,
     )>,
     fixed: Query<(&BudgetFixed, &ComputedNode)>,
+    frames: Query<&ComputedNode, With<BudgetFrame>>,
 ) {
     let Some(floor) = floors
         .iter()
@@ -125,8 +143,8 @@ pub(crate) fn fit_row_budgets(
     };
     let card = cards
         .iter()
-        .filter(|(node, _)| node.display != Display::None)
-        .map(|(_, computed)| computed.size().y * computed.inverse_scale_factor())
+        .filter(|(node, ..)| node.display != Display::None)
+        .map(|(_, computed, _)| computed.size().y * computed.inverse_scale_factor())
         .fold(0.0, f32::max);
     let mut card_room = None;
     for (mut budget, node, computed, at, children) in &mut windows {
@@ -139,10 +157,13 @@ pub(crate) fn fit_row_budgets(
         if computed.is_empty() {
             continue;
         }
-        let insets = computed.padding.min_inset.y
-            + computed.padding.max_inset.y
-            + computed.border.min_inset.y
-            + computed.border.max_inset.y;
+        let framed: f32 = children
+            .into_iter()
+            .flat_map(|children| children.iter())
+            .filter_map(|child| frames.get(child).ok())
+            .map(vertical_insets)
+            .sum();
+        let insets = vertical_insets(computed) + framed;
         let fixed: f32 = children
             .into_iter()
             .flat_map(|children| children.iter())
@@ -168,9 +189,43 @@ pub(crate) fn fit_row_budgets(
     let Some(card_room) = card_room else {
         return;
     };
-    for (mut node, computed) in &mut cards {
+    for (mut node, computed, uncut) in &mut cards {
+        if uncut {
+            continue;
+        }
         let drawn = computed.size().y * computed.inverse_scale_factor();
         cap_card(&mut node, drawn, card_room);
+    }
+}
+
+fn vertical_insets(node: &ComputedNode) -> f32 {
+    node.padding.min_inset.y
+        + node.padding.max_inset.y
+        + node.border.min_inset.y
+        + node.border.max_inset.y
+}
+
+/// Draws the [`BudgetSlot`]s under each budget's visible rows.
+pub(crate) fn cut_budget_slots(
+    mut slots: Query<(Entity, &BudgetSlot, &mut Node)>,
+    parents: Query<&ChildOf>,
+    budgets: Query<&RowBudget>,
+) {
+    for (entity, slot, mut node) in &mut slots {
+        let Some(budget) = parents
+            .iter_ancestors(entity)
+            .find_map(|ancestor| budgets.get(ancestor).ok())
+        else {
+            continue;
+        };
+        let want = if slot.0 < budget.visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
     }
 }
 
