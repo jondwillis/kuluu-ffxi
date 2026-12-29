@@ -1328,8 +1328,7 @@
    },
    "scorecard_rows": [
     "combat: Order of the own and another player's 'attains level' lines from one experience award, both party orders"
-   ],
-   "chart_kuluu": "same"
+   ]
   },
   {
    "family": "combat",
@@ -1467,7 +1466,7 @@
     "status 2 and 3 as dead states (inferred)",
     "sender +0x210 word and the 904 effect variant"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "scorecard_rows": [
     "combat: Visible spacing of two 'attains level' lines from one experience award"
    ],

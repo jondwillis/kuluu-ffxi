@@ -7188,6 +7188,9 @@ enum MeshKey {
         // it puts the camera translation in the key; every other generator would rebuild on
         // every step the camera takes.
         cam_pos: Option<[i32; 3]>,
+        // A separable mesh drawn in one run keeps its elements in depth order along the camera's
+        // forward axis, so a camera turn rebuilds it even when its own orientation is fixed.
+        order_view: Option<[i32; 3]>,
         // Only a lit element's colours move with the area light.
         light: Option<[i32; 15]>,
         particles: Vec<ParticleKey>,
@@ -7296,6 +7299,10 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
     MeshKey::Live {
         rot: cam.rot.to_array().map(spatial),
         cam_pos: axial.then(|| cam.pos.to_array().map(spatial)),
+        order_view: (draw_runs::separable(g) && !draw_runs::only_adds(&g.def))
+            .then_some(g.view_depth_axis)
+            .flatten()
+            .map(|(_, forward)| forward.to_array().map(spatial)),
         light: g.def.lit.then(|| clock.element_light.key()),
         particles: g
             .drawn_elements()
