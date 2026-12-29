@@ -701,7 +701,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         mute,
     ));
     app.add_plugins((
-        kuluu_render::hud::macro_bar::MacroBarPlugin,
+        kuluu_render::hud::macro_bar::MacroBarPlugin::new(OnEnter(AppPhase::InGame)),
         kuluu_render::hud::macro_editor::MacroEditorPlugin::new(OnEnter(AppPhase::InGame)),
     ));
     app.configure_sets(

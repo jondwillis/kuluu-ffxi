@@ -437,7 +437,19 @@ impl MacroPaletteLayout {
 
 /// Presents [`MacroBarState`] over [`MacroLibrary`] and publishes the help
 /// bar content. Input and execution belong to the client's macro owner.
-pub struct MacroBarPlugin;
+pub struct MacroBarPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl MacroBarPlugin {
+    /// `schedule` spawns the bar and must run at each entry to the game, because the host
+    /// despawns `InGameEntity` roots at each exit.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
 
 impl Plugin for MacroBarPlugin {
     fn build(&self, app: &mut App) {
@@ -451,7 +463,7 @@ impl Plugin for MacroBarPlugin {
             .init_resource::<MacroBarState>()
             .init_resource::<MacroBarHelp>()
             .init_resource::<MacroPaletteLayout>()
-            .add_systems(Startup, spawn_macro_bar)
+            .add_systems(self.spawn_schedule, spawn_macro_bar)
             .add_systems(
                 Update,
                 (update_macro_bar, layout_macro_bar)
@@ -635,6 +647,29 @@ mod tests {
         let pitch = |size: MacroPaletteSize| size.cell_width().plus(menu_field::CELL_GAP).pt();
         let ratio = pitch(MacroPaletteSize::Compact) / pitch(MacroPaletteSize::Full);
         assert!((ratio - 0.55).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_second_entry_to_the_game_spawns_the_bar_again() {
+        use kuluu_render_core::components::InGameEntity;
+        #[derive(bevy::ecs::schedule::ScheduleLabel, Clone, Debug, PartialEq, Eq, Hash)]
+        struct Enter;
+        let mut app = App::new();
+        app.init_schedule(Enter)
+            .add_plugins(MacroBarPlugin::new(Enter));
+        let world = app.world_mut();
+        for _ in 0..2 {
+            world.run_schedule(Enter);
+            let mut bars = world.query_filtered::<Entity, With<MacroBarRoot>>();
+            assert_eq!(bars.iter(world).count(), 1);
+            let roots: Vec<Entity> = world
+                .query_filtered::<Entity, With<InGameEntity>>()
+                .iter(world)
+                .collect();
+            for root in roots {
+                world.despawn(root);
+            }
+        }
     }
 
     #[test]
