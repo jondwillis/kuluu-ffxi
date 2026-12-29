@@ -13589,11 +13589,10 @@
   {
    "family": "world-render",
    "scenario": "Own character shadow at the Northern San d'Oria arrival point: laid by the zone lamp",
-   "status": "unverified",
-   "reason_class": "needs-fix",
-   "reason": "Not comparable yet: each client draws the full shadow only for its own character, and the two stood about a yalm apart at different distances from the lamp. Both shadows point the same way. The lamp choice in Kuluu's code accepts the lamp the reference uses. Needs both characters on one spot.",
+   "status": "matched",
+   "reason": "Both own characters on one spot, equal exact-pose cameras, zone 231 at 131.287 -3.000 and zone 230 at 159.500 160.736: the shadow has the same direction, length and shape in both clients. The reference's vectors show that a zone lamp lays it at both places.",
    "bead": "kuluu-next-fk50.273",
-   "evidence": "artifacts/implement-2d89/s68/shadow-vectors/result.txt; artifacts/implement-2d89/s68/shadow-vectors/own-characters-apart.png",
+   "evidence": "artifacts/implement-2d89/s68/lamp-shadow/result.txt; artifacts/implement-2d89/s68/lamp-shadow/sheet.png",
    "identity": "implement-2d89-5d144e247"
   }
  ]
