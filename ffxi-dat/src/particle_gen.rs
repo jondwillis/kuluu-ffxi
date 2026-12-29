@@ -2079,6 +2079,28 @@ pub(crate) struct GeneratorSections {
     pub(crate) sound_path_ref: Option<[u8; 4]>,
 }
 
+/// The blend byte at which a D3m draw promotes its TEXTUREFACTOR alpha and halves the alpha gain
+/// of an untextured mesh (docs/particle-mesh-stage-tables-observations-20261129.json, `d3m_path`).
+pub const D3M_BLEND_BYTE_44: u8 = 0x44;
+/// What a promoted TEXTUREFACTOR alpha becomes: the stored byte 0xFF.
+pub const D3M_TFACTOR_PROMOTED: f32 = 1.0;
+const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
+
+/// The TEXTUREFACTOR alpha a D3m draw uploads: at blend byte 0x44 a stored byte of 0x7F or more
+/// becomes 0xFF.
+pub fn d3m_tfactor_alpha(blend_byte: u8, alpha: f32) -> f32 {
+    if blend_byte == D3M_BLEND_BYTE_44 && alpha >= D3M_TFACTOR_PROMOTE_MIN {
+        D3M_TFACTOR_PROMOTED
+    } else {
+        alpha
+    }
+}
+
+/// Whether a D3m with no material draws its alpha as 2 x D x F instead of 4 x D x F.
+pub fn d3m_halves_untextured_alpha(blend_byte: u8) -> bool {
+    blend_byte == D3M_BLEND_BYTE_44
+}
+
 impl ParticleGeneratorDef {
     /// The blend that lays a projected element on the ground. Its low byte selects the state by
     /// the reference table for blend words; 0x41 to 0x43 and 0x62 subtract. A generator without

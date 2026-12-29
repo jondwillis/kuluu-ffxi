@@ -220,6 +220,20 @@ fn light_shadow(n: vec3<f32>, to_light: vec3<f32>, color: vec4<f32>, p: vec3<f32
     return directional_shadow_factor(p, n, to_light, frag);
 }
 
+// The reference fogs every SRCALPHA/ONE element to black
+// (docs/additive-sky-sheet-fog-implement-2d89-w218-20261229.json), so a sheet past the fog end
+// adds nothing. The zone fog colour would add the horizon tint over the whole sheet.
+@if(DISTANCE_FOG && FFXI_SKY_CANOPY_ADD)
+fn blend_fog(zone: mesh_view_types::Fog) -> mesh_view_types::Fog {
+    var fog = zone;
+    fog.base_color = vec4<f32>(0.0, 0.0, 0.0, zone.base_color.a);
+    return fog;
+}
+@if(DISTANCE_FOG && !FFXI_SKY_CANOPY_ADD)
+fn blend_fog(zone: mesh_view_types::Fog) -> mesh_view_types::Fog {
+    return zone;
+}
+
 // Fade a lit fragment toward the fog colour by view depth. Scattering is
 // left at zero (the weather DAT drives a flat horizon colour, not sun-inscatter
 // fog), so this is the plain distance blend Bevy's `apply_fog` does, run on stored
@@ -227,7 +241,7 @@ fn light_shadow(n: vec3<f32>, to_light: vec3<f32>, color: vec4<f32>, p: vec3<f32
 // no DistanceFog (the whole body compiles out).
 fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     @if(DISTANCE_FOG)
-    let fog_params = fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range);
+    let fog_params = blend_fog(fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range));
     @if(DISTANCE_FOG)
     let stored = stored_rgba(color);
     @if(DISTANCE_FOG && !FFXI_SKY_CANOPY_CHAIN)
@@ -272,7 +286,8 @@ fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec
 // table. The reference logs tss0 MODULATE2X(DIFFUSE, TEXTURE) on colour and alpha, then
 // tss1 MODULATE2X on colour and MODULATE4X on alpha with the TEXTUREFACTOR, unlit, so the
 // diffuse is the vertex colour. A sheet with no texture, such as the `lf*` glow mesh `sunl`,
-// takes only the second step on its diffuse, as the reference's untextured star mesh does.
+// takes only the second step on its diffuse, as the reference's untextured star mesh does. At
+// blend byte 0x44 that step's alpha is 2x; zone_clouds.rs halves the TEXTUREFACTOR alpha for it.
 @if(FFXI_SKY_SHEET_GENERATOR)
 fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec4<f32> {
     let diffuse = vec4<f32>(vertex.rgb, vertex.a * VERTEX_ALPHA_TO_BYTE_SCALE);

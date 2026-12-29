@@ -47,8 +47,10 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
+mod costume_entry;
 #[cfg(not(target_arch = "wasm32"))]
 mod counter_swing;
+pub use costume_entry::CostumeEntryPlugin;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
 pub use kuluu_render_actors::melee_swing::follow_up_swing;
@@ -64,6 +66,12 @@ mod event_routine_tests;
 mod event_turn;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod event_turn_tests;
+#[cfg(not(target_arch = "wasm32"))]
+mod finish_targets;
+#[cfg(not(target_arch = "wasm32"))]
+pub use finish_targets::FinishTargets;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod finish_targets_tests;
 #[cfg(not(target_arch = "wasm32"))]
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
@@ -856,8 +864,9 @@ fn finish_blocks_swings(action_kind: u8) -> bool {
     )
 }
 
-/// How long a melee start that drew no swing releases its results at once. Both the popups and
-/// the battle log read it; the two parts of one packet can reach them a few frames apart.
+/// How long a melee start that drew no swing, or a finish that started no `main`, releases its
+/// results at once. Both the popups and the battle log read it; the two parts of one packet can
+/// reach them a few frames apart.
 const SWINGLESS_RELEASE_SECS: f32 = 0.5;
 
 /// Attackers whose latest melee result drew no swing. The reference applies such a result's main
@@ -865,17 +874,35 @@ const SWINGLESS_RELEASE_SECS: f32 = 0.5;
 /// and no reaction, spark, add-effect number or spikes number follows (FFXiMain.dll 30261102_0,
 /// VA 0x1018C620 applies only the first pass).
 #[derive(Resource, Debug, Default)]
-pub struct SwinglessRounds(HashMap<u32, f32>);
+pub struct SwinglessRounds {
+    swings: HashMap<u32, f32>,
+    /// Casters whose latest finish started no `main` ([`FinishTargets`]).
+    finishes: HashMap<u32, f32>,
+}
 
 impl SwinglessRounds {
     pub fn mark(&mut self, actor_id: u32, now: f32) {
-        self.0.retain(|_, until| *until > now);
-        self.0.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
+        self.swings.retain(|_, until| *until > now);
+        self.swings.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
+    }
+
+    pub fn mark_finish(&mut self, actor_id: u32, now: f32) {
+        self.finishes.retain(|_, until| *until > now);
+        self.finishes.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
     }
 
     /// The attackers whose held melee results are due at `now`.
     pub fn due(&self, now: f32) -> impl Iterator<Item = u32> + '_ {
-        self.0
+        Self::open(&self.swings, now)
+    }
+
+    /// The casters whose held action results are due at `now`.
+    pub fn due_finishes(&self, now: f32) -> impl Iterator<Item = u32> + '_ {
+        Self::open(&self.finishes, now)
+    }
+
+    fn open(marks: &HashMap<u32, f32>, now: f32) -> impl Iterator<Item = u32> + '_ {
+        marks
             .iter()
             .filter(move |(_, until)| **until > now)
             .map(|(&actor_id, _)| actor_id)
@@ -1625,8 +1652,9 @@ struct DeferredAction<'a> {
     blocks_swings: bool,
 }
 
-/// Dispatches a deferred completion action on its current actor. Returns false when the actor
-/// is gone or a replacement actor took its server ID while an item DAT loaded.
+/// Dispatches a deferred completion action on its current actor. Nothing starts when the actor
+/// is gone, a replacement actor took its server ID while an item DAT loaded, or no target is
+/// ready for the routine.
 #[cfg(not(target_arch = "wasm32"))]
 fn dispatch_deferred_action(
     parsed: &ParsedActionDat,
@@ -1635,18 +1663,26 @@ fn dispatch_deferred_action(
     q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<&GlobalEffectDir>,
     action: DeferredAction<'_>,
+    finish_targets: &mut FinishTargets,
+    q_scheds: &Query<&mut ActiveSchedulers>,
     commands: &mut Commands,
-) -> bool {
+) {
     let Some(&current_actor) = tracked.by_id.get(&action.actor_id) else {
-        return false;
+        return;
     };
     // A server ID can identify a new actor by the time this item DAT loads.
     if action.executor == CompletionExecutor::ItemTasks && current_actor != action.actor_entity {
-        return false;
+        return;
     }
     let target_entity = action
         .target_id
         .and_then(|id| tracked.by_id.get(&id).copied());
+    let targets = action.area.scene_targets(tracked);
+    let caster = (action.actor_id, current_actor);
+    if !finish_targets.admit(caster, target_entity, &targets, q_scheds) {
+        commands.queue(release_start_pose(current_actor, action.executor));
+        return;
+    }
     let actor_routines = actor_routines_via_mut(current_actor, q_children, q_actors);
     apply_action_dispatch(
         parsed,
@@ -1656,12 +1692,11 @@ fn dispatch_deferred_action(
         target_entity,
         action.executor,
         action.action_result,
-        action.area.scene_targets(tracked),
+        targets,
         action.area.shortens_time,
         action.blocks_swings,
         commands,
     );
-    true
 }
 
 // Applies dispatches whose action-DAT parse has landed. A cache miss therefore delays the
@@ -1684,9 +1719,10 @@ pub fn poll_action_dat_tasks(
             Without<OperatorCamera>,
         ),
     >,
-    (mode, placement): (
+    (mode, placement, mut finish_targets): (
         Res<kuluu_render_core::view_camera::CameraMode>,
         Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
+        FinishTargets,
     ),
     state: Res<kuluu_render_core::snapshot::SceneState>,
     trace: Option<Res<VfxTrace>>,
@@ -1736,7 +1772,7 @@ pub fn poll_action_dat_tasks(
                 area,
                 blocks_swings,
             } => {
-                if !dispatch_deferred_action(
+                dispatch_deferred_action(
                     &parsed,
                     &tracked,
                     &q_children,
@@ -1751,10 +1787,10 @@ pub fn poll_action_dat_tasks(
                         area: &area,
                         blocks_swings,
                     },
+                    &mut finish_targets,
+                    &q_scheds,
                     &mut commands,
-                ) {
-                    continue;
-                }
+                );
             }
             PendingActionDispatch::Routine {
                 actor_id,
@@ -3414,6 +3450,7 @@ pub fn dispatch_action_started(
     mut last_seen: Local<u64>,
     mut area_targets: Local<HashMap<u32, Vec<kuluu_snapshot::ActionTargetResult>>>,
     item_use: Option<Res<kuluu_render_actors::item_use_presentation::ItemUsePresentation>>,
+    mut finish_targets: FinishTargets,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -3506,6 +3543,12 @@ pub fn dispatch_action_started(
 
         match cache.lru.get_and_promote(file_id) {
             Some(parsed) => {
+                let targets = area.scene_targets(&tracked);
+                let caster = (actor_id, actor_entity);
+                if !finish_targets.admit(caster, target_entity, &targets, &q_scheds) {
+                    commands.queue(release_start_pose(actor_entity, executor));
+                    continue;
+                }
                 let actor_routines = actor_render_routines(actor_entity, &q_children, &q_render);
                 apply_action_dispatch(
                     &parsed,
@@ -3515,7 +3558,7 @@ pub fn dispatch_action_started(
                     target_entity,
                     executor,
                     action_result,
-                    area.scene_targets(&tracked),
+                    targets,
                     area.shortens_time,
                     finish_blocks_swings(action_kind),
                     &mut commands,
@@ -8741,12 +8784,13 @@ mod tests {
         assert!(running.contains(b"lop0"), "{running:?}");
     }
 
-    // Stage 0x73 starts the routine it names as a looping entry that restarts at its end
-    // frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
+    // Stage 0x73 starts the routine it names as a looping entry that restarts one reference
+    // update after its end frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
     // rules 4 and 6). The name resolves through the entity's routine tree here.
     #[test]
     fn looping_start_stage_repeats_its_routine_until_stopped() {
-        const PERIOD: u32 = 10;
+        const END_FRAME: u32 = 10;
+        const PERIOD: u32 = END_FRAME + 2;
         const PASSES: u32 = 4;
         let mut app = App::new();
         app.add_message::<SchedulerStageEvent>()
@@ -8775,7 +8819,7 @@ mod tests {
                 *b"lton",
                 vec![
                     stage(0, StageKind::Particle, 0x02, *b"RR09"),
-                    stage(PERIOD, StageKind::Unknown, 0x00, [0; 4]),
+                    stage(END_FRAME, StageKind::Unknown, 0x00, [0; 4]),
                 ],
             ),
         );

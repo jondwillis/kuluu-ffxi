@@ -39,9 +39,11 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    DrawBasis, DrawPriority, KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef,
-    ParticleMeshKind, PointPick, TransformSlot,
+    d3m_halves_untextured_alpha, d3m_tfactor_alpha, DrawBasis, DrawPriority, KeyFrameTrack,
+    ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick, TransformSlot,
 };
+#[cfg(test)]
+use ffxi_dat::particle_gen::{D3M_BLEND_BYTE_44, D3M_TFACTOR_PROMOTED};
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 use ffxi_dat::ChunkKind;
 
@@ -711,17 +713,10 @@ const SHEET_DRAW_PATH: D3mDrawPath = D3mDrawPath::D3m;
 // CMoD3mElem.cpp CMoD3mElem::DoMMBDraw — DoMMBDraw forces the ignore-texture-alpha table at this blend byte,
 // whatever the render-state bit says.
 const D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE: u8 = 0x64;
-// On the D3m path, blend byte 0x44 changes two things. A TEXTUREFACTOR alpha at or above 0x7F is
-// promoted to 0xFF before the stage math, and a D3m with no textured subset draws stage 0 alpha
-// as MODULATE2X instead of MODULATE4X. The MMB path does neither
-// (docs/particle-mesh-stage-tables-observations-20261129.json, draw_paths).
-const D3M_BLEND_BYTE_44: u8 = 0x44;
 // On the D3m path, blend byte 0x49 draws a textured subset as a white source with the blend
 // DESTCOLOR / SRCALPHA, which brightens the destination by (1 + alpha)
 // (docs/particle-mesh-stage-tables-observations-20261129.json, d3m_path textured_blend_0x49).
 const D3M_BLEND_BYTE_49: u8 = 0x49;
-const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
-const D3M_TFACTOR_PROMOTED: f32 = 1.0;
 
 const LAMP_HALO_INIT_ALPHA_MAX: f32 = 0.2;
 
@@ -791,7 +786,7 @@ pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPat
 
 /// Whether a textureless D3m takes the halved alpha gain of blend byte 0x44.
 pub(crate) fn d3m_untextured_alpha_2x(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
-    path == D3mDrawPath::D3mUntextured && def.blend_byte == D3M_BLEND_BYTE_44
+    path == D3mDrawPath::D3mUntextured && d3m_halves_untextured_alpha(def.blend_byte)
 }
 
 /// Whether a textured D3m brightens the destination as blend byte 0x49 does.
@@ -806,10 +801,8 @@ fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f
     if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
         && def.mesh_kind == ParticleMeshKind::StaticMesh
         && !is_specular_element(def)
-        && def.blend_byte == D3M_BLEND_BYTE_44
-        && alpha >= D3M_TFACTOR_PROMOTE_MIN
     {
-        D3M_TFACTOR_PROMOTED
+        d3m_tfactor_alpha(def.blend_byte, alpha)
     } else {
         alpha
     }
@@ -1863,9 +1856,14 @@ struct ColorTransformState {
 // Seconds per 60 Hz frame; the 0x0C modifier scales by the update's wall seconds.
 const COLOR_TRANSFORM_FRAME_SECONDS: f32 = 1.0 / 60.0;
 
-// Reference tick step (globals+0xeb0 = max(60/fps, 1)) in 60 Hz frames: the updated frame
-// count, never below one tick.
-const COLOR_TRANSFORM_MIN_STEP: f32 = 1.0;
+// The reference updates that end while an element goes from age `before` to `after`. The 0x0B step
+// drops the low byte in each update, so a colour that steps with Kuluu's own frames would fade
+// twice as fast at 60 FPS and half as fast at 15 FPS as in the 30 FPS reference.
+fn color_transform_updates(before: f32, after: f32) -> u32 {
+    let updates =
+        |age: f32| ((age + ORDINARY_TICK_JITTER_FRAMES) / REFERENCE_TICK_FRAMES).floor() as u32;
+    updates(after).saturating_sub(updates(before))
+}
 
 // One 0x0B channel step (helper 0x1003e500): c = clamp((c << 8) + trunc(t x step), 0, 0xffff)
 // >> 8. The low eight bits drop every tick, so a small positive t never moves the byte and a
@@ -5559,12 +5557,15 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
             }
             // Handler 0x1004d808: R, G, B and alpha each take the byte step of their word.
             if g.def.color_transform_applier {
-                let step = frames.max(COLOR_TRANSFORM_MIN_STEP);
-                p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
-                p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
-                p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
-                let alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
-                ct.alpha = Some(apply_color_transform_channel(alpha, ct.words[3], step));
+                let mut alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
+                for _ in 0..color_transform_updates(age - frames, age) {
+                    let step = REFERENCE_TICK_FRAMES;
+                    p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
+                    p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
+                    p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
+                    alpha = apply_color_transform_channel(alpha, ct.words[3], step);
+                }
+                ct.alpha = Some(alpha);
             }
         }
         // Every shipped generator orders sec3 0x69 after 0x0B and before the colour tracks, so
@@ -11972,6 +11973,22 @@ mod tests {
             (alpha - 108.0 * byte).abs() < 1e-3,
             "alpha is transformed: {alpha}"
         );
+    }
+
+    // The fence pillar halo steps green by -16: one byte an update, at any frame rate.
+    #[test]
+    fn color_transform_fades_alike_at_every_frame_rate() {
+        for frames in [1.0, 2.0, 4.0] {
+            let mut age = 0.0;
+            let mut green = 28.0 / 255.0;
+            while age < 40.0 {
+                for _ in 0..color_transform_updates(age, age + frames) {
+                    green = apply_color_transform_channel(green, -16, REFERENCE_TICK_FRAMES);
+                }
+                age += frames;
+            }
+            assert_eq!((green * 255.0).round(), 8.0, "{frames} frames an update");
+        }
     }
 
     // Handler 0x1004d822: each word gains trunc(modifier x seconds) per update. One 1/30 s

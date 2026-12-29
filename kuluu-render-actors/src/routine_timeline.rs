@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{BusyHold, Scheduler, StageKind, TimedStage};
 
-use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
+use kuluu_render_core::frame_clock::{REFERENCE_FRAME_DIVISOR, RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::vana_time::VanaClock;
@@ -36,6 +36,16 @@ use proxy_scope::ProxyScope;
 
 /// The parts a 0x75 stage can address: the reference tags them `wep0` to `wep9`.
 pub const VISIBILITY_SLOTS: usize = 10;
+
+/// The frames from one pass of a looping routine to the next, for a pass that ends at `end_frame`.
+/// The reference counts whole updates. The restart takes one update, and the update that then
+/// starts the first stages also counts toward the pass
+/// (docs/routine-loop-pass-length-implement-2d89-w218-20261229.json).
+fn loop_pass_frames(end_frame: u32) -> f32 {
+    const RESTART_UPDATES: f32 = 1.0;
+    let updates = (end_frame as f32 / REFERENCE_FRAME_DIVISOR).ceil().max(1.0) + RESTART_UPDATES;
+    updates * REFERENCE_FRAME_DIVISOR
+}
 
 /// The routine frame at which a timed 0x75 stage expires, `None` for duration 0 (no task, the
 /// value applies at once and never reverts). The stored duration counts frames of the reference
@@ -1147,7 +1157,7 @@ impl ActiveScheduler {
         self
     }
 
-    /// Makes the routine restart from its first frame each time it reaches its end frame,
+    /// Makes the routine restart from its first frame after each pass ([`loop_pass_frames`]),
     /// until a StopRoutine stage names it. This is the loop flag a stage 0x73 start sets
     /// (FFXiMain.dll 30261102_0 VA 0x10057C20,
     /// docs/door-type-lamp-light-routines-static-research-20261205.md rule 4). Call it after
@@ -1162,14 +1172,13 @@ impl ActiveScheduler {
     }
 
     /// Starts the next pass of a looping routine whose current pass has dispatched every stage
-    /// and reached its end frame. The time past the end carries into the new pass, and the new
+    /// and lasted [`loop_pass_frames`]. The time past that carries into the new pass, and the new
     /// pass is a new running instance. Returns whether a pass started.
     fn restart_if_ended(&mut self) -> bool {
         let Some(start) = self.loop_start.take() else {
             return false;
         };
-        // A routine with no length would restart on every tick; one frame is the shortest pass.
-        let period = self.end_frame().max(1) as f32 / ROUTINE_FPS;
+        let period = loop_pass_frames(self.end_frame()) / ROUTINE_FPS;
         if !self.finished() || self.elapsed < period {
             self.loop_start = Some(start);
             return false;

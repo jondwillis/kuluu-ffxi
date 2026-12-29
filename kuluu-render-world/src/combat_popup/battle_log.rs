@@ -4,7 +4,8 @@
 //! Observable baseline (pinned reference, docs/combat-popup-observations.md "Battle log release"):
 //! - Each damage callback (scheduler stage 0x2B) of the caster's routine prints one result's
 //!   entry, in packet order. The "casts X." or "uses X." lead is part of that entry and waits too.
-//! - Results still held when the routine context tears down print then.
+//! - Results still held when the routine context tears down print then. A finish that starts no
+//!   routine has no context to wait for.
 //! - Results print on arrival when the caster or the target has no loaded model.
 //! - "starts casting" is never held; the session leaves start packets untagged.
 //! - A "defeats" line and the EXP, limit point and gil lines after it carry the killing result
@@ -172,11 +173,20 @@ impl HeldBattleLog {
 
     /// The attacker drew no swing: its held basic attacks print now ([`SwinglessRounds`]).
     fn flush_swings(&mut self, actor_id: u32, out: &mut Vec<u64>) {
+        self.flush_kind(actor_id, true, out);
+    }
+
+    /// The caster's finish started no routine: its held actions print now ([`SwinglessRounds`]).
+    fn flush_finishes(&mut self, actor_id: u32, out: &mut Vec<u64>) {
+        self.flush_kind(actor_id, false, out);
+    }
+
+    fn flush_kind(&mut self, actor_id: u32, swings: bool, out: &mut Vec<u64>) {
         let Some(queue) = self.actors.get_mut(&actor_id) else {
             return;
         };
         queue.retain_mut(|action| {
-            if !action.swings {
+            if action.swings != swings {
                 return true;
             }
             out.extend(action.results.drain(..).flat_map(|r| r.seqs));
@@ -315,6 +325,9 @@ fn release_battle_log(
     let mut hits = Vec::new();
     for actor_id in swingless.iter().flat_map(|rounds| rounds.due(now)) {
         held.flush_swings(actor_id, &mut hits);
+    }
+    for actor_id in swingless.iter().flat_map(|rounds| rounds.due_finishes(now)) {
+        held.flush_finishes(actor_id, &mut hits);
     }
     for ev in stages.read() {
         let Ok((_, actor, _)) = scene.actors.get(ev.actor) else {
