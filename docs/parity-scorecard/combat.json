@@ -3015,19 +3015,21 @@
   {
    "family": "combat",
    "scenario": "Rest kneel after /heal typed once a killing swing lands: waits for the sheathe, own and observed PC",
-   "status": "matched",
-   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "status": "different",
+   "evidence": "artifacts/implement-2d89/s69/kill-swing-kneel/result.txt; artifacts/implement-2d89/s69/kill-swing-kneel/kill0.json; artifacts/implement-2d89/s69/kill-swing-kneel/kill1.json; artifacts/survey-b64a-w147/b-1.7.json; docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "implement-2d89-d0c9c82d4",
+   "reason_class": "needs-fix",
+   "reason": "The earlier match compared the kneel time only. The reference plays the whole sheathe clip and kneels 1.29 to 1.30 s after it starts (3 of 3). Kuluu shows the swing 0.37 s too long, cuts the sheathe at key frame 13 of 18 and kneels after 0.87 s (2 of 2).",
+   "bead": "kuluu-next-f6s0.134"
   },
   {
    "family": "combat",
    "scenario": "Rest kneel after /heal typed once a self-target Cure finishes, own and observed PC",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference kneels about 2.0-2.2 s after the finish; Kuluu about 5.2-5.6 s.",
+   "status": "matched",
+   "reason": "Stage 69 against the stored reference half (1.95 to 2.2 s after the finish): own 2.02 and 1.94 s, observed 1.97 and 1.99 s.",
    "bead": "kuluu-next-f6s0.134",
-   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s69/cure-rest-sit-engage/result.txt; docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
@@ -3050,12 +3052,11 @@
   {
    "family": "combat",
    "scenario": "Sit and engage typed once a self-target Cure finishes: start of the new pose, own and observed PC",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference starts the pose 2.0-2.2 s after the finish; Kuluu at 5.2-5.7 s, own and observing another PC.",
+   "status": "matched",
+   "reason": "Stage 69 against the stored reference half (1.96 to 2.16 s after the finish): sit 1.96, 1.96 own and 1.96, 1.99 observed; engage 1.96, 1.99 own and 1.98, 1.93 observed.",
    "bead": "kuluu-next-f6s0.134",
-   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s69/cure-rest-sit-engage/result.txt; docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
