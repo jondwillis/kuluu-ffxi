@@ -5575,7 +5575,22 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         // track replace the lit channel.
         relight(p, g.environment_light);
     }
+    roll_by_order_key(g, elements.clone());
     store_motion(g, elements.start, positions_before);
+}
+
+// sec3 0x59 replaces the Z rotation from the ordering key. The key reads the camera of the last
+// sync, as the reference reads the key its last draw stored (docs/charts/effects-order-key-roll.md).
+fn roll_by_order_key(g: &mut LiveGenerator, elements: std::ops::Range<usize>) {
+    let Some(roll) = g.def.order_key_roll else {
+        return;
+    };
+    for i in elements {
+        if !g.particles[i].ended {
+            let key = g.def.order_key(element_view_depth(g, &g.particles[i]));
+            g.particles[i].rotation.z = roll.angle(key);
+        }
+    }
 }
 
 // The reference draws no element before its first update. An element of a routine generator gets
@@ -8510,6 +8525,7 @@ mod tests {
             dampening_factor_applier: false,
             velocity_dampener: None,
             flipped_order_key: false,
+            order_key_roll: None,
             order_key_scale: None,
             velocity_rotator: None,
             velocity_rotation_updater: false,
@@ -14800,6 +14816,27 @@ mod tests {
             particle_draw(&g, &g.particles[0], &clock).scale,
             Vec2::splat(0.2)
         );
+    }
+
+    // sec3 0x59 turns the element from its ordering key: the Selbina pier lamp flare (sort offset
+    // -3, 5 degrees for each yalm).
+    #[test]
+    fn order_key_roll_turns_the_element_by_camera_depth() {
+        let mut def = def(1.0, 1000.0, 1);
+        def.sort_offset = -3.0;
+        def.order_key_roll = Some(ffxi_dat::particle_gen::OrderKeyRoll {
+            per_key: 5f32.to_radians(),
+            phase: 0.0,
+        });
+        let mut g = celestial(def);
+        g.particles[0].life_frames = 1000.0;
+        let element = particle_world(&g, &g.particles[0]);
+        for (depth, degrees) in [(15.0, -120.0f32), (23.0, -80.0)] {
+            g.view_depth_axis = Some((element + Vec3::Z * depth, Vec3::NEG_Z));
+            update_elements(&mut g, 0..1, 1.0);
+            let got = g.particles[0].rotation.z.to_degrees();
+            assert!((got - degrees).abs() < 0.01, "{depth}: {got}");
+        }
     }
 
     // sec3 0x40..0x42 arm the sec2 0x64..0x66 time-of-day scale tracks: each armed axis is
