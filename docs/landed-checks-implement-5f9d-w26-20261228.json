@@ -1,0 +1,83 @@
+{
+ "title": "Paired check of the accepted expansion entry cutscenes after the event-participant effect fix: Rhapsodies 30035 closing logo card and Seekers 878 line 12 timing",
+ "actor": "implement-5f9d-w26",
+ "date": "2026-12-28",
+ "beads": ["kuluu-next-f6s0.18.114"],
+ "identity": "implement-5f9d-w26-3a7d14d3a",
+ "kuluu": "build/implement-5f9d-w26/kuluu-3a7d14d3a (native-window, debug optimized) from commit 3a7d14d3a; run-client.py baseline minimal-ui --timing (30 FPS); shared xi-trial; Trialyk charid 89 account tp25nat1212",
+ "reference": "run-reference.py --reference-profile baseline --timing --character Trialyr (charid 88, account tp25ref1212), build/reference-november pin 4cb22de1a999, game 30261102_0, launch baseline-ocio_ql_, control port 54302; shared xi-trial",
+ "server": "shared xi-trial; GM staging !setmissionstatus <char> 3 12 0, !setmissionstatus <char> 1 13 0, !addmission 13 3, !zone 230, !pos -98 0 -50 230 restored both chars to log12 (0,0,3,0,0), log13 (3,0,1,1,1), zone 230, pos -98 0 -50",
+ "host": "laptop",
+ "fix": "kuluu-render-effects/src/particle_sim.rs: track_event_participants reads the viewer's EventParticipant cues into a set cleared on CutsceneStarted, CutsceneEnded, ZoneChanged and Disconnected; hide_effects_of_actorless_records skips an owner in that set. Rhapsodies event 30035 starts effect DAT 70790 main on actor 17723826, an event participant with status DISAPPEAR (2); the actorless-record hide cleared its generators every frame, so the closing logo card, rays and sparkles never drew. Regression case added to particle_sim::tests::an_actorless_disappear_record_hides_and_restores_the_owner_routines.",
+ "reference_evidence": [
+  "artifacts/implement-5f9d-w26/ref-rov/prompt-default.png",
+  "artifacts/implement-5f9d-w26/ref-rov/prompt-yes.png",
+  "artifacts/implement-5f9d-w26/ref-rov/line1.png",
+  "artifacts/implement-5f9d-w26/ref-rov/line2.png",
+  "artifacts/implement-5f9d-w26/ref-rov/close-01.png..close-18.png",
+  "artifacts/implement-5f9d-w26/ref-rov/driver.log",
+  "artifacts/implement-5f9d-w26/ref-rov/trace.json",
+  "artifacts/implement-5f9d-w26/ref-soa/prompt-default.png",
+  "artifacts/implement-5f9d-w26/ref-soa/prompt-yes.png",
+  "artifacts/implement-5f9d-w26/ref-soa/line01.png..line11.png",
+  "artifacts/implement-5f9d-w26/ref-soa/after11-01.png..after11-12.png",
+  "artifacts/implement-5f9d-w26/ref-soa/end.png",
+  "artifacts/implement-5f9d-w26/ref-soa/driver.log",
+  "artifacts/implement-5f9d-w26/ref-soa/trace.json",
+  "artifacts/implement-5f9d-w26/ref-early2/trace.json"
+ ],
+ "kuluu_evidence": [
+  "artifacts/implement-5f9d-w26/run3-rov/events.jsonl",
+  "artifacts/implement-5f9d-w26/run3-rov.log",
+  "artifacts/implement-5f9d-w26/run6-rov-fix/events.jsonl",
+  "artifacts/implement-5f9d-w26/run6-rov-fix/driver.log",
+  "artifacts/implement-5f9d-w26/run6-rov-fix/rov-prompt-default.png",
+  "artifacts/implement-5f9d-w26/run6-rov-fix/rov-prompt-yes.png",
+  "artifacts/implement-5f9d-w26/run6-rov-fix/rov-line1.png",
+  "artifacts/implement-5f9d-w26/run6-rov-fix/rov-line2.png",
+  "artifacts/implement-5f9d-w26/run6-rov-fix/rov-close-01.png..rov-close-17.png",
+  "artifacts/implement-5f9d-w26/run6-rov-fix.log",
+  "artifacts/implement-5f9d-w26/run4-soa/events.jsonl",
+  "artifacts/implement-5f9d-w26/run4-soa/driver.log",
+  "artifacts/implement-5f9d-w26/run4-soa/soa-prompt-default.png",
+  "artifacts/implement-5f9d-w26/run4-soa/soa-prompt-yes.png",
+  "artifacts/implement-5f9d-w26/run4-soa/soa-line01.png..soa-line11.png",
+  "artifacts/implement-5f9d-w26/run4-soa/soa-after11-01.png..soa-after11-12.png",
+  "artifacts/implement-5f9d-w26/run4-soa/soa-end.png",
+  "artifacts/implement-5f9d-w26/run4-soa/trace.json",
+  "artifacts/implement-5f9d-w26/run4-soa.log",
+  "artifacts/implement-5f9d-w26/tools/drive_entry.py",
+  "artifacts/implement-5f9d-w26/tools/drive_ref.py",
+  "artifacts/implement-5f9d-w26/tools/drive_ref_early.py",
+  "artifacts/implement-5f9d-w26/tools/drive_ref_rov.py"
+ ],
+ "checks": {
+  "unit_test": "cargo.py test -p kuluu-render-effects --lib particle_sim: 571 passed, 0 failed, 3 ignored",
+  "clippy": "cargo.py clippy -p kuluu-render-effects --all-targets -- -D warnings -A clippy::disallowed_methods: passed",
+  "workspace_check": "cargo.py check --workspace --tests: passed",
+  "source_shape": "check-source-shape.py: passed",
+  "prompt": "Both clients show the bottom-left query over black, default cursor Maybe later, Up selects Yes (View cutscene)., Enter accepts; the query closes at accept in Kuluu (dialog_dismissed 0.02 s after accept).",
+  "rhapsodies_closing": "Pre-fix run3 census: generators lin0/gf01/ffx1 existed with emitting 1 and live_particles 0 throughout the closing. Post-fix run6 census: live particles from close+2 through close+12. Frames match the reference at the same offsets after Enter on line 2: front crystal and rays (+3.0/+3.24), Rhapsodies of Vana'diel logo with ghost copies (+4.0/+4.24, +5.0/+5.24), logo with FINAL FANTASY XI ONLINE (+7.0/+7.23), white fade (+13.0/+13.10), black with HUD (+15.0/+15.10). Reference 70790 main cue at Enter2+1.66 s, Kuluu +1.81 s; 0x4FA wait 10.58 s vs 10.57 s.",
+  "rhapsodies_residuals": "Line 1 arrives accept+34.30 s in Kuluu against accept+33.00 s in this reference run (33.54 s in the w18 reference run): the 34 ms event tick runs the event clock about 2% slow and every 0x1C wait ends 1-2 frames later. Event end Enter2+17.04 s in Kuluu against Enter2+15.78 s in the reference: Kuluu's 0x9A MUSICREADWAIT holds 1.33 s (38-frame load model) where the reference's zone track 107 is already loaded and the wait passes in 0.04 s. The black hold looks identical.",
+  "seekers": "Query closes at accept (0.02 s). Establishing shot with the purple system line, line 1 at accept+2.97 s (reference 2.73 s), lines 1-12 in order with their shots including line 7 two-shot C, Enter gate: line 6 shot 1.13 s after Enter on line 5 (reference 1.27 s), line 7 shot 2.14 s after Enter on line 6 (reference 2.48 s). Line 12 arrives 3.91 s after Enter on line 11; the reference trace holds 0x502 MESWAIT until Enter then shows the 0x55F line 12 message 3.93 s later. Event end 1.13 s after Enter on line 12 (reference 0.99 s). Completion log12 (0,0,1,0,0), log13 (2,0,0,1,1).",
+  "seekers_9_1s_resolution": "The w18 9.1 s reference reading came from an Enter sent 0.1 s after line 11 appeared; the reference did not dismiss line 11 on that key and only advanced on the driver's later key at Enter11+4.8 s. With a 1.2 s hold (this run, and the w18 reference frames' own Enter11 at 21.72 s after a line-11 frame at 21.62 s were likewise early), the reference and Kuluu both show line 12 about 3.9 s after Enter on line 11. An early Enter 0.38 s after line 1 was accepted by the reference (line 2 chat in 0.07 s).",
+  "differences": [
+   "Rhapsodies line 1 arrives 1.3 s late from the 34 ms event tick (systemic to every event, not this cutscene).",
+   "Rhapsodies event ends 1.26 s later after Enter on line 2 because 0x9A holds a 38-frame music load where the reference's track is already loaded.",
+   "Seekers line 12 was not a difference; the earlier 9.1 s reading was an ignored early Enter on the reference."
+  ]
+ },
+ "rows": [
+  {
+   "scenario": "Expansion entry: Start Rhapsodies of Vana'diel? Yes (View cutscene) cutscene and hand-back",
+   "status": "matched",
+   "observed": "Prompt, default cursor, shot sequence, both lines, Enter gate, closing logo card with camera/rays/sparkles, completion and hand-back match. Residual timing: line 1 +1.3 s (event tick), event end +1.26 s (0x9A music wait)."
+  },
+  {
+   "scenario": "Expansion entry: Start Seekers of Adoulin? Yes (View cutscene) cutscene and hand-back",
+   "status": "matched",
+   "observed": "Query dismissal, prompt, establishing shot, 12 lines and shots, Enter gate, line 12 arrival (3.91 s vs 3.93 s), event end and completion match."
+  }
+ ],
+ "next_check": "Launch build/implement-5f9d-w26/kuluu-3a7d14d3a on xi-trial Trialyk with log12 (0,0,0,0,0), log13 (0,0,1,1,1), zone 231; accept Start Rhapsodies of Vana'diel? Yes and confirm the closing logo card at about +4 to +7 s after Enter on line 2; accept Start Seekers of Adoulin? Yes and confirm line 12 about 3.9 s after Enter on line 11. If the 0x9A music-load wait is corrected later, re-check the Rhapsodies event end near +15.8 s."
+}
