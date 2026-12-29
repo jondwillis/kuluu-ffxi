@@ -13598,6 +13598,15 @@
    "bead": "kuluu-next-fk50.274",
    "evidence": "artifacts/implement-2d89/s69/lamp-rays/lamps-enlarged.png; artifacts/implement-2d89/s69/lamp-rays/scenes.png; artifacts/implement-2d89/s69/lamp-rays/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm sun-glow sheets (lf02) in the dusk sky, 16:51, 17:54 and 18:15 Vana, weather 1, matched camera",
+   "status": "matched",
+   "reason": "Stage 69: largest mean-colour gap of 32 sky tiles 5.9, 7.3 and 7.0 levels; sky level against 16:51 is 0.95 and 0.95 in the reference, 0.95 and 0.98 in Kuluu.",
+   "bead": "kuluu-next-fk50.267",
+   "evidence": "artifacts/implement-2d89/s69/zhayolm-sun-glow/sheet-sun.png; artifacts/implement-2d89/s69/zhayolm-sun-glow/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
