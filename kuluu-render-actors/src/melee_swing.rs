@@ -422,17 +422,21 @@ pub fn swing_sector(
     )
 }
 
-/// How an attacker is travelling relative to the thing it attacks. An attacker whose last updates
-/// did not move it swings standing at once, whatever its smoothed velocity still holds. Both consumers
-/// reach it through [`melee_travel_for_event`], so it reads motion state only:
-/// `MotionSample::last_pos` is where that entity was rendered, which is what its smoothed velocity
-/// moved along. An attacker or victim with no sample answers `Direction::None`, leaving the limb's
-/// standing routine.
+/// The travel an attacker's swing takes. A player answers from
+/// [`crate::combat_stance::EntityMotion::player_swing_travel`]. Every other attacker is classified
+/// against the thing it attacks: one whose last updates did not move it swings standing at once,
+/// whatever its smoothed velocity still holds, and `MotionSample::last_pos` is where that entity was
+/// rendered, which is what its smoothed velocity moved along. Such an attacker or its victim with no
+/// sample answers `Direction::None`, leaving the limb's standing routine. Both consumers reach it
+/// through [`melee_travel_for_event`], so it reads motion state only.
 pub fn swing_travel_direction(
     motion: &crate::combat_stance::EntityMotion,
     attacker_id: u32,
     victim_id: Option<u32>,
 ) -> actor_state::Direction {
+    if let Some(travel) = motion.player_swing_travel(attacker_id) {
+        return travel;
+    }
     let (Some(attacker), Some(victim)) = (
         motion.sample(attacker_id),
         victim_id.and_then(|id| motion.sample(id)),
@@ -1001,6 +1005,183 @@ mod tests {
             swing_travel_direction(&motion, 1, Some(2)),
             Direction::Forward
         );
+    }
+
+    const OWN: u32 = 1;
+    const MONSTER: u32 = 2;
+    const RELAYED: u32 = 3;
+    const STEP_YALMS: f32 = 0.17;
+
+    struct Fight {
+        app: App,
+        actors: std::collections::HashMap<u32, Entity>,
+    }
+
+    impl Fight {
+        fn new() -> Self {
+            use crate::combat_stance as stance;
+            use kuluu_render_core::components::{
+                CurrRenderPos, IsSelf, PrevRenderPos, WorldEntity,
+            };
+            use kuluu_snapshot::EntityKind;
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<kuluu_render_core::snapshot::SceneState>()
+                .init_resource::<stance::EntityPrediction>()
+                .init_resource::<stance::EntityMotion>()
+                .init_resource::<stance::SelfMoveIntent>()
+                .insert_resource(stance::MotionProbe::init())
+                .add_systems(Update, stance::track_entity_motion_system);
+            let actors = [
+                (OWN, EntityKind::Pc),
+                (MONSTER, EntityKind::Mob),
+                (RELAYED, EntityKind::Pc),
+            ]
+            .into_iter()
+            .map(|(id, kind)| {
+                let at = Vec3::new(id as f32 * 3.0, 0.0, 0.0);
+                let entity = app
+                    .world_mut()
+                    .spawn((
+                        WorldEntity {
+                            id,
+                            act_index: id as u16,
+                            kind,
+                        },
+                        Transform::from_translation(at),
+                    ))
+                    .id();
+                if id == OWN {
+                    app.world_mut().entity_mut(entity).insert((
+                        IsSelf,
+                        PrevRenderPos(at),
+                        CurrRenderPos(at),
+                    ));
+                }
+                (id, entity)
+            })
+            .collect();
+            Self { app, actors }
+        }
+
+        fn frame(&mut self) {
+            self.app
+                .world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
+            self.app.update();
+        }
+
+        fn drive(&mut self, moving: bool, locked: bool, forward: f32, strafe: f32) {
+            *self
+                .app
+                .world_mut()
+                .resource_mut::<crate::combat_stance::SelfMoveIntent>() =
+                crate::combat_stance::SelfMoveIntent {
+                    moving,
+                    locked,
+                    forward,
+                    strafe,
+                    ..Default::default()
+                };
+        }
+
+        /// One reference update that moves `id` sideways by `yalms`.
+        fn step(&mut self, id: u32, yalms: f32) {
+            use kuluu_render_core::components::{CurrRenderPos, PrevRenderPos};
+            let entity = self.actors[&id];
+            let mut actor = self.app.world_mut().entity_mut(entity);
+            let from = actor.get::<Transform>().unwrap().translation;
+            let to = from + Vec3::Z * yalms;
+            actor.get_mut::<Transform>().unwrap().translation = to;
+            if id == OWN {
+                actor.get_mut::<PrevRenderPos>().unwrap().0 = from;
+                actor.get_mut::<CurrRenderPos>().unwrap().0 = to;
+            }
+            self.frame();
+        }
+
+        fn travel(&self, id: u32) -> ffxi_actor::actor_state::Direction {
+            let motion = self
+                .app
+                .world()
+                .resource::<crate::combat_stance::EntityMotion>();
+            let victim = if id == MONSTER { OWN } else { MONSTER };
+            swing_travel_direction(motion, id, Some(victim))
+        }
+    }
+
+    #[test]
+    fn a_still_player_and_a_released_one_swing_standing() {
+        use ffxi_actor::actor_state::Direction;
+        let mut fight = Fight::new();
+        fight.frame();
+        assert_eq!(fight.travel(OWN), Direction::None);
+        assert_eq!(fight.travel(RELAYED), Direction::None);
+        fight.drive(true, true, 0.0, 1.0);
+        fight.step(OWN, STEP_YALMS);
+        fight.drive(false, true, 0.0, 0.0);
+        fight.frame();
+        assert_eq!(fight.travel(OWN), Direction::None);
+    }
+
+    #[test]
+    fn a_player_held_against_an_obstacle_swings_standing() {
+        use ffxi_actor::actor_state::Direction;
+        let mut fight = Fight::new();
+        fight.drive(true, true, 0.0, 1.0);
+        fight.step(OWN, 0.0);
+        assert_eq!(fight.travel(OWN), Direction::None);
+    }
+
+    #[test]
+    fn a_moving_relayed_player_swings_standing() {
+        use ffxi_actor::actor_state::Direction;
+        let mut fight = Fight::new();
+        for _ in 0..4 {
+            fight.step(RELAYED, STEP_YALMS);
+        }
+        assert_eq!(fight.travel(RELAYED), Direction::None);
+    }
+
+    #[test]
+    fn a_locked_moving_player_keeps_its_bucket_across_frames_without_a_step() {
+        use ffxi_actor::actor_state::Direction;
+        for (forward, strafe, bucket) in [
+            (1.0, 0.0, Direction::Forward),
+            (0.0, 1.0, Direction::Right),
+            (0.0, -1.0, Direction::Left),
+            (-1.0, 0.0, Direction::Backward),
+        ] {
+            let mut fight = Fight::new();
+            fight.drive(true, true, forward, strafe);
+            fight.step(OWN, STEP_YALMS);
+            assert_eq!(fight.travel(OWN), bucket);
+            for _ in 0..2 {
+                fight.frame();
+            }
+            assert_eq!(fight.travel(OWN), bucket, "{bucket:?}");
+        }
+    }
+
+    #[test]
+    fn an_unlocked_moving_player_swings_forward() {
+        use ffxi_actor::actor_state::Direction;
+        let mut fight = Fight::new();
+        fight.drive(true, false, 1.0, 0.0);
+        fight.step(OWN, STEP_YALMS);
+        assert_eq!(fight.travel(OWN), Direction::Forward);
+    }
+
+    #[test]
+    fn a_chasing_monster_swings_by_its_travel() {
+        use ffxi_actor::actor_state::Direction;
+        let mut fight = Fight::new();
+        fight.frame();
+        for _ in 0..4 {
+            fight.step(MONSTER, STEP_YALMS);
+        }
+        assert_ne!(fight.travel(MONSTER), Direction::None);
     }
 
     fn holds(names: &[[u8; 4]]) -> impl Fn([u8; 4]) -> bool {

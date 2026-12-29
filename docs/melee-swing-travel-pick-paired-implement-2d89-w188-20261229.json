@@ -1,0 +1,11 @@
+{
+  "bead": "kuluu-next-dwfc.7.18",
+  "source": "Paired run, stage 62 (Kuluu f8d468baf), game 30261102_0, both clients at the 30 FPS timing rate.",
+  "rule": "The attack routine name resolver (VA 0x100D6940) picks the standing swing for a still attacker (moving byte +0xF8 clear), the forward swing for a moving attacker that faces its travel (+0xF9 set), and else the movement bucket (+0x598: 2 right, 3 back, 4 left, else forward). All 56 reference swings of the run fit it.",
+  "observations": {
+    "own_player_first_swings_after_a_stop": "standing swing",
+    "own_player_locked_and_moving": "12 of 12 reference swings took the bucket side swing (atl0 or atr0)",
+    "relayed_player_strafing": "29 of 29 reference swings standing; +0xF8 was clear and +0xF9 set on every swing frame"
+  },
+  "limits": "Monsters are not covered: one stored monster swing while moving was atf0. Back and forward buckets of the locked own player were not sampled."
+}
