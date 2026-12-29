@@ -778,11 +778,15 @@ class Reference:
     def scene(self, sections, degrade=False):
         return pair_state.read_sections(pair_state.REF_READERS, self.call, sections, degrade)
 
-    def keys(self, names, hold=0.08, gap=0.12):
+    def guard_keys(self, names):
         try:
             tab_stack_guard.check(self.call, names)
         except tab_stack_guard.StackedActors as err:
             raise DriveError(str(err))
+
+    def keys(self, names, hold=0.08, gap=0.12, guard=True):
+        if guard:
+            self.guard_keys(names)
         self.call("keys", {"keys": [ref_key(n) for n in names], "hold_ms": int(hold * 1000), "gap_ms": int(gap * 1000)})
 
     def reset(self):
@@ -2361,6 +2365,10 @@ def replay_keys(pair, schedule, side="both", setup=True, max_late=0.5, emit=prin
     for step in schedule["setup"] if setup else []:
         run_step(pair, {**step, "side": side})
     late_keys, errors = [], []
+    # The stacked-actor probe takes control round trips, so it runs before the clock starts, not at a key's time.
+    for name, client in sides:
+        if name == "ref":
+            client.guard_keys([key for _, key in schedule["keys"]])
 
     def run(name, client):
         try:
@@ -2377,7 +2385,7 @@ def replay_keys(pair, schedule, side="both", setup=True, max_late=0.5, emit=prin
                     pair.sleep(delay)
                 late = round(pair.clock() - started - t, 3)
                 if name == "ref":
-                    client.keys([key])
+                    client.keys([key], guard=False)
                 else:
                     client.keys([key], sleep=pair.sleep)
                 if late > max_late:

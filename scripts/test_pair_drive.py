@@ -1649,6 +1649,7 @@ class FakeSender:
 
     def __init__(self, time, cost=0.0):
         self.time, self.cost, self.sent = time, cost, []
+        self.probed = []
 
     def require(self, *args):
         pass
@@ -1656,7 +1657,10 @@ class FakeSender:
     def chat(self, line, route="auto", sleep=None):
         self.sent.append((self.time.clock(), line))
 
-    def keys(self, names, hold=0.0, gap=0.12, sleep=None):
+    def guard_keys(self, names):
+        self.probed.append((len(self.sent), names))
+
+    def keys(self, names, hold=0.0, gap=0.12, sleep=None, guard=True):
         self.sent.append((self.time.clock(), names[0]))
         self.time.sleep(self.cost)
 
@@ -1695,6 +1699,13 @@ class ReplayKeysTest(unittest.TestCase):
         ref, kuluu = self.replay("kuluu", kuluu_cost=0.2)
         self.assertEqual(ref, [])
         self.assertEqual(kuluu, [(0.0, "!cs 36"), (2.5, "enter"), (4.0, "enter"), (30.0, "escape")])
+
+    def test_the_reference_probes_its_keys_before_the_start_send(self):
+        time = ThreadClock()
+        ref = FakeSender(time)
+        pair = pd.Pair(ref, FakeSender(time), clock=time.clock, sleep=time.sleep)
+        pd.replay_keys(pair, pd.parse_schedule(self.SCHEDULE), "ref", setup=False, emit=lambda line: None)
+        self.assertEqual(ref.probed, [(0, ["enter", "enter", "escape"])])
 
     def test_both_sides_keep_their_own_times(self):
         ref, kuluu = self.replay("both", ref_cost=1.0, setup=False)
