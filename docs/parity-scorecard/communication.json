@@ -2169,6 +2169,26 @@
    "bead": "kuluu-next-mwmc.13",
    "evidence": "artifacts/implement-2d89/s55/k012.png; artifacts/implement-2d89/s55/k34.png; artifacts/implement-2d89/s55/lists.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist window after a zone change: each name once",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists each name twice after a zone change; the reference lists each once. Fix committed uncompiled, unchecked on screen.",
+   "bead": "kuluu-next-1yjl.142",
+   "evidence": "artifacts/implement-2d89/s56/checks/b87_blist/sheet.png",
+   "identity": "implement-2d89-1ce1e85da"
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist window: italic names, full-width cursor bar, empty-list line position",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws names italic with a full-width bar and the empty line lower and further in; Kuluu draws upright, inset. Fix committed uncompiled.",
+   "bead": "kuluu-next-1yjl.142",
+   "evidence": "artifacts/implement-2d89/s56/checks/b87_blist/sheet.png",
+   "identity": "implement-2d89-1ce1e85da"
   }
  ]
 }
