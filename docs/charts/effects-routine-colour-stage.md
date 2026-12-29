@@ -183,6 +183,12 @@ Scan of the routine chunks of all 51578 FTABLE files of game 30261102_0 (292043 
 | 87023 `ROM/308/93.DAT` | animation 2280 | `cst0` at 0 for 270 | `ctx0`, `0x46` from 16 |
 | 87010 `ROM/306/119.DAT` | animation 2267 | `main` at 0 for 170 | `tgt0` (called at 131), `0x47` at 3 and 7; same actor only on a self target |
 
+A second scan of the same install looked for a blocked stage while an earlier colour task of the same channel still runs.
+It walked each uncalled routine of the 175 files with `0x88`, one file at a time, with every `0x03`, `0x3B` and `0x57` call.
+It ignored conditions and blocking holds. One hit: `ROM/245/35.DAT` (file 52675) `pop0`, `clri` against `clrw`.
+The switch routine `mse0` calls them from separate blocks, so one run is read as taking one. The conditions were not decoded.
+Pairs across two files or two actions were not scanned.
+
 Any two actions can also overlap on one actor. The pairs above need one action only.
 The scan did not cover pairs across two files, and it did not check the caller graph of the other 21 files with care:
 in most of them the lock and the overlay stages sit in one routine, which its own lock does not block.
