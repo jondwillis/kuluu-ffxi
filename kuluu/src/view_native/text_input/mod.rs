@@ -6321,7 +6321,10 @@ mod fishing_command_target_tests {
             let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
             assert_eq!(
                 sent,
-                if gate == FishingGate::Ready {
+                if matches!(
+                    gate,
+                    FishingGate::Ready | FishingGate::NoRod | FishingGate::NoBait
+                ) {
                     vec![AgentCommand::Fish]
                 } else {
                     vec![]
