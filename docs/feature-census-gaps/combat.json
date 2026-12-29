@@ -1549,6 +1549,14 @@
    "scorecard_rows": [
     "combat: Sit and engage typed once a self-target Cure finishes: start of the new pose, own and observed PC"
    ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged self gauge TP pulse period, and the pulse after a disengage and second engage",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-mt6g",
+   "basis": "The matched self gauge row compares colours and steady or pulsing state, not the period (kuluu-next-zqlo.11: sampling too coarse for a number)."
   }
  ]
 }
