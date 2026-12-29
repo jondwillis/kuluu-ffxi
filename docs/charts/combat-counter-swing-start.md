@@ -103,31 +103,34 @@ Stage 69 records. `wait` is the balance left after the stage that follows a call
   The `0x57` and `0x03` handlers start the child through `0x10056BB0` and `0x100748C0`. Neither writes the caller's wait.
 - The code read does not give the mechanism.
 
-The rule under test was: elapsed gains one step times (1 + children started). Frames where a task is held are left out.
-Source: `artifacts/implement-2d89/s69/call-charge/`; fit in `artifacts/implement-2d89-w250/charge/`.
+## Which starts are charged
+
+Records: `artifacts/implement-2d89/s69/call-charge/` (swings, counters, `effects/`). Fit: `artifacts/implement-2d89-w250/charge/`.
+
+A routine's elapsed gains one step, plus one step for each routine it starts that places a generator (`0x02`) or a sound
+(`0x0A`) in that frame, itself or through a routine that it starts. A start through `0x2B` counts when the reaction places one.
 
 | Frames | With a call | Fit | No call | Fit |
 | --- | --- | --- | --- | --- |
-| After a task's first | 53 | 51 | 2479 | 2477 |
-| A task's first | 154 | 26 | 246 | 169 |
+| After a task's first | 84 | 77 | 4335 | 4331 |
+| A task's first | 289 | 123 | 166 | 109 |
 
-- So the rule holds after the first frame, for `0x57` and `0x03`, and breaks in the first frame.
-  For example, the player's `ati?`, `hwat` and `vatk` gain 4 with no call, and `chit` and `ef_h` gain 2 with a call.
-- One later exception is the spell `main` call of `proc` (counter round set, frame 278): no charge.
-- `0x09` calls occur only in first frames here. A passed `0x59` stage is not charged. A call of an absent routine is not measured.
+- After the first frame, the 7 call misses start through a routine that the records do not list (a critical swing, roll switches).
+  The 4 other misses are tasks that end or loop.
+- The first frame does not fit. `CALL_BIRTH_TICKS` and `SWING_BIRTH_TICKS` stay, and a call inside them is not charged.
+- Fighter's Roll (`effects/roll.jsonl`): `xc01`, `yc01` and `sub0` start on the frames that the charge gives for 16, 154 and 218.
+- The task creation code that walks the caller a second time was not found. The `0x0A` handler and the task inserts
+  (`0x10075060`, `0x10074e60`) move the manager's saved next, so a new task runs once in the same pass.
 
-Kuluu has no rule for this. A rule for all routines moves matched rows by more than two updates.
-By a static count of the calls after frame 4 (an upper bound):
+## Kuluu rule for a charged start
 
-| Routine | Updates earlier |
-| --- | --- |
-| Player `ati?`, `cni0` | 1 |
-| Monster `ati?` of model 268 | 0 |
-| Effect `main` (spell, weapon skill, mob skill) | 0 to 2 for 5273 files, 3 to 9 for 1308, 10 to 22 for 240 |
-| Ranged `shot` | 0 for 1714 files, 2 for 2 |
-| Phantom Roll (ROM/164/55.DAT) | 12 |
-| Elvaan emote motion (ROM/192/98.DAT) | 5 |
-| Mob skill ground ring (ROM/369/5.DAT) | 3 |
+Not compiled or compared live yet.
+
+- The flatten charges a `0x03` or `0x57` start after the caller's first update when `creates_in_first_update` is true.
+- The charge comes out of the caller's next waits, as a walker deficit does.
+- A call under a branch is not charged, because the flatten cannot tell which case of a switch runs.
+- Not covered: the task-graph executor, `0x09` links, blocking links, and a start whose only object is behind `0x2B`.
+  So the `dada` start does not shorten the end of `ati?`.
 
 ## Not measured
 

@@ -2362,6 +2362,59 @@ pub fn selected_stages_with(
     })
 }
 
+/// The ticks a routine's own waits have lost to the routines it started, carried as the walker
+/// carries a deficit: each takes from the next wait, so a stage at the call's frame does not move.
+struct CallCharge {
+    /// The last stage frame before any charge.
+    previous: u32,
+    owed: u32,
+    paid: u32,
+}
+
+impl CallCharge {
+    fn starting_at(frame: u32) -> Self {
+        Self {
+            previous: frame,
+            owed: 0,
+            paid: 0,
+        }
+    }
+
+    /// The frame a stage authored at `frame` runs on.
+    fn apply(&mut self, frame: u32) -> u32 {
+        let paid = frame.saturating_sub(self.previous).min(self.owed);
+        self.previous = self.previous.max(frame);
+        self.owed -= paid;
+        self.paid += paid;
+        frame.saturating_sub(self.paid)
+    }
+
+    fn add_call(&mut self) {
+        self.owed += UPDATE_TICKS;
+    }
+}
+
+/// Whether `name`, or a routine it starts in turn, places a generator or a sound in its first
+/// update. After a caller's first update, the reference takes one update from the caller for each
+/// such start and none for a start that places nothing
+/// (docs/charts/combat-counter-swing-start.md). A routine the lookup lacks starts nothing.
+fn creates_in_first_update(lookup: &RoutineLookup, name: &[u8; 4], depth: usize) -> bool {
+    depth <= MAX_SUBROUTINE_DEPTH
+        && lookup.get(name).is_some_and(|routine| {
+            selected_stages(routine)
+                .filter(|t| t.frame <= CALL_BIRTH_TICKS)
+                .any(|t| match t.stage.kind {
+                    StageKind::Particle | StageKind::SoundOnCaster | StageKind::SoundOnTarget => {
+                        true
+                    }
+                    StageKind::SubRoutine | StageKind::SubRoutineOnTarget => {
+                        creates_in_first_update(lookup, &t.stage.id, depth + 1)
+                    }
+                    _ => false,
+                })
+        })
+}
+
 fn compile_root(
     lookup: &RoutineLookup,
     caster: Option<&RoutineLookup>,
@@ -2602,9 +2655,10 @@ impl RoutineCompiler<'_, '_> {
         };
         // Frames a 0x3C link holds this routine. Every later record waits for it.
         let mut hold = 0;
+        let mut charge = CallCharge::starting_at(base_frame);
         for (mut timed, guards, target) in items {
             self.target = target;
-            timed.frame += hold;
+            timed.frame = charge.apply(timed.frame + hold);
             self.scope.stamp(&mut timed.stage);
             end_frame = end_frame.max(timed.frame + timed.stage.duration_u32());
             waits_end_frame = waits_end_frame.max(timed.frame + timed.stage.delay_u32());
@@ -2629,6 +2683,15 @@ impl RoutineCompiler<'_, '_> {
             }
             match timed.stage.kind {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
+                    // A guarded call is one case of a switch, which the flatten cannot decide.
+                    if guards.is_empty()
+                        && timed.stage.kind == StageKind::SubRoutine
+                        && CALL_START_OPCODES.contains(&timed.stage.raw_type)
+                        && timed.frame.saturating_sub(base_frame) > CALL_BIRTH_TICKS
+                        && creates_in_first_update(self.lookup, &timed.stage.id, 0)
+                    {
+                        charge.add_call();
+                    }
                     // Other calls into a control-flow routine are switches whose conditions read
                     // per-hit results (ffxi-dat/src/scheduler.rs has_control_flow): inlining one
                     // here would leave every branch undecided, so the CALL survives as a marker

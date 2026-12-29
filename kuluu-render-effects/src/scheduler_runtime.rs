@@ -12261,6 +12261,130 @@ mod tests {
         );
     }
 
+    /// The update, counted from the routine's first, that writes its first stage of `kind`.
+    fn update_of_first(active: ActiveScheduler, kind: StageKind) -> Option<i32> {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .add_systems(Update, (tick_active_schedulers, capture_stages).chain());
+        app.world_mut().spawn(ActiveSchedulers::many(vec![active]));
+        (0..60).find(|_| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_micros(33_334));
+            app.update();
+            app.world()
+                .resource::<CapturedStages>()
+                .0
+                .iter()
+                .any(|ev| ev.stage.stage.kind == kind)
+        })
+    }
+
+    /// The call frames of the player's `ati0` and `ati1` (ROM/32/21.DAT) and of model 268's
+    /// (ROM/172/69.DAT). The reference reaches `dada` 15 and 13 updates after the player's swing
+    /// starts and 14, 13 and 11 after the monster's: only the player's `skaz` is a routine that
+    /// places something (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_started_routine_that_places_something_takes_an_update_from_its_caller() {
+        let dada = || {
+            make_scheduler(
+                *b"dada",
+                vec![stage(4, StageKind::DamageCallback, 0x2B, *b"    ")],
+            )
+        };
+        for (skaz_frame, dada_frame, expected) in [(32, 36, 15), (26, 32, 13)] {
+            let dat = vec![
+                make_scheduler(
+                    *b"ati0",
+                    vec![
+                        stage(skaz_frame, StageKind::SubRoutine, 0x57, *b"skaz"),
+                        stage(dada_frame, StageKind::SubRoutine, 0x03, *b"dada"),
+                    ],
+                ),
+                make_scheduler(
+                    *b"skaz",
+                    vec![stage(0, StageKind::SoundOnCaster, 0x0A, *b"swng")],
+                ),
+                dada(),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let swing = ActiveScheduler::effects_only_swing(&lookup, &[*b"ati0"], *b"ati0")
+                .expect("the swing flattens");
+            assert_eq!(
+                update_of_first(swing, StageKind::DamageCallback),
+                Some(expected),
+                "skaz at {skaz_frame}"
+            );
+        }
+        for (skaz_frame, dada_frame, expected) in [(18, 32, 14), (16, 30, 13), (10, 26, 11)] {
+            let dat = vec![
+                make_scheduler(
+                    *b"ati0",
+                    vec![
+                        stage(0, StageKind::SubRoutine, 0x03, *b"aloc"),
+                        stage(skaz_frame, StageKind::SoundOnCaster, 0x0A, *b"swng"),
+                        stage(dada_frame, StageKind::SubRoutine, 0x03, *b"dada"),
+                    ],
+                ),
+                make_scheduler(*b"aloc", Vec::new()),
+                dada(),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let swing = ActiveScheduler::effects_only_swing(&lookup, &[*b"ati0"], *b"ati0")
+                .expect("the swing flattens");
+            assert_eq!(
+                update_of_first(swing, StageKind::DamageCallback),
+                Some(expected),
+                "dada at {dada_frame}"
+            );
+        }
+    }
+
+    /// The player's `cni0` (ROM/32/21.DAT): the reference reaches `dcnt` 18 updates after it
+    /// starts. Without a `skaz` that places something, the same frames take 19.
+    #[test]
+    fn the_counter_routine_reaches_its_damage_link_in_the_reference_update() {
+        for (skaz_stages, expected) in [
+            (vec![stage(0, StageKind::SoundOnCaster, 0x0A, *b"swng")], 18),
+            (Vec::new(), 19),
+        ] {
+            let dat = vec![
+                make_scheduler(
+                    *b"cni0",
+                    vec![
+                        stage(32, StageKind::SubRoutine, 0x57, *b"skaz"),
+                        stage(40, StageKind::SubRoutine, 0x03, *b"dcnt"),
+                    ],
+                ),
+                make_scheduler(*b"skaz", skaz_stages),
+                make_scheduler(
+                    *b"dcnt",
+                    vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"damg")],
+                ),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let counter = ActiveScheduler::from_routine(&lookup, b"cni0").expect("flattens");
+            assert_eq!(
+                update_of_first(counter, StageKind::SubRoutineOnTarget),
+                Some(expected)
+            );
+        }
+    }
+
+    #[test]
+    fn a_routine_with_no_calls_keeps_its_frames() {
+        let dat = vec![make_scheduler(
+            *b"main",
+            vec![stage(10, StageKind::SoundOnCaster, 0x53, *b"skaz")],
+        )];
+        let lookup = RoutineLookup::new().with_dat(&dat);
+        let routine = ActiveScheduler::from_routine(&lookup, b"main").expect("flattens");
+        assert_eq!(update_of_first(routine, StageKind::SoundOnCaster), Some(4));
+    }
+
     #[test]
     fn a_spell_routine_keeps_its_frames_and_waits_for_the_clock_step() {
         let dat = vec![
