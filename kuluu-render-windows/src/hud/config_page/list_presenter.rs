@@ -434,11 +434,9 @@ fn style_list_rows(
         cursors.set_page_rows(visible);
     }
     let mut cursor = cursors.get(page);
-    if visible < VISIBLE_ROWS {
-        cursor.reveal_rows(list.rows.len(), visible);
-        if cursor != cursors.get(page) {
-            *cursors.get_mut(page) = cursor;
-        }
+    cursor.reveal_rows(list.rows.len(), visible);
+    if cursor != cursors.get(page) {
+        *cursors.get_mut(page) = cursor;
     }
     for (slot, mut node) in &mut parts.slots {
         let want = if slot.0 < visible {
@@ -690,6 +688,27 @@ mod tests {
                     assert_eq!(rows.len(), VISIBLE_ROWS, "{case}");
                 }
             }
+            // A cut list at its end, then a smaller UI Scale: the page fills.
+            let rows = laid.world().resource::<ListPageCursors>().page_rows();
+            for _ in 0..60 {
+                let values = ConfigFieldValues::default();
+                laid.world_mut()
+                    .resource_mut::<ListPageCursors>()
+                    .get_mut(ConfigPageId::ChatFilters)
+                    .press_rows(list, &values, PageKey::Down, rows);
+            }
+            settle(&mut laid);
+            laid.insert_resource(UiScale(1.0));
+            settle(&mut laid);
+            let cursor = laid
+                .world()
+                .resource::<ListPageCursors>()
+                .get(ConfigPageId::ChatFilters);
+            let page = laid.world().resource::<ListPageCursors>().page_rows();
+            assert!(
+                cursor.top + page <= list.rows.len().max(page),
+                "{window} x{scale}: {cursor:?} {page}"
+            );
         }
     }
 

@@ -1024,8 +1024,8 @@ fn pane_rows(budgets: &Query<&RowBudget, With<Surface>>) -> usize {
         .unwrap_or(list_view::LIST_ROWS)
 }
 
-/// Hides the rows past the budget and keeps each pane's cursor on its shorter
-/// page. A full page leaves the offsets to the input.
+/// Hides the rows past the budget and keeps each pane's offset on the page it
+/// draws, after a shorter page as after a longer one.
 fn fit_storage_rows(
     mut screen: ResMut<ViewHouseScreen>,
     budgets: Query<&RowBudget, With<Surface>>,
@@ -1041,9 +1041,6 @@ fn fit_storage_rows(
         if node.display != display {
             node.display = display;
         }
-    }
-    if visible >= list_view::LIST_ROWS {
-        return;
     }
     let Some(view) = screen.active.as_ref() else {
         return;
@@ -1748,6 +1745,21 @@ mod tests {
                         view.storage_start
                     );
                 }
+                // A cut pane at its end, then a smaller UI Scale: the page fills.
+                {
+                    let mut screen = laid.world_mut().resource_mut::<ViewHouseScreen>();
+                    let view = screen.active.as_mut().unwrap();
+                    view.storage_cursor = LISTED - 1;
+                }
+                settle(&mut laid);
+                laid.insert_resource(UiScale(1.0));
+                settle(&mut laid);
+                let view = laid.world().resource::<ViewHouseScreen>().active.clone();
+                assert_eq!(
+                    view.unwrap().storage_start,
+                    LISTED - list_view::LIST_ROWS,
+                    "{window} x{scale} {composition:?}"
+                );
             }
         }
     }
@@ -1788,6 +1800,7 @@ mod tests {
         let view = screen.active.as_mut().unwrap();
         view.inventory = (0..20).map(|_| item()).collect();
         view.inventory_start = 5;
+        view.inventory_cursor = 5;
         app.update();
         assert_eq!(
             pane_scrollbar(&mut app, StoragePane::Inventory),

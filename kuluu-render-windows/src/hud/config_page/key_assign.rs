@@ -407,11 +407,9 @@ fn draw_list_rows(
         view.rows = Some(visible);
     }
     let mut cursor = view.cursor;
-    if visible < VISIBLE_ROWS {
-        cursor.reveal_rows(rows.len(), visible);
-        if cursor != view.cursor {
-            view.cursor = cursor;
-        }
+    cursor.reveal_rows(rows.len(), visible);
+    if cursor != view.cursor {
+        view.cursor = cursor;
     }
     let shown = || rows.iter().skip(cursor.top).take(visible);
     if let Ok(mut menu) = lists.single_mut() {

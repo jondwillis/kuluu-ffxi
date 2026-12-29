@@ -14,6 +14,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState, PartyMemberListView};
 
 use super::layout::{HudPlace, HudRegion};
+use super::list_view;
 use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
 use super::player_search::{DETAIL_WIDTH, MARK_SIZE, ROW_TEXT_SIZE};
 use super::style::{self, pt, space, theme, Length};
@@ -195,6 +196,12 @@ struct Window;
 #[derive(Component, Clone, Copy)]
 struct RowSlot(usize);
 
+#[derive(Component)]
+struct ScrollTrack;
+
+#[derive(Component)]
+struct ScrollThumb;
+
 #[derive(Component, Clone, Copy)]
 enum Part {
     Details,
@@ -247,6 +254,11 @@ fn spawn_window(mut commands: Commands) {
                     ))
                     .with_children(spawn_row);
             }
+            window
+                .spawn(list_view::scrollbar_dock())
+                .with_children(|dock| {
+                    list_view::spawn_scrollbar(dock, ScrollTrack, ScrollThumb);
+                });
         });
 }
 
@@ -317,19 +329,28 @@ fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
     )
 }
 
-type WindowNode = (With<Window>, Without<RowSlot>);
+type WindowNode = (
+    With<Window>,
+    Without<RowSlot>,
+    Without<ScrollTrack>,
+    Without<ScrollThumb>,
+);
+type SlotNodes = (Without<Window>, Without<ScrollTrack>, Without<ScrollThumb>);
 type MarkParts = (
     &'static Mark,
     &'static mut Visibility,
     &'static mut BackgroundColor,
 );
 type MarkNodes = (Without<Window>, Without<RowSlot>);
+type TrackNode = (With<ScrollTrack>, Without<ScrollThumb>);
 
 fn update_window(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     mut window_q: Query<&mut Node, WindowNode>,
-    mut slots: Query<(&RowSlot, &mut Node, &mut BackgroundGradient, &Children), Without<Window>>,
+    mut slots: Query<(&RowSlot, &mut Node, &mut BackgroundGradient, &Children), SlotNodes>,
+    mut tracks: Query<&mut Node, TrackNode>,
+    mut thumbs: Query<&mut Node, With<ScrollThumb>>,
     mut marks: Query<MarkParts, MarkNodes>,
     mut texts: Query<(&Part, &mut Text)>,
     mut colors: Query<&mut TextColor, With<Part>>,
@@ -371,6 +392,16 @@ fn update_window(
         .unwrap_or_default()
         .min(rows.len().saturating_sub(1));
     viewport.follow_rows(cursor, rows.len(), visible);
+    // The bar shows only while the budget hides rows.
+    if let (Ok(mut track), Ok(mut thumb)) = (tracks.single_mut(), thumbs.single_mut()) {
+        list_view::apply_scrollbar_page(
+            &mut track,
+            &mut thumb,
+            viewport.start,
+            rows.len().min(MAX_ROWS),
+            visible,
+        );
+    }
     let drawn = viewport.start..viewport.start + visible;
     for (slot, mut node, mut fill, row_children) in &mut slots {
         let row = rows.get(slot.0);
@@ -753,6 +784,13 @@ mod tests {
                 if scale == 1.0 {
                     assert_eq!(visible, MAX_ROWS, "{case}");
                 }
+                let bar = laid
+                    .world_mut()
+                    .query_filtered::<&Node, With<ScrollTrack>>()
+                    .single(laid.world())
+                    .unwrap()
+                    .display;
+                assert_eq!(bar != Display::None, visible < MAX_ROWS, "{case}");
             }
         }
     }
