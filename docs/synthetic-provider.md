@@ -13,6 +13,7 @@ Tracker: `kuluu-next-f6s0.27.2.1`. Each census gap keeps its own owner Bead for 
 | --- | --- | --- |
 | Tool | `scripts/synthetic_provider.py` | Stage fixtures, seed the private database, run the lock lifecycle, place characters, print inject commands. |
 | Compose project | `scripts/synthetic-provider/compose.yaml` | Project `xi-survey`, same image digest as `xi-trial`, tailnet ports. |
+| Serverless tool | `scripts/serverless_provider.py` | Serve packet fixtures to clients with no LSB stack (see Serverless provider). |
 | Registry | `scripts/synthetic-provider/registry.json` | Every fixture with its census gaps and layout source, and every no-provider gap with its fixture kind or the reason it is not yet producible. |
 | Fixtures | `scripts/synthetic-provider/fixtures/<id>/` | Lua overlays. Packet recipes live in the registry and are encoded at stage time. |
 | Staging root | `~/kuluu-synthetic-provider` (`XI_SURVEY_ROOT`) | Generated `.env` (mode 600), copied overlays, encoded packets, `overlays.compose.yaml`, `manifest.json`. Not in Git. |
@@ -125,6 +126,31 @@ Slot 1's zones pointed at its own port 57440 after the restore. No client was ru
 On the Mac mini (Docker VM with 4 CPUs and 11.7 GiB), 2026-12-03: `local any lock acquire` started slot 0 beside `xi-trial` in 43 s.
 It reported 8.7 GiB free and 1.0 of 4 cores needed. It mounted `xi-trial_navmeshes` and `xi-trial_ximeshes` read-only.
 Release removed the slot. Every `xi-trial` container kept running, and both mesh volumes remained.
+
+## Serverless provider
+
+`scripts/serverless_provider.py` delivers packet fixtures with no LSB server, database, docker stack or `server:lock` lease.
+Use it for a `packet-injection` fixture that needs only one character in an empty zone.
+It refuses event overlays, shims, SQL staging, captured-packet fixtures, and packets that move the map session.
+A fixture whose `staging` note names a second character, an NPC or a server state still needs the LSB provider.
+The label is the same: `synthetic provider (not LSB-produced behaviour)`.
+
+One process runs an independent loopback server for each client (default 2), so both clients get the same character and the same bytes.
+It imports the sign-in, lobby and map legs from `tools/staticserver.py` in the pinned reference checkout (MIT).
+It adds the data-port exchange that Kuluu waits for, the lobby key counter, the registry fixtures and the loopback checks.
+It accepts only a random password that it writes to `~/kuluu-serverless-provider/client-N.json` at each start.
+
+| Command | Effect |
+| --- | --- |
+| `run [--fixture ID]... [--after S] [--zone Z] [--pos x,y,z[,rot]] [--self-ids]` | Serve in the foreground and print the launcher options for each client. With `--after`, send the fixtures S seconds after the first zone-in. `--self-ids` writes the character's ids at offsets 4 and 8. |
+| `inject ID...` | Send fixtures now to every client in the zone. Exit 1 when a client is not in the zone. |
+| `status` | Show which clients are signed in and in the zone. |
+
+In a client's chat, `!inject synthetic/<id>.bin`, `!zone <id>`, `!pos <x> <y> <z>` and `!where` act on that client only.
+Ports: control 56430, client 0 from 56431, client 1 from 56441. Change them with `--base-port` and `--control-port` (before the command word).
+Client 0 and client 1 are equal; give each client process its own number.
+
+Status: the protocol tests pass (`scripts/test_serverless_provider.py`). No live client has signed in through it yet (kuluu-next-f6s0.76.2).
 
 ## Settings overlays
 
