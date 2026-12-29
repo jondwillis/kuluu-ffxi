@@ -1517,10 +1517,10 @@
    "scenario": "Status icon timer digits: dark outline on every side, fill brightness, and icon row step",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference: outline on all sides, fill peak 237, rows 26 px apart. Kuluu: shadow at the lower right only, fill 208, rows 28 px apart; the digits fade into a bright sky.",
+   "reason": "Stage 69: outline on all sides, fill peak 236 against 232 and rows 26 px apart now agree, but the hard-edged digits break up at this size ('18m' reads as '14m').",
    "bead": "kuluu-next-f6s0.151",
-   "evidence": "artifacts/implement-2d89/s68/status-timer-outline/zoom.png; artifacts/implement-2d89/s68/status-timer-outline/timed_ref.png; artifacts/implement-2d89/s68/status-timer-outline/timed_kuluu.png; artifacts/implement-2d89/s68/status-timer-outline/many_ref.png; artifacts/implement-2d89/s68/status-timer-outline/many_kuluu.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/status-timer-outline/digits-ref-left-kuluu-right.png; artifacts/implement-2d89/s69/status-timer-outline/timed.png; artifacts/implement-2d89/s69/status-timer-outline/many.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
