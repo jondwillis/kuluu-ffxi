@@ -699,6 +699,16 @@
    "bead": "kuluu-next-fk50.262",
    "evidence": "artifacts/implement-2d89/s60/fk50.92/720_ref_plate.png; artifacts/implement-2d89/s60/fk50.92/720_kuluu_plate.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Sub-target candidate name: size while the cursor's arrow is in range",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With the sub-target cursor on an in-range candidate at 20.2 to 21.2 yalms the reference draws the name at full size (231 px); Kuluu keeps the distance size (58 px). Out of range and with no cursor both draw it small.",
+   "bead": "kuluu-next-fk50.263",
+   "evidence": "artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_kuluu.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_base_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.6_ref.png",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }
