@@ -1,0 +1,68 @@
+{
+ "schema": "kuluu.reference-observation/1",
+ "date": "2026-12-29",
+ "actor": "implement-2d89-w218",
+ "bead": "kuluu-next-f6s0.27.23.20",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "question": "How long is one pass of a looping effect routine?",
+ "method": "Static read of the routine update 0x10057E10, the end handler 0x10057C20, the restart 0x100573E0 and the step to the next record 0x10062DE0. Then a harmonic fold of the stored series of docs/fence-halo-width-reference-implement-084c-w493-20261225.json (60 frames, 10.09 s, 30 FPS). No client was launched.",
+ "rule": {
+  "evidence": "read",
+  "clock": "Each update takes the frame delta from the wait counter +0x98. A stage runs when the counter is at or below 0, and its delay is added after that.",
+  "end": "The update in which the last delay runs out runs the end record and leaves no next record. It does not restart the routine.",
+  "restart": "The next update finds no next record and calls 0x10057C20. A section 3 record 0x01 or the loop flag +0x141 (set by stage 0x73) restarts the routine through 0x100573E0, which sets every counter to 0. That update runs no stage.",
+  "first_stage": "The update after that runs the first stages.",
+  "pass_frames": "2 x (ceil(length / 2) + 2) clock frames of 60 Hz at 30 FPS, where length is the sum of the delays. Time past the end is dropped.",
+  "examples": {
+   "59": 64,
+   "700": 704
+  }
+ },
+ "measured": {
+  "routine": "lp00 of NPC model 2456 (file 52751), length 59",
+  "predicted_s": 1.067,
+  "period_s": {
+   "pillar x=732": 1.064,
+   "pillar x=275": 1.062,
+   "pillar x=963": 1.062,
+   "pillar x=1105": 1.062
+  },
+  "one_fold": "All four pillars dip at the same fold phase, so their loops run in phase."
+ },
+ "colour_transform": {
+  "evidence": "read",
+  "rule": "The 0x0B updater (0x1004D808, helper 0x1003E500) runs once in each update and drops the low byte each time. The green of generator bou3 (word -16) thus falls by one byte an update: 30 bytes a second at 30 FPS. A client that runs it once a frame loses 60 bytes a second at 60 FPS and 15 at 15 FPS."
+ },
+ "pixel_model": {
+  "evidence": "computed",
+  "source": "The two meshes, textures, key tracks and colour words of file 52751, drawn at the recorded eye and look point over the recorded empty frame, with the stage tables of ffxi_particle.wesl and the width measure of the w493 record, rows 244 to 314",
+  "pillar_732_glow20_px_min_median_max": {
+   "reference": [
+    22,
+    27.25,
+    28.5
+   ],
+   "pass of 64 frames": [
+    27,
+    31,
+    33
+   ],
+   "pass of 59 frames": [
+    28,
+    33,
+    35
+   ]
+  },
+  "residual": "The computed halo of bou3 is stronger than the reference. The covering alpha falls in a straight line with distance in the reference: 0.68, 0.49, 0.31, 0.14 at 10, 14, 18 and 22 px, against 0.75, 0.54, 0.40, 0.21 computed. The colour under that alpha agrees within 8 percent. Cause not found."
+ },
+ "not_the_cause_of_the_residual": [
+  "Texture compression: image 'bou ' has level 1 and the setting 0018 of the bundled registry seed is 1, so 0x10039A80 keeps A8R8G8B8 (read).",
+  "A turned pillar: the best turn lowers the mean error of pillar x=732 by 0.05 levels of 4.3, and the best angle differs between pillars (computed).",
+  "Mip level 1 or 2 of the texture: the error stays (computed)."
+ ],
+ "kuluu": {
+  "before": "A looping routine restarted after its end frame, so lp00 repeated every 59 frames. The 0x0B step ran once a Kuluu frame.",
+  "after": "The pass is the length above. The 0x0B step runs once for each reference update of the element's age."
+ }
+}

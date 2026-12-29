@@ -667,6 +667,25 @@ impl PendingCombatPopups {
         }
     }
 
+    /// The caster's finish started no routine: its waiting actions show now ([`SwinglessRounds`]).
+    fn flush_finishes(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
+        let Some(queue) = self.batches.get_mut(&actor_id) else {
+            return;
+        };
+        let mut released = Vec::new();
+        queue.retain_mut(|batch| {
+            if batch.swings {
+                return true;
+            }
+            released.extend(batch.results.drain(..));
+            false
+        });
+        if queue.is_empty() {
+            self.batches.remove(&actor_id);
+        }
+        self.release(actor_id, released, now, out);
+    }
+
     fn chain_effect(&mut self, actor_id: u32, now: f32) {
         for chain in self.chains.get_mut(&actor_id).into_iter().flatten() {
             chain.show_at.get_or_insert(now + SKILLCHAIN_DELAY_SECS);
@@ -791,6 +810,9 @@ fn release_combat_popups(
     let mut due = Vec::new();
     for actor_id in swingless.iter().flat_map(|rounds| rounds.due(now)) {
         pending.flush_swings(actor_id, &mut due);
+    }
+    for actor_id in swingless.iter().flat_map(|rounds| rounds.due_finishes(now)) {
+        pending.flush_finishes(actor_id, now, &mut due);
     }
     for ev in stages.read() {
         let Ok((actor, _)) = q_id.get(ev.actor) else {
