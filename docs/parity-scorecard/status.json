@@ -928,9 +928,9 @@
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.23.20",
-   "evidence": "artifacts/implement-084c-w620/fence_widths.json | artifacts/implement-084c-w620/fence_red_stage21.png | artifacts/implement-084c-w620/fence_camera_circle_stage21.png",
-   "identity": "084c-w620-716b61d65",
-   "reason": "Stage 21 (716b61d65): eight pillars follow the camera, only the current colour runs, and removal leaves nothing. Half-brightness width is within 1 px of the reference on four pillars. The core is 1 to 3 px wider, which is as much as the reference core itself measures.",
+   "evidence": "artifacts/implement-2d89/s69/objective-fence/gaps-ref-left-kuluu-right.png; artifacts/implement-2d89/s69/objective-fence/sheet_pillars.png; artifacts/implement-2d89/s69/objective-fence/result.txt",
+   "identity": "implement-2d89-d0c9c82d4",
+   "reason": "Stage 69: eight pillars on the same places at two cameras in blue and red, none left after the clear. Kuluu hangs a faint blue curtain between the pillars (18 levels of blue, 1 in the reference) that ends in a line on the ground.",
    "reason_class": "needs-fix"
   },
   {
