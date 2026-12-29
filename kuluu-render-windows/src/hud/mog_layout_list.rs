@@ -16,7 +16,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{MogHouseMenuLevel, SceneSnapshot};
 
 use super::chrome::menu_frame;
-use super::detail_badges::DetailBadges;
+use super::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
@@ -148,7 +148,6 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|card| {
-            card.spawn((CardBadges, DetailBadges::node()));
             spawn_detail_icon(card, (CardIcon, ImageNode::new(placeholder)));
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
@@ -158,8 +157,8 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                 ..default()
             })
             .with_children(|text| {
-                for line in 0..=DETAIL_LINES {
-                    text.spawn((
+                let row = |line| {
+                    (
                         CardLine(line),
                         FitDetailLines,
                         TintedText::default(),
@@ -172,7 +171,14 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                             display: Display::None,
                             ..default()
                         },
-                    ));
+                    )
+                };
+                // Line 0 is the item name.
+                spawn_title_row(text, TitleInset::CARD, CardBadges, |title| {
+                    title.spawn(row(0));
+                });
+                for line in 1..=DETAIL_LINES {
+                    text.spawn(row(line));
                 }
             });
         });
@@ -514,10 +520,16 @@ mod tests {
             .add_systems(Startup, spawn_layout_list);
         app.update();
         let world = app.world_mut();
-        let cards: Vec<bool> = world
-            .query_filtered::<&ChildOf, With<DetailBadges>>()
+        let rows: Vec<Entity> = world
+            .query_filtered::<Entity, With<DetailBadges>>()
             .iter(world)
-            .map(|of| world.get::<MogLayoutDetailCard>(of.parent()).is_some())
+            .collect();
+        let cards: Vec<bool> = rows
+            .into_iter()
+            .map(|row| {
+                let card = crate::hud::item_screen::card_checks::card_of(world, row);
+                world.get::<MogLayoutDetailCard>(card).is_some()
+            })
             .collect();
         assert_eq!(cards, [true]);
     }

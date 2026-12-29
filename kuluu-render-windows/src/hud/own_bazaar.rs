@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::chrome::menu_frame;
-use super::detail_badges::DetailBadges;
+use super::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
     add_detail_icon_plates, detail_card_frame, detail_card_text, detail_columns_frame,
@@ -389,12 +389,13 @@ fn spawn_price_boxes(under: &mut ChildSpawnerCommands, placeholder: Handle<Image
     under
         .spawn((PricesCard, card, fill, border))
         .with_children(|card| {
-            card.spawn((PricesBadges, DetailBadges::node()));
             spawn_detail_columns(
                 card,
                 (PricesDetailIcon, ImageNode::new(placeholder)),
                 |lines| {
-                    lines.spawn((card_text(PricesText::DetailName), TextLayout::no_wrap()));
+                    spawn_title_row(lines, TitleInset::CARD, PricesBadges, |title| {
+                        title.spawn((card_text(PricesText::DetailName), TextLayout::no_wrap()));
+                    });
                     lines.spawn(card_text(PricesText::DetailBody));
                 },
             );
@@ -1127,11 +1128,11 @@ mod tests {
         let mut app = app_on(OwnBazaarPage::Prices);
         app.update();
         let world = app.world_mut();
-        let card = world
-            .query_filtered::<&ChildOf, With<PricesBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<PricesBadges>>()
             .single(world)
-            .expect("one badge row")
-            .0;
+            .expect("one badge row");
+        let card = crate::hud::item_screen::card_checks::card_of(world, badges);
         assert!(world.get::<PricesCard>(card).is_some());
     }
 

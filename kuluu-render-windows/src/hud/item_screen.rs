@@ -1,4 +1,4 @@
-use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines};
+use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines, FitDetailTitle};
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
@@ -12,7 +12,7 @@ use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
 
 use crate::hud::chrome::{self, menu_frame};
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
 use crate::hud::item_ui::{self, cursor_prefix, text_font, theme};
@@ -42,7 +42,8 @@ pub(crate) const DETAIL_FONT_PX: f32 = style::text_size::LIST.pt();
 pub(crate) const DETAIL_LINE_PX: f32 = 16.0;
 pub(crate) const DETAIL_INSET_X: f32 = 7.0;
 pub(crate) const DETAIL_ICON_GAP_PX: f32 = 11.0;
-const DETAIL_TEXT_LEFT_PX: f32 = 1.0 + DETAIL_INSET_X + DETAIL_ICON_PX + DETAIL_ICON_GAP_PX;
+/// How far the page arrow reaches below the card's last row, into its bottom padding.
+const CONTINUE_LIFT_PX: f32 = 1.0;
 
 pub const OPTIONS_TITLE: &str = "Options";
 
@@ -413,8 +414,7 @@ struct ItemOptionsPanel;
 #[derive(bevy::ecs::system::SystemParam)]
 pub(crate) struct ItemScreenPresentationParts<'w, 's> {
     bars: Query<'w, 's, (&'static ItemRowBar, &'static mut Visibility)>,
-    badges:
-        Query<'w, 's, (&'static mut DetailBadges, &'static ComputedNode), With<ItemDetailBadges>>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<ItemDetailBadges>>,
     page: ResMut<'w, item_detail::ItemDetailPage>,
     continuation: Query<
         'w,
@@ -424,7 +424,6 @@ pub(crate) struct ItemScreenPresentationParts<'w, 's> {
             With<ItemDetailContinue>,
             Without<ItemText>,
             Without<ItemIcon>,
-            Without<ItemDetailTitleClip>,
             Without<ItemOptionsPanel>,
         ),
     >,
@@ -434,12 +433,7 @@ pub(crate) struct ItemScreenPresentationParts<'w, 's> {
         'w,
         's,
         (&'static mut MenuList, &'static mut Node),
-        (
-            With<ItemOptionsPanel>,
-            Without<ItemText>,
-            Without<ItemIcon>,
-            Without<ItemDetailTitleClip>,
-        ),
+        (With<ItemOptionsPanel>, Without<ItemText>, Without<ItemIcon>),
     >,
 }
 
@@ -453,9 +447,6 @@ pub(crate) enum ItemOptionsAction {
 /// shows it in place of the compass and clock while the list is open.
 #[derive(Component)]
 pub(crate) struct ItemDetailCard;
-
-#[derive(Component)]
-pub(crate) struct ItemDetailTitleClip;
 
 /// The Items detail card's badge row.
 #[derive(Component)]
@@ -1095,31 +1086,11 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
     n.top = pt(2.0);
     col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd))
         .with_children(|p| {
-            p.spawn((ItemDetailBadges, DetailBadges::node()));
-            p.spawn((
-                ItemDetailContinue,
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: style::Length::points(DETAIL_INSET_X).val(),
-                    bottom: style::Length::points(2.0).val(),
-                    display: Display::None,
-                    ..default()
-                },
-                Pickable::IGNORE,
-            ))
-            .with_children(|mark| {
-                mark.spawn((
-                    Text::new(crate::hud::chat_panel::PROMPT_MARKER),
-                    text_font(DETAIL_FONT_PX),
-                    LineHeight::Px(DETAIL_LINE_PX),
-                    TextColor(theme::TEXT),
-                    Pickable::IGNORE,
-                ));
-            });
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
                 column_gap: pt(DETAIL_ICON_GAP_PX),
+                flex_grow: 1.0,
                 min_width: pt(0.0),
                 ..default()
             })
@@ -1133,22 +1104,21 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                     ..default()
                 })
                 .with_children(|c| {
-                    c.spawn((
-                        ItemDetailTitleClip,
-                        Node {
-                            width: Val::Percent(100.0),
-                            max_width: Val::Percent(100.0),
-                            min_width: pt(0.0),
-                            height: pt(DETAIL_LINE_PX),
-                            overflow: Overflow::clip(),
-                            ..default()
-                        },
-                    ))
-                    .with_children(|title| {
-                        title.spawn((
-                            detail_card_text(ItemText(ItemRole::DetailName)),
-                            TextLayout::no_wrap(),
-                        ));
+                    spawn_title_row(c, TitleInset::CARD, ItemDetailBadges, |title| {
+                        title
+                            .spawn(Node {
+                                width: Val::Percent(100.0),
+                                height: pt(DETAIL_LINE_PX),
+                                overflow: Overflow::clip(),
+                                ..default()
+                            })
+                            .with_children(|clip| {
+                                clip.spawn((
+                                    detail_card_text(ItemText(ItemRole::DetailName)),
+                                    FitDetailTitle,
+                                    TextLayout::no_wrap(),
+                                ));
+                            });
                     });
                     for i in 0..style::DETAIL_ROWS {
                         c.spawn((
@@ -1162,6 +1132,30 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                         ));
                     }
                 });
+            });
+            // The arrow stands over the last row, so this row adds no height to the card.
+            p.spawn((
+                ItemDetailContinue,
+                Node {
+                    align_self: AlignSelf::FlexEnd,
+                    margin: UiRect {
+                        top: pt(CONTINUE_LIFT_PX - DETAIL_LINE_PX),
+                        bottom: pt(-CONTINUE_LIFT_PX),
+                        ..default()
+                    },
+                    display: Display::None,
+                    ..default()
+                },
+                Pickable::IGNORE,
+            ))
+            .with_children(|mark| {
+                mark.spawn((
+                    Text::new(crate::hud::chat_panel::PROMPT_MARKER),
+                    text_font(DETAIL_FONT_PX),
+                    LineHeight::Px(DETAIL_LINE_PX),
+                    TextColor(theme::TEXT),
+                    Pickable::IGNORE,
+                ));
             });
         });
 }
@@ -1413,21 +1407,11 @@ pub(crate) fn update_item_screen(
             Option<&mut TintedText>,
             &mut TextColor,
             &mut Node,
-            &mut TextFont,
             &mut TextLayout,
         ),
         Without<ItemIcon>,
     >,
     mut icon_q: Query<(&ItemIcon, &mut Node, &mut ImageNode), Without<ItemText>>,
-    cards: Query<&ComputedNode, With<ItemDetailCard>>,
-    mut titles: Query<
-        &mut Node,
-        (
-            With<ItemDetailTitleClip>,
-            Without<ItemText>,
-            Without<ItemIcon>,
-        ),
-    >,
 ) {
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
@@ -1536,38 +1520,16 @@ pub(crate) fn update_item_screen(
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
     }
-    let card_width = cards
-        .single()
-        .ok()
-        .map(|card| card.size().x * card.inverse_scale_factor())
-        .filter(|width| *width > 0.0)
-        .unwrap_or(DETAIL_WIDTH_PX);
     let badge_input = item_ui::with_slot(
         item_ui::badge_input(focused_item, &dat_root, &mut icon_cache),
         focused_slot,
         snap,
     );
-    let mut right_inset = DETAIL_INSET_X + 1.0;
-    for (mut badges, computed) in &mut presentation.badges {
+    for mut badges in &mut presentation.badges {
         if badges.input != badge_input {
             badges.input = badge_input;
         }
-        right_inset = right_inset.max(badges.title_right_inset(computed));
     }
-    let title_width = (card_width - DETAIL_TEXT_LEFT_PX - right_inset).max(0.0);
-    for mut node in &mut titles {
-        let width = pt(title_width);
-        if node.width != width {
-            node.width = width;
-        }
-    }
-    let title_size = kuluu_render_ui::ui_font::fit_list_font_size(
-        &detail_name,
-        DETAIL_FONT_PX,
-        10.0,
-        title_width,
-        style::text_size::LIST_ROW_TRACKING_PX,
-    );
     let sort_label = options_key_line(&hints.as_deref().copied().unwrap_or_default(), screen_mode);
 
     // The reference marks the row an amount is being set for by its orange
@@ -1585,10 +1547,7 @@ pub(crate) fn update_item_screen(
         }
     }
 
-    for (tag, mut text, mut ti, mut color, mut node, mut font, mut layout) in text_q.iter_mut() {
-        if tag.0 == ItemRole::DetailName && font.font_size != bevy::text::FontSize::Px(title_size) {
-            font.font_size = title_size.into();
-        }
+    for (tag, mut text, mut ti, mut color, mut node, mut layout) in text_q.iter_mut() {
         let value = role_value(
             tag.0,
             &rows,
@@ -2830,6 +2789,18 @@ pub(crate) mod card_checks {
         let node = world.get::<Node>(plate).unwrap();
         let side = crate::hud::style::pt(DETAIL_ICON_PX);
         assert_eq!((node.width, node.height), (side, side));
+    }
+
+    /// The framed card that holds `part`.
+    pub(crate) fn card_of(world: &World, part: Entity) -> Entity {
+        let mut at = part;
+        while let Some(parent) = world.get::<ChildOf>(at).map(ChildOf::parent) {
+            at = parent;
+            if world.get::<BackgroundColor>(at).is_some() {
+                break;
+            }
+        }
+        at
     }
 
     /// The frame holds its parts at the card's insets.

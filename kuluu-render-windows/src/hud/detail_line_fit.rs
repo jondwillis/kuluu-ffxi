@@ -9,12 +9,19 @@ use bevy::text::{LetterSpacing, RemSize};
 
 use crate::hud::style::{self, text_size};
 use crate::hud::tinted_text::{sync_tinted_text, TintedText};
-use kuluu_render_ui::ui_font::{drawable_text, list_text_width_px};
+use kuluu_render_ui::ui_font::{drawable_text, fit_list_font_size, list_text_width_px};
 
 /// A card's body rows. The entity's parent is the column that gives the rows
 /// their width.
 #[derive(Component, Default)]
 pub(crate) struct FitDetailLines;
+
+/// A card's title. The entity's parent is the node that gives it its width.
+#[derive(Component, Default)]
+pub(crate) struct FitDetailTitle;
+
+/// The smallest size a title shrinks to before its row clips it.
+const TITLE_FIT_MIN: style::Length = style::Length::points(10.0);
 
 /// Room left free so shaping never rounds a fitted line onto a second row.
 const SLACK_PX: f32 = 0.5;
@@ -86,13 +93,54 @@ fn fit_detail_lines(
     }
 }
 
+type FittedTitle = (
+    &'static ChildOf,
+    &'static Text,
+    Option<&'static mut TintedText>,
+    &'static mut TextFont,
+);
+
+/// Sizes each card title to the room its row leaves it.
+fn fit_detail_titles(
+    rem: Option<Res<RemSize>>,
+    slots: Query<&ComputedNode>,
+    mut titles: Query<FittedTitle, With<FitDetailTitle>>,
+) {
+    let scale = rem.map_or(1.0, |rem| rem.0 / style::ROOT_SIZE);
+    for (parent, text, mut tinted, mut font) in &mut titles {
+        let Ok(slot) = slots.get(parent.parent()) else {
+            continue;
+        };
+        let room = slot.size().x * slot.inverse_scale_factor();
+        if room <= 0.0 {
+            continue;
+        }
+        let source = tinted.as_ref().map_or(&text.0, |tinted| &tinted.0);
+        let size = fit_list_font_size(
+            source,
+            text_size::LIST.pt() * scale,
+            TITLE_FIT_MIN.pt() * scale,
+            room,
+            text_size::LIST_ROW_TRACKING_PX,
+        ) / scale;
+        let size = bevy::text::FontSize::from(style::Length::points(size));
+        if font.font_size == size {
+            continue;
+        }
+        font.font_size = size;
+        if let Some(tinted) = tinted.as_mut() {
+            tinted.set_changed();
+        }
+    }
+}
+
 struct DetailLineFitPlugin;
 
 impl Plugin for DetailLineFitPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             PostUpdate,
-            fit_detail_lines
+            (fit_detail_lines, fit_detail_titles)
                 .before(sync_tinted_text)
                 .before(bevy::ui::UiSystems::Content),
         );

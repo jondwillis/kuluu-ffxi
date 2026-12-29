@@ -29,7 +29,7 @@ use kuluu_snapshot::{GuildWare, SceneSnapshot, ShopItem, ShopSale};
 
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::delivery::current_gil;
-use crate::hud::detail_badges::DetailBadges;
+use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{
     detail_body_text, detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
@@ -828,7 +828,6 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = pt(DETAIL_ICON_GAP_PX);
                 under.spawn((n, bg, bd)).with_children(|d| {
-                    d.spawn((ShopDetailBadges, DetailBadges::node()));
                     d.spawn((
                         ShopDetailPlate,
                         Node {
@@ -850,7 +849,9 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         ..default()
                     })
                     .with_children(|t| {
-                        t.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
+                        spawn_title_row(t, TitleInset::CARD, ShopDetailBadges, |title| {
+                            title.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
+                        });
                         t.spawn((
                             detail_body_text(ShopText(ShopTextRole::DetailBody)),
                             TintedText::default(),
@@ -1713,11 +1714,11 @@ mod tests {
             .single(world)
             .unwrap();
         card_checks::assert_card_plate(world, icon);
-        let frame = world
-            .query_filtered::<&ChildOf, With<ShopDetailBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<ShopDetailBadges>>()
             .single(world)
-            .unwrap()
-            .parent();
+            .unwrap();
+        let frame = card_checks::card_of(world, badges);
         card_checks::assert_card_insets(world, frame);
     }
 

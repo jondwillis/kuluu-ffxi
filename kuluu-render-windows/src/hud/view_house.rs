@@ -9,12 +9,12 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::menu_frame;
-use super::detail_badges::DetailBadges;
-use super::detail_line_fit::FitDetailLines;
+use super::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
+use super::detail_line_fit::{FitDetailLines, FitDetailTitle};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
     detail_card_text, detail_columns_frame, spawn_detail_columns, CONFIRM_ROWS, CONFIRM_TITLE,
-    DETAIL_FONT_PX, PICKED,
+    PICKED,
 };
 use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
@@ -603,11 +603,9 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             Pickable::IGNORE,
         ))
         .with_children(|card| {
-            card.spawn((ViewHouseBadges, DetailBadges::node()));
             spawn_detail_columns(card, (DetailIcon, ImageNode::new(placeholder)), |text| {
-                for line in 0..DETAIL_LINES {
-                    let mut row = text.spawn((
-                        detail_card_text(DetailText(line)),
+                let row = || {
+                    (
                         TintedText::default(),
                         TextLayout::default(),
                         Node {
@@ -616,11 +614,14 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
                             display: Display::None,
                             ..default()
                         },
-                    ));
-                    // Line 0 is the item name, which the window fits to its title room.
-                    if line > 0 {
-                        row.insert(FitDetailLines);
-                    }
+                    )
+                };
+                // Line 0 is the item name, which fits the room its title row leaves.
+                spawn_title_row(text, TitleInset::CARD, ViewHouseBadges, |title| {
+                    title.spawn((detail_card_text(DetailText(0)), row(), FitDetailTitle));
+                });
+                for line in 1..DETAIL_LINES {
+                    text.spawn((detail_card_text(DetailText(line)), row(), FitDetailLines));
                 }
             });
         });
@@ -1063,13 +1064,7 @@ fn update_detail(
     root: Res<ItemDatRoot>,
     mut cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
-    mut texts: Query<(
-        &DetailText,
-        &mut TintedText,
-        &mut Node,
-        &mut TextFont,
-        &mut TextLayout,
-    )>,
+    mut texts: Query<(&DetailText, &mut TintedText, &mut Node, &mut TextLayout)>,
     mut icon: Query<&mut ImageNode, With<DetailIcon>>,
     mut badges: Query<&mut DetailBadges, With<ViewHouseBadges>>,
 ) {
@@ -1108,8 +1103,7 @@ fn update_detail(
             badges.input = badge_input;
         }
     }
-    let title_width = 306.0 - super::detail_badges::title_inset(&badge_input);
-    for (tag, mut text, mut node, mut font, mut layout) in &mut texts {
+    for (tag, mut text, mut node, mut layout) in &mut texts {
         let value = if tag.0 == 0 {
             Some(name.as_str()).filter(|s| !s.is_empty())
         } else {
@@ -1126,19 +1120,7 @@ fn update_detail(
         }
         let mut want = node.clone();
         if tag.0 == 0 {
-            want.width = pt(title_width);
             want.overflow = Overflow::clip();
-            let size = style::Length::points(kuluu_render_ui::ui_font::fit_list_font_size(
-                &name,
-                DETAIL_FONT_PX,
-                10.0,
-                title_width,
-                style::text_size::LIST_ROW_TRACKING_PX,
-            ))
-            .into();
-            if font.font_size != size {
-                font.font_size = size;
-            }
         }
         want.display = if value.is_some() {
             Display::Flex
@@ -2039,11 +2021,11 @@ mod tests {
             .single(world)
             .unwrap();
         card_checks::assert_card_plate(world, icon);
-        let frame = world
-            .query_filtered::<&ChildOf, With<ViewHouseBadges>>()
+        let badges = world
+            .query_filtered::<Entity, With<ViewHouseBadges>>()
             .single(world)
-            .unwrap()
-            .parent();
+            .unwrap();
+        let frame = card_checks::card_of(world, badges);
         card_checks::assert_card_insets(world, frame);
     }
 

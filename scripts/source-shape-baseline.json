@@ -309,7 +309,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 242
+    "kuluu-render-windows": 240
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -332,7 +332,6 @@
     "kuluu-render-windows/src/hud/currencies.rs": 1,
     "kuluu-render-windows/src/hud/death_prompt.rs": 1,
     "kuluu-render-windows/src/hud/delivery.rs": 3,
-    "kuluu-render-windows/src/hud/detail_badges.rs": 1,
     "kuluu-render-windows/src/hud/diagnostics.rs": 1,
     "kuluu-render-windows/src/hud/emote_list.rs": 1,
     "kuluu-render-windows/src/hud/entity_hover_card.rs": 1,
@@ -357,7 +356,6 @@
     "kuluu-render-windows/src/hud/help_desk_page.rs": 1,
     "kuluu-render-windows/src/hud/item_grid.rs": 1,
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": 2,
-    "kuluu-render-windows/src/hud/item_screen.rs": 1,
     "kuluu-render-windows/src/hud/link_menu.rs": 1,
     "kuluu-render-windows/src/hud/linkshell.rs": 6,
     "kuluu-render-windows/src/hud/linkshell_concierge.rs": 2,
@@ -439,7 +437,6 @@
     "kuluu-render-windows/src/hud/help_desk_page.rs": "page picture placed at the reference's offset over the window",
     "kuluu-render-windows/src/hud/item_grid.rs": "slot name and stack count drawn over the cell's icon",
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": "digit art drawn from its own coordinates",
-    "kuluu-render-windows/src/hud/item_screen.rs": "continue mark in the detail card's corner, which takes no card row",
     "kuluu-render-windows/src/hud/list_view.rs": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
     "kuluu-render-windows/src/hud/list_view/plates.rs": "item art and stack count drawn over the slot plate",
     "kuluu-render-windows/src/hud/macro_editor.rs": "book Options window standing beside its list row",
