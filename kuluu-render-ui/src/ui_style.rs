@@ -865,9 +865,9 @@ pub mod theme {
     /// a tenth too dark (docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json).
     pub const REGION_SHEET_TINT: Color = Color::srgb_u8(173, 175, 187);
     /// The dark red emblem and grey-blue square of the beastmen's crest on the
-    /// Conquest map.
-    pub const CONQUEST_BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
-    pub const CONQUEST_BEASTMEN_FACE: Color = Color::srgb_u8(138, 150, 176);
+    /// Region Info maps.
+    pub const BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
+    pub const BEASTMEN_FACE: Color = Color::srgb_u8(138, 150, 176);
 
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
@@ -984,8 +984,8 @@ pub mod theme {
     /// The soft dark edge below and right of a pill label, in place of the
     /// full outline ring of other rows (same record).
     pub const PILL_SHADOW: Color = Color::srgba_u8(10, 10, 26, 115);
-    /// The purple city label of the reference Conquest map.
-    pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
+    /// The purple city label of the reference Conquest and Campaign maps.
+    pub const CITY_LABEL: Color = Color::srgb_u8(180, 164, 255);
     /// The pink beastman stronghold names of the reference Campaign map.
     pub const STRONGHOLD_LABEL: Color = Color::srgb_u8(255, 156, 255);
     /// The gold front names of the same map, sampled from the reference Campaign map.
