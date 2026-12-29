@@ -759,6 +759,13 @@ impl Entity {
         )
     }
 
+    /// Whether `/follow` refuses this actor, and ends a follow of it: a marker-class model or a
+    /// hidden actor. A static reading of the reference's actor test (pin 4cb22de1), not
+    /// observed in a trial.
+    pub fn follow_refused(&self) -> bool {
+        self.marker_class_model() || self.is_invisible()
+    }
+
     /// A [`Self::marker_class_model`] at [`MARKER_GATE_STATUS`]. No reference reading backs the
     /// status: the executable test behind this gate compares the look kind, not the status byte
     /// (`docs/temenos-qqq-marker-research-20261202.md`).
