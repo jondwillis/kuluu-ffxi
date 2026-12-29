@@ -673,6 +673,19 @@ fn run_context_command(
             send_self_action(&writers.cmd_tx, scene, "Call for Help", ActionKind::Help);
             None
         }
+        // In a fight the reference asks for the enemy first and keeps the list
+        // (docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json).
+        WorldCommand::Check
+            if scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK =>
+        {
+            let return_to = InputMode::Menu(stack.clone());
+            open_sub_target(
+                kuluu_render::input_mode::SubTargetAction::Check,
+                context.target,
+                scene,
+                return_to,
+            )
+        }
         WorldCommand::Check => {
             let target = target?;
             send(
@@ -1861,6 +1874,40 @@ mod tests {
             InputMode::World
         ));
         assert!(rx.try_recv().is_err());
+    }
+
+    /// The first Enter on Check in a fight only opens the cursor; Escape sends
+    /// nothing, a second Enter sends the check, and the list stays both times.
+    #[test]
+    fn check_in_a_fight_waits_for_the_target_confirm() {
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(MOB));
+        engage(&mut app, MOB);
+        app.update();
+        for confirmed in [false, true] {
+            choose(&mut app, C::Check);
+            let InputMode::SubTarget(pick) = app.world().resource::<InputMode>() else {
+                panic!("expected the target cursor");
+            };
+            assert_eq!(pick.candidate, Some(MOB));
+            assert!(rx.try_recv().is_err());
+            key(&mut app, if confirmed { Key::Enter } else { Key::Escape });
+            if confirmed {
+                assert!(matches!(
+                    rx.try_recv(),
+                    Ok(AgentCommand::CheckTarget {
+                        target_id: MOB,
+                        kind: CheckKind::Check,
+                        ..
+                    })
+                ));
+            }
+            assert!(rx.try_recv().is_err());
+            assert_eq!(
+                listed(&app)[stack(&app).unwrap().levels[0].cursor],
+                C::Check
+            );
+        }
     }
 
     #[test]
