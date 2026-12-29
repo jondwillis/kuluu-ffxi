@@ -297,7 +297,7 @@ const LOG_HEIGHT_PX: f32 = 140.0;
 /// The open Items window over a chat log, with `filler` points of extra lines
 /// in the item card.
 fn laid_out_window(window: UVec2, scale: f32, filler: f32, cursor: usize) -> App {
-    let mut app = crate::hud::icon_cell::tests::layout_app_sized(window);
+    let mut app = crate::hud::icon_cell::tests::open_layout_app(window);
     let items = (0..LAID_OUT_ITEMS)
         .map(|index| kuluu_snapshot::InventoryItem {
             container: 0,
@@ -339,6 +339,7 @@ fn laid_out_window(window: UVec2, scale: f32, filler: f32, cursor: usize) -> App
         crate::hud::layout::HudLayoutPlugin::new(Startup),
         ItemsWindowPlugin::new(EnterGame),
     ));
+    crate::hud::icon_cell::tests::finish_plugins(&mut app);
     app.add_systems(
         Startup,
         move |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
