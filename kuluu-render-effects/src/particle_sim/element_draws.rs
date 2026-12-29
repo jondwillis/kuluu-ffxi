@@ -15,7 +15,7 @@ use bevy::camera::visibility::NoFrustumCulling;
 use bevy::light::{NotShadowCaster, NotShadowReceiver};
 use bevy::mesh::{Indices, VertexAttributeValues};
 use bevy::prelude::*;
-use ffxi_dat::particle_gen::ParticleBlend;
+use ffxi_dat::particle_gen::{ParticleBlend, ParticleGeneratorDef};
 use kuluu_render_core::element_sort::transparent_sort_bias;
 use std::ops::Range;
 
@@ -94,6 +94,24 @@ fn separate_limit(g: &LiveGenerator) -> usize {
     }
 }
 
+/// Whether the draws of `def` only add to the frame.
+fn only_adds(def: &ParticleGeneratorDef) -> bool {
+    def.blend == ParticleBlend::Additive && def.blend_byte != ADDITIVE_BLEND_BYTE_49
+}
+
+/// Whether `g` has sprites that can draw one by one.
+fn has_separable_sprites(g: &LiveGenerator) -> bool {
+    g.drawn_elements().len() > 1 && depth_sorted(g) && draws_equal_sprites(g)
+}
+
+/// Whether the elements of `g` can hide or tint what draws before them in the depth order.
+fn covers_other_draws(g: &LiveGenerator) -> bool {
+    !only_adds(&g.def)
+        && !g.def.distortion_model
+        && !g.drawn_elements().is_empty()
+        && depth_sorted(g)
+}
+
 /// Where the elements of one generator lie in the draw order and on the screen.
 struct DrawSpan {
     /// The smallest and the largest draw key of its elements.
@@ -127,8 +145,7 @@ impl DrawSpan {
             farthest,
             centre: to_view(bounds.center.into()),
             radius: g.entity_world.radius_vec3a(bounds.half_extents),
-            adds: g.def.blend == ParticleBlend::Additive
-                && g.def.blend_byte != ADDITIVE_BLEND_BYTE_49,
+            adds: only_adds(&g.def),
         })
     }
 
@@ -170,12 +187,15 @@ pub(super) fn find_turns(
     cam: CameraView,
     clock: &CelestialClock,
 ) {
+    // A span evaluates every element, so skip them all when no two generators can interact.
+    let needed =
+        generators.iter().any(covers_other_draws) && generators.iter().any(has_separable_sprites);
     let spans: Vec<Option<DrawSpan>> = generators
         .iter()
-        .map(|g| DrawSpan::of(g, cam, clock))
+        .map(|g| needed.then(|| DrawSpan::of(g, cam, clock)).flatten())
         .collect();
     for (index, g) in generators.iter_mut().enumerate() {
-        let in_turns = draws_equal_sprites(g)
+        let in_turns = has_separable_sprites(g)
             && spans[index].as_ref().is_some_and(|own| {
                 spans.iter().enumerate().any(|(other_index, other)| {
                     other_index != index
