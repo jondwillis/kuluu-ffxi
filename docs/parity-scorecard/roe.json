@@ -74,12 +74,11 @@
   {
    "family": "roe",
    "scenario": "Records of Eminence Objective List: message in an empty category",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Other with no rows: the reference draws 'No objectives are available at this time.'; Kuluu draws an empty window.",
+   "status": "matched",
+   "reason": "Stage 64, Other with no rows: Kuluu draws 'No objectives are available at this time.' centred under the Other heading (line centre 198 against 194 px, width ratio 0.97).",
    "bead": "kuluu-next-zqlo.31.184",
-   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/q3_ref.png, artifacts/survey-b64a-w138/q3_kuluu.png",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s64/zqlo.31.184/sheet.png",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "roe",
