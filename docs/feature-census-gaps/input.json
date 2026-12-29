@@ -598,6 +598,14 @@
    "scorecard_rows": [
     "input: /heal, /sit or the heal key under a costume: refusal line and no request"
    ]
+  },
+  {
+   "family": "input",
+   "scenario": "Full software keyboard: cursor moves at row ends wrap inside the row",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.144",
+   "basis": "Static read of pin 4cb22de1 menu cursor 0x101196f0 and keypadus link bytes 0x17..0x1a (ROM/119/51.DAT)"
   }
  ]
 }
