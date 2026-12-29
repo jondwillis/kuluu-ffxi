@@ -80,12 +80,11 @@
   {
    "family": "ui-menus",
    "scenario": "Fighting: the Check row waits for a second Confirm before it checks",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference checks on the second Enter and Escape cancels. Kuluu checks on the first Enter.",
+   "status": "matched",
+   "reason": "Stage 59: the first Enter opens the target cursor and sends no check; Escape returns to the list; the second Enter checks once and the list stays, as the recorded reference does.",
    "bead": "kuluu-next-ptu4.43",
-   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
-   "identity": "b64a-w151-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s59/ptu4.43/; docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "ui-menus",
