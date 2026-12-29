@@ -619,12 +619,11 @@
   {
    "family": "nameplate",
    "scenario": "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6",
-   "status": "different",
-   "reason": "Stage 59, Elvaan woman, same eye: mount 29 (three views) and pose 3 on mount 3 agree within about 5 px at 1280x720. Mount 37 and pose 6 are not seen on this build yet; the check is queued.",
+   "status": "matched",
+   "reason": "At the same eye point, rear, top and side views of mounts 29, 3, 37 and 8 place mount, rider and own name within about 5 px of the reference at 1280x720 (stages 59 and 60).",
    "bead": "kuluu-next-fk50.239",
-   "evidence": "artifacts/implement-2d89/s59/fk50.239b/sheet.png; artifacts/implement-2d89/s59/fk50.239b/result.txt",
-   "identity": "implement-2d89-58080cd07",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s60/fk50.239b/sheet.png; artifacts/implement-2d89/s59/fk50.239b",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "nameplate",
