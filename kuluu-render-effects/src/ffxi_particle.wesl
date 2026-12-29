@@ -166,6 +166,7 @@ fn specular_env_uv(normal: vec3<f32>, instance_index: u32) -> vec2<f32> {
 
 const NEAR_PLANE_FADE_DEPTH: f32 = 32.0;
 const NEAR_PLANE_SHIFT_GAIN: f32 = 0.3;
+const BLENDED_NEAR_SCALE: f32 = 1.003;
 
 @vertex
 fn vertex(v: Vertex) -> VertexOutput {
@@ -176,14 +177,14 @@ fn vertex(v: Vertex) -> VertexOutput {
     );
     out.world_position = world.xyz;
     out.clip_position = position_world_to_clip(world.xyz);
-    if (data.depth.x != 0.0) {
-        // The element's near plane moves by the factor below, which scales the reverse-Z depth
-        // and leaves the screen position alone. ffxi_particle_material.rs halo_depth_shift
-        // states the rule. The reference takes the view depth of the element origin; a vertex's
-        // own depth is the same for a camera-facing sprite and close for a small mesh.
-        let fade = max(0.0, 1.0 - out.clip_position.w / NEAR_PLANE_FADE_DEPTH);
-        out.clip_position.z *= 1.0 + NEAR_PLANE_SHIFT_GAIN * data.depth.x * fade * fade * fade;
-    }
+    // The element's near plane moves by the factor below, which scales the reverse-Z depth and
+    // leaves the screen position alone. element_sort.rs near_plane_scale and
+    // ffxi_particle_material.rs halo_depth_shift state the rule. The reference takes the view depth
+    // of the element origin; a vertex's own depth is the same for a camera-facing sprite and close
+    // for a small mesh.
+    let fade = max(0.0, 1.0 - out.clip_position.w / NEAR_PLANE_FADE_DEPTH);
+    out.clip_position.z *=
+        BLENDED_NEAR_SCALE + NEAR_PLANE_SHIFT_GAIN * data.depth.x * fade * fade * fade;
     out.uv = v.uv;
     out.color = v.color;
     out.factor = v.factor;
