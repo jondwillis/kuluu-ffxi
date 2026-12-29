@@ -645,7 +645,7 @@
    "feature_id": "map.wide-scan-entry-the-reference-cannot-nam-326542",
    "state": "charted 2026-12-29",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.9.4",
+   "owner_bead": "kuluu-next-rvly.69",
    "basis": "static read of list builder 0x101FCAC0, pin 4cb22de1 (implement-2d89-w136)",
    "chart": "docs/charts/map-wide-scan-unnamed-entry.md#entry-without-a-name",
    "chart_game": "30261102_0",

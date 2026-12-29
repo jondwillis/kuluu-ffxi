@@ -1640,7 +1640,7 @@
    "feature_id": "combat.engaged-self-gauge-tp-pulse-period-and-t-c048a5",
    "state": "charted 2026-12-29",
    "priority": 3,
-   "owner_bead": "kuluu-next-mt6g",
+   "owner_bead": "kuluu-next-ptu4.46",
    "basis": "The matched self gauge row compares colours and steady or pulsing state, not the period (kuluu-next-zqlo.11: sampling too coarse for a number).",
    "chart": "docs/charts/combat-self-gauge-tp-pulse.md#self-gauge-tp-pulse",
    "chart_game": "30261102_0",

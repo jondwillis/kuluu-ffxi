@@ -577,7 +577,7 @@
    "feature_id": "targeting.a-server-retarget-0x058-and-the-player-s-d985bd",
    "state": "charted 2026-12-29",
    "priority": 3,
-   "owner_bead": "kuluu-next-7m8.13",
+   "owner_bead": "kuluu-next-7m8.46",
    "basis": "Kuluu applies the server retarget first, so the player's selection wins (schedule order). No recorded reference observation decides it.",
    "chart": "docs/charts/targeting-server-retarget-same-frame.md#server-retarget-and-own-selection-in-one-frame",
    "chart_game": "30261102_0",
