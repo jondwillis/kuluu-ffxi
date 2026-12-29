@@ -6449,12 +6449,14 @@ impl Plugin for SchedulerRuntimePlugin {
         // systems write it.
         app.init_resource::<CutsceneActorState>();
         app.init_resource::<ExpansionEntitlement>();
-        app.init_resource::<RoutineCensus>().add_systems(
-            Update,
-            record_routine_census
-                .after(tick_active_schedulers)
-                .after(dispatch_routine_control_stages),
-        );
+        let census = record_routine_census
+            .after(tick_active_schedulers)
+            .after(dispatch_routine_control_stages);
+        // A routine that a stage starts for this update is recorded in this update.
+        #[cfg(not(target_arch = "wasm32"))]
+        let census = census.after(RoutineStageSet::TargetChildren);
+        app.init_resource::<RoutineCensus>()
+            .add_systems(Update, census);
 
         #[cfg(target_arch = "wasm32")]
         app.add_systems(
