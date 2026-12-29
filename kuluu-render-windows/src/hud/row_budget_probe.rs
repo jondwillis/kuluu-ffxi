@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
 use kuluu_render_ui::row_budget::{BudgetSlot, RowBudget};
 
+use crate::hud::icon_cell::tests::{finish_plugins, open_layout_app};
 use crate::hud::layout::{HudLayoutPlugin, HudPlace, HudRegion};
 
 /// A chat log of about eight lines and its tabs, in points.
@@ -18,8 +19,9 @@ pub fn cases() -> impl Iterator<Item = (UVec2, f32)> {
         .flat_map(|window| [1.0, 1.5, 2.0].map(|scale| (window, scale)))
 }
 
+/// The app takes further plugins until [`settle`].
 pub fn app(window: UVec2, scale: f32) -> App {
-    let mut app = crate::hud::icon_cell::tests::layout_app_sized(window);
+    let mut app = open_layout_app(window);
     app.insert_resource(UiScale(scale))
         .add_plugins(HudLayoutPlugin::new(Startup))
         .add_systems(Startup, |mut commands: Commands| {
@@ -38,6 +40,7 @@ pub fn app(window: UVec2, scale: f32) -> App {
 
 /// Updates until the budget and the layout agree.
 pub fn settle(app: &mut App) {
+    finish_plugins(app);
     for _ in 0..6 {
         app.update();
     }
