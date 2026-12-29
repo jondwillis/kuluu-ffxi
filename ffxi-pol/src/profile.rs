@@ -84,6 +84,7 @@ impl Transaction {
             FRIEND_LIST => "the friend list",
             SELECT_SERVICE => "the world select",
             ENTER_COMMUNITY => "entering the community service",
+            CONTENT_LIST => "the content ID list",
             _ => "a request",
         }
     }
@@ -91,6 +92,10 @@ impl Transaction {
 
 /// polcore `0x1001e5d0`: the member login, the first application transaction.
 pub const MEMBER_LOGIN: Transaction = Transaction::new(4, 7);
+/// polcore `0x1001d2f0` (slot 175): reload the member's content ID list.
+/// The game asks for it after the lobby status, with no request body, and
+/// reads the 0x68-byte records from the counted reply through slot 177.
+pub const CONTENT_LIST: Transaction = Transaction::new(1, 3);
 /// polcore `0x100237f0`: fetch the friend and ignore lists. app.dll builds
 /// its friend records from the reply, so despite its position in the
 /// transaction catalogue this is a social feature, not part of a login.
@@ -404,6 +409,7 @@ mod tests {
     fn a_transaction_names_the_step_it_is() {
         assert_eq!(MEMBER_LOGIN.name(), "the member login");
         assert_eq!(SELECT_SERVICE.name(), "the world select");
+        assert_eq!(CONTENT_LIST.name(), "the content ID list");
         assert_ne!(Transaction::new(9, 9).name(), MEMBER_LOGIN.name());
     }
 
