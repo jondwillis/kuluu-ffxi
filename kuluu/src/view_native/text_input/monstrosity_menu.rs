@@ -2291,7 +2291,7 @@ mod tests {
                 title: projection.title.clone(),
                 rows: projection.rows.clone(),
                 vertical: projection.vertical,
-                presentation: projection.presentation.clone(),
+                presentation: projection.presentation,
             };
             providers
                 .publish_presented(
