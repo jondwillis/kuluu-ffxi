@@ -1,0 +1,67 @@
+{
+ "worker": "implement-5f9d-w22",
+ "date": "2026-12-28",
+ "scope": "Implement Beads kuluu-next-7m8.27.20 and kuluu-next-7m8.27.21: PlayOnline lobby status request body and timing, retained PlayOnline session and character-select status.",
+ "identity": {
+  "reference_commit": "4cb22de",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, --timing (30 FPS), build/reference-pol-stub with --pol-status stdio",
+  "kuluu_commit": "f7c9d3355",
+  "kuluu_profile": "run-client.py baseline --graphics-profile saved",
+  "server": "local slot 0 (pre-check, --why other), local slot 1 (post-check, --why other)",
+  "host": "laptop"
+ },
+ "commit": "f7c9d3355",
+ "build": "/Users/jon/src/kuluu/build/implement-5f9d-w22/kuluu-f7c9d3355",
+ "build_sha256": "769907a77344778d01729f5c42c8acd059bc1dff887c0104ba84a3c411333f1b",
+ "record": "docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md",
+ "reference_observation": {
+  "fixture": "build/implement-5f9d-w22/pol-lobby.json (handle 0, content record 0 content_id 7, char_id 7, world 0)",
+  "lobby_status": "id 16, elapsed 5.190 s, args (-2, -1, 0, -2, -1, 1), after [net] connect 127.0.0.1:57001 and before the 0x26 send",
+  "character_select_status": "id 48, elapsed 14.748 s, args (0, 0, 0, -2, -1, 1), after 0x07/0x0B and before zone-in",
+  "entered": "login_status 2, zone 102 La Theine Plateau, character_launch.phase done",
+  "evidence": [
+   "artifacts/implement-5f9d-w22/ref-pol.log",
+   "artifacts/implement-5f9d-w22/pol-reference.jsonl",
+   "artifacts/implement-5f9d-w22/ref-zone.png"
+  ]
+ },
+ "kuluu_check": {
+  "pre": "artifacts/implement-5f9d-w22/kuluu-pre.log (kuluu-c39b6f376): LSB auth, 0x26 playonline=false auth_code=none, 0x07 select, 0x0B handoff, zone-in; no PlayOnline status request",
+  "post": "artifacts/implement-5f9d-w22/kuluu-post.log (kuluu-f7c9d3355): LSB auth, 0x26 playonline=false auth_code=none, 0x07 select, 0x0B handoff, zone-in at 23:52:51; no regression, no PlayOnline status request",
+  "limit": "The local-server trial signs in through the LSB auth flavor. The in-house PlayOnline path is proven against the in-process mock only; no automated run reaches the PlayOnline account hosts."
+ },
+ "rows_checked": [
+  {
+   "row": "PlayOnline status request at the lobby (cmd 4 sub 5)",
+   "bead": "kuluu-next-7m8.27.20",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "decision": "Reference half observed (lobby form after lobby TCP connect, before 0x26). Kuluu now sends the lobby form from LobbyClient::open after the view and data connects and before the 0x26 (unit tests), but the local trial uses LSB auth and sends no PlayOnline status request. Row stays open under the Bead.",
+   "evidence": "docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md; artifacts/implement-5f9d-w22/ref-pol.log; artifacts/implement-5f9d-w22/pol-reference.jsonl; artifacts/implement-5f9d-w22/kuluu-pre.log; artifacts/implement-5f9d-w22/kuluu-post.log"
+  },
+  {
+   "row": "PlayOnline status request at character select (handle and character slot)",
+   "bead": "kuluu-next-7m8.27.21",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "decision": "Reference half observed (second cmd 4 sub 5 with handle 0, chr 0 at world entry with a linked content record). Kuluu retains the session and can send it for a linked Content ID (mock tests), but no content-link source exists yet (kuluu-next-7m8.27.23), so a live sign-in sends nothing at select. Row stays open under the Bead.",
+   "evidence": "docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md; artifacts/implement-5f9d-w22/ref-pol.log; artifacts/implement-5f9d-w22/pol-reference.jsonl; artifacts/implement-5f9d-w22/kuluu-pre.log; artifacts/implement-5f9d-w22/kuluu-post.log"
+  }
+ ],
+ "checks": {
+  "cargo_test_ffxi_pol_lib": "44 passed",
+  "cargo_test_kuluu_session_pol_inhouse": "14 passed",
+  "cargo_test_kuluu_session_sign_in_tests": "4 passed",
+  "cargo_clippy_ffxi_pol": "passed",
+  "cargo_clippy_kuluu_session": "passed",
+  "cargo_clippy_kuluu_native_window": "passed",
+  "cargo_check_workspace_tests": "passed",
+  "check_source_shape": "passed"
+ },
+ "beads": {
+  "kuluu-next-7m8.27.20": "Ready to close: yes (body meanings settled in the record; ffxi-pol mock test pins the lobby form and its timing; lobby status sent from LobbyClient::open after TCP connect and before 0x26; row stays open, needs a live PlayOnline check on the user's own account).",
+  "kuluu-next-7m8.27.21": "Ready to close: yes (ffxi-pol and pol_inhouse mock tests show one sign-in followed by a second cmd 4 sub 5 on the same session key with handle and slot bytes; the launcher calls character_selected after select; a live sign-in sends nothing at select until the content link source lands in kuluu-next-7m8.27.23; no live retail traffic; row stays open)."
+ }
+}

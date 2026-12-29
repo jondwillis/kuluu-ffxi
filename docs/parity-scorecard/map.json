@@ -997,6 +997,16 @@
    "bead": "kuluu-next-rvly.64",
    "evidence": "artifacts/implement-2d89/s55/checks/lastregion/sheet.png; artifacts/implement-2d89/s55/checks/rvly.58/area_kuluu.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "map",
+   "scenario": "Region Info Campaign map: colour of the front names",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 55: front names read (242,210,111) in Kuluu and (193,154,60) in the reference. Stage 56 returns the constant to the sampled (190,158,66); not checked on screen.",
+   "bead": "kuluu-next-zqlo.31.186",
+   "evidence": "artifacts/survey-b64a/implement-2d89-s55/rg_campaignmap.png",
+   "identity": "implement-2d89-62ce949ed"
   }
  ]
 }

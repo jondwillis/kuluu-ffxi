@@ -1,0 +1,135 @@
+{
+ "date": "2026-12-28",
+ "bead": "kuluu-next-ptu4.42",
+ "identity": "b64a-w151-c2bbe071a",
+ "server": "local slot 0 (--why overlay, lazy), zone 103, one held unkillable synmob 1358 per client",
+ "frames_dir": "artifacts/survey-b64a-w151",
+ "frame_names": "<name>_ref.png and <name>_kuluu.png",
+ "status_rule": "Each list reading was taken with player.status 1 on both clients, except the event case.",
+ "cases": [
+  {
+   "case": "Escape twice on the list",
+   "reference": "list open",
+   "kuluu": "list open",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "list open",
+   "frames": "esc-{before,after,esc}"
+  },
+  {
+   "case": "menu key then Escape",
+   "reference": "list open",
+   "kuluu": "list open",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "list open",
+   "frames": "menu-key-{before,open,after,esc}"
+  },
+  {
+   "case": "pad B twice (Kuluu synthetic pad)",
+   "reference": "not sent; recorded in docs/pad-combat-reference-20261228.json: list stays",
+   "kuluu": "list open",
+   "escape_after_reference": "-",
+   "escape_after_kuluu": "-",
+   "frames": "padb-after"
+  },
+  {
+   "case": "chat line opened then cancelled",
+   "reference": "list open",
+   "kuluu": "no list from chat open on",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "no list",
+   "frames": "chat-cancel-{before,after,esc}, chat-open"
+  },
+  {
+   "case": "chat line sent (/echo)",
+   "reference": "list open, drawn beside the open chat line",
+   "kuluu": "no list, gone while the line is open",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "no list",
+   "frames": "chat-send-{before,after,esc}, chat-typed"
+  },
+  {
+   "case": "weapon skill from Abilities > Weapon Skills (Wasp Sting)",
+   "reference": "list open, cursor on Abilities",
+   "kuluu": "no list",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "no list",
+   "frames": "ws-{before,after,esc}"
+  },
+  {
+   "case": "job ability from Abilities > Job Abilities (Divine Seal)",
+   "reference": "list open, cursor on Abilities; no category page left on top",
+   "kuluu": "no list",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "no list",
+   "frames": "ability-{before,after,esc}"
+  },
+  {
+   "case": "Cure from the list",
+   "reference": "list open, cursor on Magic",
+   "kuluu": "list open, cursor on Magic",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "list open",
+   "frames": "spell-self-{before,after,esc}, probe-m1, probe-m2",
+   "note": "Reference cast on self. Kuluu cast on the enemy (kuluu-next-ptu4.44), so a spell on self was not reached in Kuluu."
+  },
+  {
+   "case": "Potion on self from Items",
+   "reference": "Items window stays on top of the list after the use",
+   "kuluu": "list and Items window closed",
+   "escape_after_reference": "list open on Items",
+   "escape_after_kuluu": "no list",
+   "frames": "item-list-self-{before,after,esc}, ref-item-target, item-used, item-used-esc",
+   "note": "With full HP the reference sent no use and no line; after !exec player:setHP(500) it used the Potion."
+  },
+  {
+   "case": "Check row",
+   "reference": "first Enter keeps the list and sends nothing; a second Enter checks; list stays",
+   "kuluu": "one Enter checks and closes the list",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "no list",
+   "frames": "check-{target,after,esc}, check1-{after,esc}, check2",
+   "note": "Kuluu: a later Confirm in World opened the rows again and Escape closed them."
+  },
+  {
+   "case": "server-started fight (player:engage), no menu open",
+   "reference": "list open",
+   "kuluu": "no list",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "no list",
+   "frames": "server-start, server-start-esc"
+  },
+  {
+   "case": "server-started fight while the chat line is open",
+   "reference": "list open",
+   "kuluu": "no list after the line is cancelled",
+   "escape_after_reference": "list open",
+   "escape_after_kuluu": "no list",
+   "frames": "chat-engage-{open,after}"
+  },
+  {
+   "case": "Confirm in World during a fight, then Escape (Kuluu)",
+   "reference": "-",
+   "kuluu": "the engaged rows open and Escape closes them",
+   "escape_after_reference": "-",
+   "escape_after_kuluu": "no list",
+   "frames": "confirm-reopen"
+  },
+  {
+   "case": "typed /attack on from the chat line",
+   "reference": "list open",
+   "kuluu": "list open",
+   "escape_after_reference": "-",
+   "escape_after_kuluu": "-",
+   "frames": "every case prelude"
+  },
+  {
+   "case": "event !cs 12 during a fight",
+   "reference": "status 0 during and after; no list",
+   "kuluu": "status 4 during, 0 after; no list",
+   "escape_after_reference": "-",
+   "escape_after_kuluu": "-",
+   "frames": "event-during, event-after",
+   "note": "The server ends the engagement, so an event with status 1 kept was not reached."
+  }
+ ]
+}

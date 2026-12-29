@@ -238,6 +238,7 @@ fn dispatch_synthesis_effects(
                     fit_motion: false,
                     motion_key: None,
                     no_action_request: false,
+                    event_hidden_at_start: None,
                 },
             );
         };

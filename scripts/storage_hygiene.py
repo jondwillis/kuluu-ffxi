@@ -127,17 +127,27 @@ def local_filesystem(path):
     return source.startswith("/dev/") or source in {"overlay", "tmpfs", "devtmpfs", "rootfs", "shm", "udev"}
 
 
-@contextlib.contextmanager
-def exclusive(path, create=False):
+def _lock(fd, blocking):
+    """Lock an open descriptor for this process; the lock ends when the process exits."""
+    if os.name == "nt":
+        import msvcrt
+
+        msvcrt.locking(fd, msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK, 1)
+        return
     import fcntl
 
+    fcntl.flock(fd, fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+@contextlib.contextmanager
+def exclusive(path, create=False):
     flags = os.O_RDWR | os.O_NOFOLLOW | (os.O_CREAT if create else 0)
     fd = os.open(path, flags, 0o600)
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             raise ValueError(f"Not a regular lock file: {path}")
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _lock(fd, False)
         except OSError as error:
             if error.errno in (errno.EACCES, errno.EAGAIN):
                 raise Busy(str(path)) from error
@@ -150,12 +160,10 @@ def exclusive(path, create=False):
 @contextlib.contextmanager
 def marker(directory, name, text=""):
     """Publish `directory/name` while this block runs. Its lock ends with the process, so a crash leaves it unheld."""
-    import fcntl
-
     directory.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(dir=directory, prefix=".")
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
+        _lock(fd, True)
         os.write(fd, text.encode())
         path = directory / name
         os.replace(temporary, path)  # readers never see the name without its lock
