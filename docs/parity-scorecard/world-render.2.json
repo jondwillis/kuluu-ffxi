@@ -13589,11 +13589,11 @@
   {
    "family": "world-render",
    "scenario": "Own character shadow at the Northern San d'Oria arrival point: laid by the zone lamp",
-   "status": "different",
+   "status": "unverified",
    "reason_class": "needs-fix",
-   "reason": "Reference: a zone lamp 1.68 yalm east, 3.68 above and 0.98 along +z of the character lays a short shadow, by night and at 17:00. Kuluu lays the long moon or sun shadow to the other side.",
+   "reason": "Not comparable yet: each client draws the full shadow only for its own character, and the two stood about a yalm apart at different distances from the lamp. Both shadows point the same way. The lamp choice in Kuluu's code accepts the lamp the reference uses. Needs both characters on one spot.",
    "bead": "kuluu-next-fk50.273",
-   "evidence": "artifacts/implement-2d89/s68/shadow-vectors/result.txt; artifacts/implement-2d89/s68/shadow-vectors/zone_231_load_ref.png; artifacts/implement-2d89/s68/shadow-vectors/zone_231_load_kuluu.png",
+   "evidence": "artifacts/implement-2d89/s68/shadow-vectors/result.txt; artifacts/implement-2d89/s68/shadow-vectors/own-characters-apart.png",
    "identity": "implement-2d89-5d144e247"
   }
  ]

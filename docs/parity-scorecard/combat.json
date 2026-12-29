@@ -3001,10 +3001,10 @@
    "scenario": "Area weapon skill: damage numbers release one per target in turn, the skillchain number after its effect",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Per-target numbers: reference one frame apart (1.46 and 1.49 s), Kuluu in one frame. Skillchain number: reference 2.75 s, 0.37 s after the chain flash; Kuluu 2.29 to 2.57 s, at or before its flash.",
+   "reason": "Three runs with both clients filmed: the first damage number and the chain flash agree within 0.1 s. The skillchain number shows 0.36 to 0.41 s after the flash in the reference and in the flash's own frame in Kuluu.",
    "bead": "kuluu-next-u1a63",
-   "evidence": "docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json",
-   "identity": "survey-1bba-w8-6ce364a52"
+   "evidence": "artifacts/implement-2d89/s68/skillchain-number/result.txt; artifacts/implement-2d89/s68/skillchain-number/chain0.png; artifacts/implement-2d89/s68/skillchain-number/ref-run1.png; artifacts/implement-2d89/s68/skillchain-number/runs1-2.png",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
