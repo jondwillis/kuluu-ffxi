@@ -1010,8 +1010,8 @@
    "chart_game": "30261102_0",
    "chart_unknowns": [
     "melee return tick and its trigger after the 0x59 lock ends",
-    "gu0/gu1/gu2 clip lengths per race and the clip-driven gun shrink",
-    "slot numbering and time scale are inferred"
+    "slot numbering and time scale are inferred",
+    "same-race paired timing: not captured. The gu21 gun shrink differs by race (Hume male keys 30-33, Mithra 20-22), docs/light-shot-gu21-scale-keys-static-implement-2d89-w184-20261229.json"
    ],
    "chart_kuluu": "same"
   },
