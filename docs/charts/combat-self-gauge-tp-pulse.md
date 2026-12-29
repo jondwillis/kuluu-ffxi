@@ -42,7 +42,7 @@ TP levels. The pulse is the same at each level; only the colour and the bar on t
 | 3000 | `#2060D0` | none |
 
 - The colours are the tint values. The UI doubles them and multiplies them by the bar texture.
-- The divisor is 1001. So at TP 1000 the steady bar has full length and covers the pulse. At TP 1001 its length is 0.
+- The divisor is 1001. So at TP 1000 the steady bar has full length and lies over the whole pulsing bar. At TP 1001 its length is 0.
 - In the same way, TP 2000 and 2001 give steady lengths of 0.999 and 1.0. At TP 2002 the length is 0.
 
 Phase:
@@ -73,6 +73,8 @@ Phase:
 
 - The cycle length was computed from the rule, not observed. The frame rate that the host reaches decides the seconds.
 - The bar element's own colour and texture were not decoded. The stated opacity assumes an element colour of `0x80808080` and an opaque texel.
+- How the steady bar blends with the pulsing bar below it. The blend mode comes from the element data, which was not decoded.
+  Recorded trial colours have more red than the tints alone give, so an additive blend is likely. The screen colour is then not the tint.
 - Whether the one or two full-opacity frames at the bottom of the fade are visible as a flash.
 - Whether an event or cutscene during combat closes the panel, and what opens it again.
 - When the client's TP value changes on a TP gain, weapon skill or disengage.
