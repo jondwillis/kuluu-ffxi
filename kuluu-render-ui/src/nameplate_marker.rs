@@ -297,16 +297,14 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool, pearl_seed: bool) -> Opt
     if flags.lfg {
         return Some(glyph::SEEKING);
     }
-    // Observed above the pearl and the New Adventurer mark. Its rank against
-    // away, GM, auto-party and seeking has not been observed, so the slot just
-    // above New Adventurer is provisional.
-    if flags.mentor {
-        return Some(glyph::MENTOR);
-    }
-    // Observed in place of the New Adventurer mark. Its rank against the marks
-    // above has not been observed.
+    // The reference's selector tests Level Sync before mentor and New Adventurer
+    // (`f_10097500` of the pinned build).
     if flags.level_sync {
         return Some(glyph::LEVEL_SYNC);
+    }
+    // Observed above the pearl and the New Adventurer mark.
+    if flags.mentor {
+        return Some(glyph::MENTOR);
     }
     if flags.new_character {
         return Some(glyph::NEW_PLAYER);
@@ -406,6 +404,16 @@ mod tests {
             monster_name: None,
             costume: None,
         }
+    }
+
+    #[test]
+    fn level_sync_ranks_above_the_mentor_mark() {
+        let flags = CharFlags {
+            mentor: true,
+            level_sync: true,
+            ..Default::default()
+        };
+        assert_eq!(primary_marker(&flags, false, true), Some(glyph::LEVEL_SYNC));
     }
 
     #[test]

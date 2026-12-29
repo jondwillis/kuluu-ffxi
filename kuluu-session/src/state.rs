@@ -3723,6 +3723,10 @@ pub enum AgentEvent {
         /// crown above the player's own nameplate.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         job_master_display: Option<bool>,
+        /// Self bazaar flag out of 0x037 `Flags1.BazaarFlag`; it selects the bazaar sack on
+        /// the player's own nameplate.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bazaar: Option<bool>,
         /// Self linkshell flag and pearl colour out of 0x037, the self counterpart of
         /// 0x0D's flag and `Flags2.r/g/b`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
