@@ -140,3 +140,23 @@ Kuluu gives a new actor a whole first step, so it shows the "no hold" column aft
 
 In the reference, three floats at `ActorPointer + 0x6d0` for slot 0 (the eased vector, game axes).
 Held reads about (0.01, -1.0, 0). Not held reads x = -0.17 to -0.22 at 12:40 to 12:51.
+
+## San d'Oria lamps
+
+Read from the zone DATs (install 30261102_0) on 2026-12-29 for kuluu-next-fk50.273. Positions and offsets are in game axes.
+The reference vectors are in `artifacts/implement-2d89/s68/shadow-vectors/result.txt`.
+
+| Point | Floor light list | Lamp at the reference's offset | Offset | Distance | Range | Theta | Weight |
+|---|---|---|---|---|---|---|---|
+| 231, (131.287, -0.199, -3.0) | pl15, pl16 | pl15, first position | (1.68, -3.68, 0.98) | 4.16 | 6 | 8 | 0.46 |
+| 230, (159.5, -2, 160.736) | pl38, pl39 | pl38, first position | (0.82, -2.33, 3.79) | 4.52 | 6 | 8 | 0.39 |
+
+Both lamps pass each rule above: listed by the floor, in range, weight above 0.001 and a position before the fourth.
+A static read of Kuluu's path finds no step that drops them: floor query, id mapping, range, weight and floor position.
+The test `the_san_doria_lamps_lay_the_shadow_where_the_reference_reads_a_lamp` checks this (not yet run).
+
+The paired frames of these two points do not compare one position. The reference's own character stands at the point.
+Kuluu's own character stands to the left of it in the reference's picture, farther from both lamps.
+The range leaves 1.84 yalm (231) and 1.48 yalm (230) before a lamp at the point drops out.
+Kuluu's position in those frames was not recorded, so the pictures do not show a difference in the lamp choice.
+To decide it, stand Kuluu's own character at the point and compare its shadow with the reference's own shadow.
