@@ -112,6 +112,9 @@ impl PluginGroup for HudPresentationPlugins {
     }
 }
 
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod composition_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;

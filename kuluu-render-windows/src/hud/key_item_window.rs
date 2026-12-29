@@ -106,7 +106,7 @@ pub(crate) fn is_key_item_view(kind: MenuKind) -> bool {
 }
 
 #[derive(Component)]
-struct KeyItemWindow;
+pub(super) struct KeyItemWindow;
 
 #[derive(Component)]
 struct KeyItemWindowList;

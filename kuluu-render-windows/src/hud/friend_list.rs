@@ -204,7 +204,7 @@ pub fn help_for(kind: MenuKind, cursor: usize) -> (&'static str, String) {
 }
 
 #[derive(Component)]
-struct FriendPanel;
+pub(super) struct FriendPanel;
 #[derive(Component)]
 struct FriendPanelBody;
 #[derive(Component)]
