@@ -8092,7 +8092,7 @@ fn system_message_unknown_id_falls_through() {
     });
     assert!(line.text.contains("msg #48879"), "{}", line.text);
     assert!(line.text.contains("para=7,42"), "{}", line.text);
-    assert!(matches!(line.channel, ChatChannel::System));
+    assert_eq!(line.channel, ChatChannel::Debug);
 }
 
 #[test]
@@ -14939,7 +14939,15 @@ fn an_empty_zone_zero_event_start_prints_no_line() {
     assert!(rx.try_recv().is_err());
 
     report_undriveable_event(&tx, 230, 0, None, reason);
-    assert!(matches!(rx.try_recv(), Ok(AgentEvent::ChatLine { .. })));
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("expected the skip marker line");
+    };
+    assert_eq!(line.channel, ChatChannel::Debug);
+    assert!(
+        line.text.contains(EVENT_AUTO_SKIPPED_MARKER),
+        "{}",
+        line.text
+    );
     assert!(matches!(rx.try_recv(), Ok(AgentEvent::Error { .. })));
 }
 

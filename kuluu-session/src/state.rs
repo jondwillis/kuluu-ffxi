@@ -349,6 +349,13 @@ pub struct TreasureDecision {
 }
 
 impl ChatLine {
+    /// A line Kuluu wrote itself for a failure, a skipped step or a tool. The
+    /// reference prints no such line, so it takes [`ChatChannel::Debug`], which
+    /// the chat log shows only with debug chat on.
+    pub fn client_diagnostic(text: impl Into<String>) -> Self {
+        Self::plain(ChatChannel::Debug, "client", text)
+    }
+
     /// A line with no per-substitution colouring — the common case.
     pub fn plain(channel: ChatChannel, sender: impl Into<String>, text: impl Into<String>) -> Self {
         Self {

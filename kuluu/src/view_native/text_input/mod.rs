@@ -2069,9 +2069,10 @@ pub(crate) fn push_system_chat_line(scene_state: &mut SceneState, text: String) 
     scene_state.push_local_toast(system_chat_line(text));
 }
 
-/// Adds a client-internal diagnostic line to the opt-in Debug channel, which
-/// the chat log shows only when `HudSettings::debug_chat` is on.
+/// Logs a client-internal diagnostic and adds it to the opt-in Debug channel,
+/// which the chat log shows only when `HudSettings::debug_chat` is on.
 pub(super) fn push_debug_chat_line(scene_state: &mut SceneState, text: String) {
+    tracing::debug!(%text, "client diagnostic line");
     scene_state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
 }
 

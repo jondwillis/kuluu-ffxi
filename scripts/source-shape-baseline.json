@@ -721,6 +721,17 @@
     "kuluu/src/view_native/walker/step.rs": 1
    }
   },
+  "bracketed_client_lines": {
+   "description": "Tagged client line literals that no diagnostic sink (push_debug_chat_line, ChatLine::client_diagnostic) takes, so they can reach the baseline chat log",
+   "crates": {
+    "kuluu": 1,
+    "kuluu-render-windows": 1
+   },
+   "files": {
+    "kuluu-render-windows/src/hud/chat_panel.rs": 1,
+    "kuluu/src/view_native/text_input/trade.rs": 1
+   }
+  },
   "render_layer_forbidden_refs": {
    "description": "kuluu-render references to a module in a layer that scripts/render-layers.json forbids",
    "crates": {},

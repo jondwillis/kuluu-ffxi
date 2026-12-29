@@ -125,7 +125,7 @@ impl StallReason {
     }
 }
 
-/// The chat line a stalled or stopped event ends with: one shape for every
+/// The diagnostic a stalled or stopped event ends with: one shape for every
 /// cancel, the reason naming what broke.
 pub(crate) fn cutscene_error_line(
     event_id: u16,

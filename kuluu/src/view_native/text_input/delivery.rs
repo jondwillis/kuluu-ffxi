@@ -570,7 +570,7 @@ pub(super) fn handle_delivery_key(
     // While a check waits the reference reads no name entry.
     let checking = screen.recipient_check.is_some();
     let notice = |scene: &mut SceneState, msg: &str| {
-        push_system_chat_line(scene, format!("[delivery] {msg}"));
+        push_debug_chat_line(scene, format!("[delivery] {msg}"));
     };
     match screen.focus {
         DeliveryFocus::Recipient if checking => {}
@@ -799,6 +799,27 @@ mod plugin_tests {
                 op: kuluu_session::state::DeliveryBoxOp::Query { recipient }
             } if recipient == "Abc"
         ));
+    }
+
+    /// The reference words no line for a refusal of the client's own, so it
+    /// stays out of the baseline log.
+    #[test]
+    fn a_client_refusal_goes_to_the_debug_channel() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, _rx) = app(true);
+        open_outgoing_box(&mut app);
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Gil;
+
+        press(&mut app, Key::Enter);
+
+        let toasts = &app.world().resource::<SceneState>().local_toasts;
+        assert_eq!(
+            toasts.last().map(|line| (line.text.as_str(), line.channel)),
+            Some((
+                "[delivery] Specify a recipient first.",
+                kuluu_snapshot::ChatChannel::Debug
+            ))
+        );
     }
 
     /// Send box with no recipient: Up from the Recipient field enters the

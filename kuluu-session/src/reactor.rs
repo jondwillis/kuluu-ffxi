@@ -122,19 +122,6 @@ pub enum Goal {
     },
 }
 
-fn debug_pathto_line(text: String) -> ChatLine {
-    ChatLine {
-        spans: Vec::new(),
-        channel: ChatChannel::Debug,
-        sender: "client".into(),
-        text,
-        server_ts: 0,
-        relation: None,
-        result: None,
-        battle: None,
-    }
-}
-
 fn snapshot_goal(goal: &Goal) -> ReactorGoalSnapshot {
     match goal {
         Goal::Idle => ReactorGoalSnapshot::Idle,
@@ -877,13 +864,13 @@ impl Reactor {
                     return CommandRouting {
                         forward: None,
                         derived_events: vec![AgentEvent::ChatLine {
-                            line: debug_pathto_line(format!(
+                            line: ChatLine::client_diagnostic(format!(
                                 "pathto: no walkable route to ({x:.0}, {y:.0}, {z:.0}) — use //pathtoforce or //warp"
                             )),
                         }],
                     };
                 }
-                let summary = debug_pathto_line(format!(
+                let summary = ChatLine::client_diagnostic(format!(
                     "pathto \u{2192} ({x:.0}, {y:.0}, {z:.0}): {} wp{}",
                     waypoints.len(),
                     if force { " [force]" } else { "" }
