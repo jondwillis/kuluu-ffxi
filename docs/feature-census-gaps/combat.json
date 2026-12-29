@@ -1557,6 +1557,22 @@
    "priority": 3,
    "owner_bead": "kuluu-next-mt6g",
    "basis": "The matched self gauge row compares colours and steady or pulsing state, not the period (kuluu-next-zqlo.11: sampling too coarse for a number)."
+  },
+  {
+   "family": "combat",
+   "scenario": "Travel swing choice: first swing after a stop, and a remote actor moving across its target while it swings",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.7.18",
+   "basis": "Static read of pin 4cb22de1 (VA 0x100D6940, 0x100A5BB8, 0x100A4670): the travel swing needs movement in the last update; side and back variants only while locked. Kuluu classifies 0.25 s smoothed velocity toward the victim for every actor. No paired run."
+  },
+  {
+   "family": "combat",
+   "scenario": "F1, Escape and party keys on the main target while engaged, unlocked and locked on",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.7",
+   "basis": "Kuluu suppresses_retarget refuses clear, party slot, tab and click while engaged or locked; only Tab is paired. Reference not observed. Check script build/implement-2d89/checks/q_engaged_target_keys.py."
   }
  ]
 }
