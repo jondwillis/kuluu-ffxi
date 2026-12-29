@@ -1,0 +1,125 @@
+{
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w152",
+ "beads": [
+  "kuluu-next-rvly.56",
+  "kuluu-next-f6s0.139",
+  "kuluu-next-rvly.65"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "run-reference.py baseline (15 FPS), 1280x720, Keyboard Size Compact 2"
+ },
+ "kuluu": {
+  "source": "c2bbe071a",
+  "executable": "build/survey-b64a/bin/kuluu-c2bbe071a",
+  "profile": "run-client.py baseline, minimal-ui, --keyboard Compact2, 15 FPS"
+ },
+ "server": "shared xi-trial, laptop client host, zone 230 (-110,0,-55)",
+ "characters": {
+  "reference": "Surveyref",
+  "kuluu": "Surveynat"
+ },
+ "frames": "artifacts/survey-b64a-w152/{marker,costume}/",
+ "method": "Marker points are bead centres in 1280x720 pixels, from the difference against a frame without the bead. Kuluu retina frames are scaled to 1280x720.",
+ "cases": [
+  {
+   "case": "marker placement start after a pan (kuluu-next-rvly.56)",
+   "result": "matched",
+   "reference": {
+    "start_no_pan": [
+     507.5,
+     367.5
+    ],
+    "start_after_pan_d_then_s": [
+     507.5,
+     367.5
+    ]
+   },
+   "kuluu": {
+    "start_no_pan": [
+     499.5,
+     359.5
+    ],
+    "start_after_pan_d_then_s": [
+     499.5,
+     359.5
+    ]
+   },
+   "note": "Both clients keep the screen point. The reference bead centre is 8 px right and down of Kuluu's in both states. The reference cursor bead is translucent, Kuluu's is opaque."
+  },
+  {
+   "case": "marker lands at the cursor point (kuluu-next-rvly.56)",
+   "result": "matched",
+   "reference": {
+    "after_pan": {
+     "cursor": [
+      435.5,
+      311.5
+     ],
+     "marker": [
+      440.5,
+      309.5
+     ]
+    },
+    "no_pan": {
+     "cursor": [
+      570.5,
+      416.5
+     ],
+     "marker": [
+      574.5,
+      414.5
+     ]
+    }
+   },
+   "kuluu": {
+    "after_pan": {
+     "cursor": [
+      370,
+      246.5
+     ],
+     "marker": [
+      370,
+      246.5
+     ]
+    },
+    "no_pan": {
+     "cursor": [
+      629,
+      430
+     ],
+     "marker": [
+      629,
+      430
+     ]
+    }
+   },
+   "note": "The reference marker bead is drawn 4 to 5 px right and 2 px up of its cursor bead, Kuluu's on it. Delete from the slot submenu removed each marker in both clients; the slot kept its name in both.",
+   "not_compared": "Pan and cursor speed (both clients ran at 15 FPS on a loaded host, held keys), and the edge scroll."
+  },
+  {
+   "case": "slot submenu cursor after a map close (found during the trial)",
+   "result": "different",
+   "reference": "The empty slot submenu reopens on Markers, the row used before the map was closed (seen twice).",
+   "kuluu": "The submenu reopens on Mark."
+  },
+  {
+   "case": "/heal, /sit and the heal key under a costume (kuluu-next-f6s0.139)",
+   "result": "different",
+   "setup": "!costume 564 on both characters, standing, no target. Removed with !costume 0.",
+   "reference": {
+    "chat": "mode 123: 'That command cannot be performed while wearing a costume.' once for each of /heal, /sit and the heal key (H)",
+    "c2s_0x0E8_0x0EA": "none",
+    "status": 0
+   },
+   "kuluu": {
+    "chat": "no line",
+    "c2s": "/heal sends 0x0E8 mode 0, /sit sends 0x0EA mode 0, H sends 0x0E8 mode 0",
+    "status": "33 after /heal and H, 47 after /sit; the costume model keeps standing in the captured frame after /heal"
+   },
+   "control_without_costume": "/heal, /sit and H toggled status 33, 47 and 33 and back to 0 in both clients, one 0x0E8 or 0x0EA per action. /heal on and off was repeated after the costume was removed."
+  }
+ ]
+}
