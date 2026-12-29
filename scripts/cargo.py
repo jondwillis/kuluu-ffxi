@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run Cargo with a build slot, an optional compiler cache, provenance checks, and cache maintenance."""
 
+import contextlib
 import os
 import subprocess
 import sys
@@ -47,6 +48,13 @@ def lib_hint(options):
             "Add --lib for unit tests or --test <file> for one integration test.")
 
 
+def output_pin(options, environment):
+    """Hold the target's built outputs for a command that runs them after Cargo drops its profile locks."""
+    if not {"test", "t", "bench"} & set(options):
+        return contextlib.nullcontext()
+    return build_storage.pin_outputs(target_directory(options, environment), ROOT)
+
+
 def absolute_game_path(environment):
     """Make a relative FFXI_DAT_PATH absolute. Tests run from their crate directory, where a relative path finds nothing."""
     path = environment.get("FFXI_DAT_PATH")
@@ -85,7 +93,8 @@ def main():
         print(hint, file=sys.stderr)
     try:
         with managed_session(sys.argv[1:], enabled=enabled), \
-                slot_session(options if enabled else [], extras=extras) as environment:
+                slot_session(options if enabled else [], extras=extras) as environment, \
+                output_pin(options if enabled else [], environment):
             environment = cache_environment(environment)
             absolute_game_path(environment)
             if enabled:

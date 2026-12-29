@@ -297,6 +297,11 @@ pub struct MzbCollisionBlock {
     /// Placement visibility lists of this block's collision objects, read
     /// through `TerrainContactFace::object_index`.
     pub visibility: Arc<mzb::CollisionVisibilityLists>,
+
+    /// The zone-line boxes of the file, in FFXI zone space
+    /// ([`MzbCollisionGeometry::arrival_starts_on_floor`]). Empty for a block loaded away from its
+    /// authored place.
+    pub zone_line_boxes: Vec<ZoneInteraction>,
 }
 
 /// Semantic contact metadata retained for a reference-derived terrain resolver.
@@ -618,6 +623,7 @@ impl LoadedZoneGeom {
         let mut collision = build_collision_geometry(&submeshes, &instances, Some(file_id));
         if let Ok(build) = &mmb_spawns {
             collision.visibility = Arc::clone(&build.visibility);
+            collision.zone_line_boxes = build.zone_line_boxes.clone();
         }
         Self {
             submeshes: Arc::new(submeshes),
@@ -807,14 +813,22 @@ const MAP_QUERY_START_OFFSET: f32 = 0.51;
 const MAP_QUERY_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_UP_REACH: f32 = 14.49;
 
+/// Farthest a floor may lie below a zone arrival that starts on it: the 30 yalm probe less its
+/// start offset ([`MzbCollisionGeometry::arrival_starts_on_floor`]).
+const ARRIVAL_FLOOR_DOWN_REACH: f32 = 29.49;
+
 /// Place-code query segments, in yalms from the feet
-/// ([`MzbCollisionGeometry::place_code_at`]); the visibility-list probe casts the same ones from
-/// the camera eye. FFXiMain VA 0x101813F0,
+/// ([`MzbCollisionGeometry::place_code_at`]). FFXiMain VA 0x101813F0,
 /// game 30261102_0, casts from 0.51 above the feet to 100 yalms below that
 /// start. On a miss it casts from 0.51 below the feet to 15 above them.
 const PLACE_QUERY_START_OFFSET: f32 = 0.51;
 const PLACE_QUERY_DOWN_REACH: f32 = 100.0 - PLACE_QUERY_START_OFFSET;
 const PLACE_QUERY_UP_REACH: f32 = 15.0;
+
+/// How far below the camera eye the visibility-list probe's downward segment ends. Its start and
+/// its upward segment are those of the place-code query. FFXiMain VA 0x101829C0, game
+/// 30261102_0 (docs/charts/world-render-visibility-floor.md).
+const VISIBILITY_QUERY_DOWN_REACH: f32 = 100.0;
 
 impl MzbCollisionBlock {
     pub fn tri_count(&self) -> usize {
@@ -1274,6 +1288,21 @@ impl MzbCollisionGeometry {
         }
     }
 
+    /// Whether a zone arrival sent to the wire point (`x`, `y`, `z`) starts on its floor `floor_z`.
+    /// Otherwise it starts at the sent height and drops.
+    ///
+    /// The reference starts it on the floor when a zone-line box of the zone holds the sent point
+    /// and its floor probe hits (docs/charts/zone-arrival-floor.md). A placement inside the zone
+    /// does not run this test. The 0.001 that the reference adds over the floor is left out.
+    pub fn arrival_starts_on_floor(&self, x: f32, y: f32, z: f32, floor_z: f32) -> bool {
+        (-MAP_QUERY_UP_REACH..=ARRIVAL_FLOOR_DOWN_REACH).contains(&(floor_z - z))
+            && self
+                .block(ZONE_SLOT_MAIN)
+                .zone_line_boxes
+                .iter()
+                .any(|line| line.contains([x, z, y]))
+    }
+
     /// [`Self::ground_seed_wire_z`] that tells a seed with only out-of-reach floors
     /// from one with no up-facing surface. The reference keeps the placed height and
     /// refuses travel there (62.5 under the Gustaberg plateau), so that floor does not
@@ -1567,14 +1596,13 @@ impl MzbCollisionGeometry {
     /// Visibility list of the collision object under the camera `eye`, `None` when
     /// nothing is hit or the object has no list.
     ///
-    /// Each frame the reference probes the collision map at its camera eye, with the
-    /// segments of the place-code query, and draws the world from the hit object's list
-    /// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json).
+    /// Each frame the reference probes the collision map at its camera eye and draws the world
+    /// from the hit object's list (docs/charts/world-render-visibility-floor.md).
     pub fn visibility_list_at(&self, eye: Vec3) -> Option<ActiveVisibilityList> {
         let (slot, tri) = self.object_hit_at(
             eye,
             PLACE_QUERY_START_OFFSET,
-            PLACE_QUERY_DOWN_REACH,
+            VISIBILITY_QUERY_DOWN_REACH,
             PLACE_QUERY_UP_REACH,
         )?;
         let block = self.block(slot);
@@ -1866,6 +1894,7 @@ pub fn build_collision_geometry(
         tri_place_code,
         source_file_id: file_id,
         visibility: Arc::default(),
+        zone_line_boxes: Vec::new(),
     }
 }
 
@@ -2471,6 +2500,9 @@ pub struct ZoneMmbBuild {
     /// question from the driver would re-read the whole file table on the main
     /// thread at every doorway.
     pub loadable_sub_areas: Vec<u32>,
+
+    /// Every box with a zone-line tag, in FFXI zone space.
+    pub zone_line_boxes: Vec<ZoneInteraction>,
 
     /// The collision objects' placement visibility lists, which index
     /// [`Self::spawns`]' `ZoneMeshLod::placement_index`.
@@ -3192,6 +3224,11 @@ pub fn build_zone_mmb_spawns(
         })
         .collect();
 
+    let zone_line_boxes: Vec<ZoneInteraction> = interactions
+        .iter()
+        .copied()
+        .filter(ZoneInteraction::has_zone_line_tag)
+        .collect();
     let sub_area_triggers: Vec<ZoneInteraction> = interactions
         .into_iter()
         .filter(ZoneInteraction::is_sub_area_trigger)
@@ -3212,6 +3249,7 @@ pub fn build_zone_mmb_spawns(
         sub_area_triggers,
         sub_area_shells,
         loadable_sub_areas,
+        zone_line_boxes,
         visibility: Arc::new(visibility),
     })
 }
@@ -4343,6 +4381,7 @@ pub mod ground_tests {
             cell_index: std::collections::HashMap::new(),
             source_file_id: None,
             visibility: Arc::default(),
+            zone_line_boxes: Vec::new(),
         }
     }
 
@@ -4524,7 +4563,9 @@ pub mod ground_tests {
         assert!(geom.visibility_list_at(Vec3::new(20.0, 0.0, 0.0)).is_none());
         // Far above the floors, as a scene camera can be.
         assert_eq!(geom.visibility_list_at(Vec3::Y * 64.0).unwrap().list, 1);
-        assert!(geom.visibility_list_at(Vec3::Y * 105.0).is_none());
+        // The probe ends 100 below the eye.
+        assert_eq!(geom.visibility_list_at(Vec3::Y * 103.8).unwrap().list, 1);
+        assert!(geom.visibility_list_at(Vec3::Y * 104.2).is_none());
         // Under both floors, the upward retry keeps the lowest one.
         assert_eq!(geom.visibility_list_at(Vec3::Y * -5.0).unwrap().list, 0);
         assert!(geom.visibility_list_at(Vec3::Y * -16.0).is_none());
@@ -7369,5 +7410,107 @@ mod edge_hit_tests {
         let kept = confirmed_crossings(vec![crossing(2.0, true), crossing(0.0, false)]);
         assert_eq!(kept.len(), 1);
         assert!(!kept[0].grazing);
+    }
+}
+
+/// The arrivals measured on the reference (docs/charts/zone-arrival-floor.md).
+#[cfg(test)]
+mod zone_arrival_tests {
+    use super::*;
+    use ffxi_dat::datid::DatId;
+    use ffxi_dat::zone_interaction::RECT_CLASS_HIT_CHECKED;
+
+    fn line(tag: &[u8; 4], position: [f32; 3], yaw: f32, size: [f32; 3]) -> ZoneInteraction {
+        ZoneInteraction {
+            position,
+            rect_class: RECT_CLASS_HIT_CHECKED,
+            orientation: [0.0, yaw, 0.0],
+            size,
+            source_id: DatId(*tag),
+            dest_id: None,
+            param: 0,
+            terrain_flags: 0,
+            map_id: 0,
+            elevator_bottom_y: 0.0,
+            elevator_top_y: 0.0,
+        }
+    }
+
+    fn zone(lines: Vec<ZoneInteraction>) -> MzbCollisionGeometry {
+        MzbCollisionGeometry::from_block(MzbCollisionBlock {
+            zone_line_boxes: lines,
+            ..Default::default()
+        })
+    }
+
+    /// The boxes nearest to the measured points, as the zone files have them.
+    fn east_ronfaure() -> MzbCollisionGeometry {
+        zone(vec![
+            line(b"z2t3", [86.13, -65.82, 273.86], 0.785, [2.0, 7.0, 12.0]),
+            line(b"z2t2", [79.18, -70.09, 280.84], 0.785, [8.0, 20.0, 20.0]),
+            line(b"z2t4", [56.14, -37.46, -199.96], 0.0, [8.0, 40.0, 50.0]),
+        ])
+    }
+
+    fn port_san_doria() -> MzbCollisionGeometry {
+        zone(vec![
+            line(b"zmr4", [83.26, -19.49, -139.28], 2.356, [10.0, 10.0, 2.0]),
+            line(b"zmr5", [79.36, -18.17, -135.45], 3.927, [1.0, 4.0, 4.0]),
+        ])
+    }
+
+    #[test]
+    fn an_arrival_inside_a_zone_line_box_starts_on_the_floor() {
+        let gate = east_ronfaure();
+        for z in [-67.0, -65.817, -65.0, -64.0, -63.0] {
+            assert!(
+                gate.arrival_starts_on_floor(86.131, 273.861, z, -62.0),
+                "{z}"
+            );
+        }
+        for z in [-19.0, -16.5] {
+            assert!(
+                port_san_doria().arrival_starts_on_floor(79.65, -135.3, z, -16.0),
+                "{z}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_arrival_outside_the_boxes_starts_at_the_sent_height() {
+        for (x, y, z, floor) in [
+            (130.0, 200.0, -62.5, -59.5),
+            (95.0, 255.0, -64.0, -61.0),
+            (110.0, 235.0, -62.485, -59.485),
+            (150.0, 120.0, -52.5, -49.5),
+            (170.0, 0.0, -42.5, -39.5),
+            (200.0, -200.0, -60.75, -57.75),
+        ] {
+            assert!(
+                !east_ronfaure().arrival_starts_on_floor(x, y, z, floor),
+                "{x} {y}"
+            );
+        }
+        for (x, y, z) in [
+            (0.0, -40.0, 3.0),
+            (0.0, -40.0, 4.5),
+            (0.0, -40.0, -2.0),
+            (20.0, -60.0, 3.0),
+            (-12.0, -42.0, 3.0),
+            (0.0, -10.0, 3.0),
+        ] {
+            assert!(
+                !port_san_doria().arrival_starts_on_floor(x, y, z, 6.0),
+                "{x} {y} {z}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_floor_past_the_arrival_probe_keeps_the_sent_height() {
+        let gate = east_ronfaure();
+        assert!(gate.arrival_starts_on_floor(86.131, 273.861, -65.0, -35.6));
+        assert!(!gate.arrival_starts_on_floor(86.131, 273.861, -65.0, -35.4));
+        assert!(!gate.arrival_starts_on_floor(86.131, 273.861, -65.0, -80.0));
     }
 }

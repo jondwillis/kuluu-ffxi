@@ -9,6 +9,7 @@
 mod view;
 
 use std::collections::BTreeSet;
+use std::time::Duration;
 
 use bevy::prelude::*;
 
@@ -23,11 +24,12 @@ pub use kuluu_render_ui::menu_nav::EquipSetAsk;
 /// Pages of 20 sets, as the set list turns them.
 pub const SET_COUNT: usize = super::macro_menu::SET_PAGES as usize * super::macro_menu::PAGE_ROWS;
 pub const SLOT_COUNT: usize = 16;
-/// The reference's inline name field stopped at ten ASCII characters
-/// ('Set001Heal'). The set file holds 15 name bytes
-/// (docs/equipment-set-file-static-research-implement-ad37-w49-r-20261216.md);
-/// the reason for the lower limit is unverified.
-pub const NAME_MAX: usize = 10;
+/// A name is at most 15 bytes (docs/charts/ui-menus-equipment-set-editor.md).
+/// One reference trial stopped at ten characters; the reason is unverified.
+pub const NAME_MAX: usize = 15;
+/// The reference ignored an Equip that came within this long of the last one
+/// (docs/charts/ui-menus-equipment-set-editor.md).
+pub const EQUIP_HOLD: Duration = Duration::from_millis(900);
 
 /// What a set does to one equipment slot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -111,9 +113,10 @@ pub struct EquipmentSets {
     pub naming: Option<(u8, String)>,
     /// Pages of 20 sets changed since the last save.
     pub dirty_pages: BTreeSet<u8>,
-    /// Pages read from or written to the page files. `/equipset` fails for a
-    /// set whose page has no file.
+    /// Pages read from or written to the page files.
     pub stored_pages: BTreeSet<u8>,
+    /// Real time of the last admitted Equip.
+    pub last_equip: Option<Duration>,
     pub editor: EditList,
     /// The open slot list's first drawn entry; entry 0 is [`STORAGE_ROW`].
     pub piece_view: ListViewport,
@@ -128,6 +131,7 @@ impl Default for EquipmentSets {
             naming: None,
             dirty_pages: BTreeSet::new(),
             stored_pages: BTreeSet::new(),
+            last_equip: None,
             editor: EditList::default(),
             piece_view: ListViewport::default(),
         }
@@ -192,10 +196,27 @@ impl EquipmentSets {
         true
     }
 
-    /// Whether the set's page has a page file.
+    /// Whether `/equipset` can read the set: its page has a page file, or holds
+    /// edits the open set list has not written yet.
     pub fn page_stored(&self, set: u8) -> bool {
-        self.stored_pages
-            .contains(&((usize::from(set) / super::macro_menu::PAGE_ROWS) as u8))
+        let page = (usize::from(set) / super::macro_menu::PAGE_ROWS) as u8;
+        self.stored_pages.contains(&page) || self.dirty_pages.contains(&page)
+    }
+
+    /// Admits an Equip at real time `now` and starts the hold-off. A refused
+    /// one leaves the hold-off where it was. Without a clock all are admitted.
+    pub fn admit_equip(&mut self, now: Option<Duration>) -> bool {
+        let Some(now) = now else {
+            return true;
+        };
+        if self
+            .last_equip
+            .is_some_and(|last| now.saturating_sub(last) <= EQUIP_HOLD)
+        {
+            return false;
+        }
+        self.last_equip = Some(now);
+        true
     }
 
     /// The set list row: the stored name, or the name being typed with a caret.
@@ -696,6 +717,17 @@ mod tests {
     }
 
     #[test]
+    fn equip_is_refused_up_to_the_hold_off_and_a_refusal_keeps_the_stamp() {
+        let mut sets = EquipmentSets::default();
+        let start = Duration::from_secs(5);
+        assert!(sets.admit_equip(Some(start)));
+        assert!(!sets.admit_equip(Some(start + Duration::from_millis(500))));
+        assert!(!sets.admit_equip(Some(start + EQUIP_HOLD)));
+        assert!(sets.admit_equip(Some(start + EQUIP_HOLD + Duration::from_millis(1))));
+        assert!(sets.admit_equip(None));
+    }
+
+    #[test]
     fn copy_paste_delete_and_rename_mark_the_page() {
         let mut sets = EquipmentSets::for_char(9);
         assert_eq!(sets.row_label(199), "Set200");
@@ -706,9 +738,9 @@ mod tests {
         assert!(sets.paste(25));
         assert_eq!(sets.get(25), Some(&filled));
         assert_eq!(sets.dirty_pages, BTreeSet::from([0, 1]));
-        assert!(!sets.page_stored(25));
-        sets.stored_pages.insert(1);
-        assert!(sets.page_stored(25) && !sets.page_stored(0));
+        assert!(sets.page_stored(25) && !sets.page_stored(40));
+        sets.stored_pages.insert(2);
+        assert!(sets.page_stored(40));
         sets.rename(25, "Set026Heal".into());
         sets.naming = Some((25, "Set026Hea".into()));
         assert_eq!(sets.row_label(25), "Set026Hea_");

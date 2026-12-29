@@ -248,7 +248,7 @@ pub struct SlashWriters<'w, 's> {
     /// then make no job check.
     pub spell_catalog: Option<Res<'w, kuluu_render::spell_catalog::OriginalSpellCatalog>>,
     /// Absent without the equipment set editor; `/equipset` then refuses.
-    pub equip_sets: Option<Res<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
+    pub equip_sets: Option<ResMut<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
     /// Absent without the macro editor; `/macro book|set` then does nothing.
     pub macro_library: Option<ResMut<'w, kuluu_render::hud::macro_bar::MacroLibrary>>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
@@ -383,6 +383,11 @@ pub struct KeyEventStreams<'w, 's> {
     pub pad: MessageReader<'w, 's, super::gamepad_input::PadKeyEvent>,
     /// Held keys, for the modifiers a bound press requires.
     pub held: Option<Res<'w, ButtonInput<KeyCode>>>,
+}
+
+/// Whether either Shift key is down.
+pub(super) fn shift_held(held: Option<&ButtonInput<KeyCode>>) -> bool {
+    held.is_some_and(|keys| keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]))
 }
 
 /// Whether a held Ctrl or Alt turns `key` into a chord rather than typed text.
@@ -1234,6 +1239,24 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// With the Blacklist window open the reference answers a `/blist` line that
+/// would open it with the close-window line
+/// (docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json).
+fn refuse_blacklist_with_window_open(outcome: &mut SlashOutcome, mode: &InputMode) {
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+    let window_open = matches!(mode.menu_presentation(), InputMode::Menu(stack)
+    if stack.levels.iter().any(|level| matches!(
+        level.kind,
+        MenuKind::Blacklist | MenuKind::BlacklistOptions
+    )));
+    if window_open && matches!(outcome, SlashOutcome::OpenBlacklist) {
+        *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CLOSE_OPEN_WINDOW,
+        ));
+    }
+}
+
 /// Whether a window that refuses a gear command is open in `mode`, alone or
 /// under a chat line: Equipment, Items or the Status screen.
 fn gear_window_open(mode: &InputMode) -> bool {
@@ -1850,6 +1873,7 @@ fn apply_chat_action_in(
                     word.as_deref(),
                     gear_window_open(mode),
                 );
+                refuse_blacklist_with_window_open(&mut outcome, mode);
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 echo_sent_command(&outcome, scene_state, slash_writers);
@@ -6347,5 +6371,33 @@ mod unconscious_tests {
         ] {
             assert!(!refused(word, chat(kind)), "{word}");
         }
+    }
+}
+
+#[cfg(test)]
+mod blacklist_refusal_tests {
+    use super::*;
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+
+    #[test]
+    fn a_second_blacklist_line_with_the_window_open_is_refused() {
+        let refusal = CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CLOSE_OPEN_WINDOW,
+        );
+        for kind in [MenuKind::Blacklist, MenuKind::BlacklistOptions] {
+            let mut outcome = SlashOutcome::OpenBlacklist;
+            refuse_blacklist_with_window_open(
+                &mut outcome,
+                &InputMode::Menu(MenuStack::direct(kind)),
+            );
+            assert!(
+                matches!(&outcome, SlashOutcome::Feedback(line) if *line == refusal),
+                "{kind:?}"
+            );
+        }
+        let mut outcome = SlashOutcome::OpenBlacklist;
+        refuse_blacklist_with_window_open(&mut outcome, &InputMode::default());
+        assert!(matches!(outcome, SlashOutcome::OpenBlacklist));
     }
 }

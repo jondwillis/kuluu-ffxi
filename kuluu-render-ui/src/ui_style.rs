@@ -84,15 +84,24 @@ pub const fn window_layer() -> GlobalZIndex {
     GlobalZIndex(WINDOW_Z)
 }
 
-/// The map image fills the window over a dark scrim. The two alphas are fitted
-/// to 16:9 reference frames (Bastok Mines, artifacts
-/// reference-v15-mines-shots and reference-v21-map): plain parchment reads near
-/// sRGB (112, 96, 62) by day and by night, and about 7 percent of the scene
-/// shows through.
-pub const MAP_IMAGE_ALPHA: f32 = 0.50;
+/// The share of the scene, in linear light, that shows through an open map.
+/// Fitted to 16:9 reference frames of names behind the Map screen and the
+/// Conquest map (artifacts implement-2d89/s54).
+const MAP_SCENE_SHARE: f32 = 0.02;
 
-/// Black scrim between the scene and the map image.
-pub const MAP_BACKDROP_ALPHA: f32 = 0.88;
+/// The zone map image over its dark scrim. Fitted to reference parchment of
+/// four zones: near sRGB (110, 95, 65).
+pub const MAP_IMAGE_ALPHA: f32 = 0.41;
+
+/// The map sheet of a Region Info page over its dark scrim, under
+/// [`theme::REGION_SHEET_TINT`].
+pub const REGION_SHEET_ALPHA: f32 = 0.50;
+
+/// The alpha of the black scrim between the scene and a map image, which
+/// leaves [`MAP_SCENE_SHARE`] of the scene under an image of `image_alpha`.
+pub const fn map_backdrop_alpha(image_alpha: f32) -> f32 {
+    1.0 - MAP_SCENE_SHARE / (1.0 - image_alpha)
+}
 
 /// One rem of the HUD scale, in logical pixels at UI Scale 1.0. It equals
 /// Bevy's default, so text without an explicit size keeps its size. The HUD
@@ -851,11 +860,11 @@ pub mod theme {
     pub const CONQUEST_TRACK: Color = Color::srgb_u8(64, 62, 92);
     pub const CONQUEST_TRAILING_FILL: Color = Color::srgb_u8(140, 80, 112);
     pub const CONQUEST_LEADER_NAME: Color = Color::srgb_u8(146, 143, 151);
-    /// The reference draws the Region Info map sheet at a fixed two thirds of its stored
+    /// The reference draws each Region Info map sheet at a fixed two thirds of its stored
     /// brightness, the same outdoors and in a Mog House; the markers and text keep theirs
     /// (docs/paired-readings-implement-d433-w229-20261227.json). An even grey drew the blue
     /// a tenth too dark (docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json).
-    pub const CONQUEST_SHEET_TINT: Color = Color::srgb_u8(173, 175, 187);
+    pub const REGION_SHEET_TINT: Color = Color::srgb_u8(173, 175, 187);
     /// The dark red emblem and grey-blue square of the beastmen's crest on the
     /// Conquest map.
     pub const CONQUEST_BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
@@ -863,6 +872,9 @@ pub mod theme {
 
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
+
+    /// The countdown digits under a status icon: the reference draws them light grey, not white.
+    pub const STATUS_COUNTDOWN: Color = Color::srgb_u8(208, 208, 208);
 
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);
@@ -876,9 +888,9 @@ pub mod theme {
     /// the entry under its cursor (kuluu-next-3l5b).
     pub const CHAT_DRAFT_PHRASE: Color = Color::Srgba(css::LIGHT_SKY_BLUE);
     pub const CHAT_DRAFT_PREVIEW: Color = Color::Srgba(css::LIMEGREEN);
-    /// The pink text of a list's cursor row where the reference draws no focus bar, as
-    /// the Currencies rows do.
-    pub const CURSOR_ROW_TEXT: Color = Color::srgb_u8(255, 102, 158);
+    /// The pink text of a list's cursor row where the reference draws no focus bar, sampled
+    /// from its Key Items, Emote List, Quests and Magic lists.
+    pub const CURSOR_ROW_TEXT: Color = Color::srgb_u8(255, 126, 186);
     /// A question the chat line asks, such as "Friend's Name:".
     pub const CHAT_PROMPT: Color = Color::srgb_u8(147, 206, 255);
     // Opaque FRAME_BG for map surfaces only: a translucent backing behind the
@@ -959,9 +971,8 @@ pub mod theme {
     pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
     /// The pink beastman stronghold names of the reference Campaign map.
     pub const STRONGHOLD_LABEL: Color = Color::srgb_u8(255, 156, 255);
-    /// The gold front names of the same map. The reference draws (190, 158, 66);
-    /// Kuluu's map sheet is lighter, so that gold does not read over it.
-    pub const FRONT_LABEL: Color = Color::srgb_u8(244, 212, 112);
+    /// The gold front names of the same map, sampled from the reference Campaign map.
+    pub const FRONT_LABEL: Color = Color::srgb_u8(190, 158, 66);
     /// The pale-blue item usage line, sampled from the reference Erudite
     /// reward card frame.
     pub const TIMER: Color = Color::srgb_u8(166, 255, 255);
@@ -1177,6 +1188,15 @@ pub fn window_frame() -> (Node, BackgroundColor, BorderColor) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_map_alpha_leaves_the_same_share_of_the_scene() {
+        assert_eq!((MAP_IMAGE_ALPHA, REGION_SHEET_ALPHA), (0.41, 0.50));
+        for image in [MAP_IMAGE_ALPHA, REGION_SHEET_ALPHA] {
+            let share = (1.0 - map_backdrop_alpha(image)) * (1.0 - image);
+            assert!((share - 0.02).abs() < 1e-6, "{image}: {share}");
+        }
+    }
 
     #[test]
     fn wrapped_foreground_and_strokes_share_explicit_line_height() {

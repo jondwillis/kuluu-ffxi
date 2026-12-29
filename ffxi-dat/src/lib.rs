@@ -57,6 +57,7 @@ pub mod menu_layout;
 pub mod menu_text;
 pub mod mmb;
 pub mod monipulator;
+pub mod motion_prepare;
 pub mod mzb;
 pub mod name_words;
 pub mod npc_names;

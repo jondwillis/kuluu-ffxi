@@ -76,6 +76,23 @@ fn long_updates_cap_the_countdown_and_stop_at_the_window_budget() {
     assert_eq!(g.age_frames, 45.0, "age advances by the full delta");
 }
 
+// A child generator's countdown keeps pace with its parent element's life in a long update, and
+// the burst count stays that of a countdown that drops 10 frames.
+#[test]
+fn a_long_update_does_not_delay_a_childs_later_bursts() {
+    let child = |period: f32| {
+        let mut g = ordinary(ordinary_def(36.0, period), 1000.0);
+        g.parent = Some((0, 0));
+        g
+    };
+    let mut slow = child(100.0);
+    assert_eq!(bursts(&mut slow, 15.0, 1), [1]);
+    assert_eq!(countdown(&slow), 85.0);
+    let mut fast = child(1.0);
+    assert_eq!(bursts(&mut fast, 15.0, 2), [10, 10]);
+    assert_eq!(countdown(&fast), 0.0);
+}
+
 // nonintegral_example: draining is strictly negative, so a zero countdown emits nothing.
 #[test]
 fn draining_stops_at_a_zero_or_positive_countdown() {

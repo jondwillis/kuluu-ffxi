@@ -93,19 +93,27 @@ fn source(resources: &[MotionResource]) -> [MotionDirectory<'_>; 1] {
 /// (`ActorAnimInputs::playback_rate`) scales only a winning non-idle locomotion clip. Whether the
 /// original request carries it as clip speed is not observed yet. A rest or sit clip plays one pass
 /// in its stage's time: the reference plays the 14 keys of Hume M's `rx1?` in 93 units
-/// (docs/clip-handover-blend-static-implement-084c-w346-20261224.json `also_seen`).
+/// (docs/clip-handover-blend-static-implement-084c-w346-20261224.json `also_seen`). A ridden
+/// mount scales its idle and gait clips by `mount_clip_rate`
+/// (docs/charts/movement-mount-clip-rate.md).
 pub(super) fn selection_speed(
     selection: &MotionSelection,
     inputs: &ActorAnimInputs,
     animations: &[SkeletonAnimation],
+    mount_clip_rate: f32,
 ) -> f32 {
     if matches!(selection.tier, PoseTier::Rest) {
         let fitted = selection
             .stage
             .and_then(|stage| stage.fitted_rate(animations));
         fitted.unwrap_or(1.0)
-    } else if matches!(selection.tier, PoseTier::Locomotion) && !selection.is_idle {
-        inputs.playback_rate
+    } else if matches!(selection.tier, PoseTier::Locomotion) {
+        let gait = if selection.is_idle {
+            1.0
+        } else {
+            inputs.playback_rate
+        };
+        gait * mount_clip_rate
     } else {
         1.0
     }
@@ -259,7 +267,12 @@ pub(super) fn request_baseline_motion(
         .action
         .as_ref()
         .filter(|action| action.clip_id == selection.id);
-    let speed = selection_speed(&selection, &actor.inputs, &actor.animations);
+    let speed = selection_speed(
+        &selection,
+        &actor.inputs,
+        &actor.animations,
+        actor.mount_clip_rate,
+    );
     // An action's authored rate holds on every frame, not only on the frame it is asked for.
     let paced = action
         .and_then(|action| action.authored_rate)

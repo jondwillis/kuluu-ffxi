@@ -10,6 +10,7 @@ use super::tests::{
 };
 use super::*;
 use crate::auth_client::LobbyAuthCode;
+use std::sync::Arc;
 
 pub(super) async fn read_data_hello(data: &mut TcpStream) {
     let mut hello = [0u8; IXFF_HEADER_SIZE];
@@ -127,6 +128,7 @@ async fn each_sign_in_step_covers_its_requests_whether_a_reply_is_fast_or_slow()
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let (_sockets, handle) = tokio::join!(server, client.open(&auth));
         assert_eq!(handle.unwrap().chars().len(), 1);
@@ -171,6 +173,7 @@ async fn open_after_refusals(refusals: u32, code: u16) -> Result<LobbyHandle> {
         account_id: 42,
         session_hash: SESSION_HASH,
         auth_code: LobbyAuthCode::NONE,
+        playonline: None,
     };
     let opened = client.open(&auth).await;
     server.abort();
@@ -195,4 +198,196 @@ async fn another_refusal_of_the_player_data_request_ends_the_sign_in() {
         LobbyRefusal::of(&err).map(|refusal| refusal.code),
         Some(lobby_error::CHARACTER_ALREADY_LOGGED_IN)
     );
+}
+
+const STATUS_KEY: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
+const STATUS_IV: (u32, u32) = (0x1122_3344, 0x5566_7788);
+const STATUS_VALUE: [u8; 16] = [0x33; 16];
+
+/// A profile connector that answers the connect handshake and one status
+/// transaction with the fixed lobby value, recording each request body.
+struct StatusMock(Arc<std::sync::Mutex<Vec<Vec<u8>>>>);
+
+impl ffxi_pol::transport::Connector for StatusMock {
+    fn connect(
+        &mut self,
+        _host: &str,
+        _port: u16,
+    ) -> ffxi_pol::Result<Box<dyn ffxi_pol::transport::ByteChannel>> {
+        Ok(Box::new(StatusChannel {
+            bodies: Arc::clone(&self.0),
+            cipher: None,
+            header: None,
+            outbound: Vec::new(),
+        }))
+    }
+}
+
+struct StatusChannel {
+    bodies: Arc<std::sync::Mutex<Vec<Vec<u8>>>>,
+    cipher: Option<ffxi_pol::crypto::PolBlowfish>,
+    header: Option<usize>,
+    outbound: Vec<u8>,
+}
+
+impl StatusChannel {
+    fn reply(&mut self, body: Vec<u8>) {
+        let cipher = self.cipher.as_mut().unwrap();
+        let mut head = [0u8; 0x18];
+        head[0x04..0x08].copy_from_slice(&(body.len() as u32).to_le_bytes());
+        self.outbound
+            .extend_from_slice(&cipher.stream(&head, ffxi_pol::crypto::StreamReset::Boundary));
+        if !body.is_empty() {
+            self.outbound
+                .extend_from_slice(&cipher.stream(&body, ffxi_pol::crypto::StreamReset::Continue));
+        }
+    }
+}
+
+impl ffxi_pol::transport::ByteChannel for StatusChannel {
+    fn write_all(&mut self, buf: &[u8]) -> ffxi_pol::Result<()> {
+        if self.cipher.is_none() {
+            let mut head = [0u8; 0x18];
+            head[0x14..0x18].copy_from_slice(&[0xDE, 0xAD, 0xBE, 0xEF]);
+            self.outbound.extend_from_slice(&head);
+            self.cipher = Some(ffxi_pol::crypto::PolBlowfish::new(&STATUS_KEY, STATUS_IV));
+            return Ok(());
+        }
+        let cipher = self.cipher.as_mut().unwrap();
+        match self.header {
+            None => {
+                let plain = cipher.stream(buf, ffxi_pol::crypto::StreamReset::Boundary);
+                let declared = u32::from_le_bytes(plain[0x04..0x08].try_into().unwrap()) as usize;
+                self.header = Some(declared);
+                if declared == 0 {
+                    self.bodies.lock().unwrap().push(Vec::new());
+                    self.reply(Vec::new());
+                }
+            }
+            Some(_) => {
+                self.header.take();
+                let plain = cipher.stream(buf, ffxi_pol::crypto::StreamReset::Continue);
+                let payload = ffxi_pol::profile::open_body(&plain)?;
+                self.bodies.lock().unwrap().push(payload);
+                let reply = ffxi_pol::profile::seal_body(&[0x33u8; 0x1c]);
+                self.reply(reply);
+            }
+        }
+        Ok(())
+    }
+
+    fn read_line(&mut self) -> ffxi_pol::Result<Vec<u8>> {
+        Err(ffxi_pol::Error::protocol(
+            "the profile mock is frame-oriented",
+        ))
+    }
+
+    fn read_exact(&mut self, n: usize) -> ffxi_pol::Result<Vec<u8>> {
+        if self.outbound.len() < n {
+            return Err(ffxi_pol::Error::protocol(
+                "the profile mock has nothing to send",
+            ));
+        }
+        Ok(self.outbound.drain(..n).collect())
+    }
+}
+
+#[tokio::test]
+async fn the_lobby_status_answers_after_the_lobby_connect_and_before_the_0x26() {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    );
+    let bodies = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let retained = ffxi_pol::transport::RetainedSession::new(
+        ffxi_pol::crypto::PolBlowfish::new(&STATUS_KEY, STATUS_IV),
+        [0; ffxi_pol::chat::POL_ADDRESS_LEN],
+        0x5FED_C0DE,
+        STATUS_KEY,
+        7,
+        "pp007.pol.com".to_string(),
+        *b"EFKAOYMJ",
+        b"polpass".to_vec(),
+        ffxi_pol::status::StatusFields::initial(),
+    );
+    let pol = crate::pol_inhouse::PolSession::start_with(
+        retained,
+        Box::new(StatusMock(Arc::clone(&bodies))),
+    );
+    let mut auth = AuthSession {
+        account_id: 42,
+        session_hash: SESSION_HASH,
+        auth_code: LobbyAuthCode::NONE,
+        playonline: Some(pol),
+    };
+
+    let server = async {
+        let (mut view, _) = view.accept().await.unwrap();
+        let (mut data, _) = data.accept().await.unwrap();
+        // The data hello carries the status reply's lobby value, so the
+        // status request answered after the TCP connects and before the 0x26.
+        let mut hello = [0u8; IXFF_HEADER_SIZE];
+        data.read_exact(&mut hello).await.unwrap();
+        assert_eq!(hello[0], DATA_CMD_HELLO);
+        assert_eq!(&hello[12..28], &STATUS_VALUE);
+        let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
+        view.read_exact(&mut login).await.unwrap();
+        assert_eq!(&login[8..12], &VIEW_CMD_LOBBY_LOGIN.to_le_bytes());
+        let expected = ffxi_auth_code();
+        assert_eq!(
+            &login
+                [LOBBY_LOGIN_AUTH_CODE_OFFSET..LOBBY_LOGIN_AUTH_CODE_OFFSET + LOBBY_AUTH_CODE_LEN],
+            &expected[..]
+        );
+        view.write_all(&key_packet(FAKE_EXCODE_SERVER))
+            .await
+            .unwrap();
+        let mut player_data = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
+        view.read_exact(&mut player_data).await.unwrap();
+        assert_eq!(&player_data[8..12], &VIEW_CMD_PLAYER_DATA.to_le_bytes());
+        data.write_all(&[DATA_REQ_CHAR_LIST, 0, 0, 0, 0])
+            .await
+            .unwrap();
+        let mut char_list = [0u8; IXFF_HEADER_SIZE];
+        data.read_exact(&mut char_list).await.unwrap();
+        assert_eq!(char_list[0], DATA_CMD_CHAR_LIST);
+        assert_eq!(&char_list[12..28], &STATUS_VALUE);
+        data.write_all(&charlist_packet(1)).await.unwrap();
+        view.write_all(&chr_info2_packet(&[slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)]))
+            .await
+            .unwrap();
+        let mut world_list = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
+        view.read_exact(&mut world_list).await.unwrap();
+        assert_eq!(&world_list[8..12], &VIEW_CMD_WORLD_LIST.to_le_bytes());
+        view.write_all(&world_list_packet()).await.unwrap();
+        (view, data)
+    };
+    let (opened, ()) = tokio::join!(client.open(&auth), async {
+        server.await;
+    });
+    let handle = opened.unwrap();
+    assert_eq!(handle.chars().len(), 1);
+    auth.resolve_playonline();
+    assert_eq!(auth.session_hash, STATUS_VALUE);
+    assert_eq!(auth.auth_code, LobbyAuthCode(ffxi_auth_code()));
+    let seen = bodies.lock().unwrap();
+    assert_eq!(seen.len(), 1);
+    assert_eq!(&seen[0][0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
+}
+
+fn ffxi_auth_code() -> [u8; LOBBY_AUTH_CODE_LEN] {
+    let addr20 = [0u8; ffxi_pol::chat::POL_ADDRESS_LEN];
+    let (_, auth_code) = ffxi_pol::authcode::assemble_session(
+        &[0x33u8; 0x1c],
+        &ffxi_pol::authcode::AssemblyInputs {
+            addr20: &addr20,
+            clock: 0x5FED_C0DE,
+            chat_key: STATUS_KEY,
+            host: 7,
+        },
+    );
+    auth_code
 }

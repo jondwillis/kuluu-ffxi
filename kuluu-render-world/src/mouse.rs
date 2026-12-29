@@ -160,8 +160,8 @@ pub struct CursorLockRequest {
     pub locked: bool,
 }
 
-/// The Config > Mouse/Cam. Mouse Control choice: where a third-person walk drag and right-button
-/// camera drag measure from. Both types walk only while the walk button holds and stop on release.
+/// The Config > Mouse/Cam. Mouse Control choice: where a walk drag and a camera drag measure
+/// from. Both types walk only while the walk button holds and stop on release.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MouseControl {
     /// From the press point: the drag's own displacement steers.
@@ -643,6 +643,7 @@ pub fn mouse_camera_system(
 
     edge_panning: Option<Res<ScreenEdgePanning>>,
     mut prev_drag: Local<bool>,
+    mut first_anchor: Local<Option<Vec2>>,
     mut first_person_input: Option<ResMut<crate::first_person_aim::FirstPersonAimInput>>,
     roles: Option<Res<MouseButtonRoles>>,
     control: Option<Res<MouseControl>>,
@@ -653,8 +654,21 @@ pub fn mouse_camera_system(
         input.pointer = Vec2::ZERO;
         input.edge = Vec2::ZERO;
     }
+    // At Compact 2 a second press keeps the anchor of the button already held
+    // (docs/charts/input-mouse-camera-drags.md, "Keyboard Size Compact 2 left drag").
+    let first_press = if pointer.right {
+        pointer.right_track.press_pos
+    } else if pointer.left {
+        pointer.left_track.press_pos
+    } else {
+        None
+    };
+    *first_anchor = (pointer.left || pointer.right)
+        .then(|| first_anchor.or(first_press))
+        .flatten();
+    let shared_anchor = first_anchor.filter(|_| roles == MouseButtonRoles::MiddleWalks);
     // A held button does not start a drag. Drag aiming begins after engagement (mode byte 4 or 5)
-    // and measures from the press anchor, except the third-person Type 2 right drag. Which chain
+    // and measures from the press anchor, or at Type 2 from the window centre. Which chain
     // wins when a frame engages both follows retail's mouse handler, which runs the right-button
     // chain first (`call 0x125170` at RVA 0x1253A6) and the left-button chain last (RVA 0x1253AD),
     // so the byte ends up reading 4: kuluu checks left first. Addresses are `FFXiMain.dll
@@ -666,19 +680,19 @@ pub fn mouse_camera_system(
         CameraMode::FirstPerson => LEFT_DRAG_SATURATION_FRACTION,
         CameraMode::Chase => DRAG_SATURATION_FRACTION,
     };
-    // The reference's Type 2 origin also sits (-3.5, -15) px off the centre. That offset is not
-    // copied: it is a suspected reference-port defect, not established (`suspected_reference_defect`
-    // in the record [`MouseControl::Type2`] cites). First person and the left-button camera drag
-    // were not observed and keep the press anchor.
-    let window_centre = (mode == CameraMode::Chase
-        && control.as_deref() == Some(&MouseControl::Type2))
-    .then(|| windows.single().ok().map(|window| window.size() * 0.5))
-    .flatten();
+    // The pinned reference maps its Type 2 origin (-4, -15.5) px off the centre. That is a
+    // reference-port defect (`bd recall reference-mouse-frame-metrics`), so it is not copied.
+    let window_centre = (control.as_deref() == Some(&MouseControl::Type2))
+        .then(|| windows.single().ok().map(|window| window.size() * 0.5))
+        .flatten();
+    let anchor_of = |press: Option<Vec2>| window_centre.or(shared_anchor).or(press);
     let drag = if pointer.left_dragged && roles.left_aims(mode) {
-        Some((pointer.left_track.press_pos, left_saturation))
+        Some((anchor_of(pointer.left_track.press_pos), left_saturation))
     } else if pointer.right_dragged {
-        let anchor = window_centre.or(pointer.right_track.press_pos);
-        Some((anchor, DRAG_SATURATION_FRACTION))
+        Some((
+            anchor_of(pointer.right_track.press_pos),
+            DRAG_SATURATION_FRACTION,
+        ))
     } else {
         None
     };
@@ -2241,22 +2255,42 @@ mod tests {
     }
 
     #[test]
-    fn type_1_first_person_and_the_left_camera_drag_keep_the_press_anchor() {
+    fn a_type_1_drag_measures_from_the_press_point() {
         let press = Vec2::new(940.0, 560.0);
         assert_eq!(drag_frame(MouseControl::Type1, press, press), Vec2::ZERO);
         let right_of_press = drag_frame(MouseControl::Type1, press, press + Vec2::X * 43.5);
         assert!((right_of_press.x + REF_YAW_43_PX).abs() < 3e-4);
         assert_eq!(right_of_press.y, 0.0);
+    }
 
+    #[test]
+    fn a_type_2_first_person_or_left_camera_drag_measures_from_the_centre() {
+        let press = Vec2::new(940.0, 560.0);
         let mut first_person = camera_drag_app(MouseControl::Type2, held_right(press, press));
         first_person.insert_resource(CameraMode::FirstPerson);
-        assert_eq!(camera_frame(&mut first_person), Vec2::ZERO);
+        assert_ne!(camera_frame(&mut first_person), Vec2::ZERO);
 
         let mut left = held_right(press, press);
         (left.left, left.left_dragged, left.left_track) = (true, true, left.right_track);
         (left.right, left.right_dragged) = (false, false);
         let mut left_drag = camera_drag_app(MouseControl::Type2, left);
-        assert_eq!(camera_frame(&mut left_drag), Vec2::ZERO);
+        assert_ne!(camera_frame(&mut left_drag), Vec2::ZERO);
+    }
+
+    #[test]
+    fn a_second_press_at_compact_2_keeps_the_first_anchor() {
+        let first = Vec2::new(940.0, 360.0);
+        let mut app = camera_drag_app(MouseControl::Type1, held_right(first, first));
+        assert_eq!(camera_frame(&mut app), Vec2::ZERO);
+
+        // The left button goes down somewhere else while the right one is held.
+        let second = first + Vec2::X * 43.5;
+        let mut both = held_right(first, second);
+        (both.left, both.left_dragged) = (true, true);
+        both.left_track.press_pos = Some(second);
+        app.insert_resource(both);
+        let frame = camera_frame(&mut app);
+        assert!(frame.x != 0.0, "measured from the first press: {frame}");
     }
 
     #[test]

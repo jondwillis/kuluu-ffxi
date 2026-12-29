@@ -5125,6 +5125,36 @@
   },
   {
    "family": "world-render",
+   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)",
+   "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
+   "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
+   "owner_bead": "kuluu-next-16kj.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-27",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   },
+   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
+   "scorecard_rows": [
+    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
+   ],
+   "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "what shows while running, or for a variant name the model lacks",
+    "whether a packet-only variant change re-selects names without a model reload",
+    "one register gate in the 0x00E handler before the status block",
+    "witness actor model and what starts event 10188",
+    "that the 0x95 actor field is the block actor",
+    "effects of variants 1 and 3"
+   ],
+   "chart_kuluu": "differs",
+   "chart_held": true
+  },
+  {
+   "family": "world-render",
    "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
    "basis": "2026-12-02 user recording. 2026-12-25 Kuluu-only burst at 13.1 fps saw none under midday light; reference not observed.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section T1.",
@@ -5759,42 +5789,63 @@
   },
   {
    "family": "world-render",
-   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)",
-   "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
-   "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
-   "owner_bead": "kuluu-next-16kj.2",
+   "scenario": "Weather fade in an ev01 area whose zone ships neither the new weather nor suny (zone 201, !setweather 11 then 0)",
+   "state": "scored 2026-12-28 (survey-b64a-w144)",
    "priority": 3,
-   "confidence": "exists",
-   "state": "scored 2026-12-27",
-   "triage": {
-    "fixture_group": "solo-event-scene",
-    "provider": "lsb"
-   },
-   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
+   "owner_bead": "kuluu-next-fk50.250",
+   "basis": "Static reading of game 30261102_0: each area directory makes its own weather lookup and fade; Kuluu has one transition. No trial.",
    "scorecard_rows": [
-    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
+    "world-render: Light in the ev01 area after a fading change to a weather the zone does not ship (zone 201, stom to fine)"
    ],
-   "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
-   "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "what shows while running, or for a variant name the model lacks",
-    "whether a packet-only variant change re-selects names without a model reload",
-    "one register gate in the 0x00E handler before the status block",
-    "witness actor model and what starts event 10188",
-    "that the 0x95 actor field is the block actor",
-    "effects of variants 1 and 3"
+   "evidence": "docs/weather-fade-area-paired-survey-b64a-w144-20261228.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "a child particle placed by sec2 0x9B moves along its own attach axes (weapon 60hm/00ka miz1)",
+   "state": "scored 2026-12-28 (survey-b64a-w145)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.254",
+   "basis": "Static read of 0x1004FFF0; 361 shipped generators; no trial",
+   "scorecard_rows": [
+    "world-render: Child particle with creation op 0x9B moves in its own attach frame (weapon model file 63668 mist)"
    ],
-   "chart_kuluu": "differs",
-   "chart_held": true
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json"
   },
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks with the camera at its farthest zoom",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "priority": "4",
    "owner_bead": "kuluu-next-uv3r",
    "basis": "Open part (d) of kuluu-next-uv3r; not compared.",
-   "reachability": "Any sand or snow zone: run with the camera fully out (eye below 30 yalms) and compare live footmark count in both censuses."
+   "reachability": "Any sand or snow zone: run with the camera fully out (eye below 30 yalms) and compare live footmark count in both censuses.",
+   "scorecard_rows": [
+    "world-render: Footstep Effects: footmark count and ages with the camera pulled back to 7 yalms"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks at the reference's maximum camera zoom, if it passes 7.4 yalms",
+   "state": "excluded 2026-12-28 (survey-b64a): no such state",
+   "priority": 4,
+   "owner_bead": "kuluu-next-uv3r",
+   "basis": "Residual of the farthest zoom gap: the pitch keys reached an eye distance of 7.4 yalms only.",
+   "reachability": "Find the reference zoom input, pull the camera fully out, run 4.5 s on Valkurm sand and compare both fmrk censuses.",
+   "evidence": "docs/camera-wheel-zoom-observations.json",
+   "reason": "The zoom keys and the wheel change only the vertical field of view in both clients (matched rows 'combat: Third-person zoom-out limit and distance after a first-person round trip' and 'input: Scroll-wheel zoom: step size and far limit'). They do not move the eye, so the pitched pose of 7.4 yalms is the far case, and it matched. The footmark rule tests the eye distance (under 30 yalms), not the field of view."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17 played a second time in one visit: the p_e4 light is dark at the first line",
+   "state": "scored 2026-12-28 (implement-2d89, stage 56)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.245",
+   "basis": "The first play is matched. The second !cs 17 of the stage 55 trial did not start, so neither client was observed on a second play.",
+   "reachability": "Zone 179, !cs 17, finish the event, wait for world mode in both clients, !cs 17 again; read p_e4 at line 1 with the point_lights query and reference_light_slots.py.",
+   "scorecard_rows": [
+    "world-render: Stellar Fulcrum event 17: orange room light in the beam scene, from 'It... It cannot be!' to 'Gate of the Gods...'"
+   ],
+   "evidence": "kuluu-next-fk50.245 close reason: on the second play p_e4, p_e2 and p_tu are dark at line 1 in both clients and the room is blue; artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-play2.png"
   }
  ]
 }

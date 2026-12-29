@@ -90,7 +90,6 @@ pub(super) const fn rgb8(r: u8, g: u8, b: u8) -> Color {
 }
 
 /// Row colours, sampled from reference frames (approximate brightest pixels).
-pub(super) const CURSOR_ROW: Color = rgb8(255, 123, 184);
 pub(super) const TEXT_DONE: Color = rgb8(152, 151, 182);
 const ORB_DONE: Color = rgb8(182, 163, 107);
 const TEXT_COMPLETABLE: Color = rgb8(255, 255, 195);
@@ -164,7 +163,7 @@ impl VanaboutRowClass {
     /// The name colour: the cursor row overrides the class colour.
     pub fn text_colour(self, selected: bool) -> Color {
         if selected {
-            CURSOR_ROW
+            theme::CURSOR_ROW_TEXT
         } else {
             self.look().text
         }
@@ -1072,12 +1071,12 @@ mod tests {
         assert_eq!(done.look().orb, ORB_COMPLETABLE);
         assert_eq!(log.look().orb, ORB_IN_LOG);
         assert!(done.look().orb_size.pt() < log.look().orb_size.pt());
-        assert_eq!(done.text_colour(true), CURSOR_ROW);
-        assert_eq!(log.text_colour(true), CURSOR_ROW);
+        assert_eq!(done.text_colour(true), theme::CURSOR_ROW_TEXT);
+        assert_eq!(log.text_colour(true), theme::CURSOR_ROW_TEXT);
         assert_eq!(done.text_colour(false), TEXT_COMPLETABLE);
         let category = VanaboutRowClass::Category;
         assert_eq!(category.text_colour(false), theme::TEXT);
-        assert_eq!(category.text_colour(true), CURSOR_ROW);
+        assert_eq!(category.text_colour(true), theme::CURSOR_ROW_TEXT);
         assert_eq!(category.look().orb, log.look().orb);
         assert_eq!(category.look().orb_size, log.look().orb_size);
     }

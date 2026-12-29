@@ -2,7 +2,7 @@
   "schema_version": 1,
   "bead": "kuluu-next-dwfc.1",
   "source_commit": "c12db1c4aeb9188bdd1f4de212b52c7f79fd4b31",
-  "scope": "Snapshot of all six current workspace build scripts, their reviewed external data selectors, three root vendored Rust patches, embedded DejaVu fonts, and retained-reference notices. Not a complete transitive dependency or release-rights audit.",
+  "scope": "Snapshot of all five current workspace build scripts, their reviewed external data selectors, three root vendored Rust patches, embedded DejaVu fonts, and retained-reference notices. Not a complete transitive dependency or release-rights audit.",
   "workspace_manifest": {
     "path": "Cargo.toml",
     "sha256": "841e3f8450d8638982c5ce5d4fc266ae276eb93b1c8c7f4a84427e5ef2c7e515"
@@ -16,7 +16,7 @@
       "reported_import_commit": "73e015192696e3208d0e3af46215db8fc79fb49c",
       "evidence": {
         "path": "docs/baseline-import-manifest.json",
-        "sha256": "e25e176d6613cf21cbe8e642abdf786a8e1360ecd245c9ed47d7d6fdfde8f9f3"
+        "sha256": "0c1853a4bca821e3c3f3f0114d9b800a4758be20c581072758175a15986159ce"
       },
       "license_notice": {
         "path": "vendor/server/LICENSE",
@@ -37,21 +37,6 @@
     }
   },
   "generators": [
-    {
-      "crate": "ffxi-audio",
-      "build_script": {
-        "path": "ffxi-audio/build.rs",
-        "sha256": "e8d29898c006ae1fc3ef898dcb064893f8e185b6b53444c42182107cd971cc45"
-      },
-      "direct_inputs": [
-        {
-          "path": "vendor/AltanaListener/AltanaListener/track_names.json",
-          "sha256": "257deeb30f3a28ab397a623a810099f9e120076621fec186db9ab5f3d294c580"
-        }
-      ],
-      "input_trees": [],
-      "products": "Emits MUSIC_CATALOG track IDs, track names, and composer names from the vendored catalog."
-    },
     {
       "crate": "ffxi-dat",
       "build_script": {
@@ -321,22 +306,6 @@
       "observation": "The build source describes autotranslate.cpp as a dump of the retail ROM/168/25.DAT dictionary. Parsed text is emitted as compiled Rust strings. This records the source assertion, not an independent rights determination."
     }
   ],
-  "altana_catalog": {
-    "current_file": {
-      "path": "vendor/AltanaListener/AltanaListener/track_names.json",
-      "sha256": "257deeb30f3a28ab397a623a810099f9e120076621fec186db9ab5f3d294c580"
-    },
-    "current_line_endings": "LF",
-    "crlf_sha256": "072e090debe265242d906544ced0c00e853f485da73be48e1722cca47c173639",
-    "normalization": "Replacing LF with CRLF reproduces the preceding notice digest. No content modification was made.",
-    "reported_upstream": "voliathon/AltanaListener",
-    "reported_tag": "v1.0.4",
-    "reported_commit": "055fc2a26d4f0f8ef8bbb9b5f341f3bc232950c6",
-    "upstream_commit_verified": false,
-    "local_license_present": false,
-    "custody": "Current bytes match the recorded baseline import and the tracked import commit. A claimed upstream archive date/private transition was not verified.",
-    "followup": "kuluu-next-9kpq"
-  },
   "vendored_libraries": [
     {
       "name": "cab",
@@ -683,7 +652,6 @@
   ],
   "external_checks": {
     "polutils_license": "Primary upstream LICENSE.txt retrieved; Apache-2.0 title observed.",
-    "xinavmeshes": "Primary repository search result labels GPL-2.0; direct LICENSE path fetch failed.",
-    "altana": "Upstream repository URL returned 404; this does not establish why it is unavailable."
+    "xinavmeshes": "Primary repository search result labels GPL-2.0; direct LICENSE path fetch failed."
   }
 }

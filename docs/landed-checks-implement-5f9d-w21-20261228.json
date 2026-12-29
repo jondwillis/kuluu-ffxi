@@ -1,0 +1,77 @@
+{
+ "title": "Zone 31 !cs 15 gds0 haze start: the actor effect-block gate on routine generator starts",
+ "actor": "implement-5f9d-w21",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-f6s0.18.117",
+ "base": "bd24ee852",
+ "commit": "8cd28f02d",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --timing (30 FPS), 1280x720, local slot 2",
+  "kuluu": "commit 8cd28f02d, build/implement-5f9d-w21/kuluu-8cd28f02d, baseline menu, --timing (30 FPS)",
+  "server": "local synthetic provider slot 2 (synthetic_provider.py local any lock acquire --why inject --zones 31,102,234), released",
+  "host": "laptop"
+ },
+ "changes": {
+  "kuluu-next-f6s0.18.117": "kuluu-render-core/src/components.rs adds EventModelHidden, the actor state byte +0xb2 bit 0x2 mirror. kuluu-render-effects/src/scheduler_runtime.rs records it before the frame's event cues (record_event_model_hidden, Update before apply_cutscene_actor_cues), and dispatch_cutscene_motion records the caster/target hidden state from the entity table when an event cue starts a routine (ActiveScheduler::event_hidden_at_start, carried through the deferred action-DAT load). kuluu-render-effects/src/particle_sim.rs spawn_particle_generators skips a StageKind::Particle start when the generator's attach mode is tested (all but 0, 0xe, 0xf and 0x14) and the routine's linked actor was event-hidden at the cue, or the live EventModelHidden mirror for a routine no cue started. Unit tests: an_event_hidden_actor_blocks_the_particle_start, event_hidden_actor_blocks_only_tested_attach_modes, an_event_routine_keeps_its_cue_time_hidden_state, event_model_hidden_lags_the_show_cue."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished, binary build/implement-5f9d-w21/kuluu-8cd28f02d",
+  "test_render_effects_particle_sim": "cargo.py test -p kuluu-render-effects --lib particle_sim: 551 passed, 0 failed, 3 ignored",
+  "test_render_effects_scheduler_runtime": "cargo.py test -p kuluu-render-effects --lib scheduler_runtime: 373 passed, 0 failed, 921 filtered out",
+  "test_render_actors_routine_timeline": "cargo.py test -p kuluu-render-actors --lib routine_timeline: 62 passed, 0 failed, 1008 filtered out",
+  "clippy": "cargo.py clippy -p kuluu-render-effects -p kuluu-render-actors -p kuluu-render-core --all-targets -- -D warnings -A clippy::disallowed_methods: finished, no warnings",
+  "workspace_check": "cargo.py check --workspace --tests: finished",
+  "wasm": "cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: finished",
+  "ci_gate_for_diff": "ci_gate.py --for-diff: see build/implement-5f9d-w21/ci-gate.log; crate clippy above stands in for workspace clippy",
+  "source_shape": "check-source-shape.py passed"
+ },
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w21/kuluu-8cd28f02d",
+ "trial": {
+  "setup": "Both clients: !zone 31, 30 s, !cs 15; Enter 2.0 s after each new event page line (chat modes 150-152, one page per text after stripping the trailing '1' control artefact); gds0 particle census polled about every 0.25 s. Times are seconds after each side's !cs 15 send. Driver artifacts/implement-5f9d-w21/cs15.py.",
+  "reference": {
+   "page_shows": [15.256, 17.882, 22.226, 26.188, 29.004, 49.423, 51.88],
+   "enters": [17.264, 19.937, 24.276, 28.202, 31.044, 51.435, 53.932],
+   "page5_enter": 31.044,
+   "haze_running": 37.154,
+   "haze_live": 37.463,
+   "delay_after_page5_enter_running": 6.11,
+   "delay_after_page5_enter_live": 6.419,
+   "early_haze": false
+  },
+  "kuluu": {
+   "page_shows": [14.311, 16.879, 21.452, 25.116, 28.204, 48.576, 51.112],
+   "enters": [16.37, 18.9, 23.48, 27.118, 30.227, 50.607],
+   "page5_enter": 30.227,
+   "haze_running": 36.56,
+   "haze_live": 36.56,
+   "delay_after_page5_enter_running": 6.333,
+   "delay_after_page5_enter_live": 6.333,
+   "early_haze": false
+  },
+  "gaps": {
+   "page_show_kuluu_minus_ref_s": [-0.945, -1.003, -0.774, -1.072, -0.8],
+   "first_live_kuluu_minus_ref_s": -0.903,
+   "delay_live_kuluu_minus_ref_s": -0.086,
+   "delay_running_kuluu_minus_ref_s": 0.223
+  },
+  "gate_trace": "Kuluu debug log: event model hidden id=16904370 hidden=true at 23:46:44.400, hidden=false at 23:46:52.457 after the show cue, then actor effect block skips generator start gen_id=gds0 attach_mode=1 at 23:46:52.463. The second str0 after the page-5 Enter starts the gds0 generator.",
+  "runs": "One paired run (run 3). Runs 1 and 2 were before the fix and are not evidence for the row: run 1 with 74c6dfbe2 and run 2 with 56987919f both drew gds0 from about 9.8 s. Run 2 showed the show cue landing one frame before the deferred str0 start, which led to the cue-time hidden state on the routine."
+ },
+ "rows": {
+  "Event haze start (zone 31 !cs 15 gds0): the event page and delay at which the haze starts": "matched: no gds0 before the page-5 Enter on either client; Kuluu first gds0 element 6.33 s after the page-5 Enter, reference 6.42 s (running at 6.11 s); page shows agree within 1.1 s over pages 1-7"
+ },
+ "golden": "No golden recorded: the deciding observation is a timing capture (page show times, Enter schedule and the gds0 census transition after the page-5 Enter), not a static state path after a fixed key sequence.",
+ "limits": [
+  "One paired run; Enter lates were 0.002 to 0.059 s on both sides.",
+  "The reference chat log emits a mode 150 line with a trailing '1' control artefact and a mode 152 line per page; the driver strips the artefact to count one page per text."
+ ],
+ "next_checks": {
+  "kuluu-next-f6s0.18.117": "none; the row is matched"
+ },
+ "evidence": [
+  "artifacts/implement-5f9d-w21/cs15.py",
+  "artifacts/implement-5f9d-w21/paired-run3.jsonl",
+  "artifacts/implement-5f9d-w21/paired-run3-summary.json",
+  "artifacts/implement-5f9d-w21/kuluu-gate-trace.txt"
+ ]
+}

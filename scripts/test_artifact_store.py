@@ -279,6 +279,20 @@ class ArtifactStore(StoreCase):
             server.listen()
             self.assertEqual(store.drop_dead_sockets(short), [str(short / 'live.sock')])
 
+    def test_archive_checks_build_and_retired_worktree_directories_for_sockets(self):
+        for name in ('build-impl-w1', 'worktree-archive-impl-w1'):
+            directory = self.artifacts / name
+            directory.mkdir()
+            (directory / 'log').write_text('x')
+            with patch.object(store, 'tier_named', return_value={}), \
+                    patch.object(store, 'write_blocked', return_value=None), \
+                    patch.object(store, 'eligible', return_value=None), \
+                    patch.object(store, 'ssh_tier', return_value=None), \
+                    patch.object(store, 'drop_dead_sockets', return_value=['live.sock']) as probe:
+                with self.assertRaisesRegex(RuntimeError, 'still listens'):
+                    store.archive(name)
+            probe.assert_called_once_with(directory)
+
     def test_drop_dead_sockets_drops_an_unread_fifo_and_keeps_a_read_one(self):
         directory = self.artifacts / 'build-impl-w2'
         directory.mkdir()

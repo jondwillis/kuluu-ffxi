@@ -98,6 +98,45 @@ class BuildSlots(unittest.TestCase):
         self.assertTrue(acquired.is_set())
         self.assertIn("build slots: all 2 busy", stream.getvalue())
 
+    def test_a_freed_slot_goes_to_the_longest_waiter(self):
+        order, threads = [], []
+        queue = self.directory / f"{slots.BUILD_LANE}-queue"
+
+        def waiter(label, poll, stream):
+            with slots.build_slot(self.directory, 1, poll=poll, stream=stream):
+                order.append(label)
+
+        streams = [io.StringIO() for _ in range(3)]
+        with slots.build_slot(self.directory, 1):
+            # The first waiter polls slowest, so an unordered queue would hand the slot to a later one.
+            for index, poll in enumerate((0.3, 0.02, 0.01)):
+                thread = threading.Thread(target=waiter, args=(index, poll, streams[index]))
+                thread.start()
+                threads.append(thread)
+                deadline = time.monotonic() + 5
+                while len(hygiene.live_markers(queue)) <= index and time.monotonic() < deadline:
+                    time.sleep(0.005)
+        for thread in threads:
+            thread.join(5)
+        self.assertEqual(order, [0, 1, 2])
+        self.assertIn("2 queued ahead, the longest waiting", streams[2].getvalue())
+        self.assertEqual(hygiene.live_markers(queue), [])
+
+    def test_a_killed_waiter_leaves_the_queue(self):
+        code = ("import sys, pathlib; sys.path.insert(0, sys.argv[1]); import build_slots\n"
+                "with build_slots.build_slot(pathlib.Path(sys.argv[2]), 1, poll=0.01):\n"
+                "    pass\n")
+        with slots.build_slot(self.directory, 1):
+            process = subprocess.Popen([sys.executable, "-c", code, str(Path(__file__).parent), str(self.directory)],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            self.addCleanup(process.stderr.close)
+            self.addCleanup(process.kill)
+            self.assertIn("all 1 busy", process.stderr.readline())
+            process.kill()
+            process.wait(5)
+        with slots.build_slot(self.directory, 1, poll=0.01, stream=io.StringIO()):
+            pass
+
     def test_waiting_repeats_its_notice_for_output_watchdogs(self):
         stream = io.StringIO()
         release = threading.Event()

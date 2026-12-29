@@ -10,6 +10,39 @@ const BASELINE: f32 = 9.0;
 /// The dark band around each letter. The reference draws about 2.1 px under and 2.4 px beside a
 /// 14 px capital in a 1280x720 window (docs/nameplate-outline-width-20261227.json).
 const OUTLINE_UNITS: f32 = 1.3;
+/// The width cut from every upright stroke of the face, half from each side. A unit is 3 px across
+/// and 1.7 px down in a 1280x720 window, so the face's 1.8 unit stems draw 5.6 px wide where the
+/// reference's draw 3.5 (docs/nameplate-stroke-spacing-20261228.json).
+const STEM_TRIM_UNITS: f32 = 0.65;
+
+/// The letters' coverage with `trim` texels, whole or not, taken from the left and right of every
+/// stroke. Rows are left alone, so the cap height and the level bars keep their size.
+fn narrowed_coverage(coverage: &[u8], width: usize, trim: f32) -> Vec<u8> {
+    let whole = trim.floor() as isize;
+    let part = trim - whole as f32;
+    coverage
+        .chunks(width)
+        .flat_map(|row| {
+            let at = move |x: isize| {
+                usize::try_from(x)
+                    .ok()
+                    .and_then(|x| row.get(x))
+                    .map_or(0.0, |&ink| f32::from(ink))
+            };
+            (0..row.len() as isize).map(move |x| {
+                let inside = (-whole..=whole).map(|step| at(x + step));
+                let ends = [-1, 1].map(|side| {
+                    let near = at(x + side * whole);
+                    near + (at(x + side * (whole + 1)) - near) * part
+                });
+                inside
+                    .chain(ends)
+                    .fold(f32::from(u8::MAX), f32::min)
+                    .round() as u8
+            })
+        })
+        .collect()
+}
 
 /// The letters' coverage grown by `reach` texels in every direction, with a one texel soft rim.
 /// Only a letter's rim texels grow, since a full texel among full ones adds nothing.
@@ -140,6 +173,7 @@ pub(super) fn rasterize(
             }
         });
     }
+    let coverage = narrowed_coverage(&coverage, width as usize, STEM_TRIM_UNITS / 2.0 * t);
     let grown = grown_coverage(&coverage, width as usize, OUTLINE_UNITS * t);
     let mut pixels = vec![0u8; (width * (text_height + strip.rows()) * 4) as usize];
     for y in 0..text_height as i32 {
@@ -396,6 +430,34 @@ mod tests {
                 ink_bottom - cell_top
             );
         }
+    }
+
+    #[test]
+    fn narrowing_takes_the_trim_from_each_side_of_a_stroke() {
+        let row = [0, 0, 255, 255, 255, 255, 255, 255, 0, 0];
+        for trim in [0.0_f32, 0.5, 1.0, 1.5] {
+            let narrowed = narrowed_coverage(&row, row.len(), trim);
+            let ink: f32 = narrowed.iter().map(|&v| f32::from(v) / 255.0).sum();
+            assert!((ink - (6.0 - 2.0 * trim)).abs() < 0.02, "{ink} at {trim}");
+        }
+    }
+
+    /// The upright of an 'l' draws about as wide as the reference's 3.5 px at 3 px a unit.
+    #[test]
+    fn an_upright_stroke_is_as_wide_as_the_reference_draws_it() {
+        let icons = crate::nameplate_icons::NameplateIcons::default();
+        let plate = rasterize(&font(), &request("l", 12, [255; 4]), &icons);
+        let width = plate.image.width() as usize;
+        let data = plate.image.data.as_ref().expect("plate pixels");
+        let lit: Vec<usize> = data
+            .as_chunks::<4>()
+            .0
+            .chunks(width)
+            .map(|row| row.iter().filter(|p| p[0] >= 128).count())
+            .filter(|&count| count > 0)
+            .collect();
+        let units = lit[lit.len() / 2] as f32 / 12.0;
+        assert!((1.0..=1.35).contains(&units), "{units} units");
     }
 
     /// The band under the feet of a flat-bottomed letter keeps its share of the letter height at

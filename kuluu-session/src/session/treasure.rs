@@ -318,17 +318,28 @@ impl SysMesResolver {
         &mut self,
         refusal: crate::delivery_box::DeliveryRefusal,
     ) -> ChatLine {
+        use crate::delivery_box::RefusalTable;
+        use ffxi_dat::menu_text::{MenuTextTable, ERROR_MESSAGE_FILE_ID, NOTICE_MESSAGE_FILE_ID};
         use ffxi_dat::xistring::{XiStringTable, FORMAT_TEXT_CLIENTS, REFUSAL_TEXT_FILE_ID};
-        let text = self
-            .root
-            .as_deref()
-            .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
-            .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
-            .and_then(|table| table.text(refusal.table_entry()))
-            .unwrap_or_else(|| refusal.fallback_text().to_string());
+        let root = self.root.as_deref();
+        let (table, entry) = refusal.table_entry();
+        let menu_entry = |file_id| -> Option<String> {
+            let text = MenuTextTable::open_from_root(root?, file_id);
+            let text = text.get(u16::try_from(entry).ok()?)?.trim_end_matches('\n');
+            (!text.is_empty()).then(|| text.to_string())
+        };
+        let text = match table {
+            RefusalTable::Refusals => root
+                .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
+                .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
+                .and_then(|table| table.text(entry)),
+            RefusalTable::Errors => menu_entry(ERROR_MESSAGE_FILE_ID),
+            RefusalTable::Notices => menu_entry(NOTICE_MESSAGE_FILE_ID),
+        }
+        .unwrap_or_else(|| refusal.fallback_text().to_string());
         ChatLine::plain(
             ChatChannel::GameMessage {
-                log_mode: Some(crate::delivery_box::REFUSAL_LOG_MODE),
+                log_mode: Some(refusal.log_mode()),
             },
             "",
             text,

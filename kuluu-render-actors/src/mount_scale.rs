@@ -1,5 +1,6 @@
-//! The drawn size of a ridden mount, and how far its rider's name rises
-//! (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+//! The drawn size of a ridden mount, how far its rider's name rises
+//! (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json), and the rate of its clips
+//! (docs/charts/movement-mount-clip-rate.md).
 
 use bevy::prelude::Component;
 use ffxi_dat::cib::Cib;
@@ -43,6 +44,15 @@ pub fn ridden_mount_scale(mount: Option<Cib>, rider: Option<Cib>, graph_size: u8
     let index = rider.map_or(0, |rider| rider.mount_size_index());
     mount.map_or(1.0, |mount| mount.scale_factor(index))
         * rider.map_or(1.0, |rider| rider.scale_factor(graph_size))
+}
+
+/// The factor on its rider's clip rate at which an actor plays its own clips. Only a ridden
+/// model with a seat chunk has one: a ridden chocobo takes its rider's rate.
+pub fn ridden_clip_rate(world_id: u32, mount_model: bool, info: Option<Cib>) -> f32 {
+    if !mount_model || crate::scene::mount_actor_rider(world_id).is_none() {
+        return 1.0;
+    }
+    info.map_or(1.0, |info| info.mount_clip_rate())
 }
 
 /// How far a rider's name rises, at rider scale 1. `mount_id` is `None` on a chocobo.
@@ -138,6 +148,21 @@ mod tests {
             assert_eq!(name_rise(Some(37), race, 1), on_37, "race {race}");
         }
         assert_eq!(name_rise(Some(29), 0, 1), OTHER_POSE_RISE);
+    }
+
+    #[test]
+    fn only_a_ridden_mount_model_takes_its_info_rate() {
+        let info = Cib {
+            mount_rate_percent: Some(50),
+            ..Cib::parse(*b"info", &[0u8; ffxi_dat::cib::CIB_LEN]).unwrap()
+        };
+        const RIDER: u32 = 1;
+        let mount = crate::scene::mount_actor_id(RIDER);
+        assert_eq!(ridden_clip_rate(mount, true, Some(info)), 0.5);
+        // A chocobo model has no seat chunk, and an unridden mount model keeps its own rate.
+        assert_eq!(ridden_clip_rate(mount, false, Some(info)), 1.0);
+        assert_eq!(ridden_clip_rate(RIDER, true, Some(info)), 1.0);
+        assert_eq!(ridden_clip_rate(mount, true, None), 1.0);
     }
 
     #[test]

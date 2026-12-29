@@ -12,7 +12,7 @@ use ffxi_dat::mzb::AreaResourceId;
 use ffxi_dat::weather::collect_zone_weather_sets;
 use ffxi_dat::weather::{
     blend_weather_records, sample_weather, sample_weather_at, weather_type_id_or_default,
-    WeatherRecord, WeatherSetsByType, WeatherTypeId, ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
+    WeatherRecord, WeatherTypeId, ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
 };
 use kuluu_snapshot::Weather;
 
@@ -75,6 +75,9 @@ pub struct ZoneWeather {
 
     /// The zone changed to `file_id` and its DAT is still being read, so `sets` is empty.
     pub(crate) awaiting_dat: bool,
+
+    /// `sets` holds what the DAT of `file_id` ships, so a tag missing from it is unshipped.
+    sets_known: bool,
 }
 
 /// A weather fading out of the sky: its zone-wide and area records, selected
@@ -131,27 +134,19 @@ impl ZoneWeather {
             return self.current;
         }
         let (want, indoor) = self.selected?;
-        let by_type = self.sets.area_by_type(area);
-        let set = weather_type_preference(want)
-            .find_map(|id| by_type.get(&id))
-            .or_else(|| by_type.values().next());
-        let records = set.map(|set| {
-            if indoor && !set.indoor.is_empty() {
-                &set.indoor
-            } else {
-                &set.outdoor
-            }
-        });
-        records
-            .and_then(|records| sample_weather(records, minutes))
-            .or(self.current)
+        match area_records(&self.sets, want, indoor, area) {
+            Some(records) => sample_weather(records, minutes),
+            None => sample_weather(&[WeatherRecord::without_weather()], minutes),
+        }
     }
 
-    /// Whether a change to `weather` takes effect: the zone ships `weat/<weather>` or the
-    /// fallback. Without loaded sets nothing is known, so every weather is accepted.
-    pub fn ships_weather(&self, weather: WeatherTypeId) -> bool {
-        self.sets.by_type.is_empty()
-            || weather_type_preference(weather).any(|id| self.sets.by_type.contains_key(&id))
+    /// The `weat/<type>` set the zone reads for `want`: its own, else the fallback. `None` when
+    /// the zone ships neither. Before the zone's sets are known, every weather counts as shipped.
+    pub fn shipped_set(&self, want: WeatherTypeId) -> Option<WeatherTypeId> {
+        if self.sets.by_type.is_empty() && !self.sets_known {
+            return Some(want);
+        }
+        weather_type_preference(want).find(|id| self.sets.by_type.contains_key(id))
     }
 
     // The weat/<type> subdirectory the zone's environment is actually being read from —
@@ -161,11 +156,9 @@ impl ZoneWeather {
         Some(self.resolved_weather_type(self.selected?.0))
     }
 
-    /// The `weat/<type>` set the zone reads for `want`: its own, else the fallback, else `want`.
+    /// [`Self::shipped_set`], or `want` itself when the zone ships no set for it.
     pub fn resolved_weather_type(&self, want: WeatherTypeId) -> WeatherTypeId {
-        weather_type_preference(want)
-            .find(|id| self.sets.by_type.contains_key(id))
-            .unwrap_or(want)
+        self.shipped_set(want).unwrap_or(want)
     }
 
     /// The ambient beds for the live weather, resolved against the zone's own `weat`
@@ -185,7 +178,6 @@ impl ZoneWeather {
         };
         weather_type_preference(want)
             .find_map(|id| self.sets.by_type.get(&id))
-            .or_else(|| self.sets.by_type.values().next())
             .map(|set| set.ambient(place_code))
             .unwrap_or_default()
     }
@@ -264,32 +256,34 @@ pub(crate) fn weather_type_fourcc(weather: Option<Weather>) -> WeatherTypeId {
     weather_type_id_or_default(weather.map(|w| w as u16))
 }
 
-// Pick the set for the requested weather type in `area`, falling back across the
-// base sky families that actually ship before giving up.
+/// The keyframes `area` ships for `want` or for the fallback; `None` when it ships neither.
+fn area_records(
+    sets: &ZoneWeatherSets,
+    want: WeatherTypeId,
+    indoor: bool,
+    area: AreaResourceId,
+) -> Option<&[WeatherRecord]> {
+    let by_type = sets.area_by_type(area);
+    let set = weather_type_preference(want).find_map(|id| by_type.get(&id))?;
+    let records = if indoor && !set.indoor.is_empty() {
+        &set.indoor
+    } else {
+        &set.outdoor
+    };
+    (!records.is_empty()).then_some(records.as_slice())
+}
+
+/// [`area_records`], or the one record that stands for no weather.
 fn select_records(
     sets: &ZoneWeatherSets,
     want: WeatherTypeId,
     indoor: bool,
     area: AreaResourceId,
 ) -> Vec<WeatherRecord> {
-    if !sets.flat.is_empty() {
-        return sets.flat.clone();
-    }
-    let by_type: &WeatherSetsByType = sets.area_by_type(area);
-    let pick = |id: &WeatherTypeId| {
-        by_type.get(id).map(|set| {
-            let chosen = if indoor && !set.indoor.is_empty() {
-                &set.indoor
-            } else {
-                &set.outdoor
-            };
-            chosen.clone()
-        })
-    };
-    weather_type_preference(want)
-        .find_map(|id| pick(&id))
-        .or_else(|| by_type.values().next().map(|s| s.outdoor.clone()))
-        .unwrap_or_default()
+    area_records(sets, want, indoor, area).map_or_else(
+        || vec![WeatherRecord::without_weather()],
+        <[WeatherRecord]>::to_vec,
+    )
 }
 
 // Cross-plugin ordering anchor: sample_zone_weather populates ZoneWeather.current
@@ -324,6 +318,11 @@ pub struct ZoneDirectionalLighting {
     pub ambient_landscape: Vec3,
 
     pub zone_sun_k: f32,
+
+    // Toward the sun and the moon in the sky, for an area whose own record follows them while
+    // the zone's record does not.
+    pub sky_sun_dir: Vec3,
+    pub sky_moon_dir: Vec3,
 
     /// The factor a generator with op 0x90 multiplies a new element's colour by, from the
     /// zone weather record. `None` without weather records, which leaves the colour unlit.
@@ -419,7 +418,7 @@ pub fn sample_zone_weather(
     if zone_weather.awaiting_dat {
         return;
     }
-    if zone_weather.sets.is_empty() {
+    if zone_weather.sets.is_empty() && !zone_weather.sets_known {
         zone_weather.outgoing.clear();
         zone_weather.records.clear();
         zone_weather.selected = None;
@@ -451,11 +450,6 @@ pub fn sample_zone_weather(
         zone_weather.area_selected = Some((want, indoor, area));
     }
 
-    if zone_weather.records.is_empty() {
-        zone_weather.current = None;
-        zone_weather.area_current = None;
-        return;
-    }
     let sky = crate::sun_moon::vana_sky_from_clock(&vana_clock);
     let time_minutes = (sky.hour * 60.0).rem_euclid(1440.0);
     zone_weather.current = sample_weather_at(&zone_weather.records, time_minutes);
@@ -597,6 +591,7 @@ pub fn load_zone_weather(
         zone_weather.outgoing.clear();
         zone_weather.interior_file_id = None;
         zone_weather.interior_areas.clear();
+        zone_weather.sets_known = false;
         zone_weather.awaiting_dat = true;
     }
 
@@ -609,6 +604,7 @@ pub fn load_zone_weather(
     };
     let _work = crate::zone_dat::MainThreadWork::start("zone_weather", current);
     zone_weather.sets = collect_zone_weather_sets(dat.bytes());
+    zone_weather.sets_known = true;
 
     if !zone_weather.sets.is_empty() {
         let types: Vec<String> = {
@@ -621,11 +617,7 @@ pub fn load_zone_weather(
             t.sort();
             t
         };
-        let summary = if types.is_empty() {
-            format!("flat ({} keyframes)", zone_weather.sets.flat.len())
-        } else {
-            format!("types [{}]", types.join(", "))
-        };
+        let summary = format!("types [{}]", types.join(", "));
         info!(file_id, "zone weather loaded: {}", summary);
         toasts.write(zone_weather_loaded_toast(file_id, &summary));
     }
@@ -744,7 +736,7 @@ fn capture_default_clear_color(
 // The band count alone selects the colour, indoors and outdoors: a drawn sky gives its first
 // ring, and no sky gives the record's background colour
 // (docs/charts/world-render-indoor-sky.md#indoor-background-colour). With no record
-// (weatherless zone, wasm, mid-zone-line) the startup default is restored.
+// (wasm, an unread zone DAT) the startup default is restored.
 pub(crate) fn zone_clear_color(rec: Option<&WeatherRecord>, default: Color) -> Color {
     match rec {
         Some(rec) => {
@@ -819,7 +811,7 @@ pub fn apply_zone_weather(
     let daylight_smooth = daylight * daylight * (3.0 - 2.0 * daylight);
 
     // kuluu-f1hk: derive the backdrop every frame — BEFORE the no-record early
-    // return — so crossing a zone line into a weatherless zone restores the
+    // return — so crossing a zone line into a zone without a record restores the
     // startup default instead of leaking the previous zone's fog horizon.
     // Guarded write to keep change detection quiet when the color is already
     // correct.
@@ -958,6 +950,7 @@ mod tests {
         WeatherRecord {
             time_minutes: 0,
             indoors: false,
+            overhead_light: false,
             sunlight_diffuse_entity: [0.0; 4],
             moonlight_diffuse_entity: [0.0; 4],
             environment_light: Default::default(),
@@ -1158,7 +1151,51 @@ mod tests {
         let file_id = land_empty_dat(&mut app);
         let weather = app.world().resource::<ZoneWeather>();
         assert_eq!(weather.file_id, Some(file_id));
-        assert!(!weather.awaiting_dat && weather.current.is_none());
+        assert!(!weather.awaiting_dat);
+        assert!(weather.current.is_some_and(|rec| rec.overhead_light));
+    }
+
+    /// A zone with neither the weather nor the fallback reads no other set, while an area of it
+    /// that ships the fallback keeps its own light.
+    #[test]
+    fn an_unshipped_weather_takes_the_record_without_weather() {
+        let mut sets = zone_and_area_sets();
+        let area_sets = std::mem::take(&mut sets.by_type);
+        sets.by_type
+            .insert(*b"clod", area_sets.into_values().next().unwrap());
+        let ev01 = ffxi_dat::mzb::area_resource_id_from_dir_name(b"ev01");
+        let weather = ZoneWeather {
+            sets,
+            selected: Some((*b"fine", false)),
+            ..Default::default()
+        };
+        let sample = |area| weather.sample_for_area(area, 0).unwrap();
+        assert!(sample(ZONE_WIDE_AREA).overhead_light);
+        assert!(!sample(ev01).overhead_light);
+        assert_eq!(sample(ev01).fog_landscape[0], 0.1);
+        assert_eq!(weather.shipped_set(*b"fine"), None);
+        assert_eq!(weather.shipped_set(*b"clod"), Some(*b"clod"));
+        assert!(weather.ambient_cues(false).is_empty());
+    }
+
+    /// Pso'Xja ships neither `fine` nor `suny`; Tavnazian Safehold ships `suny`.
+    #[test]
+    fn real_dat_fine_weather_lights_psoxja_without_a_record_of_its_own() {
+        const PSOXJA: u32 = 109;
+        const TAVNAZIAN_SAFEHOLD: u32 = 126;
+        let zone = |file_id: u32| {
+            let bytes = kuluu_render_core::test_support::zone_dat(file_id)?;
+            Some(collect_zone_weather_sets(&bytes))
+        };
+        let (Some(psoxja), Some(safehold)) = (zone(PSOXJA), zone(TAVNAZIAN_SAFEHOLD)) else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let fine = |sets: &ZoneWeatherSets| select_records(sets, *b"fine", false, ZONE_WIDE_AREA);
+        assert_eq!(fine(&psoxja), [WeatherRecord::without_weather()]);
+        assert_eq!(fine(&safehold), safehold.by_type[b"suny"].outdoor);
+        let clouds = select_records(&psoxja, *b"clod", false, ZONE_WIDE_AREA);
+        assert_eq!(clouds, psoxja.by_type[b"clod"].outdoor);
     }
 
     // WeatherTransition.cpp WeatherTransition::FindPrevSound reads the beds off the zone's own `weat` resource, and
@@ -1274,7 +1311,7 @@ mod tests {
             [(*b"dark", set_with_fog_r(0.9))].into_iter().collect(),
         );
         let got = select_records(&sets, *b"suny", false, ev02);
-        assert_eq!(got[0].fog_landscape[0], 0.9);
+        assert_eq!(got, [WeatherRecord::without_weather()]);
     }
 
     // Dome and environment colours lerp from the outgoing weather's evaluated record to

@@ -1,0 +1,17 @@
+{
+ "title": "Where a sec2 0x9B child element sits: its own attach frame and the parent's point converted into it",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w52",
+ "beads": ["kuluu-next-fk50.254"],
+ "reference_pin": "4cb22de1",
+ "game_build": "2026-11-02",
+ "method": "Static read of the instruction comments of the pinned translation (creation handler 0x1004FFF0, attach frame builder 0x10053E60). No client was launched.",
+ "frame": "The handler does nothing without a parent element. It copies the source and target actor links of the parent generator to the child generator, then builds the child's attach frame from the child's own attach record. The builder returns without building for attach mode 0.",
+ "parent_point": "The parent element's position through its own matrix (the element's, else its generator's). The position fit vector of the parent generator is not part of that matrix.",
+ "convert": "The point goes through the inverse of the child's attach matrix (rotation and translation; the span length of a two-point mode and the fit vectors are stored apart, at +0x78 to +0x8C). Only the X result is then divided by the X position fit, when that fit is not 0. The result is added to the child element's position.",
+ "when": "A creation op: it runs for each new child element.",
+ "not_covered": [
+  "A child with attach mode 0 and op 0x9B: which matrix the generator then holds. Kuluu keeps the parent-derived frame and adds nothing.",
+  "Kuluu builds the frame when the child generator starts and again on each update while the parent element lives, not only at each element creation."
+ ]
+}

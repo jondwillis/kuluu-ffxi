@@ -25,6 +25,14 @@ The bit comes from one of 11 key tables. The relation classifier (`f_100ad950`/`
 | 8, 9 | actor or target is a PC (entity id high byte 0) | others' rows |
 | 10 | none of the above, or an entity is missing from the client entity table | NPC rows 42-45 |
 
+Pet rule (second static reading of `f_100ad970`, implement-2d89-w47, 2026-12-28; unobserved):
+
+- "Your pet" is the non-PC entity at the pet index of your own entity record. The entity kind is not tested, so a charmed monster counts.
+- "A member's pet" is the non-PC entity at the pet index of a party or alliance member's entity record. Both tables 2/3 and 4/5 test it.
+- A member whose actor side matches wins over a member on the target side.
+- The member-pet test also reads a flag (member entity `+0x12c` bit 22) whose meaning is unknown.
+- Tables 6/7 have a second entry condition on your own entity record (`+0x18c` set and `+0x130` bit 25 clear). Its meaning is unknown.
+
 So an NPC line has a non-PC actor (mob, pet, trust or dynamic entity) and a non-PC target, with no link to the observer.
 Neither side may be the observer, the observer's party or alliance (or their pets), or a mob claimed by them.
 Mob versus mob, an unpartied trust or pet versus an unclaimed mob, and a mob on itself all qualify.

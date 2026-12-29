@@ -209,6 +209,8 @@ pub struct ActorPoseContext<'w> {
     pub(crate) events: Option<Res<'w, kuluu_render_core::snapshot::EventLog>>,
     /// Deaths that wait for a spell to land. Without it every wire death applies at once.
     death_holds: Option<Res<'w, crate::defeat_latch::DeathHolds>>,
+    /// The global system DAT routines, for an arrival routine the model lacks.
+    pub(crate) global_effects: Option<Res<'w, kuluu_render_gfx::action_assets::GlobalEffectDir>>,
 }
 
 impl ActorPoseContext<'_> {

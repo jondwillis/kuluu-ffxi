@@ -405,13 +405,13 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
     let start = (slots.event_cursor as u64).max(first_global);
     for g in start..total {
         match &events.recent[(g - first_global) as usize] {
-            // Both halves clear the slots. The zone-out half (to ZONE_UNKNOWN) then fades the
-            // old track out over the switch fade and stops it before the cabin zone-in, as the
-            // reference does on the Selbina ferry departure (docs/transport-music-paired-
-            // observations-survey-b64a-w97-20261227.json, kuluu-next-zm81.58). The arrival
-            // refills them from the new zone's 0x00A MusicNum in the same drain.
-            // Every volume returns to full in one step.
-            ViewerEvent::ZoneChanged { .. } => {
+            // The zone-out half (to ZONE_UNKNOWN) leaves the old track playing through the
+            // reconnect and the load. The arrival clears the slots in the same drain that the
+            // new zone's 0x00A MusicNum refills them, so a changed track fades only then and
+            // an unchanged one never restarts (reference zone change, kuluu-next-zm81.41).
+            // Every volume returns to full in one step, so a faded stream that carries over is
+            // audible again (static reading, kuluu-next-zm81.55).
+            ViewerEvent::ZoneChanged { to, .. } if *to != kuluu_snapshot::ZONE_UNKNOWN => {
                 slots.tracks = [None; SLOT_COUNT];
                 slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
                 slots.live_gain = UNITY_SLOT_GAIN;
@@ -422,16 +422,11 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
                 slots.zone_resume = None;
                 let s = *slot as usize;
                 if s < SLOT_COUNT {
-                    let (name, composer) = ffxi_audio::music_catalog::lookup(*track_id)
-                        .map(|(_, n, c)| (n, c))
-                        .unwrap_or(("?", "?"));
                     info!(
-                        "audio: 0x05F slot={} ({}) track={} — \"{}\" by {}",
+                        "audio: 0x05F slot={} ({}) track={}",
                         slot,
                         slot_name(*slot),
                         track_id,
-                        name,
-                        composer,
                     );
                     slots.tracks[s] = Some(*track_id);
                 }
@@ -606,18 +601,12 @@ pub fn apply_bgm_system(
 }
 
 fn now_playing_toast(slot: u8, track_id: u16) -> kuluu_render_core::snapshot::ToastEvent {
-    let (track_name, composer) = ffxi_audio::music_catalog::lookup(track_id)
-        .map(|(_, n, c)| (n, c))
-        .unwrap_or(("?", "?"));
     kuluu_render_core::snapshot::ToastEvent::debug(format!(
-        "Now playing: \"{}\" by {} [track #{}, slot={}]",
-        track_name,
-        composer,
+        "Now playing: track #{} [slot={}]",
         track_id,
         slot_name(slot),
     ))
 }
-
 pub fn report_bgm_loops_system(
     mut slots: ResMut<BgmSlots>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
@@ -1294,13 +1283,8 @@ mod tests {
 
     #[test]
     fn now_playing_toast_is_devhud_only_and_ascii() {
-        let track_id = ffxi_audio::music_catalog::MUSIC_CATALOG[0].0;
-        let (_, name, composer) = ffxi_audio::music_catalog::lookup(track_id).unwrap();
-        let toast = now_playing_toast(0, track_id);
-        assert_eq!(
-            toast.line.text,
-            format!("Now playing: \"{name}\" by {composer} [track #{track_id}, slot=ZoneDay]")
-        );
+        let toast = now_playing_toast(0, 101);
+        assert_eq!(toast.line.text, "Now playing: track #101 [slot=ZoneDay]");
         assert!(toast.line.text.is_ascii(), "{}", toast.line.text);
         assert!(!kuluu_render_core::snapshot::chat_line_visible(
             toast.line.channel,
@@ -1972,7 +1956,7 @@ mod tests {
     }
 
     #[test]
-    fn zone_out_clears_the_old_track_before_the_arrival() {
+    fn zone_out_keeps_the_old_track_until_the_arrival() {
         let mut app = App::new();
         app.init_resource::<EventLog>()
             .init_resource::<BgmSlots>()
@@ -1981,7 +1965,7 @@ mod tests {
             .resource_mut::<EventLog>()
             .push(ViewerEvent::MusicChanged {
                 slot: 0,
-                track_id: 112,
+                track_id: 107,
             });
         app.update();
 
@@ -1992,25 +1976,21 @@ mod tests {
                 to: kuluu_snapshot::ZONE_UNKNOWN,
             });
         app.update();
-        assert_eq!(
-            app.world().resource::<BgmSlots>().tracks[0],
-            None,
-            "the zone-out half clears the slots so the field track fades out before the cabin"
-        );
+        assert_eq!(app.world().resource::<BgmSlots>().tracks[0], Some(107));
 
         {
             let mut events = app.world_mut().resource_mut::<EventLog>();
             events.push(ViewerEvent::ZoneChanged {
                 from: None,
-                to: 221,
+                to: 100,
             });
             events.push(ViewerEvent::MusicChanged {
                 slot: 0,
-                track_id: 106,
+                track_id: 109,
             });
         }
         app.update();
-        assert_eq!(app.world().resource::<BgmSlots>().tracks[0], Some(106));
+        assert_eq!(app.world().resource::<BgmSlots>().tracks[0], Some(109));
     }
 
     #[test]

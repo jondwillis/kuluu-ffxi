@@ -1,0 +1,297 @@
+# Engaged Commands list in a fight (kuluu-next-ptu4.42, gap 'ui-menus: Fighting with own status 1: ...').
+# Needs: local slot (--why overlay), `local N synmob --zone 103 --model 1358`, both clients level 99, GM, in zone 103 beside one Synmob,
+# a known self spell (Cure) and Potions (4112) on both, TP for a weapon skill. Run preflight first.
+# Both sides must have the mob as target before the script starts. Each case engages again, so one lost list does not spoil the next.
+# Replace OUT with the evidence directory (artifacts/<actor>). The script passed --check and has not run.
+# The answer of each case is menu_stack.open and menu_stack.top.title with player.status 1. A difference is a finding, so compares do not stop the script.
+# Case esc: Escape on the list
+{"do": "note", "text": "case esc: Escape on the list"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "esc-before", "out": "OUT", "optional": true}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 1}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "esc-after", "out": "OUT", "optional": true}
+# Case chat-cancel: open the chat line, then cancel it
+{"do": "note", "text": "case chat-cancel: open the chat line, then cancel it"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "chat-cancel-before", "out": "OUT", "optional": true}
+{"do": "key", "keys": ["space"]}
+{"do": "sleep", "s": 1}
+{"do": "capture", "name": "chat-open", "out": "OUT", "optional": true}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "chat-cancel-after", "out": "OUT", "optional": true}
+# Case chat-send: send a line through the chat window
+{"do": "note", "text": "case chat-send: send a line through the chat window"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "chat-send-before", "out": "OUT", "optional": true}
+{"do": "key", "keys": ["space"]}
+{"do": "sleep", "s": 1}
+{"do": "text", "text": "/echo engaged"}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "chat-send-after", "out": "OUT", "optional": true}
+# Case ws: typed weapon skill
+{"do": "note", "text": "case ws: typed weapon skill"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "ws-before", "out": "OUT", "optional": true}
+{"do": "chat", "line": "/ws \"Shining Strike\" <t>"}
+{"do": "sleep", "s": 4}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "ws-after", "out": "OUT", "optional": true}
+# Case ability: ability from the list (Abilities, Job Abilities, first ready row)
+{"do": "note", "text": "case ability: ability from the list (Abilities, Job Abilities, first ready row)"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "ability-before", "out": "OUT", "optional": true}
+{"do": "menu_goto", "label": "Abilities"}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 1}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 1}
+{"do": "capture", "name": "ability-page", "out": "OUT", "optional": true}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 1}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "ability-after", "out": "OUT", "optional": true}
+# Case spell-self: typed spell on oneself
+{"do": "note", "text": "case spell-self: typed spell on oneself"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "spell-self-before", "out": "OUT", "optional": true}
+{"do": "chat", "line": "/ma \"Cure\" <me>"}
+{"do": "sleep", "s": 6}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "spell-self-after", "out": "OUT", "optional": true}
+# Case item-self: typed Potion on oneself
+{"do": "note", "text": "case item-self: typed Potion on oneself"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "item-self-before", "out": "OUT", "optional": true}
+{"do": "chat", "line": "/item \"Potion\" <me>"}
+{"do": "sleep", "s": 5}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "item-self-after", "out": "OUT", "optional": true}
+# Case item-list-self: Potion on oneself from the list (Items)
+{"do": "note", "text": "case item-list-self: Potion on oneself from the list (Items)"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "item-list-self-before", "out": "OUT", "optional": true}
+{"do": "menu_goto", "label": "Items"}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 1}
+{"do": "capture", "name": "items-page", "out": "OUT", "optional": true}
+{"do": "menu_goto", "label": "Potion", "optional": true}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 1}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 5}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "item-list-self-after", "out": "OUT", "optional": true}
+# Case check: Check from the list
+{"do": "note", "text": "case check: Check from the list"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "check-before", "out": "OUT", "optional": true}
+{"do": "menu_goto", "label": "Check"}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 1}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "check-after", "out": "OUT", "optional": true}
+# Case event: an event that starts and ends during the fight. Replace `!cs 0` with an event id that zone 103 has; none was checked.
+{"do": "note", "text": "case event: an event that starts and ends during the fight"}
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "event-before", "out": "OUT", "optional": true}
+{"do": "chat", "line": "!cs 0"}
+{"do": "sleep", "s": 5}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "event-after", "out": "OUT", "optional": true}
+# Case menu-key: control, matched before (kuluu-next-f6s0.72.26)
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "slash", "line": "/attack on"}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!tp 3000"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["menu"]}
+{"do": "sleep", "s": 1}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "menu-key-after", "out": "OUT", "optional": true}
+# Case field-start: the fight starts from a line typed in the chat window, with no menu open
+{"do": "slash", "line": "/attack off", "optional": true}
+{"do": "wait", "expr": "player.status==0", "timeout": 15, "optional": true}
+{"do": "key", "keys": ["tab"]}
+{"do": "sleep", "s": 1}
+{"do": "key", "keys": ["space"]}
+{"do": "sleep", "s": 1}
+{"do": "text", "text": "/attack on"}
+{"do": "key", "keys": ["enter"]}
+{"do": "wait", "expr": "player.status==1", "timeout": 20}
+{"do": "sleep", "s": 1.5}
+{"do": "state", "path": "player.status"}
+{"do": "state", "path": "menu_stack"}
+{"do": "compare", "paths": ["player.status", "menu_stack.open", "menu_stack.top.title"], "loose": true, "require_match": false}
+{"do": "capture", "name": "field-start-after", "out": "OUT", "optional": true}
+{"do": "slash", "line": "/attack off", "optional": true}

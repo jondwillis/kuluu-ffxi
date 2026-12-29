@@ -2459,6 +2459,10 @@ pub struct FfxiRenderActor {
 
     /// The name rise of a rider that a mount other than a chocobo holds at its seat.
     seat_name_rise: Option<f32>,
+
+    /// The factor on the clip rate of a ridden mount ([`crate::mount_scale::ridden_clip_rate`]);
+    /// 1 for every other actor.
+    mount_clip_rate: f32,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -2782,6 +2786,11 @@ impl FfxiRenderActor {
         if normal.is_none_or(ground_tilt::accepts_floor_normal) {
             self.ground.floor_normal = normal.map(|normal| ffxi_to_bevy_basis().inverse() * normal);
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn floor_normal_for_test(&self) -> Option<Vec3> {
+        self.ground.floor_normal
     }
 
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
@@ -5108,6 +5117,11 @@ pub fn make_render_actor(
         chocobo_race: loaded.chocobo_race,
         mount_seats: loaded.mount_seats,
         seat_name_rise: None,
+        mount_clip_rate: crate::mount_scale::ridden_clip_rate(
+            world_id,
+            loaded.mount_seats.is_some(),
+            loaded.cib,
+        ),
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -6293,6 +6307,7 @@ fn advance_native_layers(
         last_frame,
         model_dat,
         event_hand_back,
+        mount_clip_rate,
         ..
     } = actor;
     let animations: &[SkeletonAnimation] = animations;
@@ -6481,6 +6496,12 @@ fn advance_native_layers(
             .map(|a| a.id);
     }
 
+    let mount_rate = if matches!(selected_tier, PoseTier::Locomotion) {
+        *mount_clip_rate
+    } else {
+        1.0
+    };
+
     // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
     // scales walk/run clip playback relative to the authored rate; idle and override tiers play
     // at their authored pace, so only a winning non-idle locomotion tier takes the scale.
@@ -6495,11 +6516,11 @@ fn advance_native_layers(
                 },
             );
         }
-        elapsed_frames
+        elapsed_frames * mount_rate
     } else if matches!(selected_tier, PoseTier::Locomotion) && !is_idle {
-        elapsed_frames * inputs.playback_rate
+        elapsed_frames * inputs.playback_rate * mount_rate
     } else {
-        elapsed_frames
+        elapsed_frames * mount_rate
     };
     let trace = anim_traced(actor.world_id);
     let before = trace.then(|| anim_playheads(coordinator));
@@ -8575,6 +8596,11 @@ impl CutsceneOpacity {
         }
     }
 
+    /// Whether the event hides the whole body.
+    pub fn hides_body(self) -> bool {
+        self.0 <= 0.0
+    }
+
     /// The display alpha of [`Self::fade_alpha`].
     pub fn blend_alpha(self) -> f32 {
         self.fade_alpha().stored_bytes
@@ -9427,6 +9453,21 @@ fn model_routine_timeline(
     }
 }
 
+/// Where a model routine resolves: the model's own routines, and for the arrival routine the
+/// global system DAT's after them. The reference (30261102_0) looks `spop` up in that order, and
+/// its global `spop` draws a model that has none (docs/avatar-summon-arrival-spec-20261221.md).
+fn model_routine_lookup<'a>(
+    routines: &'a HashMap<DatId, Scheduler>,
+    routine: &[u8; 4],
+    global: Option<&'a [Scheduler]>,
+) -> crate::routine_timeline::RoutineLookup<'a> {
+    let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(routines);
+    match global.filter(|_| *routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE) {
+        Some(global) => lookup.with_dat(global),
+        None => lookup,
+    }
+}
+
 /// The model routine a monster or NPC actor starts when its animation byte changes to attack, or
 /// from attack to idle or death. The reference (30261102_0) starts `ntob` on any change to attack,
 /// also from the resting byte (docs/paired-measurements-implement-084c-w652-20261226.json), and
@@ -9982,12 +10023,19 @@ pub fn tick_live_ffxi_actors(
             continue;
         };
         crate::routine_timeline::end_routines(&mut commands, wire_e, routines_ended_by(&routine));
-        let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
+        let lookup = model_routine_lookup(
+            actor.routines(),
+            &routine,
+            context
+                .global_effects
+                .as_ref()
+                .map(|global| global.schedulers.as_slice()),
+        );
         let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
             continue;
         };
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
-        // caster fade stages then fade it in. A model with no `spop` of its own stays visible.
+        // caster fade stages then fade it in. With no `spop` to run, the model stays visible.
         if routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE
             && state
                 .snapshot
@@ -22003,6 +22051,29 @@ mod pose_resolution_tests {
     }
 
     #[test]
+    fn a_ridden_mount_clip_advances_at_its_own_share_of_the_rider_rate() {
+        let advance = |pose, mount_clip_rate| {
+            let mut actor = render_actor_stub(1);
+            actor.animations = Arc::new(vec![
+                keyed_test_anim(b"idl0", 0, 100),
+                keyed_test_anim(b"wlk0", 0, 100),
+            ]);
+            actor.mount_clip_rate = mount_clip_rate;
+            actor.inputs = inputs_for_pose(pose, false);
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            let start = slot_frame(&actor, 0);
+            advance_actor_pose_standalone(&mut actor, 4.0, None);
+            slot_frame(&actor, 0) - start
+        };
+        for pose in [PoseState::Idle, PoseState::Walk] {
+            let rider = advance(pose, 1.0);
+            assert!(rider > 0.0);
+            assert!((advance(pose, 0.5) - rider * 0.5).abs() < 1e-4);
+            assert_eq!(advance(pose, 0.0), 0.0);
+        }
+    }
+
+    #[test]
     fn locomotion_clip_loops_continuously_across_updates() {
         let Some(loaded) = load_hume_m() else { return };
         let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
@@ -22947,3 +23018,47 @@ mod engage_turn_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/clip_handover_tests.rs"]
 mod clip_handover_tests;
+
+#[cfg(test)]
+mod arrival_routine_lookup_tests {
+    use super::*;
+    use ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE;
+
+    fn named(name: [u8; 4]) -> Scheduler {
+        Scheduler {
+            name,
+            stages: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn only_the_arrival_routine_falls_back_to_the_global_dat() {
+        let global = [named(SPECIAL_SPAWN_ROUTINE), named(*b"init")];
+        let bare = HashMap::new();
+        let found = |routine: &[u8; 4]| {
+            model_routine_lookup(&bare, routine, Some(&global))
+                .get(routine)
+                .is_some()
+        };
+
+        assert!(found(&SPECIAL_SPAWN_ROUTINE));
+        assert!(!found(b"init"));
+    }
+
+    #[test]
+    fn a_models_own_arrival_routine_wins_over_the_global_one() {
+        let global = [named(SPECIAL_SPAWN_ROUTINE)];
+        let own = HashMap::from([(
+            DatId::from_name(&SPECIAL_SPAWN_ROUTINE),
+            named(SPECIAL_SPAWN_ROUTINE),
+        )]);
+
+        let lookup = model_routine_lookup(&own, &SPECIAL_SPAWN_ROUTINE, Some(&global));
+        let got = lookup.get(&SPECIAL_SPAWN_ROUTINE).expect("the routine");
+
+        assert!(std::ptr::eq(
+            got,
+            &own[&DatId::from_name(&SPECIAL_SPAWN_ROUTINE)]
+        ));
+    }
+}

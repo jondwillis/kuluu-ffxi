@@ -25,6 +25,9 @@ Kuluu clamps chase pitch to KULUU_PITCH_CLAMP, short of vertical. Below chase pi
 KULUU_FLOOR_PITCH the Kuluu eye is on its floor and closes in along the ground.
 Open loop takes the start pitch from --start-pitch, else from the reference view matrix
 (reference_readback.py pins), else it assumes the zone-in reset pitch and says so on stderr.
+When the view matrix gave the start pitch, the tool reads it again after the turn and sends up to
+PITCH_CORRECTIONS pitch-only drags until the readback is within PITCH_ACCEPT. The drag gain can be twice
+the open-loop guess, most often after a yaw turn in the same call. It exits 2 when the pitch stays outside.
 
 The arrow keys orbit at a fixed speed in time, so one held frame turns further at a lower frame rate.
 The reference side takes the rate from --fps, else from the launcher's record of the control port.
@@ -65,6 +68,8 @@ KEY_LATENCY_FRAMES = 4  # a held arrow keeps turning about this many frames afte
 STEP_PX = 12  # pointer travel per frame; the yaw limiter shows the rig rate-limits
 SETTLE_FRAMES = 30
 PITCH_TOL, YAW_TOL = 0.03, 0.05
+PITCH_ACCEPT = 0.05  # open-loop pitch error against the view-matrix readback
+PITCH_CORRECTIONS = 4
 SDL_SYMBOLS = ("SDL_PushEvent", "SDL_GetWindows", "SDL_GetWindowID", "SDL_GetWindowSize")
 DIST_MIN, DIST_MAX = 3.0, 6.0  # Kuluu ChaseCamera::DIST_MIN and DIST_MAX
 DIST_TOL = 0.15
@@ -352,6 +357,7 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
             drag_dy(ctl, sent_dy)
         ctl.wait(SETTLE_FRAMES)
         entry = {"dyaw": dyaw, "dpitch": dpitch, "arrow_frames": frames, "key_for_positive": key_for_positive}
+        entry["drag_px"] = sent_dy
         if probe:
             entry["probe_px"] = sent_dy
         if motionlog:
@@ -401,6 +407,28 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
         if abs(cur_pitch) > PITCH_LIMIT + 0.02:
             raise CameraError(f"reference pitch {cur_pitch:.3f} is past the {PITCH_LIMIT} limit")
     return report
+
+
+def correct_pitch(ctl, target, start, sent_px, read):
+    """Drag the pitch onto target after an open-loop pass that sent sent_px from the pitch start.
+
+    `read` returns the pitch the view holds, or None. Each drag uses the signed gain that the last one
+    measured. Returns the readbacks, one more than the drags sent; the last is the achieved pitch.
+    """
+    gain, before = PITCH_RAD_PER_PX, start
+    readbacks = [read()]
+    while readbacks[-1] is not None and abs(target - readbacks[-1]) > PITCH_ACCEPT:
+        now = readbacks[-1]
+        if abs(sent_px) >= 3 and abs(now - before) > 0.004:
+            gain = (now - before) / sent_px
+        if len(readbacks) > PITCH_CORRECTIONS:
+            break
+        sent_px = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, (target - now) / gain))
+        before = now
+        drag_dy(ctl, sent_px)
+        ctl.wait(SETTLE_FRAMES)
+        readbacks.append(read())
+    return readbacks
 
 
 def kuluu_angles(pitch, look_rot):
@@ -518,7 +546,14 @@ def main(argv=None):
             if not args.motionlog:
                 out["start_pitch_source"] = pitch_source
                 if pitch_source == "view matrix":
-                    out["readback_pitch"] = read_reference_pitch(ctl, args.port)
+                    target = out["target"]["pitch"]
+                    readbacks = correct_pitch(ctl, target, start_pitch, out["passes"][0]["drag_px"],
+                                              lambda: read_reference_pitch(ctl, args.port))
+                    out["pitch_readbacks"], out["readback_pitch"] = readbacks, readbacks[-1]
+                    if readbacks[-1] is not None and abs(target - readbacks[-1]) > PITCH_ACCEPT:
+                        print(json.dumps(out))
+                        raise CameraError(f"pitch readback {readbacks[-1]:+.3f} is not within {PITCH_ACCEPT} of "
+                                          f"{target:+.3f} after {len(readbacks) - 1} corrections")
             out["fps"] = {"value": fps, "source": fps_source}
             if args.distance is not None:
                 # Live 2026-12-04 (kuluu-next-3dac): the wheel changes the projection focal length, not the

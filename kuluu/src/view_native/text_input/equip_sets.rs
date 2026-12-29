@@ -78,13 +78,15 @@ struct SetSession<'w> {
     item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
     style_lock: Option<ResMut<'w, StyleLockState>>,
     item_order: Option<Res<'w, EquipmentItemOrder>>,
+    real_time: Option<Res<'w, Time<Real>>>,
 }
 
-/// How a set is worn: the equip command sink and the item names for the
-/// not-found lines.
+/// How a set is worn: the equip command sink, the item names for the
+/// not-found lines and the real time the Equip hold-off is measured by.
 pub(super) struct Wear<'a> {
     pub send: &'a dyn Fn(AgentCommand),
     pub items: Option<&'a ItemTable>,
+    pub now: Option<std::time::Duration>,
 }
 
 fn equip_set_input_system(
@@ -103,6 +105,7 @@ fn equip_set_input_system(
         item_root,
         mut style_lock,
         item_order,
+        real_time,
     } = session;
     let no_order = EquipmentItemOrder::default();
     let order = item_order.as_deref().unwrap_or(&no_order);
@@ -130,6 +133,7 @@ fn equip_set_input_system(
     let send = Wear {
         send: &send,
         items: items.as_deref(),
+        now: real_time.as_deref().map(Time::elapsed),
     };
     let mut locked = Vec::new();
     for key in keys {
@@ -466,8 +470,10 @@ fn option(
         DELETE => ask(stack, EquipSetAsk::Delete),
         USE_CURRENT => ask(stack, EquipSetAsk::UseCurrent),
         EQUIP => {
-            if let Some(chosen) = sets.get(set) {
-                equip_set(chosen, set, scene_state, send, true);
+            if let Some(chosen) = sets.get(set).cloned() {
+                if sets.admit_equip(send.now) {
+                    equip_set(&chosen, set, scene_state, send, true);
+                }
             }
             stack.pop();
         }
@@ -706,12 +712,12 @@ mod tests {
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
         assert_eq!(sets(&app).row_label(0), "Set001_");
-        for c in "Heal and more".chars() {
+        for c in "Heal and more than fits".chars() {
             tap(&mut app, Key::Character(c.to_string().into()));
         }
-        assert_eq!(sets(&app).row_label(0), "Set001Heal_");
+        assert_eq!(sets(&app).row_label(0), "Set001Heal and _");
         tap(&mut app, Key::Enter);
-        assert_eq!(sets(&app).get(0).unwrap().name, "Set001Heal");
+        assert_eq!(sets(&app).get(0).unwrap().name, "Set001Heal and ");
         assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
     }
 
@@ -761,6 +767,26 @@ mod tests {
     }
 
     #[test]
+    fn a_second_equip_inside_the_hold_off_is_ignored() {
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 0 });
+        app.init_resource::<Time<Real>>();
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .set_piece(0, 1, SetPiece::Remove);
+        options_row(&mut app, EQUIP);
+        tap(&mut app, Key::Enter);
+        options_row(&mut app, 0);
+        tap(&mut app, Key::Enter);
+        options_row(&mut app, EQUIP);
+        tap(&mut app, Key::Enter);
+        assert!(matches!(rx.try_recv(), Ok(AgentCommand::EquipSet { .. })));
+        assert!(rx.try_recv().is_err());
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        let state = app.world().resource::<SceneState>();
+        assert_eq!(state.local_toasts.len(), 1, "no line for the ignored one");
+    }
+
+    #[test]
     fn style_lock_on_a_filled_set_sends_the_set_and_keeps_the_list_open() {
         let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 0 });
         app.init_resource::<StyleLockState>();
@@ -802,6 +828,7 @@ mod tests {
         let wear = Wear {
             send: &send,
             items: None,
+            now: None,
         };
         lock_style(
             &EquipSet::blank(2),

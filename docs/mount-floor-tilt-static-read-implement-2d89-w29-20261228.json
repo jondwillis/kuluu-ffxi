@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-fk50.239",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w29",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of reference/xi-on-anything/generated and FFXiMain.unpacked.dll. No client was launched and nothing was compiled.",
+ "question": "Why are the rider and the mount drawn apart from the reference on mounts 29 and 3, and not on the chocobo or raptor?",
+ "rule": [
+  "The mounted rider's update (0x100c9330) copies the rider's position, rotation and floor-hit results to the mount actor. The floor normal is read from the rider with actor vtable slot 0x210 and written to the mount with slot 0x20c.",
+  "It also copies the grounded flag and the last probed position, so the mount's own floor probe (0x100a4ed0) skips while the rider is grounded. The mount therefore stands on the one triangle under the root; its leg pairs do not count.",
+  "The mount's pose build then aligns by its own Info movement byte, as for any actor (docs/corpse-root-tilt-reference-20261222.json).",
+  "The rider offset is the mount's reference point 47 + race minus the rider's reference point 107, each taken from its own actor's draw position (0x100d4800), so a tilted mount moves the seat."
+ ],
+ "dat": {
+  "movement_byte": {"mount_1": 0, "mount_3": 2, "mount_8": 2, "mount_29": 2},
+  "footstep_size": {"mount_3": 1, "mount_29": 2},
+  "note": "Mounts 3 and 29 are Large, so they follow the floor. The raptor is Walking."
+ },
+ "kuluu_before": "The mount actor has no motion sample, so ground_remote_movers_system gave it no floor normal and it stood upright.",
+ "not_observed": [
+  "No paired frame after the change.",
+  "The w127 offsets were measured on Valkurm sand; the floor slope there was not read."
+ ],
+ "locators": {
+  "mounted_update": "0x100c9330",
+  "floor_normal_set_get": "0x100aa820 (slot 0x20c), 0x100a4590 (slot 0x210)",
+  "reference_point_relative_to_actor": "0x100d4800",
+  "floor_probe": "0x100a4ed0",
+  "alignment": "0x100d54c0"
+ }
+}

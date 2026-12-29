@@ -265,8 +265,8 @@ mod tests {
             .event_scene_zone = Some(2);
         land_empty_dat(&mut app);
         let weather = app.world().resource::<ZoneWeather>();
-        assert!(weather.records.is_empty());
-        assert!(weather.current.is_none());
-        assert!(weather.area_current.is_none());
+        for record in [weather.current, weather.area_current] {
+            assert!(record.is_some_and(|rec| rec.overhead_light));
+        }
     }
 }

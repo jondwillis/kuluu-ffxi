@@ -479,6 +479,12 @@ pub struct ActiveScheduler {
     /// You -> you ON, and removed `hov1` under the same row.
     relation_exempt: bool,
 
+    /// Whether a linked actor was event-hidden when an event cue started this routine, read
+    /// from the entity table before that frame's show or hide cue applied. The reference's
+    /// routine generator-start command reads actor state byte +0xb2 bit 0x2 at that point.
+    /// `None` when no event cue started the routine; the effect gate then reads the model state.
+    pub event_hidden_at_start: Option<bool>,
+
     /// The reaction level of the action request the routine runs under. It sets how strongly the
     /// flinch stages move the body, and level 0 plays no clip: s2c 0x03A types 6 and 9 build a
     /// request with no result. A routine with no request has level 1
@@ -579,6 +585,7 @@ impl ActiveScheduler {
             speed: 1.0,
             ends_on_held_look: false,
             relation_exempt: false,
+            event_hidden_at_start: None,
             flinch_level: DEFAULT_FLINCH_LEVEL,
             no_action_request: false,
             action_result: ActionResultFields::default(),
@@ -735,6 +742,7 @@ impl ActiveScheduler {
             speed: 1.0,
             ends_on_held_look: false,
             relation_exempt: false,
+            event_hidden_at_start: None,
             flinch_level: DEFAULT_FLINCH_LEVEL,
             no_action_request: false,
             action_result: ActionResultFields::default(),
@@ -824,6 +832,7 @@ impl ActiveScheduler {
             speed: 1.0,
             ends_on_held_look: false,
             relation_exempt: false,
+            event_hidden_at_start: None,
             flinch_level: DEFAULT_FLINCH_LEVEL,
             no_action_request: false,
             action_result,

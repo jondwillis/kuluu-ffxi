@@ -676,12 +676,12 @@
   {
    "family": "nameplate",
    "scenario": "Name lettering stroke weight and edge softness at one device pixel per logical pixel",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "1280x720 at 1x: cap height 14 px on both, Kuluu edges sharper, but Kuluu vertical stems 5 to 6 px against 3 to 4 px. The 2x frame shows the same weight.",
+   "reason": "Stage 55 at 1280x720: cap height 14 px in both, median stem 3.35 px against 2.64 px (was 5.6), inside the 1 px limit of the Bead. The letter spacing is a separate row (kuluu-next-fk50.213).",
    "bead": "kuluu-next-r023.1",
-   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/n1_ref.png, artifacts/survey-b64a-w138/n1_kuluu.png, artifacts/survey-b64a-w138/name1x_x5.png",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s55/checks/r023.1/sheet.png; artifacts/implement-2d89/s55/checks/r023.1/name_kuluu.png",
+   "identity": "implement-2d89-62ce949ed"
   }
  ]
 }

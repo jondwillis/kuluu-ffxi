@@ -7,7 +7,9 @@
 //! `server_offset` are the last packet 0x057 number and offset field, null before one arrives.
 //! `weather.tag`, `weight` and `objects` read the render sky blend, null without one. `objects`
 //! lists each weather with a share of the sky, newest first, with its 0x057 number, fade length
-//! and fade time left in ticks (1500 a real second) and its weight rounded to five decimals.
+//! and fade time left in ticks (1500 a real second) and its weight rounded to five decimals. A
+//! tag names the weather directory in use, which can be the fallback of the server weather. In a
+//! zone without a directory for the weather, `objects` is empty and `tag` and `weight` are null.
 //! Each `actors` entry carries the server id, the 0x33/0x92/0x94 booleans, the 0x81 blink hold,
 //! the talk state (0x1E/0x4A/0x79 start, 0x7B stop), the 0x95 event model variant (null outside
 //! model mode) and the owned bits of each reference word. `rest_words` holds those words for an
@@ -22,6 +24,7 @@
 use std::collections::{HashMap, HashSet};
 
 use kuluu_render::audio::{AudioMuteState, EventSoundGains, SoundGroup, ZoneAmbientBed};
+use kuluu_render::weather::ZoneWeather;
 use kuluu_render::weather_transition::{WeatherObject, WeatherTransition};
 use kuluu_snapshot::{EventActorFlags, EventWind, SceneSnapshot};
 
@@ -40,7 +43,11 @@ pub(super) fn reading(
     let marks = snapshot
         .map(|snapshot| controls.model_ready.of(snapshot))
         .unwrap_or_default();
-    let mut reply = response(snapshot, controls.weather_transition.as_deref(), &marks);
+    let sky = controls
+        .weather_transition
+        .as_deref()
+        .map(|sky| shown_objects(sky, controls.weather.as_deref()));
+    let mut reply = response(snapshot, sky.as_deref(), &marks);
     if snapshot.is_some() {
         reply["sound"] = sound_json(
             controls.sound_gains.as_deref(),
@@ -93,6 +100,17 @@ fn tag_text(tag: [u8; 4]) -> String {
     String::from_utf8_lossy(&tag).into_owned()
 }
 
+/// The weathers of the blend under the directory the zone reads for each. A weather without a
+/// directory has no object.
+fn shown_objects(sky: &WeatherTransition, zone: Option<&ZoneWeather>) -> Vec<WeatherObject> {
+    sky.objects()
+        .filter_map(|object| {
+            let weather = zone.map_or(Some(object.weather), |z| z.shipped_set(object.weather))?;
+            Some(WeatherObject { weather, ..object })
+        })
+        .collect()
+}
+
 fn object_json(object: WeatherObject) -> serde_json::Value {
     serde_json::json!({
         "tag": tag_text(object.weather),
@@ -105,7 +123,7 @@ fn object_json(object: WeatherObject) -> serde_json::Value {
 
 pub(super) fn response(
     snapshot: Option<&SceneSnapshot>,
-    sky: Option<&WeatherTransition>,
+    sky: Option<&[WeatherObject]>,
     marks: &HashMap<u32, u32>,
 ) -> serde_json::Value {
     let Some(snapshot) = snapshot else {
@@ -115,6 +133,7 @@ pub(super) fn response(
     let active = snapshot.event_wind.is_some();
     let saved = active.then_some(EventWind::REST);
     let weather = snapshot.event_weather;
+    let newest = sky.and_then(<[WeatherObject]>::first);
     let rest = EventActorFlags::default();
     let untargetable: HashSet<u32> = snapshot
         .entities
@@ -145,9 +164,9 @@ pub(super) fn response(
             "fade_seconds": weather.map(|w| w.fade_seconds),
             "server": snapshot.weather.map(|w| w.to_lsb()),
             "server_offset": snapshot.weather.map(|_| snapshot.weather_transition_minutes),
-            "tag": sky.and_then(WeatherTransition::to).map(tag_text),
-            "weight": sky.map(|sky| (f64::from(sky.w()) * 1e5).round() / 1e5),
-            "objects": sky.map(|sky| sky.objects().map(object_json).collect::<Vec<_>>()),
+            "tag": newest.map(|object| tag_text(object.weather)),
+            "weight": newest.map(|object| (f64::from(object.weight) * 1e5).round() / 1e5),
+            "objects": sky.map(|sky| sky.iter().copied().map(object_json).collect::<Vec<_>>()),
         },
         "rest_words": {
             "0x120": rest.word_120(),
@@ -287,6 +306,7 @@ mod tests {
         sky.snap(*b"mist");
         sky.begin(*b"clod", 10.0, 3.6);
         sky.advance(10.9);
+        let sky = shown_objects(&sky, None);
         let weather = &response(Some(&snapshot), Some(&sky), &HashMap::new())["weather"];
         assert_eq!(weather["tag"], "clod");
         assert_eq!(weather["weight"], 0.25);
@@ -301,6 +321,26 @@ mod tests {
         assert_eq!(objects[1]["weather"], 3);
         assert_eq!(objects[1]["duration"], 0);
         assert_eq!(objects[1]["weight"], 0.75);
+    }
+
+    /// `rain` reads the fallback set where the zone ships only that, and no object where it
+    /// ships neither.
+    #[test]
+    fn reports_the_directory_in_use_and_no_object_without_one() {
+        let snapshot = SceneSnapshot::default();
+        let mut sky = WeatherTransition::default();
+        sky.snap(*b"rain");
+        let reading = |shipped: [u8; 4]| {
+            let mut zone = ZoneWeather::default();
+            zone.sets.by_type.insert(shipped, Default::default());
+            let sky = shown_objects(&sky, Some(&zone));
+            response(Some(&snapshot), Some(&sky), &HashMap::new())["weather"].clone()
+        };
+        assert_eq!(reading(*b"suny")["tag"], "suny");
+        assert_eq!(reading(*b"suny")["weight"], 1.0);
+        let none = reading(*b"snow");
+        assert!(none["tag"].is_null() && none["weight"].is_null());
+        assert_eq!(none["objects"], serde_json::json!([]));
     }
 
     #[test]

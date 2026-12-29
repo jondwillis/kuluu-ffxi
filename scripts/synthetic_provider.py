@@ -50,6 +50,7 @@ import secrets
 import shutil
 import signal
 import socket
+import ssl
 import stat
 import struct
 import subprocess
@@ -89,6 +90,14 @@ CREDENTIALS_ROOT = resolve('reference/xi-on-anything/build/milestone-evidence', 
 # shared-server account. LSB limits accounts.login to 16 characters.
 ACCOUNT_PREFIX = 'xs'
 MAP_READY_TEXT = 'ready to work'
+# The login probe speaks the JSON auth protocol (vendor/server/src/login/auth_session.cpp
+# LOGIN_ATTEMPT; the version must match SupportedXiloaderVersion in auth_session.h).
+AUTH_LOGIN_ATTEMPT = 0x10
+AUTH_LOGIN_SUCCESS = 0x01
+XILOADER_VERSION = [2, 2, 0]
+AUTH_REPLY_LIMIT = 65536
+# Survey accounts that every baseline and trial copy holds, under the reference credential root.
+PROBE_CREDENTIALS = ('survey-nat-login.json', 'survey-ref-login.json')
 def _tailnet_host():
     try:
         return json.loads((ROOT / 'docs/trial-characters.json').read_text())['host']
@@ -133,9 +142,10 @@ UNUSED_ZONE_PORT = 1
 SERVER_TIMES = 'server-times.jsonl'
 # Why a hold needs a private stack. The flow report counts these to show whether shared-first holds.
 LOCAL_REASONS = ('time', 'weather', 'transport', 'restart', 'overlay', 'inject', 'db', 'empty-zone', 'zone-busy',
-                 'other')
-# Causes that start every zone. A lazy map server runs no ships, and its weather is not checked.
-FULL_REASONS = ('weather', 'transport')
+                 'fishing', 'other')
+# Causes that start every zone. A lazy map server runs no ships, its weather is not checked, and it sends
+# fishing messages without the zone's base number (LSB reads the bases before any zone loads).
+FULL_REASONS = ('weather', 'transport', 'fishing')
 LOCAL_IDLE_MINUTES = 20
 # Saved slot databases live on this host, outside Git. Each holds the same three files as a baseline.
 SNAPSHOT_ROOT = Path(os.environ.get('XI_LOCAL_SNAPSHOTS', Path.home() / 'kuluu-local-snapshots'))
@@ -1157,24 +1167,87 @@ def start_stack(first_time=False):
         raise LockError('map server did not become ready')
 
 
-def login_probe(timeout=120):
-    """Wait until the auth and data ports accept TCP connections.
+def probe_credentials():
+    """Return up to two private (user, password) pairs for the login probe. Neither value is printed.
 
-    This is a stand-in for a real login. Replace this function with a client login check when one
-    can run headless; lock acquire only depends on its true/false result.
+    The survey credential files name the shared accounts, so the private prefix is added. Without
+    them, files that `creds` wrote are used as they are.
     """
-    deadline = time.time() + timeout
-    pending = {AUTH_PORT, DATA_PORT}
-    while pending and time.time() < deadline:
-        for port in sorted(pending):
+    found = []
+    for name in PROBE_CREDENTIALS:
+        try:
+            data = json.loads((CREDENTIALS_ROOT / name).read_text())
+            found.append((ACCOUNT_PREFIX + data['user'], data['password']))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    if found:
+        return found
+    for path in sorted(resolve('build/synthetic-provider/creds', ROOT).glob('*.json')):
+        try:
+            data = json.loads(path.read_text())
+            if data['user'].startswith(ACCOUNT_PREFIX):
+                found.append((data['user'], data['password']))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return found[:len(PROBE_CREDENTIALS)]
+
+
+def auth_reply(host, port, user, password, timeout=10):
+    """Send one login attempt over TLS and return the decoded reply, or None when there is none."""
+    # The server's certificate is self-signed, and only private trial accounts are sent.
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    request = {'command': AUTH_LOGIN_ATTEMPT, 'username': user, 'password': password,
+               'version': XILOADER_VERSION}
+    with socket.create_connection((host, port), timeout=timeout) as raw, context.wrap_socket(raw) as tls:
+        tls.sendall(json.dumps(request).encode())
+        data = b''
+        while len(data) < AUTH_REPLY_LIMIT:
+            chunk = tls.recv(4096)
+            if not chunk:
+                break
+            data += chunk
             try:
-                socket.create_connection((survey_host(), port), timeout=3).close()
-                pending.discard(port)
-            except OSError:
-                pass
-        if pending:
+                reply = json.loads(data)
+            except ValueError:
+                continue
+            return reply if isinstance(reply, dict) else None
+    return None
+
+
+def login_probe(timeout=120):
+    """Wait for the data port, then require a successful login on the auth port.
+
+    A port that is not up yet is retried. A rejected login is not: the server locks an address out
+    after repeated failures, which would block the trial's own clients.
+    """
+    accounts = probe_credentials()
+    if not accounts:
+        print('login probe: no survey credential file found', file=sys.stderr)
+        return False
+    deadline = time.time() + timeout
+    last = None
+    while time.time() < deadline:
+        try:
+            host = survey_host()
+            socket.create_connection((host, DATA_PORT), timeout=3).close()
+            results = []
+            for user, password in accounts:
+                reply = auth_reply(host, AUTH_PORT, user, password)
+                if reply is None:
+                    raise OSError('the auth port closed without a reply')
+                if reply.get('result') == AUTH_LOGIN_SUCCESS:
+                    print('login probe passed')
+                    return True
+                results.append(reply.get('result'))
+            print(f'login probe: the server rejected the login, result codes {results}', file=sys.stderr)
+            return False
+        except OSError as error:
+            last = error
             time.sleep(2)
-    return not pending
+    print(f'login probe: no login within {timeout} s; last error: {last}', file=sys.stderr)
+    return False
 
 
 def stop_stack():
@@ -1233,7 +1306,7 @@ def lock_acquire(args):
         began = time.time()
         start_stack(first_time)
         if not login_probe():
-            raise LockError('login probe failed: auth/data ports did not accept connections')
+            raise LockError('login probe failed: no successful login on the auth port')
         print(f'lock server start seconds: {time.time() - began:.1f}')
         log_server('start', owner=owner, start_s=round(time.time() - began, 1))
         after = restart_count()
@@ -1664,7 +1737,7 @@ def local_acquire(args):
         if not wait_map(since=since):
             raise LockError('map server did not become ready')
         if not login_probe():
-            raise LockError('login probe failed: auth/data ports did not accept connections')
+            raise LockError('login probe failed: no successful login on the auth port')
         print(f'local server start seconds: {time.time() - began:.1f}')
         STAGE.mkdir(parents=True, exist_ok=True)
         started_marker().write_text(f'{time.time():.0f}\n')

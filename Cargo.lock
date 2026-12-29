@@ -3272,10 +3272,8 @@ dependencies = [
 name = "ffxi-audio"
 version = "0.9.0"
 dependencies = [
- "anyhow",
  "ffxi-dat",
  "hound",
- "lsb-scrape",
  "thiserror 2.0.20",
 ]
 
@@ -4525,6 +4523,7 @@ dependencies = [
  "ffxi-vocab",
  "kuluu-render-core",
  "kuluu-snapshot",
+ "parley",
  "serde",
  "serde_json",
  "tracing",

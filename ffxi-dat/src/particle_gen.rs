@@ -1187,6 +1187,11 @@ pub struct ParticleGeneratorDef {
     // ParentPositionCopyConfig; apply is a no-op without a parent).
     pub parent_position_copy: bool,
 
+    /// sec2 0x9B, a no-payload marker. The child builds its own attach frame and adds the parent
+    /// element's world point, converted into that frame, to its position
+    /// (docs/child-own-attach-frame-static-read-implement-2d89-w52-20261228.json).
+    pub parent_attach_frame: bool,
+
     // sec2 0x46 ParentVelocityConfig: one float, the multiplier on the parent's total
     // velocity copied into the child's velocity transform (research/xim
     // ParticleInitializers.kt ParentVelocityConfig; apply is a no-op without a parent).
@@ -1492,14 +1497,15 @@ pub struct ParticleGeneratorDef {
 // sec2 0x55 SpecularParams (research/xim ParticleInitializers.kt SpecularParamsInitializer): a
 // non-unit vector, the DatId of a 0x20 the element does not otherwise draw with (the Home Point
 // crystal names `nami`), a zeroed in-memory pointer, two floats xim found no visible effect for
-// (10.0 and 30.0 corpus-wide), a BGRA colour and a flags word. Only the texture link is understood.
+// (10.0 and 30.0 corpus-wide), an RGBA colour and a flags word. Only the texture link is understood.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SpecularParams {
     pub vector: [f32; 3],
     pub texture: Option<[u8; 4]>,
     pub unknown_a: f32,
     pub unknown_b: f32,
-    pub color_bgra: [u8; 4],
+    /// Red, green, blue and alpha, in the byte order of the 0x16 colour.
+    pub color_rgba: [u8; 4],
     pub flags: u32,
 }
 
@@ -1790,6 +1796,7 @@ const SEC2_OPCODE_PROJECTION_BIAS: u8 = 0x72;
 const SEC2_OPCODE_PARENT_ROTATE_ADD: u8 = 0x79;
 const SEC2_OPCODE_PARENT_SCALE_ADD: u8 = 0x7A;
 const SEC2_OPCODE_PARENT_LIFE: u8 = 0x98;
+const SEC2_OPCODE_PARENT_ATTACH_FRAME: u8 = 0x9B;
 const SEC2_OPCODE_CAMERA_SHAKE_SETUP: u8 = 0x82;
 const SEC2_OPCODE_FOOT_MARK: u8 = 0x8E;
 const SEC3_OPCODE_POSITION: u8 = 0x02;
@@ -1983,6 +1990,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) foot_mark: bool,
     pub(crate) oscillation: bool,
     pub(crate) parent_position_copy: bool,
+    pub(crate) parent_attach_frame: bool,
     pub(crate) parent_velocity: Option<f32>,
     pub(crate) child_generator: Option<[u8; 4]>,
     pub(crate) immediate_generators: [Option<[u8; 4]>; MAX_IMMEDIATE_GENERATORS],
@@ -2251,6 +2259,7 @@ impl ParticleGeneratorDef {
             foot_mark: s.foot_mark,
             oscillation: s.oscillation,
             parent_position_copy: s.parent_position_copy,
+            parent_attach_frame: s.parent_attach_frame,
             parent_velocity: s.parent_velocity,
             child_generator: s.child_generator,
             immediate_generators: s.immediate_generators,
@@ -2514,6 +2523,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut foot_mark = false;
     let mut oscillation = false;
     let mut parent_position_copy = false;
+    let mut parent_attach_frame = false;
     let mut parent_velocity = None;
     let mut child_generator = None;
     let mut immediate_generators = [None; MAX_IMMEDIATE_GENERATORS];
@@ -2752,7 +2762,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     texture: track_id(body, payload + 12),
                     unknown_a: f32_le(body, payload + 20),
                     unknown_b: f32_le(body, payload + 24),
-                    color_bgra: [
+                    color_rgba: [
                         body[payload + 28],
                         body[payload + 29],
                         body[payload + 30],
@@ -3041,6 +3051,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_PARENT_ROTATE_ADD => parent_rotate_add = true,
             SEC2_OPCODE_PARENT_SCALE_ADD => parent_scale_add = true,
             SEC2_OPCODE_PARENT_LIFE => parent_life = true,
+            SEC2_OPCODE_PARENT_ATTACH_FRAME => parent_attach_frame = true,
             // research/xim ParticleInitializers.kt BatchingSetup: the word is an
             // expectZero32; only the marker is kept.
             SEC2_OPCODE_BATCHING_SETUP if payload + 4 <= body.len() => batching_setup = true,
@@ -3781,6 +3792,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             foot_mark,
             oscillation,
             parent_position_copy,
+            parent_attach_frame,
             parent_velocity,
             child_generator,
             immediate_generators,
@@ -7091,6 +7103,21 @@ mod tests {
         assert_eq!(plain.specular_color_a_track, None);
     }
 
+    #[test]
+    fn parent_attach_frame_is_a_no_payload_marker() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut sec2 = setup.clone();
+        sec2.extend(op(0x9B, 1, &[]));
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let body = build(&sec2, 1, 1);
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert!(def.parent_attach_frame);
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(!plain.parent_attach_frame);
+    }
+
     // 0x45 ParentPositionCopyConfig: a no-payload marker (research/xim
     // ParticleInitializers.kt ParentPositionCopyConfig); some generators are referenced as
     // a child by a sec2 0x44 link.
@@ -7826,7 +7853,7 @@ mod tests {
         assert_eq!(spec.texture, Some(*b"nami"));
         assert_eq!(spec.vector, [0.0349, -0.5410, 0.6108]);
         assert_eq!((spec.unknown_a, spec.unknown_b), (10.0, 30.0));
-        assert_eq!(spec.color_bgra, [0xAA, 0xAA, 0x8C, 0x80]);
+        assert_eq!(spec.color_rgba, [0xAA, 0xAA, 0x8C, 0x80]);
         assert_eq!(spec.flags, 3);
 
         let common = ParticleGeneratorDef::parse(&build(

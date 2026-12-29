@@ -32,8 +32,6 @@ const SCROLL_PADDING: Length = SCROLL_BAR_INSET
 const FRAME_BORDER: Length = Length::points(1.0);
 const DESCRIPTION_WIDTH: Length = Length::points(330.0);
 const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));
-/// The cursor row text, sampled from the reference Categories list.
-const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
 const DIM_ROW: Color = Color::Srgba(Srgba::new(0.62, 0.62, 0.70, 1.0));
 const TRACK: Color = Color::Srgba(Srgba::new(0.47, 0.50, 0.70, 1.0));
 const THUMB: Color = Color::Srgba(Srgba::new(1.0, 0.88, 0.89, 1.0));
@@ -444,7 +442,7 @@ fn update_list(
                             .collect();
                         let label_room = label_room_pt(right_padding, &right_texts);
                         let color = if index == key.cursor {
-                            CURSOR_ROW
+                            theme::CURSOR_ROW_TEXT
                         } else if !enabled || view.dim_rows.get(index) == Some(&true) {
                             DIM_ROW
                         } else {
@@ -602,7 +600,7 @@ fn spawn_menu(
         .with_children(|menu| {
             for (index, label) in rows.iter().enumerate() {
                 let color = if index == cursor {
-                    CURSOR_ROW
+                    theme::CURSOR_ROW_TEXT
                 } else {
                     theme::TEXT
                 };

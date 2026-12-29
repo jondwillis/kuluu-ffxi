@@ -531,7 +531,7 @@ fn root_categories_are_complete_and_not_numeric_metadata_order() {
             "Pet Command"
         ]
     );
-    assert_eq!(row_color(true, true), selected_color());
+    assert_eq!(row_color(true, true), style::theme::CURSOR_ROW_TEXT);
     assert_ne!(row_color(false, true), row_color(false, false));
 }
 #[test]

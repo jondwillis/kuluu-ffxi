@@ -3,8 +3,9 @@
 use super::{
     actor_joints, body_overlay, chat_log, chat_sources_response, clock_hold, config,
     distortion_draws, effect_draws, entities, event_actors, event_state, fog_range, menu_stack,
-    model_draws, particle_census, recasts, routine_census, routine_clock, screen_colour,
-    sun_screen, transport_pose, unity_info, world_input_response, zone_lod, StateQuery,
+    model_draws, moon_screen, particle_census, point_lights, recasts, routine_census,
+    routine_clock, screen_colour, sun_screen, transport_pose, unity_info, world_input_response,
+    zone_lod, StateQuery,
 };
 
 pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -18,6 +19,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
         StateQuery::DistortionDraws => distortion_draws::response(None),
         StateQuery::EffectDraws => effect_draws::response(None, None),
         StateQuery::SunScreen => sun_screen::response(None, None),
+        StateQuery::MoonScreen => moon_screen::response(None, None, false, None),
         StateQuery::ClockHold => clock_hold::response(None),
         StateQuery::EventActors => event_actors::unavailable(),
         StateQuery::RoutineClock => routine_clock::response(None),
@@ -27,6 +29,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
         StateQuery::ActorJoints(id) => actor_joints::status(id, "resources_unavailable"),
         StateQuery::TransportPose => transport_pose::unavailable(),
         StateQuery::FogRange => fog_range::unavailable(),
+        StateQuery::PointLights => point_lights::response(None),
         StateQuery::ScreenColour => screen_colour::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None, None),
         StateQuery::UnityInfo => unity_info::response(None, None, None),

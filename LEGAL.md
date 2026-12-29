@@ -32,7 +32,7 @@ The workspace declaration does not establish rights to distribute every input or
 ## 4. Current build and runtime inputs
 
 The [build-input inventory](docs/build-input-provenance.json) records source hashes, reviewed input selectors, notices, and verification limits.
-It covers all six current workspace build scripts.
+It covers all five current workspace build scripts.
 It is a snapshot, not a complete dependency-license or rights audit.
 
 | Generator | Retained inputs and generated products |
@@ -41,7 +41,6 @@ It is a snapshot, not a complete dependency-license or rights audit.
 | [ffxi-vocab](ffxi-vocab/build.rs) | LandSandBoat message, item, job, spell, ability, skill, status, transport, zone, and emote metadata. |
 | [ffxi-zone](ffxi-zone/build.rs) | LandSandBoat zone identifiers and zone metadata for zone-line indexes. |
 | [ffxi-dat](ffxi-dat/build.rs) | LandSandBoat `zone_settings.sql` and a source-coded formula for zone-to-DAT identifiers. |
-| [ffxi-audio](ffxi-audio/build.rs) | AltanaListener track IDs, track names, and composer names; see section 6. |
 | [kuluu](kuluu/build.rs) | Local Windows branding resources and target-triple metadata. Branding rights were not audited here. |
 
 The LandSandBoat snapshot retains its [GPL notice](vendor/server/LICENSE).
@@ -75,6 +74,7 @@ The root manifest patches these Rust packages to local copies:
 | `recastnavigation-rs` 0.1.0 | MPL-2.0; [LICENSE.txt](vendor/recastnavigation-rs/LICENSE.txt). |
 | Bundled Recast/Detour C++ | Separate [upstream notice](vendor/recastnavigation-rs/recastnavigation/License.txt). |
 | DejaVu Sans Mono, Oblique, and Condensed Bold Oblique | Embedded fonts; retain the complete [font notice](kuluu-render/assets/fonts/DejaVu-LICENSE.txt). |
+| Kuluu Japanese Sans, a subset of Noto Sans JP 2.004 | Embedded font, SIL OFL 1.1; retain the [license](kuluu-render/assets/fonts/NotoSansJP-LICENSE.txt) and the copyright in [SOURCES.md](kuluu-render/assets/fonts/SOURCES.md). |
 
 Local patches can differ from their original package sources.
 The inventory hashes their manifests and retained notices without certifying every modification's origin.
@@ -103,28 +103,12 @@ Community implementations and reconstructed sources are not correctness authorit
 The former `research/` tree is absent; its legacy citations remain historical evidence.
 The [citation audit](docs/reference-citation-audit.json) and Bead `kuluu-next-dwfc` track affected source cohorts.
 
-## 6. AltanaListener catalog and release followups
+## 6. Removed music catalog and release followups
 
-`ffxi-audio` embeds strings from `vendor/AltanaListener/AltanaListener/track_names.json`.
-The local snapshot contains no license notice; this does not establish the contents of every upstream revision.
-The reported upstream tag is `v1.0.4`, with commit `055fc2a26d4f0f8ef8bbb9b5f341f3bc232950c6`.
-This review did not verify that upstream object.
-
-The current LF file has SHA-256:
-
-```text
-257deeb30f3a28ab397a623a810099f9e120076621fec186db9ab5f3d294c580
-```
-
-Converting its line endings to CRLF reproduces the previously recorded SHA-256:
-
-```text
-072e090debe265242d906544ced0c00e853f485da73be48e1722cca47c173639
-```
-
-That explains the digest difference without establishing the upstream revision or permission to distribute the catalog.
-Earlier archive-date, private-repository, and copyright-free-content assurances were not substantiated by this review.
-Bead `kuluu-next-9kpq` records the unresolved rights and provenance questions.
+`ffxi-audio` formerly embedded track and composer names from a vendored AltanaListener catalog.
+The catalog and its build script are removed; Git history keeps the file and its attribution.
+Kuluu prints the BGM track number only.
+Bead `kuluu-next-9kpq` records the unresolved rights and provenance questions for past revisions.
 
 The Linux and macOS packaging scripts currently stage no license or attribution files.
 Bead `kuluu-next-8d5l` tracks release-artifact notice coverage across supported targets and features.

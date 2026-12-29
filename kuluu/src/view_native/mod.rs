@@ -813,6 +813,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         app.add_plugins((
             kuluu_render::input_hints::LiveInputHintsPlugin,
             kuluu_render::hud::zone_flash::ZoneFlashPlugin::new(OnEnter(AppPhase::InGame)),
+            kuluu_render::hud::item_bag_tabs::ItemBagTabsPlugin,
             DevEventReleasePlugin,
         ));
     }
@@ -1587,6 +1588,7 @@ mod zone_teardown_tests {
             fade: Default::default(),
             life: None,
             weather: None,
+            element: Default::default(),
             light_id: u32::from_le_bytes(*b"l_01"),
             world_pos: Vec3::ZERO,
             color: Vec3::ONE,

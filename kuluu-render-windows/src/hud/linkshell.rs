@@ -4,7 +4,7 @@ use bevy::ecs::system::EntityCommands;
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 
-use super::chrome::menu_frame;
+use super::chrome::{self, menu_frame, PanelChrome};
 use super::exchange_panes::cell_node;
 use super::item_screen::CoversCompassClock;
 use super::menu::DynamicMenu;
@@ -328,6 +328,14 @@ impl NamingField {
 pub const COLOUR_LEVEL_MAX: u8 = 15;
 pub const NAME_LETTER_LIMIT: usize = 20;
 
+/// What the mouse does on a stop of the naming form. The input owner applies it.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NamingPointer {
+    pub field: NamingField,
+    /// A primary press and release both landed on the stop; otherwise the pointer moved onto it.
+    pub clicked: bool,
+}
+
 /// What the player has entered in the naming form.
 #[derive(Resource, Clone, Debug, PartialEq, Eq)]
 pub struct LinkshellNamingForm {
@@ -490,10 +498,13 @@ impl Plugin for LinkshellPresentationPlugin {
         app.insert_resource(LinkshellPresentationReady)
             .init_resource::<LinkshellScreen>()
             .init_resource::<LinkshellNamingForm>()
+            .add_message::<NamingPointer>()
+            .add_message::<bevy::picking::events::PointerClick>()
             .add_systems(
                 Update,
                 (
                     update_surface,
+                    naming_pointer,
                     (update_held_surface, update_member_cells, update_naming_form)
                         .chain()
                         .before(MenuListSet),
@@ -755,6 +766,39 @@ fn open_page(mode: Option<&InputMode>) -> Option<(LinkshellPage, usize, usize)> 
     Some((page, cursor, root.cursor))
 }
 
+/// Reports what the mouse does on the naming form. It follows the menu rule observed on other
+/// windows: pointing moves the focus and a release activates (docs/pointer-hover-observations.md).
+fn naming_pointer(
+    mode: Option<Res<InputMode>>,
+    cells: Query<(Entity, &NamingCell, &bevy::picking::hover::Hovered)>,
+    targets: Query<&NamingCell>,
+    mut hover: super::list_hover::ListHover,
+    mut clicks: MessageReader<bevy::picking::events::PointerClick>,
+    parents: Query<&ChildOf>,
+    mut out: MessageWriter<NamingPointer>,
+) {
+    let pointed = hover.take(cells.iter().map(|(entity, _, over)| (entity, over.0)));
+    let clicked = super::primary_clicked_rows(&mut clicks, &targets, &parents);
+    if !matches!(
+        open_page(mode.as_deref()),
+        Some((LinkshellPage::Naming(_), ..))
+    ) {
+        return;
+    }
+    if let Some((_, cell, _)) = pointed.and_then(|entity| cells.get(entity).ok()) {
+        out.write(NamingPointer {
+            field: cell.0,
+            clicked: false,
+        });
+    }
+    for cell in clicked {
+        out.write(NamingPointer {
+            field: cell.0,
+            clicked: true,
+        });
+    }
+}
+
 fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
     let label = |text: &str| {
         (
@@ -780,7 +824,11 @@ fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
             node.flex_grow = 1.0;
             node.height = menu_field::FIELD_HEIGHT.val();
             node.padding = UiRect::left(menu_field::FIELD_INSET.val());
-            form.spawn((NamingCell(NamingField::Name), state, node, fill, edge))
+            let name_cell = (
+                NamingCell(NamingField::Name),
+                bevy::picking::hover::Hovered::default(),
+            );
+            form.spawn((name_cell, state, node, fill, edge))
                 .with_children(|name| {
                     name.spawn((NamingName { italic: false }, Node::default(), label("")));
                     name.spawn((
@@ -805,8 +853,9 @@ fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
                     let (state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Label);
                     node.height = SLIDER_ROW_HEIGHT.val();
                     node.column_gap = SLIDER_LABEL_GAP.val();
+                    let cell = (NamingCell(field), bevy::picking::hover::Hovered::default());
                     sliders
-                        .spawn((NamingCell(field), state, node, fill, edge))
+                        .spawn((cell, state, node, fill, edge))
                         .with_children(|slider| {
                             slider.spawn((
                                 NamingSliderLabel(channel),
@@ -848,7 +897,8 @@ fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
             ] {
                 let mut node = cell_node();
                 node.margin = UiRect::left(inset.val());
-                spawn_menu_cell(form, NamingCell(field), art, node, |button| {
+                let cell = (NamingCell(field), bevy::picking::hover::Hovered::default());
+                spawn_menu_cell(form, cell, art, node, |button| {
                     button.spawn((NamingButtonLabel(field), label(field.label())));
                 });
             }
@@ -1002,7 +1052,7 @@ fn update_held_surface(
     providers: Option<Res<MenuProviders>>,
     screen: Res<LinkshellScreen>,
     surfaces: Query<(Entity, Has<CoversCompassClock>), With<HeldLinkshellSurface>>,
-    mut lists: Query<(&mut MenuList, &mut Node), With<HeldLinkshellList>>,
+    mut lists: Query<(&mut MenuList, &mut Node, &mut PanelChrome), With<HeldLinkshellList>>,
     mut headers: Query<&mut Text, With<HeldLinkshellHeader>>,
     mut icons: Query<(&HeldIcon, &mut Node), (Without<HeldLinkshellList>, Without<SlotTwoBadge>)>,
     mut badges: Query<(&SlotTwoBadge, &mut Node), (Without<HeldLinkshellList>, Without<HeldIcon>)>,
@@ -1120,14 +1170,15 @@ fn update_held_surface(
             });
         return;
     }
+    // A menu or form of the cursor row takes input from the list and its cursor bar.
+    let takes_input = matches!(page, LinkshellPage::Root | LinkshellPage::Members(_));
     let want = if members {
         MenuList {
             rows: (0..screen.members.len().max(MEMBER_CELLS))
                 .map(|_| member_row())
                 .collect(),
-            cursor: Some(page_cursor),
-            // A member menu takes input from the list it opened from.
-            focused: matches!(page, LinkshellPage::Members(_)),
+            cursor: takes_input.then_some(page_cursor),
+            focused: takes_input,
             ..default()
         }
     } else {
@@ -1147,14 +1198,13 @@ fn update_held_surface(
                     ..MenuListRow::new(&entry.label)
                 })
                 .collect(),
-            cursor: Some(cursor),
-            // The cursor row stays marked without focus while a page of that item is open.
-            focused: page == LinkshellPage::Root
-                && !matches!(mode.as_deref(), Some(InputMode::Chat(_))),
+            cursor: takes_input.then_some(cursor),
+            focused: takes_input && !matches!(mode.as_deref(), Some(InputMode::Chat(_))),
             ..default()
         }
     };
-    for (mut list, mut node) in &mut lists {
+    for (mut list, mut node, mut body) in &mut lists {
+        chrome::set_menu_focus(&mut body, takes_input);
         menu_list::present_with_min_width(
             &mut node,
             &mut list,
@@ -1440,23 +1490,11 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_member_without_a_known_rank_draws_the_holder_icon() {
+    fn held_app(pages: &[LinkshellPage], members: Vec<LinkshellMemberView>) -> App {
         use crate::hud::menu_navigation::{
             MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuRowAction,
             MenuRowId, MenuVerticalPolicy,
         };
-        let ranks = [None, Some(0), Some(7), Some(2), Some(3)];
-        let members = ranks
-            .iter()
-            .map(|&linkshell_rank| {
-                let row = kuluu_snapshot::LinkshellRosterRow {
-                    linkshell_rank,
-                    ..roster_row("Surveytwor")
-                };
-                LinkshellMemberView::from_roster(&row, Some(100))
-            })
-            .collect();
         let owner = MenuProviderId("test-linkshell");
         let mut providers = MenuProviders::default();
         providers.register(MenuRoute::Linkshell, owner).unwrap();
@@ -1481,8 +1519,9 @@ mod tests {
             )
             .unwrap();
         let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
-        stack.push(LinkshellPage::Root.kind());
-        stack.push(LinkshellPage::Members(0).kind());
+        for page in pages {
+            stack.push(page.kind());
+        }
         let mut app = App::new();
         app.insert_resource(providers)
             .insert_resource(InputMode::Menu(stack))
@@ -1498,6 +1537,53 @@ mod tests {
             .add_systems(Update, update_held_surface);
         app.update();
         app.update();
+        app
+    }
+
+    #[test]
+    fn a_command_menu_takes_the_cursor_bar_and_focus_from_its_list() {
+        let list_state = |pages: &[LinkshellPage]| {
+            let members = vec![LinkshellMemberView::from_roster(
+                &roster_row("Surveytwor"),
+                Some(100),
+            )];
+            let mut app = held_app(pages, members);
+            let world = app.world_mut();
+            let mut lists =
+                world.query_filtered::<(&MenuList, &PanelChrome), With<HeldLinkshellList>>();
+            let (list, body) = lists.single(world).unwrap();
+            (list.cursor, list.focused, body.lacks_input())
+        };
+        let items = [LinkshellPage::Root];
+        let members = [LinkshellPage::Root, LinkshellPage::Members(0)];
+        assert_eq!(list_state(&items), (Some(0), true, false));
+        assert_eq!(list_state(&members), (Some(0), true, false));
+        let item_menu = [LinkshellPage::Root, LinkshellPage::Actions(0)];
+        assert_eq!(list_state(&item_menu), (None, false, true));
+        let key = member_key(None, 0);
+        let member_menu = [
+            LinkshellPage::Root,
+            LinkshellPage::Members(0),
+            LinkshellPage::MemberActions(0, key),
+        ];
+        assert_eq!(list_state(&member_menu), (None, false, true));
+    }
+
+    #[test]
+    fn a_member_without_a_known_rank_draws_the_holder_icon() {
+        let ranks = [None, Some(0), Some(7), Some(2), Some(3)];
+        let members = ranks
+            .iter()
+            .map(|&linkshell_rank| {
+                let row = kuluu_snapshot::LinkshellRosterRow {
+                    linkshell_rank,
+                    ..roster_row("Surveytwor")
+                };
+                LinkshellMemberView::from_roster(&row, Some(100))
+            })
+            .collect();
+        let pages = [LinkshellPage::Root, LinkshellPage::Members(0)];
+        let mut app = held_app(&pages, members);
         let world = app.world_mut();
         let drawn: Vec<(usize, IconKind)> = world
             .query::<(&HeldIcon, &Node)>()
@@ -1708,6 +1794,67 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert!(marked(&mut app).is_empty());
+    }
+
+    #[test]
+    fn pointing_and_clicking_report_naming_stops_only_while_the_form_is_open() {
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::picking::backend::HitData;
+        use bevy::picking::events::{Pointer, PointerClick};
+        use bevy::picking::hover::Hovered;
+        use bevy::picking::pointer::{Location, PointerButton, PointerId, PointerInput};
+
+        let mut app = App::new();
+        app.add_message::<NamingPointer>()
+            .add_message::<PointerClick>()
+            .add_message::<PointerInput>()
+            .add_systems(Update, naming_pointer);
+        let cell = app
+            .world_mut()
+            .spawn((NamingCell(NamingField::Ok), Hovered(false)))
+            .id();
+        let caption = app.world_mut().spawn(ChildOf(cell)).id();
+        let point_and_click = |app: &mut App| {
+            app.world_mut().entity_mut(cell).insert(Hovered(true));
+            app.world_mut().write_message(PointerClick {
+                entity: caption,
+                pointer: Pointer::new(
+                    PointerId::Mouse,
+                    Location {
+                        target: NormalizedRenderTarget::None {
+                            width: 1280,
+                            height: 720,
+                        },
+                        position: Vec2::ZERO,
+                    },
+                ),
+                button: PointerButton::Primary,
+                hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+                duration: std::time::Duration::ZERO,
+                count: 1,
+            });
+            super::super::list_hover::test_pointer::move_mouse(app);
+            app.update();
+            app.world_mut()
+                .resource_mut::<Messages<NamingPointer>>()
+                .drain()
+                .collect::<Vec<_>>()
+        };
+
+        assert_eq!(point_and_click(&mut app), [], "the form is closed");
+
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(LinkshellPage::Root.kind());
+        stack.push(LinkshellPage::Naming(0).kind());
+        app.insert_resource(InputMode::Menu(stack));
+        app.world_mut().entity_mut(cell).insert(Hovered(false));
+        super::super::list_hover::test_pointer::move_mouse(&mut app);
+        app.update();
+        let ok = |clicked| NamingPointer {
+            field: NamingField::Ok,
+            clicked,
+        };
+        assert_eq!(point_and_click(&mut app), [ok(false), ok(true)]);
     }
 
     #[test]

@@ -146,6 +146,16 @@ The reply is `{"query":"transport_pose","status":"ok","host_s":F,"frame":N,"tran
 - Without the window host the reply is an `error` event.
 - Not yet checked live on a transport zone.
 
+### Point lights
+
+`{"query":"point_lights"}` reads the zone point lights that light the scene. It reads only.
+The reply is `{"query":"point_lights","status":"ok","lights":[{"id","directory","color_rgb","theta","range","world","age_frames"}]}`.
+
+- `theta` is the final value: the sampled theta times its multiplier and the camera fade. A dark light has theta 0 and a black colour.
+- `color_rgb` holds colour bytes. `world` is in guest axes, as in the reference census.
+- `age_frames` is null for a light without a track over its life. A light that waits for a stage is listed dark.
+- Pair it with `scripts/reference_light_slots.py`, which reads the same values from the reference.
+
 ### Fog range
 
 `{"query":"fog_range"}` reads the linear fog start and end Kuluu applies. It reads only.
@@ -218,6 +228,7 @@ One JSON object per line. Full list: the header of `kuluu/src/view_native/key_dr
 | `{"query":"routine_census","id":"d1s1"}` | Key-drive reply: `now_secs` and `routines`, oldest start first. Each row has `name`, `parent`, `instance`, `owner` (entity bits), `owner_id` (server id), `start_secs`, `end_secs` and `live`. Times are app-clock seconds of the update that first saw the state. A called routine has `parent` and shares its caller's `instance`. A routine of no authored length has `end_secs` equal to `start_secs`, while the reference lists such a task briefly. A spell or item task graph lists only its own entry. `id` (routine name) is optional. Ended rows are kept, up to 4096. Read-only. |
 | `{"query":"distortion_draws"}` | Key-drive reply: the last frame that drew haze fields. Per field `drawn`, `alpha_byte`, `haze_offset`, `displacement_px` and `displacement_ndc` (center vertex, drawn minus sampled), `footprint_px`, `capture_texels`. `draw_seq` counts drawing frames; a stale value means no field is live. Read-only. |
 | `{"query":"event_state"}` | Key-drive reply: event wind, weather and actor flags. `sound.groups.zone` (also `effects`, `system`) has `gain`, the event 0x69/0x6A gain (1 outside an event), and `ramp` (`from`, `to`, `remaining_seconds`), null when steady. `sound.ambient_bed` has `se_id` and `volume` (effects setting times zone gain, without the bed's cross-fade). It is null with no bed, for example in a muted run. To compare a 0x6A ramp, poll at 10 Hz during the event. Read-only. |
+| `{"query":"moon_screen"}` | Key-drive reply: `hour`, `moon_altitude` (radians), `elevation_deg`, `moon_direction` (unit vector, Bevy axes), `target_size_px`, `focal_px` (vertical), `screen_px` (physical pixels, y down; null behind the eye), `in_front`, `on_screen`, `disc_shown` (the hand-authored disc) and `dat_moon_active` (the zone's own celestial set). Occlusion is not tested. `status` is `resources_unavailable` without a zone camera and sky. Compare with `reference_readback.py --port PORT -- moon`. Read-only. |
 | `{"query":"menu_stack"}` | Key-drive reply: `levels` (bottom to top) and `top`. Per level `depth`, `kind`, `title`, `cursor` (row index), `label` (the row under the cursor) and `length`. `status` is `no_menu` and `levels` is empty when no menu owns input; `input_mode` names the mode. A dynamic list (Magic, Items) reports `label` only for the top level, because lower levels share the live row model. Read-only. |
 | `{"query":"recasts"}` | Key-drive reply: `spells` and `abilities`, each with `status` and `entries` of `{id, remaining_seconds}`. Spell `id` is the spell id and `remaining_seconds` is the counter the session sampled at its last publication (not counted down here). Ability `id` is the recast group id and `remaining_seconds` is the stored expiry minus the local Unix clock `now_unix`. Zero timers are omitted. `abilities.status` is `not_received` before the first complete ABIL_RECAST packet. `spells.status` is `unavailable` with no spell projection, or `source_unqualified`. Top `status` is `scene_unavailable` with no published scene. Read-only. |
 | `{"menu_cursor_reset":true}` | Key-drive command, no reply. Puts the top menu level's cursor on row 0, and for the Equipment item list its remembered row and scroll. Lower levels keep their rows. Does nothing outside a menu. Read it back with `menu_stack`. Harness only. |

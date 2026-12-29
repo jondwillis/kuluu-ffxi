@@ -28,7 +28,7 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::list_row_face;
-use super::vanabout_list::{bead_mark, spawn_header, CURSOR_ROW};
+use super::vanabout_list::{bead_mark, spawn_header};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -734,7 +734,7 @@ fn spawn_row(
 ) {
     let selected = *index == cursor;
     let colour = if selected {
-        CURSOR_ROW
+        theme::CURSOR_ROW_TEXT
     } else if *enabled {
         theme::TEXT
     } else {

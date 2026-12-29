@@ -842,7 +842,8 @@ fn update_zone_material_lighting(
             let Some(record) = weather.sample_for_area(area, minutes) else {
                 continue;
             };
-            let land = crate::sun_moon::landscape_lighting(&record, zone.sun_dir, zone.moon_dir);
+            let land =
+                crate::sun_moon::landscape_lighting(&record, zone.sky_sun_dir, zone.sky_moon_dir);
             let mut uniform = global.0.clone();
             uniform.ambient = land.ambient.extend(1.0);
             uniform.dir0_dir = (-land.sun_dir).normalize_or_zero().extend(0.0);
@@ -1014,6 +1015,7 @@ mod tests {
             fade: Default::default(),
             life: None,
             weather: None,
+            element: Default::default(),
         };
         let ids = [Some(light.light_id), None, None, None];
         let packed = ZonePointLighting::from_authored(std::slice::from_ref(&light), &ids);
@@ -1042,6 +1044,7 @@ mod tests {
             fade: Default::default(),
             life: None,
             weather: None,
+            element: Default::default(),
         };
         let ids = |names: &[&[u8; 4]]| {
             let mut ids: Vec<_> = names.iter().map(|n| u32::from_le_bytes(**n)).collect();

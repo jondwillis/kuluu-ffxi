@@ -1377,6 +1377,43 @@
    "bead": "kuluu-next-kva4.24",
    "evidence": "docs/autorun-stick-steer-reference-20261228.json",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: slide path and end point",
+   "status": "matched",
+   "reason": "3 clean Kuluu runs against 4 stored clean reference runs: largest Kuluu path deviation 0.041-0.076 yalm (limit 0.356); rest points within 0.011-0.058 yalm of a reference rest point (limit 0.503).",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/convex-wall-paired-observations-implement-5f9d-w23-20261228.json (implement-5f9d-w23; Kuluu bd24ee852 on laptop local slot 1 zone 232, stored reference 4cb22de/30261102_0 from implement-c399-w29, results.plain); artifacts/implement-5f9d-w23/convex/",
+   "identity": "implement-5f9d-w23-bd24ee852"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: drawn facing while held and after release",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "3 clean Kuluu runs against 4 stored clean reference runs. Release (-1.672, -1.692, -1.49 against -1.635..-1.455), held max (-0.78..-0.696 against -0.765..-0.760) and min (-1.933) are inside the reference range widened by 0.098 rad; 0 reversals both. Rest facing: Kuluu -1.672, -1.783, +0.173 against reference -1.635..+0.155 (widened -1.733..+0.253): run 41 rests at -1.783, 0.05 rad below the widened range. The post-release rest state depends on the wall-jitter phase at release (0cy.42); the reference rest values span -2.824..+0.155 across its plain and turn6 runs.",
+   "bead": "kuluu-next-0cy.42",
+   "evidence": "docs/convex-wall-paired-observations-implement-5f9d-w23-20261228.json (implement-5f9d-w23; Kuluu bd24ee852 on laptop local slot 1 zone 232, stored reference 4cb22de/30261102_0 from implement-c399-w29, results.plain); artifacts/implement-5f9d-w23/convex/",
+   "identity": "implement-5f9d-w23-bd24ee852"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn right (numpad6) at the post: slide path and end point",
+   "status": "matched",
+   "reason": "3 clean Kuluu runs against 3 stored clean reference runs: largest Kuluu path deviation 0.044-0.073 yalm (limit 0.275); rest points within 0.046-0.080 yalm of a reference rest point (limit 0.354).",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/convex-wall-paired-observations-implement-5f9d-w23-20261228.json (implement-5f9d-w23; Kuluu bd24ee852 on laptop local slot 1 zone 232, stored reference 4cb22de/30261102_0 from implement-c399-w29, results.turn6); artifacts/implement-5f9d-w23/convex/",
+   "identity": "implement-5f9d-w23-bd24ee852"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn right (numpad6) at the post: drawn facing while held and after release",
+   "status": "matched",
+   "reason": "3 clean Kuluu runs against 3 stored clean reference runs: release, rest, held max and held min all inside the reference range widened by 0.098 rad (rest -1.619..-1.675 against reference -2.824..-0.963); 0 reversals both.",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/convex-wall-paired-observations-implement-5f9d-w23-20261228.json (implement-5f9d-w23; Kuluu bd24ee852 on laptop local slot 1 zone 232, stored reference 4cb22de/30261102_0 from implement-c399-w29, results.turn6); artifacts/implement-5f9d-w23/convex/",
+   "identity": "implement-5f9d-w23-bd24ee852"
   }
  ]
 }

@@ -1,0 +1,44 @@
+{
+ "bead": "kuluu-next-w7r7.175",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w37",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of the pinned executable and the installed DAT files, plus the stored census and draw log of docs/paired-effect-readings-implement-d433-w295-20261227.json. No client was launched and nothing was compiled.",
+ "question": "Which value makes Kuluu's Seismostomp column dark with flat panel outlines?",
+ "answer": "The height of the rock box st01, not a smoke value. st01 (36 triangles, alpha blend, depth write on) stands 0.96 to 1.29 yalms too high, at the chest instead of the floor.",
+ "file": "ROM/135/124.DAT (file 50408), directory sork. st00: op 0x01 base y 1.2, 0x0A random yaw, 0x22 y track sty0, 0x3C link to st01. st01: op 0x01 base 0, 0x45 (position copy), 0x47 (rotation copy), 0x22 y track sty1.",
+ "rule": [
+  "The creation handler of op 0x3C (0x1004EE0E) clears the emission countdown of the linked generator and runs one generator update (0x100496F0) with the new element as the anchor.",
+  "The link's element therefore runs its parent-copy ops 0x45 to 0x49, 0x79 and 0x7A against that element, as a 0x44 child does (docs/particle-child-parent-copy-track-seed-contracts-20261220.md).",
+  "Op 0x22 seeds the y track after 0x45, so the track adds to the copied position."
+ ],
+ "local_y_down": {
+  "reference": {
+   "age_frames": [6, 22, 34],
+   "st00": [0.499891, 0.520479, 0.573493],
+   "st01": [0.895731, 0.5, 0.614463]
+  },
+  "rule_prediction": {
+   "age_frames": [6, 22, 34],
+   "st00": [0.4997, 0.5205, 0.5735],
+   "st01": [0.8957, 0.5, 0.6145]
+  },
+  "kuluu_924ff2bb8": {
+   "age_frames": [2, 10.45, 37.67],
+   "st00": [0.9666, 0.4587, 0.5897],
+   "st01": [-0.0665, -0.7947, -0.5455],
+   "note": "st01 equals sty1 alone: the 1.2 of st00 is missing. Its world axes also differ from st00's; the reference's are equal."
+  }
+ },
+ "kuluu_cause": "child_links.rs emit_at_births added the parent position to the element's position but not to its spawn position, which a position track starts from, and applied no other parent-copy op.",
+ "smoke": "rs00, pm00 and pm01 agree in element colour, scale, blend and vertex colour. The reference draws them under the terrain's ambient and lights (same values on both draws in the log), the set ElementLight::from_zone takes. Kuluu's own light values were not logged. None carries sec2 0x55, so the environment-layer colour of kuluu-next-fk50.246 does not touch them.",
+ "inference": "That the misplaced box also explains the darker smoke (it covers the smoke and its depth write hides smoke behind it) is not seen in a frame yet.",
+ "reach": {
+  "scope": "Every generator of the installed DAT files: links counted per 0x3C block, link ops by the generator of that name in the same file.",
+  "links": 20419,
+  "links_resolved_in_file": 20377,
+  "links_that_change_in_kuluu": "1599 in 283 files: a parent-copy op other than 0x45, or 0x45 with a position track",
+  "links_with_0x45_and_a_position_track": 292,
+  "link_ops": {"0x45": 19498, "0x46": 318, "0x47": 788, "0x48": 35, "0x49": 388, "0x79": 302, "0x7a": 3},
+  "ops_after_0x3c": "0x3C, 0x44 and 0x53 only, so the parent element is complete when the link runs."
+ }
+}

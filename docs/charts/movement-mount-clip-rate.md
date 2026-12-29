@@ -71,9 +71,10 @@ Id 34 has no file.
 
 ### Kuluu
 
-Missing. `ffxi_dat::cib::Cib` reads 15 bytes, so byte 0x0F is never parsed.
-The mount actor takes the gait and playback rate of its rider (`motion_from`), with no mount factor.
-Its idle clip plays at 1.0.
+Implemented, not compiled or trialled. `ffxi_dat::cib::Cib::mount_clip_rate` reads byte 0x0F.
+`kuluu_render_actors::mount_scale::ridden_clip_rate` gives the factor to a ridden model with a `moun` chunk.
+It scales that actor's idle and gait clips in the baseline and native pose paths.
+Actions on a mount stay unscaled.
 
 ### Unknowns
 

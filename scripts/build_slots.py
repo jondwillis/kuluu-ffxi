@@ -106,6 +106,7 @@ def needs_slot(options):
 def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr, lane=BUILD_LANE):
     """Hold one of the `slots` file locks of `lane`. The kernel releases it when this process exits.
 
+    Waiters take slots in arrival order: only the longest waiter of `lane` tries the locks.
     A queued build repeats its line every `notice` seconds (default 60, or KULUU_BUILD_SLOT_NOTICE).
     """
     if notice is None:
@@ -113,26 +114,45 @@ def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr, la
     directory.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     reported = None
+    queue = directory / f"{lane}-queue"
+    ticket = f"{time.time_ns():020d}-{os.getpid()}-{threading.get_ident()}"
     with contextlib.ExitStack() as stack:
-        while True:
-            for index in range(slots):
-                try:
-                    stack.enter_context(hygiene.exclusive(directory / f"{lane}-{index}.lock", create=True))
+        with hygiene.marker(queue, ticket, str(time.time())):
+            while True:
+                waiting = hygiene.live_markers(queue)
+                ahead = [since for name, since in waiting if name < ticket]
+                if not ahead and take_free_slot(stack, directory, slots, lane):
                     break
-                except hygiene.Busy:
-                    continue
-            else:
                 # A periodic line keeps no-output watchdogs from ending a queued build.
                 now = time.monotonic()
                 if reported is None or (now - reported >= notice):
                     name = "build slots" if lane == BUILD_LANE else "check slots"
                     forecast = queue_forecast(directory, lane) if reported is None else ""
-                    print(f"{name}: all {slots} busy; waited {now - started:.0f} s{forecast}", file=stream, flush=True)
+                    state = queue_position(ahead) if ahead else f"all {slots} busy"
+                    print(f"{name}: {state}; waited {now - started:.0f} s{forecast}", file=stream, flush=True)
                     reported = now
                 time.sleep(poll)
-                continue
-            break
         yield
+
+
+def take_free_slot(stack, directory, slots, lane):
+    """Lock one free slot of `lane` into `stack`. Return False when every slot is busy."""
+    for index in range(slots):
+        try:
+            stack.enter_context(hygiene.exclusive(directory / f"{lane}-{index}.lock", create=True))
+            return True
+        except hygiene.Busy:
+            continue
+    return False
+
+
+def queue_position(ahead):
+    """Text for a waiter behind `ahead`, the arrival times of the earlier waiters, longest waiter first."""
+    try:
+        longest = f", the longest waiting {max(0.0, time.time() - float(ahead[0])):.0f} s"
+    except ValueError:
+        longest = ""
+    return f"{len(ahead)} queued ahead{longest}"
 
 
 def queue_forecast(directory, lane, sample=40):

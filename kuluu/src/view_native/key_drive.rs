@@ -47,6 +47,8 @@
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
+//!   {"query":"moon_screen"} read the moon's screen position, direction, elevation, focal length and which moon
+//!     is drawn
 //!   {"query":"event_actors"} list the event 0xAE per-actor fields of every entity
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings, each nameplate's visibility and each dead mob's
@@ -54,6 +56,8 @@
 //!   {"query":"actor_joints","id":"<entity id>"} one actor's posed joint world matrices in guest coordinates
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
 //!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity), with the terrain lights
+//!   {"query":"point_lights"} read the zone point lights in the scene: id, directory, colour, theta, range,
+//!     position in guest axes, and element age in routine frames
 //!   {"query":"screen_colour"} read the event screen fade and added colour (base, flash, overlay display),
 //!     cutscene_active, and the last scheduler cues, applied 0x72 stages and clears, with host seconds
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
@@ -98,7 +102,9 @@ mod layout_keys;
 mod listener;
 mod menu_stack;
 mod model_draws;
+mod moon_screen;
 mod particle_census;
+mod point_lights;
 mod recasts;
 mod resize;
 #[cfg(test)]
@@ -391,12 +397,14 @@ impl KeyMsg {
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
+                "moon_screen" => Some(Self::Query(StateQuery::MoonScreen)),
                 "clock_hold" => Some(Self::Query(StateQuery::ClockHold)),
                 "event_actors" => Some(Self::Query(StateQuery::EventActors)),
                 "routine_clock" => Some(Self::Query(StateQuery::RoutineClock)),
                 "body_overlay" => Some(Self::Query(StateQuery::BodyOverlay)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
+                "point_lights" => Some(Self::Query(StateQuery::PointLights)),
                 "fog_range" => Some(Self::Query(StateQuery::FogRange)),
                 "screen_colour" => Some(Self::Query(StateQuery::ScreenColour)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
@@ -624,11 +632,13 @@ async fn queued_state_query_response(
             StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(Draw::Haze, reply),
             StateQuery::EffectDraws => KeyMsg::ReadDistortionDraws(Draw::Effects, reply),
             StateQuery::SunScreen => KeyMsg::ReadDistortionDraws(Draw::SunScreen, reply),
+            StateQuery::MoonScreen => KeyMsg::ReadDistortionDraws(Draw::MoonScreen, reply),
             StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
             StateQuery::ActorJoints(id) => {
                 KeyMsg::ReadDistortionDraws(Draw::ActorJoints(id), reply)
             }
             StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
+            StateQuery::PointLights => KeyMsg::ReadDistortionDraws(Draw::PointLights, reply),
             StateQuery::FogRange => KeyMsg::ReadDistortionDraws(Draw::FogRange, reply),
             StateQuery::ScreenColour => KeyMsg::ReadDistortionDraws(Draw::ScreenColour, reply),
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(false, reply),
@@ -683,6 +693,8 @@ pub struct HostControlRequests<'w, 's> {
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     view_fov: Option<ResMut<'w, kuluu_render::ViewFov>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
+    dat_celestials: Option<Res<'w, kuluu_render::sun_moon::DatCelestials>>,
+    moon_discs: Query<'w, 's, &'static Visibility, With<kuluu_render::sun_moon::MoonDisc>>,
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
     routine_census: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineCensus>>,
@@ -702,6 +714,7 @@ pub struct HostControlRequests<'w, 's> {
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
     weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,
     model_ready: kuluu_render::ffxi_actor_render::ModelReadyMarks<'w, 's>,
+    point_lights: Option<Res<'w, kuluu_render::zone_point_lights::ActiveSceneLights>>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
     clipping: Option<Res<'w, kuluu_render::dat_mzb::ClippingPlane>>,
     sound_gains: Option<Res<'w, kuluu_render::audio::EventSoundGains>>,

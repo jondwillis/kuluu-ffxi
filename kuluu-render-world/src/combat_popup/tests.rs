@@ -368,7 +368,7 @@ fn a_spell_waits_past_the_swing_fallback_for_its_callback() {
 }
 
 #[test]
-fn a_ranged_finish_shows_at_its_impact_delay() {
+fn a_ranged_finish_waits_for_its_shots_damage_callback() {
     let mut pending = PendingCombatPopups::default();
     pending.park(
         PLAYER,
@@ -377,10 +377,25 @@ fn a_ranged_finish_shows_at_its_impact_delay() {
         1.0,
     );
     let mut out = Vec::new();
-    pending.expire(1.0 + RANGED_RELEASE_SECS - 0.01, &mut out);
-    assert!(out.is_empty());
-    pending.expire(1.0 + RANGED_RELEASE_SECS, &mut out);
+    pending.expire(1.0 + CALLBACK_FALLBACK_SECS - 0.01, &mut out);
+    assert!(out.is_empty(), "no fixed delay releases a shot");
+    pending.hit(PLAYER, 2.0, &mut out);
     assert_eq!(out, vec![damage(HARE, 70)]);
+}
+
+#[test]
+fn a_ranged_finish_without_a_callback_shows_after_the_fallback() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        HARE,
+        ffxi_proto::melee::CATEGORY_RANGED_FINISH,
+        &[miss(PLAYER)],
+        1.0,
+    );
+    let mut out = Vec::new();
+    pending.expire(1.0 + CALLBACK_FALLBACK_SECS, &mut out);
+    assert_eq!(out, vec![miss(PLAYER)]);
+    assert!(pending.is_empty());
 }
 
 #[test]
@@ -1050,29 +1065,43 @@ fn recovery_and_damage_have_echoes_and_a_miss_has_none() {
     assert!(red.red > red.green && red.red > red.blue);
 }
 
-/// The echo adds to the linear frame behind it, so each recorded background plus the echo colour
-/// must land within the Bead's 30 per channel of the recorded reference pixel.
+/// The echo adds to the stored bytes behind it, so each recorded background plus the echo colour
+/// must land within the Bead's 30 per channel of the recorded reference pixel. The dark samples
+/// are medians that include glyph edges, where Kuluu's own echo covers about 0.72.
 #[test]
 fn an_added_echo_lands_on_the_recorded_reference_pixels() {
-    use kuluu_render_gfx::zone_texture::{linear_to_srgb, srgb_to_linear};
-    let added = |background: [u8; 3], style: PopupStyle| {
-        let look = style.echo().unwrap();
-        let echo = look.color.to_linear();
-        let echo = [echo.red, echo.green, echo.blue];
-        std::array::from_fn::<u8, 3, _>(|c| {
-            linear_to_srgb((srgb_to_linear(background[c]) + echo[c] * look.strength).min(1.0))
-        })
-    };
-    for (style, background, reference) in [
-        (PopupStyle::OtherDamage, [43, 48, 44], [170, 80, 72]),
-        (PopupStyle::Recovery, [82, 98, 66], [103, 149, 255]),
-        (PopupStyle::Recovery, [208, 144, 110], [212, 184, 255]),
+    const EDGE_MEDIAN_COVERAGE: f32 = 0.72;
+    for (style, coverage, background, reference) in [
+        (
+            PopupStyle::OtherDamage,
+            1.0,
+            [43_u8, 48, 44],
+            [170_u8, 80, 72],
+        ),
+        (PopupStyle::Recovery, 1.0, [82, 98, 66], [103, 149, 255]),
+        (PopupStyle::Recovery, 1.0, [208, 144, 110], [212, 184, 255]),
+        (
+            PopupStyle::Recovery,
+            EDGE_MEDIAN_COVERAGE,
+            [22, 22, 24],
+            [38, 50, 145],
+        ),
+        (
+            PopupStyle::Recovery,
+            EDGE_MEDIAN_COVERAGE,
+            [16, 14, 18],
+            [37, 64, 147],
+        ),
     ] {
-        let got = added(background, style);
+        let look = style.echo().unwrap();
+        let color = look.color.to_srgba().to_u8_array_no_alpha();
         for c in 0..3 {
+            let got = (f32::from(background[c]) + f32::from(color[c]) * look.strength * coverage)
+                .min(255.0);
             assert!(
-                got[c].abs_diff(reference[c]) <= 30,
-                "{style:?} over {background:?}: {got:?} against {reference:?}"
+                (got - f32::from(reference[c])).abs() <= 30.0,
+                "{style:?} over {background:?}: channel {c} is {got}, not {}",
+                reference[c]
             );
         }
     }

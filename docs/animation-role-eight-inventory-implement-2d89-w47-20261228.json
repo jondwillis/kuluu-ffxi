@@ -1,0 +1,36 @@
+{
+  "bead": "kuluu-next-48wt",
+  "actor": "implement-2d89-w47",
+  "date": "2026-12-28",
+  "scope": "Inventory of motion role suffix 7 and above: installed producers, Motion stage requests and Kuluu call sites. Static only; no client, server or live motion.",
+  "identity": {
+    "game": "30261102_0",
+    "reference_build": "2026-11-02 recompilation of FFXiMain.unpacked.dll",
+    "evidence": "artifacts/implement-2d89-w47/animation-role-eight",
+    "scan_json_sha256": "8b5ceee492a88652a2de013e46f4857c8c586553e83180f7309da30524b61e07"
+  },
+  "installed_scan": {
+    "method": "Walk the chunk headers of every ROM*/**.DAT and read the fourth name character of each AnimMo2 (0x2B) chunk. A file with a truncated chunk is skipped.",
+    "files_read": 52957,
+    "files_with_motion": 16532,
+    "final_character_counts": {"0": 68786, "1": 26851, "2": 30512, "3": 830, "4": 509, "5": 1888, "6": 1419, "7": 2, "8": 2, "9": 1, "other": 183},
+    "suffix_7_and_above": {
+      "ROM/136/68.DAT (file 4221)": ["wzb7", "wzb8", "wzb9"],
+      "ROM/327/92.DAT (file 87236)": ["wz07", "wz08"]
+    },
+    "stage_requests": "Routine main of ROM/136/68.DAT has Motion stages (opcode 0x05) naming wzb9, wzb6, wzb7, wzb8 and wzb5 with explicit ids. No routine of ROM/327/92.DAT names wz07 or wz08 as literal text."
+  },
+  "motion_stage_role": {
+    "source": "Static reading of the Motion handler (VA 0x1005cb23, table 0x1005dc1c) and the resolver reached through VA 0x100cd4e0; unobserved.",
+    "explicit_id": "The handler requests the fourth character's digit when it is 0 to 6, else role 0. A requested role below 5 is replaced by the digit of the resolved resource name, and a role of 7 or more is logged and rejected.",
+    "wildcard_id": "An id ending in '?' takes a separate prefix-search path. Its resources pass the registrar, which accepts roles 0 to 6 (docs/skeletal-layer-input-producer-observations.json).",
+    "result": "wzb7, wzb8 and wzb9 do not register in the reference."
+  },
+  "kuluu_call_sites": {
+    "producers": "No production code requests role 7 by literal. Only the digit of a loaded clip name can give it.",
+    "consumers": "ffxi-actor/src/animation.rs: eight animator slots, sampling_slots 5..8, the min(7) clamps of the context and snapshot sampling roles, and the source-role mask bit 7. kuluu-render-actors/src/ffxi_actor_render.rs: registered and pending arrays of eight.",
+    "selection": "AnimationRoleAdmission::ObservedSeven is the default. Only tests select NativeEight; the with_role_admission builder has no production caller."
+  },
+  "qualification": "The eighth slot is Kuluu's own retained behaviour behind NativeEight, not a reference behaviour. The baseline rejection of wzb7, wzb8 and wzb9 agrees with the static reading, so no required motion is lost.",
+  "open": "Live motion acceptance: no paired capture of the routine of file 4221 exists, and the action that plays it is not identified."
+}

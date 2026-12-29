@@ -40,10 +40,6 @@ enhanced-cast-bar = ["kuluu-render-windows/enhanced-cast-bar"]
 # opens.
 enhanced-treasure-list = ["kuluu-render-windows/enhanced-treasure-list"]
 
-# Enhanced (non-retail): a bag tab strip above the Items list. The reference
-# window has no strip; it changes panes with the window-change key.
-enhanced-item-bag-tabs = ["kuluu-render-windows/enhanced-item-bag-tabs"]
-
 # Enhanced (non-retail): a name and HP card beside the pointer over an actor.
 # The reference draws no card on mouse-over; click targeting is the same either way.
 enhanced-entity-hover-card = ["kuluu-render-windows/enhanced-entity-hover-card"]
@@ -115,6 +111,7 @@ ffxi-actor = { path = "../ffxi-actor" }
 #   `clock` only; on wasm (no wasmbind) chrono's Local stubs to UTC.
 # - ab_glyph: rasterizes the 3D nameplate billboards. Bevy's text path is 2D only,
 #   so occluded world-space labels are drawn to an image and put on a quad.
+# - parley: the script fallback table of bevy_text's collection, for the Japanese face.
 # - wgpu: a few raw types Bevy does not re-export; share Bevy's version.
 # - uuid: a stable id for the picking pointer of the render-scale target.
 #   `from_u128` only, so no getrandom.

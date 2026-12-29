@@ -1,3 +1,5 @@
+mod face;
+
 use crate::hud::style::pt;
 use std::collections::HashMap;
 
@@ -29,6 +31,10 @@ pub(super) struct CompassRose;
 
 #[derive(Component)]
 pub(super) struct CompassArtLoaded;
+
+/// The rose has its owned face.
+#[derive(Component)]
+pub(super) struct CompassFacePainted;
 
 #[derive(Component)]
 pub(super) struct CompassDot {
@@ -65,20 +71,19 @@ const DOT_SPRITE_ALPHA: u32 = 145;
 /// Height difference where a dot starts to dim, and where it is gone.
 const RADAR_HEIGHT_FADE_START_YALMS: f32 = 2.0;
 const RADAR_HEIGHT_LIMIT_YALMS: f32 = 4.0;
-const ROSE_FALLBACK_COLOR: Color = Color::srgba(0.65, 0.70, 0.80, 0.25);
 const NORTH_FALLBACK_COLOR: Color = Color::srgb(0.95, 0.30, 0.30);
-const ROSE_SPIKE_COLOR: Color = Color::Srgba(Srgba {
-    alpha: 0.22,
-    ..css::LIGHT_STEEL_BLUE
-});
-const ROSE_NORTH_SPIKE_COLOR: Color = Color::Srgba(Srgba {
-    alpha: 0.30,
-    ..css::TOMATO
-});
+/// The other three letters and their outlines are translucent, as the reference's are.
+const CARDINAL_FILL_ALPHA: f32 = 0.75;
+const CARDINAL_STROKE_ALPHA: f32 = 0.3;
 const ROSE_HUB_COLOR: Color = Color::Srgba(Srgba {
     alpha: 0.35,
     ..css::GHOST_WHITE
 });
+/// The hub's place in the disc, as fractions of its square.
+const ROSE_HUB_RECT: Rect = Rect {
+    min: Vec2::splat(0.47),
+    max: Vec2::splat(0.53),
+};
 // untracked note 2026-09-09-compass-radar.md, installed DAT entries.
 const COMPASS_GROUP: &str = "menu    compass ";
 const ROSE_SPRITE_INDEX: usize = 0;
@@ -176,66 +181,85 @@ pub fn assign_track_pointer_art(
     }
 }
 
-/// One lens-shaped spike of the owned rose, placed in the rose's own square
-/// as fractions of the disc. `turn` is in degrees.
-struct RoseSpike {
-    rect: (f32, f32, f32, f32),
-    turn: f32,
-    color: Color,
+/// Draws the Kuluu-owned hub inside the disc node.
+fn spawn_owned_rose(rose: &mut ChildSpawnerCommands) {
+    let size = ROSE_HUB_RECT.size();
+    rose.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            left: Val::Percent(ROSE_HUB_RECT.min.x * 100.0),
+            top: Val::Percent(ROSE_HUB_RECT.min.y * 100.0),
+            width: Val::Percent(size.x * 100.0),
+            height: Val::Percent(size.y * 100.0),
+            border_radius: BorderRadius::MAX,
+            ..default()
+        },
+        BackgroundColor(ROSE_HUB_COLOR),
+        bevy::picking::Pickable::IGNORE,
+    ));
 }
 
-/// Four cardinal spikes (north tinted), two diagonal spikes and a hub.
-const ROSE_SPIKES: [RoseSpike; 6] = [
-    RoseSpike {
-        rect: (0.4825, 0.04, 0.035, 0.46),
-        turn: 0.0,
-        color: ROSE_NORTH_SPIKE_COLOR,
-    },
-    RoseSpike {
-        rect: (0.4825, 0.50, 0.035, 0.46),
-        turn: 0.0,
-        color: ROSE_SPIKE_COLOR,
-    },
-    RoseSpike {
-        rect: (0.04, 0.4825, 0.92, 0.035),
-        turn: 0.0,
-        color: ROSE_SPIKE_COLOR,
-    },
-    RoseSpike {
-        rect: (0.20, 0.485, 0.60, 0.03),
-        turn: 45.0,
-        color: ROSE_SPIKE_COLOR,
-    },
-    RoseSpike {
-        rect: (0.20, 0.485, 0.60, 0.03),
-        turn: -45.0,
-        color: ROSE_SPIKE_COLOR,
-    },
-    RoseSpike {
-        rect: (0.47, 0.47, 0.06, 0.06),
-        turn: 0.0,
-        color: ROSE_HUB_COLOR,
-    },
-];
-
-/// Draws the Kuluu-owned rose spikes and hub inside the disc node.
-fn spawn_owned_rose(rose: &mut ChildSpawnerCommands) {
-    for spike in ROSE_SPIKES {
-        let (left, top, width, height) = spike.rect;
-        rose.spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                left: Val::Percent(left * 100.0),
-                top: Val::Percent(top * 100.0),
-                width: Val::Percent(width * 100.0),
-                height: Val::Percent(height * 100.0),
-                border_radius: BorderRadius::MAX,
-                ..default()
-            },
-            BackgroundColor(spike.color),
-            UiTransform::from_rotation(Rot2::degrees(spike.turn)),
-            bevy::picking::Pickable::IGNORE,
-        ));
+/// Gives a new rose its face and softens its letters. With the byte-space pass the face blends
+/// in display bytes; without it, the ordinary UI draws the linear-light match.
+pub(super) fn paint_compass_face(
+    mut commands: Commands,
+    byte_space: Option<Res<ByteSpaceUiAvailable>>,
+    images: Option<ResMut<Assets<Image>>>,
+    mut faces: Local<Option<(bool, Handle<Image>)>>,
+    roses: Query<Entity, (With<CompassRose>, Without<CompassFacePainted>)>,
+    labels: Query<(&CompassLabel, &Children)>,
+    wrappers: Query<&Children>,
+    mut strokes: Query<&mut TextColor, With<style::OutlineStroke>>,
+) {
+    use bevy::render::render_resource::TextureFormat;
+    let Some(mut images) = images else { return };
+    let in_bytes = byte_space.is_some_and(|pass| pass.core_2d || pass.core_3d);
+    for rose in &roses {
+        let image = match faces.as_ref() {
+            Some((cached, image)) if *cached == in_bytes => image.clone(),
+            _ => {
+                let image = images.add(if in_bytes {
+                    face::face_image(&face::BYTE_FACE, TextureFormat::Rgba8Unorm)
+                } else {
+                    face::face_image(&face::LINEAR_FACE, TextureFormat::Rgba8UnormSrgb)
+                });
+                *faces = Some((in_bytes, image.clone()));
+                image
+            }
+        };
+        let mut rose = commands.entity(rose);
+        rose.insert(CompassFacePainted);
+        if in_bytes {
+            rose.insert(ByteSpaceUiQuad {
+                prepared: PreparedUiQuad {
+                    image,
+                    rect: Rect::from_center_size(Vec2::ZERO, Vec2::splat(RADAR_RADIUS_PX * 2.0)),
+                    rotation: Rot2::IDENTITY,
+                    uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
+                    loaded_colors: [[FACE_CORNER_BYTE; 4]; 4],
+                    material: None,
+                },
+                tint_argb: DOT_NEUTRAL_TINT,
+                blend: ByteSpaceUiBlend::SourceAlphaOver,
+            });
+        } else {
+            rose.insert(ImageNode {
+                image_mode: NodeImageMode::Stretch,
+                ..ImageNode::new(image)
+            });
+        }
+        for (label, children) in &labels {
+            if label.direction == Vec2::NEG_Y {
+                continue;
+            }
+            for wrapper in children {
+                for layer in wrappers.get(*wrapper).into_iter().flatten() {
+                    if let Ok(mut color) = strokes.get_mut(*layer) {
+                        color.0 = color.0.with_alpha(CARDINAL_STROKE_ALPHA);
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -261,11 +285,9 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
                 Node {
                     width: Val::Percent(100.0),
                     height: Val::Percent(100.0),
-                    border: UiRect::all(pt(1.0)),
                     border_radius: BorderRadius::MAX,
                     ..default()
                 },
-                BorderColor::all(ROSE_FALLBACK_COLOR),
                 UiTransform::default(),
             ))
             .with_children(spawn_owned_rose);
@@ -288,7 +310,7 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
                     if label == "N" {
                         NORTH_FALLBACK_COLOR
                     } else {
-                        theme::TEXT
+                        theme::TEXT.with_alpha(CARDINAL_FILL_ALPHA)
                     },
                 );
             });
@@ -352,7 +374,10 @@ pub(super) fn update_compass_art(
             atlas.ensure_element(COMPASS_GROUP, ROSE_SPRITE_INDEX, &dat_root, &mut images)
         {
             node.border = UiRect::ZERO;
-            commands.entity(entity).despawn_children();
+            commands
+                .entity(entity)
+                .remove::<(ByteSpaceUiQuad, ImageNode)>()
+                .despawn_children();
             spawn_art(&mut commands, entity, quads);
         }
     }
@@ -452,6 +477,8 @@ const DOT_UNLIT_BACKGROUND: f32 = 110.0 / 255.0;
 
 /// The byte-space quad tint that leaves the loaded corner colour as it is.
 const DOT_NEUTRAL_TINT: u32 = 0x8080_8080;
+/// The corner byte that leaves a face texel as it is after the byte-space stage doubles it.
+const FACE_CORNER_BYTE: u8 = 128;
 /// The corner byte that the byte-space stage doubles to a full channel.
 const DOT_HALF_CHANNEL: f32 = 127.5;
 const DOT_MASK_SIDE: u32 = 16;

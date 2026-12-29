@@ -23,9 +23,9 @@ use crate::hud::menu_cell_art::{bare_cell, BareCell, MenuCellFocus};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
-/// Adds the Inv|Satchel tab strip to the Items window. The HUD presentation
-/// group includes it only when the `enhanced-item-bag-tabs` feature is built,
-/// so the reference baseline window has no strip.
+/// Adds the Inv|Satchel tab strip to the Items window. The native client adds it
+/// for the enhanced menu profile only, so the reference baseline window has no
+/// strip.
 pub struct ItemBagTabsPlugin;
 
 /// Ordering label for the tab systems.

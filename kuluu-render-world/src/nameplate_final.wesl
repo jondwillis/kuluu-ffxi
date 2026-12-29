@@ -49,6 +49,13 @@ struct ViewUniform {
 @if(MANUAL_DEPTH_TEST && !SINGLE_SAMPLE_DEPTH)
 @group(1) @binding(0) var scene_depth: texture_depth_multisampled_2d;
 
+// The processed frame behind an additive quad, copied just before that quad draws. The group
+// follows the depth group when there is one (behind_bgl_descriptor in nameplate_final_pass.rs).
+@if(STORED_BYTE_ADD && MANUAL_DEPTH_TEST)
+@group(2) @binding(0) var behind_tex: texture_2d<f32>;
+@if(STORED_BYTE_ADD && !MANUAL_DEPTH_TEST)
+@group(1) @binding(0) var behind_tex: texture_2d<f32>;
+
 struct VsOut {
     @builtin(position) clip: vec4<f32>,
     @location(0) uv: vec2<f32>,
@@ -157,5 +164,38 @@ fn fs(in: VsOut) -> @location(0) vec4<f32> {
     let texel = textureSample(plate_tex, plate_smp, in.uv);
     let faded = all(in.uv >= in.fade_region.xy) && all(in.uv <= in.fade_region.zw);
     let alpha = select(1.0, in.alpha, faded);
-    return vec4<f32>(texel.rgb * alpha, texel.a * alpha);
+    var out = vec4<f32>(texel.rgb * alpha, texel.a * alpha);
+    @if(STORED_BYTE_ADD)
+    {
+        let behind = textureLoad(behind_tex, vec2<i32>(in.clip.xy), 0);
+        out = vec4<f32>(add_stored_bytes(behind.rgb, texel, alpha), behind.a);
+    }
+    return out;
+}
+
+// The reference adds the colour, scaled by its coverage, to the stored bytes of the frame. The
+// result replaces the pixel, so the hardware blend does not add a second time.
+@if(STORED_BYTE_ADD)
+fn add_stored_bytes(behind: vec3<f32>, texel: vec4<f32>, alpha: f32) -> vec3<f32> {
+    let color = encode_srgb(saturate(texel.rgb / max(texel.a, 1e-4)));
+    let sum = encode_srgb(saturate(behind)) + color * texel.a * alpha;
+    return decode_srgb(saturate(sum));
+}
+
+@if(STORED_BYTE_ADD)
+fn encode_srgb(l: vec3<f32>) -> vec3<f32> {
+    return select(
+        1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055,
+        l * 12.92,
+        l <= vec3<f32>(0.0031308),
+    );
+}
+
+@if(STORED_BYTE_ADD)
+fn decode_srgb(s: vec3<f32>) -> vec3<f32> {
+    return select(
+        pow((s + 0.055) / 1.055, vec3<f32>(2.4)),
+        s / 12.92,
+        s <= vec3<f32>(0.04045),
+    );
 }
