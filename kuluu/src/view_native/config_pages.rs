@@ -218,7 +218,12 @@ impl PageInput<'_> {
             return;
         };
         let outcome = match page.list() {
-            Some(list) => self.lists.get_mut(page).press(list, &self.values, key),
+            Some(list) => {
+                let rows = self.lists.page_rows();
+                self.lists
+                    .get_mut(page)
+                    .press_rows(list, &self.values, key, rows)
+            }
             None => self
                 .cursors
                 .get_mut(page)
