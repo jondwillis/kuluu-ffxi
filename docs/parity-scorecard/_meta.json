@@ -3951,6 +3951,17 @@
    "server": "shared xi-trial, zones 230 and 231, Trialyr charid 88 and Trialyk charid 89",
    "host": "laptop",
    "date": "2026-12-28"
+  },
+  "implement-5f9d-w25-f9e7f9b66": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, --silent-audio, build/reference-sound-log FFXI_SOUND_LOG=1",
+   "kuluu_commit": "f9e7f9b66",
+   "kuluu_profile": "run-client.py baseline --timing --sound --master-volume 0",
+   "server": "local slot 1 --why transport (full), ports 57441,57440,57011",
+   "host": "laptop",
+   "date": "2026-12-29"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
