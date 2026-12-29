@@ -13559,12 +13559,11 @@
   {
    "family": "world-render",
    "scenario": "Zone point light time-of-day track sampling resolution (Empyreal Paradox c004 colour tracks across a Vana-minute boundary)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Static read (pin 4cb22de1, game 30261102_0): the reference day fraction 0x1065dccc advances every Vana second (f_1018d880 path A floor(Vana seconds into day)/86400; path B ticks/5184000). Kuluu zone_point_lights samples light theta, range and colour tracks with full_day_fraction, which truncates to whole Vana minutes (1/1440), so lamp tracks step once per Vana minute and lag up to one Vana minute. Live paired check not yet run.",
+   "status": "matched",
+   "reason": "Zone 36 light c004, both clients read at the same moments: the colour bytes change at any phase of the 2.4 s Vana minute (phase concentration reference 0.08, Kuluu 0.05; 62 and 61 changes) and never differ by more than 1 in 1063 pairs. Not measured: the range and theta tracks and the drawn ground colour.",
    "bead": "kuluu-next-dwfc.8.15",
-   "evidence": "artifacts/implement-5f9d-w60/reference-constants.json | docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
-   "identity": "implement-5f9d-w60-7f4741ea2"
+   "evidence": "artifacts/implement-2d89/s68/light-tracks/result.txt; artifacts/implement-2d89/s68/light-tracks/samples.json",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "world-render",
