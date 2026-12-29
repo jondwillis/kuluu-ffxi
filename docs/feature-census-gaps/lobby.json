@@ -433,8 +433,9 @@
    ],
    "chart_kuluu": "same",
    "scorecard_rows": [
-    "Lobby progress bar: name check 24/31, Register 24/39, character list 36/39, then 100% for 10 frames"
-   ]
+    "lobby: Lobby progress bar: name check 24/31, Register 24/39, character list 36/39, then 100% for 10 frames"
+   ],
+   "chart_held": true
   },
   {
    "family": "lobby",
