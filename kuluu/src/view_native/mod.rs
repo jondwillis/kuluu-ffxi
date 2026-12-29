@@ -509,7 +509,7 @@ struct ClientSelections {
 /// a system registered anywhere else escapes that test.
 ///
 /// System order: [`input::LocalMovementSet`] orders the fixed movement tick.
-/// `auto_attack_retarget_system` queues behind the input chain: on the frame
+/// [`auto_target::AutoRetargetPlugin`]'s system queues behind the input chain: on the frame
 /// auto_clear drops a dead target, `dispatch_target_change_system` has
 /// already queued the deselect command, and the auto-retarget must land
 /// after it or the deselect undoes the switch. `auto_target_attacker_system`
@@ -777,6 +777,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         text_input::CheckBazaarInputPlugin,
         focus_target::FocusTargetPlugin,
         target_selection::TargetSelectionPlugin,
+        auto_target::AutoRetargetPlugin,
         text_input::StatusSelectionPlugin,
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,
@@ -939,9 +940,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
     app.add_systems(
         Update,
         (
-            auto_target::auto_attack_retarget_system
-                .after(cutscene_session::report_cutscene_motion_done_system)
-                .run_if(in_state(AppPhase::InGame)),
             auto_target::auto_target_attacker_system
                 .after(kuluu_render::scene::auto_clear_target_system)
                 .before(kuluu_render::scene::sync_entities_system)

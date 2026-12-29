@@ -16,6 +16,9 @@ use super::{
 /// text input, command dispatch, and the target HUD. Text input reads the
 /// target this set picks, so the press that selects a target does not also
 /// open the Commands list.
+///
+/// In one frame the server retarget applies before the player's selection, so
+/// the player's selection wins.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TargetSelectionSet;
 
@@ -49,6 +52,7 @@ impl Plugin for TargetSelectionPlugin {
                 Update,
                 TargetSelectionSet
                     .after(input::handle_input_system)
+                    .after(kuluu_render::scene::apply_server_retarget_system)
                     .before(text_input::text_input_system)
                     .before(text_input::mouse_nav_dispatch_system)
                     .before(input::dispatch_target_change_system)
@@ -106,15 +110,23 @@ pub(crate) mod tests {
     use std::time::Duration;
 
     use bevy::state::app::StatesPlugin;
+    use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
     use kuluu_render::keybinds::Preset;
     use kuluu_render::{
-        CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
+        Action, CameraMode, CameraTransition, ChaseCamera, CursorLockRequest, InputMode, LockOn,
         SceneState, Target,
     };
+    use kuluu_session::state::{ActionKind, AgentCommand};
 
     use super::*;
+    use crate::view_native::auto_target::AutoRetargetPlugin;
+    use crate::view_native::dpad_target::TargetStep;
     use crate::view_native::gamepad_input::PadPressed;
-    use crate::view_native::input::{handle_input_system, AutoRun, CommandTx, WorldInputClaim};
+    use crate::view_native::input::{
+        dispatch_target_change_system, handle_input_system, AutoRun, CommandTx, SubmittedSwitch,
+        WorldInputClaim,
+    };
+    use crate::view_native::text_input::text_tokens::tests::named_entity;
 
     pub(crate) fn input_app(with_selection: bool) -> App {
         let (tx, _rx) = tokio::sync::mpsc::channel(1);
@@ -210,6 +222,184 @@ pub(crate) mod tests {
             "{requests:?}"
         );
         assert_eq!(app.world().resource::<Target>().id, None);
+    }
+
+    const SELF_ID: u32 = 0xE111_0009;
+    const MOB_ID: u32 = 0x0110_1002;
+    const ATTACKER_ID: u32 = 0x0110_1003;
+
+    /// An engaged player with the baseline selection and the ChangeTarget dispatch.
+    fn engaged_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let mut app = input_app(true);
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx))
+            .init_resource::<SubmittedSwitch>()
+            .add_systems(
+                Update,
+                dispatch_target_change_system.run_if(in_state(AppPhase::InGame)),
+            );
+        let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        snapshot.self_char_id = Some(SELF_ID);
+        snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
+        let mut mob = named_entity(MOB_ID, "Mob");
+        mob.kind = kuluu_snapshot::EntityKind::Mob;
+        snapshot.entities = vec![named_entity(SELF_ID, "Self"), mob];
+        (app, rx)
+    }
+
+    fn sent_targets(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<u32> {
+        std::iter::from_fn(|| rx.try_recv().ok())
+            .map(|command| match command {
+                AgentCommand::Action {
+                    target_id,
+                    kind: ActionKind::ChangeTarget,
+                    ..
+                } => target_id,
+                other => panic!("unexpected command {other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn keyboard_and_pad_selection_each_send_one_change_target() {
+        let (mut app, mut rx) = engaged_app();
+        app.world_mut().spawn((
+            Camera::default(),
+            Transform::default(),
+            kuluu_render::OperatorCamera,
+        ));
+
+        tap(&mut app, KeyCode::F1);
+        app.update();
+        assert_eq!(sent_targets(&mut rx), [SELF_ID]);
+
+        app.world_mut().resource_mut::<Target>().id = Some(MOB_ID);
+        app.update();
+        assert_eq!(sent_targets(&mut rx), [MOB_ID]);
+
+        app.world_mut()
+            .resource_mut::<PadPressed>()
+            .step_target(Some(TargetStep::Own));
+        app.update();
+        app.world_mut()
+            .resource_mut::<PadPressed>()
+            .step_target(None);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
+        assert_eq!(sent_targets(&mut rx), [SELF_ID]);
+    }
+
+    /// The engaged target dies while another monster attacks the player.
+    fn kill_the_target(app: &mut App, rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) {
+        app.add_systems(
+            Update,
+            kuluu_render::scene::auto_clear_target_system.before(TargetSelectionSet),
+        );
+        let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        let mut attacker = named_entity(ATTACKER_ID, "Attacker");
+        attacker.kind = kuluu_snapshot::EntityKind::Mob;
+        attacker.bt_target_id = SELF_ID;
+        snapshot.entities.push(attacker);
+        snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: MOB_ID,
+            attack_issued: false,
+        });
+        app.world_mut().resource_mut::<Target>().id = Some(MOB_ID);
+        app.update();
+        assert_eq!(sent_targets(rx), [MOB_ID]);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[1]
+            .hp_pct = Some(0);
+        for _ in 0..3 {
+            app.update();
+        }
+        assert_eq!(app.world().resource::<Target>().id, None);
+    }
+
+    #[test]
+    fn with_auto_retarget_each_kill_asks_for_the_attacker_once() {
+        let (mut app, mut rx) = engaged_app();
+        app.add_plugins(AutoRetargetPlugin);
+        kill_the_target(&mut app, &mut rx);
+        assert_eq!(sent_targets(&mut rx), [ATTACKER_ID]);
+    }
+
+    #[test]
+    fn without_auto_retarget_a_target_death_leaves_manual_input_working() {
+        let (mut app, mut rx) = engaged_app();
+        kill_the_target(&mut app, &mut rx);
+        assert!(sent_targets(&mut rx).is_empty());
+
+        tap(&mut app, KeyCode::F1);
+        assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
+
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Numpad8);
+        app.world_mut()
+            .resource_mut::<PadPressed>()
+            .fire(Action::ToggleAutorun);
+        app.update();
+        assert!(app.world().resource::<AutoRun>().phantom_forward);
+        *app.world_mut().resource_mut::<PadPressed>() = PadPressed::default();
+
+        tap(&mut app, KeyCode::Slash);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Chat(_)
+        ));
+    }
+
+    /// The server's 0x058 and a player's key in one frame.
+    #[test]
+    fn the_players_selection_beats_a_server_retarget_in_the_same_frame() {
+        let (mut app, mut rx) = engaged_app();
+        app.init_resource::<kuluu_render::EventLog>()
+            .add_systems(Update, kuluu_render::scene::apply_server_retarget_system);
+        let push_retarget = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<kuluu_render::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                    target_id: Some(MOB_ID),
+                });
+        };
+
+        push_retarget(&mut app);
+        tap(&mut app, KeyCode::F1);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
+        assert_eq!(sent_targets(&mut rx), [SELF_ID]);
+
+        push_retarget(&mut app);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_ID));
+        assert_eq!(sent_targets(&mut rx), [MOB_ID]);
+    }
+
+    #[test]
+    fn leaving_the_game_closes_the_sub_target_cursor() {
+        let mut app = input_app(true);
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::SubTarget(SubTargetState::open(
+            SubTargetAction::PickSub,
+            0,
+            InputMode::World,
+        ));
+        app.update();
+        assert!(app.world().resource::<SceneState>().sub_target_open);
+
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(!app.world().resource::<SceneState>().sub_target_open);
     }
 
     #[test]

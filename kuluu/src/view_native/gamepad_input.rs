@@ -174,6 +174,12 @@ impl PadPressed {
         self.fired.insert(action);
     }
 
+    /// Queues a d-pad target step for this frame, as the pad system would.
+    #[cfg(test)]
+    pub(super) fn step_target(&mut self, step: Option<super::dpad_target::TargetStep>) {
+        self.target_step = step;
+    }
+
     pub fn just_pressed(&self, action: Action) -> bool {
         self.fired.contains(&action)
     }

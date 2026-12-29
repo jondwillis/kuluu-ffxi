@@ -544,6 +544,14 @@
    "scorecard_rows": [
     "targeting: <stnpc> Tab ring from a main-target NPC: which actors it offers and their order"
    ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "a server retarget (0x058) and the player's own target selection arriving in the same frame",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-7m8.13",
+   "basis": "Kuluu applies the server retarget first, so the player's selection wins (schedule order). No recorded reference observation decides it."
   }
  ]
 }
