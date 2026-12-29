@@ -66,6 +66,9 @@ const FREE_HEIGHT_HOLDOFF_TICKS: f32 = 10.0;
 /// seeds 0.5 to 3.0 yalms over the Port San d'Oria seabed. With the drop 1.5 ticks in, the follow
 /// below lands within 0.1 of each at 30 FPS.
 const SEAT_HOLD_TICKS: f32 = 1.5;
+/// Reference frames after which a seat's look point rests on the body: less than a millionth of
+/// its drop is left by then.
+const SEAT_SETTLE_FRAMES: u32 = 60;
 /// Ticks the free eye holds still after first person ends, before the band moves it.
 const FIRST_PERSON_RETURN_FREEZE_TICKS: f32 = 8.0;
 /// A freeze with less than this left counts as spent, so rounding in a frame's tick count does not
@@ -155,6 +158,8 @@ pub struct LeashState {
     swing_gate: SwingGate,
     /// Ticks the focus still follows the seed's anchor rather than the body ([`SEAT_HOLD_TICKS`]).
     seat_hold: f32,
+    /// The seat whose look point still settles on a dropped body.
+    seat_settle: Option<SeatSettle>,
     /// The player's feet last frame, so a lift deck's carry since then is known.
     feet: Option<Vec3>,
     /// The placement pose of the latest seat, still to be tested against the zone collision.
@@ -287,6 +292,55 @@ fn follow_focus(lead: Vec3, focus: Vec3, anchor: Vec3, dt: f32) -> (Vec3, Vec3) 
     let lead = lead.lerp(anchor, 1.0 - 0.875_f32.powf(ticks));
     let focus = focus.lerp(lead, 1.0 - 0.75_f32.powf(ticks));
     (lead, focus)
+}
+
+/// The first follow stage, the look point and the highest the look point has been, as heights over
+/// the sent point, `frames` reference frames after the seat's own frame. The body dropped `drop`
+/// from the sent point [`SEAT_HOLD_TICKS`] into that frame.
+fn seat_look(anchor: f32, drop: f32, frames: u32) -> (f32, f32, f32) {
+    let ticks = |ticks: f32| ticks / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let seed = Vec3::Y * anchor;
+    let body = Vec3::Y * (anchor - drop);
+    let (lead, focus) = follow_focus(seed, Vec3::ZERO, seed, ticks(SEAT_HOLD_TICKS));
+    let mut peak = focus.y;
+    let rest = ticks(REFERENCE_FRAME_TICKS - SEAT_HOLD_TICKS);
+    let (mut lead, mut focus) = follow_focus(lead, focus, body, rest);
+    peak = peak.max(focus.y);
+    for _ in 0..frames {
+        (lead, focus) = follow_focus(lead, focus, body, ticks(REFERENCE_FRAME_TICKS));
+        peak = peak.max(focus.y);
+    }
+    (lead.y, focus.y, peak)
+}
+
+/// The look point of a seat on a sent point, from the seat until it rests on a body that dropped
+/// from that point. The reference seats in one frame of its own, with the body on its floor by the
+/// next (docs/charts/zone-arrival-floor.md, "The look point after the seat"). Kuluu waits for the
+/// zone's collision over any number of frames of any length, so the look point waits with it and
+/// then runs whole reference frames ([`seat_look`]). The rest then depends on the drop alone.
+#[derive(Clone, Copy, Default)]
+struct SeatSettle {
+    /// Where the body stands on the ground.
+    ground: Vec2,
+    /// Clock ticks not yet run as a reference frame.
+    carry: f32,
+    /// Reference frames run since the body left the sent point.
+    frames: u32,
+    /// The highest look point of the last solve. The eye rides its rises and ignores its drops.
+    peak: f32,
+}
+
+impl SeatSettle {
+    /// Counts the whole reference frames that `seconds` completes.
+    fn advance(&mut self, seconds: f32) {
+        let ticks = seconds.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC + self.carry;
+        let whole = ((ticks + FRAME_TICK_TOLERANCE) / REFERENCE_FRAME_TICKS).floor();
+        self.carry = (ticks - whole * REFERENCE_FRAME_TICKS).max(0.0);
+        self.frames = self
+            .frames
+            .saturating_add(whole as u32)
+            .min(SEAT_SETTLE_FRAMES);
+    }
 }
 
 /// The lead stage before this frame's follow. On a lift ride its height is the anchor's, so only the
@@ -1180,20 +1234,20 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         .as_deref()
         .zip(leash_state.feet)
         .and_then(|(elevators, last)| lift_carry(elevators, last, player_pos));
-    if let Some(last) = leash_state.anchor_rise {
-        let reseat = Vec3::Y * (anchor_rise - last);
-        let state = &mut *leash_state;
-        for point in [
-            &mut state.lead_focus,
-            &mut state.focus,
-            &mut state.eye,
-            &mut state.look,
-        ]
-        .into_iter()
-        .flatten()
-        {
-            *point += reseat;
-        }
+    let reseat = leash_state
+        .anchor_rise
+        .map_or(0.0, |last| anchor_rise - last);
+    let state = &mut *leash_state;
+    for point in [
+        &mut state.lead_focus,
+        &mut state.focus,
+        &mut state.eye,
+        &mut state.look,
+    ]
+    .into_iter()
+    .flatten()
+    {
+        *point += Vec3::Y * reseat;
     }
     let anchor_y = Vec3::Y * (anchor_rise - step.offset);
     let player_anchor = player_pos + anchor_y;
@@ -1202,6 +1256,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         .map_or_else(|| time.delta_secs(), |frame| frame.seconds)
         .max(1e-4);
     let carried = carry_on_deck(leash_state, ride.unwrap_or(0.0), dt, terrain.as_ref());
+
+    // A zone-in waiting for its floor seats again on each solve: the load time must not move it.
+    let awaiting = chase.awaiting_floor && !chase.snap_in_zone && lock_on.held_target().is_none();
+    chase.snap_to_anchor |= awaiting;
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
@@ -1288,7 +1346,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let placed_look = requested + Vec3::Y * PLACEMENT_LOOK_RISE;
     let ticks = dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let mut seat_hold = 0.0;
-    let (lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
+    let (mut lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
         // The placement comes before the lock: the reference moves its one camera to the seat, and a
         // lock then carries on from there.
         _ if in_zone => {
@@ -1474,7 +1532,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // lead (untracked note 2026-10-07-camera-orbit-channels.md): its application to direct camera
     // actions is not established.
     let previous_focus = leash_state.focus;
-    let (focus, eye_prev) = match (leash_state.eye, leash_state.yaw) {
+    let (focus, mut eye_prev) = match (leash_state.eye, leash_state.yaw) {
         (Some(e), _) if !chase.snap_to_anchor && locked => {
             let ground = focus + yaw_dir(chase.yaw) * (Vec2::new(e.x, e.z) - focus).length();
             (focus, Some(Vec3::new(ground.x, e.y, ground.y)))
@@ -1493,7 +1551,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         }
         _ => (focus, None),
     };
-    let pivot = Vec3::new(focus.x, pivot_y, focus.y);
+    let mut pivot = Vec3::new(focus.x, pivot_y, focus.y);
     let zoomed = std::mem::take(&mut chase.seat_pose)
         || leash_state
             .distance
@@ -1507,6 +1565,49 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         dt,
     );
     let tilted = tilt_rise.is_some();
+    // A seat on a sent point over the floor, or one still waiting to learn its floor, runs its
+    // look point in reference frames until the player or the camera input moves on.
+    let settles = chase.snap_to_anchor
+        && !in_zone
+        && !locked
+        && chase.seat_rise >= 0.0
+        && (awaiting || chase.seat_rise > 0.0);
+    let kept = !(in_zone || locked || tilted || zoomed || ride.is_some())
+        && manual_yaw == 0.0
+        && qe_catch == 0.0
+        && chase.seat_rise > 0.0;
+    let seat_settle = match leash_state.seat_settle {
+        _ if settles => Some(SeatSettle {
+            ground: pivot_xz,
+            ..Default::default()
+        }),
+        Some(mut settle) if kept => {
+            // The body can slide off a wall as it lands.
+            if settle.frames == 0 {
+                settle.ground = pivot_xz;
+            }
+            settle.advance(dt);
+            (settle.ground.distance(pivot_xz) <= PLACEMENT_LEFT_YALMS).then_some(settle)
+        }
+        _ => None,
+    }
+    .map(|mut settle| {
+        let (lead, look, peak) =
+            seat_look(anchor_rise - step.offset, chase.seat_rise, settle.frames);
+        let seed_y = player_pos.y + chase.seat_rise;
+        lead_focus.y = seed_y + lead;
+        pivot.y = seed_y + look;
+        // The seat itself has no eye yet. Later, the eye moves by the change of the highest look
+        // point alone. That takes back the whole anchor change that `reseat` already gave it.
+        if let Some(eye) = eye_prev.as_mut().filter(|_| !settles) {
+            eye.y += peak - settle.peak - reseat;
+            if let Some(height) = &mut leash_state.eye_height {
+                height.gap = (eye.y - pivot.y).abs();
+            }
+        }
+        settle.peak = peak;
+        settle
+    });
     let mut eye_holdoff = 0.0;
     let mut freeze = leash_state.freeze;
     let mut band_carry = leash_state.band_carry;
@@ -1652,7 +1753,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     };
     // A free frame that ran the terrain test ends on its last steps, and the eye they leave is the
     // view: no pull-in or minimum distance follows.
-    let settled = terrain.filter(|_| !locked && freeze <= 0.0);
+    // A body not yet placed has no placement pose to test.
+    let settled = terrain.filter(|_| !locked && freeze <= 0.0 && !awaiting);
     // The placement pose meets the terrain on the first frame that has zone collision, which after
     // `!pos` comes well after the seat. Its result replaces this frame's eye.
     let placed = match (placement, settled) {
@@ -1671,6 +1773,11 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         // A later seat, such as an event's, has nothing to do with a seed under the floor.
         chase.seat_rise = chase.seat_rise.max(0.0);
     }
+    // A placement pose that the terrain moved is the view. A settle ends once its look point rests
+    // on the anchor the body really has.
+    let seat_settle = seat_settle.filter(|settle| {
+        placed.is_none() && !(baked.is_some() && settle.frames >= SEAT_SETTLE_FRAMES)
+    });
     let eye = match (placed, settled) {
         (Some((placed, holdoff)), _) => {
             eye_holdoff = holdoff;
@@ -1801,6 +1908,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         band_carry,
         swing_gate,
         seat_hold,
+        seat_settle,
         feet: Some(player_pos),
         seat_drop,
         placement: placement.filter(|_| settled.is_none()),

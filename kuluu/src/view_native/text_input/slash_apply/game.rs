@@ -47,6 +47,17 @@ pub(super) fn apply_game_outcome(
                     error_message::WHILE_SITTING,
                 )));
         }
+        // The reference's handler asks this after the sitting refusal, and sends nothing.
+        SlashOutcome::Command(AgentCommand::Heal { .. })
+            if scene_state.snapshot.self_wears_costume() =>
+        {
+            slash_writers
+                .feedback
+                .write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::WHILE_IN_COSTUME,
+                )));
+        }
         SlashOutcome::Command(AgentCommand::StyleLock { mode }) => {
             match admit_style_lock(slash_writers, mode) {
                 Some(mode) => {

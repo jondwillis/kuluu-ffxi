@@ -22,22 +22,31 @@ impl ZoneNameResolver {
         Self(Box::new(f))
     }
 
-    /// Names read from the install's area-name table (ROM/97/53.DAT), the
-    /// source the Area line uses, so a name keeps its apostrophe ("Southern
-    /// San d'Oria"). A zone the table does not name ("none") or an install
-    /// without the table falls back to `fallback`.
+    /// Names from the install's area-name table
+    /// ([`ffxi_dat::zone_short_names::read_area_names`]), the source the Area
+    /// line uses. A zone it does not name takes ROM/97/53.DAT's name, then
+    /// `fallback`.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn from_dat(
         root: Option<&ffxi_dat::DatRoot>,
         fallback: fn(u16) -> Option<&'static str>,
     ) -> Self {
-        let names = root
-            .and_then(ffxi_dat::zone_short_names::read_zone_names)
-            .unwrap_or_default();
         let areas = root
             .map(ffxi_dat::zone_short_names::read_area_names)
             .unwrap_or_default();
-        Self::from_names(fill_unnamed(names, areas), fallback)
+        let names = root
+            .and_then(ffxi_dat::zone_short_names::read_zone_names)
+            .unwrap_or_default();
+        Self::from_tables(areas, names, fallback)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn from_tables(
+        areas: Vec<String>,
+        names: Vec<String>,
+        fallback: fn(u16) -> Option<&'static str>,
+    ) -> Self {
+        Self::from_names(fill_unnamed(areas, names), fallback)
     }
 
     /// The resolver over an already-read name table.
@@ -62,18 +71,17 @@ impl ZoneNameResolver {
     }
 }
 
-/// `names` with each unnamed entry taken from `areas`, the table that also
-/// names zones above 255 ("Escha - Zi'Tah").
-fn fill_unnamed(mut names: Vec<String>, areas: Vec<String>) -> Vec<String> {
-    if areas.len() > names.len() {
-        names.resize(areas.len(), String::new());
+/// `preferred` with each unnamed or missing entry taken from `other`.
+fn fill_unnamed(mut preferred: Vec<String>, other: Vec<String>) -> Vec<String> {
+    if other.len() > preferred.len() {
+        preferred.resize(other.len(), String::new());
     }
-    for (name, area) in names.iter_mut().zip(areas) {
+    for (name, spare) in preferred.iter_mut().zip(other) {
         if matches!(name.trim(), "" | "none" | "unknown") {
-            *name = area;
+            *name = spare;
         }
     }
-    names
+    preferred
 }
 
 #[cfg(test)]
@@ -94,6 +102,17 @@ mod resolver_tests {
         assert_eq!((resolver.0)(2), Some("Fallback_Zone"));
         assert_eq!((resolver.0)(0), None);
         assert_eq!((resolver.0)(900), None);
+    }
+
+    #[test]
+    fn the_area_table_name_wins_where_the_older_table_differs() {
+        let resolver = ZoneNameResolver::from_tables(
+            vec!["Abyssea - Attohwa".into(), "none".into()],
+            vec!["Jeuno Residential Area".into(), "Older Name".into()],
+            |_| None,
+        );
+        assert_eq!((resolver.0)(0), Some("Abyssea - Attohwa"));
+        assert_eq!((resolver.0)(1), Some("Older Name"));
     }
 }
 

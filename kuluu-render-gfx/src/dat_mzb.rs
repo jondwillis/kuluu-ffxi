@@ -318,7 +318,7 @@ pub struct TerrainContactFace {
     pub vertical_bounds: [f32; 2],
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TerrainContactGrid {
     pub width: u16,
     pub depth: u16,
@@ -332,6 +332,16 @@ impl TerrainContactGrid {
             ((x + f32::from(self.width) * 2.0) * 0.25) as i32,
             ((-z + f32::from(self.depth) * 2.0) * 0.25) as i32,
         )
+    }
+
+    /// The cells up to `reach` cells from the one over a Bevy position, each bound kept inside
+    /// the grid.
+    pub fn window(&self, x: f32, z: f32, reach: i32) -> [std::ops::RangeInclusive<i32>; 2] {
+        let (column, row) = self.cell_of(x, z);
+        [(column, self.width), (row, self.depth)].map(|(at, len)| {
+            let last = (i32::from(len) - 1).max(0);
+            (at - reach).clamp(0, last)..=(at + reach).clamp(0, last)
+        })
     }
 }
 
@@ -873,6 +883,17 @@ impl MzbCollisionBlock {
             .collect()
     }
 
+    /// A triangle's vertices, authored normal and mesh flags word.
+    fn surface(&self, tri_id: usize) -> ([Vec3; 3], Vec3, u16) {
+        let v = self.corners(tri_id);
+        let normal = match self.tri_normals.get(tri_id) {
+            Some(n) => *n,
+            None => (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero(),
+        };
+        let flags = self.tri_mesh_flags.get(tri_id).copied().unwrap_or(0);
+        (v, normal, flags)
+    }
+
     fn is_suppressed(&self, tri_id: usize, suppressed: Option<u32>) -> bool {
         self.tri_sub_area
             .get(tri_id)
@@ -1062,6 +1083,49 @@ impl MzbCollisionGeometry {
             .collect()
     }
 
+    /// The source grid of the first loaded block, or `None` when a loaded block has none.
+    pub fn source_grid(&self) -> Option<TerrainContactGrid> {
+        let mut blocks = self.slots.iter().filter(|block| !block.indices.is_empty());
+        let main = blocks.next()?.contact_grid?;
+        blocks
+            .all(|block| block.contact_grid.is_some())
+            .then_some(main)
+    }
+
+    /// Visits every unsuppressed triangle of the collision objects that the source grid lists in
+    /// `cell`, a column and row of [`Self::source_grid`], with its vertices, authored normal and
+    /// mesh flags word. A triangle can reach past its cell.
+    pub fn for_each_triangle_in_cell(
+        &self,
+        (column, row): (i32, i32),
+        mut visit: impl FnMut([Vec3; 3], Vec3, u16),
+    ) {
+        let Some(grid) = self.source_grid() else {
+            return;
+        };
+        for block in self.slots.iter().filter(|block| !block.indices.is_empty()) {
+            let Some(own) = block.contact_grid else {
+                continue;
+            };
+            // Both grids share their centre.
+            let column = column - (i32::from(grid.width) - i32::from(own.width)) / 2;
+            let row = row - (i32::from(grid.depth) - i32::from(own.depth)) / 2;
+            if !(0..i32::from(own.width)).contains(&column)
+                || !(0..i32::from(own.depth)).contains(&row)
+            {
+                continue;
+            }
+            let cell = (column as u16, row as u16);
+            for &tri_id in block.contact_cells.get(&cell).into_iter().flatten() {
+                if block.is_suppressed(tri_id, self.suppressed) {
+                    continue;
+                }
+                let (v, normal, flags) = block.surface(tri_id);
+                visit(v, normal, flags);
+            }
+        }
+    }
+
     /// Visits every unsuppressed triangle whose grid cells overlap the XZ rectangle
     /// `[min, max]`, once each, with its vertices, authored normal and mesh flags word
     /// ([`MzbCollisionBlock::tri_mesh_flags`]). A triangle is a candidate, not a guaranteed
@@ -1086,14 +1150,7 @@ impl MzbCollisionGeometry {
                         if !seen.insert(tri_id) || block.is_suppressed(tri_id, self.suppressed) {
                             continue;
                         }
-                        let base = tri_id * 3;
-                        let v =
-                            [0, 1, 2].map(|k| block.positions[block.indices[base + k] as usize]);
-                        let normal = match block.tri_normals.get(tri_id) {
-                            Some(n) => *n,
-                            None => (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero(),
-                        };
-                        let flags = block.tri_mesh_flags.get(tri_id).copied().unwrap_or(0);
+                        let (v, normal, flags) = block.surface(tri_id);
                         visit(v, normal, flags);
                     }
                 }
@@ -7078,6 +7135,22 @@ mod terrain_contact_metadata_tests {
         });
         block.contact_cells = [(cell, vec![0, 1])].into_iter().collect();
         block
+    }
+
+    #[test]
+    fn a_source_cell_gives_the_objects_each_block_lists_in_it() {
+        let mut geometry = MzbCollisionGeometry::from_block(cell_floor(32, false, (15, 15)));
+        geometry.set_block(ZONE_SLOT_SUB_AREA, cell_floor(16, false, (7, 7)));
+        let listed = |cell| {
+            let mut count = 0;
+            geometry.for_each_triangle_in_cell(cell, |_, _, _| count += 1);
+            count
+        };
+        assert_eq!(listed((15, 15)), 4);
+        assert_eq!(listed((16, 15)), 0);
+        let grid = geometry.source_grid().expect("both blocks have a grid");
+        assert_eq!(grid.window(0.0, 0.0, 1), [15..=17, 15..=17]);
+        assert_eq!(grid.window(1000.0, 0.0, 1), [31..=31, 15..=17]);
     }
 
     #[test]

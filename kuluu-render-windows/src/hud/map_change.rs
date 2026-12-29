@@ -77,16 +77,13 @@ impl ChangeMapCatalog {
         }
     }
 
-    /// Adds the install's region, zone and short zone names.
+    /// Adds the install's region, area and short area names. The area tables are the ones the
+    /// pinned client names areas from; `zone_short_names`' XiString pair names later areas
+    /// wrongly or not at all.
     pub fn with_names(mut self, root: &ffxi_dat::archive::DatRoot) -> Self {
         self.region_names = ffxi_dat::change_map_regions::read_region_names(root);
-        self.zone_names = ffxi_dat::zone_short_names::read_zone_names(root).unwrap_or_default();
-        self.zone_short_names = ffxi_dat::xistring::XiStringTable::open(
-            root,
-            ffxi_dat::zone_short_names::ZONE_SHORT_NAMES_FILE_ID,
-        )
-        .map(|table| table.texts())
-        .unwrap_or_default();
+        self.zone_names = ffxi_dat::zone_short_names::read_area_names(root);
+        self.zone_short_names = ffxi_dat::zone_short_names::read_area_short_names(root);
         self
     }
 
@@ -654,6 +651,41 @@ mod tests {
         state.viewed = Some((231, 0));
         assert!(state.back_change_map());
         assert_eq!(state.viewed, Some((231, 0)));
+    }
+
+    /// Self-skips without an install. The Abyssea region holds the later areas that the
+    /// old name tables left unnamed or gave another area's name.
+    #[test]
+    fn every_listed_area_of_an_install_has_a_name_and_the_list_ends_at_far_east() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return;
+        };
+        let catalog = ChangeMapCatalog::from_dll(&dll).with_names(&root);
+        let owned: Vec<u16> = (0..0x1000).collect();
+        let regions = change_map_rows(ChangeMapPage::Regions, &catalog, &owned);
+        assert_eq!(
+            regions.last().map(|row| row.label.as_str()),
+            Some("Far East")
+        );
+        for region in &regions {
+            let ChangeMapChoice::Region(index) = region.choice else {
+                continue;
+            };
+            for row in change_map_rows(ChangeMapPage::Areas(index), &catalog, &owned) {
+                let ChangeMapChoice::Area(zone) = row.choice else {
+                    panic!("{} lists a non-area row", region.label);
+                };
+                assert!(catalog.has_zone_name(zone), "{} {zone}", region.label);
+                assert!(
+                    !matches!(row.detail.as_str(), "" | "()" | "(none)"),
+                    "{} {zone}",
+                    region.label
+                );
+            }
+        }
     }
 
     #[test]

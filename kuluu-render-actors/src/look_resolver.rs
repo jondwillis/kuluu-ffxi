@@ -1263,6 +1263,42 @@ mod tests {
         assert_eq!(sent(&mut app), 0);
     }
 
+    /// LSB's `!mount` leaves the packet's mount index at its last `/mount` value, 0 without
+    /// one, so a rider can change mount with the status byte unchanged.
+    #[test]
+    fn a_changed_mount_index_loads_the_new_model() {
+        use crate::ffxi_actor_render::{ActorSubject, LoadActorRequest};
+        use bevy::ecs::message::Messages;
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .add_message::<LoadActorRequest>()
+            .add_systems(Update, (spawn_mount_actor, dispatch_mount_models).chain());
+        let mut rider = pc_wire(EntityLook::Standard { modelid: 0 });
+        let mut loaded_file = |mount_id: u8| {
+            rider.mount = Some(kuluu_snapshot::Mount::Other { mount_id });
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.entities = vec![rider.clone()];
+                state.dirty = true;
+            }
+            app.update();
+            let files: Vec<_> = app
+                .world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .drain()
+                .map(|request| match request.subject {
+                    ActorSubject::Npc { file_id, .. } => file_id,
+                    other => panic!("mount {mount_id} loads an NPC model, not {other:?}"),
+                })
+                .collect();
+            files
+        };
+        assert_eq!(loaded_file(1), [mount_dat_id(1)]);
+        assert_eq!(loaded_file(37), [mount_dat_id(37)]);
+        assert_eq!(loaded_file(0), [mount_dat_id(1)]);
+    }
+
     #[test]
     fn an_event_chocobo_loads_the_parts_its_event_names() {
         use crate::ffxi_actor_render::{ActorSubject, LoadActorRequest};

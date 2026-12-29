@@ -1,8 +1,8 @@
 //! The entity reading that the agent socket's `entities` command and the key-drive `entities` query
 //! share.
 //!
-//! Each entry carries the entity id, name, kind, model, position, server animation byte, HP percent
-//! and heading byte. `model` is the model id for a standard look and `{race, look}` for an equipped look,
+//! Each entry carries the entity id, name, kind, model, position, server animation byte, ridden
+//! mount, HP percent and heading byte. `model` is the model id for a standard look and `{race, look}` for an equipped look,
 //! where `look` lists head, body, hands, legs, feet, main, sub and ranged. A look with no model id
 //! (door, transport) reads null. `server_anim` is `Entity.animation`. `status` is the wire status byte
 //! (`Entity.status`): a dead dynamic mob reads DISAPPEAR (2) once the server ends it without a despawn.
@@ -59,6 +59,7 @@ pub fn entity_json(entity: &Entity) -> serde_json::Value {
         "costume": entity.costume,
         "pos": {"x": entity.pos.x, "y": entity.pos.y, "z": entity.pos.z},
         "server_anim": entity.animation,
+        "mount": entity.mount,
         "hp_pct": entity.hp_pct,
         "heading": entity.heading,
         "act_index": entity.act_index,
@@ -99,4 +100,46 @@ pub fn entity_list(state: &SessionState, filter: &EntityFilter) -> Vec<serde_jso
     kept.into_iter()
         .map(|(_, e)| entity_json(&entity_to_wire_in(state, e)))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The reading that tells a mount index the server sent from a model the client kept.
+    #[test]
+    fn a_ridden_mount_reports_the_index_it_was_sent_with() {
+        let mut entity = Entity {
+            id: 1,
+            act_index: 1,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: ffxi_proto::decode::animation::MOUNT,
+            animationsub: 0,
+            mount: Some(kuluu_snapshot::Mount::Other { mount_id: 0 }),
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            monster_name: None,
+            name_vis: None,
+            costume: None,
+        };
+        assert_eq!(entity_json(&entity)["mount"]["Other"]["mount_id"], 0);
+        entity.mount = None;
+        assert!(entity_json(&entity)["mount"].is_null());
+    }
 }

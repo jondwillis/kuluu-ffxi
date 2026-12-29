@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-fk50.251",
+ "actor": "implement-2d89-w65",
+ "date": "2026-12-28",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "method": "Static read of the element update 0x10044AE0, its callers, the sec3 interpreter 0x1004A980 and the end-of-life interpreter 0x1004E720, with the constants at 0x1032A5D8 (0.0) and 0x1032A61C (1.0). No client was launched.",
+ "question": "Which per-element updaters run in the update that ends a particle element?",
+ "rule": {
+  "order": "0x10044AE0 reads the total life +0x114; 0 means no ageing. Otherwise it subtracts the frame delta from the remaining life +0x110 (0x10044B20). When the result is below 1.0 it runs the end-of-life section (0x10044B40 calls 0x1004E720), reads the remaining life again (0x10044B45) and, when it is still below 1.0, deletes the element through vtable slot +0x18 (0x10044BC1) and returns.",
+  "updaters": "None. The only call of the sec3 interpreter 0x1004A980 is at 0x10044BF2, which a deleted element does not reach. So no scroll, texture offset track, position step, acceleration, rotation, scale, colour transform, keyframe track, velocity rotation or dampening, sway, relight or child generator update runs. The frame follow before the call (0x100473F0 and 0x10053DD0 at 0x10044BDE and 0x10044BE6) is skipped too.",
+  "callers": "The three element draw classes (0x10045A40, 0x10045AE0, 0x10045BB0) and 0x100368B0 call 0x10044AE0. The three draw classes return at once when it deletes the element.",
+  "end_of_life_readers": "The end-of-life section, and the parent-copy ops of a child that it starts, read the element as the previous update left it.",
+  "relife": "The sec4 relife handler (0x1004E799) copies the total life into the remaining life, so the re-read passes and the whole sec3 list runs in the same update.",
+  "op_0x01_bit_29": "An element with bit 29 of +0x10C is not deleted while its clone count is above 1, or when it has no clone (+0x164). Its remaining life is set to 0 and the sec3 list runs."
+ },
+ "measured": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json. Chi Blast g006 has life 20 and scrolls uv y -0.05 a frame; its expiry child g009 starts at -0.90, the offset at age 18. At 30 FPS the update that would reach age 20 adds no scroll.",
+ "kuluu": {
+  "before": "Both emission clocks ran every updater in the update that ended an element and removed it afterwards. An element of the legacy clock ended at age >= life, not below one remaining frame.",
+  "after": "update_elements marks the element ended and runs nothing for it; its age stays. Both clocks end an element when its remaining life is below one frame. An element whose first update in its birth frame ends it is removed in that update and never drawn.",
+  "not_followed": [
+   "A child generator of the ordinary clock still takes one update when its parent element ends, to keep a burst that a long frame stepped over (docs/child-generator-long-frame-births-static-read-implement-2d89-w32-20261228.json).",
+   "An end-of-life child reads the parent generator's frame of the current tick, not the frame of the parent element's previous update.",
+   "After a relife the reference samples the tracks at progress 0 in the same update. Kuluu samples them at the progress before the age wraps."
+  ]
+ }
+}

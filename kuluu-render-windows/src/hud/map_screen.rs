@@ -48,6 +48,7 @@ pub use crate::hud::map_change::{
 };
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, theme};
+use crate::hud::typography::MenuLabelFace;
 use crate::hud::zone_flash::ZoneNameResolver;
 use crate::minimap::overlay::{self, MarkerContext, MarkerFilters, MarkerNode, MinimapDot};
 use crate::minimap::{MapImagePlacement, MinimapMode, MinimapState};
@@ -1287,9 +1288,11 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             .with_children(|title| {
                 title.spawn((
                     MapGridLabel,
+                    MenuLabelFace,
                     Text::new(""),
                     style::text_font(13.0),
                     TextColor(theme::TEXT),
+                    style::text_outline(),
                 ));
             });
         });
@@ -1306,6 +1309,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             // event-opened window, not to the HUD.
             MapPanelRoot,
             MenuList::default(),
+            menu_list::RowText::default(),
             panel_box(MapSubMode::default()).1,
             HudPlace::at(panel_region(MapSubMode::default())),
             HudHideExempt,
@@ -1772,6 +1776,7 @@ fn panel_list(state: &MapScreenState, rows: &[PanelRow], start: usize, visible: 
             .clone()
             .map(|entry| MenuListRow {
                 note: (!entry.detail.is_empty()).then(|| entry.detail.clone()),
+                note_tint: panel_title::note_tint(state.mode),
                 // The reference keeps marker slot names white on the cursor
                 // slot; only its pill takes the focus colour.
                 label_tint: (entry.slot_icon.is_some()
@@ -1809,6 +1814,7 @@ pub(super) fn update_map_panel(
             &mut HudPlace,
             &mut MenuList,
             &mut menu_list::RowPitch,
+            &mut menu_list::RowText,
         ),
         With<MapPanelRoot>,
     >,
@@ -1831,7 +1837,8 @@ pub(super) fn update_map_panel(
         };
         panel_list(&map_state, &rows, start, visible)
     });
-    if let Ok((mut node, mut place, mut list, mut pitch)) = panel_root_q.single_mut() {
+    if let Ok((mut node, mut place, mut list, mut pitch, mut text)) = panel_root_q.single_mut() {
+        text.set_if_neq(panel_title::row_text(map_state.mode));
         let (padding, want_pitch) = panel_box(map_state.mode);
         if node.padding != padding {
             node.padding = padding;
