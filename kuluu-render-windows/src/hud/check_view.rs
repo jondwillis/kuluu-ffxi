@@ -350,9 +350,19 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                             ImageNode::new(placeholder.clone()),
                         ));
                         spawn_text(row, CheckRole::Linkshell, 13.0, theme::TEXT);
-                        spawn_mark(row, IconSlot::Chevron, images.add(Mark::Chevron.image()));
+                        spawn_mark(
+                            row,
+                            IconSlot::Chevron,
+                            images.add(Mark::Chevron.image()),
+                            theme::CHECK_CHEVRON_MARK,
+                        );
                         spawn_text(row, CheckRole::Chevrons, 13.0, theme::TEXT);
-                        spawn_mark(row, IconSlot::ChevronMark, images.add(Mark::Star.image()));
+                        spawn_mark(
+                            row,
+                            IconSlot::ChevronMark,
+                            images.add(Mark::Star.image()),
+                            theme::CHECK_STAR_MARK,
+                        );
                     });
                 });
             });
@@ -459,7 +469,7 @@ fn spawn_check_cell(line: &mut ChildSpawnerCommands, slot: EquipmentIndex, icon:
     );
 }
 
-fn spawn_mark(p: &mut ChildSpawnerCommands, slot: IconSlot, image: Handle<Image>) {
+fn spawn_mark(p: &mut ChildSpawnerCommands, slot: IconSlot, image: Handle<Image>, tint: Color) {
     p.spawn((
         CheckIcon(slot),
         Node {
@@ -468,7 +478,7 @@ fn spawn_mark(p: &mut ChildSpawnerCommands, slot: IconSlot, image: Handle<Image>
             display: Display::None,
             ..default()
         },
-        ImageNode::new(image).with_color(theme::TITLE),
+        ImageNode::new(image).with_color(tint),
     ));
 }
 

@@ -1194,6 +1194,16 @@
    "bead": "kuluu-next-zqlo.31.190",
    "evidence": "artifacts/implement-2d89/s62/guildkeys/sheet.png",
    "identity": "implement-2d89-f8d468baf"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: ordinary list and panel text colour",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference list rows peak at (255,255,255) in Items and Auction lists, small panel text at about (217,216,217); Kuluu draws both with theme::TEXT (232,235,242).",
+   "bead": "kuluu-next-zqlo.31.195",
+   "evidence": "artifacts/implement-2d89-w195/t2.png",
+   "identity": "november"
   }
  ]
 }

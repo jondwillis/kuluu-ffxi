@@ -273,7 +273,7 @@ fn list_of(
                 MenuListRow {
                     note: row.note.clone(),
                     // The reference draws the level as bright as the name.
-                    note_tint: row.enabled.then_some(theme::TEXT),
+                    note_tint: row.enabled.then_some(theme::LIST_TEXT),
                     // The reference keeps Remove All yellow with nothing equipped.
                     enabled: row.enabled || remove_all,
                     label_tint: row.set.then_some(SET_ROW_TINT).or(tint),
@@ -629,7 +629,7 @@ mod tests {
         model.rows[0].note = Some("Lv99".into());
         assert_eq!(
             list_of(&model, |_| None).rows[0].note_tint,
-            Some(theme::TEXT)
+            Some(theme::LIST_TEXT)
         );
         model.rows[0].enabled = false;
         assert_eq!(list_of(&model, |_| None).rows[0].note_tint, None);

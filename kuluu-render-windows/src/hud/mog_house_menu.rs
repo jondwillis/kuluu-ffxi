@@ -686,7 +686,7 @@ fn job_grid_columns(
         } else if has_run(colors, cell, JOB_RUN_SUB_LEVEL) {
             SUB_LEVEL_TINT
         } else {
-            theme::TEXT
+            theme::LIST_TEXT
         };
         columns[cell % JOB_GRID_COLUMNS].rows.push(MenuListRow {
             note: (!level.is_empty()).then(|| level.to_string()),
@@ -1329,7 +1329,7 @@ mod tests {
         assert_eq!(left.rows[0].note.as_deref(), Some("L.75"));
         assert_eq!(left.rows[0].note_tint, Some(MAIN_LEVEL_TINT));
         assert_eq!(left.rows[1].note_tint, Some(SUB_LEVEL_TINT));
-        assert_eq!(right.rows[1].note_tint, Some(theme::TEXT));
+        assert_eq!(right.rows[1].note_tint, Some(theme::LIST_TEXT));
         assert_eq!(right.rows[0].label, "???");
         assert_eq!(right.rows[0].note, None);
         assert_eq!((left.cursor, right.cursor), (Some(1), None));

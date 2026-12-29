@@ -25,6 +25,16 @@
    "evidence": "artifacts/implement-b978/syn-history/absent-and-history.jpg (lower pair)",
    "reason": "Paired 2026-12-23: with no recipes both clients dim Favorite and Unfavorite. The reference draws them as button bars, Kuluu as text rows.",
    "identity": "november"
+  },
+  {
+   "family": "crafting",
+   "scenario": "Synthesis and trade lists: colour of a placed item's name",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a placed item's list name salmon, about (255,170,112), in synthesis; Kuluu uses trade::PLACED_TINT (217,89,26). Trade list not measured.",
+   "bead": "kuluu-next-zqlo.31.194",
+   "evidence": "artifacts/implement-2d89-w195/t20.png; artifacts/implement-084c-w109/synthesis-ref-filled.png",
+   "identity": "november"
   }
  ]
 }

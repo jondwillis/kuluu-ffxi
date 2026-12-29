@@ -945,13 +945,31 @@ pub mod theme {
     pub const SEARCH_SEEK_MARK: Color = Color::srgb_u8(72, 156, 60);
     pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
-    pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
+    /// Window titles and panel headings. The reference draws them with no tint.
+    pub const TITLE: Color = Color::WHITE;
+    /// The name of a list row that something further acts on: a row whose child step is open, a
+    /// row Manual move picked, or a lot already cast.
+    pub const PICKED_NAME: Color = Color::srgb_u8(255, 140, 102);
+    /// The name of a list row whose item is in a synthesis cell.
+    pub const SYNTH_PLACED_NAME: Color = Color::srgb_u8(255, 172, 116);
+    /// The name of a list row whose item is in a trade cell, pinker than the synthesis one.
+    pub const TRADE_PLACED_NAME: Color = Color::srgb_u8(255, 168, 150);
+    /// The pet's name over its gauge, sampled from the reference pet box.
+    pub const PET_NAME: Color = Color::srgb_u8(194, 255, 255);
+    /// The disc of an unfocused Online Status choice, sampled from the reference chooser.
+    pub const STATUS_DISC: Color = Color::srgb_u8(241, 255, 255);
+    /// The Chevron mark and its star on the Check window, sampled from the reference.
+    pub const CHECK_CHEVRON_MARK: Color = Color::srgb_u8(200, 178, 177);
+    pub const CHECK_STAR_MARK: Color = Color::srgb_u8(212, 180, 77);
     /// An objective detail title, outside the Records of Eminence log and in
     /// it, from the reference detail frames
     /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
     pub const DETAIL_TITLE: Color = Color::WHITE;
     pub const DETAIL_TITLE_IN_LOG: Color = Color::srgb_u8(208, 255, 212);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// Text in the proportional list face: row names, description cards, menu rows and the
+    /// help bar. The reference draws it untinted; its smaller panel figures read as [`TEXT`].
+    pub const LIST_TEXT: Color = Color::WHITE;
     /// The small mark of a Records of Eminence record that is completed or
     /// claimable: the mean of the reference's shaded dot
     /// (docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).

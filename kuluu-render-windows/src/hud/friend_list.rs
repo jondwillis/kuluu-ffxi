@@ -9,7 +9,6 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::list_view;
 use crate::hud::menu::DynamicMenu;
 use crate::hud::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
-use crate::hud::menu_list;
 use crate::hud::pixel_shape;
 use crate::hud::style::{self, space, text_size, theme, Length};
 use crate::hud::typography::MenuLabelFace;
@@ -89,7 +88,25 @@ const PULSE_BADGE: &[pixel_shape::Span] = &[
     [9.0, 7.0, 1.0, 3.0],
     [10.0, 7.0, 3.0, 1.0],
 ];
-const GLYPH_COLOR: Color = Color::srgb_u8(50, 80, 150);
+const DISC_RIM: Length = Length::points(3.0);
+/// Disc face, rim and glyph of a chooser icon.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct DiscInks {
+    face: Color,
+    rim: Color,
+    glyph: Color,
+}
+const PLAIN_DISC: DiscInks = DiscInks {
+    face: theme::STATUS_DISC,
+    rim: Color::srgb_u8(45, 101, 172),
+    glyph: Color::srgb_u8(75, 130, 212),
+};
+/// The same icon under the cursor, where the reference tints every part of it orange.
+const CURSOR_DISC: DiscInks = DiscInks {
+    face: Color::srgb_u8(242, 170, 120),
+    rim: Color::srgb_u8(34, 64, 84),
+    glyph: Color::srgb_u8(70, 86, 98),
+};
 const STAR_COLOR: Color = Color::srgb_u8(230, 196, 70);
 /// Message column widths, from the reference column starts (8, 88, 160, 224
 /// points into the pane). The last column takes the rest.
@@ -218,6 +235,10 @@ struct PanePointer;
 #[derive(Component)]
 struct ChooserIcon(usize);
 
+/// The glyph on a chooser icon, recoloured with its disc.
+#[derive(Component)]
+struct ChooserGlyph(usize);
+
 /// Draws the three views and tells the Communication list to offer the row.
 /// Omitting it leaves Emote List as the only Communication row.
 pub struct FriendListPresentationPlugin {
@@ -325,14 +346,23 @@ fn spawn_choice(parent: &mut ChildSpawnerCommands, i: usize, status: OnlineStatu
                     flex_shrink: 0.0,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
+                    border: UiRect::all(DISC_RIM.val()),
                     border_radius: BorderRadius::all(Val::Percent(50.0)),
                     ..default()
                 },
-                menu_list::note_icon_fill(theme::TITLE),
+                BackgroundColor(PLAIN_DISC.face),
+                BorderColor::all(PLAIN_DISC.rim),
             ))
             .with_children(|icon| {
                 menu_cell_art::spawn_list_pointer_anchor(icon);
-                spawn_choice_glyph(icon, status);
+                icon.spawn((
+                    ChooserGlyph(i),
+                    Node {
+                        flex_shrink: 0.0,
+                        ..default()
+                    },
+                ))
+                .with_children(|glyph| spawn_choice_glyph(glyph, status));
             });
             c.spawn((
                 ChooserChoice(i),
@@ -361,14 +391,16 @@ fn spawn_choice_glyph(icon: &mut ChildSpawnerCommands, status: OnlineStatus) {
     let size = CHOICE_ICON.pt();
     match status {
         OnlineStatus::Online => {
-            pixel_shape::spawn_shape(icon, size, size, PULSE_SPANS, GLYPH_COLOR)
+            pixel_shape::spawn_shape(icon, size, size, PULSE_SPANS, PLAIN_DISC.glyph)
         }
-        OnlineStatus::Away => pixel_shape::spawn_shape(icon, size, size, DOT_SPANS, GLYPH_COLOR),
+        OnlineStatus::Away => {
+            pixel_shape::spawn_shape(icon, size, size, DOT_SPANS, PLAIN_DISC.glyph)
+        }
         OnlineStatus::Invisible => {
             icon.spawn((
                 Text::new("?"),
                 style::text_font(CHOICE_ICON.times(0.75)),
-                TextColor(GLYPH_COLOR),
+                TextColor(PLAIN_DISC.glyph),
             ));
         }
     }
@@ -401,12 +433,17 @@ struct FriendNodes<'w, 's> {
     body: Query<'w, 's, Entity, With<FriendPanelBody>>,
     marks: Query<'w, 's, (&'static ChooserMark, &'static mut Visibility)>,
     choices: Query<'w, 's, (&'static ChooserChoice, &'static mut TextColor)>,
+    glyphs: Query<'w, 's, (Entity, &'static ChooserGlyph)>,
+    glyph_parts: Query<'w, 's, &'static Children>,
+    glyph_fills: Query<'w, 's, &'static mut BackgroundColor, Without<ChooserIcon>>,
+    glyph_texts: Query<'w, 's, &'static mut TextColor, Without<ChooserChoice>>,
     icons: Query<
         'w,
         's,
         (
             &'static ChooserIcon,
-            &'static mut BackgroundGradient,
+            &'static mut BackgroundColor,
+            &'static mut BorderColor,
             &'static mut MenuCellCursor,
         ),
     >,
@@ -426,6 +463,10 @@ fn update_friend_panels(
         marks,
         choices,
         icons,
+        glyphs,
+        glyph_parts,
+        glyph_fills,
+        glyph_texts,
     } = &mut nodes;
     let open = open_view(&mode);
     let list_view = open.filter(|(v, _)| *v != FriendView::OnlineStat);
@@ -450,19 +491,31 @@ fn update_friend_panels(
             node.display = want;
         }
     }
-    for (icon, mut fill, mut pointer) in icons.iter_mut() {
-        let on_cursor = status_view.is_some_and(|(_, cursor)| cursor == icon.0);
-        let (color, want) = if on_cursor {
-            (FOCUS_TINT, MenuCellCursor::Side)
+    let disc_inks = |index: usize| {
+        if status_view.is_some_and(|(_, cursor)| cursor == index) {
+            (CURSOR_DISC, MenuCellCursor::Side)
         } else {
-            (theme::TITLE, MenuCellCursor::Hidden)
-        };
-        let color = menu_list::note_icon_fill(color);
-        if *fill != color {
-            *fill = color;
+            (PLAIN_DISC, MenuCellCursor::Hidden)
         }
-        if *pointer != want {
-            *pointer = want;
+    };
+    for (icon, mut fill, mut rim, mut pointer) in icons.iter_mut() {
+        let (inks, want) = disc_inks(icon.0);
+        fill.set_if_neq(BackgroundColor(inks.face));
+        rim.set_if_neq(BorderColor::all(inks.rim));
+        pointer.set_if_neq(want);
+    }
+    for (root, glyph) in glyphs.iter() {
+        let ink = disc_inks(glyph.0).0.glyph;
+        for part in glyph_parts.iter_descendants(root) {
+            // Every node has a background; only the drawn rectangles take the ink.
+            if let Ok(mut fill) = glyph_fills.get_mut(part) {
+                if fill.0 != Color::NONE {
+                    fill.set_if_neq(BackgroundColor(ink));
+                }
+            }
+            if let Ok(mut text) = glyph_texts.get_mut(part) {
+                text.set_if_neq(TextColor(ink));
+            }
         }
     }
     if let Some((_, cursor)) = status_view {
@@ -666,6 +719,40 @@ mod tests {
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(pointed(&mut app), [0usize; 0]);
+    }
+
+    #[test]
+    fn the_cursor_tints_a_chooser_disc_and_its_glyph() {
+        let mut app = view_app(FriendView::OnlineStat, 1);
+        let world = app.world_mut();
+        let mut icons = world.query::<(&ChooserIcon, &BackgroundColor, &BorderColor)>();
+        for (icon, face, rim) in icons.iter(world) {
+            let inks = if icon.0 == 1 { CURSOR_DISC } else { PLAIN_DISC };
+            assert_eq!(face.0, inks.face);
+            assert_eq!(*rim, BorderColor::all(inks.rim));
+        }
+        let mut glyphs = world.query::<(Entity, &ChooserGlyph)>();
+        let glyphs: Vec<(Entity, usize)> = glyphs.iter(world).map(|(e, g)| (e, g.0)).collect();
+        assert_eq!(glyphs.len(), OnlineStatus::ALL.len());
+        for (root, index) in glyphs {
+            let inks = if index == 1 { CURSOR_DISC } else { PLAIN_DISC };
+            let mut stack = vec![root];
+            let mut inked = 0;
+            while let Some(entity) = stack.pop() {
+                let ink = world
+                    .get::<BackgroundColor>(entity)
+                    .map(|fill| fill.0)
+                    .or_else(|| world.get::<TextColor>(entity).map(|text| text.0));
+                if let Some(ink) = ink.filter(|ink| *ink != Color::NONE) {
+                    assert_eq!(ink, inks.glyph);
+                    inked += 1;
+                }
+                if let Some(children) = world.get::<Children>(entity) {
+                    stack.extend(children.iter());
+                }
+            }
+            assert!(inked > 0);
+        }
     }
 
     fn pane_pointers(app: &mut App) -> usize {

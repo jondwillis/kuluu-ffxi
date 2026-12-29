@@ -229,8 +229,8 @@
     "kuluu-render": 4,
     "kuluu-render-actors": 4,
     "kuluu-render-gfx": 42,
-    "kuluu-render-ui": 48,
-    "kuluu-render-windows": 43,
+    "kuluu-render-ui": 47,
+    "kuluu-render-windows": 42,
     "kuluu-render-world": 10
    },
    "files": {
@@ -243,7 +243,7 @@
     "kuluu-render-ui/src/byte_space_ui/bevy_phase_oracle.rs": 3,
     "kuluu-render-ui/src/nameplate_color.rs": 21,
     "kuluu-render-ui/src/ui_element_atlas/layered.rs": 3,
-    "kuluu-render-ui/src/ui_style.rs": 21,
+    "kuluu-render-ui/src/ui_style.rs": 20,
     "kuluu-render-windows/src/hud/casting_time/tests.rs": 1,
     "kuluu-render-windows/src/hud/chat_panel.rs": 7,
     "kuluu-render-windows/src/hud/chrome.rs": 5,
@@ -253,7 +253,6 @@
     "kuluu-render-windows/src/hud/digit_spinner.rs": 1,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 1,
     "kuluu-render-windows/src/hud/exchange_panes.rs": 1,
-    "kuluu-render-windows/src/hud/item_screen.rs": 1,
     "kuluu-render-windows/src/hud/map_screen.rs": 2,
     "kuluu-render-windows/src/hud/menu_cell_art.rs": 2,
     "kuluu-render-windows/src/hud/party_frame.rs": 1,

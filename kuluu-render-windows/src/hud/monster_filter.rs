@@ -112,13 +112,13 @@ fn cost_list(min: u8, max: u8, row: CostRow, column: CostColumn, editing: bool) 
         match (focused, editing) {
             (true, true) => EDITING_TINT,
             (true, false) => theme::CURSOR,
-            (false, _) => theme::TEXT,
+            (false, _) => theme::LIST_TEXT,
         }
     };
     let heading = MenuListRow {
         note: Some("Max".into()),
-        note_tint: Some(theme::TEXT),
-        label_tint: Some(theme::TEXT),
+        note_tint: Some(theme::LIST_TEXT),
+        label_tint: Some(theme::LIST_TEXT),
         ..MenuListRow::new("Min  ~")
     };
     let fields = MenuListRow {
@@ -254,7 +254,7 @@ mod tests {
         assert_eq!(labels, ["Min  ~", "5", "OK", "Cancel", "Unsort"]);
         assert_eq!(list.rows[1].note.as_deref(), Some("10"));
         assert_eq!(list.rows[1].note_tint, Some(EDITING_TINT));
-        assert_eq!(list.rows[1].label_tint, Some(theme::TEXT));
+        assert_eq!(list.rows[1].label_tint, Some(theme::LIST_TEXT));
         assert_eq!(list.cursor, Some(1));
         let cursor = |row| cost_list(1, 50, row, CostColumn::Min, false).cursor;
         assert_eq!(CostRow::ALL.map(cursor), [1, 2, 3, 4].map(Some));

@@ -755,7 +755,7 @@ fn row_color(selected: bool, dim: bool) -> Color {
     } else if dim {
         style::theme::DISABLED_LIST_TEXT
     } else {
-        Color::WHITE
+        style::theme::LIST_TEXT
     }
 }
 

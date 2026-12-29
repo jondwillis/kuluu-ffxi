@@ -1262,8 +1262,8 @@ const ICON_ALPHA_MODULATE: u16 = 2;
 // units above the letter cell. Offsets are in glyph units, from the plate's
 // horizontal centre and the letter cell's top.
 const CROWN_BIG_BOTTOM_UNITS: f32 = -3.0;
-const CROWN_SIDE_DX_UNITS: f32 = 13.0;
-const CROWN_SIDE_DROP_UNITS: f32 = 2.0;
+const CROWN_SIDE_DX_UNITS: f32 = 11.0;
+const CROWN_SIDE_DROP_UNITS: f32 = 2.7;
 
 /// The three stars of the job-master run, centred on `centre_units`.
 fn crown_units(

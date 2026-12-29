@@ -446,6 +446,36 @@ fn cells_and_icons(app: &App, list: Entity) -> Vec<(Entity, Entity)> {
 }
 
 #[test]
+fn a_choice_bar_draws_its_triangle_as_a_shape() {
+    let mut list = MenuList {
+        rows: rows(&["Magic", "Abilities"]),
+        ..default()
+    };
+    for row in &mut list.rows {
+        row.pill = true;
+    }
+    list.rows[0].sideways = true;
+    let (app, list) = app(list);
+    let shown = shown(app.world(), list);
+    assert!(shown[0].sideways);
+    assert!(!shown[1].sideways);
+    let world = app.world();
+    let mark = world
+        .get::<Children>(shown[0].entity)
+        .expect("row parts")
+        .iter()
+        .find(|child| world.get::<PillSidewaysMark>(*child).is_some())
+        .expect("a triangle node");
+    let node = world.get::<Node>(mark).expect("node");
+    assert_eq!(node.display, Display::Flex);
+    assert_eq!(
+        (node.width, node.height),
+        (style::pt(10.0), style::pt(11.0))
+    );
+    assert!(world.get::<Text>(mark).is_none());
+}
+
+#[test]
 fn an_empty_slot_pill_row_still_draws_its_pill_and_icon() {
     let icon_color = Color::srgb_u8(128, 46, 96);
     let mut slots = rows(&["", "", "Home"]);
@@ -702,7 +732,7 @@ fn a_pill_label_takes_white_ink_and_the_soft_edge_and_a_plain_row_keeps_the_ring
     });
     let shown = shown(app.world(), list);
     let colors: Vec<Color> = shown.iter().map(|row| row.color).collect();
-    assert_eq!(colors, [theme::PILL_TEXT, theme::TEXT]);
+    assert_eq!(colors, [theme::PILL_TEXT, theme::LIST_TEXT]);
 
     let world = app.world();
     let strokes = |row: Entity| -> Vec<Color> {
@@ -1035,7 +1065,7 @@ fn a_plain_cursor_row_keeps_its_ink_on_the_reference_band() {
         ..default()
     });
     let shown = shown(app.world(), list);
-    assert_eq!(shown[0].color, theme::TEXT);
+    assert_eq!(shown[0].color, theme::LIST_TEXT);
     assert_eq!(bars(&app, list), [true, false]);
     assert_eq!(focus_fill(true), list_view::cursor_band());
 }
@@ -1052,7 +1082,7 @@ fn a_plain_or_tinted_cursor_row_draws_no_bar() {
     app.world_mut().entity_mut(list).insert(CursorRow::Plain);
     app.update();
     assert_eq!(bars(&app, list), [false, false]);
-    assert_eq!(shown(app.world(), list)[1].color, theme::TEXT);
+    assert_eq!(shown(app.world(), list)[1].color, theme::LIST_TEXT);
     app.world_mut()
         .entity_mut(list)
         .insert(CursorRow::Tinted(theme::CURSOR_ROW_TEXT));
@@ -1060,7 +1090,7 @@ fn a_plain_or_tinted_cursor_row_draws_no_bar() {
     assert_eq!(bars(&app, list), [false, false]);
     let shown_rows = shown(app.world(), list);
     assert_eq!(shown_rows[1].color, theme::CURSOR_ROW_TEXT);
-    assert_eq!(shown_rows[0].color, theme::TEXT);
+    assert_eq!(shown_rows[0].color, theme::LIST_TEXT);
     assert!(shown_rows[1].pointer);
 }
 
@@ -1139,7 +1169,7 @@ fn a_coloured_span_keeps_its_colour_under_the_cursor() {
         [
             ("Red".to_string(), red),
             (icon.cell(), theme::element_icon(icon)),
-            (" plain".to_string(), theme::TEXT),
+            (" plain".to_string(), theme::LIST_TEXT),
         ]
     );
     assert_eq!(

@@ -29,7 +29,7 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
 pub use crate::hud::list_view::{step_cursor, ListViewport, LIST_ROWS as ITEM_LIST_ROWS};
 
 /// The label colour of the item Manual move picked.
-pub(super) const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
+pub(super) const PICKED: Color = theme::PICKED_NAME;
 
 pub(crate) const DETAIL_ICON_PX: f32 = 32.0;
 
@@ -942,7 +942,7 @@ pub(crate) fn detail_card_text(mark: impl Bundle) -> impl Bundle {
         mark,
         Text::new(""),
         detail_text_style(),
-        TextColor(theme::TEXT),
+        TextColor(theme::LIST_TEXT),
     )
 }
 
@@ -1261,7 +1261,7 @@ fn spawn_options_box(root: &mut ChildSpawnerCommands) {
                     Button,
                     Text::new(""),
                     text_font(12.0),
-                    TextColor(theme::TEXT),
+                    TextColor(theme::LIST_TEXT),
                 ));
             }
         });
@@ -1926,7 +1926,7 @@ fn role_value(
                             worn,
                             usable.get(list_idx) == Some(&true),
                             dim.get(list_idx) == Some(&true),
-                            theme::TEXT,
+                            theme::LIST_TEXT,
                         )
                     };
                     plain(entry.label.clone(), color)
@@ -1947,11 +1947,11 @@ fn role_value(
                 equipped.get(cursor) == Some(&true),
                 false,
                 false,
-                theme::TEXT,
+                theme::LIST_TEXT,
             ),
         ),
         ItemRole::DetailRow(i) => match detail_rows.get(i) {
-            Some(line) => plain(line.clone(), theme::TEXT),
+            Some(line) => plain(line.clone(), theme::LIST_TEXT),
             None => hidden(),
         },
         ItemRole::OptionsTitle if treasure => {
@@ -1971,7 +1971,7 @@ fn role_value(
                 let color = if is_cursor {
                     theme::CURSOR
                 } else {
-                    theme::TEXT
+                    theme::LIST_TEXT
                 };
                 plain(format!("{}{label}", cursor_prefix(is_cursor)), color)
             }
@@ -2217,7 +2217,7 @@ mod tests {
         };
         let cursor = value(0, &[false, false], &[false, false]);
         assert_eq!(cursor.text, "item 16534", "no cursor glyph");
-        assert_eq!(cursor.color, theme::TEXT);
+        assert_eq!(cursor.color, theme::LIST_TEXT);
         assert_eq!(
             value(0, &[true, false], &[true, false]).color,
             item_ui::EQUIPPED
@@ -2269,7 +2269,10 @@ mod tests {
             )
         };
         assert_eq!(value(ItemRole::ListRowText(0), &rows).color, PICKED);
-        assert_eq!(value(ItemRole::ListRowText(1), &rows).color, theme::TEXT);
+        assert_eq!(
+            value(ItemRole::ListRowText(1), &rows).color,
+            theme::LIST_TEXT
+        );
         assert_eq!(value(ItemRole::OptionsTitle, &rows).text, "Option");
         assert!(
             !value(ItemRole::ListRowText(0), &[]).visible,
