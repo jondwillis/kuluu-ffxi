@@ -5432,12 +5432,11 @@
   {
    "family": "npc",
    "scenario": "NPC event with an unacknowledged update: Escape",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Landed Kuluu check on b6d61345e, local slot 3 zone 230 Home Point #1 behind fault_proxy, s2c blackholed 60 s before Enter on Select by expansion. The update 0x05B (mode 1, EndPara 0x00010004) left and repeated unacknowledged. The first Escape still ended the event locally: c2s 0x05B mode 0 EndPara 0x40000000 at +0.1 s, cutscene session closed exit=ScriptEnded, compass, clock and target box returned. The held screen before Escape matched (menu closed, help text kept, compass and clock hidden, player status 4). Cause: after the choice the dialog frame is gone, so Escape takes the InputMode::World cancel-input path (EventCancelInput, event cancel input latched=true) and the VM cancel_input arms a cancel on the next tick; the guard in DialogSession::step only covers Drive::Cancel and Drive::BackCancel. The row stays needs-fix.",
+   "status": "matched",
+   "reason": "Landed Kuluu check on 3f4516251, local slot 1 zone 230 Home Point #1 behind fault_proxy, s2c blackholed 60 s before Enter on Select by expansion; compared with the stored w117 reference half. The update 0x05B mode 1 EndPara 0x00010004 repeated unacknowledged. Escape x3 and Enter during the fault did nothing: the held screen stayed (menu gone, player status 4, compass and clock hidden), the cancel input logged accepted=true latched=false, no c2s 0x05B mode 0 left and no ScriptEnded; the proxy dropped 19 s2c datagrams in the interval. After the fault cleared the 'What will you do?' menu returned with 'You are now selecting by expansion.'; a later Escape then sent c2s 0x05B mode 0 EndPara 0x40000000 and closed the cutscene with exit=Cancelled.",
    "bead": "kuluu-next-f6s0.131",
-   "evidence": "artifacts/implement-5f9d-w7/f6s0.131/held.png; artifacts/implement-5f9d-w7/f6s0.131/after_enter_update.png; artifacts/implement-5f9d-w7/f6s0.131/c2s-05B-trace-excerpt.log; artifacts/implement-5f9d-w7/f6s0.131/event-trace-excerpt.log; artifacts/implement-5f9d-w7/f6s0.131/fp-kuluu.jsonl",
-   "identity": "implement-5f9d-w7-b6d61345e"
+   "evidence": "artifacts/implement-5f9d-w29/f6s0.131/select_by_expansion_kuluu.png; artifacts/implement-5f9d-w29/f6s0.131/after_enter_update_kuluu.png; artifacts/implement-5f9d-w29/f6s0.131/after_escape_kuluu.png; artifacts/implement-5f9d-w29/f6s0.131/menu_returned_kuluu.png; artifacts/implement-5f9d-w29/f6s0.131/after_normal_escape_kuluu.png; artifacts/implement-5f9d-w29/f6s0.131/c2s-05B-trace-excerpt.log; artifacts/implement-5f9d-w29/f6s0.131/event-trace-excerpt.log; artifacts/implement-5f9d-w29/f6s0.131/fp-kuluu.jsonl",
+   "identity": "implement-5f9d-w29-3f4516251"
   },
   {
    "family": "npc",

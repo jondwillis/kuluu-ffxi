@@ -2834,12 +2834,11 @@
   {
    "family": "slash-commands",
    "scenario": "Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu f4a62b8ed matches the survey-b64a-w28 words except /jump, and answers every survey-b64a-w95 word with 'at this time'.",
+   "status": "matched",
+   "reason": "Stage 58: 175 words typed in the Layout view give the reference line, silence or refusal, apart from names, dates and toggled settings. /vote and /jump after /sitchair print the same line with the same status in both clients.",
    "bead": "kuluu-next-1yjl.133",
-   "evidence": "docs/mog-house-checks-implement-d433-w343-20261228.json",
-   "identity": "implement-d433-w343-f4a62b8ed"
+   "evidence": "artifacts/implement-2d89/s58/1yjl.133/; docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "slash-commands",
