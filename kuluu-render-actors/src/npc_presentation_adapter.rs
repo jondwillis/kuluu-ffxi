@@ -13,8 +13,8 @@ use crate::cutscene_actor_state::CutsceneActorState;
 use crate::ffxi_actor_render::{tick_live_ffxi_actors, FfxiRenderRoot};
 use crate::npc_arrival_timing::{NpcArrivalTiming, NpcArrivalTimingPlugin, NpcArrivalTrajectories};
 use crate::npc_presentation_motion::{
-    filter_fraction, ActorMotionIdentity, NpcMotionInput, NpcPresentationMotionPlugin,
-    NpcPresentationMotionSet,
+    filter_fraction, ActorMotionIdentity, GaitSpeedRule, NpcMotionInput,
+    NpcPresentationMotionPlugin, NpcPresentationMotionSet,
 };
 use crate::target_point_hold::{HeldAtTarget, TargetPointHoldPlugin};
 use kuluu_render_core::components::{ActorVisualPosition, WorldEntity};
@@ -244,6 +244,7 @@ fn collect_frames(
                 as f32
         };
         let animation_base_speed = gait_base_speed(entity, relayed);
+        let speed_rule = gait_speed_rule(entity, relayed);
         if !paced {
             let from = previous
                 .filter(|_| !fresh)
@@ -258,6 +259,7 @@ fn collect_frames(
                     arrival_position: from.lerp(host_position, fraction),
                     game_ticks: 2.0,
                     animation_base_speed,
+                    speed_rule,
                 });
             }
             continue;
@@ -294,6 +296,7 @@ fn collect_frames(
                 arrival_position,
                 game_ticks: 2.0,
                 animation_base_speed,
+                speed_rule,
                 heading_radians: heading,
             });
         }
@@ -340,6 +343,15 @@ fn gait_base_speed(entity: &kuluu_snapshot::Entity, relayed: bool) -> f32 {
         1.0
     };
     f32::from(entity.speed_base) * SPEED_TO_YPS * scale
+}
+
+/// A relayed player is never stopped by its current speed: the reference keeps its walk and run at
+/// current speed 0 (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
+fn gait_speed_rule(entity: &kuluu_snapshot::Entity, relayed: bool) -> GaitSpeedRule {
+    GaitSpeedRule {
+        server_stopped: !relayed && entity.speed == 0,
+        monstrosity: entity.monstrosity,
+    }
 }
 
 /// Draws each actor at its [`HeldAtTarget`] point, else at its filtered point. When another owner

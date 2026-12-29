@@ -21610,6 +21610,7 @@ mod pose_resolution_tests {
                 arrival_position: Vec3::new(x, 0.0, 0.0),
                 game_ticks: 2.0,
                 animation_base_speed: 5.0,
+                speed_rule: Default::default(),
                 heading_radians: 0.0,
             };
             {
