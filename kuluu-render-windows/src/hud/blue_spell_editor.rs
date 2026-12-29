@@ -933,7 +933,7 @@ mod tests {
                 view.cursor.shown_rows = Some(rows);
                 view.cursor.clamp(20, 30);
             }
-            assert_fixed::<EditorRoot>(&mut laid, window, scale, true, &case);
+            assert_fixed::<EditorRoot>(&mut laid, window, scale, Some(2.0), &case);
         }
     }
 

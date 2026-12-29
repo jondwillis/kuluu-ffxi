@@ -1602,14 +1602,14 @@ mod layout_tests {
         for (window, scale) in cases() {
             let case = format!("{window} x{scale}");
             let mut grid = open(window, scale, MenuKind::MacroEditor { book: 0, set: 0 });
-            assert_fixed::<MacroGridRoot>(&mut grid, window, scale, false, &case);
+            assert_fixed::<MacroGridRoot>(&mut grid, window, scale, None, &case);
             let edit = MenuKind::MacroEdit {
                 book: 0,
                 set: 0,
                 slot: 0,
             };
             let mut laid = open(window, scale, edit);
-            assert_fixed::<EditWindowRoot>(&mut laid, window, scale, true, &case);
+            assert_fixed::<EditWindowRoot>(&mut laid, window, scale, Some(2.0), &case);
         }
     }
 }

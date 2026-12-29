@@ -2059,7 +2059,7 @@ mod layout_tests {
                     .snapshot
                     .job_levels = vec![99; 23];
                 let case = format!("{window} x{scale} {page:?}");
-                assert_fixed::<StatusPagePanel>(&mut laid, window, scale, true, &case);
+                assert_fixed::<StatusPagePanel>(&mut laid, window, scale, Some(2.0), &case);
             }
         }
     }

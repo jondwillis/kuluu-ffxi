@@ -1372,10 +1372,10 @@ mod tests {
         );
     }
 
-    /// The enhancements add no system, so omitting them leaves every weather,
+    /// The enhancements add one system, the flicker, so omitting them leaves every weather,
     /// material and HUD reader and writer as it was.
     #[test]
-    fn omitting_the_enhancements_leaves_every_schedule_unchanged() {
+    fn omitting_the_enhancements_drops_only_the_flicker_system() {
         use bevy::ecs::schedule::ScheduleLabel;
 
         fn systems(app: &mut App, label: impl ScheduleLabel) -> Vec<String> {
@@ -1410,7 +1410,11 @@ mod tests {
             systems(&mut full, PreUpdate),
             systems(&mut omitted, PreUpdate)
         );
-        assert_eq!(systems(&mut full, Update), systems(&mut omitted, Update));
+        let (steady, flicker): (Vec<_>, Vec<_>) = systems(&mut full, Update)
+            .into_iter()
+            .partition(|name| !name.ends_with("::apply_lamp_flicker"));
+        assert_eq!(flicker.len(), 1);
+        assert_eq!(steady, systems(&mut omitted, Update));
         assert_eq!(
             systems(&mut full, PostUpdate),
             systems(&mut omitted, PostUpdate)

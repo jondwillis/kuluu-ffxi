@@ -859,7 +859,7 @@ mod tests {
                 });
                 settle(&mut laid);
                 let case = format!("{window} x{scale} cursor {cursor}");
-                assert_fixed::<PickerRoot>(&mut laid, window, scale, false, &case);
+                assert_fixed::<PickerRoot>(&mut laid, window, scale, None, &case);
                 let frame = rects::<With<PickerRoot>>(&mut laid)[0];
                 let drawn = rects::<With<RowButton>>(&mut laid);
                 assert_rows_clear(&mut laid, frame, &drawn, ROW_HEIGHT.pt() * scale, &case);

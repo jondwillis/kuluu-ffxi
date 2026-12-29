@@ -713,7 +713,7 @@ mod tests {
                 .add_systems(Update, update_fish_ranking_window);
             settle(&mut laid);
             let case = format!("{window} x{scale}");
-            assert_fixed::<FishRankingWindow>(&mut laid, window, scale, false, &case);
+            assert_fixed::<FishRankingWindow>(&mut laid, window, scale, None, &case);
             let frame = rects::<With<FishRankingWindow>>(&mut laid)[0];
             let lines = rects::<With<FishRankingLine>>(&mut laid);
             let short = window.y == 720 && scale == 2.0;

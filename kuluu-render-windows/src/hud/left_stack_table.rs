@@ -30,8 +30,7 @@ const MAY_COVER_TEST: &str = "the_window_is_clear_of_the_log_or_may_cover_it";
 
 /// One entry for each file under `hud` that places a surface in the left stack.
 const WINDOWS: &[(&str, Clearance)] = &[
-    // The Price Set screens may cover the log at UI Scale 2; the History screen
-    // is in `SCREENS_THAT_MAY_COVER`.
+    // The Price Set and History screens are in `SCREENS_THAT_MAY_COVER`.
     ("auction.rs", Tested("auction/tests.rs", LIST_TEST)),
     (
         "automaton_equipment.rs",
@@ -209,7 +208,7 @@ const WINDOWS: &[(&str, Clearance)] = &[
     (
         "status_sidebar.rs",
         MayCover(
-            SHORT_WINDOW,
+            OPENED_ON_PURPOSE,
             "a fixed column of name, vitals, attributes and experience",
             "status_sidebar.rs",
             MAY_COVER_TEST,
@@ -240,7 +239,7 @@ const SCREENS_THAT_MAY_COVER: &[(&str, Clearance)] = &[(
     "auction.rs",
     MayCover(
         OPENED_ON_PURPOSE,
-        "the Price History lines and item card are bounded, and the player opens them",
+        "the price lines and item card are bounded, and the player opens them",
         "auction/tests.rs",
         "the_history_screen_is_clear_of_the_log_or_may_cover_it",
     ),

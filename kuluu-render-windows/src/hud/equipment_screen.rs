@@ -2578,7 +2578,7 @@ mod layout_tests {
                 .snapshot
                 .stage = kuluu_snapshot::Stage::InZone;
             let case = format!("{window} x{scale}");
-            assert_fixed::<EquipScreenRoot>(&mut laid, window, scale, true, &case);
+            assert_fixed::<EquipScreenRoot>(&mut laid, window, scale, Some(2.0), &case);
         }
     }
 }
