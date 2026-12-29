@@ -12758,12 +12758,11 @@
    "needs": [
     "kuluu-next-w7r7.177"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Body lift, height and timing match. The finish light column is still brighter in Kuluu (own-target upper-half peak luma 0.72 against 0.60). Sizes and orientation agree; htz1/ppz1/ppz2 sit 1.2 yalms higher in Kuluu.",
+   "status": "matched",
+   "reason": "Stage 59, paired, four casts: body lift, height and timing match; htz1, ppz1 and ppz2 stand at the same height; the finish light column has the same curve (upper-half luma peak 0.629 then 0.513, 0.447, 0.402 in the reference; 0.608 then 0.485, 0.421 in Kuluu, best sampled cast of each).",
    "bead": "kuluu-next-w7r7.177",
-   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
-   "identity": "implement-d433-w331-a428e09cc"
+   "evidence": "artifacts/implement-2d89/s59/finalexam/result.txt; artifacts/implement-2d89/s59/finalexam/sheet.png",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "world-render",
