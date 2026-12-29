@@ -646,12 +646,11 @@
   {
    "family": "nameplate",
    "scenario": "Overhead name: width of the dark outline and solidity of the letters",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "User report. Kuluu's band was half as wide and every name was 75 percent opaque. Now the band under 14 px capitals is 2.04 px in both and names are solid, but beside the capitals Kuluu's band is 2.7 px against 2.1 to 2.5 in the reference.",
+   "status": "matched",
+   "reason": "Paired frames of the own name on pale ground at 84192ebdf: the outline is about 2 px beside and below the letters in both clients, and the letters are solid. The outline colour has its own row.",
    "bead": "kuluu-next-vca1u",
-   "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
-   "identity": "d433-e4e3d7744"
+   "evidence": "artifacts/implement-2d89/s60/outline/enlarged.png; artifacts/implement-2d89/s60/outline/result.txt",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "nameplate",
@@ -680,6 +679,16 @@
    "bead": "kuluu-next-r023.1",
    "evidence": "artifacts/implement-2d89/s55/checks/r023.1/sheet.png; artifacts/implement-2d89/s55/checks/r023.1/name_kuluu.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Overhead name: colour of the outline around the letters",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "White name on pale ground: the reference outline is dark grey (38,38,38), Kuluu's is black.",
+   "bead": "kuluu-next-vca1u",
+   "evidence": "artifacts/implement-2d89/s60/outline/enlarged.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
