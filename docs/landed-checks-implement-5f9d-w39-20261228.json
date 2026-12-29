@@ -1,0 +1,65 @@
+{
+ "worker": "implement-5f9d-w39",
+ "date": "2026-12-28",
+ "scope": "Implement Bead kuluu-next-7m8.27.23: PlayOnline content ID list reload (cmd 1 sub 3) after the lobby, typed 0x68-byte record parser, and ContentLink source for the character-select status.",
+ "identity": {
+  "reference_commit": "4cb22de",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "build/reference-pol-stub --pol-status stdio, baseline (recorded w22 observation; no fresh reference launch)",
+  "kuluu_commit": "5a224ad8e",
+  "kuluu_profile": "cargo.py build -p kuluu --features native-window, executable build/implement-5f9d-w39/kuluu-5a224ad8e; ffxi-pol and kuluu-session mock-connector tests only",
+  "server": "in-process mock connector (no live PlayOnline account host)",
+  "host": "laptop",
+  "date": "2026-12-29"
+ },
+ "commit": "5a224ad8e",
+ "build": "/Users/jon/src/kuluu/build/implement-5f9d-w39/kuluu-5a224ad8e",
+ "build_sha256": "f064a77c27c70c2556429db4f7cac69cc29ade22e381700e142505a3a52e2eaa",
+ "record": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md",
+ "wire_form": {
+  "request": "profile service pp%03d.pol.com:51220, 0x28-byte header magic 2, category 1, opcode 3, declared body length 0, MD5(member_id||secret||token) authenticator; no body",
+  "reply": "0x18-byte header; status 0 success; 8-byte count preamble with count at byte 0; count records of 0x68 bytes in chunks of at most 0x7F8; final chunk carries the 4-byte checksum over all records; at most 64 records",
+  "record": "slot 177 record: +0 valid bit0, +2 type (1 FFXI), +4 packed character id, +8 content id, +0xc must be 0, +0x10 bit15 registered and bits 16..21 handle",
+  "provenance": "identified polcore.dll 73b1864b (viewer 1.18.15e) profile framing and counted reply 0x1001fab0; gamecore slot 175/176/177 reading of game 30261102_0; upstream 58517e68/74e9c52 and reference port contentlist verb. The content list's own polcore reply routine was not re-read in this pass because no polcore.dll is on this host."
+ },
+ "reference_observation": {
+  "recorded_run": "artifacts/implement-5f9d-w22/ref-pol.log and pol-reference.jsonl (build/reference-pol-stub --pol-status stdio, baseline, local slot 0, fixture pol-lobby.json)",
+  "requests": "1 status lobby id 16, 2 msglist id 32, 3 status character select id 48, 4 status world leave id 64; no contentlist request",
+  "limit": "The lobby-to-zone flow did not enter mode 19 (0x100ee0b0), the only FFXiMain caller of slot 175; the contentlist trigger is recorded from the port and upstream source, not from a live reference observation in this pass."
+ },
+ "kuluu_check": {
+  "kind": "mock-connector unit tests and native build; no client launch, no local server",
+  "before": "ffxi-pol had no cmd 1 sub 3 transaction; PolSession had no content link source, so character_selected sent nothing at select.",
+  "after": "RetainedSession::content_list sends cmd 1 sub 3 with an empty body and parses the counted reply into ContentRecord; PolSession sends it once per sign-in after the lobby status reply, fills ContentLink from valid FFXI records registered to a handle, and keeps the old links on refusal or malformed reply. The counted reply reader now verifies the checksum over all records when the reply spans more than one chunk.",
+  "limit": "The in-house PlayOnline path is proven against the in-process mock only; the baseline local-server trial uses the LSB auth flavor and no automated run reaches the PlayOnline account hosts."
+ },
+ "rows_checked": [
+  {
+   "row": "PlayOnline content ID list reload after the lobby (cmd 1 sub 3)",
+   "bead": "kuluu-next-7m8.27.23",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "decision": "Kuluu now sends cmd 1 sub 3 after the lobby status and parses the 64-record reply (mock-connector tests), but no paired trial observes the reference request or the live reply; the recorded reference run did not reach mode 19. Row stays open under the Bead.",
+   "evidence": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md; artifacts/implement-5f9d-w39/test-ffxi-pol-transport.log; artifacts/implement-5f9d-w39/test-pol-inhouse.log; artifacts/implement-5f9d-w22/pol-reference.jsonl"
+  }
+ ],
+ "checks": {
+  "cargo_test_ffxi_pol_lib_content": "7 passed",
+  "cargo_test_ffxi_pol_lib_transport": "7 passed",
+  "cargo_test_ffxi_pol_lib_profile": "12 passed",
+  "cargo_test_kuluu_session_lib_pol_inhouse": "17 passed",
+  "cargo_test_kuluu_session_lib_sign_in_tests": "4 passed",
+  "cargo_clippy_ffxi_pol_all_targets": "passed",
+  "cargo_clippy_kuluu_session_all_targets": "passed",
+  "cargo_check_wasm_viewer": "passed",
+  "cargo_build_kuluu_native_window": "passed",
+  "check_source_shape": "passed",
+  "check_blocking_policy": "passed",
+  "render_layers_zero": "passed",
+  "rust_format_check": "passed"
+ },
+ "beads": {
+  "kuluu-next-7m8.27.23": "Ready to close: yes (wire form and record layout recorded in docs/playonline-content-id-list-implement-5f9d-w39-20261228.md with build identity; ffxi-pol mock-connector test sends cmd 1 sub 3 with no body and parses a 64-record reply; kuluu-session test keeps the old links on a 0x70 refusal and fills the character-select ContentLink on success; row stays open because no paired trial observes the reference request or live reply)."
+ }
+}
