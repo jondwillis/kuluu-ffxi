@@ -5155,10 +5155,11 @@ pub enum AgentCommand {
 
     EndEvent,
 
-    /// The viewer finished streaming the zone it just entered. A player-driven session holds the
-    /// zone-in event of a 0x00A LOGIN, and an event that follows it during the load, until this
-    /// arrives, so the cutscene starts when the reference's does: after the load, not under it. A
-    /// session without a viewer never waits.
+    /// The viewer's arrival no longer holds events: it finished streaming the zone it just
+    /// entered, or its screen keeps an event's black and waits for the next event's own fade. A
+    /// player-driven session holds the zone-in event of a 0x00A LOGIN, and an event that follows
+    /// it during the load, until this arrives, so the cutscene starts when the reference's does:
+    /// after the load, not under it. A session without a viewer never waits.
     ZoneArrivalReady,
 
     /// The viewer's zone load waits for a position that only the held zone-in event can set. The
