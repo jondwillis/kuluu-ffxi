@@ -12,6 +12,10 @@ The repository is public, so every push publishes. Publishing:
   3. runs the CI checks of scripts/ci_gate.py on the merged `main`;
   4. pushes `main` to the hub, and retries the merge when another machine pushed first.
 
+A push that lost that race takes a turn: the shared lease `hub:push` of scripts/lease.py, held until it ends.
+While another actor holds it, a push waits before it merges and gates, and again before `git push`.
+The pre-push hook takes no turn and never waits. KULUU_PUSH_TURN=off skips the turn.
+
 It never force-pushes and never stashes. A merge that would conflict, or touch uncommitted files,
 stops before it changes the tree, so concurrent sessions keep their working files.
 A conflict only in scorecard shards merges row by row (scripts/scorecard_store.py), unless both sides changed one row.
@@ -31,12 +35,16 @@ import json
 import os
 import re
 from pathlib import Path
+import signal
+import socket
 import subprocess
 import sys
+import threading
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_gate  # noqa: E402
+import focus_cue  # noqa: E402
 import review_triage  # noqa: E402
 import rust_format  # noqa: E402
 import scorecard_store  # noqa: E402
@@ -49,6 +57,17 @@ ATTEMPTS = 3
 STATUS_FETCH_SECONDS = 10
 # Seconds that a CI lookup waits for `gh`.
 CI_SECONDS = 8
+
+TURN = "hub:push"
+TURN_OFF_ENV = "KULUU_PUSH_TURN"
+# A gate takes 21 to 26 minutes, so the holder renews. A holder that died blocks others for at most the TTL.
+TURN_TTL = "10m"
+TURN_RENEW_SECONDS = 150
+# A holder keeps the turn for up to two gates of 30 minutes each; the rest is margin.
+TURN_WAIT_SECONDS = 75 * 60
+TURN_POLL_SECONDS = 15
+TURN_PRINT_SECONDS = 60
+LEASE_CALL_SECONDS = 60
 
 # Added lines that look like a credential. Variable names alone, without a value, do not match.
 SECRET_LINES = [
@@ -310,6 +329,130 @@ def hub_moved(stderr):
     return "[rejected]" in stderr or "fetch first" in stderr
 
 
+def lease_run(argv):
+    """Run one scripts/lease.py command; return (exit status, stdout, stderr)."""
+    try:
+        result = subprocess.run(argv, capture_output=True, text=True, timeout=LEASE_CALL_SECONDS)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return 1, "", str(error)
+    return result.returncode, result.stdout, result.stderr
+
+
+class PushTurn:
+    """The shared `hub:push` lease of one publish run. Leaving the with-block releases it.
+
+    A lease store that cannot be reached turns this off for the run, because a push must not stall on it.
+    """
+
+    def __init__(self, runner=lease_run, sleep=time.sleep, clock=time.monotonic):
+        self.runner, self.sleep, self.clock = runner, sleep, clock
+        # Not the bare actor: build and cleanup commands renew or release every lease of the actor.
+        self.owner = f"{os.environ.get('BEADS_ACTOR') or 'hub-push'}@{socket.gethostname().split('.')[0]}/push"
+        self.off = os.environ.get(TURN_OFF_ENV) == "off"
+        self.held = self.claimed = False
+        self.stop = threading.Event()
+        self.renewer = None
+        self.previous = {}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_error):
+        self.stop.set()
+        if self.renewer:
+            self.renewer.join(2 * LEASE_CALL_SECONDS)
+        if self.claimed and self.call("release")[0] not in (0, focus_cue.EXIT_HELD):
+            print(f"hub: could not release {TURN}; it expires within {TURN_TTL}", file=sys.stderr, flush=True)
+        for signum, handler in self.previous.items():
+            signal.signal(signum, handler)
+
+    def call(self, action):
+        note = "hub_push.py lost a push race"
+        command = focus_cue.lease_command(action, TURN, TURN_TTL, note)
+        return self.runner(command + ["--owner", self.owner])
+
+    def unreachable(self, detail):
+        self.off = True
+        last = detail.strip().splitlines()[-1:]
+        print(f"hub: the lease store did not answer ({' '.join(last) or 'no detail'}); pushing without a turn",
+              file=sys.stderr, flush=True)
+
+    def holder(self):
+        """The lease of another actor on the turn, or None."""
+        code, out, err = self.runner(focus_cue.lease_command("list", "--json"))
+        try:
+            # lease.py lists the local leases and exits 0 when the shared store is down.
+            if code or "shared leases unavailable" in err:
+                raise ValueError
+            lease = json.loads(out).get(TURN)
+        except ValueError:
+            self.unreachable(err)
+            return None
+        return lease if lease and lease["owner"] != self.owner else None
+
+    def wait(self, take=False):
+        """Wait while another actor holds the turn; with `take`, then hold it.
+
+        Return True when the hub may have moved since the call: after a wait, or after taking the turn.
+        """
+        changed, printed = False, None
+        deadline = self.clock() + TURN_WAIT_SECONDS
+        while not (self.off or self.held):
+            holder = self.holder()
+            if holder is None:
+                if self.off or not take:
+                    break
+                if self.acquire():
+                    return True
+                if self.off:
+                    break
+                holder = self.holder()
+            now = self.clock()
+            if now >= deadline:
+                self.off = True
+                print(f"hub: {TURN} is still held after {TURN_WAIT_SECONDS // 60} min; pushing without a turn",
+                      flush=True)
+                break
+            if holder and (printed is None or now - printed >= TURN_PRINT_SECONDS):
+                since = time.strftime("%H:%M:%S", time.localtime(holder.get("acquired", 0)))
+                print(f"hub: waiting for {TURN}; {holder['owner']} holds it since {since}", flush=True)
+                printed = now
+            self.sleep(TURN_POLL_SECONDS)
+            changed = True
+        return changed
+
+    def acquire(self):
+        # Set before the call, so an interrupt during it still releases.
+        self.claimed = True
+        self.catch_signals()
+        code, _, err = self.call("acquire")
+        if code == 0:
+            self.held = True
+            print(f"hub: holding {TURN} until this push ends", flush=True)
+            self.renewer = threading.Thread(target=self.renew, daemon=True)
+            self.renewer.start()
+        elif code != focus_cue.EXIT_HELD:
+            self.unreachable(err)
+        return self.held
+
+    def renew(self):
+        while not self.stop.wait(TURN_RENEW_SECONDS):
+            # A sleeping host can let the lease expire, and then only acquire takes it back.
+            if self.call("renew")[0] and self.call("acquire")[0]:
+                print(f"hub: could not renew {TURN}", file=sys.stderr, flush=True)
+
+    def catch_signals(self):
+        """Make SIGTERM and SIGHUP unwind the run, so the with-block releases the turn."""
+        def terminate(signum, _frame):
+            raise SystemExit(128 + signum)
+
+        if self.previous or threading.current_thread() is not threading.main_thread():
+            return
+        for signum in (signal.SIGTERM, signal.SIGHUP):
+            if signal.getsignal(signum) != signal.SIG_IGN:
+                self.previous[signum] = signal.signal(signum, terminate)
+
+
 def require_main():
     branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     if branch != LOCAL:
@@ -317,37 +460,43 @@ def require_main():
                  f"Merge worktree branches into {LOCAL} there.")
 
 
-def publish(check_only):
+def publish(check_only, turn=None):
     require_main()
     rust_format.install_driver()
     install_hooks()
-    for attempt in range(ATTEMPTS):
-        fetch_hub()
-        if is_ancestor("HEAD", HUB_REF):
-            print(f"{LOCAL} has nothing to publish; {HUB_REF} contains it")
-            if not check_only:
-                integrate()
-            return
-        problems = scan(HUB_REF)
-        if problems:
-            sys.exit("not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems))
-        print_doc_warnings(doc_warnings(HUB_REF))
-        if check_only:
-            print(f"scan clean: {git('rev-list', '--count', f'{HUB_REF}..HEAD').stdout.strip()} commits to publish")
-            return
-        integrate()
-        # Check before the push, so the gate prints its progress; the pre-push hook then finds its stamps.
-        if ci_gate.gate("HEAD"):
-            sys.exit("not pushing; scripts/ci_gate.py failed on the merged main")
-        pushed = git("push", "-q", REMOTE, f"HEAD:refs/heads/{HUB}", check=False)
-        if pushed.returncode == 0:
-            print(f"pushed {LOCAL} to {HUB_REF}")
-            report_ci()
-            return
-        if not hub_moved(pushed.stderr):
-            sys.exit(f"push failed:\n{pushed.stderr.strip()}")
-        print(f"{HUB_REF} moved during the push; retrying ({attempt + 1}/{ATTEMPTS})")
-    sys.exit(f"gave up after {ATTEMPTS} attempts; another machine keeps pushing")
+    with turn or PushTurn() as turn:
+        for attempt in range(ATTEMPTS):
+            fetch_hub()
+            # Wait before the merge, so the gate checks the final tree once. A lost race takes the turn.
+            if not check_only and not is_ancestor("HEAD", HUB_REF) and turn.wait(take=attempt > 0):
+                fetch_hub()
+            if is_ancestor("HEAD", HUB_REF):
+                print(f"{LOCAL} has nothing to publish; {HUB_REF} contains it")
+                if not check_only:
+                    integrate()
+                return
+            problems = scan(HUB_REF)
+            if problems:
+                sys.exit("not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems))
+            print_doc_warnings(doc_warnings(HUB_REF))
+            if check_only:
+                print(f"scan clean: {git('rev-list', '--count', f'{HUB_REF}..HEAD').stdout.strip()} commits to publish")
+                return
+            integrate()
+            # Check before the push, so the gate prints its progress; the pre-push hook then finds its stamps.
+            if ci_gate.gate("HEAD"):
+                sys.exit("not pushing; scripts/ci_gate.py failed on the merged main")
+            # Another push can take the turn during the gate. A push now would make its holder lose again.
+            turn.wait()
+            pushed = git("push", "-q", REMOTE, f"HEAD:refs/heads/{HUB}", check=False)
+            if pushed.returncode == 0:
+                print(f"pushed {LOCAL} to {HUB_REF}")
+                report_ci()
+                return
+            if not hub_moved(pushed.stderr):
+                sys.exit(f"push failed:\n{pushed.stderr.strip()}")
+            print(f"{HUB_REF} moved during the push; retrying ({attempt + 1}/{ATTEMPTS})")
+        sys.exit(f"gave up after {ATTEMPTS} attempts; another machine keeps pushing")
 
 
 def sync():
