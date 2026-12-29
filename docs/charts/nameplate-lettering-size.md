@@ -74,6 +74,7 @@ At which distance does a name start to shrink, where does it stop, and at which 
 - A name is not drawn when its anchor is behind the camera, less than 1 yalm deep, or past the far plane.
 - The factor does not change the opacity. It does not read the actor kind, so players and NPCs shrink alike.
 - A one-draw flag (actor `+0x88` bit `0x400`) forces `s = 1` and is then cleared. The pulse flag (bit `0x4`) does not.
+  The next section tells which names get it.
 
 ### Inputs
 
@@ -91,6 +92,62 @@ At which distance does a name start to shrink, where does it stop, and at which 
 
 - The near and far planes in play. A second setter, `f_10015430`, has no direct caller.
   The distances above follow the near plane: a different value moves all of them in proportion.
-- What sets the one-draw full-size flag (`+0x88` bit `0x400`), and so which names keep full size.
 - The name pass also skips an actor whose `+0x8c` value is below 0. What writes it was not followed.
 - The distance at which the server or the client stops keeping the actor at all.
+
+## Names that keep full size
+
+Scenario: `Name over a sub-target candidate at 20.2 to 21.2 yalms and at 21.6 yalms, against the same name with no cursor`.
+
+### Question
+
+Which state gives a distant name the near size, which actors does it cover, and when does it end?
+
+### Rule
+
+- A marked actor's name is drawn with `s = 1` in place of the distance factor. This is the size that every name has within about 5.4 yalms.
+- The mark holds for one draw. The client sets it again on each frame, so the size changes at once in both directions, with no transition.
+- These actors are marked:
+  - The candidate of the sub-target arrow, while a command waits for its target and the arrow is not red. Blue and yellow both count.
+  - The member on the row of a `<stpt>` or `<stal>` cursor, while the row marker is not red.
+  - Each actor inside the circle of a pending area spell, with Area Display ON.
+    The circle test uses its own radius and a height gap of 8 yalms. It does not read the arrow's colour.
+- A main target alone is never marked. The main target's name also stays small while the candidate is another actor.
+- The mark reads no actor kind: players, NPCs, monsters and the player's own character use the same code.
+- The mark reads no command kind. Each command only supplies the range record that colours the arrow.
+  A command without a range record never colours the arrow red, so its candidate is marked at every distance.
+- With Config > Target Expressions OFF no name is marked.
+- Confirm, cancel, a move of the cursor and a step out of range end the mark.
+- The factor scales every glyph quad of the string: the letters, their outline, and the icons such as the "?".
+  It also scales the second string that is drawn with the name.
+- The anchor does not change. It is projected before the factor applies, so the height above the head stays.
+- The tests that hide a name run first. The mark does not show a name that is not drawn.
+- The same writes set bit `0x200`, the brightness pulse of the actor's model. Name size and model pulse share their conditions.
+
+### Observed
+
+- Stored reference frames, `/ma "Cure"`, 1280x720, West Ronfaure, two players:
+  `<st>` at 20.2, 20.45 and 21.2 yalms and `<stpt>` at 21.2 yalms draw the name at full size. The "?" grows by the same factor.
+  `<st>` at 21.6 yalms, and no cursor at 20.2 and 21.2 yalms, draw the distance size. A plain main target does too.
+- The model pulse needs the sub-target cursor and Target Expressions ON, also on an NPC and a monster
+  (`docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json`).
+  An area spell pulses the members in its circle (`docs/area-cursor-monster-pulse-paired-observations-20261208.json`).
+- Read from code only, for the name size: Target Expressions OFF, Area Display OFF, area members, NPC and monster candidates, and commands other than Cure.
+
+### Where it was read
+
+- Flag use and clear: `f_100d0510`, after the name colour call and before both text draws (`f_10086210`, `f_10086900`).
+- Three writers set bits `0x600` of actor `+0x88`. A search for uses of `+0x88` found no other.
+  - `f_10151770`, the draw of the Target window: needs its sub-target arrow (`+0xb8`) and a colour other than `0xe0d04040`.
+    `f_10151660` shows that arrow while the target object has a pending pick (`+0xc4`). `f_1015aa10` sets the pick; `f_1015a5c0` clears it.
+  - `f_102038c0`, the party row marker: needs an open party cursor (target object `+0x59`) and a colour other than `0xe0d04040`.
+  - `f_1008f360`, called from the actor update `f_1008f740` for the circle (`f_1008f2f0`): needs area kind 2.
+    Radius `f_1009aec0`, height gap squared `0x1032b98c` (64.0), member test `f_1008f500`.
+- Range colour: `f_10151b70` and `f_10151be0` (`docs/sub-target-range-colour-research-implement-d433-w345-20261228.md`).
+- Switches: `f_10194e60(7)` reads bit 7 of option `0x99`, Target Expressions, where set is OFF.
+  `f_101598c0` reads option `0xc0`, Area Display.
+
+### Unknowns
+
+- The Target window's draw returns before the mark while its field `+0x65` is set. What sets that field was not read.
+- Which actors area kinds other than 2 cover. They mark nobody.

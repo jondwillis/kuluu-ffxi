@@ -5,7 +5,8 @@
 //! docs/area-cursor-monster-pulse-paired-observations-20261208.json and the other
 //! docs/area-cursor-*.json records).
 //!
-//! [`AreaEffectIndicatorPlugin`] owns [`AreaEffectPreview`], the geometry and the pulse.
+//! [`AreaEffectIndicatorPlugin`] owns [`AreaEffectPreview`], [`AreaEffectMembers`], the
+//! geometry and the pulse.
 //! The pick, the spell catalogue and the applied switches stay with their owners; the
 //! plugin only reads them. Omitting the plugin leaves target selection and the cast
 //! unchanged.
@@ -132,6 +133,11 @@ pub struct AreaEffectPreview {
     pub age: f32,
 }
 
+/// The actors the current pick's circle would affect, whatever the applied switches say.
+/// The model pulse and the overhead names read it.
+#[derive(Resource, Debug, Clone, PartialEq, Eq, Default)]
+pub struct AreaEffectMembers(pub Vec<u32>);
+
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct AreaEffectPreviewSet;
 
@@ -142,11 +148,13 @@ impl Plugin for AreaEffectIndicatorPlugin {
         app.init_resource::<AreaEffectDisplay>()
             .init_resource::<TargetExpressions>()
             .init_resource::<AreaEffectPreview>()
+            .init_resource::<AreaEffectMembers>()
             .add_systems(
                 Update,
                 (
                     publish_preview_system,
                     draw_indicator_system,
+                    pick_area_members_system,
                     // An actor that both pulses mark shows the area pulse.
                     pulse_area_actors_system.after(sub_target_pulse_system),
                 )
@@ -217,24 +225,17 @@ fn publish_preview_system(
     }
 }
 
-fn pulse_area_actors_system(
-    time: Res<Time>,
+fn pick_area_members_system(
     preview: Res<AreaEffectPreview>,
-    expressions: Res<TargetExpressions>,
     state: Res<SceneState>,
     world_q: Query<(
         &Transform,
         &WorldEntity,
         Option<&kuluu_render_core::components::ActorVisualPosition>,
     )>,
-    actors: Query<&FfxiRenderActor>,
-    registry: Option<ResMut<FfxiSkinRegistry>>,
-    mut lit: Local<Vec<u32>>,
+    mut members: ResMut<AreaEffectMembers>,
 ) {
-    let Some(mut registry) = registry else {
-        return;
-    };
-    let members = if preview.spell.is_some() && !preview.ground && expressions.0 {
+    let next = if preview.spell.is_some() && !preview.ground {
         let kinds = &state.snapshot.entities;
         let allies: Vec<u32> = state
             .snapshot
@@ -253,6 +254,25 @@ fn pulse_area_actors_system(
                 Some((w.id, kind, at))
             }),
         )
+    } else {
+        Vec::new()
+    };
+    members.set_if_neq(AreaEffectMembers(next));
+}
+
+fn pulse_area_actors_system(
+    time: Res<Time>,
+    members: Res<AreaEffectMembers>,
+    expressions: Res<TargetExpressions>,
+    actors: Query<&FfxiRenderActor>,
+    registry: Option<ResMut<FfxiSkinRegistry>>,
+    mut lit: Local<Vec<u32>>,
+) {
+    let Some(mut registry) = registry else {
+        return;
+    };
+    let members = if expressions.0 {
+        members.0.clone()
     } else {
         Vec::new()
     };
