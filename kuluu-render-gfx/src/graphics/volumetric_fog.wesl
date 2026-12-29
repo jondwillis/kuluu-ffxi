@@ -147,7 +147,7 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     let ambient_color = volumetric_fog.ambient_color;
     let ambient_intensity = volumetric_fog.ambient_intensity;
     // A whole number of steps for each quad pixel.
-    let step_count = (volumetric_fog.step_count + QUAD_PIXELS - 1u) / QUAD_PIXELS * QUAD_PIXELS;
+    let step_count = (max(volumetric_fog.step_count, 1u) + QUAD_PIXELS - 1u) / QUAD_PIXELS * QUAD_PIXELS;
     let bounding_radius = volumetric_fog.bounding_radius;
     let absorption = volumetric_fog.absorption;
     let scattering = volumetric_fog.scattering;
