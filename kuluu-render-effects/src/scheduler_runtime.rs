@@ -1001,6 +1001,8 @@ fn apply_action_dispatch(
         .with_assets(Arc::clone(&parsed.assets));
     let active = if blocks_swings {
         active.holding_busy_and_swings()
+    } else if executor == CompletionExecutor::Tasks {
+        active.holding_busy_by_finish_stages()
     } else {
         active.holding_busy()
     };
@@ -2236,6 +2238,9 @@ pub fn dispatch_motion_stages(
         let swing_motion = q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.runs_melee_swing(ev.identity.routine_instance));
+        let spell_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_spell_finish(ev.identity.routine_instance));
         let event_motion = event_routine();
         let routine_name = q_scheds.get(ev.actor).ok().and_then(|s| {
             s.routines
@@ -2331,6 +2336,8 @@ pub fn dispatch_motion_stages(
                     actor.begin_work_motion(clip, motion);
                 } else if swing_motion {
                     actor.begin_swing_motion(clip, motion);
+                } else if spell_motion {
+                    actor.begin_spell_finish_motion(clip, motion);
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }

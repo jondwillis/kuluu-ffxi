@@ -3599,6 +3599,17 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Starts a Motion stage of a spell finish. It plays to its end unless the actor takes a new
+    /// status first: the draw, the sheathe, the sit or the rest then replaces it. The reference
+    /// starts the rest clip of a self Cure 28 frames into the first of the two loops of `mw20`
+    /// (docs/cure-finish-busy-hold-implement-2d89-w236-20261229.json).
+    pub fn begin_spell_finish_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_status = true;
+        }
+    }
+
     /// Starts a Motion stage of the work routine ([`actor_state::WORK_ROUTINE`]). One loop fits the
     /// stage duration, and the last frame stays until the next stage or a changed base pick
     /// replaces it: the reference plays no idle between two strokes
@@ -3998,6 +4009,7 @@ impl FfxiRenderActor {
             elapsed: 0.0,
             yields_to_pick: false,
             holds_through_replay: false,
+            yields_to_status: false,
             turn: false,
             routine: None,
         });
@@ -4572,6 +4584,10 @@ struct ActionPlayback {
     /// ([`FfxiRenderActor::begin_item_motion`]).
     holds_through_replay: bool,
 
+    /// Whether the pose of a newly applied status ends this playback
+    /// ([`FfxiRenderActor::begin_spell_finish_motion`]).
+    yields_to_status: bool,
+
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
     turn: bool,
 
@@ -4764,6 +4780,17 @@ enum RestPlayback {
     Stood {
         kind: RestKind,
     },
+}
+
+impl RestPlayback {
+    /// Whether an actor in this phase that wants `desired` starts to kneel or to sit.
+    fn sits_down_for(self, desired: RestKind) -> bool {
+        matches!(desired, RestKind::Sit | RestKind::Heal)
+            && match self {
+                Self::Starting { kind, .. } | Self::Looping { kind } => kind != desired,
+                Self::Inactive | Self::Stopping { .. } | Self::Stood { .. } => true,
+            }
+    }
 }
 
 impl LoadedActor {
@@ -11299,6 +11326,7 @@ pub fn dispatch_action_overlay(
                     elapsed: 0.0,
                     yields_to_pick: false,
                     holds_through_replay: false,
+                    yields_to_status: false,
                     turn: false,
                     routine: None,
 
@@ -17062,6 +17090,58 @@ mod pose_resolution_tests {
         }
     }
 
+    /// docs/cure-finish-busy-hold-implement-2d89-w236-20261229.json: `rx00` starts inside the first
+    /// loop of `mw20`, as soon as the status applies. With no new status `mw20` plays both loops.
+    #[test]
+    fn a_rest_or_a_sit_replaces_the_clip_of_a_spell_finish() {
+        let finish = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 60.0,
+            max_loops: 2,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+        let caster = |spell: bool| {
+            let mut actor = render_actor_stub(1);
+            actor.animations = Arc::new(vec![
+                keyed_test_anim(b"idl0", 0, 100),
+                keyed_test_anim(b"mw20", 0, 30),
+                keyed_test_anim(b"rx00", 0, 30),
+                keyed_test_anim(b"si00", 0, 30),
+            ]);
+            let clip = DatId::from_str("mw2?");
+            if spell {
+                actor.begin_spell_finish_motion(clip, finish());
+            } else {
+                actor.begin_completion_motion(clip, finish());
+            }
+            actor
+        };
+        let select = |actor: &mut FfxiRenderActor| {
+            motion_selection::select_motion(actor, 1.0, false, None)
+                .id
+                .as_str()
+        };
+
+        for (rest, clip) in [(RestKind::Heal, "rx0?"), (RestKind::Sit, "si0?")] {
+            let mut actor = caster(true);
+            for _ in 0..20 {
+                assert_eq!(select(&mut actor), "mw2?");
+            }
+            actor.inputs.rest = rest;
+            assert_eq!(select(&mut actor), clip);
+
+            let mut actor = caster(false);
+            actor.inputs.rest = rest;
+            assert_eq!(
+                select(&mut actor),
+                "mw2?",
+                "the clip of another routine keeps the pose"
+            );
+        }
+    }
+
     /// docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
     /// `stand_up_by_movement_key`: with a movement key held, the first base pick after `rx20` is
     /// `run0`, and no `idl0` starts between them in 10 of 10 reference runs.
@@ -18493,6 +18573,7 @@ mod pose_resolution_tests {
             elapsed: 0.0,
             yields_to_pick: false,
             holds_through_replay: false,
+            yields_to_status: false,
             turn: false,
             routine: None,
 
@@ -18547,6 +18628,7 @@ mod pose_resolution_tests {
             elapsed: 0.0,
             yields_to_pick: false,
             holds_through_replay: false,
+            yields_to_status: false,
             turn: false,
             routine: None,
 
@@ -20390,6 +20472,44 @@ mod pose_resolution_tests {
             last = now;
         }
         assert_eq!(starts, 1, "the draw motion was started over");
+    }
+
+    /// docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json
+    /// `sit_engage_after_self_cure`: the draw starts as the finish lets go, inside `mw20`.
+    #[test]
+    fn a_draw_or_a_sheathe_replaces_the_clip_of_a_spell_finish() {
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 60),
+            keyed_test_anim(b"otd0", 1, 60),
+            keyed_test_anim(b"mw20", 1, 30),
+        ];
+        for engaged in [false, true] {
+            let mut actor =
+                two_weapon_test_actor(routines.clone(), clips.clone(), EngageRoutines::default());
+            for _ in 0..80 {
+                drive_engage(&mut actor, engaged);
+            }
+            actor.begin_spell_finish_motion(
+                DatId::from_str("mw2?"),
+                CompletionMotion {
+                    local_clips: &[],
+                    duration_frames: 60.0,
+                    max_loops: 2,
+                    transition_in: HalfFrames::ZERO,
+                    transition_out: HalfFrames::ZERO,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                },
+            );
+            let clip = |actor: &FfxiRenderActor| actor.current_clip_id().map(|id| id.as_str());
+            for _ in 0..20 {
+                drive_engage(&mut actor, engaged);
+                assert_eq!(clip(&actor).as_deref(), Some("mw2?"));
+            }
+            drive_engage(&mut actor, !engaged);
+            let expected = if engaged { "otd?" } else { "ind?" };
+            assert_eq!(clip(&actor).as_deref(), Some(expected));
+        }
     }
 
     /// With no hold or busy stage in its routines, a hand takes its weapon as the draw starts and keeps it through the

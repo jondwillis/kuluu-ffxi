@@ -839,10 +839,15 @@ pub(super) fn select_motion(
         ..
     } = actor;
     // The draw is the later Motion stage, so it replaces the turn's clip instead of waiting for it.
-    if matches!(*engage, EngageMachine::Drawing { .. })
-        && engage_overlay_progress.starts_motion()
-        && action.as_ref().is_some_and(|a| a.turn)
-    {
+    // The pose of a new status replaces the clip of a spell finish the same way: the status has
+    // already waited for the busy stages of the finish.
+    let draws = matches!(*engage, EngageMachine::Drawing { .. });
+    let sheathes = matches!(*engage, EngageMachine::Sheathing { .. });
+    let overlay_starts = (draws || sheathes) && engage_overlay_progress.starts_motion();
+    let sits_down = !animation_locked && rest_phase.sits_down_for(inputs.rest);
+    if action.as_ref().is_some_and(|a| {
+        (a.turn && draws && overlay_starts) || (a.yields_to_status && (overlay_starts || sits_down))
+    }) {
         *action = None;
         action_clips.clear();
         action_id = None;

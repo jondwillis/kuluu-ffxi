@@ -9,9 +9,10 @@
 //! The engage machine and the music selector both read the applied copy. On the frame it leaves
 //! the engaged status, the disengage motion and the sheathe start, and the selector asks for the
 //! zone track. So after a kill both wait for the killing swing's busy stages to end, not for the
-//! defeat line or a timer. A melee swing counts by its busy stages
-//! ([`crate::routine_timeline::RoutineBusy::Stages`]); other action routines still count until
-//! they end. An engage, a sit and a rest wait the same way. [`SelfBattleStatus`] is that applied
+//! defeat line or a timer. A melee swing and a spell finish count by their busy stages
+//! ([`crate::routine_timeline::RoutineBusy::Stages`],
+//! [`crate::routine_timeline::RoutineBusy::FinishStages`]); other action routines still count
+//! until they end. An engage, a sit and a rest wait the same way. [`SelfBattleStatus`] is that applied
 //! copy for the local player. The sheathe in [`crate::ffxi_actor_render`], the own rest pose and
 //! the battle music read it, so they change together.
 //!
@@ -27,7 +28,8 @@
 //! rest statuses wait here. The effects of the other statuses in Kuluu are not established.
 
 use bevy::prelude::*;
-use ffxi_dat::scheduler::BusyHold;
+
+use crate::routine_timeline::ActiveScheduler;
 
 /// Seconds a busy count may stay unchanged before it is cleared: the client's 1800-tick timer
 /// at 60 ticks per second.
@@ -207,7 +209,8 @@ pub fn busy_counts<'a>(
 ) -> bevy::platform::collections::HashMap<Entity, usize> {
     busy_counts_by(
         running,
-        crate::routine_timeline::ActiveScheduler::holds_busy,
+        ActiveScheduler::holds_actor_busy,
+        ActiveScheduler::holds_target_busy,
     )
 }
 
@@ -218,23 +221,25 @@ pub fn stage_busy_counts<'a>(
 ) -> bevy::platform::collections::HashMap<Entity, usize> {
     busy_counts_by(
         running,
-        crate::routine_timeline::ActiveScheduler::in_busy_stage,
+        ActiveScheduler::actor_in_busy_stage,
+        ActiveScheduler::target_in_busy_stage,
     )
 }
 
 fn busy_counts_by<'a>(
     running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
-    holds: impl Fn(&crate::routine_timeline::ActiveScheduler, BusyHold) -> bool,
+    holds_actor: impl Fn(&ActiveScheduler) -> bool,
+    holds_target: impl Fn(&ActiveScheduler, Entity) -> bool,
 ) -> bevy::platform::collections::HashMap<Entity, usize> {
     let mut counts = bevy::platform::collections::HashMap::default();
     for (entity, scheds) in running {
         for routine in &scheds.routines {
-            let holds_actor = holds(routine, BusyHold::Actor);
-            if holds_actor {
+            let actor_held = holds_actor(routine);
+            if actor_held {
                 *counts.entry(entity).or_insert(0) += 1;
             }
             for target in routine.all_targets() {
-                if holds(routine, BusyHold::Target) && !(holds_actor && target == entity) {
+                if !(actor_held && target == entity) && holds_target(routine, target) {
                     *counts.entry(target).or_insert(0) += 1;
                 }
             }
@@ -289,6 +294,9 @@ pub fn update_self_battle_status(
         );
     }
 }
+
+#[cfg(test)]
+mod finish_hold_tests;
 
 #[cfg(test)]
 pub(crate) mod tests {
