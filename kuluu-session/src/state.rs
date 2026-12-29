@@ -4480,7 +4480,7 @@ pub enum AgentEvent {
     },
 
     /// The add-effect and spikes kinds of every result on the primary target of one
-    /// basic-attack s2c 0x028 in which a result has one.
+    /// basic-attack or ranged-finish s2c 0x028 in which a result has one.
     ResultReactions {
         actor_id: u32,
         swings: Vec<kuluu_snapshot::ResultReaction>,

@@ -9510,6 +9510,16 @@ fn battle2_follow_up_swings_carry_the_results_after_the_first() {
 }
 
 #[test]
+fn battle2_result_reactions_cover_a_ranged_finish_and_no_other_finish() {
+    let ranged = u64::from(ffxi_proto::melee::CATEGORY_RANGED_FINISH);
+    let (actor_id, swings) = super::decode_battle2_result_reactions(&two_swing_round(ranged))
+        .expect("a ranged add-effect");
+    assert_eq!((actor_id, swings[0].add_effect_kind), (0xCAFE, 1));
+    let skill = u64::from(ffxi_proto::melee::CATEGORY_SKILL_FINISH);
+    assert!(super::decode_battle2_result_reactions(&two_swing_round(skill)).is_none());
+}
+
+#[test]
 fn battle2_result_reactions_carry_the_tapped_add_effect_and_spikes_kinds() {
     // s2c 0x028 packets tapped on the reference, header included
     // (docs/reaction-effect-lookup-implement-084c-w519-20261225.json).

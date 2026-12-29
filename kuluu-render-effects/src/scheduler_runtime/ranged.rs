@@ -8,6 +8,11 @@
 //! `lgin`, `kalg`, `chlg` and `lgot` play the shot sounds. A hit goes through `ls??` -> global
 //! `ldad` -> `daml` -> the target's `ldam` -> the attacker's `lhit` -> weapon `eflg` (global
 //! `sho1`) and `selg`.
+//!
+//! The same `ldad` runs `atpr` (the add-effect spark) 4 ticks before `daml`, and `crtl` (the
+//! critical spark) after it, so both inline into the shot's timeline when its result answers
+//! their conditions. The victim's flinch and hurt voice come from `ldam` alone: `ldad` has no
+//! `dam0`, so no [`PendingHitReaction`] is armed for a shot.
 
 use super::*;
 
@@ -32,11 +37,18 @@ pub fn dispatch_ranged_action_started(
     mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
     mut commands: Commands,
     mut last_seen: Local<u64>,
+    // The add-effect kind of each actor's next action, from the event ahead of it.
+    mut kinds: Local<HashMap<u32, u8>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
     *last_seen = events.pushed_total;
     for ev in events.recent.iter().rev().take(new_count).rev() {
+        if let kuluu_snapshot::ViewerEvent::ResultReactions { actor_id, swings } = ev {
+            if let Some(first) = swings.first() {
+                kinds.insert(*actor_id, first.add_effect_kind);
+            }
+        }
         let kuluu_snapshot::ViewerEvent::ActionStarted {
             actor_id,
             action_id,
@@ -51,6 +63,8 @@ pub fn dispatch_ranged_action_started(
         else {
             continue;
         };
+        // Taken for every action, so kinds never outlive the action that carried them.
+        let add_effect_kind = kinds.remove(&actor_id).unwrap_or_default();
         if !matches!(
             action_kind,
             ffxi_proto::melee::CATEGORY_RANGED_START | ffxi_proto::melee::CATEGORY_RANGED_FINISH
@@ -87,11 +101,16 @@ pub fn dispatch_ranged_action_started(
         if let Some(g) = global.as_ref() {
             lookup = lookup.with_dat(&g.schedulers);
         }
+        let shot = action_kind == ffxi_proto::melee::CATEGORY_RANGED_FINISH;
         let result = ActionResultFields {
             info: outcome.map(|(info, _, _)| u32::from(info)),
             param: first_value,
             resolution: first_resolution.map(u32::from),
             hit_distortion: outcome.map(|(_, hit_distortion, _)| hit_distortion),
+            add_effect_kind: shot.then_some(u32::from(add_effect_kind)),
+            attacker_is_player: shot.then_some(
+                kuluu_render_actors::routine_timeline::attacker_is_player_value(actor_id),
+            ),
         };
         let Some(active) = ActiveScheduler::from_action_routine_with_motion(
             &lookup,
