@@ -545,32 +545,29 @@
   {
    "family": "delivery",
    "scenario": "Delivery box Drop: 'Dispose of this item?' question, default No, dispose chat line and parcel removal",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference asks 'Dispose of this item?' on No; Yes prints 'You dispose of the fire crystal in delivery slot 2.' and removes the parcel. Kuluu Enter on Drop does nothing.",
+   "status": "matched",
+   "reason": "Kuluu 5a972f659 check 2026-12-29 against the stored reference frames: Enter on Drop asks 'Dispose of this item?' with No highlighted and the help bar blank for a player parcel and an AH-Jeuno parcel; No keeps the parcel and returns to Drop; Yes removes the parcel, returns the cursor to the grid cell and prints 'You dispose of the fire crystal in delivery slot 2.' with the item name green (mode 121).",
    "bead": "kuluu-next-f6s0.28.40",
-   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w46/delivery-return-drop/10-drop-pressed_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/10-drop-pressed_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/12-drop-done-ref_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/19-drop-no-ref_ref.png",
-   "identity": "november"
+   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w50/09-drop-focus_kuluu.png; artifacts/implement-5f9d-w50/10-drop-pressed_kuluu.png; artifacts/implement-5f9d-w50/11-drop-no_kuluu.png; artifacts/implement-5f9d-w50/12-drop-done_kuluu.png; artifacts/implement-5f9d-w50/17d-ah-drop-question_kuluu.png; artifacts/implement-5f9d-w50/19-drop-no_kuluu.png; artifacts/implement-5f9d-w50/chat-logs.json; artifacts/implement-5f9d-w46/delivery-return-drop/10-drop-pressed_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/12-drop-done-ref_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/19-drop-no-ref_ref.png",
+   "identity": "implement-5f9d-w50-5a972f659"
   },
   {
    "family": "delivery",
    "scenario": "Delivery box Return on an AH-Jeuno parcel: dimmed Return is inert on Enter",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference ignores Enter on the dimmed Return; Kuluu opens 'Return this item to sender?', sends Reject and prints the 0xEB failure debug line.",
+   "status": "matched",
+   "reason": "Kuluu 5a972f659 check 2026-12-29: with an AH-Jeuno parcel selected, Return is drawn dimmed and keeps the help 'Return item to sender.'; Enter does nothing, opening no question and sending no Reject. Chat shows no failure line.",
    "bead": "kuluu-next-f6s0.28.41",
-   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w46/delivery-return-drop/15-ah-return-enter_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/15-ah-return-enter_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/chat-logs.json",
-   "identity": "november"
+   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w50/14-ah-return-focus_kuluu.png; artifacts/implement-5f9d-w50/15-ah-return-enter_kuluu.png; artifacts/implement-5f9d-w50/chat-logs.json; artifacts/implement-5f9d-w46/delivery-return-drop/14-ah-return-focus_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/15-ah-return-enter_ref.png",
+   "identity": "implement-5f9d-w50-5a972f659"
   },
   {
    "family": "delivery",
    "scenario": "Delivery box item card: Linkshell parcel draws no inventory signature footer",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference card shows name and description only; Kuluu appends the inventory Linkshell's signature '<Surveyls>'.",
+   "status": "matched",
+   "reason": "Kuluu 5a972f659 check 2026-12-29: the Linkshell parcel card under Return focus shows the name and three description lines only, with no inventory signature footer, matching the stored reference frame.",
    "bead": "kuluu-next-f6s0.28.42",
-   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w50/22-linkshell-card_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_ref.png",
+   "identity": "implement-5f9d-w50-5a972f659"
   }
  ]
 }
