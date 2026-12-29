@@ -735,6 +735,14 @@
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "/follow on a marker-class NPC (Home Point, Auction Counter, house door model) is refused, and a running follow ends when the target turns hidden",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.66",
+   "basis": "static read of pin 4cb22de1: /follow handler 0x1007e190 and movement update 0x100a6240 call actor test 0x10098210; Kuluu resolve_follow_target applies no such test; needs a paired trial"
   }
  ]
 }

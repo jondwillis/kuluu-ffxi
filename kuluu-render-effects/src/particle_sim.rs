@@ -4219,9 +4219,9 @@ pub fn clear_routine_effects_on_zone_change(
 }
 
 /// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
-/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]), an
-/// [`kuluu_snapshot::Entity::is_invisible`] one, one a player option withholds and one over the
-/// optional actor limit. A sparkle, or the model of a crate or a blade,
+/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]), a
+/// [`kuluu_render_core::entity_table::EntityRecord::hidden_by_server`] one, one a player option
+/// withholds and one over the optional actor limit. A sparkle, or the model of a crate or a blade,
 /// is often a routine-started generator, which no hidden model root covers. A status that
 /// brings the actor back shows the same generators again.
 pub fn hide_effects_of_actorless_records(
@@ -4236,7 +4236,7 @@ pub fn hide_effects_of_actorless_records(
             .and_then(|table| table.get(world.id))
             .is_some_and(|record| {
                 record.disappeared_without_actor()
-                    || record.entity.is_invisible()
+                    || record.hidden_by_server()
                     || record.over_actor_limit()
                     || record.withheld()
             });
