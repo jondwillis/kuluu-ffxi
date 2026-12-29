@@ -1,13 +1,16 @@
 //! Auto-target: select an attacking monster or the own character when the player
 //! has no target, and re-engage after the main target dies.
 
-use bevy::prelude::{Local, Res, ResMut, Resource};
+use bevy::prelude::{
+    in_state, App, IntoScheduleConfigs, Local, Plugin, Res, ResMut, Resource, Update,
+};
 use kuluu_render::{EventLog, InputMode, SceneState, Target};
 use kuluu_session::state::{ActionKind, AgentCommand};
 use kuluu_snapshot::{Entity, EntityKind, PartyMember, Vec3, ViewerEvent};
 
 use super::engage::{claimed_by_other, claimed_by_party, in_engage_range};
 use super::input::CommandTx;
+use super::{cutscene_session, input, AppPhase};
 
 /// The `/autotarget` switch. ON by default. The server has its own after-kill
 /// retarget (vendor/server/src/map/ai/states/attack_state.cpp
@@ -22,6 +25,22 @@ pub struct AutoAttack {
 impl Default for AutoAttack {
     fn default() -> Self {
         Self { enabled: true }
+    }
+}
+
+/// Owns the re-engage after the main target dies. Without it the target stays
+/// empty until the player or the server picks one.
+pub struct AutoRetargetPlugin;
+
+impl Plugin for AutoRetargetPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<AutoAttack>().add_systems(
+            Update,
+            auto_attack_retarget_system
+                .after(cutscene_session::report_cutscene_motion_done_system)
+                .after(input::dispatch_target_change_system)
+                .run_if(in_state(AppPhase::InGame)),
+        );
     }
 }
 
