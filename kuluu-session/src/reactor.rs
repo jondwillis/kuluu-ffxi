@@ -929,6 +929,7 @@ impl Reactor {
                 x,
                 y,
                 z,
+                settled,
                 ..
             } => {
                 if self.state.zone_id != Some(zone_id) || self.state.char_id != Some(self_id) {
@@ -940,6 +941,10 @@ impl Reactor {
                         return CommandRouting::default();
                     }
                     ov.target.z = z;
+                    // The override re-sends its target, which would undo the settle.
+                    if let Some([to_x, to_y]) = settled {
+                        (ov.target.x, ov.target.y) = (to_x, to_y);
+                    }
                 }
                 CommandRouting::forward(cmd)
             }

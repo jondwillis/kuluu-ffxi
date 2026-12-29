@@ -12,12 +12,16 @@ impl Keepalive<'_> {
                 x,
                 y,
                 z,
+                settled,
                 ..
             } => {
                 if zone_id == self.ctx.current_zone_id
                     && self_id == self.self_char_id
                     && crate::state::apply_ground_height_correction(&mut self.ctx.self_pos, x, y, z)
                 {
+                    if let Some([to_x, to_y]) = settled {
+                        (self.ctx.self_pos.pos.x, self.ctx.self_pos.pos.y) = (to_x, to_y);
+                    }
                     let _ = self.event_tx.send(AgentEvent::PositionChanged {
                         pos: self.ctx.self_pos,
                     });

@@ -1139,7 +1139,16 @@ pub fn dispatch_movement_system(
                     .then(|| edge_hold(&*env.collision, arrival))
                     .flatten()
             };
-            let floor_z = caught.map_or(floor_z, |rest| -rest.y);
+            use super::super::walker::reference_contact::{settle_on_floor, settle_placement};
+            let settled = caught.unwrap_or_else(|| {
+                // A zone-in on the floor starts there, not at the sent height.
+                if starts_on_floor {
+                    settle_on_floor(&*env.collision, arrival, -floor_z)
+                } else {
+                    settle_placement(&*env.collision, arrival, -floor_z)
+                }
+            });
+            let floor_z = -settled.y;
             // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
             // This usually runs after the zone-in snap, while the zone is still loading. The
@@ -1157,13 +1166,6 @@ pub fn dispatch_movement_system(
                     chase.seat_rise = drop;
                 }
             }
-            let settled = caught.unwrap_or_else(|| {
-                super::super::walker::reference_contact::settle_placement(
-                    &*env.collision,
-                    arrival,
-                    -floor_z,
-                )
-            });
             if chase.snap_in_zone {
                 chase.seat_shift = Vec2::new(arrival.x - settled.x, arrival.z - settled.z);
             }
@@ -1172,18 +1174,19 @@ pub fn dispatch_movement_system(
                 || (x - basis_pos.x).hypot(y - basis_pos.y) > 1e-3
             {
                 // The session drops moves while a server reposition runs and keeps the server
-                // height, which a later event would then draw. It takes a height correction.
+                // position, which a later event would then draw. It takes a correction.
                 if let Some((zone_id, self_id)) =
                     state.snapshot.zone_id.zip(state.snapshot.self_char_id)
                 {
-                    let _ = cmd_tx.0.try_send(ground_recovery_command(
+                    let _ = cmd_tx.0.try_send(AgentCommand::GroundCorrection {
                         zone_id,
                         self_id,
-                        basis_pos.x,
-                        basis_pos.y,
-                        floor_z,
-                        self_pos.heading,
-                    ));
+                        x: basis_pos.x,
+                        y: basis_pos.y,
+                        z: floor_z,
+                        heading: self_pos.heading,
+                        settled: Some([x, y]),
+                    });
                 }
                 (basis_pos.x, basis_pos.y, basis_pos.z) = (x, y, floor_z);
                 prediction.pos = basis_pos;
@@ -1750,6 +1753,7 @@ pub fn ground_recovery_command(
         y,
         z,
         heading,
+        settled: None,
     }
 }
 

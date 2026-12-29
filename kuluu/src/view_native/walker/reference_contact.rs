@@ -408,7 +408,8 @@ fn segment(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactR
     }
 }
 
-/// Fall updates [`edge_rest`] runs: enough for the longest drop the ground seed reaches.
+/// Fall updates [`edge_rest`] and [`frame_rest`] run: enough for the longest drop the ground
+/// seed reaches.
 const EDGE_REST_UPDATES: usize = 64;
 
 /// Where the fall of an arrival stops on a floor edge beside its column, above the column floor
@@ -455,11 +456,44 @@ pub fn edge_hold(source: &impl ContactSource, arrival: Vec3) -> Option<Vec3> {
         .then_some(fallen.feet)
 }
 
-/// Where a placement settles from its arrival height onto `floor`: the wall push at the
-/// arrival height first, then the descent. The reference ends on these points in zone 47
-/// (docs/zone47-fade-push-survey-131d-w127-20261206.json); a push at floor height alone
-/// misses the walls above the arrival floor.
+/// Where the actor frames of the reference leave a body put at `arrival`. Each frame solves the
+/// standing sphere and then one gravity step, until a floor holds the body. A wall below the
+/// arrival, or beside the point the first push reaches, pushes in a later frame. `None` where a
+/// frame finds no ground under the body, or no floor holds it.
+fn frame_rest(source: &impl ContactSource, arrival: Vec3) -> Option<Vec3> {
+    let mut feet = arrival;
+    let mut step = 0.0f32;
+    for _ in 0..EDGE_REST_UPDATES {
+        let level = resolve_contact(source, feet, feet);
+        step = (step + FALL_GROWTH_PER_SIXTIETH * STEADY_DT).min(1.0);
+        let fallen = resolve_contact(source, level.feet, level.feet - Vec3::Y * step);
+        if level.status != ContactStatus::Resolved
+            || fallen.status != ContactStatus::Resolved
+            || !source.ground_gate(fallen.feet)
+        {
+            return None;
+        }
+        feet = fallen.feet;
+        if fallen.grounded {
+            return Some(feet);
+        }
+    }
+    None
+}
+
+/// Where a placement settles from its arrival height, over the column floor `floor`: the rest
+/// of the actor frames (docs/charts/zone-arrival-floor.md, "A placement on the corner of a
+/// pillar"). A rest more than [`RADIUS`] under `floor` leaves support that the collision faces
+/// do not hold, such as a lift deck, so [`settle_on_floor`] places that body.
 pub fn settle_placement(source: &impl ContactSource, arrival: Vec3, floor: f32) -> Vec3 {
+    frame_rest(source, arrival)
+        .filter(|rest| rest.y >= floor - RADIUS)
+        .unwrap_or_else(|| settle_on_floor(source, arrival, floor))
+}
+
+/// The wall push at the arrival height, then the descent onto `floor`. A push at floor height
+/// alone misses the walls above the arrival floor.
+pub fn settle_on_floor(source: &impl ContactSource, arrival: Vec3, floor: f32) -> Vec3 {
     let pushed = resolve_contact(source, arrival, arrival).feet;
     let below = Vec3::new(pushed.x, floor, pushed.z);
     let landed = resolve_contact(source, pushed, below).feet;
@@ -715,6 +749,40 @@ mod tests {
             kuluu_render::dat_mzb::SeedResolution::Unresolved
         );
         assert!(!geometry.ground_gate(Vec3::new(234.0, -17.0, 104.0)));
+    }
+
+    /// `!pos x 0 z` in Southern San d'Oria beside the corner of a stone pillar, with the
+    /// reference's rest. A start on the faces or behind them stays; one a little on the open side
+    /// is pushed out, and a second time when the first push leaves it under a step.
+    #[test]
+    fn real_dat_a_pillar_corner_pushes_a_placement_where_the_reference_does() {
+        const SENT_HEIGHT: f32 = 0.0;
+        const FLOOR_HEIGHT: f32 = 2.1;
+        const TOLERANCE: f32 = 0.005;
+        let Some(geometry) = install_geometry(230) else {
+            return;
+        };
+        for (x, z, rest_x, rest_z, height) in [
+            (-40.0, 0.0, -40.0, 0.0, Some(1.641)),
+            (-40.001, 0.0, -40.001, 0.0, None),
+            (-40.0, 2.0, -40.0, 2.0, None),
+            (-39.999, 0.0, -39.6454, -0.7071, Some(1.751)),
+            (-40.0, -0.001, -39.6465, -0.7071, Some(1.751)),
+            (-39.998, -0.002, -39.498, -0.002, Some(1.641)),
+            (-39.99, 0.01, -39.4901, 0.01, Some(1.638)),
+        ] {
+            let floor = geometry
+                .ground_seed_wire_z(x, z, SENT_HEIGHT)
+                .unwrap_or(FLOOR_HEIGHT);
+            let rest = settle_placement(&geometry, Vec3::new(x, -SENT_HEIGHT, -z), -floor);
+            assert!(
+                Vec2::new(rest.x - rest_x, rest.z + rest_z).length() < TOLERANCE,
+                "({x}, {z}) rests at {rest}"
+            );
+            if let Some(height) = height {
+                assert!((rest.y + height).abs() < TOLERANCE, "({x}, {z}): {rest}");
+            }
+        }
     }
 
     /// The three points over the water at the Selbina dock where the reference rests at wire
