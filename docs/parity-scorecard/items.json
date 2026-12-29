@@ -1082,12 +1082,11 @@
   {
    "family": "items",
    "scenario": "Item detail card: order of augment summary, signature and item level, and the page arrow on a usage-line card",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: summary, signature, item level with the arrow; a usage line shares the arrow. Kuluu f95938931: item level then summary, and one description line fewer on a usage-line card.",
+   "status": "matched",
+   "reason": "Stage 58: a signed Atrophy Chapeau +3 shows summary, signature, then item level with the arrow. The Brewer's escutcheon keeps nine lines above its usage line, which shares the arrow, as in the reference.",
    "bead": "kuluu-next-f6s0.133",
-   "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s58/cards/; artifacts/survey-b64a-w143/items/",
+   "identity": "implement-2d89-1ce1e85da"
   },
   {
    "family": "items",
@@ -1096,6 +1095,16 @@
    "reason": "Kuluu shows three pages, as the reference: cut description, rest of the description, augment lines, and Numpad minus cycles 1, 2, 3, 1. Each page ends with the item level and the arrow. One line sits a page earlier in Kuluu because the reference's item carried a signature row. The augment summary ends at the item level's edge in Kuluu and at the card edge in the reference, 18 px apart.",
    "bead": "kuluu-next-zdd.161",
    "evidence": "artifacts/implement-2d89/s58/zdd.161/; artifacts/survey-b64a-w143/items/; docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
+   "identity": "implement-2d89-1ce1e85da"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail card: page arrow on a page with no item level, usage or signature row (Brewer's escutcheon, page 2)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference gives the arrow a row of its own below the text. Kuluu stage 58 draws it over the last letter of the last line.",
+   "bead": "kuluu-next-zdd.161",
+   "evidence": "artifacts/implement-2d89/s58/cards/sheet.png",
    "identity": "implement-2d89-1ce1e85da"
   }
  ]

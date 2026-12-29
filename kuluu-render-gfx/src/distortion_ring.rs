@@ -917,10 +917,11 @@ mod tests {
             .iter()
             .map(|b| f32::from_le_bytes(*b))
             .collect();
+        let depth = 6.0 * near_plane_scale(0.0, 1.0);
         assert_eq!(
             floats[..GPU_VERTEX_FLOATS],
             [
-                2.0, 4.0, 6.0, 1.0, 0.5, 0.25, 0.125, 1.0, 6.0, 4.0, 2.0, 1.0, 1.0, 0.5, 0.25,
+                2.0, 4.0, depth, 1.0, 0.5, 0.25, 0.125, 1.0, 6.0, 4.0, 2.0, 1.0, 1.0, 0.5, 0.25,
                 0.125
             ]
         );

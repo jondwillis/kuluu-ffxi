@@ -43,3 +43,55 @@ async fn cancel_waits_for_the_pending_tag() {
     assert!(shown, "the dialog resumes after the ack");
     assert!(host.dialog.active_end().is_some());
 }
+
+/// The World cancel-input path (Escape after the dialog frame is gone) waits
+/// for the pending tag too, and cancels normally after the ack.
+#[tokio::test]
+async fn cancel_input_waits_for_the_pending_tag() {
+    const OP_TAG: u8 = 0x43;
+    let program = vec![OP_TAG, 0, OP_TAG, 1, 0x26];
+    let mut host = Host::new(
+        EventDat {
+            blocks: vec![block(program, vec![0])],
+        },
+        FARE,
+    )
+    .await;
+    assert!(host.dialog.has_pending_tag());
+    assert!(
+        host.dialog.press_cancel_input(),
+        "the event takes the press"
+    );
+    for _ in 0..4 {
+        let step = host.step(Drive::Tick(0.0));
+        assert!(matches!(step.advance, Advance::Waiting));
+        assert!(step.completion.is_none());
+        assert!(packets(&step)
+            .iter()
+            .all(|p| p.opcode != map::c2s::EVENT_END));
+    }
+    assert!(host.dialog.active_end().is_some());
+    assert!(host.dialog.has_pending_tag());
+    let body = map::event_position_wire::EVENT_RECV_PENDING.to_le_bytes();
+    let release = framing::SubPacket {
+        opcode: map::s2c::EVENTUCOFF,
+        sequence: 0,
+        data: &body,
+    };
+    assert!(server_ack_matches(&mut host.dialog, &release));
+    assert!(matches!(
+        host.step(Drive::ServerAck).advance,
+        Advance::Waiting
+    ));
+    assert!(host.dialog.active_end().is_some());
+    assert!(host.dialog.press_cancel_input());
+    let mut ended = false;
+    for _ in 0..3 {
+        if let Advance::Ended { end_para, .. } = host.step(Drive::Tick(0.0)).advance {
+            assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
+            ended = true;
+            break;
+        }
+    }
+    assert!(ended, "Escape cancels after the ack");
+}

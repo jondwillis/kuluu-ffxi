@@ -51,7 +51,7 @@ fn slot_menu_list(state: &MapScreenState, slots: &[Option<&MapMarker>]) -> Optio
                 ..MenuListRow::pill(*label)
             })
             .collect(),
-        cursor: Some(state.slot_menu_cursor(placed)),
+        cursor: Some(state.marker_menu_cursor),
         focused: true,
         ..default()
     })
@@ -150,27 +150,6 @@ pub(in crate::hud) fn update_map_marker_menu(
     }
 }
 
-impl MapScreenState {
-    /// The slot menu cursor for a slot that holds a placed marker (`placed`)
-    /// or an empty slot.
-    pub fn slot_menu_cursor(&self, placed: bool) -> usize {
-        if placed {
-            self.marker_menu_cursor
-        } else {
-            self.empty_menu_cursor
-        }
-    }
-
-    /// Mutable form of [`Self::slot_menu_cursor`].
-    pub fn slot_menu_cursor_mut(&mut self, placed: bool) -> &mut usize {
-        if placed {
-            &mut self.marker_menu_cursor
-        } else {
-            &mut self.empty_menu_cursor
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -253,43 +232,17 @@ mod tests {
     }
 
     #[test]
-    fn the_empty_slot_menu_row_survives_a_close_and_a_new_session_starts_at_the_first() {
+    fn the_slot_menu_row_survives_a_close() {
         let mut state = MapScreenState {
             mode: MapSubMode::Markers,
             marker_menu_open: true,
+            marker_menu_cursor: 2,
             ..Default::default()
         };
-        *state.slot_menu_cursor_mut(false) = 2;
-        *state.slot_menu_cursor_mut(true) = 1;
-
         state.reset();
-
         assert_eq!(
-            state.slot_menu_cursor(false),
-            2,
-            "the empty slot row is kept"
+            (state.marker_menu_cursor, state.marker_menu_open),
+            (2, false)
         );
-        assert_eq!(
-            state.slot_menu_cursor(true),
-            0,
-            "the placed slot row is cleared"
-        );
-        assert!(!state.marker_menu_open);
-        let fresh = MapScreenState::default();
-        assert_eq!(
-            (fresh.slot_menu_cursor(false), fresh.slot_menu_cursor(true)),
-            (0, 0)
-        );
-    }
-
-    #[test]
-    fn the_placed_slot_menu_keeps_its_own_row_and_both_menus_keep_three_rows() {
-        let mut state = MapScreenState::default();
-        *state.slot_menu_cursor_mut(false) = 2;
-        *state.slot_menu_cursor_mut(true) = 1;
-
-        assert_eq!((state.marker_menu_cursor, state.empty_menu_cursor), (1, 2));
-        assert_eq!(crate::hud::map_screen::slot_menu(true).len(), 3);
-        assert_eq!(crate::hud::map_screen::slot_menu(false).len(), 3);
     }
 }

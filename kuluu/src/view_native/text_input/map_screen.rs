@@ -380,8 +380,8 @@ fn handle_markers_key(
     if map_state.marker_menu_open {
         let placed = held.as_ref().is_some_and(|m| m.world.is_some());
         if let Some(dir) = nav_dir(bindings, key) {
-            let cursor = map_state.slot_menu_cursor_mut(placed);
-            *cursor = wrap_cursor(*cursor, slot_menu(placed).len(), dir);
+            map_state.marker_menu_cursor =
+                wrap_cursor(map_state.marker_menu_cursor, slot_menu(placed).len(), dir);
             return None;
         }
         if bindings.matches_logical(Action::NavCancel, key) {
@@ -392,7 +392,7 @@ fn handle_markers_key(
             return None;
         }
         let world = held.as_ref().and_then(|m| m.world);
-        let (_, action) = slot_menu(placed).get(map_state.slot_menu_cursor(placed))?;
+        let (_, action) = slot_menu(placed).get(map_state.marker_menu_cursor)?;
         match action {
             SlotMenuAction::Mark => return None,
             SlotMenuAction::Place => {
@@ -1406,7 +1406,7 @@ mod tests {
             &[Key::ArrowDown, Key::ArrowDown, Key::ArrowDown, Key::Enter],
         );
         assert!(state.marker_menu_open);
-        assert_eq!((state.empty_menu_cursor, state.map_cursor), (0, None));
+        assert_eq!((state.marker_menu_cursor, state.map_cursor), (0, None));
         markers_press(&mut state, &mut world, &[Key::Enter]);
         assert!(state.marker_menu_open, "Mark is dim on an empty slot");
         markers_press(&mut state, &mut world, &[Key::ArrowDown, Key::Enter]);
@@ -1435,8 +1435,8 @@ mod tests {
         assert!(home.world.is_some());
         assert_eq!(slots.iter().flatten().count(), 1);
         assert_eq!(
-            state.empty_menu_cursor, 1,
-            "the empty slot menu keeps its cursor"
+            state.marker_menu_cursor, 1,
+            "the slot menu keeps its cursor"
         );
     }
 

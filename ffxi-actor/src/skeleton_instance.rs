@@ -1,6 +1,6 @@
 use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::KeyFrameTransform;
-use glam::{DMat4, DQuat, DVec4, Mat4, Quat, Vec3};
+use glam::{Affine3A, DMat4, DQuat, DVec4, Mat4, Quat, Vec3};
 
 #[derive(Debug, Clone, Copy)]
 pub struct RootTransform {
@@ -604,32 +604,53 @@ pub const NEAREST_JOINT_REFERENCES: std::ops::RangeInclusive<usize> = 49..=51;
 pub const RING_JOINT_REFERENCES: std::ops::RangeInclusive<usize> = 13..=20;
 
 /// Position, in the actor's own pose frame, of the joint reference a particle
-/// generator attaches to. `toward` is the point a 49..=51 selector measures from, in that same
-/// frame; without it a selector cannot resolve and falls through to the table, which yields the
-/// actor root.
+/// generator attaches to. `toward` is the point a 49..=51 selector measures from, in the frame
+/// `root` maps the pose into; without it a selector cannot resolve and falls through to the table,
+/// which yields the actor root.
 pub fn attach_joint_position(
     world: &[Mat4],
     skeleton: &Skeleton,
     reference: usize,
     toward: Option<Vec3>,
+    root: Affine3A,
 ) -> Option<Vec3> {
     let reference = match toward {
         Some(toward) if NEAREST_JOINT_REFERENCES.contains(&reference) => {
-            nearest_ring_reference(world, skeleton, toward).unwrap_or(reference)
+            nearest_ring_reference(world, skeleton, root, toward).unwrap_or(reference)
         }
         _ => reference,
     };
     standard_joint_world_position(world, skeleton, reference)
 }
 
-fn nearest_ring_reference(world: &[Mat4], skeleton: &Skeleton, toward: Vec3) -> Option<usize> {
-    RING_JOINT_REFERENCES
-        .filter_map(|reference| {
-            let pos = standard_joint_world_position(world, skeleton, reference)?;
-            Some((reference, pos.distance_squared(toward)))
-        })
-        .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(reference, _)| reference)
+// The starting best distance of the reference's ring search (FFXiMain.dll 30261102_0, 0x1003ba20).
+const RING_SEARCH_LIMIT: f32 = 16_777_215.0;
+
+// FFXiMain.dll 30261102_0, 0x1003ba20, length at 0x1006d580: ring points and `toward` are
+// compared in world space. The difference is f32, the length is f64 and only the kept best is
+// rounded to f32. So the later of two equal distances wins when that rounding went up.
+fn nearest_ring_reference(
+    world: &[Mat4],
+    skeleton: &Skeleton,
+    root: Affine3A,
+    toward: Vec3,
+) -> Option<usize> {
+    let mut best = RING_SEARCH_LIMIT;
+    let mut nearest = None;
+    for reference in RING_JOINT_REFERENCES {
+        let Some(pos) = standard_joint_world_position(world, skeleton, reference) else {
+            continue;
+        };
+        let [x, y, z] = (root.transform_point3(pos) - toward)
+            .to_array()
+            .map(f64::from);
+        let distance = (x * x + y * y + z * z).sqrt();
+        if distance < f64::from(best) {
+            best = distance as f32;
+            nearest = Some(reference);
+        }
+    }
+    nearest
 }
 
 pub fn find_head_neck(skeleton: &Skeleton) -> Option<(usize, usize)> {
@@ -1512,7 +1533,13 @@ mod tests {
             );
             for reference in NEAREST_JOINT_REFERENCES {
                 assert_eq!(
-                    attach_joint_position(world, s, reference, Some(dir * OTHER_ACTOR_REACH)),
+                    attach_joint_position(
+                        world,
+                        s,
+                        reference,
+                        Some(dir * OTHER_ACTOR_REACH),
+                        Affine3A::IDENTITY
+                    ),
                     Some(expected),
                     "reference {reference} toward {dir:?}"
                 );
@@ -1533,7 +1560,7 @@ mod tests {
         let world = pose_world(&s, |_| None, RootTransform::identity(), &[]);
         for reference in NEAREST_JOINT_REFERENCES {
             assert_eq!(
-                attach_joint_position(&world, &s, reference, None),
+                attach_joint_position(&world, &s, reference, None, Affine3A::IDENTITY),
                 Some(Vec3::ZERO),
                 "reference {reference}"
             );
@@ -1547,7 +1574,7 @@ mod tests {
         let world = pose_world(&s, |_| None, RootTransform::identity(), &[]);
         let toward = Vec3::new(0.0, 0.0, OTHER_ACTOR_REACH);
         assert_eq!(
-            attach_joint_position(&world, &s, ABOVE_HEAD, Some(toward)),
+            attach_joint_position(&world, &s, ABOVE_HEAD, Some(toward), Affine3A::IDENTITY),
             Some(Vec3::new(0.0, ABOVE_HEAD_HEIGHT, 0.0))
         );
     }
@@ -1566,6 +1593,66 @@ mod tests {
                 &[],
             );
             assert_selector_tracks_the_other_actor(&world, &s);
+        }
+    }
+
+    const LEFT_RING: usize = 16;
+    const RIGHT_RING: usize = 18;
+    const MIRRORED_SIDE: f32 = 0.3;
+    const MIRRORED_BACK: f32 = 0.4;
+    const FAR_RING: [f32; 3] = [10.0, 0.0, 0.0];
+
+    /// Every ring point far away except references 16 and 18, mirrored across x at `height`.
+    fn mirrored_pair_skel(height: f32) -> Skeleton {
+        let mut s = ringed_skel();
+        for reference in RING_JOINT_REFERENCES {
+            s.references[reference].position_offset = FAR_RING;
+        }
+        s.references[LEFT_RING].position_offset = [-MIRRORED_SIDE, height, MIRRORED_BACK];
+        s.references[RIGHT_RING].position_offset = [MIRRORED_SIDE, height, MIRRORED_BACK];
+        s
+    }
+
+    fn nearest_in(s: &Skeleton, root: Affine3A, toward: Vec3) -> Option<usize> {
+        let world = pose_world(s, |_| None, RootTransform::identity(), &[]);
+        nearest_ring_reference(&world, s, root, toward)
+    }
+
+    #[test]
+    fn an_equal_distance_goes_to_the_later_point_only_when_the_kept_best_rounded_up() {
+        // sqrt(0.3^2 + h^2 + 0.4^2) rounds up to f32 for h = 0.7 and down for h = 0.5.
+        for (height, expected) in [(-0.7, RIGHT_RING), (-0.5, LEFT_RING)] {
+            let s = mirrored_pair_skel(height);
+            assert_eq!(
+                nearest_in(&s, Affine3A::IDENTITY, Vec3::ZERO),
+                Some(expected),
+                "height {height}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_source_off_the_axis_takes_the_point_on_its_side() {
+        for height in [-0.7, -0.5] {
+            let s = mirrored_pair_skel(height);
+            for (side, expected) in [(-0.05, LEFT_RING), (0.05, RIGHT_RING)] {
+                assert_eq!(
+                    nearest_in(&s, Affine3A::IDENTITY, Vec3::new(side, 0.0, 0.0)),
+                    Some(expected),
+                    "height {height} side {side}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_rotated_actor_is_measured_in_world_space() {
+        let s = mirrored_pair_skel(-0.7);
+        let root = Affine3A::from_translation(Vec3::new(-176.5, 30.0, -311.7))
+            * Affine3A::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        for (reference, side) in [(LEFT_RING, -1.0), (RIGHT_RING, 1.0)] {
+            let toward = root.transform_point3(Vec3::new(2.0 * side, 0.0, MIRRORED_BACK));
+            assert_eq!(nearest_in(&s, root, toward), Some(reference));
         }
     }
 
