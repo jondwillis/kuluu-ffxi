@@ -209,7 +209,7 @@ mod tests {
             kind: 1,
             rel_x,
             rel_z,
-            name: String::new(),
+            name: format!("E{act_index}"),
         }
     }
 

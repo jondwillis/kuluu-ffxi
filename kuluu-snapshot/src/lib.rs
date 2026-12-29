@@ -2871,9 +2871,9 @@ pub struct WidescanEntry {
     /// Entity minus self position, server units.
     pub rel_x: i16,
     pub rel_z: i16,
-    /// Server sName, or the session's zone NPC-name DAT enrichment when the
-    /// server sends it empty; the viewer falls back to the local entity name
-    /// keyed on `act_index`.
+    /// A character's server sName; an NPC's or creature's name from the zone
+    /// NPC-name DAT. Empty when that source has none, and then the viewer
+    /// lists no row.
     pub name: String,
 }
 

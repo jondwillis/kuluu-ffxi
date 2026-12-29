@@ -1538,11 +1538,9 @@ pub struct WidescanEntry {
     /// Entity minus self position in server units.
     pub rel_x: i16,
     pub rel_z: i16,
-    /// Server sName, or — when sent empty (0x0f4_tracking_list.cpp TODO) — the
-    /// zone NPC-name DAT name for `act_index`, resolved at decode like retail
-    /// (research/XiPackets world/server/0x00F4). The viewer still falls back to
-    /// the local entity name.
-    /// The retail fallback is unverified (docs/reference-citation-protocol-session-contracts.json).
+    /// A character's server sName; an NPC's or creature's name from the zone
+    /// NPC-name DAT for `act_index`. Empty when that source has none, and then
+    /// the viewer lists no row.
     pub name: String,
 }
 

@@ -838,28 +838,21 @@ pub fn map_open(mode: &InputMode) -> bool {
     )
 }
 
-/// A CHAR-typed entry with no name and no named local actor gets no list row and
-/// no map dot. Shared by the row builder and the dot layer so the two surfaces
-/// never disagree. Unverified: that the reference hides it. Check: inject a
-/// nameless CHAR entry in an s2c 0x0F4 list and look for its row and dot.
+/// The reference gives no list row and no map dot to an entry without a name, to
+/// a type other than character, NPC and creature, or to the player's own
+/// character entry (static read of list builder 0x101FCAC0,
+/// docs/hud-audit-static-answers-implement-2d89-w136-20261228.json). Shared by
+/// the row builder and the dot layer so the two never disagree.
 fn widescan_entry_hidden(e: &kuluu_snapshot::WidescanEntry, snap: &SceneSnapshot) -> bool {
-    e.kind == ffxi_proto::map::tracking::kind::CHAR
-        && e.name.is_empty()
-        && !snap
+    use ffxi_proto::map::tracking::kind;
+    if e.name.is_empty() || e.kind > kind::MOB {
+        return true;
+    }
+    e.kind == kind::CHAR
+        && snap
             .entities
             .iter()
-            .any(|ent| ent.act_index == e.act_index && ent.name.is_some())
-}
-
-/// Generic row label for an entry the server didn't name and the client hasn't
-/// spawned, by the packed `Type` (0x0f4_tracking_list: 0 char, 1 npc, 2 mob;
-/// CHAR never reaches here — unnamed CHAR entries are hidden).
-fn widescan_kind_label(kind: u8) -> &'static str {
-    match kind {
-        1 => "NPC",
-        2 => "Mob",
-        _ => "Unknown",
-    }
+            .any(|ent| Some(ent.id) == snap.self_char_id && ent.act_index == e.act_index)
 }
 
 /// The tracked (0x0F5) entity's world position: the live entity transform when
@@ -2139,32 +2132,34 @@ mod tests {
     }
 
     #[test]
-    fn widescan_unnamed_entries_get_generic_kind_labels() {
-        // No name and no local entity (beyond spawn range): npc/mob entries
-        // must still be listed and trackable (kuluu-iw58), while an unnamed
-        // CHAR entry is hidden (see `widescan_entry_hidden`).
-        let snap = SceneSnapshot {
+    fn widescan_entries_the_reference_cannot_name_get_no_row() {
+        let mut snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
-                    entry(48, 24, 2, 1, 1),
-                    entry(190, 0, 1, 2, 2),
-                    entry(300, 0, 0, 3, 3),
+                    entry(48, 24, 2, 1, 1),       // unnamed creature
+                    entry(190, 0, 1, 2, 2),       // unnamed NPC
+                    entry(300, 0, 0, 3, 3),       // unnamed character
+                    named_entry(301, 0, 3, 3, 3), // unknown type
+                    named_entry(5, 1, 0, 3, 3),   // the player
+                    named_entry(6, 1, 0, 3, 3),   // another character
                 ],
                 tracked: None,
             },
+            self_char_id: Some(1),
             ..Default::default()
         };
+        snap.entities.push(test_entity(1, 5));
+        // A named local entity does not lend its name to an entry.
+        let mut spawned = test_entity(0x400_012c, 300);
+        spawned.name = Some("Spawned".to_string());
+        snap.entities.push(spawned);
         let rows = widescan_rows(&snap);
-        let labels: Vec<&str> = rows.iter().map(|r| r.label.as_str()).collect();
-        assert_eq!(labels, vec!["Mob", "NPC"], "unnamed CHAR is hidden");
-        assert_eq!(rows[0].act_index, 48, "generic rows keep their act_index");
+        let listed: Vec<u16> = rows.iter().map(|r| r.act_index).collect();
+        assert_eq!(listed, vec![6]);
     }
 
     #[test]
     fn widescan_named_entry_keeps_server_name() {
-        // The session enriches empty sName from the zone NPC-name DAT before
-        // the entry reaches the snapshot; a named entry must never fall back
-        // to the generic kind label.
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![named_entry(9, 12, 2, 1, 1)],
@@ -2181,44 +2176,6 @@ mod tests {
         // X += rel_x and Z -= rel_z while height is untouched (scene::ffxi_to_bevy).
         let world = widescan_dot_world(bevy::math::Vec3::new(10.0, 5.0, -20.0), 3, 4);
         assert_eq!(world, bevy::math::Vec3::new(13.0, 5.0, -24.0));
-    }
-
-    #[test]
-    fn widescan_row_name_falls_back_to_local_entity() {
-        let mut snap = SceneSnapshot {
-            widescan: WidescanList {
-                entries: vec![entry(7, 12, 2, 1, 1)],
-                tracked: None,
-            },
-            ..Default::default()
-        };
-        snap.entities.push(Entity {
-            id: 0x400_0007,
-            act_index: 7,
-            kind: EntityKind::Mob,
-            name: Some("Orcish Fodder".to_string()),
-            pos: Vec3::default(),
-            heading: 0,
-            hp_pct: None,
-            bt_target_id: 0,
-            name_vis: None,
-            face_target: 0,
-            position_update: None,
-            claim_id: 0,
-            speed: 0,
-            speed_base: 0,
-            look: None,
-            animation: 0,
-            animationsub: 0,
-            mount: None,
-            status: 0,
-            char_flags: Default::default(),
-            monstrosity: false,
-            monster_name: None,
-            costume: None,
-        });
-        let rows = widescan_rows(&snap);
-        assert_eq!(rows[0].label, "Orcish Fodder");
     }
 
     fn test_entity(id: u32, act_index: u16) -> Entity {
