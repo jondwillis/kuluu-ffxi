@@ -100,6 +100,17 @@ class Ratchet(unittest.TestCase):
         self.write(path, 'fn a() { push_system_chat_line(s, "[trade] no".into()); }\n')
         self.assertEqual(self.run_check(), 1)
 
+    def test_new_failure_line_in_the_baseline_log_fails(self):
+        path = "kuluu/src/ui.rs"
+        self.write(path, 'fn a() {}\n')
+        self.assertEqual(self.run_check("--update"), 0)
+        self.write(path, 'fn a() { push_debug_chat_line(s, format!("sort dropped: {e}")); }\n')
+        self.assertEqual(self.run_check(), 0)
+        self.write(path, 'fn a() { push_system_chat_line(s, format!("/copy: failed: {e}")); }\n')
+        self.assertEqual(self.run_check(), 0)
+        self.write(path, 'fn a() { push_system_chat_line(s, format!("sort failed: {e}")); }\n')
+        self.assertEqual(self.run_check(), 1)
+
     def write(self, path, text):
         file = self.root / path
         file.parent.mkdir(parents=True, exist_ok=True)

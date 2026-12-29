@@ -87,7 +87,7 @@ pub(crate) fn apply_status_menu_outcomes(
                 // The server status changes the pose. The reference sends the request for each
                 // command, also when the pose is the same.
                 if let Err(err) = cmd_tx.try_send(AgentCommand::Sit { mode }) {
-                    push_system_chat_line(
+                    push_debug_chat_line(
                         scene_state,
                         format!("command dropped (channel issue): {err}"),
                     );

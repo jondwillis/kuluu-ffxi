@@ -229,7 +229,8 @@ fn item_full_and_closed_transport_preserve_route_outcomes() {
             .resource::<SceneState>()
             .local_toasts
             .iter()
-            .any(|line| line.text.starts_with("command dropped (channel issue):")));
+            .any(|line| line.channel == kuluu_snapshot::ChatChannel::Debug
+                && line.text.starts_with("command dropped (channel issue):")));
         if !closed {
             assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
             sender.try_send(AgentCommand::Cancel).unwrap();

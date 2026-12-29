@@ -17,12 +17,14 @@ use ffxi_proto::map::pbx;
 use crate::state::{DeliveryBoxNo, DeliveryBoxOp, DeliveryBoxUpdate, DeliveryItem, DeliverySale};
 
 /// What a [`PbxResult`] asks of the session: `sends` are 0x04D datagrams for
-/// [`DeliveryBoxSession::queue`], in order, `updates` fan out as [`AgentEvent::DeliveryBoxUpdated`], `notices` as system
-/// chat lines and `parcel_lines` as lines worded from the install. `settled`
+/// [`DeliveryBoxSession::queue`], in order, `updates` fan out as [`AgentEvent::DeliveryBoxUpdated`], `notices` as
+/// [`ChatLine::client_diagnostic`] lines (the reference logs nothing for them)
+/// and `parcel_lines` as lines worded from the install. `settled`
 /// marks the end of an auto-sequence (menu-driven flows re-render the box menu
 /// then).
 ///
 /// [`AgentEvent::DeliveryBoxUpdated`]: crate::state::AgentEvent::DeliveryBoxUpdated
+/// [`ChatLine::client_diagnostic`]: crate::state::ChatLine::client_diagnostic
 #[derive(Debug, Default, PartialEq)]
 pub struct PbxOutcome {
     pub sends: Vec<Vec<DeliveryBoxOp>>,
@@ -38,17 +40,19 @@ pub struct PbxOutcome {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeliveryRefusal {
     RecipientFull,
-    /// A recipient check refused with [`pbx::result::TRY_LATER`].
+    /// A command refused with [`pbx::result::TRY_LATER`].
     TryLater,
-    /// A recipient check refused with [`pbx::result::SERVICE_UNAVAILABLE`].
+    /// A command refused with [`pbx::result::SERVICE_UNAVAILABLE`].
     ServiceUnavailable,
     /// A recipient check that had no reply in [`RECIPIENT_REPLY_TIMEOUT`].
     Congested,
-    /// A Receive-box Get refused with [`pbx::result::INVENTORY_FULL`].
+    /// A Get refused with [`pbx::result::INVENTORY_FULL`].
     InventoryFull,
-    /// A Receive-box Get refused with [`pbx::result::TAKE_FAILED`], which LSB
-    /// answers for a Rare item already held.
+    /// A Get refused with [`pbx::result::TAKE_FAILED`], which LSB answers for
+    /// a Rare item already held.
     RareHeld,
+    /// A Send box command refused with [`pbx::result::BACKLOGGED`].
+    Backlogged,
 }
 
 /// The install table a [`DeliveryRefusal`] is read from.
@@ -75,6 +79,7 @@ impl DeliveryRefusal {
             Self::Congested => (RefusalTable::Errors, CONGESTED_ENTRY),
             Self::InventoryFull => (RefusalTable::Errors, INVENTORY_FULL_ENTRY),
             Self::RareHeld => (RefusalTable::Errors, RARE_HELD_ENTRY),
+            Self::Backlogged => (RefusalTable::Errors, BACKLOGGED_ENTRY),
         }
     }
 
@@ -87,6 +92,7 @@ impl DeliveryRefusal {
             Self::Congested => "Communications seem to be congested.",
             Self::InventoryFull => "Your inventory is full.",
             Self::RareHeld => "You can only hold one item of that type.",
+            Self::Backlogged => "Delivery orders are currently backlogged.",
         }
     }
 
@@ -109,10 +115,29 @@ const NOTICE_LOG_MODE: u8 = 121;
 const TRY_LATER_ENTRY: usize = 45;
 const CONGESTED_ENTRY: usize = 133;
 const SERVICE_UNAVAILABLE_ENTRY: usize = 185;
-// The Receive window's refused Get (static read, FFXiMain 0x1014EF00: result
-// 0xB9 prints error entry 136 and 0xBA entry 137, both in mode 123).
+// Static reads of the two box windows (FFXiMain). The Send window
+// (0x10131690) prints an error entry for a refused command of any kind: 0xB9
+// entry 136, 0xBA entry 137, 0xFF entry 134. The Receive window (0x1014EF00)
+// prints entries 136 and 137 for a refused Get only.
+const BACKLOGGED_ENTRY: usize = 134;
 const INVENTORY_FULL_ENTRY: usize = 136;
 const RARE_HELD_ENTRY: usize = 137;
+
+/// The line the reference logs when `command` is refused while the `window` box
+/// is open, or `None` where it logs none.
+fn refusal_for(window: DeliveryBoxNo, command: u8, result: u8) -> Option<DeliveryRefusal> {
+    let send_window = window == DeliveryBoxNo::Outgoing;
+    let get = command == pbx::command::GET;
+    match result {
+        pbx::result::TRY_LATER => Some(DeliveryRefusal::TryLater),
+        pbx::result::SERVICE_UNAVAILABLE => Some(DeliveryRefusal::ServiceUnavailable),
+        pbx::result::INVENTORY_FULL if send_window || get => Some(DeliveryRefusal::InventoryFull),
+        pbx::result::TAKE_FAILED if send_window || get => Some(DeliveryRefusal::RareHeld),
+        pbx::result::RECIPIENT_FULL if send_window => Some(DeliveryRefusal::RecipientFull),
+        pbx::result::BACKLOGGED if send_window => Some(DeliveryRefusal::Backlogged),
+        _ => None,
+    }
+}
 
 /// Letters a recipient name may hold.
 pub const RECIPIENT_NAME_LENGTH: std::ops::RangeInclusive<usize> = 3..=15;
@@ -545,16 +570,12 @@ impl DeliveryBoxSession {
                 result: r.result,
             },
         ));
+        let refusal = refusal_for(self.open.unwrap_or(box_no), r.command, r.result);
         // A refused recipient check reopens the name entry, which lists the
-        // box again. Only two results print a line; an unknown name prints
-        // none.
+        // box again. An unknown name logs nothing.
         if r.command == pbx::command::QUERY {
             out.sends.push(vec![DeliveryBoxOp::Work { box_no }]);
-            out.refusals.extend(match r.result {
-                pbx::result::TRY_LATER => Some(DeliveryRefusal::TryLater),
-                pbx::result::SERVICE_UNAVAILABLE => Some(DeliveryRefusal::ServiceUnavailable),
-                _ => None,
-            });
+            out.refusals.extend(refusal);
             out.settled = true;
             return;
         }
@@ -564,37 +585,13 @@ impl DeliveryBoxSession {
             let slot = r.post_work_no.max(0) as u8;
             self.set_slot(box_no, slot, item_of(r), out);
         }
-        if r.command == pbx::command::GET && box_no == DeliveryBoxNo::Incoming {
-            let refusal = match r.result {
-                pbx::result::INVENTORY_FULL => Some(DeliveryRefusal::InventoryFull),
-                pbx::result::TAKE_FAILED => Some(DeliveryRefusal::RareHeld),
-                _ => None,
-            };
-            if let Some(refusal) = refusal {
-                out.refusals.push(refusal);
-                out.settled = true;
-                return;
-            }
+        match refusal {
+            Some(refusal) => out.refusals.push(refusal),
+            None => out.notices.push(format!(
+                "Delivery box request failed (command 0x{:02X}, result 0x{:02X}).",
+                r.command, r.result
+            )),
         }
-        if r.result == pbx::result::RECIPIENT_FULL {
-            out.refusals.push(DeliveryRefusal::RecipientFull);
-            out.settled = true;
-            return;
-        }
-        let text = match r.result {
-            pbx::result::INVENTORY_FULL => "Your inventory is full.".to_string(),
-            // The Send window's line is unobserved.
-            pbx::result::TAKE_FAILED if r.command == pbx::command::GET => {
-                "You can only hold one item of that type.".to_string()
-            }
-            pbx::result::NO_SUCH_CHAR => "That character does not exist.".to_string(),
-            pbx::result::BACKLOGGED => "Delivery orders are currently backlogged.".to_string(),
-            code => format!(
-                "Delivery box request failed (command 0x{:02X}, result 0x{code:02X}).",
-                r.command
-            ),
-        };
-        out.notices.push(text);
         out.settled = true;
     }
 
@@ -946,6 +943,43 @@ mod tests {
         assert_eq!(out.sends, vec![vec![DeliveryBoxOp::Recv { slot: 0 }]]);
         assert_eq!(out.notices.len(), 1);
         assert!(out.notices[0].starts_with("2 more item(s)"));
+    }
+
+    /// The Send window words a refusal of any command; the Receive window words
+    /// only a refused Get, and neither words a failed database write.
+    #[test]
+    fn a_refusal_is_worded_only_where_the_reference_words_it() {
+        use pbx::{command, result as code};
+        let refuse = |box_no: DeliveryBoxNo, command: u8, code: u8| {
+            let mut s = DeliveryBoxSession {
+                open: Some(box_no),
+                ..Default::default()
+            };
+            s.on_result(&result(command, box_no, code))
+        };
+
+        let out = refuse(DeliveryBoxNo::Outgoing, command::CANCEL, code::BACKLOGGED);
+        assert_eq!(out.refusals, vec![DeliveryRefusal::Backlogged]);
+        assert_eq!(
+            out.refusals[0].table_entry(),
+            (RefusalTable::Errors, BACKLOGGED_ENTRY)
+        );
+        assert!(out.notices.is_empty());
+
+        for (box_no, command, code) in [
+            (DeliveryBoxNo::Incoming, command::RECV, code::DB_ERROR),
+            (DeliveryBoxNo::Incoming, command::RECV, code::BACKLOGGED),
+            (
+                DeliveryBoxNo::Incoming,
+                command::REJECT,
+                code::RECIPIENT_FULL,
+            ),
+            (DeliveryBoxNo::Outgoing, command::SEND, code::DB_ERROR),
+        ] {
+            let out = refuse(box_no, command, code);
+            assert!(out.refusals.is_empty(), "{command:#x} {code:#x}");
+            assert_eq!(out.notices.len(), 1, "{command:#x} {code:#x}");
+        }
     }
 
     #[test]
