@@ -3081,6 +3081,16 @@
    "bead": "kuluu-next-f6s0.27.61",
    "evidence": "artifacts/implement-2d89/s59/f6s0.27.61.b/result.txt; artifacts/implement-2d89/s59/f6s0.27.61.b/sheet.png",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own engaged character: first swings within 2 s after a run stops",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 16 of 16 swings after a stop are standing swings, from 0.15 s after the key release. Kuluu plays the forward travel swing (amf1) up to 1.5 s after the release.",
+   "bead": "kuluu-next-dwfc.7.18",
+   "evidence": "artifacts/implement-2d89/s59/dwfc.7.18/result.txt",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }
