@@ -221,7 +221,7 @@ fn close_at_query(
 
 /// Sheets such as `em_03_0` store about half alpha over the whole image.
 fn make_opaque(rgba: &mut [u8]) {
-    for texel in rgba.chunks_exact_mut(4) {
+    for texel in rgba.as_chunks_mut::<4>().0 {
         texel[3] = u8::MAX;
     }
 }
