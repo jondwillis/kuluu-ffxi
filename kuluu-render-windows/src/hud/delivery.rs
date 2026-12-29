@@ -977,8 +977,8 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                         });
                     left.spawn(exchange_panes::lower_pane(menu_frame()))
                         .with_children(|lower| {
-                            spawn_row_hidden(lower, Role::RecipientLabel, 13.0, theme::TEXT);
-                            spawn_row_hidden(lower, Role::SenderLine, 13.0, theme::TEXT);
+                            spawn_row_hidden(lower, Role::RecipientLabel, LABEL_INDENT_PT);
+                            spawn_row_hidden(lower, Role::SenderLine, SENDER_INDENT_PT);
                             lower
                                 .spawn((
                                     DeliveryFrame(FrameId::RecipientField),
@@ -1002,12 +1002,13 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                     // pointer hangs outside the field's left edge.
                                     field.spawn(list_view::row_label_clip()).with_children(
                                         |clip| {
-                                            spawn_text(
-                                                clip,
-                                                Role::RecipientValue,
-                                                13.0,
-                                                theme::TEXT,
-                                            );
+                                            clip.spawn((
+                                                DeliveryText(Role::RecipientValue),
+                                                Text::new(""),
+                                                list_view::list_row_text_style(),
+                                                TextColor(theme::TEXT),
+                                                TextLayout::no_wrap(),
+                                            ));
                                         },
                                     );
                                 });
@@ -1084,14 +1085,19 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color)
     style::spawn_text(p, DeliveryText(role), size, color).insert(TextLayout::no_wrap());
 }
 
-fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {
+/// Where the pane's label and the sender's name under it start, past the pane's padding.
+const LABEL_INDENT_PT: f32 = 4.0;
+const SENDER_INDENT_PT: f32 = 14.0;
+
+fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, indent: f32) {
     p.spawn((
         DeliveryText(role),
         TintedText::default(),
-        text_font(size),
-        TextColor(color),
+        list_view::list_row_text_style(),
+        TextColor(theme::TEXT),
         Node {
             display: Display::None,
+            padding: UiRect::left(pt(indent)),
             ..default()
         },
     ));
@@ -1406,6 +1412,9 @@ fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> S
 /// Committed recipient name colour, sampled from the reference's yellow-green
 /// text.
 const COMMITTED_NAME: Color = Color::srgb(207.0 / 255.0, 191.0 / 255.0, 0.0);
+/// The sender's name, brighter than the recipient field's. Sampled from the reference
+/// Receive pane.
+const SENDER_NAME: Color = Color::srgb_u8(238, 231, 99);
 
 /// The inventory list viewport only moves while the cursor is in the list, so
 /// a background inventory change does not scroll it under the player.
@@ -1732,11 +1741,10 @@ fn text_value(
         // Retail labels the focused parcel's sender under the Receive grid
         // (untracked note 2026-07-17-moghouse-menu.md,
         // "Delivery Box receive with pending mail").
-        // The name sits on its own line below the "Sender:" label, in the
-        // committed-name colour.
+        // The name sits on its own line below the "Sender:" label, indented past it.
         // The note is untracked, so the retail layout is an unverified lead.
         Role::SenderLine => match focused_sender(d, screen) {
-            Some(name) if !outgoing => (name.to_string(), COMMITTED_NAME, true),
+            Some(name) if !outgoing => (name.to_string(), SENDER_NAME, true),
             _ => (String::new(), theme::TEXT, false),
         },
         Role::Count(part) => {

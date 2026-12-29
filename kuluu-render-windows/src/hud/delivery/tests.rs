@@ -184,7 +184,7 @@ fn receive_sender_is_a_label_with_a_yellow_name_below() {
     );
     assert_eq!(
         value(Role::SenderLine, &screen),
-        ("AH-Jeuno".to_string(), COMMITTED_NAME, true)
+        ("AH-Jeuno".to_string(), SENDER_NAME, true)
     );
     let empty = DeliveryScreenState {
         focus: DeliveryFocus::Slot(1),
@@ -328,6 +328,23 @@ fn the_plugin_spawns_one_closed_window_on_its_schedule() {
     app.world_mut().run_schedule(EnterGame);
     app.update();
     assert_eq!(roots(&mut app), [Display::None]);
+}
+
+#[test]
+fn the_sender_block_takes_the_list_face_with_an_indented_name() {
+    use crate::hud::typography::ProportionalFace;
+    let mut app = delivery_app();
+    app.world_mut().run_schedule(EnterGame);
+    let world = app.world_mut();
+    let mut rows = world.query_filtered::<(&DeliveryText, &Node), With<ProportionalFace>>();
+    let indents: Vec<(bool, Val)> = rows
+        .iter(world)
+        .filter(|(tag, _)| matches!(tag.0, Role::RecipientLabel | Role::SenderLine))
+        .map(|(tag, node)| (matches!(tag.0, Role::SenderLine), node.padding.left))
+        .collect();
+    assert_eq!(indents.len(), 2);
+    assert!(indents.contains(&(false, pt(LABEL_INDENT_PT))));
+    assert!(indents.contains(&(true, pt(SENDER_INDENT_PT))));
 }
 
 #[test]
