@@ -9558,7 +9558,7 @@ fn model_routine_lookup<'a>(
 }
 
 /// The model routine a monster or NPC actor starts when its animation byte changes to attack, or
-/// from attack to idle or death. The reference (30261102_0) starts `ntob` on any change to attack,
+/// from attack to another status. The reference (30261102_0) starts `ntob` on any change to attack,
 /// also from the resting byte (docs/paired-measurements-implement-084c-w652-20261226.json), and
 /// `bton` when an actor in a battle state leaves the attack status, from the model DAT: a totem's
 /// `bton` lights its eyes again, also as it dies. A first observation and every other change
@@ -9566,10 +9566,11 @@ fn model_routine_lookup<'a>(
 /// docs/actor-battle-transition-routines-implement-b978-w22-20261222.json
 /// docs/atomos-douz-stone-cause-specs-implement-8d80-w5-20261223.json
 fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
-    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
+    use ffxi_proto::decode::animation::ATTACK;
     match (previous?, current) {
-        (from, ATTACK) if from != ATTACK => Some(ENGAGE_ROUTINE),
-        (ATTACK, NONE | DEATH) => Some(DISENGAGE_ROUTINE),
+        (ATTACK, ATTACK) => None,
+        (_, ATTACK) => Some(ENGAGE_ROUTINE),
+        (ATTACK, _) => Some(DISENGAGE_ROUTINE),
         _ => None,
     }
 }

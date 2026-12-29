@@ -186,17 +186,16 @@ fn engage_and_disengage_start_the_model_battle_routines() {
             "from {from}"
         );
     }
-    assert_eq!(
-        battle_transition_routine(Some(ATTACK), NONE),
-        Some(*b"bton")
-    );
+    for to in [NONE, HEALING, DEATH] {
+        assert_eq!(
+            battle_transition_routine(Some(ATTACK), to),
+            Some(*b"bton"),
+            "to {to}"
+        );
+    }
     assert_eq!(battle_transition_routine(None, NONE), None);
     assert_eq!(battle_transition_routine(None, ATTACK), None);
     assert_eq!(battle_transition_routine(Some(ATTACK), ATTACK), None);
-    assert_eq!(
-        battle_transition_routine(Some(ATTACK), DEATH),
-        Some(*b"bton")
-    );
     assert_eq!(battle_transition_routine(Some(NONE), DEATH), None);
     assert_eq!(battle_transition_routine(None, DEATH), None);
     assert_eq!(battle_transition_routine(Some(DEATH), DEATH), None);
