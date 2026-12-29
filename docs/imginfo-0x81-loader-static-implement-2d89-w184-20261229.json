@@ -1,0 +1,169 @@
+{
+ "bead": "kuluu-next-dr9d",
+ "actor": "implement-2d89-w184",
+ "kind": "static translation read and DAT census",
+ "client_launched": false,
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "question": "Which flag and colour-format branches does the pinned loader take for IMGINFO 0x80 and 0x81?",
+ "addresses": {
+  "chunk_handler": "0x1001d8e0 (also 0x10026890) splits the flag byte into kind = (flag >> 4) & 7 and compressed = flag >> 7",
+  "header_parse": "0x1001d940",
+  "kind_jump_table": "0x1001db84",
+  "bit_count_tables": [
+   "0x1001dbac",
+   "0x1001db94"
+  ],
+  "appended_fourcc_check": "0x1001db29-0x1001db80, fourcc table 0x103521cc",
+  "upload": "0x10039e50"
+ },
+ "observable_rule": [
+  "The loader reads only the kind (bits 4-6) and the compressed bit (bit 7) of the flag byte. It does not read the low nibble, so 0x80 and 0x81 take the same path.",
+  "Kind 0 takes the raw-pixel layout. The colour format is the info block's bit count (4, 8, 16, 24 or 32) and destination depth byte (0x10, 0x18 or 0x20, which also sets the palette entry size), not the flag.",
+  "With the compressed bit set, the loader looks for a DXT fourcc after the raw pixels. If it is DXT1 or DXT3 and the device reports that format, the texture is made from the appended blocks and the raw pixels and palette are not used.",
+  "Without the fourcc or the device support, the raw pixels are used."
+ ],
+ "census": {
+  "flag_0x80": "no installed image chunk",
+  "flag_0x81_chunks": {
+   "8_bit_depth_32": 269,
+   "32_bit_depth_32": 2
+  },
+  "appended_payload": "All 271 carry an appended DXT3 copy. It holds the same picture in top-down row order. Against the raw pixels the median of the mean absolute difference is 3.49/255 for RGB and 8/255 for alpha (DXT3 alpha is 4-bit; raw 0x80 reads as 0x88).",
+  "mapped_files": {
+   "ROM/0/28.DAT": {
+    "chunks": 25,
+    "file_ids": [
+     100
+    ]
+   },
+   "ROM/3/3.DAT": {
+    "chunks": 5,
+    "file_ids": [
+     1301,
+     1305
+    ]
+   },
+   "ROM/3/4.DAT": {
+    "chunks": 5,
+    "file_ids": [
+     1302,
+     1306
+    ]
+   },
+   "ROM/3/5.DAT": {
+    "chunks": 5,
+    "file_ids": [
+     1303,
+     1307
+    ]
+   },
+   "ROM/326/64.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     39291,
+     39292,
+     39293,
+     39294
+    ]
+   },
+   "ROM/5/61.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     1717
+    ]
+   },
+   "ROM/76/14.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     33176,
+     51687
+    ]
+   },
+   "ROM/76/15.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     33177,
+     51688
+    ]
+   },
+   "ROM/76/16.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     33178,
+     51689
+    ]
+   },
+   "ROM/76/17.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     33179,
+     51690
+    ]
+   },
+   "ROM/76/18.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     33180,
+     51691
+    ]
+   },
+   "ROM/76/19.DAT": {
+    "chunks": 1,
+    "file_ids": [
+     33181,
+     51692
+    ]
+   }
+  },
+  "files_without_a_file_id": {
+   "ROM/0/107.DAT": 1,
+   "ROM/0/116.DAT": 8,
+   "ROM/0/118.DAT": 16,
+   "ROM/0/39.DAT": 18,
+   "ROM/0/43.DAT": 49,
+   "ROM/0/44.DAT": 2,
+   "ROM/0/47.DAT": 39,
+   "ROM/0/50.DAT": 7,
+   "ROM/0/51.DAT": 30,
+   "ROM/0/53.DAT": 13,
+   "ROM/0/54.DAT": 3,
+   "ROM/0/55.DAT": 1,
+   "ROM/0/66.DAT": 1,
+   "ROM/0/69.DAT": 19,
+   "ROM/0/83.DAT": 1,
+   "ROM/0/84.DAT": 1,
+   "ROM/0/87.DAT": 2,
+   "ROM/0/96.DAT": 6,
+   "ROM/0/98.DAT": 5,
+   "ROM2/1/44.DAT": 1
+  },
+  "32_bit_chunks": "both in ROM/0/53.DAT, which no VTABLE/FTABLE entry names (r_3ju07_ju_gob01 and 02)",
+  "sample_sha256_16": {
+   "ROM/0/53.DAT": "735a695ad8ebada1",
+   "ROM/0/116.DAT": "77f1b8db0a145e5a",
+   "ROM/0/98.DAT": "471e71b753240cfa"
+  },
+  "0x91": "2 chunks, compressed bit set, no appended payload"
+ },
+ "kuluu": {
+  "differs": true,
+  "owner": "ffxi-dat/src/texture.rs:330 (arm FLG_FMT0 | FLG_FMT0_COMPRESSED)",
+  "differences": [
+   "0x81 decodes the 8-bit palette; the reference draws the appended DXT3 copy. The pictures agree within the recorded paired check (matched row).",
+   "0x81 never looks at the bit count, so a 32-bit image is read as a palette. Only unmapped files hold one.",
+   "0x80 is rejected; the reference treats it as 0x81. No installed chunk has it."
+  ],
+  "change": [
+   "In the 0x81 arm, use the appended DXT1 or DXT3 payload after the raw pixels when present.",
+   "Without it, choose the raw decoder by bit count and depth byte.",
+   "Route 0x80 to the same arm.",
+   "Add fixture tests for each and replace the kuluu-tm7m caveat comment."
+  ]
+ },
+ "coverage_limits": [
+  "The device DXT3 capability was not read live; the reference uses DXT3 for 0xA1 textures (docs/texture-alpha-upload-observations-20261129.json).",
+  "The chunk census walks 16-byte headers and includes non-texture chunks of kind 0x20; flag values outside the texture families are not counted as textures."
+ ],
+ "related_finding": "Six 0x01 8-bit chunks (ROM/0/29.DAT, 33.DAT, 42.DAT) carry depth byte 0x10, for which the loader takes a 512-byte palette. Their body length fits a 1024-byte palette. Kuluu always reads 1024. Not resolved."
+}
