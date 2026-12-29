@@ -83,8 +83,9 @@ pub(crate) enum MenuCellCursor {
     Framed,
     /// `anc_s`: a hand at the cell's left.
     Side,
-    /// The side pointer of an answer to a question. It wins over the pointer
-    /// of every other cell, because the question takes the input.
+    /// The side pointer of an answer to a question, or of the full-screen
+    /// log's line. It wins over the pointer of every other cell, because the
+    /// question or the log takes the input.
     Answer,
 }
 
@@ -183,6 +184,24 @@ pub(crate) fn spawn_pointer_anchor(cell: &mut ChildSpawnerCommands) {
 /// Spawns an anchor for a shared menu list side pointer.
 pub(crate) fn spawn_list_pointer_anchor(cell: &mut ChildSpawnerCommands) {
     cell.spawn((MenuPointerAnchor, ListMenuPointerAnchor, outer_origin()));
+}
+
+/// Spawns a list pointer anchor in a borderless row whose window clips its
+/// content. The pointer stands `clearance` left of the row, outside the window.
+pub(crate) fn spawn_unclipped_list_pointer_anchor(
+    row: &mut ChildSpawnerCommands,
+    clearance: crate::hud::style::Length,
+) {
+    row.spawn((
+        MenuPointerAnchor,
+        ListMenuPointerAnchor,
+        bevy::ui::OverrideClip,
+        Node {
+            left: list_anchor_left(clearance),
+            top: Val::ZERO,
+            ..outer_origin()
+        },
+    ));
 }
 
 /// The `left` of a list pointer anchor whose pointer stands `clearance` left of
@@ -483,7 +502,7 @@ fn set_pointer_layer(
 }
 
 /// The anchor that takes the pointer. A window above [`POINTER_Z`] covers the
-/// others and takes the input, so its cell wins. An answer to a question comes
+/// others and takes the input, so its cell wins. [`MenuCellCursor::Answer`] comes
 /// next, and then any other cell.
 fn selected_pointer_anchor(
     cells: &Query<&MenuCellCursor>,

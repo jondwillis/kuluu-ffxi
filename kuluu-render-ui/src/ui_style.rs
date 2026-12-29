@@ -19,7 +19,7 @@ pub const WINDOW_Z: i32 = 20;
 // | (0, n)   | local `ZIndex` or none | full-screen pages, compass, clock, cast and pet   |
 // | (18, 0)  | [`CHAT_LOG_Z`]         | chat log                                          |
 // | (19, -3) | [`help_bar_layer`]     | menu help bar                                     |
-// | (19, -2) | [`target_panel_layer`] | target panel                                      |
+// | (19, -2) | [`target_panel_layer`] | target panel, tab strip of the full-screen log    |
 // | (19, -1) | [`command_menu_layer`] | Commands menu, its submenus and command lists     |
 // | (19, 0)  | [`HUD_PANEL_Z`]        | chat line, map boxes, pointer into a command menu |
 // | (19, 1)  | [`hud_pointer_layer`]  | menu pointer into a map box                       |

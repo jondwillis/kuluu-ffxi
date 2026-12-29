@@ -16,6 +16,7 @@ use crate::hud::chrome::{set_log_focus, spawn_focus_mark, FocusMark, PanelChrome
 use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
+use crate::hud::menu_cell_art::{spawn_unclipped_list_pointer_anchor, MenuCellCursor};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_core::pointer_state::MousePointer;
@@ -157,6 +158,7 @@ impl Plugin for ChatPanelPlugin {
                     release_log_scroll.before(update_chat_panel),
                     update_chat_panel.in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink),
                     trace_log_holds.after(update_chat_panel),
+                    point_at_log_cursor_row.after(update_chat_panel),
                     (
                         super::speaker_panel::follow_speaker_holds,
                         super::speaker_panel::update_speaker_panel
@@ -721,6 +723,14 @@ pub struct ChatRow {
     pub slot: usize,
 }
 
+/// Whether the full-screen log's line cursor is on this row.
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct LogCursorRow(pub bool);
+
+/// Room between the pointer's tip and the text of its line: the tip stands on
+/// the panel's left rule, and the pointer in the margin beside the panel.
+const LINE_POINTER_CLEARANCE: style::Length = style::Length::points(3.0);
+
 /// A chat row's text root. Its Font Colors runs draw on the byte-space path.
 #[derive(Component)]
 #[require(ByteSpaceUiText)]
@@ -1137,7 +1147,8 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
             for slot in 0..EXPANDED_ROWS {
                 p.spawn((
                     ChatRow { slot },
-                    BackgroundColor(Color::NONE),
+                    LogCursorRow::default(),
+                    MenuCellCursor::default(),
                     Node {
                         flex_direction: FlexDirection::Row,
                         flex_shrink: 0.0,
@@ -1169,6 +1180,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                         chat_letter_spacing(),
                         TextColor(theme::TEXT),
                     ));
+                    spawn_unclipped_list_pointer_anchor(row, LINE_POINTER_CLEARANCE);
                 });
             }
             spawn_focus_mark(p);
@@ -1271,10 +1283,11 @@ type FocusMarks<'w, 's> =
     Query<'w, 's, &'static mut Visibility, (With<FocusMark>, Without<ChatPanel>, Without<ChatRow>)>;
 
 /// Gives a log window the fill and corner mark of a held log, or takes them
-/// back. The reference shows both on the compact log; the held full-screen log
-/// was not observed and keeps the resting chrome.
+/// back. The full-screen log holds the input whichever window it draws, so it
+/// takes the fill; the reference shows no corner mark on it.
 fn show_log_focus(
     held: bool,
+    full_screen: bool,
     border: &mut Mut<BorderColor>,
     chrome: Option<Mut<PanelChrome>>,
     panel_children: &Children,
@@ -1286,9 +1299,9 @@ fn show_log_focus(
         **border = BorderColor::all(edge);
     }
     if let Some(mut chrome) = chrome {
-        set_log_focus(&mut chrome, held);
+        set_log_focus(&mut chrome, held || full_screen);
     }
-    let want = if held {
+    let want = if held && !full_screen {
         Visibility::Inherited
     } else {
         Visibility::Hidden
@@ -1372,7 +1385,7 @@ pub fn update_chat_panel(
             &ComputedNode,
             &mut Visibility,
             &mut Node,
-            &mut BackgroundColor,
+            &mut LogCursorRow,
         ),
         Without<ChatPanel>,
     >,
@@ -1452,7 +1465,8 @@ pub fn update_chat_panel(
         };
 
         show_log_focus(
-            log_window_held && !chat_expanded,
+            log_window_held,
+            chat_expanded,
             &mut border,
             chrome,
             panel_children,
@@ -1579,7 +1593,7 @@ pub fn update_chat_panel(
         let row_lines = visible_row_lines(&filtered, scroll_offset);
 
         for child in panel_children.iter() {
-            let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_bg)) =
+            let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_cursor)) =
                 rows.get_mut(child)
             else {
                 continue;
@@ -1590,16 +1604,9 @@ pub fn update_chat_panel(
                 Visibility::Hidden
             });
             let line = row_lines.get(row.slot).copied().flatten();
-            let want_bg = line_cursor_colour(
-                &mode,
-                chat_expanded,
-                row.slot,
-                line.is_some(),
-                scroll_offset,
-            );
-            if row_bg.0 != want_bg {
-                row_bg.0 = want_bg;
-            }
+            row_cursor.set_if_neq(LogCursorRow(
+                chat_expanded && line.is_some() && line_cursor_on(&mode, row.slot, scroll_offset),
+            ));
             let held_row = line.zip(marked).is_some_and(|(l, m)| std::ptr::eq(l, m));
             page_row(
                 &mut row_node,
@@ -2759,24 +2766,28 @@ pub fn follow_full_log_cursor(cursor: usize, scroll: usize) -> usize {
     }
 }
 
-/// Row tint of the full-screen log's line cursor. `scroll` is the view's
-/// offset from the newest line.
-fn line_cursor_colour(
-    mode: &InputMode,
-    expanded: bool,
-    slot: usize,
-    filled: bool,
-    scroll: usize,
-) -> Color {
-    match mode.passive_cursor() {
-        Some(s)
-            if expanded
-                && filled
-                && s.full_log_cursor.checked_sub(scroll) == Some(EXPANDED_ROWS - 1 - slot) =>
-        {
-            theme::CURSOR.with_alpha(0.35)
-        }
-        _ => Color::NONE,
+/// Whether the full-screen log's line cursor points at the row in `slot`.
+/// `scroll` is the view's offset from the newest line. The Link character menu
+/// takes the pointer while it is open.
+fn line_cursor_on(mode: &InputMode, slot: usize, scroll: usize) -> bool {
+    mode.passive_cursor().is_some_and(|s| {
+        s.chat_expanded
+            && s.link_menu.is_none()
+            && s.full_log_cursor.checked_sub(scroll) == Some(EXPANDED_ROWS - 1 - slot)
+    })
+}
+
+/// Asks for the shared row pointer at the full-screen log's current line. The
+/// reference marks that line with the pointer alone and fills no row.
+fn point_at_log_cursor_row(
+    mut rows: Query<(&LogCursorRow, &mut MenuCellCursor), Changed<LogCursorRow>>,
+) {
+    for (current, mut cursor) in &mut rows {
+        cursor.set_if_neq(if current.0 {
+            MenuCellCursor::Answer
+        } else {
+            MenuCellCursor::Hidden
+        });
     }
 }
 
@@ -3538,8 +3549,44 @@ mod tests {
             ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
         });
         // Scrolled to 15, the oldest line (54) sits in the top slot.
-        assert_ne!(line_cursor_colour(&mode, true, 0, true, 15), Color::NONE);
-        assert_eq!(line_cursor_colour(&mode, true, 0, true, 0), Color::NONE);
+        assert!(line_cursor_on(&mode, 0, 15));
+        assert!(!line_cursor_on(&mode, 0, 0));
+    }
+
+    #[test]
+    fn the_full_logs_current_line_takes_the_pointer_and_no_fill() {
+        let mut app = chat_layout_app_with(|app| {
+            app.add_systems(Update, point_at_log_cursor_row.after(update_chat_panel));
+        });
+        let pointed =
+            |app: &mut App, state: Option<kuluu_render_ui::input_mode::PassiveCursorState>| {
+                app.insert_resource(state.map_or(InputMode::World, InputMode::PassiveCursor));
+                app.update();
+                let world = app.world_mut();
+                let rows: Vec<(usize, MenuCellCursor, Color)> = world
+                    .query::<(&ChatRow, &MenuCellCursor, &BackgroundColor)>()
+                    .iter(world)
+                    .map(|(row, cursor, fill)| (row.slot, *cursor, fill.0))
+                    .collect();
+                assert!(rows.iter().all(|(_, _, fill)| *fill == Color::NONE));
+                rows.into_iter()
+                    .filter(|(_, cursor, _)| *cursor != MenuCellCursor::Hidden)
+                    .map(|(slot, _, _)| slot)
+                    .collect::<Vec<_>>()
+            };
+        let compact = kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat();
+        let full = |line| kuluu_render_ui::input_mode::PassiveCursorState {
+            chat_expanded: true,
+            full_log_cursor: line,
+            ..compact
+        };
+        assert!(pointed(&mut app, Some(compact)).is_empty());
+        assert_eq!(pointed(&mut app, Some(full(0))), [EXPANDED_ROWS - 1]);
+        assert_eq!(pointed(&mut app, Some(full(2))), [EXPANDED_ROWS - 3]);
+        let mut link = full(2);
+        link.link_menu = Some(0);
+        assert!(pointed(&mut app, Some(link)).is_empty());
+        assert!(pointed(&mut app, None).is_empty());
     }
 
     #[test]
@@ -6387,6 +6434,29 @@ mod tests {
                 ChatKind::Battle.accepts(ChatChannel::System)
             );
         }
+    }
+
+    #[test]
+    fn the_full_screen_log_takes_the_focus_fill_without_the_mark() {
+        let mut app = chat_layout_app();
+        app.insert_resource(InputMode::PassiveCursor(
+            kuluu_render_ui::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+            },
+        ));
+        app.update();
+        let world = app.world_mut();
+        let chrome = world
+            .query_filtered::<&PanelChrome, With<ChatPanel>>()
+            .single(world)
+            .unwrap();
+        assert!(chrome.draws_like(&PanelChrome::CHAT_LOG_FOCUSED));
+        let mark = world
+            .query_filtered::<&Visibility, With<FocusMark>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(*mark, Visibility::Hidden);
     }
 
     /// Log Window mode gives the compact log the held fill and its corner mark,

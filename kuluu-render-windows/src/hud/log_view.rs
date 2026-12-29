@@ -236,10 +236,13 @@ fn sync_log_view_mode(mode: Res<InputMode>, mut view: ResMut<LogViewMode>) {
 /// Spawns the tab strip as the first child of the log window group, so it sits
 /// above the full-screen panel at the left instead of inside it. It rests on the
 /// panel's top rule, as the reference tabs do. The panel clips at its padding box, so the rule
-/// shows from inside its border.
+/// shows from inside its border. It draws over the help bar, whose lower end it covers in the
+/// reference.
 pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
     p.spawn((
         FullLogTabStrip,
+        // The target panel never reaches the strip, so the two share a layer.
+        style::target_panel_layer(),
         Node {
             align_self: AlignSelf::FlexStart,
             flex_shrink: 0.0,

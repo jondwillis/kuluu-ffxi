@@ -858,6 +858,12 @@ pub fn update_menu_help_bar(
         // A chat line over the Items window or the Status screen leaves the
         // bar empty.
         _ if mode.items_or_status_under_chat() => (Some(BarContent::default()), false),
+        // The full-screen log keeps the bar above it, with no title and no help.
+        _ if crate::hud::log_view::LogViewMode::of(&mode)
+            == crate::hud::log_view::LogViewMode::FullScreen =>
+        {
+            (Some(BarContent::default()), false)
+        }
         // The party-list member picker opens with an empty bar, which then
         // fades and stays gone for the rest of the pick.
         // The log window focused over the main menu titles the bar.
