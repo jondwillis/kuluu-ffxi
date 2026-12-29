@@ -3725,12 +3725,11 @@
   {
    "family": "world-render",
    "scenario": "Sun-side sky glow with the sun low in the west, zone 291 Reisenjima open-sky pose (-250 -85 430), Vana 16:40 to 17:06, sun behind the body",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.168",
-   "evidence": "docs/zone291-sun-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/z291/r3_pair.png",
-   "reason": "Re-checked on Kuluu b256ebe72, weather 1, 16:50: the Kuluu sky above the horizon clips to white where the reference stays warm (254+ 0.54 vs 0.24, blue median +21 in rows 60-230).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s69/low-sun-291/sheet.png; artifacts/implement-2d89/s69/low-sun-291/result.txt",
+   "reason": "Stage 69, one camera, Clipping Plane 25: every band median within 3 levels at weather 0 16:57 and weather 1 16:50, clip share of rows 60-230 within 0.004, blue median within 1, grass within 1 at 16:50 and 17:10. Static colours, so the 24.9 fps low of this run does not matter.",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
@@ -3744,13 +3743,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
-   "identity": "november",
-   "evidence": "docs/zone291-sun-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/z291/r3_pair.png",
+   "status": "matched",
+   "identity": "implement-2d89-d0c9c82d4",
+   "evidence": "artifacts/implement-2d89/s69/low-sun-291/sheet.png; artifacts/implement-2d89/s69/low-sun-291/result.txt",
    "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
    "bead": "kuluu-next-fk50.168",
-   "reason": "Live pair at 16:50 weather 1, Kuluu b256ebe72: rows 0-100 match; rows 60-230 clip 254+ 0.54 vs 0.24 and blue median +21. Grass matches except blue +9 and turns 14 to 25 levels darker than the reference after 17:00. Weather 0 not re-run.",
-   "reason_class": "needs-fix"
+   "reason": "Stage 69, one camera, Clipping Plane 25: every band median within 3 levels at weather 0 16:57 and weather 1 16:50, clip share of rows 60-230 within 0.004, blue median within 1, grass within 1 at 16:50 and 17:10. Static colours, so the 24.9 fps low of this run does not matter."
   },
   {
    "family": "world-render",
