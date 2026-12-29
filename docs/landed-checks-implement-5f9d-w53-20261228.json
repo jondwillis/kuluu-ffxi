@@ -1,0 +1,62 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w53",
+ "mode": "harness and census; no client build and no client launch",
+ "kuluu": {
+  "commit": "7e3a7512c",
+  "binary": "none: script, test and register changes only"
+ },
+ "golden": "none",
+ "beads": {
+  "kuluu-next-f6s0.71": {
+   "result": "fixed+verified",
+   "ready_to_close": true,
+   "summary": "Canonical feature IDs now cover gaps, scorecard rows and all 1855 audit candidates across twelve surfaces. parity_scorecard --check-census reports per-feature coverage and fails on a missing or mismatched feature ID.",
+   "features": {
+    "total": 5910,
+    "matched": 5296,
+    "different": 110,
+    "other": 16,
+    "unscored": 119,
+    "excluded": 301,
+    "shared-mechanism": 65,
+    "unresolved": 3,
+    "candidate_only": 369,
+    "rows_without_a_gap": 4162
+   },
+   "pins": {
+    "gaps": "1577/1577 carry feature_id (1530 pinned in this commit)",
+    "audit_candidates": "1855/1855 carry feature_ids",
+    "merged_pins": [
+     "npc.event-actor-render-flags-blink-speech-fr-97b7e4 keeps two retired aliases",
+     "world-render.event-wind-override-event-opcode-0x97-an-52d31d keeps two retired aliases"
+    ]
+   },
+   "checks": {
+    "census_feature_ids_check": "exit 0; 0 errors (stale audit links repaired, 6 long explicit slugs accepted, 4 conflicting pins merged under the older ID)",
+    "census_feature_ids_pin_rerun": "pinned gaps: 0; pinned audit candidates: 0",
+    "unit_tests": "118 tests passed (test_census_feature_ids, test_census_gaps_store, test_census_wait, test_census_audit_gates, test_parity_scorecard, test_parity_dashboard, test_scorecard_store)",
+    "census_gaps_store_verify": "OK: 1577 gaps; largest file 667214 bytes",
+    "discovery_audit_totals_check": "ok (8 stale copies repaired with --write)",
+    "check_source_shape": "passed",
+    "ci_gate_for_diff": "53 files changed; no gate stage needed",
+    "check_census": "reports features 5910 with coverage classes, candidate-only 369, rows without a gap 4162, gaps 1577/1577 pinned, audit candidates 1855/1855 pinned; no feature-ID ERROR. Exit 1 from one pre-existing ERROR on main: input: Controller vibration when a skillchain lands on the fought monster: onset, duration and level has a scored gap linked to an unverified row (artifacts/implement-5f9d-w53/main-baseline-check-census.txt)."
+   },
+   "evidence": [
+    "artifacts/implement-5f9d-w53/feature-ids.json",
+    "artifacts/implement-5f9d-w53/feature-ids-check.txt",
+    "artifacts/implement-5f9d-w53/feature-ids-pin-idempotent.txt",
+    "artifacts/implement-5f9d-w53/unit-tests.txt",
+    "artifacts/implement-5f9d-w53/gaps-verify.txt",
+    "artifacts/implement-5f9d-w53/audit-totals-check.txt",
+    "artifacts/implement-5f9d-w53/source-shape.txt",
+    "artifacts/implement-5f9d-w53/check-census-summary.txt",
+    "artifacts/implement-5f9d-w53/check-census-full.txt",
+    "artifacts/implement-5f9d-w53/check-census-errors.txt",
+    "artifacts/implement-5f9d-w53/main-baseline-check-census.txt"
+   ],
+   "next_check": "python3 scripts/census_feature_ids.py --check && python3 scripts/discovery_audit_totals.py --check && (cd scripts && python3 -m unittest test_census_feature_ids test_census_gaps_store test_parity_scorecard)",
+   "remaining": "docs/census/feature-ids.md migration plan step 3 bulk row pins and step 6 gap-less row review stay open. After merging branches that added gaps with the old add_gap, run python3 scripts/census_feature_ids.py --pin."
+  }
+ }
+}

@@ -4,10 +4,10 @@
    "family": "ui-menus",
    "scenario": "Main menu Root help lines read from the menu help table (Map and the greyed rows included)",
    "status": "matched",
-   "reason": "The Map row reads 'View map of current area.' and the greyed Synthesis row reads 'View the list of synthesis-related options.', the same text as the reference. Greyed Party matched before in the w136 record.",
+   "reason": "Kuluu bcdbafd69 in monster form: greyed Synthesis reads 'View the list of synthesis-related options.' as the stored reference (artifacts/survey-b64a-w136/synth_ref.png); greyed Party reads 'Organize party settings.' and Map reads 'View map of current area.', both matching. Within tolerance: greyed row text is grey in Kuluu and blue-violet in the reference (already noted in w136).",
    "bead": "kuluu-next-zdd.125",
-   "evidence": "artifacts/implement-2d89/s58/monwalk/Synthesis_kuluu.png; artifacts/survey-b64a-w136/synth_ref.png; artifacts/implement-d433-w344/s51/root_map_kuluu.png",
-   "identity": "implement-2d89-1ce1e85da"
+   "evidence": "artifacts/implement-5f9d-w33/root_synth_greyed_kuluu.png; artifacts/implement-5f9d-w33/root_party_greyed_kuluu.png; artifacts/implement-5f9d-w33/root_map_kuluu.png; artifacts/implement-5f9d-w33/reference/synth_ref.png; artifacts/implement-5f9d-w33/reference/party_ref.png; artifacts/implement-5f9d-w33/reference/map_ref.png; docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json",
+   "identity": "implement-5f9d-w33-bcdbafd69"
   },
   {
    "family": "ui-menus",
@@ -80,12 +80,11 @@
   {
    "family": "ui-menus",
    "scenario": "Fighting: the Check row waits for a second Confirm before it checks",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference checks on the second Enter and Escape cancels. Kuluu checks on the first Enter.",
+   "status": "matched",
+   "reason": "Stage 59: the first Enter opens the target cursor and sends no check; Escape returns to the list; the second Enter checks once and the list stays, as the recorded reference does.",
    "bead": "kuluu-next-ptu4.43",
-   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
-   "identity": "b64a-w151-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s59/ptu4.43/; docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "ui-menus",

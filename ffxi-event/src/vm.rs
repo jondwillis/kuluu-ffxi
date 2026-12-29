@@ -5099,10 +5099,10 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                // XiEvent CHOCOBO (research/XiEvents/OpCodes/0x007E.md): puts an
-                // actor on or off a mount mid-cutscene. Its width is its case
-                // byte's; refusing it auto-released the rental cutscene one
-                // opcode past 0x53.
+                // 0x7E CHOCOBO: puts an actor on or off a mount mid-cutscene
+                // (docs/reference-citation-events-vm3-contracts.json). Its width
+                // is its case byte's. The reference sets the yield flag when
+                // the target resolves, so a valid case ends that pass.
                 OP_CHOCOBO => {
                     let Some(width) = self
                         .event_data
@@ -5111,18 +5111,19 @@ impl EventVm {
                     else {
                         return StepResult::Unimplemented(op);
                     };
+                    let target = ActorLookup(self.eventgetcode2(CHOCOBO_TARGET_OFS));
                     if self.byte_at(CHOCOBO_CASE_OFS) == CHOCOBO_CASE_MOUNT_WAIT {
-                        let actor = self.resolve_member_lookup(ActorLookup(
-                            self.eventgetcode2(CHOCOBO_TARGET_OFS),
-                        ));
+                        let actor = self.resolve_member_lookup(target);
                         if self.actor_resolved(actor) {
                             if self.mount_wait_holds(actor) {
                                 return StepResult::Waiting;
                             }
                             return self.advance_and_yield(width as usize);
                         }
+                    } else if self.actor_resolved(target) {
+                        self.emit_mount_cue(target);
+                        return self.advance_and_yield(width as usize);
                     }
-                    self.emit_mount_cue();
                     self.exec_pointer += width as usize;
                 }
                 OP_LANGUAGE_CODE => {
@@ -5947,11 +5948,12 @@ impl EventVm {
         self.cues.push(EventCue::ActorRetention { actor, change });
     }
 
-    /// The `StatusEvent` write 0x7E's case performs, as a cue
-    /// (research/XiEvents/OpCodes/0x007E.md).
-    fn emit_mount_cue(&mut self) {
+    /// The `StatusEvent` and chocobo-part writes 0x7E's cases perform, as cues
+    /// (docs/reference-citation-events-vm3-contracts.json). Case 2 writes
+    /// nothing. The reference also sets actor mode bits 24..26 for cases 1,
+    /// 3 and 6 (docs/reference-citation-events-vm2-contracts.json).
+    fn emit_mount_cue(&mut self, target: ActorLookup) {
         let case = self.byte_at(CHOCOBO_CASE_OFS);
-        let target = ActorLookup(self.eventgetcode2(CHOCOBO_TARGET_OFS));
         let (status_event, mount_id) = if CHOCOBO_CASES_IDLE.contains(&case) {
             (STATUS_EVENT_IDLE, None)
         } else if CHOCOBO_CASES_CHOCOBO.contains(&case) {
@@ -6115,8 +6117,6 @@ impl EventVm {
         self.exec_pointer += 3;
     }
 
-    /// `XiEvent::getworkofs`: route the bytecode value at `ExecPointer +
-    /// index`, plus `shift`, to its backing store.
     /// The sub-area id of the case 0 and case 1 pair ahead of this 0x75
     /// case 2, which reports that id to the server
     /// (docs/charts/world-render-sub-area-interior.md).
@@ -6131,6 +6131,8 @@ impl EventVm {
         Some(self.operand_value(operand, &self.references) as u16)
     }
 
+    /// `XiEvent::getworkofs`: route the bytecode value at `ExecPointer +
+    /// index`, plus `shift`, to its backing store.
     fn getworkofs(&self, index: usize, shift: i32) -> i32 {
         let val = (self.eventgetcode(index) as i32).wrapping_add(shift) as u32;
         self.operand_value(val, &self.references)
@@ -10355,6 +10357,9 @@ mod tests {
         if matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2) {
             assert_eq!(result, StepResult::Waiting, "op 0x{op:02X} ends the frame");
             result = e.step();
+        } else if op == OP_CHOCOBO && result == StepResult::Waiting {
+            assert_eq!(e.park(), Park::Yield, "0x7E yields after it advances");
+            result = e.step();
         }
         assert_eq!(result, StepResult::Done, "op 0x{op:02X} must run to END");
         assert_eq!(e.exec_pointer(), width, "op 0x{op:02X} advanced wrong size");
@@ -12948,6 +12953,40 @@ mod tests {
             cues_of(OP_CHOCOBO, &case(CHOCOBO_CASE_UNMOUNT), vec![]),
             mount(STATUS_EVENT_IDLE, Some(CHOCOBO_UNMOUNT_ID))
         );
+    }
+
+    /// A resolved 0x7E target sets the reference yield flag, so the opcode
+    /// advances its width and ends that pass; an unresolved target only
+    /// advances. The reference also requires the target's model-built bit,
+    /// which this VM does not model.
+    #[test]
+    fn mount_opcode_yields_once_after_advancing_a_resolved_target() {
+        let mut data = vec![OP_CHOCOBO, 1];
+        data.extend_from_slice(&ActorLookup::LOCAL_PLAYER.0.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.park(), Park::Yield);
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(
+            e.take_cues(),
+            [EventCue::Mount {
+                target: ActorLookup::LOCAL_PLAYER,
+                status_event: STATUS_EVENT_CHOCOBO,
+                mount_id: None,
+            }]
+        );
+        assert_eq!(e.step(), StepResult::Done);
+
+        const ABSENT: u32 = 0x1234_5678;
+        let mut data = vec![OP_CHOCOBO, 1];
+        data.extend_from_slice(&ABSENT.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert!(!e.update_yielded);
+        assert_eq!(e.exec_pointer(), 6);
+        assert!(e.take_cues().is_empty());
     }
 
     /// Distinct reference values show which operand each part word takes.

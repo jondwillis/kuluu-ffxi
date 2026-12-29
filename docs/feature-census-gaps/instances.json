@@ -3,6 +3,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: Rook proximity chat lines",
+   "feature_id": "instances.ballista-rook-proximity-chat-lines-c8247f",
    "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
    "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
@@ -22,6 +23,7 @@
   {
    "family": "instances",
    "scenario": "Brenner: Afdeen instruction topics, island access and Pursuivant return",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Upper Jeuno ROM/25/53.DAT message 8607 lists instruction subjects.",
    "existing_row": "instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo",
    "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): Afdeen.lua event 179 travel only (no onEventUpdate, so no instruction subjects); island npcs/ has only Pursuivant.lua; return still needs an actor-bound Pursuivant.",
@@ -50,6 +52,7 @@
   {
    "family": "instances",
    "scenario": "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7440, 7468–7478, 7482 and 7567–7568 cover the capture and timer.",
    "existing_row": null,
    "reachability": "synthetic-provider (packet-injection): fixtures brenner-0x0e6-mode2-flammes, -flammes-team0/1, zone-msg-brenner-44-74xx",
@@ -81,6 +84,7 @@
   {
    "family": "instances",
    "scenario": "Brenner: switch repair by Petra and observe burner repair eligibility",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7522–7523 confirm both rule values.",
    "existing_row": null,
    "reachability": "synthetic-provider (packet-injection): fixtures zone-msg-brenner-44-7522/7523 and brenner-0x0e6 flammes; eligibility logic is server-side and not reproduced",
@@ -103,6 +107,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: Scout location with and without a Petra",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
    "existing_row": null,
    "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
@@ -126,6 +131,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: Sprint location with and without a Petra",
+   "feature_id": "instances.ballista-sprint-location-with-and-withou-9590d9",
    "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
    "existing_row": null,
    "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
@@ -146,6 +152,7 @@
   {
    "family": "instances",
    "scenario": "Brenner: zone text 7440 and 7470/7484 placeholder and selector expansion under allegiance 5",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "basis": "survey-lock3 B1: three Brenner lines differ",
    "existing_row": null,
    "reachability": "synthetic-provider: zone-msg-brenner-44-7440, -7470, -7484",
@@ -162,6 +169,7 @@
   {
    "family": "instances",
    "scenario": "Brenner: remaining zone-44 lines 7471-7479, 7481-7483 and 7602 under allegiance 5",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "basis": "survey-lock3 residual: only 7440, 7468-7470, 7480, 7484, 7488, 7522, 7523, 7586 were injected",
    "existing_row": null,
    "reachability": "synthetic-provider: zone-msg-brenner-44-74xx fixtures staged",
@@ -179,6 +187,7 @@
   {
    "family": "instances",
    "scenario": "Check window: Ballista chevron chat line after 0x0C9 (mode 121)",
+   "feature_id": "instances.check-window-ballista-chevron-chat-line-9c1053",
    "basis": "survey-lock3 B2 with lock2 C1",
    "existing_row": null,
    "reachability": "synthetic-provider: ballista-0x0c9-general-chevrons rendered for the checked actor",
@@ -196,6 +205,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
+   "feature_id": "instances.ballista-scout-and-sprint-command-accept-290e3c",
    "basis": "Residual of 'Ballista: Scout location with and without a Petra' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "instances: Ballista: Scout location with and without a Petra",
@@ -212,6 +222,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision",
+   "feature_id": "instances.ballista-scout-and-sprint-refusal-messag-4b0528",
    "basis": "Residual of 'Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)' after its paired part was scored (survey-a0a0-w10 2026-12-04).",
    "existing_row": null,
    "residual_of": "instances: Ballista: Scout and Sprint command acceptance under allegiance 3 and the Petra-held gate (c2s 0x01A, messages 7389/7390)",
@@ -228,6 +239,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout",
+   "feature_id": "instances.ballista-petra-held-server-decision-choo-4729ba",
    "basis": "Residual of 'Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision' after its display part was scored (survey-a0a0-w51 2026-12-04).",
    "existing_row": null,
    "residual_of": "instances: Ballista: Scout and Sprint refusal messages 7389/7390 from a Petra-held server decision",
@@ -238,6 +250,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: scoreboard HUD gate, Set text and team selectors",
+   "feature_id": "instances.ballista-scoreboard-hud-gate-set-text-an-d3b667",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
@@ -256,6 +269,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: scoreboard HUD at allegiance 0x28..0x2B, 0x63 and 0x64 through a rendered self 0x037",
+   "feature_id": "instances.ballista-scoreboard-hud-at-allegiance-0x-7c84c0",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
@@ -272,6 +286,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: scoreboard allegiance 8 and 9 element in zone 286",
+   "feature_id": "instances.ballista-scoreboard-allegiance-8-and-9-e-2a09c8",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
@@ -291,6 +306,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: match results, ceremony and reward zone texts 7417-7467 and 7494-7508",
+   "feature_id": "instances.ballista-match-results-ceremony-and-rewa-8cd4cc",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
@@ -311,6 +327,7 @@
   {
    "family": "instances",
    "scenario": "Ballista: zone texts 7417-7467 and 7494-7508 with valid nation, item and key item parameters",
+   "feature_id": "instances.ballista-zone-texts-7417-7467-and-7494-7-fcb561",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
@@ -331,6 +348,7 @@
   {
    "family": "instances",
    "scenario": "Ballista with PetraCount 3 and 0: Sprint and Scout state in the ability menus, and the list widget that shows the Petra column",
+   "feature_id": "instances.ballista-with-petracount-3-and-0-sprint-e36a5b",
    "basis": "docs/ballista-brenner-match-research-20261202.md: static read; only typed commands and the scoreboard icon were paired.",
    "reachability": "Zone 104, !setallegiance 3, inject ballista-0x0e6-mode2-petra3 then petra0; open the ability menus and search for the Petra column in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.2.15",
@@ -349,6 +367,7 @@
   {
    "family": "instances",
    "scenario": "Brenner island Pursuivant return (event 3): menu, choice and arrival back in Upper Jeuno",
+   "feature_id": "instances.brenner-island-pursuivant-return-event-3-66bfa9",
    "basis": "artifacts/conflict-census-568a 2026-11: no Pursuivant was published at the return point in either client.",
    "reachability": "Zone 44 !pos -403.762 -3.037 -412.8; Pursuivant 16957467 is a spawn point in npcs.yaml (the earlier trial looked at the script comment position).",
    "owner_bead": "kuluu-next-f6s0.27.12",
@@ -367,6 +386,7 @@
   {
    "family": "instances",
    "scenario": "Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines",
+   "feature_id": "instances.brenner-instruction-subjects-upper-jeuno-d111f7",
    "basis": "LSB Afdeen offers travel only; instruction pages not reached in either client.",
    "reachability": "The subjects are in Afdeen event 178, not 179. Overlay afdeen-talk-178-179 with synBrenner 1. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section E.",
    "owner_bead": "kuluu-next-f6s0.27.12",
@@ -384,6 +404,7 @@
   {
    "family": "instances",
    "scenario": "Ballista Petra column: which list draws PetraCount with icon 0x2a4 beside the scoreboard HUD",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "state": "scored 2026-12-27 (survey-b64a-w78): no list draws the count; the HUD scoreboard row covers it",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.2.15",
@@ -398,6 +419,7 @@
   {
    "family": "instances",
    "scenario": "Brenner instruction subjects 2 to 9 and the Return and Quit paths",
+   "feature_id": "instances.brenner-instruction-subjects-2-to-9-and-b79c90",
    "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): matched (the query has eight subjects; row 9 is Return)",
    "priority": 3,
    "residual_of": "instances: Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines",

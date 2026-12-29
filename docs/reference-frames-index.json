@@ -796,6 +796,9 @@
   "trade/list-coffer-key-selected": [
    {"path": "artifacts/implement-d433-w96/coffer/c12_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json", "note": "Trade window with the Garlaige coffer key in slot 1"}
   ],
+  "trade/logging-point-hatchet-full-bag": [
+   {"path": "artifacts/implement-5f9d-w49/cap-pre-ok/ref/f000002.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-28", "record": "docs/gathering-full-inventory-observations-implement-5f9d-w49-20261228.json", "note": "Trade grid with one Hatchet offered at list row 78 and the Logging Point sparkle at East Ronfaure point 17191530"}
+  ],
   "trade/window": [
    {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"},
    {"path": "artifacts/implement-084c-w443/e04-esc1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape: focus on Cancel"},

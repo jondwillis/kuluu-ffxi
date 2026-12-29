@@ -2907,12 +2907,11 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit while casting",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference flinches at every hit during Cure IV; Kuluu only between casts.",
+   "status": "matched",
+   "reason": "Paired, five Cure IV casts under a mob that hits from behind (stage 59): both clients start the flinch clip dbi6 during the cast and the cast clips go on. Five flinches seen in both traces start 0.07 to 0.44 s apart on one clock. The swing case is kuluu-next-dwfc.7.17.",
    "bead": "kuluu-next-dwfc.7.14",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/flinch/cast-r.json",
-   "identity": "b64a-w109-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s59/dwfc.7.14",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "combat",
@@ -3063,6 +3062,44 @@
    "bead": "kuluu-next-f6s0.134",
    "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
    "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Menu spell cursor on the player: Target box name colour, header icon and party row arrow",
+   "status": "matched",
+   "reason": "F1, the menu Cure cursor and a typed <st> cursor: white name, ? icon and an arrow at the own party row in both. The owned arrow is lighter than the tan of the reference; 77af6954c recolours it.",
+   "bead": "kuluu-next-ptu4.45",
+   "evidence": "artifacts/implement-2d89/s60/selfcursor/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "combat",
+   "scenario": "GM !injectaction on an NPC target (spell 4/1, ability 6/16): chat lines and effect",
+   "status": "matched",
+   "reason": "Same lines and the same effects on the NPC in both clients; the chat modes differ only because one client sees its own action.",
+   "bead": "kuluu-next-f6s0.27.61",
+   "evidence": "artifacts/implement-2d89/s59/f6s0.27.61.b/result.txt; artifacts/implement-2d89/s59/f6s0.27.61.b/sheet.png",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own engaged character: first swings within 2 s after a run stops",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 16 of 16 swings after a stop are standing swings, from 0.15 s after the key release. Kuluu plays the forward travel swing (amf1) up to 1.5 s after the release.",
+   "bead": "kuluu-next-dwfc.7.18",
+   "evidence": "artifacts/implement-2d89/s59/dwfc.7.18/result.txt",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "combat",
+   "scenario": "HUD panels while engaged: self gauge in a fight that the server started",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "GM player:engage with no client /attack: the reference shows the HP/MP/TP panel, Kuluu does not.",
+   "bead": "kuluu-next-f6s0.146",
+   "evidence": "artifacts/implement-2d89/s60/mt6g/server_engage_pair.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

@@ -277,7 +277,14 @@ Recorded audio is needed for these claims:
 - The output shape of a fade or of distance attenuation.
 - Pitch, loop seam, cut-off and distortion.
 
-No tool records audio output from either client yet. Leave a claim of the second kind unverified and say why.
+### Recorded audio output
+
+1. Record with `capture_windows.py --audio` (with window targets, or alone for audio only) or `scripts/record_audio.py --out DIR --seconds S`.
+2. Both use ScreenCaptureKit and write PCM16 stereo 48 kHz WAV plus per-buffer timestamps. `capture_windows.py` writes `<out>/audio/audio.wav` and `<out>/audio/timestamps.json`; `record_audio.py` writes them in `DIR` and a `recording.json` summary. `record_audio.py --analyze DIR` reprints the level, gap and event summary.
+3. Buffer `t_mono` is the presentation time on the same host-uptime clock as frame `t_mono`, so a sample offset maps to a wall time.
+4. The recording is the host output mix (all apps), not one client. Attribute each sound with its client's sound event log, or mute the other client to isolate one.
+5. The reference output reaches the device about 0.2 to 0.3 s after its log `play` line; Kuluu output follows its `sfx requested` line within about 0.05 s. Record the offset in the trial, not as a client defect.
+6. Leave a claim of the second kind above unverified when no recording covers it, and say why.
 
 ### Sound event log
 
@@ -294,21 +301,22 @@ Do not compare buffer hashes across sessions as sound identities. Name a sound f
 ### Frame timing
 
 1. Launch both clients with `--timing`. Hold the host quiet with `host_capacity.py quiet`.
-2. Record with `capture_windows.py`, `burst_capture.py` or `cast_capture.py`. Use `capture_keydrive.py --burst` for Kuluu frames.
+2. Record with `capture_windows.py`, `burst_capture.py` or `cast_capture.py`. Use `capture_keydrive.py --burst` for Kuluu frames. Add `--audio` to `capture_windows.py` to record the host audio mix beside the frames on the same clock.
 3. Read the achieved fps and the largest gap first. Discard a stale or blank capture.
 4. Take times from the frame stamps, never from a frame count times a nominal period.
-5. State the error of each interval. One frame at each end is 67 ms in total at 30 FPS.
+5. State the error of each interval. One frame at each end is 67 ms in total at 30 FPS; at a lower achieved rate use the adjacent frame gaps.
 6. To place a sound log record against a frame, compare its `timestamp_ms` with the frame's `t_wall`, which is the receive time.
+7. A `pair_drive.py` `key` step result carries `sent_mono` per side on the host uptime clock, the same clock as frame `t_mono`.
 
 | Claim | Start mark | End mark |
 | --- | --- | --- |
 | Animation length | First frame where the pose changes | First frame back at rest, or the loop's repeat of the start pose |
 | Cursor repeat | Hold one direction key. First cursor move | Each later cursor move; report first delay and repeat interval apart |
 | Cast bar | First frame with the bar | First frame without it |
-| Input latency | Send stamp of the key | First changed frame |
+| Input latency | `sent_mono` of the key step | First changed frame |
 
 - Before a cursor-repeat run, check that a held key repeats on both clients.
-- No tool stamps a key send on the capture clock yet. Leave input latency unverified until one does.
+- A held direction key moves the cursor once at the key down, again after an initial repeat delay, then at the repeat interval. Report all three from `sent_mono` and the frame stamps.
 - The reference harness cannot resolve a transition shorter than about 0.4 s after a key press. See [Harness limits](#harness-limits).
 - For stochastic timings, use the distribution rule in [Timing and effects](#timing-and-effects).
 

@@ -3,6 +3,7 @@
   {
    "family": "targeting",
    "scenario": "Function keys F1-F6 select self/party; F7/F8/F10 no-target routes and F9/F11 two-party alliance selection",
+   "feature_id": "targeting.function-keys-f1-f6-select-self-party-f7-1fd919",
    "basis": "knowledge of the retail client; docs/feature-census-bindings.json",
    "existing_row": "targeting: F7, F8 and F10 select a target from no target",
    "reachability": "LSB trial/private, two or more characters",
@@ -21,6 +22,7 @@
   {
    "family": "targeting",
    "scenario": "/assist <name>: takes the player's target and the refusal when they have none",
+   "feature_id": "targeting.assist-name-takes-the-player-s-target-an-56aa55",
    "basis": "docs/feature-census-commands.json /assist",
    "existing_row": "slash-commands: /assist with no argument, outdoors",
    "reachability": "LSB trial/private, two or more characters",
@@ -37,6 +39,7 @@
   {
    "family": "targeting",
    "scenario": "<bt> battle target and <lastst> last sub-target in commands",
+   "feature_id": "chat.text-placeholders-t-me-bt-lastst-pet-hp-655372",
    "basis": "knowledge of the retail client; docs/feature-census-commands.json uncovered placeholders",
    "existing_row": "targeting: Sub-target cursors: <st>, <stpc>, <stnpc>, <stal>",
    "reachability": "LSB trial/private",
@@ -57,6 +60,7 @@
   {
    "family": "targeting",
    "scenario": "Auto-target after the battle target dies (with Auto-target ON)",
+   "feature_id": "config.config-gameplay-auto-target-during-battl-1644dd",
    "basis": "docs/feature-census-october-config-controls.json",
    "existing_row": "targeting: Auto-target after the battle target dies (Auto-target default ON)",
    "reachability": "LSB trial/private",
@@ -72,6 +76,7 @@
   {
    "family": "targeting",
    "scenario": "Target lost when the target leaves range or zone; target box closes",
+   "feature_id": "targeting.target-lost-when-the-target-leaves-range-cbe1c2",
    "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Target/status stack (target-loss partial)",
    "existing_row": "targeting: Target lost when the targeted player leaves range or the zone: Target box closes",
    "reachability": "LSB trial/private, two or more characters",
@@ -87,6 +92,7 @@
   {
    "family": "targeting",
    "scenario": "/focustarget: focus target set and its indicator",
+   "feature_id": "targeting.focustarget-focus-target-set-and-its-ind-aab262",
    "basis": "docs/feature-census-commands.json /focustarget; docs/feature-census-menu-data.json menu-data.party-applications (focus target)",
    "existing_row": "slash-commands: /focustarget with no argument, outdoors",
    "reachability": "client-local; the only open item is the reference indicator, which needs a live look",
@@ -107,6 +113,7 @@
   {
    "family": "targeting",
    "scenario": "/groundtargetst: movement increment and its effect on an active ground target",
+   "feature_id": "input.fixed-keyboard-shortcuts-outside-key-ass-e42370",
    "basis": "docs/option-command-observations.json groundtargetst readback, setter and clamp",
    "existing_row": "slash-commands: /groundtargetst with no argument, outdoors",
    "reachability": "client-local; the setting is the sub-target/ground cursor step (default 10, clamp 1..100), so no GEO spell is required",
@@ -138,6 +145,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Ground-target point snaps to sloped ground (gts-12)",
+   "feature_id": "targeting.ground-target-point-snaps-to-sloped-grou-76b1b4",
    "basis": "Residual of '/groundtargetst: movement increment and its effect on an active ground target' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "targeting: /groundtargetst: movement increment and its effect on an active ground target",
@@ -155,6 +163,7 @@
   {
    "family": "targeting",
    "scenario": "/target <name> and /targetpc with a name argument",
+   "feature_id": "targeting.target-name-and-targetpc-with-a-name-arg-48cf0d",
    "basis": "docs/feature-census-commands.json /target",
    "existing_row": "slash-commands: /target with no argument, outdoors",
    "reachability": "LSB trial/private",
@@ -175,6 +184,7 @@
   {
    "family": "targeting",
    "scenario": "Shift+Tab (or reverse key) cycles targets in reverse order",
+   "feature_id": "targeting.shift-tab-or-reverse-key-cycles-targets-0a53ef",
    "basis": "The official Square Enix Basic Actions guide lists Tab or numeric keypad 0 for target cycling, but does not establish reverse cycling (https://www.playonline.com/ff11newplayer/tips/en/list.html). Verify Shift+Tab in the pinned client.",
    "existing_row": "targeting: Tab cycle set and order after the first press",
    "reachability": "LSB trial/private",
@@ -198,6 +208,7 @@
    "priority": 1,
    "confidence": "exists",
    "scenario": "Function-key alliance selection in a three-party alliance",
+   "feature_id": "input.fixed-keyboard-shortcuts-outside-key-ass-e42370",
    "reachability": "reachable: three-party alliance on LSB; owner in_progress, so comment only",
    "state": "scored 2026-12-01 (survey-e1c4-wb): reference F11 and F12 select allied-party leaders, F10 selected an NPC, F9 nothing; Kuluu selects nothing. Owner kuluu-next-m3lx stays open.",
    "reason": "The manual documents F9 as nearest PC, F10 as first local-party member, and F11/F12 as first members of the allied parties. The stored pair covers two parties only; a three-party pinned-reference/Kuluu pair is still required.",
@@ -230,6 +241,7 @@
    ],
    "family": "targeting",
    "scenario": "Marker-class models hidden or untargetable at entity status 2 or 7",
+   "feature_id": "targeting.marker-class-models-hidden-or-untargetab-a132da",
    "basis": "docs/temenos-qqq-marker-research-20261202.md (zz50 a703126e) static",
    "reachability": "0x00E injection on the lock server",
    "owner_bead": "kuluu-next-fk50.46.2",
@@ -295,6 +307,7 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: Switch Target open on the engaged command menu when the target dies, with a second mob",
+   "feature_id": "targeting.interaction-pair-switch-target-open-on-t-473a91",
    "owner_bead": "kuluu-next-f6s0.72.3.2",
    "priority": 3,
    "confidence": "exists",
@@ -314,6 +327,7 @@
   {
    "family": "targeting",
    "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target ON)",
+   "feature_id": "targeting.untargeted-idle-player-attacked-by-a-mon-f93adc",
    "basis": "user observation 2026-12-07 in the monster-family synmob trials; kuluu-next-n2df.21",
    "existing_row": "targeting: Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target ON)",
    "reachability": "LSB trial/private",
@@ -329,6 +343,7 @@
   {
    "family": "targeting",
    "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)",
+   "feature_id": "targeting.untargeted-idle-player-attacked-by-a-mon-72e0ea",
    "basis": "user observation 2026-12-07 in the monster-family synmob trials; kuluu-next-n2df.21",
    "existing_row": "targeting: Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)",
    "reachability": "LSB trial/private",
@@ -344,6 +359,7 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt is open (prompt closes)",
+   "feature_id": "targeting.interaction-pair-target-despawns-or-goes-b3f116",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Target lost (the target cursor actor is gone, has status 2 or 3, or is over 50.0 distance) closes handover (NPC trade, opened with the inventory and money windows), chatctrl, abiselec, mp_abisc and magselec. Other lists stay open. The death branch is scored (targeting pair rows); despawn and distance branches have no row.",
    "reachability": "Local LSB: open the spell target prompt on a mob, then !despawnmob or walk past 50 yalms; trade an NPC and move the NPC away with GM commands.",
    "owner_bead": "kuluu-next-f6s0.72.35",
@@ -365,6 +381,7 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: target despawns or goes beyond 50 yalms while the NPC trade window is open (window closes)",
+   "feature_id": "targeting.interaction-pair-target-despawns-or-goes-1c99e5",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Target lost (the target cursor actor is gone, has status 2 or 3, or is over 50.0 distance) closes handover (NPC trade, opened with the inventory and money windows), chatctrl, abiselec, mp_abisc and magselec. Other lists stay open. The death branch is scored (targeting pair rows); despawn and distance branches have no row.",
    "reachability": "Local LSB: trade an NPC and move the NPC away with GM commands (setPos, over 50 yalms); repeat for the ability target prompt on a mob.",
    "owner_bead": "kuluu-next-f6s0.72.36",
@@ -387,6 +404,7 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: target despawns or goes beyond 50 yalms while the ability target prompt (Abilities > job ability with a target) is open (prompt closes)",
+   "feature_id": "targeting.interaction-pair-target-despawns-or-goes-61036e",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20): target lost closes abiselec and mp_abisc as well as magselec. The spell branch is scored.",
    "reachability": "Local LSB slot, zone 231 or 100: !changejob WAR 99 on both, hold a mob (NO_DESPAWN plus setUnkillable), Tab it, Abilities > Provoke, then !despawnmob or setPos 80 yalms.",
    "owner_bead": "kuluu-next-f6s0.72.34",
@@ -408,6 +426,7 @@
   {
    "family": "targeting",
    "scenario": "Self target on a stair lip and on flat ground: ground ring presence and placement, overhead marker and target window",
+   "feature_id": "targeting.self-target-on-a-stair-lip-and-on-flat-g-6d1e3d",
    "basis": "Reference not observed. Kuluu draws a gizmo ring (user screenshots artifacts/world-visual-20261107).",
    "reachability": "Both clients on the Selbina stairs and flat ground, F1 to self target, capture the same camera pose.",
    "owner_bead": "kuluu-next-2rzb",
@@ -426,6 +445,7 @@
   {
    "family": "targeting",
    "scenario": "Target cursor position over a target whose name is hidden (namevis NPC)",
+   "feature_id": "targeting.target-cursor-position-over-a-target-who-3a52fe",
    "basis": "Reference not observed. Kuluu anchors on the projected nameplate even when hidden. 2026-11-02: zones 77, 129, 76, 75, 73 list name-hidden NPCs.",
    "reachability": "!pos into one of those zones, Tab to the name-hidden NPC in both clients and compare the cursor box.",
    "owner_bead": "kuluu-next-5gx.2",
@@ -443,6 +463,7 @@
   {
    "family": "targeting",
    "scenario": "Party and alliance sub-target cursors <stpt> and <stal> from a macro line: candidate set, Tab order, help text and confirm",
+   "feature_id": "targeting.party-and-alliance-sub-target-cursors-st-869347",
    "basis": "No paired row or open gap for these two cursors; Kuluu implements both filters in slash_commands.rs.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section E1.",
    "owner_bead": "kuluu-next-f6s0.37.18",
@@ -470,6 +491,7 @@
   {
    "family": "targeting",
    "scenario": "/targetbnpc with several mobs ahead: first pick and the order on repeated use",
+   "feature_id": "targeting.targetbnpc-with-several-mobs-ahead-first-5af03e",
    "basis": "kuluu-next-1yjl.113 paired one held mob only (2026-12-25); Kuluu cycles by distance after 5ccf0150; reference rule for several mobs not observed",
    "reachability": "Hold three mobs at different distances and angles in an open field, issue /targetbnpc repeatedly on both clients and read the target",
    "owner_bead": "kuluu-next-iyf3",
@@ -488,6 +510,7 @@
   {
    "family": "targeting",
    "scenario": "/ignorepet on: Tab cycle past another player's pet",
+   "feature_id": "targeting.ignorepet-on-tab-cycle-past-another-play-43796a",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20",
@@ -501,6 +524,7 @@
   {
    "family": "targeting",
    "scenario": "Self target after a typed /ja or /ma <me> with no target",
+   "feature_id": "targeting.self-target-after-a-typed-ja-or-ma-me-wi-9f4b2d",
    "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.38.13",
@@ -515,6 +539,7 @@
   {
    "family": "targeting",
    "scenario": "Enter with no target after a target was cleared: repeat pick against a nearer or more central actor, with and without an earlier talk",
+   "feature_id": "targeting.enter-with-no-target-after-a-target-was-3f65c4",
    "state": "scored 2026-12-27 (survey-b64a-w63)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.37.16",
@@ -534,6 +559,7 @@
   {
    "family": "targeting",
    "scenario": "<stnpc> Tab ring order from a main-target NPC with an NPC on a higher level nearby",
+   "feature_id": "targeting.stnpc-tab-ring-order-from-a-main-target-d3c96d",
    "state": "scored 2026-12-27 (survey-b64a-w115): different, kuluu-next-f6s0.37.20",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.37",

@@ -49,32 +49,29 @@
   {
    "family": "events",
    "scenario": "Event picture of an 0x89 map id (zone 210 event 54, id -102) is opaque over the world and leaves when the event drops it",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the picture translucent over the world and keeps it after the reference removes it.",
+   "status": "matched",
+   "reason": "Paired run at 84192ebdf: the picture covers all four edges through the X-axis message and the number entry in both clients (edge share 0.95 to 1.0), and both show the zone with no picture from the first 'Reverse value?' query on.",
    "bead": "kuluu-next-f6s0.18.118",
-   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
-   "identity": "b64a-w148-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s60/pic210/sheet.png; artifacts/implement-2d89/s60/pic210/result.txt",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "events",
    "scenario": "Expansion entry: Start Rhapsodies of Vana'diel? Yes (View cutscene) cutscene and hand-back",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu matches the query, default cursor, shot sequence, both dialogue lines, Enter gate and completion state (log13 2/0/0/1/1). After Enter on line 2 the reference plays a closing camera rise and the Rhapsodies of Vana'diel / FINAL FANTASY XI logo card (scheduler DAT 70790 main); Kuluu stays on the front crystal view, shows no logo and ends 18.3 s after Enter. Line 1 arrived 1.0 s late (34.61 s vs 33.54 s).",
+   "status": "matched",
+   "reason": "Paired check on the fixed build: the closing now plays the Rhapsodies of Vana'diel / FINAL FANTASY XI logo card with rays and sparkles from scheduler DAT 70790 main, and the frames match the reference at the same offsets (logo at +4.2/+5.2 s, FINAL FANTASY XI at +7.2 s, white fade +13.1 s, black hold +15.1 s). Prompt, default cursor, shot sequence, both lines, Enter gate (line 2 in 0.06-0.32 s) and completion match. Residuals: line 1 arrives 1.3 s late (34.30 s vs 33.00 s) from the 34 ms event tick, and the event ends 17.04 s vs 15.78 s after Enter on line 2 because 0x9A holds a 38-frame music load where the reference's zone track is already loaded.",
    "bead": "kuluu-next-f6s0.18.114",
-   "evidence": "docs/landed-checks-implement-5f9d-w18-20261228.json",
-   "identity": "implement-5f9d-w18-029f26ec2"
+   "evidence": "artifacts/implement-5f9d-w26/ref-rov, artifacts/implement-5f9d-w26/run6-rov-fix, artifacts/implement-5f9d-w26/run3-rov",
+   "identity": "implement-5f9d-w26-3a7d14d3a"
   },
   {
    "family": "events",
    "scenario": "Expansion entry: Start Seekers of Adoulin? Yes (View cutscene) cutscene and hand-back",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Query dismissal fixed in 029f26ec2: the query closes at accept and Kuluu matches the default cursor, establishing shot with system line, 12 lines in order with their shots (including line 7 two-shot C), Enter gate, completion (log12 0/0/1/0/0) and repeat suppression. Line 12 arrives 4.0 s after Enter on line 11; the reference showed it at 9.1 s.",
+   "status": "matched",
+   "reason": "Paired check: the query closes at accept, and lines 1-12, their shots, the Enter gate (lines 6/7 shot delays 1.13 s and 2.14 s vs 1.27 s and 2.48 s) and completion match. Line 12 arrives 3.91 s after Enter on line 11; the reference trace shows the same 3.93 s (the earlier 9.1 s reading came from an Enter pressed 0.1 s after line 11, which the reference ignores). Event end 1.13 s after Enter on line 12 vs 0.99 s in the reference.",
    "bead": "kuluu-next-f6s0.18.114",
-   "evidence": "docs/landed-checks-implement-5f9d-w18-20261228.json",
-   "identity": "implement-5f9d-w18-029f26ec2"
+   "evidence": "artifacts/implement-5f9d-w26/ref-soa, artifacts/implement-5f9d-w26/run4-soa",
+   "identity": "implement-5f9d-w26-3a7d14d3a"
   }
  ]
 }

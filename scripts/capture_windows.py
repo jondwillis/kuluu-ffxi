@@ -7,6 +7,9 @@ It does not change focus and works for occluded windows. Writes
 No pyobjc or Quartz is needed: the Swift helper also lists windows (compiled once with swiftc,
 cached in ~/.cache/kuluu-capture). Targets may be labelled, for example: ref=pid:123 kuluu=pid:456.
 Both clients record in one helper process. List windows with --list. A target is a window id, pid:N, or an owner name.
+--audio also records the host output mix to <out>/audio/audio.wav, with buffer times on the same
+host-uptime clock as the frame stamps; scripts/record_audio.py summarizes it. With --audio and no
+target, only audio is recorded.
 Exits 4 when a window is off screen, has no frames, or gives blank frames. --allow-blank only warns;
 --allow-blank-for LABEL only warns for that target.
 Exits 6 when ScreenCaptureKit delivered only suspended sample buffers for a window: no slower path is
@@ -239,14 +242,16 @@ def main():
                     help="warn only for this target label; other labels still exit 4 (repeatable)")
     ap.add_argument("--fail-on-blank", action="store_true", help="no-op; exit 4 on these conditions is the default")
     ap.add_argument("--lock-timeout", type=float, default=60, help="seconds to wait for another helper to finish")
+    ap.add_argument("--audio", action="store_true",
+                    help="also record system audio output to <out>/audio/audio.wav with timestamps")
     a = ap.parse_args()
     if a.list:
         for w in list_windows():
             if w["onscreen"] and w["w"] > 100:
                 print(w["id"], w["pid"], w["owner"], repr(w["title"]), f'{w["w"]}x{w["h"]}')
         return
-    if not a.out or not a.targets:
-        ap.error("--out and at least one target are required")
+    if not a.out or (not a.targets and not a.audio):
+        ap.error("--out and at least one target (or --audio) are required")
     signal.signal(signal.SIGTERM, signal.default_int_handler)
     wins = []
     for i, t in enumerate(a.targets):
@@ -261,6 +266,9 @@ def main():
     # SCK delivers about 3% under the requested rate, so ask for 25% more.
     cmd = [exe, str(a.fps * 1.25), str(a.seconds), str(a.scale), str(a.quality)]
     cmd += [f'{win["id"]}={os.path.join(a.out, label)}' for label, win in wins]
+    if a.audio:
+        os.makedirs(os.path.join(a.out, "audio"), exist_ok=True)
+        cmd += [f'audio={os.path.join(a.out, "audio")}']
     with helper_lock(a.lock_timeout):
         proc, t_launch = subprocess.Popen(cmd, stdin=subprocess.DEVNULL), time.monotonic()
         try:
@@ -272,9 +280,12 @@ def main():
             except subprocess.TimeoutExpired:
                 proc.kill()
     if proc.returncode == 3:
-        sys.exit("ScreenCaptureKit was denied (TCC -3801). Grant Screen Recording to the app that runs this script "
-                 "(Terminal, iTerm, or the agent host) in System Settings > Privacy & Security, then restart that app. "
+        sys.exit("ScreenCaptureKit was denied (TCC -3801). Grant Screen Recording and System Audio Recording to the "
+                 "app that runs this script (Terminal, iTerm, or the agent host) in System Settings > Privacy & "
+                 "Security, then restart that app. "
                  "Fallback: key-drive {\"screenshot\":\"frame.png\"} gives about 5 fps.")
+    if proc.returncode == 4 and a.audio and not a.targets:
+        sys.exit("audio capture delivered no buffers; check the host audio output device and TCC permission")
     result, missing = {}, []
     for label, win in wins:
         f = os.path.join(a.out, label, "timestamps.json")
@@ -295,11 +306,22 @@ def main():
     doc = {"host_clock": "t_mono is host uptime seconds (same clock as time.monotonic on macOS); t_wall is receive time", "start_wall": t_wall0,
            "target_fps": a.fps, "requested_fps": a.fps * 1.25, "seconds": a.seconds, "jpeg_quality": a.quality, "scale": a.scale,
            "method": "ScreenCaptureKit, one helper process", "captures": result}
+    failures, warnings = [], []
+    if a.audio:
+        try:
+            import record_audio
+            doc["audio"] = record_audio.summarize(os.path.join(a.out, "audio"))
+            print(f'audio: {doc["audio"]["seconds"]} s, {doc["audio"]["sample_rate"]} Hz x{doc["audio"]["channels"]}, '
+                  f'max gap {doc["audio"]["max_gap_s"] * 1000:.0f} ms, peak {doc["audio"]["peak_dbfs"]} dBFS, '
+                  f'rms {doc["audio"]["rms_dbfs"]} dBFS, {len(doc["audio"]["events"])} events above '
+                  f'{doc["audio"]["threshold_dbfs"]} dBFS')
+        except (OSError, ValueError, KeyError) as err:
+            doc["audio"] = {"error": str(err)}
+            failures.append(f"audio: helper wrote no usable recording ({err})")
     suspended = [l for l, r in result.items() if suspended_only(r["frame_count"], r["status_counts"])]
     if suspended:
         doc["window_manager"] = window_manager_state()
     json.dump(doc, open(os.path.join(a.out, "capture.json"), "w"), indent=1)
-    failures, warnings = [], []
     for label in missing:
         (warnings if label in a.allow_blank_for else failures).append(f"{label}: helper wrote no timestamps; no frames exist")
     for l, r in result.items():

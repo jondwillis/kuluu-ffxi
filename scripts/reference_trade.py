@@ -53,6 +53,16 @@ class Control:
     def menu(self):
         return self.call("state")["menu"]
 
+    def key_to_new_menu(self, name, timeout=4.0):
+        """Press a key and wait until another menu is on top, since a loaded host opens windows late."""
+        before = self.menu()
+        self.key(name, 0.3)
+        deadline = time.monotonic() + timeout
+        while self.menu() == before and time.monotonic() < deadline:
+            time.sleep(0.2)
+        time.sleep(0.3)
+        return self.menu()
+
     def chat_mark(self):
         return self.call("chat_log", {"since": 10**9, "limit": 1})["last"]
 
@@ -68,10 +78,9 @@ def parse_slot(text):
 def open_trade(c, rows=11):
     """Open the Trade window; return False when the client reports no trade target."""
     mark = c.chat_mark()
-    c.key("numpad-", 1.0)
+    c.key_to_new_menu("numpad-")
     for _ in range(rows):
-        c.key("enter", 1.2)
-        menu = c.menu()
+        menu = c.key_to_new_menu("enter")
         if menu == "handover":
             return True
         if any("No trade targets" in line["text"] for line in c.chat_since(mark)):
@@ -86,15 +95,15 @@ def open_trade(c, rows=11):
 def pick_item(c, grid, slot, qty, list_pos):
     if grid:
         c.key("right", 0.6)
-    c.key("enter", 1.0)
+    c.key_to_new_menu("enter")
     step = "down" if slot >= list_pos else "up"
     for _ in range(abs(slot - list_pos)):
         c.key(step, 0.4)
-    c.key("enter", 1.0)
+    c.key_to_new_menu("enter")
     if qty is not None:
         for _ in range(qty - 1):
             c.key("up", 0.4)
-        c.key("enter", 1.0)
+        c.key_to_new_menu("enter")
     return slot
 
 
@@ -142,7 +151,8 @@ def main():
         return
     for _ in range(4 - (len(slots) - 1)):
         c.key("right", 0.5)
-    c.key("enter", 1.0)
+    if c.key_to_new_menu("enter") == "handover":
+        raise SystemExit("OK did not send the trade: the Trade window is still open")
     time.sleep(3.0)
     for _ in range(args.advance):
         if not c.menu().startswith("rem"):

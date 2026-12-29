@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-dwfc.7",
+  "actor": "implement-2d89-w143",
+  "date": "2026-12-28",
+  "scope": "Twelve player-visible entries of the actors camera, render and walker contract tables that were partial or unresolved. Stored evidence first, then static reading of the pin. No client, server or build.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "retail_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "generated_tree": "xi-ref-aspect/generated/all at 4cb22de; funcs_002, 003, 010 to 013 and 028 hash as in docs/reference-citation-actors-camera-contracts.json",
+    "kuluu": "branch implement-2d89-s61 at 2e66aa860 (read only)"
+  },
+  "entries": [
+    {"id": "camera c10", "topic": "walk or run choice", "status": "answered by stored evidence", "evidence": ["docs/charts/movement-patrol-npc-gait.md", "docs/remote-pc-gait-observations.json"], "kuluu": "agrees (matched rows)"},
+    {"id": "camera c23, c24", "topic": "remote actor travel between position reports", "status": "answered by stored evidence", "evidence": ["docs/remote-pc-gait-observations.json"], "kuluu": "agrees (matched per-frame trace rows)"},
+    {"id": "camera c19 to c21", "topic": "chase camera beyond 6 yalms", "status": "answered by stored evidence", "evidence": ["docs/chase-cam-follow-law-implement-d433-w16-20261225.json"], "kuluu": "agrees: the follow law pulls in beyond 6 yalms; 6 is the zoom limit"},
+    {"id": "walker w0, w1", "topic": "camera wall pad 0.25 and minimum 0.5", "status": "answered", "rule": "The free eye follows the reference standoffs. The pad and minimum now touch only the locked rig, which already has the reference wall test (rise 1.0, standoff 0.2).", "kuluu": "differs on the locked rig by about 0.05 yalm, inside tolerance; no Bead"},
+    {"id": "render r15, r30, r31, r48", "topic": "a repeated gait request keeps the frame", "status": "answered by stored evidence", "evidence": ["docs/charts/movement-patrol-npc-gait.md"], "kuluu": "agrees"},
+    {"id": "render r3, r26", "topic": "motion clock ratio", "status": "answered by stored evidence", "rule": "A clip advances speed x 0.5 x rate keyframes for each 1/60 s step.", "evidence": ["docs/charts/movement-patrol-npc-gait.md"], "kuluu": "agrees"},
+    {"id": "render r38 to r40", "topic": "mounted seat nudge", "status": "answered by stored evidence", "rule": "No fixed nudge; rider point 107 rests on mount point 47 + race.", "evidence": ["docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json"], "kuluu": "no nudge found in the branch"},
+    {"id": "walker w32", "topic": "contact size", "status": "answered", "evidence": ["kuluu-next-f6s0.45 (closed)"]},
+    {"id": "camera c39", "topic": "attached camera route follow rate", "status": "answered by stored evidence", "rule": "The attach matrix steps by the interpolation byte over 255.", "evidence": ["docs/camera-route-one-point-live-attach-implement-084c-w821-20261227.json"], "kuluu": "agrees"},
+    {"id": "camera c33, c46", "topic": "default camera pose used by a route end point", "status": "answered", "rule": "VA 0x10021280, third person: the eye is 3.0 yalms behind the actor along its yaw at the height of locator 2. The look point is the actor position raised by 0.6 of its size span, or 1.2 with no size record.", "kuluu": "3.0 agrees. Kuluu puts the eye at the anchor height, not at locator 2. No installed camera chunk sets END_AT_CURRENT_POS (flag 0x10): 0 of 82675 chunks, except 2 false matches in non-camera data. So the difference is not reachable by a route; no Bead."},
+    {"id": "render r43, r54, r55", "topic": "travel swing choice", "status": "answered; Kuluu differs", "bead": "kuluu-next-dwfc.7.18", "rule": "VA 0x100D6940. A still attacker: third letter i. A moving attacker (+0xF8: more than 0.02 yalm in the last update, set at VA 0x100A5BB8): f, or the movement bucket +0x598 (2 r, 3 b, 4 l) when +0xF9 is clear. +0xF9 is set by the constructor and cleared by the lock-on start routines 0x100C5440 and 0x100C54C0."},
+    {"id": "camera c52, c53", "topic": "targeting keys while engaged or locked", "status": "needs a live run", "check": "build/implement-2d89/checks/q_engaged_target_keys.py", "kuluu": "refuses clear, party slot, tab and click while engaged or locked"}
+  ],
+  "note_for_dwfc_7_4": "Byte +0xF8 is the moving flag above, not a player-character flag. So the flinch selector at VA 0x100CDD60 picks dfm?/dbm? for a moving actor and dfi?/dbi? for a still one.",
+  "not_observed": ["No entry was checked by a new live run.", "The +0xF9 writers were read in the lock and default routines only; other callers of the setter were not traced."]
+}

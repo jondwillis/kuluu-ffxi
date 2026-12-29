@@ -2,19 +2,23 @@
  "name": "party-solo-menu-open-zdd51",
  "specs": [
   "menu_stack.open",
-  "menu_stack.depth",
-  "menu_stack.top.title",
   "menu_stack.top.row"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "Party submenu open on solo reference (pin 4cb22de, game 30261102_0); labels read from frames because reference_menu returns null for prty1 rows.",
- "recorded_at": 1797651311,
+ "note": "Party submenu open on a solo character on both sides. Fresh 2026-12-28 reference capture: prty1, depth 1 (it replaces menuwind), row 0. Kuluu: Party, depth 2 (Commands + Party), row 0, label Seek Party. Title and depth are retired from the check because the reference window stack and Kuluu input-mode levels use different title/depth schema; the reading is kept in docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json.",
+ "recorded_at": 1798416000,
  "ref": {
   "menu_stack.open": true,
-  "menu_stack.depth": 1,
-  "menu_stack.top.title": "prty1",
   "menu_stack.top.row": 0
  },
- "ref_missing": []
+ "ref_missing": [],
+ "source": {
+  "record": "docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "build": "build/reference-november"
+  }
+ }
 }

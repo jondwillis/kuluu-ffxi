@@ -49,6 +49,8 @@ const SWING_GATE_YALMS: f32 = 0.5;
 // testdata/reference_eye_band.json.
 const FREE_INNER_DISTANCE: f32 = 3.0;
 const FREE_INNER_PUSH: f32 = 0.125;
+/// The pivot height change, in yalms, below which a seated placement counts the look as still.
+const STILL_LOOK_YALMS: f32 = 1e-4;
 const FREE_OUTER_DISTANCE: f32 = 6.0;
 const FREE_OUTER_PULL: f32 = 0.012;
 const FREE_FAR_DISTANCE: f32 = 100.0;
@@ -2087,7 +2089,7 @@ fn settle_from_seat(
     let mut eye = finish_free_eye(Some(seat), met, low_look, world);
     let carried_past = (eye - low_look).dot(placement.offset) < 0.0;
     let mut touched = eye != seat;
-    if carried_past || look.y == low_look.y {
+    if carried_past || (look.y - low_look.y).abs() < STILL_LOOK_YALMS {
         return touched.then_some((eye, 0.0));
     }
     let band = FreeBand {

@@ -249,6 +249,13 @@ def kuluu_sample(frame, clip, clip_frame, loops):
     return {"t_mono": frame / 30.0, "frame": frame, "actors": [{"id": 29, "layers": [layer]}]}
 
 
+def loop_sample(frame, clip, clip_frame, loops, node=77):
+    layer = {"slot": 0, "depth": 0, "clip": clip, "frame": clip_frame, "extent": 26.0,
+             "loops_completed": loops, "loop_limit": None, "finished": False, "clip_mode": "whole",
+             "node": node}
+    return {"t_mono": frame / 30.0, "frame": frame, "actors": [{"id": 9, "layers": [layer]}]}
+
+
 class Transitions(unittest.TestCase):
     def test_a_clip_playing_at_a_read_boundary_is_seen_at_start(self):
         # A drained read that begins 26 frames into fh10's first loop. Merged naively, this looked
@@ -259,6 +266,52 @@ class Transitions(unittest.TestCase):
         starts = [(e["frame"], e["seen_at_start"], e["restart"]) for e in events if e["event"] == "start"]
         self.assertEqual(starts, [(9020, True, False), (9045, True, False)])
         self.assertEqual([e["event"] for e in mt.transitions(first + second)], ["start"])
+
+    def test_merge_reads_rebases_loops_so_a_read_boundary_is_not_a_restart(self):
+        # A reference read counts loops from its own first sample. Event 36 read twice while idl0
+        # played across the boundary: naive concatenation reported a restart on every playing actor.
+        first = [loop_sample(6740 + i, "idl0", 13.5 + 0.45 * i, 96) for i in range(3)]
+        second = [loop_sample(6743, "idl0", 15.26, 0), loop_sample(6744, "idl0", 19.74, 0),
+                  loop_sample(6745, "idl0", 2.71, 1), loop_sample(6746, "idl0", 7.19, 1)]
+        naive = mt.transitions(first + second)
+        self.assertEqual([e["restart"] for e in naive if e["event"] == "start"], [False, True])
+        merged, read_starts = mt.merge_reads([{"samples": first}, {"samples": second}])
+        self.assertEqual(read_starts, [3])
+        self.assertEqual(merged[3]["actors"][0]["layers"][0]["loops_completed"], 96)
+        self.assertEqual(second[0]["actors"][0]["layers"][0]["loops_completed"], 0)
+        events = mt.transitions(merged, read_starts)
+        starts = [(e["frame"], e["seen_at_start"], e["restart"]) for e in events if e["event"] == "start"]
+        self.assertEqual(starts, [(6740, True, False), (6743, True, False)])
+        self.assertEqual([(e["event"], e["frame"]) for e in events if e["event"] == "loop"], [("loop", 6745)])
+
+    def test_merge_reads_keeps_a_replacement_clip_at_a_boundary_as_a_start(self):
+        first = [loop_sample(10, "idl0", 14.8, 4, node=77)]
+        second = [loop_sample(11, "idl0", 0.5, 0, node=78)]
+        third = [loop_sample(12, "ab60", 0.0, 0, node=78)]
+        merged, read_starts = mt.merge_reads([{"samples": first}, {"samples": second}, {"samples": third}])
+        self.assertEqual(read_starts, [1, 2])
+        self.assertEqual(merged[1]["actors"][0]["layers"][0]["loops_completed"], 0)
+        starts = [(e["clip"], e["seen_at_start"], e["restart"])
+                  for e in mt.transitions(merged, read_starts) if e["event"] == "start"]
+        self.assertEqual(starts, [("idl0", True, False), ("idl0", True, False), ("ab60", True, False)])
+
+    def test_merge_cli_writes_one_merged_document(self):
+        import contextlib, io
+        tmp = tempfile.mkdtemp()
+        paths = []
+        for index, samples in enumerate(([loop_sample(1, "idl0", 1.0, 2)], [loop_sample(2, "idl0", 1.45, 0)])):
+            path = os.path.join(tmp, f"read{index}.json")
+            Path(path).write_text(json.dumps({"samples": samples, "transitions": []}))
+            paths.append(path)
+        out = os.path.join(tmp, "merged.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(mt.main(["merge", "--out", out, *paths]), 0)
+        doc = json.loads(Path(out).read_text())
+        self.assertEqual(doc["read_starts"], [1])
+        self.assertEqual([(e["event"], e["seen_at_start"], e["restart"])
+                          for e in doc["transitions"] if e["event"] == "start"],
+                         [("start", True, False), ("start", True, False)])
+        self.assertEqual(doc["samples"][1]["actors"][0]["layers"][0]["loops_completed"], 2)
 
     def test_a_replay_in_the_same_layer_is_a_restart(self):
         frames = [(0, 10.0, 0), (1, 11.0, 0), (2, 0.5, 0), (3, 1.5, 0), (4, 60.0, 0), (5, 2.0, 1), (6, 3.0, 0)]

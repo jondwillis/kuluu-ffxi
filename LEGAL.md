@@ -71,6 +71,7 @@ The root manifest patches these Rust packages to local copies:
 | `cab` 0.6.0 | MIT; [LICENSE](vendor/cab/LICENSE). |
 | `bevy_framepace` 0.22.0 | MIT OR Apache-2.0; [MIT](vendor/bevy_framepace/LICENSE-MIT) and [Apache](vendor/bevy_framepace/LICENSE-APACHE). |
 | `bevy_tasks` 0.20.0 | MIT OR Apache-2.0; [MIT](vendor/bevy_tasks/LICENSE-MIT) and [Apache](vendor/bevy_tasks/LICENSE-APACHE). |
+| `bevy_ui` 0.20.0 | MIT OR Apache-2.0; [MIT](vendor/bevy_ui/LICENSE-MIT) and [Apache](vendor/bevy_ui/LICENSE-APACHE). |
 | `recastnavigation-rs` 0.1.0 | MPL-2.0; [LICENSE.txt](vendor/recastnavigation-rs/LICENSE.txt). |
 | Bundled Recast/Detour C++ | Separate [upstream notice](vendor/recastnavigation-rs/recastnavigation/License.txt). |
 | DejaVu Sans Mono, Oblique, and Condensed Bold Oblique | Embedded fonts; retain the complete [font notice](kuluu-render/assets/fonts/DejaVu-LICENSE.txt). |

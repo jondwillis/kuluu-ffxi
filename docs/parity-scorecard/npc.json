@@ -4595,12 +4595,13 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 30 FPS run: aak0, aau0, adm0 and adx0 keep playing in Kuluu after script opcode 0x6B (key idl0) returns those actors to idle in the reference.",
+   "reason": "Paired 30 FPS run on 98e6f88a3 (stored reference half from w35): 17846785 keeps run0 alone through its 169.66 s placement (no idl0 or wlk0 layer until the walk end, run0 frames continuous, no phase jump), then one wlk0 fade and one idl0 fade; .86.11 fixed. Remaining: the 199.77/426.10 s restarts were motion_trace read-boundary artifacts (w38, .86.12 closed); the 0x6B idle restart on already-idle 785 at 296.87 s is inside tolerance; Kuluu event timing drifts (aak0 landmark aligned; placement 0.11 s early) and the event-walk gait speed decays faster than the reference rate, so wlk0 starts 0.07 s early relative to the placement; 780 plays abf0 while hidden (.67.120 residue).",
    "bead": "kuluu-next-f6s0.67.133",
-   "evidence": "docs/event36-idle-return-paired-survey-b64a-w134-20261228.json",
-   "identity": "b64a-w134-18601b48a",
+   "evidence": "docs/landed-checks-implement-5f9d-w36-20261228.json; artifacts/implement-5f9d-w36/compare.txt",
+   "identity": "implement-5f9d-w36-98e6f88a3",
    "needs": [
-    "kuluu-next-f6s0.67.133"
+    "kuluu-next-f6s0.67.86.12",
+    "kuluu-next-f6s0.67.86.13"
    ]
   },
   {
@@ -5484,6 +5485,33 @@
    "bead": "kuluu-next-dwfc.3.21",
    "evidence": "docs/event-picture-exit-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-1674b0b21"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House entry: no arrival banner over the room",
+   "status": "matched",
+   "reason": "Entry into Mog House 1F from Southern San d'Oria: eight frames after entry equal the frame 10 s later in the banner area, in both clients.",
+   "bead": "kuluu-next-dwfc.9",
+   "evidence": "artifacts/implement-2d89/s60/q_mog_banner/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox: a gobbiedial key traded with a full bag is refused with the make-room line and stays in the bag",
+   "status": "matched",
+   "reason": "Same line in both clients; the key stays. The later reference lines in the log are a second talk that the test script opened.",
+   "bead": "kuluu-next-f6s0.27.14.2",
+   "evidence": "artifacts/implement-2d89/s60/f6s0.27.14.2/result.txt; artifacts/implement-2d89/s60/f6s0.27.14.2/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox: a gobbiedial key traded with free slots spins the Special Dial and gives a prize",
+   "status": "matched",
+   "reason": "The three lines and the receipt come in the same order in both clients, and the key is gone. The prize itself is random.",
+   "bead": "kuluu-next-f6s0.27.14.2",
+   "evidence": "artifacts/implement-2d89/s60/f6s0.27.14.2/result.txt; artifacts/implement-2d89/s60/f6s0.27.14.2/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

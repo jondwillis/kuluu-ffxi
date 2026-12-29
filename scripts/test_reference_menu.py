@@ -83,6 +83,23 @@ class Levels(unittest.TestCase):
         ) | {"focus": 0x2000}, PIN)
         self.assertEqual([lv["title"] for lv in levels], ["menuwind", "mgcsortw"])
 
+    def test_unfocused_ability_sort_overlay_is_not_a_level(self):
+        # Observed live 2026-12-28 (kuluu-next-i2wnk): abisortw is shown beside the ability list
+        # while the list holds focus.
+        levels = rm.menu_levels(reply(
+            window("menuwind", state=0xE, cursor=5, length=15, title="Abilities", addr=0x1000),
+            window("abimenu", state=0xE, cursor=2, length=7, addr=0x1100),
+            window("abisortw", cursor=1, length=1, title="Manual Sort", addr=0x1200),
+            window("ability", cursor=1, length=12, addr=0x1300),
+        ) | {"focus": 0x1300}, PIN)
+        self.assertEqual([lv["title"] for lv in levels], ["menuwind", "abimenu", "ability"])
+        focused = rm.menu_levels(reply(
+            window("menuwind", state=0xE, addr=0x1000),
+            window("abimenu", state=0xE, addr=0x1100),
+            window("abisortw", cursor=1, length=1, title="Manual Sort", addr=0x1200),
+        ) | {"focus": 0x1200}, PIN)
+        self.assertEqual([lv["title"] for lv in focused], ["menuwind", "abimenu", "abisortw"])
+
     def test_idle_hidden_windows_alone_give_no_levels(self):
         self.assertEqual(rm.menu_levels(reply(window("menuwind", state=0xE)), PIN), [])
 

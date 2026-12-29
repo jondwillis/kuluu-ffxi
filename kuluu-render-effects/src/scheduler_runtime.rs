@@ -3219,17 +3219,20 @@ pub fn action_dat_file_id(
 /// reference loads no weapon-skill effect DAT for a skeleton actor whose race byte is 9 or more.
 const WEAPON_SKILL_RACE_ROWS: u8 = 9;
 
+/// The model looks whose weapon-skill row is the Elvaan one (race byte 3).
+#[cfg(not(target_arch = "wasm32"))]
+const ELVAAN_ROW_MODELS: std::ops::RangeInclusive<u16> = 0x213..=0x228;
+
 /// The race byte a skeleton actor keys the weapon-skill table with, or `None` for an actor the
 /// reference does not build as a skeleton actor.
 ///
 /// An equipped look carries the race. For a model look the reference's entity update
-/// (0x1009b550) stores 0, or 3 for the models in [`ELVAAN_ROW_MODELS`], whatever the model id.
+/// stores 0, or 3 for the models in [`ELVAAN_ROW_MODELS`], whatever the model id.
 /// Row 0 names the Hume male files, so a model 3007 Red Lotus Blade plays the Hume male effect.
 /// Kuluu treats only equipped and plain model looks as skeleton actors; doors, transports and
 /// the appearance variants take the shared non-skeleton base.
 #[cfg(not(target_arch = "wasm32"))]
 fn skeleton_race_byte(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
-    const ELVAAN_ROW_MODELS: std::ops::RangeInclusive<u16> = 0x213..=0x228;
     match look {
         kuluu_snapshot::EntityLook::Equipped { race, .. } => Some(*race),
         kuluu_snapshot::EntityLook::Standard { modelid } => {
@@ -4477,6 +4480,7 @@ pub fn apply_cutscene_actor_cues(
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
+                    state.walks_mut().place(id, translation);
                     state.record_placement(id);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",

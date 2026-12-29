@@ -3,6 +3,7 @@
   {
    "family": "status",
    "scenario": "Job Points: spend a point in a category and refusal",
+   "feature_id": "chat.job-point-category-name-in-basic-message-295124",
    "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery",
    "existing_row": "status: Job Points: spend a point in a category and refusal",
    "reachability": "LSB trial/private with GM setup",
@@ -14,6 +15,7 @@
   {
    "family": "status",
    "scenario": "Merit Points: confirm a one-point Raise and Lower without refund",
+   "feature_id": "chat.merit-point-category-names-in-basic-mess-440993",
    "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery; docs/feature-census-progression.json open_controls",
    "existing_row": "status: Merit Points: confirm Raise and spend one point on Max HP",
    "reachability": "The staged Max HP and Max MP trial covers committed Raise, zero-balance refusal and Lower without refund. Kuluu’s dim entry prevents all three. See docs/merit-spend-observations-20261122.json and the three scorecard rows.",
@@ -30,6 +32,7 @@
   {
    "family": "status",
    "scenario": "Signet: guard NPC grants the effect and icon",
+   "feature_id": "status.sanction-sigil-and-ionis-effect-icons-sh-e04acb",
    "basis": "knowledge of the retail client",
    "existing_row": "status: Sanction / Sigil / Ionis: guard NPC dialogue grants the effect",
    "reachability": "LSB trial/private",
@@ -45,6 +48,7 @@
   {
    "family": "status",
    "scenario": "Status icons flash shortly before the effect wears off",
+   "feature_id": "status.status-icons-flash-shortly-before-the-ef-39381a",
    "basis": "knowledge of the retail client",
    "existing_row": "status: Status icons with countdown appear for ailments and enhancements",
    "reachability": "LSB trial/private",
@@ -64,6 +68,7 @@
   {
    "family": "status",
    "scenario": "Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+   "feature_id": "status.trust-ascension-type-equipment-view-from-a40333",
    "basis": "Square Enix November 2026 version update and pinned locked Status menu. Paired acceptance includes keyboard and controller two-column navigation when unlocked.",
    "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
    "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
@@ -84,6 +89,7 @@
   {
    "family": "status",
    "scenario": "Combat/Magic skill values nonzero and capped colour",
+   "feature_id": "status.combat-magic-skill-values-nonzero-and-ca-5e905d",
    "basis": "docs/feature-census-progression.json open_controls (capped skill values)",
    "existing_row": "status: Status > Combat Skills page labels",
    "reachability": "LSB trial/private with GM setup",
@@ -105,6 +111,7 @@
   {
    "family": "status",
    "scenario": "Merit Mode Switch: switch EXP and Limit Points modes",
+   "feature_id": "status.merit-mode-switch-switch-exp-and-limit-p-dbd18b",
    "basis": "docs/feature-census-menu-data.json menu-data.merit-job-mastery",
    "existing_row": "status: Merit Mode Switch menu: EXP and Limit Points rows",
    "reachability": "LSB trial/private with GM setup",
@@ -124,6 +131,7 @@
   {
    "family": "status",
    "scenario": "Petrification and stun visuals on the model (grey model, stun stars)",
+   "feature_id": "status.petrification-and-stun-visuals-on-the-mo-c3c2ad",
    "basis": "knowledge of the retail client",
    "existing_row": "status: Move while bound or petrified: position held",
    "reachability": "Petro Eyes (648) from held hare 17186880 via useMobAbility (note: the 2026-11-28 map SIGSEGV came 4-7 s after this command; causation not established). Mob stun via !exec GetMobByID(id):addStatusEffect(xi.effect.STUN,1,0,10) (check the signature). LSB petrification.lua publishes no look change.",
@@ -148,6 +156,7 @@
   {
    "family": "status",
    "scenario": "Status > Profile: allegiance, rank and title details for other states",
+   "feature_id": "status.status-profile-allegiance-rank-and-title-5276da",
    "basis": "docs/feature-census-progression.json open_controls",
    "existing_row": "status: Status > Profile page",
    "reachability": "LSB trial/private",
@@ -167,6 +176,7 @@
   {
    "family": "status",
    "scenario": "Status icons overflow when many effects are active (order and limit)",
+   "feature_id": "status.status-icons-overflow-when-many-effects-08c680",
    "basis": "knowledge of the retail client",
    "existing_row": "combat: Status effect icon row position and size",
    "reachability": "LSB trial/private with GM setup",
@@ -188,6 +198,7 @@
   {
    "family": "status",
    "scenario": "Merit Points: zero balance disables Raise on an already raised category",
+   "feature_id": "status.merit-points-zero-balance-disables-raise-073887",
    "basis": "The paired Merit observations cover a one-point Raise and Lower; no exact row covers the refusal with insufficient points.",
    "existing_row": "status: Merit Points: zero balance leaves the unraised Max MP category unchanged",
    "reachability": "Use a zero-point character and an eligible raised category. Confirm the insufficient-points line, unchanged category and unchanged balance in both clients.",
@@ -207,6 +218,7 @@
   {
    "family": "status",
    "scenario": "Sanction, Sigil and Ionis effect icons shown by GM",
+   "feature_id": "status.sanction-sigil-and-ionis-effect-icons-sh-e04acb",
    "basis": "docs/feature-census-status.json",
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-f6s0.28",
@@ -225,6 +237,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Sanction, Sigil and Ionis guard NPC interactions grant their effects and icons",
+   "feature_id": "status.sanction-sigil-and-ionis-effect-icons-sh-e04acb",
    "reachability": "The Sigil bonus, repeat and cancel branches are reachable at Miliart (zone 80) with KI 924 and Allied Notes. A normal Ionis guard has no LSB provider: Fleuricette 17826164 is registered in western_adoulin npcs.yaml, but her script and Quiri-Aliri's return 404, and only Ruth's quest event 2523 grants effect 512. That branch needs a test-only provider script or a packet replay.",
    "state": "alias 2026-12-02",
    "reason": "The effect-icon row uses GM grants. Compare each guard interaction, eligibility, visible line, effect icon and cleanup.",
@@ -277,6 +290,7 @@
   {
    "family": "status",
    "scenario": "Trust Ascension: spend alter ego points on stats and combat or magic skills",
+   "feature_id": "status.trust-ascension-spend-alter-ego-points-o-ac59fd",
    "basis": "Square Enix Mar. 10 and May 11, 2026 version updates: https://www.playonline.com/pcd2/topics/ff11eu/detail/40136/detail.html and https://www.playonline.com/pcd2/topics/ff11us/detail/40210/detail.html. Retail lead only; verify the pinned build.",
    "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
    "reachability": "Vendored trial and upstream send s2c 0x08E alter ego points (char_points.alter_ego_points) at every zone-in; upstream c2s 0x0C1 validates category 8-18, Mog House, KI CipherBracelet and main job 99, then echoes 0x08E without spending (message 828 commented out). Balance display and request are reachable with staging; an actual spend has no provider.",
@@ -299,6 +313,7 @@
   {
    "family": "status",
    "scenario": "Network indicator: percentage response and recovery over time",
+   "feature_id": "status.network-indicator-percentage-at-baseline-fe34c2",
    "basis": "User report of different network HUD sensitivity; original timing and formula require paired observation",
    "reachability": "Isolated private backend plus a loopback UDP proxy (as in survey-network61). Corrective owners ucg3.19.1 (startup) and .19.2 (silence). Loss, delay and long silence remain.",
    "owner_bead": "kuluu-next-ucg3.19",
@@ -321,6 +336,7 @@
   {
    "family": "status",
    "scenario": "Objective display driven by the server: progress rows, help text and area fence",
+   "feature_id": "content.limbus-instance-entry-time-limit-and-flo-ac9b28",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-ucg3.20",
    "priority": 3,
@@ -347,6 +363,7 @@
   {
    "family": "status",
    "scenario": "Check window: Ballista chevron row and chevron chat line from 0x0C9",
+   "feature_id": "instances.check-window-ballista-chevron-chat-line-9c1053",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
@@ -366,6 +383,7 @@
   {
    "family": "status",
    "scenario": "Network indicator: percentage at baseline, first zone-loading frame and downstream silence",
+   "feature_id": "status.network-indicator-percentage-at-baseline-fe34c2",
    "owner_bead": "kuluu-next-ucg3.19",
    "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
    "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
@@ -388,6 +406,7 @@
   {
    "family": "status",
    "scenario": "Network indicator: percentage under controlled packet loss and added delay",
+   "feature_id": "status.network-indicator-percentage-under-contr-4cc956",
    "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
    "existing_row": null,
    "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
@@ -410,6 +429,7 @@
   {
    "family": "status",
    "scenario": "Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
+   "feature_id": "status.check-window-ballista-system-messages-21-b8a08f",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.27.2.20",
    "priority": 3,
@@ -428,6 +448,7 @@
   {
    "family": "status",
    "scenario": "Network indicator: percentage under jitter, upstream loss, blackholes and zone change",
+   "feature_id": "status.network-indicator-percentage-under-jitte-7cbc7e",
    "basis": "Residual of the scored gap \"Network indicator: percentage under controlled packet loss and added delay\" (survey-f8a8-w103 2026-12-03)",
    "existing_row": null,
    "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments); lock server with scripts/fault_proxy.py",
@@ -454,6 +475,7 @@
   {
    "family": "status",
    "scenario": "Trust Ascension: Faith Points, Celestite registration and slot expansion",
+   "feature_id": "status.trust-ascension-faith-points-celestite-r-421e2c",
    "basis": "Residual of the scored gap \"Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House\" (survey-f8a8-w103 2026-12-03)",
    "existing_row": null,
    "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
@@ -471,6 +493,7 @@
   {
    "family": "status",
    "scenario": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
+   "feature_id": "status.status-master-levels-panel-with-master-l-bca02b",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
@@ -485,6 +508,7 @@
   {
    "family": "status",
    "scenario": "Status > Master Levels: highlight-0x061 variant with a party of two, focused row checked per frame",
+   "feature_id": "status.status-master-levels-highlight-0x061-var-d66761",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
@@ -502,6 +526,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Trust Ascension: c2s 0x0C5 Celestite registration request and the registration pick in the type editor",
+   "feature_id": "status.trust-ascension-c2s-0x0c5-celestite-regi-3d0e03",
    "basis": "Residual of 'Trust Ascension: Faith Points, Celestite registration and slot expansion' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
@@ -518,6 +543,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Check window: Ballista system message 227 (checks your Ballista data) with a full carrier",
+   "feature_id": "status.check-window-ballista-system-message-227-67aaf2",
    "basis": "Residual of 'Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "status: Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
@@ -531,6 +557,7 @@
   {
    "family": "status",
    "scenario": "Trust Ascension: type editor sends c2s 0x0C6 when no s2c 0x08F has arrived",
+   "feature_id": "status.trust-ascension-type-editor-sends-c2s-0x-8fd7fb",
    "owner_bead": "kuluu-next-f6s0.27.2.5",
    "priority": 3,
    "confidence": "exists",
@@ -551,6 +578,7 @@
   {
    "family": "status",
    "scenario": "Currencies 2 values for non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
+   "feature_id": "status.currencies-2-values-for-non-zero-bayld-i-2b38de",
    "basis": "Research doc R2: unverified with non-zero values; no paired observation recorded.",
    "reachability": "xi-trial leased pair; !addcurrency each Adoulin balance, open Status > Currencies 2 in both clients.",
    "owner_bead": "kuluu-next-f6s0.27.59.2",
@@ -570,6 +598,7 @@
   {
    "family": "status",
    "scenario": "Alter Ego Points: Enter on a category before any s2c 0x08E has arrived",
+   "feature_id": "status.alter-ego-points-enter-on-a-category-bef-6186f2",
    "basis": "Kuluu does nothing (commit dbbb5b05e); reference not observed.",
    "reachability": "Needs a shim image: no rebuild-free way exists (the push is C++, the fault proxy drops whole datagrams, inject cannot withhold). Uncompiled shim module synthetic_omit_alter_ego.cpp (OnPushPacket renames 0x08E) and ordered inputs: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold S. Fresh login in the Mog House, stage key items 3361 and 3375, open Status > Trust Ascension > Alter Ego Points in both clients, Enter on a category. Unvalidated.",
    "owner_bead": "kuluu-next-f6s0.27.70.8",
@@ -593,6 +622,7 @@
   {
    "family": "status",
    "scenario": "Alter Ego Points editing as a monipulator inside and outside the Mog House",
+   "feature_id": "status.alter-ego-points-editing-as-a-monipulato-d22905",
    "basis": "Kuluu gates on the Mog House test only; predicate 0x10097d50 behaviour chosen without observation.",
    "reachability": "Monstrosity character with 0x08E injected; try to spend a point outside the Mog House and compare both clients.",
    "owner_bead": "kuluu-next-f6s0.27.70.8",
@@ -612,6 +642,7 @@
   {
    "family": "status",
    "scenario": "Miliart Allied Sigil bonus choice: accept with the Allied Notes debit, cancel at the prompt, and repeat while Sigil is active",
+   "feature_id": "status.miliart-allied-sigil-bonus-choice-accept-39aabf",
    "basis": "Reference-only bonus cancellation 2026-11-29 (survey-unch94); Kuluu not compared. Accept and repeat observed on neither.",
    "reachability": "xi-trial, leased char per side: !addkeyitem 924, !addcurrency allied_notes 5000, talk to Miliart 17105519 (zone 80) (docs/trial-staging-recipes-20261201.json#recipes/sigil-miliart). Ionis ordinary guard has no provider.",
    "owner_bead": "kuluu-next-f6s0.35.11",
@@ -631,6 +662,7 @@
   {
    "family": "status",
    "scenario": "Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client",
+   "feature_id": "status.petrified-actor-pose-idle-motion-stops-a-960cee",
    "basis": "Reference froze the pose under Petro Eyes once (survey-8409-l 2026-11-28). Kuluu pose not observed; source has no status-driven freeze (2026-11-29). Remote viewer unobserved.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section A3",
    "owner_bead": "kuluu-next-f6s0.35.13",
@@ -649,6 +681,7 @@
   {
    "family": "status",
    "scenario": "Status icon label change instants: minute decrement (2m to 1m) and the change from minutes to seconds at 60 s against the published expiry",
+   "feature_id": "status.status-icon-label-change-instants-minute-f9d5ea",
    "basis": "Still frames and one Protect burst paired 2026-12-19; no timestamped burst across a minute boundary or the 60 s boundary on the reference.",
    "reachability": "xi-trial, leased pair: !addeffect a 150 s effect on each, record timestamped frames from 130 s remaining to 55 s; note the published expiry from the 0x063 packet.",
    "owner_bead": "kuluu-next-f6s0.49",
@@ -667,6 +700,7 @@
   {
    "family": "status",
    "scenario": "Status > Master Levels window rows when s2c 0x01B carries nonzero per-job master levels",
+   "feature_id": "status.status-master-levels-window-rows-when-s2-f350f7",
    "basis": "kuluu-next-f6s0.64 left the window body empty, matching the reference with no per-job data; no capture holds a nonzero 0x01B; reference not observed",
    "reachability": "Inject 0x01B with nonzero master levels with the synthetic provider, unlock with 0x061, open Status > Master Levels on both clients",
    "owner_bead": "kuluu-next-f6s0.78",
@@ -685,6 +719,7 @@
   {
    "family": "status",
    "scenario": "Status > Job Levels on a character with locked jobs: which rows appear and how a locked or newly unlocked job reads",
+   "feature_id": "status.status-job-levels-on-a-character-with-lo-4875eb",
    "basis": "2026-12-24 static audit: locked-job behaviour unobserved. Matched Job Levels rows used a fixture with the jobs unlocked.",
    "reachability": "Fixture character with advanced jobs locked; open Status > Job Levels on both clients; unlock one job and reopen.",
    "owner_bead": "kuluu-next-zdd.9",
@@ -703,6 +738,7 @@
   {
    "family": "status",
    "scenario": "Alter Ego Points as a monipulator outside the Mog House",
+   "feature_id": "status.alter-ego-points-as-a-monipulator-outsid-e7d37b",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.70.8",
@@ -720,6 +756,7 @@
   {
    "family": "status",
    "scenario": "Ionis ordinary guard (Fleuricette, Western Adoulin): event dialogue, price, accept, refusal and effect icon",
+   "feature_id": "status.ionis-ordinary-guard-fleuricette-western-76ac01",
    "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.35.11",
@@ -734,6 +771,7 @@
   {
    "family": "status",
    "scenario": "Status icon label for effects over one hour: where 2h changes to 1h, and 1h to 59m",
+   "feature_id": "status.status-icon-label-for-effects-over-one-h-ee8b4c",
    "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.49",

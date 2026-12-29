@@ -15,19 +15,13 @@ Conventions (kuluu-next-xjqd):
   look-rot compass byte of the view direction, as in `!pos ... ROT` (0 = +x, rising toward -z).
            The zone-in view looks along the player heading. Kuluu yaw is -rot*tau/256 - pi/2.
 
-The reference side is open loop unless the reference runs with FFXI_MOTIONLOG=<file>. Then the
-tool reads the camera eye and look rows and corrects until both are within tolerance. Each pitch pass
-re-estimates the signed drag gain from the last readback, which varies 2 to 3 times and can change
-sign, and moves at most STEP_MAX_RAD. It also learns the sign of the arrow key from the first yaw move.
-A loop that ends outside tolerance prints its report with `final_error` and exits 2.
-
-Kuluu clamps chase pitch to KULUU_PITCH_CLAMP, short of vertical. Below chase pitch
-KULUU_FLOOR_PITCH the Kuluu eye is on its floor and closes in along the ground.
-Open loop takes the start pitch from --start-pitch, else from the reference view matrix
-(reference_readback.py pins), else it assumes the zone-in reset pitch and says so on stderr.
-When the view matrix gave the start pitch, the tool reads it again after the turn and sends up to
-PITCH_CORRECTIONS pitch-only drags until the readback is within PITCH_ACCEPT. The drag gain can be twice
-the open-loop guess, most often after a yaw turn in the same call. It exits 2 when the pitch stays outside.
+The reference side is a closed loop. It reads the pitch and yaw from the view matrix that
+reference_readback.py pins, or from FFXI_MOTIONLOG=<file> with --motionlog, and corrects until both are
+within tolerance. Each pitch pass re-estimates the signed drag gain from the last readback, which varies
+2 to 3 times and can change sign, and moves at most STEP_MAX_RAD. It also learns the sign of the arrow
+key from the first yaw move. A loop that ends outside tolerance prints its report with `final_error` and
+exits 2. When the matrix cannot be read, the tool is open loop: it takes the start pitch from
+--start-pitch, else the zone-in reset pitch, and needs --start-rot.
 
 The arrow keys orbit at a fixed speed in time, so one held frame turns further at a lower frame rate.
 The reference side takes the rate from --fps, else from the launcher's record of the control port.
@@ -68,8 +62,7 @@ KEY_LATENCY_FRAMES = 4  # a held arrow keeps turning about this many frames afte
 STEP_PX = 12  # pointer travel per frame; the yaw limiter shows the rig rate-limits
 SETTLE_FRAMES = 30
 PITCH_TOL, YAW_TOL = 0.03, 0.05
-PITCH_ACCEPT = 0.05  # open-loop pitch error against the view-matrix readback
-PITCH_CORRECTIONS = 4
+FOCAL_PER_PROJECTION = 192.0  # as pair_drive.py: view_focal = proj[5] * 192
 SDL_SYMBOLS = ("SDL_PushEvent", "SDL_GetWindows", "SDL_GetWindowID", "SDL_GetWindowSize")
 DIST_MIN, DIST_MAX = 3.0, 6.0  # Kuluu ChaseCamera::DIST_MIN and DIST_MAX
 DIST_TOL = 0.15
@@ -258,30 +251,49 @@ def read_motionlog_distance(path):
     return None
 
 
-def pitch_of_view(view):
-    """Camera look pitch from a row-vector view matrix in FFXI axes (y down); negative looks down."""
-    forward = [float(view[i]) for i in (2, 6, 10)]
+def pose_of_view(view):
+    """Pitch, look rotation (radians) and unit view direction of a row-vector view matrix in FFXI axes (y down).
+
+    Column 2 of the matrix points backward, from the look point to the eye: the zone-in view, which looks
+    down (RESET_PITCH), has a negative column 2 y (docs/event-route-free-camera-cs15-observations-20261220.json).
+    """
+    forward = [-float(view[i]) for i in (2, 6, 10)]
     if not abs(math.hypot(*forward) - 1.0) < 0.01:
         raise rb.ReadbackError(f"view matrix forward axis is not a unit vector: {forward}")
-    return math.asin(max(-1.0, min(1.0, -forward[1])))
+    return {"pitch": math.asin(max(-1.0, min(1.0, -forward[1]))),
+            "look_rot_rad": math.atan2(-forward[2], forward[0]), "forward": forward}
 
 
-def read_reference_pitch(ctl, port):
-    """The pitch the reference view holds now, or None with the reason on stderr."""
+def reference_view(ctl, port):
+    """The view the reference holds now: pose_of_view plus `eye` (game axes) and `focal`."""
+    pin = rb.lookup_pin(rb.read_stamp_commit(None, port), "30261102_0")
+    reply = ctl.lua(rb.build_sun_code(pin))
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    rb.check_sun_signature(pin, reply["sig"])
+    pose = pose_of_view(reply["view"])
+    if abs(pose["pitch"]) > PITCH_LIMIT + 0.2:
+        raise rb.ReadbackError(f"pitch {pose['pitch']:.3f} is outside the reference range")
+    pose["eye"] = [float(v) for v in reply["eye"]] if reply.get("eye") else None
+    pose["focal"] = float(reply["proj"][5]) * FOCAL_PER_PROJECTION if reply.get("proj") else None
+    return pose
+
+
+def matrix_reader(ctl, port):
+    """A set_reference `read` over the view matrix, or None with the reason on stderr."""
+    def read():
+        try:
+            pose = reference_view(ctl, port)
+        except (rb.ReadbackError, OSError, RuntimeError, KeyError, IndexError, ValueError, TypeError) as err:
+            raise CameraError(f"cannot read the reference view matrix: {err}") from err
+        return pose["pitch"], pose["look_rot_rad"]
     try:
-        pin = rb.lookup_pin(rb.read_stamp_commit(None, port), "30261102_0")
-        reply = ctl.lua(rb.build_sun_code(pin))
-        if isinstance(reply, str):
-            reply = json.loads(reply)
-        rb.check_sun_signature(pin, reply["sig"])
-        pitch = pitch_of_view(reply["view"])
-        if abs(pitch) > PITCH_LIMIT + 0.2:
-            raise rb.ReadbackError(f"pitch {pitch:.3f} is outside the reference range")
-        return pitch
-    except (rb.ReadbackError, OSError, RuntimeError, KeyError, IndexError, ValueError, TypeError) as err:
-        print(f"camera_view: cannot read the reference pitch ({err}); assuming the zone-in pitch {RESET_PITCH} "
-              "(pass --start-pitch after an earlier turn)", file=sys.stderr)
+        read()
+    except CameraError as err:
+        print(f"camera_view: {err}; open loop from the zone-in pitch {RESET_PITCH} (pass --start-pitch after "
+              "an earlier turn)", file=sys.stderr)
         return None
+    return read
 
 
 def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep):
@@ -315,10 +327,10 @@ def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep)
 
 
 def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_positive="right",
-                  passes=CLOSED_LOOP_PASSES, sleep=time.sleep, start_pitch=None, fps=ARROW_RATE_FPS):
+                  passes=CLOSED_LOOP_PASSES, sleep=time.sleep, start_pitch=None, fps=ARROW_RATE_FPS, read=None):
     """Turn the reference camera to pitch and look rotation.
 
-    Closed loop (with a motionlog): the drag sign differs between reference launches and the gain is
+    Closed loop (with a `read` of (pitch, yaw), or a motionlog): the drag sign differs between reference launches and the gain is
     nonlinear and drifts, so the first pitch pass is a small probe drag. Each pass then re-learns the
     signed gain from the readback and sends a damped, bounded step. The gain magnitude is the larger of
     the last two readings, which undershoots rather than overshoots. It aborts when GROWTH_LIMIT passes
@@ -330,29 +342,32 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
     """
     target_yaw = look_rot * TAU / 256
     cur_pitch, cur_yaw = RESET_PITCH if start_pitch is None else start_pitch, (start_rot * TAU / 256 if start_rot is not None else None)
-    log = read_motionlog(motionlog) if motionlog else None
-    if log:
-        cur_pitch, cur_yaw = log
+    if read is None and motionlog:
+        read = lambda: read_motionlog(motionlog)
+    closed = read is not None
+    seen = read() if closed else None
+    if seen:
+        cur_pitch, cur_yaw = seen
     if cur_yaw is None:
-        raise CameraError("need --start-rot (the !pos rotation byte) or --motionlog")
+        raise CameraError("need --start-rot (the !pos rotation byte), a readable view matrix, or --motionlog")
     report = {"passes": []}
     pitch = max(-PITCH_LIMIT, min(PITCH_LIMIT, pitch))
-    gain = None if motionlog else PITCH_RAD_PER_PX  # signed rad per px; None until probed
+    gain = None if closed else PITCH_RAD_PER_PX  # signed rad per px; None until probed
     seen_magnitude = None
     grown = 0
-    for i in range(passes if motionlog else 1):
+    for i in range(passes if closed else 1):
         dyaw, dpitch = wrap(target_yaw - cur_yaw), pitch - cur_pitch
-        if motionlog and abs(dyaw) < YAW_TOL and abs(dpitch) < PITCH_TOL:
+        if closed and abs(dyaw) < YAW_TOL and abs(dpitch) < PITCH_TOL:
             break
         frames = turn_yaw(ctl, dyaw, key_for_positive, fps)
         sent_dy = 0.0
         probe = False
-        if abs(dpitch) > (PITCH_TOL if motionlog else 0):
+        if abs(dpitch) > (PITCH_TOL if closed else 0):
             if gain is None:
                 probe = True
                 sent_dy = math.copysign(PROBE_PX, dpitch)  # assume positive raises; the readback decides
             else:
-                step = max(-STEP_MAX_RAD, min(STEP_MAX_RAD, dpitch * DAMP)) if motionlog else dpitch
+                step = max(-STEP_MAX_RAD, min(STEP_MAX_RAD, dpitch * DAMP)) if closed else dpitch
                 sent_dy = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, step / gain))
             drag_dy(ctl, sent_dy)
         ctl.wait(SETTLE_FRAMES)
@@ -360,9 +375,9 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
         entry["drag_px"] = sent_dy
         if probe:
             entry["probe_px"] = sent_dy
-        if motionlog:
+        if closed:
             sleep(0.2)
-            seen = read_motionlog(motionlog)
+            seen = read()
             if not seen:
                 raise CameraError(f"no camera rows in {motionlog}")
             moved = seen[0] - cur_pitch
@@ -390,16 +405,16 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
                 key_for_positive = {"left": "right", "right": "left"}[key_for_positive]
                 entry["flipped_key"] = True
             entry["achieved"] = {"pitch": cur_pitch, "look_rot_rad": cur_yaw}
-            standoff = read_motionlog_distance(motionlog)
+            standoff = read_motionlog_distance(motionlog) if motionlog else None
             if standoff is not None:
                 entry["standoff"] = standoff
         report["passes"].append(entry)
-    report["assumed_open_loop"] = not motionlog
-    if not motionlog:
+    report["assumed_open_loop"] = not closed
+    if not closed:
         report["start_pitch"] = RESET_PITCH if start_pitch is None else start_pitch
         report["estimated_pitch"] = pitch  # open loop: the view is assumed to land on the target
     report["target"] = {"pitch": pitch, "look_rot_rad": target_yaw}
-    if motionlog:
+    if closed:
         report["pitch_within_tolerance"] = abs(pitch - cur_pitch) <= PITCH_TOL
         report["final_error"] = {"pitch": pitch - cur_pitch, "yaw": wrap(target_yaw - cur_yaw)}
         report["converged"] = (report["pitch_within_tolerance"]
@@ -407,28 +422,6 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
         if abs(cur_pitch) > PITCH_LIMIT + 0.02:
             raise CameraError(f"reference pitch {cur_pitch:.3f} is past the {PITCH_LIMIT} limit")
     return report
-
-
-def correct_pitch(ctl, target, start, sent_px, read):
-    """Drag the pitch onto target after an open-loop pass that sent sent_px from the pitch start.
-
-    `read` returns the pitch the view holds, or None. Each drag uses the signed gain that the last one
-    measured. Returns the readbacks, one more than the drags sent; the last is the achieved pitch.
-    """
-    gain, before = PITCH_RAD_PER_PX, start
-    readbacks = [read()]
-    while readbacks[-1] is not None and abs(target - readbacks[-1]) > PITCH_ACCEPT:
-        now = readbacks[-1]
-        if abs(sent_px) >= 3 and abs(now - before) > 0.004:
-            gain = (now - before) / sent_px
-        if len(readbacks) > PITCH_CORRECTIONS:
-            break
-        sent_px = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, (target - now) / gain))
-        before = now
-        drag_dy(ctl, sent_px)
-        ctl.wait(SETTLE_FRAMES)
-        readbacks.append(read())
-    return readbacks
 
 
 def kuluu_angles(pitch, look_rot):
@@ -511,8 +504,7 @@ def main(argv=None):
     r = sub.choices["reference"]
     r.add_argument("--start-rot", type=float, help="view rotation byte now, right after !pos (default: motionlog)")
     r.add_argument("--start-pitch", type=float,
-                   help="pitch the view holds now, for an open-loop call (default: read from the view matrix, "
-                        "else the zone-in reset)")
+                   help="pitch the view holds now, for an open-loop call (default: the zone-in reset)")
     r.add_argument("--motionlog", help="FFXI_MOTIONLOG file of this reference, for closed-loop correction")
     r.add_argument("--yaw-key", choices=("left", "right"), default="right",
                    help="arrow key that raises the rotation byte (assumed; learned with --motionlog)")
@@ -537,23 +529,10 @@ def main(argv=None):
                 print(f"camera_view: no launch record for port {args.port}; assuming {fps} FPS (pass --fps)",
                       file=sys.stderr)
             ctl = Reference(args.port)
-            start_pitch, pitch_source = args.start_pitch, "--start-pitch"
-            if start_pitch is None and not args.motionlog:
-                start_pitch = read_reference_pitch(ctl, args.port)
-                pitch_source = "zone-in reset" if start_pitch is None else "view matrix"
+            read = None if args.motionlog else matrix_reader(ctl, args.port)
             out = set_reference(ctl, args.pitch, args.look_rot, args.start_rot, args.motionlog, args.yaw_key,
-                                start_pitch=start_pitch, fps=fps)
-            if not args.motionlog:
-                out["start_pitch_source"] = pitch_source
-                if pitch_source == "view matrix":
-                    target = out["target"]["pitch"]
-                    readbacks = correct_pitch(ctl, target, start_pitch, out["passes"][0]["drag_px"],
-                                              lambda: read_reference_pitch(ctl, args.port))
-                    out["pitch_readbacks"], out["readback_pitch"] = readbacks, readbacks[-1]
-                    if readbacks[-1] is not None and abs(target - readbacks[-1]) > PITCH_ACCEPT:
-                        print(json.dumps(out))
-                        raise CameraError(f"pitch readback {readbacks[-1]:+.3f} is not within {PITCH_ACCEPT} of "
-                                          f"{target:+.3f} after {len(readbacks) - 1} corrections")
+                                start_pitch=args.start_pitch, fps=fps, read=read)
+            out["readback"] = "motionlog" if args.motionlog else "view matrix" if read else "none"
             out["fps"] = {"value": fps, "source": fps_source}
             if args.distance is not None:
                 # Live 2026-12-04 (kuluu-next-3dac): the wheel changes the projection focal length, not the
@@ -566,7 +545,7 @@ def main(argv=None):
                     print(json.dumps(out))
                     raise CameraError("reference eye standoff is fixed (wheel changes focal length); "
                                       "use --distance equal to the readback (4.0 at zone-in)")
-            if args.motionlog and not out["converged"]:
+            if not out["assumed_open_loop"] and not out["converged"]:
                 print(json.dumps(out))
                 err = out["final_error"]
                 raise CameraError(f"did not converge after {len(out['passes'])} passes: pitch error "

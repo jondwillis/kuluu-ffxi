@@ -1,0 +1,288 @@
+{
+ "schema_version": 1,
+ "actor": "implement-5f9d-w49",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-f6s0.27",
+ "title": "Instanced and regional content entries reachable on the trial server xi-trial",
+ "scope": "Observation register only. No production edit. Reachability is a server fact from the deployed xi-trial image and the live GM/zone probes below. Client behaviour differences already have child Beads or scorecard rows; this session observed no new paired client difference, so it filed no row and no gap.",
+ "identities": {
+  "server": "shared xi-trial, LSB containers xi-trial-* on the Mac mini, deployed image 3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db, settings/default/main.lua plus map.lua (only FISHING_ENABLE differs from the default)",
+  "probe_client": "Kuluu commit 456694b63, binary build/implement-5f9d-w49/kuluu-456694b63 sha256 4a6b24d2f4b259f72bfc5f1df2bfa9cf3cc0c7c2523e43c9a651c3dd4cf7d890, baseline menu profile, gmlevel 5, character Surveyfoun charid 16 (sv4nat1114)",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile. Prior paired evidence cited by child Bead id is on this pin.",
+  "methods": [
+   "Read-only docker exec on xi-trial-map-1: settings flags, /server/scripts commands, globals, zones, battlefields, instances.",
+   "Read-only SQL on xi-trial-database-1: zone_settings and instance_list rows.",
+   "Live GM/zone probes in the Kuluu client: !zone, !naga, !adddynatime, !besieged. The character's fixture was restored after the probes."
+  ],
+  "evidence_dir": "artifacts/implement-5f9d-w49"
+ },
+ "status_legend": {
+  "reachable": "The deployed server has the entry script or command, and a live probe or prior paired evidence confirms entry.",
+  "reachable-with-staging": "Entry exists but needs a flag flip, GM overlay, SQL fixture or synthetic provider.",
+  "menu-only": "A menu or NPC event runs, but the content itself has no server provider.",
+  "absent": "The deployed image has no entry script, command, zone script or instance row.",
+  "partial": "One part of the family is reachable and another part has no provider."
+ },
+ "entries": [
+  {
+   "family": "Campaign",
+   "status": "partial",
+   "reachable": "Sigil NPC menus (globals/campaign.lua sigilOnTrigger; Southern_San_dOria_[S]/npcs/Miliart_TK.lua, Bastok_Markets_[S]/npcs/Millard_IM.lua, Southern_San_dOria_[S]/npcs/Fiaudie.lua, Windurst_Waters_[S]/npcs/Mindala-Andola_CC.lua). Allied Notes balance arrives in s2c 0x113.",
+   "not_reachable": "Campaign battle engine, Region Info campaign results/allied pages, physicians and general abilities have no provider. campaign_system.cpp holds state but SendUpdate is never called; the 0x071 CAMPAIGN sends in c2s 0x05A are commented out.",
+   "child_beads": ["kuluu-next-f6s0.27.56", "kuluu-next-f6s0.27.60", "kuluu-next-f6s0.27.61", "kuluu-next-f6s0.27.65"]
+  },
+  {
+   "family": "Besieged",
+   "status": "absent",
+   "live_probe": "!zone 48 loaded Al Zahbi (chat line '=== Area: Al Zahbi ==='); chat '!besieged cs mamool start 0' produced no chat line and the map log recorded 'cmdhandler::call: Function does not exist (besieged)'. The deployed image has globals/besieged.lua but no commands/besieged.lua, and effects/besieged.lua is an empty stub. Al_Zahbi has no siege script NPCs.",
+   "staging": "Upstream commands/besieged.lua (!besieged cs) can play the siege cutscenes through a synthetic provider overlay; Region Info 0x05E and Campaign 0x071 Mode 3 need a packet fixture because LSB answers c2s 0x05A itself. Morale gauge, battle HUD, Besieged points line (battle msg 54) and Level 12 beastmen have no provider.",
+   "child_beads": ["kuluu-next-f6s0.27.60", "kuluu-next-f6s0.27.65"]
+  },
+  {
+   "family": "Assault",
+   "status": "reachable",
+   "evidence": "instance_list rows 5500-5502 (Ilrusi Atoll), 5600-5602 (Periqia), 6000-6001 (Ashu Talif), 6300-6302 (Lebros Cavern), 6600-6601 (Mamool Ja Training Grounds), 6900-6901 (Leujaoam Sanctum), 30-minute limits. !instance 6900 (leujaoam_cleansing, zone 69, entrance 79) is the documented GM route. Prior paired: instance entry, start lines, warnings, completion and rune prompt matched (survey-c8a2-ws); !instance 6900 zone load and start lines matched (survey-61fc w4).",
+   "not_reachable": "Rewards need Runic Portal registration (kuluu-next-f6s0.20.3). Whether retail Assault shows a 0x075 countdown box is open because LSB sends no 0x075 for instances.",
+   "child_beads": ["kuluu-next-f6s0.27.47", "kuluu-next-f6s0.20.3"]
+  },
+  {
+   "family": "Dynamis",
+   "status": "reachable",
+   "live_probe": "!zone 186 loaded Dynamis - Bastok (chat line '=== Area: Dynamis - Bastok ==='). !adddynatime 5 then printed 'The sands of the prismatic hourglass have begun to fall. You have 60 minutes (Earth time) remaining in Dynamis.' and 'Your stay in Dynamis has been extended by 5 minutes.' (chat modes 142 and 146). The DYNAMIS effect row 800 appeared in char_effects.",
+   "evidence": "Zones Dynamis-Bastok/San_dOria/Windurst/Jeuno/Beaucedine/Xarcabard/Valkurm/Buburimu/Qufim/Tavnazia have IDs.lua, Zone.lua, mobs and npcs; commands/adddynatime.lua; globals/dynamis.lua. Prior paired extension and warnings matched (survey-c8a2-ws).",
+   "child_beads": []
+  },
+  {
+   "family": "Dynamis-Divergence (solo entrance)",
+   "status": "absent",
+   "evidence": "Zones Dynamis-Bastok_[D] (295), Dynamis-Windurst_[D] (296), Dynamis-Jeuno_[D] (297) and the San d'Oria [D] zone exist in zone_settings, but each has only IDs.lua and a stub Zone.lua with empty handlers. There are no NPCs, no instance_list rows and no entrance script. The solo entrance actor and event ids were identified on the pinned client in child kuluu-next-f6s0.27.82; the server has no provider.",
+   "child_beads": ["kuluu-next-f6s0.27.82"]
+  },
+  {
+   "family": "Limbus",
+   "status": "absent",
+   "live_probe": "!zone 38 loaded Apollyon (chat line '=== Area: Apollyon ==='). Temenos (37) has only mobs; neither zone has NPCs, and instance_list has no Limbus row. There is no battlefields/Apollyon or battlefields/Temenos script. AlTaieu/npcs/Swirling_Vortex.lua exists but its startEvent(159/160) and xi.limbus.enter calls are commented out.",
+   "staging": "Synthetic provider overlay or fixture only (kuluu-next-f6s0.27.74).",
+   "child_beads": ["kuluu-next-f6s0.27.74", "kuluu-next-f6s0.27.40", "kuluu-next-f6s0.27.41", "kuluu-next-f6s0.27.42"]
+  },
+  {
+   "family": "Ballista",
+   "status": "absent",
+   "evidence": "No Ballista or Brenner zone, registration NPC script or battlefield exists. Deployed scripts mention ballista only in IDs, icons, sparkshop, job_utils and three NPC/mob files (Excenmille, Moozo-Koozo, Valkeng). Upstream specs and fixtures are in kuluu-next-f6s0.27.2 and .2.2 to .2.4; a paired trial needs the synthetic provider.",
+   "child_beads": ["kuluu-next-f6s0.27.2", "kuluu-next-f6s0.27.12"]
+  },
+  {
+   "family": "Ambuscade",
+   "status": "reachable",
+   "evidence": "instance_list row 30000 (ambuscade, instance_zone 287 Maquette_Abdhaljs-Legion_B, entrance_zone 249 Mhaura, 30 minutes). Mhaura has Gorpa-Masorpa.lua and Ambuscade_Tome.lua; globals/ambuscade.lua calls player:createInstance(30000); instances/ambuscade.lua exists in zone 287. Live: !zone 287 did not place the character in the zone; the map log said 'Failed to place Surveyfoun in Maquette_Abdhaljs-Legion_B (287). Placing them in that zone's instance exit area.' and the client landed in Mhaura (249), so zone 287 is instance-entry only. Ambuscade Tome menu matched in survey-61fc w4.",
+   "limits": "The !instance 30000 run itself was not live-probed this session.",
+   "child_beads": []
+  },
+  {
+   "family": "Monstrosity",
+   "status": "reachable",
+   "live_probe": "!zone 285 loaded Feretory (chat line '=== Area: Feretory ===').",
+   "evidence": "ENABLE_MONSTROSITY = 1. Feretory npcs: Teyrnon, Odyssean_Passage, Suibhne, Aengus, Maccus, Goblin_Footprint; globals/monstrosity/*. Prior paired entry (Odyssean Passage lines, Feretory passage menu, leave confirmation) matched (survey-61fc w4). Species selection and instinct allocation are open in kuluu-next-f6s0.27.23; monster form rendering was kuluu-next-fk50.4.",
+   "child_beads": ["kuluu-next-f6s0.27.23"]
+  },
+  {
+   "family": "Synergy",
+   "status": "reachable-with-staging",
+   "evidence": "ENABLE_SYNERGY = false in settings/default/main.lua; map.lua does not override it. Synergy_Furnace.lua (Bastok Markets), globals/synergy.lua and four zone DefaultActions exist. A prior survey enabled disabled content with a settings overlay (kuluu-next-f6s0.27.1).",
+   "child_beads": ["kuluu-next-f6s0.27.1"]
+  },
+  {
+   "family": "Mog Garden",
+   "status": "reachable",
+   "live_probe": "!zone 280 loaded Mog Garden (chat line '=== Area: Mog Garden ===').",
+   "evidence": "ENABLE_MOG_GARDEN = 1. Mog_Garden npcs: Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle; globals/mog_garden.lua. Prior paired Mog Garden grove, vein and furrow rows matched (activities.json, kuluu-next-f6s0.24.15 and d433-w246).",
+   "child_beads": ["kuluu-next-f6s0.24.15"]
+  },
+  {
+   "family": "Monster rearing (Chacharoon)",
+   "status": "absent",
+   "evidence": "The deployed Mog_Garden has no Chacharoon NPC and no script references Chacharoon except the trust spell chacharoon.lua. A synthetic provider fixture covers zone 280 event 1075 (kuluu-next-f6s0.27.49 matched); the paired survey is kuluu-next-f6s0.27.9.",
+   "child_beads": ["kuluu-next-f6s0.27.9", "kuluu-next-f6s0.27.49"]
+  },
+  {
+   "family": "Chocobo raising",
+   "status": "reachable",
+   "evidence": "ENABLE_CHOCOBO_RAISING = true. globals/hobbies/chocobo_raising/* (raising, breeding, care_plan, walks, whistle, retirement). NPCs: Arvilauge and Hantileon (Southern San d'Oria stable), Gonija and Zopago (Bastok Mines), Kiria-Romaria and Pulonono (Windurst Woods), Finbarr (Upper Jeuno breeding). Surveyed in kuluu-next-f6s0.27.7.",
+   "child_beads": ["kuluu-next-f6s0.27.7", "kuluu-next-f6s0.27.20"]
+  },
+  {
+   "family": "Chocobo racing",
+   "status": "reachable",
+   "live_probe": "!zone 70 loaded Chocobo Circuit (chat line '=== Area: Chocobo Circuit ===').",
+   "evidence": "ENABLE_CHOCOBO_RACING = true. Chocobo_Circuit npcs call xi.chocoboRacing (for example Azainnie.lua onStandsExitTrigger); globals/hobbies/chocobo_racing/* (race, betting, schedule, stands, toteboard, simulator, broadcast). Race entry/result and national race surveys are open in kuluu-next-f6s0.27.5 and .8; trophy consolidation was kuluu-next-f6s0.27.19.",
+   "child_beads": ["kuluu-next-f6s0.27.5", "kuluu-next-f6s0.27.8", "kuluu-next-f6s0.27.19"]
+  },
+  {
+   "family": "Chocobo Hot and Cold (digging)",
+   "status": "reachable",
+   "evidence": "globals/hobbies/chocobo_digging/{data,logic}.lua and VCS attendant scripts (VCS_Debug in the stable zones). Observed in kuluu-next-f6s0.27.4.",
+   "child_beads": ["kuluu-next-f6s0.27.4"]
+  },
+  {
+   "family": "Salvage",
+   "status": "reachable",
+   "evidence": "instance_list rows 7300 zhayolm_remnants, 7400 arrapago_remnants, 7500 bhaflau_remnants, 7600 silver_sea_remnants (instance zones 73-76, entrance 72, 100-minute limits). Each Remnant zone has instances/*.lua. Prior paired entry scored (survey-c8a2-ws); floor and HUD observations are kuluu-next-f6s0.27.73 and .79.",
+   "child_beads": ["kuluu-next-f6s0.27.47", "kuluu-next-f6s0.27.73", "kuluu-next-f6s0.27.79"]
+  },
+  {
+   "family": "Nyzul Isle",
+   "status": "reachable",
+   "evidence": "instance_list rows 7700 path_of_darkness, 7701 nashmeiras_plea, 7702 waking_the_colossus, 7704 nyzul_isle_investigation (instance zone 77, entrance 72, 15 to 45 minutes). Nyzul_Isle has instances/*.lua and globals/nyzul/*. Prior paired entry, floor objective and Rune of Transfer rows scored (kuluu-next-f6s0.27.66, .72, .98).",
+   "child_beads": ["kuluu-next-f6s0.27.66", "kuluu-next-f6s0.27.72", "kuluu-next-f6s0.27.98"]
+  },
+  {
+   "family": "Einherjar",
+   "status": "reachable-with-staging",
+   "evidence": "globals/einherjar/{chambers,lamp,lockout,planner,reservation,settings,system,treasure}.lua are deployed. settings.lua sets EINHERJAR_ENABLED = xi.settings.main.EINHERJAR_ENABLED or false; settings/default/main.lua has no EINHERJAR_ENABLED key, so the entry gate ignores trades. Staging: !exec xi.einherjar.settings.EINHERJAR_ENABLED = true on the map process, or a synthetic provider overlay (kuluu-next-f6s0.27.69; reservation rows matched in .69.2).",
+   "child_beads": ["kuluu-next-f6s0.27.69"]
+  },
+  {
+   "family": "Walk of Echoes",
+   "status": "partial",
+   "live_probe": "!zone 182 loaded Walk of Echoes (chat line '=== Area: Walk of Echoes ===').",
+   "evidence": "Zones Walk_of_Echoes (182), Walk_of_Echoes_[P1] (298), [P2] (299) have IDs.lua and Zone.lua; Walk_of_Echoes has Veridical_Conflux.lua and DefaultActions.lua. There is no Walk of Echoes instance row, battlefield or Veridical Conflux content script; deployed grep finds only the unrelated Horlais Peak tails_of_woe quest. No content entry provider.",
+   "child_beads": []
+  },
+  {
+   "family": "Voidwatch",
+   "status": "absent",
+   "evidence": "ENABLE_VOIDWATCH = 1 with the comment '(Not Implemented)'. Deployed grep finds no planar rift or Riftworn Pyxis script, only enum and quest mentions. The paired event-menu observation used the synthetic provider (kuluu-next-f6s0.27.63).",
+   "child_beads": ["kuluu-next-f6s0.27.2", "kuluu-next-f6s0.27.63"]
+  },
+  {
+   "family": "Delve",
+   "status": "absent",
+   "evidence": "No Delve entry NPC or fracture script in the deployed image; globals/instance.lua lookup comments out the Fractures row (17). Child kuluu-next-f6s0.27.59 covers the Adoulin assignment menus with a fixture.",
+   "child_beads": ["kuluu-next-f6s0.27.59"]
+  },
+  {
+   "family": "Skirmish",
+   "status": "absent",
+   "evidence": "No Skirmish or Alluvion script in the deployed image; globals/instance.lua lookup comments out rows 16 (Skirmishes) and 18 (Alluvion skirmishes).",
+   "child_beads": ["kuluu-next-f6s0.27.59"]
+  },
+  {
+   "family": "Coalition assignments (Adoulin)",
+   "status": "absent",
+   "evidence": "Eastern and Western Adoulin exist and load; they have no Coalition Task Delegator scripts (no startEvent 2007-2012 in Adoulin zones). Lamaron is the Yahse ferry, Ujlei Zelekko the cipher exchange and Chanteillie a West Adoulin NPC. Child kuluu-next-f6s0.27.59.",
+   "child_beads": ["kuluu-next-f6s0.27.59"]
+  },
+  {
+   "family": "Legion (hall capacity selection)",
+   "status": "menu-only",
+   "evidence": "Rolanberry_Fields has Mayuyu.lua and Saarlan.lua. Mayuyu event 8008 shows the hall capacity list with key items 1458 and 1453 and no finish handler. Prior paired rows for the named halls matched (survey-c8a2-xd and survey-c8a2-ws).",
+   "child_beads": []
+  },
+  {
+   "family": "Maze Mongers",
+   "status": "reachable-with-staging",
+   "evidence": "ENABLE_MMM = 0. Port_Jeuno has Goldagrik.lua and Chatnachoq.lua and globals/moblin_maze_mongers/* exists. Needs the flag flipped or a synthetic provider overlay (kuluu-next-f6s0.27.1, .58).",
+   "child_beads": ["kuluu-next-f6s0.27.1", "kuluu-next-f6s0.27.58"]
+  },
+  {
+   "family": "Odyssey and Sortie",
+   "status": "absent",
+   "evidence": "No Pilgrim Moogle, Otherworldly Vortex, Ruspix or Gama-Shama script in the deployed image; grep finds only enum, quest and title mentions. Child kuluu-next-f6s0.27.10.",
+   "child_beads": ["kuluu-next-f6s0.27.10"]
+  },
+  {
+   "family": "Domain Invasion",
+   "status": "reachable",
+   "live_probe": "!zone 289 loaded Escha - Ru'Aun (chat line \"=== Area: Escha - Ru'Aun ===\"). !naga printed 'Naga Raja spawned.' and applied Elvorseal; a second !naga printed \"Surveyfoun's Elvorseal effect wears off.\" and 'Naga cleared.'",
+   "evidence": "commands/naga.lua (permission 5, Escha - Ru'Aun only, globals/domain_invasion.lua fence with GateId 13, Naga Raja). Prior paired Elvorseal ribbon row scored (kuluu-next-f6s0.27.86). It is a GM proof of concept, not proven to be a retail Odyssey or Sortie gauge; Kuluu does not decode s2c 0x075 (kuluu-next-ucg3.20).",
+   "child_beads": ["kuluu-next-f6s0.27.86", "kuluu-next-ucg3.20"]
+  },
+  {
+   "family": "Reive momentum and Wildskeeper",
+   "status": "partial",
+   "evidence": "globals/colonization_reives.lua and colonization_reive_data.lua are deployed; they still have TODOs for announcement, fence and rewards. Ceizak Battlegrounds and Cirdas Caverns Zone.lua and Knotted_Root mobs reference the reives. There is no Wildskeeper script or momentum packet. kuluu-next-f6s0.27.62.",
+   "child_beads": ["kuluu-next-f6s0.27.62"]
+  },
+  {
+   "family": "A.M.A.N. Trove",
+   "status": "absent",
+   "evidence": "No battlefield scripts for Trove in the deployed battlefields list; globals/battlefield.lua lists Trove 24/25 as Incomplete; grep finds only battlefield.lua and roe_records.lua mentions. kuluu-next-f6s0.27.22 and .25.",
+   "child_beads": ["kuluu-next-f6s0.27.22", "kuluu-next-f6s0.27.25"]
+  },
+  {
+   "family": "The Orb's Radiance",
+   "status": "absent",
+   "evidence": "Only the mission enum id exists; missions/rov ends at 2_25 and no battlefield script exists for the spoils.",
+   "child_beads": []
+  },
+  {
+   "family": "Geas Fete",
+   "status": "reachable",
+   "evidence": "Escha_RuAun (289), Escha_ZiTah (288) and Reisenjima (291) zones have Eschan_Portal_# and Undulating_Confluence / Ethereal_Ingress NPCs calling xi.escha portals, plus qm_droplet actors. Paired surveys and fixtures in kuluu-next-f6s0.27.18, .80, .89.",
+   "child_beads": ["kuluu-next-f6s0.27.18", "kuluu-next-f6s0.27.80", "kuluu-next-f6s0.27.89"]
+  },
+  {
+   "family": "Abyssea",
+   "status": "reachable",
+   "evidence": "ENABLE_ABYSSEA = 1; globals/abyssea/* and maws. Prior paired rows for visitant time, lights, Atma Infusionist and Conflux Surveyor (kuluu-next-f6s0.27.48, .71, .76, .26).",
+   "child_beads": ["kuluu-next-f6s0.27.48", "kuluu-next-f6s0.27.71", "kuluu-next-f6s0.27.76"]
+  },
+  {
+   "family": "Elite Adventurer",
+   "status": "absent",
+   "evidence": "No Elite Adventurer script in the deployed image. A synthetic provider fixture covers the registration overlay and trap messages (kuluu-next-f6s0.27.54 matched).",
+   "child_beads": ["kuluu-next-f6s0.27.54"]
+  }
+ ],
+ "live_probe_summary": {
+  "commands_run": [
+   "!zone 289; !naga; !naga",
+   "!zone 48; !besieged cs mamool start 0",
+   "!zone 186; !adddynatime 5",
+   "!zone 285; !zone 280; !zone 70; !zone 182; !zone 257; !zone 287; !zone 38"
+  ],
+  "zone_loads": {
+   "289": "Escha - Ru'Aun loaded",
+   "48": "Al Zahbi loaded",
+   "186": "Dynamis - Bastok loaded; DYNAMIS effect granted; extension line printed",
+   "285": "Feretory loaded",
+   "280": "Mog Garden loaded",
+   "70": "Chocobo Circuit loaded",
+   "182": "Walk of Echoes loaded",
+   "257": "Eastern Adoulin loaded",
+   "287": "not placed directly; server sent the character to its instance exit area, Mhaura (249)",
+   "38": "Apollyon loaded"
+  },
+  "evidence": [
+   "artifacts/implement-5f9d-w49/live-probe-domain-invasion.txt",
+   "artifacts/implement-5f9d-w49/live-probe-besieged-dynamis.txt",
+   "artifacts/implement-5f9d-w49/live-probe-zone-loads.txt",
+   "artifacts/implement-5f9d-w49/reachability-static-probe.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe2.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe3.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe4.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe5.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe6.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe7.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe8.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe9.txt",
+   "artifacts/implement-5f9d-w49/reachability-scripts-probe10.txt"
+  ]
+ },
+ "rows_and_gaps": {
+  "filed": [],
+  "reason": "No paired client behaviour difference was observed in this session's reachability probes; existing scorecard rows and child Beads already cover the paired client observations of the reachable families. This register records server reachability only."
+ },
+ "fixture_restore": {
+  "description": "The probe character Surveyfoun was moved through zones by GM commands and logged out normally. Restored chars pos_zone/pos_prevzone/pos_prevzonelineid/pos_rot/pos_x/pos_y/pos_z to the pre-session rows and deleted the extra char_effects rows written on logout (GESTATION 575 and the gear effects 44 to 522). char_inventory and char_vars were unchanged by the probes; the full-inventory fixture of kuluu-next-f6s0.141 was restored in the same step.",
+  "verified": "fixture-restored-chars.tsv equals fixture-before-chars.tsv byte for byte; fixture-restored-inventory.tsv equals fixture-before-inventory.tsv byte for byte. No accounts_sessions rows remained for charid 15 or 16.",
+  "evidence": [
+   "artifacts/implement-5f9d-w49/fixture-before-chars.tsv",
+   "artifacts/implement-5f9d-w49/fixture-restored-chars.tsv",
+   "artifacts/implement-5f9d-w49/fixture-before-inventory.tsv",
+   "artifacts/implement-5f9d-w49/fixture-restored-inventory.tsv",
+   "artifacts/implement-5f9d-w49/fixture-after-effects.tsv"
+  ]
+ }
+}

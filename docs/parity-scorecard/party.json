@@ -735,12 +735,11 @@
   {
    "family": "party",
    "scenario": "Party Rearrange: the chosen order is kept when a member joins or leaves, and <pN> tokens follow it",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired, three members, rows 2 and 3 swapped in both. Reference: /echo <p0> <p1> <p2> follows the new order at once; a trust join appends at the end and a trust leave keeps the order. Kuluu: the rows swap but the tokens keep join order, and the join clears the chosen order. Self cannot be moved in either.",
+   "status": "matched",
+   "reason": "Stage 60, both clients: after Rearrange the reference tokens read Shadecheck, Shantotto, self, and Kuluu swaps the same rows. Kuluu keeps the order when a Trust joins, leaves and rejoins, and after returnfaith all, as the recorded reference does.",
    "bead": "kuluu-next-f6s0.37.21",
-   "evidence": "artifacts/survey-b64a-w131/rearrange-join.png; artifacts/survey-b64a-w131/rearrange-leave.png; artifacts/survey-b64a-w131/ra5_pair.png",
-   "identity": "b64a-w131-18601b48a"
+   "evidence": "artifacts/implement-2d89/s60/rearrange/result.txt; artifacts/implement-2d89/s60/rearrange/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

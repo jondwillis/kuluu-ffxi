@@ -2,15 +2,23 @@
  "name": "menu-nov-l2-equip-top-w439",
  "specs": [
   "menu_stack.open",
-  "menu_stack.depth"
+  "menu_stack.top.row"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
- "recorded_at": 1796758169,
+ "note": "Enter on Equipment. Reference stack menuwind (hidden) + inventor + equip, depth 3; Kuluu Equipment is one level, depth 2, title Equipment, row 0 label Main. Depth is retired from the check because the reference draws two windows where Kuluu has one level; see docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json.",
+ "recorded_at": 1798416000,
  "ref": {
   "menu_stack.open": true,
-  "menu_stack.depth": 3
+  "menu_stack.top.row": 0
  },
- "ref_missing": []
+ "ref_missing": [],
+ "source": {
+  "record": "docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "build": "build/reference-november"
+  }
+ }
 }

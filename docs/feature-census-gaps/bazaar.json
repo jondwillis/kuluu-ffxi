@@ -3,6 +3,7 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar icon on the seller's nameplate while the bazaar is open",
+   "feature_id": "bazaar.bazaar-icon-on-the-seller-s-nameplate-wh-8ff7f2",
    "basis": "knowledge of the retail client",
    "existing_row": "bazaar: Bazaar icon on the seller's nameplate while the bazaar is open",
    "reachability": "LSB trial/private, two or more characters",
@@ -14,6 +15,7 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar purchase refused for insufficient gil or stale merchandise",
+   "feature_id": "bazaar.bazaar-purchase-refused-for-insufficient-ad0eca",
    "basis": "docs/feature-census-commerce.json unresolved.bazaar",
    "existing_row": null,
    "reachability": "LSB trial/private, two or more characters",
@@ -34,6 +36,7 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar: change or remove a price and close on seller state change",
+   "feature_id": "bazaar.bazaar-change-or-remove-a-price-and-clos-952882",
    "basis": "docs/feature-census-commerce.json unresolved.bazaar; docs/feature-census-system-messages.json message.commerce",
    "existing_row": "bazaar: Bazaar: Set Prices list, price control and Sell confirmation",
    "reachability": "LSB trial/private, two or more characters",
@@ -79,6 +82,7 @@
   {
    "family": "bazaar",
    "scenario": "Interaction pair: bazaar sale while the seller views their own bazaar and while the seller zones (list refresh, gil and sale line)",
+   "feature_id": "bazaar.interaction-pair-bazaar-sale-while-the-s-018e4b",
    "owner_bead": "kuluu-next-f6s0.72.19",
    "priority": 2,
    "confidence": "exists",

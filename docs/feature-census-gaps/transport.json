@@ -3,6 +3,7 @@
   {
    "family": "transport",
    "scenario": "Survival Guide: gil fare, one-short refusal and Bastok Mines to Zeruhn tab travel",
+   "feature_id": "transport.survival-guide-gil-fare-one-short-refusa-365d20",
    "basis": "docs/feature-census-navigation.json and Square Enix May 2015 update https://forum.square-enix.com/ffxi/threads/46976",
    "existing_row": "npc: Survival Guide: Bastok Mines to Zeruhn using tabs",
    "reachability": "The private pair compared 50-tab and 1,000-gil travel, cancellation and one-short refusals in both currencies. Discounted fares and effect timing need separate paired checks.",
@@ -20,6 +21,7 @@
   {
    "family": "transport",
    "scenario": "Survival Guide: story-mission discount and teleport effect timing",
+   "feature_id": "transport.survival-guide-story-mission-discount-an-c87cd1",
    "basis": "Official Survival Guide feature update; story-mission discount and travel-effect timing are outside the paired gil trial.",
    "existing_row": null,
    "reachability": "The private pair compared 50-tab and 1,000-gil travel, cancellation and one-short refusals in both currencies. Discounted fares and effect timing need separate paired checks.",
@@ -40,6 +42,7 @@
   {
    "family": "transport",
    "scenario": "Airship: scheduled boarding from the Port Jeuno berth to San d’Oria",
+   "feature_id": "transport.airship-scheduled-boarding-from-the-port-668fd5",
    "basis": "docs/feature-census-airships.json; docs/feature-census-completeness.json rank 5",
    "existing_row": "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
    "reachability": "LSB trial/private",
@@ -55,6 +58,7 @@
   {
    "family": "transport",
    "scenario": "Manaclipper and Whitegate-Nashmau ferry routes",
+   "feature_id": "transport.manaclipper-and-whitegate-nashmau-ferry-a0102f",
    "basis": "docs/feature-census-ferry.json",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -84,6 +88,7 @@
   {
    "family": "transport",
    "scenario": "Missing the boat: player left on the dock after departure",
+   "feature_id": "transport.missing-the-boat-player-left-on-the-dock-3b72dd",
    "basis": "docs/feature-census-world.json unverified (missed boarding)",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -103,6 +108,7 @@
   {
    "family": "transport",
    "scenario": "Mounted zone crossing and mount refusal in towns",
+   "feature_id": "transport.mounted-zone-crossing-and-mount-refusal-6a9102",
    "basis": "docs/mounted-zone-transition-observations-20261122.json; paired town mount refusal in kuluu-next-1yjl.11",
    "existing_row": "transport: Raptor: remain mounted across the West Ronfaure to East Ronfaure zone line",
    "reachability": "Mounted and walking controls crossed both tested zone lines. The separate town cast refusal is scored on its existing row.",
@@ -120,6 +126,7 @@
   {
    "family": "transport",
    "scenario": "Proto-Waypoints: menu, cost and teleport",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 has only Adoulin Waypoint scripts (globals/waypoint.lua, zones/*/npcs/Waypoint.lua); no Proto-Waypoint Lua although actors are published in data/zones/{mhaura,norg,rabao,rulude_gardens,selbina}/npcs.yaml. Needs a trial-only provider script starting the original event, with the event id read from the Selbina events DAT.",
@@ -149,6 +156,7 @@
   {
    "family": "transport",
    "scenario": "Runic Portal / Assault staging teleport",
+   "feature_id": "transport.runic-portal-assault-staging-teleport-c2a692",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "reachable-with-staging: Whitegate Runic_Portal.lua plus Assault orders; resolve published actor first",
@@ -170,6 +178,7 @@
   {
    "family": "transport",
    "scenario": "Unity Concord: accolade-funded travel to Wanted staging areas",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix [dev1237] Unity Concord; trial scripts/globals/unity.lua",
    "existing_row": null,
    "reachability": "LSB handler present; paired travel unverified",
@@ -194,6 +203,7 @@
   {
    "family": "transport",
    "scenario": "Escape, Retrace and Recall: spell eligibility, departure and arrival",
+   "feature_id": "transport.escape-retrace-and-recall-spell-eligibil-f24e17",
    "basis": "Square Enix March 2008 update and docs/travel-spell-observations-20261122.json",
    "existing_row": "transport: Escape: leave Garlaige Citadel for Sauromugue Champaign",
    "reachability": "Paired casts covered Garlaige Escape, all three national Retrace destinations and all three Recall destinations. The evidence also covers refusal cases.",
@@ -219,6 +229,7 @@
   {
    "family": "transport",
    "scenario": "Outpost teleport: eligible route, fee, confirmation and arrival",
+   "feature_id": "transport.outpost-teleport-eligible-route-fee-conf-139a1f",
    "basis": "Square Enix regional teleport preview and docs/outpost-teleport-observations-20261122.json",
    "existing_row": "transport: Regional teleport: Ronfaure destination, payment choices and Later",
    "reachability": "Northern San d’Oria, Jeanvirgaud. Fixture staged no eligible route and Ronfaure unlock separately.",
@@ -238,6 +249,7 @@
   {
    "family": "transport",
    "scenario": "Port Jeuno to San d’Oria airship: pass eligibility, scheduled crossing and shore hold",
+   "feature_id": "transport.airship-scheduled-boarding-from-the-port-668fd5",
    "basis": "docs/feature-census-airships.json and docs/port-jeuno-airship-crossing-observations-20261122.json",
    "existing_row": "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
    "reachability": "Paired admission, corridor walk to Avijit, shore departure and staged-berth crossing are recorded. Walk from Avijit to berth 474 and sample both sides of the scheduled boarding boundary. Capture dock announcements separately from Avijit dialogue.",
@@ -256,6 +268,7 @@
   {
    "family": "transport",
    "scenario": "Port Jeuno to San d’Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements",
+   "feature_id": "transport.airship-scheduled-boarding-from-the-port-668fd5",
    "basis": "docs/feature-census-airships.json and docs/port-jeuno-airship-crossing-observations-20261122.json",
    "existing_row": null,
    "reachability": "Avijit.lua event 10024. Port_Jeuno/Zone.lua has berth trigger areas 474-477 and onTransportEvent: no Airship Pass key item gives the ashore event (10014-10017), otherwise the boarding event (10010-10013). transport.lua defines the dock messages NEARING and DOCKING.",
@@ -285,6 +298,7 @@
   {
    "family": "transport",
    "scenario": "Port Jeuno berth 474: walk on foot from the Avijit landing into the berth at the dock phase",
+   "feature_id": "transport.port-jeuno-berth-474-walk-on-foot-from-t-1be1ca",
    "basis": "w47 split",
    "existing_row": null,
    "reachability": "Walk from the landing to area 474 with the pass, 10 to 20 s before the edge (unix mod 864 = 614.5). Natural clock.",
@@ -306,6 +320,7 @@
   {
    "family": "transport",
    "scenario": "Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
+   "feature_id": "transport.port-san-d-oria-louis-arrival-direction-cc9fa6",
    "basis": "Paired November Louis event 763, arrival interval. See artifacts/port-timetables-568a/trial.json and the identified original DAT blocks.",
    "existing_row": "transport: Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
    "reachability": "Port San d’Oria, Louis beside the landing.",
@@ -321,6 +336,7 @@
   {
    "family": "transport",
    "scenario": "Port San d’Oria Louis: plural Earth minutes in the arrival forecast",
+   "feature_id": "transport.port-san-d-oria-louis-plural-earth-minut-47f06c",
    "basis": "Paired November Louis event 763, arrival interval. See artifacts/port-timetables-568a/trial.json and the identified original DAT blocks.",
    "existing_row": "transport: Port San d’Oria Louis: plural Earth minutes in the arrival forecast",
    "reachability": "Port San d’Oria, Louis beside the landing.",
@@ -336,6 +352,7 @@
   {
    "family": "transport",
    "scenario": "Airship timetable attendants: Port Bastok Bodaway and Port Windurst Kameel and Aigneis reports at each phase",
+   "feature_id": "transport.airship-timetable-attendants-port-bastok-1beb55",
    "basis": "Port San d’Oria, Port Bastok and Port Windurst texts and phase variants indexed in artifacts/port-timetables-568a/pinned-text-index.json. Square Enix March 8 2007: https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html.",
    "existing_row": null,
    "reachability": "Louis.lua (event 763) and Kameel.lua (event 193) pass only a seconds value as param 0, so the arrival, docked and imminent branching is client-side (inference). I did not find attendant NPCs for Port Bastok or Kazham in the LSB lists I scanned. Those two are unknown and need a live-image check.",
@@ -362,6 +379,7 @@
   {
    "family": "transport",
    "scenario": "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau",
+   "feature_id": "transport.ferry-timetable-attendants-compare-the-n-7a6e3f",
    "basis": "November text DATs 6470 and 6473; Nashmau 10494–10495 report interval or imminent phase. Square Enix March 8 2007: https://www.playonline.com/pcd/update/ff11eu/20070308tgD5b1/detail.html.",
    "existing_row": null,
    "reachability": "LSB transport.lua dockTable: Baya_Hiramayuh event 232, Kuhn_Tsahnpri 236, Yohj_Dukonlhy 231, Dieh_Yamilsiah/Laughing_Bison 231/333, Humilitie 231. onDockTimekeeperTrigger sends (timeLeft seconds, ARRIVE or DEPART, target) from fixed Vana'diel schedules. The Silver Sea schedule has legs at 05:00, 08:00, 13:00, 16:00, 21:00 and 24:00.",
@@ -389,6 +407,7 @@
   {
    "family": "transport",
    "scenario": "Reisenjima Ethereal Ingress: registration, destination selection and paid relocation",
+   "feature_id": "transport.reisenjima-ethereal-ingress-registration-c6d2df",
    "basis": "Official Nov 10, 2015 and Dec 13, 2016 update notices; paired registration and paid-travel evidence.",
    "reachability": "The isolated event 9100 fixture published the ingress actor in both clients. The paid route works with two registered portals and 200 silt. Extend the fixture to cancellation, the tenth destination gate and droplet acquisition.",
    "existing_row": "transport: Reisenjima Ethereal Ingress #1 opens the registration line",
@@ -406,6 +425,7 @@
   {
    "family": "transport",
    "scenario": "Reisenjima Ethereal Droplet: acquisition and use",
+   "feature_id": "transport.reisenjima-ethereal-droplet-acquisition-9417fa",
    "basis": "Square Enix update notices: https://forum.square-enix.com/ffxi/threads/49065-Nov-10-2015-%28JST%29-Version-Update and https://forum.square-enix.com/ffxi/threads/51767-Dec.-13-2016-%28JST%29-Version-Update.",
    "reachability": "LSB upstream 2026-11-29: Reisenjima/npcs/qm_ethereal_droplet.lua grants it; Ethereal_Ingress_#1-#10 use eschan_portals.lua (droplet in temp items gives lockValue +2; finish option 3 deletes it and says YOU_HAVE_USED).",
    "existing_row": null,
@@ -427,6 +447,7 @@
   {
    "family": "transport",
    "scenario": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+   "feature_id": "transport.reisenjima-ethereal-ingress-show-the-ten-9d36a6",
    "basis": "Square Enix Dec. 13, 2016 version update; paired tenth-destination gate trial not yet recorded.",
    "reachability": "LSB upstream 2026-11-29: SCINTILLATING_RHAPSODY KI adds lockValue 4 and counts as one destination. Stage KI plus teleport bits 23-31 (nine Ingress registrations); Ingress #10 maps to value 32 which is never stored; Rhapsody travel is option 4 with no silt.",
    "existing_row": null,
@@ -448,6 +469,7 @@
   {
    "family": "transport",
    "scenario": "Reisenjima Ethereal Ingress: cancel registration or paid relocation",
+   "feature_id": "transport.reisenjima-ethereal-ingress-cancel-regis-ccf9f9",
    "basis": "Square Enix update notices: https://forum.square-enix.com/ffxi/threads/49065-Nov-10-2015-%28JST%29-Version-Update and https://forum.square-enix.com/ffxi/threads/51767-Dec.-13-2016-%28JST%29-Version-Update.",
    "reachability": "The isolated event 9100 fixture published the ingress actor in both clients. The paid route works with two registered portals and 200 silt. Extend the fixture to cancellation, the tenth destination gate and droplet acquisition.",
    "existing_row": null,
@@ -469,6 +491,7 @@
   {
    "family": "transport",
    "scenario": "Eschan Portal registration and silt travel in Zi’Tah and Ru’Aun",
+   "feature_id": "transport.eschan-portal-registration-and-silt-trav-6e2683",
    "basis": "Square Enix August 2015 update. Pinned game archives identify all 23 portal actors and the shared event ID in both zones.",
    "reachability": "Isolated fixtures support ordinary #1 and #2 dispatch in zones 288 and 289. Registration, refusal and paid travel in both zones have paired receipts. Missing-map and owned-map preview work is tracked in f6s0.20.9.",
    "owner_bead": "kuluu-next-f6s0.20.6",
@@ -486,6 +509,7 @@
   {
    "family": "transport",
    "scenario": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+   "feature_id": "transport.ru-aun-eschan-portal-first-ever-interact-bceb4b",
    "basis": "The paired November registration trial started with Portal #2 registered. The deployed portal handler has a distinct zero-registration branch, which is a fixture lead.",
    "reachability": "LSB upstream 2026-11-29: with zero bits 8-22 and no droplet the portal only sends zone text BLINDING_LIGHT_OBSCURES_YOUR_VISION and returns. No event starts and nothing registers. A droplet or an existing registration falls through to event 9100.",
    "owner_bead": "kuluu-next-f6s0.20.6",
@@ -505,6 +529,7 @@
   {
    "family": "transport",
    "scenario": "Ru’Aun Eschan Droplet pickup, single-item limit and sequential portal travel",
+   "feature_id": "transport.eschan-portal-registration-and-silt-trav-6e2683",
    "basis": "Square Enix August 2015 update https://forum.square-enix.com/ffxi/threads/47901 and pinned ROM/337/66.DAT actor 0x01121300.",
    "reachability": "LSB upstream 2026-11-29: Escha_RuAun/npcs/qm_droplet.lua adds item 9148 to temp inventory (duplicate gives NOTHING_OUT_OF_ORDINARY); portal logic in globals/teleports/eschan_portals.lua (event 9100, droplet deleted on finish options 2 or 3, no silt). Menu, wrap #15 to #1 and the confirm prompt are all client event 9100.",
    "owner_bead": "kuluu-next-f6s0.20.10",
@@ -535,6 +560,7 @@
   {
    "family": "transport",
    "scenario": "Runic Portal: Assault orders entry and staging travel",
+   "feature_id": "transport.runic-portal-assault-orders-entry-and-st-a1d5d2",
    "basis": "Assault-orders event 120, separate from the scored permit-holder travel.",
    "reachability": "reachable (LSB upstream 76de4fbc, checked 2026-11-29): Runic_Portal.lua sends CONFIRMING 4619 before startEvent(120); travel only when option == 1; missing route bit gives 4627..4632 refusal.",
    "owner_bead": "kuluu-next-f6s0.20.3",
@@ -554,6 +580,7 @@
   {
    "family": "transport",
    "scenario": "Eschan Portal: missing-map destination preview in Zi’Tah and Ru’Aun",
+   "feature_id": "transport.eschan-portal-missing-map-destination-pr-2a132b",
    "basis": "Separate missing-map preview branch of the Eschan Portal event.",
    "reachability": "LSB upstream 2026-11-29 never checks a map key item and only sends event 9100 params, so the denial is client-side. Staging is map KI absent, Portal #2 registered (bit 1 Zi'Tah, bit 9 Ru'Aun) and 49 silt.",
    "owner_bead": "kuluu-next-f6s0.20.13",
@@ -581,6 +608,7 @@
   {
    "family": "transport",
    "scenario": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura",
+   "feature_id": "transport.ferry-route-playback-outside-cutscenes-s-b437fc",
    "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: kind 0x3E consumer not located",
    "existing_row": null,
    "reachability": "reachable",
@@ -600,6 +628,7 @@
   {
    "family": "transport",
    "scenario": "Ferry and airship route spline playback (kind 0x3E): in-cutscene interpolation, airship routes and cabin rows",
+   "feature_id": "transport.ferry-and-airship-route-spline-playback-244327",
    "basis": "Residual of the Ferry and airship route spline playback gap after the airship rides (San d'Oria, Bastok, Windurst, Kazham), cabin scenery and route pairing (survey-8d0c-w24): only a ferry ride aboard Selbina-Mhaura remains.",
    "existing_row": null,
    "reachability": "reachable",
@@ -636,6 +665,7 @@
   {
    "family": "transport",
    "scenario": "Airship timetable attendants: San d'Oria and Kazham clock-driven terminals, Bastok Bruno, Windurst Martin and phase edges",
+   "feature_id": "transport.airship-timetable-attendants-san-d-oria-d63f31",
    "basis": "Residual of the airship attendant gap after Bodaway, Kameel and Aigneis were paired (survey-a0a0-w37 2026-12-04).",
    "existing_row": null,
    "reachability": "Louis.lua (event 763) and Kameel.lua (event 193) pass only a seconds value as param 0, so the arrival, docked and imminent branching is client-side (inference). I did not find attendant NPCs for Port Bastok or Kazham in the LSB lists I scanned. Those two are unknown and need a live-image check.",
@@ -664,6 +694,7 @@
   {
    "family": "transport",
    "scenario": "Airship timetable attendants: reference clock offset and exact edge second at the 0x83 terminals",
+   "feature_id": "transport.airship-timetable-attendants-san-d-oria-d63f31",
    "basis": "Residual of the airship residual gap (survey-a0a0-w40 2026-12-04): edge samples show the reference ahead of the server phase by a few seconds, the exact offset is not isolated.",
    "existing_row": null,
    "reachability": "Port San d'Oria Louis and Kazham Majjih on a local lock server.",
@@ -688,6 +719,7 @@
   {
    "family": "transport",
    "scenario": "Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
+   "feature_id": "transport.interaction-pair-mounted-player-attacked-5ab707",
    "owner_bead": "kuluu-next-f6s0.72.20",
    "priority": 2,
    "confidence": "exists",
@@ -713,6 +745,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Airship timetable attendants: hours field rounding at the hour boundary after the clock-lag fix",
+   "feature_id": "transport.airship-timetable-attendants-san-d-oria-d63f31",
    "basis": "Residual of the airship 0x83 gap: survey-131d-w11 saw the hours field change inside the Kuluu clock lag, so the rounding rule could not be separated. The lag Bead kuluu-next-f6s0.30.6.2 is closed now.",
    "existing_row": null,
    "residual_of": "transport: Airship timetable attendants: reference clock offset and exact edge second at the 0x83 terminals",
@@ -735,6 +768,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Interaction pair: synthetic melee hit landed on a mounted player",
+   "feature_id": "transport.interaction-pair-synthetic-melee-hit-lan-e3b1a8",
    "basis": "Residual of the mounted-attack pair: survey-131d-w372 found that LSB stops the attack on a mounted player, so the client response to a landed hit is unpaired. The synpvp-battle-action fixture sends a 0x028 melee hit to any victim.",
    "existing_row": null,
    "residual_of": "transport: Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
@@ -752,6 +786,7 @@
   {
    "family": "transport",
    "scenario": "Selbina-Mhaura ferry ticket counter: fare prompt, decline and re-entry, accept, and gil and inventory delta",
+   "feature_id": "transport.selbina-mhaura-ferry-ticket-counter-fare-1b4d80",
    "basis": "implement-084c-w633 evidence mapping 2026-12-26: unproven; no paired run.",
    "reachability": "Natural ferry schedule; at the Selbina counter decline once then accept in both clients; read gil and inventory before and after.",
    "owner_bead": "kuluu-next-f6s0.15",
@@ -770,6 +805,7 @@
   {
    "family": "transport",
    "scenario": "Missed boarding at the Selbina pier: departure announcement, player position and the attendant's next-trip reply for a ticketed character outside the boarding area",
+   "feature_id": "transport.missed-boarding-at-the-selbina-pier-depa-87ea6a",
    "basis": "Only other routes are paired (Nashmau pier 2026-11-28). The November w6 Selbina frames were at different clocks.",
    "reachability": "Natural schedule; keep a ticketed character stationary outside Selbina cuboid 485 through departure, then talk to the attendant; expect zone 248.",
    "owner_bead": "kuluu-next-f6s0.15",
@@ -788,6 +824,7 @@
   {
    "family": "transport",
    "scenario": "Runic Portal refusals: interaction with no permit or unlocked route, and with Assault orders that do not match the staging route",
+   "feature_id": "transport.runic-portal-refusals-interaction-with-n-cf1171",
    "basis": "Rows cover permit travel, cancel and matching orders only. Refusal branches not observed in either client.",
    "reachability": "Zone 50 portal (125,-4.213,62.5); runic_portal=0 for the refusal, then orders for another area; capture lines, menu rows and position.",
    "owner_bead": "kuluu-next-f6s0.20.3",
@@ -806,6 +843,7 @@
   {
    "family": "transport",
    "scenario": "Ru'Aun droplet travel beyond the first hop: No at the confirm keeps the droplet, then hops from Portal #2 onward and the #15 to #1 wrap",
+   "feature_id": "transport.ru-aun-droplet-travel-beyond-the-first-h-87a42c",
    "basis": "survey-503c-t2 2026-11-30 paired #1 to #2 only; later hops not run.",
    "reachability": "Escha Ru'Aun; !addtempitem 9148 after each final !pos; at the portal choose the droplet row, decline once, then accept; repeat at #15; compare menus, arrival, item and silt.",
    "owner_bead": "kuluu-next-f6s0.20.10",
@@ -827,6 +865,7 @@
   {
    "family": "transport",
    "scenario": "Manaclipper Dhalmel Rock arrival: black load time from the ride exit to the first ship shot frame",
+   "feature_id": "transport.manaclipper-dhalmel-rock-arrival-black-l-71959a",
    "basis": "implement-c399-w42 2026-12-24: Kuluu about 16 s on a loaded host against about 10 s in the stored 2026-11-28 reference half; not measured as a pair. survey-b64a-w46 2026-12-27, one boarding each at load 45 to 57: ship shot 19.5 s after Kuluu's zone-in packet, 16.4 s after the reference's server insert; not scored.",
    "reachability": "Local transport server on a host with no builds queued: 2 Dhalmel Rock tour boardings per client with --timing; measure black from ride exit to ship shot.",
    "owner_bead": "kuluu-next-f6s0.30.22",
@@ -851,6 +890,7 @@
   {
    "family": "transport",
    "scenario": "Event text {ChocoboName:0} and {ChocoboName:1} for a character who owns a named chocobo (Bastok Mines debug header line)",
+   "feature_id": "transport.event-text-chocoboname-0-and-chocoboname-f809d6",
    "basis": "Unnamed case matched ('Debug menu for :'). Named case: reference not observed; operand roles unknown.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B3.",
    "owner_bead": "kuluu-next-f6s0.48",

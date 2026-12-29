@@ -123,8 +123,8 @@ pub fn initial_candidate(
 }
 
 /// The main target a typed token's cursor starts from. When it is hostile and
-/// the token takes the caster, the reference starts on the caster instead
-/// (`FFXiMain.dll` 30261102_0 VA 0x1015A7A0). A token such as `<stnpc>` leaves
+/// the token takes the caster, the reference starts on the caster instead (a
+/// static reading that no chart records yet). A token such as `<stnpc>` leaves
 /// the caster out, so the hostile target keeps the cursor.
 pub fn token_start_target(
     flags: TargetFlags,

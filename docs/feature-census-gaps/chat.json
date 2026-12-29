@@ -3,6 +3,7 @@
   {
    "family": "chat",
    "scenario": "/tell <name> <text>: outgoing line format and delivery to a player in another zone",
+   "feature_id": "chat.tell-name-text-outgoing-line-format-and-58a56e",
    "basis": "docs/feature-census-commands.json secondary_name_sequence /tell /t",
    "existing_row": "chat: /tell <name> <text>: outgoing line format and delivery to a player in another zone",
    "reachability": "LSB trial/private, two or more characters",
@@ -18,6 +19,7 @@
   {
    "family": "chat",
    "scenario": "/tell to an offline or unknown name: refusal line",
+   "feature_id": "chat.tell-to-an-offline-or-unknown-name-refus-0f0426",
    "basis": "docs/feature-census-system-messages.json message.friends-chat (tell failures)",
    "existing_row": "chat: /tell to an offline or unknown name: refusal line",
    "reachability": "LSB trial/private",
@@ -33,6 +35,7 @@
   {
    "family": "chat",
    "scenario": "Chat log scroll-back with Page Up/Page Down and return to the newest line",
+   "feature_id": "chat.chat-log-scroll-back-with-page-up-page-d-80a86a",
    "basis": "knowledge of the retail client; Log Window mode",
    "existing_row": "chat: Chat log scroll-back with Page Up/Page Down and return to the newest line",
    "reachability": "client-local (no server dependency)",
@@ -48,6 +51,7 @@
   {
    "family": "chat",
    "scenario": "Auto-translate: Tab phrase picker inserts a phrase; received phrases drawn with braces",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "docs/feature-census-october-phrase-picker.json; docs/feature-census-phrase-dictionary.json",
    "existing_row": "chat: Auto-translate: Tab in the chat line opens the phrase picker (category list, phrase list) and inserts the phrase",
    "reachability": "LSB trial/private, two or more characters",
@@ -64,6 +68,7 @@
   {
    "family": "chat",
    "scenario": "Chat input editing: caret movement, Home/End, Backspace/Delete and the input length limit",
+   "feature_id": "chat.chat-input-editing-caret-movement-home-e-18db76",
    "basis": "knowledge of the retail client; docs/ui-menu-inventory.md chat input row",
    "existing_row": "chat: Chat input: typed ASCII draft limit and caret-following scroll",
    "reachability": "client-local (no server dependency)",
@@ -80,6 +85,7 @@
   {
    "family": "chat",
    "scenario": "Chat input history: Up/Down recalls earlier typed lines",
+   "feature_id": "chat.chat-input-history-up-down-recalls-earli-73fbbf",
    "basis": "knowledge of the retail client",
    "existing_row": "chat: Chat input history: Up/Down recalls earlier typed lines",
    "reachability": "client-local (no server dependency)",
@@ -95,6 +101,7 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: reference tab strip is present; tested Left/Right/Tab keys do not switch channels",
+   "feature_id": "chat.full-screen-log-reference-tab-strip-is-p-d39f68",
    "basis": "knowledge of the retail client",
    "existing_row": "chat: Full-screen log: tab strip switches between channel views",
    "reachability": "client-local (no server dependency)",
@@ -110,6 +117,7 @@
   {
    "family": "chat",
    "scenario": "Linkshell 2 (/l2) chat with a second equipped shell",
+   "feature_id": "chat.linkshell-2-l2-chat-with-a-second-equipp-c0babc",
    "basis": "docs/feature-census-menu-data.json menu-data.linkshell",
    "existing_row": "chat: Linkshell 2 (/l2) chat with a second equipped shell",
    "reachability": "LSB trial/private, two or more characters",
@@ -125,6 +133,7 @@
   {
    "family": "chat",
    "scenario": "Party chat (/p) delivered between members in a real party",
+   "feature_id": "chat.party-chat-p-delivered-between-members-i-d54cfa",
    "basis": "docs/feature-census-commands.json /p /party",
    "existing_row": "chat: Party chat (/p) delivered between members in a real party",
    "reachability": "LSB trial/private, two or more characters",
@@ -140,6 +149,7 @@
   {
    "family": "chat",
    "scenario": "Ctrl+R pre-fills a Tell draft with the last incoming sender",
+   "feature_id": "chat.ctrl-r-pre-fills-a-tell-draft-with-the-l-a4f3d3",
    "basis": "knowledge of the retail client; root-menu row Ctrl+R opens chat mode",
    "existing_row": "chat: Ctrl+R pre-fills a Tell draft with the last incoming sender",
    "reachability": "LSB trial/private, two or more characters",
@@ -155,6 +165,7 @@
   {
    "family": "chat",
    "scenario": "Text placeholders <t>, <me>, <bt>, <lastst>, <pet>, <hp>, <hpp>, <mp>, <mpp>, <tp>, <pos>, <job> expand in chat lines",
+   "feature_id": "chat.text-placeholders-t-me-bt-lastst-pet-hp-655372",
    "basis": "knowledge of the retail client; docs/feature-census-commands.json uncovered (placeholders)",
    "existing_row": null,
    "reachability": "client-side expansion (token table FFXiMain.dll 30261102_0 VA 0x10358e00); owners: hp/hpp/mp/mpp/tp 1yjl.55, job 1yjl.56, bt/lastst 1yjl.50, t/me/pos already expanded; <pet> unowned",
@@ -185,6 +196,7 @@
   {
    "family": "chat",
    "scenario": "/chatmode <mode> sets the default channel for plain lines",
+   "feature_id": "chat.chatmode-mode-sets-the-default-channel-f-aa6c53",
    "basis": "docs/feature-census-commands.json /chatmode",
    "existing_row": "slash-commands: /chatmode with no argument, outdoors",
    "reachability": "client-local; receiver check only",
@@ -205,6 +217,7 @@
   {
    "family": "chat",
    "scenario": "/timestamp on: time prefix on newly arriving log lines",
+   "feature_id": "chat.timestamp-on-time-prefix-on-newly-arrivi-ac0643",
    "basis": "docs/feature-census-commands.json /timestamp",
    "existing_row": "config: Timestamp prefix on log lines: 00:00 gives [08:25], 00:00:00 gives [8:25:36] (effect through /timestamp in Kuluu)",
    "reachability": "client-local (no server dependency)",
@@ -220,6 +233,7 @@
   {
    "family": "chat",
    "scenario": "/yell in a city with yell allowed and refusal where yell is not allowed",
+   "feature_id": "chat.yell-in-a-city-with-yell-allowed-and-ref-8be29c",
    "basis": "docs/feature-census-commands.json /yell /yl",
    "existing_row": "slash-commands: /yell hello, outdoors, no party or linkshell",
    "reachability": "LSB trial/private, two or more characters",
@@ -239,6 +253,7 @@
   {
    "family": "chat",
    "scenario": "Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
+   "feature_id": "chat.assist-channel-assistj-assiste-delivery-80145b",
    "basis": "docs/feature-census-menu-data.json menu-data.assist; docs/feature-census-system-messages.json message.assist-moderation",
    "existing_row": "slash-commands: /assistj with no argument, outdoors",
    "reachability": "needs RoE 1448 done, Assist zone, mentor for warnings",
@@ -260,6 +275,7 @@
   {
    "family": "chat",
    "scenario": "Call sounds <call1>-<call21> in party/linkshell chat play a sound",
+   "feature_id": "chat.call-sounds-call1-call21-in-party-linksh-34cb01",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "reachable: LSB relays the chat text and has no call handling, so the client plays the sound",
@@ -280,6 +296,7 @@
   {
    "family": "chat",
    "scenario": "Tell-channel and system notice sounds (incoming tell chime)",
+   "feature_id": "chat.call-sounds-call1-call21-in-party-linksh-34cb01",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "reachable: LSB relays tells with no sound field",
@@ -308,6 +325,7 @@
   {
    "family": "chat",
    "scenario": "Auto-Translate: backspace an inserted dictionary term and send the remaining text without translation",
+   "feature_id": "chat.auto-translate-backspace-an-inserted-dic-332802",
    "basis": "Square Enix Auto-Translate guide https://www.playonline.com/ff11eu/guide/system/dictionary01.html. The existing insertion trial covers selecting a term.",
    "existing_row": null,
    "reachability": "reachable: server relays 0xFD tag bytes opaquely (LSB autotranslate.cpp replaceBytes)",
@@ -328,6 +346,7 @@
   {
    "family": "chat",
    "scenario": "Auto-Translate: recent inventory, auction and battle items populate the Items category",
+   "feature_id": "chat.auto-translate-recent-inventory-auction-bd0c9f",
    "basis": "Square Enix Auto-Translate guide https://www.playonline.com/ff11eu/guide/system/dictionary01.html. The existing insertion trial covers selecting a term.",
    "existing_row": null,
    "reachability": "client-local list; server only supplies items (any LSB item); no server producer",
@@ -351,6 +370,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Full-screen log channel selection by pointer",
+   "feature_id": "chat.full-screen-log-channel-selection-by-poi-0893d8",
    "reachability": "client-local; real pointer click needed (SDL injection inconclusive)",
    "state": "scored 2026-12-01",
    "reason": "The paired row shows the reference tabs and tests Left/Right/Tab without switching. Test pointer selection and any other displayed channel control.",
@@ -375,6 +395,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Ctrl+R sends the prefilled Tell to the last sender",
+   "feature_id": "chat.ctrl-r-pre-fills-a-tell-draft-with-the-l-a4f3d3",
    "reachability": "LSB trial/private, two or more characters",
    "state": "scored 2026-11-28",
    "reason": "The paired row stops at draft prefill. Submit the draft and verify the addressed recipient, delivered line, and reply target.",
@@ -395,6 +416,7 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: select a line to open its character menu (Tell, Search, Target, party request, Assist, thumbs up, copy)",
+   "feature_id": "chat.full-screen-log-select-a-line-to-open-it-a42683",
    "basis": "Layout charlnk: 10139630 and 10138c40 open it with fulllog when a log line is selected; 10139f50 holds the /tell and /target strings. Help 18 (Tell), 908 (Search), 909 (Target), 954/955 (party request), 1043, 1044 (Assist prohibit), 1051 (thumbs up) and 1091 (copy) describe its rows. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": "chat: Enter in Log Window mode opens the full-screen log with a tab strip",
    "reachability": "reachable: second char speaks",
@@ -415,6 +437,7 @@
   {
    "family": "chat",
    "scenario": "Speaker message windows: Tell and Party held-line panels",
+   "feature_id": "chat.speaker-message-windows-tell-and-party-h-cc3ea5",
    "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": "chat: F opens Log Window mode with title and help line",
    "reachability": "reachable: two chars",
@@ -436,6 +459,7 @@
   {
    "family": "chat",
    "scenario": "Full-screen log channel advance by numpad plus",
+   "feature_id": "chat.full-screen-log-channel-advance-by-numpa-4c91be",
    "basis": "Original full-screen log paired trial and current reference reconfirmation",
    "reachability": "paired baseline",
    "owner_bead": "kuluu-next-0v2r",
@@ -450,6 +474,7 @@
   {
    "family": "chat",
    "scenario": "Text placeholders for pets, party and alliance slots, sub-targets, scan, focus and job variants (<pet>, <pethpp>, <petmpp>, <pettp>, <ht>, <r>, <scan>, <fthpp>, <mjob>, <sjob>, <p0>-<p5>, <a10>-<a25>, <st> family, <petra>, <gatebreach>) expand in chat lines",
+   "feature_id": "chat.text-placeholders-for-pets-party-and-all-de051c",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-1yjl.57",
    "priority": 3,
@@ -468,6 +493,7 @@
   {
    "family": "chat",
    "scenario": "Sound-only and vibration-only call tokens (<scall>, <ncall> and numbered variants) in party chat",
+   "feature_id": "chat.sound-only-and-vibration-only-call-token-73ba2f",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-zm81.15",
    "priority": 3,
@@ -495,6 +521,7 @@
    ],
    "family": "chat",
    "scenario": "Adventuring Fellow: fellow speech lines from zone dialog personality groups",
+   "feature_id": "chat.adventuring-fellow-fellow-speech-lines-f-437a8a",
    "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866) static DAT scan",
    "reachability": "needs a captured or synthetic fellow speech packet",
    "owner_bead": "kuluu-next-f6s0.27.51.2",
@@ -506,6 +533,7 @@
   {
    "family": "chat",
    "scenario": "Basic message 828 '<category> attribute increased to N.' after an alter ego point spend (sysmes code 0x7F 0xB7)",
+   "feature_id": "chat.basic-message-828-category-attribute-inc-a31f80",
    "basis": "docs/trust-ascension-spend-research-20261202.md (zz51 0b26c023) static",
    "reachability": "synthetic messageBasic on the lock server",
    "owner_bead": "kuluu-next-f6s0.27.70.5",
@@ -531,6 +559,7 @@
    ],
    "family": "chat",
    "scenario": "Zone dialog lines using code 7F 93 keep the following character (e.g. name then comma)",
+   "feature_id": "chat.zone-dialog-lines-using-code-7f-93-keep-a7393d",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
    "reachability": "xi-trial: talk to an NPC whose line uses 0x93",
    "owner_bead": "kuluu-next-yxn4.73",
@@ -550,6 +579,7 @@
    ],
    "family": "chat",
    "scenario": "Merit point category names in basic messages 380 and 381 (code 7F B0)",
+   "feature_id": "chat.merit-point-category-names-in-basic-mess-440993",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
    "reachability": "xi-trial: spend or check merits on a leased level 75+ character",
    "owner_bead": "kuluu-next-yxn4.74",
@@ -568,6 +598,7 @@
    ],
    "family": "chat",
    "scenario": "Job point category name in basic message 720 (code 7F B1)",
+   "feature_id": "chat.job-point-category-name-in-basic-message-295124",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
    "reachability": "xi-trial: job point spend on a leased level 99 character",
    "owner_bead": "kuluu-next-yxn4.75",
@@ -589,6 +620,7 @@
    ],
    "family": "chat",
    "scenario": "Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
+   "feature_id": "chat.zone-dialog-date-earth-time-and-vana-die-a09022",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
    "reachability": "NPC lines using these codes; identify NPCs from the DAT scan",
    "owner_bead": "kuluu-next-yxn4.77",
@@ -608,6 +640,7 @@
    ],
    "family": "chat",
    "scenario": "Zone dialog gil amounts (code 7F B4)",
+   "feature_id": "chat.zone-dialog-gil-amounts-code-7f-b4-b0eaaf",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
    "reachability": "NPC lines using 0xB4; identify NPCs from the DAT scan",
    "owner_bead": "kuluu-next-yxn4.78",
@@ -620,6 +653,7 @@
   {
    "family": "chat",
    "scenario": "Speaker message window for a Linkshell line",
+   "feature_id": "chat.speaker-message-window-for-a-linkshell-l-64b40a",
    "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "reachable: two chars",
@@ -640,6 +674,7 @@
   {
    "family": "chat",
    "scenario": "Speaker message window (splmsg2) on a second log window",
+   "feature_id": "chat.speaker-message-window-splmsg2-on-a-seco-8353ec",
    "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "reachable: two chars",
@@ -662,6 +697,7 @@
   {
    "family": "chat",
    "scenario": "Speaker message window idle shrink",
+   "feature_id": "chat.speaker-message-window-idle-shrink-21968c",
    "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "reachable: two chars",
@@ -683,6 +719,7 @@
   {
    "family": "chat",
    "scenario": "Speaker message window idle shrink at the default Resize Time",
+   "feature_id": "chat.speaker-message-window-idle-shrink-at-th-f54801",
    "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "reachable: two chars",
@@ -704,6 +741,7 @@
   {
    "family": "chat",
    "scenario": "Window 2 idle shrink versus the Window 2 Resize Time slider value",
+   "feature_id": "chat.window-2-idle-shrink-versus-the-window-2-9dcf92",
    "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "reachable: two chars",
@@ -727,6 +765,7 @@
   {
    "family": "chat",
    "scenario": "Zone dialog 7F 93 with a string argument (0x02A) and name-bearing zone lines (Mog Tablet 22/23, Brenner 7472)",
+   "feature_id": "chat.zone-dialog-7f-93-with-a-string-argument-cf422e",
    "basis": "survey-lock3 saw no line in either client. Map server logs show every inject after the mid-hold stage failed with 'Cannot open file' (stale packets mount); no 0x02A arrived. Static reading of reference handler 0x100a12a0 (k8bx) accepts the fixture layout.",
    "existing_row": null,
    "reachability": "lock server: re-trial fixtures zone-msg-dialog-7f93-string-101-11011, zone-msg-brenner-44-7472 and Mog Tablet 22/23 in bundle kuluu-next-ak76 after one stage before the hold; stage now empties the packets directory in place",
@@ -744,6 +783,7 @@
   {
    "family": "chat",
    "scenario": "Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315",
+   "feature_id": "chat.assist-mute-success-notices-and-mute-lis-79a319",
    "basis": "docs/assist-channel-research-20261202.md cases F and G",
    "existing_row": null,
    "reachability": "needs RoE 1448 done, Assist zone, mentor for warnings",
@@ -768,6 +808,7 @@
   {
    "family": "chat",
    "scenario": "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)",
+   "feature_id": "chat.assist-mute-success-notices-and-mute-lis-79a319",
    "basis": "docs/assist-channel-research-20261202.md cases F and G",
    "existing_row": null,
    "reachability": "Needs an issuer with mastery rank 6 or more; on xi-trial the Mute confirm answered 'An error has occurred.' (mode 123) without it",
@@ -796,6 +837,7 @@
   {
    "family": "chat",
    "scenario": "Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318",
+   "feature_id": "chat.assist-warnings-and-blocks-muted-flag-an-c41349",
    "basis": "docs/assist-channel-research-20261202.md case H",
    "existing_row": null,
    "reachability": "needs RoE 1448 done, Assist zone, mentor for warnings",
@@ -817,6 +859,7 @@
   {
    "family": "chat",
    "scenario": "/target <me> selects self",
+   "feature_id": "chat.target-me-selects-self-f03230",
    "basis": "Found during the gap 731 trial by survey-4ce9-w10 2026-12-03",
    "owner_bead": "kuluu-next-1yjl.75",
    "priority": 3,
@@ -829,6 +872,7 @@
   {
    "family": "chat",
    "scenario": "Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line",
+   "feature_id": "chat.assist-muted-sender-char-flags-muted-and-d0679c",
    "basis": "Residual of 'Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318' after its 317 and 318 part was scored (survey-5ef9-w55 2026-12-03).",
    "existing_row": null,
    "residual_of": "chat: Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318",
@@ -849,6 +893,7 @@
   {
    "family": "chat",
    "scenario": "Assist reply 316 'Only mentors may chat in this channel'",
+   "feature_id": "chat.assist-mute-success-notices-and-mute-lis-79a319",
    "basis": "Residual of 'Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318' after its 317 and 318 part was scored (survey-5ef9-w55 2026-12-03).",
    "existing_row": null,
    "residual_of": "chat: Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone, replies 316, 317, 318",
@@ -918,6 +963,7 @@
   {
    "family": "chat",
    "scenario": "Chat log box idle-hides after its lines decay (reactive ON, Minimum lines 0) and re-shows on a new accepted line",
+   "feature_id": "chat.chat-log-box-idle-hides-after-its-lines-9c7c59",
    "owner_bead": "kuluu-next-j48h",
    "priority": 3,
    "confidence": "exists",
@@ -934,6 +980,7 @@
   {
    "family": "chat",
    "scenario": "Interaction pair: tell received while the chat line holds a draft or the full-screen log is open (draft kept, line placement and scroll)",
+   "feature_id": "chat.interaction-pair-tell-received-while-the-ef0ffb",
    "owner_bead": "kuluu-next-f6s0.72.18",
    "priority": 2,
    "confidence": "exists",
@@ -960,6 +1007,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Assist Mute List empty: error 199 on /mutelist with no muted character",
+   "feature_id": "chat.assist-mute-list-empty-error-199-on-mute-0c5a98",
    "basis": "Residual of the Assist Mute gap: survey-0a90-w29 did not run error 199 'No characters are currently muted.' (ROM/165/70.DAT) because removal never emptied the list on LSB.",
    "existing_row": null,
    "residual_of": "chat: Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)",
@@ -980,6 +1028,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Assist muted Kuluu sender: own /assistj and /assiste echo",
+   "feature_id": "chat.assist-muted-kuluu-sender-own-assistj-an-ad607e",
    "basis": "Residual of the Assist channel gap from the muted-sender gap (depth 2 there): survey-131d-w78 saw the reference muted sender echo its own lines but could not read the Kuluu echo, because the Kuluu send path (kuluu-next-1yjl.46) was open. It is closed now.",
    "existing_row": null,
    "residual_of": "chat: Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line",
@@ -997,6 +1046,7 @@
   {
    "family": "chat",
    "scenario": "Auto-Translate Items category after an auction category view, a treasure-pool drop, a received item token and a logout to relogin: listed names, order, duplicates and lifetime",
+   "feature_id": "chat.auto-translate-items-category-after-an-a-658cc2",
    "basis": "Reference observed 2026-12-02 (survey-e1c4-ym) for auction, received token and lifetime; loot drop not observed. Kuluu 2026-12-22 (implement-b978-w38) paired inventory items only.",
    "reachability": "Two characters on the local server, zone 230; open Items, view an auction category, take a drop into the pool, receive an item token in say, reopen after each; then /logout, relog in the same process and reopen; compare both clients.",
    "owner_bead": "kuluu-next-0x8c.9.1",
@@ -1024,6 +1074,7 @@
   {
    "family": "chat",
    "scenario": "Unity line colour in the one-line log bar on a freshly created character with the Unity chat filter OFF, received and own lines",
+   "feature_id": "chat.unity-line-colour-in-the-one-line-log-ba-844bb6",
    "basis": "Reference 2026-12-02 (survey-19ec-un2, character Trialjr) drew near-white 216,214,213 and Kuluu pale yellow; 2026-12-23 both clients drew pale yellow on another pair and did not repeat it.",
    "reachability": "Two characters in one Unity, one a fresh account, Unity filter OFF; send /unity both ways and sample line colour in the log bar and the expanded log.",
    "owner_bead": "kuluu-next-1yjl.73",
@@ -1041,6 +1092,7 @@
   {
    "family": "chat",
    "scenario": "Assist Mute notices 335 to 338 (ROM/165/72.DAT): the trigger that prints each and the line drawn",
+   "feature_id": "chat.assist-mute-notices-335-to-338-rom-165-7-da6cca",
    "basis": "Reference not observed. Static read of 30261102_0: no call site prints 335 to 338 as a log line, and Mute and Mute List removal register no result callback. docs/assist-mute-notice-trigger-survey-b64a-w17-20261227.json.",
    "reachability": "No intended trigger exists. Proposed end state: unreachable text on this build, no Kuluu work; the coordinator decides. Optional crafted check, not run: on a synthetic server at the Linkshell Concierge in zone 231, start event 6100 by s2c 0x034 with num[0] = 54, 55, 56 or 57 and the other parameters as LSB sends them, then open the linkshell listing. The list title should read entry 335, 336, 337 or 338. LSB always sends num[0] = 0.",
    "owner_bead": "kuluu-next-1yjl.81",
@@ -1057,6 +1109,7 @@
   {
    "family": "chat",
    "scenario": "Typed chat line with non-ASCII characters and over the byte limit: sent bytes, truncation point and unrepresentable-character result",
+   "feature_id": "chat.typed-chat-line-with-non-ascii-character-ff9cc3",
    "basis": "Reference not observed. Kuluu sends typed kana as ? by the reference coding rule read statically (944e81ff9); macro non-ASCII text is matched.",
    "reachability": "Two characters; type the same long and non-ASCII /say lines in each client and capture c2s 0x0B5 bytes and both logs.",
    "owner_bead": "kuluu-next-29v",
@@ -1076,6 +1129,7 @@
   {
    "family": "chat",
    "scenario": "Inline symbol codes EF 29 and EF 2A in zone 50 dialog entry 6210: glyph shape, colour and width",
+   "feature_id": "chat.inline-symbol-codes-ef-29-and-ef-2a-in-z-ba1789",
    "basis": "Static read 2026-12-23: Kuluu does not map EF 29 or EF 2A and prints U+FFFD; reference not observed",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B5.",
    "owner_bead": "kuluu-next-nvjp6",
@@ -1094,6 +1148,7 @@
   {
    "family": "chat",
    "scenario": "Chat name completion: key, candidates and order with recent Tell names",
+   "feature_id": "chat.chat-name-completion-key-candidates-and-f7b42d",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-0v2r.11",
@@ -1112,6 +1167,7 @@
   {
    "family": "chat",
    "scenario": "Japanese IME composed text in the chat line: sent bytes and logs",
+   "feature_id": "chat.japanese-ime-composed-text-in-the-chat-l-1aaaf9",
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-7m8.45",
@@ -1136,6 +1192,7 @@
   {
    "family": "chat",
    "scenario": "Event dialogue message window: earlier lines of the same event while the next line waits",
+   "feature_id": "chat.event-dialogue-message-window-earlier-li-378862",
    "state": "scored 2026-12-27 (survey-b64a-w126)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.102",

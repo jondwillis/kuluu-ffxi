@@ -1,0 +1,72 @@
+{
+ "record": "landed-checks-implement-5f9d-w55-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w55",
+ "base": "a31ccfff0",
+ "branch": "implement-5f9d-w55",
+ "commit": "752086147",
+ "beads": ["kuluu-next-dwfc.3"],
+ "follow_up_beads": ["kuluu-next-dwfc.3.22"],
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w55/kuluu-752086147",
+ "build_sha256": "26d90beba415a3ebf06047938a179617d8eb1d72ad5566b792b4624f5e5d7c85",
+ "changes": {
+  "kuluu-next-dwfc.3": "Audit item 0x7E CHOCOBO case index (docs/reference-citation-events-vm2-contracts.json citation 147). Static read of handler 0x100b8b80, width table 0x100b8e44, case table 0x100b8e68, target resolver 0x100afac0/0x100afb00 and task loop 0x100bccd0 at pin 4cb22de1, build/reference-november, game 30261102_0. ffxi-event OP_CHOCOBO now gates its cue and its advance-and-yield on actor_resolved(target), matching the reference presence gate and yield flag task+0x25A; unresolved targets advance only. The +0x120 bits 24..26 actor mode write is filed as kuluu-next-dwfc.3.22; the model-built bit gate stays on kuluu-next-dwfc.3.11; the +0x120 bit 0x4 gate was excluded in dwfc.8.5. Contract records updated in docs/reference-citation-events-vm2-contracts.json and docs/reference-citation-events-vm-contracts.json."
+ },
+ "identity": {
+  "reference_commit": "4cb22de",
+  "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "run-reference.py --accept-agreement --timing (baseline, 30 FPS), control port 54300, launch manifest baseline-4cd1iox6",
+  "kuluu_commit": "752086147",
+  "kuluu_profile": "run-client.py --menu-profile baseline --timing (Reference Minimum, 30 FPS), executable build/implement-5f9d-w55/kuluu-752086147",
+  "server": "shared xi-trial, characters Surveyfoun charid 16 (sv4nat1114) and Surveyref charid 9 (svref1111), GM !zone 230 and !cs 599 in Southern San d'Oria",
+  "host": "laptop",
+  "date": "2026-12-29"
+ },
+ "checks": {
+  "build": "BEADS_ACTOR=implement-5f9d-w55 python3 scripts/cargo.py build -p kuluu --features native-window: finished in 1m54s; copied to build/implement-5f9d-w55/kuluu-752086147 sha256 26d90beba415a3ebf06047938a179617d8eb1d72ad5566b792b4624f5e5d7c85",
+  "test": "BEADS_ACTOR=implement-5f9d-w55 python3 scripts/cargo.py test -p ffxi-event --lib vm::: 613 passed, 0 failed (includes mount_opcode_yields_once_after_advancing_a_resolved_target)",
+  "clippy": "BEADS_ACTOR=implement-5f9d-w55 python3 scripts/cargo.py clippy -p ffxi-event --all-targets -- -D warnings -A clippy::disallowed_methods: passed",
+  "wasm": "BEADS_ACTOR=implement-5f9d-w55 python3 scripts/cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: passed in 20.52s",
+  "source_shape": "python3 scripts/check-source-shape.py: passed",
+  "ci_gate_for_diff": "python3 scripts/ci_gate.py --for-diff: 3 files changed against origin/kuluu-main; stages fmt, clippy, wasm; wasm command run above, ffxi-event Clippy stands in for workspace Clippy",
+  "live_check": "Paired Kuluu and reference run of zone 230 event 599 (Camereine chocobo rental) at 30 FPS with scripts/reference_event_trace.py. Kuluu trace: pc 252 (0x4E) at 619287.609, pc 258 (0x7E case 1) at 619287.609, pc 264 (0x7E case 2) at 619287.643 (+0.034 s = one frame), pc 270 (0x1C) at 619287.676 (+0.034 s = one frame). Reference trace: pc 252 sampled at 619364.061, pc 264 sampled at 619364.095 (+0.034 s, the frame that ran 252 and 258 and yielded), pc 270 at 619364.575 (+0.480 s, the case 2 mount-attachment hold of dwfc.3.11). compare output: pc 252 delta -0.001 s, pc 264 delta -0.447 s (Kuluu yields one frame; reference holds for the case 2 wait), pc 270 delta -0.002 s."
+ },
+ "rows": {
+  "changed": [],
+  "note": "No row moved. The row 'Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6' is already matched; the 0x7E yield is a VM pacing contract with no separate scorecard row."
+ },
+ "gaps": {
+  "filed": [
+   "kuluu-next-dwfc.3.22: Event actor mode field +0x120 bits 24..26: qualify the readers and model the 0x7E writes (P3, child of kuluu-next-dwfc.3)"
+  ],
+  "linked": [
+   "kuluu-next-dwfc.3.11: 0x7E target model-built bit (+0x120 bit 0x200) and case 2 mount-attachment hold (reference held pc 264 for 0.48 s)",
+   "kuluu-next-dwfc.8.5: the +0x120 bit 0x4 gate on +0x174 writes was excluded there"
+  ]
+ },
+ "evidence": [
+  "artifacts/implement-5f9d-w55/kuluu-event599-trace.json",
+  "artifacts/implement-5f9d-w55/ref-event599-trace.json",
+  "docs/reference-citation-events-vm2-contracts.json",
+  "docs/reference-citation-events-vm-contracts.json"
+ ],
+ "fixtures": {
+  "changed": [
+   "shared xi-trial charid 16 (Surveyfoun) moved from zone 261 Ceizak to zone 230 Southern San d'Oria at (159.5, 160, -2) by GM !zone 230",
+   "shared xi-trial charid 9 (Surveyref) moved from zone 102 La Theine to zone 230 Southern San d'Oria at (159.5, 159.6, -2) by GM !zone 230",
+   "event 599 ran on charid 16; no inventory, job, char_vars or key item change"
+  ],
+  "restored": [
+   "both characters are in zone 230, the zone their fixture notes record; exact entry-point coordinates remain",
+   "clients stopped with stop_client.py: Kuluu pid 18237 --key-drive 55516 exited; reference pid 27435 --reference-port 54300 exited; the remaining running client pid 5754 is build/implement-5f9d-w50/kuluu-5a972f659, not this worker's binary",
+   "no local server held",
+   "leases released with lease.py release --all: reference-port:54300, account:sv4nat1114, account:svref1111",
+   "reservation released with host_capacity.py release --actor implement-5f9d-w55"
+  ]
+ },
+ "next_checks": {
+  "kuluu-next-dwfc.3": "0x7E yield item checked; remaining audit items: 0x8B marker effect paths, the 0x9B wait in zone 230 event 827, and open children 3.11, 3.18, 3.19, 3.20, 3.21, 3.22",
+  "kuluu-next-dwfc.3.22": "qualify the +0x120 bits 24..26 mode readers and writers, then model the 0x7E case 1/3/6 writes"
+ }
+}

@@ -3,6 +3,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog Locker: access, lease expiry and refusal",
+   "feature_id": "mog-house.mog-locker-access-lease-expiry-and-refus-287e87",
    "basis": "docs/storage-access-observations.json; docs/feature-census-system-messages.json message.storage",
    "existing_row": "mog-house: Mog Locker: access refusal without a lease",
    "reachability": "LSB trial/private",
@@ -20,6 +21,7 @@
   {
    "family": "mog-house",
    "scenario": "Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
+   "feature_id": "mog-house.gardening-feed-a-crystal-growth-stage-ex-8732e7",
    "basis": "docs/feature-census-menu-data.json menu-data.gardening; docs/feature-census-layout-data.json plnt1-6",
    "existing_row": "mog-house: Gardening: plant result line and Examine lines after sowing",
    "reachability": "LSB upstream 2026-11-29: c2s 0x0FC add/feed, 0x0FD check, 0x0FE crop, 0x0FF stop; item_flowerpot.cpp stage and timestamps in Vana'diel time; scripts/tests/systems/gardening.lua covers feeding, harvest, wilt and dry. Advance by editing the pot's TimeNextStep in the item extra or by the leased clock.",
@@ -50,6 +52,7 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin: dress a mannequin and its pose",
+   "feature_id": "mog-house.mannequin-dress-a-mannequin-and-its-pose-7cf469",
    "basis": "docs/feature-census-menu-data.json menu-data.house-layout (mannequin gear)",
    "existing_row": "mog-house: Place a mannequin through Mog House Layout",
    "reachability": "LSB upstream 2026-11-29 has mannequin exdata (8 equip bytes, race, pose), costs in globals/mannequins.lua, !posemannequin and the It's Raining Mannequins quest. I found no c2s handler that dresses a placed mannequin, so stage gear via DB extra bytes or a synthetic packet.",
@@ -70,6 +73,7 @@
   {
    "family": "mog-house",
    "scenario": "Nomad Moogle: storage and merit access outside the Mog House",
+   "feature_id": "mog-house.nomad-moogle-storage-and-merit-access-ou-f22b10",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29: Nomad_Moogle.lua (Mhaura, Kazham, Norg, Rabao, Nashmau, Selbina) calls showText then sendMenu(MOOGLE) = s2c 0x02E, so all rows are the client's local Mog menu.",
@@ -119,6 +123,7 @@
   {
    "family": "mog-house",
    "scenario": "Visitor permissions: visiting another player's Open Mog",
+   "feature_id": "mog-house.visitor-permissions-visiting-another-pla-636d2f",
    "basis": "docs/feature-census-system-messages.json message.garden-house (visitor-related restrictions)",
    "existing_row": "mog-house: Visitor: Mog House row refused in another person's Mog House",
    "reachability": "LSB upstream 2026-11-29: host sets Open Mog (c2s 0x0CB), party member talks to a visit NPC (Hildith, event 488, finish option = host char id; moghouse.lua visitNpcOnEventFinish). Server refuses visitor Mog1F/Mog2F/MogGarden exits (0x05e_maprect.cpp), ignores the Moogle, locks layout while open, and shows MOG_HOUSE_NOT_OPEN for a closed house.",
@@ -148,6 +153,7 @@
   {
    "family": "mog-house",
    "scenario": "Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+   "feature_id": "mog-house.furniture-layout-attempt-to-rotate-an-al-2195e1",
    "basis": "Square Enix November 10 resolved issues (https://forum.square-enix.com/ffxi/threads/64890?p=678457) treats wall-furnishing rotation as a defect. The pinned executable still needs observation.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29: 0x0fa_myroom_layout.cpp accepts rotation v 0-3 for wall placement with no wall restriction, which is consistent with the pre-fix retail defect. Stage with !additem of a wall furnishing.",
@@ -168,6 +174,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+   "feature_id": "mog-house.mog-patio-use-a-design-plan-select-the-e-072037",
    "basis": "Square Enix plan and floor prerequisites, https://www.playonline.com/ff11/campaign/login/detail/6499.html. Prior f6s0.24.6 trial saw the ineligible row.",
    "existing_row": "mog-house: Remodel: row enabled, style list, confirm and result line",
    "reachability": "LSB upstream 2026-11-29: c2s 0x0CB kind Remodel with Param2 615-618 (618 = MogPatio). Patio is silently forced to the nation default without KI 3051 (item patio_design_plan_document.lua grants it). Style goes into mhflag 0x0080/0x0100, SuccessfulRemodel is pushed, and a forced rezone follows if on 2F. Remodel is refused while the house is open.",
@@ -188,6 +195,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog House 2F-to-1F return arrival framing while the loading overlay is visible",
+   "feature_id": "mog-house.mog-house-2f-to-1f-return-arrival-framin-c983fe",
    "basis": "November paired floor-change capture shows different arrival framing. The newer Kuluu return capture shows settled rear framing. The reference arrival still displays its loading overlay.",
    "existing_row": "mog-house: Camera framing on return from Mog House 2F to 1F",
    "reachability": "Pair own houses with 2F unlocked. Start with a known off-axis camera. Record actor heading and camera framing through loading and after it clears.",
@@ -207,6 +215,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Mog House return camera framing after the loading overlay clears",
+   "feature_id": "mog-house.mog-house-2f-to-1f-return-arrival-framin-c983fe",
    "reachability": "Camera is a client function of actor heading and zone-in; the server only moves the player (0x05E same-zone floor change). Needs a live capture with 2F unlocked and an off-axis camera.",
    "state": "alias 2026-11-30",
    "reason": "The paired difference is visible on arrival while the reference loading overlay remains. Capture unobscured settled frames and measure actor heading and camera yaw.",
@@ -233,6 +242,7 @@
   {
    "family": "mog-house",
    "scenario": "Open Mog visit: visitor sees the host furniture layout; host zones out or logs out while a visitor is inside",
+   "feature_id": "mog-house.open-mog-visit-visitor-sees-the-host-fur-72b8ee",
    "basis": "zz57 e5ac4184 unreached branches (docs/mog-house-host-role-swap-paired-observations-20261202.json); room was empty and host exit not run",
    "reachability": "LSB upstream 2026-11-29: host sets Open Mog (c2s 0x0CB), party member talks to a visit NPC (Hildith, event 488, finish option = host char id; moghouse.lua visitNpcOnEventFinish). Server refuses visitor Mog1F/Mog2F/MogGarden exits (0x05e_maprect.cpp), ignores the Moogle, locks layout while open, and shows MOG_HOUSE_NOT_OPEN for a closed house.",
    "owner_bead": "kuluu-next-f6s0.24",
@@ -279,6 +289,7 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin dress view and flowerpot gardening view: camera eye path over time on open and close",
+   "feature_id": "mog-house.mannequin-dress-view-and-flowerpot-garde-1540a8",
    "basis": "Static reference reading: 0.3 per frame ease. Kuluu cuts to the final pose. Not observed frame by frame.",
    "reachability": "Own Mog House with a mannequin and flowerpot; open and close Equip and Gardening with --timing capture in both clients.",
    "owner_bead": "kuluu-next-c8kdv",
@@ -296,6 +307,7 @@
   {
    "family": "mog-house",
    "scenario": "Nomad Moogle outside the Mog House: Change Jobs and Delivery Box rows, their windows, cancel and return",
+   "feature_id": "mog-house.nomad-moogle-outside-the-mog-house-chang-0b184b",
    "basis": "Matched rows cover root rows and storage only (paired Mhaura 2026-12-14).",
    "reachability": "Mhaura Nomad Moogle (actor 17797252); open each of the two rows, cancel, and change support job once; compare windows and server readback.",
    "owner_bead": "kuluu-next-f6s0.24.17",
@@ -315,6 +327,7 @@
   {
    "family": "mog-house",
    "scenario": "Visit attempt on a party host whose Open Mog is off: visit NPC lines and menu",
+   "feature_id": "mog-house.visit-attempt-on-a-party-host-whose-open-f83549",
    "basis": "implement-0e8f audit 2026-12-24: no row for this case; neither client observed.",
    "reachability": "Two leased accounts in one party, host inside own Mog House with Open Mog off; visitor talks to the visit NPC in the city.",
    "owner_bead": "kuluu-next-f6s0.24.20",
@@ -333,6 +346,7 @@
   {
    "family": "mog-house",
    "scenario": "Mature flowerpot glow generator count per zone-in at two Vana hours, over repeated zone-ins",
+   "feature_id": "mog-house.mature-flowerpot-glow-generator-count-pe-78ca37",
    "basis": "implement-1462-w68/w74: reference ran 7, 0 or only fl00 of 7; Kuluu runs all 7. Not sampled under matched repeats.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section C1.",
    "owner_bead": "kuluu-next-f6s0.24.31",
@@ -361,6 +375,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remodel list: No changes, No at Make changes?, the row while the house is open, cursor on reopen, c2s 0x0CB Param1 and the row without the second floor",
+   "feature_id": "mog-house.mog-house-remodel-list-no-changes-no-at-7273bf",
    "basis": "Kuluu 9d1c9a3a3 behaviour chosen without a reference observation.",
    "reachability": "Own house with flag 0x27; drive each case; read c2s 0x0CB with reference_packet_tap.py --direction c2s --ids 0x0CB --payload.",
    "owner_bead": "kuluu-next-f6s0.24.35",
@@ -379,6 +394,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remodel list: No changes, No at Make changes?, the row while the house is open, cursor on reopen and c2s 0x0CB Param1",
+   "feature_id": "mog-house.mog-house-remodel-list-no-changes-no-at-25e204",
    "basis": "Kuluu 9d1c9a3a3 behaviour chosen without a reference observation. The dim row without the second floor is scored.",
    "reachability": "Own house with flag 0x27; drive each case; read c2s 0x0CB with reference_packet_tap.py --direction c2s --ids 0x0CB --payload.",
    "owner_bead": "kuluu-next-f6s0.24.35",
@@ -404,6 +420,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout wall cursor: each chorded rotation key (v, shift, ctrl, alt arrows, brackets, comma, period) and the slot it moves to",
+   "feature_id": "mog-house.mog-house-layout-wall-cursor-each-chorde-0ae677",
    "basis": "implement-1462-w92 2026-12-23 on Kuluu d9fb4591a: one of eleven probes moved the cursor from slot 0 to 2; reference record shows no slot change; key not isolated",
    "reachability": "Own Mog House, Layout on a wall furnishing, send one chord at a time with a frame before and after on both clients",
    "owner_bead": "kuluu-next-f6s0.107",
@@ -423,6 +440,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog House menu opened by event 3636: Escape closes it, and a confirmed Remove All removes the placed furnishings",
+   "feature_id": "mog-house.mog-house-menu-opened-by-event-3636-esca-e2a543",
    "basis": "implement-1462-w92 2026-12-23 Kuluu only: Escape did not close the menu and Remove All removed nothing; reference not observed",
    "reachability": "Own Mog House with seeded furnishings, open the event 3636 menu, press Escape, then confirm Remove All; compare both clients",
    "owner_bead": "kuluu-next-f6s0.107",
@@ -443,6 +461,7 @@
   {
    "family": "mog-house",
    "scenario": "Layout: start cell of a furnishing placed from storage beside a selected furnishing, and the selection after Enter",
+   "feature_id": "mog-house.layout-start-cell-of-a-furnishing-placed-4c3f4f",
    "basis": "The reference footprint starts beside the previously selected bed and the new item stays selected; Kuluu starts at the room centre and returns the cursor to the bed. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
    "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Select the bed, place the mannequin from Mog Safe, press Enter; compare the first cell and the final selection.",
    "owner_bead": "kuluu-next-ngpag",
@@ -460,6 +479,7 @@
   {
    "family": "mog-house",
    "scenario": "Layout: shape and place of the arrow over a carried mannequin",
+   "feature_id": "mog-house.layout-shape-and-place-of-the-arrow-over-a587db",
    "basis": "The reference draws a greyed diamond-and-chevron arrow above the figure; Kuluu draws a pale triangle that covers it. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
    "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Rearrange the mannequin and compare the arrow.",
    "owner_bead": "kuluu-next-s2jxw",
@@ -477,6 +497,7 @@
   {
    "family": "mog-house",
    "scenario": "Layout: floor cells that the placement grid covers while a mannequin is carried",
+   "feature_id": "mog-house.layout-floor-cells-that-the-placement-gr-174a19",
    "basis": "The reference leaves out a floor area that Kuluu grids. The cause is not known; the door area is a candidate only. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
    "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Carry a Galka mannequin two cells and compare the gridded cells.",
    "owner_bead": "kuluu-next-y5etk",
@@ -494,6 +515,7 @@
   {
    "family": "mog-house",
    "scenario": "Layout: brightness pulse of a selected or carried mannequin",
+   "feature_id": "mog-house.layout-brightness-pulse-of-a-selected-or-25821e",
    "basis": "The reference pulses the figure with a period of about 1.1 s while it is selected or carried; Kuluu draws it constant. A carried bed did not pulse. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
    "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Take a 2 s burst with the mannequin selected and one with it carried; compare period and amplitude.",
    "owner_bead": "kuluu-next-z8u8m",
@@ -511,6 +533,7 @@
   {
    "family": "mog-house",
    "scenario": "Layout: round shadow under the hovering Moogle over the carpet",
+   "feature_id": "mog-house.layout-round-shadow-under-the-hovering-m-7494a2",
    "basis": "The reference draws a soft round shadow under the Moogle in Layout views; Kuluu draws none there. Static reading (implement-d433-w142) does not explain it. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
    "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Open Layout with the Moogle over the carpet; read reference actor+0x17C and global 0x1045C92A in Layout and in the chase view, then compare frames.",
    "owner_bead": "kuluu-next-6dcx6",
@@ -528,6 +551,7 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin Equip view: two gear changes within 1 s, worn state in the menu, the model and the server",
+   "feature_id": "mog-house.mannequin-equip-view-two-gear-changes-wi-e5198e",
    "state": "charted 2026-12-27",
    "priority": "4",
    "owner_bead": "kuluu-next-zdd.159",
@@ -550,6 +574,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remove All: Yes at Dispose of what is currently growing?, and Remove All with no planted pot (what is removed, c2s 0x0FA, camera after removal)",
+   "feature_id": "mog-house.mog-house-remove-all-yes-at-dispose-of-w-48a402",
    "state": "scored 2026-12-27 (survey-b64a-w36): paired; the removal packet is c2s 0x0FB; the Yes branch is one reference observation",
    "priority": 2,
    "owner_bead": "kuluu-next-f6s0.107",

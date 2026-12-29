@@ -1,0 +1,103 @@
+{
+ "schema": "packet-audit-static-answers/1",
+ "bead": "kuluu-next-dwfc.6",
+ "actor": "implement-2d89-w140",
+ "date": "2026-12-28",
+ "identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "unpacked_ffximain_sha256_prefix": "9ffe724cc88e61a1",
+  "method": "Static reading of generated/all and the unpacked DLL. No client launch.",
+  "kuluu": "source on main at bfab0b5e1, read only, not built"
+ },
+ "scope": "Top twelve open, partial or unresolved entries of the protocol decode, lobby, session, snapshot and target-action contract tables, ranked by player-visible effect.",
+ "entries": [
+  {
+   "entry": "session: s2c 0x028 multi-target",
+   "answer": "landed",
+   "verdict": "agrees",
+   "rule": "Kuluu keeps one entry per target and per result for effect finishes; the header-only first-target read is no longer the only consumer.",
+   "evidence": "kuluu-session/src/session/battle_text.rs decode_battle2_targets (reference finish table VA 0x1009E6E4)."
+  },
+  {
+   "entry": "session: miss carries no knockback",
+   "answer": "static",
+   "verdict": "differs, not visible on stock LSB",
+   "rule": "The knockback stage (case at 0x1005AB63, call 0x100AA8E0) takes the level from the target's result and shows no test of the resolution. A nonzero level on a missed result would shove.",
+   "kuluu": "decode_battle2_knockbacks drops results with resolution Miss. LSB zeroes the level on an evade, so no stock packet separates the two.",
+   "limits": "Admission of the routine for a missed target was not traced. No Bead filed."
+  },
+  {
+   "entry": "session/snapshot: 7F 34/35/36 timed advance",
+   "answer": "landed",
+   "verdict": "agrees",
+   "evidence": "kuluu-next-f6s0.18.54, f6s0.18.57; docs/event-narration-7f34-paired-observations-20261202.json."
+  },
+  {
+   "entry": "session/snapshot: event opcode 0x20 movement lock",
+   "answer": "static",
+   "verdict": "agrees",
+   "rule": "0x20 writes its operand byte to the lock flag (0x100B34C0). Readers test it for nonzero; event teardown clears it.",
+   "kuluu": "OP_PLAYER_CONTROL locks on any nonzero value."
+  },
+  {
+   "entry": "session: shop close triggers",
+   "answer": "landed",
+   "verdict": "agrees",
+   "evidence": "Scorecard vendor rows of kuluu-next-f6s0.72.8, f6s0.72.12, f6s0.72.15 and tbel.18 are matched."
+  },
+  {
+   "entry": "session: untargeted emote c2s 0x05D",
+   "answer": "landed",
+   "verdict": "see kuluu-next-1yjl.71 (closed)",
+   "evidence": "kuluu-next-1yjl.71."
+  },
+  {
+   "entry": "session: Mog House exit bit on c2s 0x05E",
+   "answer": "landed",
+   "verdict": "agrees",
+   "evidence": "docs/mog-house-change-floors-c2s-observations-20261215.json (exit bit 1, mode 0 in San d'Oria)."
+  },
+  {
+   "entry": "lobby/session: Wide Scan empty name",
+   "answer": "already filed",
+   "verdict": "differs",
+   "evidence": "kuluu-next-dwfc.9.4."
+  },
+  {
+   "entry": "session: event speaker with no entity (0x1D)",
+   "answer": "static",
+   "verdict": "agrees",
+   "rule": "With no actor at the speaker index the line prefix is '??? : ' (format at 0x1035CB48, fallback at 0x1035E2BC). An actor with a nonzero monstrosity value uses its monstrosity name.",
+   "kuluu": "attribute_event_speaker prints '???' for an unresolved index; the monstrosity speaker name was not checked."
+  },
+  {
+   "entry": "session/snapshot: 0xB5 event rename lifetime",
+   "answer": "static",
+   "verdict": "DIFFERENT",
+   "bead": "kuluu-next-dwfc.6.5",
+   "rule": "0xB5 case 0 writes the name onto the actor (setter 0x10093430), unless the actor has a nonzero monstrosity value. Event end does not restore it. A later 0x0E writes the name again for a static NPC (ActIndex below 0x700); other actors need a name-bearing 0x0D/0x0E.",
+   "kuluu": "EventNameOverrides is cleared at CutsceneEnded.",
+   "limits": "Negative claim from the setter's caller list; no trial. No installed 0xB5 case 0 event identified."
+  },
+  {
+   "entry": "snapshot: 0.8 factor on event actor speeds",
+   "answer": "landed",
+   "verdict": "agrees for the animation speed",
+   "evidence": "kuluu-render-actors actor_motion.rs event_motion_speed and default_event_animation_speed; follow-up kuluu-next-f6s0.67.85."
+  },
+  {
+   "entry": "session: mob or NPC from 0x0E MonsterFlag",
+   "answer": "landed",
+   "verdict": "agrees",
+   "evidence": "docs/nameplate-rules-paired-implement-084c-w700-20261226.json; classify_char_npc."
+  }
+ ],
+ "also_read": [
+  {
+   "entry": "lobby: auto-translate item tag types",
+   "rule": "Token decoder 0x101BD6D0 folds types 0x07..0x12 to item handling and 0x13 and above to key item handling.",
+   "verdict": "Kuluu names 0x07, 0x09, 0x0A, 0x13, 0x15, 0x16 only. No retail producer of the other forms is known; no Bead filed; kuluu-next-0x8c.9 owns the receive trial."
+  }
+ ]
+}

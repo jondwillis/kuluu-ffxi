@@ -1,0 +1,80 @@
+{
+ "record": "audio-and-timing-trial-implement-5f9d-w51",
+ "beads": ["kuluu-next-f6s0.74", "kuluu-next-f6s0.76"],
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w51",
+ "host": "MacBook (laptop)",
+ "identity": {
+  "reference": "build/reference-sound-log (pin 4cb22de1, game 30261102_0), --sound --timing, FFXI_SOUND_LOG=1, control port 54300",
+  "kuluu": "commit 456694b63, build/implement-5f9d-w51/kuluu-456694b63, --sound --master-volume 0.05 (first launch) then 0.3 (second launch), --timing, RUST_LOG=info,audio=info",
+  "server": "shared xi-trial",
+  "characters": "reference Surveyref (charid 9), Kuluu Surveynat (charid 10), both zone 102 La Theine Plateau near (383, 41.7, 272)",
+  "fixture_change": "none; menus opened and closed only"
+ },
+ "method": "One paired client session recorded audio from both clients through the sound event logs and through a ScreenCaptureKit system-audio recording, and measured cursor repeat on both clients from frame stamps with a pair_drive key send stamp.",
+ "audio_window": {
+  "script": "artifacts/implement-5f9d-w51/audio-trial/trial2.jsonl",
+  "steps": "audio calibrate; open and close the main menu (health cue); audio start; open and close the main menu (action); audio end; open and close the main menu (health cue); audio verify; state audio",
+  "health_cue": {
+   "reference": "0b4f6218 (se000014.spw, menu open; named from the [sound] open line)",
+   "kuluu": "se_id 14 (menu open)",
+   "kuluu_mode": "request"
+  },
+  "verified_result": {
+   "reference_starts_in_action_window": ["0b4f6218 (se000014 open)", "f0576a66 (se000003 close)"],
+   "kuluu_requests_in_action_window": ["se_id 14", "se_id 3"],
+   "health_cues": "present before start and after end on both sides"
+  },
+  "recorded_audio": {
+   "tool": "capture_windows.py --audio --seconds 22 with no window target (audio-only recording)",
+   "wav": "artifacts/implement-5f9d-w51/audio-trial/audiorec/audio/audio.wav",
+   "format": "PCM16 stereo 48000 Hz, 22.04 s, 202 buffers, max gap 0 ms, drift 0 s, peak -9.41 dBFS, rms -31.8 dBFS",
+   "bursts_above_minus25_dbfs_rms": "six menu-sound bursts at 2.82-3.03, 4.60-4.65, 6.24-6.43, 8.00-8.05, 9.63-9.77 and 11.39-11.44 s after the recording start",
+   "reference_menu_open_log_s": [2.53, 5.94, 9.32],
+   "kuluu_menu_open_request_log_s": [2.89, 6.28, 9.64],
+   "attribution": "Each open burst begins about 0.29 s after the reference log play time (device output latency) and spans the Kuluu request time; each close burst follows the reference close play time by the same latency. The event logs attribute the sounds; the WAV shows the output mix.",
+   "isolation_recordings": {
+    "reference_only": "artifacts/implement-5f9d-w51/audio-trial/ref-audio-only.wav: menu open and close bursts at 1.12-1.45 and 2.42-2.48 s, peak -20.7 dBFS, with Kuluu silent",
+    "kuluu_only": "artifacts/implement-5f9d-w51/audio-trial/kuluu-audio-only/audio.wav: Kuluu master volume 0.05 menu sound stays near the background music level (-29 dBFS rms windows); the paired trial repeated with master volume 0.3 for the clear burst above"
+   }
+  }
+ },
+ "timing_measurement": {
+  "claim": "Cursor repeat",
+  "protocol": "Open the main menu on both clients, hold Down for 3 s, read cursor row changes from frame stamps, and take the key send time from the pair_drive key step sent_mono.",
+  "reference": {
+   "capture": "capture_windows.py, 30 fps requested, scale 0.5, window 28174",
+   "achieved_fps": 20.9,
+   "max_gap_s": 0.27,
+   "mean_frame_gap_s": 0.048,
+   "sent_mono": 617366.511701,
+   "first_move_after_send_s": [0.091, 0.121],
+   "first_move_note": "between the previous frame at +0.091 s and the move frame at +0.121 s",
+   "initial_repeat_delay_s": 0.318,
+   "repeat_interval_s": "0.067 to 0.072 per row from the row-11 to row-0 wrap period of 0.858 s over 12 rows and 0.735 s over 11 rows; individual move frames are quantized by the 0.048 s mean frame gap",
+   "error": "one frame at each end, about 0.048 s mean and 0.270 s at the largest gap"
+  },
+  "kuluu": {
+   "capture": "capture_keydrive.py --burst, 30 fps, 180 frames",
+   "achieved_fps": 29.54,
+   "max_gap_s": 0.0397,
+   "held_frames": 0,
+   "mean_frame_gap_s": 0.0338,
+   "sent_mono": 617417.297149,
+   "first_move_after_send_s": [-0.029, 0.011],
+   "first_move_note": "between the previous frame at -0.029 s and the move frame at +0.011 s",
+   "initial_repeat_delay_s": 0.306,
+   "repeat_interval_s": {"count": 40, "mean": 0.0678, "min": 0.0638, "max": 0.0704},
+   "error": "one frame at each end, about 0.034 s mean and 0.040 s at the largest gap"
+  },
+  "comparison": "Both clients move on the key down (Kuluu within one frame; the reference between 0.091 and 0.121 s after the control send), pause about 0.31 s, then repeat every 0.068 to 0.072 s. The reference capture ran at 20.9 fps with a 0.27 s largest gap under host load; its interval comes from the wrap period, not from single move frames."
+ },
+ "limits": [
+  "The audio recording is the host output mix, not a separate track per client; attribution uses the sound event logs.",
+  "The reference capture achieved 20.9 fps against 30 FPS requested; its largest gap was 0.27 s.",
+  "An earlier /bow animation-length capture was not scored: the Kuluu ScreenCaptureKit window frames were stale dark frames and the bow pose could not be separated from moving background.",
+  "The Kuluu cursor burst frames were reduced to curkul/timestamps.json and nine half-size JPEG samples after analysis; audio-timing-analysis.json holds every detected move."
+ ],
+ "evidence": "artifacts/implement-5f9d-w51/audio-trial/ (trial.jsonl, trial2.jsonl, trial2.out, ref.log, kuluu.log, kuluu2.log, audiorec/, curref/, curkul/timestamps.json, curkul-samples/, ref-audio-only.wav, kuluu-audio-only/, audio-timing-analysis.json, analyze.py)",
+ "next_check": "Repeat the cursor-repeat run at a quiet host with capture_windows.py --audio on the reference and capture_keydrive.py --burst on Kuluu; record achieved fps and error; then use capture_windows.py --audio around one loud paired action to compare loudness or fade shape."
+}

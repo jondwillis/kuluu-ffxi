@@ -3,6 +3,7 @@
   {
    "family": "communication",
    "scenario": "/sea all and /sea <job> <level range> argument forms",
+   "feature_id": "communication.sea-all-and-sea-job-level-range-argument-a10442",
    "basis": "docs/feature-census-commands.json /search /sea",
    "existing_row": "slash-commands: /sea, outdoors, no party or linkshell",
    "reachability": "LSB trial/private",
@@ -18,6 +19,7 @@
   {
    "family": "communication",
    "scenario": "Blacklist: /blist add <name> hides say/tell; /blist opens the Blacklist window list",
+   "feature_id": "communication.blacklist-window-removal-removes-the-sel-c1fe36",
    "basis": "docs/feature-census-layout-data.json blklist, blkmain; docs/feature-census-system-messages.json message.friends-chat",
    "existing_row": "slash-commands: /blacklist with no argument, outdoors",
    "reachability": "LSB trial/private, two or more characters",
@@ -34,6 +36,7 @@
   {
    "family": "communication",
    "scenario": "Communication submenu: remaining rows beyond Emote List and Friend List",
+   "feature_id": "communication.communication-submenu-remaining-rows-bey-551d42",
    "basis": "docs/ui-menu-inventory.md 2/10 'remaining reference branches unobserved'",
    "existing_row": "root-menu: Root menu row Communication",
    "reachability": "client-local (no server dependency)",
@@ -49,6 +52,7 @@
   {
    "family": "communication",
    "scenario": "Paired own-view motions for /bow, /cheer, /doubt, /shocked, /huh and /hurray",
+   "feature_id": "communication.paired-own-view-motions-for-bow-cheer-do-127b55",
    "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'",
    "existing_row": "communication: Emote /bow and /cheer: text lines and a visible motion, own and seen by another player",
    "reachability": "LSB trial/private, two or more characters",
@@ -65,6 +69,7 @@
   {
    "family": "communication",
    "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
+   "feature_id": "communication.linkshell-create-a-linkshell-from-the-np-80d3ba",
    "basis": "docs/feature-census-menu-data.json menu-data.linkshell",
    "existing_row": "communication: Linkshell naming form: name field, R G B sliders, OK, Cancel",
    "reachability": "LSB trial/private",
@@ -80,6 +85,7 @@
   {
    "family": "communication",
    "scenario": "Search Results: selecting the self result opens Options and Escape returns to results",
+   "feature_id": "communication.search-results-selecting-the-self-result-978a44",
    "basis": "knowledge of the retail client; docs/ui-menu-inventory.md Player Search",
    "existing_row": "menus-level-2: Search > Area results",
    "reachability": "LSB trial/private, two or more characters",
@@ -95,6 +101,7 @@
   {
    "family": "communication",
    "scenario": "Search criteria list and Name editor; /sea result line and Search Results window",
+   "feature_id": "communication.sea-all-and-sea-job-level-range-argument-a10442",
    "basis": "docs/feature-census-menu-data.json; docs/ui-menu-inventory.md Player Search",
    "existing_row": "menus-level-2: Search > Area results",
    "reachability": "LSB trial/private",
@@ -111,6 +118,7 @@
   {
    "family": "communication",
    "scenario": "Targeted emotes (/wave <t>): target-specific chat text and facing readback",
+   "feature_id": "communication.targeted-emotes-wave-t-target-specific-c-3b4975",
    "basis": "knowledge of the retail client; docs/feature-census-emotes.json",
    "existing_row": "communication: Targeted emotes (/wave <t>): text names the target and the performer keeps its heading",
    "reachability": "LSB trial/private, two or more characters",
@@ -126,6 +134,7 @@
   {
    "family": "communication",
    "scenario": "/anon on: job hidden in search and Check, anon marker",
+   "feature_id": "communication.anon-on-job-hidden-in-search-and-check-a-325f7c",
    "basis": "docs/feature-census-commands.json /anonymous",
    "existing_row": "commands: /anon toggle line 'Your character information is now shown.'",
    "reachability": "LSB trial/private, two or more characters",
@@ -146,6 +155,7 @@
   {
    "family": "communication",
    "scenario": "/away and /online presence: visible status for others",
+   "feature_id": "communication.away-and-online-presence-visible-status-95ee78",
    "basis": "docs/feature-census-commands.json /away /online",
    "existing_row": "slash-commands: /away with no argument, outdoors",
    "reachability": "retail service only (PlayOnline)",
@@ -165,6 +175,7 @@
   {
    "family": "communication",
    "scenario": "/blockaid on: outside aid from non-party players refused, mode query line",
+   "feature_id": "communication.blockaid-on-outside-aid-from-non-party-p-70a015",
    "basis": "docs/feature-census-system-messages.json message.blockaid",
    "existing_row": "slash-commands: /blockaid with no argument, outdoors",
    "reachability": "LSB trial/private, two or more characters",
@@ -184,6 +195,7 @@
   {
    "family": "communication",
    "scenario": "/jobemote <job> motion with the job prop",
+   "feature_id": "communication.jobemote-job-motion-with-the-job-prop-122273",
    "basis": "docs/feature-census-system-messages.json message.appearance (job-emote restrictions)",
    "existing_row": "slash-commands: /jobemote with no argument, outdoors",
    "reachability": "!changejob and Job Gesture KIs; server rejects locked jobs silently",
@@ -205,6 +217,7 @@
   {
    "family": "communication",
    "scenario": "/sitchair <n>: chair prop and seated pose, refusal without the chair",
+   "feature_id": "communication.sitchair-n-chair-prop-and-seated-pose-re-f61977",
    "basis": "docs/feature-census-system-messages.json message.appearance (chair ownership)",
    "existing_row": "slash-commands: /sitchair with no argument, outdoors",
    "reachability": "!addkeyitem 2834 vs none; LSB falls back to chair 0, never refuses",
@@ -226,6 +239,7 @@
   {
    "family": "communication",
    "scenario": "/upset, /yes and /farewell emotes: text and motion",
+   "feature_id": "communication.upset-yes-and-farewell-emotes-text-and-m-623236",
    "basis": "docs/feature-census-commands.json (no scorecard row)",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -249,6 +263,7 @@
   {
    "family": "communication",
    "scenario": "Another player's search comment shown from the results",
+   "feature_id": "communication.another-player-s-search-comment-shown-fr-b529ec",
    "basis": "docs/feature-census-layout-data.json comment, comgenre",
    "existing_row": "communication: Search > Edit Comment: genre list, subtype list, 3x40 comment box, Escape stores the comment",
    "reachability": "LSB trial/private, two or more characters",
@@ -262,6 +277,7 @@
   {
    "family": "communication",
    "scenario": "Emote 'motion' argument (/bow motion) plays the motion without a log line",
+   "feature_id": "communication.emote-motion-argument-bow-motion-plays-t-7657fe",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -281,6 +297,7 @@
   {
    "family": "communication",
    "scenario": "Emote List: reorder entries and persistence",
+   "feature_id": "communication.emote-list-reorder-entries-and-persisten-19a563",
    "basis": "docs/feature-census-menu-data.json menu-data.emote (reorder)",
    "existing_row": "communication: Emote List window",
    "reachability": "client-local; storage file identified by USER-dir hash diff",
@@ -301,6 +318,7 @@
   {
    "family": "communication",
    "scenario": "Friend List: add a friend, request prompt and online state display",
+   "feature_id": "communication.friend-list-add-a-friend-request-prompt-309525",
    "basis": "docs/feature-census-menu-data.json menu-data.pol-social; docs/feature-census-layout-data.json flistmai, friend, olstat",
    "existing_row": "communication: Communication submenu: rows (the reference has only Friend List and Emote List)",
    "reachability": "no-provider (PlayOnline friend service; no LSB packet). No feasible route beyond offline views",
@@ -319,6 +337,7 @@
   {
    "family": "communication",
    "scenario": "Linkshell: Pearlsack and member rank display, and giving a pearl to another player",
+   "feature_id": "communication.linkshell-pearlsack-and-member-rank-disp-31ddb5",
    "basis": "docs/feature-census-menu-data.json menu-data.linkshell (member rank, pearl creation)",
    "existing_row": "communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl",
    "reachability": "reachable: LSB 0x077 PearlToSack/SackToPearl (rank-checked) and 0x071 for pearlsack kicks",
@@ -349,6 +368,7 @@
   {
    "family": "communication",
    "scenario": "Linkshell: shell broken by its owner (/breaklinkshell) and the members' pearls",
+   "feature_id": "communication.linkshell-shell-broken-by-its-owner-brea-cf3e14",
    "basis": "docs/feature-census-commands.json /breaklinkshell",
    "existing_row": "slash-commands: /breaklinkshell, outdoors, no party or linkshell",
    "reachability": "reachable: LSB breaks shell when the main-shell item is dropped (0x028) or GM !breaklinkshell",
@@ -378,6 +398,7 @@
   {
    "family": "communication",
    "scenario": "Mute list add/remove and effect",
+   "feature_id": "communication.mute-list-add-remove-and-effect-c024b1",
    "basis": "docs/feature-census-system-messages.json message.assist-moderation (mute-list)",
    "existing_row": "slash-commands: /mutelist with no argument, outdoors",
    "reachability": "LSB mute = Assist-channel moderation (mentor MR6+), not personal ignore",
@@ -405,6 +426,7 @@
   {
    "family": "communication",
    "scenario": "Polls: /nominate with a question, /vote, tally and closing lines",
+   "feature_id": "communication.polls-nominate-with-a-question-vote-tall-0317dd",
    "basis": "docs/feature-census-system-messages.json message.poll",
    "existing_row": "slash-commands: /nominate with no argument, outdoors",
    "reachability": "LSB trial/private, two or more characters",
@@ -424,6 +446,7 @@
   {
    "family": "communication",
    "scenario": "Dream Bell pose on a reference listener: a Kuluu performer's /bell c4 seen by a reference observer, plus a /kneel control",
+   "feature_id": "audio.dream-bell-nearby-listeners-hear-the-sel-8c443a",
    "basis": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.dream_bell",
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
@@ -448,6 +471,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Blacklist window removal removes the selected player and restores that player's chat",
+   "feature_id": "communication.blacklist-window-removal-removes-the-sel-c1fe36",
    "reachability": "LSB trial/private, two or more characters",
    "state": "scored 2026-11-28",
    "reason": "The evidence covers add/list and window opening only. No paired removal action or restored-chat result is recorded; compare the selected row, later say/tell, and removal feedback using two characters.",
@@ -468,6 +492,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
+   "feature_id": "communication.jobemote-job-motion-with-the-job-prop-122273",
    "reachability": "reachable: 0x05D",
    "state": "alias 2026-12-02",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
@@ -498,6 +523,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Observer view of emote motions beyond /bow and /cheer",
+   "feature_id": "communication.observer-view-of-emote-motions-beyond-bo-d3f830",
    "reachability": "reachable: 0x05A relay",
    "state": "scored 2026-12-03 survey-19ec-em1: the quiet emotes (doubt, shocked, sulk, huh, hurray, slap, jump, jobemote, doze, aim) paired for a reference Galka performer (reference observer and Kuluu observer, 17 to 24 fps reference) and for a Kuluu Galka performer seen by a reference observer; also closes the reference observer of a reference /jump. 3 rows matched (doze, jobemote, Kuluu performer), 5 different needs-fix (beads 1yjl.33, 1yjl.11.1, 1yjl.13). Evidence docs/observer-emotes-em1-paired-observations-20261203.json. Split: isolate the Kuluu observer arm motion seen during a reference no-argument /aim.",
    "reason": "Closed except the split /aim residual.",
@@ -521,6 +547,7 @@
   {
    "family": "communication",
    "scenario": "Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
+   "feature_id": "communication.kuluu-observer-arm-motion-during-a-refer-ee9ae1",
    "basis": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
@@ -545,6 +572,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Search Results row actions send Tell, show another player's comment, and invite",
+   "feature_id": "communication.search-results-row-actions-send-tell-sho-6c29d1",
    "reachability": "reachable: LSB xi_search plus 0x06E invite and the normal tell path",
    "state": "alias 2026-11-30",
    "reason": "The menu observation does not test Tell delivery, another player's comment display, or an invitation result. Use a valid second character and record each action's state and feedback.",
@@ -573,6 +601,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Search Job and Level criteria editors submit filters and show matching results",
+   "feature_id": "communication.search-job-and-level-criteria-editors-su-726332",
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "Name and command-driven result flows do not exercise Job/Level menu editors or their submissions. Compare both editors, cancel, submit, and matching results.",
@@ -589,6 +618,7 @@
   {
    "family": "communication",
    "scenario": "Search result Options displays another player’s registered comment",
+   "feature_id": "communication.search-results-row-actions-send-tell-sho-6c29d1",
    "basis": "Split from Search Results row actions after the paired 2026-11-29 observation.",
    "reachability": "LSB trial/private; two leased characters and a registered Search comment.",
    "owner_bead": "kuluu-next-zdd.7.4",
@@ -603,6 +633,7 @@
   {
    "family": "communication",
    "scenario": "/bow text emits a line without a bow motion",
+   "feature_id": "communication.bow-text-emits-a-line-without-a-bow-moti-8975e1",
    "basis": "Paired /bow modifier audit, kuluu-next-1yjl.53.",
    "reachability": "LSB trial/private, two characters",
    "owner_bead": "kuluu-next-1yjl.53",
@@ -617,6 +648,7 @@
   {
    "family": "communication",
    "scenario": "/bow both emits a line and plays a bow",
+   "feature_id": "communication.bow-both-emits-a-line-and-plays-a-bow-7acf82",
    "basis": "Paired /bow modifier audit, kuluu-next-1yjl.53.",
    "reachability": "LSB trial/private, two characters",
    "owner_bead": "kuluu-next-1yjl.53",
@@ -631,6 +663,7 @@
   {
    "family": "communication",
    "scenario": "Friend List: online state chooser and empty To List",
+   "feature_id": "communication.friend-list-and-messages-playonline-frie-faa0e1",
    "basis": "Split from 'Friend List: add a friend, request prompt and online state display' (survey-d4e1 2026-12-01)",
    "reachability": "LSB trial, one character",
    "owner_bead": "kuluu-next-gw6l",
@@ -646,6 +679,7 @@
   {
    "family": "communication",
    "scenario": "Observer emote motions for a Galka performer (/bow /cheer /wave /clap /point /kneel) and the Galka and Tarutaru F local avatar",
+   "feature_id": "communication.observer-emote-motions-for-a-galka-perfo-604fc6",
    "basis": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka",
    "existing_row": null,
    "reachability": "LSB trial: char_look.race fixture or the tp4 (Galka) and tp6 (Tarutaru) pairs in Bastok Mines",
@@ -672,6 +706,7 @@
   {
    "family": "communication",
    "scenario": "Observer emote motions for a Tarutaru F performer (/bow /cheer /wave /clap /point /kneel)",
+   "feature_id": "communication.observer-emote-motions-for-a-tarutaru-f-6575fe",
    "basis": "docs/observer-emotes-paired-observations-20261202.json",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
@@ -697,6 +732,7 @@
   {
    "family": "communication",
    "scenario": "Observer emote motions still unobserved by race: /dance and /dance1-4 for Galka and Tarutaru F, Tarutaru M and Mithra remote in the reference, Kuluu performer seen by a reference observer for Galka and Tarutaru",
+   "feature_id": "communication.observer-emote-motions-still-unobserved-f90013",
    "basis": "docs/observer-emotes-paired-observations-20261202.json",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
@@ -720,6 +756,7 @@
   {
    "family": "communication",
    "scenario": "Observer emote motions for a Tarutaru M and a Mithra performer seen in the reference client (/dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel)",
+   "feature_id": "communication.observer-emote-motions-for-a-tarutaru-m-c2e9b6",
    "basis": "docs/observer-emotes-soc5-paired-observations-20261202.json",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
@@ -742,6 +779,7 @@
   {
    "family": "communication",
    "scenario": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
+   "feature_id": "communication.observer-aim-with-a-ranged-weapon-equipp-8d4f6d",
    "basis": "docs/aim-observer-residual-am1-paired-observations-20261203.json",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
@@ -763,6 +801,7 @@
   {
    "family": "communication",
    "scenario": "Kuluu performer /aim and /slap seen by a reference observer: what Kuluu sends with and without a bow, and the reference observer's line and pose",
+   "feature_id": "communication.kuluu-performer-aim-and-slap-seen-by-a-r-d80385",
    "basis": "docs/aim-observer-reference-observer-w1-paired-observations-20261203.json",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
@@ -804,6 +843,7 @@
   {
    "family": "communication",
    "scenario": "Friend List and Messages: PlayOnline friend status and received-message windows (flmes, mes1rcv, mes2frnd)",
+   "feature_id": "communication.friend-list-and-messages-playonline-frie-faa0e1",
    "basis": "FFXiMain.dll layout names flmes, mes1rcv, mes2frnd (discovery audit layout-names)",
    "existing_row": null,
    "owner_bead": "kuluu-next-f6s0.83.9",
@@ -820,6 +860,7 @@
   {
    "family": "communication",
    "scenario": "/lsmes date line month abbreviation for January to October",
+   "feature_id": "communication.lsmes-date-line-month-abbreviation-for-j-24cc0d",
    "basis": "Reference observed only for Nov. and Dec.; Kuluu uses unverified abbreviations for the rest.",
    "reachability": "Local server, shell with a stored message; set the message timestamp in the local DB to one date per month, read /lsmes in both clients, restore.",
    "owner_bead": "kuluu-next-1yjl.83",
@@ -838,6 +879,7 @@
   {
    "family": "communication",
    "scenario": "Linkshell No.2 Link List member menu per rank: rows, To Sack, To Pearl, Kick and the packets sent",
+   "feature_id": "communication.linkshell-no-2-link-list-member-menu-per-468ca0",
    "basis": "kuluu-next-mwmc.3.1.1 observed No.1 only; Kuluu offers only Tell on a No.2 Link List; No.2 reference not observed",
    "reachability": "Disposable shell equipped as No.2 with a second member; record member menu rows and 0x077 and 0x071 bytes on both clients",
    "owner_bead": "kuluu-next-mwmc.3.8",
@@ -858,6 +900,7 @@
   {
    "family": "communication",
    "scenario": "New Linkshell row dimming with only No.2 occupied, or with a Pearlsack or Linkpearl in No.1",
+   "feature_id": "communication.new-linkshell-row-dimming-with-only-no-2-8769b6",
    "basis": "Matched only for a shell in No.1 (artifacts of kuluu-next-mwmc.3.3); the other cases not observed",
    "reachability": "Equip each case in turn with a disposable shell and open Commands > Linkshell on both clients",
    "owner_bead": "kuluu-next-qml0",
@@ -875,6 +918,7 @@
   {
    "family": "communication",
    "scenario": "Search Name editor: Cancel behaviour and the maximum name length",
+   "feature_id": "communication.search-name-editor-cancel-behaviour-and-7f20c8",
    "basis": "2026-12-24 static audit: no row for Name Cancel or the length cap. Reference not observed.",
    "reachability": "Search > Name; type past the limit and count accepted characters; reopen, type, choose Cancel, and compare the retained text and focus.",
    "owner_bead": "kuluu-next-zdd.7",
@@ -895,6 +939,7 @@
   {
    "family": "communication",
    "scenario": "Search result Options comment reply delayed until after the Options box closes or a new search replaces the results: whether and when the lines print",
+   "feature_id": "communication.search-result-options-comment-reply-dela-76fc47",
    "basis": "2026-12-26 implement-084c-w658 source review: still owed. Neither client observed.",
    "reachability": "Private local server; hold the search server comment answer for several seconds, open Options on a result with a comment, close the box before the answer, then repeat with a new /sea before it.",
    "owner_bead": "kuluu-next-zdd.7.4",
@@ -920,6 +965,7 @@
   {
    "family": "communication",
    "scenario": "Search > Area region list: scrolling down and up past the visible rows and mouse selection",
+   "feature_id": "communication.search-area-region-list-scrolling-down-a-b3edd3",
    "basis": "2026-12-01 survey-d4e1: not done.",
    "reachability": "Open the area list on both clients; scroll past the end and back, then click a row and compare.",
    "owner_bead": "kuluu-next-zdd.110",
@@ -939,6 +985,7 @@
   {
    "family": "communication",
    "scenario": "Search by a region with more than 14 zones, and Current Region in a region containing zones 156, 277 or 282: request bytes and results",
+   "feature_id": "communication.search-by-a-region-with-more-than-14-zon-47c260",
    "basis": "Reference long request frame not captured; Kuluu does not send these regions.",
    "reachability": "Pick the long region and Current Region on the reference with a packet or search-server log, then compare Kuluu.",
    "owner_bead": "kuluu-next-zdd.110",
@@ -960,6 +1007,7 @@
   {
    "family": "communication",
    "scenario": "typed /invite on (seek party) command",
+   "feature_id": "communication.typed-invite-on-seek-party-command-483669",
    "state": "scored 2026-12-26 (implement-084c-w710)",
    "priority": 3,
    "owner_bead": "kuluu-next-cysvf",
@@ -971,6 +1019,7 @@
   {
    "family": "communication",
    "scenario": "Linkshell No.2 Link List rows for a Pearlsack holder (To Pearl, Kick) and seen by a Pearlsack holder",
+   "feature_id": "communication.linkshell-no-2-link-list-rows-for-a-pear-1b2b46",
    "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-mwmc.3.8",
@@ -984,6 +1033,7 @@
   {
    "family": "communication",
    "scenario": "Linkshell Link List row of a member with no support job: job, level and race text",
+   "feature_id": "communication.linkshell-link-list-row-of-a-member-with-f7b973",
    "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-mwmc.3.8",
@@ -997,6 +1047,7 @@
   {
    "family": "communication",
    "scenario": "Search > Area region and zone lists: mouse selection",
+   "feature_id": "communication.search-area-region-and-zone-lists-mouse-9a7b02",
    "state": "scored 2026-12-27 (survey-b64a-w72)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.110",
@@ -1013,6 +1064,7 @@
   {
    "family": "communication",
    "scenario": "Current Region from the Ra'Kaznar region (zone 277) and the long Current Region request bytes",
+   "feature_id": "communication.current-region-from-the-ra-kaznar-region-433dd7",
    "state": "scored 2026-12-27 (survey-b64a-w72); long request bytes are replayed by kuluu-next-zdd.7.17",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.110",
@@ -1029,6 +1081,7 @@
   {
    "family": "communication",
    "scenario": "Link List member name colours by member state (cyan, yellow, white)",
+   "feature_id": "communication.link-list-member-name-colours-by-member-5d6912",
    "state": "scored 2026-12-27 (survey-b64a-w52)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.32.22",
@@ -1043,6 +1096,7 @@
   {
    "family": "communication",
    "scenario": "/lsmes date line hour while the current date is in daylight time",
+   "feature_id": "communication.lsmes-date-line-hour-while-the-current-d-b5973c",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.83",
@@ -1062,6 +1116,7 @@
   {
    "family": "communication",
    "scenario": "Link List name colour for an alliance member or leader, a mentor and a disconnecting member",
+   "feature_id": "communication.link-list-name-colour-for-an-alliance-me-f7cb42",
    "basis": "2026-12-27 survey-b64a-w52 paired white, party cyan and leader yellow; these states were not staged",
    "state": "scored 2026-12-28 (survey-b64a-w129): docs/survey-b64a-w129-observations-20261228.json; alliance and disconnecting not staged, chart read covers them",
    "priority": 4,
@@ -1080,6 +1135,15 @@
    "scorecard_rows": [
     "communication: Link List member name colours: leader, member and solo member"
    ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Nameplate of an event-renamed actor after the event ends (0xB5)",
+   "feature_id": "communication.nameplate-of-an-event-renamed-actor-afte-16631b",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.5",
+   "basis": "Static read of pin 4cb22de1: event end does not restore a 0xB5 name; Kuluu restores it. docs/packet-audit-static-answers-implement-2d89-w140-20261228.json"
   }
  ]
 }

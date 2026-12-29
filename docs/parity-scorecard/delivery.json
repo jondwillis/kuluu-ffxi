@@ -527,12 +527,69 @@
   {
    "family": "delivery",
    "scenario": "Delivery Box Send reopened after a cancel: Recipient label",
+   "status": "matched",
+   "reason": "Stage 59: after a cancel and reopen Kuluu shows 'Recipient' with an empty name field, as the recorded reference does.",
+   "bead": "kuluu-next-f6s0.28.39",
+   "evidence": "artifacts/implement-2d89/s59/f6s0.28.39/sheet-delivery.png; docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box: taking a Rare item that the character already holds: both lines, order and colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference shows 'Recipient'; Kuluu keeps 'Recipient (canceled)'.",
-   "bead": "kuluu-next-f6s0.28.39",
-   "evidence": "docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/event/reopen_label.png",
-   "identity": "b64a-w95-dcaa04d5f"
+   "reason": "Same two lines, but Kuluu prints them in the other order and the one-item line has no chat mode (reference 123).",
+   "bead": "kuluu-next-zdd.162",
+   "evidence": "artifacts/implement-2d89/s59/zdd.6.2.4.d/result.txt; artifacts/implement-2d89/s59/zdd.6.2.4.d/sheet.png",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box: taking a parcel (one crystal): chat line and slot cleared",
+   "status": "matched",
+   "reason": "Both clients print 'You take the fire crystal out of delivery slot 1.' with mode 121 after two presses, and the parcel is gone.",
+   "bead": "kuluu-next-zdd.6.2.4",
+   "evidence": "artifacts/implement-2d89/s59/zdd.6.2.4.d/result.txt; artifacts/implement-2d89/s59/zdd.6.2.4.d/sheet.png",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box Return: question wording, default No, return chat line and parcel removal",
+   "status": "matched",
+   "reason": "Paired 2026-12-28 (ref 4cb22de1 baseline, Kuluu 78faf72da): Return on a player parcel asks 'Return this item to sender?' with No highlighted; Yes prints 'You return the fire crystal in delivery slot 1 to its sender.' (item name green, mode 121) and removes the parcel; No keeps it and returns to Return. Same in both clients.",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w46/delivery-return-drop/05-return-focus_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/05-return-focus_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/06-return-question_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/06-return-question_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/08-return-done_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/08-return-done_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/20-return-lumber-question_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/20-return-lumber-question_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/21-return-no_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/21-return-no_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box Drop: 'Dispose of this item?' question, default No, dispose chat line and parcel removal",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference asks 'Dispose of this item?' on No; Yes prints 'You dispose of the fire crystal in delivery slot 2.' and removes the parcel. Kuluu Enter on Drop does nothing.",
+   "bead": "kuluu-next-f6s0.28.40",
+   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w46/delivery-return-drop/10-drop-pressed_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/10-drop-pressed_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/12-drop-done-ref_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/19-drop-no-ref_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box Return on an AH-Jeuno parcel: dimmed Return is inert on Enter",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores Enter on the dimmed Return; Kuluu opens 'Return this item to sender?', sends Reject and prints the 0xEB failure debug line.",
+   "bead": "kuluu-next-f6s0.28.41",
+   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w46/delivery-return-drop/15-ah-return-enter_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/15-ah-return-enter_kuluu.png; artifacts/implement-5f9d-w46/delivery-return-drop/chat-logs.json",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box item card: Linkshell parcel draws no inventory signature footer",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference card shows name and description only; Kuluu appends the inventory Linkshell's signature '<Surveyls>'.",
+   "bead": "kuluu-next-f6s0.28.42",
+   "evidence": "docs/vendors-auction-bazaar-delivery-observations-implement-5f9d-w46-20261228.json; artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_ref.png; artifacts/implement-5f9d-w46/delivery-return-drop/22-linkshell-card_kuluu.png",
+   "identity": "november"
   }
  ]
 }

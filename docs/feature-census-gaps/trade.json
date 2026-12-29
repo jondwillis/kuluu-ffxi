@@ -3,6 +3,7 @@
   {
    "family": "trade",
    "scenario": "Trade cancelled when the partner zones or moves out of range",
+   "feature_id": "trade.trade-cancelled-when-the-partner-zones-o-fe1514",
    "basis": "docs/feature-census-commerce.json unresolved.trade",
    "existing_row": null,
    "reachability": "LSB trial/private, two or more characters",
@@ -23,6 +24,7 @@
   {
    "family": "trade",
    "scenario": "Trade refused when the partner is busy or already trading",
+   "feature_id": "trade.trade-refused-when-the-partner-is-busy-o-9ca9eb",
    "basis": "docs/feature-census-system-messages.json message.commerce (trade offer duplication)",
    "existing_row": null,
    "reachability": "LSB 0x032 refuses for prison, blockaid, requester or target already trading, and a target with an unanswered invite under 60s. A target that is merely in an event is not refused by LSB; only the sender is checked",
@@ -49,6 +51,7 @@
   {
    "family": "trade",
    "scenario": "Player trade: choose a partial stack and publish the count to the other player",
+   "feature_id": "trade.player-trade-choose-a-partial-stack-and-52082c",
    "basis": "docs/player-trade-stack-observations-20261122.json",
    "existing_row": "trade: Peer trade: choose a partial stack and publish the confirmed count",
    "reachability": "Paired selection, removal, capacity refusal and exact reciprocal completion were recorded on the trial server.",

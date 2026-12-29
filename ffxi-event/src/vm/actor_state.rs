@@ -348,20 +348,24 @@ mod tests {
         assert_eq!(vm.step(), StepResult::Cancelled);
     }
 
-    /// A wait in the pass that mounts the actor holds before the host has seen the cue. A wait
-    /// after an idle write does not.
+    /// The mount ends its own pass, and names a start that a wait of another
+    /// script sees in that pass. An idle write names none.
     #[test]
-    fn a_mounting_case_holds_the_wait_of_its_own_pass() {
-        for (case, holds) in [(UNMOUNT_CASE, false), (IDLE_CASE, false), (1, true)] {
+    fn a_mounting_case_ends_its_pass_and_names_its_start() {
+        for (case, starts) in [(UNMOUNT_CASE, false), (IDLE_CASE, false), (1, true)] {
             let mut program = mount_op(case, NPC);
             let width = program.len();
             program.extend(mount_op(MOUNT_WAIT_CASE, NPC));
             program.push(OP_END);
             let mut vm = event(program);
             vm.set_actor_types(&HashMap::from([(NPC, 2)]));
-            vm.step();
-            let expected = if holds { width } else { width * 2 };
-            assert_eq!(vm.exec_pointer(), expected, "case {case}");
+            assert_eq!(vm.step(), StepResult::Waiting, "case {case}");
+            assert_eq!(vm.exec_pointer(), width, "case {case}");
+            let named = vm
+                .pending_action_starts
+                .iter()
+                .any(|(_, key)| *key == MOUNT_HOLD_KEY);
+            assert_eq!(named, starts, "case {case}");
         }
     }
 

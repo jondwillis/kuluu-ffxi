@@ -1,0 +1,116 @@
+{
+ "title": "Mog House services paired trial: Mog Locker, storage moves, Layout, gardening and Porter Moogle",
+ "actor": "implement-5f9d-w44",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-f6s0.24"
+ ],
+ "identity": "implement-5f9d-w44-53b383361",
+ "kuluu": "build/implement-5f9d-w44/kuluu-53b383361 (commit 53b383361, cargo.py build -p kuluu --features native-window, sha256 aea08a1d0046ad2faaa05c78c943348ec0a9cdadca201143b5ce5eb487017c62), run-client.py baseline minimal-ui 15 FPS",
+ "reference": "fresh launches: run-reference.py --reference-profile baseline --accept-agreement, pin 4cb22de1 (game 30261102_0, root build/reference-november), 1280x720, 15 FPS; control ports 54300 and 54302",
+ "server": "shared xi-trial; own Mog House 1F (zone 230) then Northern San d'Oria (zone 231); leased tp25ref1212 Trialyr (88) and tp25nat1212 Trialyk (89)",
+ "host": "laptop",
+ "record": "docs/mog-house-services-observations-implement-5f9d-w44-20261228.json",
+ "evidence": "artifacts/implement-5f9d-w44/",
+ "cases": [
+  {
+   "scenario": "Moogle menu, Mog Locker unleased and leased (refused by server)",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/02_moogle_menu_ref.png",
+    "artifacts/implement-5f9d-w44/mog/02_moogle_menu_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/05_locker_refused_ref.png",
+    "artifacts/implement-5f9d-w44/mog/05_locker_refused_kuluu.png",
+    "artifacts/implement-5f9d-w44/mog/06_locker_leased_ref.png",
+    "artifacts/implement-5f9d-w44/mog/06_locker_leased_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Mog Safe deposit and withdraw of Hume Slacks",
+   "result": "different (list scroll offset only)",
+   "bead": "kuluu-next-f6s0.24.52",
+   "scorecard_row": "Mog Safe: list page after withdrawing the last row",
+   "observed": "DB identical (location 0 slot 2 -> location 1 slot 11 -> location 0 slot 2). After withdrawal Kuluu keeps scroll offset 1 (blank trailing row, row 1 hidden); reference shows row 1 at the top.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/11_move_withdrawn_ref.png",
+    "artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Layout open, chooser, list, placement grid, rejected cells, place Maple Table, rmlo2 menu, exit",
+   "result": "matched (chase_distance 4.0 after exit tracked by kuluu-next-f6s0.24.51)",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/14_layout_view_ref.png",
+    "artifacts/implement-5f9d-w44/mog/18_layout_list_ref.png",
+    "artifacts/implement-5f9d-w44/mog/19_layout_placement_ref.png",
+    "artifacts/implement-5f9d-w44/mog/32_layout_placed2_ref.png",
+    "artifacts/implement-5f9d-w44/mog/38_after_layout_exit_ref.png"
+   ],
+   "observed": "Maple Table placed at column 2 row 12 with identical extra 00400000000002000C000000... on both; exit prints Moghancement: Experience. on both."
+  },
+  {
+   "scenario": "Layout Remove of the placed Maple Table",
+   "result": "different (camera only)",
+   "bead": "kuluu-next-f6s0.24.53",
+   "scorecard_row": "Layout: camera eases to the new selection after Remove",
+   "observed": "Extra cleared on both; both move the object cursor arrow to the Simple Bed; reference eases the camera to the bed, Kuluu camera stays on the removed table's cell.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/36_layout_removed_ok_ref.png",
+    "artifacts/implement-5f9d-w44/mog/37_layout_removed_settled_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Gardening chooser, pot list, pot menu, seed list, sow result",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/40_garden_potlist_ref.png",
+    "artifacts/implement-5f9d-w44/mog/44_garden_seedlist_ref.png",
+    "artifacts/implement-5f9d-w44/mog/47_garden_sown_ref.png"
+   ],
+   "observed": "Both cut the camera to the pot, print the same Moogle and result lines, reduce Herb Seeds 3 to 2 and set pot extra byte 0 = 01, byte 1 = 0x40."
+  },
+  {
+   "scenario": "Gardening Sow seeds? question",
+   "result": "different (Help bar only)",
+   "bead": "kuluu-next-f6s0.24.54",
+   "scorecard_row": "Gardening: Sow seeds? question draws no Help bar",
+   "observed": "Reference draws no top Help window; Kuluu draws the empty blue Help bar.",
+   "frames": [
+    "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_ref.png",
+    "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Porter Moogle greeting, buy slip 01, deposit Ares' Mask, stored-slip menu, retrieve list and retrieval",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-5f9d-w44/porter/04_porter_root_ref.png",
+    "artifacts/implement-5f9d-w44/porter/05_porter_buylist_ref.png",
+    "artifacts/implement-5f9d-w44/porter/07_porter_dealmenu_ref.png",
+    "artifacts/implement-5f9d-w44/porter/11_porter_deposited_both_ref.png",
+    "artifacts/implement-5f9d-w44/porter/16_stored_slip_menu_ref.png",
+    "artifacts/implement-5f9d-w44/porter/17_retrieve_list_ref.png",
+    "artifacts/implement-5f9d-w44/porter/18_retrieve_select_ref.png"
+   ],
+   "observed": "gil 8309 to 7309, slip 29312 slot 30 extra byte 0 01 then 00, mask 16084 slot 29 to stored and back, identical on both."
+  }
+ ],
+ "child_beads_filed": [
+  "kuluu-next-f6s0.24.52",
+  "kuluu-next-f6s0.24.53",
+  "kuluu-next-f6s0.24.54"
+ ],
+ "scorecard_rows_added": [
+  "Mog Safe: list page after withdrawing the last row",
+  "Layout: camera eases to the new selection after Remove",
+  "Gardening: Sow seeds? question draws no Help bar"
+ ],
+ "not_run": [
+  "Mog Locker bag with contents (server refuses access even after unlockMogLocker)",
+  "Mog Safe 2 list, 2F room",
+  "Gardening Feed Crystal / Empty Pot / Dry Flowers / Harvest question frames",
+  "Layout Remove All Yes branch and mannequin flow"
+ ],
+ "restore": "build/implement-5f9d-w44/restore.sql; re-dump compared row by row with build/implement-5f9d-w44/before.sql: 0 differences; accounts_sessions empty for accids 1072/1073.",
+ "clients": "Kuluu 48105 and 32423, reference 47768 and 32422; stopped with scripts/stop_client.py."
+}

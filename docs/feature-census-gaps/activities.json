@@ -3,6 +3,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Circuit: race entry, race card and spectator result",
+   "feature_id": "activities.chocobet-view-odds-purchase-a-ticket-and-bb31b4",
    "basis": "Square Enix August 2007 Chocobo Circuit update and docs/feature-census-layout-data.json race1-8, racecard",
    "existing_row": null,
    "reachability": "LSB implements it natively. ENABLE_CHOCOBO_RACING=true; stands.lua handles grandstand entry (event 261+index; option 16 uses the Grandstand Pass key item, option 17 charges 50 gil); broadcast.lua streams event 210 to the grandstand box; the schedule is 900 s per race (bets close +47 s, start +359 s, end +555 s). The result needs a leased server clock.",
@@ -52,6 +53,7 @@
   {
    "family": "activities",
    "scenario": "Chocobet: view odds, purchase a ticket and redeem it",
+   "feature_id": "activities.chocobet-view-odds-purchase-a-ticket-and-bb31b4",
    "basis": "Square Enix August 2007 Chocobo Circuit update",
    "existing_row": null,
    "reachability": "betting.lua and toteboard.lua are implemented: 100 gil per quill, 28 quinella pairs, 75% payout, tickets valid 672 races, ticket options collect/keep/dispose.",
@@ -76,6 +78,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Chocobet: purchase a quill ticket and redeem it",
+   "feature_id": "activities.chocobet-remaining-lines-dispose-of-a-lo-28aba4",
    "basis": "Residual of 'Chocobet: view odds, purchase a ticket and redeem it' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "activities: Chocobet: view odds, purchase a ticket and redeem it",
@@ -100,6 +103,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Chocobet: winning ticket Collect path and Keep answer",
+   "feature_id": "activities.chocobet-winning-ticket-collect-path-and-0b99b6",
    "basis": "Residual of 'Chocobet: purchase a quill ticket and redeem it' after its paired part was scored (survey-vw15-w36 2026-12-04). Item help scored survey-a0a0-w78 2026-12-04.",
    "existing_row": null,
    "residual_of": "activities: Chocobet: purchase a quill ticket and redeem it",
@@ -119,6 +123,7 @@
   {
    "family": "activities",
    "scenario": "National Chocobo Races: registration, Official Race and Private Race",
+   "feature_id": "activities.national-chocobo-races-registration-offi-30a5f7",
    "basis": "Square Enix March 2007 Chocobo Racing update",
    "existing_row": null,
    "reachability": "Alangriche is in chocobo_circuit/npcs.yaml (17063941) but no Alangriche.lua exists, and no Official/Private race registration code exists upstream. Needs a private handler on pinned events 420-429/450.",
@@ -142,6 +147,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo raising: stable, care plan and chick growth",
+   "feature_id": "activities.chocobo-raising-stable-care-plan-and-chi-4aa845",
    "basis": "Square Enix August 2006 Chocobo Raising update and docs/feature-census-layout-data.json chocobat, choconor, chocobor, chocopc",
    "existing_row": null,
    "reachability": "ENABLE_CHOCOBO_RAISING=true. Full implementation under hobbies/chocobo_raising: trainers Hantileon (zone 230), Zopago (234), Pulonono (241); stable clerks; a GM debug menu on the trainer's chocobo; eggs via !additem 2312.",
@@ -173,6 +179,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Chocobo raising: condition, care plan and schedule windows",
+   "feature_id": "activities.chocobo-raising-condition-care-plan-and-af7208",
    "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
@@ -198,6 +205,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Chocobo raising: give-up and retire choices",
+   "feature_id": "activities.chocobo-raising-give-up-and-retire-choic-3fdbe8",
    "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
@@ -219,6 +227,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Chocobo raising: report clock and menu cursor memory",
+   "feature_id": "activities.chocobo-raising-condition-care-plan-and-af7208",
    "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
@@ -240,6 +249,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Chocobo raising: report scene clock hour (event 823)",
+   "feature_id": "activities.chocobo-raising-report-scene-clock-hour-91ca37",
    "basis": "Residual of 'Chocobo raising: report clock and menu cursor memory' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": "npc: Chocobo raising: event 823 scene clock hold readback",
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
@@ -260,6 +270,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "docs/feature-census-system-messages.json message.garden-house (Mog Garden entry eligibility)",
    "existing_row": "mog-house: Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
    "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
@@ -303,6 +314,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: gathering actors other than the first furrow (more furrows, groves, veins, pond dredger) and furrow Trade",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "docs/feature-census-system-messages.json message.garden-house (Mog Garden entry eligibility)",
    "existing_row": "mog-house: Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
    "reachability": "Entry is reachable: exit-menu MogGarden mode in c2s 0x05E, gated only by ENABLE_MOG_GARDEN=1 (no eligibility check). Gathering and furrows have no scripts: npcs.yaml publishes Furrow x3, Arboreal Grove x4, Mineral Vein x4 and Pond Dredger, but only 4 Lua files exist and mog_garden.lua hides all other NPCs. Needs a trial-only provider script with event ids from zone 280 DAT.",
@@ -332,6 +344,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Hot and Cold: attendant introduction and three-map prerequisite",
+   "feature_id": "activities.chocobo-hot-and-cold-attendant-introduct-5a9d6e",
    "basis": "Square Enix Chocobo Raising, https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html; November Bastok Mines event 546, artifacts/survey-f643/keturah",
    "existing_row": "activities: Chocobo Hot and Cold: Keturah’s introductory choice in Bastok Mines",
    "related_rows": [
@@ -351,6 +364,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: collect a saltwater catch from the coastal fishing net",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 7513–7518 distinguish the coastal net and inland dredger.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 lists Coastal_Fishing_Net (17924149) in npcs.yaml but has no script; mog_garden.lua hides it on init. Needs a trial-only script that un-hides it per character and starts the original event (id from zone 280 DAT).",
@@ -382,6 +396,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: coastal fishing net bait and Trade 1004 lines and the catch result",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 7513–7518 distinguish the coastal net and inland dredger.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 lists Coastal_Fishing_Net (17924149) in npcs.yaml but has no script; mog_garden.lua hides it on init. Needs a trial-only script that un-hides it per character and starts the original event (id from zone 280 DAT).",
@@ -406,6 +421,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: coastal fishing net accepted-bait Trade lines and the catch result",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 7513–7518 distinguish the coastal net and inland dredger.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 lists Coastal_Fishing_Net (17924149) in npcs.yaml but has no script; mog_garden.lua hides it on init. Needs a trial-only script that un-hides it per character and starts the original event (id from zone 280 DAT).",
@@ -427,6 +443,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: collect shoreline flotsam and inspect the shore after collection",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
@@ -455,6 +472,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: flotsam item-in-p0 Posthaste query and shore state after collection",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
@@ -487,6 +505,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: flotsam shore state after collection",
+   "feature_id": "activities.mog-garden-flotsam-shore-state-after-col-967fd0",
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29 lists Flotsam (17924150, model 1382) in npcs.yaml with no script, hidden on init. Same trial-only provider as the net.",
@@ -508,6 +527,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: coastal fishing net catch award after Raise the net",
+   "feature_id": "activities.mog-garden-coastal-fishing-net-catch-awa-450b3d",
    "basis": "Square Enix Mog Gardens guide, https://forum.square-enix.com/ffxi/threads/35236-Mog-Gardens. Local Flotsam actor 17924150 is distinct from the Coastal Fishing Net.",
    "existing_row": null,
    "reachability": "Coastal_Fishing_Net 17924149 via fixture mog-garden-coastal-net-1005; award is server-side.",
@@ -528,6 +548,7 @@
   {
    "family": "activities",
    "scenario": "Monster rearing: choose a creature and parenting style, then observe its growth",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Square Enix monster rearing overview, https://www.playonline.com/pcd2/topics/ff11us/detail/15988/detail.html. Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entry 8609 supplies the rearing choices.",
    "existing_row": null,
    "reachability": "Chacharoon rows exist in mog_garden/npcs.yaml (17924187 cutscene_only; 17924231/17924232 normal) but there is no Chacharoon.lua and no rearing logic anywhere upstream. Even unhidden, the NPC has no handler.",
@@ -564,6 +585,7 @@
   {
    "family": "activities",
    "scenario": "Monster rearing: select, replace and stop Chacharoon’s cheer using shining stars",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Pinned game 30261102_0 ROM/303/32.DAT, fid 85615. Entries 8617–8626 cover rank, expenditure, replacement, insufficient stars and cancellation.",
    "existing_row": null,
    "reachability": "Same as the previous gap: no upstream rearing or cheer logic and no Chacharoon handler. Needs a private handler plus star-balance state.",
@@ -598,6 +620,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending",
+   "feature_id": "activities.chocobo-hot-and-cold-field-marker-distan-a84b07",
    "basis": "Square Enix Aug. 22, 2006 Chocobo Raising update: https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. It specifies Tandjana wildgrass, chocobo map marker, distance-dependent dig reactions, fatigue and hunt termination.",
    "existing_row": "activities: Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
    "scorecard_rows": [
@@ -624,6 +647,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Racing: combine same-type race trophies into one display",
+   "feature_id": "activities.chocobo-racing-combine-same-type-race-tr-11f123",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "No Michaela.lua in Chocobo_Circuit npcs on upstream base. Actor 17064140 exists via YAML; events 404/405 are injectable (already paired as synthetic).",
@@ -665,6 +689,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Raising: use fodder to make a reared chocobo forget a learned ability",
+   "feature_id": "activities.chocobo-raising-use-fodder-to-make-a-rea-7d5b4d",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "chocobo_raising constants: Lethe Consomme (2568) and Lethe Potage (2569) have forgetsAbility; event_vm.lua clears one random of ability1/ability2 with 25 percent chance per feed.",
@@ -683,6 +708,7 @@
   {
    "family": "activities",
    "scenario": "Elite Adventurer Training Program: find and disarm timed town traps",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official campaign announcement; discovery lead, not pinned executable behavior",
    "reachability": "No upstream script or data. Needs a retail-derived spec and a custom provider.",
    "owner_bead": "kuluu-next-f6s0.27.33",
@@ -712,6 +738,7 @@
   {
    "family": "activities",
    "scenario": "Blazing Buffaloes: guide cows and calves and collect bovine brands",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official seasonal announcement; discovery lead, not pinned executable behavior",
    "reachability": "No cow/calf/brand scripts or settings upstream. The West Ronfaure event tags 71-78 have no server script. Needs a custom provider.",
    "owner_bead": "kuluu-next-f6s0.27.34",
@@ -738,6 +765,7 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival: trade treats to costumed NPCs for costume or rewards",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official seasonal announcement and trial-server handler lead; not pinned executable behavior",
    "reachability": "harvest_festivals.lua 2005 version, enabled by HALLOWEEN_2005=1 and HALLOWEEN_YEAR_ROUND=1 on a private server (both default 0). The 2008-2010 variants are commented out.",
    "owner_bead": "kuluu-next-f6s0.27.35",
@@ -768,6 +796,7 @@
   {
    "family": "activities",
    "scenario": "Mog Tablet: discover a field tablet and announce its recovery",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "Official Mog Tablet guide and trial-server source leads; not pinned executable behavior",
    "reachability": "LSB globals/mog_tablets.lua is a stub. The recovery branch is gated on npc local var interactedWith==1, which nothing sets. Only Valkurm has a location entry, the Mog-Tablet NPC rows have no position, and there is no Mog-Tablet.lua. Needs a private placed NPC plus announcement hook.",
    "owner_bead": "kuluu-next-f6s0.27.36",
@@ -792,6 +821,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Circuit: grandstand entry with a Grandstand Pass key item",
+   "feature_id": "activities.chocobo-circuit-grandstand-entry-with-a-c01e06",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.27.5",
    "priority": 3,
@@ -853,6 +883,7 @@
     "client_contract": "Pinned events 420-429/450 contain the racing dialogue (earlier comment). The registration conditions need decoding of those events' params."
    },
    "scenario": "National Chocobo Races: Official and Private Race registration result and race start",
+   "feature_id": "activities.national-chocobo-races-official-and-priv-b7fa03",
    "existing_row": null,
    "state": "retail-only",
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
@@ -863,6 +894,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: furrow presets 2-8, grove, vein and pond Trade presets, and the second and later furrows, groves and veins",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
@@ -889,6 +921,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: furrow, grove, vein and pond Trade presets and the second grove and pond",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
@@ -911,6 +944,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden: furrow, grove, vein and pond p0-zero refusal Trade presets",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
@@ -958,6 +992,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Chocobo raising: retire choice at an older stage",
+   "feature_id": "activities.chocobo-raising-retire-choice-at-an-olde-27e433",
    "basis": "Residual of 'Chocobo raising: give-up and retire choices' after the give-up decline path was scored (survey-131d-w260 2026-12-06).",
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: give-up and retire choices",
@@ -976,6 +1011,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Racing: engraved trophy display item after combining same-type trophies",
+   "feature_id": "activities.chocobo-racing-engraved-trophy-display-i-4d3ce3",
    "existing_row": null,
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
@@ -990,6 +1026,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta",
+   "feature_id": "activities.mog-garden-furrow-grove-and-vein-harvest-1eeca5",
    "basis": "survey-485f-h18 2026-12-01: not producible by the current overlay; neither client compared.",
    "reachability": "Zone 280 overlays; groves and veins chain the result event. Furrows have no result event and harvest by update option 18. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section D.",
    "owner_bead": "kuluu-next-f6s0.24.15",
@@ -1010,6 +1047,7 @@
   {
    "family": "activities",
    "scenario": "Mog Garden grove and vein depleted-node model after a harvest",
+   "feature_id": "activities.mog-garden-grove-and-vein-depleted-node-5d870c",
    "state": "scored 2026-12-27 implement-d433-w246 (synthetic provider, one camera pose per node)",
    "priority": 4,
    "residual_of": "activities: Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta",
@@ -1025,6 +1063,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo Circuit event 210 runners: ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6",
+   "feature_id": "activities.chocobo-circuit-event-210-runners-ridden-9953e3",
    "basis": "Static read of pin 30261102_0 (implement-8d80-w34). 2026-12-26 Kuluu riders had no chocobos, so appearance was not compared.",
    "reachability": "Grandstand with a pass; watch event 210 at a race slot in both clients and compare each runner chocobo.",
    "owner_bead": "kuluu-next-f6s0.27.5.4",
@@ -1042,6 +1081,7 @@
   {
    "family": "activities",
    "scenario": "Chocobet remaining lines: dispose of a losing or expired ticket, explanation pages 9470-9478 and the event 232 cash-in announcement",
+   "feature_id": "activities.chocobet-remaining-lines-dispose-of-a-lo-28aba4",
    "basis": "docs/chocobet-research-20261202.md lists these rows as open; no paired observation found in the lock-bundle records.",
    "reachability": "Chocobo Circuit counter; stage a losing and an expired ticket, trade and choose dispose; open the explanation query; start event 232.",
    "owner_bead": "kuluu-next-f6s0.27.6.1",
@@ -1063,6 +1103,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk race run from event 427: race card 8995-9010, paddock 9012, orders, equipment, wait errors, skip prompt 9447, place 9448 and prizes",
+   "feature_id": "activities.chocobo-race-desk-race-run-from-event-42-d2743b",
    "basis": "survey-a0a0-w2 2026-12-04 paired events 421 to 428 only; docs/chocobo-races-research-20261202.md holds the static flow.",
    "reachability": "Zone 70 Alangriche with the scripted 0x05C overlay; synE 427. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section A.",
    "owner_bead": "kuluu-next-f6s0.27.8.5",
@@ -1083,6 +1124,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo race veteran service desks (Lafaurelle, Zagied, Chualulu; events 473-499): lines and menus",
+   "feature_id": "activities.chocobo-race-veteran-service-desks-lafau-f5e6b2",
    "basis": "docs/chocobo-races-research-20261202.md lists the actors; neither client observed.",
    "reachability": "Zone 70 desks 17063942, 17063944 and 17063946 with overlay chocobo-veteran-desks-473-499. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section B.",
    "owner_bead": "kuluu-next-f6s0.27.8.5",
@@ -1104,6 +1146,7 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival: models of the costumed town NPCs during the event, plus the pumpkin-head hint, Treat Staff upgrade and full-bag refusal lines",
+   "feature_id": "activities.harvest-festival-models-of-the-costumed-1b5360",
    "basis": "2026-12-01 survey-485f-w25: not produced (camera clipped the NPC models; other branches not run).",
    "reachability": "Private server with HALLOWEEN_2005=1 and HALLOWEEN_YEAR_ROUND=1 (harvest-festival-2005-settings), Southern San d'Oria actor 17719306; frame the costumed NPCs, then !additem 17565, trade, and repeat with a full bag.",
    "owner_bead": "kuluu-next-f6s0.27.35",
@@ -1122,6 +1165,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo mounted Commands list Dig row in a town zone and a dungeon zone (Bastok Markets, Gusgen Mines)",
+   "feature_id": "activities.chocobo-mounted-commands-list-dig-row-in-1ca33a",
    "basis": "2026-11-11 reference (feca21f) omitted Dig in zones 235 and 196 while the older Kuluu listed it; the current terrain rule was checked only in West Ronfaure and city /dig.",
    "reachability": "!mount 0 in zones 235 and 196; F1 and Enter; compare rows, then select an enemy in the dungeon and compare.",
    "owner_bead": "kuluu-next-zdd.32.26",
@@ -1140,6 +1184,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo race scene banners 'Chocobo Races!' and 'START!!': letter orientation",
+   "feature_id": "activities.chocobo-race-scene-banners-chocobo-races-6f9867",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.5",
@@ -1148,6 +1193,7 @@
   {
    "family": "activities",
    "scenario": "Chocobet cash-in announcement: clerk event 232 and message 9482",
+   "feature_id": "activities.chocobet-cash-in-announcement-clerk-even-29561a",
    "basis": "docs/chocobet-research-20261202.md: event 232 prints message 9482. LSB 73e01519 betting.lua never starts it. Neither client observed.",
    "reachability": "Zone 70 clerk 17064070 with synCash 1 starts event 232. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section C.",
    "owner_bead": "kuluu-next-f6s0.27.6.1",
@@ -1167,6 +1213,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk official race, re-run, wait and error stages and place results",
+   "feature_id": "activities.chocobo-race-desk-official-race-re-run-w-3e5995",
    "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): official race, re-run, four entry errors, refused poll and the place results matched; race-run camera and keep-polling wait split to a residual",
    "priority": 3,
    "residual_of": "activities: Chocobo race desk race run from event 427: race card 8995-9010, paddock 9012, orders, equipment, wait errors, skip prompt 9447, place 9448 and prizes",
@@ -1185,6 +1232,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo veteran desk Chualulu (events 491 to 499) and the opponents topic page",
+   "feature_id": "activities.chocobo-veteran-desk-chualulu-events-491-1cc597",
    "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): matched",
    "priority": 3,
    "residual_of": "activities: Chocobo race veteran service desks (Lafaurelle, Zagied, Chualulu; events 473-499): lines and menus",
@@ -1200,6 +1248,7 @@
   {
    "family": "activities",
    "scenario": "Chocobet ticket traded while its race is undecided (event 221 status 4, message 9488)",
+   "feature_id": "activities.chocobet-ticket-traded-while-its-race-is-f4c0f7",
    "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): matched with a status 4 overlay",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.6.1",
@@ -1213,6 +1262,7 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival Treat Staff upgrade and pitchfork-costume hint lines",
+   "feature_id": "activities.harvest-festival-treat-staff-upgrade-and-ad5a47",
    "basis": "survey-b64a-w57 2026-12-27: the reference trades were not sent; the reward roll gave none in three Kuluu trades.",
    "reachability": "harvest-festival-2005-settings; !additem 17565, /equip, free slot, trade treats to 17719306 until 'Here, take this...'; new treats without the staff until message 7401.",
    "owner_bead": "kuluu-next-f6s0.27.104",
@@ -1233,6 +1283,7 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival costumed town NPC models 46-50",
+   "feature_id": "activities.harvest-festival-costumed-town-npc-model-ee5913",
    "basis": "survey-b64a-w57 2026-12-27: setModelId leaves the equipped look unchanged on the wire.",
    "reachability": "Fixtures harvest-costume-0x00e-*: s2c 0x00E SendFlg 0x10, standard look. docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 2.",
    "owner_bead": "kuluu-next-f6s0.27.105",
@@ -1252,6 +1303,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk running-race camera shots and the keep-polling entry wait (event 427)",
+   "feature_id": "activities.chocobo-race-desk-running-race-camera-sh-1ceb00",
    "state": "scored 2026-12-27 survey-b64a-w92: matched; poll interval split to a residual",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.8.5",
@@ -1264,6 +1316,7 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival costumed town NPC models 47, 49 and 50, targeting and Talk on the swapped actors, and the 17719306 wire look",
+   "feature_id": "activities.harvest-festival-costumed-town-npc-model-d02cc3",
    "state": "scored 2026-12-27 survey-b64a-w89",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.105",
@@ -1279,6 +1332,7 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk keep-polling entry wait: poll interval and total wait time (synPoll 3)",
+   "feature_id": "activities.chocobo-race-desk-keep-polling-entry-wai-ba0434",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.8.5",

@@ -3,6 +3,7 @@
   {
    "family": "slash-commands",
    "scenario": "/recast \"<ability>\" with an argument: remaining time line",
+   "feature_id": "slash-commands.recast-ability-with-an-argument-remainin-18e00c",
    "basis": "docs/feature-census-commands.json /recast",
    "existing_row": "slash-commands: /recast with no argument, outdoors",
    "reachability": "LSB trial/private",
@@ -14,6 +15,7 @@
   {
    "family": "slash-commands",
    "scenario": "/partyinfo showtp on|off: party list TP numerals",
+   "feature_id": "party.party-list-member-hp-mp-and-tp-values-an-afb071",
    "basis": "November party and relaunch trials in artifacts/partyinfo-568a; remaining differences owned by kuluu-next-7m8.9.6.5 and kuluu-next-7m8.9.6.6",
    "existing_row": "slash-commands: /partyinfo showtp off/on visibility on both rows in a two-member party",
    "reachability": "LSB trial/private, two or more characters",
@@ -29,6 +31,7 @@
   {
    "family": "slash-commands",
    "scenario": "Command abbreviations /a, /as, /c, /cn, /h, /mo, /ms, /nin, /so, /ta, /ws, /u resolve to their primary commands",
+   "feature_id": "slash-commands.command-abbreviations-a-as-c-cn-h-mo-ms-cdad3f",
    "basis": "docs/feature-census-commands.json groups (spellings with no scorecard row)",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -50,6 +53,7 @@
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell C4 delivers the same performance note to a nearby listener",
+   "feature_id": "slash-commands.equipped-dream-bell-bell-c4-delivers-the-ec6209",
    "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
    "existing_row": "slash-commands: Equipped Dream Bell: /bell C4 delivers the same performance note to a nearby listener",
    "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
@@ -61,6 +65,7 @@
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell with no pitch defaults to C4",
+   "feature_id": "slash-commands.equipped-dream-bell-bell-with-no-pitch-d-8a6e3a",
    "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
    "existing_row": "slash-commands: Equipped Dream Bell: /bell with no pitch defaults to C4",
    "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
@@ -72,6 +77,7 @@
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell C6 rejects an out-of-range pitch",
+   "feature_id": "slash-commands.equipped-dream-bell-bell-c6-rejects-an-o-a39386",
    "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
    "existing_row": "slash-commands: Equipped Dream Bell: /bell C6 rejects an out-of-range pitch",
    "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
@@ -83,6 +89,7 @@
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell 1 and /bell 8 preserve their legacy note assignments",
+   "feature_id": "slash-commands.equipped-dream-bell-bell-1-and-bell-8-pr-646cd9",
    "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
    "existing_row": "slash-commands: Equipped Dream Bell: /bell 1 and /bell 8 preserve their legacy note assignments",
    "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
@@ -94,6 +101,7 @@
   {
    "family": "slash-commands",
    "scenario": "Equipped Dream Bell: /bell A3+ performs the official sharp-note spelling",
+   "feature_id": "slash-commands.equipped-dream-bell-bell-a3-performs-the-f43167",
    "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
    "existing_row": "slash-commands: Equipped Dream Bell: /bell A3+ performs the official sharp-note spelling",
    "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
@@ -105,6 +113,7 @@
   {
    "family": "slash-commands",
    "scenario": "Dream Bell sound switch: /bellsw on and /bellsw off announce the new setting",
+   "feature_id": "audio.dream-bell-nearby-listeners-hear-the-sel-8c443a",
    "basis": "November paired Dream Bell trial and pinned FFXiMain.dll pitch literals. See artifacts/dream-bell-568a/trial.json.",
    "existing_row": "slash-commands: Dream Bell sound switch: /bellsw on and /bellsw off announce the new setting",
    "reachability": "Equip a Dream Bell, stand beside the other character and enter the named command. Compare performance delivery or setting feedback.",
@@ -119,6 +128,7 @@
   {
    "family": "slash-commands",
    "scenario": "/? with no argument, outdoors",
+   "feature_id": "slash-commands.with-no-argument-outdoors-eb083f",
    "basis": "docs/feature-census-commands.json group command.? (primary command table, spelling '/?'); survey-8409 cross-check 2026-11-28 found no scorecard row or gap naming it",
    "existing_row": null,
    "reachability": "client-local (no server dependency); run on the November baseline reference and current Kuluu outdoors",
@@ -183,6 +193,7 @@
   {
    "family": "slash-commands",
    "scenario": "/monsterskill with a skill and target as a Monstrosity character: request sent, chat line and animation",
+   "feature_id": "slash-commands.monsterskill-with-a-skill-and-target-as-e3e5ef",
    "basis": "Reference not observed. Only the non-monster refusal is paired (docs/action-shorthand-observations.json). Kuluu has no Monstrosity form.",
    "reachability": "Local server with --why inject; Monstrosity character in zone 100 with TP 3000; inject a s2c 0x028 monster skill result for the own actor to both clients and compare the motion and result line.",
    "owner_bead": "kuluu-next-1yjl.11.5",
@@ -202,6 +213,7 @@
   {
    "family": "slash-commands",
    "scenario": "Bare sweep commands before /sit in command order (/ver to /returntrust) while resting and while engaged: chat lines, status and menu",
+   "feature_id": "slash-commands.bare-sweep-commands-before-sit-in-comman-ba563e",
    "basis": "Not observed in either client; the 2026-12-25 sweeps covered /sit to /jobemote only.",
    "reachability": "Local or shared server, West Ronfaure; repeat the sweep of docs/command-sweep-20261111.json rows before /sit with /heal and with an engaged mob, in both clients.",
    "owner_bead": "kuluu-next-1yjl.15",
@@ -223,6 +235,7 @@
   {
    "family": "slash-commands",
    "scenario": "Commands with a valid and an invalid argument, including party commands with two and three members: chat lines and effect per command",
+   "feature_id": "slash-commands.commands-with-a-valid-and-an-invalid-arg-c2f2da",
    "basis": "Only bare forms and a first batch of argument forms are paired; the remaining per-command argument sweep was not run.",
    "reachability": "Local or shared server with a party pair; for each command in the sweep list type one valid and one invalid argument in both clients and compare log lines and status.",
    "owner_bead": "kuluu-next-1yjl.15",
@@ -242,6 +255,7 @@
   {
    "family": "slash-commands",
    "scenario": "Typed commands while Mog House Layout mode is open: refusal lines and whether the command runs",
+   "feature_id": "slash-commands.typed-commands-while-mog-house-layout-mo-2434f7",
    "basis": "Not observed in either client (named as remaining on 2026-12-25).",
    "reachability": "Own Mog House, open Layout mode, type the sweep commands in both clients.",
    "owner_bead": "kuluu-next-1yjl.15",
@@ -260,6 +274,7 @@
   {
    "family": "slash-commands",
    "scenario": "Typed commands while Mog House Layout mode is open, words outside the paired set (/heal, /party, /checkname and the other sweep words): refusal lines and whether the command runs",
+   "feature_id": "slash-commands.typed-commands-in-layout-view-the-emote-840c01",
    "basis": "The 1yjl.127 pair typed /map /bank /layout /garden /equip /check /checkparam /target /equipset /search /ma /ja /item /sit /wave /say /clock /servmes /attack /lockon /inventory /jobchange; its gate leaves every other word as before.",
    "reachability": "Own Mog House, open the Layout menu, type the remaining sweep words in both clients.",
    "owner_bead": "kuluu-next-1yjl.15",
@@ -280,6 +295,7 @@
   {
    "family": "slash-commands",
    "scenario": "/jump own hop start time after Enter, hop count, and the motion when the server refuses the jump",
+   "feature_id": "slash-commands.jump-own-hop-start-time-after-enter-hop-ce4eb1",
    "basis": "Reference 2026-12-26 (implement-084c-w601): hop starts 0.17 to 0.27 s before c2s 0x11D. 2026-12-27 survey-b64a-w115: start and hop count observed; row undecided (late-echo resend, kuluu-next-1yjl.141). The refused case is its own gap. Close this gap when 1yjl.141 is decided.",
    "reachability": "Both clients outdoors, type /jump and capture frames with send times; repeat in a state where the server refuses the jump.",
    "owner_bead": "kuluu-next-1yjl.131",
@@ -298,6 +314,7 @@
   {
    "family": "slash-commands",
    "scenario": "/autogroup on and off switch the automatic party flag",
+   "feature_id": "slash-commands.autogroup-on-and-off-switch-the-automati-f47fb7",
    "state": "scored 2026-12-26 (implement-084c-w729)",
    "priority": 3,
    "owner_bead": "kuluu-next-d2lh7",
@@ -310,6 +327,7 @@
   {
    "family": "slash-commands",
    "scenario": "Typed commands in Layout view: the emote and config-toggle sweep words not typed by 1yjl.127 or survey-b64a-w28",
+   "feature_id": "slash-commands.typed-commands-in-layout-view-the-emote-840c01",
    "state": "scored 2026-12-27 (survey-b64a-w95): different, row Layout view typed commands outside the gated set (kuluu-next-1yjl.133)",
    "evidence": "docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json",
    "scorecard_rows": [
@@ -324,6 +342,7 @@
   {
    "family": "slash-commands",
    "scenario": "Commands with arguments not covered on 2026-12-27: emotes, map and menu windows, action commands, /target identity, and three-member party commands",
+   "feature_id": "slash-commands.commands-with-arguments-not-covered-on-2-d477c1",
    "state": "scored 2026-12-27 (survey-b64a-w61): emote, window, action and target forms; party and battle forms split",
    "priority": 2,
    "owner_bead": "kuluu-next-1yjl.15",
@@ -340,6 +359,7 @@
   {
    "family": "slash-commands",
    "scenario": "Command arguments with a three-member party, and valid action commands in battle",
+   "feature_id": "slash-commands.command-arguments-with-a-three-member-pa-5ecb18",
    "basis": "Not run by survey-b64a-w50 or w61.",
    "reachability": "Shared server: party of three, type the party commands with each member name; engage a held mob and type /ws, /range and /shoot with a valid argument.",
    "owner_bead": "kuluu-next-1yjl.139",
@@ -360,6 +380,7 @@
   {
    "family": "slash-commands",
    "scenario": "Monstrosity /monsterskill skill motion and effects",
+   "feature_id": "slash-commands.monstrosity-monsterskill-skill-motion-an-89de17",
    "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): Foot Kick matched, Wild Oats different, needs-fix kuluu-next-1yjl.11.7",
    "priority": 4,
    "owner_bead": "kuluu-next-1yjl.11.5",
@@ -374,6 +395,7 @@
   {
    "family": "slash-commands",
    "scenario": "/jump while the server refuses it (in an event): own motion",
+   "feature_id": "slash-commands.jump-while-the-server-refuses-it-in-an-e-fa2dc0",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-1yjl.131.1",

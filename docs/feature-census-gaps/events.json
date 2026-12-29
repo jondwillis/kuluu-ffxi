@@ -3,6 +3,7 @@
   {
    "family": "events",
    "scenario": "Event opcodes 0x6E and 0x99: emotes 41 and 39 in order and the wait between them (zone 123 event 105)",
+   "feature_id": "events.event-opcodes-0x6e-and-0x99-emotes-41-an-8fe20a",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.3",
@@ -17,6 +18,7 @@
   {
    "family": "events",
    "scenario": "Event picture and 0x89 backing: world hidden at every edge (zone 102 event 225; one 0x89 id of -100 to -124)",
+   "feature_id": "events.event-picture-and-0x89-backing-world-hid-772fbc",
    "state": "scored 2026-12-28",
    "priority": "3",
    "owner_bead": "kuluu-next-f6s0.18.118",
@@ -26,6 +28,15 @@
     "events: Event picture of zone 102 event 225 covers every screen edge from its fade in to its fade out",
     "events: Event picture of an 0x89 map id (zone 210 event 54, id -102) is opaque over the world and leaves when the event drops it"
    ]
+  },
+  {
+   "family": "events",
+   "scenario": "Event map open while the event hides the HUD (0x67): map sheet stays, marker list and help line hide",
+   "feature_id": "events.event-map-open-while-the-event-hides-the-a347f6",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.9.6",
+   "basis": "Reference observed 2026-12-29 (zone 104 event 901); Kuluu read from code only"
   }
  ]
 }

@@ -424,15 +424,17 @@ fn pointer_over_scroll_grip(
         .any(|(node, at, visible)| over_scroll_grip(pointer, node, at, visible))
 }
 
-/// The drag that shows the drag arrow: a camera or walk drag, which only the world takes. A drag
-/// pressed on a menu row or a scroll grip keeps the pointer's own shape.
+/// The drag that shows the drag arrow: a camera or walk drag, which only the world, and a right
+/// drag under the engaged Commands list, take. A drag pressed on a menu row or a scroll grip keeps
+/// the pointer's own shape.
 fn camera_or_walk_drag(
     pointer: &MousePointer,
     mode: Option<&InputMode>,
     roles: MouseButtonRoles,
 ) -> Option<DragTrack> {
-    if !mode.is_none_or(|mode| matches!(mode, InputMode::World)) {
-        None
+    if let Some(mode) = mode.filter(|mode| !matches!(mode, InputMode::World)) {
+        // The engaged list keeps the camera drag; walk drags stay the world's.
+        (mode.at_base() && pointer.right && pointer.right_dragged).then_some(pointer.right_track)
     } else if pointer.right && pointer.right_dragged {
         Some(pointer.right_track)
     } else if pointer.left && pointer.left_dragged {
@@ -618,6 +620,27 @@ mod tests {
         assert!(camera_or_walk_drag(&held, Some(&menu), MiddleWalks).is_none());
         assert!(camera_or_walk_drag(&middle, Some(&world), MiddleWalks).is_some());
         assert!(camera_or_walk_drag(&middle, Some(&world), LeftWalks).is_none());
+
+        let right = MousePointer {
+            right: true,
+            right_dragged: true,
+            ..Default::default()
+        };
+        let engaged = {
+            use kuluu_render_ui::commands_context::CommandsContext;
+            use kuluu_render_ui::input_mode::{EngagedActionMenuToken, MenuStack};
+            let snapshot = kuluu_snapshot::SceneSnapshot {
+                stage: kuluu_snapshot::Stage::InZone,
+                self_char_id: Some(18),
+                ..Default::default()
+            };
+            let mut context = CommandsContext::observe(&snapshot, None, true, false).unwrap();
+            context.engaged_menu = Some(EngagedActionMenuToken(1));
+            InputMode::Menu(MenuStack::commands(context))
+        };
+        assert!(camera_or_walk_drag(&right, Some(&engaged), MiddleWalks).is_some());
+        assert!(camera_or_walk_drag(&held, Some(&engaged), MiddleWalks).is_none());
+        assert!(camera_or_walk_drag(&right, Some(&menu), MiddleWalks).is_none());
     }
 
     fn facts(f: impl FnOnce(&mut PointerFacts)) -> PointerFacts {

@@ -1,0 +1,24 @@
+{
+ "record": "landed-checks-implement-5f9d-w59-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w59",
+ "base": "7f4741ea2",
+ "branch": "implement-5f9d-w59",
+ "beads": ["kuluu-next-dwfc.7"],
+ "follow_up_beads": ["kuluu-next-dwfc.7.19"],
+ "build_path": "none (no Rust change; static read of build/reference-november at pin 4cb22de1, game 30261102_0)",
+ "changes": {
+  "kuluu-next-dwfc.7": "Traced the default chase frame f_10021280 (funcs_002.c:26999) behind audit citations c33 and c46. The endpoint eye is 3.0 behind the actor along its facing at locator 2 (above-head nameplate) world height; the target is 0.6 x the selected box span above the feet (1.2 with no box); first person calls f_10020ba0 for the eye and look target. Kuluu default_chase_endpoint uses the pivot height for the eye and keeps third-person geometry in first person. END_AT_CURRENT_POS is unused in installed camera data, so no scored row changes. Updated c33/c46 to observed contract, added the camera census gap and filed kuluu-next-dwfc.7.19."
+ },
+ "checks": {
+  "source_shape": "python3 scripts/check-source-shape.py: passed",
+  "census_ids": "python3 scripts/census_feature_ids.py --check: gaps with feature_id 1578/1578, audit candidates 1855/1855, no errors",
+  "json": "docs/default-chase-frame-static-read-implement-5f9d-w59-20261228.json, docs/reference-citation-actors-camera-contracts.json and docs/feature-census-gaps/camera.json parse as JSON",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff after commit: docs only, no Rust crate changed",
+  "clients": "none launched; no server, lease or host reservation acquired"
+ },
+ "rows_changed": "none; no paired trial. Added camera census gap 'Default chase frame substituted at a camera route end or invalid route: eye at locator 2 height, target at pivot height' under kuluu-next-dwfc.7.19 (charted 2026-12-29).",
+ "evidence": "artifacts/implement-5f9d-w59/default-chase-frame-static-read.json; docs/default-chase-frame-static-read-implement-5f9d-w59-20261228.json",
+ "next_check": "Paired trial only if a route with END_AT_CURRENT_POS or an invalid route is found in installed camera data: read the operator camera eye, target and first-person framing after the route ends in both clients against the f_10021280 rule; otherwise unit tests on default_chase_endpoint (kuluu-next-dwfc.7.19).",
+ "leases_released": "none acquired; account lease, local lock and host_capacity reservation released at hand-back"
+}

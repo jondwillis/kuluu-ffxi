@@ -1,0 +1,24 @@
+{
+ "record": "landed-checks-implement-5f9d-w54-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w54",
+ "base": "a31ccfff0",
+ "branch": "implement-5f9d-w54",
+ "commit": "42aac57a6",
+ "beads": ["kuluu-next-dwfc.2"],
+ "follow_up_beads": ["kuluu-next-dwfc.2.21"],
+ "build_path": "none (no Rust change; static read of build/reference-november and main a31ccfff0)",
+ "changes": {
+  "kuluu-next-dwfc.2": "Audit slice for fishing.machine-start and fishing.cast-watchdog. Static November read (pin 4cb22de, build/reference-november unpacked DLL 9ffe724c) shows no cast timeout: /fish sets the fishing busy flag after the action send; a repeat /fish is silent; the flag clears only by s2c 0x052 type 4, an active fishing status, or zone-in init. Kuluu abandons Casting at 6.0 s and then recasts, and prints Busy for a repeat /fish while Casting. Filed kuluu-next-dwfc.2.21 and added scorecard row 'Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s' as different/needs-fix."
+ },
+ "checks": {
+  "validation": "artifacts/implement-5f9d-w54/validation.txt: 44 contracts, evidence ids and bead ids consistent, 13 routine hashes recomputed and match, no patch overlaps, busy address raw scan has 7 references",
+  "source_shape": "python3 scripts/check-source-shape.py: passed",
+  "ci_gate": "python3 scripts/ci_gate.py --for-diff: exit 0, docs and scorecard only, no Rust crate changed",
+  "clients": "none launched; no server, lease or build acquired"
+ },
+ "rows_changed": "craft: Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s added as different/needs-fix under kuluu-next-dwfc.2.21; identity implement-5f9d-w54-a31ccfff0",
+ "evidence": "artifacts/implement-5f9d-w54/fishing-cast-busy-contract.json; artifacts/implement-5f9d-w54/validation.txt; artifacts/implement-5f9d-w54/asm/; docs/fishing-cast-busy-observations.md",
+ "next_check": "Paired local trial with synthetic provider or c2s packet log where /fish sends the fish action and the server withholds s2c 0x037 status 56 and s2c 0x052 for 10 s at a fixed accepted Selbina shallows spot; compare action count, repeat /fish chat output and recast after zone change or 0x052 type 4.",
+ "leases_released": "none acquired; account lease, local lock and host_capacity reservation released at hand-back"
+}

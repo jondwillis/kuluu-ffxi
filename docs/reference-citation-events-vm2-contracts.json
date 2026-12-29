@@ -1514,11 +1514,12 @@
         "research/XiEvents"
       ],
       "contract": "0x7E CHOCOBO width comes from its case byte.",
-      "disposition": "partial",
-      "evidence": "0x7E handler 0x100b8b80: case @1 (0..8) selects width 6, 8, 16 or 18; target @2 resolved with bit 9; the yield flag is set before the case switch (E-C2 traced cases 0, chocobo and mount).",
-      "limits": "Cases above the mount case are untraced.",
+      "disposition": "observed contract",
+      "evidence": "0x7E 0x100b8b80: case @1, target actor code u32 @2. Width table 0x100b8e44: cases 0,1,2,4,5,8 = 6; 3 = 16; 6 = 18; 7 = 8; case >8 has no width. 0x100afac0/0x100afb00 resolve the code; an unresolved actor, null entity or entity +0x120 bit 0x200 clear advances the width with no write and no yield. A valid target sets task +0x25A (yield flag) before the case switch, so the task loop 0x100bccd0 ends the pass after the width advance. Case jump table 0x100b8e68: 0 and 5 write +0x174 = 0; 1 writes +0x174 = 5 and calls 0x10097a20(entity,1) setting +0x120 bits 24..26 = 1; 2 holds without advancing while +0x120 bit 0x400 is clear, +0xA4 is null or its vtable +0x1E4 is false, else advances 6 (dwfc.3.11); 3 writes +0x174 = 5, mode = 2, and the colour/parts from work @6,8,10,12,14 (legs word 0), advances 16; 4 advances 6 with no write; 6 as 3 with legs from work @16, advances 18; 7 writes +0x174 = 0x55 and +0x1DB = (work @6 + 1) low byte, advances 8; 8 writes +0x174 = 0 and +0x1DB = 0, advances 6. The +0x174 writes are gated on +0x120 bit 0x4 clear; the +0x1DB writes and the mode call are outside that gate.",
+      "limits": "Kuluu matches widths, StatusEvent values, mount-id bias and the chocobo race/part words. The actor gate (presence and +0x120 bit 0x200) is approximated by actor_resolved (dwfc.3.11). The +0x120 bits 24..26 mode write is unmodelled (kuluu-next-dwfc.3.22). The +0x120 bit 0x4 gate was excluded in dwfc.8.5.",
       "next_existing_work": [
-        "kuluu-next-dwfc.3"
+        "kuluu-next-dwfc.3.11",
+        "kuluu-next-dwfc.3.22"
       ],
       "scorecard_rows": []
     },
@@ -1861,8 +1862,8 @@
     }
   ],
   "disposition_counts": {
-    "partial": 47,
-    "observed contract": 18,
+    "partial": 46,
+    "observed contract": 19,
     "stale/drifted": 14,
     "host-only/enhancement": 1,
     "unresolved caller": 1
