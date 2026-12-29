@@ -1,0 +1,63 @@
+{
+  "id": "default-chase-frame-static-read-implement-5f9d-w59-20261228",
+  "bead": "kuluu-next-dwfc.7",
+  "follow_up_bead": "kuluu-next-dwfc.7.19",
+  "actor": "implement-5f9d-w59",
+  "date": "2026-12-29",
+  "method": "Static read of the pinned reference generated C and unpacked image. No client was launched and no production code changed.",
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "binary": "build/reference-november/generated/FFXiMain.unpacked.dll",
+    "binary_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "generated": "build/reference-november/generated/all"
+  },
+  "question": "What eye, look-at and focal does the reference default chase frame write for a camera route endpoint (citations c33 and c46 in docs/reference-citation-actors-camera-contracts.json)?",
+  "entry": {
+    "function": "f_10021280",
+    "source": "build/reference-november/generated/all/funcs_002.c:26999",
+    "callers": [
+      "f_1003c970 route task apply at 0x1003cad5, when the route is invalid: arg1 is copied to camera +0x8c (route eye) and arg2 to camera +0x98 (route target)",
+      "f_1003cc80 route task apply at 0x1003cd20, same substitution"
+    ],
+    "actor_getter": "f_10081550 on the global 0x1047e7b0, called twice; a null actor copies the two input vectors into camera +0x44 (eye) and +0x50 (look-at) and returns"
+  },
+  "rule": {
+    "third_person": [
+      "Build an identity 4x4 matrix and rotate it around Y by the actor's facing angle: vtable +0x1c0 (f_100a4750 returns actor +0x61c) and the float at +4, passed to f_10027bd0.",
+      "local = matrix * (-3.0, 0, 0) (constant 0x10352260), then add the drawn position from vtable +0x1bc (f_100a4740 returns actor +0x5fc).",
+      "Eye (arg1): the local vector's x and z, with y replaced by the world y of locator 2 from vtable +0x1c8 (f_100d4800 with index 2). Locator 2 is the above-head nameplate reference; f_100d4800 adds the mounted rider rise (for example -1.3 at 0xbfa66666) before writing the output.",
+      "Target (arg2): the drawn position with y changed by the vtable +0x3c8 (f_100cfad0) range. For arg 1 it returns the box from f_100cfb40 (box 1 for statuses 5 and 85, else box 0). With a box, y -= 0.6 x ([eax+4] - [eax]) (constant 0x1032aa30 = 0.6); with no box, y -= 1.2 (constant 0x1032b404 = 1.2). Native y is down-positive, so the subtraction raises the target above the feet.",
+      "No cap on the 0.6 range appears in f_10021280; the 2.5 cap on foot and the riding box selection belong to the box reader and the live chase update (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json). No mount lift is added to the endpoint target."
+    ],
+    "first_person": "When byte 0x10489130 is nonzero, f_10021280 calls f_10020ba0 (funcs_002.c:24270) with the actor and both output vectors instead. That is the first-person eye/look target rule: 0.5 behind the drawn position, 0.91 of locator 12 rise, look 5 ahead (docs/first-person-eye-trail-rule-implement-d433-w206-20261227.json).",
+    "focal": "f_10021280 writes no focal. The caller sets it through 0x10015290; docs/reference-camera-focal-research-20261201.md records 350 default and 280 first person."
+  },
+  "constants_read": {
+    "0x10352260": -3.0,
+    "0x1032aa30": 0.6,
+    "0x1032b404": 1.2,
+    "0x1032ad38": 3.0,
+    "0x1032b3e8": 6.0
+  },
+  "kuluu": {
+    "source": "kuluu-render-effects/src/cutscene_camera.rs default_chase_endpoint (line 838); kuluu-render-world/src/camera.rs ChaseCamera RESTING_STANDOFF 4.0 and RESTING_RISE 1.5; kuluu-render-core/src/nameplate_locator.rs anchor_bias_y 0.6 x span capped at 2.5",
+    "agrees": [
+      "3.0 behind along facing (DEFAULT_CHASE_STANDOFF 3.0)",
+      "target height on foot equals the pivot 0.6 x span (anchor_bias_y), matching the 1.2 fallback for actors without a box and the 0.6 x box span otherwise",
+      "focal 280 in first person and 350 otherwise"
+    ],
+    "differs": [
+      "Eye height: Kuluu puts the endpoint eye at the pivot height (0.6 x span, capped), while the reference puts it at locator 2 (above-head nameplate) world height, plus the mounted rider rise while riding.",
+      "First person: Kuluu keeps the third-person eye behind 3.0 at pivot height and only swaps focal, while the reference substitutes the f_10020ba0 first-person eye and look target.",
+      "Mounted target: the reference endpoint target uses 0.6 x the selected box range with no mount lift; Kuluu's third_person_anchor_y uses riding_anchor_bias_y(span) without the endpoint distinction."
+    ]
+  },
+  "impact": "END_AT_CURRENT_POS is unused in the installed camera data (implement-2d89-w143 note), so no scored row differs today. The difference shows when a route ends or is invalid and the route task writes this fallback frame.",
+  "limits": [
+    "Static read only; no live route end was paired.",
+    "The callers' pre-fill of the two vectors for the no-actor path was not traced further.",
+    "The live chase camera f_1001ee60 is a separate rule and matches Kuluu (kuluu-next-fk50.205)."
+  ],
+  "follow_up": "kuluu-next-dwfc.7.19 and the camera census gap 'Default chase frame substituted at a camera route end or invalid route: eye at locator 2 height, target at pivot height'."
+}
