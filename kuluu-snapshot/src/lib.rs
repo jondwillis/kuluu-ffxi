@@ -749,17 +749,21 @@ impl Entity {
             .or(self.look)
     }
 
-    /// A marker-class NPC model (the gathering sparkles and `???` markers) at
-    /// [`MARKER_GATE_STATUS`]. The reference's model-id predicate and the test that reads it
-    /// (`docs/temenos-qqq-marker-research-20261202.md`) drop the actor at status 2 or 7;
-    /// status 2 is `DISAPPEAR`, which hides every actor.
+    /// A standard look with a marker-class model id: invisible NPC bodies (home points, house
+    /// doors, auction counters), gathering sparkles and `???` markers.
+    pub fn marker_class_model(&self) -> bool {
+        matches!(
+            self.look,
+            Some(EntityLook::Standard { modelid })
+                if MARKER_CLASS_MODELS.iter().any(|range| range.contains(&modelid))
+        )
+    }
+
+    /// A [`Self::marker_class_model`] at [`MARKER_GATE_STATUS`]. No reference reading backs the
+    /// status: the executable test behind this gate compares the look kind, not the status byte
+    /// (`docs/temenos-qqq-marker-research-20261202.md`).
     pub fn marker_gated(&self) -> bool {
-        self.status == MARKER_GATE_STATUS
-            && matches!(
-                self.look,
-                Some(EntityLook::Standard { modelid })
-                    if MARKER_CLASS_MODELS.iter().any(|range| range.contains(&modelid))
-            )
+        self.status == MARKER_GATE_STATUS && self.marker_class_model()
     }
 
     /// LSB STATUS_TYPE::INVISIBLE: the server hides the model entirely —
