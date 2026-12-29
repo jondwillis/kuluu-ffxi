@@ -1533,24 +1533,33 @@ mod plugin_tests {
 #[cfg(test)]
 mod return_question_tests {
     use super::*;
-    use kuluu_render::hud::delivery::{DeliveryScreenState, RETURN_NO, RETURN_YES};
+    use kuluu_render::hud::delivery::{
+        DeliveryScreenState, ParcelPrompt, ParcelQuestion, QUESTION_NO, QUESTION_YES,
+    };
 
     #[test]
     fn left_and_right_move_the_return_question_and_up_and_down_do_not() {
         let bindings = Bindings::default();
         let mut screen = DeliveryScreenState {
-            return_question: Some(RETURN_NO),
+            parcel_prompt: Some(ParcelPrompt {
+                question: ParcelQuestion::Return,
+                choice: QUESTION_NO,
+            }),
             ..Default::default()
         };
         for (key, want) in [
-            (Key::ArrowUp, RETURN_NO),
-            (Key::ArrowDown, RETURN_NO),
-            (Key::ArrowLeft, RETURN_YES),
-            (Key::ArrowLeft, RETURN_NO),
-            (Key::ArrowRight, RETURN_YES),
+            (Key::ArrowUp, QUESTION_NO),
+            (Key::ArrowDown, QUESTION_NO),
+            (Key::ArrowLeft, QUESTION_YES),
+            (Key::ArrowLeft, QUESTION_NO),
+            (Key::ArrowRight, QUESTION_YES),
         ] {
-            handle_return_question_key(&key, &bindings, &mut screen, &|_| panic!("no request"));
-            assert_eq!(screen.return_question, Some(want), "{key:?}");
+            handle_parcel_question_key(&key, &bindings, &mut screen, &|_| panic!("no request"));
+            assert_eq!(
+                screen.parcel_prompt.map(|p| p.choice),
+                Some(want),
+                "{key:?}"
+            );
         }
     }
 }
