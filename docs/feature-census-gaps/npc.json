@@ -2057,6 +2057,24 @@
     "What the event dialog prints from each table"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event map close (0x8A then 0xB4 case 0x15): the map fades, its frame closes, and the script waits about 1 s",
+   "feature_id": "npc.event-map-close-0x8a-then-0xb4-case-0x15-bd65b8",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.24",
+   "basis": "Static read, survey-2c21-w7",
+   "reachability": "LSB: !cs 225 in zone 102",
+   "chart": "docs/charts/npc-event-load-waits.md#event-waits-on-the-closing-map-window-a-mount-model-and-an-actor-model",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No frame count was measured",
+    "What clears the map window when its picture failed to load",
+    "Which player setting is configuration value 0xA4, which removes the 25 tick unwind"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
