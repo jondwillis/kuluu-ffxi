@@ -11,6 +11,7 @@
    "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
    "family": "ui",
    "scenario": "Map: own-party member marker visibility before the Markers list is entered, Kuluu side",
+   "feature_id": "ui.map-own-party-member-marker-visibility-b-c48ab8",
    "owner_bead": "kuluu-next-rvly.5",
    "reason": "The reference shows no own-party marker on open and a blue square after Markers is entered. Observe Kuluu with a same-party member 18 yalms away, open the Map, then enter Markers.",
    "residual_of": "map: Map: same-party member position on full Map and minimap",
@@ -25,6 +26,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "HUD Vana'diel clock reading: Kuluu and the reference show the same time at the same instant",
+   "feature_id": "ui.hud-vana-diel-clock-reading-kuluu-and-th-91ba3a",
    "basis": "survey-5ef9-w77 2026-12-04 side note while pairing the La Theine pond: Kuluu HUD clock read 5:32 when the reference read 6:00 in the same real minute; not investigated. Earlier clock Bead kuluu-next-920f (day orb after relog) is closed.",
    "existing_row": null,
    "reachability": "Both clients on one server read the same server time. Compare the two HUD clocks and the server time (!gettime) at several instants; also after a relog and after a zone change.",
@@ -43,6 +45,7 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: a playable event begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+   "feature_id": "items.interaction-pair-item-information-window-996392",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Lock begin (event start, own status 56-62 fishing, K.O.) closes every general menu (259 windows: menuwind, inventor, equip, magic, ability, shop, bazaar, config, auction and others), the battle gauge, the field and Monstrosity command menus, target prompts and item info. Paired evidence for the event branch: artifacts/yxn4.35-c7a1 (2026-11-23): map0, then Items and Commands, close at !cs 324 and do not return at event end. No scorecard row records it. The K.O. branch is scored (combat K.O. pair rows).",
    "reachability": "Local LSB: open the main menu and Items, then !cs <id> on a leased character; repeat with the engaged command menu open (engage a Forest Hare first); repeat by casting a rod at a fishing spot with Items open.",
    "owner_bead": "kuluu-next-f6s0.72.33",
@@ -64,6 +67,7 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: fishing begins (rod cast at a fishing spot) while the main menu or Items list is open (general menus close)",
+   "feature_id": "ui.interaction-pair-fishing-begins-rod-cast-ecaf26",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Lock begin (event start, own status 56-62 fishing, K.O.) closes every general menu (259 windows: menuwind, inventor, equip, magic, ability, shop, bazaar, config, auction and others), the battle gauge, the field and Monstrosity command menus, target prompts and item info. Paired evidence for the event branch: artifacts/yxn4.35-c7a1 (2026-11-23): map0, then Items and Commands, close at !cs 324 and do not return at event end. No scorecard row records it. The K.O. branch is scored (combat K.O. pair rows).",
    "reachability": "Local LSB: open Items, then cast a rod at a fishing spot on a leased character.",
    "owner_bead": "kuluu-next-f6s0.72.33",
@@ -85,6 +89,7 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: cast or hold timer window open when an event or fishing lock ends (window closes or stays)",
+   "feature_id": "ui.interaction-pair-cast-or-hold-timer-wind-7aae61",
    "basis": "Static read: casttime (0x1012d5d0) is the cast and item-use bar, holdtime (0x1012de90) the hold-to-confirm bar; both close at lock end by the window table; neither client observed",
    "reachability": "Cases D and E of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md: delayed freeze during a Teleport-Holla cast, and during a held Records of Eminence cancel confirm; injection only, no normal play path found",
    "owner_bead": "kuluu-next-f6s0.72.34",
@@ -104,6 +109,7 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: menu open when another lock trigger starts (server status 6, 38-43 or 50-53, or the two s2c 0x037 lock flags)",
+   "feature_id": "ui.interaction-pair-menu-open-when-another-89ce77",
    "basis": "Static read of the lock predicate 0x10087070: 0x037 FreezeFlag and CharmFlag bits and the old fishing statuses lock like an event; neither client observed",
    "reachability": "Cases A to C of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md. Freeze flag (chest opening) and charm flag are normal play; statuses 6, 38-43 and 50-53 only by GM !animation",
    "owner_bead": "kuluu-next-f6s0.72.34",
@@ -126,6 +132,7 @@
   {
    "family": "ui",
    "scenario": "Static-alias layout windows not paired by the alias re-audit (raid1, raid2, inspect and the excluded lobby and conflict groups): rows, order, grouping and placement",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "2026-12-08 re-audit survey-8d0c (w58-w74) paired the 185-alias pool; raid1, raid2, inspect skipped; excluded groups not paired by alias name",
    "reachability": "List the unpaired aliases from the reaudit plan and reports, drop those a matched window row already shows, open the rest on both clients",
    "owner_bead": "kuluu-next-f6s0.85",
@@ -187,6 +194,7 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: hold-to-confirm bar (Records of Eminence cancel) open when a lock starts or ends",
+   "feature_id": "ui.interaction-pair-hold-to-confirm-bar-rec-11020d",
    "state": "charted 2026-12-27",
    "priority": "3",
    "owner_bead": "kuluu-next-f6s0.130",

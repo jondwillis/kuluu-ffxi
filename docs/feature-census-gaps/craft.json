@@ -3,6 +3,7 @@
   {
    "family": "craft",
    "scenario": "Fishing: line break, rod break, lost catch and monster catch",
+   "feature_id": "craft.fishing-line-break-rod-break-lost-catch-0b727d",
    "basis": "docs/feature-census-craft.json fishing.tackle-and-landing",
    "existing_row": "craft: Fishing: line break, rod break and lost catch",
    "reachability": "LSB trial/private",
@@ -22,6 +23,7 @@
   {
    "family": "craft",
    "scenario": "Fishing: successful catch line and fish added",
+   "feature_id": "craft.fishing-successful-catch-line-and-fish-a-745ea8",
    "basis": "docs/feature-census-craft.json fishing.tackle-and-landing",
    "existing_row": "craft: Fishing bite: hook line, Fish stamina bar, direction prompts, camera",
    "reachability": "LSB trial/private",
@@ -41,6 +43,7 @@
   {
    "family": "craft",
    "scenario": "Synthesis animation: crystal colour by element and observer view",
+   "feature_id": "craft.synthesis-animation-crystal-colour-by-el-044a21",
    "basis": "knowledge of the retail client",
    "existing_row": "craft: Synthesis animation: crystal colour by element and observer view",
    "reachability": "LSB trial/private, two or more characters",
@@ -52,6 +55,7 @@
   {
    "family": "craft",
    "scenario": "Crystal Synthesis refuses an empty grid, wrong recipe and engaged state",
+   "feature_id": "craft.crystal-synthesis-refuses-an-empty-grid-9f1489",
    "basis": "docs/feature-census-system-messages.json message.activity",
    "existing_row": "craft: Synthesis refused: empty grid and wrong recipe lines",
    "reachability": "LSB trial/private",
@@ -71,6 +75,7 @@
   {
    "family": "craft",
    "scenario": "Synthesis: HQ result line and HQ flash",
+   "feature_id": "craft.synthesis-hq-result-line-and-hq-flash-b62479",
    "basis": "docs/feature-census-craft.json data_or_uncaptured synthesis.populated",
    "existing_row": "craft: Synthesis: OK with a valid recipe, result and skill lines",
    "reachability": "LSB trial/private with GM setup",
@@ -82,6 +87,7 @@
   {
    "family": "craft",
    "scenario": "Synthesis: break with material loss lines",
+   "feature_id": "craft.synthesis-break-with-material-loss-lines-72fbeb",
    "basis": "docs/feature-census-craft.json synthesis.populated; docs/feature-census-system-messages.json message.activity",
    "existing_row": "craft: Desynthesis (Lightning crystal + Bronze dagger) and its 'Synthesis failed. You lost the crystal you were using.' line",
    "reachability": "LSB trial/private with GM setup",
@@ -93,6 +99,7 @@
   {
    "family": "craft",
    "scenario": "Craft rank advancement",
+   "feature_id": "craft.craft-rank-advancement-b3c926",
    "basis": "docs/feature-census-battle-messages.json battle-message.crafting",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -112,6 +119,7 @@
   {
    "family": "craft",
    "scenario": "Unfinished Escutcheon: Craftsmanship detail, bonus objectives and progress",
+   "feature_id": "craft.unfinished-escutcheon-craftsmanship-deta-6cc32f",
    "basis": "November item DATs and paired Inventory trials establish staged display. Natural synthesis accrual remains unobserved.",
    "existing_row": null,
    "reachability": "Display is stageable: LSB has the Escutcheon extdata (src/map/items/exdata/escutcheon.{h,cpp}: status, bonusObjective, craftsmanship u16, stage 1-4, successDownPenalty) settable via setExData/addItem exdata. Natural accrual is no-provider: synthutils.cpp, synth.cpp and synth_state.cpp contain no escutcheon or craftsmanship code.",
@@ -132,6 +140,7 @@
   {
    "family": "craft",
    "scenario": "Fishing skill-up line",
+   "feature_id": "craft.fishing-skill-up-line-e22273",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29: skill-up is in src/map/utils/fishingutils.cpp FishingSkillup (fish level above skill and at most 50 above; gain 1-3; scaled by map.FISHING_SKILL_MULTIPLIER), sent as battle message SkillGain plus SkillLevelUp on whole levels. Raise the multiplier to force it. The triage path hobbies/fishing is wrong.",
@@ -152,6 +161,7 @@
   {
    "family": "craft",
    "scenario": "Fishing: bait consumption, lure retained and incompatible bait refusal",
+   "feature_id": "craft.fishing-bait-consumption-lure-retained-a-061473",
    "basis": "docs/feature-census-craft.json fishing.tackle-and-landing",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29: fishingutils.cpp BaitLoss (bait consumed on non-item catch or interrupted bite; single-stack lure retained unless the rod breaks), no-bait refusal FISHMESSAGEOFFSET_NOBAIT, unknown rod or bait gives CannotUseCommandAtTheMoment plus EVENTUCOFF.",
@@ -199,6 +209,7 @@
   {
    "family": "craft",
    "scenario": "Gathering: tool breaks and point depletion/reappearance",
+   "feature_id": "craft.gathering-tool-breaks-and-point-depletio-61754f",
    "basis": "docs/feature-census-craft.json gathering.field",
    "existing_row": null,
    "reachability": "LSB upstream 2026-11-29: scripts/globals/hobbies/helm/logic.lua. Break chance = zone breakRate x camp penalty x gear mods and consumes the tool via tradeComplete. After each attempt the point NPC is hidden for respawnTime and re-placed at a random point; low-level characters get nothing but still break the tool.",
@@ -232,6 +243,7 @@
   {
    "family": "craft",
    "scenario": "Guild image support: NPC grants the support effect and icon",
+   "feature_id": "craft.guild-image-support-npc-grants-the-suppo-454515",
    "basis": "docs/feature-census-battle-messages.json battle-message.crafting; original zone 231 events 623 and 625, with Ramua and Ulycille registered on the trial map.",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -251,6 +263,7 @@
   {
    "family": "craft",
    "scenario": "Guild points: trade items to the guild NPC, point tally and rank-up test",
+   "feature_id": "craft.craft-rank-advancement-b3c926",
    "basis": "docs/feature-census-battle-messages.json battle-message.crafting (guild-point bonuses)",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -271,6 +284,7 @@
   {
    "family": "craft",
    "scenario": "Crafting Escutcheon quest: proximity reminder under a forced replay",
+   "feature_id": "craft.crafting-escutcheon-quest-proximity-remi-3ed026",
    "basis": "Square Enix November update and docs/escutcheon-proximity-observations-20261122.json",
    "existing_row": "craft: Crafting Escutcheon: qualified proximity reminder message and continuation",
    "reachability": "LSB Faulpie.lua only calls the generic xi.crafting.guildMaster* handlers. No customer-order quest or proximity logic was found in the LSB sources I could name. Needs an event replay or a patched provider that holds the order state.",
@@ -293,6 +307,7 @@
   {
    "family": "craft",
    "scenario": "Guild recipe advice: browse recipes at the current synthesis rank and inspect required skills, materials and quantities",
+   "feature_id": "craft.guild-recipe-advice-browse-recipes-at-th-a95786",
    "basis": "Square Enix October 11, 2005 update, https://www.playonline.com/pcd/update/ff11us/20051011YY3BV1/detail.html. Pinned English zone text fid 6651 includes 6993 and 6998–7002.",
    "existing_row": null,
    "reachability": "Local Northern San d’Oria woodworking guild supports both NPC events; stage matched skill, rank and gil on leased characters.",
@@ -312,6 +327,7 @@
   {
    "family": "craft",
    "scenario": "Guild image support: compare the free service with the advanced gil quote, payment and insufficient-funds result",
+   "feature_id": "craft.guild-image-support-npc-grants-the-suppo-454515",
    "basis": "Original Northern San d’Oria event file fid 6051 registers Ulycille 17723428 (623) and Ramua 17723430 (625). The advanced event references fee message 6994.",
    "existing_row": null,
    "reachability": "Local Northern San d’Oria woodworking guild supports both NPC events; stage matched skill, rank and gil on leased characters.",
@@ -336,6 +352,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Low-skill synthesis rejection",
+   "feature_id": "craft.low-skill-synthesis-rejection-bdeca3",
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "The linked refusal rows cover empty/wrong recipe and engaged states. Test a valid recipe below the required skill and record result, materials and synthesis state.",
@@ -356,6 +373,7 @@
   {
    "family": "craft",
    "scenario": "Fish Ranking contest: Chenon introduction and current rules",
+   "feature_id": "craft.fish-ranking-contest-chenon-introduction-b824b2",
    "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
@@ -376,6 +394,7 @@
   {
    "family": "craft",
    "scenario": "Facing-water heading sweep and refusal precedence over missing gear",
+   "feature_id": "craft.facing-water-heading-sweep-and-refusal-p-b1d4f7",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: basis is the Selbina transect only",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -395,6 +414,7 @@
   {
    "family": "craft",
    "scenario": "Hook delay timing from s2c 0x037 (u16 timer at +0x4A on entry to status 0x32 or 0x38)",
+   "feature_id": "craft.hook-delay-timing-from-s2c-0x037-u16-tim-058e5e",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: P-C1 static note reads a u16; Kuluu reads a u8",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -415,6 +435,7 @@
   {
    "family": "craft",
    "scenario": "Fight scoring, warning and timeout on the November pin (4cb22de, game 30261102_0)",
+   "feature_id": "craft.fight-arrow-scoring-on-the-november-pin-4582b7",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: fight arithmetic evidence is October identity (feca21f0, game f2245d1c)",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -436,6 +457,7 @@
   {
    "family": "craft",
    "scenario": "Bite label when no hook-size message arrives",
+   "feature_id": "craft.bite-label-when-no-hook-size-message-arr-739cce",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: reference label for a missing hook-size message is not observed",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -454,6 +476,7 @@
   {
    "family": "craft",
    "scenario": "Release delay after the fight resolves (3.25 s) with packet timestamps",
+   "feature_id": "craft.release-delay-after-the-fight-resolves-3-20aa48",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: kuluu-session/src/fishing.rs 3.25 s delay has no identified caller",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -474,6 +497,7 @@
   {
    "family": "craft",
    "scenario": "Fishing cleanup at zone change and /logout in the wait phase",
+   "feature_id": "craft.fishing-cleanup-at-zone-change-and-logou-044e7e",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: cleanup ownership per phase is not observed",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -494,6 +518,7 @@
   {
    "family": "craft",
    "scenario": "Crafting Escutcheon quest: natural customer-order assignment",
+   "feature_id": "craft.crafting-escutcheon-quest-natural-custom-4d6e47",
    "basis": "Square Enix November update and docs/escutcheon-proximity-observations-20261122.json",
    "existing_row": null,
    "reachability": "LSB Faulpie.lua only calls the generic xi.crafting.guildMaster* handlers. No customer-order quest or proximity logic was found in the LSB sources I could name. Needs an event replay or a patched provider that holds the order state.",
@@ -515,6 +540,7 @@
   {
    "family": "craft",
    "scenario": "Crafting Escutcheon quest: event 3581 query text and choices after the order lines",
+   "feature_id": "craft.crafting-escutcheon-quest-event-3581-que-22cc66",
    "basis": "Square Enix November update and docs/escutcheon-proximity-observations-20261122.json",
    "existing_row": null,
    "reachability": "LSB Faulpie.lua only calls the generic xi.crafting.guildMaster* handlers. No customer-order quest or proximity logic was found in the LSB sources I could name. Needs an event replay or a patched provider that holds the order state.",
@@ -535,6 +561,7 @@
   {
    "family": "craft",
    "scenario": "Crafting Escutcheon quest: on-site synthesis at the customer",
+   "feature_id": "craft.crafting-escutcheon-quest-on-site-synthe-89d392",
    "basis": "Square Enix November update and docs/escutcheon-proximity-observations-20261122.json",
    "existing_row": null,
    "reachability": "LSB Faulpie.lua only calls the generic xi.crafting.guildMaster* handlers. No customer-order quest or proximity logic was found in the LSB sources I could name. Needs an event replay or a patched provider that holds the order state.",
@@ -556,6 +583,7 @@
   {
    "family": "craft",
    "scenario": "Fish Ranking contest: entry of a catch",
+   "feature_id": "craft.fish-ranking-contest-entry-of-a-catch-d22822",
    "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
@@ -580,6 +608,7 @@
   {
    "family": "craft",
    "scenario": "Fish Ranking contest: ranking list",
+   "feature_id": "craft.fish-ranking-contest-ranking-list-a885e5",
    "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
@@ -601,6 +630,7 @@
   {
    "family": "craft",
    "scenario": "Fish Ranking contest: award history",
+   "feature_id": "craft.fish-ranking-contest-award-history-79100c",
    "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
@@ -622,6 +652,7 @@
   {
    "family": "craft",
    "scenario": "Fishing cleanup: /logout during the fight on Kuluu",
+   "feature_id": "craft.fishing-cleanup-logout-during-the-fight-1ba320",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: cleanup ownership per phase is not observed",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -643,6 +674,7 @@
   {
    "family": "craft",
    "scenario": "Fishing cleanup: disconnect in each phase",
+   "feature_id": "craft.fishing-cleanup-disconnect-in-each-phase-882c50",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: cleanup ownership per phase is not observed",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -664,6 +696,7 @@
   {
    "family": "craft",
    "scenario": "Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set",
+   "feature_id": "craft.hook-delay-s2c-0x037-status-56-timer-abo-da31b1",
    "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -685,6 +718,7 @@
   {
    "family": "craft",
    "scenario": "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115",
+   "feature_id": "craft.fight-arrow-scoring-on-the-november-pin-4582b7",
    "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -708,6 +742,7 @@
   {
    "family": "craft",
    "scenario": "Release delay for rod break, monster and fsh7-9 results and other races",
+   "feature_id": "craft.fishing-release-delay-no-bite-give-up-ti-8c35f7",
    "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -764,6 +799,7 @@
   {
    "family": "craft",
    "scenario": "Fishing cleanup: disconnect during the release phase on Kuluu",
+   "feature_id": "craft.fishing-cleanup-disconnect-during-the-re-a4e470",
    "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -785,6 +821,7 @@
   {
    "family": "craft",
    "scenario": "Fight arrow scoring on the November pin: golden arrow variant with known intuition",
+   "feature_id": "craft.fight-arrow-scoring-on-the-november-pin-089c07",
    "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -805,6 +842,7 @@
   {
    "family": "craft",
    "scenario": "Fight arrow input window on the November pin: how long a shown arrow accepts a press",
+   "feature_id": "craft.fight-arrow-input-window-on-the-november-f76b44",
    "basis": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-arrow-window",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -830,6 +868,7 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: timeout result on Kuluu for Tarutaru M",
+   "feature_id": "craft.fishing-release-delay-no-bite-give-up-ti-8c35f7",
    "basis": "survey-5ef9-w73 fishing pair 2026-12-04, docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -853,6 +892,7 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Galka",
+   "feature_id": "craft.fishing-release-delay-no-bite-give-up-ti-297fb4",
    "basis": "survey-fish-w19 2026-12-04 split from the other-race gap",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -875,6 +915,7 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Mithra",
+   "feature_id": "craft.fishing-release-delay-mithra-line-break-d51e54",
    "basis": "survey-fish-w19 2026-12-04 split from the other-race gap",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -897,6 +938,7 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Elvaan",
+   "feature_id": "craft.fishing-release-delay-no-bite-give-up-ti-e0b465",
    "basis": "survey-fish-w19 2026-12-04 split from the other-race gap",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -919,6 +961,7 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: Mithra line break re-measure at low host load",
+   "feature_id": "craft.fishing-release-delay-mithra-line-break-d51e54",
    "basis": "split by survey-fish-w19 2026-12-04: Mithra line-break samples ran at host load 13-17 and read 5.0-12 s on the reference and 7.2-7.7 s on Kuluu",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -940,6 +983,7 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: no-bite, give-up, timeout and line break for Elvaan F",
+   "feature_id": "craft.fishing-release-delay-no-bite-give-up-ti-8c35f7",
    "basis": "survey-67d9-p8 2026-12-05 split: Hume F and Tarutaru F paired, Elvaan F not run",
    "existing_row": null,
    "reachability": "reachable-with-staging",
@@ -965,6 +1009,7 @@
   {
    "family": "craft",
    "scenario": "Fishing release delay: rod break, monster and fsh7-9 results",
+   "feature_id": "craft.fishing-release-delay-no-bite-give-up-ti-8c35f7",
    "basis": "split by survey-fish-w16 2026-12-04; static research docs/fishing-gap-research-20261202.md",
    "existing_row": null,
    "reachability": "needs a lock-server fishing result provider",
@@ -1013,6 +1058,7 @@
   {
    "family": "craft",
    "scenario": "Interaction pair: main menu or Item list opened while the fishing rod is cast (wait continues, bite, menu state)",
+   "feature_id": "craft.interaction-pair-main-menu-or-item-list-0c3846",
    "owner_bead": "kuluu-next-f6s0.72.20",
    "priority": 2,
    "confidence": "exists",
@@ -1079,6 +1125,7 @@
   {
    "family": "craft",
    "scenario": "Fishing bite wait and fight: left and right pointer click, c2s 0x110 sent and hook or reel response",
+   "feature_id": "craft.fishing-bite-wait-and-fight-left-and-rig-8f14d4",
    "basis": "Reference not observed 2026-12-24 (no pointer verb on the control port). Kuluu maps no button.",
    "reachability": "Local server fishing rig; click each button 5 s into the bite wait with a focused reference window or added pointer injection, 3 casts each; read packet_out 0x110.",
    "owner_bead": "kuluu-next-dwfc.2.17",
@@ -1098,6 +1145,7 @@
   {
    "family": "craft",
    "scenario": "Fishing with a second rod (Bamboo 17389) on a non-Hume race: rod model, cast and fight motions, and when the rod prop disappears after release",
+   "feature_id": "craft.fishing-with-a-second-rod-bamboo-17389-o-2094dd",
    "basis": "Rod model rows use Hume M with Willow Rod 17391 (2026-11-17). survey-0a90-w40 2026-12-04 saw removal once within a 0.5 s step and listed second rod and finer removal timing as next checks.",
    "reachability": "Own local server, Selbina pier or a fishing bank, rod 17389 and lugworm 17395 on a Tarutaru or Galka pair: cast, give up, sample video at 0.1 s steps from the status change to prop removal.",
    "owner_bead": "kuluu-next-f6s0.29.4",
@@ -1118,6 +1166,7 @@
   {
    "family": "craft",
    "scenario": "Guild recipe advice and advanced image support at a second rank (Recruit, Woodworking 12): tier rows, one selected recipe and the higher gil quote",
+   "feature_id": "craft.guild-recipe-advice-and-advanced-image-s-26d478",
    "basis": "Rank 0 paired 2026-11-28 to 2026-12-19. Reference-only 2026-11-24 (survey-portal) noted Recruit appearing at rank 1 and a 60-gil quote; Kuluu not compared.",
    "reachability": "xi-trial, zone 231, Ramua 17723430 and Ulycille 17723428, leased pair staged at Woodworking rank 1 skill 12 (docs/trial-staging-recipes-20261201.json#recipes/craft-image-support-advice). Sample menu rows, ingredient lines and quote; decline and accept.",
    "owner_bead": "kuluu-next-f6s0.29.9",
@@ -1139,6 +1188,7 @@
   {
    "family": "craft",
    "scenario": "Fishing with a bait the rod table does not know: refusal line, message channel and release to idle",
+   "feature_id": "craft.fishing-with-a-bait-the-rod-table-does-n-256a4e",
    "basis": "Not run on either client (docs/fishing-visuals-paired-observations-20261201.json). Static note: the pinned fishing text block has no incompatible-bait line, so the server sends a generic message.",
    "reachability": "xi-trial, Selbina pier !zone 248, rod 17389, then try each of baits 17395, 17400, 17405, 17392, 16995 or another non-table Fishing ammo until refused; /fish in both clients. Sample chat line, pose and bait count.",
    "owner_bead": "kuluu-next-f6s0.29.12",
@@ -1157,6 +1207,7 @@
   {
    "family": "craft",
    "scenario": "Fishing rod removal time after release at a frame interval of 0.05 s or less",
+   "feature_id": "craft.fishing-rod-removal-time-after-release-a-9c766f",
    "basis": "survey-b64a-w82 matched the give-up motion and removal within 0.2 s on a loaded host; frame intervals at the event reached 0.30 s.",
    "reachability": "Quiet host, local server, Bamboo or Willow rod: /fish, Escape, three releases per client with capture and status poll below 0.05 s.",
    "owner_bead": "kuluu-next-f6s0.29.4",
@@ -1184,6 +1235,7 @@
   {
    "family": "craft",
    "scenario": "Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
+   "feature_id": "craft.fishing-with-the-rod-at-rod-index-12-cha-f0003a",
    "state": "scored 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.29.4.1",
@@ -1205,6 +1257,7 @@
   {
    "family": "craft",
    "scenario": "Gathering with a full inventory: result line and lost item",
+   "feature_id": "craft.gathering-with-a-full-inventory-result-l-c07f2e",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.141",
@@ -1213,6 +1266,7 @@
   {
    "family": "craft",
    "scenario": "/fish with no rod or no bait sends the action before the server refuses",
+   "feature_id": "craft.fish-with-no-rod-or-no-bait-sends-the-ac-b9153b",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.9.5",
@@ -1221,6 +1275,7 @@
   {
    "family": "craft",
    "scenario": "Fishing: ground shadow with a rod equipped and not cast (rod tip at the right hand)",
+   "feature_id": "craft.fishing-ground-shadow-with-a-rod-equippe-7f1ccc",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.29.4",

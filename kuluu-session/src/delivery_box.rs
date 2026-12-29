@@ -253,8 +253,12 @@ impl DeliveryBoxSession {
     }
 
     /// A recipient check that had no reply: each staged item goes back to the
-    /// inventory and then the box closes, one datagram each.
-    pub fn abandon_box(&mut self) {
+    /// inventory and then the box closes, one datagram each. Returns `false`, and
+    /// queues nothing, when the Send box is no longer open.
+    pub fn abandon_box(&mut self) -> bool {
+        if self.open != Some(DeliveryBoxNo::Outgoing) {
+            return false;
+        }
         let staged = (0..).zip(&self.slots).filter_map(|(slot, cell)| {
             cell.as_ref()
                 .filter(|item| item.stat != pbx::stat::SENT)
@@ -270,6 +274,7 @@ impl DeliveryBoxSession {
             box_no: DeliveryBoxNo::Outgoing,
         }]);
         self.outbound.extend(datagrams);
+        true
     }
 
     /// Holds `datagrams` for the next periodic sends, one each.
@@ -1666,7 +1671,10 @@ mod tests {
         s.slots[1] = Some(item(pbx::stat::STAGED));
         s.slots[2] = Some(item(pbx::stat::SENT));
         s.slots[5] = Some(item(pbx::stat::CANCELED));
-        s.abandon_box();
+        assert!(!s.abandon_box(), "a closed box is not abandoned");
+        assert!(drain_queue(&mut s).is_empty());
+        s.open = Some(DeliveryBoxNo::Outgoing);
+        assert!(s.abandon_box());
         let get = |slot| {
             vec![DeliveryBoxOp::Get {
                 box_no: DeliveryBoxNo::Outgoing,

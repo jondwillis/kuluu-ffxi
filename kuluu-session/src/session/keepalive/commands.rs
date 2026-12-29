@@ -260,6 +260,15 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    /// Sends the sub-area reports the event still holds. The server takes the
+    /// EVENT state only while the event is open, so this goes before EVENT_END.
+    pub(super) async fn send_event_sub_area_reports(&mut self) {
+        for sub_area in self.dialog_session.take_sub_area_reports() {
+            self.send_sub_area_report(ffxi_proto::map::submap::state::EVENT, sub_area)
+                .await;
+        }
+    }
+
     pub(super) async fn send_sub_area_report(&mut self, state: u16, sub_area: u16) {
         let payload = build_subpacket_submapchange(self.sub_seq, state, sub_area);
         self.sub_seq = self.sub_seq.wrapping_add(1);

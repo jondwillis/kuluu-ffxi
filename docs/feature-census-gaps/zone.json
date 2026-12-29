@@ -3,6 +3,7 @@
   {
    "family": "zone",
    "scenario": "Zone line refused while engaged or during an event",
+   "feature_id": "zone.zone-line-refused-while-engaged-or-durin-80d6a2",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB 0x05e_maprect.cpp: an event blocks the request silently, and being engaged is NOT refused. Real refusals: a rental chocobo into a no-mount zone (MsgStd 138) and CouldNotEnter (MsgStd 2) for cap, closed or distance. Each is followed by a 0x05B WPOS2 reset and a 128 (half-turn) rotation.",
@@ -24,6 +25,7 @@
   {
    "family": "zone",
    "scenario": "Zone arrival: other players and NPCs fade in",
+   "feature_id": "zone.zone-arrival-other-players-and-npcs-fade-ce1418",
    "basis": "docs/feature-census-zone.json",
    "reachability": "Two clients in a shared zone transition.",
    "owner_bead": "kuluu-next-faa5",
@@ -38,6 +40,7 @@
   {
    "family": "zone",
    "scenario": "Zone line refusal response: system message, position snap back and half-turn (mounted into a no-mount zone, zone unavailable)",
+   "feature_id": "zone.zone-line-refusal-response-system-messag-0dd6f4",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.31",
    "priority": 3,
@@ -57,6 +60,7 @@
   {
    "family": "zone",
    "scenario": "Zone string DAT resolver (zone + 6420 and + 85335)",
+   "feature_id": "zone.zone-string-dat-resolver-zone-6420-and-8-9e0768",
    "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: reference event-file resolver sits 600 files lower; string resolver not paired",
    "existing_row": null,
    "reachability": "reachable",
@@ -100,6 +104,7 @@
   {
    "family": "zone",
    "scenario": "Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+   "feature_id": "zone.interaction-pair-zone-line-crossed-with-bdeab1",
    "owner_bead": "kuluu-next-f6s0.72.4.1",
    "priority": 3,
    "confidence": "exists",
@@ -119,6 +124,7 @@
   {
    "family": "zone",
    "scenario": "Stratified zone sample: arrival frame, sky and weather, and music in one zone per expansion and region type (20 to 30 zones)",
+   "feature_id": "zone.stratified-zone-sample-arrival-frame-sky-c5bc0b",
    "basis": "Sample of 30 zones recorded with arrival points, day tracks and weather tables from the server source; neither client observed for the sample",
    "reachability": "Shared server, both clients logged in: run docs/runsheets/zone-sample-survey-b64a-w51.md (30 zones by !pos, checked pair_drive script docs/runsheet-scripts/zone-sample-survey-b64a-w51.jsonl); music from the reference sound log and the Kuluu bgm log lines",
    "owner_bead": "kuluu-next-f6s0.73",
@@ -139,6 +145,7 @@
   {
    "family": "zone",
    "scenario": "Event start s2c 0x032 delivered after s2c 0x00A and before c2s 0x00C: whether the event runs, and status and c2s 0x05B afterwards",
+   "feature_id": "zone.event-start-s2c-0x032-delivered-after-s2-f71921",
    "basis": "2026-12-21 implement-3471-w210: reference never ran event 255 (status 4, no 0x05B for over 30 s). Kuluu not observed.",
    "reachability": "Local server with synthetic_provider --why inject; deliver 0x032 in the window on Kuluu and compare with the stored reference trace.",
    "owner_bead": "kuluu-next-yxn4.132",
@@ -157,6 +164,7 @@
   {
    "family": "zone",
    "scenario": "Ordinary zone line and Mog House entry: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
+   "feature_id": "zone.ordinary-zone-line-and-mog-house-entry-t-c3bc2f",
    "basis": "2026-12-27 implement-084c-w795, walked 230/100 on both: reference 3.25 to 3.38 s and about 5.0 to 5.2 s black, Kuluu 2.14 to 2.41 s and about 4.0 s. The row is different and undecided until the user states a preference.",
    "reachability": "Walk zone lines 230/100 and into the Mog House on both clients with packet timestamps; compare 0x00B to 0x00A and black frames.",
    "owner_bead": "kuluu-next-yxn4.147",
@@ -182,6 +190,7 @@
   {
    "family": "zone",
    "scenario": "Music per zone in the stratified zone sample (reference track opens)",
+   "feature_id": "zone.music-per-zone-in-the-stratified-zone-sa-d8ef29",
    "state": "scored 2026-12-28 (survey-1bba-w2)",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.238",
@@ -195,6 +204,7 @@
   {
    "family": "zone",
    "scenario": "Zone name of an Abyssea zone with id 215 to 218, 253 or 254 in the zone flash and event map preview",
+   "feature_id": "zone.zone-name-of-an-abyssea-zone-with-id-215-4148cf",
    "state": "scored",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.140",

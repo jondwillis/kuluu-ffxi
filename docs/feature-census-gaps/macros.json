@@ -3,6 +3,7 @@
   {
    "family": "macros",
    "scenario": "Macro execution: /wait N delays the following line; a new macro cancels a running one",
+   "feature_id": "macros.macro-execution-wait-n-delays-the-follow-52dbba",
    "basis": "docs/feature-census-macros.json unverified (wait timing, overlap, interruption); docs/feature-census-commands.json /wait",
    "existing_row": "macros: Macro execution: /wait N delays the following line; a new macro cancels a running one",
    "reachability": "LSB trial/private",
@@ -14,6 +15,7 @@
   {
    "family": "macros",
    "scenario": "Macro execution: Ctrl/Alt+number runs the macro and its command line",
+   "feature_id": "macros.macro-editor-edit-a-macro-name-and-lines-11ca65",
    "basis": "docs/feature-census-macros.json unverified; observation macro.execute-echo",
    "existing_row": "macros: Macro execution: Ctrl+number runs the macro and its command line",
    "reachability": "LSB trial/private",
@@ -33,6 +35,7 @@
   {
    "family": "macros",
    "scenario": "Macro execution: six-line macro runs lines in order",
+   "feature_id": "macros.macro-execution-six-line-macro-runs-line-6869e2",
    "basis": "docs/feature-census-macros.json unverified (multiple command lines)",
    "existing_row": "macros: Macro execution: six-line macro runs lines in order",
    "reachability": "LSB trial/private",
@@ -44,6 +47,7 @@
   {
    "family": "macros",
    "scenario": "Macro palette: holding Ctrl or Alt shows the macro bar for the active set",
+   "feature_id": "macros.macro-palette-holding-ctrl-or-alt-shows-1c2074",
    "basis": "docs/feature-census-macros.json unverified; observation macro.bar-open",
    "existing_row": "macros: Macro palette: holding Ctrl or Alt shows the ten-slot bar with the set title",
    "reachability": "client-local (no server dependency)",
@@ -59,6 +63,7 @@
   {
    "family": "macros",
    "scenario": "/macro book N and /macro set N switch the active palette",
+   "feature_id": "macros.macro-book-n-and-macro-set-n-switch-the-a18bc9",
    "basis": "November paired held-palette trial in kuluu-next-1yjl.11.6",
    "existing_row": "slash-commands: Typed /macro book and set change the held palette and wrap sampled positive numbers",
    "reachability": "client-local (no server dependency)",
@@ -74,6 +79,7 @@
   {
    "family": "macros",
    "scenario": "Macro bar navigation: Ctrl+Up/Down changes set and Ctrl+Left/Right moves the slot cursor while held",
+   "feature_id": "macros.macro-bar-navigation-ctrl-up-down-change-4b0e5c",
    "basis": "docs/feature-census-macros.json unverified; observation macro.bar-navigation",
    "existing_row": "macros: Macro bar navigation: Ctrl+Up/Down changes set with wrap while held",
    "reachability": "client-local (no server dependency)",
@@ -93,6 +99,7 @@
   {
    "family": "macros",
    "scenario": "Macro editor: Copy/Paste/Delete for a macro button and for a single line",
+   "feature_id": "macros.macro-editor-copy-paste-delete-for-a-mac-c0b758",
    "basis": "docs/feature-census-macros.json unverified; observations macro.button-copy-paste, macro.line-copy-paste, macro.button-delete",
    "existing_row": "macros: Macro button Options Copy and Paste transfers the slot label",
    "reachability": "client-local (no server dependency)",
@@ -109,6 +116,7 @@
   {
    "family": "macros",
    "scenario": "Macro editor: edit a macro name and lines, save, and run the edited macro",
+   "feature_id": "macros.macro-editor-edit-a-macro-name-and-lines-11ca65",
    "basis": "docs/feature-census-macros.json unverified; observation macro.field-save",
    "existing_row": "macros: Macro editor: edit a macro name and six lines, save, reopen",
    "reachability": "client-local (no server dependency)",
@@ -125,6 +133,7 @@
   {
    "family": "macros",
    "scenario": "Macro execution: <t>, <me>, <st> and <stpc> in macro lines (sub-target pick from a macro)",
+   "feature_id": "chat.text-placeholders-t-me-bt-lastst-pet-hp-655372",
    "basis": "docs/feature-census-macros.json unverified (target substitutions)",
    "existing_row": "macros: Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent",
    "reachability": "LSB trial/private",
@@ -144,6 +153,7 @@
   {
    "family": "macros",
    "scenario": "Macros persist across logout and between sessions",
+   "feature_id": "macros.macros-persist-across-logout-and-between-18559a",
    "basis": "docs/feature-census-macros.json unverified (persistence)",
    "existing_row": "macros: Macros persist across logout and between sessions",
    "reachability": "LSB trial/private",
@@ -155,6 +165,7 @@
   {
    "family": "macros",
    "scenario": "Auto-translate phrases and non-ASCII text inside macro lines",
+   "feature_id": "macros.auto-translate-phrases-and-non-ascii-tex-6f5b86",
    "basis": "docs/feature-census-macros.json unverified (auto-translate, line byte limits)",
    "existing_row": null,
    "reachability": "client-local; picker route unresolved",
@@ -176,6 +187,7 @@
   {
    "family": "macros",
    "scenario": "Equip. Set applied from a macro (/equipset in a macro line) with missing items",
+   "feature_id": "macros.equip-set-applied-from-a-macro-equipset-bc1972",
    "basis": "docs/feature-census-macros.json unverified (unavailable items and failed equip reconciliation)",
    "existing_row": "menus-level-2: /equipset 1 with a stored set: no error line",
    "reachability": "reachable: LSB handles c2s 0x051 and 0x052; !delitem removes the piece",
@@ -199,6 +211,7 @@
   {
    "family": "macros",
    "scenario": "Macro books: rename, copy, paste and delete a book",
+   "feature_id": "macros.macro-books-rename-copy-paste-and-delete-0ea2da",
    "basis": "docs/feature-census-macros.json unverified (book rename/copy/paste/delete)",
    "existing_row": "menus-level-2: Macros: book list and book Options rows",
    "reachability": "client-local (no server dependency)",
@@ -218,6 +231,7 @@
   {
    "family": "macros",
    "scenario": "Macro set data corruption: reset notice naming the book and set",
+   "feature_id": "macros.macro-set-data-corruption-reset-notice-n-fa6d94",
    "basis": "docs/feature-census-system-messages.json message.macro-reset",
    "existing_row": null,
    "reachability": "client-local: truncate one mcr*.dat in an isolated USER copy",
@@ -238,6 +252,7 @@
   {
    "family": "macros",
    "scenario": "Macro lines: auto-translate phrase picker by gamepad or copy from a chat draft",
+   "feature_id": "macros.macro-lines-auto-translate-phrase-picker-5b5eab",
    "basis": "docs/feature-census-macros.json unverified (auto-translate, line byte limits)",
    "reachability": "client-local; routes paired",
    "owner_bead": "kuluu-next-dg2r",
@@ -259,6 +274,7 @@
   {
    "family": "macros",
    "scenario": "Macro held-palette cursor Enter and Prev/Next Enter in the macro edit window",
+   "feature_id": "macros.macro-held-palette-cursor-enter-and-prev-2967b5",
    "basis": "2026-12-24 static audit: Enter does nothing in Kuluu; reference outcome not observed.",
    "reachability": "Hold Ctrl or Alt, move the cursor, press Enter; open the edit window, focus Prev and Next and press Enter; compare.",
    "owner_bead": "kuluu-next-zdd.20",
@@ -278,6 +294,7 @@
   {
    "family": "macros",
    "scenario": "Macro copy clipboard lifetime across editor close, zone change and logout, with a six-line copy, paste and reopen compared line by line",
+   "feature_id": "macros.macro-copy-clipboard-lifetime-across-edi-deebd2",
    "basis": "2026-12-24 static audit: Kuluu keeps the clipboard across logout and character change; reference not observed. No six-line copy row.",
    "reachability": "Copy a six-line button, close the editor, zone, then relog, pasting after each; compare every line and label.",
    "owner_bead": "kuluu-next-zdd.20",
@@ -297,6 +314,7 @@
   {
    "family": "macros",
    "scenario": "Macro started before or during a cutscene: whether its lines run, wait or are dropped",
+   "feature_id": "macros.macro-started-before-or-during-a-cutscen-8b302e",
    "basis": "2026-12-24 static audit: Kuluu holds the macro; reference not observed.",
    "reachability": "Start a macro with /wait lines, trigger a GM event during it, and also press the macro inside the event; compare log lines and timing.",
    "owner_bead": "kuluu-next-zdd.20",
@@ -315,6 +333,7 @@
   {
    "family": "macros",
    "scenario": "Gamepad: a second trigger pull while the macro palette of that trigger is open",
+   "feature_id": "macros.gamepad-a-second-trigger-pull-while-the-44db40",
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.26",

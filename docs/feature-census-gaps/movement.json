@@ -3,6 +3,7 @@
   {
    "family": "movement",
    "scenario": "Numpad movement and menu keys on the Full keyboard layout",
+   "feature_id": "movement.numpad-movement-and-menu-keys-on-the-ful-210f88",
    "basis": "docs/feature-census-bindings.json unreconciled",
    "existing_row": "movement: Numpad movement and menu keys on the Full keyboard layout",
    "reachability": "client-local (no server dependency)",
@@ -14,6 +15,7 @@
   {
    "family": "movement",
    "scenario": "Elevator/room restrictions: refusal lines",
+   "feature_id": "movement.elevator-room-restrictions-refusal-lines-b3277e",
    "basis": "docs/feature-census-system-messages.json message.traversal",
    "existing_row": null,
    "reachability": "LSB levers never emit a refusal line. The Palborough _3z6.lua lever starts event 9 only when idle and at top or bottom, and is otherwise silent. The Davoi _451.lua lever has no state check. Refusal text is reachable only as forced text (!messagestandard, !messagebasic) or as client-local refusals.",
@@ -35,6 +37,7 @@
   {
    "family": "movement",
    "scenario": "Walk off a ledge drops to lower ground",
+   "feature_id": "movement.walk-off-a-ledge-drops-to-lower-ground-952d8f",
    "basis": "knowledge of the retail client",
    "existing_row": "world-render: Zone-in at a below-ground position lands on the floor",
    "reachability": "Client-local; LSB has no fall logic (it accepts the client's 0x015 position). Needs a qualified lip with a 1-5 yalm drop: record its MZB heights first. The La Theine hill route area is a suggestion.",
@@ -55,6 +58,7 @@
   {
    "family": "movement",
    "scenario": "Auto-run cancellation on movement, menu, target lock and chat focus",
+   "feature_id": "input.key-assignment-autorun-toggle-walk-run-s-fb1cec",
    "basis": "Observed R-toggle controls and documented unobserved branches in kuluu-next-47h0",
    "existing_row": "movement: Compact keyboard: R at rest leaves auto-run off",
    "reachability": "Client-local plus a targetable mob (West Ronfaure Forest Hare, !pos -432 -50.24 368 100). Only the target-lock branch remains unpaired.",
@@ -77,6 +81,7 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: follow the curved tangent without visible facing reversal",
+   "feature_id": "movement.convex-wall-contact-follow-the-curved-ta-15bea6",
    "basis": "2026-11-17 Kuluu fountain recording and coverage limits recorded in kuluu-next-0cy.9",
    "existing_row": "movement: Port San d’Oria flat wall: sustained head-on contact and rendered facing",
    "reachability": "Client-local. Fountain located: zone 230 Southern San d'Oria, centre 119.94, 88.01 (kuluu-next-qi9c).",
@@ -99,6 +104,7 @@
   {
    "family": "movement",
    "scenario": "Sustained hold (over 0.5 s) into an NPC or monster after the 30-tick contact budget runs out",
+   "feature_id": "movement.sustained-hold-over-0-5-s-into-an-npc-or-40b04c",
    "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: reference f_100a8770 blocks with a 30-tick budget and drops the move; existing Walk through rows used 300 ms holds",
    "existing_row": null,
    "reachability": "Solo: hold W into a town NPC and an idle field monster for 2 s in both clients; sample position and capture frames",
@@ -118,6 +124,7 @@
   {
    "family": "movement",
    "scenario": "First-person Q/E and A/D turn rate",
+   "feature_id": "movement.first-person-q-e-and-a-d-turn-rate-f0adb1",
    "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: input.rs:182 claims the 2 deg/tick steer rate; a second rate near 94 deg/s exists at 0x100a692a; the Q and E row is third person only",
    "existing_row": null,
    "reachability": "Solo: enter first person, hold Q, E, A and D for 1 s each; measure heading change in both clients",
@@ -137,6 +144,7 @@
   {
    "family": "movement",
    "scenario": "A/D steering while auto-run is active",
+   "feature_id": "movement.a-d-steering-while-auto-run-is-active-47ceee",
    "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: auto-run steer is 2 deg/tick in the reference (f_100a8000 family)",
    "existing_row": null,
    "reachability": "Solo: start auto-run with R, hold A then D for 1 s; measure heading change in both clients",
@@ -155,6 +163,7 @@
   {
    "family": "movement",
    "scenario": "Movement keys and stick held during an event or dialog do not move the player",
+   "feature_id": "movement.movement-keys-and-stick-held-during-an-e-cd64d0",
    "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the reference input gate during events is not traced (dwfc.7.8)",
    "existing_row": null,
    "reachability": "Solo: talk to a town NPC, hold W and the stick during the dialog and after it closes; record position in both clients",
@@ -175,6 +184,7 @@
   {
    "family": "movement",
    "scenario": "Floor placement over collision triangles with the second-word 0x4000 flag",
+   "feature_id": "movement.floor-placement-over-collision-triangles-d471b6",
    "basis": "FM-C1 formats audit docs/reference-citation-formats-dat-contracts.json: reference down-cast f_1016ff00 skips those triangles; existing floor rows do not say whether they cross one",
    "existing_row": null,
    "reachability": "Solo: find a flagged triangle statically in a zone MZB, walk over it in both clients and record player height",
@@ -192,6 +202,7 @@
   {
    "family": "movement",
    "scenario": "Stick input held during an event or dialog does not move the player",
+   "feature_id": "movement.movement-keys-and-stick-held-during-an-e-cd64d0",
    "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the reference input gate during events is not traced (dwfc.7.8)",
    "existing_row": null,
    "reachability": "Solo: talk to a town NPC, hold W and the stick during the dialog and after it closes; record position in both clients",
@@ -213,6 +224,7 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: request yaw and slide at the zone 232 stepped rims",
+   "feature_id": "movement.convex-wall-contact-request-yaw-and-slid-576ee1",
    "basis": "Residual of the fountain slide trial (survey-f8a8-w31). Rendered facing paired in survey-5ef9-w75.; residual_of cleared 2026-12-08: its parent \"movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim\" no longer exists and no current gap is the same branch",
    "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "reachability": "Client-local. Start (109.2, 0, 86.0) heading 0 in zone 230 as in the scored rows; zone 232 stepped rims (stand -4.23,-8,22.36 rot 118) are a second site.",
@@ -236,6 +248,7 @@
   {
    "family": "movement",
    "scenario": "Locked-on analog stick travel at 150 degrees and its mirror in open ground, and the Kuluu result after the classifier change",
+   "feature_id": "movement.locked-on-analog-stick-travel-at-150-deg-a73623",
    "basis": "survey-f8a8-w28 residual: the reference hit the Bastok Mines wall 1.2 s into the 150 degree trial",
    "existing_row": null,
    "reachability": "Solo: start at least 6 yalms from any wall, lock on, hold the stick at 150 and -150 degrees from facing for 1.0 s in both clients",
@@ -260,6 +273,7 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: 90-degree tangent request at the zone 230 fountain and an isolated seam kick",
+   "feature_id": "movement.convex-wall-contact-90-degree-tangent-re-ccb493",
    "basis": "Residual of the convex wall gap after survey-solo-w3 paired the zone 232 stepped rims 2026-12-04.",
    "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "reachability": "Client-local. Zone 230 fountain start (109.2, 86.0) as in the scored rows; the seam kick needs per-frame position from the reference (Lua frame hook, as survey-5ef9-w75), not the 14 Hz control state.",
@@ -282,6 +296,7 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: isolated facet-seam kick at a sharp convex corner above 30 Hz",
+   "feature_id": "movement.convex-wall-contact-isolated-facet-seam-bd8175",
    "basis": "Residual of the zone 230 fountain gap after survey-a0a0-w64: the circular basin showed no kick beyond the 0.17 zigzag in either client.",
    "existing_row": null,
    "reachability": "Client-local. Needs a sharp facet seam (square pillar or stepped rim corner), for example the zone 232 stepped rims; per-frame position from the reference Lua frame hook.",
@@ -305,6 +320,7 @@
   {
    "family": "movement",
    "scenario": "Collision push-out of a placed player: first zone-in after login, later arrivals and a wall corner",
+   "feature_id": "movement.collision-push-out-of-a-placed-player-fi-755b69",
    "basis": "survey-131d-w125 and survey-131d-w127 paired observations in zone 47 (docs/zone47-fade-push-survey-131d-w127-20261206.json)",
    "existing_row": null,
    "reachability": "xi-trial: !pos into zone 47 (Cargo Ship) while the ferry is under way; the ferry bounces the player to Mhaura while docked",
@@ -322,6 +338,7 @@
   {
    "family": "movement",
    "scenario": "Interaction pair: first-person camera with the main menu open (camera mode, turn input and mode after the menu closes)",
+   "feature_id": "movement.interaction-pair-first-person-camera-wit-fd2812",
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
@@ -341,6 +358,7 @@
   {
    "family": "movement",
    "scenario": "Held run under a low and uneven frame rate on open ground and along one wall: distance per second, per-update step length and end point against the same run at the normal rate",
+   "feature_id": "movement.held-run-under-a-low-and-uneven-frame-ra-3c6497",
    "basis": "Not compared. 2026-12-13 and 2026-12-25 records list variable render cadence and queued partial-frame input as not covered; only a single 200 ms stall on a curb walk-off was paired.",
    "reachability": "Local server, zone 231 or 232 wall start points from the movement rows; hold forward 3 s in both clients at the normal cap and under a lowered frame cap or injected stalls; sample position per update and wall-clock time.",
    "owner_bead": "kuluu-next-0cy.30.2",
@@ -365,6 +383,7 @@
   {
    "family": "movement",
    "scenario": "Terrain correction failure when a held run enters a wedge the contact solver cannot resolve: whether the player stops, rolls back or passes through",
+   "feature_id": "movement.terrain-correction-failure-when-a-held-r-dc9d71",
    "basis": "Reference not observed. Recorded as not covered on 2026-12-13 and 2026-12-25.",
    "reachability": "Local server; find a site with an acute wedge or overlapping faces where the walker reports a failed correction, place the player with !pos beside it, hold forward in both clients and sample position per update.",
    "owner_bead": "kuluu-next-0cy.30",
@@ -388,6 +407,7 @@
   {
    "family": "movement",
    "scenario": "Lift leg whose status change reaches the client seconds after its stamp: arrival delay and drawn leg speed over ten legs",
+   "feature_id": "movement.lift-leg-whose-status-change-reaches-the-ff6220",
    "basis": "Kuluu only, 2026-12-25 (implement-084c-w514, zone 237, host load 30 to 49): late legs ran 2.6 to 5.3 yalm/s. Reference not observed for a late leg.",
    "reachability": "Local server, zone 237 Metalworks lift, quiet host; ride ten legs in both clients and log arrival time of each lift status change against its stamp and the deck speed.",
    "owner_bead": "kuluu-next-0cy.48",
@@ -406,6 +426,7 @@
   {
    "family": "movement",
    "scenario": "Opening the Map while riding an elevator: refusal line and whether the map window opens",
+   "feature_id": "movement.opening-the-map-while-riding-an-elevator-1d4438",
    "basis": "Static evidence only (survey-c8a2-we 2026-11-30): pinned ROM/165/70.DAT holds 'You cannot view maps while riding on elevators.' Neither client observed; no Kuluu source carries the line.",
    "reachability": "xi-trial, Metalworks timed lift: board, then open Map during the ride (main menu and map key). Sample chat line and window in both clients; repeat on the deck at rest.",
    "owner_bead": "kuluu-next-f6s0.30",
@@ -424,6 +445,7 @@
   {
    "family": "movement",
    "scenario": "Chase camera eye and target at the Whitegate Silver Sea berth directly after !pos 20 2 152 50 from a fresh login",
+   "feature_id": "movement.chase-camera-eye-and-target-at-the-white-585dd7",
    "basis": "Kuluu chase_pitch 0.249 looking down (implement-8d80-w16 2026-12-23); reference camera never read.",
    "reachability": "Both clients, fresh login, no camera input, GM !pos 20 2 152 50 into Aht Urhgan Whitegate; record camera eye and target after settling.",
    "owner_bead": "kuluu-next-f6s0.30.19",
@@ -442,6 +464,7 @@
   {
    "family": "movement",
    "scenario": "Chase camera distance when a transport door box closes behind an idle player (Manaclipper pier at the 17:30 close)",
+   "feature_id": "movement.chase-camera-distance-when-a-transport-d-2ebef1",
    "basis": "Differs, needs-fix. Reference eye stays 4.0 behind (w196 2026-12-27); Kuluu collapses to about 0.15 (w16/w25). Cause: RID field +0x30 bit 0x0100 hides the _04s box from the camera segment test only; the cargo ship box _1b0 has the bit clear and still collides.",
    "reachability": "Both clients, Bibiki Bay pier (489.76,-3.00,708.85), stand idle across the 17:30 Vana door close; read camera-to-player distance before and after.",
    "owner_bead": "kuluu-next-f6s0.30.20",
@@ -460,6 +483,7 @@
   {
    "family": "movement",
    "scenario": "Another player's run or walk clip rate seen by a watcher at base speed and under !speed 75 and 25",
+   "feature_id": "movement.another-player-s-run-or-walk-clip-rate-s-9fce6b",
    "basis": "kuluu-next-fk50.11 (ff8e5cac) verified self stride only; no reference capture of another player's stride",
    "reachability": "Two clients side by side; set the runner's speed with !speed 75 then 25 and measure the watcher's stride frequency on both clients",
    "owner_bead": "kuluu-next-fk50.226",
@@ -482,6 +506,7 @@
   {
    "family": "movement",
    "scenario": "Own run and walk clip rate under Gravity",
+   "feature_id": "movement.own-run-and-walk-clip-rate-under-gravity-3c7b50",
    "basis": "kuluu-next-fk50.11 left Gravity unverified; neither client observed",
    "reachability": "Apply Gravity to the own character, run and walk in one open field, measure stride frequency on both clients",
    "owner_bead": "kuluu-next-fk50.21",
@@ -500,6 +525,7 @@
   {
    "family": "movement",
    "scenario": "Camera eye, pitch and FOV settle times at engage, lock-on, target switch, target loss and disengage with one mob",
+   "feature_id": "movement.camera-eye-pitch-and-fov-settle-times-at-e9e09d",
    "basis": "2026-12-25 stale sweep: never observed on either client.",
    "reachability": "Any open zone with one mob: engage, lock, switch target, disengage; record eye, pitch and FOV over time with scripts/camera_view.py on both clients.",
    "owner_bead": "kuluu-next-wws.1",
@@ -522,6 +548,7 @@
   {
    "family": "movement",
    "scenario": "Camera transition when V is pressed again, or zoom is held, during an unfinished first/third person transition while moving",
+   "feature_id": "movement.camera-transition-when-v-is-pressed-agai-83c362",
    "basis": "Reference not observed for interrupted transitions; the 0.8 s settled entry response was measured 2026-10-29.",
    "reachability": "Stand and run in an open zone; press V twice within the transition and hold zoom keys during it; sample eye and FOV per frame on both clients.",
    "owner_bead": "kuluu-next-wws.1",
@@ -542,6 +569,7 @@
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: completed walk loops per yalm over a steady 10 yalm walk on an unloaded host",
+   "feature_id": "movement.patrolling-npc-motion-completed-walk-loo-511e08",
    "basis": "Paired run 2026-12-26 (implement-d433-w143, Kuluu aa9ed67c1, pin 4cb22de1): walk keys per yalm 17.9 in the reference and 16.9 in Kuluu at 29 samples/s, 15.8 on a loaded host. The trace samples once per drawn update, so the cause is not established. The matched row covers position, mean speed and gait.",
    "reachability": "The patrol NPC of the w143 run, both clients with --timing on a quiet host; count completed wlk0 loops from motion_trace transitions times the loop length per yalm. If Kuluu is over 5 percent low, compare normalized_speed per frame.",
    "owner_bead": "kuluu-next-wws.16.3.1.1.1",
@@ -565,6 +593,7 @@
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: walk entry phase and run playback",
+   "feature_id": "movement.patrolling-npc-motion-walk-entry-phase-a-e1c694",
    "basis": "The w143 paired run lists these as not tested. The rule is charted from the reference; no live comparison of either client is recorded.",
    "reachability": "A patrolling NPC with an equipped look, both clients with --timing: capture idle to walk and walk to run; compare clip and entry phase.",
    "owner_bead": "kuluu-next-wws.16.3.1.1.1",
@@ -591,6 +620,7 @@
   {
    "family": "movement",
    "scenario": "Camera settle when the lock moves from one locked mob to a second, from matched start poses",
+   "feature_id": "movement.camera-settle-when-the-lock-moves-from-o-686420",
    "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-wws.1",
@@ -608,6 +638,7 @@
   {
    "family": "movement",
    "scenario": "Map hotkey on a lift deck, and whether a map is refused on ships or other lifts",
+   "feature_id": "movement.map-hotkey-on-a-lift-deck-and-whether-a-5fbd5a",
    "basis": "Residual of the elevator map refusal: survey-b64a-w46 paired the command menu and /map on the Metalworks west lift only.",
    "existing_row": null,
    "residual_of": "movement: Opening the Map while riding an elevator: refusal line and whether the map window opens",
@@ -655,11 +686,13 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "Patrolling NPC: first clip after a body model change while it walks its route (Zon-Fobun)"
-   ]
+   ],
+   "feature_id": "movement.patrolling-npc-motion-first-pose-after-a-1cbb40"
   },
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: hand-back of an event actor at event end, blend or cut into idle or walk",
+   "feature_id": "movement.patrolling-npc-motion-hand-back-of-an-ev-ab4ad7",
    "state": "charted 2026-12-27",
    "priority": "4",
    "owner_bead": "kuluu-next-wws.16.3.1.1.1.5",
@@ -684,6 +717,7 @@
   {
    "family": "movement",
    "scenario": "Own walk clip rate with a light stick push (stick length 0.05 to 0.9)",
+   "feature_id": "movement.own-walk-clip-rate-with-a-light-stick-pu-e43219",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.21",
@@ -698,6 +732,7 @@
   {
    "family": "movement",
    "scenario": "Gamepad auto-run steering in first person and while locked on, and the backward stick share that ends the run",
+   "feature_id": "movement.gamepad-auto-run-steering-in-first-perso-ddd836",
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.25",
@@ -720,6 +755,7 @@
   {
    "family": "movement",
    "scenario": "Mount clip playback rate on mounts whose Info byte 0x0F is not the default",
+   "feature_id": "movement.mount-clip-playback-rate-on-mounts-whose-48fd31",
    "state": "charted 2026-12-28",
    "priority": "4",
    "owner_bead": "kuluu-next-f6s0.136",
@@ -742,6 +778,7 @@
   {
    "family": "movement",
    "scenario": "Auto-run on at logout or a dropped connection: state after the next login",
+   "feature_id": "movement.auto-run-on-at-logout-or-a-dropped-conne-8fbfb4",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.35.18",

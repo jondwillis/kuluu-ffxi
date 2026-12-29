@@ -3,6 +3,7 @@
   {
    "family": "equipment",
    "scenario": "Equipping armour updates the character model for self and observers",
+   "feature_id": "equipment.equipping-armour-updates-the-character-m-be1519",
    "basis": "knowledge of the retail client; docs/feature-census-items.json open (visual appearance changes)",
    "existing_row": "menus-level-2: Equipment: unequip and re-equip a body piece",
    "reachability": "LSB trial/private, two or more characters",
@@ -14,6 +15,7 @@
   {
    "family": "equipment",
    "scenario": "Style Lock command feedback: /lockstyle on enable and empty /lockstyleset N refusal",
+   "feature_id": "equipment.style-lock-command-feedback-lockstyle-on-1210ed",
    "basis": "docs/feature-census-commands.json /lockstyle /lockstyleset; docs/feature-census-system-messages.json message.appearance",
    "existing_row": "equipment: Equip. Set > Style Lock with an empty set returns to the list",
    "reachability": "LSB trial/private",
@@ -30,6 +32,7 @@
   {
    "family": "equipment",
    "scenario": "Main/Sub/Range/Ammo restrictions: two-handed weapon clears Sub, grip slot",
+   "feature_id": "equipment.main-sub-range-ammo-restrictions-two-han-c2df94",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -49,6 +52,7 @@
   {
    "family": "equipment",
    "scenario": "Style Lock state: retain locked appearance across equipment changes and apply a saved set through /lockstyleset N",
+   "feature_id": "equipment.style-lock-state-retain-locked-appearanc-fc1256",
    "basis": "docs/feature-census-commands.json command.lockstyle; docs/action-shorthand-observations.json; existing paired command-line rows only cover enable/refusal text.",
    "existing_row": "slash-commands: /lockstyle on: enable line",
    "reachability": "Save an equipment set with visibly different gear, enable Style Lock, change equipment, then apply the saved set with /lockstyleset N.",
@@ -92,6 +96,7 @@
   {
    "family": "equipment",
    "scenario": "Interaction pair: equipment changed during Casting Time or while engaged (interrupt, gauge, lines and swap result)",
+   "feature_id": "equipment.interaction-pair-equipment-changed-durin-b0b6de",
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",

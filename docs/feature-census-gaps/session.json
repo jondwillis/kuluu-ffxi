@@ -3,6 +3,7 @@
   {
    "family": "session",
    "scenario": "/logout cancelled by movement or refused while engaged",
+   "feature_id": "session.logout-cancelled-by-movement-or-refused-8da26c",
    "basis": "docs/feature-census-session.json unresolved",
    "existing_row": "session: Typed /logout: 30- and 25-second notices and cancellation by movement",
    "reachability": "LSB trial/private",
@@ -19,6 +20,7 @@
   {
    "family": "session",
    "scenario": "Typed /shutdown command: exit after approximately 30 seconds",
+   "feature_id": "session.typed-shutdown-command-exit-after-approx-22628a",
    "basis": "docs/feature-census-commands.json /shutdown /sd; docs/feature-census-system-messages.json message.shutdown",
    "existing_row": "session: Typed /shutdown: client exits after approximately 30 seconds",
    "reachability": "LSB trial/private",
@@ -34,6 +36,7 @@
   {
    "family": "session",
    "scenario": "Duplicate login: the older session is disconnected with a notice",
+   "feature_id": "session.duplicate-login-the-older-session-is-dis-68a64a",
    "basis": "docs/feature-census-system-messages.json message.character (duplicate-login)",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -54,6 +57,7 @@
   {
    "family": "session",
    "scenario": "Login refused: version mismatch, server full or maintenance",
+   "feature_id": "session.login-refused-version-mismatch-server-fu-852566",
    "basis": "docs/feature-census-system-messages.json message.connection",
    "existing_row": null,
    "reachability": "Private server only. Version: view_session.cpp 0x26 compares CLIENT_VER (VER_LOCK 1 strict, 2 refuses only older clients), fatal gives error 331 'The games data has been updated.' Maintenance: MAINT_MODE hides non-GM characters, and an empty roster gives 332. Server full: isZoneAtPlayerCap gives 208 (FFXI-3208). The test account must be gmlevel 0, because the 8409-m accounts were gmlevel 5 and bypass maintenance.",
@@ -81,6 +85,7 @@
   {
    "family": "session",
    "scenario": "Reconnect after a dropped connection and session recovery",
+   "feature_id": "session.reconnect-after-a-dropped-connection-and-5a19e9",
    "basis": "docs/feature-census-session.json unresolved",
    "existing_row": "access: Connection lost: timeout notice and return to title",
    "reachability": "LSB trial/private",
@@ -101,6 +106,7 @@
   {
    "family": "session",
    "scenario": "Server maintenance or shutdown warning messages",
+   "feature_id": "session.server-maintenance-or-shutdown-warning-m-5656e4",
    "basis": "docs/feature-census-system-messages.json message.shutdown",
    "existing_row": null,
    "reachability": "Forced system messages 8 and 35 and the Shut Down countdown were already compared in 8409-m. No LSB timed shutdown announcement script was found in the command list I read. The login server message is the 0x04D servmes fragment (setting SERVER_MESSAGE), already handled by Kuluu.",
@@ -124,6 +130,7 @@
   {
    "family": "session",
    "scenario": "Shutdown countdown wording and Shut Down menu action",
+   "feature_id": "session.shutdown-countdown-wording-and-shut-down-383dde",
    "basis": "Stored evidence covers typed /shutdown process exit only; the menu action and reference countdown wording have no exact classified row.",
    "existing_row": "root-menu: Root menu row Shut Down",
    "reachability": "From the baseline Commands menu, select Shut Down and compare the countdown, cancellation path and final exit. Separately capture reference /shutdown countdown lines.",
@@ -146,6 +153,7 @@
   {
    "family": "session",
    "scenario": "Login support gifts: defer delivery until inventory space and zone or relog",
+   "feature_id": "session.login-support-gifts-defer-delivery-until-ca2b13",
    "basis": "Official update or campaign announcement; discovery lead, not pinned executable behavior",
    "reachability": "No support-gift hook upstream (only login-points campaign). Needs a custom onGameIn module.",
    "owner_bead": "kuluu-next-f6s0.27.29",
@@ -162,6 +170,7 @@
   {
    "family": "session",
    "scenario": "Server maintenance notice: login-time 0x04D SERVER_MESSAGE shown after login",
+   "feature_id": "session.server-maintenance-notice-login-time-0x0-41e651",
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
@@ -175,6 +184,7 @@
   {
    "family": "session",
    "scenario": "Map login against a server with no pending session yet: 0x00A send count, interval and the screen shown",
+   "feature_id": "session.map-login-against-a-server-with-no-pendi-3124c0",
    "basis": "2026-11-30 (survey-c8a2-wd): Kuluu sent one 0x00A and failed twice; the reference logged in each time, retries not captured.",
    "reachability": "Delay session creation on a local server or proxy; log in with both clients and count 0x00A datagrams and intervals. Lobby TCP map and launch lines: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2 (no client has run through a TCP map).",
    "owner_bead": "kuluu-next-b6ax",
@@ -196,6 +206,7 @@
   {
    "family": "session",
    "scenario": "Login-time 0x04D server message sent in two fragments: joined text, line breaks and print count after login",
+   "feature_id": "session.login-time-0x04d-server-message-sent-in-c4235f",
    "basis": "One-fragment case paired and matched 2026-12-04 (survey-2xn8-w44); the two-fragment fixture is registered but never run.",
    "reachability": "Lock server held with --settings login-servmes-0x04d-two-fragments; log in both clients and sample the chat log lines after zone-in.",
    "owner_bead": "kuluu-next-f6s0.32.3",
@@ -214,6 +225,7 @@
   {
    "family": "session",
    "scenario": "Session stays connected when a second client behind the same relay address logs in to the map server",
+   "feature_id": "session.session-stays-connected-when-a-second-cl-61a0c9",
    "basis": "2026-11-30 twice on Kuluu: map server rejected every packet ('bad packet'), once right after a second host logged in from the same relay address; not reproduced on a local slot 2026-12-25; reference not observed",
    "reachability": "Run one client, log a second host in through the same relay address, read the map log for 'bad packet'; repeat with each client as the first one scripts/fault_proxy.py cannot relay this: one instance serves one client; see docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2.",
    "owner_bead": "kuluu-next-luq3",
@@ -231,6 +243,7 @@
   {
    "family": "session",
    "scenario": "Logout to the character list 7 to 10 minutes after sign-in",
+   "feature_id": "session.logout-to-the-character-list-7-to-10-min-d1c30f",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-7m8.27.28",
@@ -240,6 +253,7 @@
   {
    "family": "session",
    "scenario": "A server sub-packet numbered at or below the last accepted datagram",
+   "feature_id": "session.a-server-sub-packet-numbered-at-or-below-b253fe",
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-23ikd",

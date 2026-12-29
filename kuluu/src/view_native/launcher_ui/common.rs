@@ -556,41 +556,67 @@ pub(super) fn move_reveals_only(ring_visible: bool, has_focus: bool) -> bool {
     has_focus && !ring_visible
 }
 
+/// A widget's center in screen space. `UiGlobalTransform` translation is
+/// already the node's center, and `ComputedNode::size` is its full extent, so
+/// [`pick_directional`] takes the half-size directly beside it.
+pub(super) fn widget_center(transform: &UiGlobalTransform) -> Vec2 {
+    transform.affine().translation
+}
+
 /// Nearest tabbable widget in `dir` from `current`, wrapping to the farthest
-/// one behind at an edge. `cands` are widget centers in screen space; the
-/// index is into that slice. With no current widget the group centroid is the
-/// anchor, so the first move lands somewhere sensible.
-pub(super) fn pick_directional(cands: &[Vec2], current: Option<usize>, dir: Vec2) -> Option<usize> {
+/// one behind at an edge. `cands` are `(center, half_size)` rects in screen
+/// space; the index is into that slice. With no current widget the group
+/// centroid is the anchor, so the first move lands somewhere sensible. A
+/// forward candidate whose perpendicular span overlaps the current widget's
+/// (the same row or column) wins over one off to the side, so a wide field
+/// counts as aligned with a control anywhere along its width.
+pub(super) fn pick_directional(
+    cands: &[(Vec2, Vec2)],
+    current: Option<usize>,
+    dir: Vec2,
+) -> Option<usize> {
     if cands.is_empty() {
         return None;
     }
-    let cur_pos = match current.and_then(|i| cands.get(i)) {
-        Some(p) => *p,
-        None => cands.iter().copied().sum::<Vec2>() / cands.len() as f32,
+    let cur = current.and_then(|i| cands.get(i)).copied();
+    let cur_pos = match cur {
+        Some((p, _)) => p,
+        None => cands.iter().map(|(p, _)| *p).sum::<Vec2>() / cands.len() as f32,
     };
+    let cur_half = cur.map_or(Vec2::ZERO, |(_, half)| half);
+    let perp = Vec2::new(-dir.y, dir.x);
 
-    let mut best_forward: Option<(f32, usize)> = None;
+    let mut best_aligned: Option<(f32, f32, usize)> = None;
+    let mut best_forward: Option<(f32, f32, usize)> = None;
     let mut best_wrap: Option<(f32, f32, usize)> = None;
-    for (i, p) in cands.iter().enumerate() {
+    for (i, (p, half)) in cands.iter().enumerate() {
         if current == Some(i) {
             continue;
         }
         let d = *p - cur_pos;
         let along = d.dot(dir);
-        let cross = (d.x * dir.y - d.y * dir.x).abs();
+        let center_cross = d.dot(perp).abs();
+        let span_gap = (center_cross - (half.dot(perp).abs() + cur_half.dot(perp).abs())).max(0.0);
         if along > SPATIAL_FORWARD_EPSILON {
-            let score = along + cross * SPATIAL_CROSS_PENALTY;
-            if best_forward.is_none_or(|(s, _)| score < s) {
-                best_forward = Some((score, i));
+            if span_gap <= 0.0 {
+                if best_aligned.is_none_or(|(a, c, _)| (along, center_cross) < (a, c)) {
+                    best_aligned = Some((along, center_cross, i));
+                }
+            } else {
+                let score = along + span_gap * SPATIAL_CROSS_PENALTY;
+                if best_forward.is_none_or(|(s, c, _)| (score, center_cross) < (s, c)) {
+                    best_forward = Some((score, center_cross, i));
+                }
             }
-        } else if along < 0.0 && best_wrap.is_none_or(|(a, c, _)| (along, cross) < (a, c)) {
-            best_wrap = Some((along, cross, i));
+        } else if along < 0.0 && best_wrap.is_none_or(|(a, c, _)| (along, center_cross) < (a, c)) {
+            best_wrap = Some((along, center_cross, i));
         }
     }
 
-    best_forward
-        .map(|(_, i)| i)
-        .or(best_wrap.map(|(_, _, i)| i))
+    best_aligned
+        .or(best_forward)
+        .or(best_wrap)
+        .map(|(_, _, i)| i)
 }
 
 /// Whether pad input moves the focus ring or types into the focused field.
@@ -807,15 +833,15 @@ pub(super) fn launcher_focus_nav_system(
                     visible.0 = true;
                     continue;
                 }
-                let cands: Vec<(Vec2, Entity)> = q_tabs
+                let cands: Vec<(Vec2, Vec2, Entity)> = q_tabs
                     .iter()
                     .filter(|(_, cn, _, vis)| is_pad_focusable(cn.size, vis.get()))
-                    .map(|(e, cn, gt, _)| (gt.affine().translation + cn.size * 0.5, e))
+                    .map(|(e, cn, gt, _)| (widget_center(gt), cn.size * 0.5, e))
                     .collect();
-                let centers: Vec<Vec2> = cands.iter().map(|(p, _)| *p).collect();
-                let current = focused.and_then(|f| cands.iter().position(|(_, e)| *e == f));
-                if let Some(i) = pick_directional(&centers, current, dir.as_vec2()) {
-                    focus.set(cands[i].1, FocusCause::Navigated);
+                let rects: Vec<(Vec2, Vec2)> = cands.iter().map(|(p, h, _)| (*p, *h)).collect();
+                let current = focused.and_then(|f| cands.iter().position(|(_, _, e)| *e == f));
+                if let Some(i) = pick_directional(&rects, current, dir.as_vec2()) {
+                    focus.set(cands[i].2, FocusCause::Navigated);
                     visible.0 = true;
                 }
             }
@@ -1381,6 +1407,10 @@ mod tests {
     const OFF_AXIS_DROP_PX: f32 = 40.0;
     const OFF_AXIS_SIDESTEP_PX: f32 = 150.0;
 
+    fn point(p: Vec2) -> (Vec2, Vec2) {
+        (p, Vec2::ZERO)
+    }
+
     #[test]
     fn pick_directional_prefers_the_aligned_candidate_over_a_nearer_offset_one() {
         let origin = Vec2::ZERO;
@@ -1390,7 +1420,7 @@ mod tests {
             off_axis.length() < in_column.length(),
             "the off-axis candidate must be the nearer one for this to bite"
         );
-        let cands = [origin, in_column, off_axis];
+        let cands = [point(origin), point(in_column), point(off_axis)];
         assert_eq!(
             pick_directional(&cands, Some(0), NavDir::Down.as_vec2()),
             Some(1)
@@ -1398,11 +1428,24 @@ mod tests {
     }
 
     #[test]
+    fn pick_directional_counts_a_wide_candidate_as_aligned_across_its_span() {
+        let button = (Vec2::new(0.0, 0.0), Vec2::new(50.0, 15.0));
+        let wide_field = (Vec2::new(40.0, 60.0), Vec2::new(200.0, 15.0));
+        let narrow_header = (Vec2::new(0.0, 120.0), Vec2::new(20.0, 15.0));
+        let cands = [button, wide_field, narrow_header];
+        assert_eq!(
+            pick_directional(&cands, Some(0), NavDir::Down.as_vec2()),
+            Some(1),
+            "the field spans the button's column, so it beats the aligned header"
+        );
+    }
+
+    #[test]
     fn pick_directional_wraps_to_the_far_edge() {
         let cands = [
-            Vec2::new(0.0, 0.0),
-            Vec2::new(0.0, NEAR_PX),
-            Vec2::new(0.0, FAR_PX),
+            point(Vec2::new(0.0, 0.0)),
+            point(Vec2::new(0.0, NEAR_PX)),
+            point(Vec2::new(0.0, FAR_PX)),
         ];
         assert_eq!(
             pick_directional(&cands, Some(2), NavDir::Down.as_vec2()),
@@ -1417,17 +1460,17 @@ mod tests {
     #[test]
     fn pick_directional_anchors_on_the_centroid_when_nothing_is_focused() {
         let cands = [
-            Vec2::new(-FAR_PX, -FAR_PX),
-            Vec2::new(FAR_PX, -FAR_PX),
-            Vec2::new(-FAR_PX, FAR_PX),
-            Vec2::new(FAR_PX, FAR_PX),
+            point(Vec2::new(-FAR_PX, -FAR_PX)),
+            point(Vec2::new(FAR_PX, -FAR_PX)),
+            point(Vec2::new(-FAR_PX, FAR_PX)),
+            point(Vec2::new(FAR_PX, FAR_PX)),
         ];
         for dir in [NavDir::Up, NavDir::Down, NavDir::Left, NavDir::Right] {
             assert!(pick_directional(&cands, None, dir.as_vec2()).is_some());
         }
         assert_eq!(pick_directional(&[], None, NavDir::Down.as_vec2()), None);
         assert_eq!(
-            pick_directional(&[Vec2::ZERO], Some(0), NavDir::Down.as_vec2()),
+            pick_directional(&[point(Vec2::ZERO)], Some(0), NavDir::Down.as_vec2()),
             None
         );
     }
@@ -1581,6 +1624,19 @@ mod tests {
             .id()
     }
 
+    /// A widget of `size` centered at `center`, the way Bevy lays out a node.
+    fn widget_at(app: &mut App, center: Vec2, size: Vec2, extra: impl Bundle) -> Entity {
+        app.world_mut()
+            .spawn((
+                TabIndex(0),
+                ComputedNode { size, ..default() },
+                UiGlobalTransform::from_translation(center),
+                InheritedVisibility::VISIBLE,
+                extra,
+            ))
+            .id()
+    }
+
     /// Username, Password, Log in, then `chips` saved accounts, each a pick
     /// chip with its delete button beside it.
     fn login_ring(app: &mut App, chips: usize) -> (Vec<Entity>, Vec<(Entity, Entity)>) {
@@ -1625,6 +1681,120 @@ mod tests {
                 focus_on(&mut app, *pick);
                 let got = step(&mut app, LauncherNav::Move(NavDir::Right));
                 assert_ne!(got, Some(*delete));
+            }
+        }
+    }
+
+    /// The login panel places wide fields right of their labels, a panel-wide
+    /// remember row between the fields and the action row, the server chip
+    /// above the panel, and the saved-account chips below it. D-pad Up from
+    /// the default Log in focus walks remember, Password, Username, and Down
+    /// walks back; Left/Right stay on the action row; the chips stay
+    /// reachable and never land on an X.
+    #[test]
+    fn dpad_walks_the_real_login_panel_to_both_fields() {
+        let mut app = ring_app();
+        let _server = widget_at(
+            &mut app,
+            Vec2::new(640.0, 243.0),
+            Vec2::new(140.0, 26.0),
+            Button,
+        );
+        let user = widget_at(
+            &mut app,
+            Vec2::new(702.0, 360.0),
+            Vec2::new(381.0, 25.0),
+            TextField::default(),
+        );
+        let pass = widget_at(
+            &mut app,
+            Vec2::new(702.0, 402.0),
+            Vec2::new(381.0, 25.0),
+            TextField::default(),
+        );
+        let remember = widget_at(
+            &mut app,
+            Vec2::new(640.0, 445.0),
+            Vec2::new(520.0, 20.0),
+            Checkbox,
+        );
+        let login = widget_at(
+            &mut app,
+            Vec2::new(443.0, 477.0),
+            Vec2::new(115.0, 21.0),
+            Button,
+        );
+        let create = widget_at(
+            &mut app,
+            Vec2::new(605.0, 477.0),
+            Vec2::new(186.0, 21.0),
+            Button,
+        );
+        let change = widget_at(
+            &mut app,
+            Vec2::new(798.0, 477.0),
+            Vec2::new(189.0, 21.0),
+            Button,
+        );
+        let mut chips = Vec::new();
+        let mut deletes = Vec::new();
+        for (x, w) in [(417.0, 62.0), (514.0, 62.0), (594.0, 62.0), (674.0, 29.0)] {
+            let delete = widget_at(
+                &mut app,
+                Vec2::new(x + 44.0, 548.0),
+                Vec2::new(26.0, 27.0),
+                PadDeleteStop,
+            );
+            let pick = widget_at(
+                &mut app,
+                Vec2::new(x, 548.0),
+                Vec2::new(w, 27.0),
+                (Button, ChipDelete(delete)),
+            );
+            chips.push(pick);
+            deletes.push(delete);
+        }
+
+        focus_on(&mut app, login);
+        app.world_mut().resource_mut::<InputFocusVisible>().0 = true;
+        assert_eq!(
+            step(&mut app, LauncherNav::Move(NavDir::Up)),
+            Some(remember)
+        );
+        assert_eq!(step(&mut app, LauncherNav::Move(NavDir::Up)), Some(pass));
+        assert_eq!(step(&mut app, LauncherNav::Move(NavDir::Up)), Some(user));
+        assert_eq!(step(&mut app, LauncherNav::Move(NavDir::Down)), Some(pass));
+        assert_eq!(
+            step(&mut app, LauncherNav::Move(NavDir::Down)),
+            Some(remember)
+        );
+
+        focus_on(&mut app, login);
+        assert_eq!(
+            step(&mut app, LauncherNav::Move(NavDir::Down)),
+            Some(chips[0])
+        );
+
+        focus_on(&mut app, create);
+        assert_eq!(step(&mut app, LauncherNav::Move(NavDir::Left)), Some(login));
+        assert_eq!(
+            step(&mut app, LauncherNav::Move(NavDir::Right)),
+            Some(create)
+        );
+        assert_eq!(
+            step(&mut app, LauncherNav::Move(NavDir::Right)),
+            Some(change)
+        );
+
+        for chip in chips {
+            focus_on(&mut app, chip);
+            for dir in [NavDir::Up, NavDir::Down, NavDir::Left, NavDir::Right] {
+                if let Some(got) = step(&mut app, LauncherNav::Move(dir)) {
+                    assert!(
+                        !deletes.contains(&got),
+                        "plain {dir:?} reached a delete button"
+                    );
+                }
             }
         }
     }

@@ -3,6 +3,7 @@
   {
    "family": "combat",
    "scenario": "/check on a monster: difficulty and evasion/defence line",
+   "feature_id": "combat.check-on-a-monster-difficulty-and-evasio-39709a",
    "basis": "docs/feature-census-battle-messages.json battle-message.check",
    "existing_row": "targeting: /check <t> on a player",
    "reachability": "LSB trial/private",
@@ -18,6 +19,7 @@
   {
    "family": "combat",
    "scenario": "Disengage while engaged (/attackoff, menu Disengage): stance and HUD return",
+   "feature_id": "combat.disengage-while-engaged-attackoff-menu-d-8e4bd4",
    "basis": "docs/feature-census-commands.json /attackoff",
    "existing_row": "slash-commands: /attackoff with no argument, outdoors",
    "reachability": "LSB trial/private",
@@ -34,6 +36,7 @@
   {
    "family": "combat",
    "scenario": "Monster death: fall animation and fade-out of the corpse",
+   "feature_id": "activities.blazing-buffaloes-guide-cows-and-calves-b7f7a8",
    "basis": "knowledge of the retail client",
    "existing_row": "combat: Monster death: fall animation and fade-out of the corpse",
    "reachability": "LSB trial/private",
@@ -45,6 +48,7 @@
   {
    "family": "combat",
    "scenario": "Spell interrupted by movement or damage: interruption line and recast",
+   "feature_id": "combat.spell-interrupted-by-movement-or-damage-993cd7",
    "basis": "docs/feature-census-october-cure.json (interruption)",
    "existing_row": "combat: Spell interrupted by movement: cast stops with no completion",
    "reachability": "LSB trial/private",
@@ -66,6 +70,7 @@
   {
    "family": "combat",
    "scenario": "/checkparam <me>: accuracy, attack, evasion and defence lines",
+   "feature_id": "combat.checkparam-me-accuracy-attack-evasion-an-0cb5a8",
    "basis": "docs/feature-census-battle-messages.json battle-message.check (readouts)",
    "existing_row": "combat: /checkparam <me>: accuracy, attack, evasion and defence lines",
    "reachability": "LSB trial/private",
@@ -77,6 +82,7 @@
   {
    "family": "combat",
    "scenario": "Auto-attack swing cadence and engaged idle while attacking",
+   "feature_id": "combat.auto-attack-swing-cadence-and-engaged-id-d97b95",
    "basis": "knowledge of the retail client; docs/solo-combat-loop-observations.json",
    "existing_row": "combat: Engage out of range, then auto-attack in range",
    "reachability": "LSB trial/private",
@@ -93,6 +99,7 @@
   {
    "family": "combat",
    "scenario": "Capacity point and job point gain lines",
+   "feature_id": "combat.capacity-point-and-job-point-gain-lines-d89e80",
    "basis": "docs/feature-census-battle-messages.json battle-message.experience",
    "existing_row": "combat: Capacity point gain line ('<name> gains N capacity points.')",
    "reachability": "LSB trial/private with GM setup",
@@ -109,6 +116,7 @@
   {
    "family": "combat",
    "scenario": "EXP chain bonus line ('EXP chain #N')",
+   "feature_id": "combat.exp-chain-bonus-line-exp-chain-n-2e0e6b",
    "basis": "docs/feature-census-battle-messages.json battle-message.experience",
    "existing_row": "combat: EXP chain bonus line ('EXP chain #N!')",
    "reachability": "LSB trial/private",
@@ -124,6 +132,7 @@
   {
    "family": "combat",
    "scenario": "Enemy casts a spell: 'starts casting' line and casting effect on the mob",
+   "feature_id": "combat.enemy-casts-a-spell-starts-casting-line-69dd68",
    "basis": "docs/feature-census-battle-messages.json battle-message.casting",
    "existing_row": "combat: Enemy casts a spell: 'starts casting' and 'casts' lines",
    "reachability": "LSB trial/private",
@@ -143,6 +152,7 @@
   {
    "family": "combat",
    "scenario": "Enfeebling spell on a monster: effect and resist lines",
+   "feature_id": "combat.enfeebling-spell-on-a-monster-effect-and-e76cde",
    "basis": "docs/feature-census-battle-messages.json battle-message.statuses",
    "existing_row": "combat: Enfeebling spell lands on a monster: effect line",
    "reachability": "LSB trial/private",
@@ -162,6 +172,7 @@
   {
    "family": "combat",
    "scenario": "Gil dropped by a monster: 'obtains N gil' lines solo and in a party",
+   "feature_id": "combat.gil-dropped-by-a-monster-obtains-n-gil-l-bc9d00",
    "basis": "docs/feature-census-battle-messages.json battle-message.treasure",
    "existing_row": "combat: Solo loot lines: find and obtain",
    "reachability": "LSB trial/private",
@@ -178,6 +189,7 @@
   {
    "family": "combat",
    "scenario": "Paired combat lines: parry, counter, evasion and shadow absorption",
+   "feature_id": "combat.paired-combat-lines-parry-counter-evasio-47d411",
    "basis": "docs/feature-census-battle-messages.json battle-message.melee",
    "existing_row": "combat: Hit, miss, skill-rise, defeat and EXP line text",
    "reachability": "LSB trial/private",
@@ -196,6 +208,7 @@
   {
    "family": "combat",
    "scenario": "Spell refusals: insufficient MP, recast not ready, target out of range",
+   "feature_id": "combat.spell-refusals-insufficient-mp-recast-no-9ce00d",
    "basis": "docs/feature-census-october-cure.json (insufficient MP); docs/feature-census-battle-messages.json battle-message.casting",
    "existing_row": "status: Cast while silenced: unable to cast spells line",
    "reachability": "LSB trial/private",
@@ -213,6 +226,7 @@
   {
    "family": "combat",
    "scenario": "Switch the battle target while engaged with Switch Target and Tab",
+   "feature_id": "combat.switch-the-battle-target-while-engaged-w-b79ead",
    "basis": "knowledge of the retail client; docs/feature-census-battle-messages.json battle-message.engagement",
    "existing_row": "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)",
    "reachability": "LSB trial/private",
@@ -228,6 +242,7 @@
   {
    "family": "combat",
    "scenario": "Additional effects, spikes and drain/absorb lines",
+   "feature_id": "combat.additional-effects-spikes-and-drain-abso-0b4f96",
    "basis": "docs/feature-census-battle-messages.json battle-message.treasure (additional effects), battle-message.casting",
    "existing_row": null,
    "reachability": "LSB scripts/globals/additional_effects.lua plus spells; Aspir needs an MP-bearing mob and Absorb-* needs !addspell",
@@ -254,6 +269,7 @@
   {
    "family": "combat",
    "scenario": "Area-of-effect spells and abilities: one line per target",
+   "feature_id": "combat.area-of-effect-spells-and-abilities-one-49eb01",
    "basis": "docs/feature-census-battle-messages.json battle-message.casting",
    "existing_row": null,
    "reachability": "reachable: player AoE (Curaga) and enemy AoE via '!mobskill 463 <mobid>' (whirlwind, aoe-type 1) with two party members in range",
@@ -280,6 +296,7 @@
   {
    "family": "combat",
    "scenario": "Capture image: tool use, success and failure lines",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "docs/feature-census-battle-messages.json battle-message.capture-image",
    "existing_row": null,
    "reachability": "reachable-with-staging: !additem Soultrapper and Blank Soul Plate (items/soultrapper.lua exists); GM staging, no lock bundle needed",
@@ -299,6 +316,7 @@
   {
    "family": "combat",
    "scenario": "Charm or sleep on the player: controls disabled",
+   "feature_id": "combat.charm-or-sleep-on-the-player-controls-di-d499d7",
    "basis": "knowledge of the retail client",
    "existing_row": "status: Move while asleep: position held",
    "reachability": "LSB trial/private",
@@ -320,6 +338,7 @@
   {
    "family": "combat",
    "scenario": "Dual wield: second weapon in the Sub slot and refusal without the trait",
+   "feature_id": "combat.dual-wield-second-weapon-in-the-sub-slot-419037",
    "basis": "docs/feature-census-system-messages.json message.combat (dual-wield eligibility)",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -340,6 +359,7 @@
   {
    "family": "combat",
    "scenario": "Level-down line after EXP loss below the level threshold",
+   "feature_id": "combat.level-down-line-after-exp-loss-below-the-4416b3",
    "basis": "docs/feature-census-battle-messages.json battle-message.experience",
    "existing_row": "combat: Defeat: EXP loss line below level cap",
    "reachability": "LSB trial/private with GM setup",
@@ -361,6 +381,7 @@
   {
    "family": "combat",
    "scenario": "Spell learning lines for already-known and ineligible spells",
+   "feature_id": "combat.spell-learning-lines-for-already-known-a-1aa909",
    "basis": "docs/feature-census-battle-messages.json battle-message.learning",
    "existing_row": "items: Learn a spell from a scroll and its refusals",
    "reachability": "LSB trial/private",
@@ -381,6 +402,7 @@
   {
    "family": "combat",
    "scenario": "Steal and Sneak Attack/Trick Attack lines (THF)",
+   "feature_id": "combat.steal-and-sneak-attack-trick-attack-line-c224e2",
    "basis": "docs/feature-census-battle-messages.json battle-message.treasure (stealing), job-actions",
    "existing_row": null,
    "reachability": "LSB scripts/actions/abilities/{steal,sneak_attack,trick_attack}.lua exist; Trick Attack needs a Trust or second lease standing in front of the player",
@@ -406,6 +428,7 @@
   {
    "family": "combat",
    "scenario": "Weapon skill refused for insufficient TP",
+   "feature_id": "combat.weapon-skill-refused-for-insufficient-tp-85228d",
    "basis": "docs/feature-census-battle-messages.json battle-message.weapon-skill-chain (TP refusal)",
    "existing_row": "combat: Weapon skill by command: refusal lines (not engaged, not visible, too far)",
    "reachability": "LSB trial/private",
@@ -429,6 +452,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Block and guard battle-message lines",
+   "feature_id": "combat.block-and-guard-battle-message-lines-dd0ffd",
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "No exact paired row covers block or guard message wording. Trigger each defense in both clients and capture the rendered line and actor state.",
@@ -449,6 +473,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Dodge battle-message wording",
+   "feature_id": "combat.dodge-battle-message-wording-05ecab",
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "The dedicated scorecard row is still unverified. Capture rendered self and party Dodge lines with current source identities before classifying it.",
@@ -473,6 +498,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Use /attack on a second mob while engaged",
+   "feature_id": "combat.switch-the-battle-target-while-engaged-w-b79ead",
    "reachability": "reachable: two held mobs; LSB handles the engage/change-target action packet, so only the client send and lock need a paired trial",
    "state": "scored 2026-12-01 (survey-e1c4-xk 0x01A category row); survey-485f-w28 added rows: Switch Target and Tab to a second mob matched earlier; scored 2026-12-01 typed /attack with a sub-target open (reference refuses with 'You cannot perform that action on the selected sub-target.', Kuluu has no sub-target), bare /attack disengage, the engaged command menu after typed /attack and Tab while Locked; all differ except Tab. A typed /attack on a second mob without a sub-target open was not reachable in the reference ('/target <name>' and '/lockon' then Tab did not retarget) and needs a visible second mob plus a mouse click in Kuluu",
    "reason": "Switch Target and Tab are paired. Type /attack against another live mob and compare target, engagement, and battle feedback.",
@@ -497,6 +523,7 @@
   {
    "family": "combat",
    "scenario": "Locked-on keyboard eight-direction travel selects the reference motion sector",
+   "feature_id": "combat.locked-on-keyboard-eight-direction-trave-40ec4a",
    "basis": "A-C1 actors audit docs/reference-citation-actors-camera-contracts.json: reference classifier f_100a80d0 splits at the diagonals; Kuluu uses cosine bands 0.25/-0.75",
    "existing_row": null,
    "reachability": "Solo: lock on to a target and move at 30, 60, 120 and 150 degrees from the facing in both clients; burst-capture the motion",
@@ -515,6 +542,7 @@
   {
    "family": "combat",
    "scenario": "Self knockback: movement lock and displacement on the knocked-back player",
+   "feature_id": "combat.self-knockback-movement-lock-and-displac-f82952",
    "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the consumer of server packet 0x028 knockback for the local player is not located (dwfc.7.7)",
    "existing_row": null,
    "reachability": "Lock server or a field mob with a knockback move against the player; capture position and input response in both clients",
@@ -534,6 +562,7 @@
   {
    "family": "combat",
    "scenario": "Melee critical hit flash (hi14 g140) and mob hit spark on the player",
+   "feature_id": "combat.melee-critical-hit-flash-hi14-g140-and-m-d1e351",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
    "existing_row": null,
    "reachability": "Solo: melee a field monster at a fixed camera; burst-capture a normal hit and a critical hit in both clients",
@@ -553,6 +582,7 @@
   {
    "family": "combat",
    "scenario": "Weapon part hide stage (0x75) with duration 0 or the engaged-only flag",
+   "feature_id": "combat.weapon-part-hide-stage-0x75-with-duratio-b4ab49",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
    "existing_row": null,
    "reachability": "Solo: perform a shipped action whose routine uses a 0x75 stage with duration 0 (identify one statically first); capture in both clients",
@@ -572,6 +602,7 @@
   {
    "family": "combat",
    "scenario": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence (residual of the Light Shot pairing)",
+   "feature_id": "combat.weapon-part-hide-stage-0x75-hot-shot-ws-5ca215",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
    "existing_row": null,
    "reachability": "Solo on xi-trial: Hot Shot WS (id 208) with the dwfc.4.13 COR staging, case C (setTP 3000, /ws \"Hot Shot\" <t>), engaged and sheathed; burst-capture 0-5 s at matched camera",
@@ -591,6 +622,7 @@
   {
    "family": "combat",
    "scenario": "Weapon part hide stage (0x75): Hot Shot WS slot-2 timescale stage",
+   "feature_id": "combat.weapon-part-hide-stage-0x75-hot-shot-ws-a8c388",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
    "existing_row": null,
    "reachability": "Solo on xi-trial: Hot Shot WS (id 208) with the dwfc.4.13 COR staging, case C (setTP 3000, /ws \"Hot Shot\" <t>), engaged and sheathed; burst-capture 0-5 s at matched camera",
@@ -610,6 +642,7 @@
   {
    "family": "combat",
    "scenario": "Gathering body motions: logging, excavation and harvesting",
+   "feature_id": "combat.gathering-body-motions-logging-excavatio-ee0d3b",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: the gathering motion routines are cited but no paired motion row exists; existing rows cover hints, trades and results",
    "existing_row": null,
    "reachability": "Solo: use a hatchet, pickaxe and sickle on gathering points; burst-capture the body motion in both clients",
@@ -631,6 +664,7 @@
   {
    "family": "combat",
    "scenario": "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+   "feature_id": "combat.motion-stage-loop-count-and-half-clip-mo-f33ff4",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: loop count is one byte (+0x1E & 0x7F) and +0x1F top nibble selects half-clip; Kuluu reads two bytes, 893 shipped stages loop wrongly",
    "existing_row": null,
    "reachability": "client-local",
@@ -655,6 +689,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Motion stage loop count above 1, first-half clip mode and the routines @tl0, @tr0 and ROM/192/98.DAT main",
+   "feature_id": "combat.motion-stage-loop-count-above-1-first-ha-ee59fd",
    "basis": "Residual of 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)' after its paired part was scored (survey-a0a0-w25 2026-12-04, from the survey-a0a0-w22 motion_trace run).",
    "existing_row": null,
    "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
@@ -675,6 +710,7 @@
   {
    "family": "combat",
    "scenario": "Scheduler 0x3C blocking link: which actor plays the child routine",
+   "feature_id": "combat.scheduler-0x3c-blocking-link-which-actor-b4459c",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: 0x3C runs on the target like 0x09; Kuluu runs it on the caster as 0x3B; 1112 shipped stages",
    "existing_row": null,
    "reachability": "client-local",
@@ -693,6 +729,7 @@
   {
    "family": "combat",
    "scenario": "Locked-on analog travel at 30, 60, 120 and 150 degrees selects the reference motion sector",
+   "feature_id": "combat.locked-on-analog-travel-at-30-60-120-and-22f026",
    "basis": "A-C1 actors audit docs/reference-citation-actors-camera-contracts.json: reference classifier f_100a80d0 splits at the diagonals; Kuluu uses cosine bands 0.25/-0.75",
    "existing_row": null,
    "reachability": "Solo: lock on to a target and move at 30, 60, 120 and 150 degrees from the facing in both clients; burst-capture the motion",
@@ -713,6 +750,7 @@
   {
    "family": "combat",
    "scenario": "Player normal melee hit spark (hit1 g010)",
+   "feature_id": "combat.player-normal-melee-hit-spark-hit1-g010-cfb7bd",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
    "existing_row": null,
    "scorecard_rows": [
@@ -806,6 +844,7 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: K.O. with a trade or party invite window pending (menu closure and window state)",
+   "feature_id": "combat.interaction-pair-k-o-with-a-trade-or-par-5ff8aa",
    "owner_bead": "kuluu-next-f6s0.72.7.1",
    "priority": 3,
    "confidence": "exists",
@@ -828,6 +867,7 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
+   "feature_id": "combat.interaction-pair-level-up-arriving-while-eac161",
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
@@ -847,6 +887,7 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: K.O. arriving at the start of a playable event (event outcome, K.O. window and input focus)",
+   "feature_id": "combat.interaction-pair-k-o-arriving-at-the-sta-39518c",
    "owner_bead": "kuluu-next-f6s0.72.17",
    "priority": 2,
    "confidence": "exists",
@@ -870,6 +911,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Interaction pair: Casting Time gauge timing over three repeats with a menu opened mid-cast",
+   "feature_id": "combat.interaction-pair-casting-time-gauge-timi-29f2d8",
    "basis": "Residual of the Casting Time menu pair: survey-67d9-p12 matched the menu branches; the 3-repeat gauge timing was not paired. The owner kuluu-next-f6s0.72.1 is closed.",
    "existing_row": null,
    "residual_of": "combat: Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
@@ -890,6 +932,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Interaction pair: level-up with the menu closed (Kuluu control) and level-down arriving with the Items list open",
+   "feature_id": "combat.interaction-pair-level-up-with-the-menu-d57c98",
    "basis": "Residual of the level-up pair: survey-131d-w369 ran no menu-closed Kuluu control. The census 'Lost-job prompt' branch is read here as the level-down notice, the only level-loss message the census records; GM and natural level-down lines are matched with no menu open.",
    "existing_row": null,
    "residual_of": "combat: Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
@@ -909,6 +952,7 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: engagement begins from a typed /attack or a macro while the main menu or Item list is open (lists close; command menu, Target window and battle gauge open)",
+   "feature_id": "combat.interaction-pair-engagement-begins-from-c5b451",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Engage (own status becomes 1, skipped while an event or fishing lock holds) closes every general menu and target prompt, then opens the battle gauge, the engaged command menu (field or Monstrosity variant) and the target window. Rows cover engage from the world and from the command menu only.",
    "reachability": "Local LSB: open Items (or the main menu, or an NPC shop) and send /attack <t> through a macro or the chat line while a Forest Hare is targeted.",
    "owner_bead": "kuluu-next-f6s0.72.33",
@@ -929,6 +973,7 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: engagement begins from a typed /attack or a macro while an NPC shop window is open (window closes; command menu, Target window and battle gauge open)",
+   "feature_id": "combat.interaction-pair-engagement-begins-from-7e14db",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Engage (own status becomes 1, skipped while an event or fishing lock holds) closes every general menu and target prompt, then opens the battle gauge, the engaged command menu (field or Monstrosity variant) and the target window. Rows cover engage from the world and from the command menu only.",
    "reachability": "Local LSB: open an NPC shop and send /attack <t> through a macro or the chat line while a Forest Hare is targeted.",
    "owner_bead": "kuluu-next-f6s0.72.37",
@@ -950,6 +995,7 @@
   {
    "family": "combat",
    "scenario": "Light Shot with the same race in both clients: time the gun shrinks out and the empty-hands gap",
+   "feature_id": "combat.light-shot-with-the-same-race-in-both-cl-ac04d7",
    "basis": "2026-12-20: Hume male reference gap 0.35 to 0.45 s; Kuluu Mithra gap 0.65 to 0.75 s. Same-race pair not captured.",
    "reachability": "Hume male COR engaged on an awake mob, /ja \"Light Shot\" <t>, 30 fps capture from the back in both clients.",
    "owner_bead": "kuluu-next-dwfc.4.40",
@@ -972,6 +1018,7 @@
   {
    "family": "combat",
    "scenario": "Knock-back shove, actor turn and rotation-drive durations at a low frame rate",
+   "feature_id": "combat.knock-back-shove-actor-turn-and-rotation-a2caa7",
    "basis": "Reference routine clock measured 2026-12-19; these runtimes unmeasured. Kuluu uses host time.",
    "reachability": "Run each in both clients at normal and lowered frame rate; time with scripts/reference_routine_trace.py --wall.",
    "owner_bead": "kuluu-next-dwfc.5.42",
@@ -996,6 +1043,7 @@
   {
    "family": "combat",
    "scenario": "Melee hit spark position on the victim when attacking from the side and from behind",
+   "feature_id": "combat.melee-hit-spark-position-on-the-victim-w-f6d8fc",
    "basis": "Kuluu rule is inherited and unverified (skeleton_instance.rs); only front-view spark rows paired.",
    "reachability": "Engage a mob, attack from front, side and back at a fixed camera, capture spark position in both clients.",
    "owner_bead": "kuluu-next-dwfc.7.2",
@@ -1014,6 +1062,7 @@
   {
    "family": "combat",
    "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
+   "feature_id": "combat.flinch-motion-on-a-pc-and-a-monster-hit-261c6a",
    "basis": "Reference static reading only (pin 4cb22de) contradicts parts of Kuluu; no live record.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section A4",
    "owner_bead": "kuluu-next-dwfc.7.4",
@@ -1034,6 +1083,7 @@
   {
    "family": "combat",
    "scenario": "Knockback and stand-up motion clips when knocked back from front and from behind",
+   "feature_id": "combat.knockback-and-stand-up-motion-clips-when-741b0b",
    "basis": "Static reading only: reference picks bf0 or bb0; Kuluu has no bb0 variant.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section \"Settled by stored evidence\" (paired row on implement-084c-stage40; no trial)",
    "owner_bead": "kuluu-next-dwfc.7.4",
@@ -1052,6 +1102,7 @@
   {
    "family": "combat",
    "scenario": "Pull (reversed shove) on the player from a mob draw-in skill: distance, time and input lock",
+   "feature_id": "combat.authored-path-knockback-knockback-level-2e0485",
    "basis": "Not checked live (2026-12-24, implement-084c-w129).",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D1 (skill 2893)",
    "owner_bead": "kuluu-next-dwfc.7.10",
@@ -1072,6 +1123,7 @@
   {
    "family": "combat",
    "scenario": "Authored-path knockback (knockback level row with nonzero stage velocity): path, distance and time",
+   "feature_id": "combat.authored-path-knockback-knockback-level-2e0485",
    "basis": "Not checked live (2026-12-24).",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section A1 (skill 1035)",
    "owner_bead": "kuluu-next-dwfc.7.10",
@@ -1091,6 +1143,7 @@
   {
    "family": "combat",
    "scenario": "Knockback shove of another actor as seen by the player: distance and time",
+   "feature_id": "combat.knockback-shove-of-another-actor-as-seen-0e89dd",
    "basis": "Not checked live (2026-12-24).",
    "reachability": "Two clients or a mob target that is knocked back; sample the other actor position per frame in both clients.",
    "owner_bead": "kuluu-next-dwfc.7.10",
@@ -1109,6 +1162,7 @@
   {
    "family": "combat",
    "scenario": "Ranged attack wind-up and shot timing for throwing, bow and gun within 0.3 s",
+   "feature_id": "combat.ranged-attack-wind-up-and-shot-timing-fo-75ff63",
    "basis": "docs/ranged-attack-motion-observations.json lists timing within 0.3 s as open; matched motion rows compare order only (Kuluu frames about 0.45 s apart).",
    "reachability": "/ra on a held mob in West Ronfaure with Chakram, bow and gun; record both clients at full frame rate from the start line to the shot.",
    "owner_bead": "kuluu-next-f6s0.22.13",
@@ -1127,6 +1181,7 @@
   {
    "family": "combat",
    "scenario": "Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues",
+   "feature_id": "combat.ranged-attack-weapon-effects-and-sounds-484b7d",
    "basis": "kuluu-next-f6s0.22.2 work: Kuluu does not implement them; muzzle flash was not compared.",
    "reachability": "Same /ra fixture; capture a burst and sound requests at the shot in both clients.",
    "owner_bead": "kuluu-next-f6s0.22.13",
@@ -1145,6 +1200,7 @@
   {
    "family": "combat",
    "scenario": "Repeat interval of 'Unable to see' and 'out of range' log lines over a 25 s engage",
+   "feature_id": "combat.repeat-interval-of-unable-to-see-and-out-03e1b7",
    "basis": "survey-61fc w10 saw the reference print Unable to see twice, Kuluu once in 6 s; survey-485f-w28 2026-12-01 did not measure the interval.",
    "reachability": "West Ronfaure or East Ronfaure hare; engage with /attack, keep the mob out of view or out of range for 25 s or more; record timestamped log lines in both clients.",
    "owner_bead": "kuluu-next-f6s0.22.15",
@@ -1163,6 +1219,7 @@
   {
    "family": "combat",
    "scenario": "Death collapse start relative to the result line for kills by spell, weapon skill and ranged attack, per target",
+   "feature_id": "combat.death-collapse-start-relative-to-the-res-e08cc7",
    "basis": "Reference not observed; Kuluu keeps only the basic-attack Defeated boundary and HP transitions",
    "reachability": "Held mob in West Ronfaure; kill by spell, weapon skill and ranged attack; record line time and collapse start on both clients",
    "owner_bead": "kuluu-next-gyh8.4",
@@ -1182,6 +1239,7 @@
   {
    "family": "combat",
    "scenario": "Death collapse timing and single play for periodic damage and for the own character's death",
+   "feature_id": "combat.death-collapse-timing-and-single-play-fo-44402a",
    "basis": "Reference not observed; self death can arrive through self and party HP feeds rather than entity HP",
    "reachability": "Kill a held mob with damage over time, then let the own character be killed; record collapse start, repeats and revival on both clients",
    "owner_bead": "kuluu-next-gyh8.4",
@@ -1201,6 +1259,7 @@
   {
    "family": "combat",
    "scenario": "Damage and recovery number echo colour over a very dark background (below 40 per channel)",
+   "feature_id": "combat.damage-and-recovery-number-echo-colour-o-26aaf4",
    "basis": "implement-084c-w407 2026-12-25 Kuluu b74c69bff draws (64,125,244) over (25,27,17); a constant sRGB add would give about (46,78,206); reference not measured there",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section B1",
    "owner_bead": "kuluu-next-jyaae",
@@ -1219,6 +1278,7 @@
   {
    "family": "combat",
    "scenario": "Waist slot (animation slot 2) on a skirted body in engaged idle and one swing: motion trace and rendered waist",
+   "feature_id": "combat.waist-slot-animation-slot-2-on-a-skirted-0e6a75",
    "basis": "implement-3471-w226 2026-12-21: Kuluu plays btl2/at02/at12 on slot 2 where the reference trace shows none, on a Hume male; skirted body not observed",
    "reachability": "Elvaan or Hume female in a robe, hand-to-hand, West Ronfaure; motion_trace and frames on both clients",
    "owner_bead": "kuluu-next-ou4k",
@@ -1236,6 +1296,7 @@
   {
    "family": "combat",
    "scenario": "Damage popup behind scenery (tree trunk): covered or drawn on top",
+   "feature_id": "combat.damage-popup-behind-scenery-tree-trunk-c-0712d9",
    "basis": "Nameplate half observed 2026-12-26: both clients cover plates with a trunk. Popup half still unpaired: the reference character is WAR (no Cure) and Kuluu chat refuses /item",
    "reachability": "West Ronfaure, place a held mob behind a tree trunk and deal damage, frame both clients at the same camera",
    "owner_bead": "kuluu-next-ptu4.22",
@@ -1254,6 +1315,7 @@
   {
    "family": "combat",
    "scenario": "Order and spacing of the own and another player's 'attains level' lines from one experience award",
+   "feature_id": "combat.order-and-spacing-of-the-own-and-another-9f08c3",
    "basis": "Earlier !givexp run: reference printed the peer line about 0.4 s before the own line, Kuluu own then peer 0.26 s apart; one paired Combo kill (w36, 2026-12-20) matched",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A2.",
    "owner_bead": "kuluu-next-ptu4.33",
@@ -1272,6 +1334,7 @@
   {
    "family": "combat",
    "scenario": "Own K.O. and Raise sequence: whether a second translucent standing figure shows above the corpse",
+   "feature_id": "combat.own-k-o-and-raise-sequence-whether-a-sec-8748c4",
    "basis": "Kuluu build cb25f54d showed it (frames of the K.O. check); reference not observed; 2026-12-25 stale sweep found no fix.",
    "reachability": "Southern San d'Oria, !hp 0, record 10 s, then Raise, on both clients.",
    "owner_bead": "kuluu-next-zm81.22",
@@ -1290,6 +1353,7 @@
   {
    "family": "combat",
    "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
+   "feature_id": "combat.raise-iii-get-up-effect-pale-vertical-li-76c5f5",
    "state": "scored 2026-12-27",
    "priority": "3",
    "owner_bead": "kuluu-next-w7r7.170",
@@ -1308,6 +1372,7 @@
   {
    "family": "combat",
    "scenario": "Death collapse start for a kill by weapon skill",
+   "feature_id": "combat.death-collapse-start-for-a-kill-by-weapo-7b358a",
    "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-gyh8.4",
@@ -1326,6 +1391,7 @@
   {
    "family": "combat",
    "scenario": "Flinch overlay dfi6 on an Elvaan female body: joint rotation size against the reference",
+   "feature_id": "combat.flinch-overlay-dfi6-on-an-elvaan-female-b71c53",
    "state": "scored 2026-12-27",
    "priority": "3",
    "owner_bead": "kuluu-next-2sv12",
@@ -1343,6 +1409,7 @@
   {
    "family": "combat",
    "scenario": "/help while engaged with /blockhelp on",
+   "feature_id": "combat.help-while-engaged-with-blockhelp-on-49281b",
    "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20",
@@ -1355,6 +1422,7 @@
   {
    "family": "combat",
    "scenario": "Counter and retaliation damage numbers: shown or not, and the time from the swing to the number",
+   "feature_id": "combat.counter-and-retaliation-damage-numbers-s-f8d70f",
    "state": "scored 2026-12-28 (survey-1bba-w7)",
    "priority": 3,
    "owner_bead": "kuluu-next-haqjw",
@@ -1368,6 +1436,7 @@
   {
    "family": "combat",
    "scenario": "Drain numbers and recovery on the player: fill colour, trailing copy colour and rest height",
+   "feature_id": "combat.drain-numbers-and-recovery-on-the-player-7c6572",
    "state": "scored 2026-12-28 (survey-1bba-w1)",
    "priority": 3,
    "owner_bead": "kuluu-next-haqjw",
@@ -1381,6 +1450,7 @@
   {
    "family": "combat",
    "scenario": "Visible spacing of two 'attains level' lines from one experience award",
+   "feature_id": "combat.visible-spacing-of-two-attains-level-lin-840ee8",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-ptu4.33",
@@ -1402,6 +1472,7 @@
   {
    "family": "combat",
    "scenario": "Death collapse after late actor loading and after revival: no missed, early or repeated collapse",
+   "feature_id": "combat.death-collapse-after-late-actor-loading-33b625",
    "state": "scored 2026-12-27 (survey-b64a-w63)",
    "priority": 3,
    "owner_bead": "kuluu-next-gyh8.4",
@@ -1422,6 +1493,7 @@
   {
    "family": "combat",
    "scenario": "D-pad on a gamepad while K.O.: 'Return to Home Point?' cursor, and no target step",
+   "feature_id": "combat.d-pad-on-a-gamepad-while-k-o-return-to-h-10c465",
    "state": "scored 2026-12-27 (survey-b64a-w101)",
    "priority": 3,
    "owner_bead": "kuluu-next-ppdv2",
@@ -1435,6 +1507,7 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit during a melee swing",
+   "feature_id": "combat.flinch-admission-for-a-player-hit-during-a7f306",
    "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.17",
@@ -1448,6 +1521,7 @@
   {
    "family": "combat",
    "scenario": "Hip cloth of a trouser body and a robe body in the battle stance and swings, with one weapon and with two",
+   "feature_id": "combat.hip-cloth-of-a-trouser-body-and-a-robe-b-408530",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.5.2.1",
@@ -1467,6 +1541,7 @@
   {
    "family": "combat",
    "scenario": "Ranged attack residual: thrown chakram effect and sounds, the gun case, and the idle chakram at the hip",
+   "feature_id": "combat.ranged-attack-residual-thrown-chakram-ef-04c335",
    "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.22.22",
@@ -1486,6 +1561,7 @@
   {
    "family": "combat",
    "scenario": "Time from the finish 0x028 to the Miss! popup of a completely resisted area spell",
+   "feature_id": "combat.time-from-the-finish-0x028-to-the-miss-p-88fcb1",
    "state": "scored 2026-12-28 (survey-1bba-w7)",
    "priority": 3,
    "owner_bead": "kuluu-next-umu25",
@@ -1500,6 +1576,7 @@
   {
    "family": "combat",
    "scenario": "Rest height of a damage number over a mob at two distances, against the mob's head",
+   "feature_id": "combat.rest-height-of-a-damage-number-over-a-mo-8f1f2b",
    "state": "scored 2026-12-28 (survey-1bba-w7)",
    "priority": 3,
    "owner_bead": "kuluu-next-haqjw",
@@ -1514,6 +1591,7 @@
   {
    "family": "combat",
    "scenario": "Status change during a running action (rest, sit, engage): wait for the action's busy hold before the new pose",
+   "feature_id": "combat.status-change-during-a-running-action-re-150160",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.134",
@@ -1528,6 +1606,7 @@
   {
    "family": "combat",
    "scenario": "Ranged attack add-effect spark on a hit (atpr switch, result add-effect kind)",
+   "feature_id": "combat.ranged-attack-add-effect-spark-on-a-hit-721df3",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.22.22",
@@ -1541,6 +1620,7 @@
   {
    "family": "combat",
    "scenario": "Sit and engage typed during a running action: wait for the busy hold before the new pose",
+   "feature_id": "combat.sit-and-engage-typed-during-a-running-ac-f88941",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.134",
@@ -1553,6 +1633,7 @@
   {
    "family": "combat",
    "scenario": "Engaged self gauge TP pulse period, and the pulse after a disengage and second engage",
+   "feature_id": "combat.engaged-self-gauge-tp-pulse-period-and-t-c048a5",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-mt6g",
@@ -1561,6 +1642,7 @@
   {
    "family": "combat",
    "scenario": "Travel swing choice: first swing after a stop, and a remote actor moving across its target while it swings",
+   "feature_id": "combat.travel-swing-choice-first-swing-after-a-ffcb54",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.18",
@@ -1569,6 +1651,7 @@
   {
    "family": "combat",
    "scenario": "F1, Escape and party keys on the main target while engaged, unlocked and locked on",
+   "feature_id": "combat.f1-escape-and-party-keys-on-the-main-tar-b65066",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7",

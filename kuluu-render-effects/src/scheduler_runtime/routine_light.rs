@@ -267,7 +267,8 @@ impl RoutineLights {
         let mut born = Vec::new();
         self.lights.retain(|_, light| {
             light.advance(frames);
-            if !light.ended() {
+            // A dampened light stays dark and births nothing until a stage starts it again.
+            if light.destroyed || !light.ended() {
                 return true;
             }
             if let Some(successor) = light.successor.take() {
@@ -620,6 +621,21 @@ mod tests {
 
         play(&mut lights, &assets, StageKind::Particle, b"lamp");
         assert!(!is_dark(&lights.lights[b"lamp"]));
+    }
+
+    #[test]
+    fn a_dampened_light_that_runs_from_load_births_no_expiry_child() {
+        let lamp = PointLightDef {
+            life: Some(life(None, 100.0, None)),
+            expiry_child: Some(*b"next"),
+            ..steady(true)
+        };
+        let assets = assets(&[(b"lamp", lamp), (b"next", steady(false))]);
+        let mut lights = RoutineLights::default();
+        play(&mut lights, &assets, StageKind::ParticleDampen, b"lamp");
+        lights.advance(1000.0);
+        assert!(!lights.lights.contains_key(b"next"));
+        assert!(is_dark(&lights.lights[b"lamp"]));
     }
 
     #[test]

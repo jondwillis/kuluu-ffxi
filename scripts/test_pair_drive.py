@@ -633,6 +633,13 @@ class ScriptTest(Base):
         self.assertEqual([o["do"] for o in out], ["key", "state", "sleep"])
         self.assertEqual(out[1]["state"], {"ref": ""})
 
+    def test_key_step_reports_its_send_time_per_side(self):
+        _, out = self.run_lines(['{"do":"key","keys":["down"]}'])
+        self.assertEqual(out[0]["sent_mono"], {"ref": 100.0, "kuluu": 100.0})
+        _, out = self.run_lines(['{"do":"key","keys":["down"],"side":"kuluu"}'])
+        self.assertEqual(list(out[0]["sent_mono"]), ["kuluu"])
+        self.assertGreater(out[0]["sent_mono"]["kuluu"], 100.0)
+
     def test_arrow_after_enter_warns_when_no_reference_menu_opens(self):
         steps = ['{"do":"key","keys":["enter"]}', '{"do":"sleep","s":1}', '{"do":"key","keys":["up"]}']
         code, out = self.run_lines(steps)
@@ -1527,6 +1534,24 @@ class SceneStateTest(unittest.TestCase):
         pos = ["entities[name=Funguar].pos"]
         self.assertFalse(self.pair.compare(pos)["match"])
         self.assertTrue(self.pair.compare(pos, tol=0.01)["match"])
+
+    def test_tagged_reference_look_words_and_drawn_height_compare_equal(self):
+        self.ref.replies = {**REF_REPLIES,
+                            "entities": [{"index": 5, "id": 17, "name": "Funguar", "distance": 3.0,
+                                          "position": {"x": 1.0, "y": 0.5, "z": 2.5}},
+                                         {"index": 9, "id": 18, "name": "Bat", "distance": 9.0,
+                                          "position": {"x": 4.0, "y": 0.0, "z": 4.0}}],
+                            "lua": [{"index": 5, "race": 1, "look": [4096, 8192, 12288, 16384, 20480, 24576, 28672, 32768],
+                                     "anim_set": [1]}, {"index": 9, "anim_set": [0]}]}
+        self.kuluu.replies = {**KULUU_REPLIES, "entities": {"status": "ok", "entities": [
+            {"id": 17, "name": "Funguar", "model": {"race": 1, "look": [0, 0, 0, 0, 0, 0, 0, 0]},
+             "pos": {"x": 1.0, "y": 0.5, "z": 0.0}, "anim": 1}]},
+            "model_draws": {"status": "ok", "actors": [{"id": 17, "pos": {"x": 1.0, "y": -2.5, "z": -0.5}}]}}
+        state = self.pair.state(sections=("entities",))
+        self.assertEqual(state["ref"]["entities"][0]["model"], {"race": 1, "look": [0, 0, 0, 0, 0, 0, 0, 0]})
+        self.assertEqual(state["kuluu"]["entities"][0]["pos"]["z"], 2.5)
+        paths = ["entities[name=Funguar].model.look", "entities[name=Funguar].pos.z"]
+        self.assertTrue(self.pair.compare(paths, require_match=True)["match"])
 
     def test_literal_chat_fragments_compare_and_replay(self):
         paths = [

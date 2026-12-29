@@ -3,6 +3,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Mount list with an owned mount and summoning it",
+   "feature_id": "menus-level-2.abilities-mount-list-with-an-owned-mount-9f8153",
    "basis": "knowledge of the retail client; docs/feature-census-action-data.json",
    "existing_row": "menus-level-2: Abilities > Mount list with an owned mount and summoning it",
    "reachability": "LSB trial/private with GM setup",
@@ -18,6 +19,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic > Trust list: rows, help text and target prompt",
+   "feature_id": "menus-level-2.magic-trust-list-rows-help-text-and-targ-e0d445",
    "basis": "docs/feature-census-october-trust.json",
    "existing_row": "menus-level-2: Magic > Trust list: rows, help text and target prompt",
    "reachability": "LSB trial/private",
@@ -33,6 +35,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic > Trust list: cast the selected alter ego and display its party row",
+   "feature_id": "menus-level-2.magic-trust-list-cast-the-selected-alter-bb3336",
    "basis": "docs/feature-census-october-trust.json",
    "existing_row": "trust: Trust summon: model, nameplate and party list entry",
    "reachability": "LSB trial/private",
@@ -55,6 +58,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic Options: Auto and Manual choices and help text",
+   "feature_id": "menus-level-2.magic-options-auto-and-manual-choices-an-afc22b",
    "basis": "docs/feature-census-layout-data.json mgcsortw, abisortw",
    "existing_row": "menus-level-2: Magic Options box: Auto and Manual sort choices and their help text",
    "reachability": "LSB trial/private",
@@ -70,6 +74,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic and Abilities Options: apply sort choices and observe resulting list order",
+   "feature_id": "menus-level-2.magic-and-abilities-options-apply-sort-c-737902",
    "basis": "docs/feature-census-layout-data.json mgcsortw, abisortw",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -95,6 +100,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Enter without a target selects a target; F1 followed by Enter opens self Commands",
+   "feature_id": "chat.auto-translate-tab-phrase-picker-inserts-1e0d17",
    "basis": "docs/ui-menu-inventory.md Untargeted quick actions",
    "existing_row": "menus-level-2: Enter with no target selects the nearest valid target (reference chose the NPC Fulchia; Kuluu chose the nearby player Surveyfivr)",
    "reachability": "LSB trial/private",
@@ -114,6 +120,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Weapon Skills with several learned skills and newly learned skill line",
+   "feature_id": "menus-level-2.abilities-weapon-skills-with-several-lea-ecdf76",
    "basis": "docs/feature-census-menu-data.json menu-data.weapon-skills; older October paired row covers only an empty list and Combo.",
    "existing_row": "menus-level-2: Abilities > Weapon Skills list, empty and with Combo",
    "reachability": "LSB trial/private with GM setup",
@@ -137,6 +144,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Search > Area results",
+   "feature_id": "menus-level-2.search-area-results-0c75ec",
    "basis": "docs/feature-census-menu-data.json; docs/ui-menu-inventory.md Player Search",
    "existing_row": "menus-level-2: Search > Area results",
    "reachability": "LSB trial/private",
@@ -152,6 +160,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Cast-time bar duration against the cast byte times 0.25 s",
+   "feature_id": "menus-level-2.cast-time-bar-duration-against-the-cast-162471",
    "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: cast-time unit not confirmed from the binary; matched row rests on its paired trial",
    "existing_row": null,
    "reachability": "reachable",
@@ -170,6 +179,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic Auto-sort result over the spells from Phalanx to Enaero: row order, focus and help after Yes",
+   "feature_id": "menus-level-2.magic-auto-sort-result-over-the-spells-f-ceee95",
    "basis": "Named as unchecked on 2026-12-14 and 2026-12-15. Only the rank-0 rows (Paralyga, Slowga, Hastega, Silencega) and ordinary ranks were compared.",
    "reachability": "Local or shared server, leased pair on a job that lists the stretch, spells staged offline and read back; Magic > keypad Add > Auto > Yes on both clients; capture the full row order.",
    "owner_bead": "kuluu-next-zdd.29.39",
@@ -187,6 +197,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Sorting inside a job ability group child list: Option box and whether Auto or Manual sort acts",
+   "feature_id": "menus-level-2.sorting-inside-a-job-ability-group-child-18a973",
    "basis": "Bead records the reference child list shows the Option box and Kuluu shows it with sort inactive; reference sort action not observed.",
    "reachability": "Open a group submenu such as Stratagems, use Options > Auto and Manual on both clients and compare order.",
    "owner_bead": "kuluu-next-zdd.29.65.1",
@@ -205,6 +216,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Quick Commands > Magic submenu rows and order on a Blue Mage with Trust magic learned",
+   "feature_id": "menus-level-2.quick-commands-magic-submenu-rows-and-or-b4b46c",
    "basis": "2026-12-11 implement-cc-w5: reference 8 rows (White Magic to Geomancy and Trust). Kuluu count of 7 comes from an older note; not re-counted.",
    "reachability": "BLU main fixture with a Trust spell; F1, Enter, Magic; count and compare rows on both clients.",
    "owner_bead": "kuluu-next-zdd.32.44",
@@ -224,6 +236,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Commands menu rows with an NPC, a door and another player targeted, including while mounted",
+   "feature_id": "menus-level-2.commands-menu-rows-with-an-npc-a-door-an-caa239",
    "basis": "docs/quick-commands-observations.json lists these lists as unobserved on the reference (2026-11-11).",
    "reachability": "Target an NPC, a door and a second character; Enter; record rows and help; repeat on a chocobo; switch targets repeatedly and count dispatches in Kuluu.",
    "owner_bead": "kuluu-next-zdd.104",
@@ -246,6 +259,7 @@
   {
    "family": "menus-level-2",
    "scenario": "Commands menu under repeated target switching: one Kuluu dispatch per input, pointer activation, and the list with the chat log visible",
+   "feature_id": "menus-level-2.commands-menu-under-repeated-target-swit-7e7488",
    "state": "scored 2026-12-27 (survey-b64a-w47)",
    "priority": 4,
    "owner_bead": "kuluu-next-zdd.104",

@@ -3,6 +3,7 @@
   {
    "family": "nameplate",
    "scenario": "Party member name colour in nameplates (own party)",
+   "feature_id": "nameplate.party-member-name-colour-in-nameplates-o-56c3ab",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "The party half matched (survey-8409-k). An alliance needs the invitee to lead a party (LSB 0x06e_group_solicit_req.cpp, checked 2026-11-29): four characters (A+B, C+D), or possibly two characters each leading a party with one Trust (unverified; retail forbids it).",
@@ -25,6 +26,7 @@
   {
    "family": "nameplate",
    "scenario": "/names and /hide: nameplate visibility toggles take effect",
+   "feature_id": "nameplate.names-and-hide-nameplate-visibility-togg-37e7ac",
    "basis": "docs/feature-census-commands.json /names /hide",
    "existing_row": "slash-commands: /names with no argument, outdoors",
    "reachability": "LSB trial/private",
@@ -44,6 +46,7 @@
   {
    "family": "nameplate",
    "scenario": "Conflict/Ballista team colours in nameplates",
+   "feature_id": "nameplate.conflict-team-colour-in-the-target-windo-9c7e96",
    "basis": "docs/feature-census-system-messages.json message.competitive",
    "existing_row": null,
    "reachability": "reachable-with-staging for nation teams (LSB upstream 76de4fbc, checked 2026-11-29): '!setallegiance <2..6> <player>' writes Flags3.BallistaTeam (0x00D) and Flags2.BallistaFlg (0x037); team codes 0x20-0x27/40-43 and BallistaInfo have no provider. Restore allegiance 1 before combat.",
@@ -70,6 +73,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Nameplate GM flag precedence over team allegiance colour",
+   "feature_id": "nameplate.nameplate-gm-flag-precedence-over-team-a-8cf5f4",
    "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
@@ -91,6 +95,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "feature_id": "nameplate.nameplate-gm-flag-precedence-0x00d-flag-cc61f6",
    "basis": "Residual after survey-5ef9-w11 paired part scored 2026-12-03.",
    "existing_row": null,
    "residual_of": "nameplate: Nameplate GM flag precedence over team allegiance colour",
@@ -119,6 +124,7 @@
     "reachable_on_xi_trial": "yes"
    },
    "scenario": "Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6",
+   "feature_id": "nameplate.nameplate-gm-flag-precedence-0x00d-flag-cc61f6",
    "basis": "Residual after survey-5ef9-w49 paired the visible nameplates 2026-12-03.",
    "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
    "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
@@ -133,6 +139,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Conflict team colour in the target window and minimap",
+   "feature_id": "nameplate.conflict-team-colour-in-the-target-windo-9c7e96",
    "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
@@ -155,6 +162,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Conflict team colour in the target window when targeting the own character",
+   "feature_id": "nameplate.conflict-team-colour-in-the-target-windo-a396f6",
    "basis": "Residual after survey-5ef9-w11 paired part scored 2026-12-03.",
    "existing_row": null,
    "residual_of": "nameplate: Conflict team colour in the target window and minimap",
@@ -175,6 +183,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Ballista team codes 0x22..0x27 and 0x29..0x2B in nameplates",
+   "feature_id": "nameplate.ballista-team-codes-0x22-0x27-and-0x29-0-f665b4",
    "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
@@ -197,6 +206,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "NPC allegiance team colour in nameplates",
+   "feature_id": "nameplate.npc-allegiance-team-colour-in-nameplates-16da01",
    "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
@@ -214,6 +224,7 @@
   {
    "family": "nameplate",
    "scenario": "GM name and icon",
+   "feature_id": "nameplate.gm-name-and-icon-e40b34",
    "basis": "knowledge of the retail client; docs/feature-census-layout-data.json gmtell",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -233,6 +244,7 @@
   {
    "family": "nameplate",
    "scenario": "Alliance member of another party: name colour in the world nameplate",
+   "feature_id": "nameplate.alliance-member-of-another-party-name-co-080e42",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "The party half matched (survey-8409-k). An alliance needs the invitee to lead a party (LSB 0x06e_group_solicit_req.cpp, checked 2026-11-29): four characters (A+B, C+D), or possibly two characters each leading a party with one Trust (unverified; retail forbids it).",
@@ -258,6 +270,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
+   "feature_id": "nameplate.npc-with-an-unreadable-name-on-s2c-0x00e-87f13c",
    "basis": "Residual of 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "combat: Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
@@ -275,6 +288,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "s2c 0x00E name variants residual: rule C and B long-name field at 0x44, a DAT record with an empty name, rule D names of 17 to 24 bytes, and the door-kind name",
+   "feature_id": "nameplate.s2c-0x00e-name-variants-residual-rule-c-749c53",
    "basis": "Residual of the 'NPC with an unreadable name on s2c 0x00E' gap after the unreadable-name case was paired (survey-a0a0-w10).",
    "existing_row": null,
    "residual_of": "nameplate: NPC with an unreadable name on s2c 0x00E: reference label 'NPC' against the Kuluu name text",
@@ -294,6 +308,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "s2c 0x00E residual: door-kind name and the full-length reference label for a 24 byte rule D name",
+   "feature_id": "nameplate.s2c-0x00e-residual-door-kind-name-and-th-0ab73a",
    "basis": "Residual of 's2c 0x00E name variants residual' after survey-ak76-w48 scored B, C, empty DAT name and rule D length.",
    "existing_row": null,
    "residual_of": "nameplate: s2c 0x00E name variants residual: rule C and B long-name field at 0x44, a DAT record with an empty name, rule D names of 17 to 24 bytes, and the door-kind name",
@@ -314,6 +329,7 @@
   {
    "family": "nameplate",
    "scenario": "Remote mounted player nameplate height above the rider at a matched camera",
+   "feature_id": "nameplate.remote-mounted-player-nameplate-height-a-5a2107",
    "basis": "Not observed for a remote rider. Own plate differs by camera pivot (anchor height agrees).",
    "reachability": "Second character on a chocobo beside the observer, fixed camera distance, capture both clients.",
    "owner_bead": "kuluu-next-dwfc.7.3",
@@ -332,6 +348,7 @@
   {
    "family": "nameplate",
    "scenario": "Target name label pulse: period, amplitude, curve and which of main target and sub-target candidate pulse",
+   "feature_id": "nameplate.target-name-label-pulse-period-amplitude-eab3e7",
    "basis": "Reference label luminance alternates 218-248 (2026-12-02); period and roles unmeasured. Kuluu formula in nameplate_billboard.rs rests on a legacy source; series not captured.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B2.",
    "owner_bead": "kuluu-next-f6s0.37.9",
@@ -363,6 +380,7 @@
   {
    "family": "nameplate",
    "scenario": "Overlapping overhead labels: a nearer player's name over a farther NPC's name, which draws on top",
+   "feature_id": "nameplate.overlapping-overhead-labels-a-nearer-pla-3b1e28",
    "basis": "w50 reference frame shows the nearer player label over a farther NPC name; Kuluu order not observed",
    "reachability": "Place an injected NPC directly behind the player label at the w43 distance in both clients and compare the overlap",
    "owner_bead": "kuluu-next-fk50.87",
@@ -381,6 +399,7 @@
   {
    "family": "nameplate",
    "scenario": "Name lettering size and sharpness at other window aspect ratios and at one device pixel per logical pixel",
+   "feature_id": "nameplate.name-lettering-size-and-sharpness-at-oth-e453fd",
    "basis": "docs/nameplate-size-observations.json verified 1280x720 only; other shapes and scales not observed",
    "reachability": "Both clients at matched pose in 4:3, 16:9 and a narrow window, at 1x and 2x device scale",
    "owner_bead": "kuluu-next-r023",
@@ -410,6 +429,7 @@
   {
    "family": "nameplate",
    "scenario": "Name lettering for another player, with the enhanced HP bar off, during the target pulse and along the depth ramp",
+   "feature_id": "nameplate.name-lettering-for-another-player-with-t-22b73c",
    "basis": "docs/nameplate-size-observations.json covered the local player and distant NPC names only",
    "reachability": "Two characters; frame the other player's name at several depths, untargeted and targeted, on both clients",
    "owner_bead": "kuluu-next-r023",
@@ -429,6 +449,7 @@
   {
    "family": "nameplate",
    "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
+   "feature_id": "nameplate.name-labels-while-walking-along-a-wall-p-34d537",
    "basis": "User movie 2026-11-07 (Kuluu only); 2b13917 fixed a stationary flare-pass dropout; movement not compared",
    "reachability": "Both clients at the movie's wall-side scene, walk 10 s past named NPCs then stand 5 s; track each label per frame",
    "owner_bead": "kuluu-next-s03a",
@@ -446,6 +467,7 @@
   {
    "family": "nameplate",
    "scenario": "linkshell pearl icon on the observer's own plate",
+   "feature_id": "nameplate.linkshell-pearl-icon-on-the-observer-s-o-dc6228",
    "state": "scored 2026-12-26 (implement-084c-w710)",
    "priority": 3,
    "owner_bead": "kuluu-next-h2jju",
@@ -457,6 +479,7 @@
   {
    "family": "nameplate",
    "scenario": "Own name colour during the Raise get-up: when it leaves the K.O. grey",
+   "feature_id": "nameplate.own-name-colour-during-the-raise-get-up-7aa14f",
    "state": "scored 2026-12-27 (survey-b64a-w109)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.114",
@@ -475,6 +498,7 @@
   {
    "family": "nameplate",
    "scenario": "Another player's name during the target pulse, and lettering past 10 yalms",
+   "feature_id": "nameplate.another-player-s-name-during-the-target-35a608",
    "state": "scored 2026-12-27 survey-b64a-w122",
    "priority": 3,
    "owner_bead": "kuluu-next-r023",
@@ -501,6 +525,7 @@
   {
    "family": "nameplate",
    "scenario": "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6",
+   "feature_id": "nameplate.mounted-name-height-on-mounts-29-and-37-7eeba5",
    "state": "scored 2026-12-27 (survey-b64a-w113): differs on mount 37 and pose 6; mount 29 and pose 3 moved to a new gap",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.115",
@@ -515,6 +540,7 @@
   {
    "family": "nameplate",
    "scenario": "Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)",
+   "feature_id": "nameplate.mounted-name-height-on-mount-29-and-for-4ace19",
    "state": "scored 2026-12-28 survey-b64a-w127",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.115",
@@ -529,6 +555,7 @@
   {
    "family": "nameplate",
    "scenario": "Name lettering sharpness at one device pixel per logical pixel",
+   "feature_id": "nameplate.name-lettering-sharpness-at-one-device-p-ffa7fb",
    "state": "scored 2026-12-28 survey-b64a-w138",
    "priority": 3,
    "owner_bead": "kuluu-next-r023",
@@ -548,6 +575,7 @@
   {
    "family": "nameplate",
    "scenario": "Job master star size, gap to the name and stretch at two window shapes",
+   "feature_id": "nameplate.job-master-star-size-gap-to-the-name-and-442b7c",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.92",

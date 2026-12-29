@@ -3,6 +3,7 @@
   {
    "family": "jobs",
    "scenario": "Bard: Songs list, song effects and song status icons on party",
+   "feature_id": "jobs.bard-songs-list-song-effects-and-song-st-01a5c5",
    "basis": "docs/feature-census-battle-messages.json battle-message.job-actions; docs/feature-census-commands.json /song",
    "existing_row": "jobs: Bard: Songs list, song effects and song status icons on party",
    "reachability": "LSB trial/private with GM setup",
@@ -14,6 +15,7 @@
   {
    "family": "jobs",
    "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
+   "feature_id": "jobs.summoner-blood-pact-list-and-avatar-dism-3597f3",
    "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
    "existing_row": "unsurveyed: Summon an avatar: cast lines, pet model and nameplate",
    "reachability": "LSB trial/private with GM setup",
@@ -25,6 +27,7 @@
   {
    "family": "jobs",
    "scenario": "Beastmaster: Call Beast (jug pet) and Ready charges",
+   "feature_id": "jobs.beastmaster-call-beast-jug-pet-and-ready-f1246b",
    "basis": "docs/feature-census-battle-messages.json battle-message.jobs-pets",
    "existing_row": "pets: BST Charm on a mob: uses and control lines",
    "reachability": "LSB trial/private with GM setup",
@@ -46,6 +49,7 @@
   {
    "family": "jobs",
    "scenario": "Blue Mage: learning a spell from a monster ('learns X!')",
+   "feature_id": "jobs.blue-mage-learning-a-spell-from-a-monste-5f86d4",
    "basis": "docs/feature-census-battle-messages.json battle-message.learning",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
@@ -65,6 +69,7 @@
   {
    "family": "jobs",
    "scenario": "Corsair: Double-Up bust and Quick Draw shot lines",
+   "feature_id": "jobs.corsair-double-up-bust-and-quick-draw-sh-465f91",
    "basis": "docs/feature-census-battle-messages.json battle-message.corsair",
    "existing_row": "jobs: Phantom Roll: roll total, effect and Double-Up log lines",
    "reachability": "LSB trial/private with GM setup",
@@ -84,6 +89,7 @@
   {
    "family": "jobs",
    "scenario": "Dancer: finishing move count icon and gated actions",
+   "feature_id": "jobs.dancer-finishing-move-count-icon-and-gat-f3afa2",
    "basis": "docs/feature-census-battle-messages.json battle-message.dancer",
    "existing_row": "jobs: Dancer steps on an engaged target",
    "reachability": "LSB trial/private with GM setup",
@@ -104,6 +110,7 @@
   {
    "family": "jobs",
    "scenario": "Dragoon: Jump abilities and wyvern breath lines",
+   "feature_id": "jobs.dragoon-jump-abilities-and-wyvern-breath-363960",
    "basis": "docs/feature-census-battle-messages.json battle-message.job-actions",
    "existing_row": "pets: Call Wyvern: wyvern model appears",
    "reachability": "LSB trial/private with GM setup",
@@ -124,6 +131,7 @@
   {
    "family": "jobs",
    "scenario": "Geomancer: Geo spells place a luopan at a target and Full Circle",
+   "feature_id": "jobs.geomancer-geo-spells-place-a-luopan-at-a-87667f",
    "basis": "docs/feature-census-menu-data.json menu-data.job-commands",
    "existing_row": "jobs: Geomancy: luopan model and effect",
    "reachability": "LSB trial/private with GM setup",
@@ -143,6 +151,7 @@
   {
    "family": "jobs",
    "scenario": "Job unlock and advanced job quest grants the job in Change Jobs",
+   "feature_id": "jobs.job-unlock-and-advanced-job-quest-grants-17167b",
    "basis": "docs/feature-census-progression.json open_controls (job unlocks)",
    "existing_row": "mog-house: Change Jobs: two-column job grid with levels and ??? cells",
    "reachability": "reachable-with-staging: LSB job quests call player:unlockJob (e.g. jeuno/Path_of_the_Bard.lua); a GM unlock command may also exist but I did not verify it",
@@ -163,6 +172,7 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: automaton head/frame selection with elemental capacity",
+   "feature_id": "jobs.puppetmaster-automaton-head-frame-select-c6a278",
    "basis": "docs/feature-census-menu-data.json menu-data.automaton",
    "existing_row": "jobs: Puppetmaster: Equipment > Automaton attachment screen",
    "reachability": "LSB trial/private with GM setup",
@@ -182,6 +192,7 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells with no server reply to c2s 0x102: re-send cadence, give-up time and editor state",
+   "feature_id": "jobs.blue-magic-set-spells-with-no-server-rep-715939",
    "basis": "Paired 2026-12-27 (survey-b64a-w111): editor state matched. Reference re-sends 0x102 27 times in 30 s at intervals growing 0.5 to 1.8 s and does not give up. Kuluu send times and give-up not observed (assumption: 1 s, 10 sends).",
    "reachability": "BLU main fixture; drop or delay the server reply with scripts/fault_proxy.py, set one spell, record c2s 0x102 times and the editor on both clients. Launch lines: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2.",
    "owner_bead": "kuluu-next-xfr0.9",
@@ -205,6 +216,7 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells: choosing a spell already set in another slot, a spell over the points limit and a spell above the job level",
+   "feature_id": "jobs.blue-magic-set-spells-choosing-a-spell-a-7b5cf2",
    "basis": "Reference not observed (kuluu-next-xfr0 spec marks these uncertain). Row dimming by job level is matched; selection outcomes are not.",
    "reachability": "BLU fixture near the points limit with learned spells above its level; try each choice, record lines, slots, points and any c2s 0x102 on both clients.",
    "owner_bead": "kuluu-next-xfr0.9",
@@ -224,6 +236,7 @@
   {
    "family": "jobs",
    "scenario": "Charge and Next rows for Scholar stratagems below level 99 and with charge-time reductions",
+   "feature_id": "jobs.charge-and-next-rows-for-scholar-stratag-c737ca",
    "basis": "2026-12-25 stale sweep: Kuluu returns a charge profile only for SCH 99. Reference not observed.",
    "reachability": "Scholar fixture at several levels; open the recast box before and after using a stratagem on both clients.",
    "owner_bead": "kuluu-next-zdd.29.65.1",
@@ -243,6 +256,7 @@
   {
    "family": "jobs",
    "scenario": "Charge and Next rows for Corsair Quick Draw and Beastmaster Ready in the ability lists",
+   "feature_id": "jobs.charge-and-next-rows-for-corsair-quick-d-ab6c8b",
    "basis": "Reference not observed; Kuluu draws no charge row for either.",
    "reachability": "COR with cards and BST with a jug pet; open each submenu, use a charge and compare rows and times.",
    "owner_bead": "kuluu-next-zdd.29.65.1",
@@ -264,6 +278,7 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells: choosing a spell that would pass the points limit",
+   "feature_id": "jobs.blue-magic-set-spells-choosing-a-spell-t-047bba",
    "state": "scored",
    "priority": 3,
    "basis": "Reference not observed. Already-set and above-level branches were paired 2026-12-27 (survey-b64a-w27).",
@@ -282,6 +297,7 @@
   {
    "family": "jobs",
    "scenario": "Charge and Next times with charge-time reductions (merits, job points, 0x119 Calc2)",
+   "feature_id": "jobs.charge-and-next-times-with-charge-time-r-453d7c",
    "state": "scored 2026-12-27 (survey-b64a-w75): SCH job point gift, COR and BST merits paired, different needs-fix kuluu-next-zdd.153; plain SCH99 matched. COR job point gift not client-visible (Calc2 0)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.29.65.1",
@@ -298,6 +314,7 @@
   {
    "family": "jobs",
    "scenario": "Ready Charge row with Beastmaster as support job",
+   "feature_id": "jobs.ready-charge-row-with-beastmaster-as-sup-829a4f",
    "state": "scored 2026-12-27 (survey-b64a-w88)",
    "priority": "3",
    "owner_bead": "kuluu-next-zdd.29.65.1",

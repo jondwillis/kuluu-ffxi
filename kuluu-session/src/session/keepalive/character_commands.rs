@@ -1313,14 +1313,9 @@ impl Keepalive<'_> {
                 // text; ignore stray input otherwise.
                 if self.awaiting_recipient {
                     self.awaiting_recipient = false;
-                    let name = text.trim().to_string();
-                    if name.is_empty() {
-                        // Cleared entry: unlock any recipient and
-                        // re-render the Send panel.
-                        if let Some(dialog) = self.local_menu.set_recipient(None) {
-                            let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
-                        }
-                    } else if !self.recipient_lookup.pending() {
+                    let typed = text.trim();
+                    let name = crate::delivery_box::recipient_name(typed);
+                    if let Some(name) = name.filter(|_| !self.recipient_lookup.pending()) {
                         // Verify the name server-side (0x04D Query)
                         // before locking it; PBX_RESULT settles it.
                         self.locked_recipient = None;
@@ -1337,6 +1332,13 @@ impl Keepalive<'_> {
                                 &self.event_tx,
                             )
                             .await;
+                        }
+                    } else if typed.is_empty() || !self.recipient_lookup.pending() {
+                        // A cleared entry, or a name the reference never
+                        // sends (only 3 to 15 letters go out): unlock any
+                        // recipient and re-render the Send panel.
+                        if let Some(dialog) = self.local_menu.set_recipient(None) {
+                            let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                         }
                     }
                 }
@@ -1381,7 +1383,10 @@ impl Keepalive<'_> {
                     if self.recipient_lookup.pending() {
                         return Ok(Flow::Continue);
                     }
-                    let name = recipient.clone();
+                    // Only a 3 to 15 letter name goes out, in title case.
+                    let Some(name) = crate::delivery_box::recipient_name(recipient) else {
+                        return Ok(Flow::Continue);
+                    };
                     self.locked_recipient = None;
                     let _ = self.event_tx.send(AgentEvent::DeliveryBoxUpdated {
                         box_no: crate::state::DeliveryBoxNo::Outgoing,

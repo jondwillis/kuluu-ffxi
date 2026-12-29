@@ -89,7 +89,8 @@ Script steps are JSON lines. A line starting with # is a comment. Each step has 
 optional "side". Fields by verb:
   {"do":"key","keys":["down","enter"],"hold":0.08,"gap":0.12}   (after a key step that ends in enter, a step that starts
      with an arrow waits up to 5 s for a reference menu. With no menu, the arrow turns the reference camera; the result
-     then has a "warning". Add "no_menu":true when the arrow is meant for the camera or the character)
+     then has a "warning". Add "no_menu":true when the arrow is meant for the camera or the character. The result
+     includes "sent_mono" per side on the host uptime clock, the same clock as capture frame t_mono)
   {"do":"chat","line":"!pos 0 0 0 230","ref_line":"...","kuluu_line":"...","route":"auto"}
   {"do":"slash","line":"/help","timeout":8,"settle":1.0}   (Escape until no menu is open, send, then return only the new chat_log lines
      per side; a side whose chat_log seq never grows records "timeout":true and no lines)
@@ -1436,6 +1437,7 @@ class Pair:
     def __init__(self, ref=None, kuluu=None, clock=time.monotonic, sleep=time.sleep):
         self.ref, self.kuluu, self.clock, self.sleep = ref, kuluu, clock, sleep
         self.last_send = float("-inf")
+        self.sent_mono = {}
         self.last_hash = {}
         self.audio_capture = None
         self.held = {}
@@ -1454,11 +1456,14 @@ class Pair:
             for name, _ in self.sides(side):
                 (ref_key if name == "ref" else kuluu_key)(n)
         self._require(side, "key")
+        sent = {}
         for name, client in self.sides(side):
+            sent[name] = self.clock()
             if name == "ref":
                 client.keys(names, hold or 0.08, gap)
             else:
                 client.keys(names, hold, gap, sleep=self.sleep)
+        self.sent_mono = sent
         self.last_send = self.clock()
 
     def await_menu_for_arrow(self, keys, side="both", timeout=MENU_OPEN_TIMEOUT):
@@ -2106,7 +2111,10 @@ def run_step(pair, step):
         warning = None if step.get("no_menu") else pair.await_menu_for_arrow(step["keys"], side)
         pair.key(step["keys"], side, step.get("hold", 0.0), step.get("gap", 0.12))
         pair.enter_pending = [parse_key(k) for k in step["keys"][-1:]] == [([], "enter")]
-        return {"warning": warning} if warning else {}
+        result = {"sent_mono": {name: round(t, 6) for name, t in pair.sent_mono.items()}}
+        if warning:
+            result["warning"] = warning
+        return result
     elif verb == "chat":
         return {"routes": pair.chat(step["line"], side, step.get("ref_line"), step.get("kuluu_line"), step.get("route", "auto"))}
     elif verb == "slash":

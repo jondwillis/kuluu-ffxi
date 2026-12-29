@@ -3,6 +3,7 @@
   {
    "family": "quests-roe",
    "scenario": "Missions: nation mission list, current mission and detail text",
+   "feature_id": "quests-roe.missions-nation-mission-list-current-mis-35530d",
    "basis": "docs/feature-census-journals.json; docs/ui-menu-inventory.md 2/1",
    "existing_row": "root-menu: Root menu row Missions",
    "reachability": "LSB trial/private",
@@ -14,6 +15,7 @@
   {
    "family": "quests-roe",
    "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
+   "feature_id": "quests-roe.quest-progress-accept-update-and-complet-592973",
    "basis": "docs/feature-census-completeness.json rank 2",
    "existing_row": "quests-roe: Quest progress: accept, update and complete an ordinary quest and re-open the journal",
    "reachability": "LSB trial/private",
@@ -25,6 +27,7 @@
   {
    "family": "quests-roe",
    "scenario": "Missions: Seekers, Adoulin, Rhapsodies and Add-on scenario categories with arrow paging",
+   "feature_id": "quests-roe.missions-seekers-adoulin-rhapsodies-and-dbe15c",
    "basis": "docs/ui-menu-inventory.md 2/1 (one Add-ons arrow transition)",
    "existing_row": "quests-roe: Missions: expansion selector and journal arrow paging",
    "reachability": "LSB trial/private with GM setup",
@@ -40,6 +43,7 @@
   {
    "family": "quests-roe",
    "scenario": "Missions: Zilart, Promathia, Aht Urhgan and Altana categories",
+   "feature_id": "quests-roe.missions-zilart-promathia-aht-urhgan-and-880abb",
    "basis": "docs/journal-data-observations.json; docs/feature-census-journals.json",
    "existing_row": "root-menu: Root menu row Missions",
    "reachability": "LSB trial/private with GM setup",
@@ -51,6 +55,7 @@
   {
    "family": "quests-roe",
    "scenario": "Quests: other regions (Jeuno, Outlands, Aht Urhgan, Adoulin) and quest detail text",
+   "feature_id": "quests-roe.quests-other-regions-jeuno-outlands-aht-c463dc",
    "basis": "docs/feature-census-journals.json",
    "existing_row": "quests-roe: Quests > Current list for the home area",
    "reachability": "LSB trial/private with GM setup",
@@ -62,6 +67,7 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: timed records and their notice",
+   "feature_id": "quests-roe.records-of-eminence-timed-records-and-th-27914a",
    "basis": "docs/feature-census-menu-data.json menu-data.objectives (time-limited notice); docs/feature-census-battle-messages.json battle-message.roe",
    "existing_row": "quests-roe: Records of Eminence: limited-time record notice at login",
    "reachability": "LSB trial/private",
@@ -83,6 +89,7 @@
   {
    "family": "quests-roe",
    "scenario": "Conquest: weekly tally and regional control change lines",
+   "feature_id": "quests-roe.conquest-weekly-tally-and-regional-contr-7383c6",
    "basis": "knowledge of the retail client; docs/conquest-provider-observations.json",
    "existing_row": "combat: Zone-in conquest update lines: colour and indent",
    "reachability": "LSB trial/private with GM setup",
@@ -103,6 +110,7 @@
   {
    "family": "quests-roe",
    "scenario": "Fame level shown by NPCs and title changes from events",
+   "feature_id": "npc.npc-title-selection-browse-earned-titles-72e106",
    "basis": "knowledge of the retail client",
    "existing_row": "status: Fame and title change via GM commands: reply lines",
    "reachability": "LSB trial/private",
@@ -125,6 +133,7 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: repeatable objective and blocked rewards",
+   "feature_id": "quests-roe.records-of-eminence-repeatable-objective-f341af",
    "basis": "docs/feature-census-battle-messages.json battle-message.roe",
    "existing_row": null,
    "reachability": "LSB roe.lua completeRecord: item reward given only on first completion; failed giveItem sends msg ROE_UNABLE_BONUS_ITEM (695) and leaves the record claimable; repeat sends 691. Stage full bag plus record 932 item reward.",
@@ -147,6 +156,7 @@
   {
    "family": "quests-roe",
    "scenario": "Unity: ranking, Unity search and member chat status",
+   "feature_id": "quests-roe.unity-ranking-unity-search-and-member-ch-7f7eba",
    "basis": "docs/feature-census-menu-data.json menu-data.unity",
    "existing_row": "social: Unity: member menu (Any actions to take? rows)",
    "reachability": "LSB: c2s 0x116 request, s2c 0x110 and 0x063 (type Unity: previous/current week members and points, personal rank), c2s 0x118 chat toggle. Ranking is server tally data; Unity search has no map-server provider.",
@@ -197,6 +207,7 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: automatically accepted development objectives",
+   "feature_id": "quests-roe.records-of-eminence-automatically-accept-ea40f5",
    "basis": "Official update or campaign announcement; discovery lead, not pinned executable behavior",
    "reachability": "LSB upstream has no auto-accept flag or producer (only the c2s 0x10c start path); needs reference-side 0x111 injection of slots 43-62 or a custom isolated provider.",
    "owner_bead": "kuluu-next-f6s0.21.3",
@@ -217,6 +228,7 @@
   {
    "family": "quests-roe",
    "scenario": "Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+   "feature_id": "quests-roe.vana-bout-active-objectives-plaudits-obj-216082",
    "basis": "Official Vana’Bout campaign description; discovery lead, not pinned executable behavior",
    "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
    "owner_bead": "kuluu-next-f6s0.21.4",
@@ -246,6 +258,7 @@
   {
    "family": "quests-roe",
    "scenario": "Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
+   "feature_id": "quests-roe.vana-bout-personal-reward-selection-and-438ced",
    "basis": "Residual of the scored gap \"Vana’Bout: active objectives, Plaudits, objective detail and removal prompt\" (survey-f8a8-w103 2026-12-03)",
    "existing_row": null,
    "reachability": "LSB has only the char_points.plaudits column published in s2c 0x110. No script defines Vana'Bout objectives, tiers or rewards; needs an isolated provider or packet replay.",
@@ -265,6 +278,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+   "feature_id": "quests-roe.vana-bout-full-hold-removal-and-list-reb-245c36",
    "basis": "Residual of 'Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
@@ -281,6 +295,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Vana’Bout: personal reward selection (Coordinator Moogle event 404)",
+   "feature_id": "quests-roe.vana-bout-personal-reward-selection-coor-3980df",
    "basis": "Residual of 'Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)' after its paired part was scored (survey-5ef9-w60 2026-12-03).",
    "existing_row": null,
    "residual_of": "quests-roe: Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)",
@@ -297,6 +312,7 @@
    "priority": 4,
    "confidence": "exists",
    "scenario": "Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows",
+   "feature_id": "quests-roe.vana-bout-personal-rewards-with-nonzero-c7cb65",
    "basis": "Residual of 'Vana’Bout: personal reward selection (Coordinator Moogle event 404)' after its zero-plaudit Limit path was scored (survey-a0a0-w52 2026-12-04).",
    "existing_row": null,
    "residual_of": "quests-roe: Vana’Bout: personal reward selection (Coordinator Moogle event 404)",
@@ -314,6 +330,7 @@
    "priority": 4,
    "confidence": "exists",
    "scenario": "Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes",
+   "feature_id": "quests-roe.vana-bout-personal-reward-claim-update-b-f96a3e",
    "basis": "Residual of 'Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows' after its item paths were scored (survey-a0a0-w57 2026-12-04).",
    "existing_row": null,
    "residual_of": "quests-roe: Vana’Bout: personal rewards with nonzero plaudit tiers, Gold and Silver lists, Yes claim and item rows",
@@ -330,6 +347,7 @@
    "priority": 4,
    "confidence": "exists",
    "scenario": "Vana’Bout: Limit-available job point and Old case +1 Yes claim finish c2s 0x5B in Kuluu",
+   "feature_id": "quests-roe.vana-bout-limit-available-job-point-and-ad499b",
    "basis": "Residual of 'Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes' (survey-a0a0-w61 2026-12-04): Kuluu job point and Old case +1 Yes finishes were not captured.",
    "existing_row": null,
    "residual_of": "quests-roe: Vana’Bout: personal reward claim update bits (exemplar, EXP, job points, deeds) and Kuluu c2s 0x5B bytes",
@@ -365,6 +383,7 @@
   {
    "family": "quests-roe",
    "scenario": "Interaction pair: party or linkshell line arriving while the Records of Eminence menu is open (menu state and log)",
+   "feature_id": "quests-roe.interaction-pair-party-or-linkshell-line-552c9e",
    "owner_bead": "kuluu-next-f6s0.72.18",
    "priority": 2,
    "confidence": "exists",
@@ -385,6 +404,7 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence Current row and detail with nonzero objective progress after a kill, then after relog",
+   "feature_id": "quests-roe.records-of-eminence-current-row-and-deta-6fd9ac",
    "basis": "Both clients paired only at 0 progress (2026-11 to 2026-12); 0x111 post-login updates not correlated on the reference.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A3.",
    "owner_bead": "kuluu-next-5syp",
@@ -403,6 +423,7 @@
   {
    "family": "quests-roe",
    "scenario": "Hold-to-confirm Yes dialog (Vana'Bout Remove objective): full-hold duration, gauge fill rate and the UI sounds during and after the hold",
+   "feature_id": "quests-roe.hold-to-confirm-yes-dialog-vana-bout-rem-0f0101",
    "basis": "Reference 2026-12-06: gauge fills about 38 percent per second; static research names sounds 0002/0003. Kuluu sound and fill rate not compared.",
    "reachability": "Synthetic provider Vana'Bout slot 43; hold Yes in both clients; time the gauge to send and capture sound requests.",
    "owner_bead": "kuluu-next-f6s0.21.8",
@@ -427,6 +448,7 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence after Receive rewards Yes: whether the detail pane closes or updates, and the list order and cursor under it",
+   "feature_id": "quests-roe.records-of-eminence-after-receive-reward-35f881",
    "basis": "implement-ad37-w69 2026-12-17: Kuluu detail stayed on the claimed record while the list reshuffled. Reference not observed.",
    "reachability": "Objective List > Tutorial > Basics, record 932 completed by setEminenceProgress; Receive rewards Yes; capture list and detail in both clients, then repeat for a removal.",
    "owner_bead": "kuluu-next-f6s0.21.10",
@@ -448,6 +470,7 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence list rows with long objective names (Basics: Undertake a FoV Training Regime): name against the progress gauge",
+   "feature_id": "quests-roe.records-of-eminence-list-rows-with-long-e598af",
    "basis": "implement-ad37-w69 2026-12-17: Kuluu long names overlap the gauge. Reference not compared.",
    "reachability": "Open Objective List > Tutorial > Basics in both clients at 1280x720 and frame the long rows.",
    "owner_bead": "kuluu-next-f6s0.21.10",
@@ -466,6 +489,7 @@
   {
    "family": "quests-roe",
    "scenario": "Fame-reporting NPC line at a second, low San d'Oria fame level (Namonutice)",
+   "feature_id": "quests-roe.fame-reporting-npc-line-at-a-second-low-010dc9",
    "basis": "Fame 9 paired 2026-11-28 (survey-8409-n); no other level observed on either client.",
    "reachability": "xi-trial, leased pair: stage low fame (docs/trial-staging-recipes-20261201.json#recipes/fame-roe-unity), talk to Namonutice in both clients, sample the lines; also record any line at a quest completion that grants a title.",
    "owner_bead": "kuluu-next-f6s0.52",
@@ -484,6 +508,7 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence reset confirmation: No and Escape on the second prompt",
+   "feature_id": "quests-roe.records-of-eminence-reset-confirmation-n-6a5164",
    "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.122",

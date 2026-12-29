@@ -3,6 +3,7 @@
   {
    "family": "items",
    "scenario": "Full inventory: Treasure Pool result for a winning recipient with no free slot",
+   "feature_id": "items.full-inventory-treasure-pool-result-for-2f29eb",
    "basis": "Original message and pool controls are discovery leads. The Olbergieut quest reward and full-bag peer trade were exercised in separate scenarios.",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -27,6 +28,7 @@
   {
    "family": "items",
    "scenario": "Items > Options > Sort (Auto): resulting order of the Items list",
+   "feature_id": "items.items-options-sort-auto-resulting-order-d35eb0",
    "basis": "knowledge of the retail client; docs/feature-census-items.json",
    "existing_row": "mog-house: Item Options box rows: Sort, Auto, Manual, Recycle Bin",
    "reachability": "LSB trial/private",
@@ -38,6 +40,7 @@
   {
    "family": "items",
    "scenario": "Drop a whole item stack, confirm it, and inspect the Recycle Bin",
+   "feature_id": "items.drop-a-whole-item-stack-confirm-it-and-i-35a080",
    "basis": "docs/feature-census-menu-data.json menu-data.discard-recovery; docs/feature-census-items.json open",
    "existing_row": "items: Items: Drop with confirm and log line (whole stack)",
    "reachability": "LSB trial/private",
@@ -57,6 +60,7 @@
   {
    "family": "items",
    "scenario": "Key Items: categories, list, description and new-item marker",
+   "feature_id": "items.key-items-categories-list-description-an-527bd9",
    "basis": "docs/ui-menu-inventory.md 2/3 Key Items; docs/feature-census-items.json open",
    "existing_row": "root-menu: Root menu row Key Items: first-level window",
    "reachability": "LSB trial/private",
@@ -68,6 +72,7 @@
   {
    "family": "items",
    "scenario": "Mog Wardrobe 1-8: equip directly from wardrobe bags and the Equipment list sources",
+   "feature_id": "items.mog-wardrobe-1-8-equip-directly-from-war-f81e47",
    "basis": "docs/feature-census-commands.json /wardrobe..8",
    "existing_row": "items: Equipment > slot > Storage Options: box rows Inventory, Mog Wardrobe, Mog Wardrobe 2..8 and the empty wardrobe list state",
    "reachability": "LSB trial/private with GM setup",
@@ -84,6 +89,7 @@
   {
    "family": "items",
    "scenario": "Move an item between Inventory and Mog Satchel/Sack/Case outside the Mog House",
+   "feature_id": "items.move-an-item-between-inventory-and-mog-s-ef2880",
    "basis": "docs/feature-census-items.json open (bag access); docs/storage-access-observations.json",
    "existing_row": "mog-house: Item move to Mog Safe and back",
    "reachability": "LSB trial/private",
@@ -103,6 +109,7 @@
   {
    "family": "items",
    "scenario": "/itemsearch <name>: which bag holds the item",
+   "feature_id": "items.itemsearch-name-which-bag-holds-the-item-d14c65",
    "basis": "docs/feature-census-commands.json /itemsearch; docs/feature-census-system-messages.json message.items (item finding across bags)",
    "existing_row": "items: /itemsearch <name>: which bag holds the item",
    "reachability": "LSB trial/private",
@@ -114,6 +121,7 @@
   {
    "family": "items",
    "scenario": "Recycle Bin: view, retrieve an item, and bin expiry at logout",
+   "feature_id": "items.drop-a-whole-item-stack-confirm-it-and-i-35a080",
    "basis": "docs/feature-census-menu-data.json menu-data.discard-recovery",
    "existing_row": "slash-commands: /recycle with no argument, outdoors",
    "reachability": "LSB trial/private",
@@ -135,6 +143,7 @@
   {
    "family": "items",
    "scenario": "Stack merging and full-stack overflow when obtaining items",
+   "feature_id": "items.stack-merging-and-full-stack-overflow-wh-888532",
    "basis": "docs/feature-census-items.json open (partial-stack merge, overflow)",
    "existing_row": null,
    "reachability": "LSB trial/private",
@@ -155,6 +164,7 @@
   {
    "family": "items",
    "scenario": "Weapon description: DMG, Delay, jobs, level and item level lines",
+   "feature_id": "items.weapon-description-dmg-delay-jobs-level-7ba8aa",
    "basis": "knowledge of the retail client",
    "existing_row": "menus-level-2: Equipment: detail card and scrolling help on hover",
    "reachability": "LSB trial/private",
@@ -174,6 +184,7 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: purchase a numbered storage slip and confirm the inventory and gil change",
+   "feature_id": "items.porter-moogle-deposit-eligible-gear-with-9125a8",
    "basis": "Square Enix, December 7, 2010 update: https://www.playonline.com/pcd/verup/ff11us/detail/6035/detail.html. Original zone 231 message IDs 18148–18155 list the purchase and slip types.",
    "existing_row": "items: Porter Moogle: greeting and Storage Slips top menu",
    "reachability": "Leased local inventory and Porter Moogle actor 17723669 in Northern San d’Oria.",
@@ -195,6 +206,7 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: deposit eligible gear with the corresponding slip and test an ineligible offer",
+   "feature_id": "items.porter-moogle-deposit-eligible-gear-with-9125a8",
    "basis": "Square Enix, December 7, 2010 update: https://www.playonline.com/pcd/verup/ff11us/detail/6035/detail.html. Pinned zone 231 text 18155 describes the trade. Original actor 17723669 registers storage and refusal events.",
    "existing_row": "items: Porter Moogle: greeting and Storage Slips top menu",
    "reachability": "Leased local inventory and Porter Moogle actor 17723669 in Northern San d’Oria.",
@@ -216,6 +228,7 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: inspect storable items, retrieve deposited equipment and reuse the same slip",
+   "feature_id": "items.porter-moogle-inspect-storable-items-ret-b8ba44",
    "basis": "Square Enix, December 7, 2010 update: https://www.playonline.com/pcd/verup/ff11us/detail/6035/detail.html. Pinned zone 231 text 18157 and 18178–18181 distinguish the storable catalog and paged retrieval.",
    "existing_row": "items: Porter Moogle: greeting and Storage Slips top menu",
    "reachability": "Leased local inventory and Porter Moogle actor 17723669 in Northern San d’Oria.",
@@ -235,6 +248,7 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate",
+   "feature_id": "items.porter-moogle-preserve-the-stored-item-w-610c92",
    "basis": "Local Northern San d’Oria provider has an inventory-full/duplicate refusal in porter_moogle.onEventUpdate. Exact original behavior needs a paired trial.",
    "existing_row": "items: Porter Moogle: greeting and Storage Slips top menu",
    "reachability": "LSB upstream 2026-11-29: globals/porter_moogle.lua onEventUpdate sends ITEM_CANNOT_BE_OBTAINED, leaves the slip bit set, and updateEvent re-sends the unchanged dwords. Northern San d'Oria events 872-876. Stage with a slip holding items plus a full inventory or a duplicate item.",
@@ -255,6 +269,7 @@
   {
    "family": "items",
    "scenario": "Using a Little Comet on self consumes one firework and announces the use",
+   "feature_id": "items.using-a-little-comet-on-self-consumes-on-0b322f",
    "basis": "November original usable-item DAT 74, entry 4169, and paired action sequences. See artifacts/little-comet-568a/trial.json.",
    "existing_row": "items: Using a Little Comet on self consumes one firework and announces the use",
    "reachability": "Use one Little Comet from a stack of two in West Ronfaure. Capture the user, action line, inventory count and effect sequence.",
@@ -266,6 +281,7 @@
   {
    "family": "items",
    "scenario": "Nokkhi Jinjahl explains requirements, accepts a valid set and refuses missing carnation",
+   "feature_id": "items.nokkhi-jinjahl-explains-requirements-acc-91da9a",
    "basis": "July 2006 update and November original zone DAT 7405, 7417–7418. Paired xi-survey trial: artifacts/nokkhi-bundling-568a/trial.json.",
    "existing_row": "npc: Nokkhi Jinjahl trades 99 beetle arrows and one carnation for a beetle quiver",
    "reachability": "Local Nokkhi Jinjahl trade provider. Qualify NPC availability and stage one eligible ammunition set.",
@@ -282,6 +298,7 @@
   {
    "family": "items",
    "scenario": "Using a beetle quiver on self unpacks it into 99 beetle arrows",
+   "feature_id": "items.using-a-beetle-quiver-on-self-unpacks-it-dad88c",
    "basis": "November paired reference and Kuluu on the isolated xi-survey server. See artifacts/nokkhi-bundling-568a/trial.json.",
    "existing_row": "items: Using a beetle quiver on self unpacks it into 99 beetle arrows",
    "reachability": "Use the published regional NPC beside both leased actors. Start with 99 beetle arrows, one carnation and one free bag slot.",
@@ -293,6 +310,7 @@
   {
    "family": "items",
    "scenario": "Beetle Quiver: use with a full bag and no compatible partial stack",
+   "feature_id": "items.beetle-quiver-use-with-a-full-bag-and-no-a5ff0a",
    "basis": "The November Beetle Quiver trial paired successful unpacking with free space. The deployed item provider checks item-box inventory admission. The pinned toolbag full-inventory comparison independently documents a refusal.",
    "existing_row": "items: Using a beetle quiver on self unpacks it into 99 beetle arrows",
    "reachability": "Stage an isolated character with a full bag and one Beetle Quiver. Exclude compatible partial ammunition stacks. Pair the refusal or successful release, log lines, and resulting inventory.",
@@ -316,6 +334,7 @@
    "priority": 2,
    "confidence": "exists",
    "scenario": "Drop a partial item quantity using the quantity selector",
+   "feature_id": "items.drop-a-partial-item-quantity-using-the-q-59a697",
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "Whole-stack confirmation and the Recycle Bin are paired. Choose a partial quantity, cancel and confirm in separate trials, then compare counts and log.",
@@ -340,6 +359,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Nokkhi Jinjahl: incomplete offers, multiple-set exchange and cancellation",
+   "feature_id": "items.nokkhi-jinjahl-explains-requirements-acc-91da9a",
    "reachability": "LSB upstream 2026-11-29: Nokkhi_Jinjahl.lua onTrade. Stacks must be multiples of 99 (else NOKKHI_BAD_COUNT); carnations must equal the stack count; unlisted item gives NOKKHI_BAD_ITEM; free slots must cover the sets (else ITEM_CANNOT_BE_OBTAINED). No server seven-set cap (the 8 trade slots bound it) and cancel never reaches the server. Staging by !additem.",
    "state": "scored 2026-11-30",
    "reason": "The paired flow tests one valid set and one missing-carnation offer. Test short stacks, more than one set, and cancel at each prompt.",
@@ -374,6 +394,7 @@
    ],
    "family": "items",
    "scenario": "Signal Pearl and Tactics Pearl item detail: charges and reuse display",
+   "feature_id": "items.signal-pearl-and-tactics-pearl-item-deta-1195dc",
    "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866): 14810 1 charge reuse 21600, 14811 50 charges reuse 180",
    "reachability": "xi-trial: !additem 14810 and 14811 on a leased character",
    "owner_bead": "kuluu-next-f6s0.27.51.1",
@@ -391,6 +412,7 @@
    ],
    "family": "items",
    "scenario": "Perpetual Hourglass item help: zone name and end time line",
+   "feature_id": "items.perpetual-hourglass-item-help-zone-name-d5682b",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
    "reachability": "reachable-with-staging: staged hourglass exdata on a leased character",
    "owner_bead": "kuluu-next-f6s0.27.69.1",
@@ -426,6 +448,7 @@
   {
    "family": "items",
    "scenario": "Interaction pair: item information window open when a playable event or fishing lock ends (window closes)",
+   "feature_id": "items.interaction-pair-item-information-window-996392",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. iteminfo, itemxinf and itemyinf close at lock begin and again at lock end, so an item card opened during an event (event opcode 0x93 or a choice) closes when the event ends. The scored gap for event opcode 0x93 covers the open and the value-0 close only.",
    "reachability": "Local LSB: an event that shows an item card (Temenos Furnace event 1037 or a synthetic 0x93), then end the event without a value-0 close.",
    "owner_bead": "kuluu-next-f6s0.72.33",
@@ -447,6 +470,7 @@
   {
    "family": "items",
    "scenario": "Using a Little Comet: caster item motion on self, its start and length against the log line and the burst",
+   "feature_id": "items.using-a-little-comet-caster-item-motion-2d7931",
    "basis": "November paired record covers log and burst only; implement-0e8f-w50 2026-12-24 did not record the motion because frame captures were too slow.",
    "reachability": "xi-trial, West Ronfaure, pair with two Little Comets: /item \"Little Comet\" <me>, burst capture of caster frames (scripts/burst_capture.py) on a lightly loaded host, plus one ordinary item use as control.",
    "owner_bead": "kuluu-next-f6s0.38.4",
@@ -466,6 +490,7 @@
   {
    "family": "items",
    "scenario": "Item detail card of a validly signed item and an unsigned control: signature line text, alignment and height",
+   "feature_id": "items.item-detail-card-of-a-validly-signed-ite-48f789",
    "basis": "2026-11-03 reference (feca21f0) showed a right-aligned bracketed line for artificially signed Lauan Shield and others; Kuluu has no signature row. No current-pin pair.",
    "reachability": "Craft a naturally signed item, hold an unsigned copy of the same item, open Items and Equipment cards on both clients.",
    "owner_bead": "kuluu-next-zy7y",
@@ -484,6 +509,7 @@
   {
    "family": "items",
    "scenario": "A Little Comet used by another player: the observer's view of the motion and burst",
+   "feature_id": "items.a-little-comet-used-by-another-player-th-2e8228",
    "state": "scored 2026-12-27 (survey-b64a-w52)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.38.4",
@@ -499,6 +525,7 @@
   {
    "family": "items",
    "scenario": "Item detail card order of augment summary, signature and item level, and arrow row on a usage-line card",
+   "feature_id": "items.item-detail-card-order-of-augment-summar-b00c19",
    "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.133",

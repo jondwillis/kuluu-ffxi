@@ -185,11 +185,11 @@ impl CutsceneActorState {
             .map(|&status| status == ffxi_proto::decode::animation::ATTACK)
     }
 
-    /// Records that an event placement cue moved `id` to a new spot at once.
+    /// Records that an event placement cue moved `id` to a new spot at once. The motion sampler
+    /// drops that frame's step; a walk of `id` moves to the place through [`Self::walks_mut`].
     pub fn record_placement(&mut self, id: u32) {
         let count = self.placements.entry(id).or_default();
         *count = count.wrapping_add(1);
-        self.walks.end(id);
     }
 
     pub fn walks(&self) -> &crate::event_walk::EventWalks {

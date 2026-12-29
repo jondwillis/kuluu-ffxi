@@ -3,6 +3,7 @@
   {
    "family": "help-desk",
    "scenario": "GM tell: incoming GM message window",
+   "feature_id": "help-desk.gm-tell-incoming-gm-message-window-3d6aba",
    "basis": "docs/feature-census-layout-data.json gmtell",
    "existing_row": null,
    "reachability": "A GM-flagged tell is stageable with a second gmlevel>0 account. Whether the gmtell window is triggered by it is unverified. I did not read LSB's chat packet.",
@@ -51,6 +52,7 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: keyword search results",
+   "feature_id": "help-desk.help-desk-keyword-search-results-d4effb",
    "basis": "docs/feature-census.md (keyword searches remain open)",
    "existing_row": "help-desk: Help Desk: Q&A row with no keyword",
    "reachability": "client-local (no server dependency)",
@@ -71,6 +73,7 @@
   {
    "family": "help-desk",
    "scenario": "Cancel New Adventurer Status answered Yes: request, chat lines, nameplate marker and row state afterwards",
+   "feature_id": "help-desk.cancel-new-adventurer-status-answered-ye-b6623c",
    "basis": "2026-12-01 survey-d4e1-w1 left the Yes branch open; Kuluu Yes was checked alone with no reference launched.",
    "reachability": "Disposable character with settings bit 0x01000000; Config, Cancel New Adventurer Status, Yes; compare packets and frames.",
    "owner_bead": "kuluu-next-zdd.111",
@@ -90,6 +93,7 @@
   {
    "family": "help-desk",
    "scenario": "Adventuring Primer page view scrolled with the pad right or left stick and with the mouse wheel",
+   "feature_id": "help-desk.adventuring-primer-page-view-scrolled-wi-3c76e1",
    "basis": "Neither client observed for this input.",
    "reachability": "Open a primer page on both clients and apply wheel and stick input; compare page movement.",
    "owner_bead": "kuluu-next-zdd.111",
@@ -109,6 +113,7 @@
   {
    "family": "help-desk",
    "scenario": "Adventuring Primer page view moved with the pad left or right stick",
+   "feature_id": "help-desk.adventuring-primer-page-view-moved-with-c0fc5a",
    "basis": "survey-b64a-w72 2026-12-27: wheel, arrows and movement keys run; no pad was connected.",
    "reachability": "Reference with run-reference.py --virtual-gamepad, Kuluu with pair_drive.py pad; open a primer page, move each stick, compare the page and the character.",
    "owner_bead": "kuluu-next-zdd.111",

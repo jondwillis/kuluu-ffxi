@@ -931,6 +931,7 @@ mod tests {
             prompt: false,
             question: DetailQuestion::Set,
             hold: 0.0,
+            hold_bar: true,
         };
         let held = |list_page| {
             QuestsDetailOverlay(Some(QuestsDetailOverlayView {
@@ -1380,6 +1381,7 @@ mod tests {
             prompt: false,
             question: DetailQuestion::Remove,
             hold: 0.0,
+            hold_bar: true,
         });
         app.update();
         assert!(texts(&mut app).is_empty());

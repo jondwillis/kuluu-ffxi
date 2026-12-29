@@ -1,0 +1,42 @@
+{
+ "worker": "implement-5f9d-w48",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-f6s0.112",
+ "title": "Harness: pair_drive player model.look differs in shape: reference publishes tagged slot words, Kuluu bare model ids",
+ "build": "/Users/jon/src/kuluu/build/implement-5f9d-w42/kuluu-8ac8036046b6 (commit 8ac8036046b6, in main), run-client.py baseline profile, 15 FPS",
+ "server": "shared xi-trial",
+ "characters": "Surveynat (Kuluu, charid 10) and Surveyref (reference, charid 9), pair lease svnat1111/svref1111",
+ "result": "matched",
+ "summary": "The adapter normalisation from 5e2596f6d is live in main and verified on a paired readback. Reference raw look words carry the slot tag (n + 1) * 0x1000; scripts/pair_state.py bare_look strips it so both sides publish bare model ids. entities[].pos.z is the drawn actor height in game coordinates, positive down, on both sides. Added a pair_drive compare test for both shapes; no client behaviour changed.",
+ "pair_readback": {
+  "zone": "102 La Theine Plateau, both characters at (383, 272, 41.7)",
+  "compare": "pair_drive.py compare --require-match --tol 0.01 --path entities[name=Surveynat].model.look --path entities[name=Surveyref].model.look --path entities[name=Surveynat].model.race --path entities[name=Surveyref].model.race --path 'entities[name=Goblin Thug].pos.z'",
+  "runs": 3,
+  "match": true,
+  "paths": 5,
+  "diffs": [],
+  "look": {
+   "Surveynat": {"reference_raw": [4096, 8192, 12288, 16384, 20480, 24576, 28672, 32768], "reference_bare": [0, 0, 0, 0, 0, 0, 0, 0], "kuluu": [0, 0, 0, 0, 0, 0, 0, 0]},
+   "Surveyref": {"reference_raw": [0, 8192, 12288, 16384, 20480, 24576, 28672, 32808], "reference_bare": [0, 0, 0, 0, 0, 0, 0, 40], "kuluu": [0, 0, 0, 0, 0, 0, 0, 40]}
+  },
+  "pos_z": {
+   "meaning": "drawn actor height, game coordinates, positive down",
+   "Goblin Thug": {"reference_position_z": 40.9997, "kuluu_model_draws_height": 41.0, "kuluu_server_pos_z": 40.553, "compare_diff": 0.0004},
+   "note": "Mad Sheep wander between the two sequential reads, so their z differs by up to 0.5; the stationary Goblin Thug matches within 0.001. PC drawn heights differ by 0.02 to 0.04 between the reference actor and Kuluu model_draws."
+  }
+ },
+ "goldens": [
+  {"name": "event-keep-control-bastok-hani", "zone": 234, "staging": "!pos -26 -88 0 234, !exec player:startEvent(1)", "live": {"x": -26.116, "y": -88.075, "z": 0.0}, "golden": {"x": -26.116, "y": -88.075, "z": 7.45058e-08}, "tol": 0.1, "match": true},
+  {"name": "event-keep-mog-garden-susuroon", "zone": 280, "staging": "!pos 3 0.1 2.053 280, !exec GetNPCByID(17924184):setStatus(0), !exec player:startEvent(2044), advance the event dialog to the natural event end", "live": {"x": -1.695, "y": -2.106, "z": 0.38}, "golden": {"x": -1.695, "y": -2.106, "z": 0.379759}, "tol": 0.1, "match": true}
+ ],
+ "code_change": "scripts/test_pair_drive.py adds test_tagged_reference_look_words_and_drawn_height_compare_equal: tagged reference look words normalise to Kuluu bare ids, Kuluu pos.z comes from model_draws while its server pos z differs, and compare matches both paths.",
+ "tests": {
+  "scripts/test_pair_drive.py": "160 tests OK",
+  "scripts/test_pair_state.py": "52 tests OK",
+  "scripts/test_pair_drive_preflight.py": "18 tests OK",
+  "scripts/test_pair_particle_state.py": "5 tests OK"
+ },
+ "evidence": "artifacts/implement-5f9d-w48/raw-look-height.json, artifacts/implement-5f9d-w48/compare-look-height.txt, artifacts/implement-5f9d-w48/compare.json, artifacts/implement-5f9d-w48/ref-state.json, artifacts/implement-5f9d-w48/kuluu-state.json, artifacts/implement-5f9d-w48/goldens.txt",
+ "fixtures": "Susuroon 17924184 and furrows 17924128 and 17924140 restored to status 2. Surveynat returned to zone 102 (383, 41.7, 272); Surveyref logged out in zone 102 at (385, 272, 41.7).",
+ "rows": "none (harness Bead, 0 rows)"
+}

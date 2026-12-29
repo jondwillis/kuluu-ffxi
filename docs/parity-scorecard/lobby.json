@@ -1141,10 +1141,10 @@
    "scenario": "PlayOnline content ID list reload after the lobby (cmd 1 sub 3)",
    "status": "missing",
    "reason_class": "needs-fix",
-   "reason": "Source reading: the game reloads the 64-record content table; Kuluu sends nothing.",
+   "reason": "Kuluu now sends cmd 1 sub 3 on the retained PlayOnline session after the lobby status, parses the counted 0x68-byte record reply into ContentLink, and keeps the old links on refusal (ffxi-pol and kuluu-session mock-connector tests, build kuluu-5a224ad8e). No paired trial yet: the recorded reference run (artifacts/implement-5f9d-w22/pol-reference.jsonl) reached lobby status, msglist and character-select status but not the slot 175 contentlist path, and no automated run reaches the PlayOnline account hosts. Row stays open.",
    "bead": "kuluu-next-7m8.27.23",
-   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
-   "identity": "november"
+   "evidence": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md; artifacts/implement-5f9d-w39/test-ffxi-pol-transport.log; artifacts/implement-5f9d-w39/test-pol-inhouse.log; artifacts/implement-5f9d-w22/pol-reference.jsonl",
+   "identity": "implement-5f9d-w39-5a224ad8e"
   },
   {
    "family": "lobby",

@@ -887,8 +887,8 @@ pub(super) fn keyboard_input_system(
 /// tabbable widgets (saved-account chips, fields, remember checkbox, buttons)
 /// in visual order, wrapping at the edges. While a text field holds focus,
 /// Left/Right stay with the caret, not the selection; Up/Down still navigate.
-/// The per-widget center estimate uses a uniform convention across all nodes;
-/// only relative positions matter for scoring.
+/// Each widget is scored as its [`super::common::widget_center`] and half-size
+/// rect, the same rects the pad uses.
 pub(super) fn arrow_nav_system(
     mut events: MessageReader<KeyboardInput>,
     mut input_focus: ResMut<InputFocus>,
@@ -913,16 +913,16 @@ pub(super) fn arrow_nav_system(
             continue;
         }
 
-        let cands: Vec<(Vec2, Entity)> = q_tabs
+        let cands: Vec<(Vec2, Vec2, Entity)> = q_tabs
             .iter()
-            .map(|(e, cn, gt)| (gt.affine().translation + cn.size * 0.5, e))
+            .map(|(e, cn, gt)| (super::common::widget_center(gt), cn.size * 0.5, e))
             .collect();
-        let centers: Vec<Vec2> = cands.iter().map(|(p, _)| *p).collect();
-        let current = cur.and_then(|c| cands.iter().position(|(_, e)| *e == c));
-        let Some(i) = pick_directional(&centers, current, dir) else {
+        let rects: Vec<(Vec2, Vec2)> = cands.iter().map(|(p, h, _)| (*p, *h)).collect();
+        let current = cur.and_then(|c| cands.iter().position(|(_, _, e)| *e == c));
+        let Some(i) = pick_directional(&rects, current, dir) else {
             continue;
         };
-        input_focus.set(cands[i].1, FocusCause::Navigated);
+        input_focus.set(cands[i].2, FocusCause::Navigated);
         visible.0 = true;
     }
 }

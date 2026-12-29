@@ -1232,20 +1232,6 @@ fn should_break_flood(break_on_idle: bool, self_pos_seeded: bool) -> bool {
     break_on_idle || self_pos_seeded
 }
 
-/// Drains and processes zone-in traffic until `deadline`, or earlier once the
-/// socket has been idle for one recv window: unconditionally when
-/// `break_on_idle`, otherwise only after the self position seed (CHAR_PC) has
-/// landed. The s2c 0x00A LOGIN is tracked (returned) for voyage timing but is
-/// not a break condition — it rides a second datagram behind the zone-in burst,
-/// so gating the break on it stalls the whole bootstrap when that datagram is
-/// late or lost.
-/// vendor/server/src/map/packets/s2c/0x00a_login.cpp
-/// When `ack_at_send` is Some (post-send quiescence), also breaks as soon as a
-/// datagram stamped differently from that ack arrives — the server's id only
-/// advances when it accepts one of our c2s, so any post-acceptance stamp is
-/// exactly the next fresh ack and there is no reason to keep waiting for idle.
-/// Every received datagram refreshes `*server_last_seq` so the next c2s can
-/// carry a fresh ack (see parse()'s retransmit guard).
 /// Reports the items whose names the last packets looked up, in chat tokens or
 /// in a message's item macro.
 fn report_item_lookups<const N: usize>(
@@ -1271,6 +1257,20 @@ struct FloodDrain<'a> {
     ack_at_send: Option<u16>,
 }
 
+/// Drains and processes zone-in traffic until `deadline`, or earlier once the
+/// socket has been idle for one recv window: unconditionally when
+/// `break_on_idle`, otherwise only after the self position seed (CHAR_PC) has
+/// landed. The s2c 0x00A LOGIN is tracked (returned) for voyage timing but is
+/// not a break condition — it rides a second datagram behind the zone-in burst,
+/// so gating the break on it stalls the whole bootstrap when that datagram is
+/// late or lost.
+/// vendor/server/src/map/packets/s2c/0x00a_login.cpp
+/// When `ack_at_send` is Some (post-send quiescence), also breaks as soon as a
+/// datagram stamped differently from that ack arrives — the server's id only
+/// advances when it accepts one of our c2s, so any post-acceptance stamp is
+/// exactly the next fresh ack and there is no reason to keep waiting for idle.
+/// Every received datagram refreshes `*server_last_seq` so the next c2s can
+/// carry a fresh ack (see parse()'s retransmit guard).
 async fn drain_zone_flood(
     map: &MapClient,
     ctx: &mut MapConnectionContext,

@@ -226,7 +226,7 @@ impl ffxi_pol::transport::Connector for StatusMock {
 struct StatusChannel {
     bodies: Arc<std::sync::Mutex<Vec<Vec<u8>>>>,
     cipher: Option<ffxi_pol::crypto::PolBlowfish>,
-    header: Option<usize>,
+    header: Option<(u8, u8, usize)>,
     outbound: Vec<u8>,
 }
 
@@ -257,11 +257,22 @@ impl ffxi_pol::transport::ByteChannel for StatusChannel {
         match self.header {
             None => {
                 let plain = cipher.stream(buf, ffxi_pol::crypto::StreamReset::Boundary);
+                let category = plain[0x01];
+                let opcode = plain[0x02];
                 let declared = u32::from_le_bytes(plain[0x04..0x08].try_into().unwrap()) as usize;
-                self.header = Some(declared);
+                self.header = Some((category, opcode, declared));
                 if declared == 0 {
+                    self.header.take();
                     self.bodies.lock().unwrap().push(Vec::new());
-                    self.reply(Vec::new());
+                    if (category, opcode) == (1, 3) {
+                        let table = vec![0u8; 0x68 * 64];
+                        let mut body = vec![0u8; 8];
+                        body[0] = 64;
+                        body.extend_from_slice(&ffxi_pol::profile::seal_body(&table));
+                        self.reply(body);
+                    } else {
+                        self.reply(Vec::new());
+                    }
                 }
             }
             Some(_) => {
@@ -375,8 +386,9 @@ async fn the_lobby_status_answers_after_the_lobby_connect_and_before_the_0x26() 
     assert_eq!(auth.session_hash, STATUS_VALUE);
     assert_eq!(auth.auth_code, LobbyAuthCode(ffxi_auth_code()));
     let seen = bodies.lock().unwrap();
-    assert_eq!(seen.len(), 1);
+    assert_eq!(seen.len(), 2);
     assert_eq!(&seen[0][0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
+    assert!(seen[1].is_empty());
 }
 
 fn ffxi_auth_code() -> [u8; LOBBY_AUTH_CODE_LEN] {

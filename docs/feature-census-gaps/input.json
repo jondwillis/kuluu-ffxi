@@ -3,6 +3,7 @@
   {
    "family": "input",
    "scenario": "Gamepad: analog movement, camera stick and menu navigation in play",
+   "feature_id": "input.gamepad-analog-movement-camera-stick-and-86126e",
    "basis": "docs/feature-census-bindings.json unreconciled (full physical gamepad)",
    "existing_row": "input: Gamepad: left stick moves the actor (four directions)",
    "reachability": "client-local (no server dependency)",
@@ -24,6 +25,7 @@
   {
    "family": "input",
    "scenario": "Mouse: click on menu rows, buttons and the Commands list",
+   "feature_id": "input.mouse-click-on-menu-rows-buttons-and-the-ee8ede",
    "basis": "knowledge of the retail client; docs/gameplay-coverage.json G2 (Config completed click)",
    "existing_row": "input: Mouse: left click on a Commands root row opens that menu",
    "reachability": "client-local (no server dependency)",
@@ -40,6 +42,7 @@
   {
    "family": "input",
    "scenario": "Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "feature_id": "input.key-assignment-autorun-toggle-walk-run-s-fb1cec",
    "basis": "docs/feature-census-bindings.json unreconciled",
    "existing_row": "movement: Compact keyboard: R at rest leaves auto-run off",
    "reachability": "Client-local. Keyboard Size option 66 (Full 0 / C1 1 / C2 2). The key table is already observed (docs/config-page-observations.md vxne.8.4). Remaining keys are owned by n2df.9/n2df.14.",
@@ -61,6 +64,7 @@
   {
    "family": "input",
    "scenario": "Escape behaviour in the world with no menu (clears target, closes chat)",
+   "feature_id": "input.escape-behaviour-in-the-world-with-no-me-4fc2e1",
    "basis": "knowledge of the retail client",
    "existing_row": "targeting: Escape from action menu keeps target",
    "reachability": "client-local (no server dependency)",
@@ -80,6 +84,7 @@
   {
    "family": "input",
    "scenario": "Hide the interface for screenshots (HUD toggle key)",
+   "feature_id": "input.hide-the-interface-for-screenshots-hud-t-780bb5",
    "basis": "Square Enix Basic Actions guide and November reference Scroll Lock trial in kuluu-next-n2df.10",
    "existing_row": "input: Hide Windows action hides and restores the idle HUD while keeping the world visible",
    "scorecard_rows": [
@@ -96,6 +101,7 @@
   {
    "family": "input",
    "scenario": "Key rebinding through Key Assignment and the rebound key acts",
+   "feature_id": "input.key-rebinding-through-key-assignment-and-8dc0cc",
    "basis": "docs/feature-census-bindings.json unreconciled",
    "existing_row": null,
    "reachability": "client-local (no server dependency)",
@@ -115,6 +121,7 @@
   {
    "family": "input",
    "scenario": "Keyboard camera zoom",
+   "feature_id": "input.keyboard-camera-zoom-66b2c3",
    "basis": "The official Square Enix Basic Actions guide lists Page Up or numeric keypad 9 for zoom in, and Page Down or numeric keypad 3 for zoom out (https://www.playonline.com/ff11newplayer/tips/en/list.html). This confirms the retail feature, not pinned behavior.",
    "existing_row": "input: Scroll-wheel zoom: each notch moves the camera in or out",
    "reachability": "client-local (no server dependency)",
@@ -134,6 +141,7 @@
   {
    "family": "input",
    "scenario": "Software keyboard text entry",
+   "feature_id": "input.software-keyboard-text-entry-2043c0",
    "basis": "docs/feature-census-october-config-effects.json Software Keyboard",
    "existing_row": null,
    "reachability": "client-local (no server dependency)",
@@ -147,6 +155,7 @@
   {
    "family": "input",
    "scenario": "Mouse pointer graphic and visibility over the game window",
+   "feature_id": "input.mouse-pointer-graphic-and-visibility-ove-24343f",
    "basis": "FFXiMain.dll 30261102_0 imports LoadCursorFromFileA/SetCursor and carries menu_cursor_* and oncursor_window_frame_* settings, so the game sets its own pointer; no scorecard row compares the pointer image, its contextual change or hiding. Found by the native-composition discovery audit (CursorPlugin lead).",
    "existing_row": "input: Mouse click targeting of an NPC",
    "reachability": "Client-local. The original game loads 18 .ani cursors (mousenor, mousehit, arw_*/oarw_*). The pinned reference stubs LoadCursorFromFileA/SetCursor, so it shows the OS arrow. Needs screencapture -C with both windows visible.",
@@ -170,6 +179,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "OS arrow visibility over menus, unfocused and outside the game window on both clients",
+   "feature_id": "input.os-arrow-visibility-over-menus-unfocused-60b140",
    "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03). survey-5ef9-w56 2026-12-03 scored the open-ground and player cases (row 'Mouse pointer: OS pointer icon over open ground and the player in the game window', different, kuluu-next-lg9.18.5); menu rows, unfocused and outside-window cases remain.",
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
@@ -194,6 +204,7 @@
    "priority": 3,
    "confidence": "exists",
    "scenario": "Carried item icon at the drop target when an item is dragged to the open world",
+   "feature_id": "input.carried-item-icon-at-the-drop-target-whe-3f563a",
    "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
@@ -352,6 +363,7 @@
   {
    "family": "input",
    "scenario": "Controller vibration when a skillchain lands on the fought monster: onset, duration and level",
+   "feature_id": "input.controller-vibration-when-a-skillchain-l-a52547",
    "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330). Static chart docs/charts/input-controller-vibration.md: only 0x5F generators drive battle vibration; the skillchain effect files were not identified.",
    "reachability": "Local server with a virtual pad, two weapon skills that chain on a training mob; log rumble calls in both clients.",
    "owner_bead": "kuluu-next-6fme",
@@ -380,6 +392,7 @@
   {
    "family": "input",
    "scenario": "Numpad 8, 2, 4 and 6 while the main menu or an item list is open: cursor moves, paging and whether the character moves",
+   "feature_id": "input.numpad-8-2-4-and-6-while-the-main-menu-o-25d68c",
    "basis": "Map pan matched 2026-11-23; menu behaviour not recorded in either client (2026-11-29 trial covered the map and Commands only partly)",
    "reachability": "Full keyboard layout, open the Commands menu then the Items list, press each numpad key singly and held on both clients",
    "owner_bead": "kuluu-next-n2df.6",
@@ -400,6 +413,7 @@
   {
    "family": "input",
    "scenario": "Keyboard camera zoom on the Full layout: PageUp, PageDown, Numpad 9, Numpad 3, period and comma, single press and held, with bounds",
+   "feature_id": "input.keyboard-camera-zoom-on-the-full-layout-37a8ac",
    "basis": "Compact 2 matched 2026-12-22; static read: Kuluu Full layout leaves Numpad 9 and 3 unbound; reference Full layout not observed",
    "reachability": "Both clients on the Full keyboard layout, same chase camera, tap and hold each key and read focal values",
    "owner_bead": "kuluu-next-n2df.11",
@@ -418,6 +432,7 @@
   {
    "family": "input",
    "scenario": "Gamepad input that moves focus into and out of the Options box in Items and Magic List",
+   "feature_id": "input.gamepad-input-that-moves-focus-into-and-7a0678",
    "basis": "Keyboard route checked (w27); controller path not qualified on either client.",
    "reachability": "Virtual gamepad on both clients; open Items and Magic List, try each pad button, record focus and help.",
    "owner_bead": "kuluu-next-zdd.99",
@@ -451,6 +466,7 @@
   {
    "family": "input",
    "scenario": "Real window focus loss during a right-drag: whether camera motion stops",
+   "feature_id": "input.real-window-focus-loss-during-a-right-dr-58ca83",
    "basis": "Not observed; synthetic input cannot show it. Existing focus row covers only the game pointer.",
    "reachability": "Hold the focus lease for the host; start a right-drag and switch windows with a real OS action on each client; sample camera.",
    "owner_bead": "kuluu-next-znnrh",
@@ -478,6 +494,7 @@
   {
    "family": "input",
    "scenario": "Keyboard Size Compact 2 left drag: walk, camera or no action",
+   "feature_id": "input.keyboard-size-compact-2-left-drag-walk-c-365e23",
    "basis": "Compact 2 middle drag and Full and Compact 1 left drag are matched; Compact 2 left drag not observed.",
    "reachability": "Set Compact 2 and left-drag from the same start on both clients at 30 FPS.",
    "owner_bead": "kuluu-next-znnrh",
@@ -504,6 +521,7 @@
   {
    "family": "input",
    "scenario": "Held D-pad repeat rate in a menu at a low frame rate (30 to 40 FPS)",
+   "feature_id": "input.held-d-pad-repeat-rate-in-a-menu-at-a-lo-ebc545",
    "state": "scored 2026-12-27 (survey-b64a-w105)",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.21",
@@ -529,6 +547,7 @@
   {
    "family": "input",
    "scenario": "Gamepad West button pressed while the main menu is open",
+   "feature_id": "input.gamepad-west-button-pressed-while-the-ma-7c028d",
    "state": "scored 2026-12-27 (survey-b64a-w101)",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.20",
@@ -542,6 +561,7 @@
   {
    "family": "input",
    "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
+   "feature_id": "input.trade-window-opened-by-keyboard-while-a-90714e",
    "state": "scored 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-zqlo.31.182",
@@ -569,6 +589,7 @@
   {
    "family": "input",
    "scenario": "Gamepad Y on a Magic List with no rows: whether the Options box takes focus",
+   "feature_id": "input.gamepad-y-on-a-magic-list-with-no-rows-w-f801e1",
    "state": "scored 2026-12-27 (survey-b64a-w105)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.99",
@@ -590,6 +611,7 @@
   {
    "family": "input",
    "scenario": "/heal, /sit or their keys under a costume: refusal line and no request",
+   "feature_id": "input.heal-sit-or-their-keys-under-a-costume-r-b929ca",
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.139",

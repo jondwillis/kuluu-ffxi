@@ -15,6 +15,7 @@ commit of the row's Bead. Each is a WARN line to re-trial; it does not fail the 
 Only rows that went stale after the last automated review are listed. The review-ledger branch gives that time.
 --trials-since REVISION_OR_DATE sets another start, and --all-trials lists every row. The summary counts all of them.
 With --check-census, also check the census gap register next to the scorecard.
+It reports per-feature coverage and requires every gap and audit candidate to carry its canonical feature ID.
 Open census gaps are the remaining survey work, not register errors; they are counted by family and fixture group.
 A `retail-only` gap waits for input that only a retail server can supply. It is counted apart and is not survey work.
 A `charted` gap has its reference rule read from the pinned binary and data, and no trial. It is counted apart, is not
@@ -35,6 +36,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import census_gaps_store  # noqa: E402
+import census_feature_ids  # noqa: E402
 import census_wait  # noqa: E402
 import review_ledger  # noqa: E402
 import scorecard_store  # noqa: E402
@@ -634,7 +636,7 @@ def main(argv):
         queue, unknown = retrial_queue(doc['rows'], states)
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
-    gaps, unresolved, warnings, dangling = [], [], [], []
+    gaps, unresolved, warnings, dangling, features = [], [], [], [], None
     stale = git_stale_trials(doc['rows']) if check_trials else []
     listed = stale
     if check_trials and not args.all_trials:
@@ -652,6 +654,14 @@ def main(argv):
         if not isinstance(gaps, list):
             sys.exit(f"{census_path}: 'gaps' must be a list")
         errors.extend(census_errors(gaps, doc['rows'], states))
+        audit_path = path.parent / 'feature-census-discovery-audit.json'
+        try:
+            audit = json.loads(audit_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as error:
+            errors.append(f'{audit_path}: {error}')
+            audit = None
+        features = census_feature_ids.summary(gaps, doc['rows'], audit)
+        errors.extend(features['errors'])
         unresolved = open_gaps(gaps)
         warnings = census_wait.census_warnings(gaps, unresolved, records, census_wait.load_bundles())
         warnings += unrecognized_warnings(gaps) + chart_warnings(gaps)
@@ -684,6 +694,11 @@ def main(argv):
             '(worklist: python3 scripts/next_batch.py --mode survey)')
         for group, count in ranked(groups):
             out(f'  {group:32} {count}')
+        out(f"feature coverage: {features['features']} features; "
+            f"gaps with feature_id {features['gaps_pinned']}/{features['gaps']}; "
+            f"audit candidates with feature_ids {features['candidates_pinned']}/{features['candidates']}")
+        for family, counts in sorted(features['per_family'].items()):
+            out(f'  feature {family:20} ' + ' '.join(f'{k}={v}' for k, v in sorted(counts.items())))
     mix = identity_mix(doc)
     out('evidence identity ' + '  '.join(f'{name} {count}' for name, count in sorted(mix.items())))
     if not summary_only:
@@ -725,6 +740,12 @@ def main(argv):
                   + f'; residual branches {residual}')
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
         print(f'  census warnings: {len(warnings)} (listed without --summary); dangling residual_of {len(dangling)}')
+        coverage = features['coverage']
+        print(f"  features: {features['features']} features; "
+              + ', '.join(f'{name} {coverage.get(name, 0)}' for name in census_feature_ids.FEATURE_CLASSES)
+              + f"; candidate-only {features['candidate_only']}, rows without a gap {features['row_only']}")
+        print(f"  feature IDs: gaps {features['gaps_pinned']}/{features['gaps']} pinned; "
+              f"audit candidates {features['candidates_pinned']}/{features['candidates']} pinned")
     incomplete = len(unresolved) if check_census else 0
     checks = {'rows': True, 'Beads': check_beads, 'census': check_census, 'trials': check_trials}
     ran = 'checked ' + ', '.join(name for name, on in checks.items() if on)

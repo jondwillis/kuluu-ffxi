@@ -1247,8 +1247,9 @@ pub struct ChocoboParts {
 
 impl ChocoboWords {
     /// The parts of a personal chocobo, or `None` for one that keeps its default look. The rule
-    /// is a static reading of FFXiMain.dll 30261102_0, VA 0x1009AAF0 to 0x1009ABEE: index 2, 3
-    /// or 4 reads the words. Bit 0 of the second word marks the Noble Chocobo, a yellow one with
+    /// is a static reading of the reference
+    /// (docs/personal-chocobo-fixture-note-implement-084c-w802-20261227.md): index 2, 3 or 4
+    /// reads the words. Bit 0 of the second word marks the Noble Chocobo, a yellow one with
     /// its own fixed parts. The server packs the first word as `ChocoboCustomProperties`
     /// (vendor/server/src/map/utils/mountutils.h): beak, talons, tail and colour.
     pub fn personal_parts(self) -> Option<ChocoboParts> {

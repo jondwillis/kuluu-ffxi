@@ -1,0 +1,205 @@
+{
+ "title": "Golden repair and reference_menu overlay fix for the menu_stack title/depth goldens found by the 2026-12-28 sweep",
+ "actor": "implement-5f9d-w45",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-piwg",
+  "kuluu-next-i2wnk"
+ ],
+ "identity": "implement-5f9d-w45-57178fcc7",
+ "kuluu": "build/implement-5f9d-w40/kuluu-57178fcc7 in the w40 worktree (commit 57178fcc758ba09174c0539b0ec0f2edadf19143), run-client.py baseline menu profile, minimal-ui 15 FPS, key-drive 65150",
+ "reference": "run-reference.py baseline, 1280x720, 15 FPS, control port 54301, build/reference-november, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+ "server": "shared xi-trial; reference Surveyfour (sv4ref1114, charid 15, GEO99) and Kuluu Surveyfoun (sv4nat1114, charid 16, WHM75/WAR37); Surveyfour moved to zone 230 with !zone 230 and restored to zone 32 (-140, -446, -23.3477) with !zone 32 and !pos; Kuluu stayed at its login position; no item, HP, or config change",
+ "host": "laptop",
+ "observation_record": "docs/menu-stack-title-depth-observations-implement-5f9d-w45-20261228.json",
+ "cause": "reference_menu.py walked the reference window stack and counted the unfocused abisortw sort overlay as a level (depth 4 for the Job Abil. and Weapon Skl. lists). Two more depth-only goldens compared reference window counts with Kuluu input-mode levels: Equipment (reference menuwind + inventor + equip, depth 3; Kuluu depth 2) and Map (reference menuwind + mapframe + map0, depth 3; Kuluu depth 2). Party and party-solo compared reference window names and depth (prty1, depth 1; Kuluu Party, depth 2). No Kuluu behavior difference was found.",
+ "harness_change": {
+  "file": "scripts/reference_menu.py",
+  "change": "OVERLAYS now lists the six sort overlay windows of ROM/119/51.DAT (abisortw, blusortw, emosortw, itmsort2, itmsortw, mgcsortw). An unfocused overlay is skipped; a focused overlay is still the top level.",
+  "test": "scripts/test_reference_menu.py test_unfocused_ability_sort_overlay_is_not_a_level; 25 tests OK"
+ },
+ "goldens": [
+  {
+   "name": "menu-nov-root-party-w426",
+   "bead": "kuluu-next-piwg",
+   "before": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth"
+    ],
+    "ref": {
+     "menu_stack.open": false,
+     "menu_stack.depth": 0
+    }
+   },
+   "after": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.top.row": 0
+    }
+   },
+   "finding": "Stale golden. Fresh reference Enter on Party opens prty1 depth 1 row 0; Kuluu opens Party depth 2 row 0. Depth and title retired as schema differs.",
+   "kuluu_check": "rc=0 match",
+   "reference_check": "rc=0 match"
+  },
+  {
+   "name": "party-solo-menu-open-zdd51",
+   "bead": "kuluu-next-piwg, kuluu-next-i2wnk",
+   "before": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth",
+     "menu_stack.top.title",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.depth": 1,
+     "menu_stack.top.title": "prty1",
+     "menu_stack.top.row": 0
+    }
+   },
+   "after": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.top.row": 0
+    }
+   },
+   "finding": "Harness schema: reference prty1 depth 1 row 0 (replaces menuwind); Kuluu Party depth 2 row 0 label Seek Party. Title and depth retired; reading kept in the observation record.",
+   "kuluu_check": "rc=0 match",
+   "reference_check": "rc=0 match"
+  },
+  {
+   "name": "menu-nov-l2-abil-r1-w434",
+   "bead": "kuluu-next-i2wnk",
+   "before": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.depth": 4,
+     "menu_stack.top.row": 0
+    }
+   },
+   "after": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.depth": 3,
+     "menu_stack.top.row": 0
+    }
+   },
+   "finding": "abisortw overlay counted as a level. Recipe: Commands > Abilities, row 1 Job Abil., Enter; Kuluu depth 3 row 0 (Benediction on WHM75).",
+   "kuluu_check": "rc=0 match",
+   "reference_check": "rc=0 match"
+  },
+  {
+   "name": "menu-nov-l2-abil-r2-w434",
+   "bead": "kuluu-next-i2wnk",
+   "before": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.depth": 4,
+     "menu_stack.top.row": 0
+    }
+   },
+   "after": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.depth": 3,
+     "menu_stack.top.row": 0
+    }
+   },
+   "finding": "Recipe documented: Commands > Abilities, row 2 Weapon Skl., Enter. abisortw overlay counted as a level; Kuluu depth 3 row 0 (Combo on WHM75).",
+   "kuluu_check": "rc=0 match",
+   "reference_check": "rc=0 match"
+  },
+  {
+   "name": "menu-nov-l2-equip-top-w439",
+   "bead": "kuluu-next-i2wnk",
+   "before": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.depth": 3
+    }
+   },
+   "after": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.top.row": 0
+    }
+   },
+   "finding": "Reference menuwind (hidden) + inventor + equip depth 3; Kuluu Equipment one level depth 2 row 0 label Main. Depth retired.",
+   "kuluu_check": "rc=0 match",
+   "reference_check": "rc=0 match"
+  },
+  {
+   "name": "menu-nov-l2-map-top-w439",
+   "bead": "kuluu-next-i2wnk",
+   "before": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.depth"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.depth": 3
+    }
+   },
+   "after": {
+    "specs": [
+     "menu_stack.open",
+     "menu_stack.top.row"
+    ],
+    "ref": {
+     "menu_stack.open": true,
+     "menu_stack.top.row": 0
+    }
+   },
+   "finding": "Reference menuwind (hidden) + mapframe + map0 depth 3; Kuluu Map one bespoke level depth 2 row 0 label null. Depth retired.",
+   "kuluu_check": "rc=0 match",
+   "reference_check": "rc=0 match"
+  }
+ ],
+ "evidence": [
+  "artifacts/implement-5f9d-w45/reference_levels.jsonl",
+  "artifacts/implement-5f9d-w45/kuluu_menu_stack.jsonl",
+  "artifacts/implement-5f9d-w45/kuluu_golden_checks.txt",
+  "artifacts/implement-5f9d-w45/reference_golden_checks.txt"
+ ],
+ "decision": "Kuluu keeps its input-mode menu_stack schema. Goldens that compare a menu level use shared paths (menu_stack.open, menu_stack.top.row) or both-schema-agreeing values; the reference reading and Kuluu vocabulary stay in the observation record and golden notes.",
+ "next_step": "No Kuluu fix Bead: no client behavior difference was established. Coordinator merges the branch and publishes the goldens and harness fix."
+}
