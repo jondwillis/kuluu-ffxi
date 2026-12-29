@@ -1,0 +1,74 @@
+//! Test layout for the list windows under a row budget: the HUD grid at a
+//! window size and UI Scale, over a chat log.
+
+use bevy::ecs::query::QueryFilter;
+use bevy::prelude::*;
+use bevy::ui::UiGlobalTransform;
+
+use crate::hud::layout::{HudLayoutPlugin, HudPlace, HudRegion};
+
+/// A chat log of about eight lines and its tabs, in points.
+const LOG_HEIGHT_PX: f32 = 140.0;
+
+/// Every window size and UI Scale a list window is checked at.
+pub fn cases() -> impl Iterator<Item = (UVec2, f32)> {
+    [UVec2::new(1280, 720), UVec2::new(1920, 1080)]
+        .into_iter()
+        .flat_map(|window| [1.0, 1.5, 2.0].map(|scale| (window, scale)))
+}
+
+pub fn app(window: UVec2, scale: f32) -> App {
+    let mut app = crate::hud::icon_cell::tests::layout_app_sized(window);
+    app.insert_resource(UiScale(scale))
+        .add_plugins(HudLayoutPlugin::new(Startup))
+        .add_systems(Startup, |mut commands: Commands| {
+            commands.spawn((
+                crate::hud::BottomLeftStack,
+                HudPlace::at(HudRegion::LowerLeft),
+                Node {
+                    height: crate::hud::style::pt(LOG_HEIGHT_PX),
+                    width: Val::Percent(50.0),
+                    ..default()
+                },
+            ));
+        });
+    app
+}
+
+/// Updates until the budget and the layout agree.
+pub fn settle(app: &mut App) {
+    for _ in 0..6 {
+        app.update();
+    }
+}
+
+/// The rectangles of the drawn nodes that pass `F`, in target pixels, from
+/// the top.
+pub fn rects<F: QueryFilter>(app: &mut App) -> Vec<Rect> {
+    let world = app.world_mut();
+    let mut nodes = world.query_filtered::<(&Node, &ComputedNode, &UiGlobalTransform), F>();
+    let mut rects: Vec<Rect> = nodes
+        .iter(world)
+        .filter(|(node, computed, _)| node.display != Display::None && !computed.is_empty())
+        .map(|(_, computed, at)| Rect::from_center_size(at.translation, computed.size()))
+        .collect();
+    rects.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
+    rects
+}
+
+/// `window` stands clear of the log, and its `rows` are whole rows of
+/// `height` pixels inside it.
+pub fn assert_rows_clear(app: &mut App, window: Rect, rows: &[Rect], height: f32, case: &str) {
+    let log = rects::<With<crate::hud::BottomLeftStack>>(app)[0];
+    assert!(
+        window.max.y <= log.min.y + 0.5,
+        "{case}: {window:?} {log:?}"
+    );
+    for row in rows {
+        assert!((row.height() - height).abs() <= 1.0, "{case}: {row:?}");
+        assert!(
+            row.max.y <= window.max.y + 0.5,
+            "{case}: {row:?} {window:?}"
+        );
+    }
+}

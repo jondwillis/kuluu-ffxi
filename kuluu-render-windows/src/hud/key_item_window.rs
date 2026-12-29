@@ -13,6 +13,7 @@
 use crate::hud::list_hover::ListHover;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use kuluu_render_ui::row_budget::RowBudget;
 
 use super::key_item_detail::KeyItemDescriptions;
 use super::layout::{HudPlace, HudRegion};
@@ -128,15 +129,14 @@ struct KeyItemViewport {
 }
 
 impl KeyItemViewport {
-    /// Moves the page just far enough to keep `cursor` drawn.
-    fn follow(&mut self, kind: MenuKind, cursor: usize, total: usize) {
+    /// Moves the page of `rows` just far enough to keep `cursor` drawn.
+    fn follow(&mut self, kind: MenuKind, cursor: usize, total: usize, rows: usize) {
         if self.kind != Some(kind) {
             *self = Self {
                 kind: Some(kind),
                 start: 0,
             };
         }
-        let rows = PAGE_ROWS;
         if cursor < self.start {
             self.start = cursor;
         } else if cursor >= self.start + rows {
@@ -154,6 +154,7 @@ fn drag_key_item_grip(
     mut viewport: ResMut<KeyItemViewport>,
     scene: Res<SceneState>,
     texts: Option<Res<KeyItemDescriptions>>,
+    budgets: Query<&RowBudget, With<KeyItemWindow>>,
 ) {
     let Ok(thumb) = thumbs.single() else {
         return;
@@ -170,13 +171,30 @@ fn drag_key_item_grip(
     }
     let total = list_labels(kind, &scene.snapshot, texts.as_deref()).len();
     let level = &mut stack.levels[index];
-    if let Some((start, cursor)) =
-        drag.page_for(thumb, viewport.start, level.cursor, total, PAGE_ROWS)
-    {
+    if let Some((start, cursor)) = drag.page_for(
+        thumb,
+        viewport.start,
+        level.cursor,
+        total,
+        page_rows(&budgets),
+    ) {
         viewport.start = start;
         level.cursor = cursor;
         mode.set_changed();
     }
+}
+
+/// Rows the list draws and pages by.
+fn page_rows(budgets: &Query<&RowBudget, With<KeyItemWindow>>) -> usize {
+    budgets.single().map_or(PAGE_ROWS, RowBudget::visible)
+}
+
+/// The height of a window whose list draws `rows`.
+fn window_min_height(rows: usize) -> Val {
+    KEY_ITEM_ROW_HEIGHT
+        .times(rows as f32)
+        .plus(FRAME_PADDING.times(2.0))
+        .val()
 }
 
 /// The list level this window draws, and whether it takes input.
@@ -241,14 +259,12 @@ fn spawn_key_item_window(mut commands: Commands) {
     node.flex_direction = FlexDirection::Row;
     node.min_width = style::space::PANEL_WIDTH.times(3.25).val();
     node.padding = UiRect::vertical(FRAME_PADDING.val());
-    node.min_height = KEY_ITEM_ROW_HEIGHT
-        .times(PAGE_ROWS as f32)
-        .plus(FRAME_PADDING.times(2.0))
-        .val();
+    node.min_height = window_min_height(PAGE_ROWS);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             KeyItemWindow,
+            RowBudget::new(PAGE_ROWS, KEY_ITEM_ROW_HEIGHT.pt()),
             crate::hud::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             node,
@@ -317,6 +333,8 @@ fn update_key_item_window(
     mut list_q: Query<(&mut MenuList, &mut Node, &mut CursorRow), ListNode>,
     mut track_q: Query<&mut Node, TrackNode>,
     mut thumb_q: Query<&mut Node, ThumbNode>,
+    budgets: Query<&RowBudget, With<KeyItemWindow>>,
+    mut dynamic: ResMut<DynamicMenu>,
 ) {
     let (Ok(mut window), Ok((mut list, mut list_node, mut cursor_mark))) =
         (window_q.single_mut(), list_q.single_mut())
@@ -338,12 +356,23 @@ fn update_key_item_window(
             *list = MenuList::default();
         }
         *viewport = KeyItemViewport::default();
+        if dynamic.key_item_rows.is_some() {
+            dynamic.key_item_rows = None;
+        }
         return;
     };
     if window.display != Display::Flex {
         window.display = Display::Flex;
     }
-    let rows = PAGE_ROWS;
+    let rows = page_rows(&budgets);
+    let cut = Some(rows).filter(|&rows| rows < PAGE_ROWS);
+    if dynamic.key_item_rows != cut {
+        dynamic.key_item_rows = cut;
+    }
+    let min_height = window_min_height(rows);
+    if window.min_height != min_height {
+        window.min_height = min_height;
+    }
     let labels = list_labels(level.kind, &scene.snapshot, texts.as_deref());
     let unseen_ids = unseen_rows(level.kind, &scene.snapshot, texts.as_deref());
     // The empty-category text, the prompt and the detail start left of the
@@ -371,7 +400,7 @@ fn update_key_item_window(
         list_node.padding.left = indent;
     }
     if is_list {
-        viewport.follow(level.kind, level.cursor, labels.len());
+        viewport.follow(level.kind, level.cursor, labels.len(), rows);
     }
     let want = if let MenuKind::KeyItemExamine { id } = level.kind {
         MenuList {
@@ -386,7 +415,11 @@ fn update_key_item_window(
     } else if let MenuKind::KeyItemDetail { .. } = level.kind {
         // The detail has no cursor.
         MenuList {
-            rows: labels.iter().take(rows).map(MenuListRow::new).collect(),
+            rows: labels
+                .iter()
+                .take(PAGE_ROWS)
+                .map(MenuListRow::new)
+                .collect(),
             focused,
             ..default()
         }

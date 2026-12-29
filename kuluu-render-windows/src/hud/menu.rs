@@ -328,6 +328,9 @@ pub struct DynamicMenu {
     /// The Key Items window plugin draws the key-item lists, so the general
     /// pane keeps the Commands column behind them.
     pub(crate) key_item_window: bool,
+    /// Rows the Key Items window draws while it has room for less than its
+    /// full page.
+    pub(crate) key_item_rows: Option<usize>,
     /// The Config page presenter is installed, so category rows with a page
     /// open it.
     pub(crate) config_pages: bool,
@@ -691,6 +694,18 @@ pub fn list_page_rows(kind: MenuKind) -> usize {
         | MenuKind::EquipSlot(_)
         | MenuKind::EquipInventory => crate::hud::list_view::LIST_ROWS,
         _ => DYNAMIC_VISIBLE_ROWS,
+    }
+}
+
+impl DynamicMenu {
+    /// [`list_page_rows`], or the drawn page of a list its window cut short.
+    pub fn page_rows(&self, kind: MenuKind) -> usize {
+        match kind {
+            MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => {
+                self.key_item_rows.unwrap_or_else(|| list_page_rows(kind))
+            }
+            _ => list_page_rows(kind),
+        }
     }
 }
 

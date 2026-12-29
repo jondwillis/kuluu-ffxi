@@ -30,6 +30,7 @@ use super::tinted_text::TintedText;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
+use kuluu_render_ui::row_budget::{BudgetCard, RowBudget};
 
 /// Rows the list draws at a time.
 const ROWS: usize = list_view::LIST_ROWS;
@@ -71,7 +72,7 @@ pub struct MogLayoutListWindow;
 pub struct MogLayoutDetailCard;
 
 #[derive(Component)]
-struct ListRow;
+struct ListRow(usize);
 
 #[derive(Component)]
 struct ListBar(usize);
@@ -113,6 +114,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
         .spawn((
             kuluu_render_core::components::InGameEntity,
             MogLayoutListWindow,
+            RowBudget::new(ROWS, list_view::ROW_HEIGHT_PX),
             CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             list,
@@ -125,7 +127,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                 list_view::spawn_compact_item_row(
                     list,
                     placeholder.clone(),
-                    ListRow,
+                    ListRow(slot),
                     ListBar(slot),
                     ListIcon(slot),
                     ListCount(slot),
@@ -140,6 +142,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
         .spawn((
             kuluu_render_core::components::InGameEntity,
             MogLayoutDetailCard,
+            BudgetCard,
             CoversCompassClock,
             HudPlace::at(HudRegion::AboveChat),
             card,
@@ -184,17 +187,17 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
         });
 }
 
-/// The first row the list draws: the page moves one row when the cursor
-/// leaves it, as the Storage list does.
-pub(super) fn page_top(top: usize, cursor: usize, total: usize) -> usize {
+/// The first drawn row of a page of `rows`: the page moves one row when the
+/// cursor leaves it, as the Storage list does.
+pub(super) fn page_top(top: usize, cursor: usize, total: usize, rows: usize) -> usize {
     let top = if cursor < top {
         cursor
-    } else if cursor >= top + ROWS {
-        cursor + 1 - ROWS
+    } else if cursor >= top + rows {
+        cursor + 1 - rows
     } else {
         top
     };
-    top.min(total.saturating_sub(ROWS))
+    top.min(total.saturating_sub(rows))
 }
 
 fn set_display(node: &mut Mut<Node>, shown: bool) {
@@ -251,6 +254,14 @@ pub(super) struct ListParts<'w, 's> {
     names: Query<'w, 's, NameParts, NameFilter>,
     counts: Query<'w, 's, (&'static ListCount, &'static mut Text, &'static mut Node), CountFilter>,
 }
+
+type DrawnRow = (
+    With<ListRow>,
+    Without<MogLayoutListWindow>,
+    Without<MogLayoutDetailCard>,
+    Without<ListCount>,
+    Without<CardLine>,
+);
 
 /// The detail card's parts.
 #[derive(SystemParam)]
@@ -360,6 +371,8 @@ pub(super) fn update_layout_list(
     mut top: Local<usize>,
     mut list: ListParts,
     mut card: CardParts,
+    budgets: Query<&RowBudget, With<MogLayoutListWindow>>,
+    mut rows: Query<(&ListRow, &mut Node), DrawnRow>,
 ) {
     let snap = &frame.state.snapshot;
     let hidden = frame.hud_hidden.as_deref().is_some_and(HudHidden::any);
@@ -379,7 +392,11 @@ pub(super) fn update_layout_list(
         set_display(&mut node, items.is_some());
     }
     let items = items.unwrap_or_default();
-    *top = page_top(*top, cursor, items.len());
+    let visible = budgets.single().map_or(ROWS, RowBudget::visible);
+    *top = page_top(*top, cursor, items.len(), visible);
+    for (&ListRow(slot), mut node) in &mut rows {
+        set_display(&mut node, slot < visible);
+    }
     let row_item = |slot: usize| items.get(*top + slot).map(|row| row.item);
     for (ListBar(slot), mut visibility) in &mut list.bars {
         let under_cursor = row_item(*slot).is_some() && *top + slot == cursor;
@@ -666,11 +683,11 @@ mod tests {
 
     #[test]
     fn the_page_follows_the_cursor_one_row_at_a_time() {
-        assert_eq!(page_top(0, 3, 3), 0);
-        assert_eq!(page_top(0, 9, 20), 0);
-        assert_eq!(page_top(0, 10, 20), 1);
-        assert_eq!(page_top(5, 4, 20), 4);
-        assert_eq!(page_top(15, 19, 12), 2);
+        assert_eq!(page_top(0, 3, 3, ROWS), 0);
+        assert_eq!(page_top(0, 9, 20, ROWS), 0);
+        assert_eq!(page_top(0, 10, 20, ROWS), 1);
+        assert_eq!(page_top(5, 4, 20, ROWS), 4);
+        assert_eq!(page_top(15, 19, 12, ROWS), 2);
     }
 
     #[test]
@@ -835,5 +852,75 @@ mod tests {
         assert_eq!(listed(&snapshot), [(572, "3".to_string())]);
         snapshot.dialog = Some(frame(MogHouseMenuLevel::GardeningPotList, vec![1, 1], 217));
         assert_eq!(listed(&snapshot), [(217, String::new())]);
+    }
+
+    /// The list draws whole rows clear of its card and the log and keeps the
+    /// cursor's row drawn; at scale 1 it draws its full page.
+    #[test]
+    fn the_list_stays_clear_of_the_card_and_the_log() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        const LISTED: u32 = 30;
+        let level = MogHouseMenuLevel::LayoutList;
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.insert_resource(ItemDatRoot::default())
+                .init_resource::<ItemIconCache>()
+                .insert_resource(SceneState {
+                    snapshot: SceneSnapshot {
+                        dialog: Some(DialogState {
+                            npc_id: MOG_MENU_NPC_ID,
+                            prompt: Some(level.prompt().into()),
+                            nums: vec![1, 1],
+                            item_rows: vec![Some(2); LISTED as usize],
+                            ..Default::default()
+                        }),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                })
+                .insert_resource(MogHouseMenuOwned)
+                .add_systems(Startup, spawn_layout_list)
+                .add_systems(Update, update_layout_list);
+            for cursor in [0, LISTED - 1, 0] {
+                laid.insert_resource(InputMode::Dialog(DialogCursor {
+                    cursor,
+                    ..Default::default()
+                }));
+                settle(&mut laid);
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let frame = rects::<With<MogLayoutListWindow>>(&mut laid)[0];
+                let card = rects::<With<MogLayoutDetailCard>>(&mut laid)[0];
+                let rows = rects::<With<ListRow>>(&mut laid);
+                let height = list_view::ROW_HEIGHT_PX * scale;
+                assert_rows_clear(&mut laid, frame, &rows, height, &case);
+                assert!(
+                    frame.max.y <= card.min.y + 0.5,
+                    "{case}: {frame:?} {card:?}"
+                );
+                let visible = laid
+                    .world_mut()
+                    .query::<&RowBudget>()
+                    .single(laid.world())
+                    .unwrap()
+                    .visible();
+                assert_eq!(rows.len(), visible, "{case}");
+                let barred = laid
+                    .world_mut()
+                    .query::<(&ListBar, &Visibility)>()
+                    .iter(laid.world())
+                    .filter(|(_, visibility)| **visibility != Visibility::Hidden)
+                    .map(|(bar, _)| bar.0)
+                    .collect::<Vec<_>>();
+                assert!(
+                    barred.len() == 1 && barred[0] < visible,
+                    "{case}: {barred:?}"
+                );
+                if scale == 1.0 {
+                    assert_eq!(visible, ROWS, "{case}");
+                }
+            }
+        }
     }
 }

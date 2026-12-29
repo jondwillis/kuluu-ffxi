@@ -401,7 +401,7 @@ pub(super) fn update_mannequin_window(
         }
         return;
     };
-    *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len());
+    *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len(), ROWS);
     let listed = |slot: usize| shown.rows.get(*top + slot);
     for (Cell(cell), mut focus, mut pointer) in &mut nodes.p1() {
         let here = shown.cell == Some(*cell);

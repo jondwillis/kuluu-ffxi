@@ -124,6 +124,7 @@
   "lens_flare": "world",
   "light_clustering": "gfx",
   "list_cursor": "ui",
+  "row_budget": "ui",
   "pointer_marks": "ui",
   "party_row_cursor": "ui",
   "local_mount_view_visibility": "world",
