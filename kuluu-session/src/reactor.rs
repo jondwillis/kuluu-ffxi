@@ -202,9 +202,8 @@ const FOLLOW_CANCEL_LOG_MODE: u8 = 121;
 /// Chat-log mode of the line a refused /follow prints (static reading, pin 4cb22de1).
 const FOLLOW_REFUSED_LOG_MODE: u8 = 123;
 
-/// [`ffxi_dat::xistring::refusal_text::FOLLOW_REFUSED`] for an install without that table.
-const FOLLOW_REFUSED_FALLBACK: &str =
-    "You cannot perform that action while participating in Conflict.";
+/// [`ffxi_dat::menu_text::ERROR_FOLLOW_REFUSED`] for an install without that table.
+const FOLLOW_REFUSED_FALLBACK: &str = "You cannot perform that action on the selected target.";
 
 /// Upper bound on the battle-end engage hold: the client's busy safety timer of
 /// 1800 ticks at 60 ticks per second.
@@ -1506,15 +1505,16 @@ impl Reactor {
     }
 
     fn follow_refused_line(&self) -> ChatLine {
-        use ffxi_dat::xistring::{
-            refusal_text, XiStringTable, FORMAT_TEXT_CLIENTS, REFUSAL_TEXT_FILE_ID,
-        };
+        use ffxi_dat::menu_text::{MenuTextTable, ERROR_FOLLOW_REFUSED, ERROR_MESSAGE_FILE_ID};
         let text = self
             .dat_root
             .as_deref()
-            .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
-            .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
-            .and_then(|table| table.text(refusal_text::FOLLOW_REFUSED))
+            .and_then(|root| {
+                MenuTextTable::open_from_root(root, ERROR_MESSAGE_FILE_ID)
+                    .get(ERROR_FOLLOW_REFUSED)
+                    .filter(|text| !text.is_empty())
+                    .map(str::to_string)
+            })
             .unwrap_or_else(|| FOLLOW_REFUSED_FALLBACK.to_string());
         ChatLine::plain(
             ChatChannel::GameMessage {

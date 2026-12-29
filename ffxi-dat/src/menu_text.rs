@@ -50,6 +50,10 @@ pub const NOTICE_MESSAGE_FILE_ID: u32 = 55648;
 /// (the Ballista Scout answer without a Rook).
 pub const NOTICE_NO_ROOKS_NEARBY: u16 = 223;
 
+/// `You cannot perform that action on the selected target.` in [`ERROR_MESSAGE_FILE_ID`]:
+/// the line a refused `/follow` prints (retail-2026-11, observed in the reference).
+pub const ERROR_FOLLOW_REFUSED: u16 = 165;
+
 /// VTABLE/FTABLE file id of the compass words (`ROM/165/81.DAT` on game
 /// 30261102_0). Entries 8 to 23 are the sixteen points, N first, clockwise.
 pub const COMPASS_WORD_FILE_ID: u32 = 55659;

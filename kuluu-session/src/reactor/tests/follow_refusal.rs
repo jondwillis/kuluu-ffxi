@@ -43,7 +43,7 @@ fn lines(events: &[AgentEvent]) -> Vec<(String, ChatChannel)> {
     events
         .iter()
         .filter_map(|e| match e {
-            AgentEvent::ChatLine { line } => Some((line.text.clone(), line.channel.clone())),
+            AgentEvent::ChatLine { line } => Some((line.text.clone(), line.channel)),
             _ => None,
         })
         .collect()
@@ -51,7 +51,7 @@ fn lines(events: &[AgentEvent]) -> Vec<(String, ChatChannel)> {
 
 fn refused_line() -> Vec<(String, ChatChannel)> {
     vec![(
-        "You cannot perform that action while participating in Conflict.".to_string(),
+        "You cannot perform that action on the selected target.".to_string(),
         ChatChannel::GameMessage {
             log_mode: Some(123),
         },
