@@ -1646,10 +1646,15 @@
    "family": "combat",
    "scenario": "Travel swing choice: first swing after a stop, and a remote actor moving across its target while it swings",
    "feature_id": "combat.travel-swing-choice-first-swing-after-a-ffcb54",
-   "state": "open",
+   "state": "scored 2026-12-29 (implement-2d89 stages 62 and 64)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.18",
-   "basis": "Static read of pin 4cb22de1 (VA 0x100D6940, 0x100A5BB8, 0x100A4670): the travel swing needs movement in the last update; side and back variants only while locked. Kuluu classifies 0.25 s smoothed velocity toward the victim for every actor. No paired run."
+   "basis": "Static read of pin 4cb22de1 (VA 0x100D6940, 0x100A5BB8, 0x100A4670): the travel swing needs movement in the last update; side and back variants only while locked. Kuluu classifies 0.25 s smoothed velocity toward the victim for every actor. No paired run.",
+   "scorecard_rows": [
+    "combat: Own engaged character: first swings within 2 s after a run stops",
+    "combat: Own engaged character, locked on and moving sideways: swing clip",
+    "combat: Another player who strafes while engaged and locked on: swing clip"
+   ]
   },
   {
    "family": "combat",

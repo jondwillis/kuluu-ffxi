@@ -575,12 +575,15 @@
   {
    "family": "nameplate",
    "scenario": "Own nameplate shows the bazaar sack while the own bazaar has a priced item",
-   "state": "open",
+   "state": "scored 2026-12-29 (implement-2d89 stage 64)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.91",
    "confidence": "charted",
    "basis": "Static reading: f_1009d0f0 puts s2c 0x037 Flags1 bit 29 in own actor +0x128 bit 9, the bit the glyph selector f_10097500 draws 0x9C from",
-   "reachability": "LSB trial/private"
+   "reachability": "LSB trial/private",
+   "scorecard_rows": [
+    "nameplate: Bazaar sack in place of the linkshell pearl on the seller's plate, own and remote, while a priced item is up"
+   ]
   },
   {
    "family": "nameplate",
