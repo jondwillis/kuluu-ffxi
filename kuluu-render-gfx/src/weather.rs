@@ -17,7 +17,8 @@ use ffxi_dat::weather::{
 use kuluu_snapshot::Weather;
 
 use crate::weather_transition::{
-    track_weather_transition, WeatherTransition, WeatherTransitionSet,
+    reset_weather_table, track_weather_transition, WeatherTableSelection, WeatherTransition,
+    WeatherTransitionSet,
 };
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 #[cfg(not(target_arch = "wasm32"))]
@@ -354,6 +355,8 @@ impl Plugin for WeatherPlugin {
         // The transition advances before the sample blends with it; the cloud and
         // celestial consumers order themselves after WeatherTransitionSet.
         app.init_resource::<WeatherTransition>()
+            .init_resource::<WeatherTableSelection>()
+            .add_systems(Update, reset_weather_table.before(WeatherTransitionSet))
             .configure_sets(Update, WeatherTransitionSet.before(WeatherSampleSet))
             .add_systems(
                 Update,
@@ -1408,6 +1411,49 @@ mod tests {
             blended.distance(outgoing.lerp(incoming, 0.5)) < 1e-4,
             "{blended} is not midway between {outgoing} and {incoming}"
         );
+    }
+
+    /// Scheduler stage 0xAE: the sample comes from `weat/sun1` while the suffixed table is
+    /// selected.
+    #[test]
+    fn the_sample_reads_the_set_of_the_selected_weather_table() {
+        use crate::weather_transition::{WeatherTableSelection, WeatherTransition};
+        use kuluu_snapshot::Weather;
+        const PLAIN_R: f32 = 0.5;
+        const SUFFIXED_R: f32 = 0.1;
+        let mut sets = ZoneWeatherSets::default();
+        sets.by_type.insert(*b"suny", set_with_fog_r(PLAIN_R));
+        sets.by_type.insert(*b"sun1", set_with_fog_r(SUFFIXED_R));
+        let mut app = App::new();
+        app.insert_resource(ZoneWeather {
+            sets,
+            ..Default::default()
+        })
+        .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+            12.0,
+        ))
+        .insert_resource(crate::weather_fx::CurrentWeather(Some(Weather::Sunshine)))
+        .init_resource::<WeatherTransition>()
+        .add_systems(Update, sample_zone_weather);
+        app.world_mut()
+            .resource_mut::<WeatherTransition>()
+            .snap(*b"suny");
+
+        for (suffixed, fog_r) in [(true, SUFFIXED_R), (false, PLAIN_R)] {
+            app.world_mut()
+                .resource_mut::<WeatherTransition>()
+                .select_table(
+                    WeatherTableSelection {
+                        suffixed,
+                        blend_secs: 0.0,
+                    },
+                    0.0,
+                    Some,
+                );
+            app.update();
+            let current = app.world().resource::<ZoneWeather>().current.unwrap();
+            assert_eq!(current.fog_landscape[0], fog_r);
+        }
     }
 
     #[test]
