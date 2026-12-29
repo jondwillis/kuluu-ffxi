@@ -7,7 +7,7 @@
 //! - the app inserts [`project_id`] before `DefaultPlugins`
 //!   (in the client's app setup) — Bevy adds `DlssInitPlugin` itself under
 //!   the dlss feature, and it panics without that resource;
-//! - [`update_dlss_availability_system`] (registered in kuluu-render's plugin,
+//! - [`update_dlss_availability_system`] (registered by `EnhancedAntiAliasingPlugin`,
 //!   ordered before `apply_anti_aliasing_system`) copies the renderer's
 //!   verdict into `GraphicsSettings::dlss_supported`;
 //! - `camera::build_operator_camera` inserts the `Dlss` component via

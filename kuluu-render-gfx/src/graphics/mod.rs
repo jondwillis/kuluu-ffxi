@@ -1,5 +1,6 @@
 pub mod enhanced;
 pub mod operator_camera;
+pub mod plugins;
 pub mod settings;
 
 /// DLSS runtime plumbing (capability probe, settings -> bevy mapping). Only
