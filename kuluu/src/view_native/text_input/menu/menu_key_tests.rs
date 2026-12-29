@@ -812,6 +812,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
     );
     assert_eq!(picker.candidate, Some(SELF));
     let mut after_zone = picker.clone();
+    let mut in_fight = picker.clone();
 
     let entities = harness.scene_state.snapshot.entities.clone();
     let mut target = Target::default();
@@ -849,6 +850,26 @@ fn item_use_from_the_items_window_returns_to_its_list() {
             ..
         })
     ));
+
+    // In a fight the use leaves the enemy selected.
+    const ENEMY: u32 = 0x0200_0001;
+    harness.scene_state.snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
+    let mut target = Target { id: Some(ENEMY) };
+    let next = handle_sub_target_key(
+        &Key::Enter,
+        &harness.bindings,
+        &mut in_fight,
+        &mut harness.scene_state,
+        &entities,
+        &harness.cmd_tx,
+        Some(&crate::view_native::slash_commands::ItemSubmissionBoundary::default()),
+        &mut target,
+        &mut false,
+    );
+    assert!(matches!(next, Some(InputMode::Menu(_))), "{next:?}");
+    assert_eq!(target.id, Some(ENEMY));
+    assert!(harness._cmd_rx.try_recv().is_ok());
+    harness.scene_state.snapshot.self_server_status = 0;
 
     harness.scene_state.snapshot.zone_generation += 1;
     let next = handle_sub_target_key(

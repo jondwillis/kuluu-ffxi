@@ -23,7 +23,6 @@ pub struct FeatureOutcomes<'w> {
 
 #[derive(Default)]
 pub(super) struct SlashApplyReceipt {
-    pub attack_on_submitted: Option<u32>,
     pub chat_retained: bool,
 }
 
@@ -76,7 +75,7 @@ pub(super) fn style_items(set: &EquipSet) -> [StyleLockItem; ITEM_COUNT] {
 /// releases the camera lock like the H toggle; the lock is a client-side
 /// latch the wire cancel does not touch. Quit hands `/exit` to the logout flow,
 /// which sends the final requests and owns the exit.
-/// The receipt reports successful positive Attack submission or chat text retained for an unavailable route.
+/// The receipt reports chat text retained for an unavailable route.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply_slash_outcome(
     outcome: SlashOutcome,
@@ -133,7 +132,6 @@ pub(super) fn apply_slash_outcome(
                     );
                     return SlashApplyReceipt {
                         chat_retained: true,
-                        ..default()
                     };
                 }
             };
@@ -253,12 +251,15 @@ pub(super) fn apply_slash_outcome(
         }
         outcome => outcome,
     };
-    let (outcome, attack_on) = match outcome {
-        SlashOutcome::AttackOnCurrentTarget { target_id } => (
-            SlashOutcome::Command(AgentCommand::Engage { target_id }),
-            Some(target_id),
-        ),
-        outcome => (outcome, None),
+    let at_once = matches!(
+        outcome,
+        SlashOutcome::AttackOnCurrentTarget { .. } | SlashOutcome::SetTarget(_)
+    );
+    let outcome = match outcome {
+        SlashOutcome::AttackOnCurrentTarget { target_id } => {
+            SlashOutcome::Command(AgentCommand::Engage { target_id })
+        }
+        outcome => outcome,
     };
     let Some(outcome) = features::route_feature_outcome(outcome, outcomes) else {
         return SlashApplyReceipt::default();
@@ -267,13 +268,10 @@ pub(super) fn apply_slash_outcome(
         outcomes.diagnostics.write(DiagnosticsOutcome(outcome));
         return SlashApplyReceipt::default();
     }
-    if attack_on.is_some() || matches!(outcome, SlashOutcome::SetTarget(_)) {
-        // The editor arms the engaged menu from the receipt, so a positive
-        // attack submission applies before the call returns. A macro's later
-        // `<t>` lines read the target that its `/target` line set.
-        return apply_core_outcome(
+    if at_once {
+        // A macro's later `<t>` lines read the target that its `/target` line set.
+        apply_core_outcome(
             outcome,
-            attack_on,
             CoreCtx {
                 target,
                 cmd_tx,
@@ -286,6 +284,7 @@ pub(super) fn apply_slash_outcome(
                 slash_writers,
             },
         );
+        return SlashApplyReceipt::default();
     }
     outcomes.core.write(CoreOutcome(outcome));
     SlashApplyReceipt::default()
@@ -310,7 +309,6 @@ pub(crate) fn apply_core_outcomes(
     for CoreOutcome(outcome) in messages.drain() {
         apply_core_outcome(
             outcome,
-            None,
             CoreCtx {
                 target: target.bypass_change_detection(),
                 cmd_tx: &cmd_tx.0,
@@ -342,11 +340,7 @@ struct CoreCtx<'a, 'w, 's> {
     slash_writers: &'a mut SlashWriters<'w, 's>,
 }
 
-fn apply_core_outcome(
-    outcome: SlashOutcome,
-    attack_on: Option<u32>,
-    ctx: CoreCtx,
-) -> SlashApplyReceipt {
+fn apply_core_outcome(outcome: SlashOutcome, ctx: CoreCtx) {
     let CoreCtx {
         target,
         cmd_tx,
@@ -360,17 +354,10 @@ fn apply_core_outcome(
     } = ctx;
     #[cfg(not(unix))]
     let _ = session_event_tx;
-    let mut receipt = SlashApplyReceipt::default();
-    let Some(outcome) = game::apply_game_outcome(
-        outcome,
-        target,
-        cmd_tx,
-        scene_state,
-        slash_writers,
-        attack_on,
-        &mut receipt,
-    ) else {
-        return receipt;
+    let Some(outcome) =
+        game::apply_game_outcome(outcome, target, cmd_tx, scene_state, slash_writers)
+    else {
+        return;
     };
     match outcome {
         SlashOutcome::AttackOnCurrentTarget { .. } | SlashOutcome::SendChatChannel { .. } => {
@@ -472,7 +459,6 @@ fn apply_core_outcome(
         }
         _ => unreachable!("tooling outcomes are applied before this match"),
     }
-    receipt
 }
 
 fn apply_slash_outcome_feedback(

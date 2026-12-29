@@ -683,7 +683,7 @@ pub fn mouse_camera_system(
         None
     };
     let drag_active = drag.is_some();
-    let world_input = matches!(*input_mode, InputMode::World);
+    let world_input = input_mode.at_base();
     if screen_edge::admits_mode(&input_mode) {
         let axes = axes.as_deref().copied().unwrap_or_default();
         // (anchor, cursor, axis, edge): drag keeps its axis signs; edge panning never
@@ -1286,6 +1286,41 @@ mod tests {
             ChaseCamera::default().yaw,
             "a held button while chatting must not turn the camera"
         );
+    }
+
+    /// The engaged Commands list stays up for a whole fight, so a right drag turns the camera
+    /// under it. A page over the list keeps the drag, and the wheel stays with the list.
+    #[test]
+    fn a_right_drag_turns_the_camera_under_the_engaged_list_alone() {
+        use kuluu_render_ui::input_mode::MenuKind;
+        for (page, turns) in [(None, true), (Some(MenuKind::UsableItems), false)] {
+            let mut app = aim_test_app(MousePointer {
+                right: true,
+                right_dragged: true,
+                right_track: DragTrack {
+                    press_pos: Some(Vec2::new(400.0, 300.0)),
+                    ..Default::default()
+                },
+                cursor_pos: Some(Vec2::new(790.0, 300.0)),
+                wheel: 3.0,
+                ..Default::default()
+            });
+            app.init_resource::<WheelZoom>()
+                .add_systems(Update, wheel_zoom_accumulate_system);
+            let mut stack = screen_edge::tests::engaged_list();
+            if let Some(page) = page {
+                stack.push(page);
+            }
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+            app.update();
+            assert_eq!(
+                app.world().resource::<ChaseCamera>().yaw != ChaseCamera::default().yaw,
+                turns,
+                "{page:?}"
+            );
+            assert_eq!(app.world().resource::<WheelZoom>().frames_owed(), 0);
+        }
     }
 
     #[test]

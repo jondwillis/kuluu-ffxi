@@ -1,9 +1,16 @@
+//! The combat Commands list. While the server has the player fighting, the
+//! engaged list is the base mode: it opens when the mode falls to the world,
+//! Cancel leaves it open, and it closes when the fight ends or an event, a
+//! server lock, K.O. or a zone change takes the player.
+
 use super::*;
+use kuluu_render::cutscene::CutsceneMode;
 use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
+use kuluu_render::hud::gm_tell::GmTellQueue;
 use kuluu_render::hud::menu_help_bar::MenuHelpContentSet;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute};
 use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
-use kuluu_render::input_mode::EngagedActionMenuToken;
+use kuluu_render::input_mode::{EngagedActionMenuToken, WorldCommandsEntry};
 
 use crate::view_native::input::SubmittedSwitch;
 
@@ -11,6 +18,11 @@ const ROOT: MenuKind = MenuKind::Provided {
     route: MenuRoute::WorldCommands,
     page: MenuPageId::ROOT,
 };
+
+/// The Commands list, alone or with pages open over it.
+fn is_commands_list(stack: &MenuStack) -> bool {
+    stack.commands.is_some() && stack.levels.first().is_some_and(|level| level.kind == ROOT)
+}
 
 /// The Commands list alone, with no page open over it.
 fn at_root(stack: &MenuStack) -> bool {
@@ -62,88 +74,61 @@ impl Plugin for EngagedActionMenuPlugin {
                     .chain()
                     .in_set(EngagedActionMenuSet::Reconcile),
             )
-            .add_systems(
-                Update,
-                revoke_pending_for_editor
-                    .after(super::text_input_system)
-                    .before(super::chat::ChatInputDispatchSet),
-            )
             .add_systems(Update, finalize.in_set(EngagedActionMenuSet::Finalize));
     }
 }
 
+/// The enemy that Attack was sent on from the list.
 #[derive(Clone, Copy)]
-struct OwnedContext {
-    token: EngagedActionMenuToken,
+struct SentAttack {
     self_id: u32,
     target_id: u32,
     target_index: u16,
     zone_generation: u64,
-    accepted: bool,
+}
+
+impl SentAttack {
+    /// Whether the player still has that enemy selected in that zone.
+    fn stands(self, scene: &SceneState, selected: Option<u32>) -> bool {
+        scene.snapshot.stage == kuluu_snapshot::Stage::InZone
+            && scene.snapshot.self_char_id == Some(self.self_id)
+            && scene.snapshot.zone_generation == self.zone_generation
+            && scene.snapshot.entities.iter().any(|entity| {
+                entity.id == self.target_id
+                    && entity.act_index == self.target_index
+                    && entity.kind == kuluu_snapshot::EntityKind::Mob
+                    && entity.is_targetable()
+            })
+            && selected == Some(self.target_id)
+    }
 }
 
 #[derive(Clone, Copy)]
-struct PendingSlashContext {
-    context: OwnedContext,
-    progressed: bool,
-    can_fish: bool,
+struct OwnedList {
+    token: EngagedActionMenuToken,
+    /// The Attack the list waits on. `None` once the list belongs to a fight.
+    attack: Option<SentAttack>,
 }
 
 #[derive(Resource, Default)]
 pub struct EngagedActionMenuOwner {
     next_token: u64,
     ready: bool,
-    active: Option<OwnedContext>,
-    pending: Option<PendingSlashContext>,
+    active: Option<OwnedList>,
+    /// The character and zone of the current fight.
+    fight: Option<WorldCommandsEntry>,
+    /// The command the list was last on in the current fight. The rows are not
+    /// fixed: Treasure comes and goes above Disengage.
+    command: Option<WorldCommand>,
 }
 
 impl EngagedActionMenuOwner {
-    pub(super) fn clear_pending(&mut self) {
-        self.pending = None;
-    }
-
-    /// Called after successful Attack-on submission from a World-origin editor has returned to World.
-    pub(super) fn arm_slash(
-        &mut self,
-        scene: &SceneState,
-        current_target: Option<u32>,
-        target_id: u32,
-        can_fish: bool,
-    ) {
-        let Some(self_id) = scene.snapshot.self_char_id.filter(|id| *id != 0) else {
-            return;
-        };
-        let Some(target) = scene.snapshot.entities.iter().find(|entity| {
-            entity.id == target_id
-                && entity.kind == kuluu_snapshot::EntityKind::Mob
-                && entity.is_targetable()
-        }) else {
-            return;
-        };
-        if !self.ready
-            || self.active.is_some()
-            || current_target != Some(target_id)
-            || scene.snapshot.stage != kuluu_snapshot::Stage::InZone
-            || scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
-        {
-            return;
-        }
+    fn issue_token(&mut self) -> EngagedActionMenuToken {
         self.next_token = self
             .next_token
             .checked_add(1)
             .expect("menu token exhausted");
-        self.pending = Some(PendingSlashContext {
-            context: OwnedContext {
-                token: EngagedActionMenuToken(self.next_token),
-                self_id,
-                target_id,
-                target_index: target.act_index,
-                zone_generation: scene.snapshot.zone_generation,
-                accepted: false,
-            },
-            progressed: false,
-            can_fish,
-        });
+        EngagedActionMenuToken(self.next_token)
     }
 
     /// Keeps the list open after Attack is sent from it. The list becomes
@@ -156,13 +141,23 @@ impl EngagedActionMenuOwner {
     ) -> bool {
         if !self.ready
             || scene.snapshot.stage != kuluu_snapshot::Stage::InZone
-            || scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
+            || fighting(scene)
             || context.engaged
             || context.target_kind != CommandsTargetKind::Mob
         {
             return false;
         }
-        self.own_commands(context, target, false);
+        let token = self.issue_token();
+        context.engaged_menu = Some(token);
+        self.active = Some(OwnedList {
+            token,
+            attack: Some(SentAttack {
+                self_id: context.entry.self_id,
+                target_id: target.id,
+                target_index: target.act_index,
+                zone_generation: context.entry.zone_generation,
+            }),
+        });
         true
     }
 
@@ -173,73 +168,115 @@ impl EngagedActionMenuOwner {
         can_fish: bool,
     ) -> Option<InputMode> {
         let mut context = CommandsContext::observe(&scene.snapshot, target_id, true, can_fish)?;
-        let target = scene
-            .snapshot
-            .entities
-            .iter()
-            .find(|entity| Some(entity.id) == target_id)?;
         if !self.ready || context.target_kind != CommandsTargetKind::Mob {
             return None;
         }
-        self.own_commands(&mut context, target, true);
+        let token = self.issue_token();
+        context.engaged_menu = Some(token);
+        self.active = Some(OwnedList {
+            token,
+            attack: None,
+        });
         Some(InputMode::Menu(MenuStack::commands(context)))
     }
 
-    fn own_commands(
+    /// Makes the engaged list the base mode of the fight. Whatever opened over
+    /// the list only suspends it, so the list is back when the mode falls to
+    /// the world, on the command it had.
+    ///
+    /// An open list changes only `after_input`: until then the published rows,
+    /// which a key press reads, are those of the previous frame.
+    fn follow_fight(
         &mut self,
-        context: &mut CommandsContext,
-        target: &kuluu_snapshot::Entity,
-        accepted: bool,
+        mode: &mut InputMode,
+        scene: &SceneState,
+        selected: Option<u32>,
+        held: bool,
+        after_input: bool,
     ) {
-        self.next_token = self
-            .next_token
-            .checked_add(1)
-            .expect("menu token exhausted");
-        let token = EngagedActionMenuToken(self.next_token);
-        context.engaged_menu = Some(token);
-        self.pending = None;
-        self.active = Some(OwnedContext {
+        let entry = WorldCommandsEntry {
+            self_id: scene.snapshot.self_char_id.unwrap_or_default(),
+            zone_generation: scene.snapshot.zone_generation,
+        };
+        if !held && self.fight.is_none() {
+            self.fight = Some(entry);
+        }
+        // A fight does not go on in another zone, so a fighting status that
+        // outlives the zone opens nothing there.
+        if held || self.fight != Some(entry) {
+            if matches!(&*mode, InputMode::Menu(stack) if is_commands_list(stack)) {
+                *mode = InputMode::World;
+            }
+            self.active = None;
+            return;
+        }
+        let enemy = enemy(scene, selected);
+        if matches!(mode, InputMode::World) {
+            let Some(context) = engaged_context(scene, enemy) else {
+                return;
+            };
+            let mut stack = MenuStack::commands(context);
+            if let Some(level) = stack.current_mut() {
+                level.cursor = row_of(&context, self.command);
+            }
+            *mode = InputMode::Menu(stack);
+        } else if !after_input {
+            return;
+        }
+        let Some(stack) = stack_of(mode).filter(|stack| is_commands_list(stack)) else {
+            return;
+        };
+        let (Some(context), Some(root)) = (stack.commands.as_mut(), stack.levels.first_mut())
+        else {
+            return;
+        };
+        let owned = self
+            .active
+            .filter(|list| context.engaged_menu == Some(list.token));
+        let token = match owned {
+            Some(list) => list.token,
+            None => self.issue_token(),
+        };
+        self.active = Some(OwnedList {
             token,
-            self_id: context.entry.self_id,
-            target_id: target.id,
-            target_index: target.act_index,
-            zone_generation: context.entry.zone_generation,
-            accepted,
+            attack: None,
         });
+        // The engaged list opens on Switch Target, its first row.
+        let on = context
+            .engaged
+            .then(|| command_at(context, root.cursor))
+            .flatten();
+        // The list stays on its enemy while the scene does not hold one.
+        if !context.engaged || enemy.is_some_and(|id| context.target != Some(id)) {
+            if let Some(observed) = engaged_context(scene, enemy) {
+                *context = observed;
+            }
+        }
+        context.treasure = !scene.snapshot.treasure_pool.is_empty();
+        context.engaged_menu = Some(token);
+        root.cursor = row_of(context, on);
+        self.command = command_at(context, root.cursor);
     }
 
-    /// Moves the kept list to the enemy that a confirmed switch went to.
-    fn follow_switch(&mut self, stack: &mut MenuStack, scene: &SceneState, to: u32) {
-        let (Some(owned), Some(context)) = (self.active.as_mut(), stack.commands.as_mut()) else {
-            return;
-        };
-        let entity = scene.snapshot.entities.iter().find(|e| e.id == to);
-        let observed = CommandsContext::observe(&scene.snapshot, Some(to), true, context.can_fish);
-        let (Some(entity), Some(observed)) = (entity, observed) else {
-            return;
-        };
-        *context = CommandsContext {
-            engaged_menu: context.engaged_menu,
-            ..observed
-        };
-        owned.target_id = to;
-        owned.target_index = entity.act_index;
-    }
-
-    fn owns(&self, stack: &MenuStack) -> Option<OwnedContext> {
-        self.active
-            .filter(|owned| self.ready && at_root(stack) && token_of(stack) == Some(owned.token))
+    fn owns(&self, stack: &MenuStack) -> bool {
+        self.ready
+            && at_root(stack)
+            && self
+                .active
+                .is_some_and(|list| token_of(stack) == Some(list.token))
     }
 
     /// The chat keys leave the kept list for the editor.
     pub(super) fn chat_handoff(
         &mut self,
-        stack: &mut MenuStack,
+        stack: &MenuStack,
         key: &Key,
         key_code: KeyCode,
         bindings: &Bindings,
     ) -> Option<InputMode> {
-        self.owns(stack)?;
+        if !self.owns(stack) {
+            return None;
+        }
         let buffer = if bindings.matches_logical(Action::OpenChat, key) {
             ChatBuffer::empty()
         } else if bindings.matches_keycode(Action::OpenChatCommand, key_code) {
@@ -249,9 +286,10 @@ impl EngagedActionMenuOwner {
             return None;
         };
         self.active = None;
-        if let Some(context) = stack.commands.as_mut() {
-            context.engaged_menu = None;
-        }
+        self.command = stack
+            .commands
+            .zip(stack.current())
+            .and_then(|(context, level)| command_at(&context, level.cursor));
         Some(InputMode::Chat(buffer))
     }
 
@@ -263,16 +301,94 @@ impl EngagedActionMenuOwner {
         key_code: KeyCode,
         bindings: &Bindings,
     ) -> bool {
-        if self.owns(stack).is_none() || !bindings.matches_keycode(Action::OpenMenu, key_code) {
+        if !self.owns(stack) || !bindings.matches_keycode(Action::OpenMenu, key_code) {
             return false;
         }
         stack.push(MenuKind::Root);
         true
     }
 
-    /// Cancel does not close the list while the fight it was kept for lasts.
-    pub(super) fn retains_cancel(&self, stack: &MenuStack) -> bool {
-        self.owns(stack).is_some_and(|owned| owned.accepted)
+    /// Cancel does not close the list while the fight lasts.
+    pub(super) fn retains_cancel(&self, stack: &MenuStack, scene: &SceneState) -> bool {
+        fighting(scene) && at_root(stack) && is_commands_list(stack)
+    }
+}
+
+/// The command on `row`. Call for Help reads as Disengage, the row it swaps:
+/// a list opened anew has the row unswapped.
+fn command_at(context: &CommandsContext, row: usize) -> Option<WorldCommand> {
+    command_rows(context)
+        .get(row)
+        .map(|row| unswapped(row.command))
+}
+
+/// The row of `command`. A command that is gone gives the first row, so that a
+/// closed Treasure row does not leave the cursor on Disengage.
+fn row_of(context: &CommandsContext, command: Option<WorldCommand>) -> usize {
+    command_rows(context)
+        .iter()
+        .position(|row| Some(unswapped(row.command)) == command)
+        .unwrap_or(0)
+}
+
+fn unswapped(command: WorldCommand) -> WorldCommand {
+    match command {
+        WorldCommand::CallForHelp => WorldCommand::Disengage,
+        command => command,
+    }
+}
+
+/// The server's status byte decides a fight, whatever started it.
+fn fighting(scene: &SceneState) -> bool {
+    scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
+}
+
+/// The enemy of the engaged list: the one the server has us fighting, else the
+/// selected one, for a fight that no local goal names.
+fn enemy(scene: &SceneState, selected: Option<u32>) -> Option<u32> {
+    let find = |id: u32| scene.snapshot.entities.iter().find(|e| e.id == id);
+    let entity = match scene.snapshot.current_goal {
+        Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => find(target_id),
+        _ => selected
+            .and_then(find)
+            .filter(|e| e.kind == kuluu_snapshot::EntityKind::Mob),
+    };
+    entity.map(|e| e.id)
+}
+
+/// The engaged list on `enemy`. Its rows do not depend on the enemy's kind or
+/// on its presence in the scene.
+fn engaged_context(scene: &SceneState, enemy: Option<u32>) -> Option<CommandsContext> {
+    let context = CommandsContext::observe(&scene.snapshot, enemy, true, false)?;
+    Some(CommandsContext {
+        target_kind: CommandsTargetKind::Mob,
+        ..context
+    })
+}
+
+/// Whether an event, a server lock, K.O. or a zone load has the player, so that
+/// no Commands list is up.
+fn player_held(scene: &SceneState, cutscene: Option<&CutsceneMode>) -> bool {
+    scene.snapshot.stage != kuluu_snapshot::Stage::InZone
+        || scene.snapshot.dialog.is_some()
+        || scene.snapshot.self_server_locked()
+        || kuluu_render::hud::death_prompt::is_dead(scene)
+        || cutscene.is_some_and(CutsceneMode::holds_player)
+}
+
+/// Closes a kept list whose owner has let it go.
+fn close_unowned(mode: &mut InputMode, trade_open: bool) {
+    let InputMode::Menu(stack) = mode else {
+        return;
+    };
+    if token_of(stack).is_none() {
+        return;
+    }
+    if let Some(context) = stack.commands.as_mut() {
+        context.engaged_menu = None;
+    }
+    if at_root(stack) && !trade_open {
+        *mode = InputMode::World;
     }
 }
 
@@ -284,56 +400,13 @@ struct Lifecycle<'w> {
     target: Option<Res<'w, Target>>,
     trade: Option<Res<'w, kuluu_render::hud::trade::TradeState>>,
     providers: Option<Res<'w, MenuProviders>>,
-    switch: Option<Res<'w, SubmittedSwitch>>,
-}
-
-fn context_valid(scene: &SceneState, target: Option<&Target>, owned: OwnedContext) -> bool {
-    scene.snapshot.stage == kuluu_snapshot::Stage::InZone
-        && scene.snapshot.self_char_id == Some(owned.self_id)
-        && scene.snapshot.zone_generation == owned.zone_generation
-        && scene.snapshot.entities.iter().any(|entity| {
-            entity.id == owned.target_id
-                && entity.act_index == owned.target_index
-                && entity.kind == kuluu_snapshot::EntityKind::Mob
-                && entity.is_targetable()
-        })
-        && target.is_some_and(|target| target.id == Some(owned.target_id))
-}
-
-fn fights(scene: &SceneState, enemy: u32) -> bool {
-    scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
-        && matches!(scene.snapshot.current_goal,
-            Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) if target_id == enemy)
-}
-
-/// The enemy the server has us fighting.
-fn fought(scene: &SceneState) -> Option<u32> {
-    match scene.snapshot.current_goal {
-        Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => {
-            fights(scene, target_id).then_some(target_id)
-        }
-        _ => None,
-    }
-}
-
-fn accepted(scene: &SceneState, owned: OwnedContext) -> bool {
-    fights(scene, owned.target_id)
-}
-
-// Observe a new editor before it can submit and return to World within the same frame.
-fn revoke_pending_for_editor(
-    mut owner: Option<ResMut<EngagedActionMenuOwner>>,
-    mode: Option<Res<InputMode>>,
-) {
-    if mode.is_some_and(|mode| !matches!(*mode, InputMode::World)) {
-        if let Some(owner) = owner.as_deref_mut() {
-            owner.clear_pending();
-        }
-    }
+    cutscene: Option<Res<'w, CutsceneMode>>,
+    gm_tells: Option<Res<'w, GmTellQueue>>,
 }
 
 impl Lifecycle<'_> {
-    fn update(&mut self) {
+    /// `after_input` is set once this frame's keys have acted on the open list.
+    fn update(&mut self, after_input: bool) {
         // The kept list is a Commands list, so it needs the Commands page.
         let ready = self.providers.as_ref().is_some_and(|providers| {
             providers
@@ -343,173 +416,73 @@ impl Lifecycle<'_> {
             && self.target.is_some()
             && self.mode.is_some();
         let trade_open = self.trade.as_ref().is_some_and(|trade| trade.open);
+        let selected = self.target.as_ref().and_then(|target| target.id);
         let Some(mode) = self.mode.as_deref_mut() else {
             if let Some(owner) = self.owner.as_deref_mut() {
                 owner.ready = false;
                 owner.active = None;
-                owner.pending = None;
             }
             return;
         };
-        if let Some(owner) = self.owner.as_deref_mut() {
-            owner.ready = ready && !trade_open;
-        }
-        // Initial Idle is not a refusal receipt. Coalesced snapshots cannot identify every queued attempt's termination.
-        if let Some(pending) = self.owner.as_ref().and_then(|owner| owner.pending) {
-            let owned = pending.context;
-            let valid = ready
-                && !trade_open
-                && matches!(&*mode, InputMode::World)
+        let Some(owner) = self.owner.as_deref_mut() else {
+            close_unowned(mode, trade_open);
+            return;
+        };
+        owner.ready = ready && !trade_open;
+        let scene = self.scene.as_deref();
+        if let Some(scene) = scene.filter(|scene| fighting(scene)) {
+            // A GM tell window opens from the world.
+            let gm_waits = matches!(mode, InputMode::World)
                 && self
-                    .scene
+                    .gm_tells
                     .as_ref()
-                    .is_some_and(|scene| context_valid(scene, self.target.as_deref(), owned));
-            let goal = self
-                .scene
-                .as_ref()
-                .and_then(|scene| scene.snapshot.current_goal.as_ref());
-            let matching_progress = matches!(goal,
-                Some(kuluu_snapshot::ReactorGoal::Engaging { target_id, .. }
-                    | kuluu_snapshot::ReactorGoal::Engaged { target_id, .. })
-                    if *target_id == owned.target_id);
-            let incompatible_goal = !matches!(goal, None | Some(kuluu_snapshot::ReactorGoal::Idle))
-                && !matching_progress;
-            if !valid || incompatible_goal || (pending.progressed && !matching_progress) {
-                self.owner.as_deref_mut().unwrap().pending = None;
-            } else if self
-                .scene
-                .as_ref()
-                .is_some_and(|scene| accepted(scene, owned))
-            {
-                let scene = self.scene.as_deref().unwrap();
-                let context = CommandsContext::observe(
-                    &scene.snapshot,
-                    Some(owned.target_id),
-                    false,
-                    pending.can_fish,
-                );
-                let owner = self.owner.as_deref_mut().unwrap();
-                owner.pending = None;
-                if let Some(context) = context {
-                    *mode = InputMode::Menu(MenuStack::commands(CommandsContext {
-                        engaged_menu: Some(owned.token),
-                        ..context
-                    }));
-                    owner.active = Some(owned);
-                }
-            } else if matching_progress {
-                self.owner
-                    .as_deref_mut()
-                    .unwrap()
-                    .pending
-                    .as_mut()
-                    .unwrap()
-                    .progressed = true;
+                    .is_some_and(|queue| queue.front().is_some());
+            if !trade_open && !gm_waits {
+                let held = !ready || player_held(scene, self.cutscene.as_deref());
+                owner.follow_fight(mode, scene, selected, held, after_input);
             }
+            return;
         }
-        let active = self.owner.as_ref().and_then(|owner| owner.active);
-        let Some(owned) = active else {
-            // A list that outlives its owner is not kept open.
-            if let InputMode::Menu(stack) = mode {
-                if token_of(stack).is_some() {
-                    if let Some(context) = stack.commands.as_mut() {
-                        context.engaged_menu = None;
-                    }
-                    if at_root(stack) && !trade_open {
-                        *mode = InputMode::World;
-                    }
-                }
-            }
+        owner.fight = None;
+        owner.command = None;
+        let Some(list) = owner.active else {
+            close_unowned(mode, trade_open);
             return;
         };
         // A page opened from the list, or a target pick, keeps the ownership.
-        let held = stack_of(mode).is_some_and(|stack| token_of(stack) == Some(owned.token));
-        if !held || trade_open {
+        let open = stack_of(mode).is_some_and(|stack| token_of(stack) == Some(list.token));
+        if !open || trade_open {
             if let Some(context) = stack_of(mode).and_then(|stack| stack.commands.as_mut()) {
                 context.engaged_menu = None;
             }
-            self.owner.as_deref_mut().unwrap().active = None;
+            owner.active = None;
             return;
         }
-        let switched = self
-            .switch
-            .as_ref()
-            .and_then(|switch| switch.target())
-            // The server moves the fight to the next attacker after a kill, and the
-            // reference keeps the list open on it
-            // (docs/pad-combat-reference-20261228.json, `retarget_after_kill`).
-            .or_else(|| fought(self.scene.as_deref()?).filter(|id| *id != owned.target_id))
-            .filter(|_| owned.accepted);
-        if let (Some(to), Some(scene)) = (switched, self.scene.as_deref()) {
-            let selected = self.target.as_ref().is_some_and(|t| t.id == Some(to));
-            let follows = to != owned.target_id;
-            match (selected, fights(scene, to)) {
-                (true, true) if follows => {
-                    if let Some(stack) = stack_of(mode) {
-                        self.owner
-                            .as_deref_mut()
-                            .unwrap()
-                            .follow_switch(stack, scene, to);
-                    }
-                    return;
-                }
-                // The selection and the fight can reach the list in different frames.
-                (true, false) => return,
-                (false, true) if follows => return,
-                _ => {}
-            }
-        }
-        let valid = ready
-            && self
-                .scene
-                .as_ref()
-                .is_some_and(|scene| context_valid(scene, self.target.as_deref(), owned));
-        let accepted = self
-            .scene
-            .as_ref()
-            .is_some_and(|scene| accepted(scene, owned));
-        // Pending Idle may precede acceptance or follow refusal; neither case reopens a context.
-        if !valid || (owned.accepted && !accepted) {
+        // An idle goal may precede acceptance or follow refusal, so it does not end the wait.
+        let waits = ready
+            && list
+                .attack
+                .zip(scene)
+                .is_some_and(|(attack, scene)| attack.stands(scene, selected));
+        if !waits {
             // A target pick ends on its own; its return list closes afterwards.
             if matches!(mode, InputMode::Menu(_)) {
                 *mode = InputMode::World;
             }
-            self.owner.as_deref_mut().unwrap().active = None;
-            return;
-        }
-        if accepted && !owned.accepted {
-            if let Some(stack) = stack_of(mode) {
-                if let Some(context) = stack.commands.as_mut() {
-                    context.engaged = true;
-                    // The engaged list opens on Switch Target.
-                    let cursor = command_rows(context)
-                        .iter()
-                        .position(|row| row.command == WorldCommand::SwitchTarget);
-                    if let (Some(cursor), Some(root)) = (cursor, stack.levels.first_mut()) {
-                        root.cursor = cursor;
-                    }
-                }
-            }
-            self.owner
-                .as_deref_mut()
-                .unwrap()
-                .active
-                .as_mut()
-                .unwrap()
-                .accepted = true;
+            owner.active = None;
         }
     }
 }
 
-/// Engaging closes the Full Map, every general menu and the shop window and opens
-/// the engaged Commands list, as the reference does when its status turns to fighting
-/// (census: 259 general menus close at engage). Acts once per engage, so the
-/// player can open a menu again afterwards. A list the owner already keeps
-/// is left alone.
+/// The start of a fight closes the Full Map, every general menu and the shop window,
+/// as the reference does when its status turns to fighting (census: 259 general menus
+/// close at engage). `reconcile` then opens the engaged list in their place. Acts once
+/// per fight, so the player can open a menu again afterwards. A list the owner already
+/// keeps is left alone.
 fn engage_interrupt(
-    mut owner: Option<ResMut<EngagedActionMenuOwner>>,
     mode: Option<ResMut<InputMode>>,
     scene: Option<Res<SceneState>>,
+    cutscene: Option<Res<CutsceneMode>>,
     mut target: Option<ResMut<Target>>,
     mut shop: Option<ResMut<kuluu_render::hud::shop::ShopScreenState>>,
     cmd_tx: Option<Res<CommandTx>>,
@@ -518,49 +491,43 @@ fn engage_interrupt(
     let (Some(mode), Some(scene)) = (mode, scene) else {
         return;
     };
-    let engaged = scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
+    let engaged = fighting(&scene);
     let rising = engaged && !*was_engaged;
     *was_engaged = engaged;
-    let mode = mode.into_inner();
-    if !rising {
+    if !rising || player_held(&scene, cutscene.as_deref()) {
         return;
     }
-    match &*mode {
-        InputMode::Menu(stack) if token_of(stack).is_none() => {}
-        InputMode::Shop => {
-            let (Some(shop), Some(cmd_tx)) = (shop.as_deref_mut(), cmd_tx.as_deref()) else {
-                return;
-            };
-            super::shop::close_shop(cmd_tx, mode, shop);
-            if matches!(*mode, InputMode::Shop) {
-                return;
-            }
+    let mode = mode.into_inner();
+    if matches!(&*mode, InputMode::Menu(stack) if token_of(stack).is_none()) {
+        *mode = InputMode::World;
+    } else if matches!(mode, InputMode::Shop) {
+        let (Some(shop), Some(cmd_tx)) = (shop.as_deref_mut(), cmd_tx.as_deref()) else {
+            return;
+        };
+        super::shop::close_shop(cmd_tx, mode, shop);
+        if matches!(mode, InputMode::Shop) {
+            return;
         }
-        _ => return,
+    } else {
+        return;
     }
-    let target_id = match scene.snapshot.current_goal {
-        Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(target_id),
-        _ => target.as_ref().and_then(|target| target.id),
-    };
     // The shop releases the selection, and a fight that began with it released ended at
     // once in a live check. The reference keeps the mob selected.
-    if let (Some(target), Some(id)) = (target.as_deref_mut(), target_id) {
-        if target.id != Some(id) {
-            target.id = Some(id);
+    if let (Some(target), Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. })) =
+        (target.as_mut(), &scene.snapshot.current_goal)
+    {
+        if target.id != Some(*target_id) {
+            target.id = Some(*target_id);
         }
     }
-    let reopened = owner
-        .as_deref_mut()
-        .and_then(|owner| owner.typed_switch_menu(&scene, target_id, false));
-    *mode = reopened.unwrap_or(InputMode::World);
 }
 
 fn reconcile(mut lifecycle: Lifecycle) {
-    lifecycle.update();
+    lifecycle.update(false);
 }
 
 fn finalize(mut lifecycle: Lifecycle) {
-    lifecycle.update();
+    lifecycle.update(true);
 }
 
 #[cfg(test)]
@@ -664,13 +631,9 @@ mod tests {
         assert!(token_of(stack).is_some());
     }
 
-    fn submit_attack_on(app: &mut App, world: bool) {
-        let mut buffer = if world {
-            ChatBuffer::from_world()
-        } else {
-            ChatBuffer::empty()
-        };
-        buffer.insert_text("/attack on");
+    fn submit(app: &mut App, line: &str) {
+        let mut buffer = ChatBuffer::from_world();
+        buffer.insert_text(line);
         app.insert_resource(InputMode::Chat(buffer));
         key(app, Key::Enter);
     }
@@ -1009,13 +972,8 @@ mod tests {
             AgentCommand::Engage { target_id: MOB }
         );
         assert!(rx.try_recv().is_err());
-        assert!(in_world(&app));
-        assert!(owner(&app).pending.is_some());
         app.update();
-        assert!(
-            owner(&app).pending.is_some(),
-            "initial Idle is not a refusal receipt"
-        );
+        assert!(in_world(&app), "a sent Attack alone opens nothing");
         accept(&mut app);
         assert!(context(&app).engaged);
         assert_eq!(listed(&app), ENGAGED_ROWS);
@@ -1036,81 +994,63 @@ mod tests {
         assert!(owner(&app).active.is_none());
     }
 
+    /// The server's status alone opens the list; the goal only names its enemy.
     #[test]
-    fn authoritative_attack_without_matching_goal_does_not_accept_pending_context() {
-        let (mut app, mut rx) = slash_app(true, true);
-        submit_attack_on(&mut app, true);
-        assert_eq!(
-            rx.try_recv().unwrap(),
-            AgentCommand::Engage { target_id: MOB }
-        );
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_server_status = ffxi_proto::decode::animation::ATTACK;
-        app.update();
-        assert!(in_world(&app));
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
-            target_id: MOB + 1,
-            attack_issued: true,
-        });
-        app.update();
-        assert!(owner(&app).pending.is_none());
-        accept(&mut app);
-        assert!(in_world(&app));
-        assert!(rx.try_recv().is_err());
-    }
-
-    #[test]
-    fn other_attack_grammar_keeps_world_handoff_without_context_intent() {
-        for line in ["/attack", "/attack e7"] {
-            let (mut app, mut rx) = slash_app(true, true);
-            let mut buffer = ChatBuffer::from_world();
-            buffer.insert_text(line);
-            app.insert_resource(InputMode::Chat(buffer));
-            key(&mut app, Key::Enter);
-            assert_eq!(
-                rx.try_recv().unwrap(),
-                AgentCommand::Engage { target_id: MOB }
-            );
-            assert!(owner(&app).pending.is_none());
-            accept(&mut app);
-            assert!(in_world(&app));
+    fn a_fight_the_server_started_opens_the_list_without_a_local_goal() {
+        for selected in [Some(MOB), None] {
+            let (mut app, mut rx) = commands_app();
+            app.world_mut().resource_mut::<Target>().id = selected;
+            app.update();
+            mob_mut(&mut app).snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
+            app.update();
+            assert_eq!(listed(&app), ENGAGED_ROWS);
+            assert_eq!(context(&app).target, selected);
+            let token = context(&app).engaged_menu;
+            engage(&mut app, FAR_MOB);
+            app.update();
+            assert_eq!(context(&app).target, Some(FAR_MOB));
+            assert_eq!(context(&app).engaged_menu, token);
             assert!(rx.try_recv().is_err());
         }
     }
 
     #[test]
-    fn unknown_editor_origin_or_missing_owner_never_acquires_slash_context() {
-        for (enabled, route, world) in [
-            (true, true, false),
-            (false, true, true),
-            (true, false, true),
+    fn every_attack_line_opens_the_engaged_list_after_acceptance() {
+        for line in ["/attack", "/attack e7", "/attack on"] {
+            let (mut app, mut rx) = slash_app(true, true);
+            submit(&mut app, line);
+            assert_eq!(
+                rx.try_recv().unwrap(),
+                AgentCommand::Engage { target_id: MOB }
+            );
+            assert!(in_world(&app), "{line}");
+            accept(&mut app);
+            assert_eq!(listed(&app), ENGAGED_ROWS, "{line}");
+            assert!(rx.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn a_fight_opens_no_list_without_the_owner_or_the_commands_page() {
+        for (enabled, route, opens) in [
+            (true, true, true),
+            (false, true, false),
+            (true, false, false),
         ] {
             let (mut app, mut rx) = slash_app(enabled, route);
-            submit_attack_on(&mut app, world);
+            submit(&mut app, "/attack on");
             assert_eq!(
                 rx.try_recv().unwrap(),
                 AgentCommand::Engage { target_id: MOB }
             );
             accept(&mut app);
-            assert!(in_world(&app), "{enabled} {route} {world}");
+            assert_eq!(!in_world(&app), opens, "{enabled} {route}");
             assert!(rx.try_recv().is_err());
         }
-        let (mut app, mut rx) = slash_app(true, true);
-        accept(&mut app);
-        assert!(in_world(&app));
-        assert!(
-            rx.try_recv().is_err(),
-            "unsolicited status/goal cannot create an owner"
-        );
     }
 
     #[test]
-    fn refusal_and_full_or_closed_channels_never_arm_pending_context() {
+    fn a_refused_or_failed_attack_line_opens_no_list() {
         for failure in ["claimed", "full", "closed"] {
             let (mut app, mut rx) = slash_app(true, true);
             match failure {
@@ -1122,185 +1062,12 @@ mod tests {
                 "closed" => rx.close(),
                 _ => unreachable!(),
             }
-            submit_attack_on(&mut app, true);
-            assert!(owner(&app).pending.is_none());
+            submit(&mut app, "/attack on");
             assert!(in_world(&app));
             while let Ok(command) = rx.try_recv() {
                 assert_eq!(command, AgentCommand::Cancel);
             }
         }
-    }
-
-    #[test]
-    fn pending_context_is_revoked_by_modal_identity_target_and_route_loss() {
-        for invalidation in [
-            "chat", "menu", "trade", "self", "index", "zone", "target", "entity", "route", "scene",
-            "stage",
-        ] {
-            let (mut app, mut rx) = slash_app(true, true);
-            submit_attack_on(&mut app, true);
-            assert_eq!(
-                rx.try_recv().unwrap(),
-                AgentCommand::Engage { target_id: MOB }
-            );
-            match invalidation {
-                "chat" => {
-                    app.insert_resource(InputMode::Chat(ChatBuffer::empty()));
-                }
-                "menu" => {
-                    app.insert_resource(InputMode::Menu(MenuStack::root()));
-                }
-                "trade" => {
-                    app.insert_resource(kuluu_render::hud::trade::TradeState {
-                        open: true,
-                        ..default()
-                    });
-                }
-                "self" => mob_mut(&mut app).snapshot.self_char_id = Some(4),
-                "index" => set_mob(&mut app, |mob| mob.act_index += 1),
-                "zone" => mob_mut(&mut app).snapshot.zone_generation += 1,
-                "target" => app.world_mut().resource_mut::<Target>().id = None,
-                "entity" => mob_mut(&mut app).snapshot.entities.clear(),
-                "route" => lose_route(&mut app),
-                "scene" => {
-                    app.world_mut().remove_resource::<SceneState>();
-                }
-                "stage" => mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected,
-                _ => unreachable!(),
-            }
-            if invalidation == "scene" {
-                use bevy::ecs::system::RunSystemOnce;
-                app.world_mut().run_system_once(finalize).unwrap();
-            } else {
-                app.update();
-                app.update();
-            }
-            assert!(owner(&app).pending.is_none(), "{invalidation}");
-            if invalidation != "scene" {
-                accept(&mut app);
-            }
-            // An open general menu gives way to the engaged list on engage.
-            assert_eq!(
-                matches!(
-                    app.world().resource::<InputMode>(),
-                    InputMode::Menu(stack) if stack.commands.is_some()
-                ),
-                invalidation == "menu",
-                "{invalidation}"
-            );
-            if invalidation == "chat" {
-                assert!(matches!(
-                    *app.world().resource::<InputMode>(),
-                    InputMode::Chat(_)
-                ));
-            }
-            if invalidation == "menu" {
-                assert!(matches!(
-                    *app.world().resource::<InputMode>(),
-                    InputMode::Menu(_)
-                ));
-            }
-            assert!(rx.try_recv().is_err());
-        }
-    }
-
-    #[test]
-    fn incompatible_following_and_pathing_goals_revoke_pending_before_or_after_progress() {
-        for goal in [
-            kuluu_snapshot::ReactorGoal::Following {
-                target_id: MOB,
-                distance: 5.0,
-            },
-            kuluu_snapshot::ReactorGoal::Pathing {
-                x: 1.0,
-                y: 0.0,
-                z: 2.0,
-                waypoints_remaining: 1,
-            },
-        ] {
-            for progressed in [false, true] {
-                let (mut app, mut rx) = slash_app(true, true);
-                submit_attack_on(&mut app, true);
-                assert_eq!(
-                    rx.try_recv().unwrap(),
-                    AgentCommand::Engage { target_id: MOB }
-                );
-                if progressed {
-                    mob_mut(&mut app).snapshot.current_goal =
-                        Some(kuluu_snapshot::ReactorGoal::Engaging {
-                            target_id: MOB,
-                            attack_issued: false,
-                        });
-                    app.update();
-                }
-                assert!(owner(&app).pending.is_some());
-                mob_mut(&mut app).snapshot.current_goal = Some(goal.clone());
-                app.update();
-                assert!(
-                    owner(&app).pending.is_none(),
-                    "{goal:?} after progress={progressed}"
-                );
-                accept(&mut app);
-                assert!(in_world(&app));
-                assert!(rx.try_recv().is_err());
-            }
-        }
-    }
-
-    #[test]
-    fn initial_none_and_idle_preserve_pending_until_matching_acceptance() {
-        for goal in [None, Some(kuluu_snapshot::ReactorGoal::Idle)] {
-            let (mut app, mut rx) = slash_app(true, true);
-            mob_mut(&mut app).snapshot.current_goal = goal;
-            submit_attack_on(&mut app, true);
-            assert_eq!(
-                rx.try_recv().unwrap(),
-                AgentCommand::Engage { target_id: MOB }
-            );
-            app.update();
-            assert!(owner(&app).pending.is_some());
-            accept(&mut app);
-            assert!(context(&app).engaged);
-            assert!(rx.try_recv().is_err());
-        }
-    }
-
-    #[test]
-    fn observed_matching_goal_termination_revokes_pending_without_a_timeout() {
-        let (mut app, mut rx) = slash_app(true, true);
-        submit_attack_on(&mut app, true);
-        rx.try_recv().unwrap();
-        mob_mut(&mut app).snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaging {
-            target_id: MOB,
-            attack_issued: false,
-        });
-        app.update();
-        assert!(owner(&app).pending.unwrap().progressed);
-        mob_mut(&mut app).snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
-        app.update();
-        assert!(owner(&app).pending.is_none());
-        accept(&mut app);
-        assert!(in_world(&app));
-        assert!(rx.try_recv().is_err());
-    }
-
-    #[test]
-    fn intervening_unknown_editor_submission_cannot_reuse_old_pending_ownership() {
-        let (mut app, mut rx) = slash_app(true, true);
-        submit_attack_on(&mut app, true);
-        rx.try_recv().unwrap();
-        let mut buffer = ChatBuffer::with_prefix("/attack on");
-        buffer.move_end();
-        app.insert_resource(InputMode::Chat(buffer));
-        key(&mut app, Key::Enter);
-        assert_eq!(
-            rx.try_recv().unwrap(),
-            AgentCommand::Engage { target_id: MOB }
-        );
-        assert!(owner(&app).pending.is_none());
-        accept(&mut app);
-        assert!(in_world(&app));
-        assert!(rx.try_recv().is_err());
     }
 
     #[test]
@@ -1324,15 +1091,13 @@ mod tests {
             let mut scene = mob_mut(&mut app);
             scene.snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
             scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
-                target_id: MOB + 1,
+                target_id: FAR_MOB,
                 attack_issued: true,
             });
         }
         app.update();
-        assert!(
-            !context(&app).engaged,
-            "a different battle target cannot accept"
-        );
+        assert!(context(&app).engaged);
+        assert_eq!(context(&app).target, Some(FAR_MOB));
         accept(&mut app);
         assert_eq!(context(&app).engaged_menu, Some(token));
         assert_eq!(listed(&app), ENGAGED_ROWS);
@@ -1427,7 +1192,7 @@ mod tests {
     }
 
     #[test]
-    fn pending_escape_cancels_without_later_reopening() {
+    fn escape_closes_the_waiting_list_and_the_accepted_fight_opens_it_again() {
         let (mut app, mut rx) = commands_app();
         open_on(&mut app, Some(MOB));
         key(&mut app, Key::Escape);
@@ -1440,14 +1205,13 @@ mod tests {
             AgentCommand::Engage { target_id: MOB }
         );
         app.update();
-        assert!(
-            !context(&app).engaged,
-            "unchanged Idle keeps the pending context"
-        );
+        assert!(!context(&app).engaged, "an idle goal keeps the list");
         key(&mut app, Key::Escape);
-        accept(&mut app);
         assert!(in_world(&app));
         assert!(owner(&app).active.is_none());
+        accept(&mut app);
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+        assert_kept_by_cancel(&mut app);
         assert!(rx.try_recv().is_err());
     }
 
@@ -1472,30 +1236,21 @@ mod tests {
         assert!(rx.try_recv().is_err());
     }
 
+    /// Cancel leaves the engaged list open on its row.
+    fn assert_kept_by_cancel(app: &mut App) {
+        let row = cursor(app);
+        key(app, Key::Escape);
+        assert!(at_root(stack(app).expect("the list stays open")));
+        assert!(context(app).engaged);
+        assert_eq!(cursor(app), row);
+    }
+
     #[test]
-    fn context_loss_closes_the_kept_list() {
-        for cause in [
-            "target",
-            "entity",
-            "index",
-            "zone",
-            "self",
-            "session",
-            "route",
-            "capability",
-            "ended",
-            "chat",
-        ] {
+    fn the_end_of_the_fight_or_of_its_place_closes_the_list() {
+        for cause in ["zone", "self", "session", "route", "capability", "ended"] {
             let (mut app, mut rx) = attacked_app();
             accept(&mut app);
-            let stale = stack(&app).unwrap().clone();
             match cause {
-                "target" => app.world_mut().resource_mut::<Target>().id = None,
-                "entity" => mob_mut(&mut app)
-                    .snapshot
-                    .entities
-                    .retain(|entity| entity.id != MOB),
-                "index" => set_mob(&mut app, |mob| mob.act_index += 1),
                 "zone" => mob_mut(&mut app).snapshot.zone_generation += 1,
                 "self" => mob_mut(&mut app).snapshot.self_char_id = Some(4),
                 "session" => mob_mut(&mut app).snapshot.stage = kuluu_snapshot::Stage::Disconnected,
@@ -1504,41 +1259,365 @@ mod tests {
                     app.world_mut().remove_resource::<EngagedActionMenuOwner>();
                 }
                 "ended" => mob_mut(&mut app).snapshot.self_server_status = 0,
-                "chat" => {
-                    app.insert_resource(InputMode::Chat(ChatBuffer::empty()));
-                }
                 _ => unreachable!(),
             }
-            app.update();
-            if cause == "chat" {
-                assert!(matches!(
-                    *app.world().resource::<InputMode>(),
-                    InputMode::Chat(_)
-                ));
-                app.insert_resource(InputMode::Menu(stale));
+            for _ in 0..3 {
                 app.update();
+                assert!(in_world(&app), "{cause}");
             }
-            assert!(in_world(&app), "{cause}");
+            assert!(rx.try_recv().is_err());
+        }
+    }
+
+    /// Losing the selection or the enemy does not close the list while the
+    /// server has the player fighting, and neither moves it off its enemy.
+    #[test]
+    fn a_changed_selection_or_enemy_keeps_the_list_open() {
+        for cause in ["cleared", "player", "entity", "index", "dead"] {
+            let (mut app, mut rx) = attacked_app();
+            accept(&mut app);
+            let token = context(&app).engaged_menu;
+            match cause {
+                "cleared" => app.world_mut().resource_mut::<Target>().id = None,
+                "player" => app.world_mut().resource_mut::<Target>().id = Some(PLAYER),
+                "entity" => mob_mut(&mut app)
+                    .snapshot
+                    .entities
+                    .retain(|entity| entity.id != MOB),
+                "index" => set_mob(&mut app, |mob| mob.act_index += 1),
+                "dead" => set_mob(&mut app, |mob| mob.hp_pct = Some(0)),
+                _ => unreachable!(),
+            }
+            for _ in 0..3 {
+                app.update();
+                assert_eq!(listed(&app), ENGAGED_ROWS, "{cause}");
+                assert_eq!(context(&app).engaged_menu, token, "{cause}");
+                assert_eq!(context(&app).target, Some(MOB), "{cause}");
+            }
+            assert_kept_by_cancel(&mut app);
             assert!(rx.try_recv().is_err());
         }
     }
 
     #[test]
-    fn trade_overlay_revokes_ownership_without_closing_its_context() {
+    fn a_page_cursor_or_window_that_ends_in_the_world_gives_the_list_back_on_its_row() {
         let (mut app, mut rx) = attacked_app();
         accept(&mut app);
-        app.insert_resource(kuluu_render::hud::trade::TradeState {
-            open: true,
-            ..default()
-        });
+        key(&mut app, Key::ArrowDown);
+        key(&mut app, Key::ArrowDown);
         app.update();
-        assert!(context(&app).engaged_menu.is_none());
-        assert!(owner(&app).active.is_none());
+        assert_eq!(listed(&app)[cursor(&app)], C::Abilities);
+        let to_world = kuluu_render::input_mode::SubTargetState::open(
+            kuluu_render::input_mode::SubTargetAction::Spell(1),
+            0,
+            InputMode::World,
+        );
+        for over in [
+            InputMode::SubTarget(to_world),
+            InputMode::Menu(MenuStack::root()),
+            InputMode::Check,
+            InputMode::PassiveCursor(kuluu_render::input_mode::PassiveCursorState::fresh_chat()),
+        ] {
+            app.insert_resource(over);
+            app.update();
+            assert!(
+                stack(&app).is_none_or(|stack| !is_commands_list(stack)),
+                "the rule takes no mode from an open window"
+            );
+            app.insert_resource(InputMode::World);
+            app.update();
+            assert_eq!(listed(&app), ENGAGED_ROWS);
+            assert_eq!(listed(&app)[cursor(&app)], C::Abilities);
+            assert_kept_by_cancel(&mut app);
+        }
+        assert!(rx.try_recv().is_err());
+    }
+
+    fn set_pool(app: &mut App, items: usize) {
+        mob_mut(app).snapshot.treasure_pool = vec![Default::default(); items];
+    }
+
+    fn put_cursor_on(app: &mut App, command: C) {
+        let at = listed(app).iter().position(|row| *row == command).unwrap();
+        let mut mode = app.world_mut().resource_mut::<InputMode>();
+        let InputMode::Menu(stack) = &mut *mode else {
+            panic!("the list is open");
+        };
+        stack.levels[0].cursor = at;
+    }
+
+    /// Treasure stands above Disengage, so a row number alone would move Enter from Check to
+    /// Disengage when loot drops.
+    #[test]
+    fn loot_and_a_retarget_leave_the_cursor_on_its_command() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        put_cursor_on(&mut app, C::Check);
+        set_pool(&mut app, 1);
+        engage(&mut app, FAR_MOB);
+        app.update();
+        assert!(listed(&app).contains(&C::Treasure));
+        assert_eq!(context(&app).target, Some(FAR_MOB));
+        assert_eq!(listed(&app)[cursor(&app)], C::Check);
+
+        // The same across a chat line.
+        put_cursor_on(&mut app, C::Disengage);
+        key(&mut app, Key::Space);
+        set_pool(&mut app, 0);
+        key(&mut app, Key::Escape);
+        app.update();
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+        assert_eq!(listed(&app)[cursor(&app)], C::Disengage);
         assert!(rx.try_recv().is_err());
     }
 
     #[test]
-    fn owned_chat_openers_use_the_full_editor_handoff_without_sending() {
+    fn the_treasure_row_follows_the_pool_during_a_fight() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        put_cursor_on(&mut app, C::Items);
+        set_pool(&mut app, 1);
+        app.update();
+        assert_eq!(listed(&app)[5], C::Treasure);
+        assert_eq!(listed(&app)[cursor(&app)], C::Items);
+
+        // A row that goes away does not leave its place to Disengage.
+        put_cursor_on(&mut app, C::Treasure);
+        set_pool(&mut app, 0);
+        app.update();
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+        assert_eq!(listed(&app)[cursor(&app)], C::SwitchTarget);
+        assert!(rx.try_recv().is_err());
+    }
+
+    /// The rows that Enter reads in a frame are the published ones, so a pool that empties in the
+    /// same frame does not turn Enter on Check into Disengage.
+    #[test]
+    fn enter_in_the_frame_of_a_row_change_does_not_end_the_fight() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        set_pool(&mut app, 1);
+        app.update();
+        put_cursor_on(&mut app, C::Check);
+        set_pool(&mut app, 0);
+        key(&mut app, Key::Enter);
+        app.update();
+        while let Ok(command) = rx.try_recv() {
+            assert_ne!(command, AgentCommand::Cancel);
+        }
+        assert_eq!(listed(&app)[cursor(&app)], C::Check);
+    }
+
+    #[test]
+    fn an_item_used_on_oneself_keeps_the_enemy_and_the_list() {
+        const POTION: u16 = 4112;
+        let (mut app, mut rx) = attacked_app();
+        app.init_resource::<crate::view_native::slash_commands::ItemSubmissionBoundary>();
+        accept(&mut app);
+        choose(&mut app, C::Items);
+        assert_eq!(
+            stack(&app).unwrap().current().unwrap().kind,
+            MenuKind::UsableItems
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::menu::DynamicMenu>()
+            .rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+            label: "Potion".into(),
+            action: kuluu_render::hud::menu::DynamicMenuAction::UseItem {
+                container: 0,
+                index: 5,
+                item_no: POTION,
+            },
+        }];
+        key(&mut app, Key::Enter);
+        let InputMode::SubTarget(pick) = app.world().resource::<InputMode>() else {
+            panic!("the item opens its target step");
+        };
+        assert_eq!(pick.candidate, Some(SELF));
+        key(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::UseItem {
+                item_no,
+                target_id: SELF,
+                ..
+            }) if item_no == u32::from(POTION)
+        ));
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB));
+        while !at_root(stack(&app).expect("a list of the fight stays open")) {
+            key(&mut app, Key::Escape);
+        }
+        assert_eq!(listed(&app)[cursor(&app)], C::Items);
+        assert_eq!(context(&app).target, Some(MOB));
+        assert_kept_by_cancel(&mut app);
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn the_window_key_moves_the_keys_to_the_log_and_cancel_returns_to_the_list() {
+        for over_main_menu in [false, true] {
+            let (mut app, mut rx) = attacked_app();
+            accept(&mut app);
+            if over_main_menu {
+                let mut mode = app.world_mut().resource_mut::<InputMode>();
+                let InputMode::Menu(stack) = &mut *mode else {
+                    panic!("the list is open");
+                };
+                stack.push(MenuKind::Root);
+            }
+            let levels = stack(&app).unwrap().levels.len();
+            key(&mut app, Key::Character("f".into()));
+            assert!(app
+                .world()
+                .resource::<InputMode>()
+                .passive_cursor()
+                .is_some());
+            assert_eq!(stack(&app).unwrap().levels.len(), levels, "the list stays");
+            key(&mut app, Key::Escape);
+            assert!(stack(&app).unwrap().log_focus.is_none());
+            assert_eq!(stack(&app).unwrap().levels.len(), levels);
+            if !over_main_menu {
+                assert_kept_by_cancel(&mut app);
+            }
+            assert!(rx.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn the_window_key_reaches_the_status_icons_and_then_the_list_again() {
+        let (mut app, _rx) = attacked_app();
+        accept(&mut app);
+        mob_mut(&mut app).snapshot.status_icons = vec![40];
+        let on_icons = |app: &App| {
+            matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::PassiveCursor(state)
+                    if state.focus == kuluu_render::input_mode::PassiveCursorFocus::StatusIcons
+            )
+        };
+        // A split log takes one press for each of its windows.
+        for _ in 0..3 {
+            if !on_icons(&app) {
+                key(&mut app, Key::Character("f".into()));
+            }
+        }
+        assert!(on_icons(&app));
+        key(&mut app, Key::Character("f".into()));
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+        assert_kept_by_cancel(&mut app);
+    }
+
+    #[test]
+    fn check_and_disengage_leave_the_list_open_until_the_fight_ends() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        choose(&mut app, C::Check);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::CheckTarget { target_id: MOB, .. })
+        ));
+        assert_eq!(listed(&app)[cursor(&app)], C::Check);
+        choose(&mut app, C::Disengage);
+        assert_eq!(rx.try_recv().unwrap(), AgentCommand::Cancel);
+        mob_mut(&mut app).snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
+        app.update();
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+        disengage(&mut app);
+        app.update();
+        assert!(in_world(&app));
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn a_commands_list_without_a_token_becomes_the_engaged_list_in_a_fight() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        let mut opened = context(&app);
+        opened.engaged_menu = None;
+        app.insert_resource(InputMode::Menu(MenuStack::commands(opened)));
+        app.update();
+        assert!(context(&app).engaged_menu.is_some());
+        assert_kept_by_cancel(&mut app);
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn an_event_or_a_server_lock_closes_the_list_and_its_end_opens_it() {
+        let locks: [(&str, fn(&mut App, bool)); 4] = [
+            ("event", |app, on| {
+                app.world_mut().resource_mut::<CutsceneMode>().active = on;
+            }),
+            ("dialog", |app, on| {
+                mob_mut(app).snapshot.dialog = on.then(Default::default);
+            }),
+            ("frozen", |app, on| mob_mut(app).snapshot.self_frozen = on),
+            ("charmed", |app, on| mob_mut(app).snapshot.self_charmed = on),
+        ];
+        for (name, lock) in locks {
+            let (mut app, mut rx) = attacked_app();
+            accept(&mut app);
+            lock(&mut app, true);
+            for _ in 0..3 {
+                app.update();
+                assert!(in_world(&app), "{name}");
+            }
+            lock(&mut app, false);
+            app.update();
+            assert_eq!(listed(&app), ENGAGED_ROWS, "{name}");
+            assert_kept_by_cancel(&mut app);
+            assert!(rx.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn a_fight_that_starts_in_an_event_opens_the_list_after_it() {
+        let (mut app, _rx) = commands_app();
+        app.world_mut().resource_mut::<CutsceneMode>().active = true;
+        accept(&mut app);
+        assert!(in_world(&app));
+        app.world_mut().resource_mut::<CutsceneMode>().active = false;
+        app.update();
+        assert_eq!(listed(&app), ENGAGED_ROWS);
+    }
+
+    #[test]
+    fn a_knocked_out_player_has_no_engaged_list() {
+        let (mut app, _rx) = attacked_app();
+        accept(&mut app);
+        let mut me = super::super::sub_target_pick_tests::party_member(SELF);
+        me.hp_pct = 0;
+        mob_mut(&mut app).snapshot.party = vec![me];
+        for _ in 0..2 {
+            app.update();
+            assert!(in_world(&app));
+        }
+    }
+
+    #[test]
+    fn an_open_trade_leaves_the_engaged_list_open_and_kept() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        for open in [true, false] {
+            app.insert_resource(kuluu_render::hud::trade::TradeState { open, ..default() });
+            app.update();
+            assert!(context(&app).engaged_menu.is_some());
+            assert_kept_by_cancel(&mut app);
+        }
+        // The trade owns the mode until it closes.
+        app.insert_resource(kuluu_render::hud::trade::TradeState {
+            open: true,
+            ..default()
+        });
+        app.insert_resource(InputMode::Trade);
+        app.update();
+        app.insert_resource(InputMode::World);
+        app.update();
+        assert!(in_world(&app));
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn owned_chat_openers_use_the_full_editor_handoff_and_a_fight_returns_to_the_list() {
         for accepted in [false, true] {
             for slash in [false, true] {
                 for same_frame_text in [false, true] {
@@ -1581,9 +1660,11 @@ mod tests {
                     if !expected.is_empty() {
                         key(&mut app, Key::Escape);
                     }
-                    assert!(in_world(&app));
+                    app.update();
+                    assert_eq!(!in_world(&app), accepted);
                     accept(&mut app);
-                    assert!(in_world(&app), "chat exit must not reopen Commands");
+                    assert_eq!(listed(&app), ENGAGED_ROWS);
+                    assert_kept_by_cancel(&mut app);
                     assert!(rx.try_recv().is_err());
                 }
             }
@@ -1679,13 +1760,14 @@ mod tests {
         app.insert_resource(InputMode::Menu(MenuStack::commands(kept)));
         app.world_mut()
             .resource_mut::<EngagedActionMenuOwner>()
-            .active = Some(OwnedContext {
+            .active = Some(OwnedList {
             token,
-            self_id: 3,
-            target_id: MOB,
-            target_index: 48,
-            zone_generation: 9,
-            accepted: false,
+            attack: Some(SentAttack {
+                self_id: 3,
+                target_id: MOB,
+                target_index: 48,
+                zone_generation: 9,
+            }),
         });
         app.update();
         assert!(in_world(&app));

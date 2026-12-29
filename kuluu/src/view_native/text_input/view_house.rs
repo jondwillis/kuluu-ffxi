@@ -1106,8 +1106,9 @@ fn another_mog_house_refusal() -> CommandFeedback {
 
 /// Answers a typed container command: opens the window alone, or prints the
 /// reference's refusal (docs/storage-command-observations.json). While any
-/// other mode holds the input it prints the close-window line, which the
-/// reference was observed to print with a storage window open.
+/// other window holds the input it prints the close-window line, which the
+/// reference was observed to print with a storage window open. The engaged
+/// Commands list, which the player cannot close, does not count as one.
 #[allow(clippy::too_many_arguments)]
 fn open_from_command(
     mut issued: MessageReader<StorageCommandIssued>,
@@ -1124,7 +1125,7 @@ fn open_from_command(
         let Some(container) = container(request.container) else {
             continue;
         };
-        if !matches!(*mode, InputMode::World) {
+        if !mode.at_base() {
             feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
                 MessageResource::Errors,
                 error_message::CLOSE_OPEN_WINDOW,
@@ -2062,6 +2063,15 @@ mod tests {
         assert_eq!(app.world().resource::<Target>().id, Some(3));
         escape(&mut app);
         assert_eq!(app.world().resource::<Target>().id, None);
+    }
+
+    #[test]
+    fn a_container_command_opens_the_window_over_the_engaged_list() {
+        let (mut app, path) = command_app(six_item_snapshot());
+        app.insert_resource(super::super::world_commands::fixture::engaged_list());
+        assert!(issue(&mut app, 6, "/sack").is_empty());
+        assert!(owns_mode(app.world().resource::<InputMode>()));
+        std::fs::remove_dir_all(path).unwrap();
     }
 
     #[test]

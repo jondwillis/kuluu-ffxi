@@ -596,14 +596,8 @@ pub(crate) fn text_input_system(
                 if cutscene_mode.holds_player() {
                     continue;
                 }
-                if bindings.matches_logical(Action::SelectActiveWindow, &ev.logical_key)
-                    || bindings.matches_press(
-                        Action::ChordLogWindow,
-                        ev.key_code,
-                        events.held.as_deref(),
-                    )
-                {
-                    *mode = focus_chat_log(&mut slash_writers);
+                if is_window_key(&bindings, ev, events.held.as_deref()) {
+                    *mode = InputMode::PassiveCursor(first_log_window(&mut slash_writers));
                     continue;
                 }
                 let can_fish = slash_writers.fishing_spot.0.is_ready();
@@ -640,21 +634,16 @@ pub(crate) fn text_input_system(
             // Skipped above: ChatInputPlugin's chat_input_system owns these keys.
             InputMode::Chat(_) => {}
             InputMode::Menu(stack) => {
-                if let Some(state) = stack.log_focus.as_mut() {
-                    match focused_log_key(
+                if stack.log_focus.is_some() {
+                    if let Some(next) = log_over_menu_key(
                         &ev.logical_key,
                         &bindings,
-                        state,
+                        stack,
                         &mut chat_scroll,
                         &mut slash_writers,
                         &scene_state,
                     ) {
-                        // Leaving the log hands the keys back to the menu.
-                        Some(InputMode::World | InputMode::PassiveCursor(_)) => {
-                            stack.log_focus = None;
-                        }
-                        Some(next) => *mode = next,
-                        None => {}
+                        *mode = next;
                     }
                     continue;
                 }
@@ -664,6 +653,15 @@ pub(crate) fn text_input_system(
                         .current()
                         .is_some_and(|l| matches!(l.kind, MenuKind::MacroEdit { .. }))
                 {
+                    continue;
+                }
+                // Cancel does not close the engaged list, so the window key moves the
+                // keys to the log over it, as it does in the world.
+                if stack.holds_engaged_list()
+                    && stack.admits_log_focus()
+                    && is_window_key(&bindings, ev, events.held.as_deref())
+                {
+                    stack.log_focus = Some(Box::new(first_log_window(&mut slash_writers)));
                     continue;
                 }
                 // A list kept open through a fight gives the chat keys to the
@@ -679,7 +677,7 @@ pub(crate) fn text_input_system(
                         continue;
                     }
                     if bindings.matches_logical(Action::NavCancel, &ev.logical_key)
-                        && owner.retains_cancel(stack)
+                        && owner.retains_cancel(stack, &scene_state)
                     {
                         continue;
                     }
@@ -1527,12 +1525,24 @@ fn commands_return_mode(
         })
 }
 
-/// The full chat log focused from the world. A tabbed layout keeps its tab.
-fn focus_chat_log(slash_writers: &mut SlashWriters) -> InputMode {
+/// Whether `ev` is a key that moves the keys to the log window.
+fn is_window_key(
+    bindings: &Bindings,
+    ev: &KeyboardInput,
+    held: Option<&ButtonInput<KeyCode>>,
+) -> bool {
+    bindings.matches_logical(Action::SelectActiveWindow, &ev.logical_key)
+        || bindings.matches_press(Action::ChordLogWindow, ev.key_code, held)
+}
+
+/// The full chat log, as the window key focuses it first. A tabbed layout keeps its tab.
+fn first_log_window(
+    slash_writers: &mut SlashWriters,
+) -> kuluu_render::input_mode::PassiveCursorState {
     if slash_writers.settings.hud.chat_layout != kuluu_render::hud_settings::ChatLayout::Tabbed {
         slash_writers.active_chat_tab.0 = kuluu_render::hud::chat_panel::ChatKind::Social;
     }
-    InputMode::PassiveCursor(kuluu_render::input_mode::PassiveCursorState::fresh_chat())
+    kuluu_render::input_mode::PassiveCursorState::fresh_chat()
 }
 
 fn apply_chat_action(
@@ -1675,9 +1685,6 @@ fn apply_chat_action_in(
     match action {
         ChatAction::Stay => {}
         ChatAction::Exit => {
-            if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
-                owner.clear_pending();
-            }
             let (dialog_return, checkpoint) = match mode {
                 InputMode::Chat(buffer) => {
                     (buffer.dialog_return.take(), buffer.commands_return.take())
@@ -1691,9 +1698,6 @@ fn apply_chat_action_in(
             *mode = commands_return_mode(checkpoint, current_target, scene_state, slash_writers);
         }
         ChatAction::Submit => {
-            if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
-                owner.clear_pending();
-            }
             if let Some(answer) = party_requests::prompt_answer(mode) {
                 slash_writers.feedback.write_batch(answer);
                 *mode = InputMode::World;
@@ -1729,8 +1733,8 @@ fn apply_chat_action_in(
             } else {
                 return;
             };
-            let (buffer, origin) = match mode {
-                InputMode::Chat(b) => (std::mem::take(&mut b.text), b.origin),
+            let buffer = match mode {
+                InputMode::Chat(b) => std::mem::take(&mut b.text),
                 _ => return,
             };
             let dialog_return = match mode {
@@ -1743,7 +1747,6 @@ fn apply_chat_action_in(
                 return;
             }
             slash_writers.chat_history.push(trimmed);
-            let mut attack_on_submitted = None;
             if trimmed.starts_with('/') {
                 let item_table = match (
                     slash_writers.item_icons.as_mut(),
@@ -1930,9 +1933,6 @@ fn apply_chat_action_in(
                     }
                     return;
                 }
-                if origin == kuluu_render::input_mode::ChatOrigin::World {
-                    attack_on_submitted = receipt.attack_on_submitted;
-                }
                 if let Some(next) = mode_override {
                     *mode = next;
                     return;
@@ -1945,12 +1945,6 @@ fn apply_chat_action_in(
                 send_mode_tell(trimmed, cmd_tx, scene_state, slash_writers);
             }
             *mode = chat_return(dialog_return, scene_state);
-            if let (Some(target_id), Some(owner)) = (
-                attack_on_submitted,
-                slash_writers.engaged_menu.as_deref_mut(),
-            ) {
-                owner.arm_slash(scene_state, target.id, target_id, fishing_gate.is_ready());
-            }
         }
     }
 }
@@ -2664,8 +2658,12 @@ fn handle_sub_target_key(
         if let Some(origin) = state.item_origin.take() {
             if origin.is_current(&scene_state.snapshot) {
                 // Back on the Items list, the pick stays the target
-                // (docs/items-window-observations.md).
-                target.id = Some(id);
+                // (docs/items-window-observations.md). In a fight the enemy
+                // stays the target.
+                if scene_state.snapshot.self_server_status != ffxi_proto::decode::animation::ATTACK
+                {
+                    target.id = Some(id);
+                }
                 return Some(InputMode::Menu(origin.list));
             }
             return Some(InputMode::World);
@@ -3529,6 +3527,38 @@ fn grid_nav_choice(
 }
 
 const CHAT_SCROLL_PAGE_ROWS: usize = 8;
+
+/// Routes one key to the log window that holds the keys over a menu. Returns the mode that
+/// takes the place of the menu, if any.
+fn log_over_menu_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    chat_scroll: &mut ChatScroll,
+    slash_writers: &mut SlashWriters,
+    scene_state: &SceneState,
+) -> Option<InputMode> {
+    let over_engaged_list = stack.is_engaged_list();
+    let state = stack.log_focus.as_mut()?;
+    match focused_log_key(
+        key,
+        bindings,
+        state,
+        chat_scroll,
+        slash_writers,
+        scene_state,
+    )? {
+        // The status icons take their keys in this mode only. The fight opens its list again
+        // when they give up the keys.
+        next @ InputMode::PassiveCursor(_) if over_engaged_list => Some(next),
+        // Leaving the log hands the keys back to the menu.
+        InputMode::World | InputMode::PassiveCursor(_) => {
+            stack.log_focus = None;
+            None
+        }
+        next => Some(next),
+    }
+}
 
 /// Drives the "active window" cursor (the Select-active-window / F key).
 /// F steps focus across the on-screen windows; within the focused window the
@@ -5388,7 +5418,7 @@ mod sub_target_pick_tests {
         ));
     }
 
-    fn party_member(id: u32) -> PartyMember {
+    pub(super) fn party_member(id: u32) -> PartyMember {
         PartyMember {
             id,
             act_index: 0,

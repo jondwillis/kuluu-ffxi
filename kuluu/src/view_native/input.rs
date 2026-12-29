@@ -1369,7 +1369,7 @@ pub fn handle_input_system(
         return;
     }
 
-    let first_person_chord = matches!(*mode, InputMode::World) && just(Action::ChordFirstPerson);
+    let first_person_chord = mode.at_base() && just(Action::ChordFirstPerson);
     let typing = matches!(*mode, InputMode::Chat(_));
     let toggle_view = !typing && (just(Action::ToggleFirstPerson) || first_person_chord);
     // The Layout also reads bare V, which the Full keyboard leaves unbound.
@@ -1422,7 +1422,7 @@ pub fn handle_input_system(
                 *mode = InputMode::World;
                 return;
             }
-            InputMode::Menu(ref mut stack) if stack.is_main_menu() => {
+            InputMode::Menu(ref mut stack) if stack.admits_log_focus() => {
                 stack.log_focus = match stack.log_focus {
                     Some(_) => None,
                     None => Some(Box::new(PassiveCursorState::fresh_chat())),
@@ -1433,11 +1433,16 @@ pub fn handle_input_system(
         }
     }
 
-    let lock_reaches_world = matches!(
-        &*mode,
-        InputMode::Menu(stack) if stack.leaves_lock_key_to_world()
-    );
-    if !matches!(*mode, InputMode::World) && !lock_reaches_world {
+    // The engaged Commands list stays up for a whole fight, so the world controls work under it.
+    // Its own keys open the chat line and the main menu, in `text_input_system`.
+    let at_base = mode.at_base();
+    let in_world = matches!(*mode, InputMode::World);
+    let lock_reaches_world = !at_base
+        && matches!(
+            &*mode,
+            InputMode::Menu(stack) if stack.leaves_lock_key_to_world()
+        );
+    if !at_base && !lock_reaches_world {
         return;
     }
 
@@ -1462,11 +1467,11 @@ pub fn handle_input_system(
         return;
     }
 
-    if bindings.just_pressed(Action::OpenChatCommand, keys) {
+    if in_world && bindings.just_pressed(Action::OpenChatCommand, keys) {
         *mode = InputMode::Chat(ChatBuffer::from_world());
         return;
     }
-    if just(Action::OpenMenu) {
+    if in_world && just(Action::OpenMenu) {
         // A cast rod swallows the menu key from the wait through the fight
         // (docs/interaction-pairs-paired-observations-survey-131d-w372-20261208.json).
         if !super::text_input::self_is_fishing(&state.snapshot) {
@@ -3775,7 +3780,7 @@ pub fn camera_polish_system(
     if let Some(target) = aim_target.as_deref_mut() {
         target.0 = None;
     }
-    if !matches!(*mode, InputMode::World) || !matches!(*camera_mode, CameraMode::FirstPerson) {
+    if !mode.at_base() || !matches!(*camera_mode, CameraMode::FirstPerson) {
         return;
     }
     let Some(target_id) = lock_on.target_id else {
@@ -4586,6 +4591,149 @@ mod tests {
         app.world_mut().despawn(target);
         app.world_mut().run_schedule(Update);
         assert_eq!(app.world().resource::<FirstPersonAimTarget>().0, None);
+    }
+
+    #[test]
+    fn the_first_person_lock_aim_works_under_the_engaged_list_alone() {
+        use crate::view_native::text_input::world_commands::fixture::engaged_list;
+        use kuluu_render::first_person_aim::FirstPersonAimTarget;
+        for (mode, aims) in [
+            (engaged_list(), true),
+            (InputMode::Menu(MenuStack::root()), false),
+        ] {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .insert_resource(mode)
+                .insert_resource(CameraMode::FirstPerson)
+                .init_resource::<LockOn>()
+                .init_resource::<ChaseCamera>()
+                .init_resource::<FirstPersonAimTarget>()
+                .add_systems(Update, camera_polish_system);
+            app.world_mut().spawn((IsSelf, Transform::IDENTITY));
+            app.world_mut().spawn((
+                WorldEntity {
+                    id: 7,
+                    act_index: 7,
+                    kind: EntityKind::Mob,
+                },
+                Transform::from_xyz(4.0, 0.0, -4.0),
+            ));
+            app.world_mut().resource_mut::<LockOn>().target_id = Some(7);
+            app.world_mut().run_schedule(Update);
+            assert_eq!(
+                app.world().resource::<FirstPersonAimTarget>().0.is_some(),
+                aims
+            );
+        }
+    }
+
+    /// The engaged Commands list is up for a whole fight. The world controls work under it; the
+    /// target keys, the chat key and the menu key stay with the list.
+    #[test]
+    fn world_controls_work_under_the_engaged_list_and_target_keys_do_not() {
+        use crate::view_native::engage::{AttackKeyPressed, CheckKeyPressed, CommandKeyPressed};
+        use crate::view_native::target_selection::plugin::tests::input_app;
+        use crate::view_native::text_input::text_tokens::tests::named_entity;
+        use crate::view_native::text_input::world_commands::fixture::{engaged_list, MOB, SELF};
+        use kuluu_render::combat_stance::WalkMode;
+
+        fn press(app: &mut App, keys: &[KeyCode]) {
+            {
+                let mut held = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+                held.reset_all();
+                for key in keys {
+                    held.press(*key);
+                }
+            }
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .reset_all();
+        }
+        fn sent<M: Message>(app: &App) -> usize {
+            app.world()
+                .resource::<Messages<M>>()
+                .iter_current_update_messages()
+                .count()
+        }
+
+        let mut app = input_app(true);
+        app.add_message::<AttackKeyPressed>()
+            .add_message::<CheckKeyPressed>()
+            .add_message::<CommandKeyPressed>()
+            .insert_resource(Bindings::from_pairs(
+                [
+                    (Action::MoveForward, KeyCode::KeyW),
+                    (Action::ToggleAutorun, KeyCode::KeyR),
+                    (Action::ToggleWalk, KeyCode::KeyZ),
+                    (Action::ChordAttack, KeyCode::KeyA),
+                    (Action::ChordCheck, KeyCode::KeyC),
+                    (Action::ChordRangedAttack, KeyCode::KeyG),
+                    (Action::ChordCallForHelp, KeyCode::KeyH),
+                    (Action::TogglePassiveCursor, KeyCode::Insert),
+                    (Action::OpenChatCommand, KeyCode::Slash),
+                    (Action::OpenMenu, KeyCode::Minus),
+                    (Action::TargetSelf, KeyCode::F1),
+                    (Action::ClearTarget, KeyCode::Escape),
+                ]
+                .map(|(action, key)| (action, KeyBind::new(key))),
+            ));
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_char_id = Some(SELF);
+            scene.snapshot.entities = vec![named_entity(SELF, "Me"), named_entity(MOB, "Mob")];
+        }
+        app.world_mut().resource_mut::<Target>().id = Some(MOB);
+        app.insert_resource(engaged_list());
+
+        press(&mut app, &[KeyCode::KeyW, KeyCode::KeyR]);
+        assert!(app.world().resource::<AutoRun>().phantom_forward);
+        press(&mut app, &[KeyCode::KeyR]);
+        assert!(!app.world().resource::<AutoRun>().phantom_forward);
+        press(&mut app, &[KeyCode::KeyZ]);
+        assert!(app.world().resource::<WalkMode>().walking);
+        press(&mut app, &[KeyCode::KeyA]);
+        assert_eq!(sent::<AttackKeyPressed>(&app), 1);
+        press(&mut app, &[KeyCode::KeyC]);
+        assert_eq!(sent::<CheckKeyPressed>(&app), 1);
+        for key in [KeyCode::KeyG, KeyCode::KeyH] {
+            press(&mut app, &[key]);
+            assert_eq!(sent::<CommandKeyPressed>(&app), 1, "{key:?}");
+        }
+        for key in [KeyCode::F1, KeyCode::Escape, KeyCode::Slash, KeyCode::Minus] {
+            press(&mut app, &[key]);
+            assert_eq!(app.world().resource::<Target>().id, Some(MOB), "{key:?}");
+            assert!(app.world().resource::<InputMode>().at_base(), "{key:?}");
+        }
+
+        // The log takes the keys over the list alone and over the main menu on it.
+        for over_main_menu in [false, true] {
+            if over_main_menu {
+                let mut mode = app.world_mut().resource_mut::<InputMode>();
+                let InputMode::Menu(stack) = &mut *mode else {
+                    panic!("the list is open");
+                };
+                stack.push(MenuKind::Root);
+            }
+            for focused in [true, false] {
+                press(&mut app, &[KeyCode::Insert]);
+                assert_eq!(
+                    app.world()
+                        .resource::<InputMode>()
+                        .passive_cursor()
+                        .is_some(),
+                    focused
+                );
+                let walking = app.world().resource::<WalkMode>().walking;
+                press(&mut app, &[KeyCode::KeyZ]);
+                assert_eq!(
+                    app.world().resource::<WalkMode>().walking != walking,
+                    !focused && !over_main_menu,
+                    "only the list with the keys leaves the walk key to the world"
+                );
+            }
+        }
     }
 
     #[test]
