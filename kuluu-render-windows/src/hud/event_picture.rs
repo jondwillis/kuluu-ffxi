@@ -8,6 +8,9 @@
 //! The picture draws over the world and covers only its own sheet. The world
 //! stays in view beside a sheet smaller than the window, so an event can stand
 //! its actors there (docs/event-picture-over-world-implement-d433-w342-20261228.json).
+//!
+//! The picture is opaque whatever alpha its sheet stores, and a query window
+//! ends it (docs/event-picture-opaque-and-query-implement-2d89-w91-20261228.json).
 
 use bevy::prelude::*;
 use ffxi_dat::main_dll::ZoneMapRecord;
@@ -172,6 +175,7 @@ impl Plugin for EventPicturePlugin {
             Update,
             (
                 close_outside_zone,
+                close_at_query,
                 load_picture,
                 spawn_picture,
                 draw_picture,
@@ -197,6 +201,31 @@ fn close_outside_zone(
     }
 }
 
+/// A query window that opens over the picture takes it down for good. A
+/// message or a number entry leaves it up.
+fn close_at_query(
+    scene: Res<SceneState>,
+    mut picture: ResMut<EventPicture>,
+    mut query_was_open: Local<bool>,
+) {
+    let query_open = scene
+        .snapshot
+        .dialog
+        .as_ref()
+        .is_some_and(|dialog| !dialog.choices.is_empty());
+    if query_open && !*query_was_open && picture.is_open() {
+        picture.close();
+    }
+    *query_was_open = query_open;
+}
+
+/// Sheets such as `em_03_0` store about half alpha over the whole image.
+fn make_opaque(rgba: &mut [u8]) {
+    for texel in rgba.chunks_exact_mut(4) {
+        texel[3] = u8::MAX;
+    }
+}
+
 fn load_picture(
     mut picture: ResMut<EventPicture>,
     root: Option<Res<MinimapDatRoot>>,
@@ -216,7 +245,14 @@ fn load_picture(
         return;
     };
     match load_zone_map_image(root, &record, &mut images) {
-        Some((handle, _)) => picture.image = Some((record.file_id, handle)),
+        Some((handle, _)) => {
+            if let Some(mut image) = images.get_mut(&handle) {
+                if let Some(rgba) = image.data.as_mut() {
+                    make_opaque(rgba);
+                }
+            }
+            picture.image = Some((record.file_id, handle));
+        }
         None => picture.close(),
     }
 }
@@ -337,21 +373,94 @@ mod tests {
         }
     }
 
+    fn record(map_id: i16, file_id: u32) -> ZoneMapRecord {
+        ZoneMapRecord {
+            area_index: 0,
+            zone_id: map_id as u16,
+            sub_zone_id: 0,
+            file_id,
+            key_item: None,
+            size: 0,
+            x_offset: 0,
+            y_offset: 0,
+        }
+    }
+
+    fn app_with_open_picture() -> App {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(EventPicture {
+                shown: Some(record(-102, 54_297)),
+                ..default()
+            })
+            .add_systems(Update, close_at_query);
+        app
+    }
+
+    fn show_dialog(app: &mut App, dialog: Option<kuluu_snapshot::DialogState>) {
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = dialog;
+        app.update();
+    }
+
+    fn query() -> kuluu_snapshot::DialogState {
+        kuluu_snapshot::DialogState {
+            choices: vec!["Stay your hand!".into(), "Don't mind if I do!".into()],
+            ..default()
+        }
+    }
+
+    fn is_open(app: &App) -> bool {
+        app.world().resource::<EventPicture>().is_open()
+    }
+
+    /// Zone 210 event 54: a message, a number entry, then a query.
+    #[test]
+    fn a_query_ends_the_picture_and_a_message_or_number_entry_does_not() {
+        let mut app = app_with_open_picture();
+        show_dialog(&mut app, Some(kuluu_snapshot::DialogState::default()));
+        assert!(is_open(&app), "a message leaves the picture");
+        let entry = kuluu_snapshot::DialogState {
+            text_entry: true,
+            ..default()
+        };
+        show_dialog(&mut app, Some(entry));
+        assert!(is_open(&app), "a number entry leaves the picture");
+        show_dialog(&mut app, Some(query()));
+        assert!(!is_open(&app));
+        show_dialog(&mut app, None);
+        assert!(!is_open(&app), "the answer does not bring it back");
+    }
+
+    #[test]
+    fn a_picture_opened_while_an_older_query_is_still_shown_stays() {
+        let mut app = app_with_open_picture();
+        app.world_mut().resource_mut::<EventPicture>().close();
+        show_dialog(&mut app, Some(query()));
+        app.world_mut()
+            .resource_mut::<EventPicture>()
+            .open(record(-102, 54_297));
+        app.update();
+        assert!(is_open(&app));
+    }
+
+    /// The sheets of events 68 and 225 store alpha 15 of 15 and keep every byte.
+    #[test]
+    fn a_half_alpha_sheet_turns_opaque_and_an_opaque_sheet_is_unchanged() {
+        let mut half = [10, 20, 30, 0x77, 40, 50, 60, 0x88];
+        make_opaque(&mut half);
+        assert_eq!(half, [10, 20, 30, 255, 40, 50, 60, 255]);
+        let opaque = [10, 20, 30, 255, 40, 50, 60, 255];
+        let mut sheet = opaque;
+        make_opaque(&mut sheet);
+        assert_eq!(sheet, opaque);
+    }
+
     /// Zone 112 event 68 stands its actors beside a half-width picture.
     #[test]
     fn no_backing_covers_the_world_beside_the_sheet() {
         let mut app = App::new();
         app.insert_resource(EventPicture {
-            shown: Some(ZoneMapRecord {
-                area_index: 0,
-                zone_id: (-242i16) as u16,
-                sub_zone_id: 0,
-                file_id: 54_437,
-                key_item: None,
-                size: 0,
-                x_offset: 0,
-                y_offset: 0,
-            }),
+            shown: Some(record(-242, 54_437)),
             ..default()
         })
         .add_systems(Update, spawn_picture);
