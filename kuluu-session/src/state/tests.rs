@@ -1663,6 +1663,7 @@ fn team_state_survives_a_general_update_and_folds_ballista_info_in() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
     });
     entity.ballista_info = None;
@@ -1968,6 +1969,7 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,
@@ -2000,6 +2002,7 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,
@@ -2036,6 +2039,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,
@@ -2060,6 +2064,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             gm_icon: None,
             invis: None,
             job_master_display: None,
+            bazaar: None,
             linkshell: None,
             ballista_info: None,
             team_word: None,
@@ -2082,6 +2087,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,
@@ -2117,6 +2123,7 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,
@@ -2155,6 +2162,7 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,
@@ -2194,6 +2202,7 @@ fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
         gm_icon: None,
         invis: None,
         job_master_display: Some(job_master_display),
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,
@@ -2204,6 +2213,41 @@ fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
     assert!(!s.apply_event(&patch(true)), "a repeat is a no-op fold");
     assert!(s.apply_event(&patch(false)));
     assert!(!s.entities[0].char_flags.unwrap().job_master_display);
+}
+
+#[test]
+fn entity_patched_bazaar_sets_and_clears_the_self_flag() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(1, None, EntityKind::Pc),
+        pos_present: true,
+    });
+    let patch = |bazaar| AgentEvent::EntityPatched {
+        id: Some(1),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        new_character: None,
+        mentor: None,
+        anonymous: None,
+        away: None,
+        gm_level: None,
+        gm_icon: None,
+        invis: None,
+        job_master_display: None,
+        bazaar: Some(bazaar),
+        linkshell: None,
+        ballista_info: None,
+        team_word: None,
+    };
+
+    assert!(s.apply_event(&patch(true)));
+    assert!(s.entities[0].char_flags.unwrap().bazaar);
+    assert!(!s.apply_event(&patch(true)), "a repeat is a no-op fold");
+    assert!(s.apply_event(&patch(false)));
+    assert!(!s.entities[0].char_flags.unwrap().bazaar);
 }
 
 #[test]
@@ -2281,6 +2325,7 @@ fn the_own_status_patch_sets_and_clears_the_linkshell_pearl() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell,
     };
     let pearl = |s: &SessionState| {
@@ -2313,6 +2358,7 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        bazaar: None,
         linkshell: None,
         ballista_info: None,
         team_word: None,

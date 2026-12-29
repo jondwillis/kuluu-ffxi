@@ -88,6 +88,10 @@ pub struct CharStatus {
     /// Self never receives its own 0x0D, so this is the only channel for the
     /// own plate's three-star crown.
     pub job_master_display: bool,
+    /// Self bazaar sack: `Flags1.BazaarFlag`, set while the player's own bazaar has a priced
+    /// item (vendor/server/src/map/packets/char_status.cpp). Self never receives its own 0x0D,
+    /// so this is the only channel for the own plate's sack.
+    pub bazaar: bool,
     /// The Costume model id of the player, 0 without a costume (body 0x40). 0 when the body
     /// stops short of it
     /// (docs/costume-packet-fields-paired-implement-084c-w108-20261224.json).
@@ -140,6 +144,8 @@ impl CharStatus {
     pub(crate) const INVIS_BIT: u32 = 1 << 15;
     /// `flags1_t.CharmFlag`, the bit below `GmIconFlag`.
     pub(crate) const CHARM_BIT: u32 = 1 << 30;
+    /// `flags1_t.BazaarFlag`, the bit below `CharmFlag`.
+    pub(crate) const BAZAAR_BIT: u32 = 1 << 29;
     pub(crate) const SERVER_STATUS_OFFSET: usize = 0x2C;
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
     pub(crate) const DEAD_COUNTER2_OFFSET: usize = 0x3C;
@@ -222,6 +228,7 @@ impl CharStatus {
             away: flags0 & Self::AWAY_BIT != 0,
             gm_level: ((flags0 >> Self::GM_LEVEL_SHIFT) & Self::GM_LEVEL_MASK) as u8,
             gm_icon: rd(Self::FLAGS1_OFFSET) & Self::GM_ICON_BIT != 0,
+            bazaar: rd(Self::FLAGS1_OFFSET) & Self::BAZAAR_BIT != 0,
             job_master_display: body
                 .get(Self::FLAGS4_OFFSET)
                 .is_some_and(|b| b & Self::JOB_MASTER_BIT != 0),
@@ -1068,6 +1075,7 @@ mod char_status_tests {
                 gm_level: 0,
                 gm_icon: false,
                 job_master_display: false,
+                bazaar: false,
                 costume_id: 0,
                 linkshell: false,
                 linkshell_color: [0; 3],
@@ -1264,6 +1272,21 @@ mod char_status_tests {
         assert!(!CharStatus::decode(&body).unwrap().job_master_display);
         body[CharStatus::FLAGS4_OFFSET] = CharStatus::JOB_MASTER_BIT;
         assert!(CharStatus::decode(&body).unwrap().job_master_display);
+    }
+
+    #[test]
+    fn char_status_decodes_the_self_bazaar_flag() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        let set = |body: &mut [u8], word: u32| {
+            body[CharStatus::FLAGS1_OFFSET..CharStatus::FLAGS1_OFFSET + 4]
+                .copy_from_slice(&word.to_le_bytes());
+        };
+        set(&mut body, CharStatus::CHARM_BIT | CharStatus::GM_ICON_BIT);
+        assert!(!CharStatus::decode(&body).unwrap().bazaar);
+        set(&mut body, CharStatus::BAZAAR_BIT);
+        let status = CharStatus::decode(&body).unwrap();
+        assert!(status.bazaar);
+        assert!(!status.charmed);
     }
 
     #[test]

@@ -544,6 +544,26 @@
    "scorecard_rows": [
     "nameplate: Name lettering stroke weight and edge softness at one device pixel per logical pixel"
    ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own nameplate shows the bazaar sack while the own bazaar has a priced item",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.91",
+   "confidence": "charted",
+   "basis": "Static reading: f_1009d0f0 puts s2c 0x037 Flags1 bit 29 in own actor +0x128 bit 9, the bit the glyph selector f_10097500 draws 0x9C from",
+   "reachability": "LSB trial/private"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Level Sync mark ranks above the mentor mark",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.91",
+   "confidence": "charted",
+   "basis": "Static reading: f_10097500 returns glyph 0xA8 before it tests the mentor bit",
+   "reachability": "needs a level-synced mentor in a party"
   }
  ]
 }

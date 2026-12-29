@@ -862,6 +862,7 @@ impl SessionState {
                 gm_icon,
                 invis,
                 job_master_display,
+                bazaar,
                 linkshell,
             } => {
                 let idx = match (id, act_index) {
@@ -961,6 +962,13 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.invis) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.invis = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = bazaar {
+                        if existing.char_flags.as_ref().map(|f| f.bazaar) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.bazaar = *n;
                             changed = true;
                         }
                     }
