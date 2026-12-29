@@ -928,12 +928,18 @@ fn weather_set_has_moon(weat_type: &ChunkNode<'_>) -> bool {
 fn update_weather_moon(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     current_weather: Res<kuluu_render_gfx::weather_fx::CurrentWeather>,
+    transition: Option<Res<WeatherTransition>>,
     mut state: ResMut<ZoneMoonState>,
     mut weather_moon: ResMut<kuluu_render_gfx::sun_moon::WeatherMoon>,
     dats: Res<ZoneDats>,
 ) {
     let file_id = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
-    let want = weather_type_id_or_default(current_weather.0.map(|w| w as u16));
+    // The suffixed sets carry their own moon directories, or none.
+    let want = transition
+        .as_deref()
+        .filter(|t| t.suffixed())
+        .and_then(WeatherTransition::to)
+        .unwrap_or_else(|| weather_type_id_or_default(current_weather.0.map(|w| w as u16)));
     let key = file_id.map(|f| (f, want));
     if key == state.key {
         return;
@@ -970,7 +976,12 @@ impl Plugin for ZoneCloudsPlugin {
                     .after(ZoneDatSet)
                     .after(WeatherTransitionSet),
             )
-            .add_systems(Update, update_weather_moon.after(ZoneDatSet));
+            .add_systems(
+                Update,
+                update_weather_moon
+                    .after(ZoneDatSet)
+                    .after(WeatherTransitionSet),
+            );
     }
 }
 

@@ -441,10 +441,25 @@ const WEATHER_TYPE_IDS: [WeatherTypeId; 20] = [
     *b"dark", // 19 Darkness
 ];
 
-// XIClient ships a second, `1`-suffixed table selected per zone
-// (WeatherCondition.cpp WeatherTable2, chosen by XiZone.cpp XiZone::SetWeatherTable `SetWeatherTable`).
-// Those containers really ship — ROM4/0/11.DAT and siblings carry sun1/clo1/
-// mis1/thd1/win1 as `weat/` children — but nothing here selects a table yet.
+// FFXiMain.dll 30261102_0 holds a second table of `1`-suffixed names at VA 0x10378CD0, in the
+// order of the first. Scheduler stage 0xAE picks the table the zone draws (handler VA 0x1005D01F,
+// setter VA 0x1018D0B0). Zones 58, 59 and 73-77 ship the suffixed sets.
+const SUFFIXED_WEATHER_TYPE_IDS: [WeatherTypeId; 20] = [
+    *b"fin1", *b"sun1", *b"clo1", *b"mis1", *b"dry1", *b"hea1", *b"rai1", *b"squ1", *b"dus1",
+    *b"san1", *b"win1", *b"sto1", *b"sno1", *b"bli1", *b"thd1", *b"bol1", *b"aur1", *b"lig1",
+    *b"fog1", *b"dar1",
+];
+
+/// The tag of the same weather in the suffixed table or in the plain one. A tag that neither
+/// table holds is returned as it is.
+pub fn weather_table_tag(tag: WeatherTypeId, suffixed: bool) -> WeatherTypeId {
+    let table = if suffixed {
+        &SUFFIXED_WEATHER_TYPE_IDS
+    } else {
+        &WEATHER_TYPE_IDS
+    };
+    weather_number(tag).map_or(tag, |number| table[usize::from(number)])
+}
 
 pub const WEATHER_TYPE_FALLBACK: WeatherTypeId = *b"suny";
 
@@ -571,11 +586,11 @@ pub fn weather_type_id(lsb_weather_id: u16) -> WeatherTypeId {
         .unwrap_or(&WEATHER_TYPE_FALLBACK)
 }
 
-/// The first weather number whose tag is `tag`, the inverse of [`weather_type_id`].
+/// The weather number whose tag in either table is `tag`, the inverse of [`weather_type_id`].
 pub fn weather_number(tag: WeatherTypeId) -> Option<u16> {
-    WEATHER_TYPE_IDS
+    [WEATHER_TYPE_IDS, SUFFIXED_WEATHER_TYPE_IDS]
         .iter()
-        .position(|&t| t == tag)
+        .find_map(|table| table.iter().position(|&t| t == tag))
         .map(|index| index as u16)
 }
 
@@ -1119,6 +1134,15 @@ pub fn load_weather_forecast(root: &DatRoot) -> Result<WeatherForecast> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_two_weather_tables_pair_their_tags_by_number() {
+        assert_eq!(weather_table_tag(*b"suny", true), *b"sun1");
+        assert_eq!(weather_table_tag(*b"sun1", false), *b"suny");
+        assert_eq!(weather_table_tag(*b"dark", true), *b"dar1");
+        assert_eq!(weather_number(*b"fin1"), Some(0));
+        assert_eq!(weather_table_tag(*b"ev01", true), *b"ev01");
+    }
 
     #[test]
     fn weather_number_inverts_the_tag_table() {

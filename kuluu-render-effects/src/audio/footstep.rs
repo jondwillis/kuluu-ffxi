@@ -127,7 +127,8 @@ pub struct FootInfo {
 }
 
 /// The `weat/<type>` sets under which a step reads the wet table
-/// (docs/charts/audio-large-model-footsteps.md).
+/// (docs/charts/audio-large-model-footsteps.md). The reference compares these three tags only, so
+/// a suffixed set such as `rai1` reads dry (FFXiMain.dll 30261102_0, VA 0x100D4DBB).
 const WET_WEATHER_SETS: [WeatherTypeId; 3] = [*b"rain", *b"squl", *b"bolt"];
 
 /// Whether a step reads the wet table. The set the zone draws decides, not the server weather.

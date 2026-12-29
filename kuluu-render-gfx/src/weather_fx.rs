@@ -275,7 +275,10 @@ pub fn update_weather_modifier_system(
     let sky_takes_it = transition
         .as_deref()
         .and_then(WeatherTransition::to)
-        .is_none_or(|sky| sky == crate::weather::weather_type_fourcc(new_weather));
+        .is_none_or(|sky| {
+            ffxi_dat::weather::weather_table_tag(sky, false)
+                == crate::weather::weather_type_fourcc(new_weather)
+        });
     let changed = new_weather != active.last_weather && sky_takes_it;
     if changed {
         active.last_weather = new_weather;

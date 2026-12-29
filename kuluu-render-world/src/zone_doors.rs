@@ -36,6 +36,9 @@ use kuluu_render_effects::scheduler_runtime::{
     flush_active_scheduler_inserts, parse_action_tree, ActionAssets, ActiveScheduler,
     ActiveSchedulers, RoutineTree, SchedulerStageEvent, ROUTINE_FPS,
 };
+use kuluu_render_gfx::weather_transition::{
+    reset_weather_table, WeatherTableSelection, REAL_SECS_PER_VANA_MINUTE,
+};
 pub use kuluu_render_gfx::zone_spawn_tags::{
     leaf_slots, DoorLeafKey, DoorPose, ZoneDoorLeaf, ZoneDoorMesh,
 };
@@ -1055,11 +1058,34 @@ pub fn animate_zone_door_leaves(
     }
 }
 
+/// Writes the weather table that a routine's weather table stage selects. Only the door routines
+/// named `Weather` ship the stage, in zones 58, 59 and 73-77.
+pub fn apply_weather_table_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    mut table: ResMut<WeatherTableSelection>,
+) {
+    for ev in events.read() {
+        if let StageKind::WeatherTable { suffixed, blend } = ev.stage.stage.kind {
+            *table = WeatherTableSelection {
+                suffixed,
+                blend_secs: blend.minutes() * REAL_SECS_PER_VANA_MINUTE,
+            };
+        }
+    }
+}
+
 pub struct ZoneDoorsPlugin;
 
 impl Plugin for ZoneDoorsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneDoors>()
+            .init_resource::<WeatherTableSelection>()
+            .add_systems(
+                Update,
+                apply_weather_table_stages
+                    .after(kuluu_render_effects::scheduler_runtime::tick_active_schedulers)
+                    .after(reset_weather_table),
+            )
             .add_message::<MogHouseExitChosen>()
             .add_systems(
                 Update,
@@ -1087,6 +1113,8 @@ mod tests {
     use ffxi_dat::mzb::MmbPlacement;
     use ffxi_dat::scheduler::{ModelTransform, Scheduler, SchedulerStage, TimedStage};
     use kuluu_render_gfx::dat_mzb::placement_bevy_transform;
+
+    mod weather_door;
 
     const SSANDY_ZONE_DAT: u32 = 330;
     const SSANDY_STABLES_DOOR: [u8; 4] = *b"_6ey";
