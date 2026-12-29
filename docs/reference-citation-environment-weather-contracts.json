@@ -137,8 +137,8 @@
       ],
       "contract": "The Vana full-day fraction drives the clock-keyed tracks (lamps, sky, cloud colour).",
       "disposition": "observed contract",
-      "evidence": "Particle interpreter 0x1004a980, op 0x3F at 0x1004d5ef samples the day fraction at 0x1065dccc (docs/sandoria-lamp-draw-observations-20261129.json); lamp on/off and Selbina sky timing are paired and matched (docs/vanatime-lamps-moon-sky-paired-observations-20261201.json).",
-      "limits": "Dusk and night brightness rows stay different for colour reasons, not timing.",
+      "evidence": "Static trace 2026-12-28, implement-5f9d-w60 (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json): day fraction 0x1065dccc is written by f_1018d880 (funcs_027.c) as floor(Vana seconds into day)/86400 (path A, 0x1018d9e9) or clock ticks/5184000 (path B, 0x1018da68); keyframes are [0,1] f32 (time,value) pairs clamped by 0x10054500/0x100547a0. Updater 0x3F (0x1004d5ef) also scales progress by a 9-bit repeat count (flags bits 5..13) when nonzero: fmod(day_fraction*count,1). Kuluu celestial day_fraction (hour/24) is within one Vana second; kuluu-next-dwfc.8.14 covers the repeat count and kuluu-next-dwfc.8.15 the Vana-minute resolution of zone point light tracks.",
+      "limits": "Dusk and night brightness rows stay different for colour reasons, not timing. Kuluu full_day_fraction for zone point lights truncates to whole Vana minutes (kuluu-next-dwfc.8.15); op 0x3F repeat count ignored (kuluu-next-dwfc.8.14).",
       "next_existing_work": [
         "kuluu-next-3ac9",
         "kuluu-next-rq2o"
@@ -1033,8 +1033,8 @@
       "kuluu": "ffxi-event vm.rs and kuluu-render cutscene.rs/vana_time.rs match the clock half; the weather operand and 0x78 restore are kuluu-next-dwfc.6.4."
     },
     "vana_clock": {
-      "rule": "Vana seconds = (unix - 1009810800) x 25 mod 86400; day fraction at 0x1065dccc feeds clock-track op 0x3F (0x1004d5ef in interpreter 0x1004a980).",
-      "kuluu": "Matches; lamp and sky timing rows matched."
+      "rule": "Vana seconds = (unix - 1009810800) x 25 mod 86400. Day fraction at 0x1065dccc = floor(Vana seconds into day)/86400 (path A, f_1018d880 0x1018d9e9) or clock ticks/5184000 (path B, 0x1018da68); feeds clock-track ops 0x3C..0x3F (0x1004d40a..0x1004d5ef in interpreter 0x1004a980).",
+      "kuluu": "Celestial day fraction hour/24 matches within one Vana second; lamp and sky timing rows matched. Zone point light tracks use minute-truncated full_day_fraction (kuluu-next-dwfc.8.15); 0x3F repeat count ignored (kuluu-next-dwfc.8.14)."
     },
     "weather_transition": {
       "packet": "s2c 0x057 handler 0x1009f3c0: u32 StartTime +4, u16 weather +8, u16 offset +0xA",
@@ -1094,6 +1094,11 @@
       "update": "0x10179b00",
       "selection": "0x1017e5d0..0x1017e63b",
       "rule": "zone chunks at most 4 lights; colour/128; range op 0x58; Atten2 1/13"
+    },
+    "tod_track_sampling": {
+      "rule": "ToD setup records 0x60..0x66 and 0x68 carry a flags word at payload+8, stored into the track slot +4 (creation 0x100504a4 -> 0x10052b50). Curve = flags & 0xf. Updater 0x3F uses bits 5..13 as a repeat count: progress = fmod(day_fraction * count, 1.0) when nonzero.",
+      "kuluu": "ffxi-dat keeps only flags & 0xf; particle_sim samples tod_color at day_fraction (kuluu-next-dwfc.8.14).",
+      "source": "docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json"
     }
   },
   "comparison": "No firm new contradiction warrants a needs-fix bug in this batch. Kuluu matches the event clock hold (hour, forced minute 0, 0xFF skip, 0xA9 day x 7 at 00:30), the Vana clock, the weather transition law, weather generator activation, the zone texture RGB copy and the actor auto-run start. Known differences stay with their owners: 0x77 weather operand and 0x78 restore (kuluu-next-dwfc.6.4), sun-to-moon swap (kuluu-next-fk50.15.5), per-draw fog (kuluu-next-fk50.95), palettized alpha (kuluu-next-y6mp.2), lamp light space (kuluu-next-45l.4). New open mechanisms: 0x2F record fields and clear colour (dwfc.8.3), mip level count (dwfc.8.4, may contradict the 'mip 0 only' claim), event door status (dwfc.8.5) and cloud UV time base (dwfc.8.6).",

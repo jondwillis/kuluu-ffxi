@@ -209,9 +209,9 @@
     "research/xim"
    ],
    "contract": "day_fraction = hour/24 drives the generator ClockValueUpdater curves.",
-   "disposition": "partial",
-   "evidence": "docs/particle-environment-light-op90-observations-20261129.json: environment records interpolate byte by byte between keyframes. docs/vanatime-lamps-moon-sky-paired-observations-20261201.json: 06:00-12:00 sky and lamp frames within tolerance, night darker in Kuluu.",
-   "limits": "The hour/24 normalisation and keyframe units are not traced in the pinned recomp.",
+   "disposition": "observed contract",
+   "evidence": "Static trace 2026-12-28, implement-5f9d-w60 (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json): day fraction 0x1065dccc is written by f_1018d880 (funcs_027.c) as floor(Vana seconds into day)/86400 (path A, 0x1018d9e9) or clock ticks/5184000 (path B, 0x1018da68); keyframes are [0,1] f32 (time,value) pairs clamped by 0x10054500/0x100547a0. Updater 0x3F (0x1004d5ef) also scales progress by a 9-bit repeat count (flags bits 5..13) when nonzero: fmod(day_fraction*count,1). Kuluu celestial day_fraction (hour/24) is within one Vana second; kuluu-next-dwfc.8.14 covers the repeat count and kuluu-next-dwfc.8.15 the Vana-minute resolution of zone point light tracks. Original: docs/particle-environment-light-op90-observations-20261129.json: environment records interpolate byte by byte between keyframes. docs/vanatime-lamps-moon-sky-paired-observations-20261201.json: 06:00-12:00 sky and lamp frames within tolerance, night darker in Kuluu.",
+   "limits": "Op 0x3F scales progress by the track flags word 9-bit repeat count (bits 5..13) when nonzero; Kuluu ignores it (kuluu-next-dwfc.8.14). Zone point light tracks sample the day fraction at Vana-minute resolution in Kuluu (kuluu-next-dwfc.8.15).",
    "next_existing_work": [
     "kuluu-next-8nbt",
     "kuluu-next-45l.4",
@@ -1477,6 +1477,16 @@
   "lift": {
    "binding": "server label binds the shaft; animation 11 upper plus mv01, 10 lower plus mv10",
    "source": "docs/lift-observations.md"
+  },
+  "day_fraction": {
+   "writer": "f_1018d880 (funcs_027.c): path A floor(Vana seconds into day)/86400 at 0x1018d9e9 (from Earth time + [0x104e1ca8]); path B ticks [0x1065dcd0]/5184000 at 0x1018da68",
+   "getter": "0x1004e310 returns float [0x1065dccc] (funcs_004.c)",
+   "units": "fraction of the Vana day in [0,1); 1 Vana day = 86400 Vana seconds = 5184000 ticks = 3456 Earth seconds",
+   "keyframes": "[0,1] f32 (time,value) pairs; samplers 0x10054500 linear and 0x100547a0 eased clamp progress to [0,1]; curve = slot flags & 0xf",
+   "clock_updater_0x3F": "0x1004d5ef: progress = fmod(day_fraction * count, 1.0) when flags & 0x3fe0 != 0 with count = (flags>>5)&0x1ff, else day_fraction; sample multiplies alpha (0x1004e410)",
+   "clock_updater_0x3C_0x3E": "0x1004d40a/0x1004d48e/0x1004d4c2 sample at day_fraction directly; 0x3C scales by 255.0 and sets a colour channel",
+   "dat_census": "one shipped record sets bits 5..13: /saku:01/ef_s:01/suk1:05 op 0x63 track s1ta flags 0x300 (count 24)",
+   "source": "docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json"
   }
  },
  "comparison": "No new contradiction warrants a needs-fix bug. Kuluu matches the observed sun arc, moon = -S, 1000/900 anchors, MMB '_' cutout and 0.375 mask, blend bit 0x8000, no-cull bit 0x2000, floor threshold 0.708, moon phase frames, map grid and map cell. Known differences stay with their owners: the sun/moon swap shape and single active light (kuluu-next-fk50.15.5), ground shadow presence and options (7x9q, ctw2.3.1), lamps and chunk lights (45l.4, fk50.39), lift riding (7ox.3, f6s0.31.3), fishing location (f6s0.29.3). Open on paper: Kuluu has no '#' CLAMP texture branch (Q1), and chunk light slots claim four point lights where the draw log saw at most two (Q3). Seven citations point at removed lines; each successor is observed or paired.",

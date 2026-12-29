@@ -13475,6 +13475,26 @@
    "bead": "kuluu-next-fk50.257",
    "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json; artifacts/survey-b64a-w153/sheet357.png, lamps357.png, sheet265.png, sheet380.png",
    "identity": "b64a-w153-c2bbe071a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sakura petal alpha track (sakura suk1 s1ta, flags 0x300) repeats every Vana hour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static read (pin 4cb22de1, game 30261102_0): the sec2 0x63 flags word 0x300 of generator /saku:01/ef_s:01/suk1:05 (ROM/97/12.DAT) sets the 0x3F repeat count to (0x300>>5)&0x1ff = 24, so the s1ta alpha track samples at fmod(day_fraction*24,1) and repeats once per Vana hour. Kuluu parses only flags&0xf as the curve and samples tod_color tracks at day_fraction, playing the curve once per Vana day. Live paired check not yet run.",
+   "bead": "kuluu-next-dwfc.8.14",
+   "evidence": "artifacts/implement-5f9d-w60/tod-flags-census.json | artifacts/implement-5f9d-w60/s1ta-track.json | docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
+   "identity": "implement-5f9d-w60-7f4741ea2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light time-of-day track sampling resolution (Empyreal Paradox c004 colour tracks across a Vana-minute boundary)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static read (pin 4cb22de1, game 30261102_0): the reference day fraction 0x1065dccc advances every Vana second (f_1018d880 path A floor(Vana seconds into day)/86400; path B ticks/5184000). Kuluu zone_point_lights samples light theta, range and colour tracks with full_day_fraction, which truncates to whole Vana minutes (1/1440), so lamp tracks step once per Vana minute and lag up to one Vana minute. Live paired check not yet run.",
+   "bead": "kuluu-next-dwfc.8.15",
+   "evidence": "artifacts/implement-5f9d-w60/reference-constants.json | docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
+   "identity": "implement-5f9d-w60-7f4741ea2"
   }
  ]
 }
