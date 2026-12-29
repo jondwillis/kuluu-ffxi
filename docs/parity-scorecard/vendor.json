@@ -910,6 +910,36 @@
    "bead": "kuluu-next-f6s0.28.17.4",
    "evidence": "artifacts/implement-2d89/s56/checks/erudite/review.png",
    "identity": "implement-2d89-bfff9102d"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop count control: the number stands inside its field",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the number about 33 pt left of the field, over the word All.",
+   "bead": "kuluu-next-zqlo.31.188",
+   "evidence": "artifacts/implement-2d89/s59/gb8v.b/",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop count and confirm steps: the arrow keys leave the camera still",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The Kuluu camera tilts on Up and turns on Left while the window is open; the reference camera stays still.",
+   "bead": "kuluu-next-f6s0.142",
+   "evidence": "artifacts/implement-2d89/s59/gb8v.b/",
+   "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop confirm box: Left leaves the cursor on Cancel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference ignores Left; Kuluu moves to Buy.",
+   "bead": "kuluu-next-f6s0.143",
+   "evidence": "artifacts/implement-2d89/s59/gb8v.b/",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }
