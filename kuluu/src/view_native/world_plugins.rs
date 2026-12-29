@@ -17,6 +17,8 @@ impl PluginGroup for WorldPlugins {
             .add(EventGroundPlugin)
             .add(NavmeshPlugin)
             .add(NavmeshOverlayPlugin)
+            .add(super::input::LocalMovementPlugin)
+            .add(super::input::LocalPredictionPlugin)
     }
 }
 

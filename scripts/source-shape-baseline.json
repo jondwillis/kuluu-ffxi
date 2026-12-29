@@ -34,7 +34,7 @@
     "kuluu-render/tests/actor_pose_capture.rs": 1,
     "kuluu-render/tests/nameplate_capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 1,
-    "kuluu/src/view_native/input.rs": 1,
+    "kuluu/src/view_native/input/local_movement.rs": 1,
     "kuluu/src/view_native/launcher_ui/mod.rs": 1,
     "kuluu/src/view_native/mod.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 1
@@ -295,14 +295,14 @@
   "registration_calls": {
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
-    "kuluu": 231,
+    "kuluu": 227,
     "kuluu-render": 95,
     "kuluu-render-windows": 63
    },
    "files": {
     "kuluu-render-windows/src/hud/mod.rs": 63,
     "kuluu-render/src/lib.rs": 95,
-    "kuluu/src/view_native/mod.rs": 123,
+    "kuluu/src/view_native/mod.rs": 119,
     "kuluu/src/view_native/text_input/mod.rs": 108
    }
   },

@@ -960,12 +960,12 @@ impl Plugin for CameraTerrainFramePlugin {
         app.init_resource::<CameraRig>()
             .configure_sets(
                 FixedUpdate,
-                SelfTerrainFacingSystems.after(super::input::apply_self_prediction_system),
+                SelfTerrainFacingSystems.after(super::input::LocalMovementSet::Predict),
             )
             .add_systems(
                 FixedUpdate,
                 step_camera_on_terrain_frame
-                    .after(super::input::stair_capture_system)
+                    .after(super::input::LocalMovementSet::Capture)
                     .after(SelfTerrainFacingSystems)
                     .run_if(in_state(super::AppPhase::InGame)),
             );

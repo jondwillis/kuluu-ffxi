@@ -115,7 +115,7 @@ use tokio::runtime::Handle as RtHandle;
 use crate::launcher::Defaults;
 
 use self::bridge::NativeSource;
-use self::input::{AutoRun, CommandTx, HeadingTurnAccum, LocalPlayerPrediction};
+use self::input::{AutoRun, CommandTx, HeadingTurnAccum};
 use self::launcher_ui::{LoginErrorMsg, PendingConnect};
 
 fn drive_feathers_cursor(
@@ -508,9 +508,7 @@ struct ClientSelections {
 /// platform profile. The headless composition test builds the client through this function, so
 /// a system registered anywhere else escapes that test.
 ///
-/// System order: `recover_self_ground_system` runs right after
-/// `dispatch_movement_system` so it sees this tick's held height before the
-/// render smoother follows prediction, breaking a persistent wire-z wedge.
+/// System order: [`input::LocalMovementSet`] orders the fixed movement tick.
 /// `auto_attack_retarget_system` queues behind the input chain: on the frame
 /// auto_clear drops a dead target, `dispatch_target_change_system` has
 /// already queued the deselect command, and the auto-retarget must land
@@ -630,8 +628,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
     app.insert_resource(Time::<Fixed>::from_hz(60.0))
         .init_resource::<AutoRun>()
         .init_resource::<HeadingTurnAccum>()
-        .init_resource::<LocalPlayerPrediction>()
-        .init_resource::<input::DispatchLocals>()
         .init_resource::<text_input::CaptureMode>()
         .insert_resource(ports)
         .insert_resource(RelayListen(relay_listen));
@@ -691,7 +687,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
             drain_entity_prediction,
             drain_motion_probe,
             drain_entity_table,
-            input::reset_local_movement,
             drain_mzb_load_state,
             drain_mmb_load_state,
             drain_particle_simulator,
@@ -933,19 +928,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
 
     app.add_plugins(camera_plugins::CameraPolicyPlugins);
     app.add_systems(
-        FixedUpdate,
-        (
-            input::note_server_reposition_system,
-            input::note_event_walk_system,
-            input::dispatch_movement_system,
-            input::recover_self_ground_system,
-            input::apply_self_prediction_system,
-            input::stair_capture_system,
-        )
-            .chain()
-            .run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(
         Update,
         (
             input::reset_interaction_flags_on_zone_change,
@@ -954,14 +936,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         )
             .run_if(in_state(AppPhase::InGame)),
     );
-    app.add_systems(
-        Update,
-        input::seed_self_render_pos_system
-            .after(kuluu_render::scene::ensure_self_render_pos_system)
-            .before(camera_collision::resolve_camera)
-            .run_if(in_state(AppPhase::InGame)),
-    );
-
     app.add_systems(
         Update,
         (
