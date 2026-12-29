@@ -11,7 +11,6 @@ fn frame(hp: (u32, u8), mp: (u32, u8), tp: u32) -> CombatVitals {
     CombatVitals {
         self_id: 7,
         zone_generation: 3,
-        target_id: 99,
         hp: resource(hp),
         mp: resource(mp),
         tp: CombatTp::new(tp),
@@ -140,13 +139,10 @@ fn a_pulse_change_rewrites_only_the_base_shading() {
 }
 
 #[test]
-fn a_target_switch_keeps_the_panel_and_a_new_zone_or_no_frame_replaces_it() {
+fn a_new_zone_or_no_frame_replaces_the_panel() {
     let mut app = app(frame((34, 100), (0, 0), 0));
     let first = root(&mut app);
     let mut next = frame((34, 100), (0, 0), 0);
-    next.target_id = 101;
-    show(&mut app, next);
-    assert_eq!(root(&mut app), first);
     next.zone_generation += 1;
     show(&mut app, next);
     let second = root(&mut app);

@@ -5,7 +5,7 @@ use kuluu_render::hud::combat_vitals_driver::{
     CombatVitalsPulseDriverSet, CombatVitalsUpdateInput,
 };
 use kuluu_render::SceneState;
-use kuluu_snapshot::{ReactorGoal, SceneSnapshot, Stage};
+use kuluu_snapshot::{SceneSnapshot, Stage};
 
 use super::engaged_action_menu::EngagedActionMenuSet;
 
@@ -61,6 +61,7 @@ fn provider_tp(snapshot: &SceneSnapshot) -> Option<CombatTp> {
         .map(|member| CombatTp::new(member.tp))
 }
 
+/// The server status alone shows the panel, so it also shows in a fight that the server started.
 fn resolved(snapshot: &SceneSnapshot) -> Option<CombatVitals> {
     if snapshot.stage != Stage::InZone
         || !snapshot.self_vitals_ready
@@ -70,14 +71,9 @@ fn resolved(snapshot: &SceneSnapshot) -> Option<CombatVitals> {
     }
     let self_id = snapshot.self_char_id.filter(|id| *id != 0)?;
     let member = snapshot.party.iter().find(|member| member.id == self_id)?;
-    let target_id = match snapshot.current_goal {
-        Some(ReactorGoal::Engaged { target_id, .. }) if target_id != 0 => target_id,
-        _ => return None,
-    };
     Some(CombatVitals {
         self_id,
         zone_generation: snapshot.zone_generation,
-        target_id,
         hp: CombatResource {
             current: member.hp,
             percentage: member.hp_pct,
@@ -94,7 +90,7 @@ fn resolved(snapshot: &SceneSnapshot) -> Option<CombatVitals> {
 mod tests {
     use super::*;
     use kuluu_render::InputMode;
-    use kuluu_snapshot::PartyMember;
+    use kuluu_snapshot::{PartyMember, ReactorGoal};
 
     fn snapshot() -> SceneSnapshot {
         SceneSnapshot {
@@ -146,10 +142,7 @@ mod tests {
         let mut app = app();
         app.update();
         let frame = app.world().resource::<CombatVitalsFrame>().0.unwrap();
-        assert_eq!(
-            (frame.self_id, frame.zone_generation, frame.target_id),
-            (7, 3, 99)
-        );
+        assert_eq!((frame.self_id, frame.zone_generation), (7, 3));
         assert_eq!((frame.hp.current, frame.hp.percentage), (25, 73));
         assert_eq!((frame.mp.current, frame.mp.percentage), (12, 40));
         assert_eq!(frame.tp.value(), 390);
@@ -173,7 +166,7 @@ mod tests {
 
     #[test]
     fn projection_clears_stale_frames_for_each_missing_authority_gate() {
-        let invalidations: [fn(&mut SceneSnapshot); 11] = [
+        let invalidations: [fn(&mut SceneSnapshot); 8] = [
             |s| s.stage = Stage::Zoning,
             |s| s.stage = Stage::Disconnected,
             |s| s.self_vitals_ready = false,
@@ -182,14 +175,6 @@ mod tests {
             |s| s.self_char_id = Some(8),
             |s| s.party.clear(),
             |s| s.self_server_status = animation::NONE,
-            |s| s.current_goal = None,
-            |s| s.current_goal = Some(ReactorGoal::Idle),
-            |s| {
-                s.current_goal = Some(ReactorGoal::Engaging {
-                    target_id: 99,
-                    attack_issued: true,
-                })
-            },
         ];
         for invalidate in invalidations {
             let mut app = app();
@@ -199,21 +184,23 @@ mod tests {
             app.update();
             assert_eq!(app.world().resource::<CombatVitalsFrame>().0, None);
         }
-        let mut app = app();
-        app.update();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .current_goal = Some(ReactorGoal::Engaged {
-            target_id: 0,
-            attack_issued: true,
-        });
-        app.update();
-        assert_eq!(app.world().resource::<CombatVitalsFrame>().0, None);
     }
 
     #[test]
-    fn projection_replaces_identity_and_informational_target_without_retaining_old_values() {
+    fn a_fight_the_server_started_shows_the_panel_without_an_engage_goal() {
+        for goal in [None, Some(ReactorGoal::Idle)] {
+            let mut app = app();
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .current_goal = goal;
+            app.update();
+            assert!(app.world().resource::<CombatVitalsFrame>().0.is_some());
+        }
+    }
+
+    #[test]
+    fn projection_replaces_identity_without_retaining_old_values_and_ignores_the_target() {
         let mut app = app();
         app.update();
         {
@@ -231,10 +218,7 @@ mod tests {
         }
         app.update();
         let frame = app.world().resource::<CombatVitalsFrame>().0.unwrap();
-        assert_eq!(
-            (frame.self_id, frame.zone_generation, frame.target_id),
-            (8, 4, 100)
-        );
+        assert_eq!((frame.self_id, frame.zone_generation), (8, 4));
         assert_eq!(
             (frame.hp.current, frame.hp.percentage, frame.tp.value()),
             (34, 100, 3000)
@@ -248,15 +232,7 @@ mod tests {
         });
         app.update();
         let changed = app.world().resource::<CombatVitalsFrame>().0.unwrap();
-        assert_eq!(changed.target_id, 101);
-        assert_eq!(
-            (changed.self_id, changed.zone_generation),
-            (frame.self_id, frame.zone_generation)
-        );
-        assert_eq!(
-            (changed.hp, changed.mp, changed.tp),
-            (frame.hp, frame.mp, frame.tp)
-        );
+        assert_eq!(changed, frame);
     }
 
     #[test]
