@@ -6142,7 +6142,7 @@
     "Whether the common child routines of dada (atpr, crtl, dam0) turn an actor",
     "Effect of the missing bton routine"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -6269,6 +6269,23 @@
    "chart_unknowns": [
     "No trial ran at a rate between whole steps",
     "The exact pace of an update"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A monster that disengages while another player's swing lands on it changes to the normal idle after the swing's hold",
+   "feature_id": "world-render.a-monster-that-disengages-while-another-16db83",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.268",
+   "basis": "Static read, survey-2c21-w8",
+   "reachability": "Local server, two characters and a bee (model 272)",
+   "chart": "docs/charts/world-render-monster-engaged-motion.md#monster-attack-motion-after-its-target-dies",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial made a monster disengage during another player's swing",
+    "When the server sends the status relative to the swing"
    ],
    "chart_kuluu": "differs"
   }
