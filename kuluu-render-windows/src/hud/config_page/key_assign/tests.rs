@@ -461,5 +461,26 @@ fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
                 assert_eq!(rows.len(), VISIBLE_ROWS, "{case}");
             }
         }
+        // A cut list at its end, then a smaller UI Scale: the page fills.
+        let tables = laid.world().resource::<KeyAssignTables>().clone();
+        for _ in 0..80 {
+            laid.world_mut().resource_mut::<KeyAssignView>().press(
+                &tables,
+                KeyCode::F24,
+                Some(PageKey::Down),
+            );
+        }
+        settle(&mut laid);
+        laid.insert_resource(UiScale(1.0));
+        settle(&mut laid);
+        let view = laid.world().resource::<KeyAssignView>();
+        let list = view.list().expect("an open list");
+        let count = tables.rows(list).len();
+        let page = view.page_rows();
+        assert!(
+            view.cursor.top + page <= count.max(page),
+            "{window} x{scale}: {:?} {page}",
+            view.cursor
+        );
     }
 }

@@ -24,6 +24,7 @@ mod keyboard_preview;
 mod list;
 mod list_pages;
 mod list_presenter;
+mod page_scroll;
 mod pages;
 mod presenter;
 

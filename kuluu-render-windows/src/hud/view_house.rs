@@ -30,6 +30,8 @@ use super::{item_meta, list_view, style};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::list_cursor::ListViewport;
+use kuluu_render_ui::row_budget::{BudgetCard, RowBudget};
 
 const LIST_WIDTH: f32 = 182.0;
 /// The count control's box, which the detail card yields room to.
@@ -258,6 +260,10 @@ impl Plugin for ViewHousePresentationPlugin {
                 Update,
                 (
                     update_surface.before(MenuListSet),
+                    fit_storage_rows
+                        .before(update_rows)
+                        .before(update_scrollbars)
+                        .before(update_detail),
                     update_rows,
                     update_scrollbars,
                     update_detail,
@@ -417,6 +423,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             .spawn((
                 ChildOf(panes),
                 surface,
+                RowBudget::new(list_view::LIST_ROWS, list_view::ROW_HEIGHT_PX),
                 node,
                 bg,
                 border,
@@ -566,6 +573,8 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             ChildOf(column),
             kuluu_render_core::components::InGameEntity,
             DetailStrip,
+            // Stands under the panes in either composition.
+            BudgetCard,
             HudPlace::at(HudRegion::AboveChat),
             Node {
                 align_items: AlignItems::FlexStart,
@@ -1006,6 +1015,52 @@ fn update_rows(
     }
 }
 
+/// The rows each pane draws, which its row budget sets.
+fn pane_rows(budgets: &Query<&RowBudget, With<Surface>>) -> usize {
+    budgets
+        .iter()
+        .map(RowBudget::visible)
+        .min()
+        .unwrap_or(list_view::LIST_ROWS)
+}
+
+/// Hides the rows past the budget and keeps each pane's offset on the page it
+/// draws, after a shorter page as after a longer one.
+fn fit_storage_rows(
+    mut screen: ResMut<ViewHouseScreen>,
+    budgets: Query<&RowBudget, With<Surface>>,
+    mut rows: Query<(&StorageRow, &mut Node)>,
+) {
+    let visible = pane_rows(&budgets);
+    for (row, mut node) in &mut rows {
+        let display = if row.slot < visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let Some(view) = screen.active.as_ref() else {
+        return;
+    };
+    let follow = |pane| {
+        let (items, cursor, start) = view.rows(pane);
+        let mut viewport = ListViewport { start };
+        viewport.follow_rows(cursor, items.len(), visible);
+        viewport.start
+    };
+    let (storage, inventory) = (follow(StoragePane::Storage), follow(StoragePane::Inventory));
+    if (storage, inventory) == (view.storage_start, view.inventory_start) {
+        return;
+    }
+    if let Some(view) = screen.active.as_mut() {
+        view.storage_start = storage;
+        view.inventory_start = inventory;
+    }
+}
+
 /// Each pane's scrollbar reports its page; a pane that fits draws none.
 fn update_scrollbars(
     screen: Res<ViewHouseScreen>,
@@ -1013,6 +1068,7 @@ fn update_scrollbars(
     dynamic: Option<Res<DynamicMenu>>,
     mut tracks: Query<(&PaneScrollTrack, &mut Node), Without<PaneScrollThumb>>,
     mut thumbs: Query<(&PaneScrollThumb, &mut Node), Without<PaneScrollTrack>>,
+    budgets: Query<&RowBudget, With<Surface>>,
 ) {
     let active = owned_projection(mode.as_deref(), dynamic.as_deref()).and(screen.active.as_ref());
     for (track, mut track_node) in &mut tracks {
@@ -1024,7 +1080,13 @@ fn update_scrollbars(
             let (rows, _, start) = view.rows(track.0);
             (rows.len(), start)
         });
-        list_view::apply_scrollbar(&mut track_node, &mut thumb_node, start, total);
+        list_view::apply_scrollbar_page(
+            &mut track_node,
+            &mut thumb_node,
+            start,
+            total,
+            pane_rows(&budgets),
+        );
     }
 }
 
@@ -1542,7 +1604,8 @@ mod tests {
         }
     }
 
-    pub(super) fn presented_app(active: bool) -> App {
+    /// The resources the surface draws from, with the provider list published.
+    fn insert_state(app: &mut App, active: bool) {
         use super::super::menu_navigation::{
             MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
             MenuRowAction, MenuRowId, MenuVerticalPolicy,
@@ -1602,20 +1665,103 @@ mod tests {
         if !active {
             model.active = None;
         }
+        app.insert_resource(dynamic)
+            .insert_resource(scene)
+            .insert_resource(model)
+            .insert_resource(InputMode::Menu(stack));
+    }
+
+    pub(super) fn presented_app(active: bool) -> App {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
             .init_resource::<Time>()
-            .insert_resource(dynamic)
-            .insert_resource(scene)
-            .insert_resource(model)
-            .insert_resource(InputMode::Menu(stack))
             .add_plugins(ViewHousePresentationPlugin::new(Startup))
             .configure_sets(
                 Update,
                 MenuNavigationSet::Pointer.before(ViewHousePresentationSet),
             );
+        insert_state(&mut app, active);
         app.update();
         app
+    }
+
+    /// Both panes draw whole rows clear of the detail strip and the log and keep
+    /// the cursor's row drawn; at scale 1 they draw their full page.
+    #[test]
+    fn the_panes_stay_clear_of_the_detail_strip_and_the_log() {
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+        const LISTED: usize = 30;
+        for (window, scale) in cases() {
+            for composition in [StorageComposition::ReadOnly, StorageComposition::Bank] {
+                let mut laid = app(window, scale);
+                laid.add_plugins(ViewHousePresentationPlugin::new(Startup));
+                insert_state(&mut laid, true);
+                for cursor in [0, LISTED - 1, 0] {
+                    {
+                        let mut screen = laid.world_mut().resource_mut::<ViewHouseScreen>();
+                        let view = screen.active.as_mut().unwrap();
+                        view.composition = composition;
+                        view.storage = (0..LISTED).map(|_| item()).collect();
+                        view.inventory = view.storage.clone();
+                        view.storage_cursor = cursor;
+                        view.storage_start = cursor.saturating_sub(list_view::LIST_ROWS - 1);
+                    }
+                    settle(&mut laid);
+                    let case = format!("{window} x{scale} {composition:?} cursor {cursor}");
+                    let panes = rects::<With<RowBudget>>(&mut laid);
+                    let rows = rects::<With<StorageRow>>(&mut laid);
+                    let strip = rects::<With<DetailStrip>>(&mut laid)[0];
+                    let log = rects::<With<crate::hud::BottomLeftStack>>(&mut laid)[0];
+                    let height = list_view::ROW_HEIGHT_PX * scale;
+                    for pane in &panes {
+                        let inside: Vec<Rect> = rows
+                            .iter()
+                            .copied()
+                            .filter(|row| {
+                                row.center().x > pane.min.x && row.center().x < pane.max.x
+                            })
+                            .collect();
+                        assert_rows_clear(&mut laid, *pane, &inside, height, &case);
+                        assert!(
+                            pane.max.y <= strip.min.y + 0.5,
+                            "{case}: {pane:?} {strip:?}"
+                        );
+                    }
+                    assert!(strip.max.y <= log.min.y + 0.5, "{case}: {strip:?} {log:?}");
+                    let world = laid.world_mut();
+                    let drawn = world
+                        .query::<&RowBudget>()
+                        .iter(world)
+                        .next()
+                        .unwrap()
+                        .visible();
+                    if scale == 1.0 {
+                        assert_eq!(drawn, list_view::LIST_ROWS, "{case}");
+                    }
+                    let view = world.resource::<ViewHouseScreen>().active.clone().unwrap();
+                    assert!(
+                        (view.storage_start..view.storage_start + drawn).contains(&cursor),
+                        "{case}: {} {drawn}",
+                        view.storage_start
+                    );
+                }
+                // A cut pane at its end, then a smaller UI Scale: the page fills.
+                {
+                    let mut screen = laid.world_mut().resource_mut::<ViewHouseScreen>();
+                    let view = screen.active.as_mut().unwrap();
+                    view.storage_cursor = LISTED - 1;
+                }
+                settle(&mut laid);
+                laid.insert_resource(UiScale(1.0));
+                settle(&mut laid);
+                let view = laid.world().resource::<ViewHouseScreen>().active.clone();
+                assert_eq!(
+                    view.unwrap().storage_start,
+                    LISTED - list_view::LIST_ROWS,
+                    "{window} x{scale} {composition:?}"
+                );
+            }
+        }
     }
 
     fn pane_scrollbar(app: &mut App, pane: StoragePane) -> (Display, Val, Val) {
@@ -1654,6 +1800,7 @@ mod tests {
         let view = screen.active.as_mut().unwrap();
         view.inventory = (0..20).map(|_| item()).collect();
         view.inventory_start = 5;
+        view.inventory_cursor = 5;
         app.update();
         assert_eq!(
             pane_scrollbar(&mut app, StoragePane::Inventory),
