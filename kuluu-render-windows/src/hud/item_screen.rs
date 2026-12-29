@@ -653,7 +653,7 @@ fn top_of(node: &ComputedNode, at: &UiGlobalTransform) -> f32 {
 /// grows down from the top and the card stands on the log, so in a short window
 /// the list draws fewer rows. A card too tall to leave room for one row is cut
 /// at its foot.
-pub(crate) fn fit_item_list_rows(
+fn fit_item_list_rows(
     mode: Res<InputMode>,
     logs: Query<(&ComputedNode, &UiGlobalTransform), With<crate::hud::BottomLeftStack>>,
     boxes: Query<(&ComputedNode, &UiGlobalTransform), With<ItemListBox>>,
