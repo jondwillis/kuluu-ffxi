@@ -2169,6 +2169,15 @@
    "bead": "kuluu-next-mwmc.13",
    "evidence": "artifacts/implement-2d89/s55/k012.png; artifacts/implement-2d89/s55/k34.png; artifacts/implement-2d89/s55/lists.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist: bare /blist after a zone change lists each added name once, in italics when offline or hidden, and an unknown name to remove prints nothing",
+   "status": "matched",
+   "reason": "Stage 60, zone 230: both clients list the peer and the offline character once each in italics after !zone, print 'Added to blacklist.' per add, and nothing for a removal of an absent name or for an invite to a listed player that lists you.",
+   "bead": "kuluu-next-1yjl.85",
+   "evidence": "artifacts/implement-2d89/s60/b87_blist/result.txt; artifacts/implement-2d89/s60/b87_blist/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

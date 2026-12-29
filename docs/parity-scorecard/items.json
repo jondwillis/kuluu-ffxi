@@ -1100,12 +1100,11 @@
   {
    "family": "items",
    "scenario": "Item detail card: page arrow on a page with no item level, usage or signature row (Brewer's escutcheon, page 2)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference gives the arrow a row of its own below the text. Kuluu stage 58 draws it over the last letter of the last line.",
+   "status": "matched",
+   "reason": "Stage 60: the arrow has a row of its own below the text in Items and in Equipment, as in the stored reference frames.",
    "bead": "kuluu-next-zdd.161",
-   "evidence": "artifacts/implement-2d89/s58/cards/sheet.png",
-   "identity": "implement-2d89-1ce1e85da"
+   "evidence": "artifacts/implement-2d89/s60/cards/sheet.png; artifacts/survey-b64a-w143/items",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
