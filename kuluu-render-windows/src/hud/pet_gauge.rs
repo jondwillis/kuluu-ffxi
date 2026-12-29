@@ -61,7 +61,7 @@ fn attach_pet_gauge(
                     PetGaugeName,
                     "",
                     style::text_size::VALUE,
-                    theme::TITLE,
+                    theme::PET_NAME,
                 );
                 let parts = Gauge::new(GaugeKind::Hp, 1.0, 100.0).spawn(root);
                 root.commands().entity(parts.fill).insert(PetGaugeFillNode);

@@ -328,7 +328,7 @@ fn spawn_choice(parent: &mut ChildSpawnerCommands, i: usize, status: OnlineStatu
                     border_radius: BorderRadius::all(Val::Percent(50.0)),
                     ..default()
                 },
-                menu_list::note_icon_fill(theme::TITLE),
+                menu_list::note_icon_fill(theme::STATUS_DISC),
             ))
             .with_children(|icon| {
                 menu_cell_art::spawn_list_pointer_anchor(icon);
@@ -455,7 +455,7 @@ fn update_friend_panels(
         let (color, want) = if on_cursor {
             (FOCUS_TINT, MenuCellCursor::Side)
         } else {
-            (theme::TITLE, MenuCellCursor::Hidden)
+            (theme::STATUS_DISC, MenuCellCursor::Hidden)
         };
         let color = menu_list::note_icon_fill(color);
         if *fill != color {

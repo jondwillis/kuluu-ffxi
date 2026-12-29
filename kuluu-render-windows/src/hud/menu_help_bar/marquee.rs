@@ -310,6 +310,18 @@ mod tests {
     }
 
     #[test]
+    fn the_help_title_is_white_on_every_copy() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(spawn_title);
+        });
+        app.update();
+        let mut texts = app.world_mut().query_filtered::<&TextColor, With<Text>>();
+        let colours: Vec<Color> = texts.iter(app.world()).map(|colour| colour.0).collect();
+        assert_eq!(colours, [Color::WHITE; 3]);
+    }
+
+    #[test]
     fn long_hint_pauses_then_scrolls_at_the_same_speed_across_frame_rates() {
         for fps in [30, 60, 144] {
             let mut phase = Marquee::default();

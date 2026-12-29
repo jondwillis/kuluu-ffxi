@@ -945,7 +945,15 @@ pub mod theme {
     pub const SEARCH_SEEK_MARK: Color = Color::srgb_u8(72, 156, 60);
     pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
-    pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
+    /// Window titles and panel headings. The reference draws them with no tint.
+    pub const TITLE: Color = Color::WHITE;
+    /// The pet's name over its gauge, sampled from the reference pet box.
+    pub const PET_NAME: Color = Color::srgb_u8(194, 255, 255);
+    /// The disc of an unfocused Online Status choice, sampled from the reference chooser.
+    pub const STATUS_DISC: Color = Color::srgb_u8(241, 255, 255);
+    /// The Chevron mark and its star on the Check window, sampled from the reference.
+    pub const CHECK_CHEVRON_MARK: Color = Color::srgb_u8(200, 178, 177);
+    pub const CHECK_STAR_MARK: Color = Color::srgb_u8(212, 180, 77);
     /// An objective detail title, outside the Records of Eminence log and in
     /// it, from the reference detail frames
     /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
