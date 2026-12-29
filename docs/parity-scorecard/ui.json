@@ -1188,12 +1188,11 @@
   {
    "family": "ui",
    "scenario": "Help bar title colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "White in 25 stored reference windows; Kuluu tints it (205,210,248).",
+   "status": "matched",
+   "reason": "Stage 69: the title reads white in both clients, (255,255,255) in the reference and (248,248,248) in Kuluu at the brightest letter pixels.",
    "bead": "kuluu-next-zqlo.31.190",
-   "evidence": "artifacts/implement-2d89/s62/guildkeys/sheet.png",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s69/guild-shop-colours/count_ref.png; artifacts/implement-2d89/s69/guild-shop-colours/count_kuluu.png; artifacts/implement-2d89/s69/guild-shop-colours/sheet.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }

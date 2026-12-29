@@ -950,12 +950,11 @@
   {
    "family": "vendor",
    "scenario": "Guild shop count and confirm steps: colour of the picked row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the picked name orange; Kuluu draws it white.",
+   "status": "matched",
+   "reason": "Stage 69: the picked name is orange in both clients at the count and the confirm step. Median lettering colour in the reference (255,142,91), Kuluu's tint (255,140,102). The reference's upper letter rows look lighter because the window's light band crosses them.",
    "bead": "kuluu-next-zqlo.31.191",
-   "evidence": "artifacts/implement-2d89/s62/guildkeys/sheet.png",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s69/guild-shop-colours/picked-row-kuluu-above-ref-below.png; artifacts/implement-2d89/s69/guild-shop-colours/sheet.png",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "vendor",
