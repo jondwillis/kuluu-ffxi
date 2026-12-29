@@ -633,6 +633,13 @@ class ScriptTest(Base):
         self.assertEqual([o["do"] for o in out], ["key", "state", "sleep"])
         self.assertEqual(out[1]["state"], {"ref": ""})
 
+    def test_key_step_reports_its_send_time_per_side(self):
+        _, out = self.run_lines(['{"do":"key","keys":["down"]}'])
+        self.assertEqual(out[0]["sent_mono"], {"ref": 100.0, "kuluu": 100.0})
+        _, out = self.run_lines(['{"do":"key","keys":["down"],"side":"kuluu"}'])
+        self.assertEqual(list(out[0]["sent_mono"]), ["kuluu"])
+        self.assertGreater(out[0]["sent_mono"]["kuluu"], 100.0)
+
     def test_arrow_after_enter_warns_when_no_reference_menu_opens(self):
         steps = ['{"do":"key","keys":["enter"]}', '{"do":"sleep","s":1}', '{"do":"key","keys":["up"]}']
         code, out = self.run_lines(steps)
