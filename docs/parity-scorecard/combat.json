@@ -2952,12 +2952,11 @@
   {
    "family": "combat",
    "scenario": "Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: the reference draws sho1 gs10-gs12 and plays se006095-006102 at bow and gun shots; Kuluu draws no shot generator and requests none of these sounds. Chakram not run.",
+   "status": "matched",
+   "reason": "Paired film of three gun and three chakram shots: both clients start gs10 and gs11 at the shot and draw the same flash, burst and fade at the same time after it. A paired stage 64 run found the same weapon sounds for longbow, gun and chakram.",
    "bead": "kuluu-next-f6s0.22.22",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
-   "identity": "b64a-w114-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s68/ranged-weapon/result.txt; artifacts/implement-2d89/s68/ranged-weapon/sheet_gun.png; artifacts/implement-2d89/s68/ranged-weapon/sheet_chakram.png",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
@@ -3044,11 +3043,10 @@
   {
    "family": "combat",
    "scenario": "Ranged attack hit: add-effect spark, damage splash and critical effect on the target, own and observed PC",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Forced critical gun shot on synmob 268, own and observed: the add-effect spark (g030 to g033) and the critical generators g140 to g143 now run in Kuluu in the update of the damage line. Still missing in Kuluu: the generators dam0 and dam1 of the damage splash and g144 of the critical, which the reference starts with the others.",
+   "status": "matched",
+   "reason": "Forced critical shots, own and observed: the add-effect spark g030 to g033 and the critical generators g140 to g143 start in both clients at the damage line. The damage number rises and fades alike in the paired film. dam0 and dam1 are the reference's generators of that number, and g144 only vibrates the controller.",
    "bead": "kuluu-next-f6s0.22.22",
-   "evidence": "artifacts/implement-2d89/s68/ranged-hit/result.txt",
+   "evidence": "artifacts/implement-2d89/s68/ranged-hit/result.txt; artifacts/implement-2d89/s68/ranged-weapon/sheet_gun.png",
    "identity": "implement-2d89-5d144e247"
   },
   {
