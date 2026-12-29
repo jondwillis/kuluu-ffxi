@@ -609,12 +609,11 @@
   {
    "family": "nameplate",
    "scenario": "Own name colour during the Raise get-up: when it leaves the K.O. grey",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference stays grey until 3.5 to 3.8 s after std0 starts; Kuluu is blue by 1.8 s.",
+   "status": "matched",
+   "reason": "Kuluu half on stage 65 against the stored reference record: the own name is grey to 3.3 s and white from 3.53 s after std0 starts; the reference changes between 3.5 and 3.8 s. The get-up lasts 4.40 s against 4.41 s.",
    "bead": "kuluu-next-f6s0.114",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
-   "identity": "b64a-w109-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s65/f6s0.114/result.txt; artifacts/implement-2d89/s65/f6s0.114/sheet.png; docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
+   "identity": "implement-2d89-23a9fc28e"
   },
   {
    "family": "nameplate",

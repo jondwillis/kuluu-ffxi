@@ -845,12 +845,11 @@
   {
    "family": "audio",
    "scenario": "K.O. music when a raise is accepted before the defeat track starts",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the defeat track 1.68 s after the K.O. and plays it about 5 s; Kuluu returns to zone music at 1.33 s.",
+   "status": "matched",
+   "reason": "Raise accepted 1 s and 10 s after the K.O.: from the Raise effect's sound the K.O. track starts to fade after 4.34 and 4.33 s in Kuluu, 4.39 s twice in the reference; the zone track opens after 5.57 and 5.55 s against 5.62 s. The K.O. track opens 1.17 and 1.20 s after the K.O. voice against 1.28 and 1.29 s.",
    "bead": "kuluu-next-zm81.60",
-   "evidence": "artifacts/survey-b64a-w125/k2-sound.txt (reference), artifacts/survey-b64a-w125/k4-sound.txt (Kuluu)",
-   "identity": "b64a-w125-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s64/zm81.60/raise_sound_anchor.txt; artifacts/implement-2d89/s64/zm81.60/result.txt",
+   "identity": "implement-2d89-7ee8670a5"
   },
   {
    "family": "audio",
