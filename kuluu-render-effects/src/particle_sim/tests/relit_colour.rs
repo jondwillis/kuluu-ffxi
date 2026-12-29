@@ -85,11 +85,14 @@ fn relight_replaces_the_colour_transform_step_but_not_its_alpha() {
     d.color_transform_applier = true;
     let mut sim = sim_of(d, Some(Vec3::splat(0.5)));
     for step in 1..=3 {
-        advance_simulator(&mut sim, 1.0);
+        advance_simulator(&mut sim, REFERENCE_TICK_FRAMES);
         let p = &sim.generators[0].particles[0];
         assert_eq!(p.rgb, Vec3::splat(HALF_LIT));
         let alpha = p.color_transform.and_then(|ct| ct.alpha).unwrap();
-        assert_eq!((alpha * 255.0).round(), 255.0 - 10.0 * step as f32);
+        assert_eq!(
+            (alpha * 255.0).round(),
+            255.0 - 10.0 * REFERENCE_TICK_FRAMES * step as f32
+        );
     }
 }
 

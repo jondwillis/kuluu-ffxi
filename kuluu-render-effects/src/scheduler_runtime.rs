@@ -8897,13 +8897,13 @@ mod tests {
         assert!(running.contains(b"lop0"), "{running:?}");
     }
 
-    // Stage 0x73 starts the routine it names as a looping entry that restarts two reference
-    // updates after its end frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
+    // Stage 0x73 starts the routine it names as a looping entry that restarts one reference
+    // update after its end frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
     // rules 4 and 6). The name resolves through the entity's routine tree here.
     #[test]
     fn looping_start_stage_repeats_its_routine_until_stopped() {
         const END_FRAME: u32 = 10;
-        const PERIOD: u32 = END_FRAME + 4;
+        const PERIOD: u32 = END_FRAME + 2;
         const PASSES: u32 = 4;
         let mut app = App::new();
         app.add_message::<SchedulerStageEvent>()
