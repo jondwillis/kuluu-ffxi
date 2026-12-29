@@ -2554,3 +2554,31 @@ mod viewport_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Equipment);
+            laid.init_resource::<crate::hud::item_dat_root::ItemDatRoot>()
+                .init_resource::<crate::hud::item_dat_root::ItemIconCache>()
+                .init_resource::<crate::hud::menu::DynamicMenu>()
+                .init_resource::<kuluu_render_core::snapshot::SceneState>()
+                .insert_resource(InputMode::Menu(stack))
+                .add_plugins(EquipmentUiPlugin::new(Startup));
+            laid.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot
+                .stage = kuluu_snapshot::Stage::InZone;
+            let case = format!("{window} x{scale}");
+            assert_fixed::<EquipScreenRoot>(&mut laid, window, scale, true, &case);
+        }
+    }
+}

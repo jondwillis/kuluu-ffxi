@@ -9,15 +9,18 @@ enum Clearance {
     /// The file and the name of the layout test.
     Tested(&'static str, &'static str),
     Owned(&'static str),
-    /// May cover the log at UI Scale 2 on a 1280x720 window, where about 163
+    /// May cover the log at UI Scale 2 on a 1280x720 window, where about 146
     /// points stand between the top row and the log (an estimate from source
-    /// constants, not a measurement). The text is why it takes no row budget.
-    MayCover(&'static str),
+    /// constants). The texts are why it takes no row budget, and the file and
+    /// name of the layout test that holds it clear in every other case.
+    MayCover(&'static str, &'static str, &'static str),
 }
 
 use Clearance::{MayCover, Owned, Tested};
 
 const LIST_TEST: &str = "the_list_stays_clear_of_the_log_at_each_size_and_scale";
+
+const MAY_COVER_TEST: &str = "the_window_is_clear_of_the_log_or_may_cover_it";
 
 /// Windows without a list, or whose list has no row budget.
 const FIXED: Clearance = Owned("kuluu-next-eww3.21");
@@ -27,7 +30,11 @@ const WINDOWS: &[(&str, Clearance)] = &[
     ("auction.rs", Tested("auction/tests.rs", LIST_TEST)),
     (
         "automaton_equipment.rs",
-        MayCover("about 260 points of grid, status column and detail box, none of them a list"),
+        MayCover(
+            "a grid, status column and detail box, none of them a list",
+            "automaton_equipment.rs",
+            MAY_COVER_TEST,
+        ),
     ),
     ("bazaar_view.rs", Tested("bazaar_view.rs", LIST_TEST)),
     (
@@ -38,7 +45,14 @@ const WINDOWS: &[(&str, Clearance)] = &[
         ),
     ),
     ("check_view.rs", FIXED),
-    ("chocobet.rs", FIXED),
+    (
+        "chocobet.rs",
+        MayCover(
+            "the eight entrants and the pair board have no cursor to scroll by",
+            "chocobet.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     (
         "config_page/key_assign.rs",
         Tested("config_page/key_assign/tests.rs", LIST_TEST),
@@ -63,7 +77,11 @@ const WINDOWS: &[(&str, Clearance)] = &[
     ),
     (
         "equipment_screen.rs",
-        MayCover("the status column and gil box stand about 246 points and hold no list"),
+        MayCover(
+            "the status column and gil box hold no list",
+            "equipment_screen.rs",
+            MAY_COVER_TEST,
+        ),
     ),
     (
         "event_timer.rs",
@@ -72,7 +90,13 @@ const WINDOWS: &[(&str, Clearance)] = &[
             "the_pane_stays_clear_of_the_log_at_each_size_and_scale",
         ),
     ),
-    ("fish_ranking.rs", Owned("kuluu-next-eww3.20")),
+    (
+        "fish_ranking.rs",
+        Tested(
+            "fish_ranking.rs",
+            "the_window_stays_clear_of_the_log_at_each_size_and_scale",
+        ),
+    ),
     (
         "help_desk.rs",
         Tested(
@@ -92,9 +116,22 @@ const WINDOWS: &[(&str, Clearance)] = &[
         "key_item_window.rs",
         Tested("key_item_window/tests.rs", LIST_TEST),
     ),
-    ("macro_editor.rs", FIXED),
+    (
+        "macro_editor.rs",
+        MayCover(
+            "the edit window is a form, not a list; the grid stays clear",
+            "macro_editor.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     ("map_screen.rs", FIXED),
-    ("maze_monger.rs", Owned("kuluu-next-eww3.18")),
+    (
+        "maze_monger.rs",
+        Tested(
+            "maze_monger.rs",
+            "the_window_stays_clear_of_the_log_at_each_size_and_scale",
+        ),
+    ),
     (
         "mog_layout_list.rs",
         Tested(
@@ -102,7 +139,16 @@ const WINDOWS: &[(&str, Clearance)] = &[
             "the_list_stays_clear_of_the_card_and_the_log",
         ),
     ),
-    ("mog_mannequin.rs", Owned("kuluu-next-eww3.19")),
+    // About 267 points. The grid pane alone is about 170, and a card with its
+    // eight lines is about 152, taller than the room even beside the panes.
+    (
+        "mog_mannequin.rs",
+        MayCover(
+            "the slot grid and a full item card are each taller than the room",
+            "mog_mannequin.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
     // The list only: the equipment panel beside it has no row budget.
     (
         "monster_list.rs",
@@ -121,7 +167,11 @@ const WINDOWS: &[(&str, Clearance)] = &[
     ("shop.rs", Tested("shop.rs", LIST_TEST)),
     (
         "status_panel.rs",
-        MayCover("a page is about 178 points and has no paging, so a cut row is lost"),
+        MayCover(
+            "a page has no paging, so a cut row is lost",
+            "status_panel.rs",
+            MAY_COVER_TEST,
+        ),
     ),
     ("status_sidebar.rs", FIXED),
     ("synthesis.rs", FIXED),
@@ -178,7 +228,11 @@ fn every_left_stack_window_has_a_clearance_test_or_an_owner() {
                 assert!(source.contains(&format!("fn {test}(")), "{file}: {test}");
             }
             Owned(bead) => assert!(bead.starts_with("kuluu-next-eww3."), "{file}: {bead}"),
-            MayCover(reason) => assert!(!reason.is_empty(), "{file}"),
+            MayCover(reason, test_file, test) => {
+                assert!(!reason.is_empty(), "{file}");
+                let source = std::fs::read_to_string(root.join(test_file)).expect(test_file);
+                assert!(source.contains(&format!("fn {test}(")), "{file}: {test}");
+            }
         }
     }
 }

@@ -1146,3 +1146,27 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+    use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Automaton);
+            laid.init_resource::<SceneState>()
+                .insert_resource(InputMode::Menu(stack))
+                .add_plugins(AutomatonEquipmentUiPlugin::new(Startup));
+            let mut state = laid.world_mut().resource_mut::<SceneState>();
+            state.snapshot.stage = Stage::InZone;
+            state.snapshot.main_job = PUP_JOB;
+            let case = format!("{window} x{scale}");
+            assert_fixed::<AutomatonRoot>(&mut laid, window, scale, true, &case);
+        }
+    }
+}
