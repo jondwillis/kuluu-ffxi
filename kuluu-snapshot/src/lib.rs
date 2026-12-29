@@ -620,12 +620,17 @@ pub mod status_type {
     pub const DISAPPEAR: u8 = 2;
     pub const INVISIBLE: u8 = 3;
     pub const STATUS_4: u8 = 4;
+    pub const STATUS_5: u8 = 5;
     pub const CUTSCENE_ONLY: u8 = 6;
-    /// `status_7` in LSB's zone data, which gives it no other name. The reference hides such an
-    /// actor whatever its model (`docs/temenos-qqq-marker-research-20261202.md`).
+    /// `status_7` in LSB's zone data, which gives it no other name.
     pub const STATUS_7: u8 = 7;
     pub const STATUS_18: u8 = 18;
     pub const SHUTDOWN: u8 = 20;
+
+    /// The statuses at which a non-player actor, of any model, is not drawn unless an event
+    /// shows it. A static reading also puts [`STATUS_4`] and [`STATUS_5`] here; no frame has
+    /// decided them (`docs/temenos-qqq-marker-research-20261202.md`).
+    pub const HIDDEN_UNLESS_SHOWN: &[u8] = &[STATUS_7];
 }
 
 // Retail's decode of the wire movement/animation speed bytes (research/XiPackets
@@ -765,12 +770,19 @@ impl Entity {
     /// phase via namevis 0x80 instead. Hides model + nameplate; targeting is
     /// already gated by [`Entity::status_selectable`].
     ///
-    /// It also covers [`status_type::STATUS_7`] and [`Self::visibility_gated`] actors.
+    /// It also covers [`Self::hidden_unless_shown`] and [`Self::visibility_gated`] actors.
     pub fn is_invisible(&self) -> bool {
-        matches!(self.status, status_type::INVISIBLE | status_type::STATUS_7)
+        self.status == status_type::INVISIBLE
+            || self.hidden_unless_shown()
             || (self.status == status_type::DISAPPEAR
                 && matches!(self.look, Some(EntityLook::Transport { .. })))
             || self.visibility_gated()
+    }
+
+    /// A non-player at one of the [`status_type::HIDDEN_UNLESS_SHOWN`] statuses.
+    pub fn hidden_unless_shown(&self) -> bool {
+        !matches!(self.kind, EntityKind::Pc)
+            && status_type::HIDDEN_UNLESS_SHOWN.contains(&self.status)
     }
 
     /// A server-created (dynamic) entity that the server lists before its real spawn. Its status is
@@ -809,7 +821,14 @@ impl Entity {
         use status_type::*;
         !matches!(
             self.status,
-            DISAPPEAR | INVISIBLE | STATUS_4 | CUTSCENE_ONLY | STATUS_7 | STATUS_18 | SHUTDOWN
+            DISAPPEAR
+                | INVISIBLE
+                | STATUS_4
+                | STATUS_5
+                | CUTSCENE_ONLY
+                | STATUS_7
+                | STATUS_18
+                | SHUTDOWN
         )
     }
 
@@ -6612,6 +6631,24 @@ mod tests {
             let shown = npc(modelid, status_type::NORMAL);
             assert!(!shown.is_invisible(), "model {modelid}");
             assert!(shown.is_targetable(), "model {modelid}");
+        }
+    }
+
+    #[test]
+    fn only_a_normal_status_npc_is_targetable_among_0_4_5_and_7() {
+        let base = sample_snapshot().entities.remove(0);
+        for (status, targetable) in [
+            (status_type::NORMAL, true),
+            (status_type::STATUS_4, false),
+            (status_type::STATUS_5, false),
+            (status_type::STATUS_7, false),
+        ] {
+            let npc = Entity {
+                kind: EntityKind::Npc,
+                status,
+                ..base.clone()
+            };
+            assert_eq!(npc.is_targetable(), targetable, "status {status}");
         }
     }
 

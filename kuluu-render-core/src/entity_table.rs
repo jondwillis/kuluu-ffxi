@@ -98,11 +98,12 @@ impl EntityRecord {
     }
 
     /// [`Entity::is_invisible`], except that an event's show cue draws a
-    /// [`status_type::STATUS_7`] actor. The reference hides an event participant only by the
-    /// event's own hide bit (docs/event-scene-map-actor-rule-implement-084c-w723-20261226.json).
-    fn hidden_by_server(&self) -> bool {
+    /// [`Entity::hidden_unless_shown`] actor. The reference hides an event participant only by
+    /// the event's own hide bit
+    /// (docs/event-scene-map-actor-rule-implement-084c-w723-20261226.json).
+    pub fn hidden_by_server(&self) -> bool {
         let shown_over_status = self.cutscene_shown == Some(true)
-            && self.entity.status == status_type::STATUS_7
+            && self.entity.hidden_unless_shown()
             && !self.entity.visibility_gated();
         self.entity.is_invisible() && !shown_over_status
     }
