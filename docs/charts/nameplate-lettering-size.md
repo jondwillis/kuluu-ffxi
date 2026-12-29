@@ -168,7 +168,8 @@ Which states start the brightness pulse of an actor's model, and when does it st
 - The other cause is selection. An actor that becomes the target pulses three times, then stops.
   While a command waits for its target, the arrow's candidate is that target. The arrow's colour and Target Expressions are not read.
 - The member on a `<stpt>` or `<stal>` row is not the target, so only the mark pulses it.
-- One pulse lasts 40 units of the frame time, which counts sixtieths of a second. It rises for one half and falls for the other.
+- One pulse lasts 40 units of the frame time, which counts sixtieths of a second (0.67 s). It rises for one half and falls for the other.
+  In the recorded series one pulse takes 0.72 s.
 - When the mark ends, the pulse runs on to the end of its count: at most three pulses.
 
 ### Observed
@@ -179,10 +180,17 @@ Which states start the brightness pulse of an actor's model, and when does it st
 - Stored reference frames, `/ma "Cure" <st>` at 21.6 yalms under a red arrow, about 1.6 s after the last cursor key
   (`artifacts/implement-2d89/s56/checks/subtarget/`):
   88.7 with the cursor and 79.4 without it. At 21.2 yalms the pair is 87.9 and 76.2. The name stays small at 21.6 yalms.
-  One frame does not tell a short pulse from a lasting one.
-- With Target Expressions OFF, the model was flat from 2.5 s after the cursor opened
+- Reference series of the same red candidate, trunk luminance against seconds from the first frame
+  (`artifacts/implement-2d89/s56/checks/g198_candname/`): 55 at 0.0, 67 at 0.2, 49 at 0.4, 46 at 0.6, 64 at 0.8, 58 at 1.0, 40 at 1.2,
+  then flat at 42 to the end of 6 s. A 0.72 s triangle fits it, with a cycle end at 1.25 s.
+  The first frame came about 0.9 s after the last cursor key (from the script's waits), so the end is near the third cycle's.
+- In the same record, series at 20.2 yalms fit a period of 0.72 s for `<st>` and `<stpt>` and keep pulsing for 6 s.
+  Under a red `<stpt>` marker the model is flat.
+- With Target Expressions OFF, the first two frames read 40 and 44 (at 0.0 and 1.0 s) and the later ones 33.
+  This agrees with a selection pulse that does not read the option. Kuluu draws none there.
+- With Target Expressions OFF, the model was flat from 2.5 s after the cursor opened in an older record
   (`docs/config-targeting-paired-observations-20261202.json`, case A). Three pulses take about 2 s.
-- Read from code only: the count of three, the pulses of a newly selected main target, the run-on after the mark, and Area Display OFF.
+- Read from code only: the pulses of a newly selected main target, the run-on after the mark, and Area Display OFF.
 
 ### Where it was read
 
@@ -192,4 +200,5 @@ Which states start the brightness pulse of an actor's model, and when does it st
 
 ### Unknowns
 
-- The length of the pulse on a red candidate, and the pulse of a new main target, in play.
+- The pulse of a new main target, in play.
+- Whether an area member other than the caster pulses at 8 yalms. The first series had Area Display OFF: no ring was drawn.

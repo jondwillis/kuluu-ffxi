@@ -21,8 +21,8 @@ pub struct MarkedActors {
     /// The actor under the command's cursor, in range of the command.
     pub cursor: Option<u32>,
     /// The world cursor's candidate beyond the range, under a red arrow. It is not marked: its name
-    /// keeps the distance size. Its model still pulses, because the reference drew it brightened
-    /// (docs/charts/nameplate-lettering-size.md, "Model pulse").
+    /// keeps the distance size. Its model pulses three times and goes flat, as each new target of
+    /// the reference does (docs/charts/nameplate-lettering-size.md, "Model pulse").
     pub red_candidate: Option<u32>,
     /// The actors inside the command's area circle. The cursor's actor can be one of them.
     pub area: Vec<u32>,
@@ -33,7 +33,7 @@ impl MarkedActors {
         self.cursor == Some(id) || self.area.contains(&id)
     }
 
-    /// The actor whose model pulses for the cursor.
+    /// The actor whose model pulses for the cursor. Only a marked one keeps on.
     pub fn cursor_pulse(&self) -> Option<u32> {
         self.cursor.or(self.red_candidate)
     }

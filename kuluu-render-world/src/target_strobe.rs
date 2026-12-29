@@ -18,6 +18,10 @@ const STROBE_PEAK: f32 = 0.6;
 /// (docs/config-targeting-paired-observations-20261202.json case A).
 const SUB_TARGET_PERIOD: f32 = 0.72;
 
+/// Seconds a candidate without a mark pulses: three cycles from when it became the candidate
+/// (docs/charts/nameplate-lettering-size.md, "Model pulse").
+const SELECTION_SECONDS: f32 = 3.0 * SUB_TARGET_PERIOD;
+
 /// Amount added to the actor's lit colour at the bottom and top of the sub-target cycle.
 /// An addition before the texture stage multiplies a dim actor far more than a bright
 /// one, as the reference does (docs/config-targeting-paired-observations-20261202.json
@@ -49,8 +53,8 @@ impl Plugin for TargetHighlightPlugin {
     }
 }
 
-/// Pulses the model of the actor under a command's cursor for as long as
-/// [`MarkedActors::cursor_pulse`] names it. It submits no command.
+/// Pulses the model of the actor under a command's cursor: for as long as it is marked, and for
+/// [`SELECTION_SECONDS`] when it is a red candidate. It submits no command.
 pub struct SubTargetPulsePlugin;
 
 impl Plugin for SubTargetPulsePlugin {
@@ -72,23 +76,43 @@ pub fn strobe_intensity(elapsed: f32) -> f32 {
     (t * STROBE_PULSES * PI).sin().abs() * STROBE_PEAK
 }
 
-/// The actor the sub-target pulse marks, and how far into its cycle it is.
+/// The actor that pulses for the cursor, how long it has, and when it goes flat without a mark.
 #[derive(Default)]
 pub struct SubTargetPulse {
     id: Option<u32>,
     elapsed: f32,
+    end: f32,
 }
 
 impl SubTargetPulse {
-    /// Moves the pulse to the marked actor, from the start of a cycle, or runs it on by
-    /// `seconds`. Returns the actor that lost it.
-    fn follow(&mut self, marked: Option<u32>, seconds: f32) -> Option<u32> {
-        if self.id == marked {
-            self.elapsed += seconds;
-            return None;
+    /// Moves the pulse to `actor`, from the start of a cycle, or runs it on by `seconds`. A mark
+    /// moves the end past the current cycle. Returns the actor that lost the pulse.
+    fn follow(&mut self, actor: Option<u32>, marked: bool, seconds: f32) -> Option<u32> {
+        let lost = if self.id == actor {
+            if marked && self.elapsed >= self.end {
+                self.elapsed = 0.0;
+            } else {
+                self.elapsed += seconds;
+            }
+            None
+        } else {
+            self.elapsed = 0.0;
+            self.end = SELECTION_SECONDS;
+            std::mem::replace(&mut self.id, actor)
+        };
+        if marked {
+            let cycle_end = ((self.elapsed / SUB_TARGET_PERIOD).floor() + 1.0) * SUB_TARGET_PERIOD;
+            self.end = cycle_end.max(SELECTION_SECONDS);
         }
-        self.elapsed = 0.0;
-        std::mem::replace(&mut self.id, marked)
+        lost
+    }
+
+    fn lift(&self) -> f32 {
+        if self.elapsed < self.end {
+            sub_target_lift(self.elapsed)
+        } else {
+            0.0
+        }
     }
 }
 
@@ -106,11 +130,16 @@ fn sub_target_pulse_system(
     q_actors: Query<&FfxiRenderActor>,
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
-    if let Some(old) = pulse.follow(marks.cursor_pulse(), time.delta_secs()) {
+    let lost = pulse.follow(
+        marks.cursor_pulse(),
+        marks.cursor.is_some(),
+        time.delta_secs(),
+    );
+    if let Some(old) = lost {
         set_actor_lift(old, 0.0, &q_actors, &mut registry);
     }
     if let Some(id) = pulse.id {
-        set_actor_lift(id, sub_target_lift(pulse.elapsed), &q_actors, &mut registry);
+        set_actor_lift(id, pulse.lift(), &q_actors, &mut registry);
     }
 }
 
@@ -222,21 +251,58 @@ mod tests {
         );
     }
 
+    const FRAME: f32 = SUB_TARGET_PERIOD / 8.0;
+
+    /// The brightest lift of the next `cycles` cycles.
+    fn peak(pulse: &mut SubTargetPulse, marked: bool, cycles: usize) -> f32 {
+        (0..cycles * 8)
+            .map(|_| {
+                pulse.follow(Some(7), marked, FRAME);
+                pulse.lift()
+            })
+            .fold(0.0, f32::max)
+    }
+
     #[test]
-    fn the_pulse_starts_over_on_each_marked_actor_and_ends_with_the_mark() {
+    fn the_pulse_starts_over_on_each_actor_and_leaves_the_old_one() {
         let mut pulse = SubTargetPulse::default();
-        assert_eq!(pulse.follow(Some(7), 0.1), None);
+        assert_eq!(pulse.follow(Some(7), true, FRAME), None);
         assert_eq!((pulse.id, pulse.elapsed), (Some(7), 0.0));
-        assert_eq!(pulse.follow(Some(7), 0.1), None);
-        assert_eq!(pulse.elapsed, 0.1);
-        assert_eq!(
-            pulse.follow(Some(9), 0.1),
-            Some(7),
-            "the old actor is reset"
-        );
+        assert_eq!(pulse.follow(Some(7), true, FRAME), None);
+        assert_eq!(pulse.elapsed, FRAME);
+        assert_eq!(pulse.follow(Some(9), false, FRAME), Some(7));
         assert_eq!((pulse.id, pulse.elapsed), (Some(9), 0.0));
-        assert_eq!(pulse.follow(None, 0.1), Some(9));
+        assert_eq!(pulse.follow(None, false, FRAME), Some(9));
         assert_eq!(pulse.id, None);
+    }
+
+    #[test]
+    fn an_unmarked_candidate_pulses_three_times_and_goes_flat() {
+        let mut pulse = SubTargetPulse::default();
+        pulse.follow(Some(7), false, FRAME);
+        for cycle in 0..3 {
+            assert!(
+                peak(&mut pulse, false, 1) > 0.9 * SUB_TARGET_PEAK,
+                "{cycle}"
+            );
+        }
+        pulse.follow(Some(7), false, FRAME);
+        assert_eq!(peak(&mut pulse, false, 4), 0.0);
+        pulse.follow(Some(7), true, FRAME);
+        assert_eq!(pulse.elapsed, 0.0, "a mark starts a new cycle");
+        assert!(peak(&mut pulse, true, 1) > 0.9 * SUB_TARGET_PEAK);
+    }
+
+    #[test]
+    fn a_mark_keeps_the_pulse_going_and_the_last_cycle_finishes_without_it() {
+        let mut pulse = SubTargetPulse::default();
+        pulse.follow(Some(7), true, FRAME);
+        peak(&mut pulse, true, 10);
+        assert!(peak(&mut pulse, true, 1) > 0.9 * SUB_TARGET_PEAK);
+        pulse.follow(Some(7), true, FRAME * 2.0);
+        assert!(peak(&mut pulse, false, 1) > 0.9 * SUB_TARGET_PEAK);
+        pulse.follow(Some(7), false, FRAME);
+        assert_eq!(peak(&mut pulse, false, 2), 0.0);
     }
 
     #[test]
