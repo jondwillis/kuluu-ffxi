@@ -1616,6 +1616,27 @@ mod tests {
         }
     }
 
+    // Reisenjima's leaf sections author vertex alpha 0xFF: the reference keeps a filtered edge
+    // at 0.19 of an opaque texel, and an opaque vertex (0x80) needs 0.375.
+    #[test]
+    fn zone_alpha_saturates_only_the_product() {
+        const RULE: &str = "saturate(in.color.a * texel.a)";
+        let fragment = wgsl_body(ZONE_WGSL, "fn fragment(in: VertexOutput)");
+        let gated = format!(
+            "@if(!{GENERATOR_STAGE_CHAIN_DEF} && !{SKY_CANOPY_CHAIN_DEF})\n    \
+             let combined_a = {RULE};"
+        );
+        assert!(fragment.contains(&gated), "{fragment}");
+        let prepass = wgsl_body(
+            include_str!("zone_ffxi_prepass.wesl"),
+            "fn prepass_alpha_discard(",
+        );
+        assert!(
+            prepass.contains("saturate(vertex_alpha * texel.a) < material_flags.flags.w"),
+            "{prepass}"
+        );
+    }
+
     #[test]
     fn blended_zero_alpha_is_dropped_before_the_shadow_lookups() {
         let fragment = wgsl_body(ZONE_WGSL, "fn fragment(in: VertexOutput)");
