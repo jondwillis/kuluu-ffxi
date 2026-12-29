@@ -1,0 +1,56 @@
+{
+ "id": "landed-checks-implement-5f9d-w38-20261228",
+ "date": "2026-12-29",
+ "actor": "implement-5f9d-w38",
+ "base": "195b66d12",
+ "beads": [
+  "kuluu-next-f6s0.67.86.12"
+ ],
+ "changes": {
+  "kuluu-next-f6s0.67.86.12": "No client source change. The 199.77 and 426.10 s reference clip restarts are motion_trace read-boundary artifacts; the reference has no restart there. scripts/motion_trace.py gains merge_reads, a read_starts argument to transitions, and the merge command. They rebase loops_completed across reads and mark read starts, so merged reads cannot report false restarts. Tests are in scripts/test_motion_trace.py."
+ },
+ "identities": {
+  "kuluu": "commit 195b66d12, cargo.py build -p kuluu --features native-window, binary build/implement-5f9d-w38/kuluu-195b66d12, run-client.py --menu-profile baseline --timing (30 FPS, 29 samples/s)",
+  "reference": "reference/xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-profile baseline --timing --accept-agreement --reference-root build/reference-november, control port 54300",
+  "server": "shared xi-trial; characters Surveythrr (sv3ref1114, charid 13) and Surveythrn (sv3nat1114, charid 14)",
+  "host": "laptop; quiet hold for implement-5f9d-w38 during the run"
+ },
+ "scenario": {
+  "setup": "Both clients in zone 54; !zone 261 on both, sleep 20, !hp 9999, sleep 3, hold numpad8 2.0 s, sleep 5 (pair_drive.py script, exit 0).",
+  "traces": "motion_trace.py reference --port 54300 install --ids 0,17846780..17846787,17846796 --max 8192 and motion_trace.py kuluu --socket S start --ids 14,17846780..17846787,17846796 --capacity 8192.",
+  "event": "pair_drive.py replay-keys docs/trial-goldens/event-36-ceizak-keys.json --side both --anchor mark --no-setup. Marks: ref 25.272 s, kuluu 25.398 s after the start send. All 87 keys late by 0.01 s or less; exit 0.",
+  "reads": "Read 1 at 260 s after trace install: reference frames 1..7627 (boundary frame 7627, event 256.38 s), kuluu frames 2478..10305 (boundary frame 10305, event 261.28 s). Read 2 after replay FIN: reference frames 7731..15922, kuluu frames 10535..18726. Both reads are interior at 199.77, 296.87, 426.10 and 460.03 s.",
+  "zero": "Event time = t_mono - first sample t_mono - zero. Reference zero 4.618 s from 17846781 aak0 end at 123.36 s (frame 3741); kuluu zero 4.744 s (mark delta 0.126 s)."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished in 1m29s, binary build/implement-5f9d-w38/kuluu-195b66d12",
+  "test": "python3 scripts/test_motion_trace.py: 21 tests OK (4 new merge_reads and merge CLI tests)",
+  "clippy": "not run: no Rust source changed",
+  "source_shape": "check-source-shape.py passed",
+  "ci_gate_for_diff": "passed: exit 0, no gate stage needed for the docs and scripts diff",
+  "evidence": "artifacts/implement-5f9d-w38/{analysis.txt,analysis.json,recheck_w35.py,w35-merge-check.txt,ref-seg1.json.gz,ref-seg2.json.gz,kuluu-seg1.json.gz,kuluu-seg2.json.gz,replay.log,timing.log,setup.log,run.sh,analyze.py,ref.log,kuluu.log}"
+ },
+ "result": {
+  "trigger_199.77_426.10": "motion_trace read boundary, not a client or script event. In the w35 files the reference seg2 starts at frame 6743 (event 199.77 s) and seg3 starts at frame 13292 (event 426.10 s); each read counts loops_completed from its own first sample, and the merged analysis flagged every playing clip as restarted there. The reference read also holds the frame loop about 2.2 s, so the first frames after the boundary fast-forward about 10 update steps per frame for 4 frames. Per-read transitions in the w35 files already hold restart=false, seen_at_start=true at those frames, and merge_reads over the same three reference reads gives 0 restart-flagged starts in 16982 samples (w35-merge-check.txt). Fresh paired run: reference has 0 restart-flagged starts of event actor clips in all windows (1 eye3 blink restart at 388.96 s); 17846787 idl0 advances 16.6 to 24.22, loops 97, through 199.77 s; 17846781 abw0 advances 25.5 to 32.5 then wraps 0.0, loops 12 to 13, through 426.10 s. Kuluu has 0 restarts on event actors at either time (its 153 restarts are eye3 blinks, player idl0/idl1 at 26.5 s, 785 run0 at 169.4 s, 782 mou4, 786 run0).",
+  "idle_0x6B_296.87": "Real reference behavior at 296.616 s (our zero): the reference starts a second idl0 node on already-idle 17846785 at frame 7.87, blending 8 frames over the playing idl0 (23.14 to 24.94, extent 30); the old node ends at 296.856 s. 17846780/784 blend aa30/aa50 into idl0 at frame 12.3 in both clients; 17846781 blends wlk0 into idl0 in both (Kuluu 11.17 at 296.456 s, reference 6.6 at 296.616 s, cue 0.16 s apart). Kuluu keeps 17846785 idl0 running through the cue (23.45 to wrap 0.05 at 297.172 s). The 17846785 clip sequence is unchanged (idl0, no new clip start, no doubled actor), so this is inside tolerance for the clip-sequence row. The reference's idle restart start frame (7.57 against old 22.84, half the 30-frame extent) rule is not established.",
+  "row": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787 stays different: needs kuluu-next-f6s0.67.133, kuluu-next-f6s0.67.86.11 and kuluu-next-f6s0.67.86.13; 780 abf0 hidden residue is closed .67.120. kuluu-next-f6s0.67.86.12 is removed from needs."
+ },
+ "rows": {
+  "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787": "different, needs-fix; needs kuluu-next-f6s0.67.133, kuluu-next-f6s0.67.86.11, kuluu-next-f6s0.67.86.13. The .86.12 restart claim is a motion_trace read-boundary artifact; the 0x6B idle restart on already-idle 17846785 at 296.87 s is inside tolerance for the clip sequence."
+ },
+ "next_checks": {
+  "kuluu-next-f6s0.67.86.12": "None for the 199.77/426.10 s restarts. Read merged traces with motion_trace.py merge or per-read transitions. If the coordinator wants the 0x6B idle restart on an already-idle actor matched, first observe the reference start-frame rule in a reference-only event 36 run."
+ },
+ "fixtures": {
+  "changed": [
+   "shared xi-trial: both leased characters moved to zone 261 by !zone 261; !hp 9999; event 36 played on both clients (client-side event, no server rows changed)"
+  ],
+  "restored": [
+   "clients stopped with stop_client.py: kuluu key-drive 64781 (pid 51841) and reference port 54300 (pid 52072)",
+   "local servers: none",
+   "leases released with lease.py release --all",
+   "reservation released with host_capacity.py release --actor implement-5f9d-w38"
+  ],
+  "left": []
+ }
+}
