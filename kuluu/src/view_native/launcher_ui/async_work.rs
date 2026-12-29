@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
 use anyhow::{anyhow, Context, Result};
+use bevy::ecs::hierarchy::ChildSpawnerCommands;
 use bevy::prelude::*;
 use kuluu_session::auth_client::{AuthClient, AuthFlavor};
 use kuluu_session::lobby_client::{
-    CharCreateOutcome, LobbyClient, LobbyHandle, LobbyRefusal, MapHandoff, SignInStep,
+    CharCreateOutcome, CreateStep, LobbyClient, LobbyHandle, LobbyRefusal, MapHandoff, SignInStep,
 };
 use kuluu_session::session::InitialState;
 use tokio::sync::{oneshot, watch};
@@ -736,6 +737,7 @@ enum CharCreateOk {
 #[derive(Resource)]
 pub(super) struct CharCreateInFlightChan {
     rx: oneshot::Receiver<Result<CharCreateOk>>,
+    steps: watch::Receiver<CreateStep>,
 }
 
 #[derive(Component)]
@@ -766,6 +768,7 @@ pub(super) fn char_create_spec(
 pub(super) fn spawn_char_create_task(
     mut commands: Commands,
     runtime: Res<RuntimeHandle>,
+    clients: Res<LauncherClients>,
     form: Res<CharCreateForm>,
     opened: Res<OpenedLobby>,
     checked: Option<Res<NameChecked>>,
@@ -780,6 +783,9 @@ pub(super) fn spawn_char_create_task(
     let spec = char_create_spec(&form);
     let checked = checked.is_some_and(|checked| checked.0 == spec.name);
     commands.remove_resource::<NameChecked>();
+    let lobby = clients.lobby.clone();
+    lobby.restart_create_steps();
+    let steps = lobby.create_steps();
 
     let (Some(handle), Some(auth)) = (handle, auth) else {
         runtime.0.spawn(async move {
@@ -787,7 +793,7 @@ pub(super) fn spawn_char_create_task(
                 "no live lobby session available - please log in again"
             )));
         });
-        commands.insert_resource(CharCreateInFlightChan { rx });
+        commands.insert_resource(CharCreateInFlightChan { rx, steps });
         return;
     };
 
@@ -795,7 +801,7 @@ pub(super) fn spawn_char_create_task(
         let res = run_char_create(handle, auth, spec, checked).await;
         let _ = tx.send(res);
     });
-    commands.insert_resource(CharCreateInFlightChan { rx });
+    commands.insert_resource(CharCreateInFlightChan { rx, steps });
 }
 
 async fn run_char_create(
@@ -852,16 +858,58 @@ pub(super) const CHECK_HOLD_SECS: f64 = 0.6;
 #[derive(Resource)]
 pub(super) struct CharCreateCheckStart(f64);
 
-/// Seconds the "Acquiring character list." line shows after the server
-/// accepts a new character, before the roster is fetched again.
-const ACQUIRE_HOLD_SECS: f64 = 0.6;
+/// Seconds the full bar shows after the last register stage, held for 10
+/// reference frames at 30 FPS before the box closes
+/// (docs/charts/lobby-progress-bar.md).
+const COMPLETE_HOLD_SECS: f64 = 10.0 / 30.0;
 
-/// The server accepted the character: the box now reads "Acquiring
-/// character list." until `ends_at`.
+/// The server accepted the character: the box shows the full bar until
+/// `ends_at`.
 #[derive(Resource)]
 pub(super) struct CharCreateAcquiring {
     ends_at: f64,
     created_name: String,
+}
+
+/// The line and fill of the register progress box while it waits on `step`.
+fn register_progress(step: CreateStep) -> (usize, &'static str, f32) {
+    use ffxi_dat::xistring::lobby_text as entry;
+    match step {
+        CreateStep::Registering => (
+            entry::REGISTERING_CHARACTER,
+            "Registering character data onto the lobby server.",
+            REGISTER_BAR_FILL,
+        ),
+        CreateStep::AcquiringList => (
+            entry::ACQUIRING_CHARACTER_LIST,
+            "Acquiring character list.",
+            ACQUIRE_LIST_BAR_FILL,
+        ),
+    }
+}
+
+/// Follows the register request's steps and moves the line and bar fill.
+pub(super) fn drive_char_create_ui(
+    mut chan: Option<ResMut<CharCreateInFlightChan>>,
+    dat: Option<Res<crate::view_native::DatRootRes>>,
+    mut status: Query<&mut Text, With<CharCreateStatusText>>,
+    mut fill: Query<&mut Node, With<CharCreateProgressFill>>,
+) {
+    let Some(chan) = chan.as_deref_mut() else {
+        return;
+    };
+    if !chan.steps.has_changed().unwrap_or(false) {
+        return;
+    }
+    let step = *chan.steps.borrow_and_update();
+    let (entry, fallback, share) = register_progress(step);
+    let line = super::lobby_dialog::lobby_text(dat.as_deref(), entry, fallback);
+    for mut text in &mut status {
+        text.0.clone_from(&line);
+    }
+    for mut node in &mut fill {
+        node.width = Val::Percent(share * 100.0);
+    }
 }
 
 pub(super) fn poll_char_create_system(
@@ -948,7 +996,7 @@ pub(super) fn poll_char_create_system(
                 node.width = Val::Percent(100.0);
             }
             commands.insert_resource(CharCreateAcquiring {
-                ends_at: time.elapsed_secs_f64() + ACQUIRE_HOLD_SECS,
+                ends_at: time.elapsed_secs_f64() + COMPLETE_HOLD_SECS,
                 created_name,
             });
         }
@@ -974,15 +1022,13 @@ pub(super) fn spawn_char_create_ui(
     checked: Option<Res<NameChecked>>,
 ) {
     commands.insert_resource(CharCreateCheckStart(time.elapsed_secs_f64()));
-    let (entry, fallback) = if checked.is_some() {
-        (
-            ffxi_dat::xistring::lobby_text::REGISTERING_CHARACTER,
-            "Registering character data onto the lobby server.",
-        )
+    let (entry, fallback, fill) = if checked.is_some() {
+        register_progress(CreateStep::Registering)
     } else {
         (
             ffxi_dat::xistring::lobby_text::CHECKING_NAME_AND_PASS,
             "Checking name and Gold World Pass.",
+            CHECK_BAR_FILL,
         )
     };
     let progress = super::lobby_dialog::lobby_text(dat.as_deref(), entry, fallback);
@@ -992,7 +1038,7 @@ pub(super) fn spawn_char_create_ui(
         CharCreateStatusText,
         CharCreateProgressFill,
         progress,
-        CHECK_BAR_FILL,
+        fill,
     );
 }
 
@@ -1008,42 +1054,53 @@ fn spawn_progress_box(
     commands
         .spawn((root, super::common::screen_root()))
         .with_children(|root| {
-            super::common::spawn_panel(root, PROGRESS_BOX_WIDTH_PX, |panel| {
-                panel.spawn((
-                    line_marker,
-                    Text::new(line),
-                    TextLayout {
-                        justify: Justify::Center,
-                        ..default()
-                    },
-                    TextFont {
-                        font_size: 15.0.into(),
-                        ..default()
-                    },
-                    bevy::feathers::theme::ThemedText,
-                ));
-                panel
-                    .spawn((
-                        Node {
-                            width: px(PROGRESS_BAR_WIDTH_PX),
-                            height: px(PROGRESS_BAR_HEIGHT_PX),
-                            align_self: AlignSelf::Center,
-                            ..default()
-                        },
-                        BackgroundColor(PROGRESS_FILL.with_alpha(PROGRESS_TRACK_ALPHA)),
-                    ))
-                    .with_children(|bar| {
-                        bar.spawn((
-                            fill_marker,
-                            Node {
-                                width: Val::Percent(fill * 100.0),
-                                height: Val::Percent(100.0),
-                                ..default()
-                            },
-                            BackgroundColor(PROGRESS_FILL),
-                        ));
-                    });
+            super::common::spawn_static_panel(root, PROGRESS_BOX_WIDTH_PX, |panel| {
+                spawn_progress_content(panel, line_marker, fill_marker, line, fill);
             });
+        });
+}
+
+/// One centered progress line and its 256 px bar, inside a panel.
+pub(super) fn spawn_progress_content(
+    panel: &mut ChildSpawnerCommands,
+    line_marker: impl Component,
+    fill_marker: impl Component,
+    line: String,
+    fill: f32,
+) {
+    panel.spawn((
+        line_marker,
+        Text::new(line),
+        TextLayout {
+            justify: Justify::Center,
+            ..default()
+        },
+        TextFont {
+            font_size: 15.0.into(),
+            ..default()
+        },
+        bevy::feathers::theme::ThemedText,
+    ));
+    panel
+        .spawn((
+            Node {
+                width: px(PROGRESS_BAR_WIDTH_PX),
+                height: px(PROGRESS_BAR_HEIGHT_PX),
+                align_self: AlignSelf::Center,
+                ..default()
+            },
+            BackgroundColor(PROGRESS_FILL.with_alpha(PROGRESS_TRACK_ALPHA)),
+        ))
+        .with_children(|bar| {
+            bar.spawn((
+                fill_marker,
+                Node {
+                    width: Val::Percent(fill * 100.0),
+                    height: Val::Percent(100.0),
+                    ..default()
+                },
+                BackgroundColor(PROGRESS_FILL),
+            ));
         });
 }
 
@@ -1053,21 +1110,30 @@ pub(super) struct CharCreateProgressFill;
 
 /// The reference's track on a 1280 x 720 frame, centred under the line, in both
 /// the sign-in and the name check (docs/lobby-progress-bar-fill-20261226.json).
-const PROGRESS_BAR_WIDTH_PX: f32 = 256.0;
-const PROGRESS_BAR_HEIGHT_PX: f32 = 16.0;
-const PROGRESS_FILL: Color = crate::view_native::widgets::BODY_TEXT;
-const PROGRESS_TRACK_ALPHA: f32 = 0.25;
+pub(super) const PROGRESS_BAR_WIDTH_PX: f32 = 256.0;
+pub(super) const PROGRESS_BAR_HEIGHT_PX: f32 = 16.0;
+pub(super) const PROGRESS_FILL: Color = crate::view_native::widgets::BODY_TEXT;
+pub(super) const PROGRESS_TRACK_ALPHA: f32 = 0.25;
 
 /// Fill of the bar while the name check waits for the server: 24 of the
-/// reference's 31 steps. The fill follows protocol steps, not time, so it
-/// stays put for as long as the reply takes
-/// (docs/lobby-progress-bar-fill-20261226.json). The reference's brief later
-/// steps after the reply are not drawn.
-const CHECK_BAR_FILL: f32 = 24.0 / 31.0;
+/// reference's 31 steps (type 4: 21 finished + 3 inside state 20). The fill
+/// follows protocol steps, not time, so it stays put for as long as the reply
+/// takes (docs/lobby-progress-bar-fill-20261226.json).
+pub(super) const CHECK_BAR_FILL: f32 = 24.0 / 31.0;
+
+/// Fill while Register waits for the 0x21 reply: 24 of the reference's 39
+/// steps (type 3 without state 20: 21 finished + 3 inside state 4).
+/// Observed at 157.54 px of 256 (docs/lobby-progress-bar-register-observation-20261228.json).
+const REGISTER_BAR_FILL: f32 = 24.0 / 39.0;
+
+/// Fill while the character list is fetched after Register: 36 of 39 steps
+/// (states 1, 4 and 19 finished, plus 1 inside state 2). Observed at
+/// 236.31 px of 256 (docs/lobby-progress-bar-register-observation-20261228.json).
+const ACQUIRE_LIST_BAR_FILL: f32 = 36.0 / 39.0;
 
 /// Width of the framed progress box, the same as the lobby notice box
 /// (the reference's box spans about 40% of a 1280 px frame).
-const PROGRESS_BOX_WIDTH_PX: f32 = 540.0;
+pub(super) const PROGRESS_BOX_WIDTH_PX: f32 = 540.0;
 
 pub(super) fn despawn_char_create_ui(
     mut commands: Commands,
@@ -1491,6 +1557,7 @@ mod char_create_hold_tests {
 
     fn app_with_hold(ends_at: f64) -> App {
         let (_tx, rx) = oneshot::channel();
+        let (_step_tx, steps) = watch::channel(CreateStep::Registering);
         let mut app = App::new();
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<LauncherState>()
@@ -1500,7 +1567,7 @@ mod char_create_hold_tests {
             .init_resource::<Credentials>()
             .init_resource::<super::super::lobby_dialog::PendingLobbyNotice>()
             .init_resource::<Time<Real>>()
-            .insert_resource(CharCreateInFlightChan { rx })
+            .insert_resource(CharCreateInFlightChan { rx, steps })
             .insert_resource(CharCreateAcquiring {
                 ends_at,
                 created_name: "Holdname".into(),
@@ -1517,7 +1584,7 @@ mod char_create_hold_tests {
     }
 
     #[test]
-    fn the_acquiring_line_holds_then_the_roster_refetch_starts() {
+    fn the_full_bar_holds_then_the_registered_notice_follows() {
         let mut app = app_with_hold(0.5);
         app.update();
         app.update();
@@ -1545,12 +1612,18 @@ mod char_create_hold_tests {
     }
 
     #[test]
+    fn the_full_bar_is_held_for_ten_reference_frames() {
+        assert!((COMPLETE_HOLD_SECS - 10.0 / 30.0).abs() < 1.0e-9);
+    }
+
+    #[test]
     fn a_fast_refusal_still_shows_the_name_check_line_first() {
         let (tx, rx) = oneshot::channel();
         drop(tx);
+        let (_step_tx, steps) = watch::channel(CreateStep::Registering);
         let mut app = app_with_hold(1.0e9);
         app.world_mut().remove_resource::<CharCreateAcquiring>();
-        app.insert_resource(CharCreateInFlightChan { rx });
+        app.insert_resource(CharCreateInFlightChan { rx, steps });
         app.insert_resource(CharCreateCheckStart(0.0));
         app.update();
         assert_eq!(
@@ -1625,8 +1698,65 @@ mod char_create_hold_tests {
         };
         assert!(
             (percent - 77.42).abs() < 0.01,
-            "the reference waits at 24 of 31 steps, not {percent}%"
+            "the name check waits at 24 of 31 steps, not {percent}%"
         );
+    }
+
+    #[test]
+    fn register_and_list_fetch_show_the_observed_fractions() {
+        let (_, _, registering) = register_progress(CreateStep::Registering);
+        assert!((registering - 24.0 / 39.0).abs() < 1.0e-6);
+        let (_, _, acquiring) = register_progress(CreateStep::AcquiringList);
+        assert!((acquiring - 36.0 / 39.0).abs() < 1.0e-6);
+    }
+
+    #[test]
+    fn the_register_box_moves_from_registering_to_acquiring_list() {
+        let (_tx, rx) = oneshot::channel();
+        let (step_tx, steps) = watch::channel(CreateStep::Registering);
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .init_resource::<Time<Real>>()
+            .insert_resource(NameChecked("Newname".into()))
+            .insert_resource(CharCreateInFlightChan { rx, steps })
+            .add_systems(
+                OnEnter(LauncherState::CharCreateInFlight),
+                spawn_char_create_ui,
+            )
+            .add_systems(Update, drive_char_create_ui);
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharCreateInFlight);
+        app.update();
+        let world = app.world_mut();
+        let line = |world: &mut World| {
+            world
+                .query_filtered::<&Text, With<CharCreateStatusText>>()
+                .single(world)
+                .map(|text| text.0.clone())
+                .expect("one status line")
+        };
+        let percent = |world: &mut World| {
+            let fill = world
+                .query_filtered::<&Node, With<CharCreateProgressFill>>()
+                .single(world)
+                .expect("one bar fill");
+            match fill.width {
+                Val::Percent(percent) => percent,
+                other => panic!("the fill width is a share of the track: {other:?}"),
+            }
+        };
+        assert_eq!(
+            line(world),
+            "Registering character data onto the lobby server."
+        );
+        assert!((percent(world) - 24.0 / 39.0 * 100.0).abs() < 0.01);
+        step_tx.send_replace(CreateStep::AcquiringList);
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(line(world), "Acquiring character list.");
+        assert!((percent(world) - 36.0 / 39.0 * 100.0).abs() < 0.01);
     }
 }
 

@@ -152,6 +152,21 @@ pub(super) fn spawn_panel(
     });
 }
 
+/// A fixed panel that does not scroll, for a short progress or notice body.
+pub(super) fn spawn_static_panel(
+    parent: &mut ChildSpawnerCommands,
+    width_px: f32,
+    body: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    let layout = panel_layout(width_px);
+    let shell = Node {
+        flex_direction: FlexDirection::Column,
+        align_items: AlignItems::Stretch,
+        ..layout
+    };
+    parent.spawn(panel_bundle(shell)).with_children(body);
+}
+
 /// A scrolling region with a visible scrollbar beside it. `wrapper` positions
 /// the pair inside its parent. A caller sets `max_height` there. A caller that
 /// wants the area to take only the parent's leftover height sets

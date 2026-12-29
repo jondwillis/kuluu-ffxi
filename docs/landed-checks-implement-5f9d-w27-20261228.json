@@ -1,0 +1,84 @@
+{
+ "title": "Lobby progress bar fill by stage weights: name check 24/31, Register 24/39, character list 36/39, then 100%",
+ "actor": "implement-5f9d-w27",
+ "date": "2026-12-28",
+ "beads": ["kuluu-next-7m8.27.30"],
+ "identity": "implement-5f9d-w27-375f601d1",
+ "kuluu": "build/implement-5f9d-w27/kuluu-375f601d1 (native-window, debug optimized) from commit 375f601d1; run-client.py baseline minimal-ui, 15 FPS; local slot 0 through a 4 s reply-holding view proxy; account xssv3nat1114; created Zqwvag",
+ "reference": "run-reference.py --reference-profile baseline --timing (30 FPS), 1280x720, build/reference-november pin 4cb22de1a999, game 30261102_0 in a private namespace with PlayOnlineViewer/data/dic entryz.dic and vulgar2.dic; local slot 0 through the same proxy; accounts xssvref1111 and xssv4ref1114; created Zqwvad and Zqwvae",
+ "server": "local slot 0 (--why other), fresh baseline; view replies held 4 s on loopback proxy 54322 to view 57001; slot released and database reset",
+ "host": "laptop",
+ "fix": "kuluu-session/src/lobby_client.rs adds CreateStep (Registering, AcquiringList) and publishes it after the 0x21 reply. kuluu/src/view_native/launcher_ui/async_work.rs draws Register at 24/39, switches to Acquiring character list. at 36/39, and holds 100% for 10 frames (1/3 s) before the notice. lobby/creation/view.rs draws the name-check progress box with the shared 24/31 bar. common.rs spawn_static_panel keeps progress boxes free of the panel scrollbar. Unit tests pin the fractions and the 10-frame hold.",
+ "reference_evidence": [
+  "artifacts/implement-5f9d-w27/lobbybar/win/ref/timestamps.json",
+  "artifacts/implement-5f9d-w27/lobbybar/win/ref/f000190.jpg",
+  "artifacts/implement-5f9d-w27/lobbybar/win/ref/f000246.jpg",
+  "artifacts/implement-5f9d-w27/lobbybar/win/ref/f000277.jpg",
+  "artifacts/implement-5f9d-w27/lobbybar/drawlog/d0065.txt",
+  "artifacts/implement-5f9d-w27/lobbybar/drawlog/d0068.txt",
+  "artifacts/implement-5f9d-w27/lobbybar/drawlog/d0069.txt",
+  "artifacts/implement-5f9d-w27/lobbybar/run1-proxy.log",
+  "artifacts/implement-5f9d-w27/lobbybar/run2-proxy.log",
+  "artifacts/implement-5f9d-w27/lobbybar/delay_proxy.py"
+ ],
+ "kuluu_evidence": [
+  "artifacts/implement-5f9d-w27/lobbybar/kuluu/name_check_24of31.png",
+  "artifacts/implement-5f9d-w27/lobbybar/kuluu/register_24of39_a.png",
+  "artifacts/implement-5f9d-w27/lobbybar/kuluu/register_24of39_b.png",
+  "artifacts/implement-5f9d-w27/lobbybar/kuluu/acquiring_36of39.png",
+  "artifacts/implement-5f9d-w27/lobbybar/kuluu/register_confirm.png"
+ ],
+ "measurements": {
+  "bar_px": {"track_x": [511.5, 767.5], "track_y": [359.5, 375.5], "width": 256, "height": 16, "end_caps_width": 8, "fill": "quad from x 511.5, width = 256 * p"},
+  "reference_drawlog": {
+   "name_check_text_23": {"fill_px": 198.19, "fraction": "24/31", "frames": "d0055-d0058"},
+   "register_text_22": {"fill_px": 157.54, "fraction": "24/39", "frames": "d0065-d0067"},
+   "after_0x21_reply": {"fill_px": 216.62, "fraction": "33/39", "frame": "d0068"},
+   "acquiring_list_text_8": {"fill_px": 236.31, "fraction": "36/39", "frames": "d0069-d0072"},
+   "complete": {"fraction": "100%", "window_frames": "f000275-f000278 (596920.420-596920.571)"}
+  },
+  "reference_window_edges_px": {
+   "register_text_22": 669.70,
+   "acquiring_list_text_8": 747.66,
+   "note": "25 FPS inside the register wait; the drawlog frames give the exact quad widths."
+  },
+  "state_20_condition": {
+   "0x104cb5e0": 2,
+   "0x104e0920_plus_0x136ac": 0,
+   "0x104e0920_plus_0x13690": 298582024,
+   "socket_field_plus_0x2f0f8": 4,
+   "effect": "State 20 absent; type 3 total 39. The 49-step branch was not observed live."
+  },
+  "kuluu_fractions": {
+   "name_check": 0.77244,
+   "register": 0.61428,
+   "acquiring_list": 0.92285,
+   "track_px_physical": 512,
+   "note": "Kuluu key-drive captures are 2560x1440; the 256 logical px track is 512 physical px. Expected 24/31=0.77419, 24/39=0.61538, 36/39=0.92308."
+  }
+ },
+ "checks": {
+  "unit_tests": "cargo.py test -p kuluu --lib launcher_ui: 304 passed, 0 failed; cargo.py test -p kuluu-session --lib lobby_client: 44 passed, 0 failed",
+  "clippy": "cargo.py clippy -p kuluu --all-targets -- -D warnings -A clippy::disallowed_methods: passed; same for kuluu-session: passed",
+  "workspace_check": "cargo.py check --workspace --tests: passed",
+  "wasm": "cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: passed",
+  "source_shape": "check-source-shape.py: passed",
+  "format": "rust_format.py --check: passed",
+  "ci_gate": "ci_gate.py --for-diff: exit 0, stages listed (fmt, clippy, wasm); crate clippy and wasm run separately",
+  "paired": "Reference and Kuluu both show 'Checking name and Gold World Pass.' with a 24/31 bar, 'Registering character data onto the lobby server.' with 24/39, 'Acquiring character list.' with 36/39, then full."
+ },
+ "rows": [
+  {
+   "scenario": "Lobby progress bar: name check 24/31, Register 24/39, character list 36/39, then 100% for 10 frames",
+   "status": "matched",
+   "observed": "Reference drawlog 198.19, 157.54 and 236.31 px of 256; Kuluu measured 0.77244, 0.61428 and 0.92285 of 256; both show the same lines and order."
+  }
+ ],
+ "limits": [
+  "The type 3 state 20 branch (total 49: Register 34/49, acquiring list 45/49 expected from the chart) was not observed live because the run's socket field was 4, not 6. Kuluu implements the observed 39-step branch.",
+  "Kuluu still shows its existing sign-in progress box ('Setting up connection.', 14/21) during the post-register re-auth before the 'Player data registered.' notice; the reference goes from the 100% hold to the notice. That is outside this fill row.",
+  "Kuluu key-drive captures did not catch the 100% hold (about 0.33 s); the hold is covered by the unit test and the code path, and the reference frames f000275-f000278 show it.",
+  "The local slot was idle-reaped once during the first Kuluu attempt (no zone session row while in the lobby), which closed the view socket at 0x21; the slot was reacquired and the check rerun."
+ ],
+ "next_check": "No further check for this row. If a server ever sets the lobby socket field [c+0x2f0f8] to 6 so state 20 is present, rerun the reference with the 4 s view proxy and confirm the Register fill is 34/49 (177.6 px) and the list fill 45/49 (235.1 px)."
+}

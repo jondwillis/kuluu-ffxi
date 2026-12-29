@@ -1328,6 +1328,15 @@
    "bead": "kuluu-next-f6s0.32.1.22",
    "evidence": "artifacts/survey-b64a-w112/case1/u-ref-left-kuluu-right.png",
    "identity": "b64a-w112-29fae3e3a"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby progress bar: name check 24/31, Register 24/39, character list 36/39, then 100% for 10 frames",
+   "status": "matched",
+   "reason": "Reference 4cb22de on local slot 0 with 4 s held view replies: drawlog fill widths 198.19 px (24/31) under 'Checking name and Gold World Pass.', 157.54 px (24/39) under 'Registering character data onto the lobby server.', 236.31 px (36/39) under 'Acquiring character list.', then 100% for about 10 frames. Kuluu 375f601d1 measured 0.77244, 0.61428 and 0.92285 of the 256 px track; the box reaches 100% before it closes. The state-20 49-step branch was not observed live.",
+   "bead": "kuluu-next-7m8.27.30",
+   "evidence": "docs/lobby-progress-bar-register-observation-20261228.json; artifacts/implement-5f9d-w27/lobbybar/ (win/ref/f000190.jpg, f000246.jpg, f000277.jpg; drawlog/d0065.txt, d0069.txt; kuluu/name_check_24of31.png, register_24of39_a.png, acquiring_36of39.png)",
+   "identity": "implement-5f9d-w27-375f601d1"
   }
  ]
 }
