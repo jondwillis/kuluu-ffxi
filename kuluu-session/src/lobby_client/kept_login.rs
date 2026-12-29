@@ -117,6 +117,7 @@ mod tests {
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         }
     }
 

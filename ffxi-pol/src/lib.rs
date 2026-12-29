@@ -18,6 +18,7 @@ pub mod hosts;
 pub mod profile;
 pub mod rng;
 pub mod rsa;
+pub mod status;
 pub mod transport;
 
 pub use error::{Error, Result, REQUEST_TIMEOUT_CODE};
