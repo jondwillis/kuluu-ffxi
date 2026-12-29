@@ -51,7 +51,32 @@ def pointer_root(workspace):
 
 
 PRIMARY = shared_root(ROOT)
-STATE = PRIMARY / 'artifacts/target-hygiene'
+STATE_NAME = 'artifacts/storage-hygiene'
+# Copies of these scripts from before the rename name this directory, so it stays the real one.
+OLD_STATE_NAME = 'artifacts/target-hygiene'
+
+
+def state_directory(primary):
+    """The state directory to read. It has only the old name until the first write."""
+    new = primary / STATE_NAME
+    return new if os.path.lexists(new) else primary / OLD_STATE_NAME
+
+
+def link_state(primary):
+    """Give the state directory its new name before a write, as a link that old copies do not need.
+
+    A real directory under the new name is used as it is.
+    """
+    new = primary / STATE_NAME
+    if new.is_symlink() or not new.exists():
+        old = primary / OLD_STATE_NAME
+        old.mkdir(parents=True, exist_ok=True)
+        with contextlib.suppress(FileExistsError):
+            new.symlink_to(old.name)
+    return new
+
+
+STATE = state_directory(PRIMARY)
 RUNNING_TESTS = 'running-tests'
 LABEL = 'com.kuluu.storage-hygiene'
 LEGACY_LABELS = ('com.kuluu.target-hygiene',)
@@ -747,6 +772,8 @@ def artifact_tiering(config):
 def run(*, apply=False, arguments=None, state=STATE, overrides=None, artifacts=False):
     config = configuration(state, overrides)
     candidates, roots, skipped = discover(config, arguments)
+    if apply and state == STATE:
+        state = link_state(PRIMARY)
     if apply and arguments is not None:
         record_use(state, candidates, arguments, config=config)
     phase = artifact_tiering(config) if artifacts and config['artifact_tiering'] else None
@@ -780,6 +807,8 @@ def launchagent(action, state=STATE):
         retire_legacy()
         unload(LABEL)
         return {'removed': str(path)}
+    if state == STATE:
+        state = link_state(PRIMARY)
     config = configuration(state)
     state.mkdir(parents=True, exist_ok=True)
     write_json(state / 'config.json', config)

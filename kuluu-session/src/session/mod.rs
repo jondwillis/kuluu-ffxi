@@ -2327,14 +2327,22 @@ fn zone_line_speaker_absent(
             .is_some_and(|cached| cached.act_index == t.act_index)
 }
 
-/// Drops each sub-packet whose number is not above the last accepted datagram's, the one before
-/// this datagram. The reference skips them: FFXiMain retail-2026-11 RVA 0xFA8BB. `None` keeps all,
-/// for the first datagram and for the first one of a restarted server sequence.
+/// The largest distance behind the previous datagram's number at which a sub-packet counts as
+/// taken. One exactly half the sequence space away is kept, unlike a datagram in
+/// [`crate::net_health::is_fresh_server_seq`].
+const SUB_PACKET_TAKEN_SPAN: u16 = 0x7FFF;
+
+/// Drops each sub-packet whose number is equal to or behind the last accepted datagram's, the one
+/// before this datagram. The reference skips them: FFXiMain retail-2026-11 RVA 0xFA8BB. `None`
+/// keeps all, for the first datagram and for the first one of a restarted server sequence.
 fn drop_already_taken_sub_packets(
     subs: &mut Vec<framing::SubPacket<'_>>,
     previous_datagram: Option<u16>,
 ) {
-    subs.retain(|sub| crate::net_health::is_fresh_server_seq(previous_datagram, sub.sequence));
+    let Some(previous) = previous_datagram else {
+        return;
+    };
+    subs.retain(|sub| previous.wrapping_sub(sub.sequence) > SUB_PACKET_TAKEN_SPAN);
 }
 
 /// Drops the zone lines of one datagram that came before their speaker's own packet. The reference

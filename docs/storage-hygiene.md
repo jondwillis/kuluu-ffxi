@@ -147,7 +147,7 @@ Step 3 comes before step 4 because tiering keeps every byte and costs no rebuild
 It runs only when free space is below the target after step 2. It uses the same target as steps 2 and 4.
 The directories it moves pass the same checks as `artifact_store.py`: idle time, tracked files, leases, and open handles.
 
-Settings in `artifacts/target-hygiene/config.json`:
+Settings in `artifacts/storage-hygiene/config.json`:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -347,7 +347,7 @@ python3 scripts/storage_hygiene.py --apply
 python3 scripts/storage_hygiene.py --cap-gib 100 --target-gib 80 --min-free-gib 60
 ```
 
-Foreground and background maintenance read `artifacts/target-hygiene/config.json` in the primary Git checkout.
+Foreground and background maintenance read `artifacts/storage-hygiene/config.json` in the primary Git checkout.
 Installation writes the default configuration when no configuration exists.
 Its fields are `cap_gib`, `target_gib`, `min_free_gib`, `incremental_cap_gib`, `retire_idle_hours`, `warm_hours`, `worktree_sources`, and `protected`.
 Environment overrides are `KULUU_CAP_GIB`, `KULUU_TARGET_GIB`, `KULUU_MIN_FREE_GIB`, and `KULUU_INCREMENTAL_CAP_GIB`.
@@ -399,18 +399,28 @@ The job requires this workspace and interpreter to remain at their installed pat
 ## Names from before the rename
 
 This tool was `target_hygiene.py`, and its LaunchAgent was `com.kuluu.target-hygiene`.
-Some old names stay because linked worktrees run their own copies of these scripts.
-Old and new copies must keep sharing one lock and one state directory until every worktree has the new name.
+Linked worktrees run their own copies of these scripts, so the rename has two stages.
+Stage 1 is in place. Old and new copies share one state directory and one lock.
 
-| Old name | Status |
+| Old name | Status in stage 1 |
 | --- | --- |
 | `scripts/target_hygiene.py` | A shim that runs `storage_hygiene.py`. An installed LaunchAgent keeps working through it. |
 | `com.kuluu.target-hygiene` | `--install-launchagent` replaces it with `com.kuluu.storage-hygiene` after the new job loads. |
-| `artifacts/target-hygiene/` | Kept. It holds the configuration, receipts, reports, and maintenance lock. |
-| `.target-hygiene.lock` | Kept. It is the global lock in each target directory. |
+| `artifacts/target-hygiene/` | The real directory. `artifacts/storage-hygiene` is a link to it, made at the first write. |
+| `.target-hygiene.lock` | Held together with `.storage-hygiene.lock` in the target directory. |
 
 On each host, run `python3 scripts/storage_hygiene.py --install-launchagent` once.
-Remove the shim and rename the state directory and lock after every host and worktree uses the new name.
+
+Start stage 2 only when each host, the Mac mini and the MacBook, meets all these conditions:
+
+- The main checkout has stage 1.
+- Each path from `git worktree list` that has `scripts/build_storage.py` defines `link_state` in it.
+  A worktree without it must merge `main` or retire. It counts even when no session uses it.
+- `launchctl print gui/$(id -u)/com.kuluu.storage-hygiene` finds the job.
+- `launchctl print gui/$(id -u)/com.kuluu.target-hygiene` finds no job.
+
+Stage 2 removes the shim, the old lock name, and the old state name from the scripts.
+Then, on each host, hold `maintenance.lock` in the state directory while you replace the link with the directory.
 
 ## Source provenance
 
