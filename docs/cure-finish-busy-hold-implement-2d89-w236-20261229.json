@@ -1,0 +1,48 @@
+{
+ "title": "Self Cure finish: what holds the caster's status, and for how long",
+ "bead": "kuluu-next-f6s0.134",
+ "actor": "implement-2d89-w236",
+ "date": "2026-12-29",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "kuluu": "23a9fc28e (stage 65)",
+  "method": "Stage lists read from the installed DAT files. Reference frames recounted from the stored traces of survey-b64a-w147 (docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json). No client was launched."
+ },
+ "units": "Routine frames of 1/60 s. The reference counts 2 of them in each rendered frame.",
+ "busy_stages_on_a_self_target": [
+  {"routine": "main (file 2801)", "stage": "0x56", "holds": "every target", "from": 0, "to": 30},
+  {"routine": "wash (ROM/0/0.DAT), called by shwh", "stage": "0x59", "holds": "caster", "from": 0, "to": 60},
+  {"routine": "wash", "stage": "0x56", "holds": "every target", "from": 0, "to": 60},
+  {"routine": "eis4 (ROM/0/0.DAT), called by shwh of the player skeletons", "stage": "0x56", "holds": "every target", "from": 0, "to": 110},
+  {"routine": "tgt0 (file 2801)", "stage": "0x20", "holds": "target", "from": 72, "to": 102}
+ ],
+ "reference_sum": {
+  "rule": "The status applies when no busy stage holds the actor. The holds overlap, so their count is above zero from 0 to 110 routine frames.",
+  "hold_rendered_frames": 55,
+  "predicted_mw10_to_pose_rendered_frames": "55, and 1 to 2 more to see the zero count and to start the clip",
+  "measured_mw10_to_rx00_rendered_frames": [57, 57, 57, 57, 57],
+  "status_packet_after_finish_s": [0.42, 0.83, 1.24, 1.29, 1.64],
+  "measured_finish_to_rx00_s": [1.97, 2.12, 1.95, 2.19, 1.96],
+  "status_after_the_hold": "Status packets at 2.21 s and 2.47 s: rx00 0.03 s later.",
+  "clip": "rx00 replaces mw20 28 rendered frames into the first of its two loops. mw20 starts at frame 60 of sswh."
+ },
+ "kuluu_sum_before": {
+  "rule": "The status waited for the whole routine.",
+  "tgt0_starts": 72,
+  "last_particle_of_tgt0": "gr00 at 119 for 120 frames",
+  "routine_frames": 311,
+  "predicted_s": 5.18,
+  "measured_finish_to_pose_s": [5.34, 5.42],
+  "difference": "About 0.07 s from the packet to the routine, and 1 to 2 rendered frames as above."
+ },
+ "second_cause": "Stage 0x56 was not parsed, so the parsed stages alone would have let go from frame 60 to 72, and again at frame 102. After the hold, the finish clip mw20 (two loops, to 3.17 s) also owned the pose above the rest, the sit and the draw.",
+ "kuluu_rule": [
+  "A spell finish holds its caster and targets by its busy stages 0x1F, 0x20, 0x56 and 0x59.",
+  "The pose of a newly applied rest, sit, draw or sheathe replaces the clip of a spell finish."
+ ],
+ "raise": "The four Raise effect files (3311, 3312, 3296, 3647) hold their target by one 0x20 stage of main and have no 0x56 stage. Their holds of 230 to 320 frames do not change.",
+ "open": [
+  "No run measured a rest, a sit or an engage after a spell on another target. The rule gives 60 routine frames for that caster.",
+  "The holds of ability, item and weapon skill finishes were not measured. Kuluu keeps the whole routine for them."
+ ]
+}

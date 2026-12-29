@@ -1006,27 +1006,62 @@ impl ActiveScheduler {
         self
     }
 
-    /// Whether this routine keeps `who` busy now. The time a finished routine lingers for its
-    /// post-finish TTL does not count.
-    pub fn holds_busy(&self, who: BusyHold) -> bool {
+    /// Marks the routine as a spell finish whose busy stages hold its caster and targets
+    /// ([`RoutineBusy::FinishStages`]).
+    pub fn holding_busy_by_finish_stages(mut self) -> Self {
+        self.busy = RoutineBusy::FinishStages;
+        self
+    }
+
+    /// Whether this routine keeps the actor that runs it busy now. The time a finished routine
+    /// lingers for its post-finish TTL does not count.
+    pub fn holds_actor_busy(&self) -> bool {
+        self.holds_busy(Self::actor_in_busy_stage)
+    }
+
+    /// Whether this routine keeps `target`, one of [`Self::all_targets`], busy now.
+    pub fn holds_target_busy(&self, target: Entity) -> bool {
+        self.holds_busy(|routine| routine.target_in_busy_stage(target))
+    }
+
+    fn holds_busy(&self, in_busy_stage: impl Fn(&Self) -> bool) -> bool {
         match self.busy {
             RoutineBusy::None => false,
             RoutineBusy::WholeRoutine | RoutineBusy::WholeRoutineBlockingSwing => {
                 !self.finished() || self.current_frame() < self.end_frame()
             }
-            RoutineBusy::Stages => self.in_busy_stage(who),
+            RoutineBusy::Stages => in_busy_stage(self),
+            RoutineBusy::FinishStages => self.elapsed == 0.0 || in_busy_stage(self),
         }
     }
 
-    /// Whether one of this routine's authored busy stages holds `who` now, whatever started the
-    /// routine.
-    pub fn in_busy_stage(&self, who: BusyHold) -> bool {
+    /// The authored busy stages that run now, whatever started the routine: each stage's slot and
+    /// whom it holds.
+    fn busy_stages_now(&self) -> impl Iterator<Item = (usize, BusyHold)> + '_ {
         let frame = self.current_frame();
-        self.stages.iter().enumerate().any(|(index, t)| {
-            self.branches.stage_admitted(index) == Some(true)
-                && t.stage.busy_hold() == Some(who)
-                && t.frame <= frame
-                && frame < t.frame + t.stage.duration_u32()
+        self.stages
+            .iter()
+            .enumerate()
+            .filter(move |(slot, t)| {
+                self.branches.stage_admitted(*slot) == Some(true)
+                    && t.frame <= frame
+                    && frame < t.frame + t.stage.duration_u32()
+            })
+            .filter_map(|(slot, t)| Some((slot, t.stage.busy_hold()?)))
+    }
+
+    /// Whether an authored busy stage holds the actor that runs this routine now.
+    pub fn actor_in_busy_stage(&self) -> bool {
+        self.busy_stages_now()
+            .any(|(_, hold)| hold == BusyHold::Actor)
+    }
+
+    /// Whether an authored busy stage holds `target`, one of [`Self::all_targets`], now.
+    pub fn target_in_busy_stage(&self, target: Entity) -> bool {
+        self.busy_stages_now().any(|(slot, hold)| match hold {
+            BusyHold::Actor => false,
+            BusyHold::Target => self.stage_target(slot) == Some(target),
+            BusyHold::EveryTarget => true,
         })
     }
 
@@ -1447,9 +1482,9 @@ pub enum RoutineBusy {
     /// It holds nobody.
     #[default]
     None,
-    /// It holds both from its start until its stages have all ended. Spell, ability and item
-    /// routines that an s2c 0x028 action started keep this until an observation of their own
-    /// busy stages replaces it.
+    /// It holds both from its start until its stages have all ended. Ability and item routines
+    /// that an s2c 0x028 action started keep this until an observation of their own busy stages
+    /// replaces it.
     WholeRoutine,
     /// [`Self::WholeRoutine`] for a weapon skill, dance or rune finish. Its actor draws no
     /// standing swing until the finish has waited through its own last record. The reference drops
@@ -1458,8 +1493,14 @@ pub enum RoutineBusy {
     WholeRoutineBlockingSwing,
     /// Each busy stage holds its actor while its interval covers the routine's current frame
     /// ([`ffxi_dat::scheduler::SchedulerStage::busy_hold`]). Stage times are on the routine
-    /// clock, so the hold ends on the same clip frame at any swing tempo.
+    /// clock, so the hold ends on the same clip frame at any swing tempo. A melee swing holds so.
     Stages,
+    /// [`Self::Stages`] for a spell finish. Its particles and sounds outlast its busy stages: a
+    /// self Cure lets go after 1.9 s and ends after 5.2 s
+    /// (docs/cure-finish-busy-hold-implement-2d89-w236-20261229.json). It also holds from the
+    /// moment it is queued to its first update, as the reference does from the action packet to
+    /// the start of the routine.
+    FinishStages,
 }
 
 /// The routines an entity is running right now - one entry per routine. Retail's
@@ -1518,7 +1559,7 @@ impl ActiveSchedulers {
     pub fn in_busy_stage(&self) -> bool {
         self.routines
             .iter()
-            .any(|r| r.in_busy_stage(BusyHold::Actor))
+            .any(ActiveScheduler::actor_in_busy_stage)
     }
 
     /// Whether the routine instance `instance` is a melee swing
@@ -1527,6 +1568,14 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.busy == RoutineBusy::Stages)
+    }
+
+    /// Whether the routine instance `instance` is a spell finish
+    /// ([`ActiveScheduler::holding_busy_by_finish_stages`]).
+    pub fn runs_spell_finish(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.busy == RoutineBusy::FinishStages)
     }
 
     /// The clock speed of routine instance `instance` ([`ActiveScheduler::at_speed`]), or 1.0
