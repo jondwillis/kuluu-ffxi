@@ -101,9 +101,21 @@ impl Plugin for EnhancedPointShadowsPlugin {
     }
 }
 
+/// The soft blend of the authored lamp glow sprites. The particle material reads the lever;
+/// without this plugin the sprites keep their authored blend and the row reads N/A.
+pub struct EnhancedSoftGlowPlugin;
+
+impl Plugin for EnhancedSoftGlowPlugin {
+    fn build(&self, app: &mut App) {
+        crate::graphics::enhanced::register_owner(
+            app,
+            crate::graphics::enhanced::EnhancedLever::SoftLampGlow,
+        );
+    }
+}
+
 /// Existing lighting, CPU light clustering, the lamp shadow schedule, and the optional
-/// enhancements. Disable `EnhancedLampFlickerPlugin` or `EnhancedPointShadowsPlugin` on the
-/// builder to omit one.
+/// enhancements. Disable an enhancement plugin on the builder to omit it.
 pub struct ZoneLightingPlugins;
 
 impl PluginGroup for ZoneLightingPlugins {
@@ -114,6 +126,7 @@ impl PluginGroup for ZoneLightingPlugins {
             .add(lamp_shadow_schedule::LampShadowSchedulePlugin)
             .add(EnhancedLampFlickerPlugin)
             .add(EnhancedPointShadowsPlugin)
+            .add(EnhancedSoftGlowPlugin)
     }
 }
 /// No Generator chunk defines this light, so no MZB chunk can bind it. Zone

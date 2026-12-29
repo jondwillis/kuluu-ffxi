@@ -313,8 +313,8 @@ pub use graphics::enhanced::{
 };
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
-    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, ParityValue, QualityPreset,
-    TextureFiltering, ZoneLineDisplay,
+    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, LampGlow, ParityValue,
+    QualityPreset, TextureFiltering, ZoneLineDisplay,
 };
 pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
 pub use hud_settings::{ChatLayout, HudField, HudSettings, MinimapRadar};
@@ -579,6 +579,7 @@ fn omit_graphics_enhancements(
     let group = group
         .disable::<zone_point_lights::EnhancedLampFlickerPlugin>()
         .disable::<zone_point_lights::EnhancedPointShadowsPlugin>()
+        .disable::<zone_point_lights::EnhancedSoftGlowPlugin>()
         .disable::<actor_arrival::EnhancedActorArrivalPlugin>();
     group
 }

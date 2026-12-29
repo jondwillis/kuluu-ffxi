@@ -32,6 +32,7 @@ Evidence identities, unless a row states otherwise: reference pin `4cb22de`, gam
 | `dynamic_lights` (row Lamp Shadows) | lamps are reference-visible and always on; lamp shadow maps are an enhancement | Off (`Vanilla`) at every level | Own San d'Oria Mog House, fixed crops: reference 63.8/63.7/48.0/68.6, Kuluu with lamps 54.4/54.1/47.4/70.2, without lamps 34.2/34.0/18.0/16.6 (`artifacts/gomb-c7a1/pair-mh-lamps.png`, `pair-mh-lightsoff.png`; kuluu-next-gomb). The reference has no Config switch for these lamps (`docs/config-page-observations.md`). A stored `Off` loads as `Vanilla`. |
 | `shadowed_lights` (row Shadowed Lamps) | enhancement sub-lever | 1 to 4; inert without Lamp Shadows | A stored 0 loads as Lamp Shadows off with the default count. |
 | `light_flicker` (row Lamp Light Flicker) | enhancement | Off | It acts on the evaluated lamp list, with or without Lamp Shadows. It belongs to `EnhancedLampFlickerPlugin`; the waveform has no reference counterpart (`zone_point_lights.rs`, `docs/optional-lamp-flicker-recovery-verification.json`). A file from before the lighting rows keeps it on only with Lamp Shadows. |
+| `lamp_glow` (row Lamp Glow) | enhancement (Soft) | Authored | Soft replaces the additive blend of the authored glow sprites and keeps the sprites (`ffxi_particle_material.rs`). It is independent of Lamp Shadows and belongs to `EnhancedSoftGlowPlugin`. A file without the key loads Soft only with Lamp Shadows. |
 | `model_light_count` | unused; the row is removed | kept in the file | The reference lights an actor with one lamp at most, chosen from the ground list of at most 4 (`docs/lighting-and-shadow-model.md`, F4). Lamp Shadows uses that list, else the 4 nearest lamps. |
 | `draw_distance_scale` | reference Config field (Clipping Plane) from 0.5 to 1.0; enhancement above 1.0 | 1.0 in every cell; a user value from 0.5 to 1.0 keeps Reference | Clipping Plane positions 0 to 25 set both original draw factors to (value + 25) × 0.02, from 0.50 to 1.00. Far West Ronfaure trees disappear at the minimum (`docs/config-field-consumer-trials-20261120.json`). Kuluu also scales the zone fog range by this factor, and the original fog response is not observed. At 0.5 the Mog House walls fell from 54.6 to 36.9 mean luma (reference 63.8), so no Reference cell lowers it (`artifacts/fk50.36-c7a1/k2`, `k3`). The Config field binding belongs to kuluu-next-vxne.6. |
 | `anti_aliasing` (MSAA, TAA, DLSS) | enhancement | Off | No original Config field (`artifacts/vxne2-spec/*.json`). The edge treatment of reference frames is not measured. |
@@ -75,9 +76,10 @@ Each enhancement lever below has its own plugin. Omit the plugin to remove the e
 | `character_render_path` | `EnhancedCharacterRenderPathPlugin` | `EnhancedGraphicsPlugins` |
 | `light_flicker` | `EnhancedLampFlickerPlugin` | `ZoneLightingPlugins` in `ViewerPlugins` |
 | `dynamic_lights` shadows, `shadowed_lights` | `EnhancedPointShadowsPlugin` | `ZoneLightingPlugins` in `ViewerPlugins` |
+| `lamp_glow` | `EnhancedSoftGlowPlugin` | `ZoneLightingPlugins` in `ViewerPlugins` |
 | `enhanced_actor_arrival` | `EnhancedActorArrivalPlugin` | `ActorArrivalPlugins` in `ViewerPlugins` |
 
-`ViewerPlugins` includes `EnhancedGraphicsPlugins` by default. `ViewerPlugins::reference()` omits it and the other three enhancement plugins.
+`ViewerPlugins` includes `EnhancedGraphicsPlugins` by default. `ViewerPlugins::reference()` omits it and the other four enhancement plugins.
 The baseline arrival fade (`BaselineActorFadePlugin`) stays in both compositions.
 Kuluu selects the composition with `KULUU_GRAPHICS_PLUGINS=enhanced|reference`. The default is `enhanced`.
 Each plugin records its lever in `EnhancedGraphicsOwners`. Shared renderers read a lever through that resource or the `GraphicsLevers` system parameter.

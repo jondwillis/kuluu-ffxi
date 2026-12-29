@@ -1096,6 +1096,10 @@ mod tests {
                 "preset {preset:?} light mode drifted"
             );
             assert_eq!(cell.light_flicker, want.point_shadows_enabled());
+            assert_eq!(
+                cell.lamp_glow == LampGlow::Soft,
+                want.point_shadows_enabled()
+            );
         }
         let mut s = GraphicsSettings::default();
         s.cycle(GraphicsField::DynamicLights, 1);
@@ -1866,6 +1870,8 @@ mod tests {
             "{context}"
         );
         assert!(!s.realistic_character_lighting, "{context}");
+        assert_eq!(s.lamp_glow, LampGlow::Authored, "{context}");
+        assert!(!s.light_flicker, "{context}");
         assert!(!s.character_shadow_cast, "{context}");
         assert!(!s.zone_shadow_cast, "{context}");
         assert!(!s.depth_of_field, "{context}");
@@ -2029,6 +2035,7 @@ mod tests {
             (GraphicsField::DynamicLights, 1),
             (GraphicsField::DynamicLights, -1),
             (GraphicsField::LightFlicker, 1),
+            (GraphicsField::LampGlow, 1),
             (GraphicsField::DrawDistanceScale, 1),
             (GraphicsField::AntiAliasing, 1),
             (GraphicsField::TextureFiltering, 1),

@@ -105,8 +105,8 @@ fn take<T: serde::de::DeserializeOwned>(v: &serde_json::Value, key: &str) -> Opt
 fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     use kuluu_render::graphics_settings::{DEFAULT_SHADOWED_LIGHTS, SHADOWED_LIGHTS_SLOTS};
     use kuluu_render::{
-        AaMode, CharacterRenderPath, DlssQuality, DynamicLights, FidelityMode, QualityPreset,
-        TextureFiltering, ZoneLineDisplay,
+        AaMode, CharacterRenderPath, DlssQuality, DynamicLights, FidelityMode, LampGlow,
+        QualityPreset, TextureFiltering, ZoneLineDisplay,
     };
     const MAX_SHADOWED_LIGHTS: u32 = SHADOWED_LIGHTS_SLOTS[SHADOWED_LIGHTS_SLOTS.len() - 1];
 
@@ -175,6 +175,14 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     if let Some(x) = take(&v, "shadowed_lights") {
         s.shadowed_lights = x;
     }
+    // A file from before the Lamp Glow row drew the soft glow with point shadows. This reads
+    // the stored mode, before the shadowed-count rule below can turn it off.
+    s.lamp_glow =
+        take::<LampGlow>(&v, "lamp_glow").unwrap_or(if s.dynamic_lights.point_shadows_enabled() {
+            LampGlow::Soft
+        } else {
+            LampGlow::Authored
+        });
     let older_lighting_rows = take::<u32>(&v, "lighting_rows").is_none();
     if let Some(x) = take(&v, "light_flicker") {
         s.light_flicker = x;
@@ -631,6 +639,29 @@ mod tests {
                 "{file}"
             );
         }
+    }
+
+    #[test]
+    fn a_file_without_the_lamp_glow_key_keeps_its_picture() {
+        use kuluu_render::LampGlow;
+        for (mode, want) in [
+            ("Enhanced", LampGlow::Soft),
+            ("Vanilla", LampGlow::Authored),
+        ] {
+            let file = serde_json::json!({
+                "preset": "Custom",
+                "fidelity": "Enhanced",
+                "dynamic_lights": mode,
+            });
+            let loaded = parse_graphics(&serde_json::to_vec(&file).unwrap()).unwrap();
+            assert_eq!(loaded.lamp_glow, want, "{mode}");
+        }
+        let chosen = br#"{"preset": "Custom", "fidelity": "Enhanced",
+            "dynamic_lights": "Enhanced", "lamp_glow": "Authored"}"#;
+        assert_eq!(
+            parse_graphics(chosen).unwrap().lamp_glow,
+            LampGlow::Authored
+        );
     }
 
     #[test]

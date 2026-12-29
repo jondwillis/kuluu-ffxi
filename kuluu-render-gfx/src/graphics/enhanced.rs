@@ -26,12 +26,12 @@ pub use kuluu_render_core::graphics_settings::{
 };
 #[cfg(test)]
 use kuluu_render_core::graphics_settings::{
-    AaMode, CharacterRenderPath, DynamicLights, GraphicsField, TextureFiltering,
+    AaMode, CharacterRenderPath, DynamicLights, GraphicsField, LampGlow, TextureFiltering,
 };
 
 /// The graphics enhancement plugins outside the lighting and arrival groups. Disable a
-/// member to remove its lever. `EnhancedLampFlickerPlugin`, `EnhancedPointShadowsPlugin`
-/// and `EnhancedActorArrivalPlugin` belong to their feature groups and register their
+/// member to remove its lever. `EnhancedLampFlickerPlugin`, `EnhancedPointShadowsPlugin`,
+/// `EnhancedSoftGlowPlugin` and `EnhancedActorArrivalPlugin` belong to their feature groups and register their
 /// levers the same way.
 pub struct EnhancedGraphicsPlugins;
 
@@ -517,6 +517,7 @@ fn position_view_to_world(p: vec3<f32>) -> vec3<f32> { return p; }",
             texture_filtering: TextureFiltering::Aniso8x,
             character_render_path: CharacterRenderPath::BevyStandard,
             dynamic_lights: DynamicLights::Enhanced,
+            lamp_glow: LampGlow::Soft,
             ..GraphicsSettings::default()
         }
     }
@@ -562,6 +563,8 @@ fn position_view_to_world(p: vec3<f32>) -> vec3<f32> { return p; }",
         assert!(!effective.enhanced_actor_arrival);
         assert_eq!(effective.dynamic_lights, DynamicLights::Vanilla);
         assert!(!none.point_shadows(&stored));
+        assert_eq!(effective.lamp_glow, LampGlow::Authored);
+        assert!(!none.soft_lamp_glow(&stored));
         assert_eq!(effective.texture_filtering, TextureFiltering::Vanilla);
         assert_eq!(none.texture_filtering(&stored), TextureFiltering::Vanilla);
         assert_eq!(
@@ -598,6 +601,7 @@ fn position_view_to_world(p: vec3<f32>) -> vec3<f32> { return p; }",
             GraphicsField::TextureFiltering,
             GraphicsField::DynamicLights,
             GraphicsField::ShadowedLights,
+            GraphicsField::LampGlow,
         ] {
             assert_eq!(none.value_label(&settings, field), "N/A", "{field:?}");
             let before = settings.clone();

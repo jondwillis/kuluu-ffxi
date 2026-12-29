@@ -103,6 +103,7 @@ fn the_enhancement_plugins_own_every_lever() {
         EnhancedGraphicsPlugins,
         crate::zone_point_lights::EnhancedLampFlickerPlugin,
         crate::zone_point_lights::EnhancedPointShadowsPlugin,
+        crate::zone_point_lights::EnhancedSoftGlowPlugin,
         crate::actor_arrival::EnhancedActorArrivalPlugin,
     ));
     assert_eq!(owners_of(&app), EnhancedGraphicsOwners::all());
@@ -114,6 +115,7 @@ fn the_reference_composition_owns_no_lever() {
         .build()
         .add(crate::zone_point_lights::EnhancedLampFlickerPlugin)
         .add(crate::zone_point_lights::EnhancedPointShadowsPlugin)
+        .add(crate::zone_point_lights::EnhancedSoftGlowPlugin)
         .add(crate::actor_arrival::EnhancedActorArrivalPlugin);
     let mut app = App::new();
     app.add_plugins(crate::omit_graphics_enhancements(group));
@@ -188,6 +190,7 @@ fn the_reference_viewer_keeps_lights_and_the_baseline_fade_without_enhancements(
     let reference = crate::ViewerPlugins::<EmptySource>::reference().build();
     assert!(!reference.enabled::<EnhancedActorArrivalPlugin>());
     assert!(!reference.enabled::<EnhancedLampFlickerPlugin>());
+    assert!(!reference.enabled::<crate::zone_point_lights::EnhancedSoftGlowPlugin>());
     assert!(!reference.enabled::<crate::graphics::enhanced::EnhancedBloomPlugin>());
     assert!(reference.enabled::<BaselineActorFadePlugin>());
     assert!(reference.enabled::<crate::actor_outline::ActorOutlinePlugin>());
