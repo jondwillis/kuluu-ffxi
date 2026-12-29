@@ -26,8 +26,9 @@ const ROW_TOP_PX: f32 = 8.0;
 const ROW_PITCH_PX: f32 = 16.0;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
 const LINE_PX: f32 = 16.0;
-/// The rank numbers end at one right edge, 15 points into the window.
-const RANK_AT: Anchor = Anchor::Right(WINDOW_SIZE.x - 15.0);
+/// The rank numbers end at one right edge, 15 points into the window: this
+/// much inside the frame's two border pixels.
+const RANK_END_PX: f32 = 13.0;
 /// Characters of a name that the title 4 column set keeps.
 const TITLE_NAME_CHARS: usize = 13;
 /// The last rank drawn at full strength.
@@ -37,6 +38,10 @@ const DIM_RANK: Color = rgb8(203, 205, 212);
 /// The job summary column is drawn smaller than the other columns.
 const SUMMARY_TEXT_PX: f32 = TEXT_PX * 0.8;
 const MARKER_SIZE_PX: Vec2 = Vec2::new(16.0, 14.0);
+/// The marker starts this far before the fishing rank's column, behind it.
+const MARKER_LEAD_PX: f32 = 6.0;
+/// The grid column of the fishing rank in the summary column set.
+const FISH_RANK_COLUMN: i16 = 4;
 /// The nation marker behind the fishing rank, by allegiance: San d'Oria,
 /// Bastok, Windurst.
 const NATION_MARKERS: [Color; 3] = [rgb8(168, 31, 79), rgb8(41, 61, 148), rgb8(128, 128, 59)];
@@ -58,11 +63,14 @@ pub enum RankingLayout {
     Points,
 }
 
-/// Where a cell sits: from the window's left or right edge, in points.
+/// One grid column of a row.
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Anchor {
-    Left(f32),
-    Right(f32),
+enum Track {
+    Fixed(f32),
+    /// As wide as its cell.
+    Fit,
+    /// The width the other columns leave.
+    Rest,
 }
 
 impl RankingLayout {
@@ -77,22 +85,66 @@ impl RankingLayout {
         }
     }
 
-    /// The column offsets at 1280x720, from the reference frames. The first
-    /// column is the rank.
-    fn anchors(self) -> &'static [Anchor] {
-        use Anchor::{Left, Right};
+    /// The grid columns of a row, left to right. The widths come from the
+    /// reference frames at 1280x720.
+    fn tracks(self) -> &'static [Track] {
+        use Track::{Fit, Fixed, Rest};
         match self {
             Self::Summary => &[
-                RANK_AT,
-                Left(20.0),
-                Left(142.0),
-                Left(161.0),
-                Right(96.0),
-                Right(20.0),
+                Fixed(RANK_END_PX),
+                Fixed(7.0),
+                Fixed(122.0),
+                Fixed(19.0),
+                Rest,
+                Fit,
+                Fixed(76.0),
+                Fixed(20.0),
             ],
-            Self::Title => &[RANK_AT, Left(24.0), Left(120.0), Right(47.0)],
-            Self::Code => &[RANK_AT, Left(20.0), Right(182.0), Left(186.0), Right(20.0)],
-            Self::Points => &[RANK_AT, Left(24.0), Right(117.0), Right(20.0)],
+            Self::Title => &[
+                Fixed(RANK_END_PX),
+                Fixed(11.0),
+                Fixed(96.0),
+                Rest,
+                Fit,
+                Fixed(47.0),
+            ],
+            Self::Code => &[
+                Fixed(RANK_END_PX),
+                Fixed(7.0),
+                Rest,
+                Fit,
+                Fixed(4.0),
+                Fixed(82.0),
+                Fixed(76.0),
+                Fixed(20.0),
+            ],
+            Self::Points => &[
+                Fixed(RANK_END_PX),
+                Fixed(11.0),
+                Rest,
+                Fit,
+                Fixed(97.0),
+                Fixed(20.0),
+            ],
+        }
+    }
+
+    /// The grid column (from 1) and alignment of each cell. The first cell is
+    /// the rank.
+    fn places(self) -> &'static [(i16, JustifySelf)] {
+        use JustifySelf::{End, Start};
+        match self {
+            Self::Summary => &[
+                (1, End),
+                (3, Start),
+                (FISH_RANK_COLUMN, Start),
+                (5, Start),
+                (6, End),
+                (7, End),
+            ],
+            Self::Title => &[(1, End), (3, Start), (4, Start), (5, End)],
+            Self::Code => &[(1, End), (3, Start), (4, End), (6, Start), (7, End)],
+            Self::Points => &[(1, End), (3, Start), (4, End), (5, End)],
         }
     }
 
@@ -206,26 +258,68 @@ pub struct FishRankingCell {
     pub column: usize,
 }
 
+/// One row of the window, a grid of the layout's columns.
+#[derive(Component)]
+pub struct FishRankingLine {
+    pub slot: usize,
+}
+
 /// The nation marker of one row in the summary column set.
 #[derive(Component)]
 pub struct FishRankingMarker {
     pub slot: usize,
 }
 
-fn row_top(slot: usize) -> f32 {
-    ROW_TOP_PX + slot as f32 * ROW_PITCH_PX
+fn grid_tracks(layout: RankingLayout) -> Vec<RepeatedGridTrack> {
+    layout
+        .tracks()
+        .iter()
+        .map(|track| match *track {
+            Track::Fixed(points) => GridTrack::rem(style::Length::points(points).rem()),
+            Track::Fit => GridTrack::auto(),
+            Track::Rest => GridTrack::flex(1.0),
+        })
+        .collect()
 }
 
-fn cell_node(slot: usize, anchor: Anchor) -> Node {
-    let (left, right) = match anchor {
-        Anchor::Left(at) => (pt(at), Val::Auto),
-        Anchor::Right(at) => (Val::Auto, pt(at)),
+fn row_node() -> Node {
+    Node {
+        display: Display::Grid,
+        grid_template_columns: grid_tracks(RankingLayout::Summary),
+        align_items: AlignItems::Start,
+        height: pt(ROW_PITCH_PX),
+        flex_shrink: 0.0,
+        ..default()
+    }
+}
+
+/// The node of one cell; a cell the row does not draw takes no column.
+fn cell_node(place: Option<(i16, JustifySelf)>) -> Node {
+    let Some((column, justify_self)) = place else {
+        return Node {
+            display: Display::None,
+            ..default()
+        };
     };
     Node {
-        position_type: PositionType::Absolute,
-        left,
-        right,
-        top: pt(row_top(slot)),
+        grid_row: GridPlacement::start(1),
+        grid_column: GridPlacement::start(column),
+        justify_self,
+        ..default()
+    }
+}
+
+/// The marker shares the fishing rank's column and stands behind it.
+fn marker_node(shown: bool) -> Node {
+    Node {
+        display: if shown { Display::Flex } else { Display::None },
+        grid_row: GridPlacement::start(1),
+        grid_column: GridPlacement::start(FISH_RANK_COLUMN),
+        justify_self: JustifySelf::Start,
+        align_self: AlignSelf::Center,
+        margin: UiRect::left(pt(-MARKER_LEAD_PX)),
+        width: pt(MARKER_SIZE_PX.x),
+        height: pt(MARKER_SIZE_PX.y),
         ..default()
     }
 }
@@ -236,7 +330,8 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
     let (mut node, fill, chrome) = chrome::menu_frame();
     node.width = pt(WINDOW_SIZE.x);
     node.height = pt(WINDOW_SIZE.y);
-    node.padding = UiRect::ZERO;
+    node.padding = UiRect::top(pt(ROW_TOP_PX));
+    node.row_gap = Val::ZERO;
     node.display = Display::None;
     commands
         .spawn((
@@ -250,32 +345,29 @@ pub fn spawn_fish_ranking_window(mut commands: Commands) {
         ))
         .with_children(|window| {
             for slot in 0..ROWS {
-                window.spawn((
-                    FishRankingMarker { slot },
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: pt(136.0),
-                        top: pt(row_top(slot) + (ROW_PITCH_PX - MARKER_SIZE_PX.y) / 2.0),
-                        width: pt(MARKER_SIZE_PX.x),
-                        height: pt(MARKER_SIZE_PX.y),
-                        ..default()
-                    },
-                    BackgroundColor(Color::NONE),
-                    Visibility::Hidden,
-                ));
-                for column in 0..CELLS {
-                    window.spawn((
-                        FishRankingCell { slot, column },
-                        Text::new(String::new()),
-                        style::text_font(TEXT_PX),
-                        LineHeight::Px(LINE_PX),
-                        TextColor(theme::TEXT),
-                        TextLayout::no_wrap(),
-                        cell_node(slot, RANK_AT),
-                        Visibility::Hidden,
-                        ZIndex(1),
-                    ));
-                }
+                window
+                    .spawn((FishRankingLine { slot }, row_node()))
+                    .with_children(|line| {
+                        line.spawn((
+                            FishRankingMarker { slot },
+                            marker_node(false),
+                            BackgroundColor(Color::NONE),
+                            Visibility::Hidden,
+                        ));
+                        for column in 0..CELLS {
+                            line.spawn((
+                                FishRankingCell { slot, column },
+                                Text::new(String::new()),
+                                style::text_font(TEXT_PX),
+                                LineHeight::Px(LINE_PX),
+                                TextColor(theme::TEXT),
+                                TextLayout::no_wrap(),
+                                cell_node(None),
+                                Visibility::Hidden,
+                                ZIndex(1),
+                            ));
+                        }
+                    });
             }
         });
 }
@@ -286,6 +378,7 @@ pub fn update_fish_ranking_window(
     state: Res<SceneState>,
     hud_hidden: Option<Res<HudHidden>>,
     mut windows: Query<&mut Node, With<FishRankingWindow>>,
+    mut lines: Query<&mut Node, (With<FishRankingLine>, Without<FishRankingWindow>)>,
     mut cells: Query<
         (
             &FishRankingCell,
@@ -295,11 +388,20 @@ pub fn update_fish_ranking_window(
             &mut TextColor,
             &mut Visibility,
         ),
-        Without<FishRankingWindow>,
+        (Without<FishRankingWindow>, Without<FishRankingLine>),
     >,
     mut markers: Query<
-        (&FishRankingMarker, &mut BackgroundColor, &mut Visibility),
-        Without<FishRankingCell>,
+        (
+            &FishRankingMarker,
+            &mut Node,
+            &mut BackgroundColor,
+            &mut Visibility,
+        ),
+        (
+            Without<FishRankingCell>,
+            Without<FishRankingLine>,
+            Without<FishRankingWindow>,
+        ),
     >,
 ) {
     let view = state
@@ -318,6 +420,14 @@ pub fn update_fish_ranking_window(
         }
     }
     let layout = view.and_then(|view| RankingLayout::of(view.title));
+    if let Some(layout) = layout {
+        let tracks = grid_tracks(layout);
+        for mut line in &mut lines {
+            if line.grid_template_columns != tracks {
+                line.grid_template_columns = tracks.clone();
+            }
+        }
+    }
     for (cell, mut node, mut text, mut font, mut colour, mut visibility) in &mut cells {
         let drawn = view.zip(layout).and_then(|(view, layout)| {
             let row = drawn_row(view, cell.slot)?;
@@ -325,10 +435,11 @@ pub fn update_fish_ranking_window(
             Some((row, layout, line))
         });
         let Some((row, layout, line)) = drawn else {
+            node.set_if_neq(cell_node(None));
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
-        node.set_if_neq(cell_node(cell.slot, layout.anchors()[cell.column]));
+        node.set_if_neq(cell_node(layout.places().get(cell.column).copied()));
         let summary = layout == RankingLayout::Summary && cell.column == 1;
         let size = if summary { SUMMARY_TEXT_PX } else { TEXT_PX };
         let wanted = style::text_font(size);
@@ -348,11 +459,12 @@ pub fn update_fish_ranking_window(
         }
         visibility.set_if_neq(Visibility::Inherited);
     }
-    for (marker, mut fill, mut visibility) in &mut markers {
+    for (marker, mut node, mut fill, mut visibility) in &mut markers {
         let nation = view
             .filter(|_| layout == Some(RankingLayout::Summary))
             .and_then(|view| drawn_row(view, marker.slot))
             .and_then(|row| NATION_MARKERS.get(usize::from(row.allegiance)));
+        node.set_if_neq(marker_node(nation.is_some()));
         match nation {
             Some(&nation) => {
                 if fill.0 != nation {
@@ -390,6 +502,87 @@ mod tests {
         drawn_row(view, slot)
             .map(|row| layout.cells(row).into_iter().flatten().collect())
             .unwrap_or_default()
+    }
+
+    /// The laid-out rectangle in target pixels.
+    fn rect(world: &World, entity: Entity) -> Rect {
+        let computed = world.get::<ComputedNode>(entity).expect("laid out");
+        let transform = world.get::<UiGlobalTransform>(entity).expect("laid out");
+        Rect::from_center_size(transform.translation, computed.size())
+    }
+
+    /// Every title's column set keeps its rows in order and its cells apart,
+    /// in column order and inside the window at each UI Scale.
+    #[test]
+    fn the_rows_and_columns_hold_at_each_ui_scale() {
+        for (scale, title) in [1.0, 1.5, 2.0]
+            .into_iter()
+            .flat_map(|scale| [1, 4, 5, 6].map(|title| (scale, title)))
+        {
+            let mut app = crate::hud::icon_cell::tests::layout_app();
+            let mut state = SceneState::default();
+            state.snapshot.fish_ranking = Some(FishRankingView {
+                title,
+                rows: [(1, "Angler"), (2, "Nibble"), (11, "Wwwwwww")]
+                    .map(|(rank, name)| FishRankingRow {
+                        main_job: 1,
+                        main_level: 75,
+                        race: 1,
+                        submit_time: 1_000_000_000,
+                        ..row(rank, 1, name, 1200)
+                    })
+                    .to_vec(),
+            });
+            app.insert_resource(state)
+                .insert_resource(UiScale(scale))
+                .add_systems(Startup, spawn_fish_ranking_window)
+                .add_systems(Update, update_fish_ranking_window);
+            for _ in 0..4 {
+                app.update();
+            }
+            let world = app.world_mut();
+            let window = world
+                .query_filtered::<Entity, With<FishRankingWindow>>()
+                .single(world)
+                .unwrap();
+            let mut drawn: Vec<(usize, usize, Entity)> = world
+                .query::<(Entity, &FishRankingCell, &Node)>()
+                .iter(world)
+                .filter(|(_, _, node)| node.display != Display::None)
+                .map(|(entity, cell, _)| (cell.slot, cell.column, entity))
+                .collect();
+            drawn.sort_by_key(|&(slot, column, _)| (slot, column));
+            let layout = RankingLayout::of(title).unwrap();
+            assert_eq!(drawn.len(), 3 * layout.places().len(), "title {title}");
+            let panel = rect(world, window);
+            let cells: Vec<(usize, Rect)> = drawn
+                .iter()
+                .map(|&(slot, _, entity)| (slot, rect(world, entity)))
+                .collect();
+            for (index, &(slot, cell)) in cells.iter().enumerate() {
+                assert!(
+                    cell.min.x >= panel.min.x
+                        && cell.min.y >= panel.min.y
+                        && cell.max.x <= panel.max.x
+                        && cell.max.y <= panel.max.y,
+                    "title {title} scale {scale}: {cell:?} outside {panel:?}"
+                );
+                let Some(&(next_slot, next)) = cells.get(index + 1) else {
+                    continue;
+                };
+                if next_slot == slot {
+                    assert!(
+                        next.min.x >= cell.max.x - 0.5,
+                        "title {title} scale {scale}: {cell:?} then {next:?}"
+                    );
+                } else {
+                    assert!(
+                        next.min.y >= cell.max.y - 0.5,
+                        "title {title} scale {scale}: row {next_slot} under {slot}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

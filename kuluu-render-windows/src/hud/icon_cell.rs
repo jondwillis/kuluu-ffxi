@@ -355,7 +355,7 @@ pub(crate) mod tests {
     use bevy::text::TextLayoutInfo;
 
     /// A UI app that lays text out with the bundled font, at scale 1.
-    fn layout_app() -> App {
+    pub(crate) fn layout_app() -> App {
         use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
         let mut app = App::new();
         app.add_plugins((
