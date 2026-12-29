@@ -10,6 +10,10 @@ const BASELINE: f32 = 9.0;
 /// The dark band around each letter. The reference draws about 2.1 px under and 2.4 px beside a
 /// 14 px capital in a 1280x720 window (docs/nameplate-outline-width-20261227.json).
 const OUTLINE_UNITS: f32 = 1.3;
+/// The share of the name colour that the band shows. The reference draws the band of a white name
+/// (38, 38, 38) and that of a cyan name about (24, 38, 38)
+/// (docs/nameplate-outline-width-20261227.json).
+const OUTLINE_SHADE: f32 = 38.0 / 255.0;
 /// The width cut from every upright stroke of the face, half from each side. A unit is 3 px across
 /// and 1.7 px down in a 1280x720 window, so the face's 1.8 unit stems draw 5.6 px wide where the
 /// reference's draw 3.5 (docs/nameplate-stroke-spacing-20261228.json).
@@ -182,15 +186,16 @@ pub(super) fn rasterize(
             let ink = coverage[index];
             let edge = grown[index];
             let ink_coverage = f32::from(ink) / 255.0;
-            let coverage = ink_coverage + (1.0 - ink_coverage) * f32::from(edge) / 255.0;
+            let band_coverage = (1.0 - ink_coverage) * f32::from(edge) / 255.0;
+            let coverage = ink_coverage + band_coverage;
             let alpha = coverage * f32::from(color[3]) / 255.0;
             if alpha == 0.0 {
                 continue;
             }
+            let shade = (ink_coverage + band_coverage * OUTLINE_SHADE) / coverage;
             let pixel = &mut pixels[index * 4..index * 4 + 4];
             for channel in 0..3 {
-                pixel[channel] =
-                    (f32::from(color[channel]) * ink_coverage / coverage).round() as u8;
+                pixel[channel] = (f32::from(color[channel]) * shade).round() as u8;
             }
             pixel[3] = (alpha * 255.0).round() as u8;
         }
@@ -371,8 +376,29 @@ mod tests {
                     .as_chunks::<4>()
                     .0
                     .iter()
-                    .any(|p| p[0] == 0 && p[3] > 0));
+                    .any(|p| p[0] == 38 && p[3] > 0));
             }
+        }
+    }
+
+    /// The band of a white name is dark grey, and a coloured name tints it.
+    #[test]
+    fn the_outline_shows_a_share_of_the_name_colour() {
+        let icons = crate::nameplate_icons::NameplateIcons::default();
+        for (name, band) in [
+            ([255, 255, 255, 255], [38, 38, 38]),
+            ([160, 255, 255, 255], [24, 38, 38]),
+        ] {
+            let plate = rasterize(&font(), &request("Name", 6, name), &icons);
+            let data = plate.image.data.as_ref().unwrap();
+            let darkest = data
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .filter(|p| p[3] == 255)
+                .min_by_key(|p| p[1])
+                .expect("solid band");
+            assert_eq!(darkest[..3], band);
         }
     }
 
@@ -469,14 +495,18 @@ mod tests {
             let plate = rasterize(&font(), &request("H", density, [255; 4]), &icons);
             let width = plate.image.width() as usize;
             let data = plate.image.data.as_ref().expect("plate pixels");
-            // (light, alpha) down column `x`.
+            // (light above the band's shade, alpha) down column `x`.
             let column = |x: usize| {
                 data.as_chunks::<4>()
                     .0
                     .iter()
                     .skip(x)
                     .step_by(width)
-                    .map(|p| (f32::from(p[0]) / 255.0, f32::from(p[3]) / 255.0))
+                    .map(|p| {
+                        let light = f32::from(p[0]) / 255.0;
+                        let ink = ((light - OUTLINE_SHADE) / (1.0 - OUTLINE_SHADE)).max(0.0);
+                        (ink, f32::from(p[3]) / 255.0)
+                    })
             };
             let last_ink = |x: usize| column(x).rposition(|(light, _)| light > 0.5);
             let foot = (0..width).filter_map(last_ink).max().expect("ink");
