@@ -1221,4 +1221,62 @@ mod tests {
         assert_eq!(job_ribbon(Some(&anon), None), UNKNOWN_JOB_RIBBON);
         assert_eq!(job_ribbon(None, None), UNKNOWN_JOB_RIBBON);
     }
+
+    /// Draws every line of the item card, as a weapon with a long description
+    /// does. A test app has no item DAT to take one from.
+    fn describe_at_length(mut texts: Query<(&CheckText, &mut Text, &mut Node)>) {
+        for (role, mut text, mut node) in &mut texts {
+            if matches!(role.0, CheckRole::DetailName | CheckRole::DetailRow(_)) {
+                text.0 = "DMG:120 Delay:504".to_string();
+                node.display = Display::Flex;
+            }
+        }
+    }
+
+    /// The whole window is inside the screen up to the scale at which it may
+    /// cover the log. At UI Scale 2 only the foot of the item card may leave
+    /// the screen.
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        use crate::hud::left_stack_table::may_cover_from;
+        use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
+
+        let from = may_cover_from("check_view.rs");
+        for (window, scale) in cases().filter(|(window, _)| window.y == 720) {
+            let mut laid = app(window, scale);
+            laid.insert_resource(SceneState::default())
+                .insert_resource(InputMode::World)
+                .init_resource::<CheckTarget>()
+                .init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .add_plugins(CheckViewPresentationPlugin::new(Startup))
+                .add_systems(
+                    PostUpdate,
+                    describe_at_length.before(bevy::ui::UiSystems::Prepare),
+                );
+            laid.world_mut()
+                .resource_mut::<CheckTarget>()
+                .open(1, false);
+            settle(&mut laid);
+            let case = format!("{window} x{scale}");
+            let target = window.as_vec2();
+            let card = rects::<With<CheckDetailCard>>(&mut laid)[0];
+            let mut upper = rects::<With<CheckCellFrame>>(&mut laid);
+            upper.extend(rects::<With<CheckWaresButton>>(&mut laid));
+            assert_eq!(upper.len(), EquipmentIndex::ALL.len() + 1, "{case}");
+            for part in &upper {
+                assert!(
+                    part.min.cmpge(Vec2::splat(-0.5)).all() && part.max.cmple(target + 0.5).all(),
+                    "{case}: {part:?}"
+                );
+            }
+            assert!(card.min.y < target.y, "{case}: {card:?}");
+            if scale < 2.0 {
+                assert!(card.max.cmple(target + 0.5).all(), "{case}: {card:?}");
+            }
+            if scale < from {
+                assert_rows_clear(&mut laid, card, &[], 0.0, &case);
+            }
+        }
+    }
 }

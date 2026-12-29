@@ -138,6 +138,16 @@ pub struct MazePickerView {
     pub help: String,
 }
 
+/// Rows the picker's list window draws, for the Left and Right step.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MazePageRows(pub usize);
+
+impl Default for MazePageRows {
+    fn default() -> Self {
+        Self(LIST_ROWS)
+    }
+}
+
 /// A clicked list row of the visible page.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MazeRowClicked(pub usize);
@@ -197,6 +207,7 @@ impl Plugin for MazeMongerUiPlugin {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
         app.init_resource::<MazePickerView>()
+            .init_resource::<MazePageRows>()
             .add_message::<MazeRowClicked>()
             .add_message::<MazeCellClicked>()
             .add_message::<MazeFilterClicked>()
@@ -266,6 +277,7 @@ fn draw(
     mut root: Query<(Entity, &mut Node), (With<PickerRoot>, Without<FilterRoot>)>,
     mut filter_root: Query<(Entity, &mut Node), (With<FilterRoot>, Without<PickerRoot>)>,
     budgets: Query<Ref<RowBudget>, With<PickerRoot>>,
+    mut page_rows: ResMut<MazePageRows>,
     mut first: Local<usize>,
 ) {
     let Ok(budget) = budgets.single() else {
@@ -295,6 +307,7 @@ fn draw(
         FlexDirection::Column
     };
     let visible = budget.visible();
+    page_rows.set_if_neq(MazePageRows(visible));
     *first = page_top(
         *first,
         window.cursor.unwrap_or(*first),

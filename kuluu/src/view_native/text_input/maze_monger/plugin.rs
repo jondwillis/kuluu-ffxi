@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use kuluu_render::hud::maze_monger::{
-    MazeCellClicked, MazeFilterClicked, MazePickerView, MazeRowClicked,
+    MazeCellClicked, MazeFilterClicked, MazePageRows, MazePickerView, MazeRowClicked,
 };
 use kuluu_render::hud::menu::MenuRowActivated;
 
@@ -32,6 +32,7 @@ impl Plugin for MazeMongerPlugin {
         app.init_resource::<MazePickerRequest>()
             .init_resource::<MazeSession>()
             .init_resource::<MazePickerView>()
+            .init_resource::<MazePageRows>()
             .init_resource::<MenuConfirmOwners>()
             .add_message::<MenuRowActivated>()
             .add_message::<MazeRowClicked>()
