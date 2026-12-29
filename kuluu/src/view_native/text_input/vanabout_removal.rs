@@ -19,10 +19,12 @@
 //! cannot be removed (slots 53 to 62, Domain Invasion among them) open the
 //! detail with no prompt and no level; Enter on them does nothing.
 //!
-//! The start of an interaction lock closes the detail and sends nothing. No
-//! prompt can open while the player is locked, so the end of a lock has
-//! nothing to do here
-//! (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
+//! The start of an interaction lock closes the detail and sends nothing
+//! (docs/stage45-reference-readings-implement-d433-w272-20261227.json). When a
+//! lock ends with the hold prompt open, the reference closes only the gauge
+//! bar: the prompt stays, a held or new Enter on Yes does nothing, and a later
+//! cursor move on to Yes opens a new empty bar
+//! (docs/charts/hud-hold-confirm-lock.md#lock-while-the-bar-is-open).
 //!
 //! A completed hold writes [`RemoveObjectiveRequested`], and
 //! [`send_removal`] turns it into c2s 0x10D. The reference sends the packet
@@ -105,6 +107,9 @@ enum Stage {
     Confirm,
     /// The hold prompt, cursor on No.
     Hold,
+    /// The hold prompt after a lock end closed its gauge bar. The prompt stays
+    /// without the bar, and Yes does nothing until the cursor moves on to Yes.
+    HoldClosed,
     /// The detail alone with the list level focused: a fixed row, or a
     /// closed prompt.
     Detail,
@@ -125,6 +130,8 @@ struct Removal {
     held_by_mouse: bool,
     /// Frames in a row the pointer has been off Yes during a mouse hold.
     off_yes: u8,
+    /// The prompt cursor last seen while the lock end has closed the bar.
+    bar_closed_cursor: usize,
 }
 
 impl Removal {
@@ -270,7 +277,8 @@ fn apply_actions(
                         removal.held = Some(Duration::ZERO);
                         removal.held_by_mouse = false;
                     }
-                    (NO, Stage::Hold | Stage::Confirm) => {
+                    (YES, Stage::HoldClosed) => {}
+                    (NO, Stage::Hold | Stage::HoldClosed | Stage::Confirm) => {
                         removal.stage = Stage::Detail;
                         removal.held = None;
                         stack.pop();
@@ -327,6 +335,14 @@ impl HoldInput<'_, '_> {
     }
 }
 
+/// The cursor row of the focused menu level.
+fn prompt_cursor(mode: &InputMode) -> Option<usize> {
+    match mode {
+        InputMode::Menu(stack) => stack.current().map(|level| level.cursor),
+        _ => None,
+    }
+}
+
 /// Grows the hold while Yes stays pressed. A mouse press on Yes waits
 /// [`MOUSE_LEAD`] first. An early release, or a hold that loses Yes, resets it
 /// and sends nothing; a full hold requests the removal and closes the detail.
@@ -345,6 +361,24 @@ fn tick_hold(
             stack.levels.retain(|level| level.kind != DETAIL_LEVEL);
         }
         removal.clear();
+        return;
+    }
+    if lock.ended && removal.stage == Stage::Hold {
+        removal.stage = Stage::HoldClosed;
+        removal.held = None;
+        removal.mouse_lead = None;
+        removal.off_yes = 0;
+        removal.held_by_mouse = false;
+        removal.bar_closed_cursor = prompt_cursor(&mode).unwrap_or(NO_CURSOR);
+        return;
+    }
+    if removal.stage == Stage::HoldClosed {
+        if let Some(cursor) = prompt_cursor(&mode) {
+            if cursor == YES_CURSOR && removal.bar_closed_cursor != YES_CURSOR {
+                removal.stage = Stage::Hold;
+            }
+            removal.bar_closed_cursor = cursor;
+        }
         return;
     }
     if removal.stage != Stage::Hold {
@@ -524,12 +558,13 @@ fn detail_of(
         repeatable: false,
         has_next_page: false,
         prompt: removal.stage != Stage::Detail,
-        question: if removal.stage == Stage::Hold {
+        question: if matches!(removal.stage, Stage::Hold | Stage::HoldClosed) {
             DetailQuestion::Hold
         } else {
             DetailQuestion::Remove
         },
         hold: removal.hold_fraction(),
+        hold_bar: removal.stage != Stage::HoldClosed,
     })
 }
 
@@ -939,6 +974,87 @@ mod tests {
             assert_eq!(top(&app).0, LIST_LEVEL);
             assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
         }
+    }
+
+    #[test]
+    fn a_lock_end_closes_the_hold_bar_and_keeps_the_prompt_until_the_cursor_moves_onto_yes() {
+        let mut app = app();
+        scene(&mut app).self_frozen = true;
+        app.update();
+        enter_list_row(&mut app, 44);
+        answer(&mut app, YES);
+        hold_enter(&mut app, 0);
+        answer(&mut app, YES);
+        app.update();
+        assert!(gauge(&app) > 0.0);
+        scene(&mut app).self_frozen = false;
+        app.update();
+        app.update();
+        assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
+        let detail = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
+        assert_eq!(detail.question, DetailQuestion::Hold);
+        assert!(!detail.hold_bar, "the lock end closes the gauge bar");
+        assert_eq!(gauge(&app), 0.0);
+        assert!(
+            run_frames(&mut app, 40).is_empty(),
+            "a held Enter sends nothing"
+        );
+        answer(&mut app, YES);
+        assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
+        assert!(
+            !app.world()
+                .resource::<VanaboutDetailView>()
+                .0
+                .as_ref()
+                .unwrap()
+                .hold_bar,
+            "a new Enter on Yes does not open the bar"
+        );
+        assert!(run_frames(&mut app, 40).is_empty());
+        set_cursor(&mut app, NO_CURSOR);
+        app.update();
+        set_cursor(&mut app, YES_CURSOR);
+        app.update();
+        app.update();
+        let detail = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
+        assert!(detail.hold_bar, "the cursor move onto Yes opens a new bar");
+        assert_eq!(gauge(&app), 0.0);
+        answer(&mut app, YES);
+        let frames = (HOLD_TO_REMOVE.as_millis() / FRAME.as_millis()) as usize + 2;
+        assert_eq!(run_frames(&mut app, frames).len(), 1);
+    }
+
+    #[test]
+    fn no_answers_at_once_when_a_lock_end_has_closed_the_bar() {
+        let mut app = app();
+        scene(&mut app).self_frozen = true;
+        app.update();
+        enter_list_row(&mut app, 44);
+        answer(&mut app, YES);
+        scene(&mut app).self_frozen = false;
+        app.update();
+        app.update();
+        assert!(
+            !app.world()
+                .resource::<VanaboutDetailView>()
+                .0
+                .as_ref()
+                .unwrap()
+                .hold_bar
+        );
+        answer(&mut app, NO);
+        assert_eq!(top(&app).0, LIST_LEVEL);
+        assert!(requests(&mut app).is_empty());
     }
 
     /// The removal requests of `frames` updates, read each frame before the
