@@ -1,0 +1,141 @@
+{
+ "schema": "kuluu.event-audit.static-answers/1",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w141",
+ "bead": "kuluu-next-dwfc.3",
+ "identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "method": "static read of generated instruction comments and the unpacked image; no client run",
+  "kuluu": "main at bfab0b5e1"
+ },
+ "selection": "Unresolved, partial and stale entries of the five docs/reference-citation-events-*-contracts.json tables, ranked by player impact; entries owned by open Beads were left to their owners.",
+ "answers": [
+  {
+   "rank": 1,
+   "question": "Timed prompts 7F 34/35/36/38: does a line advance alone, and does confirm skip it",
+   "verdict": "agrees",
+   "evidence": "docs/event-prompt-codes-research-20261202.md",
+   "rule": "7F 34, 36 and 38 lines end only on their timer. 7F 35 lines end on the timer or on confirm.",
+   "kuluu": "ffxi-dat dmsg SegmentWait::accepts_confirm; kuluu-session event_dialog.rs confirm_segment and auto-confirm both consult it."
+  },
+  {
+   "rank": 2,
+   "question": "Who sets the message state that MESWAIT force-cancels on (Esc on a dialogue line)",
+   "verdict": "agrees",
+   "addresses": [
+    "0x10138030",
+    "0x100b2dd0"
+   ],
+   "rule": "The message window key handler sets the abort state only while the event cancel marker is 1. The next MESWAIT then ends the event.",
+   "kuluu": "ffxi-event runner cancel path, gated by cancel_armed."
+  },
+  {
+   "rank": 3,
+   "question": "0x71 and 0xCC player-input waits stopping the event (missing input window, control never returns)",
+   "verdict": "landed",
+   "evidence": "kuluu-next-yxn4.48, yxn4.7, f6s0.27.23.14, dwfc.3.13 closed; ffxi-event vm.rs handles the text, number and list polls."
+  },
+  {
+   "rank": 4,
+   "question": "0x20 operand values and release of player control",
+   "verdict": "agrees",
+   "addresses": [
+    "0x100b34c0"
+   ],
+   "rule": "The operand byte is stored unchanged; event release packets clear it.",
+   "kuluu": "nonzero locks; dwfc.7.11 and yxn4.135 closed."
+  },
+  {
+   "rank": 5,
+   "question": "0x46 case 2 camera query (camera snaps or control of the camera not returned)",
+   "verdict": "differs, no player-visible effect in installed content",
+   "addresses": [
+    "0x100b6440",
+    "jump table 0x100b6674"
+   ],
+   "rule": "Case 2 (width 4) writes 1 into the work operand at +2 while the player camera drives the view, else 0. Case 0 gives the view to the player camera; case 1 takes it away.",
+   "usage": "101 instruction sites (scripts/event_dat_opcode_scan.py --opcode 0x46 --sub 2, game 30261102_0), for example zone 6 events 32000 and 32001. All are followed by: if the value equals 0, run 0x46 case 0.",
+   "kuluu": "ffxi-event vm.rs OP_DEFCAMERA writes nothing, so it always runs case 0. Kuluu's case 0 only clears camera_locked, which is a no-op when already unlocked. No Bead filed."
+  },
+  {
+   "rank": 6,
+   "question": "0x4B actor turn: snap or eased turn",
+   "verdict": "agrees",
+   "addresses": [
+    "0x100b6870"
+   ],
+   "evidence": "docs/event-758-pause-causes-static-implement-d433-w7-20261225.json",
+   "kuluu": "vm.rs OP_YAW emits ActorTurn and arms the turn hold."
+  },
+  {
+   "rank": 7,
+   "question": "0x22 and 0x90: actor hidden or shown",
+   "verdict": "agrees",
+   "addresses": [
+    "0x100b3500",
+    "0x100b3540",
+    "0x1008e4b0"
+   ],
+   "rule": "Both set the actor hide flag from bit 0 of the value (0x90 always 1).",
+   "kuluu": "vm.rs uses bit 0 (EVENTHIDE_FLAG_MASK 1); 0x90 hides."
+  },
+  {
+   "rank": 8,
+   "question": "0x82 range rect and 0x44 entity test (wrong dialogue branch)",
+   "verdict": "agrees",
+   "addresses": [
+    "0x100b9040",
+    "0x10175dc0",
+    "0x10175e00",
+    "0x100b6400",
+    "0x100b3660",
+    "0x1008b380"
+   ],
+   "rule": "0x82 tests the event actor position against the zone rect with that id as a unit box (half extent 0.5) in the rect's own space; a miss jumps. 0x44 is true when any entity slot holds that server id.",
+   "kuluu": "ZoneInteraction::contains (yaw and size) and EventVm::entity_in_pool over the published entity types."
+  },
+  {
+   "rank": 9,
+   "question": "0xA9 date jump (time of day in the scene)",
+   "verdict": "agrees",
+   "addresses": [
+    "0x100bab50",
+    "0x1018d440"
+   ],
+   "rule": "Day is 7 times the work value, time 00:30.",
+   "kuluu": "vm.rs OP_SET_CLOCK_DATE."
+  },
+  {
+   "rank": 10,
+   "question": "0xB5 rename lifetime (wrong name on the nameplate)",
+   "verdict": "differs, already filed",
+   "addresses": [
+    "0x100b10f0",
+    "0x10093430"
+   ],
+   "owner": "kuluu-next-dwfc.6.5",
+   "rule": "The name is written into the entity record; event end does not restore it."
+  },
+  {
+   "rank": 11,
+   "question": "0xD4 cases 1, 3, 4, 5 option-row descriptors (missing choice detail)",
+   "verdict": "landed, not re-read",
+   "evidence": "kuluu-next-yxn4.66 closed; ffxi-event vm.rs row descriptors for cases 1, 3, 4 and 5."
+  },
+  {
+   "rank": 12,
+   "question": "0x9B animation wait (event advances early or sticks)",
+   "verdict": "open, needs a live run",
+   "addresses": [
+    "0x100b7520",
+    "0x1008b460"
+   ],
+   "rule": "Holds while the event actor's animation-kind byte is nonzero. The set of motions that make it nonzero was not traced.",
+   "usage": "One installed event: zone 230 event 827, actor 17719570.",
+   "kuluu": "vm.rs entity_animation_running: any host action hold on the event actor except a turn.",
+   "check": "build/implement-2d89/checks/q_event_0x9b.py (not run)"
+  }
+ ]
+}
