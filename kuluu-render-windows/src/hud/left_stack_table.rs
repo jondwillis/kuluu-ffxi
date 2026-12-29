@@ -1,6 +1,7 @@
 //! Every window of the left stack, and what shows that its largest content
 //! stays clear of the chat log at UI Scale 1, 1.5 and 2: the window's own
-//! layout test, or the Bead that owns the window until it has one.
+//! layout test, the Bead that owns the window until it has one, or the recorded
+//! decision that it may cover the log at UI Scale 2.
 
 use std::path::Path;
 
@@ -8,9 +9,13 @@ enum Clearance {
     /// The file and the name of the layout test.
     Tested(&'static str, &'static str),
     Owned(&'static str),
+    /// May cover the log at UI Scale 2 on a 1280x720 window, where about 163
+    /// points stand between the top row and the log (an estimate from source
+    /// constants, not a measurement). The text is why it takes no row budget.
+    MayCover(&'static str),
 }
 
-use Clearance::{Owned, Tested};
+use Clearance::{MayCover, Owned, Tested};
 
 const LIST_TEST: &str = "the_list_stays_clear_of_the_log_at_each_size_and_scale";
 
@@ -20,7 +25,10 @@ const FIXED: Clearance = Owned("kuluu-next-eww3.21");
 /// One entry for each file under `hud` that places a surface in the left stack.
 const WINDOWS: &[(&str, Clearance)] = &[
     ("auction.rs", Tested("auction/tests.rs", LIST_TEST)),
-    ("automaton_equipment.rs", FIXED),
+    (
+        "automaton_equipment.rs",
+        MayCover("about 260 points of grid, status column and detail box, none of them a list"),
+    ),
     ("bazaar_view.rs", Tested("bazaar_view.rs", LIST_TEST)),
     (
         "blue_spell_editor.rs",
@@ -53,7 +61,10 @@ const WINDOWS: &[(&str, Clearance)] = &[
             "the_lists_stay_clear_of_the_log_at_each_size_and_scale",
         ),
     ),
-    ("equipment_screen.rs", FIXED),
+    (
+        "equipment_screen.rs",
+        MayCover("the status column and gil box stand about 246 points and hold no list"),
+    ),
     (
         "event_timer.rs",
         Tested(
@@ -108,7 +119,10 @@ const WINDOWS: &[(&str, Clearance)] = &[
     ("player_search.rs", Tested("player_search.rs", LIST_TEST)),
     ("region_maps.rs", FIXED),
     ("shop.rs", Tested("shop.rs", LIST_TEST)),
-    ("status_panel.rs", FIXED),
+    (
+        "status_panel.rs",
+        MayCover("a page is about 178 points and has no paging, so a cut row is lost"),
+    ),
     ("status_sidebar.rs", FIXED),
     ("synthesis.rs", FIXED),
     (
@@ -164,6 +178,7 @@ fn every_left_stack_window_has_a_clearance_test_or_an_owner() {
                 assert!(source.contains(&format!("fn {test}(")), "{file}: {test}");
             }
             Owned(bead) => assert!(bead.starts_with("kuluu-next-eww3."), "{file}: {bead}"),
+            MayCover(reason) => assert!(!reason.is_empty(), "{file}"),
         }
     }
 }
