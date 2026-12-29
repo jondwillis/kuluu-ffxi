@@ -15,8 +15,16 @@ use bevy::prelude::*;
 use crate::ffxi_actor_render::{
     poll_load_actor_tasks, ActorLookPublished, FfxiRenderActor, FfxiRenderRoot,
 };
-use crate::routine_timeline::{ActiveSchedulers, VISIBILITY_SLOTS};
+use crate::routine_timeline::{ActiveSchedulers, CALL_BIRTH_TICKS, VISIBILITY_SLOTS};
 use kuluu_render_core::components::WorldEntity;
+use kuluu_render_core::snapshot::SceneState;
+use kuluu_snapshot::{EntityKind, EntityLook};
+
+/// The model's load routine.
+const LOAD_ROUTINE: [u8; 4] = *b"init";
+
+/// The s2c 0x00E status byte bit that the reference keeps as entity +0x120 bit 13.
+const STATUS_SHOWS_WEAPONS_BIT: u8 = 0x01;
 
 /// The slot a skeletal mesh named `wep<digit>` belongs to. Slot 2 is excluded: its default
 /// hidden state is not observed for models with weapon meshes.
@@ -40,6 +48,8 @@ pub(crate) struct ModelSlotToggles {
     pub slot_hides: [Option<bool>; VISIBILITY_SLOTS],
     /// The locomotion start count the restore last ran for.
     seen_locomotion_starts: u32,
+    /// The model root whose load routine the restore already followed.
+    load_followed: Option<Entity>,
     /// What the live routines folded to last frame. A slot takes the fold only when it changes,
     /// so a stage that stays in a running routine does not undo a later restore.
     last_fold: [Option<bool>; VISIBILITY_SLOTS],
@@ -67,6 +77,36 @@ impl ModelSlotToggles {
         self.last_hide_fold = fold;
     }
 
+    /// Restores for a new locomotion start of an engaged actor, or of one that
+    /// [`shows_weapons_unengaged`] admits. On the first record of an unengaged actor the count
+    /// only is taken: the start can be older than the hide that this pass folds.
+    fn restore_on_motion_start(
+        &mut self,
+        starts: u32,
+        engaged: bool,
+        unengaged_show: bool,
+        first_record: bool,
+    ) {
+        if starts == self.seen_locomotion_starts {
+            return;
+        }
+        self.seen_locomotion_starts = starts;
+        if engaged || (unengaged_show && !first_record) {
+            restore_drawn_stance(&mut self.slots);
+        }
+    }
+
+    /// Restores once after the first update of the load routine of model root `root`. The
+    /// reference starts the idle motion on the frame after that update, so the start shows the
+    /// hand weapons that the update hid (read live on model 2477).
+    /// Kuluu's first idle start can precede the routine, so the order is applied here.
+    fn restore_after_load(&mut self, root: Entity, unengaged_show: bool) {
+        self.load_followed = Some(root);
+        if unengaged_show {
+            restore_drawn_stance(&mut self.slots);
+        }
+    }
+
     /// Whether the prop of `slot` is hidden by either flag.
     fn slot_hidden(&self, slot: u8) -> bool {
         let get = |flags: &[Option<bool>; VISIBILITY_SLOTS]| {
@@ -76,13 +116,32 @@ impl ModelSlotToggles {
     }
 }
 
-/// A locomotion motion start of a drawn actor shows the two hand weapons and hides the ranged
-/// one, over any 0x75 toggle (reference 0x100C83C0). This is what returns the swords after a
-/// weapon skill: its duration 0 hides never revert by themselves.
+/// A locomotion motion start of a drawn actor, or of one [`shows_weapons_unengaged`] admits,
+/// shows the two hand weapons and hides the ranged one, over any 0x75 toggle (reference
+/// 0x100C83C0). This is what returns the swords after a weapon skill: its duration 0 hides never
+/// revert by themselves.
 fn restore_drawn_stance(slots: &mut [Option<bool>; VISIBILITY_SLOTS]) {
     slots[0] = Some(false);
     slots[1] = Some(false);
     slots[2] = Some(true);
+}
+
+/// Whether a locomotion start shows the hand weapons of an actor that is not engaged
+/// (reference 0x100C874C to 0x100C87E3). The reference reads the actor type byte +0xEE, which
+/// the 0x00E look kind sets (`LookData::retail_type_of_look_size`): type 6 passes with no other
+/// test, types 2 and 7 need the status bit. Type 0 also passes there, but Kuluu cannot tell an
+/// equipped NPC's type 0 from type 1, so equipped looks and PCs are not admitted.
+fn shows_weapons_unengaged(kind: EntityKind, look: Option<&EntityLook>, status: u8) -> bool {
+    if kind == EntityKind::Pc {
+        return false;
+    }
+    match look {
+        Some(EntityLook::Appearance { .. }) => true,
+        Some(EntityLook::Standard { .. } | EntityLook::InitializedAppearance { .. }) => {
+            status & STATUS_SHOWS_WEAPONS_BIT != 0
+        }
+        _ => false,
+    }
 }
 
 pub struct ModelSlotVisibilityPlugin;
@@ -110,6 +169,8 @@ fn record_slot_toggles(
         With<WorldEntity>,
     >,
     render_actors: Query<&FfxiRenderActor>,
+    world_entities: Query<&WorldEntity>,
+    scene: Option<Res<SceneState>>,
     published: Option<MessageReader<ActorLookPublished>>,
 ) {
     let replaced: HashSet<Entity> = published.map_or_else(HashSet::new, |mut published| {
@@ -122,8 +183,8 @@ fn record_slot_toggles(
     for (entity, scheds, current, root) in &actors {
         let model_replaced = replaced.contains(&entity);
         // A finished routine stays listed for a time, and an actor with none can still hold
-        // toggles that a model change ends.
-        if scheds.is_none() && !(model_replaced && current.is_some()) {
+        // toggles that a model change or a locomotion start ends.
+        if scheds.is_none() && current.is_none() {
             continue;
         }
         let mut next = if model_replaced {
@@ -136,6 +197,7 @@ fn record_slot_toggles(
         let engaged = render.is_some_and(FfxiRenderActor::weapons_drawn);
         let mut fold = [None; VISIBILITY_SLOTS];
         let mut hide_fold = [None; VISIBILITY_SLOTS];
+        let mut load_ran = false;
         // The routines of a replaced model, its `init` among them, set nothing on the new one.
         let routines = scheds
             .into_iter()
@@ -143,16 +205,28 @@ fn record_slot_toggles(
             .filter(|routine| routine.model_root.is_none_or(|of| Some(of) == current_root));
         for routine in routines {
             let frame = routine.current_frame();
+            load_ran |= routine.name == LOAD_ROUTINE && frame >= CALL_BIRTH_TICKS;
             routine.fold_visibility_state_at(frame, engaged, 1.0, &mut fold);
             routine.fold_slot_hide_state_at(frame, &mut hide_fold);
         }
         next.take_fold(fold);
         next.take_hide_fold(hide_fold);
-        if let Some(render) = render {
-            if render.locomotion_starts != next.seen_locomotion_starts {
-                next.seen_locomotion_starts = render.locomotion_starts;
-                if engaged {
-                    restore_drawn_stance(&mut next.slots);
+        if let (Some(render), Some(root)) = (render, current_root) {
+            let starts = render.locomotion_starts;
+            let new_start = starts != next.seen_locomotion_starts;
+            let follows_load = load_ran && starts != 0 && next.load_followed != Some(root);
+            if new_start || follows_load {
+                let unengaged_show = world_entities.get(entity).is_ok_and(|world| {
+                    scene.as_deref().is_some_and(|scene| {
+                        scene.snapshot.entities.iter().any(|e| {
+                            e.id == world.id
+                                && shows_weapons_unengaged(e.kind, e.look.as_ref(), e.status)
+                        })
+                    })
+                });
+                next.restore_on_motion_start(starts, engaged, unengaged_show, current.is_none());
+                if follows_load {
+                    next.restore_after_load(root, unengaged_show);
                 }
             }
         }
@@ -541,6 +615,62 @@ mod tests {
         assert_eq!(prop_slot_of_mesh_name("wep2"), None);
         assert_eq!(prop_slot_of_mesh_name("hh_b"), None);
         assert_eq!(prop_slot_of_mesh_name("wepx"), None);
+    }
+
+    fn hidden_hands() -> ModelSlotToggles {
+        let mut t = ModelSlotToggles::default();
+        let mut fold = [None; VISIBILITY_SLOTS];
+        fold[0] = Some(true);
+        t.take_fold(fold);
+        t
+    }
+
+    // Model 2477: a standard look with the status bit, idle. `spof` hides wep0 in the load
+    // routine and the reference shows it on the next frame.
+    #[test]
+    fn a_load_hide_of_an_unengaged_admitted_actor_is_shown() {
+        let root = Entity::PLACEHOLDER;
+        let mut t = hidden_hands();
+        t.restore_on_motion_start(1, false, true, true);
+        assert!(t.slot_hidden(0), "the older start precedes the hide");
+        t.restore_after_load(root, true);
+        assert!(!t.slot_hidden(0));
+        assert_eq!(t.load_followed, Some(root));
+    }
+
+    #[test]
+    fn a_later_motion_start_shows_the_hands_only_when_admitted_or_engaged() {
+        for (engaged, admitted, hidden) in [
+            (false, false, true),
+            (false, true, false),
+            (true, false, false),
+        ] {
+            let mut t = hidden_hands();
+            t.restore_on_motion_start(2, engaged, admitted, false);
+            assert_eq!(t.slot_hidden(0), hidden, "{engaged} {admitted}");
+        }
+        let mut t = hidden_hands();
+        t.restore_after_load(Entity::PLACEHOLDER, false);
+        assert!(t.slot_hidden(0));
+    }
+
+    #[test]
+    fn an_unengaged_show_needs_the_read_type_and_status() {
+        let standard = EntityLook::Standard { modelid: 2477 };
+        let initialized = EntityLook::InitializedAppearance { modelid: 1 };
+        let appearance = EntityLook::Appearance { modelid: 1 };
+        for look in [&standard, &initialized] {
+            assert!(shows_weapons_unengaged(EntityKind::Mob, Some(look), 1));
+            assert!(!shows_weapons_unengaged(EntityKind::Mob, Some(look), 0));
+            assert!(!shows_weapons_unengaged(EntityKind::Mob, Some(look), 2));
+            assert!(!shows_weapons_unengaged(EntityKind::Pc, Some(look), 1));
+        }
+        assert!(shows_weapons_unengaged(
+            EntityKind::Npc,
+            Some(&appearance),
+            0
+        ));
+        assert!(!shows_weapons_unengaged(EntityKind::Npc, None, 1));
     }
 
     // Duration 0 hides persist until a locomotion start of a drawn actor shows the hand weapons.
