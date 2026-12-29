@@ -132,7 +132,7 @@ fn sub_target_pulse_system(
 ) {
     let lost = pulse.follow(
         marks.cursor_pulse(),
-        marks.cursor.is_some(),
+        marks.cursor_pulse_marked(),
         time.delta_secs(),
     );
     if let Some(old) = lost {

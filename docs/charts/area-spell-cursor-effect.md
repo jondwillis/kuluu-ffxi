@@ -36,7 +36,27 @@ Scenario: `Area spell cursor on a hostile sub-target (Banishga <stnpc>) draws th
 - The radius is `f_1009aec0`; the ground radius is `f_1009af20`. Both read the table at `0x10365488`.
 - Scale vector use: `f_100c63d0`.
 
+### When it is drawn
+
+- A spell command installs an area callback on the target object (`+0xd0`): `f_10076ab0`, `f_1007b710`, `f_1022ce60`.
+  For `<st...>` text the handler runs the command once in a preview mode, byte `0x1047e648`.
+- `f_101598c0` asks the callback `f_1022cef0` each frame and calls `f_1009ade0`. It draws when all of these hold:
+  option `0xc0` (Area Display) is 1, the ground flag `+0x22` is clear, the centre id is not 0,
+  the area kind and the target filter are not 0, and `f_10097d50` is false.
+- The centre of a circle around the target is the cursor's actor (`f_10159280`).
+  While `+0x59` is set, it is the party window's row instead.
+- The callback reads the spell record and the player's merits and effects. Monsters and players differ only in the filter value.
+- `f_100983a0` finds the centre in the first actor slot that holds its id. That actor needs a built skeleton model
+  (`+0x120` bit 9), or the shown bit is cleared.
+- The sub-actor takes its place, light and visibility from that actor each frame (`f_100ca310`).
+- No test on claim, engagement, party membership or distance was found on this path.
+
 ### Unknowns
+
+- Why the reference drew no ring for `Banishga <stnpc>` in five runs of 2026-12-29 after one run with a ring.
+  Area Display answered ON, and `Curaga <stpc>` drew its ring in the last of them
+  (`artifacts/implement-2d89/s69/area-disc/`). The code names no condition that decides it without a live reading
+  (`artifacts/implement-2d89-w251/check_area_cursor.py`).
 
 - The ground-target radius source (`f_1009af20`, actor word +0x138 bits 27 to 30). Kuluu keeps 6 yalms.
 - The reference draws the element yaw from `rand()`. Kuluu spreads it by the emission number.

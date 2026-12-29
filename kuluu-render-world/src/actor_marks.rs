@@ -37,6 +37,23 @@ impl MarkedActors {
     pub fn cursor_pulse(&self) -> Option<u32> {
         self.cursor.or(self.red_candidate)
     }
+
+    /// Whether a mark keeps the cursor's pulse going. A red candidate inside the circle is
+    /// marked by the circle.
+    pub fn cursor_pulse_marked(&self) -> bool {
+        self.cursor_pulse().is_some_and(|id| self.contains(id))
+    }
+
+    /// The area members that the circle's pulse lifts. The reference keeps one pulse for each
+    /// actor, so the cursor's actor takes the cursor's pulse only
+    /// (docs/charts/nameplate-lettering-size.md, "Model pulse").
+    pub fn area_pulse_actors(&self) -> impl Iterator<Item = u32> + '_ {
+        let cursor = self.cursor_pulse();
+        self.area
+            .iter()
+            .copied()
+            .filter(move |id| Some(*id) != cursor)
+    }
 }
 
 /// Publishes [`MarkedActors`]. A reader in `Update` runs after it.
@@ -310,6 +327,21 @@ mod tests {
         assert!(on.contains(OTHER) && on.contains(OWN));
         app.insert_resource(TargetExpressions(false));
         assert_eq!(marks(&mut app, cure_on(OTHER)), MarkedActors::default());
+    }
+
+    #[test]
+    fn the_cursors_actor_inside_the_circle_takes_one_pulse() {
+        for (distance, kind) in [
+            (CURE_YALMS - 1.0, EntityKind::Mob),
+            (CURE_YALMS + 1.0, EntityKind::Mob),
+        ] {
+            let mut app = world(distance, kind);
+            app.insert_resource(AreaEffectMembers(vec![OWN, OTHER]));
+            let got = marks(&mut app, cure_on(OTHER));
+            assert_eq!(got.cursor_pulse(), Some(OTHER), "{distance}");
+            assert!(got.cursor_pulse_marked(), "the circle marks it {distance}");
+            assert_eq!(got.area_pulse_actors().collect::<Vec<_>>(), [OWN]);
+        }
     }
 
     #[test]

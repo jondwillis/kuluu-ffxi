@@ -168,6 +168,8 @@ Which states start the brightness pulse of an actor's model, and when does it st
 - The other cause is selection. An actor that becomes the target pulses three times, then stops.
   While a command waits for its target, the arrow's candidate is that target. The arrow's colour and Target Expressions are not read.
 - The member on a `<stpt>` or `<stal>` row is not the target, so only the mark pulses it.
+- Each actor has one pulse. The cursor's candidate inside an area circle gets one pulse, not one for each cause.
+  Its phase starts when it becomes the candidate, and a later mark does not restart it.
 - One pulse lasts 40 units of the frame time, which counts sixtieths of a second (0.67 s). It rises for one half and falls for the other.
   In the recorded series one pulse takes 0.72 s.
 - When the mark ends, the pulse runs on to the end of its count: at most three pulses.
@@ -195,6 +197,7 @@ Which states start the brightness pulse of an actor's model, and when does it st
 ### Where it was read
 
 - Pulse: `f_100cb4e0` from `0x100cb965`. Actor `+0x844` holds the time left, `+0x840` bits `0x6000000` the count, bit `0x4` "already started".
+- Both causes read and write that one timer and count, so an actor cannot run two pulses.
 - The target test there calls `f_101592c0`, entry 0 of the target object `0x10579924`. During a command cursor that entry holds the candidate:
   `f_1015aa10` saves the main target in entry 1, `f_10159110` writes the candidate.
 
