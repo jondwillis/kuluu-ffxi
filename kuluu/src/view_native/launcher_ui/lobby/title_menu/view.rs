@@ -326,11 +326,6 @@ mod tests {
         assert_eq!(others, 3);
     }
 
-    /// The reference hangs its menu under the logo, centred near 0.415 of the
-    /// width, with the first row near 0.58 of the height
-    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json). The column
-    /// takes that share of the screen, with the free height split above and
-    /// below it.
     #[test]
     fn the_menu_has_no_create_row_when_the_composition_cannot_create() {
         for (workflows, rows) in [
@@ -357,6 +352,11 @@ mod tests {
         }
     }
 
+    /// The reference hangs its menu under the logo, centred near 0.415 of the
+    /// width, with the first row near 0.58 of the height
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json). The column
+    /// takes that share of the screen, with the free height split above and
+    /// below it.
     #[test]
     fn the_menu_column_sits_left_of_centre_and_low() {
         let mut app = App::new();
