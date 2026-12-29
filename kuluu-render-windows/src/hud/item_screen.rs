@@ -10,6 +10,7 @@ use bevy::text::LineHeight;
 use bevy::ui::UiGlobalTransform;
 use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
+use kuluu_render_ui::row_budget::{cap_card, fit_rows, top_of, FLOOR_GAP_PT};
 
 use crate::hud::chrome::{self, menu_frame};
 use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
@@ -628,17 +629,7 @@ pub fn reconciled_list_cursor(
 const WINDOW_ROW_GAP_PX: f32 = 6.0;
 /// The list box's height around its rows: its border and padding.
 const LIST_CHROME_PX: f32 = 10.0;
-
-/// The whole rows that fit a list box of `height` points.
-fn rows_that_fit(height: f32) -> usize {
-    let rows = ((height - LIST_CHROME_PX) / list_view::ROW_HEIGHT_PX + 0.01).floor();
-    (rows.max(1.0) as usize).min(list_view::LIST_ROWS)
-}
-
-/// The top edge of a laid-out node, in points.
-fn top_of(node: &ComputedNode, at: &UiGlobalTransform) -> f32 {
-    (at.translation.y - node.size().y / 2.0) * node.inverse_scale_factor()
-}
+const _: () = assert!(FLOOR_GAP_PT == super::BOTTOM_LEFT_ROW_GAP_PX + WINDOW_ROW_GAP_PX);
 
 /// The list and the item card share the left column with the chat log. The list
 /// grows down from the top and the card stands on the log, so in a short window
@@ -662,27 +653,23 @@ pub(crate) fn fit_item_list_rows(
         return;
     }
     let list_top = top_of(list, list_at);
-    // The bottom of the space the list and the card share.
-    let floor = top_of(log, log_at) - super::BOTTOM_LEFT_ROW_GAP_PX - WINDOW_ROW_GAP_PX;
-    let card_room = (floor - list_top - LIST_CHROME_PX - list_view::ROW_HEIGHT_PX).max(0.0);
-    let mut card_height = 0.0;
-    if let Ok((mut node, computed)) = cards.single_mut() {
-        let drawn = computed.size().y * computed.inverse_scale_factor();
-        card_height = drawn.min(card_room);
-        let room = pt(card_room);
-        if node.max_height != room {
-            node.max_height = room;
-        }
-        let overflow = if drawn > 0.0 && drawn >= card_room - 0.5 {
-            Overflow::clip_y()
-        } else {
-            Overflow::visible()
-        };
-        if node.overflow != overflow {
-            node.overflow = overflow;
-        }
+    let floor = top_of(log, log_at) - FLOOR_GAP_PT;
+    let mut card = cards.single_mut().ok();
+    let drawn = card.as_ref().map_or(0.0, |(_, computed)| {
+        computed.size().y * computed.inverse_scale_factor()
+    });
+    let fit = fit_rows(
+        list_top,
+        floor,
+        drawn,
+        LIST_CHROME_PX,
+        list_view::ROW_HEIGHT_PX,
+        list_view::LIST_ROWS,
+    );
+    if let Some((node, _)) = card.as_mut() {
+        cap_card(node, drawn, fit.card_room);
     }
-    let visible = rows_that_fit(floor - card_height - list_top);
+    let visible = fit.rows;
     let want = (visible < list_view::LIST_ROWS).then_some(visible);
     if viewport.1 != want {
         viewport.1 = want;

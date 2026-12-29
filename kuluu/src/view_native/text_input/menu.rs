@@ -861,7 +861,7 @@ pub(super) fn handle_menu_key(
             None
         };
         if let Some(forward) = page {
-            let rows = kuluu_render::hud::menu::list_page_rows(kind);
+            let rows = dynamic.page_rows(kind);
             let level = stack.current_mut()?;
             level.cursor =
                 kuluu_render::hud::menu::page_cursor(level.cursor, entry_count, rows, forward);

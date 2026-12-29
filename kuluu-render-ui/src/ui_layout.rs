@@ -236,7 +236,12 @@ impl<L: ScheduleLabel + Clone> Plugin for HudLayoutPlugin<L> {
         app.add_systems(self.schedule.clone(), spawn_hud_layout)
             .add_systems(
                 Update,
-                (place_surfaces, order_surfaces, keep_above_chat_on_screen)
+                (
+                    place_surfaces,
+                    order_surfaces,
+                    keep_above_chat_on_screen,
+                    crate::row_budget::fit_row_budgets,
+                )
                     .chain()
                     .in_set(HudLayoutSet),
             );
