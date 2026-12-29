@@ -5,6 +5,7 @@ use child_frame::{
     rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
 };
 mod distortion_mesh;
+mod draw_runs;
 mod element_draws;
 mod emit_gate;
 mod ground_snap;
@@ -6535,13 +6536,7 @@ pub fn sync_particle_meshes(
     let parents: std::collections::HashSet<_> = sim.generators.iter().map(|g| g.entity).collect();
     let mut reap = std::collections::BTreeSet::new();
     let mut despawned = Vec::new();
-    if has_camera {
-        let view = CameraView {
-            rot: cam_rot,
-            pos: cam_pos,
-        };
-        element_draws::find_turns(&mut sim.generators, view, &clock);
-    }
+    let mut drawn = Vec::new();
     for (i, g) in sim.generators.iter_mut().enumerate() {
         // The mesh entity despawns with its actor (auto-run generators are
         // children of the actor root) or its zone set; reap the simulator entry when
@@ -6662,31 +6657,7 @@ pub fn sync_particle_meshes(
             });
         }
         if drawable {
-            let key = mesh_key(g, view, &clock);
-            if needs_rebuild(&g.built_key, &key) || g.element_draws.needs_split() {
-                mesh_parts::allocate(g, &mut meshes);
-                let mut part_meshes = None;
-                let mut element_meshes = Vec::new();
-                let was_later = g.element_draws.later_draws();
-                if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
-                    rebuild_mesh(g, view, &clock, &mut mesh);
-                    part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
-                    element_meshes = element_draws::split(g, view, &clock, &mut mesh);
-                    g.built_key = key;
-                    if trace_rebuilds {
-                        let row = trace
-                            .per_generator
-                            .entry(String::from_utf8_lossy(&g.def.mesh_id).into_owned())
-                            .or_default();
-                        row.0 += 1;
-                        row.1 = g.particles.len() * g.template.positions.len();
-                    }
-                }
-                if let Some(split) = part_meshes {
-                    mesh_parts::store(g, split, &mut meshes);
-                }
-                element_draws::store(g, element_meshes, was_later, &mut meshes);
-            }
+            drawn.push(i);
         } else if trace_rebuilds {
             trace.gated += 1;
         }
@@ -6699,6 +6670,45 @@ pub fn sync_particle_meshes(
         if done {
             reap.insert(i);
         }
+    }
+
+    // After the loop above, so the runs and the meshes hold the same elements at the same places.
+    let run_view = has_camera.then_some(draw_runs::RunView {
+        cam: CameraView {
+            rot: cam_rot,
+            pos: cam_pos,
+        },
+        cot_half_fov: scene_cot,
+    });
+    draw_runs::plan(&mut sim.generators, &drawn, run_view, &clock);
+    for i in drawn {
+        let g = &mut sim.generators[i];
+        let view = element_view(g, cam_rot, cam_pos);
+        let key = mesh_key(g, view, &clock);
+        if !needs_rebuild(&g.built_key, &key) && !g.element_draws.needs_split() {
+            continue;
+        }
+        mesh_parts::allocate(g, &mut meshes);
+        let mut part_meshes = None;
+        let mut element_meshes = Vec::new();
+        if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
+            rebuild_mesh(g, view, &clock, &mut mesh);
+            part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
+            element_meshes = element_draws::split(g, view, &clock, &mut mesh);
+            g.built_key = key;
+            if trace_rebuilds {
+                let row = trace
+                    .per_generator
+                    .entry(String::from_utf8_lossy(&g.def.mesh_id).into_owned())
+                    .or_default();
+                row.0 += 1;
+                row.1 = g.particles.len() * g.template.positions.len();
+            }
+        }
+        if let Some(split) = part_meshes {
+            mesh_parts::store(g, split, &mut meshes);
+        }
+        element_draws::store(g, element_meshes, &mut meshes);
     }
 
     remove_dead_generators(&mut sim, &mut commands, reap);
@@ -7250,6 +7260,12 @@ fn template_bound_radius(template: &SpriteTemplate, sprite_frames: &[SpriteTempl
         .fold(0.0f32, |acc, p| acc.max(p.length()))
 }
 
+/// The distance from an element's centre to its farthest vertex, before the actor fit.
+fn element_reach(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
+    let depth = depth_scale(g, axial, draw).abs();
+    g.bound_radius * draw.scale.abs().max_element().max(depth)
+}
+
 /// The live particle set's bounds in the frame `rebuild_mesh` writes positions in
 /// (entity-local for an actor-local generator, Bevy world space otherwise), so the caller
 /// supplies the entity transform. `None` when nothing is alive to draw.
@@ -7271,15 +7287,12 @@ fn generator_bounds(
         g.model_fit.abs().max_element() * g.footprint.as_ref().map_or(1.0, |f| f.reach());
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
-        let sz = depth_scale(g, axial, &draw);
         let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
         let cloud_reach = p
             .cloud
             .iter()
             .fold(0.0f32, |acc, s| acc.max(s.at(p.age_frames, accel).length()));
-        let r =
-            g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit
-                + cloud_reach;
+        let r = element_reach(g, axial, &draw) * model_fit + cloud_reach;
         let drops = g
             .footprint
             .as_ref()
