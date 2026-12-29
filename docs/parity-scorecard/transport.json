@@ -1721,6 +1721,16 @@
    "bead": "kuluu-next-f6s0.30.31",
    "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "transport",
+   "scenario": "Docked Selbina ferry: glow of the ship's own lanterns",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a star glow on each lantern by day and night. Kuluu draws white lanterns without a glow and runs no generator of the ship file.",
+   "bead": "kuluu-next-fk50.257",
+   "evidence": "artifacts/implement-2d89/s56/checks/lampglow/",
+   "identity": "implement-2d89-bfff9102d"
   }
  ]
 }
