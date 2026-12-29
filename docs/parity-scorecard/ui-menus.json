@@ -9,6 +9,94 @@
    "bead": "kuluu-next-zdd.125",
    "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
    "identity": "b64a-w136-f95938931"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: Escape, the menu key and pad B leave the engaged Commands list open",
+   "status": "matched",
+   "reason": "Both clients keep the list after Escape and menu key then Escape. Kuluu also keeps it after pad B; reference pad B is recorded.",
+   "bead": "kuluu-next-ptu4.42",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: Cure chosen from the engaged Commands list returns to the list",
+   "status": "matched",
+   "reason": "Both return to the list with the cursor on Magic, and Escape leaves it open. The Cure target differs (ptu4.44).",
+   "bead": "kuluu-next-ptu4.42",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: opening, sending or cancelling a chat line keeps the engaged Commands list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the list drawn beside the line. Kuluu removes it when the line opens and does not restore it.",
+   "bead": "kuluu-next-ptu4.42",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: a weapon skill or job ability chosen from the engaged Commands list returns to the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference returns to the list on Abilities. Kuluu ends with no list.",
+   "bead": "kuluu-next-ptu4.42",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: a Potion used on oneself from the engaged Commands list Items row keeps the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the Items window on top and Escape returns to the list. Kuluu closes both.",
+   "bead": "kuluu-next-ptu4.42",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: the engaged Commands list stays after the Check row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference list stays. Kuluu closes it. Kuluu rows that Confirm then opens in World close on Escape.",
+   "bead": "kuluu-next-ptu4.42",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: a fight started by the server from the field or during chat opens the engaged Commands list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the list. Kuluu opens none.",
+   "bead": "kuluu-next-ptu4.42",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: the Check row waits for a second Confirm before it checks",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference checks on the second Enter and Escape cancels. Kuluu checks on the first Enter.",
+   "bead": "kuluu-next-ptu4.43",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting: Magic > Cure from the engaged list starts its target cursor on the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference starts on self. Kuluu cast it on the enemy.",
+   "bead": "kuluu-next-ptu4.44",
+   "evidence": "docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json; artifacts/survey-b64a-w151",
+   "identity": "b64a-w151-c2bbe071a"
   }
  ]
 }

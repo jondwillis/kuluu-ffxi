@@ -3875,6 +3875,17 @@
    "host": "laptop",
    "date": "2026-12-28"
   },
+  "b64a-w151-c2bbe071a": {
+    "reference_commit": "4cb22de",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "reference_profile": "run-reference.py baseline, --timing",
+    "kuluu_commit": "c2bbe071a",
+    "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
+    "server": "local slot 0 (--why overlay, lazy)",
+    "host": "laptop",
+    "date": "2026-12-28"
+  },
   "implement-5f9d-w23-bd24ee852": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
