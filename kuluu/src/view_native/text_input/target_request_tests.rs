@@ -13,6 +13,8 @@ use crate::view_native::AppPhase;
 const SELF: u32 = 0x0100_0001;
 const NPC: u32 = 0x0100_1001;
 const MOB: u32 = 0x0100_1002;
+/// `/target <name>` finds players only.
+const PLAYER: u32 = 0x0100_0002;
 const PROVOKE: u16 = 35;
 
 fn app(owned: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
@@ -46,6 +48,7 @@ fn app(owned: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
             ent(SELF, EntityKind::Pc, 0.0),
             ent(NPC, EntityKind::Npc, 2.0),
             ent(MOB, EntityKind::Mob, 3.0),
+            ent(PLAYER, EntityKind::Pc, 4.0),
         ];
     }
     app.world_mut()
@@ -116,14 +119,14 @@ fn paths(app: &App) -> [(&'static str, InputMode, u32); 4] {
         ),
         (
             "typed /target",
-            InputMode::Chat(ChatBuffer::with_prefix(&format!("/target e{NPC}"))),
-            NPC,
+            InputMode::Chat(ChatBuffer::with_prefix(&format!("/target e{PLAYER}"))),
+            PLAYER,
         ),
     ]
 }
 
 #[test]
-fn each_path_sets_the_target_in_the_same_update_without_a_target_cue() {
+fn each_path_sets_the_target_in_the_same_update_without_a_cue_of_its_own() {
     for index in 0..4 {
         let (mut app, _rx) = app(true);
         let (name, mode, expected) = paths(&app)[index].clone();
@@ -133,7 +136,12 @@ fn each_path_sets_the_target_in_the_same_update_without_a_target_cue() {
             Some(expected),
             "{name}"
         );
-        assert_eq!(target_cues(&app), 0, "{name}");
+        // A confirmed pick has a cue with the sound of a target set, with or
+        // without the owner.
+        let (mut unowned, _rx) = self::app(false);
+        let mode = paths(&unowned)[index].1.clone();
+        enter(&mut unowned, mode);
+        assert_eq!(target_cues(&app), target_cues(&unowned), "{name}");
     }
 }
 
@@ -153,7 +161,7 @@ fn a_macro_line_reads_the_target_of_the_line_before_it_in_the_same_update() {
     let (mut app, mut rx) = app(true);
     app.world_mut()
         .resource_mut::<macros::MacroRun>()
-        .start(&[format!("/target e{NPC}"), "/party I see <t>".to_string()]);
+        .start(&[format!("/target e{PLAYER}"), "/party I see <t>".to_string()]);
     app.update();
     let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok())
         .filter_map(|command| match command {
@@ -161,7 +169,7 @@ fn a_macro_line_reads_the_target_of_the_line_before_it_in_the_same_update() {
             _ => None,
         })
         .collect();
-    assert_eq!(sent, [format!("I see e{NPC}")]);
-    assert_eq!(app.world().resource::<Target>().id, Some(NPC));
+    assert_eq!(sent, [format!("I see e{PLAYER}")]);
+    assert_eq!(app.world().resource::<Target>().id, Some(PLAYER));
     assert_eq!(target_cues(&app), 0);
 }

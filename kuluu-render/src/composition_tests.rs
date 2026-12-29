@@ -1431,7 +1431,7 @@ mod graphics_owners {
     use bevy::app::PluginGroupBuilder;
     use bevy::core_pipeline::prepass::DepthPrepass;
     use bevy::light::VolumetricFog;
-    use bevy::picking::pointer::PointerInput;
+    use bevy::picking::pointer::{PointerInput, PointerMap};
     use bevy::post_process::bloom::Bloom;
     use bevy::post_process::dof::DepthOfField;
     use bevy::prelude::*;
@@ -1520,6 +1520,7 @@ mod graphics_owners {
             .init_resource::<crate::debug_panels::HudPanels>()
             .init_resource::<crate::debug_panels::GraphicsDebugState>()
             .init_resource::<crate::pointer_state::PickBridgePointer>()
+            .init_resource::<PointerMap>()
             .init_resource::<crate::target_state::Target>()
             .init_resource::<Assets<Image>>()
             .add_message::<PointerInput>()
