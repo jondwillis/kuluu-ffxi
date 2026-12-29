@@ -2769,10 +2769,10 @@
    "family": "combat",
    "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
    "status": "different",
-   "reason": "Reference shows the counter number over the struck mob 1.13 to 1.16 s after the 0x028 and the retaliation number at 1.11 to 1.12 s. Kuluu shows no counter number; its retaliation number appears at 1.43 to 1.49 s.",
+   "reason": "One film of both clients, numbers named by the packets. Counter: reference 1.12, 1.20, 1.12 s after its 0x028, Kuluu 1.31, 1.34, 1.34 s after its own. Retaliation: reference 1.21, 1.12 s, Kuluu 1.31, 1.22 s. The number stands over the struck attacker in both; Kuluu is 0.14 to 0.22 s late for a counter and 0.10 s for a retaliation (limit 0.1).",
    "bead": "kuluu-next-haqjw",
-   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
-   "identity": "survey-1bba-w7-6ce364a52",
+   "evidence": "artifacts/implement-2d89/s68/counter-number/result.txt; artifacts/implement-2d89/s68/counter-number/counter0.png; artifacts/implement-2d89/s68/counter-number/counter2.png; artifacts/implement-2d89/s68/counter-number/retaliation0.png; artifacts/implement-2d89/s68/counter-number/retaliation1.png",
+   "identity": "implement-2d89-5d144e247",
    "reason_class": "needs-fix"
   },
   {
