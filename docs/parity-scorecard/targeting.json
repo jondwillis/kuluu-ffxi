@@ -1309,12 +1309,11 @@
   {
    "family": "targeting",
    "scenario": "Sub-target arrow colour by distance for a typed spell (/ma \"Cure\" <st> on a player)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference yellow from about 20.45 and red from 21.6 yalms; Kuluu yellow at 24.7 and red at 25.1.",
+   "status": "matched",
+   "reason": "Stage 59 pair: blue at 20.2 yalms, yellow at 20.45 and 21.2, red at 21.6 in both clients.",
    "bead": "kuluu-next-hzud1",
-   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/cure_arrow_series.png",
-   "identity": "implement-d433-w337-95e7c8a2d"
+   "evidence": "artifacts/implement-2d89/s59/hzud1/",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "targeting",

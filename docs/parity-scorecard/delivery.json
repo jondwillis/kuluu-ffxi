@@ -527,12 +527,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery Box Send reopened after a cancel: Recipient label",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows 'Recipient'; Kuluu keeps 'Recipient (canceled)'.",
+   "status": "matched",
+   "reason": "Stage 59: after a cancel and reopen Kuluu shows 'Recipient' with an empty name field, as the recorded reference does.",
    "bead": "kuluu-next-f6s0.28.39",
-   "evidence": "docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/event/reopen_label.png",
-   "identity": "b64a-w95-dcaa04d5f"
+   "evidence": "artifacts/implement-2d89/s59/f6s0.28.39/sheet-delivery.png; docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }
