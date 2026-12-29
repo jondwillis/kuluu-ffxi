@@ -38,6 +38,7 @@ pub use kuluu_render_ui::catalogue_panel_gate;
 pub use kuluu_render_ui::commands_context;
 pub use kuluu_render_windows::catalogue_text;
 pub use kuluu_render_windows::command_text;
+pub use kuluu_render_world::actor_marks;
 pub use kuluu_render_world::afterimage;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::area_effect_indicator;
@@ -464,6 +465,7 @@ impl PluginGroup for WorldPresentationPlugins {
             .add(camera::CameraPresentationPlugin)
             .add(camera::ReferenceProjectionAspectPlugin)
             .add(near_camera_fade::NearCameraFadePlugin)
+            .add(actor_marks::ActorMarksPlugin)
             .add_group(NameplatePlugins)
             .add(target_cursor::TargetCursorPlugin)
             .add(target_ring::TargetRingPlugin);

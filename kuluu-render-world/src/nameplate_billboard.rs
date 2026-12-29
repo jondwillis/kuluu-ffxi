@@ -58,6 +58,10 @@ const MAX_DRAWABLE_DEPTH_FIXED: u32 = NDC_DEPTH_FIXED_POINT_SCALE - 1;
 // 4 to 100 yalms).
 const FADE_START_DEPTH_FIXED: u32 = 0xFB4;
 const FADE_END_DEPTH_FIXED: u32 = 0x1004;
+
+/// The depth scale of a plate nearer than the ramp.
+const NEAR_PLATE_SCALE: f32 = 1.0;
+
 // Names under one yalm of view depth are not drawn. In a paired check both clients
 // drew the name at about 1.07 yalms and hid it at about 0.93.
 const MIN_VIEW_DEPTH_YALMS: f32 = 1.0;
@@ -396,6 +400,7 @@ pub fn spawn_nameplate_billboard(
 #[derive(SystemParam)]
 pub struct RasterInputs<'w> {
     pulse: Option<Res<'w, NameplatePulse>>,
+    marks: Option<Res<'w, crate::actor_marks::MarkedActors>>,
     pub font: Res<'w, BillboardFont>,
     pub owned_font: Option<Res<'w, OwnedNameplateFont>>,
     pub name_colors: Res<'w, kuluu_render_ui::nameplate_color::NameColorTable>,
@@ -563,6 +568,7 @@ impl Plugin for NameplateBillboardPlugin {
         let plates = update_nameplate_billboards_system
             .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
             .after(crate::nameplate::update_nameplates_system)
+            .after(crate::actor_marks::ActorMarksSet)
             .after(kuluu_render_actors::scene::sync_entities_system)
             .after(kuluu_render_actors::scene::apply_invis_flag_system)
             .after(kuluu_render_actors::despawn_sequence::DespawnSequenceSystems)
@@ -901,13 +907,16 @@ pub fn update_nameplate_billboards_system(
                 vis.set_if_neq(Visibility::Hidden);
             }
             Some(legible_scale) => {
+                let full_size = raster
+                    .marks
+                    .as_deref()
+                    .is_some_and(|marks| marks.contains(np.entity_id));
+                let depth_scale =
+                    plate_depth_scale(view_depth, legible_scale, aspect.window_shaped, full_size);
                 let (scale, across) = if aspect.window_shaped {
-                    (
-                        window_shaped_plate_scale(view_depth, legible_scale),
-                        drawn_aspect,
-                    )
+                    (depth_scale, drawn_aspect)
                 } else {
-                    (legible_scale * NAMEPLATE_LEGIBILITY_SCALE, 1.0)
+                    (depth_scale * NAMEPLATE_LEGIBILITY_SCALE, 1.0)
                 };
                 let line_px = aspect.line_px;
                 let aspect_ratio = aspect.width.max(1) as f32 / aspect.height.max(1) as f32;
@@ -1171,6 +1180,23 @@ pub fn window_shaped_plate_scale(view_depth_yalms: f32, legible_scale: f32) -> f
     scale_for_view_depth(view_depth_yalms).unwrap_or(legible_scale)
 }
 
+/// The depth scale of a drawn plate. A marked actor's name is `full_size`: it has the
+/// near size at every drawn depth. Its icons and outline are in the same raster and follow it.
+fn plate_depth_scale(
+    view_depth_yalms: f32,
+    legible_scale: f32,
+    window_shaped: bool,
+    full_size: bool,
+) -> f32 {
+    if full_size {
+        NEAR_PLATE_SCALE
+    } else if window_shaped {
+        window_shaped_plate_scale(view_depth_yalms, legible_scale)
+    } else {
+        legible_scale
+    }
+}
+
 /// How far the top of a plate's name line sits above its anchor on screen
 /// at this view depth, in the units of `viewport_height`. `None` when the
 /// plate is not drawn at that depth.
@@ -1178,11 +1204,13 @@ pub fn line_top_above_anchor(
     lettering: NameplateLettering,
     view_depth_yalms: f32,
     viewport_height: f32,
+    full_size: bool,
 ) -> Option<f32> {
     match lettering {
         NameplateLettering::Legible => {
-            let scale =
-                legibility_scale_for_view_depth(view_depth_yalms)? * NAMEPLATE_LEGIBILITY_SCALE;
+            let legible = legibility_scale_for_view_depth(view_depth_yalms)?;
+            let scale = plate_depth_scale(view_depth_yalms, legible, false, full_size)
+                * NAMEPLATE_LEGIBILITY_SCALE;
             Some(viewport_height * NAME_LINE_SCREEN_FRACTION * scale / 2.0)
         }
         // The letter cell hangs from the anchor.
@@ -1198,7 +1226,7 @@ pub fn scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
         return None;
     }
     if depth_fixed < FADE_START_DEPTH_FIXED {
-        return Some(1.0);
+        return Some(NEAR_PLATE_SCALE);
     }
     Some(
         (FADE_END_DEPTH_FIXED - depth_fixed) as f32
@@ -2706,6 +2734,56 @@ mod tests {
             .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
             .upsert(&keyed_entity(0, initial_hp_pct));
         (app, plate)
+    }
+
+    #[test]
+    fn a_full_size_name_ignores_its_depth_until_the_mark_ends() {
+        use crate::actor_marks::MarkedActors;
+        const DEPTH: f32 = 20.0;
+        let marked = |id| MarkedActors {
+            cursor: Some(id),
+            ..default()
+        };
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -DEPTH), Some(100));
+        // The first frame rasters the plate, the second sizes the new raster.
+        app.update();
+        app.update();
+        let scale = |app: &App| app.world().get::<Transform>(plate).unwrap().scale;
+        let far = scale(&app);
+        app.insert_resource(marked(2));
+        app.update();
+        assert_eq!(scale(&app), far, "another actor's mark");
+        app.insert_resource(marked(1));
+        app.update();
+        let growth = scale(&app) / far;
+        let want = 1.0 / legibility_scale_for_view_depth(DEPTH).unwrap();
+        assert!(want > 1.0);
+        assert!((growth.x - want).abs() < 1e-4, "{growth:?}");
+        assert!((growth.y - want).abs() < 1e-4, "{growth:?}");
+        app.insert_resource(MarkedActors::default());
+        app.update();
+        assert_eq!(scale(&app), far, "the distance size returns at once");
+    }
+
+    #[test]
+    fn full_size_replaces_the_depth_ramp_in_both_letterings() {
+        const DEPTH: f32 = 25.0;
+        let ramp = scale_for_view_depth(DEPTH).unwrap();
+        let legible = legibility_scale_for_view_depth(DEPTH).unwrap();
+        assert_eq!(plate_depth_scale(DEPTH, legible, true, false), ramp);
+        assert_eq!(plate_depth_scale(DEPTH, legible, false, false), legible);
+        for window_shaped in [true, false] {
+            assert_eq!(plate_depth_scale(DEPTH, legible, window_shaped, true), 1.0);
+        }
+        let top = |full_size| {
+            line_top_above_anchor(NameplateLettering::Legible, DEPTH, 720.0, full_size).unwrap()
+        };
+        assert!((top(true) * legible - top(false)).abs() < 1e-4);
+        assert_eq!(
+            line_top_above_anchor(NameplateLettering::Owned, DEPTH, 720.0, true),
+            Some(0.0),
+            "a hung line starts on the anchor at any size"
+        );
     }
 
     fn move_test_actor(app: &mut App, position: Vec3) {

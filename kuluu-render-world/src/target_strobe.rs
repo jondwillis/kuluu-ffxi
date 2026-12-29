@@ -5,7 +5,8 @@ use bevy::prelude::*;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_actors::scene::Target;
 use kuluu_render_gfx::skinned_ffxi_material::{FfxiInstance, FfxiSkinRegistry};
-use kuluu_render_ui::input_mode::InputMode;
+
+use crate::actor_marks::{ActorMarksSet, MarkedActors};
 
 const STROBE_DURATION: f32 = 2.1;
 
@@ -26,7 +27,8 @@ const SUB_TARGET_PERIOD: f32 = 0.72;
 const SUB_TARGET_TROUGH: f32 = 0.0;
 const SUB_TARGET_PEAK: f32 = 0.5;
 
-/// Applied Target Expressions switch. `ClientOptions` reads and writes it through its consumer slot.
+/// Applied Target Expressions switch: OFF marks and pulses no actor ([`crate::actor_marks`]).
+/// `ClientOptions` reads and writes it through its consumer slot.
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TargetExpressions(pub bool);
 
@@ -47,15 +49,14 @@ impl Plugin for TargetHighlightPlugin {
     }
 }
 
-/// Pulses the sub-target candidate for as long as an action asks for one while
-/// [`TargetExpressions`] is on, as the reference does. It reads [`InputMode`] and
-/// submits no command.
+/// Pulses the model of the actor under a command's cursor for as long as
+/// [`MarkedActors::cursor_pulse`] names it. It submits no command.
 pub struct SubTargetPulsePlugin;
 
 impl Plugin for SubTargetPulsePlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<TargetExpressions>()
-            .add_systems(Update, sub_target_pulse_system);
+        app.init_resource::<MarkedActors>()
+            .add_systems(Update, sub_target_pulse_system.after(ActorMarksSet));
     }
 }
 
@@ -78,6 +79,19 @@ pub struct SubTargetPulse {
     elapsed: f32,
 }
 
+impl SubTargetPulse {
+    /// Moves the pulse to the marked actor, from the start of a cycle, or runs it on by
+    /// `seconds`. Returns the actor that lost it.
+    fn follow(&mut self, marked: Option<u32>, seconds: f32) -> Option<u32> {
+        if self.id == marked {
+            self.elapsed += seconds;
+            return None;
+        }
+        self.elapsed = 0.0;
+        std::mem::replace(&mut self.id, marked)
+    }
+}
+
 /// The lit-colour addition at `elapsed` seconds into a sub-target cycle.
 pub fn sub_target_lift(elapsed: f32) -> f32 {
     let phase = (elapsed / SUB_TARGET_PERIOD).fract();
@@ -85,30 +99,15 @@ pub fn sub_target_lift(elapsed: f32) -> f32 {
     SUB_TARGET_TROUGH + (SUB_TARGET_PEAK - SUB_TARGET_TROUGH) * triangle
 }
 
-fn pulsed_actor(mode: Option<&InputMode>, enabled: bool) -> Option<u32> {
-    match mode {
-        Some(InputMode::SubTarget(st)) if enabled => st.candidate,
-        _ => None,
-    }
-}
-
-pub(crate) fn sub_target_pulse_system(
+fn sub_target_pulse_system(
     time: Res<Time>,
-    mode: Option<Res<InputMode>>,
-    enabled: Res<TargetExpressions>,
+    marks: Res<MarkedActors>,
     mut pulse: Local<SubTargetPulse>,
     q_actors: Query<&FfxiRenderActor>,
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
-    let cur = pulsed_actor(mode.as_deref(), enabled.0);
-    if pulse.id != cur {
-        if let Some(old) = pulse.id {
-            set_actor_lift(old, 0.0, &q_actors, &mut registry);
-        }
-        pulse.id = cur;
-        pulse.elapsed = 0.0;
-    } else {
-        pulse.elapsed += time.delta_secs();
+    if let Some(old) = pulse.follow(marks.cursor_pulse(), time.delta_secs()) {
+        set_actor_lift(old, 0.0, &q_actors, &mut registry);
     }
     if let Some(id) = pulse.id {
         set_actor_lift(id, sub_target_lift(pulse.elapsed), &q_actors, &mut registry);
@@ -224,19 +223,20 @@ mod tests {
     }
 
     #[test]
-    fn the_option_and_the_sub_target_cursor_select_what_pulses() {
-        use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
-        let mut state = SubTargetState::open(SubTargetAction::PickSub, 7, InputMode::World);
-        state.candidate = Some(7);
-        let open = InputMode::SubTarget(state);
-        assert_eq!(pulsed_actor(Some(&open), true), Some(7));
-        assert_eq!(pulsed_actor(Some(&open), false), None, "option off");
+    fn the_pulse_starts_over_on_each_marked_actor_and_ends_with_the_mark() {
+        let mut pulse = SubTargetPulse::default();
+        assert_eq!(pulse.follow(Some(7), 0.1), None);
+        assert_eq!((pulse.id, pulse.elapsed), (Some(7), 0.0));
+        assert_eq!(pulse.follow(Some(7), 0.1), None);
+        assert_eq!(pulse.elapsed, 0.1);
         assert_eq!(
-            pulsed_actor(Some(&InputMode::World), true),
-            None,
-            "cancelled"
+            pulse.follow(Some(9), 0.1),
+            Some(7),
+            "the old actor is reset"
         );
-        assert_eq!(pulsed_actor(None, true), None);
+        assert_eq!((pulse.id, pulse.elapsed), (Some(9), 0.0));
+        assert_eq!(pulse.follow(None, 0.1), Some(9));
+        assert_eq!(pulse.id, None);
     }
 
     #[test]
