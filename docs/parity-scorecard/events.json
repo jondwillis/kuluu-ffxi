@@ -55,6 +55,26 @@
    "bead": "kuluu-next-f6s0.18.118",
    "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
    "identity": "b64a-w148-c2bbe071a"
+  },
+  {
+   "family": "events",
+   "scenario": "Expansion entry: Start Rhapsodies of Vana'diel? Yes (View cutscene) cutscene and hand-back",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu matches the query, default cursor, shot sequence, both dialogue lines, Enter gate and completion state (log13 2/0/0/1/1). After Enter on line 2 the reference plays a closing camera rise and the Rhapsodies of Vana'diel / FINAL FANTASY XI logo card (scheduler DAT 70790 main); Kuluu stays on the front crystal view, shows no logo and ends 18.3 s after Enter. Line 1 arrived 1.0 s late (34.61 s vs 33.54 s).",
+   "bead": "kuluu-next-f6s0.18.114",
+   "evidence": "docs/landed-checks-implement-5f9d-w18-20261228.json",
+   "identity": "implement-5f9d-w18-029f26ec2"
+  },
+  {
+   "family": "events",
+   "scenario": "Expansion entry: Start Seekers of Adoulin? Yes (View cutscene) cutscene and hand-back",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Query dismissal fixed in 029f26ec2: the query closes at accept and Kuluu matches the default cursor, establishing shot with system line, 12 lines in order with their shots (including line 7 two-shot C), Enter gate, completion (log12 0/0/1/0/0) and repeat suppression. Line 12 arrives 4.0 s after Enter on line 11; the reference showed it at 9.1 s.",
+   "bead": "kuluu-next-f6s0.18.114",
+   "evidence": "docs/landed-checks-implement-5f9d-w18-20261228.json",
+   "identity": "implement-5f9d-w18-029f26ec2"
   }
  ]
 }

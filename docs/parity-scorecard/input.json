@@ -1197,6 +1197,16 @@
    "bead": "kuluu-next-kva4.26",
    "evidence": "docs/pad-combat-reference-20261228.json",
    "identity": "deck-pad-494e8133a"
+  },
+  {
+   "family": "input",
+   "scenario": "/heal, /sit or the heal key under a costume: refusal line and no request",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'That command cannot be performed while wearing a costume.' and sends nothing. Kuluu prints nothing and sends 0x0E8 or 0x0EA; the server accepts (status 33, 47).",
+   "bead": "kuluu-next-f6s0.139",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/costume/",
+   "identity": "b64a-w152-c2bbe071a"
   }
  ]
 }

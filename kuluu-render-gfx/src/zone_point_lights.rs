@@ -17,6 +17,8 @@ use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::ZoneViewCamera;
 
+mod lamp_shadow_schedule;
+
 const FAITHFUL_LIGHT_INTENSITY: f32 = 25_000.0;
 
 // The directory whose children hold a zone's generators of one weather each.
@@ -76,8 +78,9 @@ impl Plugin for EnhancedPointShadowsPlugin {
     }
 }
 
-/// Existing lighting, CPU light clustering, and the optional enhancements. Disable
-/// `EnhancedLampFlickerPlugin` or `EnhancedPointShadowsPlugin` on the builder to omit one.
+/// Existing lighting, CPU light clustering, the lamp shadow schedule, and the optional
+/// enhancements. Disable `EnhancedLampFlickerPlugin` or `EnhancedPointShadowsPlugin` on the
+/// builder to omit one.
 pub struct ZoneLightingPlugins;
 
 impl PluginGroup for ZoneLightingPlugins {
@@ -85,6 +88,7 @@ impl PluginGroup for ZoneLightingPlugins {
         PluginGroupBuilder::start::<Self>()
             .add(ZonePointLightsPlugin)
             .add(crate::light_clustering::CpuLightClusteringPlugin)
+            .add(lamp_shadow_schedule::LampShadowSchedulePlugin)
             .add(EnhancedLampFlickerPlugin)
             .add(EnhancedPointShadowsPlugin)
     }

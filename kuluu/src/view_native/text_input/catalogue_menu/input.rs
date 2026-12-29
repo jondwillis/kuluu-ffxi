@@ -164,6 +164,13 @@ pub(in super::super) fn active_action(
             .resolve(selection)
             .is_ok_and(|row| row.action == MenuRowAction::Domain(action))
 }
+/// After an ability the reference shows Commands on its Abilities row
+/// (docs/mighty-strikes-menu-observations.json), and the engaged list stays
+/// open for the whole fight. A list opened from elsewhere closes instead.
+pub(super) fn ability_returns_to_commands(stack: &MenuStack) -> bool {
+    stack.levels.first().map(|level| level.kind) == Some(MenuKind::Root)
+        || stack.commands.is_some_and(|context| context.engaged)
+}
 pub(super) fn open_action(
     mode: &InputMode,
     selection: MenuRowSelection,
@@ -178,12 +185,7 @@ pub(super) fn open_action(
         confirm.pop();
         let confirm_to = match selection.projection.route {
             MenuRoute::Magic => Some(confirm),
-            // After an ability the reference shows Commands on its Abilities
-            // row (docs/mighty-strikes-menu-observations.json). A list that
-            // was not opened from Commands closes instead.
-            MenuRoute::Abilities
-                if stack.levels.first().map(|level| level.kind) == Some(MenuKind::Root) =>
-            {
+            MenuRoute::Abilities if ability_returns_to_commands(stack) => {
                 while confirm.levels.len() > 1 && confirm.pop() {}
                 Some(confirm)
             }

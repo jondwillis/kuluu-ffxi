@@ -983,20 +983,20 @@
    "scenario": "Marker placement: the mouse moves the cursor, and held Alt pans the map at double speed",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference cursor follows the mouse with the box clamp and scroll; Left or Right Alt pans at about twice the cursor speed. Kuluu f95938931 does neither.",
+   "reason": "Stage 57: the mouse half matches (delta, box clamp, edge scroll, no snap back, nothing after Escape). Held Alt still pans nothing; its fix is in stage 58.",
    "bead": "kuluu-next-rvly.61",
-   "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s56/checks/markerdrag/sheet.png; artifacts/implement-2d89/s56/checks/markerdrag/result.txt",
+   "identity": "implement-2d89-bfff9102d"
   },
   {
    "family": "map",
    "scenario": "Change Map region list with every map owned: last region, zone names and list faces",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "On the Abyssea page Kuluu stage 55 names zones 15, 45 and 132 from the old name tables ('Zone #15 (none)'), draws oblique names with grey tags, and an upright grid label. The reference names them and draws upright names with oblique white tags. An earlier reading of an extra region was wrong.",
+   "reason": "Stage 57: the last region is Far East [1], Abyssea lists nine named zones, Far East opens Reisenjima, names are upright with oblique white tags, as the stored reference frames. Kuluu's one-row list box is shorter.",
    "bead": "kuluu-next-rvly.64",
-   "evidence": "artifacts/implement-2d89/s55/checks/lastregion/sheet.png; artifacts/implement-2d89/s55/checks/rvly.58/area_kuluu.png",
-   "identity": "implement-2d89-62ce949ed"
+   "evidence": "artifacts/implement-2d89/s56/checks/changemap/cmp.png; artifacts/implement-2d89/s56/checks/changemap/result.txt",
+   "identity": "implement-2d89-bfff9102d"
   },
   {
    "family": "map",
@@ -1007,6 +1007,34 @@
    "bead": "kuluu-next-zqlo.31.186",
    "evidence": "artifacts/survey-b64a/implement-2d89-s55/rg_campaignmap.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: the placement cursor starts at the same screen point after the map was panned",
+   "status": "matched",
+   "reason": "Start point unchanged by a D and S pan in both clients: reference (507,367) twice, Kuluu (499,359) twice at 1280x720.",
+   "bead": "kuluu-next-rvly.56",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
+   "identity": "b64a-w152-c2bbe071a"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: the new marker lands at the placement cursor point after key moves",
+   "status": "matched",
+   "reason": "With and without a pan the marker appears at the cursor point: reference within 5 px, Kuluu 0 px. Delete removes it in both.",
+   "bead": "kuluu-next-rvly.56",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
+   "identity": "b64a-w152-c2bbe071a"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: the slot submenu cursor row is kept after the map is closed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens the empty slot submenu on Markers, Kuluu on Mark.",
+   "bead": "kuluu-next-rvly.65",
+   "evidence": "docs/marker-placement-costume-heal-paired-survey-b64a-w152-20261228.json; artifacts/survey-b64a-w152/marker/",
+   "identity": "b64a-w152-c2bbe071a"
   }
  ]
 }

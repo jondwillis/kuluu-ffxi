@@ -12,8 +12,6 @@ pub(super) fn apply_game_outcome(
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
     slash_writers: &mut SlashWriters,
-    attack_on: Option<u32>,
-    receipt: &mut SlashApplyReceipt,
 ) -> Option<SlashOutcome> {
     match outcome {
         SlashOutcome::FishingAttempt(gate) => {
@@ -115,7 +113,6 @@ pub(super) fn apply_game_outcome(
                 if let (Some(to), Some(tells)) = (told, slash_writers.recent_tells.as_deref_mut()) {
                     tells.record(&to);
                 }
-                receipt.attack_on_submitted = attack_on;
             }
         }
         SlashOutcome::CommandWithFeedback { command, feedback } => {

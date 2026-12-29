@@ -11,11 +11,15 @@ pub struct ScreenEdgePanning {
 pub(super) fn admits_mode(mode: &kuluu_render_ui::input_mode::InputMode) -> bool {
     use kuluu_render_ui::input_mode::{InputMode, MenuKind};
     match mode {
-        InputMode::World | InputMode::Chat(_) => true,
-        InputMode::Menu(stack) => stack
-            .current()
-            .is_some_and(|level| level.kind == MenuKind::Root),
-        _ => false,
+        InputMode::Chat(_) => true,
+        InputMode::Menu(stack)
+            if stack
+                .current()
+                .is_some_and(|level| level.kind == MenuKind::Root) =>
+        {
+            true
+        }
+        mode => mode.at_base(),
     }
 }
 
@@ -48,8 +52,22 @@ impl ScreenEdgePanning {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
+
+    /// The Commands list that a fight keeps open.
+    pub(in crate::mouse) fn engaged_list() -> kuluu_render_ui::input_mode::MenuStack {
+        use kuluu_render_ui::commands_context::CommandsContext;
+        use kuluu_render_ui::input_mode::{EngagedActionMenuToken, MenuStack};
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(18),
+            ..default()
+        };
+        let mut context = CommandsContext::observe(&snapshot, None, true, false).unwrap();
+        context.engaged_menu = Some(EngagedActionMenuToken(1));
+        MenuStack::commands(context)
+    }
 
     #[test]
     fn client_rectangle_margins_publish_each_direction_and_clear_inside() {
@@ -379,6 +397,20 @@ mod tests {
         assert_eq!(app.world().resource::<ChaseCamera>().pitch, pitch);
         assert_eq!(app.world().resource::<CameraWrites>().0, 0);
     }
+
+    #[test]
+    fn the_engaged_list_alone_pans() {
+        use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+        let (mut app, _) = camera_app();
+        let cursor = Vec2::new(1279.0, 360.0);
+        let mut stack = engaged_list();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack.clone());
+        assert!(point(&mut app, cursor).x < 0.0);
+        stack.push(MenuKind::UsableItems);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        assert_eq!(point(&mut app, cursor), Vec2::ZERO);
+    }
+
     #[test]
     fn recorded_root_and_chat_modes_pan_without_taking_their_keyboard_or_draft() {
         use kuluu_render_ui::input_mode::{ChatBuffer, InputMode, MenuStack};

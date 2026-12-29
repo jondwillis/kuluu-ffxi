@@ -133,6 +133,15 @@ pub const SKY_CANOPY_SUBTRACT_DEF: &str = "FFXI_SKY_CANOPY_SUBTRACT";
 pub const SKY_SHEET_GENERATOR_DEF: &str = "FFXI_SKY_SHEET_GENERATOR";
 /// Shader def for [`FfxiZoneMaterialKey::vertex_blend`], on both vertex stages.
 pub const VERTEX_BLEND_DEF: &str = "FFXI_VERTEX_BLEND";
+/// Shader def that compiles the alpha tests out of [`AlphaMode::Opaque`] pipelines. An opaque
+/// material must therefore keep `FfxiMaterialFlags::flags.w` at zero.
+pub const NO_ALPHA_TEST_DEF: &str = "FFXI_NO_ALPHA_TEST";
+
+/// Whether the mesh key belongs to an [`AlphaMode::Opaque`] material.
+fn is_opaque_key(mesh_key: MeshPipelineKey) -> bool {
+    mesh_key.intersection(MeshPipelineKey::BLEND_RESERVED_BITS) == MeshPipelineKey::BLEND_OPAQUE
+        && !mesh_key.contains(MeshPipelineKey::MAY_DISCARD)
+}
 
 const WGPU_FORWARD_DECAL_BIAS: i32 = 1;
 const WGPU_FORWARD_DECAL_SLOPE_SCALE: f32 = 1.0;
@@ -629,6 +638,11 @@ impl Material for FfxiZoneMaterial {
         let vertex_layout = layout.0.get_layout(&attributes)?;
         descriptor.vertex.buffers = vec![vertex_layout];
 
+        if is_opaque_key(key.mesh_key) {
+            if let Ok(fragment) = descriptor.fragment_mut() {
+                fragment.shader_defs.push(NO_ALPHA_TEST_DEF.into());
+            }
+        }
         if rk.generator_stage_chain {
             if let Ok(fragment) = descriptor.fragment_mut() {
                 fragment.shader_defs.push(GENERATOR_STAGE_CHAIN_DEF.into());
@@ -1553,6 +1567,115 @@ mod tests {
                 stage.contains("saturate(lit)"),
                 "composite does not saturate the lit vertex term: `{stage}`"
             );
+        }
+    }
+
+    fn wgsl_body<'a>(src: &'a str, signature: &str) -> &'a str {
+        let start = src
+            .find(signature)
+            .unwrap_or_else(|| panic!("shader no longer declares `{signature}`"));
+        let end = src[start..].find("\n}").expect("unterminated function");
+        &src[start..start + end]
+    }
+
+    #[test]
+    fn only_an_opaque_key_drops_the_alpha_tests() {
+        use bevy::pbr::alpha_mode_pipeline_key;
+        for msaa in [Msaa::Off, Msaa::Sample4] {
+            let opaque = |mode| {
+                let view = MeshPipelineKey::from_msaa_samples(msaa.samples());
+                is_opaque_key(view | alpha_mode_pipeline_key(mode, &msaa))
+            };
+            assert!(opaque(AlphaMode::Opaque));
+            for mode in [
+                AlphaMode::Mask(0.375),
+                AlphaMode::Blend,
+                AlphaMode::Premultiplied,
+                AlphaMode::Add,
+                AlphaMode::AlphaToCoverage,
+            ] {
+                assert!(!opaque(mode), "{mode:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_zone_discard_compiles_out_of_opaque_pipelines() {
+        let lines: Vec<&str> = ZONE_WGSL.lines().map(str::trim).collect();
+        let discards: Vec<usize> = (0..lines.len())
+            .filter(|&i| lines[i] == "discard;")
+            .collect();
+        assert_eq!(discards.len(), 2);
+        for i in discards {
+            assert!(
+                lines[i - 2].starts_with(&format!("@if(!{NO_ALPHA_TEST_DEF}")),
+                "ungated discard after `{}`",
+                lines[i - 1]
+            );
+        }
+    }
+
+    #[test]
+    fn blended_zero_alpha_is_dropped_before_the_shadow_lookups() {
+        let fragment = wgsl_body(ZONE_WGSL, "fn fragment(in: VertexOutput)");
+        let at = |needle: &str| {
+            fragment
+                .find(needle)
+                .unwrap_or_else(|| panic!("fragment lacks `{needle}`"))
+        };
+        let test = at(&format!(
+            "@if(!{NO_ALPHA_TEST_DEF} && !{SKY_CANOPY_CHAIN_DEF})\n    \
+             if (material_flags.flags.y > 0.5 && combined_a * tint.w <= 0.0) {{"
+        ));
+        assert!(at("textureSample(") < test);
+        assert!(test < at("light_shadow("));
+    }
+
+    #[test]
+    fn shadow_lookups_go_through_the_light_guard() {
+        for (name, src, threshold) in [
+            ("zone", ZONE_WGSL, "<= 0.0"),
+            ("actor", ACTOR_WGSL, "<= -wrap"),
+        ] {
+            assert_eq!(src.matches("directional_shadow_factor(").count(), 1);
+            assert_eq!(src.matches(" light_shadow(").count(), 3, "{name}");
+            let guard = wgsl_body(src, "fn light_shadow(");
+            let skip = guard
+                .find(&format!(
+                    "if (dot(n, to_light) {threshold} || color.w <= 0.0 \
+                     || !any(color.rgb > vec3<f32>(0.0))) {{"
+                ))
+                .unwrap_or_else(|| panic!("{name} guard changed: {guard}"));
+            assert!(skip < guard.find("directional_shadow_factor(").unwrap());
+        }
+        assert!(ACTOR_WGSL.contains("select(0.0, REALISTIC_LIGHT_WRAP, realistic)"));
+        assert!(ACTOR_WGSL.contains("in.world_position, REALISTIC_LIGHT_WRAP, shadow_scale"));
+    }
+
+    // CPU mirror of one directional term of `scene_irradiance` (wrap 0) and `scene_light`,
+    // and of the condition under which `light_shadow` skips its lookup.
+    #[test]
+    fn a_skipped_shadow_lookup_never_changes_the_light() {
+        let term = |factor: f32, n_dot_l: f32, wrap: f32, color: Vec4| {
+            let nl = ((n_dot_l + wrap) / (1.0 + wrap)).max(0.0);
+            factor * nl * color.truncate() * color.w
+        };
+        let skips = |n_dot_l: f32, wrap: f32, color: Vec4| {
+            n_dot_l <= -wrap || color.w <= 0.0 || color.truncate().max_element() <= 0.0
+        };
+        let sun = Vec4::new(1.0, 0.8, 0.6, 0.9);
+        for wrap in [0.0, wgsl_const(ACTOR_WGSL, "REALISTIC_LIGHT_WRAP")] {
+            for step in -20..=20 {
+                let n_dot_l = step as f32 / 20.0;
+                for color in [sun, sun.truncate().extend(0.0), Vec4::W] {
+                    let unchanged = term(0.0, n_dot_l, wrap, color)
+                        .abs_diff_eq(term(1.0, n_dot_l, wrap, color), 1e-6);
+                    if skips(n_dot_l, wrap, color) {
+                        assert!(unchanged, "{n_dot_l} {wrap} {color}");
+                    }
+                }
+            }
+            assert!(!skips(0.05 - wrap, wrap, sun));
         }
     }
 

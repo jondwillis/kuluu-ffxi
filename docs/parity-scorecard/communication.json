@@ -841,11 +841,11 @@
   {
    "family": "communication",
    "scenario": "/sea result rows: party and self name colour and flag marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.160",
-   "evidence": "artifacts/survey-b64a-w131/sea-away-and-autoparty.png; artifacts/survey-b64a-w131/sea-autoparty-online.png",
-   "identity": "b64a-w131-18601b48a",
-   "reason": "Paired, three-member party: own name pale yellow, party names pale cyan, the '?' anonymous mark, the orange auto-party orb and the E language letter agree. A player with auto party and /away on: reference draws the pale blue away mark, Kuluu the orange auto-party orb. The seeking mark was not reached (/invite gives a command error in both).",
+   "evidence": "artifacts/implement-2d89/s56/checks/seamark/sheet.png; artifacts/implement-2d89/s56/checks/seamark/zoom.png",
+   "identity": "implement-2d89-bfff9102d",
+   "reason": "Stage 57 paired: a player with auto party and /away on shows the pale blue away mark in both. Name colours, the '?' mark, the auto-party orb and the E letter agreed before. The seeking mark was not reached.",
    "reason_class": "needs-fix"
   },
   {

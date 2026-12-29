@@ -162,15 +162,17 @@ fn flare_gamma(uv: vec2<f32>, visible: f32) -> vec3<f32> {
         // flare stretches with the aspect ratio as the reference's pixel-space draw does.
         let half = data.offsets[i].yz;
         let local = (uv - pos) / half; // [-1,1] inside the quad
-        // Clamp + mask rather than `continue`, so the textureSample stays in
-        // uniform control flow (WGSL requires implicit-LOD sampling there).
-        let inside = step(abs(local.x), 1.0) * step(abs(local.y), 1.0);
-        let quad_uv = clamp(local * 0.5 + vec2<f32>(0.5), vec2<f32>(0.0), vec2<f32>(1.0));
+        if (!all(abs(local) <= vec2<f32>(1.0))) {
+            continue;
+        }
+        let quad_uv = local * 0.5 + vec2<f32>(0.5);
         // (u0,v0) sits on the quad's min edges and (u1,v1) on its max edges, so a mirrored
         // quad interpolates backwards across the texture.
         let f = data.frame_uv[i];
         let suv = vec2<f32>(mix(f.x, f.z, quad_uv.x), mix(f.y, f.w, quad_uv.y));
-        let texel = textureSample(flare_tex, flare_samp, suv);
+        // The skip above makes control flow non-uniform, where WGSL allows only explicit-LOD
+        // sampling. The sheet has one mip level.
+        let texel = textureSampleLevel(flare_tex, flare_samp, suv, 0.0);
         // The stage chain, saturating each stage as D3D does. The element's own vertex alpha
         // ramps the chain from the core to the faint ghosts, and SRC_ALPHA+ONE is why it
         // multiplies the added light.
@@ -179,7 +181,7 @@ fn flare_gamma(uv: vec2<f32>, visible: f32) -> vec3<f32> {
             stage0.rgb,
             clamp(stage0.a * factor.a * STAGE1_ALPHA_GAIN, 0.0, 1.0),
         );
-        col += stage1.rgb * stage1.a * inside;
+        col += stage1.rgb * stage1.a;
     }
     return col * visible;
 }
@@ -187,6 +189,9 @@ fn flare_gamma(uv: vec2<f32>, visible: f32) -> vec3<f32> {
 @fragment
 fn fs(in: VsOut) -> @location(0) vec4<f32> {
     let frame = textureLoad(scene, vec2<i32>(in.pos.xy), 0i);
+    if (in.visible <= 0.0) {
+        return frame;
+    }
     let uv = in.pos.xy / vec2<f32>(textureDimensions(scene));
     // The full-screen sun glare: whole display levels for the reference's visible count, which
     // runs 0 to 256 in steps of 4 (lens_flare.rs sun_box_count and sun_glare_level).

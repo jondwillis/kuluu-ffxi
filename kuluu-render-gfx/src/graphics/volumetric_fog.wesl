@@ -3,6 +3,10 @@
 //! dark ones and then once more for volumetric point and spot lights. Kuluu has
 //! none of those: only the sun and the moon carry `VolumetricLight`.
 //!
+//! The four pixels of each 2x2 quad share the steps of one march. Each takes every
+//! fourth step from its own first step, and `quad_mean` then joins the parts. The
+//! quad reads the parts through derivatives, so `fragment` returns only at its end.
+//!
 //! A postprocessing shader that implements volumetric fog via raymarching and
 //! sampling directional light shadow maps.
 //!
@@ -34,7 +38,6 @@ import package::render::mesh_view_types::{
 import package::render::shadow_sampling::{
     sample_shadow_map_hardware,
 };
-import package::render::shadows::{get_cascade_index, world_to_directional_light_local};
 import package::render::utils::interleaved_gradient_noise;
 import package::render::view_transformations::{
     depth_ndc_to_view_z,
@@ -81,6 +84,13 @@ struct VolumetricFog {
 /// 1 / (4π)
 const FRAC_4_PI: f32 = 0.07957747154594767;
 
+/// The pixels that share one march.
+const QUAD_PIXELS: u32 = 4u;
+
+/// The largest difference in ray length, as a fraction of this pixel's ray, at which
+/// a quad neighbor still counts. It keeps fog from crossing a silhouette.
+const QUAD_RAY_TOLERANCE: f32 = 0.25;
+
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
@@ -106,6 +116,29 @@ fn henyey_greenstein(neg_LdotV: f32) -> f32 {
     return FRAC_4_PI * (1.0 - g * g) / (denom * sqrt(denom));
 }
 
+/// The mean of `value` over the quad pixels whose rays are about as long as this one.
+/// `side` points from this pixel to its horizontal and vertical neighbors.
+fn quad_mean(value: vec4<f32>, ray_length: f32, side: vec2<f32>) -> vec4<f32> {
+    let across = value + side.x * dpdxFine(value);
+    let down = value + side.y * dpdyFine(value);
+    let diagonal = across + side.y * dpdyFine(across);
+    let length_across = ray_length + side.x * dpdxFine(ray_length);
+    let length_down = ray_length + side.y * dpdyFine(ray_length);
+    let length_diagonal = length_across + side.y * dpdyFine(length_across);
+    let gap = abs(vec3<f32>(length_across, length_down, length_diagonal) - vec3<f32>(ray_length));
+    let limit = vec3<f32>(QUAD_RAY_TOLERANCE * max(ray_length, 1.0));
+    let w = select(vec3<f32>(0.0), vec3<f32>(1.0), gap <= limit);
+    return (value + across * w.x + down * w.y + diagonal * w.z) / (1.0 + w.x + w.y + w.z);
+}
+
+@if(ATMOSPHERE)
+fn sample_transmittance_lut(r: f32, mu: f32) -> vec3<f32> {
+    let uv = transmittance_lut_r_mu_to_uv(atmosphere, r, mu);
+    return textureSampleLevel(
+        atmosphere_transmittance_texture,
+        atmosphere_transmittance_sampler, uv, 0.0).rgb;
+}
+
 @fragment
 fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     // Unpack the `volumetric_fog` settings.
@@ -113,7 +146,8 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     let fog_color = volumetric_fog.fog_color;
     let ambient_color = volumetric_fog.ambient_color;
     let ambient_intensity = volumetric_fog.ambient_intensity;
-    let step_count = volumetric_fog.step_count;
+    // A whole number of steps for each quad pixel.
+    let step_count = (volumetric_fog.step_count + QUAD_PIXELS - 1u) / QUAD_PIXELS * QUAD_PIXELS;
     let bounding_radius = volumetric_fog.bounding_radius;
     let absorption = volumetric_fog.absorption;
     let scattering = volumetric_fog.scattering;
@@ -128,9 +162,12 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
 
     // Sample the depth to put an upper bound on the length of the ray (as we
     // shouldn't trace through solid objects). If this is multisample, just use
-    // sample 0; this is approximate but good enough.
+    // sample 0; this is approximate but good enough. A quad at the edge of the
+    // target has helper pixels outside it, which take the depth at the edge.
     let frag_coord = position;
-    let ndc_end_depth_from_buffer = textureLoad(depth_texture, vec2<i32>(frag_coord.xy), 0);
+    let last_texel = vec2<i32>(textureDimensions(depth_texture)) - vec2<i32>(1);
+    let ndc_end_depth_from_buffer =
+        textureLoad(depth_texture, min(vec2<i32>(frag_coord.xy), last_texel), 0);
     let view_end_depth_from_buffer = -position_ndc_to_view(
         frag_coord_to_ndc(vec4(position.xy, ndc_end_depth_from_buffer, 1.0))).z;
 
@@ -179,10 +216,8 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
 
     let ray_length_view = max(0.0, end_depth_view - start_depth_view);
     // If the end is behind the start of the first opaque pixel, then we know it
-    // is occluded, and we don't need to render it
-    if (ray_length_view == 0.0) {
-        return vec4(0.0, 0.0, 0.0, 0.0);
-    }
+    // is occluded. It takes no steps, but its quad still reads its derivatives.
+    let covered = ray_length_view > 0.0;
     let inv_step_count = 1.0 / f32(step_count);
     let step_size_world = ray_length_view * inv_step_count;
 
@@ -208,14 +243,21 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     //
     // [2]: https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law
 
-    // Use Beer's law again to accumulate the ambient light all along the path.
-    var accumulated_color = exp(-ray_length_view * (absorption + scattering)) * ambient_color *
-        ambient_intensity;
+    let sigma = absorption + scattering;
 
-    // This is the amount of the background that shows through. We're actually
-    // going to recompute this over and over again for each directional light,
-    // coming up with the same values each time.
-    var background_alpha = 1.0;
+    // Use Beer's law again to accumulate the ambient light all along the path.
+    let ambient = exp(-ray_length_view * sigma) * ambient_color * ambient_intensity;
+
+    // This pixel's share of the march, and where its quad neighbors are.
+    let quad_pixel = vec2<u32>(position.xy) & vec2<u32>(1u);
+    let first_step = quad_pixel.x + 2u * quad_pixel.y;
+    let end_step = select(0u, step_count, covered);
+    let side = vec2<f32>(1.0) - 2.0 * vec2<f32>(quad_pixel);
+
+    var scattered = vec3<f32>(0.0);
+    // Every march along the ray ends with the same optical depth, so each light
+    // starts it again and any one of them gives the background's alpha.
+    var optical_depth = 0.0;
     var marched = false;
 
     // If we have a density texture, transform to its local space.
@@ -233,7 +275,7 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
             break;
         }
         // The sun by night and the moon by day add nothing.
-        if (all((*light).color.rgb == vec3(0.0))) {
+        if (all((*light).color.rgb == vec3(0.0)) || (*light).num_cascades == 0u) {
             continue;
         }
         marched = true;
@@ -241,26 +283,32 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
         let L = (*light).direction_to_light.xyz;
 
         // Offset the depth value by the bias.
-        let depth_offset = (*light).shadow_depth_bias * L;
+        let shadow_origin = vec4<f32>(Ro_world + (*light).shadow_depth_bias * L, 1.0);
 
         // Compute phase, which determines the fraction of light that's
         // scattered toward the camera instead of away from it.
         let neg_LdotV = dot(normalize(L), Rd_world);
         let phase = henyey_greenstein(neg_LdotV);
 
-        // Reset `background_alpha` for a new raymarch.
-        background_alpha = 1.0;
+        // Each step stands for the whole quad's steps.
+        let light_per_density = (*light).color.rgb * phase * fog_color * light_tint *
+            scattering * step_size_world * f32(QUAD_PIXELS) * light_intensity * exposure;
 
-        // Start raymarching.
-        for (var step = 0u; step < step_count; step += 1u) {
-            // As an optimization, break if we've gotten too dark.
-            if (background_alpha < 0.001) {
-                break;
-            }
+        // Directional cascades are orthographic, so the ray stays a straight
+        // line in clip space and w stays 1.
+        var cascade = 0u;
+        var far_bound = (*light).cascades[0].far_bound;
+        var clip_origin = ((*light).cascades[0].clip_from_world * shadow_origin).xyz;
+        var clip_dir = ((*light).cascades[0].clip_from_world * vec4<f32>(Rd_world, 0.0)).xyz;
 
+        // Start raymarching. A sample's density also covers the steps that the
+        // other quad pixels take between it and this pixel's previous sample.
+        optical_depth = 0.0;
+        var last_density = 0.0;
+        var covered_steps = f32(first_step + 1u);
+        for (var step = first_step; step < end_step; step += QUAD_PIXELS) {
             // Calculate where we are in the ray.
-            let P_world = Ro_world + Rd_world * f32(step) * step_size_world;
-            let P_view = view_start_pos + Rd_view * f32(step) * step_size_world;
+            let t = f32(step) * step_size_world;
 
             var density = density_factor;
             // Take the density texture into account, if there is one.
@@ -277,46 +325,42 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
                 density = 0.0;
             }
 
-            // Calculate absorption (amount of light absorbed by the fog) and
+            // Process absorption (amount of light absorbed by the fog) and
             // out-scattering (amount of light the fog scattered away).
-            let sample_attenuation = exp(-step_size_world * density * (absorption + scattering));
+            optical_depth += density * covered_steps * step_size_world * sigma;
+            covered_steps = f32(QUAD_PIXELS);
+            last_density = density;
 
-            // Process absorption and out-scattering.
-            background_alpha *= sample_attenuation;
-
-            // Compute in-scattering (amount of light other fog particles
-            // scattered into this ray). This is where any directional light is
-            // scattered in.
-
-            // Prepare to sample the shadow map.
-            let cascade_index = get_cascade_index(light_index, P_view.z);
-            let light_local = world_to_directional_light_local(
-                light_index,
-                cascade_index,
-                vec4(P_world + depth_offset, 1.0)
-            );
-
-            // If we're outside the shadow map entirely, local light attenuation
-            // is zero.
-            var local_light_attenuation = f32(light_local.w != 0.0);
-
-            // Otherwise, sample the shadow map to determine whether, and by how
-            // much, this sample is in the light.
-            if (local_light_attenuation != 0.0) {
-                let cascade = &(*light).cascades[cascade_index];
-                let array_index = i32((*light).depth_texture_base_index + cascade_index);
-                local_light_attenuation =
-                    sample_shadow_map_hardware(light_local.xy, light_local.z, array_index);
+            // The ray only goes away from the camera, so the cascade only goes
+            // up. Past the last far bound, the last cascade's box still decides.
+            let depth_view = -(view_start_pos.z + Rd_view.z * t);
+            let loaded_cascade = cascade;
+            while (cascade + 1u < (*light).num_cascades && depth_view >= far_bound) {
+                cascade += 1u;
+                far_bound = (*light).cascades[cascade].far_bound;
+            }
+            if (cascade != loaded_cascade) {
+                clip_origin = ((*light).cascades[cascade].clip_from_world * shadow_origin).xyz;
+                clip_dir = ((*light).cascades[cascade].clip_from_world * vec4<f32>(Rd_world, 0.0)).xyz;
             }
 
-            if (local_light_attenuation != 0.0) {
-                let light_attenuation = exp(-density * bounding_radius * (absorption + scattering));
-                var light_factors_per_step = fog_color * light_tint * light_attenuation *
-                    scattering * density * step_size_world * light_intensity * exposure;
+            // Compute in-scattering (amount of light other fog particles
+            // scattered into this ray). Outside the shadow map entirely, there
+            // is none.
+            let shadow_ndc = clip_origin + clip_dir * t;
+            if (all(abs(shadow_ndc.xy) <= vec2<f32>(1.0)) && shadow_ndc.z >= 0.0 && shadow_ndc.z <= 1.0) {
+                let shadow_uv = shadow_ndc.xy * vec2<f32>(0.5, -0.5) + vec2<f32>(0.5);
+                let array_index = i32((*light).depth_texture_base_index + cascade);
+                let light_visibility = sample_shadow_map_hardware(shadow_uv, shadow_ndc.z, array_index);
+
+                // The exponent joins the attenuation toward the light with that
+                // toward the camera.
+                var sample_light = light_per_density * density * light_visibility *
+                    exp(-density * bounding_radius * sigma - optical_depth);
 
 @if(ATMOSPHERE) {
                 // attenuate by atmospheric scattering
-                let P = P_world + depth_offset;
+                let P = shadow_origin.xyz + Rd_world * t;
                 let P_as = (atmosphere.world_to_atmosphere * vec4(P, 1.0)).xyz;
                 let P_clamped = clamp_to_surface(atmosphere, P_as);
                 let r = length(P_clamped);
@@ -325,28 +369,22 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
 
                 let transmittance = sample_transmittance_lut(r, mu_light);
                 let sun_visibility = calculate_visible_sun_ratio(atmosphere, r, mu_light, (*light).sun_disk_angular_size);
-                light_factors_per_step *= transmittance * sun_visibility;
+                sample_light *= transmittance * sun_visibility;
 }
 
-                // Modulate the factor we calculated above by the phase, fog color,
-                // light color, light tint.
-                let light_color_per_step = (*light).color.rgb * phase * light_factors_per_step;
-
                 // Accumulate the light.
-                accumulated_color += light_color_per_step * local_light_attenuation *
-                    background_alpha;
+                scattered += sample_light;
             }
         }
+        // The last sample also stands for the steps after it.
+        optical_depth += last_density * f32(QUAD_PIXELS - 1u - first_step) * step_size_world * sigma;
     }
 
-    // Every lit march ends with the same `background_alpha`. With no lit body,
-    // only the density along the ray remains to be summed.
+    // With no lit body, only the density along the ray remains to be summed.
     if (!marched) {
-        background_alpha = 1.0;
-        for (var step = 0u; step < step_count; step += 1u) {
-            if (background_alpha < 0.001) {
-                break;
-            }
+        var last_density = 0.0;
+        var covered_steps = f32(first_step + 1u);
+        for (var step = first_step; step < end_step; step += QUAD_PIXELS) {
             var density = density_factor;
             @if(DENSITY_TEXTURE)
             let P_uvw = Ro_uvw + Rd_step_uvw * f32(step);
@@ -356,11 +394,16 @@ fn fragment(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
             } else {
                 density = 0.0;
             }
-            background_alpha *= exp(-step_size_world * density * (absorption + scattering));
+            optical_depth += density * covered_steps * step_size_world * sigma;
+            covered_steps = f32(QUAD_PIXELS);
+            last_density = density;
         }
+        optical_depth += last_density * f32(QUAD_PIXELS - 1u - first_step) * step_size_world * sigma;
     }
 
     // We're done! Return the color with alpha so it can be blended onto the
-    // render target.
-    return vec4(accumulated_color, 1.0 - background_alpha);
+    // render target. The ambient light needs no march, so each pixel keeps its own.
+    let share = select(vec4<f32>(0.0), vec4<f32>(scattered, 1.0 - exp(-optical_depth)), covered);
+    let haze = quad_mean(share, ray_length_view, side);
+    return select(vec4<f32>(0.0), vec4<f32>(haze.rgb + ambient, haze.a), covered);
 }

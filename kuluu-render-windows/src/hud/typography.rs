@@ -85,6 +85,7 @@ impl Plugin for HudTypographyPlugin {
             .add_systems(
                 PostUpdate,
                 apply_role_fonts
+                    .run_if(role_fonts_changed)
                     .in_set(HudTypographySet)
                     .before(bevy::ui::UiSystems::Prepare),
             );
@@ -104,6 +105,76 @@ type ItalicLabels = Or<(
     With<menu_help_bar::MenuHelpCounter>,
     With<menu_help_bar::MenuHelpCaption>,
 )>;
+
+/// Text whose role face can differ from the one [`apply_role_fonts`] last gave it. Every role
+/// that system reads needs its marker here. New text, new runs and new outline strokes match
+/// through their own [`TextFont`].
+type RoleFontChanges = Or<(
+    Changed<TextFont>,
+    (With<TextFont>, Or<(Changed<ChildOf>, Changed<Children>)>),
+    Added<super::style::OutlineStroke>,
+    Added<MenuLabelFace>,
+    Added<super::style::PanelTitle>,
+    Added<ProportionalFace>,
+    Changed<party_frame::RefRowText>,
+    Changed<equipment_screen::EquipText>,
+    Added<status_panel::StatusPageTitle>,
+    Added<status_panel::StatusPageCell>,
+    AddedItalicLabels,
+)>;
+
+/// The members of [`ItalicLabels`].
+type AddedItalicLabels = Or<(
+    Added<CatalogueItalic>,
+    Added<party_frame::PartyTitle>,
+    Added<super::target_panel::TargetTitle>,
+    Added<network_status::NetPercentLabel>,
+    Added<network_status::NetworkTitle>,
+    Added<network_status::NetRatePrefix>,
+    Added<network_status::NetSendLabel>,
+    Added<network_status::NetRecvLabel>,
+    Added<super::vana_clock::VanaClockLabel>,
+    Added<menu_help_bar::MenuHelpCounter>,
+    Added<menu_help_bar::MenuHelpCaption>,
+)>;
+
+/// The optional inputs of the role faces, kept to notice one that is inserted or removed.
+type RoleFontInputs = (
+    Option<super::HudLettering>,
+    Option<status_panel::StatusPageOpen>,
+    [bool; 3],
+);
+
+fn role_fonts_changed(
+    (hud, menu, list): (Res<HudFont>, Res<MenuFont>, Res<ListFont>),
+    entity_face: Option<Res<EntityNameFont>>,
+    ui_face: Option<Res<UiFont>>,
+    hud_fonts: Option<Res<super::HudFonts>>,
+    (lettering, page): (
+        Option<Res<super::HudLettering>>,
+        Option<Res<status_panel::StatusPageOpen>>,
+    ),
+    texts: Query<(), RoleFontChanges>,
+    mut last: Local<Option<RoleFontInputs>>,
+) -> bool {
+    let inputs = (
+        lettering.as_deref().copied(),
+        page.as_deref().copied(),
+        [
+            entity_face.is_some(),
+            ui_face.is_some(),
+            hud_fonts.is_some(),
+        ],
+    );
+    last.replace(inputs) != Some(inputs)
+        || hud.is_changed()
+        || menu.is_changed()
+        || list.is_changed()
+        || entity_face.is_some_and(|font| font.is_changed())
+        || ui_face.is_some_and(|font| font.is_changed())
+        || hud_fonts.is_some_and(|fonts| fonts.is_changed())
+        || !texts.is_empty()
+}
 
 #[allow(clippy::too_many_arguments)]
 fn apply_role_fonts(
@@ -469,6 +540,73 @@ mod tests {
         for count in counts {
             assert_eq!(font(&app, count), italic);
         }
+    }
+
+    #[test]
+    fn role_fonts_run_only_after_a_change_and_catch_late_markers() {
+        #[derive(Resource, Default)]
+        struct Seen(bool);
+        let mut app = app(Some(HudFace::Oblique), None);
+        app.init_resource::<Seen>().add_systems(
+            PostUpdate,
+            role_fonts_changed
+                .pipe(|In(changed): In<bool>, mut seen: ResMut<Seen>| seen.0 = changed)
+                .after(HudTypographySet),
+        );
+        let changed = |app: &mut App| {
+            app.update();
+            app.world().resource::<Seen>().0
+        };
+        let settle = |app: &mut App| {
+            app.update();
+            app.update();
+            assert!(!changed(app));
+        };
+        let row = app
+            .world_mut()
+            .spawn((Text::new("Say"), TextFont::from_font_size(15.0)))
+            .id();
+        assert!(changed(&mut app));
+        assert_eq!(font(&app, row), regular(&app));
+        settle(&mut app);
+
+        app.world_mut().entity_mut(row).insert(ProportionalFace);
+        assert!(changed(&mut app));
+        let list = FontSource::Handle(app.world().resource::<ListFont>().0.clone());
+        assert_eq!(font(&app, row), list);
+        settle(&mut app);
+
+        app.world_mut()
+            .entity_mut(row)
+            .remove::<ProportionalFace>()
+            .insert(network_status::NetSendLabel);
+        assert!(changed(&mut app));
+        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
+        assert_eq!(font(&app, row), italic);
+        settle(&mut app);
+
+        app.world_mut()
+            .entity_mut(row)
+            .remove::<network_status::NetSendLabel>()
+            .insert(status_panel::StatusPageCell { row: 0, slot: 0 });
+        assert!(changed(&mut app));
+        assert_eq!(font(&app, row), regular(&app));
+        settle(&mut app);
+
+        app.insert_resource(status_panel::StatusPageOpen::JobLevels);
+        assert!(changed(&mut app));
+        assert_eq!(font(&app, row), italic);
+        settle(&mut app);
+
+        app.world_mut()
+            .remove_resource::<status_panel::StatusPageOpen>();
+        assert!(changed(&mut app));
+        assert_eq!(font(&app, row), regular(&app));
+        settle(&mut app);
+
+        app.world_mut().get_mut::<TextFont>(row).unwrap().font = list;
+        assert!(changed(&mut app));
+        assert_eq!(font(&app, row), regular(&app));
     }
 
     #[test]

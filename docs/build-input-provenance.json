@@ -363,7 +363,33 @@
         "commit": "b3bdd75becaffe9a16677cf5bae5bd6d198f052b",
         "path_in_vcs": "crates/bevy_ui"
       },
-      "local_changes": "kuluu-next-t9qt.12: layout, clipping, stack and focus skip clean Display::None subtrees. Changed sites carry 'Kuluu patch' comments. Retire on the Bevy 0.21 upgrade."
+      "local_changes": "kuluu-next-t9qt.12: layout, clipping, stack and focus skip clean Display::None subtrees. kuluu-next-kva4.19: layout skips the Taffy compute and rounding of a root whose target size and layout inputs are unchanged. Changed sites carry 'Kuluu patch' comments. Retire on the Bevy 0.21 upgrade."
+    },
+    {
+      "name": "bevy_tasks",
+      "manifest": {
+        "path": "vendor/bevy_tasks/Cargo.toml",
+        "sha256": "b14ac6469cbc9334ab4d098e503718c2030ffab93593791a068a4474720b3df4"
+      },
+      "declared_license": "MIT OR Apache-2.0",
+      "retained_notices": [
+        {
+          "path": "vendor/bevy_tasks/LICENSE-MIT",
+          "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1"
+        },
+        {
+          "path": "vendor/bevy_tasks/LICENSE-APACHE",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+        }
+      ],
+      "upstream": {
+        "crate": "bevy_tasks 0.20.0",
+        "crates_io_checksum": "fbd8116f12dc50bde3758a72fba85e1f4c00e6c66d0ad58bdc46c0c0690829a8",
+        "repository": "https://github.com/bevyengine/bevy",
+        "commit": "b3bdd75becaffe9a16677cf5bae5bd6d198f052b",
+        "path_in_vcs": "crates/bevy_tasks"
+      },
+      "local_changes": "kuluu-next-kva4.19: a thread can use its own compute pool (src/usages.rs, 'KULUU PATCH'). The manifest drops the two example targets."
     },
     {
       "name": "recastnavigation-rs",
