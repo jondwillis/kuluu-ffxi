@@ -279,7 +279,7 @@ pub(super) fn update_target_lock_art_system(
     let actor = shown_target(Some(&mode), target.id);
     let locked = state.snapshot.stage == kuluu_snapshot::Stage::InZone
         && actor.is_some_and(|id| {
-            lock_on.target_id == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
+            lock_on.held_target() == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
         });
     let comparison = art_selection.as_deref().copied().unwrap_or_default()
         == crate::hud::HudCursorArt::ClientDat;
@@ -818,7 +818,7 @@ pub fn update_target_panel_system(
     }
 
     if let Ok(mut text) = lock_q.single_mut() {
-        let want = if lock_on.target_id == Some(target_id) {
+        let want = if lock_on.held_target() == Some(target_id) {
             LOCK_LABEL
         } else {
             ""
@@ -1375,6 +1375,40 @@ mod tests {
             .run_system_once(update_target_lock_art_system)
             .unwrap();
         assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn lock_frame_stays_off_while_a_cursor_has_released_the_lock() {
+        const OTHER: u32 = 2;
+        let mut world = owned_lock_world(true);
+        let shown = |world: &mut World| {
+            world
+                .run_system_once(update_target_lock_art_system)
+                .unwrap();
+            let row = world
+                .query_filtered::<&Node, With<TargetLockRow>>()
+                .single(world)
+                .unwrap()
+                .display;
+            let frame = world
+                .query_filtered::<&Node, With<TargetLockFrame>>()
+                .single(world)
+                .unwrap()
+                .display;
+            assert_eq!(row, frame);
+            row == Display::Flex
+        };
+        for (open, actor, want) in [
+            (true, Some(1), true),
+            (true, Some(OTHER), false),
+            (true, Some(1), false),
+            (false, None, true),
+        ] {
+            world
+                .resource_mut::<LockOn>()
+                .follow_sub_cursor(open, actor);
+            assert_eq!(shown(&mut world), want, "{open} {actor:?}");
+        }
     }
 
     #[test]
