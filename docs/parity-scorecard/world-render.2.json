@@ -13594,12 +13594,11 @@
   {
    "family": "world-render",
    "scenario": "Selbina pier lamp flare: angle of the four long rays on each lamp",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Equal cameras at two distances: the reference turns the rays of each lamp to another angle (vertical, about 20 and 45 degrees); Kuluu draws them at 45 degrees on all five lamps.",
+   "status": "matched",
+   "reason": "Same camera at two distances on stage 69, Selbina at dusk: on all six visible lamps the long rays point the same way in both clients, with a different angle on each lamp.",
    "bead": "kuluu-next-fk50.274",
-   "evidence": "artifacts/implement-2d89/s68/fk50.240/lamps-first-distance.png; artifacts/implement-2d89/s68/fk50.240/lamps-second-distance.png; artifacts/survey-b64a-w127/halo_half.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/lamp-rays/lamps-enlarged.png; artifacts/implement-2d89/s69/lamp-rays/scenes.png; artifacts/implement-2d89/s69/lamp-rays/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
