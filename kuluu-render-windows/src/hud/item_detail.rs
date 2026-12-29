@@ -435,6 +435,17 @@ impl CardPage {
         rows
     }
 
+    /// The rows of a window that draws its page arrow over the bottom right
+    /// corner: a blank last row keeps the arrow off the text of a page with no
+    /// [`Self::arrow_row`].
+    pub fn rows_under_arrow(&self) -> Vec<String> {
+        let mut rows = self.rows.clone();
+        if self.continues && self.arrow_row().is_none() {
+            rows.push(" ".to_string());
+        }
+        rows
+    }
+
     /// The row a window right-aligns once [`Self::rows_with_arrow`] adds the
     /// arrow.
     pub fn right_aligned_with_arrow(&self) -> Option<usize> {
@@ -1919,6 +1930,9 @@ mod tests {
         assert_eq!(first.right_aligned_with_arrow(), Some(charge));
         assert_eq!(first.rows_with_arrow().len(), 11);
         assert!(first.rows_with_arrow()[charge].ends_with(crate::hud::chat_panel::PROMPT_MARKER));
+        assert_eq!(first.rows_under_arrow(), first.rows);
+        let second = card.page(1, 11, Vec::new());
+        assert_eq!(second.rows_under_arrow().len(), second.rows.len() + 1);
     }
 
     #[test]

@@ -1434,6 +1434,7 @@ pub(crate) fn update_item_screen(
         instance,
     );
     let has_second_page = card_page.continues;
+    let detail_rows = card_page.rows_under_arrow();
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
     }
@@ -1497,7 +1498,7 @@ pub(crate) fn update_item_screen(
             cursor,
             start,
             &detail_name,
-            &card_page.rows,
+            &detail_rows,
             &sort_label,
             &focus,
             &dim,
