@@ -789,6 +789,22 @@ fn drive_zone_overlay_fade(
     let correctable = cutscene.active || scene.snapshot.dialog.is_some();
     let hold = hold_for_spawn(pos_real, correctable, fired.0);
 
+    // Set before the spawn wait returns: the early placement release reads it during that wait.
+    let world_loaded = stage == Stage::InZone
+        && last_auto.file_id.is_some()
+        && last_auto.file_id == want_file_id
+        // Slot 0 only: a sub-area interior streaming in behind a doorway is not
+        // a zone transition, and gating on it re-raises the loading overlay
+        // every time the player walks into a shop.
+        && !mzb_in_flight.pending_in_slot(ZONE_SLOT_MAIN)
+        // The walker grounds the spawn and seats the camera on the first tick with this zone's
+        // collision, which lands a frame or two after the mesh. The reference shows no world
+        // frame before that pose.
+        && collision.source_file_id() == want_file_id
+        // The sky, particles, lights and sounds take the zone DAT after its read lands.
+        && zone_dats.is_none_or(|dats| dats.settled(want_file_id));
+    from_black.world_loaded = world_loaded;
+
     let dt = time.delta_secs();
     let event_holds = follow_on.observe(cutscene.active, *fade, dt);
     if let ZoneOverlayFade::Holding { elapsed } = *fade {
@@ -806,20 +822,6 @@ fn drive_zone_overlay_fade(
         }
     }
 
-    let world_loaded = stage == Stage::InZone
-        && last_auto.file_id.is_some()
-        && last_auto.file_id == want_file_id
-        // Slot 0 only: a sub-area interior streaming in behind a doorway is not
-        // a zone transition, and gating on it re-raises the loading overlay
-        // every time the player walks into a shop.
-        && !mzb_in_flight.pending_in_slot(ZONE_SLOT_MAIN)
-        // The walker grounds the spawn and seats the camera on the first tick with this zone's
-        // collision, which lands a frame or two after the mesh. The reference shows no world
-        // frame before that pose.
-        && collision.source_file_id() == want_file_id
-        // The sky, particles, lights and sounds take the zone DAT after its read lands.
-        && zone_dats.is_none_or(|dats| dats.settled(want_file_id));
-    from_black.world_loaded = world_loaded;
     let loaded = world_loaded
         // The zone's models spawn after its collision, so a reveal on collision alone can show
         // the sea without the ship around the player. MAX_HOLD_SECS bounds a placement that
