@@ -4430,6 +4430,7 @@ mod tests {
     fn movement_exit_clears_prediction_and_walker_state() {
         let mut app = App::new();
         app.init_resource::<DispatchLocals>()
+            .init_resource::<AutoRun>()
             .init_resource::<crate::view_native::walker::terrain_policy::TerrainPolicy>()
             .insert_resource(kuluu_render::combat_stance::SelfMoveIntent {
                 moving: true,

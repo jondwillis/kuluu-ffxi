@@ -86,12 +86,17 @@ impl Plugin for LocalPredictionPlugin {
     }
 }
 
-/// Drops the local movement state when the in-game phase ends.
+/// Drops the local movement state, auto-run included, when the in-game phase ends: the
+/// reference clears auto-run before each world entry
+/// (docs/autorun-clears-and-compact-log-idle-timer-static-read-implement-2d89-w122-20261228.json,
+/// read from the executable, not observed in a trial).
 pub fn reset_local_movement(
+    mut autorun: ResMut<AutoRun>,
     mut prediction: ResMut<LocalPlayerPrediction>,
     mut locals: ResMut<DispatchLocals>,
     mut move_intent: ResMut<kuluu_render::combat_stance::SelfMoveIntent>,
 ) {
+    *autorun = AutoRun::default();
     *prediction = LocalPlayerPrediction::default();
     *locals = DispatchLocals::default();
     *move_intent = kuluu_render::combat_stance::SelfMoveIntent::default();
@@ -2222,10 +2227,12 @@ mod plugin_tests {
             app.world().resource::<LocalPlayerPrediction>().pos.x,
             -START_X
         );
+        app.world_mut().resource_mut::<AutoRun>().phantom_forward = true;
         app.world_mut()
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::Launcher);
         app.update();
+        assert!(!app.world().resource::<AutoRun>().phantom_forward);
         let prediction = app.world().resource::<LocalPlayerPrediction>();
         assert!(!prediction.initialized);
         assert_eq!(prediction.pos, Vec3::ZERO);
