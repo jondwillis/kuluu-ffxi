@@ -5460,12 +5460,11 @@
   {
    "family": "npc",
    "scenario": "Event NPC talk motion through a multi-line talk and query (zone 230 event 4001, Mystrix)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Motion trace: reference tlk0 0.7-6.5 and 17.5-28.7 s with idl0 between and after; Kuluu tlk0 0.65-40.9 s for the whole event.",
+   "status": "matched",
+   "reason": "Paired motion traces on stage 69 with one key schedule, seconds from the first talk clip: reference tlk0 0, idl0 5.88, tlk0 12.47, idl0 19.68; Kuluu 0, 5.64, 12.40, 19.43.",
    "bead": "kuluu-next-f6s0.67.131",
-   "evidence": "artifacts/survey-b64a-w124/f6s0.18.4.5-4001-transitions.json",
-   "identity": "b64a-w124-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s69/mystrix-talk/sheet.png; artifacts/implement-2d89/s69/mystrix-talk/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "npc",
