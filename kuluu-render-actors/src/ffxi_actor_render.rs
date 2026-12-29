@@ -2627,7 +2627,7 @@ pub struct FfxiRenderActor {
     /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
     engage_observed: bool,
 
-    /// The applied status of an observed player
+    /// The applied status of a seen actor
     /// ([`crate::self_battle_status::ActorStatusGate`]).
     observed_battle: crate::self_battle_status::ActorStatusGate,
 
@@ -10412,7 +10412,7 @@ pub fn tick_live_ffxi_actors(
         self_move.locked,
     );
 
-    // The routines that hold each observed player busy, read before the parallel pass.
+    // The routines that hold each tracked actor busy, read before the parallel pass.
     let routine_busy = crate::self_battle_status::busy_counts(
         tracked
             .by_id
@@ -10482,15 +10482,17 @@ pub fn tick_live_ffxi_actors(
                 .decide(pose_gate, is_self || drives_from_self_input);
             let sample = motion.sample(motion_id).unwrap_or_default();
 
-            // Only a player's status is gated: monsters, NPCs, pets and trusts take the wire byte.
-            let observed_status = snap
-                .filter(|s| !is_self && s.pc_speed_base.is_some())
-                .map(|player| {
-                    let busy = observed_busy.get(&world_id).copied().unwrap_or(0);
-                    actor
-                        .observed_battle
-                        .step(player.animation, busy, player.dead, dt)
-                });
+            let observed_status = snap.and_then(|seen| {
+                crate::self_battle_status::step_seen_status(
+                    &mut actor.observed_battle,
+                    is_self,
+                    seen.motion_from,
+                    seen.animation,
+                    observed_busy.get(&world_id).copied().unwrap_or(0),
+                    seen.dead,
+                    dt,
+                )
+            });
             let engaged = if is_self {
                 self_server_engaged
             } else if let Some(status) = observed_status {
