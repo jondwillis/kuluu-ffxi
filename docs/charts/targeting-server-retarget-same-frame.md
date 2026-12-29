@@ -84,5 +84,7 @@ and the frame in which each input arrives.
 - Whether c2s 0x015 of that tick carries the overwritten target. `f_100983f0` writes the current target index at `+0x16`, during the tick.
   Its order against the target object was not followed.
 - Whether both sounds are heard, or the second one cuts the first.
-- The names of actor type bytes, of bit 13, and of option id 7.
+- The names of the actor type bytes and of bit 13.
+- Option id 7 is Config, Gameplay, Auto-target during battle; 0 is ON
+  (`docs/targeting-attacker-config-off-reference-observation-20261220.json`). Its effect on a 0x058 lock has no trial.
 - What the target object does on the next tick with a target out of range. It has a validity test with the limit 50.

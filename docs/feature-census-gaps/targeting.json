@@ -574,10 +574,21 @@
   {
    "family": "targeting",
    "scenario": "a server retarget (0x058) and the player's own target selection arriving in the same frame",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-7m8.13",
-   "basis": "Kuluu applies the server retarget first, so the player's selection wins (schedule order). No recorded reference observation decides it."
+   "basis": "Kuluu applies the server retarget first, so the player's selection wins (schedule order). No recorded reference observation decides it.",
+   "chart": "docs/charts/targeting-server-retarget-same-frame.md#server-retarget-and-own-selection-in-one-frame",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a typed /target line runs in the tick or in the message pump after the network step.",
+    "How a world mouse click reaches the target setter.",
+    "Which physical key gives each row of the target key table.",
+    "Whether c2s 0x015 of that tick carries the overwritten target.",
+    "Whether both target sounds are heard.",
+    "The names of the actor type bytes and of flag bit 13, which decide refusal and lock-on."
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "targeting",
