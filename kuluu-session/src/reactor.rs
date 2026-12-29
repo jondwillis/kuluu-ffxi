@@ -199,6 +199,13 @@ const ENGAGE_ACCEPT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Chat-log mode of the line the reference prints when /follow ends.
 const FOLLOW_CANCEL_LOG_MODE: u8 = 121;
 
+/// Chat-log mode of the line a refused /follow prints (static reading, pin 4cb22de1).
+const FOLLOW_REFUSED_LOG_MODE: u8 = 123;
+
+/// [`ffxi_dat::xistring::refusal_text::FOLLOW_REFUSED`] for an install without that table.
+const FOLLOW_REFUSED_FALLBACK: &str =
+    "You cannot perform that action while participating in Conflict.";
+
 /// Upper bound on the battle-end engage hold: the client's busy safety timer of
 /// 1800 ticks at 60 ticks per second.
 const BATTLE_END_HOLD_LIMIT: Duration = Duration::from_secs(30);
@@ -780,6 +787,15 @@ impl Reactor {
                 target_id,
                 distance,
             } => {
+                // A refused /follow leaves an earlier follow running.
+                if self.follow_refused(target_id) {
+                    return CommandRouting {
+                        forward: None,
+                        derived_events: vec![AgentEvent::ChatLine {
+                            line: self.follow_refused_line(),
+                        }],
+                    };
+                }
                 self.goal = Goal::Following {
                     target_id,
                     distance,
@@ -1446,13 +1462,14 @@ impl Reactor {
     /// the leader that keeps it published does not end it: the reference kept
     /// following warps up to 49.5 yalms and cancelled at 50, where the server
     /// stops publishing the leader (docs/follow-cancel-observation-20261214.md).
+    /// A listed leader that [`Self::follow_refused`] refuses ends it too.
     fn check_follow_cancel(&mut self) -> Vec<AgentEvent> {
         let Goal::Following { target_id, .. } = self.goal else {
             self.follow_leader_seen = false;
             return Vec::new();
         };
         let published = self.entity_target_info(target_id).is_some();
-        let cancel = self.follow_leader_seen && !published;
+        let cancel = (self.follow_leader_seen && !published) || self.follow_refused(target_id);
         if published {
             self.follow_leader_seen = true;
         }
@@ -1475,6 +1492,37 @@ impl Reactor {
                 ),
             },
         ]
+    }
+
+    /// An actor the entity list does not hold is not refused.
+    fn follow_refused(&self, target_id: u32) -> bool {
+        self.state
+            .entities
+            .iter()
+            .find(|e| e.id == target_id)
+            .is_some_and(|e| {
+                crate::wire_translate::entity_to_wire_in(&self.state, e).follow_refused()
+            })
+    }
+
+    fn follow_refused_line(&self) -> ChatLine {
+        use ffxi_dat::xistring::{
+            refusal_text, XiStringTable, FORMAT_TEXT_CLIENTS, REFUSAL_TEXT_FILE_ID,
+        };
+        let text = self
+            .dat_root
+            .as_deref()
+            .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
+            .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
+            .and_then(|table| table.text(refusal_text::FOLLOW_REFUSED))
+            .unwrap_or_else(|| FOLLOW_REFUSED_FALLBACK.to_string());
+        ChatLine::plain(
+            ChatChannel::GameMessage {
+                log_mode: Some(FOLLOW_REFUSED_LOG_MODE),
+            },
+            "",
+            text,
+        )
     }
 
     fn entity_target_info(&self, target_id: u32) -> Option<(u16, Vec3, EntityKind)> {

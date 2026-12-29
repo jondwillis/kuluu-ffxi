@@ -544,14 +544,16 @@ const FOLLOW_BREAK_MOVING_WINDOW_SECS: f32 = 0.6;
 /// Whether a /follow that just ended leaves the player auto-running. The reference keeps
 /// running in its last heading when the leader leaves the entity list while it chases (observed
 /// 2026-12-14, kuluu-next-f6s0.37.11). A follower standing still at the break stays still. A goal
-/// that ends with the leader still listed ended by player input or a lock, so it never latches.
+/// that ends with the leader still followable ended by player input or a lock, so it never latches.
+/// A listed leader that `/follow` now refuses is not followable; the reference's movement code
+/// drops it without ending the run (static reading, pin 4cb22de1).
 pub fn follow_break_latches_autorun(
     followed: Option<u32>,
     goal_is_following: bool,
-    leader_listed: bool,
+    leader_followable: bool,
     moved_recently: bool,
 ) -> bool {
-    followed.is_some() && !goal_is_following && !leader_listed && moved_recently
+    followed.is_some() && !goal_is_following && !leader_followable && moved_recently
 }
 
 #[derive(Default)]
@@ -587,11 +589,14 @@ pub fn follow_break_autorun_system(
         _ => None,
     };
     if let Some(followed) = watch.followed {
-        let listed = snap.entities.iter().any(|e| e.id == followed);
+        let followable = snap
+            .entities
+            .iter()
+            .any(|e| e.id == followed && !e.follow_refused());
         let moved = watch
             .last_move_secs
             .is_some_and(|t| now - t <= FOLLOW_BREAK_MOVING_WINDOW_SECS);
-        if follow_break_latches_autorun(Some(followed), following.is_some(), listed, moved) {
+        if follow_break_latches_autorun(Some(followed), following.is_some(), followable, moved) {
             autorun.phantom_forward = true;
         }
     }

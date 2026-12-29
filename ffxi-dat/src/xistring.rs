@@ -37,6 +37,10 @@ pub mod refusal_text {
     /// Send prints (docs/craft-commerce-paired-observations-20261128.json,
     /// case delivery-cap).
     pub const RECIPIENT_DELIVERY_BOX_FULL: usize = 134;
+    /// `You cannot perform that action while participating in Conflict.`: the line the
+    /// reference prints when `/follow` refuses its target. Read statically
+    /// (pin 4cb22de1), not observed in a trial.
+    pub const FOLLOW_REFUSED: usize = 165;
     /// The ending dialog's text, with its line breaks: `There was no input
     /// within set time, so the program automatically disconnected itself from
     /// the game server. Now ending FINAL FANTASY XI and returning to

@@ -2632,6 +2632,7 @@ fn zone_and_disconnect_reset_fishing_and_queued_requests() {
 }
 
 mod follow_cancel;
+mod follow_refusal;
 mod zone_line;
 
 const HOLD_SELF: u32 = 7;
