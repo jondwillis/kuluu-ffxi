@@ -89,7 +89,7 @@ impl ActionTargets {
     }
 
     /// Each loaded target once, however many results it has.
-    fn distinct(&self) -> impl Iterator<Item = Entity> + '_ {
+    pub fn distinct(&self) -> impl Iterator<Item = Entity> + '_ {
         let entity = |i: usize| self.entries[i].entity;
         (0..self.entries.len())
             .filter(move |&i| (0..i).all(|earlier| entity(earlier) != entity(i)))

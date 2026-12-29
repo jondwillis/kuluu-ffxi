@@ -307,4 +307,14 @@ fn a_swingless_round_prints_the_held_attack_and_keeps_the_finish() {
     print(&mut state, out, Release::Callback, 1, 0.0);
     assert_eq!(shown(&state), vec!["Player hits the Hare."]);
     assert!(!held.is_empty());
+
+    let mut out = Vec::new();
+    held.flush_finishes(PLAYER, &mut out);
+    print(&mut state, out, Release::Callback, 2, 0.0);
+    assert_eq!(
+        shown(&state),
+        vec!["Player hits the Hare.", "Player casts Cure IV."],
+        "a finish that started no routine prints on its own mark"
+    );
+    assert!(held.is_empty());
 }
