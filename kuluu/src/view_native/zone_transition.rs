@@ -352,6 +352,41 @@ struct OverlayBehindHud(bool);
 /// Z of the overlay while it draws under the HUD: just above the scaled scene image.
 const OVERLAY_BEHIND_HUD_Z: i32 = i32::MIN + 1;
 
+/// An arrival whose first picture belongs to an event: the last zone was left on the black that
+/// an event drew, and the arrival's event places the player (the Manaclipper). The screen colour
+/// holds that black until the event's own fade, so the overlay adds no wait of its own
+/// (docs/charts/transport-arrival-black-time.md).
+#[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
+struct BlackEventArrival {
+    /// The new zone's geometry and DATs are in.
+    world_loaded: bool,
+    /// The placement release went out while the screen held the carried black.
+    placing: bool,
+    /// The overlay lifted and left the black to the screen colour.
+    lifted: bool,
+}
+
+/// What releases a carried black that no fade takes over: no event for
+/// [`FOLLOW_ON_GRACE_SECS`], or [`LEFT_BLACK_MAX_SECS`] in all. Both count only once the loading
+/// overlay is gone.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+struct CarriedBlackLimit {
+    quiet_secs: f32,
+    waited_secs: f32,
+}
+
+impl CarriedBlackLimit {
+    fn expired(&mut self, event_running: bool, dt: f32) -> bool {
+        self.waited_secs += dt;
+        self.quiet_secs = if event_running {
+            0.0
+        } else {
+            self.quiet_secs + dt
+        };
+        self.quiet_secs >= FOLLOW_ON_GRACE_SECS || self.waited_secs >= LEFT_BLACK_MAX_SECS
+    }
+}
+
 /// One-shot guard so the position-wait timeout disconnects only once per zone
 /// transition, not every frame while the overlay holds.
 #[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
@@ -411,6 +446,8 @@ impl Plugin for ZoneTransitionOverlayPlugin {
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<OverlayBehindHud>()
             .init_resource::<ZoneArrivalState>()
+            .init_resource::<BlackEventArrival>()
+            .init_resource::<kuluu_render::cutscene::CarryBlackAcrossZone>()
             .add_systems(OnEnter(AppPhase::InGame), spawn_zone_overlay)
             .add_systems(OnExit(AppPhase::InGame), clear_zone_arrival)
             .add_systems(
@@ -484,7 +521,12 @@ fn spawn_zone_overlay(
         });
 }
 
-fn clear_zone_arrival(mut arrival: ResMut<ZoneArrivalState>, mut hud_hidden: ResMut<HudHidden>) {
+fn clear_zone_arrival(
+    mut arrival: ResMut<ZoneArrivalState>,
+    mut hud_hidden: ResMut<HudHidden>,
+    mut from_black: ResMut<BlackEventArrival>,
+) {
+    *from_black = BlackEventArrival::default();
     hud_hidden.zone_load = false;
     arrival.publish(ZoneArrivalPhase::Ready);
 }
@@ -582,14 +624,16 @@ fn names_local_player(self_id: Option<u32>, target: CutsceneActor) -> bool {
 
 /// How long an arrival's own position may stay unplaced, with a cutscene running, before the
 /// viewer releases the held cutscene. Right after a zone change the snapshot position is
-/// unplaced for a moment before the LOGIN position lands.
+/// unplaced for a moment before the LOGIN position lands. A [`BlackEventArrival`] does not wait
+/// this long once its zone has loaded.
 const UNPLACED_RELEASE_SECS: f32 = 2.5;
 
 /// Tells the session once per arrival that the zone finished streaming, which releases the held
 /// zone-in events. A character that stays unplaced with a cutscene running has a zone-in event
 /// that must run to place it (first login, the Manaclipper), and the overlay waits for that
 /// placement. The session then gets [`AgentCommand::ZoneInPlacementRelease`], which runs that
-/// event without ending the arrival.
+/// event without ending the arrival. A lifted [`BlackEventArrival`] is ready at once, so that the
+/// event with its first picture does not wait for the stream to end.
 ///
 /// [`AgentCommand::ZoneArrivalReady`]: kuluu_session::state::AgentCommand::ZoneArrivalReady
 /// [`AgentCommand::ZoneInPlacementRelease`]: kuluu_session::state::AgentCommand::ZoneInPlacementRelease
@@ -601,6 +645,8 @@ fn report_zone_arrival_ready(
     cmd_tx: Option<Res<super::input::CommandTx>>,
     mut reports: Local<ArrivalReports>,
     mut unplaced_secs: Local<f32>,
+    screen_fade: Option<Res<kuluu_render::cutscene::ScreenFade>>,
+    mut from_black: ResMut<BlackEventArrival>,
 ) {
     let unplaced = !own_position_is_placed(&scene.snapshot);
     if arrival.is_loading() && unplaced && cutscene.active {
@@ -615,7 +661,9 @@ fn report_zone_arrival_ready(
     let Some(cmd_tx) = cmd_tx else {
         return;
     };
-    if *unplaced_secs >= UNPLACED_RELEASE_SECS
+    let carried = screen_fade.is_some_and(|fade| fade.is_carried());
+    let loaded_behind_black = carried && from_black.world_loaded && *unplaced_secs > 0.0;
+    if (*unplaced_secs >= UNPLACED_RELEASE_SECS || loaded_behind_black)
         && reports.placement != generation
         && cmd_tx
             .0
@@ -627,8 +675,9 @@ fn report_zone_arrival_ready(
             "zone-in: released the zone-in event to place the player"
         );
         reports.placement = generation;
+        from_black.placing = carried;
     }
-    if arrival.phase == ZoneArrivalPhase::Ready
+    if (arrival.phase == ZoneArrivalPhase::Ready || (from_black.lifted && !arrival.is_loading()))
         && reports.ready != generation
         && cmd_tx
             .0
@@ -666,7 +715,7 @@ fn drive_zone_overlay_fade(
     mut fade_in: ResMut<ArrivalFadeIn>,
     mmb_queue: Option<Res<kuluu_render::dat_mmb::MmbLoadQueue>>,
     (
-        screen_fade,
+        mut screen_fade,
         zone_dats,
         event_hide,
         mut recent_dark,
@@ -676,8 +725,10 @@ fn drive_zone_overlay_fade(
         hud_hide_stash,
         mut text_wait,
         mut entity_gate,
+        mut from_black,
+        mut carried_limit,
     ): (
-        Option<Res<kuluu_render::cutscene::ScreenFade>>,
+        Option<ResMut<kuluu_render::cutscene::ScreenFade>>,
         Option<Res<kuluu_render::zone_dat::ZoneDats>>,
         Option<Res<EventOtherPcHide>>,
         Local<RecentScreenDark>,
@@ -687,6 +738,8 @@ fn drive_zone_overlay_fade(
         Option<Res<HudHideStash>>,
         ResMut<LoadingTextWait>,
         Local<EntityGate>,
+        ResMut<BlackEventArrival>,
+        Local<CarriedBlackLimit>,
     ),
 ) {
     let stage = scene.snapshot.stage;
@@ -719,6 +772,7 @@ fn drive_zone_overlay_fade(
         *fired = PositionTimeoutFired(false);
         behind_hud.0 = false;
         hud_hidden.zone_load = true;
+        *from_black = BlackEventArrival::default();
 
         if stash.0.is_empty() {
             for (e, mut vis) in hud_roots.iter_mut() {
@@ -752,7 +806,7 @@ fn drive_zone_overlay_fade(
         }
     }
 
-    let loaded = stage == Stage::InZone
+    let world_loaded = stage == Stage::InZone
         && last_auto.file_id.is_some()
         && last_auto.file_id == want_file_id
         // Slot 0 only: a sub-area interior streaming in behind a doorway is not
@@ -764,7 +818,9 @@ fn drive_zone_overlay_fade(
         // frame before that pose.
         && collision.source_file_id() == want_file_id
         // The sky, particles, lights and sounds take the zone DAT after its read lands.
-        && zone_dats.is_none_or(|dats| dats.settled(want_file_id))
+        && zone_dats.is_none_or(|dats| dats.settled(want_file_id));
+    from_black.world_loaded = world_loaded;
+    let loaded = world_loaded
         // The zone's models spawn after its collision, so a reveal on collision alone can show
         // the sea without the ship around the player. MAX_HOLD_SECS bounds a placement that
         // never loads.
@@ -782,16 +838,48 @@ fn drive_zone_overlay_fade(
     }
     let ready = loaded && !gated;
 
+    let mut carried = screen_fade.as_ref().is_some_and(|f| f.is_carried());
+    if carried {
+        let black_overlay = matches!(
+            *fade,
+            ZoneOverlayFade::FadingOut { .. } | ZoneOverlayFade::Holding { .. }
+        );
+        // An arrival that its event did not place shows its world as before.
+        let shows_world = !from_black.placing
+            && (matches!(*fade, ZoneOverlayFade::FadingIn { .. })
+                || (ready && matches!(*fade, ZoneOverlayFade::Holding { .. })));
+        let lost = !black_overlay && carried_limit.expired(cutscene.active, dt);
+        if shows_world || lost {
+            if let Some(screen) = screen_fade.as_mut() {
+                screen.drop_carried();
+            }
+            carried = false;
+        }
+    } else {
+        *carried_limit = CarriedBlackLimit::default();
+    }
+    let lifts = from_black.placing
+        && carried
+        && ready
+        && pos_real
+        && matches!(*fade, ZoneOverlayFade::Holding { .. });
+    from_black.lifted |= lifts;
+
     let prev = *fade;
     if arrival.phase == ZoneArrivalPhase::Ready {
         left_black.waited_secs += dt;
     }
     let event = EventArrival {
-        holds: event_holds && pos_real && arrival.event_keeps_black(),
+        holds: event_holds && pos_real && arrival.event_keeps_black() && !from_black.lifted,
         stream_done: arrival.phase == ZoneArrivalPhase::Ready
             && left_black.lets_reveal(event_hide.is_none_or(|hide| hide.script_started())),
     };
-    *fade = step(*fade, dt, ready, event, fade_in.0);
+    *fade = if lifts {
+        *left_black = LeftBlack::default();
+        ZoneOverlayFade::Idle
+    } else {
+        step(*fade, dt, ready, event, fade_in.0)
+    };
     if matches!(prev, ZoneOverlayFade::StreamHold { .. })
         && matches!(*fade, ZoneOverlayFade::FadingIn { .. })
     {
@@ -1536,6 +1624,7 @@ mod tests {
             .init_resource::<HudHideStash>()
             .init_resource::<ArrivalFadeIn>()
             .init_resource::<LoadingTextWait>()
+            .init_resource::<BlackEventArrival>()
             .add_plugins(MogHouseExitHoldPlugin)
             .add_systems(Update, drive_zone_overlay_fade)
             .add_systems(PostUpdate, apply_hud_hidden);
@@ -1625,6 +1714,7 @@ mod tests {
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<ArrivalFadeIn>()
             .init_resource::<LoadingTextWait>()
+            .init_resource::<BlackEventArrival>()
             .insert_resource(arrival)
             .insert_resource(scene)
             .insert_resource(LastAutoLoadedZone { file_id })
@@ -1883,5 +1973,183 @@ mod tests {
         run_secs(&mut app, POSITION_WAIT_TIMEOUT_SECS - 1.0);
         assert!(matches!(overlay(&app), ZoneOverlayFade::Holding { .. }));
         assert!(placement_released(&mut rx));
+    }
+
+    /// The Manaclipper arrival after a tour: the ride's event left the screen black, and the
+    /// arrival event places the player at the origin of a zone outside a Mog House.
+    fn black_event_arrival(
+        world_in: bool,
+    ) -> (
+        App,
+        tokio::sync::mpsc::Receiver<kuluu_session::state::AgentCommand>,
+    ) {
+        use kuluu_render::cutscene::ScreenFade;
+        let (mut app, rx) = origin_arrival_app(None, true);
+        let mut screen = ScreenFade::default();
+        screen.start(&screen_ramp(0.0, 0.0));
+        screen.tick(0.1);
+        screen.carry_black_or_clear(true);
+        assert!(screen.is_carried());
+        app.insert_resource(screen)
+            .init_resource::<kuluu_render::cutscene::EventNameOverrides>();
+        if !world_in {
+            app.insert_resource(MzbCollisionGeometry::default());
+        }
+        (app, rx)
+    }
+
+    fn screen_ramp(grey: f32, secs: f32) -> kuluu_render::cutscene::FadeProgram {
+        kuluu_render::cutscene::FadeProgram {
+            steps: vec![kuluu_render::cutscene::FadeStep {
+                start_secs: 0.0,
+                duration_secs: secs,
+                dest: [grey, grey, grey, 1.0],
+            }],
+        }
+    }
+
+    fn screen(app: &App) -> &kuluu_render::cutscene::ScreenFade {
+        app.world().resource::<kuluu_render::cutscene::ScreenFade>()
+    }
+
+    fn place(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos = WireVec3 {
+            x: 489.0,
+            y: -3.0,
+            z: 713.0,
+        };
+    }
+
+    fn set_event_running(app: &mut App, running: bool) {
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = running;
+    }
+
+    fn load_world(app: &mut App) {
+        let file_id = app.world().resource::<LastAutoLoadedZone>().file_id;
+        let mut block = kuluu_render::dat_mzb::MzbCollisionBlock::default();
+        block.source_file_id = file_id;
+        app.insert_resource(MzbCollisionGeometry::from_block(block));
+    }
+
+    fn arrival_reported(
+        rx: &mut tokio::sync::mpsc::Receiver<kuluu_session::state::AgentCommand>,
+    ) -> bool {
+        std::iter::from_fn(|| rx.try_recv().ok()).any(|command| {
+            matches!(
+                command,
+                kuluu_session::state::AgentCommand::ZoneArrivalReady
+            )
+        })
+    }
+
+    /// The assets are in first: the placement release leaves at once, the overlay lifts on the
+    /// placement with no fade, and the shot event's fade ramps from black.
+    #[test]
+    fn a_black_event_arrival_hands_the_black_to_the_event_fade() {
+        let (mut app, mut rx) = black_event_arrival(true);
+        run_secs(&mut app, 0.2);
+        assert!(placement_released(&mut rx));
+        place(&mut app);
+        run_secs(&mut app, 0.1);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+        assert!(arrival_reported(&mut rx), "no wait for the stream");
+        set_event_running(&mut app, false);
+        run_secs(&mut app, 0.5);
+        set_event_running(&mut app, true);
+        run_secs(&mut app, 3.0);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+        assert_eq!(screen(&app).opacity(), 1.0, "black until the event's fade");
+
+        let mut ramp = app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::ScreenFade>();
+        ramp.start(&screen_ramp(1.0, 2.0));
+        assert_eq!(ramp.opacity(), 1.0);
+        ramp.tick(1.0);
+        assert!((ramp.opacity() - 0.5).abs() < 1e-3);
+        assert!(!ramp.is_carried());
+    }
+
+    #[test]
+    fn a_black_event_arrival_releases_the_event_when_the_zone_loads_late() {
+        let (mut app, mut rx) = black_event_arrival(false);
+        run_secs(&mut app, 1.0);
+        assert!(!placement_released(&mut rx));
+        load_world(&mut app);
+        run_secs(&mut app, 0.2);
+        assert!(placement_released(&mut rx));
+        place(&mut app);
+        run_secs(&mut app, 0.1);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+        assert!(arrival_reported(&mut rx));
+    }
+
+    /// A zone that never loads and an event that never fades still give the player the world.
+    #[test]
+    fn a_black_event_arrival_that_never_loads_releases_the_screen() {
+        let (mut app, mut rx) = black_event_arrival(false);
+        run_secs(&mut app, UNPLACED_RELEASE_SECS + 0.5);
+        assert!(
+            placement_released(&mut rx),
+            "the timed release still stands"
+        );
+        place(&mut app);
+        run_secs(&mut app, MAX_HOLD_SECS + LEFT_BLACK_MAX_SECS + 2.0);
+        assert!(screen(&app).is_clear());
+        set_event_running(&mut app, false);
+        run_secs(&mut app, STREAMING_MAX_SECS + 5.0);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+    }
+
+    #[test]
+    fn a_lost_shot_event_releases_the_carried_black() {
+        let (mut app, _rx) = black_event_arrival(true);
+        run_secs(&mut app, 0.2);
+        place(&mut app);
+        run_secs(&mut app, 0.1);
+        set_event_running(&mut app, false);
+        run_secs(&mut app, FOLLOW_ON_GRACE_SECS - 0.5);
+        assert!(screen(&app).is_carried());
+        run_secs(&mut app, 1.0);
+        assert!(screen(&app).is_clear());
+    }
+
+    /// A teleport event that left black, into a zone with no arrival event: the screen colour
+    /// clears under the overlay, and the fade-in is the ordinary one.
+    #[test]
+    fn an_arrival_without_an_event_drops_the_carried_black_and_fades_in() {
+        let (mut app, mut rx) = black_event_arrival(true);
+        set_event_running(&mut app, false);
+        place(&mut app);
+        run_secs(&mut app, FADE_HOLD_MIN_SECS + 0.2);
+        assert!(screen(&app).is_clear());
+        assert!(matches!(overlay(&app), ZoneOverlayFade::FadingIn { .. }));
+        run_secs(&mut app, ARRIVAL_FADE_IN_SECS);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+        assert!(!placement_released(&mut rx));
+    }
+
+    #[test]
+    fn a_disconnect_during_the_hold_clears_the_black() {
+        let (mut app, _rx) = black_event_arrival(true);
+        run_secs(&mut app, 0.2);
+        app.world_mut()
+            .run_system_cached(kuluu_render::cutscene::release_cutscene_control)
+            .unwrap();
+        app.world_mut()
+            .run_system_cached(clear_zone_arrival)
+            .unwrap();
+        assert!(screen(&app).is_clear());
+        assert!(!screen(&app).is_carried());
+        assert_eq!(
+            *app.world().resource::<BlackEventArrival>(),
+            BlackEventArrival::default()
+        );
     }
 }
