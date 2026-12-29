@@ -13536,12 +13536,11 @@
   {
    "family": "world-render",
    "scenario": "Distant tree canopy coverage and colour (Reisenjima 291, Vana 16:00, matched camera)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Mountain shows through 31% of a canopy box in Kuluu against 22% in the reference; leaf pixels 7 to 9 levels brighter; mountain itself equal",
+   "status": "matched",
+   "reason": "Stage 69, one camera: the mountain shows through 12.5% and 8.5% of the two canopy boxes in Kuluu, 12.5% and 8.3% in the reference; leaf colour within 2.4 levels, the control box within 1.",
    "bead": "kuluu-next-fk50.266",
-   "evidence": "artifacts/implement-2d89-w204/foliage/",
-   "identity": "implement-2d89-7ee8670a5"
+   "evidence": "artifacts/implement-2d89/s69/reisenjima-foliage/sheet.png; artifacts/implement-2d89/s69/reisenjima-foliage/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
