@@ -13581,9 +13581,9 @@
    "scenario": "Character ground shadow just after noon (zone 230, 12:40 to 12:51, clear): direction",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference shadow lies straight under the feet; the Kuluu shadow is shifted about 0.25 yalm to the east.",
+   "reason": "Both characters stand in zone 230 at -37 2 -5 while noon passes. The reference's shadow vector stays at (0.010, -1.000, 0) at each sample from 12:04 to 12:51. Kuluu's shadow holds at 12:38 and follows the sun by 12:42, because it eases by each frame's own time. After a load at 12:40 or 15:00 the two shadows agree.",
    "bead": "kuluu-next-fk50.272",
-   "evidence": "artifacts/implement-2d89/s68/sandoria-equal-camera/view0_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view0_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view2_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view2_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view3_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view3_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/zoom.png",
+   "evidence": "artifacts/implement-2d89/s68/noon-shadow/noonpass-result.txt; artifacts/implement-2d89/s68/noon-shadow/noonpass.png",
    "identity": "implement-2d89-5d144e247"
   },
   {
