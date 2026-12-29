@@ -46,7 +46,7 @@ const PREVIEW_CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 1.3, 3.0);
 const PREVIEW_LOOK_AT_OFFSET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 
 /// How a creation screen frames its preview.
-#[derive(Resource, Clone, Copy)]
+#[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub(super) struct PreviewStyle {
     /// Metres the view moves left of the model, which sets the model right of
     /// centre.
