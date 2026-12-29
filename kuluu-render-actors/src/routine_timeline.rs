@@ -101,6 +101,17 @@ pub const ACTION_FIELD_RESOLUTION: u32 = 0x28;
 /// blocks stay off.
 pub const ACTION_FIELD_UNIDENTIFIED: u32 = 0x33;
 pub const ACTION_UNRESOLVED_FIELD_VALUE: u32 = 0;
+/// The result's add-effect kind, which the global `atpr` switch behind a hit tests
+/// (docs/reaction-effect-lookup-implement-084c-w519-20261225.json).
+pub const ACTION_FIELD_ADD_EFFECT_KIND: u32 = 0x2f;
+/// The global `crtl` switch picks the critical spark by it: `hi14` for a player, `hi29` else.
+pub const ACTION_FIELD_ATTACKER_IS_PLAYER: u32 = 0x38;
+
+/// The value of [`ACTION_FIELD_ATTACKER_IS_PLAYER`] for the entity `attacker_id`.
+// Unverified: read condition field 0x38 for a player and a mob attacker.
+pub fn attacker_is_player_value(attacker_id: u32) -> u32 {
+    u32::from(attacker_id.to_be_bytes()[0] == 0)
+}
 
 /// The reaction level of a routine that runs with no action request.
 pub const DEFAULT_FLINCH_LEVEL: u8 = 1;
@@ -114,6 +125,10 @@ pub struct ActionResultFields {
     pub resolution: Option<u32>,
     /// The result's hit distortion, the reaction level of its finish. It answers no selector.
     pub hit_distortion: Option<u8>,
+    /// Filled only for a ranged shot, whose `ldad` runs `atpr` and `crtl` inside its own
+    /// timeline. Every other action leaves both open, so those calls stay markers there.
+    pub add_effect_kind: Option<u32>,
+    pub attacker_is_player: Option<u32>,
 }
 
 impl ActionResultFields {
@@ -123,6 +138,8 @@ impl ActionResultFields {
             ACTION_FIELD_PARAM => self.param,
             ACTION_FIELD_RESOLUTION => self.resolution,
             ACTION_FIELD_UNIDENTIFIED => self.resolution.map(|_| ACTION_UNRESOLVED_FIELD_VALUE),
+            ACTION_FIELD_ADD_EFFECT_KIND => self.add_effect_kind,
+            ACTION_FIELD_ATTACKER_IS_PLAYER => self.attacker_is_player,
             _ => None,
         }
     }
@@ -148,6 +165,8 @@ impl DecidableFields {
             param: None,
             resolution: None,
             hit_distortion: None,
+            add_effect_kind: None,
+            attacker_is_player: None,
         },
     };
 

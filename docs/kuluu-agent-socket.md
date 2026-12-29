@@ -59,6 +59,7 @@ Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
 | `tell` | `to`, `text` | `{"cmd":"tell","to":"Name","text":"hi"}` |
 | `action` | `target_id`, `target_index`, `kind` | `{"cmd":"action","target_id":42,"target_index":7,"kind":{"kind":"talk"}}` |
 | `set_cursor_target` | `zone_id`, `target_index` | `{"cmd":"set_cursor_target","zone_id":230,"target_index":7}` |
+| `select_target` | `target_id` or `target_index` | `{"cmd":"select_target","target_id":17719297}`. Makes that actor the target. See [Select a target](#select-a-target). |
 | `check_target` | `target_id`, `target_index`, `kind` (`check`, `check_name`, `check_param`) | `{"cmd":"check_target","target_id":42,"target_index":7,"kind":"check"}` |
 | `move` | `x`,`y`,`z`,`heading` | `{"cmd":"move","x":1.0,"y":0.0,"z":2.0,"heading":0}` |
 | `path_to` | `x`,`y`,`z`,`force` | `{"cmd":"path_to","x":1.0,"y":0.0,"z":2.0,"force":false}` |
@@ -92,6 +93,33 @@ The test `action_kind_talk_decodes` in `kuluu-session/src/state/tests.rs` pins t
 Chat `kind` values (`ffxi_proto::map::chat_kind`): say 0, shout 1, tell 3, party 4, linkshell 5, yell 26, unity 33.
 A GM command is plain say text with kind 0.
 `debug_drive`, `debug_heights` and `screenshot` need the window host. A headless session ignores them.
+
+### Select a target
+
+`select_target` makes one loaded actor of any kind the client's target, a player included.
+The Target window opens as it does for a Tab or click selection.
+Give exactly one of `target_id` (server id) and `target_index` (zone index).
+`set_cursor_target` is different: it only tells the session where the character faces, and opens no window.
+
+```json
+{"type":"target_selected","id":17719297,"act_index":1}
+```
+
+Key-drive takes the same request as `{"target":{"id":17719297}}` or `{"target":{"index":1}}`.
+Its reply is `{"query":"target","status":"ok","id":17719297,"act_index":1}`, or `{"ack":false,"error":...}`.
+`scripts/pair_drive.py target ID` sends it.
+
+A refusal leaves the target as it is. The socket answers it with an `error` event.
+The client refuses, in this order:
+
+- no loaded actor has the id or index;
+- an event holds the player;
+- a sub-target cursor, a menu or a text window has input;
+- the cursor does not take the actor: it is untargetable or hidden, dead and not a player, or `/ignorepet` and the like pass over it;
+- an engage or a lock-on pins the target.
+
+The current target answers `ok` while pinned. The character's own id is allowed, as F1 allows it.
+A headless session has no window host and answers with an error.
 
 ### Entities
 

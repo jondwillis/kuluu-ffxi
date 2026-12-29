@@ -241,20 +241,6 @@ impl WholeActorFade {
         })
     }
 
-    /// The actor draws nothing: a finished departure, a withheld arrival, or a routine colour or
-    /// event opacity at alpha 0. The reference keeps both alphas in the one actor colour and skips
-    /// the whole body at 0, so nothing writes depth.
-    fn invisible(
-        &self,
-        colour: Option<&RoutineActorColour>,
-        event: Option<&CutsceneOpacity>,
-    ) -> bool {
-        self.departed()
-            || self.kind == WholeActorFadeKind::Withheld
-            || colour.is_some_and(RoutineActorColour::hides_body)
-            || event.is_some_and(|event| event.hides_body())
-    }
-
     /// A departure or dismissal fade that has reached zero opacity.
     fn departed(&self) -> bool {
         match self.kind {
@@ -265,6 +251,20 @@ impl WholeActorFade {
             _ => false,
         }
     }
+}
+
+/// Whether an actor's body draws nothing: a finished departure or dismissal, a withheld arrival,
+/// or a routine colour or event opacity at alpha 0. The reference keeps these alphas in the one
+/// actor colour and skips the whole body draw at 0, so nothing writes depth and no ground shadow
+/// is requested (docs/charts/config-hidden-body-shadow.md#shadow-of-a-body-over-the-model-limit).
+pub fn body_draws_nothing(
+    fade: Option<&WholeActorFade>,
+    colour: Option<&RoutineActorColour>,
+    event: Option<&CutsceneOpacity>,
+) -> bool {
+    fade.is_some_and(|fade| fade.departed() || fade.kind == WholeActorFadeKind::Withheld)
+        || colour.is_some_and(RoutineActorColour::hides_body)
+        || event.is_some_and(|event| event.hides_body())
 }
 
 /// A part that draws into the composite of its actor.
@@ -506,7 +506,7 @@ fn begin_whole_actor_fade(
     let gain = fade
         .composed_gain(colour, visibility)
         .unwrap_or(FadeAlpha::same(0.0));
-    let departed = fade.invisible(colour, event);
+    let departed = body_draws_nothing(Some(fade), colour, event);
     let solid = !departed && outlined.contains(fade.actor_root);
     let tint = routine_ambient_tint(colour);
     let Ok(root_children) = children.get(fade.actor_root) else {
@@ -633,7 +633,7 @@ fn tick_whole_actor_fade(
         {
             fade.kind = WholeActorFadeKind::Routine;
         }
-        let departed = fade.invisible(colour, event);
+        let departed = body_draws_nothing(Some(&fade), colour, event);
         let solid = !departed && outlined.contains(fade.actor_root);
         let tint = routine_ambient_tint(colour);
         let mut lacks_depth = false;

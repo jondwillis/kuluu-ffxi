@@ -323,6 +323,9 @@ pub fn action_flags(action: SubTargetAction) -> TargetFlags {
         // filters to mobs and enemy pets; range/claim rejections still land
         // on confirm.
         SubTargetAction::PickSub | SubTargetAction::TypedAttack => TargetFlags(TargetFlags::ENEMY),
+        // Read statically, not observed: the engaged Check row asks for an
+        // enemy only (`FFXiMain.dll` 30261102_0 VA 0x1012CC80).
+        SubTargetAction::Check => TargetFlags(TargetFlags::ENEMY),
         // The 2026-11-11 root Trade survey picked the nearby player Surveynat,
         // so the picker offers both players and NPCs.
         SubTargetAction::Trade { .. } => TargetFlags(TargetFlags::NPC | TargetFlags::PLAYER),

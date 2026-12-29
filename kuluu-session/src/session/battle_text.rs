@@ -885,8 +885,8 @@ pub(super) fn decode_battle2_follow_up_swings(
     (!swings.is_empty()).then_some((actor_id, target_id, swings))
 }
 
-/// The add-effect and spikes kinds of each result on the primary target of a basic-attack 0x028,
-/// in packet order (vendor/server/src/map/packets/s2c/0x028_battle2.cpp
+/// The add-effect and spikes kinds of each result on the primary target of a basic-attack or
+/// ranged-finish 0x028, in packet order (vendor/server/src/map/packets/s2c/0x028_battle2.cpp
 /// GP_SERV_COMMAND_BATTLE2::pack). `None` for another category, or when no result has either.
 pub(super) fn decode_battle2_result_reactions(
     data: &[u8],
@@ -898,7 +898,11 @@ pub(super) fn decode_battle2_result_reactions(
     let cmd_no = br.read(4)? as u8;
     let _cmd_arg = br.read(32)?;
     let _info = br.read(32)?;
-    if trg_sum == 0 || cmd_no != ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
+    let carries_reactions = matches!(
+        cmd_no,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK | ffxi_proto::melee::CATEGORY_RANGED_FINISH
+    );
+    if trg_sum == 0 || !carries_reactions {
         return None;
     }
     let _target_id = br.read(32)?;

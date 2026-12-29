@@ -31,8 +31,12 @@ pub struct SfxEvent {
     /// The sound generator that made this cue, so that [`SfxStop`] can end its voice.
     pub source: Option<SfxSource>,
 
+    /// Life frames of the generator's sound element. An early end of its voice takes this long;
+    /// 0 stops it at once.
+    pub release_frames: f32,
+
     /// The actor that the generator of this cue is aimed at. Its voice also ends when the client
-    /// frees that actor.
+    /// frees that actor, unless the owner is casting.
     pub aimed_at: Option<Entity>,
 }
 
@@ -61,6 +65,7 @@ impl SfxEvent {
             keep_audible: false,
             actor_step: false,
             source: None,
+            release_frames: 0.0,
             aimed_at: None,
         }
     }

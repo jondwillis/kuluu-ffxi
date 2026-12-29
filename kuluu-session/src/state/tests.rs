@@ -4120,6 +4120,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Entities { .. } => (),
         AgentCommand::Screenshot { .. } => (),
         AgentCommand::ParticleCensus { .. } => (),
+        AgentCommand::SelectTarget { .. } => (),
         AgentCommand::MotionTrace { .. } => (),
         AgentCommand::EventTrace { .. } => (),
         AgentCommand::InjectInbound { .. } => (),
@@ -5217,7 +5218,7 @@ fn a_held_preview_ends_at_the_next_own_model_update() {
     let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
     assert!(s.apply_event(&self_update(Some(worn))));
     assert!(!holds_preview(&s));
-    assert_eq!(s.held_self_preview_until, None);
+    assert!(!s.self_preview_held);
 }
 
 /// An equipment change reaches the own character as an appearance record.
@@ -5227,7 +5228,7 @@ fn a_held_preview_ends_at_the_own_appearance_record() {
     let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
     assert!(s.apply_event(&AgentEvent::SelfLookUpdated { look: worn }));
     assert!(!holds_preview(&s));
-    assert_eq!(s.held_self_preview_until, None);
+    assert!(!s.self_preview_held);
 }
 
 #[test]
@@ -5240,7 +5241,7 @@ fn a_held_preview_ends_at_a_zone_change() {
         mog_zone_flag: false,
     });
     assert!(!holds_preview(&s));
-    assert_eq!(s.held_self_preview_until, None);
+    assert!(!s.self_preview_held);
 }
 
 /// A logout reaches the state as a disconnect.
@@ -5251,18 +5252,24 @@ fn a_held_preview_ends_at_a_disconnect() {
         reason: "logout".into(),
     });
     assert!(!holds_preview(&s));
-    assert_eq!(s.held_self_preview_until, None);
+    assert!(!s.self_preview_held);
 }
 
 #[test]
-fn a_held_preview_ends_at_its_limit() {
+fn a_released_preview_does_not_return() {
     let mut s = state_holding_a_self_preview();
-    let until = s.held_self_preview_until.unwrap();
-    let idle = self_update(None);
-    assert!(!s.settle_self_preview(&idle, until - std::time::Duration::from_secs(1)));
-    assert!(holds_preview(&s));
-    assert!(s.settle_self_preview(&idle, until));
-    assert!(!holds_preview(&s));
+    let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
+    let drawn = |s: &SessionState| {
+        let own = &s.entities[s.entity_index[&SELF_CHAR_ID]];
+        crate::wire_translate::entity_to_wire_in(s, own).look
+    };
+    let held = drawn(&s);
+    s.apply_event(&self_update(Some(worn)));
+    let after_release = drawn(&s);
+    assert_ne!(after_release, held);
+    s.apply_event(&self_update(None));
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(drawn(&s), after_release);
 }
 
 #[test]
@@ -5272,7 +5279,7 @@ fn a_new_event_look_takes_over_a_held_preview() {
         actor: CutsceneActor::LocalPlayer,
         look: ffxi_proto::decode::LookData::Standard { modelid: 81 },
     });
-    assert_eq!(s.held_self_preview_until, None);
+    assert!(!s.self_preview_held);
     let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
     s.apply_event(&self_update(Some(worn)));
     assert!(holds_preview(&s), "the running event owns its look");

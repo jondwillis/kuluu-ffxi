@@ -11,12 +11,14 @@ use super::super::creation::{
     spawn_random_name_callout,
 };
 use super::super::help_bar::{self, LobbyHelpText};
+use super::super::login_confirm::Choice;
 use super::super::text::{entry, label, lobby_entry};
-use super::super::{cursor_row, question_box};
+use super::super::{cursor_row, question_box, warning_mark};
 use super::model::{RenameState, Stage};
+use super::plugin::RenameAnswered;
 use crate::view_native::launcher_ui::char_create::name_entry;
 use crate::view_native::launcher_ui::common::{CommitSendsEnter, DefaultFocusTarget};
-use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
+use crate::view_native::launcher_ui::lobby_dialog::{dialog_text, register_prompt};
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldProps};
 use crate::view_native::DatRootRes;
@@ -29,6 +31,7 @@ pub(super) struct RenameRoot(Shown);
 pub(super) enum Shown {
     Notice,
     Entry,
+    Confirm(Choice),
     Checking,
     Refused,
 }
@@ -42,6 +45,7 @@ pub(super) fn sync_rename_view(
     let want = state.0.as_ref().map(|rename| match rename.stage {
         Stage::Notice => Shown::Notice,
         Stage::Entry => Shown::Entry,
+        Stage::Confirm(cursor) => Shown::Confirm(cursor),
         Stage::Checking(_) => Shown::Checking,
         Stage::Refused(_) => Shown::Refused,
     });
@@ -78,11 +82,32 @@ pub(super) fn sync_rename_view(
                 spawn_notice(screen, text);
             }
             Stage::Entry => {}
+            Stage::Confirm(cursor) => {
+                let text = register_prompt(dat.as_deref(), &rename.name);
+                spawn_confirm(screen, text, *cursor);
+            }
             Stage::Checking(_) => {
                 spawn_progress(screen, lobby_entry(dat.as_deref(), entry::CHECKING_NAME));
             }
             Stage::Refused(text) => spawn_notice(screen, text.clone()),
         });
+}
+
+/// The reference asks its creation register question here too: the same two
+/// lines, warning mark, Yes and No (docs/charts/lobby-rename-required.md).
+fn spawn_confirm(screen: &mut ChildSpawnerCommands, text: String, cursor: Choice) {
+    screen.spawn(question_box::frame()).with_children(|panel| {
+        warning_mark::spawn_prompt_line(panel, dialog_text(text));
+        panel.spawn(cursor_row::answers()).with_children(|answers| {
+            for choice in [Choice::Yes, Choice::No] {
+                cursor_row::spawn(answers, choice.label(), choice == cursor).observe(
+                    move |_: On<PointerClick>, mut answered: MessageWriter<RenameAnswered>| {
+                        answered.write(RenameAnswered(choice));
+                    },
+                );
+            }
+        });
+    });
 }
 
 /// The progress line in a small frame of its own.
@@ -251,6 +276,36 @@ mod tests {
             world.flush();
             assert_eq!(notice_sizes(&mut world), [reference_notice_size()]);
         }
+    }
+
+    #[test]
+    fn the_register_question_names_the_entry_in_the_shared_question_box() {
+        let mut world = World::new();
+        let mut rename = Rename::new(CharSlot::default());
+        rename.name = "Newname".into();
+        rename.stage = Stage::Confirm(Choice::No);
+        world.insert_resource(RenameState(Some(rename)));
+        world.run_system_once(sync_rename_view).unwrap();
+        world.flush();
+
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<warning_mark::WarningMark>>()
+                .iter(&world)
+                .count(),
+            1
+        );
+        assert!(world
+            .query::<&Text>()
+            .iter(&world)
+            .any(|text| text.0 == "Register \"Newname\"\nand begin play?"));
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<cursor_row::AnswerRow>>()
+                .iter(&world)
+                .count(),
+            2
+        );
     }
 
     #[test]

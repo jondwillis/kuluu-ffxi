@@ -1004,6 +1004,7 @@ impl AreaRequest {
                 param: Some(target.value),
                 resolution: Some(u32::from(target.resolution)),
                 hit_distortion: Some(target.hit_distortion),
+                ..Default::default()
             },
         });
         ActionTargets::new(entries.collect())
@@ -3432,6 +3433,7 @@ pub fn dispatch_action_started(
             param: first_value,
             resolution: first_resolution.map(u32::from),
             hit_distortion: outcome.map(|(_, hit_distortion, _)| hit_distortion),
+            ..Default::default()
         };
         let Some(file_id) = action_dat_file_id(
             action_id,
@@ -4960,13 +4962,15 @@ pub const HIT_FIELD_RESOLUTION: u32 =
 // The result's add-effect and spikes kinds. atpr's cases are the add-effect kinds, and dam0's
 // sb00..sb09 and cnt0 cases are the spikes kinds 1..=10 and 63
 // (docs/reaction-effect-lookup-implement-084c-w519-20261225.json).
-pub const HIT_FIELD_ADD_EFFECT_KIND: u32 = 0x2F;
+pub const HIT_FIELD_ADD_EFFECT_KIND: u32 =
+    kuluu_render_actors::routine_timeline::ACTION_FIELD_ADD_EFFECT_KIND;
 pub const HIT_FIELD_SPIKES_KIND: u32 = 0x33;
 // Result information. Unverified: read condition field 0x2B during a critical and a killing hit.
 pub const HIT_FIELD_INFO: u32 = 0x2B;
 // Unverified: read condition field 0x3B during a left-hand swing with and without an off-hand weapon.
 pub const HIT_FIELD_OFFHAND_CONTEXT: u32 = 0x3B;
-pub const HIT_FIELD_ATTACKER_IS_PLAYER: u32 = 0x38;
+pub const HIT_FIELD_ATTACKER_IS_PLAYER: u32 =
+    kuluu_render_actors::routine_timeline::ACTION_FIELD_ATTACKER_IS_PLAYER;
 
 // Per-result fields a control-flow switch (ROM/0/0.DAT dam0/daml) can test, keyed by the selector
 // word its condition stages carry.
@@ -4996,8 +5000,9 @@ impl HitContext {
             HIT_FIELD_SPIKES_KIND => u32::from(self.reaction.spikes_kind),
             HIT_FIELD_INFO => self.info,
             HIT_FIELD_OFFHAND_CONTEXT => u32::from(self.offhand_context?),
-            // Unverified: read condition field 0x38 for a player and a mob attacker.
-            HIT_FIELD_ATTACKER_IS_PLAYER => u32::from(self.attacker_id.to_be_bytes()[0] == 0),
+            HIT_FIELD_ATTACKER_IS_PLAYER => {
+                kuluu_render_actors::routine_timeline::attacker_is_player_value(self.attacker_id)
+            }
             _ => return None,
         })
     }
@@ -5131,6 +5136,12 @@ impl MeleeReactions {
             .unwrap_or_default()
     }
 
+    /// Drops the kinds parked for an action of `actor_id` that is not a basic attack, so a
+    /// later swing without kinds of its own does not take them.
+    fn discard_parked(&mut self, actor_id: u32) {
+        self.parked.remove(&actor_id);
+    }
+
     fn clear(&mut self) {
         self.parked.clear();
         self.rounds.clear();
@@ -5224,6 +5235,7 @@ pub fn dispatch_melee_action_started(
         tracing::debug!(target: "combat", "COMBAT_ACT kind={} actor={} target={:?} result={:?} outcome={:?}",
                 action_kind, actor_id, target_id, result, outcome);
         if action_kind != ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
+            reactions.discard_parked(actor_id);
             continue;
         }
         // Taken before any drop below, so a dropped swing does not shift the round's kinds.

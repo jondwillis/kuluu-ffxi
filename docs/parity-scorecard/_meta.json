@@ -3974,6 +3974,17 @@
    "host": "laptop",
    "date": "2026-12-29"
   },
+  "implement-2d89-1ce1e85da": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "1ce1e85da",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage58",
+   "server": "private local slot 0, lazy",
+   "host": "mini, one pair, builds running beside it",
+   "date": "2026-12-28"
+  },
   "implement-5f9d-w27-375f601d1": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -3994,6 +4005,17 @@
    "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
    "server": "shared xi-trial",
    "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-2d89-58080cd07": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "58080cd07",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage59",
+   "server": "private local slot 0, lazy",
+   "host": "mini, one pair, builds running beside it",
    "date": "2026-12-28"
   },
   "implement-5f9d-w29-3f4516251": {

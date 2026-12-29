@@ -833,6 +833,7 @@ impl Keepalive<'_> {
             | AgentCommand::DebugHeights
             | AgentCommand::Screenshot { .. }
             | AgentCommand::ParticleCensus { .. }
+            | AgentCommand::SelectTarget { .. }
             | AgentCommand::MotionTrace { .. }
             | AgentCommand::EventTrace { .. } => {
                 // GUI-only debug driving: consumed by the native input

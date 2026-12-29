@@ -44,7 +44,8 @@ class CachePolicy(unittest.TestCase):
         self.assertTrue(cache.exists())
         self.assertEqual(result["removed_bytes"], 0)
         self.assertTrue(result["profiles"][0]["actions"])
-        self.assertFalse((self.target / ".target-hygiene.lock").exists())
+        for name in hygiene.GLOBAL_LOCKS:
+            self.assertFalse((self.target / name).exists())
 
     def test_under_cap_retains_cache(self):
         cache = self.cache()
@@ -171,13 +172,30 @@ class CachePolicy(unittest.TestCase):
 
     def test_concurrent_maintenance_is_nonblocking(self):
         cache = self.cache()
-        with hygiene.exclusive(self.target / ".target-hygiene.lock", create=True):
-            result = self.run_policy(apply=True, cap=0)
-        self.assertTrue(cache.exists())
-        self.assertIn("active", result["skipped"][0])
+        for name in (".target-hygiene.lock", ".storage-hygiene.lock"):
+            with self.subTest(name), hygiene.exclusive(self.target / name, create=True):
+                result = self.run_policy(apply=True, cap=0)
+                self.assertTrue(cache.exists())
+                self.assertIn("active", result["skipped"][0])
+
+    def test_maintenance_holds_the_old_and_new_lock_names(self):
+        self.cache()
+
+        def both_held(path, workspace):
+            for name in (".target-hygiene.lock", ".storage-hygiene.lock"):
+                with self.assertRaises(hygiene.Busy), hygiene.exclusive(self.target / name):
+                    pass
+
+        with patch.object(hygiene, "remove_cache", side_effect=both_held) as remove:
+            self.run_policy(apply=True, cap=0)
+        remove.assert_called_once()
 
 
 class CargoWrapper(unittest.TestCase):
+    def setUp(self):
+        # Cargo is mocked here, so a test must not queue behind this host's builds for a slot.
+        self.enterContext(patch.dict(os.environ, {"KULUU_BUILD_SLOTS": "0"}))
+
     def load(self):
         spec = importlib.util.spec_from_file_location("cargo_wrapper", Path(__file__).with_name("cargo.py"))
         module = importlib.util.module_from_spec(spec)

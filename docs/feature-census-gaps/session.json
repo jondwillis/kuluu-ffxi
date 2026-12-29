@@ -243,7 +243,7 @@
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-23ikd",
-   "basis": "Static read of f_100fa710 (game 30261102_0): the reference skips it. Kuluu applies it. No trial.",
+   "basis": "Static read of f_100fa710 (game 30261102_0): the reference skips it, and Kuluu does the same (7de432b59, unit case). No trial; LSB never sends it.",
    "chart": "docs/charts/session-datagram-order.md#sub-packet-numbered-at-or-below-the-last-accepted-datagram",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -251,7 +251,7 @@
     "what the drop report sends or logs",
     "no client run; LSB never produces the case"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "reachability": "LSB never sends it. It needs a rewrite stage in the private proxy (fixture group network-private-proxy) that decrypts a datagram with the session key, lowers one sub-packet number and re-encrypts; scripts/fault_proxy.py cannot do this yet."
   }
  ]

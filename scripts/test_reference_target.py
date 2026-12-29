@@ -18,6 +18,12 @@ class TargetTest(unittest.TestCase):
             rt.set_code("1; os.exit()")
         self.assertIn("set_target_index(129)", rt.set_code(129))
 
+    def test_id_code(self):
+        self.assertIn("== 17727617", rt.find_id_code(17727617))
+        for bad in (0, "1; os.exit()"):
+            with self.assertRaises(ValueError):
+                rt.find_id_code(bad)
+
     def test_select_by_name(self):
         def reply(code):
             if "set_target_index" in code:

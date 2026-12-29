@@ -184,12 +184,11 @@
   {
    "family": "effects",
    "scenario": "Routine colour lock of a parent routine against the overlay colour of its sub-routine (file 51111)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu tints the body; the reference draws no overlay.",
+   "status": "matched",
+   "reason": "Stage 58: no yellow or magenta tint on the body in the frames before the cast effects reach it (0.1, 0.39 and 0.55 s), as in the reference. The frame at 0.24 s was not captured in this run.",
    "bead": "kuluu-next-dwfc.15.3",
-   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
-   "identity": "b64a-w148-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s58/dwfc.15.3/",
+   "identity": "implement-2d89-1ce1e85da"
   }
  ]
 }

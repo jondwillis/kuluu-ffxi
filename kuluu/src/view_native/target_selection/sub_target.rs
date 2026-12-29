@@ -130,9 +130,12 @@ pub(crate) fn open_held_line_sub_target(
 
 /// Open the reference sub-target confirm step for `action`. Returns None (stay
 /// in the current mode) when nothing in range qualifies, echoing the reference's
-/// refusal line. Every cursor starts on the main target when the action can take it, "Switch
-/// Target" included (docs/engaged-attack-subtarget-observations-20261202.json).
-/// A held line's cursor leaves a hostile main target for the caster.
+/// refusal line. A cursor starts on the main target when the action can take it, "Switch
+/// Target" included (docs/engaged-attack-subtarget-observations-20261202.json). A spell's or a
+/// held line's cursor leaves a hostile main target for the caster when it can take the caster,
+/// as [`kuluu_render::sub_target::token_start_target`] states. For Cure in a fight this was
+/// observed (docs/engaged-list-stays-paired-survey-b64a-w151-20261228.json); out of a fight
+/// and for other spells it is a static reading.
 pub(crate) fn open_sub_target(
     action: kuluu_render::input_mode::SubTargetAction,
     current_target: Option<u32>,
@@ -143,7 +146,8 @@ pub(crate) fn open_sub_target(
     let flags = sub_target::action_flags(action);
     let ents = gather_sub_target_entities(scene_state);
     let current_target = match action {
-        kuluu_render::input_mode::SubTargetAction::HeldLine => {
+        kuluu_render::input_mode::SubTargetAction::HeldLine
+        | kuluu_render::input_mode::SubTargetAction::Spell(_) => {
             sub_target::token_start_target(flags, current_target, &ents)
         }
         _ => current_target,

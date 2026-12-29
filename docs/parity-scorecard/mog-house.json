@@ -1752,12 +1752,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remove All: Yes at Dispose of what is currently growing? removes the pot and keeps the other furnishings",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu never asks and removes every furnishing",
+   "status": "matched",
+   "reason": "Stage 59: the second question opens on No; Yes takes away the planted pot and clears its plant, and the placed bed stays, as in the reference. A second Remove All asks only the first question and removes the bed.",
    "bead": "kuluu-next-f6s0.24.47",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/mh-plant-yes.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s59/f6s0.24.47/; artifacts/survey-b64a-w36/mh-plant-yes.jpg",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "mog-house",

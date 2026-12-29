@@ -672,6 +672,8 @@ pub(super) fn poll_connect_system(
             err.0 = "connect task dropped its sender unexpectedly".into();
             *err_return = LoginErrorReturn::CharList;
             commands.insert_resource(LobbyReopenWanted);
+            // A later login's failure is not one right after a rename.
+            commands.remove_resource::<super::lobby::SubmittedAfterRename>();
             commands.remove_resource::<ConnectInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
@@ -1765,6 +1767,10 @@ mod select_refusal_tests {
     use super::*;
 
     fn after_a_refused_select(code: u16) -> App {
+        polled_a_refused_select(code, false)
+    }
+
+    fn polled_a_refused_select(code: u16, after_rename: bool) -> App {
         let (tx, rx) = oneshot::channel();
         let notice = RefusalNotice {
             path: RefusalPath::Select,
@@ -1788,8 +1794,34 @@ mod select_refusal_tests {
             .init_resource::<PendingConnect>()
             .insert_resource(ConnectInFlightChan { rx })
             .add_systems(Update, poll_connect_system);
+        if after_rename {
+            app.insert_resource(super::super::lobby::SubmittedAfterRename);
+        }
         app.update();
         app
+    }
+
+    #[test]
+    fn a_failed_login_after_a_rename_queues_3115_behind_its_box() {
+        let mut app = polled_a_refused_select(305, true);
+        let heading = app.world().resource::<LoginErrorHeading>().0.clone();
+        assert!(heading.is_some_and(|line| line.contains("3305")));
+        assert!(!app
+            .world()
+            .contains_resource::<super::super::lobby::SubmittedAfterRename>());
+        assert!(!app.world().contains_resource::<LobbyReopenWanted>());
+
+        let mut following = app.world_mut().resource_mut::<FollowingRefusal>();
+        assert!(following.dismiss(), "OK on 3305 asks for the next box");
+        let next = following.take_due().expect("the queued box");
+        assert_eq!(next.path, RefusalPath::Select);
+        assert_eq!(next.code, Some(AFTER_RENAME_CODE));
+    }
+
+    #[test]
+    fn a_failed_login_without_a_rename_queues_no_second_box() {
+        let app = after_a_refused_select(305);
+        assert!(!app.world().contains_resource::<FollowingRefusal>());
     }
 
     #[test]

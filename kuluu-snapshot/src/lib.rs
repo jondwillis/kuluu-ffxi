@@ -5269,7 +5269,7 @@ pub struct FollowUpSwing {
     pub value: u32,
 }
 
-/// The reaction kinds of one basic-attack result: the add-effect block's kind on the target and
+/// The reaction kinds of one basic-attack or ranged result: the add-effect block's kind on the target and
 /// the spikes block's kind that answers the attacker, 0 where the result has no such block.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResultReaction {
@@ -5650,8 +5650,8 @@ pub enum ViewerEvent {
     /// [`ViewerEvent::ZoneLineRefused`] comes first.
     MogHouseExitRequested,
 
-    /// The reaction kinds of every result on the primary target of one basic-attack 0x028, in
-    /// packet order, sent only when a result has one. It precedes the `ActionStarted` of the
+    /// The reaction kinds of every result on the primary target of one basic-attack or
+    /// ranged-finish 0x028, in packet order, sent only when a result has one. It precedes the `ActionStarted` of the
     /// same 0x028.
     ResultReactions {
         actor_id: u32,

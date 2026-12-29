@@ -98,6 +98,8 @@ Verified live 2026-12-03 (kuluu-next-vtd2, xi-trial, chars 9 and 10).
 
 Do not send Enter first: it opens the command menu (`input_mode` `menu`), and the text then moves the camera. Press Escape to close that menu.
 With a target selected, Enter first runs a check on it; clear the target before a trial.
+To take one actor as the target, do not Tab to it: run `python3 scripts/pair_drive.py target ID` (server id; `--index` for a zone index).
+Kuluu also takes `{"cmd":"select_target","target_id":N}` on the agent socket; see [Select a target](../../../docs/kuluu-agent-socket.md#select-a-target).
 Results read from the agent socket (`chat_line`, `action_started`, `inventory_updated`, `equip_updated`) and from `char_inventory` and `char_equip`:
 
 | Line | Kuluu result |

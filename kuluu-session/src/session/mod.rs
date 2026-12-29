@@ -2206,7 +2206,7 @@ pub async fn run_event_folder_with_action_receipts(
             );
             let pet_ownership = s.pet_ownership_receipt();
             let control_lock = s.control_lock;
-            let held_preview = s.held_self_preview_until;
+            let held_preview = s.self_preview_held;
             let changed = s.apply_event(&event);
             if let Some(receipts) = receipts.as_mut() {
                 receipts.observe(&event, s, entry.context_epoch);
@@ -2216,7 +2216,7 @@ pub async fn run_event_folder_with_action_receipts(
                 let other_changed = !entity_only
                     || pet_ownership != s.pet_ownership_receipt()
                     || control_lock != s.control_lock
-                    || held_preview != s.held_self_preview_until
+                    || held_preview != s.self_preview_held
                     || vitals_ready != s.self_vitals_ready
                     || status_receipt != s.received_self_server_status
                     || mode_receipts != (s.received_self_login_form, s.received_clistatus_main_job)
@@ -2327,14 +2327,22 @@ fn zone_line_speaker_absent(
             .is_some_and(|cached| cached.act_index == t.act_index)
 }
 
-/// Drops each sub-packet whose number is not above the last accepted datagram's, the one before
-/// this datagram. The reference skips them: FFXiMain retail-2026-11 RVA 0xFA8BB. `None` keeps all,
-/// for the first datagram and for the first one of a restarted server sequence.
+/// The largest distance behind the previous datagram's number at which a sub-packet counts as
+/// taken. One exactly half the sequence space away is kept, unlike a datagram in
+/// [`crate::net_health::is_fresh_server_seq`].
+const SUB_PACKET_TAKEN_SPAN: u16 = 0x7FFF;
+
+/// Drops each sub-packet whose number is equal to or behind the last accepted datagram's, the one
+/// before this datagram. The reference skips them: FFXiMain retail-2026-11 RVA 0xFA8BB. `None`
+/// keeps all, for the first datagram and for the first one of a restarted server sequence.
 fn drop_already_taken_sub_packets(
     subs: &mut Vec<framing::SubPacket<'_>>,
     previous_datagram: Option<u16>,
 ) {
-    subs.retain(|sub| crate::net_health::is_fresh_server_seq(previous_datagram, sub.sequence));
+    let Some(previous) = previous_datagram else {
+        return;
+    };
+    subs.retain(|sub| previous.wrapping_sub(sub.sequence) > SUB_PACKET_TAKEN_SPAN);
 }
 
 /// Drops the zone lines of one datagram that came before their speaker's own packet. The reference
