@@ -312,8 +312,13 @@ pub struct DialogSession {
     /// The mode word of the packet that started the event.
     start_mode: u16,
     /// The event string slots. They outlive events: s2c 0x033 and 0x05D fill
-    /// them, and 0x032 and 0x034 leave the previous content.
+    /// them, s2c 0x059 fills slot 0, and 0x032 and 0x034 leave the previous
+    /// content.
     event_strings: [[u8; 16]; 4],
+    /// The pending-string slots 0xB4 case 1 reads. They outlive events: s2c
+    /// 0x033, s2c 0x05D and case 4 fill them; s2c 0x059 leaves them unchanged
+    /// (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
+    pending_strings: [[u8; 16]; 4],
     /// The four start strings of the s2c 0x033 trigger the next event begins
     /// from; they replace the event string slots.
     start_strings: Option<[[u8; 16]; 4]>,
@@ -470,6 +475,7 @@ impl DialogSession {
             drawn_published: std::cell::Cell::new(false),
             start_mode: 0,
             event_strings: [[0; 16]; 4],
+            pending_strings: [[0; 16]; 4],
             start_strings: None,
             start_server_cancel: None,
             scene_actions: Vec::new(),
@@ -675,8 +681,10 @@ impl DialogSession {
         self.clear();
         if let Some(strings) = start_strings {
             self.event_strings = strings;
+            self.pending_strings = strings;
         }
         let event_strings = self.event_strings;
+        let pending_strings = self.pending_strings;
         let EventTrigger {
             mode,
             event_zone,
@@ -759,7 +767,7 @@ impl DialogSession {
                 }
                 runner.set_motion_residency(self.motion_loader.residency());
                 runner.set_model_residency(self.model_loader.residency());
-                runner.apply_pending_str(&event_strings);
+                runner.restore_strings(&event_strings, &pending_strings);
                 // Bootstrap waits need motion lengths from the install that supplied this event.
                 runner.set_dat_root(self.dat_root.clone());
                 if let Some(position) = self.player_position {
@@ -1428,12 +1436,15 @@ impl DialogSession {
     }
 
     /// s2c 0x059's World Pass reply into the VM's Work_Zone and event string
-    /// slot 0; releases the 0x87/0x88 poll on the next step. No-op when no VM
-    /// event runs.
+    /// slot 0; releases the 0x87/0x88 poll on the next step. The reply leaves
+    /// the pending-string table unchanged, as the reference does. With no VM
+    /// event running it still fills the event string slot.
     pub fn apply_world_pass_reply(&mut self, reply: &ffxi_event::WorldPassReply) {
         if let Some(runner) = self.runner.as_mut() {
             runner.apply_world_pass_reply(reply);
         }
+        self.event_strings[0] = reply.code;
+        self.event_strings[1][0] = 0;
     }
 
     /// Begin the Fish Ranking fetch for a 0xB3 request case.
@@ -1459,12 +1470,13 @@ impl DialogSession {
         }
     }
 
-    /// s2c PENDINGSTR's four strings into the event string table, where
-    /// 0xB4 case 1 reads them; lands before the next step even while a tag is
-    /// held (research/XiPackets/world/server/0x005D). With no VM event running
-    /// the table still keeps them for the next one.
+    /// s2c PENDINGSTR's four strings into both string tables, where the
+    /// message text and 0xB4 case 1 read them; lands before the next step even
+    /// while a tag is held (research/XiPackets/world/server/0x005D). With no
+    /// VM event running the tables still keep them for the next one.
     pub fn apply_pending_str(&mut self, strings: &[[u8; 16]; 4]) {
         self.event_strings = *strings;
+        self.pending_strings = *strings;
         if let Some(runner) = self.runner.as_mut() {
             runner.apply_pending_str(strings);
         }
@@ -2283,7 +2295,7 @@ impl DialogSession {
         self.end_held = false;
         self.completion_prepared = false;
         if let Some(runner) = self.runner.take() {
-            self.event_strings = runner.event_strings();
+            (self.event_strings, self.pending_strings) = runner.string_tables();
         }
         self.active = None;
         self.frame_was_up = false;
@@ -13262,6 +13274,26 @@ pub(crate) mod tests {
         let mut session = DialogSession::new(None, "tester".into());
         session.apply_pending_str(&[[0u8; 16]; 4]);
         assert!(session.runner.is_none());
+    }
+
+    /// s2c 0x05D fills both string tables; s2c 0x059 fills event string slot 0
+    /// and leaves the pending-string table alone
+    /// (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
+    #[test]
+    fn world_pass_reply_leaves_the_pending_string_table_unchanged() {
+        let mut session = DialogSession::new(None, "tester".into());
+        let mut pending = [[0u8; 16]; 4];
+        pending[0] = *b"old-pending\0\0\0\0\0";
+        session.apply_pending_str(&pending);
+        assert_eq!(session.event_strings, pending);
+        assert_eq!(session.pending_strings, pending);
+        session.apply_world_pass_reply(&ffxi_event::WorldPassReply {
+            code: *b"4082293717\0\0\0\0\0\0",
+            ..Default::default()
+        });
+        assert_eq!(&session.event_strings[0][..10], b"4082293717");
+        assert_eq!(session.event_strings[1][0], 0);
+        assert_eq!(session.pending_strings, pending);
     }
 }
 

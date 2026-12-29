@@ -1517,12 +1517,20 @@ struct EventSignals {
     area_picker: Option<AreaPicker>,
     /// The closed zone window's result, which case 0x11 stores. 0 is a cancel.
     area_pick: i16,
-    /// The four event string slots. s2c 0x033 and 0x05D fill all four,
-    /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
-    /// text code prints slot n. The reference keeps two tables here, but every
-    /// traced writer writes both, so one table models them
-    /// (docs/chocobo-raising-research-20261202.md, section 8.2).
+    /// The four event string slots (identified binary at pin 4cb22de,
+    /// `FFXiMain.unpacked.dll` sha256 `9ffe724c...`, table `0x10489eb8`,
+    /// stride `0x100`). s2c 0x033 and 0x05D fill all four, s2c 0x059 fills
+    /// slot 0 and zeroes the next slot's first byte, [`OP_WINDOW`] case 4
+    /// writes one, and a `<1c><n>` text code prints slot n. Every task of the
+    /// event shares the table
+    /// (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
     event_strings: [[u8; 16]; EVENT_STRING_SLOTS],
+    /// The four pending-string slots (same build, table `0x10489468`, stride
+    /// `0x100`). s2c 0x033, s2c 0x05D and [`OP_WINDOW`] case 4 write it, and
+    /// case 1 reads it. s2c 0x059 does not write it, so case 1 keeps the old
+    /// pending string after a World Pass reply
+    /// (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
+    pending_strings: [[u8; 16]; EVENT_STRING_SLOTS],
     /// The slots [`OP_NAME_SLOT`] writes. The reference keeps them across
     /// events; Kuluu starts each event clear, and each traced event writes a
     /// slot before it prints it.
@@ -1598,6 +1606,7 @@ impl Default for EventSignals {
             area_picker: None,
             area_pick: 0,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
+            pending_strings: [[0; 16]; EVENT_STRING_SLOTS],
             name_slots: [NameSlot::default(); NAME_SLOTS],
             string_tables: std::array::from_fn(|_| None),
             item_card: None,
@@ -3178,16 +3187,31 @@ impl EventVm {
         }
     }
 
-    /// s2c 0x005D PENDINGSTR's four 16-byte strings copied into the event
-    /// string table (PTR_EventStrings); 0xB4 case 1 reads them by the work
-    /// operand each instruction carries (research/XiPackets/world/server/
-    /// 0x005D, research/XiEvents/OpCodes/0x00B4.md). Lands before the next
-    /// step even while a tag is held, like [`Self::apply_pending_num`];
-    /// PTR_EventStrings is one global per event, so every task of the event
-    /// reads the new table. The start strings of an s2c 0x033 trigger land
-    /// the same way.
+    /// s2c 0x005D PENDINGSTR's four 16-byte strings. The reference copies them
+    /// into both string tables, the event string table and the pending-string
+    /// table 0xB4 case 1 reads (identified binary at pin 4cb22de,
+    /// `FFXiMain.unpacked.dll` sha256 `9ffe724c...`, handler `0x100a0110`;
+    /// docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
+    /// The start strings of an s2c 0x033 trigger land the same way. Lands
+    /// before the next step even while a tag is held, like
+    /// [`Self::apply_pending_num`], and every task of the event shares both
+    /// tables.
     pub fn apply_pending_str(&mut self, strings: &[[u8; 16]; 4]) {
         self.event_strings_mut(|slots| *slots = *strings);
+        self.pending_strings_mut(|slots| *slots = *strings);
+    }
+
+    /// Restore the event string table from the host's saved copy at event
+    /// start. The pending-string table has its own setter because the two
+    /// tables can hold different strings.
+    pub fn set_event_strings(&mut self, strings: &[[u8; 16]; 4]) {
+        self.event_strings_mut(|slots| *slots = *strings);
+    }
+
+    /// Restore the pending-string table from the host's saved copy at event
+    /// start.
+    pub fn set_pending_strings(&mut self, strings: &[[u8; 16]; 4]) {
+        self.pending_strings_mut(|slots| *slots = *strings);
     }
 
     /// The four event string slots as they stand now; a `<1c><n>` text code
@@ -3196,12 +3220,22 @@ impl EventVm {
         self.event_signals.lock().unwrap().event_strings
     }
 
+    /// The four pending-string slots as they stand now; 0xB4 case 1 reads
+    /// slot n.
+    pub fn pending_strings(&self) -> [[u8; 16]; EVENT_STRING_SLOTS] {
+        self.event_signals.lock().unwrap().pending_strings
+    }
+
     pub fn name_slots(&self) -> [NameSlot; NAME_SLOTS] {
         self.event_signals.lock().unwrap().name_slots
     }
 
     fn event_strings_mut(&self, f: impl FnOnce(&mut [[u8; 16]; EVENT_STRING_SLOTS])) {
         f(&mut self.event_signals.lock().unwrap().event_strings);
+    }
+
+    fn pending_strings_mut(&self, f: impl FnOnce(&mut [[u8; 16]; EVENT_STRING_SLOTS])) {
+        f(&mut self.event_signals.lock().unwrap().pending_strings);
     }
 
     /// Entry `entry` of 0x9D string table `table`, or `None` when the table
@@ -5489,11 +5523,13 @@ impl EventVm {
                             }
                             self.setworkstr(2, name);
                         }
-                        // [`OP_WINDOW`] case 1: the PENDINGSTR table entry the +4
-                        // work operand selects becomes that work string, with
-                        // byte 15 forced to NUL; an out-of-range index reads
-                        // slot 0, retail's clamp (research/XiEvents/OpCodes/0x00B4.md,
-                        // docs/reference-citation-events-vm2-contracts.json).
+                        // [`OP_WINDOW`] case 1: the pending-string table entry
+                        // the +4 work operand selects becomes that work string,
+                        // with byte 15 forced to NUL; an out-of-range index
+                        // reads slot 0 (docs/reference-citation-events-vm2-contracts.json).
+                        // The reference reads table 0x10489468, not the event
+                        // string table 0x10489eb8
+                        // (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
                         (OP_WINDOW, 0x01) => {
                             let idx = self.getworkofs(4, 0);
                             let idx = if (0..4).contains(&idx) {
@@ -5501,7 +5537,7 @@ impl EventVm {
                             } else {
                                 0
                             };
-                            let mut name = self.event_strings()[idx];
+                            let mut name = self.pending_strings()[idx];
                             name[15] = 0;
                             self.setworkstr(2, name);
                         }
@@ -5553,7 +5589,10 @@ impl EventVm {
                                 .unwrap_or(0);
                             let mut text = self.getworkstr(2);
                             text[15] = 0;
+                            // Case 4 writes both reference tables
+                            // (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
                             self.event_strings_mut(|slots| slots[slot] = text);
+                            self.pending_strings_mut(|slots| slots[slot] = text);
                         }
                         (
                             OP_WINDOW,
@@ -14351,6 +14390,42 @@ mod tests {
         e.apply_pending_str(&pending);
         assert_eq!(step_through_yields(&mut e), StepResult::Done);
         assert_eq!(work_str(&e, 3), pending[0], "out of range lands on entry 0");
+    }
+
+    /// 0xB4 case 1 reads the pending-string table. s2c 0x059 writes only the
+    /// event string table, so the case keeps the earlier pending string
+    /// (docs/packet-audit-pending-str-tables-implement-5f9d-w58-20261228.json).
+    #[test]
+    fn window_case_one_ignores_the_world_pass_string_slot() {
+        let mut data = vec![OP_WINDOW, 0x01];
+        data.extend_from_slice(&3u16.to_le_bytes());
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.push(OP_END);
+        let mut pending = [[0u8; 16]; 4];
+        pending[0] = *b"old-pending\0\0\0\0\0";
+        let mut e = vm(data, vec![]);
+        e.apply_pending_str(&pending);
+        e.apply_world_pass_reply(&crate::vm::WorldPassReply {
+            code: *b"4082293717\0\0\0\0\0\0",
+            ..Default::default()
+        });
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
+        assert_eq!(work_str(&e, 3), pending[0]);
+        assert_eq!(&e.event_strings()[0][..10], b"4082293717");
+    }
+
+    /// 0xB4 case 4 writes the work string into both string tables.
+    #[test]
+    fn window_case_four_writes_both_string_tables() {
+        let mut data = vec![OP_WINDOW, EVENT_STRING_WRITE];
+        data.extend_from_slice(&0x37u16.to_le_bytes());
+        data.extend_from_slice(&REF7);
+        data.push(OP_END);
+        let mut e = vm(data, vec![0, 0, 0, 0, 0, 0, 0, 2]);
+        set_work_str(&e, 0x37, *b"Rival\0\0\0\0\0\0\0\0\0\0\0");
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(&e.event_strings()[2][..5], b"Rival");
+        assert_eq!(&e.pending_strings()[2][..5], b"Rival");
     }
 
     /// 0xB7 case 1 reads the player's name into a work string, and the 0xB5
