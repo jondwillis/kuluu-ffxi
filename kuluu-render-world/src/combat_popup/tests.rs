@@ -965,7 +965,7 @@ fn drain(source_id: u32, target_id: u32) -> CombatPopupResult {
 }
 
 /// The fill, the echo and the settled height a popup of `result` takes for [`PLAYER`].
-fn look(result: CombatPopupResult) -> (PopupStyle, (Color, Color), Option<EchoLook>, f32) {
+fn look(result: CombatPopupResult) -> (PopupStyle, (Color, Color), Option<Color>, f32) {
     let style = PopupStyle::of(&result, Some(PLAYER));
     (style, style.fill(), style.echo(), popup_rise(style, 12.0))
 }
@@ -1059,52 +1059,70 @@ fn recovery_and_damage_have_echoes_and_a_miss_has_none() {
     let damage = PopupStyle::OtherDamage.echo().unwrap();
     assert_eq!(PopupStyle::SelfDamage.echo(), Some(damage));
     assert_eq!(PopupStyle::Miss.echo(), None);
-    let blue = recovery.color.to_srgba();
+    let blue = recovery.to_srgba();
     assert!(blue.blue > blue.red && blue.blue > blue.green);
-    let red = damage.color.to_srgba();
+    let red = damage.to_srgba();
     assert!(red.red > red.green && red.red > red.blue);
 }
 
-/// The echo adds to the stored bytes behind it, so each recorded background plus the echo colour
-/// must land within the Bead's 30 per channel of the recorded reference pixel. The dark samples
-/// are medians that include glyph edges, where Kuluu's own echo covers about 0.72.
+/// What an echo of `style` leaves on `behind` at `frame`, in stored bytes.
+fn echoed(style: PopupStyle, frame: f32, behind: [u8; 3]) -> [f32; 3] {
+    let color = style.echo().unwrap().to_srgba().to_u8_array_no_alpha();
+    std::array::from_fn(|c| {
+        (f32::from(behind[c]) + f32::from(color[c]) * echo_alpha(frame)).min(255.0)
+    })
+}
+
+fn assert_near(got: [f32; 3], reference: [u8; 3], what: &str) {
+    let near = |(got, reference): (&f32, &u8)| (got - f32::from(*reference)).abs() <= 30.0;
+    assert!(
+        got.iter().zip(&reference).all(near),
+        "{what}: {got:?}, not {reference:?}"
+    );
+}
+
+/// Single reference pixels, each at some moment of the fade that its capture did not record.
 #[test]
-fn an_added_echo_lands_on_the_recorded_reference_pixels() {
-    const EDGE_MEDIAN_COVERAGE: f32 = 0.72;
-    for (style, coverage, background, reference) in [
-        (
-            PopupStyle::OtherDamage,
-            1.0,
-            [43_u8, 48, 44],
-            [170_u8, 80, 72],
-        ),
-        (PopupStyle::Recovery, 1.0, [82, 98, 66], [103, 149, 255]),
-        (PopupStyle::Recovery, 1.0, [208, 144, 110], [212, 184, 255]),
-        (
-            PopupStyle::Recovery,
-            EDGE_MEDIAN_COVERAGE,
-            [22, 22, 24],
-            [38, 50, 145],
-        ),
-        (
-            PopupStyle::Recovery,
-            EDGE_MEDIAN_COVERAGE,
-            [16, 14, 18],
-            [37, 64, 147],
-        ),
+fn an_added_echo_reaches_the_recorded_reference_pixels() {
+    for (style, frame, behind, reference) in [
+        (PopupStyle::OtherDamage, 4.0, [43, 48, 44], [170, 80, 72]),
+        (PopupStyle::Recovery, 3.0, [82, 98, 66], [103, 149, 255]),
+        (PopupStyle::Recovery, 3.5, [208, 144, 110], [212, 184, 255]),
+        (PopupStyle::Recovery, 4.0, [22, 22, 24], [38, 50, 145]),
+        (PopupStyle::Recovery, 4.0, [16, 14, 18], [37, 64, 147]),
     ] {
-        let look = style.echo().unwrap();
-        let color = look.color.to_srgba().to_u8_array_no_alpha();
-        for c in 0..3 {
-            let got = (f32::from(background[c]) + f32::from(color[c]) * look.strength * coverage)
-                .min(255.0);
-            assert!(
-                (got - f32::from(reference[c])).abs() <= 30.0,
-                "{style:?} over {background:?}: channel {c} is {got}, not {}",
-                reference[c]
-            );
-        }
+        assert_near(
+            echoed(style, frame, behind),
+            reference,
+            &format!("{style:?} over {behind:?}"),
+        );
     }
+}
+
+/// Stroke interiors of one reference Cure over a near-black ceiling, one capture frame apart. The
+/// number hides its echo in the frame left out.
+#[test]
+fn a_recovery_echo_follows_the_reference_fade_over_a_dark_ceiling() {
+    for (frame, reference) in [
+        (0.0, [36, 41, 84]),
+        (1.0, [40, 50, 179]),
+        (3.0, [43, 73, 233]),
+        (4.0, [39, 48, 146]),
+        (5.0, [34, 41, 117]),
+    ] {
+        assert_near(
+            echoed(PopupStyle::Recovery, frame, [16, 15, 18]),
+            reference,
+            &format!("frame {frame}"),
+        );
+    }
+}
+
+#[test]
+fn an_echo_is_opaque_at_the_top_of_the_bounce_and_gone_at_the_end() {
+    assert_eq!(echo_alpha(2.0), 1.0);
+    assert!(echo_alpha(6.0) < 0.3);
+    assert_eq!(echo_alpha(ECHO_LIFE_FRAMES), 0.0);
 }
 
 #[test]

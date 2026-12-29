@@ -14,8 +14,9 @@
 //!   not yet seen in a trial
 //!   (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
 //! - While a damage or recovery number moves, a coloured echo trails it: blue behind a recovery,
-//!   dim red behind damage, added to what is behind it
-//!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
+//!   red behind damage, added to what is behind it
+//!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json). It peaks at the
+//!   top of the bounce and fades faster than its number.
 //! - Config > Misc. > Damage Display Log draws no popups (`kuluu_render_core::damage_display`).
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
 //!   red; "Miss!" is light green and also stands for a full resist and "no effect". All have a
@@ -143,27 +144,26 @@ const OWN_RECOVERY_FILL: (Color, Color) =
 const RECOVERY_FILL: (Color, Color) =
     (Color::srgb_u8(255, 255, 255), Color::srgb_u8(231, 255, 255));
 
-/// The copy of a number that trails it while it moves.
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct EchoLook {
-    color: Color,
-    /// Multiplies the popup's own opacity.
-    strength: f32,
-}
-
-/// The echo is added to the stored bytes behind it. This colour lands on the reference pixels of
-/// a recovery number over grass, hair and a near-black ceiling
+/// The colour an opaque echo adds to the stored bytes behind it, from the reference's authored
+/// element colour through its two texture stages: each doubles and clamps, and the second
+/// multiplies by the same colour again. [`echo_alpha`] scales it
 /// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
-const RECOVERY_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(30, 56, 170),
-    strength: 1.0,
-};
-/// Fitted to what the reference adds under a dealt number over dark ground
-/// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
-const DAMAGE_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(127, 32, 28),
-    strength: 1.0,
-};
+const RECOVERY_ECHO: Color = Color::srgb_u8(23, 56, 255);
+/// The same for the echo of a dealt number.
+const DAMAGE_ECHO: Color = Color::srgb_u8(255, 23, 23);
+/// The authored alpha track of an echo, as (share of the element's life, alpha).
+const ECHO_ALPHA_TRACK: [(f32, f32); 6] = [
+    (0.0, 0.0),
+    (0.125, 0.62),
+    (0.205, 0.36),
+    (0.33, 0.18),
+    (0.534, 0.18),
+    (1.0, 0.0),
+];
+/// Life of the reference's number element, in 30 fps frames.
+const ECHO_LIFE_FRAMES: f32 = 24.0;
+/// Frames the element has lived when its number is first visible.
+const ECHO_AGE_AT_FIRST_FRAME: f32 = 1.0;
 /// Game frames by which the echo's position lags the number. The reference trail is 3 to 5 px of
 /// a 720-line frame, one to two frames of the bounce.
 const ECHO_LAG_FRAMES: f32 = 1.0;
@@ -345,7 +345,7 @@ impl PopupStyle {
         }
     }
 
-    fn echo(self) -> Option<EchoLook> {
+    fn echo(self) -> Option<Color> {
         match self {
             Self::Recovery | Self::OwnRecovery => Some(RECOVERY_ECHO),
             Self::OtherDamage | Self::SelfDamage | Self::Drain | Self::OwnDrain => {
@@ -413,6 +413,20 @@ fn echo_rise(style: PopupStyle, frame: f32) -> Option<f32> {
     style.echo()?;
     let past = popup_rise(style, frame - ECHO_LAG_FRAMES);
     ((popup_rise(style, frame) - past).abs() > ECHO_STILL_YALMS).then_some(past)
+}
+
+/// Opacity of an echo at `frame` of its popup. The reference's texture stages multiply the track by
+/// itself and by four, so the echo is opaque only around the top of the bounce.
+fn echo_alpha(frame: f32) -> f32 {
+    let life = ((frame + ECHO_AGE_AT_FIRST_FRAME) / ECHO_LIFE_FRAMES).clamp(0.0, 1.0);
+    let alpha = ECHO_ALPHA_TRACK
+        .windows(2)
+        .find(|pair| life <= pair[1].0)
+        .map_or(0.0, |pair| {
+            let ((from, start), (to, end)) = (pair[0], pair[1]);
+            start + (end - start) * (life - from) / (to - from)
+        });
+    (4.0 * alpha * alpha).min(1.0)
 }
 
 struct PendingBatch {
@@ -871,14 +885,14 @@ fn spawn_popup(
             Visibility::Hidden,
         ))
         .id();
-    let Some(look) = style.echo() else {
+    let Some(color) = style.echo() else {
         return;
     };
     let echo = raster::raster_popup(
         &face.0,
         &text,
-        (look.color, look.color),
-        look.color,
+        (color, color),
+        color,
         OUTLINE.pt() / style.size().pt(),
     );
     commands.spawn((
@@ -1057,10 +1071,7 @@ fn layout_combat_popups(
         };
         let placement = PopupPlacement {
             fill: place(popup_rise(style, frame), alpha),
-            echo: style
-                .echo()
-                .zip(echo_rise(style, frame))
-                .and_then(|(look, rise)| place(rise, alpha * look.strength)),
+            echo: echo_rise(style, frame).and_then(|rise| place(rise, echo_alpha(frame))),
         };
         apply_placement(placement.fill, 0.0, &mut transform, &mut quad, &mut vis);
         placements.insert(entity, placement);

@@ -95,6 +95,104 @@
     ],
     "coverage": "1 for the 9x9 blocks. The medians of the dark samples include glyph edges: Kuluu's own median reads at about 0.72 of its colour.",
     "authored": "ROM/0/27.DAT damv: cur1 has colour (38,60,170) and dam1 (150,38,38). Neither has an 0x1E blend word, so both are additive.",
-    "not_applied": "Both author the alpha track c1ca over their life: 0 at 0, 0.62 at 0.125, 0.36 at 0.205, 0.18 from 0.33 to 0.534, 0 at 1. Kuluu holds the echo at the opacity of its number."
+    "not_applied": "Both author the alpha track c1ca over their life: 0 at 0, 0.62 at 0.125, 0.36 at 0.205, 0.18 from 0.33 to 0.534, 0 at 1. Kuluu holds the echo at the opacity of its number.",
+    "superseded_by": "rule_from_code"
+  },
+  "rule_from_code": {
+    "date": "2026-12-29",
+    "actor": "implement-2d89-w206",
+    "identity": "pin 4cb22de1, game 30261102_0, FFXiMain.unpacked.dll sha256 9ffe724c...; static reading, no code copied",
+    "rule": [
+      "The generator has no 0x1E word, so the element keeps its default word 0x48: source factor SRCALPHA, destination factor ONE, on stored bytes. No factor depends on the destination.",
+      "Texture stage 0 doubles vertex colour times digit texture and clamps. Stage 1 doubles that times TEXTUREFACTOR and clamps. Both colours are the element colour C, so the added colour is about min(1, 2*C*min(1, 2*C)) where the digit texture is white.",
+      "Alpha: stage 0 doubles vertex alpha times texture alpha, stage 1 multiplies by TEXTUREFACTOR alpha and by four. With the element alpha A and a texture alpha of one half, alpha = min(1, 4*A*A).",
+      "A follows the track c1ca over a life of 48 sixtieths of a second: (0,0) (0.125,0.62) (0.205,0.36) (0.33,0.18) (0.534,0.18) (1,0)."
+    ],
+    "addresses": [
+      "0x100514DC (default word)",
+      "0x100467E0 (blend factors)",
+      "0x10041AF0 (TEXTUREFACTOR, vertex colour)",
+      "0x10353D30 (stage table)"
+    ],
+    "added_colour": {
+      "cur1": [
+        23,
+        56,
+        255
+      ],
+      "dam1": [
+        255,
+        23,
+        23
+      ]
+    },
+    "check": {
+      "source": "artifacts/implement-d433-w272/cure (f000243, f000245, f000246; e242 and e247 from echo.png), stroke interiors, one fitted phase",
+      "behind": [
+        16,
+        15,
+        18
+      ],
+      "measured": {
+        "242": [
+          36,
+          41,
+          84
+        ],
+        "243": [
+          40,
+          50,
+          179
+        ],
+        "245": [
+          43,
+          73,
+          233
+        ],
+        "246": [
+          39,
+          48,
+          146
+        ],
+        "247": [
+          34,
+          41,
+          117
+        ]
+      },
+      "computed": {
+        "242": [
+          20,
+          25,
+          64
+        ],
+        "243": [
+          32,
+          56,
+          200
+        ],
+        "245": [
+          37,
+          67,
+          252
+        ],
+        "246": [
+          27,
+          44,
+          145
+        ],
+        "247": [
+          24,
+          34,
+          105
+        ]
+      }
+    },
+    "inferred": [
+      "The digit texture's alpha of one half: a texture alpha of 0.75 or 1 misses the same frames by 75.",
+      "Linear interpolation of the alpha track.",
+      "The digit texture darkens to about 0.8 at the glyph foot; Kuluu's echo has one colour."
+    ],
+    "median_warning": "The median of a dark sample includes glyph edges and depends on the frame's moment. Compare stroke interiors at the same moment of the fade."
   }
 }
