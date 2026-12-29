@@ -442,6 +442,11 @@ fn drawn_npc_motion(look: EntityLook, mounted: bool, own: bool, event_variant: O
     }
 }
 
+/// On a mount actor that shows the armoured chocobo of an \[S\] zone. The mount value is the same
+/// in both kinds of zone, so [`dispatch_mount_models`] needs this to see the change.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct PastChocobo;
+
 /// Loads the model for each ridden mount. Kept apart from
 /// [`dispatch_look_driven_models`] because a mount is not chosen by the rider's
 /// look at all — it is a separate actor whose model comes from the mount id.
@@ -453,6 +458,7 @@ pub fn dispatch_mount_models(
     q_current: Query<(
         &kuluu_render_core::components::MountModel,
         Option<&crate::mount_scale::MountRider>,
+        Has<PastChocobo>,
     )>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
@@ -462,6 +468,10 @@ pub fn dispatch_mount_models(
     if !state.dirty && q_spawned.is_empty() {
         return;
     }
+    let past_zone = state
+        .snapshot
+        .zone_id
+        .is_some_and(ffxi_dat::zone_dat::is_past_zone);
     for wire in &state.snapshot.entities {
         let Some(mount) =
             crate::mount_departure::presented_mount(departures.as_deref(), &state.snapshot, wire)
@@ -473,14 +483,22 @@ pub fn dispatch_mount_models(
             continue;
         };
         let rider = crate::mount_scale::MountRider::of(wire);
-        if q_current
-            .get(bevy_e)
-            .is_ok_and(|(model, sized_for)| model.0 == mount && sized_for.copied() == rider)
-        {
+        let past_chocobo = past_zone && matches!(mount, kuluu_snapshot::Mount::Chocobo { .. });
+        if q_current.get(bevy_e).is_ok_and(|(model, sized_for, past)| {
+            model.0 == mount && sized_for.copied() == rider && past == past_chocobo
+        }) {
             continue;
         }
 
         let subject = match mount {
+            kuluu_snapshot::Mount::Chocobo { .. } if past_chocobo => {
+                crate::ffxi_actor_render::ActorSubject::MountFile {
+                    race: crate::ffxi_actor_render::chocobo_race_for_colour(
+                        kuluu_snapshot::ChocoboColour::Yellow,
+                    ),
+                    file_id: crate::ffxi_actor_render::PAST_CHOCOBO_FILE_ID,
+                }
+            }
             kuluu_snapshot::Mount::Chocobo { colour } => {
                 crate::ffxi_actor_render::ActorSubject::Mount {
                     race: crate::ffxi_actor_render::chocobo_race_for_colour(colour),
@@ -514,6 +532,11 @@ pub fn dispatch_mount_models(
         });
         let mut actor = commands.entity(bevy_e);
         actor.try_insert(kuluu_render_core::components::MountModel(mount));
+        if past_chocobo {
+            actor.try_insert(PastChocobo);
+        } else {
+            actor.try_remove::<PastChocobo>();
+        }
         match rider {
             Some(rider) => actor.try_insert(rider),
             None => actor.try_remove::<crate::mount_scale::MountRider>(),
@@ -1297,6 +1320,62 @@ mod tests {
         assert_eq!(loaded_file(1), [mount_dat_id(1)]);
         assert_eq!(loaded_file(37), [mount_dat_id(37)]);
         assert_eq!(loaded_file(0), [mount_dat_id(1)]);
+    }
+
+    /// A rented chocobo wears armour in an \[S\] zone; a personal one keeps its parts there.
+    #[test]
+    fn a_rented_chocobo_changes_model_with_the_era_of_the_zone() {
+        use crate::ffxi_actor_render::{ActorSubject, LoadActorRequest, PAST_CHOCOBO_FILE_ID};
+        use bevy::ecs::message::Messages;
+        use kuluu_snapshot::Mount;
+        const PARTS: [u16; 5] = [1, 7, 1, 0, 1];
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .add_message::<LoadActorRequest>()
+            .add_systems(Update, (spawn_mount_actor, dispatch_mount_models).chain());
+        let mut rider = pc_wire(EntityLook::Standard { modelid: 0 });
+        let mut loaded = |zone_id: u16, mount: Mount| {
+            rider.mount = Some(mount);
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.zone_id = Some(zone_id);
+                state.snapshot.entities = vec![rider.clone()];
+                state.dirty = true;
+            }
+            app.update();
+            app.world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .drain()
+                .map(|request| request.subject)
+                .collect::<Vec<_>>()
+        };
+        let rented = Mount::Chocobo {
+            colour: kuluu_snapshot::ChocoboColour::Yellow,
+        };
+        assert!(matches!(
+            loaded(81, rented)[..],
+            [ActorSubject::MountFile {
+                file_id: PAST_CHOCOBO_FILE_ID,
+                ..
+            }]
+        ));
+        assert!(loaded(82, rented).is_empty(), "the same model stays");
+        assert!(matches!(
+            loaded(104, rented)[..],
+            [ActorSubject::Mount { race: 32, .. }]
+        ));
+        let personal = Mount::PersonalChocobo {
+            race: 36,
+            models: PARTS,
+        };
+        assert!(matches!(
+            loaded(81, personal)[..],
+            [ActorSubject::Mount {
+                race: 36,
+                models: PARTS
+            }]
+        ));
     }
 
     #[test]

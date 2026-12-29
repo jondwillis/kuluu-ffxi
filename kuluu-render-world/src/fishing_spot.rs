@@ -73,7 +73,7 @@ pub struct DigSpot {
 /// Zones the reference treats as [S] zones for `/dig`. Its client refuses there unless the
 /// chocobo index is 2 to 4; the server sends 0.
 pub fn is_dig_refusing_zone(zone_id: u16) -> bool {
-    matches!(zone_id, 80..=99 | 136 | 137)
+    ffxi_dat::zone_dat::is_past_zone(zone_id)
 }
 
 /// The equipment and busy-state half of the gate — everything that does not need

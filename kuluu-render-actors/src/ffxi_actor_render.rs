@@ -6,6 +6,7 @@ mod npc;
 mod prop;
 use model_ready::is_fixture_look;
 pub use model_ready::{ModelReadyKept, ModelReadyMarks, ModelReadyStep};
+use npc::load_mount_file;
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{
     colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors, PropActor,
@@ -129,6 +130,10 @@ pub enum ActorSubject {
     /// tail, legs and feet. A chocobo look carries them in its head to feet words
     /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
     Mount { race: u8, models: [u16; 5] },
+
+    /// A ridden chocobo whose skeleton, clips and body are one model file. `race` is the chocobo
+    /// race config with the same skeleton and Info record.
+    MountFile { race: u8, file_id: u32 },
 
     /// Either kind of mount model under a rider, who decides its size.
     Ridden {
@@ -910,6 +915,12 @@ pub enum ActorPrepKey {
         mipmaps: bool,
         anisotropy: u16,
     },
+    MountFile {
+        race: u8,
+        file_id: u32,
+        mipmaps: bool,
+        anisotropy: u16,
+    },
     Ridden {
         mount: Box<ActorPrepKey>,
         rider: crate::mount_scale::MountRider,
@@ -1029,7 +1040,9 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
         ActorSubject::Npc { graph_size, .. }
         | ActorSubject::InitializedNpc { graph_size, .. }
         | ActorSubject::Pc { graph_size, .. } => *graph_size,
-        ActorSubject::Mount { .. } | ActorSubject::Ridden { .. } => return 1.0,
+        ActorSubject::Mount { .. }
+        | ActorSubject::MountFile { .. }
+        | ActorSubject::Ridden { .. } => return 1.0,
     };
     cib.map_or(1.0, |cib| cib.scale_factor(graph_size))
 }
@@ -1045,7 +1058,9 @@ fn prepared_model_scale(
         return actor_model_scale(subject, cib);
     };
     let mount = match subject {
-        ActorSubject::Mount { race, .. } => race_info(root, *race),
+        ActorSubject::Mount { race, .. } | ActorSubject::MountFile { race, .. } => {
+            race_info(root, *race)
+        }
         _ => cib,
     };
     crate::mount_scale::ridden_mount_scale(mount, race_info(root, rider.race), rider.graph_size)
@@ -1098,6 +1113,12 @@ fn prep_key(
         ActorSubject::Mount { race, models } => ActorPrepKey::Mount {
             race: *race,
             models: *models,
+            mipmaps: q.mipmaps,
+            anisotropy: q.anisotropy,
+        },
+        ActorSubject::MountFile { race, file_id } => ActorPrepKey::MountFile {
+            race: *race,
+            file_id: *file_id,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -1306,6 +1327,10 @@ pub(crate) fn mount_part_file(
     dll.equipment_model_index(table_index, slot, model_id)
         .or_else(|| dll.equipment_model_index(table_index, slot, 0))
 }
+
+/// The rented chocobo of an \[S\] zone: one file with the skeleton, clips and Info record of the
+/// yellow race config and an armoured body (`FFXiMain.dll 30261102_0` `f_100d2f60`).
+pub const PAST_CHOCOBO_FILE_ID: u32 = 0x996C;
 
 pub fn chocobo_race_for_colour(colour: kuluu_snapshot::ChocoboColour) -> u8 {
     use kuluu_snapshot::ChocoboColour as C;
@@ -8305,6 +8330,7 @@ pub fn kick_load_actor_tasks(
             let mut loaded = match subject {
                 ActorSubject::Ridden { .. } => Err("a mount cannot ride a mount".to_string()),
                 ActorSubject::Mount { race, models } => load_mount_race(&root, race, models),
+                ActorSubject::MountFile { race, file_id } => load_mount_file(&root, race, file_id),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
                 ActorSubject::InitializedNpc {
                     appearance_file_id, ..
@@ -16625,6 +16651,30 @@ mod pose_resolution_tests {
                 || c.channel_markers != b.channel_markers,
             "casual run1 must be a distinct clip from the battle run1"
         );
+    }
+
+    /// The past chocobo is a chocobo like the yellow race config, with its own body. Self-skips
+    /// without a retail install.
+    #[test]
+    fn the_past_chocobo_file_loads_as_a_chocobo_with_its_own_body() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let race = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow);
+        let past = load_mount_file(&root, race, PAST_CHOCOBO_FILE_ID).expect("past chocobo");
+        let yellow = load_mount_race(&root, race, RIDDEN_CHOCOBO_MODELS).expect("yellow chocobo");
+        assert_eq!(past.chocobo_race, Some(race));
+        assert!(past.cib.is_none());
+        assert_eq!(past.skel_meshes.len(), 5);
+        for clip in ["chi", "run", "wlk"] {
+            let has = |actor: &LoadedActor| {
+                actor
+                    .animations
+                    .iter()
+                    .any(|a| a.id.as_str().starts_with(clip))
+            };
+            assert!(has(&past) && has(&yellow), "both ship {clip}?");
+        }
     }
 
     /// Pins the whole ridden-chocobo model path against the real DAT: the

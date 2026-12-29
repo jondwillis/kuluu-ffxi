@@ -98,6 +98,12 @@ pub fn scene_map_is_zone(selector: u16, zone_id: u16) -> bool {
     scene_map_dat_file_id(selector) == zone_model_dat_file_id(zone_id)
 }
 
+/// Whether `zone_id` is one of the \[S\] zones, by the rule of `FFXiMain.dll 30261102_0`
+/// `f_100fd4f0`. The client refuses to dig there on a rented chocobo, and draws it armoured.
+pub fn is_past_zone(zone_id: u16) -> bool {
+    matches!(zone_id, 80..=99 | 136 | 137)
+}
+
 /// The single render key: which MZB DAT file the client should draw. The Mog House
 /// interior model (when the player is in one) overrides the surrounding city's zone
 /// DAT — inside the MH the server keeps `zone_id` equal to the city.

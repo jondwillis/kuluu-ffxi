@@ -6187,6 +6187,17 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.15",
    "basis": "Static reading only, no trial: the reference day fraction at 0x1065dccc advances every Vana second (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu samples whole Vana seconds since this Bead; uncompiled and unseen."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Rented chocobo in an [S] zone: the armoured model on own and remote rider, and the plain one elsewhere",
+   "feature_id": "world-render.rented-chocobo-in-an-s-zone-the-armoured-f207fb",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.22",
+   "confidence": "charted",
+   "reachability": "!mount 0 in zone 81; no shipped event puts a rider on a default chocobo in an [S] zone.",
+   "basis": "Static read of pin 4cb22de1, game 30261102_0, no trial: a rider with chocobo mode 0 or 1 draws one whole model file, 39275 or, in zones 80 to 99, 136 and 137, 39276 (ROM/211/25.DAT: same skeleton, seat, run and walk clips; five body meshes; black feathers and steel and red armour textures). Modes 2 to 4 draw the race config and the rider's parts in every zone. Kuluu drew the plain one everywhere; the change is uncompiled and unseen."
   }
  ]
 }
