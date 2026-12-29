@@ -3114,7 +3114,7 @@
    "scenario": "Another player who strafes while engaged and locked on: swing clip",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference: 29 of 29 swings of the other player are standing swings and its moving byte is 0. Kuluu: 17 of 19 are side swings (aml, amr).",
+   "reason": "Reference: 12 of 12 swings in the strafe spans are standing swings, and the moving byte is 0 on all 29 swings of the other player. Kuluu: 17 of 18 are side swings (aml, amr).",
    "bead": "kuluu-next-dwfc.7.18",
    "evidence": "artifacts/implement-2d89/s62/dwfc.7.18/result.txt",
    "identity": "implement-2d89-f8d468baf"
