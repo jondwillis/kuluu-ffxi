@@ -276,6 +276,13 @@ pub const OUTLINE_OFFSETS: [(f32, f32); 8] = [
 #[derive(Component)]
 pub struct OutlineStroke;
 
+/// Main text of [`spawn_outlined_smooth`]: its layers stay smoothed whatever the text.
+#[derive(Component)]
+pub struct SmoothOutline;
+
+/// The stroke copies overlap, so this gives an edge of about half black.
+const SMOOTH_STROKE_ALPHA: f32 = 0.35;
+
 /// Spawns outlined text: `container` takes part in layout, eight absolute
 /// stroke copies draw first, and the main text carries `main`.
 /// Rasterize both layers without smoothing so small status glyphs retain
@@ -296,6 +303,30 @@ pub fn spawn_outlined(
         size.into(),
         color,
         OutlineSpacing::default(),
+    );
+}
+
+/// [`spawn_outlined`] for digits of about 10 px, whose thin strokes break up with hard edges:
+/// every layer is smoothed, and the ring is lighter than [`OUTLINE_STROKE`].
+pub fn spawn_outlined_smooth(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: impl Into<FontSize>,
+    color: Color,
+) {
+    spawn_outlined_spaced(
+        parent,
+        container,
+        (main, SmoothOutline),
+        text,
+        size.into(),
+        color,
+        OutlineSpacing {
+            smooth: true,
+            ..default()
+        },
     );
 }
 
@@ -439,8 +470,8 @@ pub fn spawn_outlined_hanging(
                 color,
                 Some(line_height),
                 OutlineSpacing {
-                    letter_spacing: LetterSpacing::default(),
                     continuation_indent: indent,
+                    ..default()
                 },
             );
         });
@@ -477,6 +508,7 @@ pub fn spawn_outlined_entity_name(
                     OutlineSpacing {
                         letter_spacing: LetterSpacing::Px(0.4),
                         continuation_indent: 4.0,
+                        ..default()
                     },
                 );
             });
@@ -497,12 +529,13 @@ fn bounded_text_node() -> Node {
 struct OutlineSpacing {
     letter_spacing: LetterSpacing,
     continuation_indent: f32,
+    smooth: bool,
 }
 
-/// Outlined text has hard edges. An underscore at these sizes is about half a
-/// pixel thick and would vanish, so text that holds one is smoothed.
-fn outlined_smoothing(text: &str) -> bevy::text::FontSmoothing {
-    if text.contains('_') {
+/// Outlined text has hard edges unless `smooth` asks otherwise. An underscore at these sizes is
+/// about half a pixel thick and would vanish, so text that holds one is smoothed.
+fn outlined_smoothing(text: &str, smooth: bool) -> bevy::text::FontSmoothing {
+    if smooth || text.contains('_') {
         bevy::text::FontSmoothing::AntiAliased
     } else {
         bevy::text::FontSmoothing::None
@@ -520,7 +553,12 @@ fn spawn_outline_layers(
 ) {
     let letter_spacing = spacing.letter_spacing;
     let indent = spacing.continuation_indent;
-    let smoothing = outlined_smoothing(text);
+    let smoothing = outlined_smoothing(text, spacing.smooth);
+    let stroke_color = if spacing.smooth {
+        OUTLINE_STROKE.with_alpha(SMOOTH_STROKE_ALPHA)
+    } else {
+        OUTLINE_STROKE
+    };
     let wrap = line_height.is_some();
     let line_height = line_height.unwrap_or_default();
     let layout = if wrap {
@@ -535,7 +573,7 @@ fn spawn_outline_layers(
             letter_spacing,
             Text::new(text),
             text_font(size).with_font_smoothing(smoothing),
-            TextColor(OUTLINE_STROKE),
+            TextColor(stroke_color),
             layout,
             Node {
                 position_type: PositionType::Absolute,
@@ -584,7 +622,7 @@ pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text:
         theme::TEXT,
         OutlineSpacing {
             letter_spacing: LetterSpacing::Px(text_size::RULE_TITLE_TRACKING_PX),
-            continuation_indent: 0.0,
+            ..default()
         },
     );
 }
@@ -592,12 +630,15 @@ pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text:
 /// Copies outlined text to its stroke siblings when it changes, and picks the smoothing of all
 /// layers again, because a label can spawn empty and take a name with an underscore later.
 pub fn sync_title_strokes(
-    mut titles: Query<(&Text, &mut TextFont, &ChildOf), (Changed<Text>, Without<OutlineStroke>)>,
+    mut titles: Query<
+        (&Text, &mut TextFont, &ChildOf, Has<SmoothOutline>),
+        (Changed<Text>, Without<OutlineStroke>),
+    >,
     children: Query<&Children>,
     mut strokes: Query<(&mut Text, &mut TextFont), With<OutlineStroke>>,
 ) {
-    for (text, mut font, parent) in &mut titles {
-        let smoothing = outlined_smoothing(&text.0);
+    for (text, mut font, parent, smooth) in &mut titles {
+        let smoothing = outlined_smoothing(&text.0, smooth);
         let Ok(siblings) = children.get(parent.parent()) else {
             continue;
         };
@@ -1242,13 +1283,43 @@ mod tests {
     }
 
     #[test]
-    fn only_outlined_text_with_an_underscore_is_smoothed() {
+    fn hard_outlined_text_is_smoothed_only_for_an_underscore() {
         use bevy::text::FontSmoothing;
         assert_eq!(
-            outlined_smoothing("(ThroneRm_S)"),
+            outlined_smoothing("(ThroneRm_S)", false),
             FontSmoothing::AntiAliased
         );
-        assert_eq!(outlined_smoothing("(S.SandOria)"), FontSmoothing::None);
+        assert_eq!(
+            outlined_smoothing("(S.SandOria)", false),
+            FontSmoothing::None
+        );
+    }
+
+    #[test]
+    fn a_smooth_outline_stays_smoothed_when_its_text_changes() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|holder| {
+                spawn_outlined_smooth(holder, Node::default(), Title, "", 10.0, theme::TEXT);
+            });
+        })
+        .add_systems(Update, sync_title_strokes);
+        app.update();
+        let world = app.world_mut();
+        let digits = world
+            .query_filtered::<Entity, With<Title>>()
+            .single(world)
+            .unwrap();
+        world.get_mut::<Text>(digits).unwrap().0 = "18m".into();
+        app.update();
+        let world = app.world_mut();
+        let layers: Vec<_> = world
+            .query::<(&Text, &TextFont)>()
+            .iter(world)
+            .map(|(text, font)| (text.0.clone(), font.font_smoothing))
+            .collect();
+        let smoothed = ("18m".to_owned(), bevy::text::FontSmoothing::AntiAliased);
+        assert_eq!(layers, vec![smoothed; OUTLINE_OFFSETS.len() + 1]);
     }
 
     #[test]

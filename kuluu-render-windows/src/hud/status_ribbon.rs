@@ -322,7 +322,7 @@ pub mod baseline_timer {
 
     /// The label has no horizontal inset, so the chip's `justify_content` centres it.
     pub(super) fn spawn_chip_timer(chip: &mut ChildSpawnerCommands) {
-        style::spawn_outlined(
+        style::spawn_outlined_smooth(
             chip,
             Node {
                 position_type: PositionType::Absolute,
