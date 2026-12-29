@@ -12,8 +12,9 @@ import time
 ARRIVED = "zone-in: reported the arrival ready to the session"
 # Seconds after ARRIVED before the next GM line. Unmeasured; the live check of kuluu-next-f6s0.76.1 decides it.
 ARRIVED_MARGIN = 3.0
-# Seconds after the send in which the reference can drop input.
-REFERENCE_FLOOR = 20.0
+# Seconds after the send in which the reference can drop input. In three zone changes on a loaded Mac mini it
+# accepted its first chat line and key 5 to 6 s after the send (2026-12-29); the rest is margin.
+REFERENCE_FLOOR = 10.0
 
 
 def in_zone(state, zone):
