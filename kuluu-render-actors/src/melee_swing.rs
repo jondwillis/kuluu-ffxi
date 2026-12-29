@@ -422,10 +422,12 @@ pub fn swing_sector(
     )
 }
 
-/// How an attacker is travelling relative to the thing it attacks. Both consumers reach it through
-/// [`melee_travel_for_event`], so it reads motion samples only: `MotionSample::last_pos` is where that
-/// entity was rendered, which is what its smoothed velocity moved along. An attacker or victim with no
-/// sample answers `Direction::None`, leaving the limb's standing routine.
+/// How an attacker is travelling relative to the thing it attacks. An attacker whose last updates
+/// did not move it swings standing at once, whatever its smoothed velocity still holds. Both consumers
+/// reach it through [`melee_travel_for_event`], so it reads motion state only:
+/// `MotionSample::last_pos` is where that entity was rendered, which is what its smoothed velocity
+/// moved along. An attacker or victim with no sample answers `Direction::None`, leaving the limb's
+/// standing routine.
 pub fn swing_travel_direction(
     motion: &crate::combat_stance::EntityMotion,
     attacker_id: u32,
@@ -437,6 +439,9 @@ pub fn swing_travel_direction(
     ) else {
         return actor_state::Direction::None;
     };
+    if motion.stood_still(attacker_id) {
+        return actor_state::Direction::None;
+    }
     actor_state::movement_direction_toward(
         attacker.smooth_vx,
         attacker.smooth_vz,
@@ -949,6 +954,53 @@ mod tests {
             dat_order: &order,
         };
         assert_eq!(swing_routine_for(swing, model, &has).routine, *b"ati1");
+    }
+
+    /// An attacker at `x` with a smoothed velocity of 5 yalm/s toward its victim.
+    fn drawn_at(motion: &mut crate::combat_stance::EntityMotion, x: f32, dt: f32) {
+        for (id, x, vx) in [(1, x, 5.0), (2, 10.0, 0.0)] {
+            motion.by_id.insert(
+                id,
+                crate::combat_stance::MotionSample {
+                    last_pos: Vec3::new(x, 0.0, 0.0),
+                    smooth_vx: vx,
+                    ..Default::default()
+                },
+            );
+        }
+        motion.observe_steps(dt);
+    }
+
+    #[test]
+    fn a_stopped_attacker_swings_standing_before_its_smoothed_velocity_decays() {
+        use ffxi_actor::actor_state::Direction;
+        const DT: f32 = 1.0 / 30.0;
+        let mut motion = crate::combat_stance::EntityMotion::default();
+        for x in [0.0, 0.17, 0.34] {
+            drawn_at(&mut motion, x, DT);
+        }
+        assert_eq!(
+            swing_travel_direction(&motion, 1, Some(2)),
+            Direction::Forward
+        );
+        for _ in 0..2 {
+            drawn_at(&mut motion, 0.34, DT);
+        }
+        assert_eq!(swing_travel_direction(&motion, 1, Some(2)), Direction::None);
+    }
+
+    #[test]
+    fn a_rendered_frame_between_two_movement_steps_is_not_a_stop() {
+        use ffxi_actor::actor_state::Direction;
+        const DT: f32 = 1.0 / 60.0;
+        let mut motion = crate::combat_stance::EntityMotion::default();
+        for x in [0.0, 0.17, 0.17, 0.34, 0.34] {
+            drawn_at(&mut motion, x, DT);
+        }
+        assert_eq!(
+            swing_travel_direction(&motion, 1, Some(2)),
+            Direction::Forward
+        );
     }
 
     fn holds(names: &[[u8; 4]]) -> impl Fn([u8; 4]) -> bool {
