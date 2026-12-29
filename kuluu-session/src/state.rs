@@ -756,7 +756,7 @@ pub struct SessionState {
     /// Total play time in seconds and the local Unix second it was read at.
     pub play_time: Option<(u32, u32)>,
 
-    /// The Blacklist the server sent, as (id, name).
+    /// The Blacklist the server sent, as (id, name), emptied on a zone change.
     pub blacklist: Vec<ffxi_proto::blacklist::BlacklistEntry>,
     /// The edit request awaiting its s2c 0x042 answer.
     pub blacklist_pending: Option<ffxi_proto::blacklist::BlacklistOp>,
