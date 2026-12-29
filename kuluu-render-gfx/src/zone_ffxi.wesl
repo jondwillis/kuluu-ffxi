@@ -9,7 +9,7 @@ import kuluu_render_gfx::point_shadow::point_shadow_factor;
 import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add, sky_layer_blend, sky_layer_subtract};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
-import kuluu_render_gfx::stored_fog::{fog_view_depth, fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
+import kuluu_render_gfx::stored_fog::{fog_view_depth, fog_with_color, fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
 
 // FFXI faithful zone/scenery shader — an UNSKINNED port of the character
 // shader (skinned_ffxi.wesl), reproducing FFXI's zone-mesh texture-stage chain.
@@ -81,6 +81,8 @@ struct FfxiLighting {
     time_params: vec4<f32>,
     // x = fog start, y = fog end for this draw's class and area; y <= 0 keeps the view fog.
     fog_range: vec4<f32>,
+    // xyz = stored fog colour of this draw's area; w <= 0 keeps the view fog colour.
+    fog_color: vec4<f32>,
 };
 
 // Mirror of `FfxiMaterialFlags`. `flags.x` = has_texture (1.0 / 0.0);
@@ -241,7 +243,9 @@ fn blend_fog(zone: mesh_view_types::Fog) -> mesh_view_types::Fog {
 // no DistanceFog (the whole body compiles out).
 fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     @if(DISTANCE_FOG)
-    let fog_params = blend_fog(fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range));
+    let ranged = fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range);
+    @if(DISTANCE_FOG)
+    let fog_params = blend_fog(fog_with_color(ranged, lighting.fog_color));
     @if(DISTANCE_FOG)
     let stored = stored_rgba(color);
     @if(DISTANCE_FOG && !FFXI_SKY_CANOPY_CHAIN)

@@ -257,6 +257,13 @@ pub(crate) fn weather_type_fourcc(weather: Option<Weather>) -> WeatherTypeId {
     weather_type_id_or_default(weather.map(|w| w as u16))
 }
 
+/// The terrain fog colour of one area record, for the `FfxiLightingUniform::fog_color` lane.
+/// The bytes stay as stored, because the zone shader mixes fog on stored bytes.
+pub fn landscape_fog_color(rec: &WeatherRecord) -> Vec4 {
+    let [r, g, b, _] = rec.fog_landscape;
+    Vec4::new(r, g, b, 1.0)
+}
+
 /// The keyframes `area` ships for `want` or for the fallback; `None` when it ships neither.
 fn area_records(
     sets: &ZoneWeatherSets,
