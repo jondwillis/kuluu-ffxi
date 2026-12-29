@@ -13371,12 +13371,11 @@
   {
    "family": "world-render",
    "scenario": "Zone point light child particles: number of child orbs at each kso1 and kso2 light (zone 18)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws two kod1 children for each live parent light, Kuluu one; the orb is a little larger and brighter in the reference.",
+   "status": "matched",
+   "reason": "Two kod1 children at each live light, with the reference's size and colour. Live pair with one eye over a full light period: the green glow has the same radius and its sum is 0.95 of the reference.",
    "bead": "kuluu-next-fk50.247",
-   "evidence": "docs/promyvion-orb-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-2d89/s65/fk50.247/pair/result.txt; artifacts/implement-2d89/s65/fk50.247/pair/sheet.png; artifacts/implement-2d89/s65/fk50.247/orbs.jsonl; docs/promyvion-orb-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-23a9fc28e"
   },
   {
    "family": "world-render",
