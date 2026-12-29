@@ -334,13 +334,18 @@ fn refresh_install_label(
     }
 }
 
-pub(super) fn register(app: &mut App) {
-    app.add_systems(OnEnter(AppPhase::Launcher), spawn_footer)
-        .add_systems(OnExit(AppPhase::Launcher), despawn_footer)
-        .add_systems(
-            Update,
-            (retint_footer_links, refresh_install_label).run_if(in_state(AppPhase::Launcher)),
-        );
+/// The version, install and link line under every launcher screen.
+pub(crate) struct FooterPlugin;
+
+impl Plugin for FooterPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(OnEnter(AppPhase::Launcher), spawn_footer)
+            .add_systems(OnExit(AppPhase::Launcher), despawn_footer)
+            .add_systems(
+                Update,
+                (retint_footer_links, refresh_install_label).run_if(in_state(AppPhase::Launcher)),
+            );
+    }
 }
 
 #[cfg(test)]

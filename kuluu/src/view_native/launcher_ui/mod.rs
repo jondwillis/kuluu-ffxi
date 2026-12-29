@@ -10,13 +10,16 @@ mod char_preview;
 mod client_era_check;
 mod client_job;
 mod common;
+mod composition;
 mod dat_setup;
+mod flow;
 mod footer;
 mod graphics;
 pub(crate) mod lobby;
 mod lobby_dialog;
 mod lobby_reopen;
 mod login;
+mod plugins;
 mod refusal;
 mod server_edit;
 mod server_select;
@@ -38,6 +41,7 @@ use tokio::runtime::Handle as RtHandle;
 use crate::launcher::{Defaults, Selection};
 
 use super::AppPhase;
+use flow::LauncherFlow;
 
 pub(crate) fn apply_server_profile(commands: &mut Commands, profile: &ServerProfile) {
     let flavor = profile.flavor.auth_flavor();
@@ -67,6 +71,7 @@ pub(crate) fn apply_server_profile(commands: &mut Commands, profile: &ServerProf
     });
     let profile = profile.clone();
     commands.queue(move |world: &mut World| {
+        world.get_resource_or_init::<LauncherFlow>().begin();
         let map_host_override = world
             .get_resource::<super::SessionPorts>()
             .and_then(|ports| ports.map_host_override.clone());
@@ -791,11 +796,6 @@ pub(crate) struct GraphicsReturn(pub Option<LauncherState>);
 #[derive(Component)]
 pub(crate) struct LauncherCamera;
 
-/// Registers the launcher's screens, resources, and systems.
-///
-/// One pad-driven focus model for every launcher screen: the producer in
-/// `gamepad_input` writes `LauncherNav` earlier in the same `Update`, so the
-/// ring moves on the frame the pad was read.
 /// Adds the screens after sign-in: the reference lobby on the baseline
 /// profile, the compact character list otherwise. Call it after
 /// [`register`], whose default sign-in landing the baseline lobby replaces.
@@ -807,7 +807,21 @@ pub(crate) fn add_lobby_screens(app: &mut App, baseline: bool) {
     }
 }
 
+/// Adds the launcher around the session and authentication adapters of this launch. The adapters
+/// are resources, never plugin fields, so no copy of a password outlives them.
 pub(crate) fn register(
+    app: &mut App,
+    server: &str,
+    auth: Arc<AuthClient>,
+    lobby: Arc<LobbyClient>,
+    defaults: Defaults,
+    runtime: RtHandle,
+) {
+    insert_session_adapters(app, server, auth, lobby, defaults, runtime);
+    app.add_plugins(plugins::LauncherPlugins);
+}
+
+fn insert_session_adapters(
     app: &mut App,
     server: &str,
     auth: Arc<AuthClient>,
@@ -823,487 +837,14 @@ pub(crate) fn register(
         form.pass = p;
     }
 
-    app.add_sub_state::<LauncherState>()
-        .add_plugins((
-            agreement::AgreementPlugin,
-            lobby_dialog::LobbyDialogPlugin,
-            settings_mgmt::SettingsManagementPlugin,
-        ))
-        .insert_resource(form)
-        .insert_resource(login::LoginUiDirty::default())
-        .insert_resource(LoginErrorMsg::default())
-        .insert_resource(LoginErrorHeading::default())
-        .insert_resource(LoginErrorReturn::default())
-        .insert_resource(RuntimeHandle(runtime.clone()))
+    app.insert_resource(form)
+        .insert_resource(RuntimeHandle(runtime))
         .insert_resource(ServerInfo {
             server: server.to_string(),
             profile_name: None,
         })
         .insert_resource(LauncherClients { auth, lobby })
-        .insert_resource(OpenedLobby::default())
-        .insert_resource(Credentials::default())
-        .insert_resource(CharListData::default())
-        .insert_resource(SelectedChar::default())
-        .insert_resource(PendingConnect::default())
-        .insert_resource(CharCreateForm::default())
-        .insert_resource(CharCreateError::default())
-        .insert_resource(CreateAccountForm::default())
-        .insert_resource(CreateAccountErrorMsg::default())
-        .insert_resource(ServerSelectForm::default())
-        .insert_resource(ServerSelectCursor::default())
-        .insert_resource(server_select::PendingServerDelete::default())
-        .insert_resource(ServerEditForm::default())
-        .insert_resource(settings::SettingsForm::default())
-        .insert_resource(settings::SettingsUiDirty::default())
-        .insert_resource(dat_setup::DatSetupForm::default())
-        .insert_resource(dat_setup::DatSetupUiDirty::default())
-        .insert_resource(DatSetupReturn::default())
-        .insert_resource(GraphicsReturn::default())
-        .insert_resource(ChangePasswordForm::default())
         .insert_resource(DefaultCharName(defaults.char_name));
-
-    app.add_systems(OnEnter(AppPhase::Launcher), spawn_launcher_camera)
-        .add_systems(OnExit(AppPhase::Launcher), despawn_launcher_camera);
-
-    app.add_systems(
-        Update,
-        (
-            sync_window_title,
-            common::update_server_chips,
-            common::scroll_region_wheel_system,
-            common::update_panel_scrollbar_visibility,
-        )
-            .run_if(in_state(AppPhase::Launcher)),
-    );
-
-    app.add_observer(common::on_pointer_press);
-
-    app.add_message::<super::gamepad_input::LauncherNav>()
-        .add_message::<steam_keyboard::OskRequest>()
-        .init_resource::<super::gamepad_input::LauncherNavRepeat>()
-        .init_resource::<common::LauncherFocusMode>()
-        .add_systems(
-            Update,
-            (
-                common::reconcile_focus_system,
-                common::focus_default_target_system,
-                common::launcher_focus_nav_system,
-                common::armed_delete_cue_system,
-                steam_keyboard::osk_system,
-                common::launcher_page_scroll_system,
-                common::scroll_focus_into_view_system,
-                common::log_focus_changes_system,
-            )
-                .chain()
-                .after(super::gamepad_input::gamepad_launcher_nav_system)
-                .run_if(in_state(AppPhase::Launcher)),
-        )
-        .add_systems(
-            First,
-            common::drop_keys_leaving_screen_system.run_if(in_state(AppPhase::Launcher)),
-        )
-        .add_systems(
-            OnExit(AppPhase::Launcher),
-            (
-                common::drain_focus_mode,
-                super::gamepad_input::drain_launcher_nav,
-            ),
-        );
-
-    app.add_systems(
-        OnEnter(AppPhase::Launcher),
-        (restore_login_error_on_reentry, resume_sign_in).chain(),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::Login),
-        decide_initial_screen.before(login::spawn_login_ui),
-    );
-    app.add_systems(
-        Update,
-        async_work::poll_keyring_prefill.run_if(in_state(LauncherState::Login)),
-    );
-    app.add_systems(
-        OnExit(LauncherState::Login),
-        async_work::drop_keyring_prefill,
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::ServerSelect),
-        server_select::spawn_ui,
-    )
-    .add_systems(
-        OnExit(LauncherState::ServerSelect),
-        server_select::despawn_ui,
-    )
-    .add_systems(
-        Update,
-        server_select::keyboard_input_system.run_if(in_state(LauncherState::ServerSelect)),
-    );
-
-    app.insert_resource(server_edit::ServerEditUiDirty(false))
-        .add_systems(OnEnter(LauncherState::ServerEdit), server_edit::spawn_ui)
-        .add_systems(OnExit(LauncherState::ServerEdit), server_edit::despawn_ui)
-        .add_systems(
-            Update,
-            (
-                server_edit::keyboard_input_system,
-                server_edit::rebuild_ui_system,
-                server_edit::redraw_system,
-            )
-                .chain()
-                .run_if(in_state(LauncherState::ServerEdit)),
-        );
-
-    app.add_systems(
-        OnEnter(LauncherState::DatSetup),
-        (dat_setup::enter_prefill, dat_setup::spawn_ui).chain(),
-    )
-    .add_systems(OnExit(LauncherState::DatSetup), dat_setup::despawn_ui)
-    .add_systems(
-        Update,
-        (
-            dat_setup::keyboard_input_system,
-            client_job::poll_system,
-            dat_setup::rebuild_ui_system,
-        )
-            .chain()
-            .run_if(in_state(LauncherState::DatSetup)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::Settings),
-        (settings::load_settings_form, settings::spawn_ui).chain(),
-    )
-    .add_systems(OnExit(LauncherState::Settings), settings::despawn_ui)
-    .add_systems(
-        Update,
-        (
-            settings::keyboard_input_system,
-            settings::rebuild_settings_ui_system,
-        )
-            .run_if(in_state(LauncherState::Settings)),
-    );
-
-    app.init_resource::<graphics::GraphicsAdvancedOpen>()
-        .init_resource::<graphics::GraphicsDlssOpen>()
-        .add_systems(OnEnter(LauncherState::Graphics), graphics::spawn_ui)
-        .add_systems(OnExit(LauncherState::Graphics), graphics::despawn_ui)
-        .add_systems(
-            Update,
-            (
-                graphics::keyboard_input_system,
-                graphics::redraw_graphics_system,
-                graphics::redraw_advanced_visibility,
-                graphics::redraw_dlss_visibility,
-                graphics::update_scrollbar_visibility,
-            )
-                .run_if(in_state(LauncherState::Graphics)),
-        );
-
-    app.add_systems(OnEnter(LauncherState::Config), graphics::spawn_config_ui)
-        .add_systems(OnExit(LauncherState::Config), graphics::despawn_ui)
-        .add_systems(
-            Update,
-            (
-                graphics::keyboard_input_system,
-                graphics::redraw_graphics_system,
-            )
-                .run_if(in_state(LauncherState::Config)),
-        );
-
-    app.add_systems(
-        OnEnter(LauncherState::ChangePassword),
-        change_password::spawn_ui,
-    )
-    .add_systems(
-        OnExit(LauncherState::ChangePassword),
-        change_password::despawn_ui,
-    )
-    .add_systems(
-        Update,
-        (
-            change_password::keyboard_input_system,
-            change_password::redraw_system,
-        )
-            .run_if(in_state(LauncherState::ChangePassword)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::ChangePasswordInFlight),
-        (
-            async_work::spawn_change_password_task,
-            async_work::spawn_change_password_ui,
-        ),
-    )
-    .add_systems(
-        OnExit(LauncherState::ChangePasswordInFlight),
-        async_work::despawn_change_password_ui,
-    )
-    .add_systems(
-        Update,
-        async_work::poll_change_password_system
-            .run_if(in_state(LauncherState::ChangePasswordInFlight)),
-    );
-
-    app.add_systems(OnEnter(LauncherState::Login), login::spawn_login_ui)
-        .add_systems(OnExit(LauncherState::Login), login::despawn_login_ui)
-        .add_systems(
-            Update,
-            (
-                direct_mode_login_autostart,
-                login::keyboard_input_system,
-                login::redraw_login_form_system,
-                login::mark_dirty_on_version_change.before(login::rebuild_login_ui_system),
-                login::rebuild_login_ui_system,
-            )
-                .run_if(in_state(LauncherState::Login)),
-        );
-
-    app.add_systems(
-        Update,
-        login::arrow_nav_system.run_if(in_state(LauncherState::Login)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::AuthInFlight),
-        (async_work::spawn_auth_task, async_work::spawn_auth_ui),
-    )
-    .add_systems(
-        OnExit(LauncherState::AuthInFlight),
-        async_work::despawn_auth_ui,
-    )
-    .add_systems(
-        Update,
-        (async_work::drive_auth_ui, async_work::poll_auth_system)
-            .run_if(in_state(LauncherState::AuthInFlight)),
-    );
-
-    // The roster screen itself comes from the profile's group: the compact
-    // list or the baseline lobby. The character models are shared.
-    app.init_resource::<SignInLanding>()
-        .add_systems(
-            OnEnter(LauncherState::CharList),
-            char_preview::spawn_preview,
-        )
-        .add_systems(
-            OnExit(LauncherState::CharList),
-            char_preview::despawn_preview_unless_prompting,
-        )
-        // A deletion's notice stands over the roster scene and its models.
-        .add_systems(
-            OnEnter(LauncherState::LobbyNotice),
-            char_preview::spawn_preview.run_if(resource_exists::<char_list::DeleteReturn>),
-        )
-        .add_systems(
-            OnEnter(LauncherState::CharList),
-            char_list::end_delete_return,
-        )
-        .add_systems(
-            OnEnter(LauncherState::LoginError),
-            char_list::end_delete_return,
-        )
-        .add_systems(OnEnter(LauncherState::Login), char_list::end_delete_return)
-        .add_systems(
-            OnEnter(LauncherState::TitleMenu),
-            char_list::end_delete_return,
-        )
-        .add_systems(
-            OnExit(LauncherState::CharDeleteConfirm),
-            char_preview::despawn_preview_after_prompt,
-        )
-        .add_systems(
-            OnExit(LauncherState::SettingsSlots),
-            char_preview::despawn_preview_after_prompt,
-        )
-        .add_systems(
-            OnExit(LauncherState::SettingsConfirm),
-            char_preview::despawn_preview_after_prompt,
-        )
-        .add_systems(
-            OnExit(LauncherState::SettingsNotice),
-            char_preview::despawn_preview_after_prompt,
-        )
-        .add_systems(
-            Update,
-            direct_mode_charlist_autoselect.run_if(in_state(LauncherState::CharList)),
-        );
-
-    app.add_systems(
-        Update,
-        (
-            char_preview::poll_pending_preview,
-            char_preview::drive_preview_pose,
-            kuluu_render::ffxi_actor_render::tick_ffxi_render_actors,
-            char_preview::seat_actors,
-        )
-            .chain()
-            .run_if(char_preview::roster_scene_shown),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::ConnectInFlight),
-        (
-            populate_self_appearance,
-            async_work::spawn_connect_task,
-            async_work::spawn_connect_ui.run_if(plain_connect_panel),
-        ),
-    )
-    .add_systems(
-        OnExit(LauncherState::ConnectInFlight),
-        async_work::despawn_connect_ui,
-    )
-    .add_systems(
-        Update,
-        async_work::poll_connect_system.run_if(in_state(LauncherState::ConnectInFlight)),
-    );
-    app.add_systems(Update, (lobby_reopen::start, lobby_reopen::poll));
-
-    app.add_systems(
-        OnEnter(LauncherState::LoginError),
-        (login::spawn_error_ui, clear_direct_mode_on_error),
-    )
-    .add_systems(
-        OnExit(LauncherState::LoginError),
-        (login::despawn_error_ui, reset_login_error_return),
-    )
-    .add_systems(
-        Update,
-        (
-            login::error_keyboard_system,
-            async_work::show_following_refusal,
-        )
-            .chain()
-            .run_if(in_state(LauncherState::LoginError)),
-    );
-
-    brand::register(app);
-    footer::register(app);
-
-    updater::register(app);
-    server_version_check::register(app);
-    client_era_check::register(app);
-
-    app.add_systems(
-        OnEnter(LauncherState::CharCreateInFlight),
-        (
-            async_work::spawn_char_create_task,
-            async_work::spawn_char_create_ui,
-        ),
-    )
-    .add_systems(
-        OnExit(LauncherState::CharCreateInFlight),
-        async_work::despawn_char_create_ui,
-    )
-    .add_systems(
-        Update,
-        (
-            async_work::drive_char_create_ui,
-            async_work::poll_char_create_system,
-        )
-            .chain()
-            .run_if(in_state(LauncherState::CharCreateInFlight)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::CharDeleteConfirm),
-        char_list::spawn_delete_confirm_ui,
-    )
-    .add_systems(
-        OnExit(LauncherState::CharDeleteConfirm),
-        char_list::despawn_delete_confirm_ui,
-    )
-    .add_systems(
-        Update,
-        (
-            char_list::delete_stage_ui_system,
-            char_list::delete_countdown_system,
-            (
-                char_list::delete_confirm_keyboard_system,
-                lobby_dialog::light_focused_answer,
-            )
-                .chain(),
-        )
-            .run_if(in_state(LauncherState::CharDeleteConfirm)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::CharDeleteInFlight),
-        (
-            async_work::spawn_char_delete_task,
-            async_work::spawn_char_delete_ui,
-        ),
-    )
-    .add_systems(
-        OnExit(LauncherState::CharDeleteInFlight),
-        async_work::despawn_char_delete_ui,
-    )
-    .add_systems(
-        Update,
-        async_work::poll_char_delete_system.run_if(in_state(LauncherState::CharDeleteInFlight)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::CharCreateError),
-        char_create::spawn_error_ui,
-    )
-    .add_systems(
-        OnExit(LauncherState::CharCreateError),
-        char_create::despawn_error_ui,
-    )
-    .add_systems(
-        Update,
-        char_create::error_keyboard_system.run_if(in_state(LauncherState::CharCreateError)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::CreateAccount),
-        account_create::spawn_ui,
-    )
-    .add_systems(
-        OnExit(LauncherState::CreateAccount),
-        account_create::despawn_ui,
-    )
-    .add_systems(
-        Update,
-        (
-            account_create::keyboard_input_system,
-            account_create::redraw_form_system,
-        )
-            .run_if(in_state(LauncherState::CreateAccount)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::CreateAccountInFlight),
-        (
-            async_work::spawn_account_create_task,
-            async_work::spawn_account_create_ui,
-        ),
-    )
-    .add_systems(
-        OnExit(LauncherState::CreateAccountInFlight),
-        async_work::despawn_account_create_ui,
-    )
-    .add_systems(
-        Update,
-        async_work::poll_account_create_system
-            .run_if(in_state(LauncherState::CreateAccountInFlight)),
-    );
-
-    app.add_systems(
-        OnEnter(LauncherState::CreateAccountError),
-        account_create::spawn_error_ui,
-    )
-    .add_systems(
-        OnExit(LauncherState::CreateAccountError),
-        account_create::despawn_error_ui,
-    )
-    .add_systems(
-        Update,
-        account_create::error_keyboard_system.run_if(in_state(LauncherState::CreateAccountError)),
-    );
-
-    app.add_systems(OnEnter(LauncherState::Done), advance_to_connecting);
 }
 
 fn spawn_launcher_camera(mut commands: Commands) {
@@ -1387,6 +928,11 @@ fn resume_sign_in(
     form.user = creds.user.clone();
     form.pass = creds.pass.clone();
     next.set(LauncherState::AuthInFlight);
+}
+
+/// The sign-in form drops whatever the screens before it still wait for.
+fn begin_sign_in_flow(mut flow: ResMut<LauncherFlow>) {
+    flow.begin();
 }
 
 fn decide_initial_screen(
@@ -1771,6 +1317,18 @@ mod tests {
                 });
                 run(w, login::spawn_login_ui)
             }),
+            (
+                LauncherState::Login,
+                "blocked, with no optional workflow",
+                |w| {
+                    w.insert_resource(server_version_check::ServerVersionStatus {
+                        violation: server_version_check::VersionViolation::BelowMinimum,
+                        ..default()
+                    });
+                    w.insert_resource(composition::LauncherWorkflows::default());
+                    run(w, login::spawn_login_ui)
+                },
+            ),
         ]
     }
 
@@ -1803,6 +1361,7 @@ mod tests {
         .insert_resource(LoginErrorHeading::default())
         .insert_resource(LoginErrorReturn::default())
         .insert_resource(brand::BrandMark::default())
+        .insert_resource(composition::LauncherWorkflows::every())
         .insert_resource(LoginForm::default())
         .insert_resource(ServerSelectForm::default())
         .insert_resource(ServerSelectCursor::default())
@@ -1827,6 +1386,38 @@ mod tests {
         .init_resource::<bevy::input_focus::InputFocusVisible>()
         .insert_resource(crate::platform::PlatformProfile::default());
         app
+    }
+
+    #[test]
+    fn a_screen_shows_an_entry_only_for_an_offered_workflow() {
+        use composition::LauncherWorkflows;
+
+        type Spawn = fn(&mut World);
+        let login: Spawn = |w| w.run_system_once(login::spawn_login_ui).unwrap();
+        let list: Spawn = |w| w.run_system_once(char_list::spawn_char_list_ui).unwrap();
+        for (spawn, entries) in [
+            (login, vec!["Create account", "Change password"]),
+            (list, vec!["+ New character"]),
+        ] {
+            for (workflows, shown) in [
+                (LauncherWorkflows::every(), true),
+                (LauncherWorkflows::default(), false),
+            ] {
+                let mut app = screen_app();
+                app.insert_resource(workflows);
+                let world = app.world_mut();
+                spawn(world);
+                world.flush();
+                let texts: Vec<String> = world
+                    .query::<&Text>()
+                    .iter(world)
+                    .map(|text| text.0.clone())
+                    .collect();
+                for entry in &entries {
+                    assert_eq!(texts.iter().any(|t| t == entry), shown, "{entry}");
+                }
+            }
+        }
     }
 
     #[test]

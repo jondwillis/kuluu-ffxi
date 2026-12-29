@@ -6,13 +6,50 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
+use super::async_work;
 use super::common::{
     form_hint, row, screen_root, spawn_breadcrumb, spawn_labeled_text_field, spawn_panel, title,
     Crumb, DefaultFocusTarget,
 };
+use super::composition::{offer_workflow, LauncherWorkflow};
 use crate::view_native::widgets::TextFieldProps;
 
 use super::{ChangePasswordField, ChangePasswordForm, LauncherState, ServerInfo};
+
+/// The password change form and its request.
+pub(crate) struct PasswordChangePlugin;
+
+impl Plugin for PasswordChangePlugin {
+    fn build(&self, app: &mut App) {
+        offer_workflow(app, LauncherWorkflow::ChangePassword);
+        app.init_resource::<ChangePasswordForm>();
+
+        app.add_systems(OnEnter(LauncherState::ChangePassword), spawn_ui)
+            .add_systems(OnExit(LauncherState::ChangePassword), despawn_ui)
+            .add_systems(
+                Update,
+                (keyboard_input_system, redraw_system)
+                    .run_if(in_state(LauncherState::ChangePassword)),
+            );
+
+        app.add_systems(
+            OnEnter(LauncherState::ChangePasswordInFlight),
+            (
+                async_work::spawn_change_password_task,
+                async_work::spawn_change_password_ui,
+            ),
+        )
+        .add_systems(
+            OnExit(LauncherState::ChangePasswordInFlight),
+            async_work::despawn_change_password_ui,
+        )
+        .add_systems(
+            Update,
+            async_work::poll_change_password_system
+                .run_if(in_state(LauncherState::ChangePasswordInFlight)),
+        );
+    }
+}
 
 #[derive(Component)]
 pub(super) struct ChangePasswordRoot;

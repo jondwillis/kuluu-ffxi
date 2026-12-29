@@ -19,6 +19,7 @@ use super::common::{
     spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar,
     ArmedDeleteHint, ChipDelete, Crumb, DefaultFocusTarget, PadDeleteStop,
 };
+use super::composition::{LauncherWorkflow, LauncherWorkflows};
 use super::lobby::{question_box, TitleCursor};
 use super::lobby_dialog::{dialog_text, spawn_box_screen, spawn_ok_answer};
 use super::server_edit::ver_lock_label;
@@ -64,6 +65,7 @@ pub(super) fn spawn_login_ui(
     era: Res<ClientEraStatus>,
     mark: Res<BrandMark>,
     clients: Res<LauncherClients>,
+    workflows: Res<LauncherWorkflows>,
 ) {
     build_login_ui(
         &mut commands,
@@ -74,6 +76,7 @@ pub(super) fn spawn_login_ui(
         &era,
         &mark,
         clients.auth.flavor,
+        &workflows,
     );
 }
 
@@ -88,6 +91,7 @@ pub(super) fn rebuild_login_ui_system(
     era: Res<ClientEraStatus>,
     mark: Res<BrandMark>,
     clients: Res<LauncherClients>,
+    workflows: Res<LauncherWorkflows>,
 ) {
     if !dirty.0 {
         return;
@@ -105,6 +109,7 @@ pub(super) fn rebuild_login_ui_system(
         &era,
         &mark,
         clients.auth.flavor,
+        &workflows,
     );
 }
 
@@ -131,6 +136,7 @@ fn build_login_ui(
     era: &ClientEraStatus,
     mark: &BrandMark,
     flavor: AuthFlavor,
+    workflows: &LauncherWorkflows,
 ) {
     let user_initial = form.user.clone();
     let pass_initial = form.pass.clone();
@@ -142,6 +148,9 @@ fn build_login_ui(
         .to_string();
     let (server_key, accts) = saved_accounts_for(server_form, server);
     let playonline = flavor == AuthFlavor::PlayOnline;
+    let blocked = login_blocked(version, era);
+    let create_account = !playonline && workflows.offers(LauncherWorkflow::CreateAccount);
+    let change_password = !playonline && workflows.offers(LauncherWorkflow::ChangePassword);
 
     commands
         .spawn((LoginUiRoot, screen_root()))
@@ -227,6 +236,9 @@ fn build_login_ui(
                         if remember {
                             cb.insert(Checked);
                         }
+                        if blocked && !playonline && !create_account && !change_password {
+                            cb.insert(DefaultFocusTarget);
+                        }
                         cb.observe(
                             |ev: On<ValueChange<bool>>,
                              mut form: ResMut<LoginForm>,
@@ -240,8 +252,6 @@ fn build_login_ui(
                             },
                         );
                     }
-
-                    let blocked = login_blocked(version, era);
 
                     panel.spawn(row()).with_children(|r| {
                         if !blocked {
@@ -268,46 +278,47 @@ fn build_login_ui(
                             },
                         );
                         }
-                        if playonline {
-                            return;
+                        if create_account {
+                            r.spawn_empty()
+                                .apply_scene(bsn! {
+                                    @FeathersButton {
+                                        @caption: bsn! {
+                                            Text::new("Create account")
+                                            ThemedText
+                                        },
+                                    }
+                                    Node { flex_grow: 1.0 }
+                                    AccessibleLabel("Create account")
+                                    InheritableFont { font: {Handle::<Font>::default()} }
+                                })
+                                .insert_if(DefaultFocusTarget, || blocked)
+                                .observe(
+                                    |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
+                                        next.set(LauncherState::CreateAccount);
+                                    },
+                                );
                         }
 
-                        r.spawn_empty()
-                            .apply_scene(bsn! {
-                                @FeathersButton {
-                                    @caption: bsn! {
-                                        Text::new("Create account")
-                                        ThemedText
+                        if change_password {
+                            r.spawn_empty()
+                                .apply_scene(bsn! {
+                                    @FeathersButton {
+                                        @caption: bsn! {
+                                            Text::new("Change password")
+                                            ThemedText
+                                        },
+                                    }
+                                    Node { flex_grow: 1.0 }
+                                    AccessibleLabel("Change password")
+                                    InheritableFont { font: {Handle::<Font>::default()} }
+                                })
+                                .insert_if(DefaultFocusTarget, || blocked && !create_account)
+                                .observe(
+                                    |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
+                                        next.set(LauncherState::ChangePassword);
                                     },
-                                }
-                                Node { flex_grow: 1.0 }
-                                AccessibleLabel("Create account")
-                                InheritableFont { font: {Handle::<Font>::default()} }
-                            })
-                            .insert_if(DefaultFocusTarget, || blocked)
-                            .observe(
-                                |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
-                                    next.set(LauncherState::CreateAccount);
-                                },
-                            );
-
-                        r.spawn_empty()
-                            .apply_scene(bsn! {
-                                @FeathersButton {
-                                    @caption: bsn! {
-                                        Text::new("Change password")
-                                        ThemedText
-                                    },
-                                }
-                                Node { flex_grow: 1.0 }
-                                AccessibleLabel("Change password")
-                                InheritableFont { font: {Handle::<Font>::default()} }
-                            })
-                            .observe(
-                                |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
-                                    next.set(LauncherState::ChangePassword);
-                                },
-                            );
+                                );
+                        }
                     });
 
                     // After the action row so the pad ring reaches the fields and

@@ -10,12 +10,14 @@ use super::super::RosterMode;
 use super::model::{TitleAction, TitleCursor};
 use super::view::TitleMenuRoot;
 use crate::view_native::gamepad_input::LauncherNav;
+use crate::view_native::launcher_ui::composition::LauncherWorkflows;
 use crate::view_native::launcher_ui::LauncherState;
 
 pub(super) fn title_keys_system(
     mut keys: MessageReader<KeyboardInput>,
     mut pad: MessageReader<LauncherNav>,
     mut cursor: ResMut<TitleCursor>,
+    workflows: Res<LauncherWorkflows>,
     mut commands: Commands,
     mut next: ResMut<NextState<LauncherState>>,
     mut exit: MessageWriter<AppExit>,
@@ -40,7 +42,7 @@ pub(super) fn title_keys_system(
         return;
     }
     for key in pressed {
-        let action = cursor.apply(key);
+        let action = cursor.apply(key, &workflows);
         match key {
             // The reference plays the cursor cue on Escape, not the cancel cue.
             LobbyKey::Up | LobbyKey::Down | LobbyKey::Cancel => cues.play(Cue::Move),
@@ -120,6 +122,7 @@ mod tests {
             .add_message::<LauncherNav>()
             .add_message::<AppExit>()
             .init_resource::<TitleCursor>()
+            .insert_resource(LauncherWorkflows::every())
             .add_systems(Update, title_keys_system);
         cues::capture(&mut app);
         app
@@ -198,6 +201,7 @@ mod tests {
             .add_message::<LauncherNav>()
             .add_message::<AppExit>()
             .init_resource::<TitleCursor>()
+            .insert_resource(LauncherWorkflows::every())
             .add_systems(Update, title_keys_system);
         app.world_mut().spawn(TitleMenuRoot);
         enter(&mut app);
