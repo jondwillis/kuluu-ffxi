@@ -921,9 +921,12 @@
       ],
       "contract": "0x7E cases by StatusEvent value; case 2 absent; case 4 writes nothing.",
       "disposition": "observed contract",
-      "evidence": "0x7E 0x100b8b80: widths 6 (cases 0,1,2,4,5,8), 16 (3), 18 (6), 8 (7). Writes under the +0x120 bit-0x4 gate: 0 and 5 write 0; 1, 3, 6 write 5; 7 writes 0x55 and mount byte +0x1DB = work +6 + 1; 8 writes 0 and clears +0x1DB; 4 writes nothing; 2 waits on model vtable +0x1E4.",
-      "limits": "",
-      "next_existing_work": [],
+      "evidence": "0x7E 0x100b8b80: widths 6 (cases 0,1,2,4,5,8), 16 (3), 18 (6), 8 (7). Writes under the +0x120 bit-0x4 gate: 0 and 5 write 0; 1, 3, 6 write 5; 7 writes 0x55 and mount byte +0x1DB = work +6 + 1; 8 writes 0 and clears +0x1DB; 4 writes nothing; 2 waits on model vtable +0x1E4. The handler also sets task +0x25A (yield) when the target resolves and sets actor +0x120 bits 24..26 via 0x10097a20: 1 for case 1, 2 for cases 3 and 6. Kuluu now yields after a resolved-target advance; the mode write is kuluu-next-dwfc.3.22.",
+      "limits": "Kuluu approximates the actor gate with actor_resolved; the model-built bit 0x200 is dwfc.3.11. The actor mode bits are unmodelled (dwfc.3.22).",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11",
+        "kuluu-next-dwfc.3.22"
+      ],
       "scorecard_rows": []
     },
     {
