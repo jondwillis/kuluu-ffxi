@@ -3126,9 +3126,9 @@
    "family": "combat",
    "scenario": "Sword swing during Light Shot while engaged: the main and sub weapons are visible from the start of the swing",
    "status": "matched",
-   "reason": "Kuluu's character shot while its swings went on, both clients filmed it, stage 69. Run 1: the swing starts as the shot ends; both blades are in the hands from its first frame in both clients, and stay. Runs without an overlap show the same gun through the same arm motion. In run 0 the server's replies put the swing after the hide step in the reference and before it in Kuluu, so that run does not compare.",
+   "reason": "Stage 69, own character and another player filmed by both clients: both blades are in the hands from the first frame of a swing during or just after Light Shot, and stay. A swing that starts early leaves the gun at the feet until the aim pose, and a later swing hides it, in both clients.",
    "bead": "kuluu-next-dwfc.4.50",
-   "evidence": "artifacts/implement-2d89/s69/light-shot-swing/after-the-shot.png; artifacts/implement-2d89/s69/light-shot-swing/run1.png; artifacts/implement-2d89/s69/light-shot-swing/run0-overlap.png; artifacts/implement-2d89/s69/light-shot-swing/result.txt",
+   "evidence": "artifacts/implement-2d89/s69/light-shot-swing/after-the-shot.png; artifacts/implement-2d89/s69/light-shot-swing/early-swing-gun-at-feet.png; artifacts/implement-2d89/s69/light-shot-swing/other-player.png; artifacts/implement-2d89/s69/light-shot-swing/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
   },
   {
