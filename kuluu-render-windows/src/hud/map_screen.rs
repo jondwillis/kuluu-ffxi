@@ -440,10 +440,9 @@ pub struct MapScreenState {
     /// The slot list cursor, parked while the command menu owns `cursor`; kept on close.
     pub marker_cursor: usize,
     pub marker_menu_open: bool,
-    /// The slot menu cursor for a placed marker, reset on close.
+    /// The slot menu cursor. The reference keeps it from one slot menu to
+    /// the next, for both kinds of slot, and across a close.
     pub marker_menu_cursor: usize,
-    /// The slot menu cursor for an empty slot, kept across a close.
-    pub empty_menu_cursor: usize,
     /// The (zone, map_index) the image shows. `None` = the live zone, index 0;
     /// `Some` = a Change Map override.
     pub viewed: Option<(u16, u8)>,
@@ -596,7 +595,7 @@ impl MapScreenState {
             command_cursor: row,
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
             opens: self.opens,
-            empty_menu_cursor: self.empty_menu_cursor,
+            marker_menu_cursor: self.marker_menu_cursor,
             ..Self::default()
         };
     }
