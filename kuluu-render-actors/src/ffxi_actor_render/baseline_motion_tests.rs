@@ -283,6 +283,7 @@ fn an_attack_plays_once_and_completes_through_retirement() {
         holds_through_replay: false,
         yields_to_status: false,
         turn: false,
+        unended_from: None,
         routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
@@ -387,6 +388,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         holds_through_replay: false,
         yields_to_status: false,
         turn: false,
+        unended_from: None,
         routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     };
@@ -501,6 +503,7 @@ fn playback_samples_report_the_prepared_queue_nodes() {
         holds_through_replay: false,
         yields_to_status: false,
         turn: false,
+        unended_from: None,
         routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
@@ -641,6 +644,7 @@ fn cast_action(clip: &str) -> ActionPlayback {
         holds_through_replay: false,
         yields_to_status: false,
         turn: false,
+        unended_from: None,
         routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     }

@@ -71,6 +71,8 @@ mod event_turn_tests;
 #[cfg(not(target_arch = "wasm32"))]
 mod finish_targets;
 #[cfg(not(target_arch = "wasm32"))]
+use finish_targets::FinishStart;
+#[cfg(not(target_arch = "wasm32"))]
 pub use finish_targets::FinishTargets;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod finish_targets_tests;
@@ -953,8 +955,13 @@ fn apply_action_dispatch(
     targets: ActionTargets,
     shortens_time: bool,
     blocks_swings: bool,
+    start: FinishStart,
     commands: &mut Commands,
 ) {
+    if start == FinishStart::Nothing {
+        commands.queue(release_start_pose(actor_entity, executor));
+        return;
+    }
     // A spell DAT's `main` links the caster's own finish routine (0x3C `shbk`), which in turn
     // links global-dir routines — so the lookup must span all three tiers.
     let mut lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
@@ -965,6 +972,37 @@ fn apply_action_dispatch(
         lookup = lookup.with_dat(&g.schedulers);
     }
     let is_area = !targets.is_empty();
+    if start == FinishStart::OpeningMotions {
+        let opening =
+            ActiveScheduler::from_area_action_routine(&lookup, b"main", action_result, targets)
+                .map(|active| {
+                    if executor == CompletionExecutor::FittedFlatten {
+                        active.fitting_motion_loops()
+                    } else {
+                        active
+                    }
+                })
+                .and_then(ActiveScheduler::opening_motions);
+        let Some(mut active) = opening else {
+            commands.queue(release_start_pose(actor_entity, executor));
+            return;
+        };
+        if is_area && shortens_time {
+            active = active.at_area_speed();
+        }
+        enqueue_routine(
+            commands,
+            actor_entity,
+            active
+                .with_target(target_entity)
+                .with_assets(Arc::clone(&parsed.assets)),
+        );
+        commands
+            .entity(actor_entity)
+            .try_insert_if_new((*parsed.assets).clone())
+            .try_insert_if_new(ActionTarget(target_entity));
+        return;
+    }
     // No Motion stage will replace the start pose: an unreadable DAT parses empty.
     if !lookup.plays_motion(*b"main") {
         commands.queue(release_start_pose(actor_entity, executor));
@@ -1657,8 +1695,8 @@ struct DeferredAction<'a> {
 }
 
 /// Dispatches a deferred completion action on its current actor. Nothing starts when the actor
-/// is gone, a replacement actor took its server ID while an item DAT loaded, or no target is
-/// ready for the routine.
+/// is gone or a replacement actor took its server ID while an item DAT loaded. A finish with no
+/// ready target starts what [`FinishTargets`] still admits.
 #[cfg(not(target_arch = "wasm32"))]
 fn dispatch_deferred_action(
     parsed: &ParsedActionDat,
@@ -1683,10 +1721,7 @@ fn dispatch_deferred_action(
         .and_then(|id| tracked.by_id.get(&id).copied());
     let targets = action.area.scene_targets(tracked);
     let caster = (action.actor_id, current_actor);
-    if !finish_targets.admit(caster, target_entity, &targets, q_scheds) {
-        commands.queue(release_start_pose(current_actor, action.executor));
-        return;
-    }
+    let start = finish_targets.admit(caster, target_entity, &targets, q_scheds);
     let actor_routines = actor_routines_via_mut(current_actor, q_children, q_actors);
     apply_action_dispatch(
         parsed,
@@ -1699,6 +1734,7 @@ fn dispatch_deferred_action(
         targets,
         action.area.shortens_time,
         action.blocks_swings,
+        start,
         commands,
     );
 }
@@ -2244,6 +2280,9 @@ pub fn dispatch_motion_stages(
             .get(ev.actor)
             .is_ok_and(|s| s.runs_spell_finish(ev.identity.routine_instance));
         let event_motion = event_routine();
+        let opening_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_opening_motions(ev.identity.routine_instance));
         let routine_name = q_scheds.get(ev.actor).ok().and_then(|s| {
             s.routines
                 .iter()
@@ -2310,7 +2349,9 @@ pub fn dispatch_motion_stages(
                     clip_range: stage.motion_clip_range,
                 };
                 let keeps_end = stage.max_loops != 0 && actor.keeps_event_motion_ends();
-                if item_motion {
+                if opening_motion {
+                    actor.begin_unended_motion(clip, motion);
+                } else if item_motion {
                     actor.begin_item_motion(clip, motion);
                 } else if fitted_motion {
                     actor.begin_fitted_motion(clip, motion);
@@ -3554,10 +3595,7 @@ pub fn dispatch_action_started(
             Some(parsed) => {
                 let targets = area.scene_targets(&tracked);
                 let caster = (actor_id, actor_entity);
-                if !finish_targets.admit(caster, target_entity, &targets, &q_scheds) {
-                    commands.queue(release_start_pose(actor_entity, executor));
-                    continue;
-                }
+                let start = finish_targets.admit(caster, target_entity, &targets, &q_scheds);
                 let actor_routines = actor_render_routines(actor_entity, &q_children, &q_render);
                 apply_action_dispatch(
                     &parsed,
@@ -3570,6 +3608,7 @@ pub fn dispatch_action_started(
                     targets,
                     area.shortens_time,
                     finish_blocks_swings(action_kind),
+                    start,
                     &mut commands,
                 );
             }
@@ -8202,7 +8241,7 @@ mod tests {
         t
     }
 
-    fn make_scheduler(name: [u8; 4], stages: Vec<TimedStage>) -> Scheduler {
+    pub(super) fn make_scheduler(name: [u8; 4], stages: Vec<TimedStage>) -> Scheduler {
         Scheduler { name, stages }
     }
 

@@ -3602,6 +3602,33 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Starts a Motion stage that no later stage of its routine ends. A clip with no loop limit
+    /// stays until another motion replaces it, the base pick changes, the server status byte
+    /// changes, the actor dies or it starts another action. A death does not wait for it.
+    pub fn begin_unended_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        let status = self.wire_animation;
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+            action.holds_through_replay = true;
+            action.yields_to_status = true;
+            action.unended_from = Some(status);
+        }
+    }
+
+    /// Drops the clip of [`Self::begin_unended_motion`] when the actor starts another action.
+    fn drop_unended_motion(&mut self) {
+        if self.action.is_some_and(|a| a.unended_from.is_some()) {
+            self.action = None;
+            self.action_clips.clear();
+        }
+    }
+
+    /// Whether a death waits for the action in progress to end.
+    fn death_waits_on_action(&self) -> bool {
+        self.action.is_some_and(|a| a.unended_from.is_none()) && !self.death_holds_action
+    }
+
     /// Starts a Motion stage of a spell finish. It plays to its end unless the actor takes a new
     /// status first: the draw, the sheathe, the sit or the rest then replaces it. The reference
     /// starts the rest clip of a self Cure 28 frames into the first of the two loops of `mw20`
@@ -4014,6 +4041,7 @@ impl FfxiRenderActor {
             holds_through_replay: false,
             yields_to_status: false,
             turn: false,
+            unended_from: None,
             routine: None,
         });
     }
@@ -4593,6 +4621,10 @@ struct ActionPlayback {
 
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
     turn: bool,
+
+    /// The server status byte when a motion with no routine end started
+    /// ([`FfxiRenderActor::begin_unended_motion`]). `None` for every other playback.
+    unended_from: Option<u8>,
 
     /// The running routine whose Motion stage started this playback
     /// ([`FfxiRenderActor::tag_action_routine`]). `None` when no routine did.
@@ -10178,7 +10210,7 @@ pub fn tick_live_ffxi_actors(
                     && !actor_death_deferred(
                         wire_dead,
                         self_id == Some(world_id),
-                        a.action.is_some() && !a.death_holds_action,
+                        a.death_waits_on_action(),
                     )
             })
         },
@@ -10605,7 +10637,7 @@ pub fn tick_live_ffxi_actors(
                 actor_death_deferred(
                     wire_dead,
                     is_self,
-                    actor.action.is_some() && !actor.death_holds_action,
+                    actor.death_waits_on_action(),
                 );
             let death_held = context.death_held(world_id);
             let dead = ((is_self && self_dead)
@@ -11114,6 +11146,7 @@ pub fn dispatch_action_overlay(
         let Some(mut actor) = q_actors.iter_mut().find(|a| a.world_id == actor_id) else {
             continue;
         };
+        actor.drop_unended_motion();
 
         // An interrupt arrives on any start category carrying a "sp*" FourCC
         // (vendor/server/src/map/action/interrupts.cpp MagicInterrupt); treating it as a start would
@@ -11331,6 +11364,7 @@ pub fn dispatch_action_overlay(
                     holds_through_replay: false,
                     yields_to_status: false,
                     turn: false,
+                    unended_from: None,
                     routine: None,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -18579,6 +18613,7 @@ mod pose_resolution_tests {
             holds_through_replay: false,
             yields_to_status: false,
             turn: false,
+            unended_from: None,
             routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -18634,6 +18669,7 @@ mod pose_resolution_tests {
             holds_through_replay: false,
             yields_to_status: false,
             turn: false,
+            unended_from: None,
             routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -22292,6 +22328,53 @@ mod pose_resolution_tests {
             transition_out: HalfFrames::ZERO,
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         }
+    }
+
+    #[test]
+    fn an_unended_motion_loops_until_the_actor_does_something_else() {
+        let wind = DatId::from_str("tlk?");
+        let mut actor = idle_motion_actor();
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"run0", 0, 100),
+            keyed_test_anim(b"tlk0", 0, 100),
+        ]);
+
+        actor.begin_unended_motion(wind, looping_motion());
+        for _ in 0..400 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert_eq!(actor.active_action_clip(), Some(&wind));
+        assert!(!actor.death_waits_on_action());
+
+        actor.inputs = inputs_for_pose(PoseState::Run, false);
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("run?"));
+        assert!(!actor.has_action(), "a move ends it");
+
+        actor.inputs = inputs_for_pose(PoseState::Idle, false);
+        settled_clip(&mut actor);
+        actor.begin_unended_motion(wind, looping_motion());
+        actor.wire_animation = ffxi_proto::decode::animation::ATTACK;
+        settled_clip(&mut actor);
+        assert!(!actor.has_action(), "a new status byte ends it");
+
+        actor.begin_unended_motion(wind, looping_motion());
+        actor.drop_unended_motion();
+        assert!(!actor.has_action(), "another action ends it");
+
+        actor.begin_unended_motion(wind, looping_motion());
+        actor.inputs.dead = true;
+        settled_clip(&mut actor);
+        assert!(!actor.has_action(), "a death ends it");
+    }
+
+    #[test]
+    fn a_death_waits_for_a_motion_that_a_routine_ends() {
+        let mut actor = idle_motion_actor();
+        actor.begin_completion_motion(DatId::from_str("tlk?"), looping_motion());
+        assert!(actor.death_waits_on_action());
+        actor.drop_unended_motion();
+        assert!(actor.has_action());
     }
 
     #[test]

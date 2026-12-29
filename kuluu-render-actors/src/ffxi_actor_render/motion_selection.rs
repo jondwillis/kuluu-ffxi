@@ -418,6 +418,7 @@ fn step_selection_state(
         rejected_routines,
         model_dat,
         drives_camera,
+        wire_animation,
         ..
     } = actor;
     let animations: &[SkeletonAnimation] = animations;
@@ -483,7 +484,12 @@ fn step_selection_state(
     // reference shows running 0.07-0.14 s after key down and receives `spit` 0.72 s after it
     // (docs/item-use-precision-observations.json `interrupt`). The pose does not come back
     // when the actor stops; the later `spit` finds nothing to drop.
-    if inputs.moving && action.as_ref().is_some_and(|a| a.item_preparation) {
+    // A clip with no routine end also goes at a death and with the status it started under.
+    if action.is_some_and(|a| {
+        (inputs.moving && a.item_preparation)
+            || a.unended_from
+                .is_some_and(|status| inputs.dead || status != *wire_animation)
+    }) {
         *action = None;
         action_clips.clear();
     }

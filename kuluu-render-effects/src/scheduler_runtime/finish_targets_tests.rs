@@ -1,4 +1,4 @@
-//! Which targets let an action finish start its `main`.
+//! What an action finish plays for the state of its targets.
 
 use super::*;
 use kuluu_render_actors::ffxi_actor_render::{FfxiRenderRoot, LookChangeGap};
@@ -18,7 +18,7 @@ struct Finish {
 }
 
 #[derive(Resource, Default)]
-struct Admitted(Option<bool>);
+struct Admitted(Option<FinishStart>);
 
 fn ask(
     finish: Res<Finish>,
@@ -83,7 +83,7 @@ fn app() -> (App, Entity) {
     (app, target)
 }
 
-fn admitted(app: &mut App) -> bool {
+fn admitted(app: &mut App) -> FinishStart {
     app.update();
     app.world().resource::<Admitted>().0.expect("the ask ran")
 }
@@ -99,12 +99,12 @@ fn results_due(app: &App) -> bool {
 fn a_target_with_its_own_model_lets_the_finish_start() {
     let (mut app, _) = app();
     app.insert_resource(SwinglessRounds::default());
-    assert!(admitted(&mut app));
+    assert_eq!(admitted(&mut app), FinishStart::Main);
     assert!(!results_due(&app));
 }
 
 #[test]
-fn a_costume_from_the_same_action_drops_the_finish_and_releases_its_results() {
+fn a_costume_from_the_same_action_releases_the_results_and_keeps_the_opening_motions() {
     let (mut app, target) = app();
     app.insert_resource(SwinglessRounds::default());
     app.world_mut()
@@ -112,7 +112,11 @@ fn a_costume_from_the_same_action_drops_the_finish_and_releases_its_results() {
         .snapshot
         .entities[0]
         .costume = Some(COSTUME);
-    assert!(!admitted(&mut app), "the look change is still to come");
+    assert_eq!(
+        admitted(&mut app),
+        FinishStart::OpeningMotions,
+        "the old model is still built"
+    );
     assert!(results_due(&app));
 
     let costume = EntityLook::Standard { modelid: COSTUME };
@@ -120,18 +124,30 @@ fn a_costume_from_the_same_action_drops_the_finish_and_releases_its_results() {
         .entity_mut(target)
         .insert(LookComp(costume))
         .remove::<FfxiRenderRoot>();
-    assert!(!admitted(&mut app), "the new model is loading");
+    assert_eq!(
+        admitted(&mut app),
+        FinishStart::Nothing,
+        "the new model is loading"
+    );
 
     let root = app.world_mut().spawn_empty().id();
     app.world_mut()
         .entity_mut(target)
         .insert(FfxiRenderRoot(root));
-    assert!(admitted(&mut app), "the new model is built");
+    assert_eq!(
+        admitted(&mut app),
+        FinishStart::Main,
+        "the new model is built"
+    );
 
     app.world_mut()
         .entity_mut(target)
         .insert(LookChangeGap::default());
-    assert!(!admitted(&mut app), "a model change frees the old model");
+    assert_eq!(
+        admitted(&mut app),
+        FinishStart::Nothing,
+        "a model change frees the old model"
+    );
 }
 
 #[test]
@@ -140,7 +156,70 @@ fn a_caster_that_targets_itself_keeps_its_finish() {
     app.world_mut()
         .entity_mut(target)
         .remove::<FfxiRenderRoot>();
-    assert!(!admitted(&mut app));
+    assert_eq!(admitted(&mut app), FinishStart::Nothing);
     app.world_mut().resource_mut::<Finish>().caster = target;
-    assert!(admitted(&mut app));
+    assert_eq!(admitted(&mut app), FinishStart::Main);
+}
+
+/// The stages that a finish leaves running on the caster, as kind and id.
+fn dispatched(start: FinishStart) -> Vec<(StageKind, [u8; 4])> {
+    use super::tests::{make_scheduler, stage};
+    let parsed = ParsedActionDat {
+        schedulers: vec![make_scheduler(
+            *b"main",
+            vec![
+                stage(0, StageKind::Particle, 0x02, *b"gen0"),
+                stage(0, StageKind::Motion, 0x05, *b"wz0?"),
+                stage(20, StageKind::Motion, 0x05, *b"wz1?"),
+                stage(60, StageKind::Particle, 0x02, *b"gen1"),
+            ],
+        )],
+        assets: Arc::new(ActionAssets::default()),
+        cameras: Default::default(),
+        auto_starts: Vec::new(),
+        looping_routines: Default::default(),
+        prop_model: None,
+    };
+    let mut world = World::new();
+    let caster = world.spawn_empty().id();
+    apply_action_dispatch(
+        &parsed,
+        None,
+        None,
+        caster,
+        None,
+        CompletionExecutor::Flatten,
+        ActionResultFields::default(),
+        ActionTargets::default(),
+        false,
+        false,
+        start,
+        &mut world.commands(),
+    );
+    world.flush();
+    world
+        .get::<ActiveSchedulers>(caster)
+        .into_iter()
+        .flat_map(|running| &running.routines)
+        .flat_map(|routine| &routine.stages)
+        .map(|timed| (timed.stage.kind, timed.stage.id))
+        .collect()
+}
+
+#[test]
+fn opening_motions_are_the_motion_stages_before_any_delay_and_nothing_else() {
+    assert_eq!(
+        dispatched(FinishStart::OpeningMotions),
+        vec![(StageKind::Motion, *b"wz0?")]
+    );
+}
+
+#[test]
+fn a_finish_without_a_model_starts_no_stage() {
+    assert!(dispatched(FinishStart::Nothing).is_empty());
+}
+
+#[test]
+fn a_ready_finish_plays_all_of_main() {
+    assert_eq!(dispatched(FinishStart::Main).len(), 4);
 }

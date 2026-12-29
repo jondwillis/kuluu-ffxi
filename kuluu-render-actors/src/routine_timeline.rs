@@ -539,6 +539,9 @@ pub struct ActiveScheduler {
     /// this one has left play nothing ([`ActiveSchedulers::supersede_event_motions`]).
     event_motions_superseded: bool,
 
+    /// True for a routine cut down to its first Motion stages ([`Self::opening_motions`]).
+    opening_motions_only: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -624,6 +627,7 @@ impl ActiveScheduler {
             targets: ActionTargets::default(),
             motion_suppressed: false,
             event_motions_superseded: false,
+            opening_motions_only: false,
             assets: None,
             model_root: None,
             first_tick_due: false,
@@ -806,6 +810,7 @@ impl ActiveScheduler {
             targets: ActionTargets::default(),
             motion_suppressed: true,
             event_motions_superseded: false,
+            opening_motions_only: false,
             assets: None,
             model_root: None,
             first_tick_due: false,
@@ -897,6 +902,7 @@ impl ActiveScheduler {
             targets,
             motion_suppressed: motion == MotionStages::Suppress,
             event_motions_superseded: false,
+            opening_motions_only: false,
             assets: None,
             model_root: None,
             first_tick_due: false,
@@ -966,6 +972,41 @@ impl ActiveScheduler {
     pub fn ticking_this_update(mut self) -> Self {
         self.first_tick_due = true;
         self
+    }
+
+    /// Cuts a flattened routine down to the Motion stages of its first update, those before any
+    /// delay. No later stage ends their clips. `None` when the first update starts no motion.
+    pub fn opening_motions(mut self) -> Option<Self> {
+        let keep: Vec<usize> = self
+            .stages
+            .iter()
+            .enumerate()
+            .filter(|(_, timed)| timed.frame == 0 && timed.stage.kind == StageKind::Motion)
+            .map(|(index, _)| index)
+            .collect();
+        if keep.is_empty() {
+            return None;
+        }
+        self.stages = keep.iter().map(|&index| self.stages[index]).collect();
+        self.branches.stage_guards = keep
+            .iter()
+            .map(|&index| {
+                self.branches
+                    .stage_guards
+                    .get(index)
+                    .cloned()
+                    .unwrap_or_default()
+            })
+            .collect();
+        self.targets.of_stage = keep
+            .iter()
+            .map(|&index| self.targets.of_stage.get(index).copied().unwrap_or(0))
+            .collect();
+        self.targets.steps.clear();
+        self.calls.clear();
+        self.gates.clear();
+        self.opening_motions_only = true;
+        Some(self)
     }
 
     /// Attaches the asset set of the effect DAT this routine was read from.
@@ -1591,6 +1632,14 @@ impl ActiveSchedulers {
             r.busy == RoutineBusy::WholeRoutineBlockingSwing
                 && r.current_frame() < r.waits_end_frame()
         })
+    }
+
+    /// Whether the routine instance `instance` holds only the first Motion stages of its file
+    /// routine ([`ActiveScheduler::opening_motions`]).
+    pub fn runs_opening_motions(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.opening_motions_only)
     }
 
     /// Whether an authored busy stage of a running routine holds this actor.

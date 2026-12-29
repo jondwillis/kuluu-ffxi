@@ -115,6 +115,7 @@ impl Scene {
             targets,
             area.shortens_time,
             false,
+            FinishStart::Main,
             &mut world.commands(),
         );
         world.flush();
