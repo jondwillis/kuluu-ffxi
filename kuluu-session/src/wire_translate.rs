@@ -678,6 +678,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::ZoneChanged { from, to })
         }
         AgentEvent::EntityRemoved { id } => Some(wire::ViewerEvent::EntityRemoved { id }),
+        AgentEvent::ActorNameRewritten { id } => Some(wire::ViewerEvent::ActorNameRewritten { id }),
         AgentEvent::Disconnected { reason } => Some(wire::ViewerEvent::Disconnected { reason }),
         AgentEvent::LowHp { pct } => Some(wire::ViewerEvent::LowHp { pct }),
         AgentEvent::EngagedBy { entity_id } => Some(wire::ViewerEvent::EngagedBy { entity_id }),

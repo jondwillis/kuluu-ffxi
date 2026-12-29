@@ -401,7 +401,7 @@ pub struct RasterInputs<'w> {
     pub name_colors: Res<'w, kuluu_render_ui::nameplate_color::NameColorTable>,
     pub icons: Res<'w, crate::nameplate_icons::NameplateIcons>,
     pub lettering: Res<'w, NameplateLettering>,
-    /// A running event's 0xB5 renames (event_dialog.rs); win over the
+    /// Events' 0xB5 renames ([`crate::cutscene::EventNameOverrides`]); win over the
     /// record's name while set.
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
     /// Replaces the own record's name; an event's rename still wins.
