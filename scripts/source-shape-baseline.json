@@ -731,6 +731,11 @@
     "kuluu/src/view_native/text_input/trade.rs": 1
    }
   },
+  "client_failure_lines": {
+   "description": "Failure line literals (an interpolated error, a dropped or unsent request) passed to the baseline chat log; send them to push_debug_chat_line or ChatLine::client_diagnostic",
+   "crates": {},
+   "files": {}
+  },
   "render_layer_forbidden_refs": {
    "description": "kuluu-render references to a module in a layer that scripts/render-layers.json forbids",
    "crates": {},

@@ -109,7 +109,7 @@ fn death_input_system(
                 } else if bindings.matches_logical(Action::NavConfirm, key) {
                     let command = monster_ko_command(&scene_state.snapshot, selection.retries());
                     if let Err(e) = cmd_tx.0.try_send(command) {
-                        push_system_chat_line(
+                        push_debug_chat_line(
                             &mut scene_state,
                             format!("death-menu response dropped (channel issue): {e}"),
                         );
@@ -144,7 +144,7 @@ fn death_input_system(
             } else if bindings.matches_logical(Action::NavConfirm, key) {
                 if selection.accepts_offer() {
                     if let Err(e) = cmd_tx.0.try_send(AgentCommand::ReturnToHomePoint) {
-                        push_system_chat_line(
+                        push_debug_chat_line(
                             &mut scene_state,
                             format!("/return dropped (channel issue): {e}"),
                         );
@@ -181,7 +181,7 @@ fn death_input_system(
                 .0
                 .try_send(death_menu_response_command(offer, accept))
             {
-                push_system_chat_line(
+                push_debug_chat_line(
                     &mut scene_state,
                     format!("death-menu response dropped (channel issue): {e}"),
                 );

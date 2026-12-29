@@ -3378,6 +3378,23 @@ fn bazaar_buy_success_prints_the_seller_bazaar_line_in_mode_121() {
 }
 
 #[test]
+fn bazaar_buy_refusal_prints_the_reference_error_line() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarBuyResult {
+        ok: false,
+        seller: "Surveynat".into(),
+    });
+    let line = s.chat.last().expect("refusal line");
+    assert_eq!(line.text, "You were unable to make that purchase.");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(123)
+        }
+    );
+}
+
+#[test]
 fn bazaar_view_drops_on_close_and_on_zone_change() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::BazaarOpened {

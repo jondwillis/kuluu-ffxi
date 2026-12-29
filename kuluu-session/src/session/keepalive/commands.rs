@@ -935,19 +935,11 @@ impl Keepalive<'_> {
                     // are legal and the client cannot see that zone flag.
                     if self.ctx.mog.myroom.is_none() && !self.ctx.mog.mog_zone_flag {
                         let _ = self.event_tx.send(AgentEvent::ChatLine {
-                            line: ChatLine {
-                                spans: Vec::new(),
-                                channel: ChatChannel::System,
-                                sender: "<client>".into(),
-                                text: "Mog Menu opened outside a Mog House — the \
+                            line: ChatLine::client_diagnostic(
+                                "Mog Menu opened outside a Mog House — the \
                                    server silently drops job changes unless \
-                                   this zone allows the Mog Menu."
-                                    .into(),
-                                server_ts: 0,
-                                relation: None,
-                                result: None,
-                                battle: None,
-                            },
+                                   this zone allows the Mog Menu.",
+                            ),
                         });
                     }
                     let dialog = self

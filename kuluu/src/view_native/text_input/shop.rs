@@ -192,7 +192,7 @@ fn submit(cmd_tx: &Sender<AgentCommand>, scene_state: &mut SceneState, cmd: Agen
         Err(TrySendError::Full(_)) => "the client is busy; try again",
         Err(TrySendError::Closed(_)) => "not connected",
     };
-    push_system_chat_line(scene_state, format!("Shop request not sent: {reason}."));
+    push_debug_chat_line(scene_state, format!("Shop request not sent: {reason}."));
     false
 }
 

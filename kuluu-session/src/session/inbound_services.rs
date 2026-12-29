@@ -69,17 +69,7 @@ pub(super) fn pbx_result(
             }
             for text in out.notices {
                 let _ = event_tx.send(AgentEvent::ChatLine {
-                    line: ChatLine {
-                        spans: Vec::new(),
-                        channel: ChatChannel::System,
-                        sender: "<client>".into(),
-                        // The reference prints these lines bare.
-                        text,
-                        server_ts: 0,
-                        relation: None,
-                        result: None,
-                        battle: None,
-                    },
+                    line: ChatLine::client_diagnostic(text),
                 });
             }
             for refusal in &out.refusals {

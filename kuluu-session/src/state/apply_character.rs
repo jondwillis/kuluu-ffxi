@@ -1027,25 +1027,18 @@ impl SessionState {
             }
             AgentEvent::BazaarBuyResult { ok, seller } => {
                 // Reference observation (pinned reference 4cb22de,
-                // f_101dcc90): a successful purchase prints the bazaar-line
-                // message "You made a purchase from <seller>'s bazaar." in the
-                // bazaar log mode (table 9 id 0x28). The failure line is the
-                // reference's error path (0x7c).
-                let text = if *ok && seller.is_empty() {
-                    "Purchased.".to_string()
-                } else if *ok {
-                    format!("You made a purchase from {seller}'s bazaar.")
+                // f_101de260): a purchase prints notice entry 40 with the
+                // seller's name in mode 121, a refusal error entry 124 in
+                // mode 123.
+                let (log_mode, text) = if *ok {
+                    (121, format!("You made a purchase from {seller}'s bazaar."))
                 } else {
-                    "The purchase failed.".to_string()
+                    (123, "You were unable to make that purchase.".to_string())
                 };
                 self.push_chat(ChatLine {
                     spans: Vec::new(),
-                    channel: if *ok {
-                        ChatChannel::GameMessage {
-                            log_mode: Some(121),
-                        }
-                    } else {
-                        ChatChannel::System
+                    channel: ChatChannel::GameMessage {
+                        log_mode: Some(log_mode),
                     },
                     sender: "<bazaar>".into(),
                     text,

@@ -357,9 +357,15 @@ BRACKET_LINE_RE = re.compile(r'"\[(?!(?:menu|mog)\])[a-z][a-z _-]*\] (?!\[)')
 DIAGNOSTIC_SINK_RE = re.compile(r"push_debug_chat_line|client_diagnostic|AgentEvent::Error\b|tracing::|eprintln!")
 
 
-def metric_bracket_lines(path, crate, text, masked):
-    if crate not in LINT_CRATES or is_test_file(path) or not BRACKET_LINE_RE.search(text):
-        return 0
+# A literal that reports a client failure: an interpolated error or a dropped or
+# failed request. A slash command's reply ("/name: ...") answers the player.
+FAILURE_LINE_RE = re.compile(
+    r'"(?![/\[])(?:[^"\\\n]|\\.)*?(?:\{(?:e|err|error)(?::[^}"]*)?\}|\bdropped\b|\bnot sent\b|\brequest failed\b)'
+)
+CHAT_SINK_RE = re.compile(r"push_system_chat_line|system_chat_line|ChatChannel::System\b")
+
+
+def outside_tests(text, masked, matches):
     skipped = []
     mask(text, skipped)
     for m in TEST_MOD_RE.finditer(masked):
@@ -368,11 +374,26 @@ def metric_bracket_lines(path, crate, text, masked):
             depth += {"{": 1, "}": -1}.get(masked[j], 0)
             j += 1
         skipped.append((m.start(), j))
+    return [m for m in matches if not any(a <= m.start() < b for a, b in skipped)]
+
+
+def metric_bracket_lines(path, crate, text, masked):
+    if crate not in LINT_CRATES or is_test_file(path) or not BRACKET_LINE_RE.search(text):
+        return 0
     return sum(
         1
-        for m in BRACKET_LINE_RE.finditer(text)
-        if not any(a <= m.start() < b for a, b in skipped)
-        and not DIAGNOSTIC_SINK_RE.search(masked, masked.rfind(";", 0, m.start()) + 1, m.start())
+        for m in outside_tests(text, masked, BRACKET_LINE_RE.finditer(text))
+        if not DIAGNOSTIC_SINK_RE.search(masked, masked.rfind(";", 0, m.start()) + 1, m.start())
+    )
+
+
+def metric_failure_lines(path, crate, text, masked):
+    if crate not in LINT_CRATES or is_test_file(path) or not FAILURE_LINE_RE.search(text):
+        return 0
+    return sum(
+        1
+        for m in outside_tests(text, masked, FAILURE_LINE_RE.finditer(text))
+        if CHAT_SINK_RE.search(masked, masked.rfind(";", 0, m.start()) + 1, m.start())
     )
 
 
@@ -410,6 +431,11 @@ METRICS = {
         "ChatLine::client_diagnostic) takes, so they can reach the baseline chat log",
         metric_bracket_lines,
     ),
+    "client_failure_lines": (
+        "Failure line literals (an interpolated error, a dropped or unsent request) passed to the "
+        "baseline chat log; send them to push_debug_chat_line or ChatLine::client_diagnostic",
+        metric_failure_lines,
+    ),
 }
 PER_FILE_METRICS = (
     "hud_absolute_nodes",
@@ -419,6 +445,7 @@ PER_FILE_METRICS = (
     "comment_ignored_path_citations",
     "comment_task_id_lines",
     "bracketed_client_lines",
+    "client_failure_lines",
 )
 
 

@@ -278,10 +278,7 @@ pub(super) fn inventory_key(
                     if let Err(e) = t.cmd_tx.try_send(AgentCommand::StackInventory {
                         container: ffxi_proto::map::container::LOC_INVENTORY,
                     }) {
-                        push_system_chat_line(
-                            t.scene_state,
-                            format!("sort dropped (channel): {e}"),
-                        );
+                        push_debug_chat_line(t.scene_state, format!("sort dropped (channel): {e}"));
                     }
                 }
                 None => {}

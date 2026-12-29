@@ -1467,7 +1467,7 @@ fn send_plain_chat(
         text: text.to_string(),
     });
     if let Err(e) = send_result {
-        push_system_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
+        push_debug_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
     }
 }
 
@@ -1504,7 +1504,7 @@ fn send_mode_tell(
                 _ => None,
             };
             if let Err(e) = cmd_tx.try_send(command) {
-                push_system_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
+                push_debug_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
             } else if let (Some(to), Some(tells)) =
                 (told, slash_writers.recent_tells.as_deref_mut())
             {
@@ -3185,7 +3185,7 @@ pub fn mouse_nav_dispatch_system(
         if let Err(e) = cmd_tx.0.try_send(AgentCommand::StackInventory {
             container: ev.container,
         }) {
-            push_system_chat_line(&mut scene_state, format!("sort dropped (channel): {e}"));
+            push_debug_chat_line(&mut scene_state, format!("sort dropped (channel): {e}"));
         }
     }
 }
