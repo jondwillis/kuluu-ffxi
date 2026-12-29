@@ -6135,6 +6135,15 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.4.48",
    "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House pot view with the own character between the fixed camera and the pot",
+   "feature_id": "world-render.mog-house-pot-view-with-the-own-characte-aa23d5",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.147",
+   "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed"
   }
  ]
 }
