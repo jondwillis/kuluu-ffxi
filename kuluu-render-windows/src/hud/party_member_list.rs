@@ -749,7 +749,6 @@ mod tests {
                         party_member_list: PartyMemberListView {
                             state: PartyMemberListState::Rows,
                             rows: vec![shown_leader(); MAX_ROWS],
-                            ..Default::default()
                         },
                         ..Default::default()
                     },
