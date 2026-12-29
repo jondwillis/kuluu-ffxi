@@ -6093,37 +6093,73 @@
    "family": "world-render",
    "scenario": "Bee (model 272) idle wing flap rate at frame resolution",
    "feature_id": "world-render.bee-model-272-idle-wing-flap-rate-at-fra-38475c",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1."
+   "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1.",
+   "chart": "docs/charts/world-render-bee-clips.md#bee-idle-clips-and-wing-flap-rate",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the client skips the actor update for a far or undrawn bee",
+    "Whether the capture sees every game frame; slower sampling shows a false lower rate",
+    "How the first 16-tick cross-fade changes the wings",
+    "The exact game FPS at a divisor: 34 ms per update at divisor 2 gives 14.7 loops per second"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
    "scenario": "Bee (model 272) death clip to corpse clip length at frame resolution",
    "feature_id": "world-render.bee-model-272-death-clip-to-corpse-clip-a1a3a4",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2."
+   "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2.",
+   "chart": "docs/charts/world-render-bee-clips.md#bee-death-clip-and-corpse-clip",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The value that routine dead tests to choose ded0 or corp",
+    "The delay from the packet or last hit to the start of dead",
+    "The exact pace of an update: 34 ms at divisor 2 gives 1.80 s",
+    "How much of the last death frames is seen as movement"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
    "scenario": "Monster attack motion after its target dies during the fight",
    "feature_id": "world-render.monster-attack-motion-after-its-target-d-4ce200",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272)."
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272).",
+   "chart": "docs/charts/world-render-monster-engaged-motion.md#monster-attack-motion-after-its-target-dies",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "When the server sends status 0 after the kill, and whether a heading or a move comes first",
+    "Whether an action packet that arrives after the death starts an attack routine",
+    "Blend time when a clip has ended",
+    "Whether the common child routines of dada (atpr, crtl, dam0) turn an actor",
+    "Effect of the missing bton routine"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
    "scenario": "Two monsters overlapping on one spot while both attack",
    "feature_id": "world-render.two-monsters-overlapping-on-one-spot-whi-1c6104",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272)."
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272).",
+   "chart": "docs/charts/world-render-monster-engaged-motion.md#two-monsters-overlapping-on-one-spot",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "A test between actors reached only through function tables",
+    "Which body is drawn in front where two intersect, and the order of transparent parts",
+    "Whether the server moves one of them apart"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -6141,28 +6177,52 @@
    "family": "world-render",
    "scenario": "Mount Zhayolm lf02 sun-glow sheet texture-stage colour and alpha at dusk (reference draw log)",
    "feature_id": "world-render.mount-zhayolm-lf02-sun-glow-sheet-textur-e4593d",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
-   "owner_bead": "kuluu-next-fk50.172",
-   "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py."
+   "owner_bead": "kuluu-next-fk50.267",
+   "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py.",
+   "chart": "docs/charts/world-render-lf-glow-sheets.md#mount-zhayolm-lf02-glow-sheets",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No draw log of these sheets was taken",
+    "How much the change moves the matched dusk sky bands",
+    "Where the client rounds the colours to bytes"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
    "scenario": "one caster casts the same effect on two targets while the first still runs (0x1E/0x2D stage selection)",
    "feature_id": "world-render.one-caster-casts-the-same-effect-on-two-06b3f0",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.4.48",
-   "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live."
+   "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live.",
+   "chart": "docs/charts/effects-stage-stop-target.md#effect-stop-stage-with-two-targets",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial showed two overlapping casts",
+    "How often a player sees it",
+    "Which shipped effects have no target"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
    "scenario": "Mog House pot view with the own character between the fixed camera and the pot",
    "feature_id": "world-render.mog-house-pot-view-with-the-own-characte-aa23d5",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.147",
-   "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed"
+   "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed",
+   "chart": "docs/charts/world-render-mog-view-own-body.md#own-character-in-the-pot-view",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial had the character in front of the camera in the pot or dress view",
+    "Whether the shadow goes away too",
+    "What mode 2 is"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -6194,6 +6254,40 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.15",
    "basis": "Static reading only, no trial: the reference day fraction at 0x1065dccc advances every Vana second (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu samples whole Vana seconds since this Bead; uncompiled and unseen."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Routine length while the frame rate is not a whole step (bee death at 25 FPS)",
+   "feature_id": "world-render.routine-length-while-the-frame-rate-is-n-15f2f0",
+   "state": "charted 2026-12-29",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.5.65",
+   "basis": "Static read, survey-2c21-w6: the reference drops the frame-time fraction",
+   "reachability": "Local server, bee model 272, both clients capped at 25 FPS",
+   "chart": "docs/charts/world-render-bee-clips.md#bee-death-clip-and-corpse-clip",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial ran at a rate between whole steps",
+    "The exact pace of an update"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A monster that disengages while another player's swing lands on it changes to the normal idle after the swing's hold",
+   "feature_id": "world-render.a-monster-that-disengages-while-another-16db83",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.268",
+   "basis": "Static read, survey-2c21-w8",
+   "reachability": "Local server, two characters and a bee (model 272)",
+   "chart": "docs/charts/world-render-monster-engaged-motion.md#monster-attack-motion-after-its-target-dies",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial made a monster disengage during another player's swing",
+    "When the server sends the status relative to the swing"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

@@ -634,10 +634,38 @@
    "family": "input",
    "scenario": "Two-row confirm boxes outside the shop: Left and Right leave the cursor on its row",
    "feature_id": "input.two-row-confirm-boxes-outside-the-shop-l-ae4a01",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.145",
-   "basis": "static read of the menu record links, docs on kuluu-next-f6s0.143; no paired run"
+   "basis": "static read of the menu record links, docs on kuluu-next-f6s0.143; no paired run",
+   "chart": "docs/charts/input-two-row-confirm-boxes.md#confirm-box-direction-keys",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the delivery Send action asks at all",
+    "The drawn label of each button",
+    "Whether the handlers of the two-command menus and of confyn add an action for Left or Right",
+    "Whether a layout with no name in the code is opened by a name built at run time",
+    "The text of the Level Sync questions",
+    "Which items bring up the second Item Drop question"
+   ],
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "input",
+   "scenario": "Wide Scan stop-tracking and Level Sync questions: Left and Right toggle the button, Up and Down do nothing",
+   "feature_id": "input.wide-scan-stop-tracking-and-level-sync-q-7a35f7",
+   "state": "charted 2026-12-29",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.149",
+   "basis": "Static read of layout comyn, survey-2c21-w4",
+   "reachability": "Local server: Wide Scan with a tracked target; a party of two for Level Sync",
+   "chart": "docs/charts/input-two-row-confirm-boxes.md#confirm-box-direction-keys",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The text of the Level Sync questions",
+    "The drawn label of each button"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
