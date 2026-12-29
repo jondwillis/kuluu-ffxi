@@ -66,7 +66,7 @@ pub(super) fn handle_widescan_key(
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::{widescan_entry_focus, widescan_rows, MapSubMode};
+    use kuluu_render::hud::map_screen::{widescan_entry_focus, widescan_rows};
     if map_state.widescan_action.is_some() {
         if handle_action_key(key, bindings, scene_state, map_state, cmd_tx) {
             // The compass and clock take over after the map closes.

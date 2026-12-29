@@ -2026,7 +2026,7 @@ mod tests {
                     labels.push(text.0.clone());
                 }
                 if let Some(children) = world.get::<Children>(entity) {
-                    stack.extend(children.to_vec().into_iter().rev());
+                    stack.extend(children.iter().rev());
                 }
             }
             labels
