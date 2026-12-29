@@ -12,8 +12,14 @@ use kuluu_snapshot::SceneSnapshot;
 
 use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::{menu_frame, unfocused_menu_frame, PanelChrome};
+use super::detail_badges::{spawn_title_row, BadgeInput, DetailBadges, TitleInset};
+use super::detail_line_fit::FitDetailTitle;
 use super::exchange_panes;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_screen::{
+    add_detail_icon_plates, detail_body_text, detail_card_text, detail_columns_frame,
+    spawn_detail_columns, KeptEmptyPlate,
+};
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, ListViewport, LIST_ROWS};
@@ -541,6 +547,7 @@ impl Plugin for SynthesisPresentationPlugin {
         if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
             app.add_plugins(CatalogueLayoutPlugin);
         }
+        add_detail_icon_plates(app);
         app.insert_resource(SynthesisPresentationReady)
             .init_resource::<SynthesisScreen>()
             .init_resource::<CrystalViewport>()
@@ -628,6 +635,10 @@ struct HeaderIcon;
 #[derive(Component)]
 struct DetailIcon;
 
+/// The badge row on the item card's name line.
+#[derive(Component)]
+struct SynthDetailBadges;
+
 #[derive(Component, Clone, Copy)]
 struct Cell(GridFocus);
 
@@ -709,34 +720,30 @@ fn spawn_detail(
     width: Length,
     frame: (Node, BackgroundColor, (BorderColor, PanelChrome)),
 ) {
-    let (mut card, fill, border) = frame;
+    let (mut card, ..) = detail_columns_frame();
     card.width = width.val();
-    card.min_height = space::TOP_ROW.times(1.6).val();
-    card.flex_direction = FlexDirection::Row;
-    card.column_gap = space::GUTTER.times(3.0).val();
-    card.padding = UiRect::axes(
-        space::GUTTER.times(4.0).val(),
-        space::GUTTER.times(3.0).val(),
-    );
+    card.display = Display::Flex;
+    // The window picks the focused or unfocused chrome.
+    let (_, fill, border) = frame;
     parent.spawn((card, fill, border)).with_children(|card| {
-        list_view::spawn_item_plate(
+        spawn_detail_columns(
             card,
-            CELL.val(),
-            (DetailIcon, ImageNode::new(placeholder.clone())),
+            (
+                DetailIcon,
+                ImageNode::new(placeholder.clone()),
+                KeptEmptyPlate(true),
+            ),
+            |lines| {
+                spawn_title_row(lines, TitleInset::CARD, SynthDetailBadges, |title| {
+                    title.spawn((
+                        detail_card_text(SynthText::DetailName),
+                        FitDetailTitle,
+                        TextLayout::no_wrap(),
+                    ));
+                });
+                lines.spawn(detail_body_text(SynthText::DetailBody));
+            },
         );
-        card.spawn(Node {
-            flex_direction: FlexDirection::Column,
-            ..default()
-        })
-        .with_children(|lines| {
-            lines.spawn(text(SynthText::DetailName, text_size::NAME, theme::TITLE));
-            lines.spawn((
-                SynthText::DetailBody,
-                Text::new(""),
-                style::text_font(text_size::VALUE),
-                TextColor(theme::TEXT),
-            ));
-        });
     });
 }
 
@@ -1077,6 +1084,31 @@ impl ItemArt<'_> {
             _ => (self.name(item_no), String::new()),
         }
     }
+
+    /// The badge inputs of the card's item. `bag_slot` is its main-bag slot, or
+    /// none for a History product, which has no instance.
+    fn badges(
+        &mut self,
+        item_no: Option<u16>,
+        bag_slot: Option<u8>,
+        snapshot: Option<&SceneSnapshot>,
+    ) -> BadgeInput {
+        let input = match (self.icon_cache.as_deref_mut(), self.dat_root.as_deref()) {
+            (Some(cache), Some(root)) => item_ui::badge_input(item_no, root, cache),
+            _ => BadgeInput {
+                item_no: item_no.unwrap_or_default(),
+                ..default()
+            },
+        };
+        match snapshot {
+            Some(snapshot) => item_ui::with_slot(
+                input,
+                bag_slot.map(|slot| (ffxi_proto::map::container::LOC_INVENTORY, slot)),
+                snapshot,
+            ),
+            None => input,
+        }
+    }
 }
 
 /// What one list row shows.
@@ -1215,6 +1247,17 @@ struct RowWidgets<'w, 's> {
     texts: TextQuery<'w, 's>,
     icons: RowIconQuery<'w, 's>,
     bars: Query<'w, 's, (&'static RowBar, &'static mut Visibility)>,
+    badges: BadgeQuery<'w, 's>,
+}
+
+type BadgeQuery<'w, 's> = Query<'w, 's, &'static mut DetailBadges, With<SynthDetailBadges>>;
+
+fn set_badges(rows: &mut BadgeQuery, input: BadgeInput) {
+    for mut badges in rows {
+        if badges.input != input {
+            badges.input = input;
+        }
+    }
 }
 
 type DetailIconQuery<'w, 's> =
@@ -1288,6 +1331,7 @@ fn update_crystal_list(
         mut texts,
         mut icons,
         mut bars,
+        badges: mut badge_rows,
     } = widgets;
     let Some((SynthesisPage::Crystals, cursor)) = SynthesisPage::current(mode.as_deref()) else {
         return;
@@ -1317,8 +1361,11 @@ fn update_crystal_list(
         &mut bars,
     );
     let focused = crystals.get(cursor).map(|row| row.item_no);
-    let (name, body) = art.detail(focused, scene.as_ref().map(|s| &s.snapshot));
-    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    let snapshot = scene.as_ref().map(|s| &s.snapshot);
+    let (name, body) = art.detail(focused, snapshot);
+    let bag_slot = crystals.get(cursor).map(|row| row.index);
+    set_badges(&mut badge_rows, art.badges(focused, bag_slot, snapshot));
+    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     if let Ok(mut image) = detail_icon.single_mut() {
         set_icon(&mut image, focused.and_then(|item_no| art.icon(item_no)));
@@ -1442,6 +1489,7 @@ fn update_window(
         mut texts,
         mut icons,
         mut bars,
+        badges: mut badge_rows,
     } = widgets;
     let WindowChrome {
         mut cells,
@@ -1478,8 +1526,13 @@ fn update_window(
                 })
                 .collect();
             let detail = match (grid.picker, grid.focus) {
-                (Some(picker), _) => screen.rows.get(picker).map(|row| row.item_no),
-                (None, GridFocus::Slot(slot)) => grid.slots[slot].map(|placed| placed.item_no),
+                (Some(picker), _) => screen
+                    .rows
+                    .get(picker)
+                    .map(|row| (row.item_no, Some(row.index))),
+                (None, GridFocus::Slot(slot)) => {
+                    grid.slots[slot].map(|placed| (placed.item_no, Some(placed.index)))
+                }
                 _ => None,
             };
             let view = WindowView {
@@ -1534,7 +1587,7 @@ fn update_window(
             let detail = screen
                 .history_focus
                 .is_none()
-                .then(|| entry.map(|recipe| recipe.product))
+                .then(|| entry.map(|recipe| (recipe.product, None)))
                 .flatten();
             (view, rows, viewport.0.start, bar, detail)
         }
@@ -1542,8 +1595,10 @@ fn update_window(
     apply_rows(
         &rows, start, bar, &mut art, &mut texts, &mut icons, &mut bars,
     );
+    let (detail, bag_slot) = detail.map_or((None, None), |(item_no, slot)| (Some(item_no), slot));
     let (name, body) = art.detail(detail, snapshot);
-    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    set_badges(&mut badge_rows, art.badges(detail, bag_slot, snapshot));
+    set_text(&mut texts, SynthText::DetailName, name, theme::TEXT);
     set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
     let word = view
         .crystal
@@ -1950,6 +2005,53 @@ mod tests {
             world.get::<Node>(plates[0]).map(|node| node.display),
             Some(Display::Flex)
         );
+    }
+
+    #[test]
+    fn the_item_card_shows_the_alt_and_ex_badges_in_the_shared_order() {
+        use crate::hud::detail_badges::DetailBadgesPlugin;
+        use crate::hud::item_detail::flag;
+        /// Item flag 0x0010, which the Alt badge reads.
+        const ALT: u16 = 0x0010;
+
+        fn drawn(app: &mut App, row: Entity, flags: u16) -> Vec<String> {
+            app.world_mut().get_mut::<DetailBadges>(row).unwrap().input =
+                BadgeInput { flags, ..default() };
+            app.update();
+            let world = app.world();
+            let mut labels = Vec::new();
+            let mut stack = vec![row];
+            while let Some(entity) = stack.pop() {
+                if let Some(text) = world.get::<Text>(entity) {
+                    labels.push(text.0.clone());
+                }
+                if let Some(children) = world.get::<Children>(entity) {
+                    stack.extend(children.to_vec().into_iter().rev());
+                }
+            }
+            labels
+        }
+
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_plugins(DetailBadgesPlugin)
+            .add_systems(
+                Startup,
+                |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
+                    let placeholder = images.add(Image::default());
+                    commands.spawn(Node::default()).with_children(|root| {
+                        spawn_detail(root, &placeholder, DETAIL_WIDTH, menu_frame());
+                    });
+                },
+            );
+        app.update();
+        let world = app.world_mut();
+        let row = world
+            .query_filtered::<Entity, With<SynthDetailBadges>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(drawn(&mut app, row, ALT | flag::EX), ["Alt", "Ex"]);
+        assert!(drawn(&mut app, row, 0).is_empty());
     }
 
     /// The card never covers a chat line: it stands on the log while it shows.

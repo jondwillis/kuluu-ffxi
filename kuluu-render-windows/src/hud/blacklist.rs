@@ -226,17 +226,13 @@ fn update_blacklist_panels(
             } else {
                 list_view::row_color(true)
             };
-            p.spawn(Node {
+            let node = Node {
                 padding: UiRect::new(NAME_INSET.val(), NAME_END.val(), Val::ZERO, Val::ZERO),
                 // These rows have the menu pitch, not the icon row's height.
                 height: menu_list::ROW_HEIGHT.val(),
                 ..list_view::row_node()
-            })
-            .with_children(|row| {
-                if on_cursor && !dimmed {
-                    let (bar, node, fill, _) = list_view::name_row_bar();
-                    row.spawn((bar, node, fill, Visibility::Inherited));
-                }
+            };
+            list_view::spawn_name_row(p, node, on_cursor && !dimmed).with_children(|row| {
                 row.spawn((
                     CatalogueItalic,
                     Text::new(name.clone()),

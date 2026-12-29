@@ -476,10 +476,27 @@ pub(crate) fn cursor_band() -> BackgroundGradient {
 }
 
 /// [`row_bar`] in the dark red of the name lists.
-pub fn name_row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
+fn name_row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
     let (bar, node, _, visibility) = row_bar();
     let fill = cursor_band();
     (bar, node, fill, visibility)
+}
+
+/// A row of a name list (Blacklist, Friend List, Linkshell Concierge): `node`, with the name bar
+/// behind its content while it holds the cursor. The caller spawns the content as its children.
+pub(crate) fn spawn_name_row<'a>(
+    list: &'a mut ChildSpawnerCommands,
+    node: Node,
+    on_cursor: bool,
+) -> EntityCommands<'a> {
+    let mut row = list.spawn(node);
+    if on_cursor {
+        row.with_children(|row| {
+            let (bar, node, fill, _) = name_row_bar();
+            row.spawn((bar, node, fill, Visibility::Inherited));
+        });
+    }
+    row
 }
 
 /// Marks the bar behind a list's header row.

@@ -212,11 +212,6 @@ fn row_node() -> Node {
     }
 }
 
-fn cursor_bar(row: &mut ChildSpawnerCommands) {
-    let (bar, node, fill, _) = list_view::name_row_bar();
-    row.spawn((bar, node, fill, Visibility::Inherited));
-}
-
 /// The group id of the item in linkshell slot 1, from the first word of its item data.
 fn worn_group_id(sources: &SelfChatSources) -> Option<u32> {
     let worn = &sources.linkshells[0];
@@ -342,10 +337,7 @@ fn update_panels(
         for (i, entry) in rows.iter().enumerate() {
             let on_cursor = i + 1 == on_row && !view.list.in_filter;
             let color = list_view::row_color(true);
-            p.spawn(row_node()).with_children(|row| {
-                if on_cursor {
-                    cursor_bar(row);
-                }
+            list_view::spawn_name_row(p, row_node(), on_cursor).with_children(|row| {
                 row.spawn((
                     Node {
                         width: DOT_SIZE.val(),

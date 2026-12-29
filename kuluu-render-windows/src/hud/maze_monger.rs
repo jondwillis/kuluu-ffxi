@@ -20,6 +20,7 @@ use crate::hud::item_ui::{text_font, theme, EQUIPPED};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view;
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
+use crate::hud::menu_field::{self, MenuFieldPlugin};
 use crate::hud::menu_list;
 use crate::hud::mog_layout_list::page_top;
 use crate::hud::style::{space, Length, WINDOW_Z};
@@ -205,6 +206,9 @@ impl Plugin for MazeMongerUiPlugin {
         add_tinted_text(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
+        if !app.is_plugin_added::<MenuFieldPlugin>() {
+            app.add_plugins(MenuFieldPlugin);
         }
         app.init_resource::<MazePickerView>()
             .init_resource::<MazePageRows>()
@@ -407,26 +411,22 @@ fn build_list(
                 for (slot, row) in window.rows.iter().enumerate().skip(first).take(visible) {
                     let cursor = window.cursor == Some(slot);
                     // The filter window takes the pointer while it is open.
-                    let pointer = if cursor && window.filter.is_none() {
-                        MenuCellCursor::Side
-                    } else {
-                        MenuCellCursor::Hidden
-                    };
+                    let pointed = cursor && window.filter.is_none();
+                    let (state, mut node, fill, edge) = menu_field::cursor_row(cursor, pointed);
+                    node.height = ROW_HEIGHT.val();
+                    node.column_gap = space::GUTTER.val();
+                    node.flex_shrink = 1.0;
                     let mut entry = list.spawn((
                         RowButton(slot),
                         Button,
                         Hovered::default(),
-                        pointer,
-                        Node {
-                            height: ROW_HEIGHT.val(),
-                            align_items: AlignItems::Center,
-                            column_gap: space::GUTTER.val(),
-                            ..default()
-                        },
+                        state,
+                        node,
+                        fill,
+                        edge,
                     ));
                     entry.with_children(|line| {
-                        menu_cell_art::spawn_list_pointer_anchor(line);
-                        spawn_cursor_bar(line, row, cursor);
+                        spawn_cursor_parts(line, row, cursor);
                         match row {
                             ListRow::Filter => {
                                 line.spawn(Node {
@@ -461,16 +461,15 @@ fn build_list(
         });
 }
 
-/// The shared bar behind a list row. The filter row is a header, pale until the
-/// cursor reaches it, as the reference "Type" row is.
-fn spawn_cursor_bar(line: &mut ChildSpawnerCommands, row: &ListRow, cursor: bool) {
+/// The shared bar and pointer place behind a list row. The filter row is a header, pale until
+/// the cursor reaches it, as the reference "Type" row is.
+fn spawn_cursor_parts(line: &mut ChildSpawnerCommands, row: &ListRow, cursor: bool) {
     match row {
-        ListRow::Filter => list_view::spawn_column_header_bar(line, cursor),
-        ListRow::Item { .. } if cursor => {
-            let (bar, node, fill, _) = list_view::row_bar();
-            line.spawn((bar, node, fill, Visibility::Inherited));
+        ListRow::Filter => {
+            list_view::spawn_column_header_bar(line, cursor);
+            menu_field::spawn_pointer(line);
         }
-        ListRow::Item { .. } => {}
+        ListRow::Item { .. } => menu_field::spawn_cursor_row_parts(line, cursor),
     }
 }
 
@@ -760,6 +759,7 @@ mod tests {
 
     fn list(cursor: usize) -> App {
         let mut app = App::new();
+        app.add_plugins(MenuFieldPlugin);
         app.add_systems(Startup, move |mut commands: Commands| {
             let mut rows = vec![ListRow::Filter];
             rows.extend((1..LIST_ROWS as u16).map(|item_no| ListRow::Item {
@@ -798,23 +798,27 @@ mod tests {
     fn only_the_cursor_row_asks_for_the_side_pointer() {
         let mut app = list(2);
         let world = app.world_mut();
-        let mut rows = world.query::<(&RowButton, &MenuCellCursor, &Children)>();
-        for (row, pointer, children) in rows.iter(world) {
+        let mut rows = world.query::<(&RowButton, &Children)>();
+        for (row, children) in rows.iter(world) {
             let want = if row.0 == 2 {
                 MenuCellCursor::Side
             } else {
                 MenuCellCursor::Hidden
             };
-            assert_eq!(*pointer, want);
-            assert_eq!(
-                children
-                    .iter()
-                    .filter(|&child| world
+            let holders: Vec<Entity> = children
+                .iter()
+                .filter(|&child| world.get::<MenuCellCursor>(child).is_some())
+                .collect();
+            assert_eq!(holders.len(), 1);
+            assert_eq!(world.get::<MenuCellCursor>(holders[0]), Some(&want));
+            let anchored = world.get::<Children>(holders[0]).is_some_and(|held| {
+                held.iter().any(|child| {
+                    world
                         .get::<menu_cell_art::ListMenuPointerAnchor>(child)
-                        .is_some())
-                    .count(),
-                1
-            );
+                        .is_some()
+                })
+            });
+            assert!(anchored);
         }
     }
 

@@ -309,7 +309,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 240
+    "kuluu-render-windows": 238
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -335,7 +335,7 @@
     "kuluu-render-windows/src/hud/diagnostics.rs": 1,
     "kuluu-render-windows/src/hud/emote_list.rs": 1,
     "kuluu-render-windows/src/hud/entity_hover_card.rs": 1,
-    "kuluu-render-windows/src/hud/equip_set/view.rs": 5,
+    "kuluu-render-windows/src/hud/equip_set/view.rs": 4,
     "kuluu-render-windows/src/hud/equipment_screen.rs": 5,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 2,
     "kuluu-render-windows/src/hud/equipment_screen/cell_plates.rs": 1,
@@ -382,7 +382,7 @@
     "kuluu-render-windows/src/hud/menu_list/row_badge.rs": 1,
     "kuluu-render-windows/src/hud/menu_list/slot_pill.rs": 2,
     "kuluu-render-windows/src/hud/mesh_debug.rs": 1,
-    "kuluu-render-windows/src/hud/mog_mannequin.rs": 3,
+    "kuluu-render-windows/src/hud/mog_mannequin.rs": 2,
     "kuluu-render-windows/src/hud/network_status.rs": 7,
     "kuluu-render-windows/src/hud/party_frame.rs": 2,
     "kuluu-render-windows/src/hud/party_frame/owned_art.rs": 2,
@@ -475,13 +475,11 @@
   "hand_built_rows_outside_shared": {
    "description": "Calls that mark a row's selection (row_bar, focus_cell, pointer anchor) outside the shared row components",
    "crates": {
-    "kuluu-render-windows": 12
+    "kuluu-render-windows": 7
    },
    "files": {
-    "kuluu-render-windows/src/hud/blacklist.rs": 1,
-    "kuluu-render-windows/src/hud/friend_list.rs": 2,
-    "kuluu-render-windows/src/hud/linkshell_concierge.rs": 1,
-    "kuluu-render-windows/src/hud/maze_monger.rs": 3,
+    "kuluu-render-windows/src/hud/friend_list.rs": 1,
+    "kuluu-render-windows/src/hud/maze_monger.rs": 1,
     "kuluu-render-windows/src/hud/party_member_list.rs": 2,
     "kuluu-render-windows/src/hud/player_search.rs": 3
    }
@@ -489,14 +487,10 @@
   "item_cards_outside_shared": {
    "description": "Window files that describe an item without the shared item card lettering",
    "crates": {
-    "kuluu-render-windows": 5
+    "kuluu-render-windows": 1
    },
    "files": {
-    "kuluu-render-windows/src/hud/check_view.rs": 1,
-    "kuluu-render-windows/src/hud/delivery.rs": 1,
-    "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
-    "kuluu-render-windows/src/hud/mog_mannequin.rs": 1,
-    "kuluu-render-windows/src/hud/synthesis.rs": 1
+    "kuluu-render-windows/src/hud/check_view.rs": 1
    }
   },
   "comment_ignored_path_citations": {

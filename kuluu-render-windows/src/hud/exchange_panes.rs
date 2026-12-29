@@ -15,6 +15,10 @@ use bevy::prelude::*;
 
 use super::chrome::{menu_frame, PanelChrome};
 use super::detail_badges::{spawn_title_row, TitleInset};
+use super::detail_line_fit::FitDetailTitle;
+use super::item_screen::{
+    detail_card_padding, DETAIL_ICON_GAP_PX, DETAIL_LINE_PX, DETAIL_WIDTH_PX,
+};
 use super::style::{self, theme};
 use super::tinted_text::TintedText;
 
@@ -22,13 +26,11 @@ use super::tinted_text::TintedText;
 const WINDOW_ORIGIN: (f32, f32) = (16.0, 48.0);
 /// The gap between panes, and between cells inside a pane.
 pub(super) const GAP_PX: f32 = 2.0;
-const CARD_GAP_PX: f32 = 6.0;
 const PANE_PADDING_PX: f32 = 5.0;
 /// The grid pane, the lower pane and the list pane share one width.
 pub(super) const PANE_WIDTH_PX: f32 = 182.0;
 const LOWER_PANE_MIN_HEIGHT_PX: f32 = 94.0;
 pub(super) const GIL_PANE_SIZE: (f32, f32) = (112.0, 56.0);
-const DETAIL_PANE_WIDTH_PX: f32 = 366.0;
 const GRID_COLS: u16 = 4;
 
 pub(super) const CELL_PX: f32 = 32.0;
@@ -91,9 +93,9 @@ pub(super) fn spawn_upper(
 /// The strip under a grid window and its list, which shows the selected item.
 pub(super) fn detail_strip(frame: Frame) -> Frame {
     let (mut node, fill, border) = frame;
-    node.width = pt(DETAIL_PANE_WIDTH_PX);
+    node.width = pt(DETAIL_WIDTH_PX);
     node.min_height = pt(GIL_PANE_SIZE.1);
-    node.padding = UiRect::axes(pt(8.0), pt(10.0));
+    node.padding = detail_card_padding();
     (node, fill, border)
 }
 
@@ -158,8 +160,10 @@ pub(super) fn spawn_gil_cover(
 }
 
 /// The item card of a detail strip: the picture that `picture` spawns beside
-/// the item name, its badge row and its card rows. The owner fills
-/// the text by its `name` and `row` marks and hides the rows it does not use.
+/// the item name, its badge row and its card rows. `name` is a
+/// [`detail_card_text`](super::item_screen::detail_card_text) and each `row` a
+/// [`detail_body_text`](super::item_screen::detail_body_text). The owner fills
+/// them and hides the rows it does not use.
 pub(super) fn spawn_item_card<R: Bundle>(
     strip: &mut ChildSpawnerCommands,
     card: impl Bundle,
@@ -169,36 +173,42 @@ pub(super) fn spawn_item_card<R: Bundle>(
     row: impl Fn(usize) -> R,
 ) {
     strip.spawn((card, column(0.0))).with_children(|detail| {
-        detail.spawn(self::row(CARD_GAP_PX)).with_children(|line| {
-            picture(line);
-            line.spawn(Node {
-                flex_grow: 1.0,
-                min_width: pt(0.0),
-                ..column(0.0)
-            })
-            .with_children(|text| {
-                spawn_title_row(text, TitleInset::BARE, badges, |title| {
-                    title.spawn((
-                        name,
-                        Text::new(""),
-                        style::text_font(13.0),
-                        TextColor(theme::TITLE),
-                    ));
+        detail
+            .spawn(self::row(DETAIL_ICON_GAP_PX))
+            .with_children(|line| {
+                picture(line);
+                line.spawn(Node {
+                    flex_grow: 1.0,
+                    flex_basis: pt(0.0),
+                    min_width: pt(0.0),
+                    ..column(0.0)
+                })
+                .with_children(|text| {
+                    spawn_title_row(text, TitleInset::BARE, badges, |title| {
+                        title
+                            .spawn(Node {
+                                width: Val::Percent(100.0),
+                                height: pt(DETAIL_LINE_PX),
+                                overflow: Overflow::clip(),
+                                ..default()
+                            })
+                            .with_children(|clip| {
+                                clip.spawn((name, FitDetailTitle, TextLayout::no_wrap()));
+                            });
+                    });
+                    for i in 0..style::DETAIL_ROWS_COMPACT {
+                        text.spawn((
+                            row(i),
+                            TintedText::default(),
+                            Node {
+                                min_width: pt(0.0),
+                                display: Display::None,
+                                ..default()
+                            },
+                        ));
+                    }
                 });
-                for i in 0..style::DETAIL_ROWS_COMPACT {
-                    text.spawn((
-                        row(i),
-                        TintedText::default(),
-                        style::text_font(12.0),
-                        TextColor(theme::TEXT),
-                        Node {
-                            display: Display::None,
-                            ..default()
-                        },
-                    ));
-                }
             });
-        });
     });
 }
 
