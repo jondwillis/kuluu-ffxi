@@ -3600,20 +3600,38 @@ fn ext_scheduler_tries_owned_first(motion: Option<ExtSchedulerMotion>) -> bool {
     !matches!(motion, Some(ExtSchedulerMotion::Event(_)))
 }
 
-/// The routine lookup for a SCHEDULOR cue. The routine is in the actor's own tree first. A
-/// player-class actor 1 that lacks the key falls back to the global Scheduler tree
-/// (`FFXiMain.dll` 30261102_0, player routine start 0x100CEE40; other actors, 0x10084C30, do not;
-/// docs/home-point-bind-effect-research-20261202.md).
+/// Whether an actor's model class searches the global Scheduler tree (system DAT 0) after its
+/// own routines. Standard and equipped models do: `FFXiMain.dll` 30261102_0 gives model class
+/// 0x10331F40 slot +0x298 = 0x100CEE40, which searches the actor's resource tree and then
+/// [0x1047E2D8]+0x40008. Look types 2..4 use 0x10330D58, 0x10331288 and 0x10331AA0 with
+/// 0x10084C30, which searches only the actor's own resource root
+/// (docs/s2c-038-routine-lookup-research-20261206.md). A missing look keeps the old
+/// player-class fallback; an actor without a known look cannot be classified.
+#[cfg(not(target_arch = "wasm32"))]
+fn actor_searches_global(look: Option<&kuluu_snapshot::EntityLook>, is_pc: bool) -> bool {
+    match look {
+        Some(
+            kuluu_snapshot::EntityLook::Standard { .. }
+            | kuluu_snapshot::EntityLook::Equipped { .. },
+        ) => true,
+        Some(_) => false,
+        None => is_pc,
+    }
+}
+
+/// The routine lookup for a SCHEDULOR cue. The routine is in the actor's own tree first. An
+/// actor whose model class searches the global tree (see [`actor_searches_global`]) then tries
+/// the global Scheduler tree.
 #[cfg(not(target_arch = "wasm32"))]
 fn cutscene_motion_lookup<'a>(
     own: Option<&'a HashMap<ffxi_dat::datid::DatId, Scheduler>>,
-    player_global: Option<&'a [Scheduler]>,
+    global: Option<&'a [Scheduler]>,
 ) -> RoutineLookup<'a> {
     let mut lookup = RoutineLookup::new();
     if let Some(own) = own {
         lookup = lookup.with_actor(own);
     }
-    if let Some(global) = player_global {
+    if let Some(global) = global {
         lookup = lookup.with_dat(global);
     }
     lookup
@@ -3664,8 +3682,10 @@ pub fn dispatch_cutscene_motion(
         };
         match cue {
             // The SCHEDULOR cue (ffxi-event/src/cue.rs): the routine is in the actor's own
-            // model DAT. A model that is still loading holds no routines, so the cue is dropped
-            // and not played late, as in the reference
+            // model DAT, then in the global Scheduler tree when the actor's model class
+            // searches it (docs/s2c-038-routine-lookup-research-20261206.md). A model that is
+            // still loading holds no own routines; a class without the global search then drops
+            // the cue and never plays it late
             // (docs/routine-start-unready-actor-static-read-implement-084c-w826-20261227.json).
             // Every path that cannot start it reports done immediately: the session's pending
             // hold must not wait for a finish that does not come.
@@ -3687,16 +3707,18 @@ pub fn dispatch_cutscene_motion(
                     continue;
                 };
                 let own = actor_render_routines(actor_entity, &q_children, &q_render);
-                let player_class = table
-                    .get(actor_id)
-                    .is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc);
-                if own.is_none() && !player_class {
+                let record = table.get(actor_id);
+                let searches_global = actor_searches_global(
+                    record.and_then(|r| r.entity.look.as_ref()),
+                    record.is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc),
+                );
+                if own.is_none() && !searches_global {
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 }
                 let lookup = cutscene_motion_lookup(
                     own,
-                    player_class
+                    searches_global
                         .then(|| global.as_deref().map(|g| g.schedulers.as_slice()))
                         .flatten(),
                 );
@@ -8697,10 +8719,10 @@ mod tests {
         );
     }
 
-    // A player-class SCHEDULOR (0x100CEE40) falls back to the global Scheduler tree when the
-    // key is not in the player's own routines; the own tree wins a tie.
+    // A SCHEDULOR lookup with the global tree searches the actor's own routines first; the own
+    // tree wins a tie.
     #[test]
-    fn cutscene_motion_lookup_falls_back_to_global_for_player() {
+    fn cutscene_motion_lookup_prefers_the_actors_own_routines() {
         let own_sched = make_scheduler(*b"bind", vec![]);
         let mut own = HashMap::new();
         own.insert(ffxi_dat::datid::DatId::from_name(b"bind"), own_sched);
@@ -8711,19 +8733,58 @@ mod tests {
                 vec![stage(1, StageKind::StopRoutine, 0x5F, *b"x000")],
             ),
         ];
-        let npc = cutscene_motion_lookup(Some(&own), None);
+        let no_global = cutscene_motion_lookup(Some(&own), None);
         assert!(
-            npc.get(b"wash").is_none(),
-            "a non-player actor has no fallback"
+            no_global.get(b"wash").is_none(),
+            "a class without the global search cannot find a global-only key"
         );
         let player = cutscene_motion_lookup(Some(&own), Some(&global));
-        assert!(player.get(b"wash").is_some(), "player falls back to global");
+        assert!(player.get(b"wash").is_some(), "the global tree is searched");
         assert!(
             player.get(b"bind").unwrap().stages.is_empty(),
             "own tree wins a tie"
         );
         let bare = cutscene_motion_lookup(None, Some(&global));
         assert!(bare.get(b"wash").is_some());
+    }
+
+    // The model class picks the routine start: standard and equipped models (look types 0 and 1,
+    // vtable 0x10331F40 slot +0x298 = 0x100CEE40) search the global Scheduler tree; the other
+    // classes (vtable 0x10330D58/0x10331288/0x10331AA0, 0x10084C30) search only their own root
+    // (docs/s2c-038-routine-lookup-research-20261206.md).
+    #[test]
+    fn standard_and_equipped_models_search_the_global_scheduler_tree() {
+        let standard = kuluu_snapshot::EntityLook::Standard { modelid: 141 };
+        let equipped = kuluu_snapshot::EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let door = kuluu_snapshot::EntityLook::Door {
+            size: 2,
+            door_id: None,
+        };
+        let transport = kuluu_snapshot::EntityLook::Transport {
+            size: 3,
+            model_id: None,
+            animation_start: None,
+            travel_secs: None,
+        };
+        let appearance = kuluu_snapshot::EntityLook::Appearance { modelid: 1 };
+        assert!(actor_searches_global(Some(&standard), false));
+        assert!(actor_searches_global(Some(&equipped), true));
+        assert!(!actor_searches_global(Some(&door), false));
+        assert!(!actor_searches_global(Some(&transport), false));
+        assert!(!actor_searches_global(Some(&appearance), false));
+        assert!(actor_searches_global(None, true));
+        assert!(!actor_searches_global(None, false));
     }
 
     // The Amaranth (model 2825) starts `lop1` as a loop from `efon`. Its death `kil1` opens with a

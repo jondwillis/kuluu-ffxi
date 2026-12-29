@@ -32,7 +32,9 @@ fn app() -> (App, Entity) {
     let entity: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
         "id": PLAYER_ID, "act_index": 72, "kind": "pc", "name": "Player",
         "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
-        "bt_target_id": 0
+        "bt_target_id": 0,
+        "look": {"kind": "equipped", "face": 0, "race": 1, "head": 0, "body": 0,
+                 "hands": 0, "legs": 0, "feet": 0, "main": 0, "sub": 0, "ranged": 0}
     }))
     .expect("a minimal player entity");
     let mut table = app
@@ -51,6 +53,21 @@ fn track(app: &mut App, id: u32) -> Entity {
         .by_id
         .insert(id, entity);
     entity
+}
+
+/// Tracks an NPC and gives it a wire entity with `look` in the entity table, with no render
+/// child yet (its model is still loading).
+fn track_npc(app: &mut App, id: u32, look: serde_json::Value) -> Entity {
+    let entity: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+        "id": id, "act_index": 500, "kind": "npc", "name": "Npc",
+        "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
+        "bt_target_id": 0, "look": look
+    }))
+    .expect("a minimal npc entity");
+    app.world_mut()
+        .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+        .upsert(&entity);
+    track(app, id)
 }
 
 fn cue(app: &mut App, actor: CutsceneActor, partner: CutsceneActor) {
@@ -100,5 +117,36 @@ fn an_npc_whose_model_has_not_loaded_drops_its_routine() {
     let npc = track(&mut app, PARTNER_ID);
     cue(&mut app, PARTNER, CutsceneActor::LocalPlayer);
     assert_eq!(running(&app, npc), 0);
+    assert_eq!(reported_done(&app), 1);
+}
+
+/// A standard-look actor's model class (0x10331F40, vtable +0x298 = 0x100CEE40) searches the
+/// global Scheduler tree, so a common routine starts while the model files still load
+/// (docs/charts/effects-routine-on-unloaded-actor.md).
+#[test]
+fn a_standard_look_npc_starts_a_global_routine_before_its_model_loads() {
+    let (mut app, _) = app();
+    let npc = track_npc(
+        &mut app,
+        PARTNER_ID,
+        serde_json::json!({"kind": "standard", "modelid": 82}),
+    );
+    cue(&mut app, PARTNER, CutsceneActor::LocalPlayer);
+    assert_eq!(running(&app, npc), 1, "the common routine starts at once");
+    assert_eq!(reported_done(&app), 0);
+}
+
+/// A model class with no global fallback (look type 2, door) still drops a global-only key
+/// when its model is not loaded.
+#[test]
+fn a_door_look_actor_without_a_loaded_model_drops_a_global_routine() {
+    let (mut app, _) = app();
+    let door = track_npc(
+        &mut app,
+        PARTNER_ID,
+        serde_json::json!({"kind": "door", "size": 2}),
+    );
+    cue(&mut app, PARTNER, CutsceneActor::LocalPlayer);
+    assert_eq!(running(&app, door), 0);
     assert_eq!(reported_done(&app), 1);
 }

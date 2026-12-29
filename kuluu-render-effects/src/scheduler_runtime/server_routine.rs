@@ -54,9 +54,10 @@ enum ServerRoutineSource {
 
 #[cfg(not(target_arch = "wasm32"))]
 /// Pick the resource a routine starts from. s2c 0x038 searches the actor's routines, then
-/// the global DAT. s2c 0x039 (`zone_dat`) searches the zone DAT alone. `zone_file` runs
-/// only for 0x039, because the resolver can read large zone DATs. The reference narrows
-/// 0x038 further for look types 2..4; Kuluu does not model the look type.
+/// the global DAT when the actor's model class searches it ([`super::actor_searches_global`]);
+/// the caller passes that global slice, empty when the class has no fallback. s2c 0x039
+/// (`zone_dat`) searches the zone DAT alone. `zone_file` runs only for 0x039, because the
+/// resolver can read large zone DATs.
 fn server_routine_source(
     zone_dat: bool,
     actor_routines: Option<&HashMap<ffxi_dat::datid::DatId, Scheduler>>,
@@ -157,6 +158,7 @@ fn magic_schedulor_files(
 pub fn dispatch_server_actor_routines(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
+    table: Res<kuluu_render_core::entity_table::EntityTable>,
     q_look: Query<&kuluu_render_core::components::LookComp>,
     dll: Option<Res<ActionMainDll>>,
     q_children: Query<&Children>,
@@ -276,7 +278,16 @@ pub fn dispatch_server_actor_routines(
             continue;
         }
         let actor_routines = actor_server_routines(actor_entity, &q_children, &q_render);
-        let global_routines = global.as_ref().map_or(&[][..], |g| &g.schedulers[..]);
+        let record = table.get(actor_id);
+        let searches_global = super::actor_searches_global(
+            record.and_then(|r| r.entity.look.as_ref()),
+            record.is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc),
+        );
+        let global_routines: &[Scheduler] = if searches_global {
+            global.as_ref().map_or(&[][..], |g| &g.schedulers[..])
+        } else {
+            &[]
+        };
         let source = server_routine_source(zone_dat, actor_routines, global_routines, &key, || {
             cache
                 .root
@@ -289,7 +300,7 @@ pub fn dispatch_server_actor_routines(
                     &key,
                     actor_routines,
                     actor_render_routines(actor_entity, &q_children, &q_render),
-                    global.as_ref().map_or(&[][..], |g| &g.schedulers[..]),
+                    global_routines,
                 );
                 let Some(active) = ActiveScheduler::without_action_request(&lookup, &key) else {
                     continue;
@@ -804,18 +815,20 @@ mod server_routine_tests {
             .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
             .by_id
             .insert(MOOGLE, moogle);
+        let moogle_entity: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+            "id": MOOGLE, "act_index": 141, "kind": "npc", "name": "Moogle",
+            "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
+            "bt_target_id": 0, "look": {"kind": "standard", "modelid": 82}
+        }))
+        .expect("a minimal NPC entity");
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&moogle_entity);
         app.world_mut()
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot
             .entities
-            .push(
-                serde_json::from_value(serde_json::json!({
-                    "id": MOOGLE, "act_index": 141, "kind": "npc", "name": "Moogle",
-                    "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
-                    "bt_target_id": 0
-                }))
-                .expect("a minimal NPC entity"),
-            );
+            .push(moogle_entity);
         app.world_mut()
             .resource_mut::<kuluu_render_core::snapshot::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::MoogleJobMenuOpened);
@@ -847,6 +860,60 @@ mod server_routine_tests {
                 server_routine_source(false, None, &[], &key, || None),
                 ServerRoutineSource::Missing
             );
+        }
+    }
+
+    // Only a standard or equipped model searches system DAT 0 from s2c 0x038
+    // (docs/s2c-038-routine-lookup-research-20261206.md).
+    #[test]
+    fn s2c_038_global_fallback_follows_the_actor_look_class() {
+        for (look, expected) in [
+            (serde_json::json!({"kind": "standard", "modelid": 82}), true),
+            (serde_json::json!({"kind": "transport", "size": 3}), false),
+        ] {
+            let mut app = App::new();
+            app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+                .init_resource::<kuluu_render_core::entity_table::EntityTable>()
+                .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+                .init_resource::<ActionDatCache>()
+                .insert_resource(GlobalEffectDir {
+                    schedulers: vec![Scheduler {
+                        name: *b"glob",
+                        stages: Vec::new(),
+                    }],
+                    assets: Default::default(),
+                    resource_tree: None,
+                })
+                .add_systems(Update, dispatch_server_actor_routines);
+            let actor: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+                "id": 17, "act_index": 500, "kind": "npc", "name": "Actor",
+                "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
+                "bt_target_id": 0, "look": look
+            }))
+            .expect("a minimal actor entity");
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+                .upsert(&actor);
+            let entity = app.world_mut().spawn(Transform::default()).id();
+            app.world_mut()
+                .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+                .by_id
+                .insert(17, entity);
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
+                    actor_id: 17,
+                    target_id: 17,
+                    key: *b"glob",
+                    zone_id: 0,
+                    zone_dat: false,
+                });
+            app.update();
+            let started = app
+                .world()
+                .get::<ActiveSchedulers>(entity)
+                .is_some_and(|s| s.routines.iter().any(|r| &r.name == b"glob"));
+            assert_eq!(started, expected, "look class decides the global search");
         }
     }
 }
