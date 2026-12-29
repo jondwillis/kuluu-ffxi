@@ -808,6 +808,22 @@ pub struct ParticleRateTrack {
     pub qualified: bool,
 }
 
+/// The sec3 0x59 updater payload: the roll per ordering-key unit and the angle at key 0, in
+/// radians (docs/charts/effects-order-key-roll.md).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OrderKeyRoll {
+    pub per_key: f32,
+    pub phase: f32,
+}
+
+impl OrderKeyRoll {
+    /// The element's Z rotation for ordering key `key`: the sum wrapped to one turn with the
+    /// dividend's sign, then half a turn back.
+    pub fn angle(&self, key: f32) -> f32 {
+        (key * self.per_key + self.phase) % std::f32::consts::TAU - std::f32::consts::PI
+    }
+}
+
 /// The sec3 0x5A updater payload: a base scale, a key threshold and a slope (five f32).
 /// FFXiMain.dll 30261102_0 element update, opcode 0x5A case (VA 0x1004AF16): read from
 /// generators grw1 (ROM9/2/98.DAT) and ggg1 (ROM9/2/95.DAT) and checked live against
@@ -1030,6 +1046,8 @@ pub struct ParticleGeneratorDef {
     /// Set = the ordering key takes its flipped form (see [`Self::order_key`]): the billboard
     /// word holds both 0x0004 and 0x0008.
     pub flipped_order_key: bool,
+    /// sec3 0x59: each update the element's Z rotation follows the element's ordering key.
+    pub order_key_roll: Option<OrderKeyRoll>,
     /// sec3 0x5A: each frame the element scale follows the element's ordering key.
     pub order_key_scale: Option<OrderKeyScale>,
 
@@ -1870,6 +1888,7 @@ const SEC3_OPCODE_DAMPENING_FACTOR: u8 = 0x44;
 const SEC3_OPCODE_CHILD_GENERATOR_BILLBOARD: u8 = 0x46;
 const SEC3_OPCODE_CAMERA_SHAKE_UPDATER: u8 = 0x5F;
 const SEC3_OPCODE_SCREEN_FLASH: u8 = 0x60;
+const SEC3_OPCODE_ORDER_KEY_ROLL: u8 = 0x59;
 const SEC3_OPCODE_ORDER_KEY_SCALE: u8 = 0x5A;
 const SEC4_OFFSET: usize = 0x7C;
 const SEC4_OPCODE_RELIFE: u8 = 0x05;
@@ -2047,6 +2066,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) dampening_factor_applier: bool,
     pub(crate) velocity_dampener: Option<[f32; 2]>,
     pub(crate) flipped_order_key: bool,
+    pub(crate) order_key_roll: Option<OrderKeyRoll>,
     pub(crate) order_key_scale: Option<OrderKeyScale>,
     pub(crate) velocity_rotator: Option<[f32; 3]>,
     pub(crate) velocity_rotation_updater: bool,
@@ -2342,6 +2362,7 @@ impl ParticleGeneratorDef {
             dampening_factor_applier: s.dampening_factor_applier,
             velocity_dampener: s.velocity_dampener,
             flipped_order_key: s.flipped_order_key,
+            order_key_roll: s.order_key_roll,
             order_key_scale: s.order_key_scale,
             velocity_rotator: s.velocity_rotator,
             velocity_rotation_updater: s.velocity_rotation_updater,
@@ -3254,6 +3275,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut point_list_updater = false;
     let mut rumble_falloff = None;
     let mut screen_flash = None;
+    let mut order_key_roll = None;
     let mut order_key_scale = None;
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
@@ -3526,6 +3548,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 }
                 SEC3_OPCODE_SCREEN_FLASH if payload + SCREEN_FLASH_PAYLOAD_LEN <= body.len() => {
                     screen_flash = Some(ScreenFlash::read(&body[payload..]));
+                }
+                SEC3_OPCODE_ORDER_KEY_ROLL if payload + 8 <= body.len() => {
+                    order_key_roll = Some(OrderKeyRoll {
+                        per_key: f32_le(body, payload),
+                        phase: f32_le(body, payload + 4),
+                    });
                 }
                 SEC3_OPCODE_ORDER_KEY_SCALE if payload + 20 <= body.len() => {
                     order_key_scale = Some(OrderKeyScale {
@@ -3888,6 +3916,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             dampening_factor_applier,
             velocity_dampener,
             flipped_order_key,
+            order_key_roll,
             order_key_scale,
             velocity_rotator,
             velocity_rotation_updater,
@@ -9254,6 +9283,22 @@ mod tests {
         assert!(near.iter().all(|s| (s - 0.08).abs() < 1e-6), "{near:?}");
         let far = k.scale(ggg1.order_key(24.95))[0];
         assert!((far - 0.1339).abs() < 1e-3, "{far}");
+    }
+
+    // The Selbina pier lamp flare: 5 degrees of roll for each yalm of ordering key.
+    #[test]
+    fn real_dat_selbina_lamp_flare_rolls_with_the_order_key() {
+        let Some(lt07) = find_particle_generator("ROM/1/43.DAT", b"lt07") else {
+            return;
+        };
+        assert_eq!(lt07.sort_offset, -3.0);
+        assert_eq!(lt07.init_rotation, [0.0; 3]);
+        let roll = lt07.order_key_roll.expect("lt07 carries sec3 0x59");
+        assert!((roll.per_key.to_degrees() - 5.0).abs() < 1e-3, "{roll:?}");
+        assert_eq!(roll.phase, 0.0);
+        let at = |depth: f32| roll.angle(lt07.order_key(depth)).to_degrees();
+        assert!((at(15.0) - -120.0).abs() < 0.02, "{}", at(15.0));
+        assert!((at(23.0) - -80.0).abs() < 0.02, "{}", at(23.0));
     }
 
     // Port Jeuno's water sheets and the ripple ring over them
