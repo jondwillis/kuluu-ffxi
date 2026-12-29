@@ -27,7 +27,12 @@ pub(super) fn apply_game_outcome(
                     }));
             } else if let Some(message) = gate.refusal() {
                 push_system_chat_line(scene_state, message.to_string());
-            } else if gate == kuluu_render::fishing_spot::FishingGate::Ready {
+            } else if matches!(
+                gate,
+                kuluu_render::fishing_spot::FishingGate::Ready
+                    | kuluu_render::fishing_spot::FishingGate::NoRod
+                    | kuluu_render::fishing_spot::FishingGate::NoBait
+            ) {
                 if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
                     push_system_chat_line(
                         scene_state,
