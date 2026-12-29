@@ -38,8 +38,8 @@ pub enum RestKind {
 
 pub const LOAD_ROUTINE: [u8; 4] = *b"init";
 
-/// The routine a spawn-flagged entity runs once its model loads: the arrival effect of a pet or
-/// trust (docs/avatar-summon-arrival-spec-20261221.md).
+/// The routine a spawn-flagged entity runs once each time its model is built: the arrival effect
+/// of a pet or trust (docs/avatar-summon-arrival-spec-20261221.md).
 pub const SPECIAL_SPAWN_ROUTINE: [u8; 4] = *b"spop";
 
 /// The stance bits of an animationsub byte that does not select the mode.
@@ -253,17 +253,6 @@ pub fn next_special_pose(
         triggered,
         follow_up,
     }
-}
-
-/// The arrival routine of this frame's step: `spop` at the first appearance of an entity whose
-/// spawn packet carried the special spawn flag, `None` otherwise. A later visible frame with the
-/// flag still set starts nothing.
-pub fn special_spawn_routine(
-    prev: &SpecialPose,
-    step: &SpecialPoseStep,
-    special_spawn: bool,
-) -> Option<[u8; 4]> {
-    (special_spawn && !prev.created && step.pose.created).then_some(SPECIAL_SPAWN_ROUTINE)
 }
 
 /// Gait from the wire speed bytes. LSB's UpdateSpeed(run) multiplies `speed` only and never
@@ -1611,37 +1600,6 @@ mod tests {
         assert_eq!(s.pose.sub, 5);
         assert_eq!(s.pose.previous_mode, None);
         assert_eq!(s.pose.stance, 2);
-    }
-
-    #[test]
-    fn a_spawn_flagged_first_appearance_runs_spop_once() {
-        let unseen = SpecialPose {
-            hidden: true,
-            ..Default::default()
-        };
-        let first = step(&unseen, 0, 0);
-        assert_eq!(
-            special_spawn_routine(&unseen, &first, true),
-            Some(SPECIAL_SPAWN_ROUTINE)
-        );
-        assert_eq!(special_spawn_routine(&unseen, &first, false), None);
-        let next = step(&first.pose, 0, 0);
-        assert_eq!(
-            special_spawn_routine(&first.pose, &next, true),
-            None,
-            "the flag on a later update starts nothing"
-        );
-        let hidden = step(&unseen, INVISIBLE_STATUS, 0);
-        assert_eq!(
-            special_spawn_routine(&unseen, &hidden, true),
-            None,
-            "a hidden first observation waits for the actor to show"
-        );
-        let shown = step(&hidden.pose, 0, 0);
-        assert_eq!(
-            special_spawn_routine(&hidden.pose, &shown, true),
-            Some(SPECIAL_SPAWN_ROUTINE)
-        );
     }
 
     #[test]

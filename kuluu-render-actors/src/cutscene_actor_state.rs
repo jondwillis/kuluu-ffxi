@@ -263,6 +263,9 @@ pub(crate) fn release_actor_model(
         crate::held_look_change::HeldLookAbsent,
         crate::look_resolver::RedirectedModel,
         kuluu_render_core::components::EntityModel,
+        // The colour belongs to the model that is gone: the next one starts from its own.
+        crate::routine_colour::RoutineActorColour,
+        crate::routine_colour::RoutineColourLock,
     )>();
 }
 
@@ -785,6 +788,11 @@ mod tests {
         };
         let (hidden, hidden_root) = spawn(&mut app, 1);
         let (other, other_root) = spawn(&mut app, 2);
+        for actor in [hidden, other] {
+            app.world_mut()
+                .entity_mut(actor)
+                .insert(crate::routine_colour::RoutineActorColour::transparent());
+        }
         app.world_mut()
             .resource_mut::<EntityTable>()
             .set_withheld(&std::collections::HashSet::from([1]));
@@ -796,6 +804,13 @@ mod tests {
         assert!(app.world().get_entity(other_root).is_ok());
         assert!(app.world().get::<FfxiRenderRoot>(other).is_some());
         assert!(app.world().get::<EventActorReleased>(other).is_none());
+        let colour = |wire| {
+            app.world()
+                .get::<crate::routine_colour::RoutineActorColour>(wire)
+                .is_some()
+        };
+        assert!(!colour(hidden), "the colour goes with the model");
+        assert!(colour(other));
 
         app.world_mut()
             .entity_mut(hidden)

@@ -9328,6 +9328,9 @@ pub struct FrameScratch {
     /// `special_mem`, pruned to the same live ids and cleared while the entity is hidden. See
     /// [`rebuilt_root_inits`] and [`model_ready_routines`].
     init_roots: HashMap<u32, Entity>,
+    /// The entities that own an actor, for the arrival routine. Cross-frame memory, pruned to the
+    /// live ids.
+    actors_built: special_spawn::ActorsBuilt,
 }
 
 /// The `init` routines owed to actor roots that were rebuilt after their load routine ran.
@@ -9724,7 +9727,7 @@ pub fn tick_live_ffxi_actors(
     let mut special_routines: Vec<(u32, [u8; 4])> = Vec::new();
 
     if state.is_changed() {
-        use ffxi_actor::actor_state::{next_special_pose, SpecialPose};
+        use ffxi_actor::actor_state::{next_special_pose, SpecialPose, SPECIAL_SPAWN_ROUTINE};
 
         index.by_id.clear();
         index.id_by_targid.clear();
@@ -9766,11 +9769,17 @@ pub fn tick_live_ffxi_actors(
             if let Some(routine) = step.follow_up {
                 special_routines.push((e.id, routine));
             }
-            if let Some(routine) = ffxi_actor::actor_state::special_spawn_routine(
-                &prev,
-                &step,
-                e.char_flags.special_spawn,
-            ) {
+            let has_actor = !step.pose.hidden && !context.without_actor(e.id);
+            if !has_actor {
+                frame_scratch
+                    .waiting_routines
+                    .retain(|&waiting| waiting != (e.id, SPECIAL_SPAWN_ROUTINE));
+            }
+            if let Some(routine) =
+                frame_scratch
+                    .actors_built
+                    .observe(e.id, has_actor, e.char_flags.special_spawn)
+            {
                 special_routines.push((e.id, routine));
             }
             if e.kind != kuluu_snapshot::EntityKind::Pc {
@@ -9961,6 +9970,7 @@ pub fn tick_live_ffxi_actors(
         frame_scratch
             .init_roots
             .retain(|id, _| live_ids.contains(id));
+        frame_scratch.actors_built.keep_only(live_ids);
     }
 
     // Fire the queued routines on their wire entities (scheduler_runtime.rs ActiveScheduler):
@@ -9998,7 +10008,8 @@ pub fn tick_live_ffxi_actors(
         },
         |world_id| special_mem.get(&world_id).map_or(0, |pose| pose.sub),
     );
-    ready_routines.extend(rebuilt);
+    // `init` runs ahead of the other routines of the same build, as at a first appearance.
+    ready_routines.splice(0..0, rebuilt);
     if let Some(events) = context.events.as_deref() {
         frame_scratch.pops.observe(events, time.delta_secs());
     }
@@ -22978,6 +22989,7 @@ pub mod equipment_idle;
 mod native_layers;
 #[path = "ffxi_actor_render/pop_routine.rs"]
 mod pop_routine;
+mod special_spawn;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};
 use native_layers::{
     live_retarget_rate, register_idle_layers, register_presentation_locomotion,
