@@ -17,7 +17,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::list_view;
 use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
 use super::player_search::{DETAIL_WIDTH, MARK_SIZE, ROW_TEXT_SIZE};
-use super::style::{self, pt, space, theme, Length};
+use super::style::{self, space, theme, Length};
 use super::typography::CatalogueItalic;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -30,8 +30,6 @@ const MAX_ROWS: usize = 18;
 const FRAME_ROWS: f32 = 15.0;
 /// The window is as wide as the key item window.
 const WINDOW_WIDTH_PANELS: f32 = 3.25;
-/// The gap between two rows, as the shared window frame spaces them.
-const ROW_GAP_PX: f32 = 2.0;
 /// Name glyphs drawn before the ellipsis. The reference cut a ten-letter name
 /// after nine letters; no longer name was observed.
 const NAME_GLYPHS: usize = 9;
@@ -224,13 +222,14 @@ fn spawn_window(mut commands: Commands) {
     node.flex_direction = FlexDirection::Column;
     node.min_width = space::PANEL_WIDTH.times(WINDOW_WIDTH_PANELS).val();
     node.padding = UiRect::vertical(FRAME_PADDING.val());
-    node.row_gap = pt(ROW_GAP_PX);
+    // The reference stacks the rows with no gap.
+    node.row_gap = Val::ZERO;
     node.min_height = window_min_height(MAX_ROWS);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Window,
-            RowBudget::new(MAX_ROWS, ROW_HEIGHT.pt() + ROW_GAP_PX),
+            RowBudget::new(MAX_ROWS, ROW_HEIGHT.pt()),
             HudPlace::at(HudRegion::LeftStack),
             node,
             fill,

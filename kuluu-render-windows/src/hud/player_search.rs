@@ -978,6 +978,8 @@ fn spawn_results_window(mut commands: Commands) {
     node.flex_direction = FlexDirection::Column;
     node.min_width = space::PANEL_WIDTH.times(WINDOW_WIDTH_PANELS).val();
     node.padding = UiRect::vertical(FRAME_PADDING.val());
+    // The reference stacks the rows with no gap: its frame holds the title and 14 rows.
+    node.row_gap = Val::ZERO;
     node.min_height = results_min_height(MAX_ROWS);
     commands
         .spawn((

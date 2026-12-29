@@ -41,10 +41,11 @@ impl TitleInset {
         right: 10.0,
         top: 8.0,
     };
-    /// A card column with no padding of its own.
+    /// A card column with no padding of its own. The badges stand level with the title, clear
+    /// of the row under it.
     pub(crate) const BARE: Self = Self {
         right: 0.0,
-        top: 0.0,
+        top: TOP_PX,
     };
 }
 

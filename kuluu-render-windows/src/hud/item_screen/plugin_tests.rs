@@ -539,7 +539,11 @@ fn a_two_page_card_holds_its_parts_at_each_ui_scale() {
             (mark.max.y - (last.max.y + scale)).abs() <= slack,
             "scale {scale}: {mark:?} {last:?}"
         );
-        assert!((mark.max.x - (panel.max.x - (1.0 + DETAIL_INSET_X) * scale)).abs() <= slack);
+        // The border and the inset each round to a pixel.
+        assert!(
+            (mark.max.x - (panel.max.x - (1.0 + DETAIL_INSET_X) * scale)).abs() <= 1.0,
+            "scale {scale}: {mark:?} {panel:?}"
+        );
         assert!(mark.min.y >= marks.max.y - slack, "scale {scale}");
     }
 }
