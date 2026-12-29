@@ -620,6 +620,15 @@
    "scorecard_rows": [
     "input: /heal, /sit or the heal key under a costume: refusal line and no request"
    ]
+  },
+  {
+   "family": "input",
+   "scenario": "Two-row confirm boxes outside the shop: Left and Right leave the cursor on its row",
+   "feature_id": "input.two-row-confirm-boxes-outside-the-shop-l-ae4a01",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.145",
+   "basis": "static read of the menu record links, docs on kuluu-next-f6s0.143; no paired run"
   }
  ]
 }
