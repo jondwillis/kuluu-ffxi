@@ -1786,32 +1786,29 @@
   {
    "family": "mog-house",
    "scenario": "Mog Safe: list page after withdrawing the last row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After withdrawing the last row (11 to 10 rows), Kuluu keeps scroll offset 1 and draws a blank trailing row hiding row 1; the reference shows row 1 at the top.",
+   "status": "matched",
+   "reason": "After withdrawing Hume Slacks (safe row 11) the safe pane scrolls back to row 1: Hume M Boots through Herb Seeds, no blank trailing row, cursor on Herb Seeds, matching the stored reference frame. Kuluu fd1455085, Trialyk charid 89, shared xi-trial, own Mog House 1F.",
    "bead": "kuluu-next-f6s0.24.52",
-   "evidence": "artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_ref.png; artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_kuluu.png",
-   "identity": "implement-5f9d-w44-53b383361"
+   "evidence": "artifacts/implement-5f9d-w61/mog/12_move_withdrawn_settled_kuluu.png vs stored reference artifacts/implement-5f9d-w44/mog/12_move_withdrawn_settled_ref.png; docs/landed-checks-implement-5f9d-w61-20261228.json",
+   "identity": "implement-5f9d-w61-fd1455085"
   },
   {
    "family": "mog-house",
    "scenario": "Layout: camera eases to the new selection after Remove",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After Remove of the placed Maple Table, both move the object cursor to the nearest placed furnishing (Simple Bed); the reference eases the camera onto the bed, Kuluu leaves the camera on the removed table's cell.",
+   "status": "matched",
+   "reason": "After Remove of the placed Maple Table the object cursor moves to Simple Bed and the camera eases onto the bed at frame centre with the cursor arrow, matching the stored reference settled frame; the table extra clears to zero. Kuluu fd1455085, Trialyk charid 89, shared xi-trial, own Mog House 1F.",
    "bead": "kuluu-next-f6s0.24.53",
-   "evidence": "artifacts/implement-5f9d-w44/mog/36_layout_removed_ok_ref.png; artifacts/implement-5f9d-w44/mog/37_layout_removed_settled_kuluu.png",
-   "identity": "implement-5f9d-w44-53b383361"
+   "evidence": "artifacts/implement-5f9d-w61/mog/37_layout_removed_settled_kuluu.png vs stored reference artifacts/implement-5f9d-w44/mog/37_layout_removed_settled_ref.png; docs/landed-checks-implement-5f9d-w61-20261228.json",
+   "identity": "implement-5f9d-w61-fd1455085"
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: Sow seeds? question draws no Help bar",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "While Sow seeds? is open the reference draws no top Help window; Kuluu draws the empty blue Help bar with a blank title and help line.",
+   "status": "matched",
+   "reason": "While the Sow seeds? question is open (cursor on No, pot menu behind with Plant Seeds marked) Kuluu draws no top Help window, matching the stored reference frame. Kuluu fd1455085, Trialyk charid 89, shared xi-trial, own Mog House 1F.",
    "bead": "kuluu-next-f6s0.24.54",
-   "evidence": "artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_ref.png; artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_kuluu.png",
-   "identity": "implement-5f9d-w44-53b383361"
+   "evidence": "artifacts/implement-5f9d-w61/mog/45_garden_sow_confirm_kuluu.png vs stored reference artifacts/implement-5f9d-w44/mog/45_garden_sow_confirm_ref.png; docs/landed-checks-implement-5f9d-w61-20261228.json",
+   "identity": "implement-5f9d-w61-fd1455085"
   }
  ]
 }
