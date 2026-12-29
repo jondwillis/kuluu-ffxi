@@ -5858,6 +5858,54 @@
     "world-render: Town interior auto-run particle effects (Bastokan Consulate 357, Bastok Mines 265 and 266, Culinarians Guild 380): lamp halos, lantern and stove flames while the interior is loaded"
    ],
    "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bee (model 272) idle wing flap rate at frame resolution",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bee (model 272) death clip to corpse clip length at frame resolution",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster attack motion after its target dies during the fight",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Two monsters overlapping on one spot while both attack",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.13",
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clipping Plane 25, 12 and 0 inside the Mog House: wall brightness and fog",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.39",
+   "basis": "Matched Clipping Plane rows are outdoors or Northern San d'Oria fog ends at 13. Check: build/implement-2d89/checks/fk50.39.py Q1."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm lf02 sun-glow sheet texture-stage colour and alpha at dusk (reference draw log)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.172",
+   "basis": "Kuluu's untextured stage rule was fitted to sky bands, not read from a draw log. Only zone 61 has lf sun2-sun4 sheets (30261102_0 DAT scan 2026-12-28). Check: build/implement-2d89/checks/fk50.172.py."
   }
  ]
 }

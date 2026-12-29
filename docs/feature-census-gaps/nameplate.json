@@ -544,6 +544,14 @@
    "scorecard_rows": [
     "nameplate: Name lettering stroke weight and edge softness at one device pixel per logical pixel"
    ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Job master star size, gap to the name and stretch at two window shapes",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.92",
+   "basis": "Matched job master stars row scores presence and centring at 1280x720 only. Check: build/implement-2d89/checks/fk50.92.py, once per window shape."
   }
  ]
 }
