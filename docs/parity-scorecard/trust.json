@@ -145,6 +145,16 @@
    "bead": "kuluu-next-1yjl.20",
    "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/trust/pair-hidetrust.png, artifacts/implement-084c-w762/hidetrust-on/pair_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "trust",
+   "scenario": "/hidetrust off: call-in effect of the returning alter ego",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 64: after off the reference replays the call-in burst and then shows the body; Kuluu shows the name and the body with no effect.",
+   "bead": "kuluu-next-pk4gi",
+   "evidence": "artifacts/implement-2d89/s64/hidetrust/A_off.png; artifacts/implement-2d89/s64/hidetrust/B_off.png",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }
