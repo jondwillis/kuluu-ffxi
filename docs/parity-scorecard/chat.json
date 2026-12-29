@@ -1781,6 +1781,16 @@
    "bead": "kuluu-next-0x8c.9.1",
    "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
    "identity": "implement-d433-w318-c3e188f29"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: panel opacity and the mark of the current line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 64: the reference panel lets 0 to 9 percent of the world through and marks the line with the hand pointer; Kuluu lets 22 to 37 percent through and fills the row orange.",
+   "bead": "kuluu-next-zqlo.31.197",
+   "evidence": "artifacts/implement-2d89/s64/fulllog/sheet_fulllog.png",
+   "identity": "implement-2d89-7ee8670a5"
   }
  ]
 }
