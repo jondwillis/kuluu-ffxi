@@ -12827,12 +12827,11 @@
    "needs": [
     "kuluu-next-w7r7.173"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Lines, cloud shape, counts, alpha, colour and world sizes agree. The 4 to 7 times brightness is not reproduced (mean added RGB in cloud 1.1 to 1.6 times). In own-target views Kuluu cover is about half and pink-core pixels 1.5 times; cause not identified.",
+   "status": "matched",
+   "reason": "Both clients filmed two casts at one camera on stage 69: cloud cover 0.190 ref / 0.204 Kuluu, mean added RGB 23,1,55 / 28,0,61, same shapes and times; an earlier census shows the same ten generators. Kuluu's cloud is 3 to 8 percent brighter, so its core over a fixed threshold is larger (equal at 0.94 brightness).",
    "bead": "kuluu-next-w7r7.173",
-   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
-   "identity": "implement-d433-w331-a428e09cc"
+   "evidence": "artifacts/implement-2d89/s69/breath/result.txt; artifacts/implement-2d89/s69/breath/sheet.png; artifacts/implement-2d89/s69/breath/brightest-frames.png",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
