@@ -423,3 +423,200 @@ impl Plugin for ErrorBoxPlugin {
         );
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use bevy::input::keyboard::KeyboardInput;
+    use bevy::input_focus::{InputFocus, InputFocusVisible};
+    use kuluu_session::lobby_client::CharSlot;
+
+    use super::super::lobby::{CharacterCreationPlugin, LobbyPlugins};
+    use super::*;
+
+    /// Stands in for the window, the pad and the cameras.
+    struct HeadlessShellPlugin;
+
+    impl Plugin for HeadlessShellPlugin {
+        fn build(&self, app: &mut App) {
+            provide_step(app, LauncherStep::Shell);
+            app.add_message::<gamepad_input::LauncherNav>();
+        }
+    }
+
+    #[derive(Resource, Default)]
+    struct Handoffs(Vec<u32>);
+
+    fn headless(launcher: PluginGroupBuilder, screens: PluginGroupBuilder) -> App {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::state::app::StatesPlugin,
+            bevy::asset::AssetPlugin::default(),
+            bevy::scene::ScenePlugin,
+        ))
+        .init_asset::<Mesh>()
+        .init_state::<AppPhase>()
+        .add_message::<KeyboardInput>()
+        .init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<InputFocus>()
+        .init_resource::<InputFocusVisible>()
+        .init_resource::<kuluu_render::scene::SelfAppearance>()
+        .init_resource::<crate::platform::PlatformProfile>()
+        .add_plugins((
+            launcher
+                .disable::<LauncherShellPlugin>()
+                .add(HeadlessShellPlugin),
+            screens,
+        ));
+        app
+    }
+
+    fn without_creation() -> PluginGroupBuilder {
+        LauncherPlugins
+            .build()
+            .disable::<updater::UpdaterPlugin>()
+            .disable::<account_create::AccountCreationPlugin>()
+            .disable::<char_create::CharacterCreationRequestsPlugin>()
+    }
+
+    fn compact_list_only() -> PluginGroupBuilder {
+        CompactLauncherPlugins
+            .build()
+            .disable::<char_create::CompactCharCreatePlugin>()
+    }
+
+    fn workflows(app: &App) -> LauncherWorkflows {
+        app.world().resource::<LauncherWorkflows>().clone()
+    }
+
+    #[test]
+    fn both_profiles_offer_every_workflow() {
+        for screens in [LobbyPlugins.build(), CompactLauncherPlugins.build()] {
+            let mut app = headless(LauncherPlugins.build(), screens);
+            app.finish();
+            for workflow in [
+                LauncherWorkflow::CreateAccount,
+                LauncherWorkflow::ChangePassword,
+                LauncherWorkflow::CreateCharacter,
+            ] {
+                assert!(workflows(&app).offers(workflow), "{workflow:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_omitted_workflow_is_not_offered_and_every_step_remains() {
+        for screens in [
+            LobbyPlugins.build().disable::<CharacterCreationPlugin>(),
+            compact_list_only(),
+        ] {
+            let mut app = headless(without_creation(), screens);
+            app.finish();
+            let workflows = workflows(&app);
+            assert!(!workflows.offers(LauncherWorkflow::CreateAccount));
+            assert!(!workflows.offers(LauncherWorkflow::CreateCharacter));
+            assert!(workflows.offers(LauncherWorkflow::ChangePassword));
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "need CharacterCreationRequestsPlugin")]
+    fn creation_screens_without_their_requests_are_rejected() {
+        headless(without_creation(), LobbyPlugins.build()).finish();
+    }
+
+    #[test]
+    #[should_panic(expected = "no launcher plugin provides [CharacterDeletion]")]
+    fn a_launcher_without_a_required_step_is_rejected() {
+        let launcher = LauncherPlugins
+            .build()
+            .disable::<char_list::CharacterDeletionPlugin>();
+        headless(launcher, LobbyPlugins.build()).finish();
+    }
+
+    fn update_until(app: &mut App, wanted: LauncherState) {
+        for _ in 0..8 {
+            app.update();
+            let state = app.world().get_resource::<State<LauncherState>>();
+            if state.is_some_and(|state| *state.get() == wanted) {
+                return;
+            }
+        }
+        panic!("the launcher never reached {wanted:?}");
+    }
+
+    /// A `--character` launch with no updater, account creation or character creation signs in,
+    /// picks the named character and hands over to the game once.
+    #[test]
+    fn a_launcher_without_optional_workflows_enters_the_world_once() {
+        // Nothing drives the runtime, so the real requests never leave it.
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
+        // The disabled checks read the launcher store and the install of this machine. The models
+        // need the renderer.
+        let launcher = without_creation()
+            .disable::<server_version_check::ServerVersionCheckPlugin>()
+            .disable::<client_era_check::ClientEraCheckPlugin>()
+            .disable::<RosterModelsPlugin>()
+            .disable::<footer::FooterPlugin>();
+        let mut app = headless(launcher, compact_list_only());
+        insert_session_adapters(
+            &mut app,
+            "127.0.0.1",
+            Arc::new(AuthClient::new(
+                "127.0.0.1",
+                ffxi_proto::login::LOGIN_AUTH_PORT,
+            )),
+            Arc::new(LobbyClient::new(
+                "127.0.0.1",
+                ffxi_proto::login::LOGIN_DATA_PORT,
+                ffxi_proto::login::LOGIN_VIEW_PORT,
+            )),
+            Defaults {
+                user: Some("player".into()),
+                password: Some("x".into()),
+                char_name: Some("Second".into()),
+            },
+            runtime.handle().clone(),
+        );
+        app.insert_resource(agreement::AgreementAccepted(true))
+            .insert_resource(CliOverridesPresent)
+            .insert_resource(DirectModeAutostart)
+            .init_resource::<Handoffs>()
+            .add_systems(
+                OnEnter(AppPhase::Connecting),
+                |pending: Res<PendingConnect>, mut handoffs: ResMut<Handoffs>| {
+                    let selection = pending.0.as_ref().expect("a selected character");
+                    handoffs.0.push(selection.char_id);
+                },
+            );
+        app.finish();
+        app.cleanup();
+
+        let chars: Vec<CharSlot> = [(1, "First"), (2, "Second")]
+            .map(|(char_id, name)| CharSlot {
+                char_id,
+                name: name.into(),
+                ..default()
+            })
+            .into();
+        update_until(&mut app, LauncherState::AuthInFlight);
+        let flow = *app.world().resource::<LauncherFlow>();
+        app.insert_resource(async_work::mock_replies::sign_in(flow, chars.clone()));
+        update_until(&mut app, LauncherState::ConnectInFlight);
+        let selected = app.world().resource::<SelectedChar>().0.clone();
+        assert_eq!(selected, Some(chars[1].clone()));
+        let flow = *app.world().resource::<LauncherFlow>();
+        app.insert_resource(async_work::mock_replies::select(flow, &chars[1]));
+        for _ in 0..8 {
+            app.update();
+        }
+
+        assert_eq!(
+            *app.world().resource::<State<AppPhase>>().get(),
+            AppPhase::Connecting
+        );
+        assert_eq!(app.world().resource::<Handoffs>().0, [2]);
+    }
+}

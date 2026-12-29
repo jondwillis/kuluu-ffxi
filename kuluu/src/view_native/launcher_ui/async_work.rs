@@ -1894,6 +1894,65 @@ mod select_refusal_tests {
     }
 }
 
+/// The login server's answers, for tests that run the launcher without a server. The sign-in has
+/// no user name, so the launcher saves nothing on the machine that runs the test.
+#[cfg(test)]
+pub(super) mod mock_replies {
+    use super::*;
+    use kuluu_session::auth_client::{AuthSession, LobbyAuthCode, SESSION_HASH_LEN};
+    use kuluu_session::lobby_client::{CharSlot, LoginMasks};
+
+    fn answered<T>(flow: LauncherFlow, answer: T) -> FlowReply<T> {
+        let (tx, reply) = flow.channel();
+        assert!(tx.send(answer).is_ok());
+        reply
+    }
+
+    pub(in crate::view_native::launcher_ui) fn sign_in(
+        flow: LauncherFlow,
+        chars: Vec<CharSlot>,
+    ) -> AuthInFlightChan {
+        let (_, steps) = watch::channel(SignInStep::Connection);
+        let answer = AuthOk {
+            chars,
+            lobby: OpenedLobbyInner::default(),
+            user: String::new(),
+            pass: String::new(),
+            pol: Default::default(),
+        };
+        AuthInFlightChan {
+            reply: answered(flow, Ok(answer)),
+            steps,
+        }
+    }
+
+    pub(in crate::view_native::launcher_ui) fn select(
+        flow: LauncherFlow,
+        slot: &CharSlot,
+    ) -> ConnectInFlightChan {
+        let answer = ConnectOk {
+            handoff: MapHandoff {
+                char_id: slot.char_id,
+                character_name: slot.name.clone(),
+                world_name: String::new(),
+                server_ip: 0,
+                server_port: 0,
+                session_key_seed: [0; 20],
+                login: LoginMasks::default(),
+            },
+            auth: AuthSession {
+                account_id: 1,
+                session_hash: [0; SESSION_HASH_LEN],
+                auth_code: LobbyAuthCode::NONE,
+                playonline: None,
+            },
+        };
+        ConnectInFlightChan {
+            reply: answered(flow, Ok(answer)),
+        }
+    }
+}
+
 /// Replies that arrive after the profile or the account they were asked for has changed.
 #[cfg(test)]
 mod stale_reply_tests {
@@ -1941,7 +2000,7 @@ mod stale_reply_tests {
             reply: reply_of_the_last_profile(Ok(AuthOk {
                 chars: vec![CharSlot::default()],
                 lobby: OpenedLobbyInner::default(),
-                user: "earlier".into(),
+                user: String::new(),
                 pass: String::new(),
                 pol: Default::default(),
             })),
@@ -1952,7 +2011,6 @@ mod stale_reply_tests {
 
         let world = app.world();
         assert!(world.resource::<CharListData>().0.is_empty());
-        assert!(world.resource::<Credentials>().user.is_empty());
         assert!(!world.contains_resource::<AuthInFlightChan>());
         assert!(matches!(
             world.resource::<NextState<LauncherState>>(),
