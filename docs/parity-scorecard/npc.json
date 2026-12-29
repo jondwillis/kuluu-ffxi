@@ -5494,6 +5494,24 @@
    "bead": "kuluu-next-dwfc.9",
    "evidence": "artifacts/implement-2d89/s60/q_mog_banner/sheet.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox: a gobbiedial key traded with a full bag is refused with the make-room line and stays in the bag",
+   "status": "matched",
+   "reason": "Same line in both clients; the key stays. The later reference lines in the log are a second talk that the test script opened.",
+   "bead": "kuluu-next-f6s0.27.14.2",
+   "evidence": "artifacts/implement-2d89/s60/f6s0.27.14.2/result.txt; artifacts/implement-2d89/s60/f6s0.27.14.2/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox: a gobbiedial key traded with free slots spins the Special Dial and gives a prize",
+   "status": "matched",
+   "reason": "The three lines and the receipt come in the same order in both clients, and the key is gone. The prize itself is random.",
+   "bead": "kuluu-next-f6s0.27.14.2",
+   "evidence": "artifacts/implement-2d89/s60/f6s0.27.14.2/result.txt; artifacts/implement-2d89/s60/f6s0.27.14.2/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
