@@ -174,6 +174,7 @@ impl Keepalive<'_> {
                         crate::event_dialog::Advance::Waiting => {}
                     }
                 } else if !self.ctx.pending_event_end.is_empty() {
+                    self.send_event_sub_area_reports().await;
                     let mut payload = Vec::new();
                     for (unique_no, act_index, event_num) in self.ctx.pending_event_end.drain(..) {
                         payload.extend(build_subpacket_event_end(
@@ -368,6 +369,7 @@ impl Keepalive<'_> {
                 crate::event_dialog::Advance::Waiting => {}
             }
         } else {
+            self.send_event_sub_area_reports().await;
             let payload = build_subpacket_event_end(
                 self.sub_seq,
                 event_id,
@@ -626,6 +628,7 @@ impl Keepalive<'_> {
                 let _ = self.event_tx.send(AgentEvent::EventEnded);
                 if matches!(op, crate::state::DeliveryBoxOp::PostClose { .. }) {
                     self.dbox.request_close();
+                    self.recipient_lookup.cancel();
                 }
                 send_pbx(
                     self.map,

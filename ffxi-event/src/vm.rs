@@ -6085,8 +6085,6 @@ impl EventVm {
         self.exec_pointer += 3;
     }
 
-    /// `XiEvent::getworkofs`: route the bytecode value at `ExecPointer +
-    /// index`, plus `shift`, to its backing store.
     /// The sub-area id of the case 0 and case 1 pair ahead of this 0x75
     /// case 2, which reports that id to the server
     /// (docs/charts/world-render-sub-area-interior.md).
@@ -6101,6 +6099,8 @@ impl EventVm {
         Some(self.operand_value(operand, &self.references) as u16)
     }
 
+    /// `XiEvent::getworkofs`: route the bytecode value at `ExecPointer +
+    /// index`, plus `shift`, to its backing store.
     fn getworkofs(&self, index: usize, shift: i32) -> i32 {
         let val = (self.eventgetcode(index) as i32).wrapping_add(shift) as u32;
         self.operand_value(val, &self.references)

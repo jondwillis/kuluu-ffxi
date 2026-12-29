@@ -170,8 +170,8 @@ pub fn name_anchor(
 pub const CHAIR_NAME_RISE: f32 = 0.5;
 
 /// `anchor` raised for a character that its status byte seats on a chair. The reference tests
-/// the chair run alone, FFXiMain.dll 30261102_0 VA 0x10095790 reached from VA 0x100D4764, so
-/// `/sit` raises nothing.
+/// the chair run alone (docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json),
+/// so `/sit` raises nothing.
 pub fn chair_name_anchor(anchor: Vec3, locator: Option<&NameplateLocator>, animation: u8) -> Vec3 {
     if ffxi_proto::decode::animation::chair_index(animation).is_none() {
         return anchor;
