@@ -735,6 +735,14 @@
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run on at logout or a dropped connection: state after the next login",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.35.18",
+   "basis": "Kuluu keeps AutoRun over a disconnect (read in code 2026-12-28); reference not observed"
   }
  ]
 }
