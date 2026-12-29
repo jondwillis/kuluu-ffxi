@@ -2062,12 +2062,12 @@ fn posed_reference_point(
     } else {
         other
     };
-    let toward = toward_world.map(|w| pose.root.inverse().transform_point3(w));
     ffxi_actor::skeleton_instance::attach_joint_position(
         pose.pose,
         pose.skeleton,
         reference,
-        toward,
+        toward_world,
+        pose.root,
     )
     .map(|local| pose.root.transform_point3(local))
     .unwrap_or(actor.world)
