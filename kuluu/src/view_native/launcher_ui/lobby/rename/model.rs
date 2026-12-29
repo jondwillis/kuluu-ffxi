@@ -6,6 +6,8 @@ use kuluu_session::lobby_client::{CharSlot, RenameOutcome};
 use tokio::sync::oneshot;
 
 use super::super::input::LobbyKey;
+use super::super::login_confirm::Choice;
+use crate::view_native::launcher_ui::refusal::DATA_UPDATED_CODE;
 
 pub(super) type RenameReply = (anyhow::Result<RenameOutcome>, AuthSession);
 
@@ -14,6 +16,8 @@ pub(super) enum Stage {
     Notice,
     /// The name field over the roster.
     Entry,
+    /// The register question over the entered name, with the cursor's answer.
+    Confirm(Choice),
     /// The 0x28 is sent; keys are ignored until it is answered.
     Checking(oneshot::Receiver<RenameReply>),
     /// The server's refusal with OK.
@@ -24,9 +28,26 @@ pub(super) enum Stage {
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Step {
     OpenEntry,
+    /// Ask the question over the entered name, or move its cursor.
+    Ask(Choice),
     Submit,
     Close,
 }
+
+/// What the server's answer to the 0x28 leads to.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Answer {
+    /// The world login for the renamed character, with no roster refetch.
+    Login,
+    /// The refusal box of this code, then the roster.
+    Refusal(u16),
+    /// Character select is left.
+    LeaveSelect,
+}
+
+/// The reference's cursor starts on No
+/// (docs/charts/lobby-rename-required.md).
+const CONFIRM_DEFAULT: Choice = Choice::No;
 
 pub(super) struct Rename {
     pub character: CharSlot,
@@ -47,10 +68,34 @@ impl Rename {
     pub(super) fn on_key(&self, key: LobbyKey) -> Option<Step> {
         match (&self.stage, key) {
             (Stage::Notice, LobbyKey::Confirm) => Some(Step::OpenEntry),
-            (Stage::Entry, LobbyKey::Confirm) => Some(Step::Submit),
+            (Stage::Entry, LobbyKey::Confirm) => Some(Step::Ask(CONFIRM_DEFAULT)),
             (Stage::Notice | Stage::Entry, LobbyKey::Cancel) => Some(Step::Close),
+            (Stage::Confirm(_), LobbyKey::Left) => Some(Step::Ask(Choice::Yes)),
+            (Stage::Confirm(_), LobbyKey::Right) => Some(Step::Ask(Choice::No)),
+            (Stage::Confirm(cursor), LobbyKey::Confirm) => self.on_answer(*cursor),
             (Stage::Refused(_), LobbyKey::Confirm | LobbyKey::Cancel) => Some(Step::Close),
             _ => None,
+        }
+    }
+
+    /// Yes submits the name; No reopens the name entry. Nothing answers
+    /// outside the question.
+    pub(super) fn on_answer(&self, choice: Choice) -> Option<Step> {
+        matches!(self.stage, Stage::Confirm(_)).then_some(match choice {
+            Choice::Yes => Step::Submit,
+            Choice::No => Step::OpenEntry,
+        })
+    }
+
+    /// Reads the server's answer: no code for an accepted name.
+    pub(super) fn answered(&self, refusal: Option<u16>, refused: &mut RefusedName) -> Answer {
+        match refusal {
+            None => Answer::Login,
+            Some(DATA_UPDATED_CODE) => Answer::LeaveSelect,
+            Some(code) => {
+                refused.record(&self.name, code);
+                Answer::Refusal(code)
+            }
         }
     }
 }
@@ -142,6 +187,53 @@ mod tests {
         assert_eq!(refused.local_code("Takenname"), None, "only the last one");
         refused.clear();
         assert_eq!(refused.local_code("Other"), None);
+    }
+
+    #[test]
+    fn name_entry_asks_the_register_question_with_the_cursor_on_no() {
+        let mut open = rename();
+        open.stage = Stage::Entry;
+        assert_eq!(open.on_key(LobbyKey::Confirm), Some(Step::Ask(Choice::No)));
+        assert_eq!(open.on_answer(Choice::Yes), None, "no question yet");
+
+        open.stage = Stage::Confirm(Choice::No);
+        assert_eq!(open.on_key(LobbyKey::Confirm), Some(Step::OpenEntry));
+        assert_eq!(open.on_key(LobbyKey::Left), Some(Step::Ask(Choice::Yes)));
+        assert_eq!(open.on_key(LobbyKey::Right), Some(Step::Ask(Choice::No)));
+        assert_eq!(open.on_key(LobbyKey::Cancel), None);
+
+        open.stage = Stage::Confirm(Choice::Yes);
+        assert_eq!(open.on_key(LobbyKey::Confirm), Some(Step::Submit));
+    }
+
+    #[test]
+    fn an_accepted_name_leads_to_the_world_login() {
+        let mut refused = RefusedName::default();
+        assert_eq!(rename().answered(None, &mut refused), Answer::Login);
+    }
+
+    #[test]
+    fn a_305_at_the_rename_is_one_box_and_the_name_may_be_sent_again() {
+        let mut refused = RefusedName::default();
+        let mut open = rename();
+        open.name = "Worlddown".into();
+        assert_eq!(open.answered(Some(305), &mut refused), Answer::Refusal(305));
+        assert_eq!(refused.local_code("Worlddown"), None);
+        open.stage = Stage::Refused(String::new());
+        assert_eq!(open.on_key(LobbyKey::Confirm), Some(Step::Close));
+    }
+
+    #[test]
+    fn a_taken_name_is_kept_and_331_leaves_character_select() {
+        let mut refused = RefusedName::default();
+        let mut open = rename();
+        open.name = "Takenname".into();
+        assert_eq!(open.answered(Some(313), &mut refused), Answer::Refusal(313));
+        assert_eq!(refused.local_code("Takenname"), Some(313));
+        assert_eq!(
+            open.answered(Some(DATA_UPDATED_CODE), &mut refused),
+            Answer::LeaveSelect
+        );
     }
 
     #[test]

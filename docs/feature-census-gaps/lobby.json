@@ -469,7 +469,8 @@
    "chart_game": "30261102_0",
    "chart_unknowns": [
     "Character set and case filtering of the system text field",
-    "Wording of string (8, 0xDA), of the confirm box and of the error box text beside the number",
+    "Text of the error box beside the number",
+    "Whether No on the confirm box keeps the typed name in the field",
     "Screen after the -2 exit from character select",
     "Bytes after offset 0x34 of command 0x28",
     "Box rules assume a lobby error reply (command 4)"

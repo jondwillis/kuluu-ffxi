@@ -8,7 +8,9 @@ use super::super::cues;
 use super::super::cursor_row::AnswerRow;
 use super::super::input::{pad_press, LobbyKey};
 use super::super::warning_mark;
-use super::super::{LobbyContractsPlugin, LobbyPromptOpen, LoginRequested};
+use super::super::{
+    LobbyContractsPlugin, LobbyPromptOpen, LoginAfterRename, LoginRequested, SubmittedAfterRename,
+};
 use super::model::{Choice, ConfirmPrompt, LoginConfirm, LoginConfirmState, Outcome};
 use super::view::sync_login_confirm_view;
 use super::LoginConfirmPlugin;
@@ -269,4 +271,26 @@ fn the_prompt_cues_cursor_and_confirm_and_keeps_escape_silent() {
     press(&mut app, KeyCode::Enter);
     app.update();
     assert_eq!(cues::played(&mut app), [2]);
+}
+
+/// An accepted rename goes straight to the world login: no prompt, and no
+/// state between the roster and the connection.
+#[test]
+fn an_accepted_rename_logs_in_without_a_prompt() {
+    let mut app = confirm_app();
+    app.world_mut()
+        .write_message(LoginAfterRename(shadecheck()));
+    app.update();
+    assert!(app.world().contains_resource::<SubmittedAfterRename>());
+    assert!(app.world().resource::<LoginConfirmState>().0.is_none());
+    app.update();
+    assert_eq!(state(&app), LauncherState::ConnectInFlight);
+    assert_eq!(
+        app.world()
+            .resource::<SelectedChar>()
+            .0
+            .as_ref()
+            .map(|c| c.name.as_str()),
+        Some("Shadecheck")
+    );
 }
