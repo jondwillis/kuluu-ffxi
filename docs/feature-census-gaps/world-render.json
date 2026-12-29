@@ -6129,19 +6129,37 @@
    "family": "world-render",
    "scenario": "Monster attack motion after its target dies during the fight",
    "feature_id": "world-render.monster-attack-motion-after-its-target-d-4ce200",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272)."
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272).",
+   "chart": "docs/charts/world-render-monster-engaged-motion.md#monster-attack-motion-after-its-target-dies",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "When the server sends status 0 after the kill, and whether a heading or a move comes first",
+    "Whether an action packet that arrives after the death starts an attack routine",
+    "Blend time when a clip has ended",
+    "Whether the common child routines of dada (atpr, crtl, dam0) turn an actor",
+    "Effect of the missing bton routine"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
    "scenario": "Two monsters overlapping on one spot while both attack",
    "feature_id": "world-render.two-monsters-overlapping-on-one-spot-whi-1c6104",
-   "state": "open",
+   "state": "charted 2026-12-29",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
-   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272)."
+   "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272).",
+   "chart": "docs/charts/world-render-monster-engaged-motion.md#two-monsters-overlapping-on-one-spot",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "A test between actors reached only through function tables",
+    "Which body is drawn in front where two intersect, and the order of transparent parts",
+    "Whether the server moves one of them apart"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
