@@ -53,6 +53,8 @@ Written 2026-12-21 by implement-3471-w237 before the Kuluu change.
 - An actor to the side of the camera can be in the ring. Live: off screen right, yes; off screen left or behind, no.
 - An actor more than 50 yalms from the camera eye is out of the ring, even when the player is nearer.
 - Two actors with the same key never step to each other.
+  Exception in the pinned host: it keeps extra precision, so actors on one spot can step to each other and the wrap never ends
+  (static reading, kuluu-next-zfiw). Kuluu must not reproduce this.
 - The ring order is left to right on screen, not nearest first.
 
 ## Uncertainty

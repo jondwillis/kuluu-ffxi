@@ -242,7 +242,8 @@
     {"date": "2026-12-28", "change": "hub_push.py --sync stops when a scorecard shard has uncommitted rows, because joining shards rewrote them and dropped a row"},
     {"date": "2026-12-28", "change": "synthetic_provider.py takes --why fishing, which starts every zone. Cause: a lazy map server sends fishing messages without the zone base, so both clients print unrelated lines, and a session filed that as a Kuluu bug."},
     {"date": "2026-12-28", "change": "pair_drive.py target ID selects an actor by id or zone index on both clients, so check scripts no longer Tab to it (kuluu-next-7ooz; needs the built client)."},
-    {"date": "2026-12-28", "change": "hub_push.py takes the shared lease hub:push after its first lost race; other pushes wait up to 75 minutes while it is held. Cause: a 21 to 26 minute gate lost three races in a row, about 70 minutes, to a host with small changes. Check: no push gives up after 3 attempts."}
+    {"date": "2026-12-28", "change": "hub_push.py takes the shared lease hub:push after its first lost race; other pushes wait up to 75 minutes while it is held. Cause: a 21 to 26 minute gate lost three races in a row, about 70 minutes, to a host with small changes. Check: no push gives up after 3 attempts."},
+    {"date": "2026-12-28", "change": "pair_drive.py and reference_text.py refuse a reference Tab while two other actors stand on one spot (kuluu-next-zfiw). Cause: the reference game thread spun forever in four trials, one with recorded stacked actors. Check: no new hang sample shows f_1015a270."}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

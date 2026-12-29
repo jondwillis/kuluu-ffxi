@@ -259,6 +259,20 @@ The control `target` command works with the real index. Index 1 or a name throug
 `state().target` and `xi.game.target('Targets[0].Index')` read the wrong structure and stay at 3887118678. Do not use them as a target readback.
 The tool reads `xi.game.target_window` instead. Confirmed live 2026-12-05 on Port San d'Oria: Eddy, Anton, and the drawn Target window agree.
 
+### Avoid and recover from the Tab hang
+
+The reference can spin forever on a Tab while two other actors stand on one spot (kuluu-next-zfiw).
+The usual cause is `!mobhere` or a copied `!pos` that puts a mob on the paired client. About half of camera views trigger it.
+
+- Avoid: keep every actor except your own at least 1 yalm from the others before Tab, Shift+Tab, or numpad 0. Move the mob or the paired client.
+- `pair_drive.py` and `reference_text.py` refuse Tab while such a pair is loaded. Direct control-port and MCP keys have no guard.
+- Set `KULUU_TAB_STACK_OK=1` only when one of the two actors cannot be targeted, such as a hidden NPC.
+- Recognise: the key call never returns, later control calls fail, and the process uses about 100% CPU.
+  `sample <pid> 2` shows `f_1015a270` above `f_10083b40` or `f_10083d00` on the main thread.
+- Recover: the hang does not end, even when the mob despawns, and SIGTERM has no effect. Save the sample, then run `kill -9 <pid>`.
+  End only the client that your session launched, by its process id. Never use `pkill` or `killall`.
+- Then check that the server dropped the account session before you relaunch.
+
 ### Typed chords and virtual gamepad
 
 The pinned control adapter accepts modifier chords through `game_keys`, such as `ctrl+a`.
