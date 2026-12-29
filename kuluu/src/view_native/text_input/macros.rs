@@ -223,7 +223,7 @@ fn macro_list_key(
         }
         MenuKind::MacroBookConfirm { .. } if dx != 0 || dy != 0 => {
             if let Some(level) = stack.current_mut() {
-                level.cursor = 1 - level.cursor.min(1);
+                level.cursor = ConfirmShape::SideBySide.after_key(level.cursor, bindings, key);
             }
             MacroKey::Claimed
         }
@@ -1678,6 +1678,9 @@ mod tests {
             MacroBookAsk::Paste.question(),
             "This macro book will be overwritten. Do you still wish to paste?"
         );
+        tap(&mut app, Key::ArrowUp);
+        tap(&mut app, Key::ArrowDown);
+        assert_eq!(top(&app).1, 1, "Up and Down do nothing");
         tap(&mut app, Key::ArrowLeft);
         assert_eq!(top(&app).1, 0);
         tap(&mut app, Key::Enter);

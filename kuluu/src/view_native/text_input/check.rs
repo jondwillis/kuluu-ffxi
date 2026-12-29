@@ -222,9 +222,8 @@ pub(super) fn handle_bazaar_key(
     // The Buy/Cancel menu answers the purchase prompt. The reference starts
     // on Cancel, so confirming it sends nothing.
     if let Some(mut buy) = screen.pending {
-        if bindings.matches_logical(Action::NavUp, key)
-            || bindings.matches_logical(Action::NavDown, key)
-        {
+        let row = usize::from(buy.confirm != BazaarPurchaseConfirm::Buy);
+        if ConfirmShape::Stacked.after_key(row, bindings, key) != row {
             buy.confirm.toggle();
             screen.pending = Some(buy);
             return None;
@@ -360,6 +359,53 @@ mod check_return_tests {
                 (true, InputMode::Menu(_)) | (false, InputMode::World)
             ));
         }
+    }
+
+    /// The `shopbuy` box: Buy stands over Cancel.
+    #[test]
+    fn left_and_right_leave_the_purchase_cursor_on_cancel() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(tx);
+        app.add_systems(Update, check_bazaar_input_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot.bazaar =
+            Some(kuluu_snapshot::BazaarView {
+                seller_id: 0xCAFE,
+                seller_name: "Aliya".into(),
+                items: Vec::new(),
+            });
+        app.insert_resource(InputMode::Bazaar);
+        app.world_mut().resource_mut::<BazaarScreenState>().pending = Some(PendingBuy {
+            index: 25,
+            item_no: 4096,
+            quantity: 1,
+            total_gil: 5,
+            confirm: BazaarPurchaseConfirm::Cancel,
+        });
+        let mut confirm_after = |key: Key| {
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::Enter,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+            app.world()
+                .resource::<BazaarScreenState>()
+                .pending
+                .map(|buy| buy.confirm)
+        };
+        for (key, want) in [
+            (Key::ArrowLeft, BazaarPurchaseConfirm::Cancel),
+            (Key::ArrowRight, BazaarPurchaseConfirm::Cancel),
+            (Key::ArrowUp, BazaarPurchaseConfirm::Buy),
+            (Key::ArrowLeft, BazaarPurchaseConfirm::Buy),
+            (Key::ArrowDown, BazaarPurchaseConfirm::Cancel),
+        ] {
+            assert_eq!(confirm_after(key.clone()), Some(want), "{key:?}");
+        }
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]

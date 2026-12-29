@@ -25,6 +25,8 @@ pub(super) use crate::view_native::target_selection::sub_target::{
 mod ability_groups;
 mod catalogue_menu;
 mod chat;
+mod confirm_box;
+use confirm_box::ConfirmShape;
 mod gm_tell;
 pub use chat::ChatInputPlugin;
 
@@ -3353,19 +3355,14 @@ fn handle_dialog_key(
                     _ => cursor.cursor,
                 }
             }
-            // The exit and Remove All confirms are one horizontal row: Left
-            // and Right move.
+            // The exit and Remove All confirms are the side-by-side `comyn` box.
             None if scene_state
                 .snapshot
                 .dialog
                 .as_ref()
                 .is_some_and(|d| d.is_yes_no_row()) =>
             {
-                match dx {
-                    -1 => cursor.cursor.saturating_sub(1),
-                    1 => (cursor.cursor + 1).min(max_index),
-                    _ => cursor.cursor,
-                }
+                ConfirmShape::SideBySide.after_key(cursor.cursor as usize, bindings, key) as u32
             }
             // Left and Right page an event selection by one window of rows
             // (docs/event-menu-paging-observations-20261223.json).
@@ -3886,17 +3883,9 @@ fn handle_link_menu_key(
     use kuluu_render::input_mode::LinkAction;
 
     if let Some(confirm) = state.link_confirm {
-        if [
-            Action::NavUp,
-            Action::NavDown,
-            Action::NavLeft,
-            Action::NavRight,
-        ]
-        .into_iter()
-        .any(|a| bindings.matches_logical(a, key))
-        {
+        if confirm_box::arrow(bindings, key).is_some() {
             state.link_confirm = Some(kuluu_render::input_mode::LinkConfirm {
-                yes: !confirm.yes,
+                yes: ConfirmShape::SideBySide.yes_after_key(confirm.yes, bindings, key),
                 ..confirm
             });
         } else if bindings.matches_logical(Action::NavCancel, key) {
@@ -4217,6 +4206,42 @@ mod chat_window_tests {
                 assert!(under.chat_expanded);
             }
             other => panic!("expected a tell draft, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_moderation_question_moves_with_left_and_right_only() {
+        use kuluu_render::input_mode::{LinkAction, LinkConfirm};
+        let bindings = Bindings::default();
+        let mut state = PassiveCursorState {
+            link_confirm: Some(LinkConfirm {
+                action: ffxi_proto::assist_channel::AssistModeration::Warn,
+                yes: false,
+            }),
+            ..PassiveCursorState::fresh_chat()
+        };
+        for (key, want) in [
+            (Key::ArrowUp, false),
+            (Key::ArrowDown, false),
+            (Key::ArrowLeft, true),
+            (Key::ArrowLeft, false),
+            (Key::ArrowRight, true),
+        ] {
+            handle_link_menu_key(
+                &key,
+                &bindings,
+                &mut state,
+                0,
+                (ChatKind::Social, ChatLayout::Unified, false),
+                &Default::default(),
+                &SceneState::default(),
+            );
+            let confirm = state.link_confirm.expect("question up");
+            assert_eq!(confirm.yes, want, "{key:?}");
+            assert_ne!(
+                state.link_action,
+                Some(LinkAction::SendModeration(confirm.action))
+            );
         }
     }
 
@@ -4850,7 +4875,13 @@ mod dialog_esc_gate_tests {
             cursor: 1,
             ..Default::default()
         };
-        for (key, want) in [(Key::ArrowLeft, 0), (Key::ArrowRight, 1)] {
+        for (key, want) in [
+            (Key::ArrowLeft, 0),
+            (Key::ArrowUp, 0),
+            (Key::ArrowDown, 0),
+            (Key::ArrowLeft, 1),
+            (Key::ArrowRight, 0),
+        ] {
             handle_dialog_key(
                 &key,
                 &bindings,
