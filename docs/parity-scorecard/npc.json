@@ -486,7 +486,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Lucky Roll: Mileon\u2019s three choices, rules and decline in Rabao",
+   "scenario": "Lucky Roll: Mileon’s three choices, rules and decline in Rabao",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.13",
    "evidence": "artifacts/dice-games-568a/trial.json and paired choices, rules and decline-final captures.",
@@ -495,7 +495,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Lucky Roll: resolve Mileon\u2019s gendered greeting",
+   "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
    "status": "matched",
    "bead": "kuluu-next-yxn4.41",
    "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
@@ -504,16 +504,16 @@
   },
   {
    "family": "npc",
-   "scenario": "Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+   "scenario": "Ambleon’s Gold World Pass price quote and purchase confirmation",
    "status": "matched",
    "bead": "kuluu-next-yxn4.65",
    "evidence": "docs/trial-goldens/ambleon-world-pass-purchase-yxn4-65.json; artifacts/survey-e1c4-xh/ref/g31.png price quote, g32.png Yes/No, g33.png issued pass; live Kuluu implement-2660-w4 c6481ffa1 check implement-2660-w5 2026-12-18 on xi-trial, Surveynat charid 10, survey-e1c4-xh stage.sql fixture adapted to char 10 (gil 5000, expired code 3000001002, no active pass)",
    "identity": "november",
-   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: choosing 'Purchase a Gold World Pass.' prints 'Ambleon : You need 1000 gil to obtain a Gold World Pass.' with the down arrow, Enter opens the Yes/No menu 'Purchase a Gold World Pass?' / 'Yes.' / 'No.' with the cursor on Yes, and Enter on Yes prints 'Ambleon : Your World Pass is: \u201c4175750939\u201d', 'Number of uses left: 1', 'Pass becomes invalid in: 167 hours (Earth time)'; gil drops 5000 to 4000 and char_world_passes gains the code with a 604782 s expiry. Line order, wording and menu rows match the recorded reference frames g31, g32 and g33; no event-error line."
+   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: choosing 'Purchase a Gold World Pass.' prints 'Ambleon : You need 1000 gil to obtain a Gold World Pass.' with the down arrow, Enter opens the Yes/No menu 'Purchase a Gold World Pass?' / 'Yes.' / 'No.' with the cursor on Yes, and Enter on Yes prints 'Ambleon : Your World Pass is: “4175750939”', 'Number of uses left: 1', 'Pass becomes invalid in: 167 hours (Earth time)'; gil drops 5000 to 4000 and char_world_passes gains the code with a 604782 s expiry. Line order, wording and menu rows match the recorded reference frames g31, g32 and g33; no event-error line."
   },
   {
    "family": "npc",
-   "scenario": "Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
+   "scenario": "Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.5",
    "evidence": "artifacts/gold-recruit-568a/trial.json",
@@ -540,7 +540,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Habitox\u2019s character-age refusal resolves plural days",
+   "scenario": "Habitox’s character-age refusal resolves plural days",
    "status": "matched",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/gobbie-box-568a/trial.json and r-age-final.png/k-age.png. (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 02.png, c02.png",
@@ -549,7 +549,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Habitox\u2019s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+   "scenario": "Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.14",
    "evidence": "artifacts/gobbie-box-568a/trial.json and paired dial-top, dial-middle, dial-bottom, dial-cancel and cancel-result captures.",
@@ -558,7 +558,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Habitox\u2019s special dial label ends at its tally cost",
+   "scenario": "Habitox’s special dial label ends at its tally cost",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.14",
    "evidence": "artifacts/implement-b978-w40/habitox-dial-labels.png; artifacts/implement-b978-w40/habitox-ref-used-gc6-down6.png",
@@ -585,7 +585,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Poudoruchant retrieves a stored San d\u2019Orian holiday tree for 250 gil",
+   "scenario": "Poudoruchant retrieves a stored San d’Orian holiday tree for 250 gil",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.11",
    "evidence": "artifacts/event-storage-568a/trial.json and paired quote, confirmation and result captures.",
@@ -594,7 +594,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Poudoruchant shows the stored furnishing\u2019s item detail card during the fee quote",
+   "scenario": "Poudoruchant shows the stored furnishing’s item detail card during the fee quote",
    "status": "matched",
    "bead": "kuluu-next-yxn4.26",
    "evidence": "artifacts/event-storage-568a/trial.json and /Users/jon/src/kuluu/artifacts/event-storage-568a/r-quote.png (reference); Kuluu bbb729de2 (binary sha256 3f0ce6ceaac879c7; aac33213c only changes the equipment equip-delay lookup used by chargeable items), baseline profile, Surveythrn, Mac mini local synthetic slot 0, 2026-12-19: build/implement-2660-w28/poudor-quote.png_kuluu.png (event 779, char var [eventStorage]furnishings1=1) shows the fee quote with the San d'Orian holiday tree card: icon, name, Furnishing:, description and right-aligned pale-cyan '<STG:1>'.",
@@ -638,7 +638,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Reisenjima Ingress and Zi\u2019Tah Portal destination and fare panel placement",
+   "scenario": "Reisenjima Ingress and Zi’Tah Portal destination and fare panel placement",
    "status": "matched",
    "bead": "kuluu-next-f6s0.93",
    "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; Ethereal Ingress #1 and Eschan Portal #1; artifacts/implement-b978-w40/q/ingress_panel.png, zitah_portal_panels.png",
@@ -918,7 +918,7 @@
    "bead": "kuluu-next-f6s0.27.19",
    "identity": "november",
    "evidence": "artifacts/survey-michaela94/ref-nevermind.png; artifacts/survey-michaela94/ref-never-result.png; artifacts/survey-michaela94/kuluu/never-focus.png; artifacts/survey-michaela94/kuluu/never-result.png; kuluu-next-f6s0.27.19",
-   "reason": "Paired November synthetic Michaela event 404 on a separately identified isolated provider; injected inputs do not establish actual eligibility or settlement. Both select Never mind and close the choice; neither cloned inventory contains stand IDs 375\u2013377. No event packet trace was captured."
+   "reason": "Paired November synthetic Michaela event 404 on a separately identified isolated provider; injected inputs do not establish actual eligibility or settlement. Both select Never mind and close the choice; neither cloned inventory contains stand IDs 375–377. No event packet trace was captured."
   },
   {
    "family": "npc",
@@ -1145,7 +1145,7 @@
    "bead": "kuluu-next-f6s0.27.28",
    "evidence": "artifacts/pellfull94/{ref,kuluu}/{confirm,result}.png and server readback; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and live settings: kuluu-next-f6s0.27.28.",
    "identity": "november",
-   "reason": "Both show the inventory-full refusal after confirming Zeid\u2019s cipher; the isolated provider retains the ochre Pell and adds no cipher in both fixtures. Other rewards and refusal conditions remain open."
+   "reason": "Both show the inventory-full refusal after confirming Zeid’s cipher; the isolated provider retains the ochre Pell and adds no cipher in both fixtures. Other rewards and refusal conditions remain open."
   },
   {
    "family": "npc",
@@ -1609,7 +1609,7 @@
    "status": "matched",
    "bead": "kuluu-next-yxn4.65",
    "evidence": "docs/trial-goldens/ambleon-world-pass-purchase-yxn4-65.json; artifacts/survey-e1c4-xh/ref/g18.png outstanding pass; live Kuluu implement-2660-w4 c6481ffa1 check implement-2660-w5 2026-12-18 on xi-trial, Surveynat charid 10, survey-e1c4-xh stage.sql fixture adapted to char 10 (valid code 3000001003)",
-   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: with valid pass 3000001003, choosing 'Purchase a Gold World Pass.' prints 'Ambleon : Your World Pass is: \u201c3000001003\u201d', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)' and ends on Enter with no event-error line. Text, order, quote glyphs and hours match the recorded reference frame g18 (reference code 3000001103 differs only by fixture charid); the earlier 0x87 stall is gone.",
+   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: with valid pass 3000001003, choosing 'Purchase a Gold World Pass.' prints 'Ambleon : Your World Pass is: “3000001003”', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)' and ends on Enter with no event-error line. Text, order, quote glyphs and hours match the recorded reference frame g18 (reference code 3000001103 differs only by fixture charid); the earlier 0x87 stall is gone.",
    "identity": "november"
   },
   {
@@ -2256,7 +2256,7 @@
    "bead": "kuluu-next-mdpy",
    "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
    "identity": "november",
-   "reason": "Kuluu cc81edcef+4b1e0a5f8 check implement-2660-w2 2026-12-18, local slot 0 (xi-local), baseline profile, char Surveythrn: zone 230, !pos near Moozo-Koozo, Tab target, !exec player:setLocalVar('syntheticEvent', 2), Enter through event 674: printed \"N/A, a hero's story!\\nThe deeds of , in all their glory\u266a\", matching the recorded reference."
+   "reason": "Kuluu cc81edcef+4b1e0a5f8 check implement-2660-w2 2026-12-18, local slot 0 (xi-local), baseline profile, char Surveythrn: zone 230, !pos near Moozo-Koozo, Tab target, !exec player:setLocalVar('syntheticEvent', 2), Enter through event 674: printed \"N/A, a hero's story!\\nThe deeds of , in all their glory♪\", matching the recorded reference."
   },
   {
    "family": "npc",
@@ -2419,7 +2419,7 @@
    "bead": "kuluu-next-mdpy",
    "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario title announce 0x027 (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6); docs/chat-mode-142-live-check-implement-2660-w18-20261218.json",
    "identity": "november",
-   "reason": "Kuluu cc81edcef+4b1e0a5f8 check implement-2660-w2 2026-12-18, local slot 0 (xi-local), baseline profile, char Surveythrn: zone 230, !inject synthetic/title-announce-0x027-8990.bin, -8994.bin and -8994-hidden.bin: the chat frame renders 'Moozo-Koozo : This starving artist, your gil feeds / Now tell me of your mighty deeds!\u266a' and 'Moozo-Koozo : Bean Cuisine Salter, a hero of our time! / The name of Bardprobe throughout the world will chime\u266a' (title token resolved); the hidden variant renders the same text with no prefix. Kuluu logs the visible lines on Say (mode 9) rather than reference mode 142; colour and layout match. Re-check implement-2660-w18 2026-12-18 (branch implement-2660-w18 e8ed5dba4, local slot 0, baseline profile, char Surveythrn): !inject title-announce-0x027-8990.bin, -8994.bin and -8994-hidden.bin log mode 142 with the speaker prefix in the text ('Moozo-Koozo : ...'); the hidden variant keeps mode 142 with no prefix; the rendered line, colour and layout are unchanged."
+   "reason": "Kuluu cc81edcef+4b1e0a5f8 check implement-2660-w2 2026-12-18, local slot 0 (xi-local), baseline profile, char Surveythrn: zone 230, !inject synthetic/title-announce-0x027-8990.bin, -8994.bin and -8994-hidden.bin: the chat frame renders 'Moozo-Koozo : This starving artist, your gil feeds / Now tell me of your mighty deeds!♪' and 'Moozo-Koozo : Bean Cuisine Salter, a hero of our time! / The name of Bardprobe throughout the world will chime♪' (title token resolved); the hidden variant renders the same text with no prefix. Kuluu logs the visible lines on Say (mode 9) rather than reference mode 142; colour and layout match. Re-check implement-2660-w18 2026-12-18 (branch implement-2660-w18 e8ed5dba4, local slot 0, baseline profile, char Surveythrn): !inject title-announce-0x027-8990.bin, -8994.bin and -8994-hidden.bin log mode 142 with the speaker prefix in the text ('Moozo-Koozo : ...'); the hidden variant keeps mode 142 with no prefix; the rendered line, colour and layout are unchanged."
   },
   {
    "family": "npc",
@@ -2549,7 +2549,7 @@
    "bead": "kuluu-next-f6s0.28.25",
    "evidence": "artifacts/implement-3417-w2/f6s0.28.25-trade-tiara-kuluu.png (Kuluu 1cea3390f, Trade with Helmut, 2026-12-23): [Head]All female sign, as the reference frame survey-4ce9-w46/ref-c2-selected.png recorded in docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json",
    "reason_class": "needs-fix",
-   "reason": "Matched on Kuluu 1cea3390f: the Trade picker detail for Dancer's Tiara reads '[Head]All \u2640' as the reference does.",
+   "reason": "Matched on Kuluu 1cea3390f: the Trade picker detail for Dancer's Tiara reads '[Head]All ♀' as the reference does.",
    "identity": "november"
   },
   {
@@ -5485,6 +5485,15 @@
    "bead": "kuluu-next-dwfc.3.21",
    "evidence": "docs/event-picture-exit-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-1674b0b21"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House entry: no arrival banner over the room",
+   "status": "matched",
+   "reason": "Entry into Mog House 1F from Southern San d'Oria: eight frames after entry equal the frame 10 s later in the banner area, in both clients.",
+   "bead": "kuluu-next-dwfc.9",
+   "evidence": "artifacts/implement-2d89/s60/q_mog_banner/sheet.png",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }
