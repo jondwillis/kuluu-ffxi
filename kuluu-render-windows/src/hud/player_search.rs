@@ -1055,6 +1055,7 @@ struct ResultsPage<'w, 's> {
             Without<ResultsThumb>,
             Without<ResultsWindow>,
             Without<RowSlot>,
+            Without<Mark>,
         ),
     >,
     thumbs: Query<
@@ -1066,6 +1067,7 @@ struct ResultsPage<'w, 's> {
             Without<ResultsTrack>,
             Without<ResultsWindow>,
             Without<RowSlot>,
+            Without<Mark>,
         ),
     >,
 }
