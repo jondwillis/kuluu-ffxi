@@ -13474,6 +13474,15 @@
    "bead": "kuluu-next-fk50.257",
    "evidence": "docs/interior-auto-run-effects-paired-survey-b64a-w153-20261228.json; artifacts/survey-b64a-w153/sheet357.png, lamps357.png, sheet265.png, sheet380.png",
    "identity": "b64a-w153-c2bbe071a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sub-area interior stays loaded after a walk away of 30 and about 100 yalms and drops when another interior is entered (Northern San d'Oria 357 to 354)",
+   "status": "matched",
+   "reason": "Marker lamp li04 of interior 357 is live in both clients at the door, 30 yalms away and at -60 -2.5 100, and gone in both after interior 354 is entered. The reference agrees with the static rule.",
+   "bead": "kuluu-next-fk50.244",
+   "evidence": "artifacts/implement-2d89/s59/fk50.244.c/result.txt; artifacts/implement-2d89/s59/fk50.244.c/sheet.png",
+   "identity": "implement-2d89-58080cd07"
   }
  ]
 }
