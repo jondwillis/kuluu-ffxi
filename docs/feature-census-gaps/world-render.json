@@ -6144,6 +6144,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.147",
    "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Daytime ground brightness in Ru'Aun Gardens and GM Home at one Vana hour, on a fresh entry and after an event",
+   "feature_id": "world-render.daytime-ground-brightness-in-ru-aun-gard-93dbc9",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.260",
+   "basis": "Unmatched frames of 2026-12-29: reference mid tone under an evening sky, Kuluu near white; the sky clock of the reference was not read"
   }
  ]
 }

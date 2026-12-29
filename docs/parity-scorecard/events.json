@@ -49,12 +49,11 @@
   {
    "family": "events",
    "scenario": "Event picture of an 0x89 map id (zone 210 event 54, id -102) is opaque over the world and leaves when the event drops it",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the picture translucent over the world and keeps it after the reference removes it.",
+   "status": "matched",
+   "reason": "Paired run at 84192ebdf: the picture covers all four edges through the X-axis message and the number entry in both clients (edge share 0.95 to 1.0), and both show the zone with no picture from the first 'Reverse value?' query on.",
    "bead": "kuluu-next-f6s0.18.118",
-   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
-   "identity": "b64a-w148-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s60/pic210/sheet.png; artifacts/implement-2d89/s60/pic210/result.txt",
+   "identity": "implement-2d89-84192ebdf"
   },
   {
    "family": "events",
