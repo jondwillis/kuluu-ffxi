@@ -632,7 +632,7 @@
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (implement-2d89): look change matched in two paired runs; zone entry standing start agreed (6 frames, w290/w272); the event-end handoff belongs to kuluu-next-wws.16.3.1.1.1.5",
    "priority": 3,
    "owner_bead": "kuluu-next-wws.16.3.1.1.1.4",
    "confidence": "exists",
@@ -652,7 +652,10 @@
     "Load duration and whether a patrol moves during it at zone entry",
     "Which entity states delay a rebuild"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "Patrolling NPC: first clip after a body model change while it walks its route (Zon-Fobun)"
+   ]
   },
   {
    "family": "movement",

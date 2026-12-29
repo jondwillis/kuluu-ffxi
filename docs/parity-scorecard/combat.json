@@ -2907,12 +2907,11 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit while casting",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference flinches at every hit during Cure IV; Kuluu only between casts.",
+   "status": "matched",
+   "reason": "Paired, five Cure IV casts under a mob that hits from behind (stage 59): both clients start the flinch clip dbi6 during the cast and the cast clips go on. Five flinches seen in both traces start 0.07 to 0.44 s apart on one clock. The swing case is kuluu-next-dwfc.7.17.",
    "bead": "kuluu-next-dwfc.7.14",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/flinch/cast-r.json",
-   "identity": "b64a-w109-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s59/dwfc.7.14",
+   "identity": "implement-2d89-58080cd07"
   },
   {
    "family": "combat",
