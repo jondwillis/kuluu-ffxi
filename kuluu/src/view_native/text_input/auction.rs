@@ -452,10 +452,11 @@ fn nav_horizontal(
     use kuluu_render::hud::menu::page_cursor;
     let snap = &scene_state.snapshot;
     let catalog_len = auction::catalog_rows(screen, snap).len();
+    let rows = screen.rows();
     match &mut screen.screen {
         AhScreen::Catalog { overlay: None, .. } => screen.page_catalog(catalog_len, forward),
         AhScreen::SellList { cursor } => {
-            *cursor = page_cursor(*cursor, inv.rows.len(), auction::CATALOG_ROWS, forward)
+            *cursor = page_cursor(*cursor, inv.rows.len(), rows, forward)
         }
         AhScreen::BidPrice { spinner, .. } | AhScreen::SellPrice { spinner, .. } => {
             if forward {

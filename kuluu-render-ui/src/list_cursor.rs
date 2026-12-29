@@ -104,7 +104,8 @@ impl ListViewport {
         self.page_by(forward, total, LIST_ROWS);
     }
 
-    fn page_by(&mut self, forward: bool, total: usize, rows: usize) {
+    /// The page's half of Left/Right for a page of `rows`.
+    pub fn page_by(&mut self, forward: bool, total: usize, rows: usize) {
         self.start = if forward {
             (self.start + rows).min(total.saturating_sub(rows))
         } else {

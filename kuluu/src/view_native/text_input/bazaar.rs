@@ -376,12 +376,18 @@ fn pressed_keys(events: &mut KeyEventStreams) -> Vec<Key> {
 
 /// Right and Left move the Set Prices list by a page and keep the cursor on
 /// its row of the page, as the Items list does.
-fn page_prices(mode: &mut InputMode, viewport: &mut ListViewport, total: usize, forward: bool) {
+fn page_prices(
+    mode: &mut InputMode,
+    viewport: &mut ListViewport,
+    total: usize,
+    rows: usize,
+    forward: bool,
+) {
     let InputMode::Menu(stack) = mode else {
         return;
     };
     if let Some(level) = stack.current_mut() {
-        level.cursor = viewport.page_keeping_row(level.cursor, total, forward);
+        level.cursor = viewport.page_rows_keeping_row(level.cursor, total, rows, forward);
     }
 }
 
@@ -416,7 +422,8 @@ fn price_keys(
             };
             if let (Some(mode), Some(viewport)) = (mode.as_deref_mut(), viewport.as_deref_mut()) {
                 claims.claim(&key);
-                page_prices(mode, &mut viewport.0, screen.rows.len(), forward);
+                let rows = viewport.rows();
+                page_prices(mode, &mut viewport.0, screen.rows.len(), rows, forward);
             }
             continue;
         }
@@ -732,7 +739,7 @@ mod tests {
         let mut mode = InputMode::Menu(stack);
         let mut viewport = ListViewport::default();
         let mut press = |forward| {
-            page_prices(&mut mode, &mut viewport, 35, forward);
+            page_prices(&mut mode, &mut viewport, 35, 10, forward);
             let cursor = OwnBazaarPage::current(Some(&mode)).map(|(_, cursor)| cursor);
             (cursor, viewport.start)
         };

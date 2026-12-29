@@ -15,6 +15,9 @@ use crate::hud::style::{self, pt};
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use kuluu_render_ui::row_budget::{
+    BudgetCard, BudgetFixed, BudgetFrame, BudgetSlot, RowBudget, UncutCard,
+};
 use kuluu_snapshot::{BazaarEntry, SceneSnapshot};
 
 use crate::hud::chrome::menu_frame;
@@ -45,6 +48,8 @@ pub const MAX_BUY_QUANTITY: u32 = 99;
 pub struct BazaarScreenState {
     pub cursor: usize,
     pub viewport: ListViewport,
+    /// Rows the window has room for. `None` before a layout measured it.
+    pub page_rows: Option<usize>,
     /// Active quantity picker for the focused row, once confirmed into.
     pub quantity: Option<DigitSpinner>,
     /// Sized purchase awaiting the "Purchase N x for Y gil?" answer.
@@ -99,10 +104,19 @@ impl BazaarScreenState {
         *self = Self::default();
     }
 
+    /// Rows the list draws and pages by.
+    pub fn rows(&self) -> usize {
+        self.page_rows.unwrap_or(LIST_ROWS)
+    }
+
+    fn follow(&mut self, len: usize) {
+        self.viewport.follow_rows(self.cursor, len, self.rows());
+    }
+
     /// Keep the cursor inside a list the server may have shrunk under us.
     pub fn clamp(&mut self, len: usize) {
         self.cursor = self.cursor.min(len.saturating_sub(1));
-        self.viewport.follow(self.cursor, len);
+        self.follow(len);
         if len == 0 {
             self.quantity = None;
             self.pending = None;
@@ -115,7 +129,7 @@ impl BazaarScreenState {
         }
         let n = len as i32;
         self.cursor = (self.cursor as i32 + dy).rem_euclid(n) as usize;
-        self.viewport.follow(self.cursor, len);
+        self.follow(len);
     }
 
     /// Open the quantity picker for `entry`, or `None` for a single item (unverified lead: the reference
@@ -251,7 +265,11 @@ impl Plugin for BazaarViewPresentationPlugin {
         app.add_systems(self.spawn_schedule, spawn_bazaar_view)
             .add_systems(
                 Update,
-                (update_bazaar_view, update_bazaar_scrollbar)
+                (
+                    follow_bazaar_budget,
+                    update_bazaar_view,
+                    update_bazaar_scrollbar,
+                )
                     .chain()
                     .before(crate::hud::menu_list::MenuListSet),
             );
@@ -265,6 +283,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
         .spawn((
             kuluu_render_core::components::InGameEntity,
             BazaarPanel,
+            RowBudget::new(LIST_ROWS, list_view::ROW_HEIGHT_PX),
             crate::hud::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
@@ -281,7 +300,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
             n.width = pt(BAZAAR_PANEL_WIDTH_PX);
             n.flex_direction = FlexDirection::Row;
             n.column_gap = pt(LIST_GAP_PX);
-            root.spawn((n, bg, bd)).with_children(|p| {
+            root.spawn((n, bg, bd, BudgetFrame)).with_children(|p| {
                 p.spawn(Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
@@ -299,6 +318,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                             (),
                             BazaarText(BazaarRole::RowName(i)),
                         )
+                        .insert(BudgetSlot(i))
                         .with_children(|row| {
                             // A fixed price column, pinned to the row's right
                             // edge as in the reference wares frame.
@@ -323,12 +343,15 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 list_view::spawn_scrollbar(p, BazaarScrollTrack, BazaarScrollThumb);
             });
 
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
-                column_gap: pt(LIST_GAP_PX),
-                ..default()
-            })
+            root.spawn((
+                BudgetFixed(4.0),
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexStart,
+                    column_gap: pt(LIST_GAP_PX),
+                    ..default()
+                },
+            ))
             .with_children(|under| {
                 super::gil_panel::spawn_current_gil_marked(
                     under,
@@ -357,6 +380,8 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
         .spawn((
             kuluu_render_core::components::InGameEntity,
             BazaarConfirmList,
+            BudgetCard,
+            UncutCard,
             HudPlace::at(HudRegion::AboveChat),
             list,
             n,
@@ -554,7 +579,7 @@ fn update_bazaar_view(
     let start = screen
         .viewport
         .start
-        .min(ListViewport::max_start(view.items.len()));
+        .min(view.items.len().saturating_sub(screen.rows()));
     for (bar, mut visibility) in &mut widgets.bars {
         let want = if !confirming && start + bar.0 == screen.cursor {
             Visibility::Inherited
@@ -662,6 +687,24 @@ fn update_bazaar_view(
     }
 }
 
+/// Takes the page from the window's row budget and keeps the cursor row on it.
+fn follow_bazaar_budget(
+    state: Res<SceneState>,
+    mut screen: ResMut<BazaarScreenState>,
+    budgets: Query<&RowBudget, With<BazaarPanel>>,
+) {
+    let (Ok(budget), Some(view)) = (budgets.single(), state.snapshot.bazaar.as_ref()) else {
+        return;
+    };
+    let rows = budget.visible();
+    let mut viewport = screen.viewport;
+    viewport.follow_rows(screen.cursor, view.items.len(), rows);
+    if screen.page_rows != Some(rows) || screen.viewport != viewport {
+        screen.page_rows = Some(rows);
+        screen.viewport = viewport;
+    }
+}
+
 /// Pages the wares list while its scroll grip is held.
 fn drag_bazaar_grip(
     state: Res<SceneState>,
@@ -676,8 +719,8 @@ fn drag_bazaar_grip(
         return;
     }
     let (start, cursor) = (screen.viewport.start, screen.cursor);
-    if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, view.items.len(), LIST_ROWS)
-    {
+    let rows = screen.rows();
+    if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, view.items.len(), rows) {
         screen.viewport.start = start;
         screen.cursor = cursor;
     }
@@ -695,11 +738,12 @@ pub(crate) fn update_bazaar_scrollbar(
         return;
     };
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
-        list_view::apply_scrollbar(
+        list_view::apply_scrollbar_page(
             &mut track,
             &mut thumb,
             screen.viewport.start,
             view.items.len(),
+            screen.rows(),
         );
     }
 }
@@ -818,6 +862,7 @@ mod tests {
         let mut s = BazaarScreenState {
             cursor: 0,
             viewport: ListViewport::default(),
+            page_rows: None,
             quantity: Some(DigitSpinner::item(5)),
             pending: Some(PendingBuy {
                 index: 1,
@@ -936,6 +981,47 @@ mod tests {
             let plate_node = world.get::<Node>(plate).expect("row is a node");
             assert_eq!(plate_node.height, list_view::compact_row_node().height);
             assert_eq!(plate_node.overflow, list_view::compact_row_node().overflow);
+        }
+    }
+
+    #[test]
+    fn the_list_stays_clear_of_the_log_at_each_size_and_scale() {
+        use crate::hud::row_budget_probe::{app, assert_budgeted, cases};
+        const LISTED: u8 = 30;
+        let view = kuluu_snapshot::BazaarView {
+            items: (0..LISTED).map(|i| entry(i, 4096, 1, 10, 0)).collect(),
+            ..Default::default()
+        };
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.insert_resource(SceneState {
+                snapshot: SceneSnapshot {
+                    bazaar: Some(view.clone()),
+                    ..Default::default()
+                },
+                ..Default::default()
+            })
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<BazaarScreenState>()
+            .add_plugins(BazaarViewPresentationPlugin::new(Startup));
+            for cursor in [0, usize::from(LISTED) - 1, 0] {
+                let mut screen = laid.world_mut().resource_mut::<BazaarScreenState>();
+                screen.cursor = cursor;
+                let case = format!("{window} x{scale} cursor {cursor}");
+                let visible = assert_budgeted::<BazaarPanel>(
+                    &mut laid,
+                    scale,
+                    LIST_ROWS,
+                    list_view::ROW_HEIGHT_PX,
+                    &case,
+                );
+                let start = laid.world().resource::<BazaarScreenState>().viewport.start;
+                assert!(
+                    (start..start + visible).contains(&cursor),
+                    "{case}: {start}"
+                );
+            }
         }
     }
 }

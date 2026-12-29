@@ -13,6 +13,7 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_proto::decode::AugmentBadges;
+use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, BudgetFrame, RowBudget, UncutCard};
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 use std::collections::{BTreeMap, HashMap};
 
@@ -40,6 +41,7 @@ mod list_box;
 #[path = "auction/market.rs"]
 pub mod market;
 mod menu_memory;
+pub use menu_memory::viewport_start;
 pub mod sort_memory;
 pub use market::{
     sale_menu_help, same_market, zone_market, SaleMenuRows, ITEM_MENU_STOP_SALE, SALE_MENU_LEN,
@@ -782,6 +784,7 @@ impl Plugin for AuctionPresentationPlugin {
                     (
                         rebuild_sell_inventory,
                         cache_listing_facts,
+                        menu_memory::follow_auction_budget,
                         update_auction_screen,
                         list_box::update_scrollbar,
                     )
@@ -837,6 +840,8 @@ pub struct AuctionScreenState {
     pub item_menu_use: Option<ItemMenuUse>,
     /// The first drawn row of the Bid list.
     pub catalog_view: list_view::ListViewport,
+    /// Rows the list has room for. `None` before a layout measured it.
+    pub page_rows: Option<usize>,
     /// The row each category menu was left on, by its path. It outlives the
     /// screen and ends at logout.
     pub category_rows: BTreeMap<Vec<usize>, usize>,
@@ -859,6 +864,7 @@ impl Default for AuctionScreenState {
             sale_menu_cursor: SALE_MENU_PRICE_HISTORY,
             item_menu_use: None,
             catalog_view: Default::default(),
+            page_rows: None,
             category_rows: BTreeMap::new(),
         }
     }
@@ -925,17 +931,6 @@ pub fn wrap_down(cursor: usize, len: usize) -> usize {
     } else {
         (cursor + 1) % len
     }
-}
-
-/// First row of the viewport window that keeps `cursor` visible in a
-/// `rows`-tall list (same centering as the delivery/inventory lists).
-pub fn viewport_start(cursor: usize, total: usize, rows: usize) -> usize {
-    if total <= rows {
-        return 0;
-    }
-    let half = rows / 2;
-    let max_start = total - rows;
-    cursor.saturating_sub(half).min(max_start)
 }
 
 /// One row of the Bid list: an item, offered as one unit or as a full stack.
@@ -1616,6 +1611,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         .spawn((
             kuluu_render_core::components::InGameEntity,
             AuctionScreenRoot,
+            RowBudget::new(CATALOG_ROWS, list_view::ROW_HEIGHT_PX),
             HudPlace::at(HudRegion::LeftStack),
             Node {
                 width: LEFT_COL_W.val(),
@@ -1629,24 +1625,31 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         .with_children(|col| {
             // Item list (catalog / sell / sales status).
             let (n, bg, bd) = list_view::scrolled_list_box_frame();
-            col.spawn((AhFrame(FrameId::List), CoversCompassClock, n, bg, bd))
-                .with_children(|p| {
-                    // The empty-list line stands over the slot rows, at the
-                    // second row, as the reference draws it.
-                    p.spawn((
-                        AhText(Role::ListEmpty),
-                        Text::new(""),
-                        list_view::list_row_text_style(),
-                        TextColor(STACK_ROW_NAME),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            top: Val::Percent(100.0 / CATALOG_ROWS as f32),
-                            left: Val::Percent(10.0),
-                            ..default()
-                        },
-                    ));
-                    list_box::spawn_rows(p, placeholder.clone());
-                });
+            col.spawn((
+                AhFrame(FrameId::List),
+                BudgetFrame,
+                CoversCompassClock,
+                n,
+                bg,
+                bd,
+            ))
+            .with_children(|p| {
+                // The empty-list line stands over the slot rows, at the
+                // second row, as the reference draws it.
+                p.spawn((
+                    AhText(Role::ListEmpty),
+                    Text::new(""),
+                    list_view::list_row_text_style(),
+                    TextColor(STACK_ROW_NAME),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        top: Val::Percent(100.0 / CATALOG_ROWS as f32),
+                        left: Val::Percent(10.0),
+                        ..default()
+                    },
+                ));
+                list_box::spawn_rows(p, placeholder.clone());
+            });
 
             // Price-history table.
             let (n, bg, bd) = menu_frame();
@@ -1687,7 +1690,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
 
             // Item detail card below the list.
             let (n, bg, bd) = detail_columns_frame();
-            col.spawn((AhFrame(FrameId::Detail), n, bg, bd))
+            col.spawn((AhFrame(FrameId::Detail), BudgetFixed(2.0), n, bg, bd))
                 .with_children(|p| spawn_detail_card(p, placeholder.clone()));
 
             // Price entry bar: Current Gil box + digit spinner box.
@@ -1719,6 +1722,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         .spawn((
             kuluu_render_core::components::InGameEntity,
             AhFrame(FrameId::DetailAboveChat),
+            BudgetCard,
             CoversCompassClock,
             HudPlace::at(HudRegion::AboveChat),
             n,
@@ -1763,6 +1767,8 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         .spawn((
             kuluu_render_core::components::InGameEntity,
             AhFrame(FrameId::Confirm),
+            BudgetCard,
+            UncutCard,
             HudPlace::at(HudRegion::AboveChat),
             list,
             n,
@@ -1970,7 +1976,7 @@ fn frame_model(
                     .iter()
                     .enumerate()
                     .skip(start)
-                    .take(CATALOG_ROWS)
+                    .take(state.rows())
                     .map(|(idx, row)| ListRowModel {
                         item_no: row.item_id,
                         text: crate::hud::item_detail::list_name(items, row.item_id),
@@ -2087,7 +2093,7 @@ fn sell_list_model(
     };
     let focused = matches!(state.screen, AhScreen::SellList { .. });
     let sel = sel.min(inv.rows.len().saturating_sub(1));
-    let start = viewport_start(sel, inv.rows.len(), CATALOG_ROWS);
+    let start = viewport_start(sel, inv.rows.len(), state.rows());
     model.list.visible = true;
     model.list.focused = focused;
     model.list.page = list_box::AhListPage {
@@ -2104,7 +2110,7 @@ fn sell_list_model(
         .iter()
         .enumerate()
         .skip(start)
-        .take(CATALOG_ROWS)
+        .take(state.rows())
         .map(|(idx, r)| ListRowModel {
             item_no: r.item_no,
             text: crate::hud::item_detail::list_name(items, r.item_no),
@@ -2186,9 +2192,16 @@ fn sales_status_model(
     } else {
         SALES_STATUS_EMPTY.to_string()
     };
+    let start = state.sales_top(cursor);
+    model.list.page = list_box::AhListPage {
+        start,
+        total: slots.len(),
+    };
     model.list.rows = slots
         .iter()
         .enumerate()
+        .skip(start)
+        .take(state.rows())
         .map(|(i, s)| match s {
             Some(s) => ListRowModel {
                 item_no: s.item_no,
@@ -2891,6 +2904,11 @@ pub fn apply_hover(
         AhScreen::Catalog { cursor, .. } => screen.catalog_top(cursor, catalog_len),
         _ => 0,
     };
+    let rows = screen.rows();
+    let sales_top = match screen.screen {
+        AhScreen::SalesStatus { cursor } => screen.sales_top(cursor),
+        _ => 0,
+    };
     let sort_len = screen
         .browse_leaf_node()
         .map(|l| sort_rows(l.id).len())
@@ -2928,13 +2946,15 @@ pub fn apply_hover(
             }
         }
         (AhRegion::List, AhScreen::SellList { cursor }) => {
-            let start = viewport_start(*cursor, inv_len, CATALOG_ROWS);
+            let start = viewport_start(*cursor, inv_len, rows);
             if start + row.slot < inv_len {
                 *cursor = start + row.slot;
             }
         }
-        (AhRegion::List, AhScreen::SalesStatus { cursor }) if row.slot < SALES_SLOTS => {
-            *cursor = row.slot
+        (AhRegion::List, AhScreen::SalesStatus { cursor })
+            if sales_top + row.slot < SALES_SLOTS =>
+        {
+            *cursor = sales_top + row.slot
         }
         (AhRegion::Dock, AhScreen::SaleMenu { cursor, .. }) if row.slot < SALE_MENU_LEN => {
             *cursor = row.slot
