@@ -1,6 +1,7 @@
 //! Applies the targets that input paths ask for.
 
 use bevy::prelude::*;
+#[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_core::audio_state::{SfxEvent, SystemSfxTable};
 use kuluu_render_core::lock_on::{suppresses_retarget, LockOn};
 use kuluu_render_core::snapshot::SceneState;
@@ -24,8 +25,8 @@ pub(crate) fn apply_target_assign_system(
     mut target: ResMut<Target>,
     scene: Res<SceneState>,
     lock_on: Option<Res<LockOn>>,
-    table: Option<Res<SystemSfxTable>>,
-    mut sfx: Option<ResMut<Messages<SfxEvent>>>,
+    #[cfg(not(target_arch = "wasm32"))] table: Option<Res<SystemSfxTable>>,
+    #[cfg(not(target_arch = "wasm32"))] mut sfx: Option<ResMut<Messages<SfxEvent>>>,
 ) {
     if queue.0.is_empty() {
         return;
@@ -41,12 +42,12 @@ pub(crate) fn apply_target_assign_system(
         if request.engage_lock && pinned {
             continue;
         }
+        #[cfg(not(target_arch = "wasm32"))]
         let before = target.id;
         target.id = request.id;
-        if !request.cue {
-            continue;
-        }
-        if let (Some(table), Some(sfx)) = (table.as_deref(), sfx.as_deref_mut()) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let (true, Some(table), Some(sfx)) = (request.cue, table.as_deref(), sfx.as_deref_mut())
+        {
             for se_id in table.target_cues(before, target.id, false) {
                 sfx.write(SfxEvent::new(se_id));
             }
@@ -54,7 +55,7 @@ pub(crate) fn apply_target_assign_system(
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use kuluu_render_core::target_request::TargetAssign;
 
