@@ -15,8 +15,9 @@
 //! they despawn with their part.
 //! The state ends when the wire entity despawns, as on a zone change.
 //!
-//! The `0x88` lock of another routine ([`RoutineColourLock`]) blocks the colour stages `0x46`
-//! and `0x47`, but not the texture and offset stages (docs/charts/effects-routine-colour-stage.md).
+//! The `0x88` lock of another routine task ([`RoutineColourLock`]) blocks the colour stages
+//! `0x46` and `0x47`, but not the texture and offset stages
+//! (docs/charts/effects-routine-colour-stage.md).
 
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::ecs::system::SystemParam;
@@ -302,7 +303,7 @@ fn overlay_owner(ev: &SchedulerStageEvent) -> Option<Entity> {
 }
 
 /// Applies each overlay stage to the routine's actor or target, as the stage kind selects. A
-/// colour stage that another routine's lock blocks only ends the running colour move.
+/// colour stage that another routine task's lock blocks only ends the running colour move.
 pub fn dispatch_routine_overlay_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut commands: Commands,
@@ -326,9 +327,7 @@ pub fn dispatch_routine_overlay_stages(
             }
         };
         let overlay = &mut started[index].1;
-        let locked = locks
-            .get(owner)
-            .is_ok_and(|lock| lock.routine_instance != ev.identity.routine_instance);
+        let locked = locks.get(owner).is_ok_and(|lock| lock.blocks(ev));
         match (stage.kind, stage.overlay) {
             (_, Some(OverlayStage::Colour(_))) if locked => overlay.stop_colour(),
             (_, Some(OverlayStage::Colour(to))) => {
@@ -768,6 +767,7 @@ mod tests {
             .entity_mut(caster)
             .insert(RoutineColourLock {
                 routine_instance: 2,
+                routine_call: 0,
                 remaining_frames: 60.0,
             });
         send_stages(
@@ -792,6 +792,7 @@ mod tests {
             .entity_mut(caster)
             .insert(RoutineColourLock {
                 routine_instance: 1,
+                routine_call: 0,
                 remaining_frames: 60.0,
             });
         send_stages(
@@ -802,6 +803,87 @@ mod tests {
         );
         let overlay = app.world().get::<RoutineBodyOverlay>(caster).unwrap();
         assert_eq!(overlay.colour(), [128, 128, 100, 16]);
+    }
+
+    /// The layout of file 51111: `main` locks, and its sub-routine `cst0` colours the same
+    /// actor. The reference runs `cst0` as its own task, so the lock blocks it.
+    #[test]
+    fn a_lock_blocks_the_colour_stages_of_its_sub_routine() {
+        use crate::routine_timeline::{ActiveScheduler, RoutineLookup};
+        use ffxi_dat::scheduler::{Scheduler, SCHEDULER_HEADER_LEN};
+
+        let routine = |name: &[u8; 4], stages: &[Vec<u8>]| {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend(stages.iter().flatten());
+            Scheduler::parse(*name, &body).unwrap()
+        };
+        let routines = [
+            routine(
+                b"main",
+                &[
+                    stage_bytes(0x88, 100, [0; 4]),
+                    stage_bytes(0x46, 0, [100, 128, 128, 16]),
+                    stage_bytes(0x29, 0, [128, 128, 128, 64]),
+                    stage_bytes(0x03, 0, *b"cst0"),
+                ],
+            ),
+            routine(
+                b"cst0",
+                &[
+                    stage_bytes(0x46, 0, [1, 2, 3, 4]),
+                    stage_bytes(0x29, 0, [128, 128, 128, 0]),
+                ],
+            ),
+        ];
+        let lookup = RoutineLookup::new().with_dat(&routines);
+        let active = ActiveScheduler::from_routine(&lookup, b"main").unwrap();
+
+        assert_eq!(active.stages.len(), 5);
+
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(
+                Update,
+                (
+                    crate::routine_colour::dispatch_routine_colour_stages,
+                    dispatch_routine_overlay_stages,
+                )
+                    .chain(),
+            );
+        let world = app.world_mut();
+        let root = world.spawn_empty().id();
+        let caster = world
+            .spawn((
+                FfxiRenderRoot(root),
+                kuluu_render_core::components::WorldEntity {
+                    id: 900,
+                    act_index: 900,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        for (stage_slot, stage) in active.stages.into_iter().enumerate() {
+            world.write_message(SchedulerStageEvent {
+                identity: crate::routine_timeline::RoutineStageIdentity {
+                    routine_instance: active.instance,
+                    stage_slot,
+                },
+                actor: caster,
+                target: None,
+                stage,
+                scheduler: *b"main",
+            });
+        }
+        app.update();
+
+        let overlay = app.world().get::<RoutineBodyOverlay>(caster).unwrap();
+        assert_eq!(overlay.colour(), [128, 128, 100, 16], "the stage of `main`");
+        let colour = app
+            .world()
+            .get::<crate::routine_colour::RoutineActorColour>(caster)
+            .unwrap();
+        assert_eq!(colour.to[3], 64, "the stage of `main`");
     }
 
     #[test]

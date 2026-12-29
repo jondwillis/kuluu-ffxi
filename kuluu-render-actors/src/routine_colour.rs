@@ -196,12 +196,24 @@ impl RoutineActorColour {
     }
 }
 
-/// A running `0x88` stage, on its wire entity. The colour stages of every other routine do
-/// nothing to the actor while it lasts.
+/// A running `0x88` stage, on its wire entity. The colour stages of every other routine task do
+/// nothing to the actor while it lasts, a sub-routine of the locking routine included.
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct RoutineColourLock {
     pub routine_instance: u64,
+    /// The task of the lock stage within `routine_instance`
+    /// ([`ffxi_dat::scheduler::SchedulerStage::routine_call`]).
+    pub routine_call: u32,
     pub remaining_frames: f32,
+}
+
+impl RoutineColourLock {
+    /// Whether the lock blocks the colour stage of `ev`. The root routine and each routine a
+    /// link starts are separate tasks, and only the task that took the lock passes it.
+    pub(crate) fn blocks(&self, ev: &SchedulerStageEvent) -> bool {
+        (self.routine_instance, self.routine_call)
+            != (ev.identity.routine_instance, ev.stage.stage.routine_call)
+    }
 }
 
 /// The server status of the actor, which the neutral reset reads.
@@ -262,6 +274,7 @@ pub fn dispatch_routine_colour_stages(
             StageKind::ActorColourLock => {
                 let lock = RoutineColourLock {
                     routine_instance,
+                    routine_call: stage.routine_call,
                     remaining_frames: f32::from(stage.duration_u16()),
                 };
                 locked.insert(owner, lock);
@@ -299,7 +312,7 @@ pub fn dispatch_routine_colour_stages(
                 .then(|| current.get(owner).ok().copied())
                 .flatten()
         });
-        let blocked = lock.is_some_and(|lock| lock.routine_instance != routine_instance);
+        let blocked = lock.is_some_and(|lock| lock.blocks(ev));
         let finishes = stage.finishes_colour_on_end();
         // A blocked stage still ends the colour task that runs, and unless it finishes on end
         // it writes nothing of its own.
