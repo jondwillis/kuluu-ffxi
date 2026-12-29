@@ -1512,6 +1512,7 @@ mod tests {
         let (mut app, mut rx) = attacked_app();
         accept(&mut app);
         choose(&mut app, C::Check);
+        key(&mut app, Key::Enter);
         assert!(matches!(
             rx.try_recv(),
             Ok(AgentCommand::CheckTarget { target_id: MOB, .. })
