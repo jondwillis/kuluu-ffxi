@@ -62,6 +62,7 @@ pub fn run() {
         kuluu_render::environment::EnvironmentPlugins,
         HudPlugins,
         MousePlugin,
+        kuluu_render::target_apply::TargetAssignPlugin,
     ));
     add_hud_spawners(&mut app, Startup);
     app.add_plugins(kuluu_render::hud::diagnostics::HudDiagnosticsPlugin::new(
