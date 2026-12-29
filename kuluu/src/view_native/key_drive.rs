@@ -1343,6 +1343,10 @@ mod tests {
             (InputMode::World, true),
             (InputMode::Menu(MenuStack::root()), true),
             (InputMode::Menu(MenuStack::direct(MenuKind::Items)), true),
+            (
+                super::super::text_input::world_commands::fixture::engaged_list(),
+                true,
+            ),
             (InputMode::Menu(MenuStack::direct(MenuKind::Search)), false),
         ];
         for preset in [Preset::Standard, Preset::Compact2] {

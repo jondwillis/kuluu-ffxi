@@ -303,6 +303,17 @@ impl InputMode {
         dialog_return.map_or(InputMode::World, |cursor| InputMode::Dialog(*cursor))
     }
 
+    /// Whether the player is at rest: in the world, or at the Commands list that a fight keeps
+    /// open, with no page over it and the keys on it. A window that opens only from the world, and
+    /// a world control that needs no world target, are free in both.
+    pub fn at_base(&self) -> bool {
+        match self {
+            Self::World => true,
+            Self::Menu(stack) => stack.is_engaged_list() && stack.log_focus.is_none(),
+            _ => false,
+        }
+    }
+
     /// The event frame cursor that is on screen: the dialog cursor itself, or
     /// the one a chat line opened over an event choice menu keeps.
     pub fn dialog_cursor(&self) -> Option<&DialogCursor> {
@@ -1194,8 +1205,9 @@ pub struct MenuStack {
     /// menu's `-` page-flip on the same frame. This absorbs exactly that opening
     /// press so the Commands menu lands on page 1, not page 2 (kuluu-bi1s.2).
     pub absorb_open_minus: bool,
-    /// The log window while it holds the keys over the main menu. The menu
-    /// stays drawn, and leaving the log returns to it with its cursor kept.
+    /// The log window while it holds the keys over a menu that
+    /// [`MenuStack::admits_log_focus`]. The menu stays drawn, and leaving the
+    /// log returns to it with its cursor kept.
     pub log_focus: Option<Box<PassiveCursorState>>,
     /// The intent of the Party row the player chose. The party command owner
     /// takes it in the same frame.
@@ -1271,6 +1283,35 @@ impl MenuStack {
     /// Whether only the main menu's Commands page is open.
     pub fn is_main_menu(&self) -> bool {
         matches!(self.levels.as_slice(), [level] if level.kind == MenuKind::Root)
+    }
+
+    /// Whether the stack starts at the Commands list that the engaged-menu owner keeps open for
+    /// a fight.
+    pub fn holds_engaged_list(&self) -> bool {
+        self.commands
+            .is_some_and(|context| context.engaged && context.engaged_menu.is_some())
+            && self.levels.first().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: crate::menu_nav::MenuRoute::WorldCommands,
+                        page: crate::menu_nav::MenuPageId::ROOT,
+                    }
+            })
+    }
+
+    /// Whether the kept Commands list of a fight is the only menu level.
+    pub fn is_engaged_list(&self) -> bool {
+        self.levels.len() == 1 && self.holds_engaged_list()
+    }
+
+    /// Whether the log window can take the keys over this menu: the main menu's Commands page,
+    /// alone or over the engaged list, or that list alone.
+    pub fn admits_log_focus(&self) -> bool {
+        self.is_main_menu()
+            || self.is_engaged_list()
+            || (self.levels.len() == 2
+                && self.holds_engaged_list()
+                && self.levels[1].kind == MenuKind::Root)
     }
 
     /// Whether the lock-or-rest key keeps its world meaning while this menu is open.
@@ -1849,6 +1890,55 @@ mod tests {
         assert!(mode.passive_cursor().is_some());
         stack.push(MenuKind::Status);
         assert!(!stack.is_main_menu());
+    }
+
+    /// The kept Commands list of a fight.
+    fn engaged_list() -> MenuStack {
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(3),
+            ..Default::default()
+        };
+        let mut context =
+            crate::commands_context::CommandsContext::observe(&snapshot, None, true, false)
+                .expect("a character in a zone");
+        context.engaged_menu = Some(EngagedActionMenuToken(1));
+        MenuStack::commands(context)
+    }
+
+    #[test]
+    fn only_the_world_and_the_engaged_list_alone_are_the_base() {
+        assert!(InputMode::World.at_base());
+        assert!(InputMode::Menu(engaged_list()).at_base());
+
+        let changes: [fn(&mut MenuStack); 4] = [
+            |stack| stack.push(MenuKind::Root),
+            |stack| stack.log_focus = Some(Box::new(PassiveCursorState::fresh_chat())),
+            |stack| stack.commands.as_mut().unwrap().engaged = false,
+            |stack| stack.commands.as_mut().unwrap().engaged_menu = None,
+        ];
+        for change in changes {
+            let mut stack = engaged_list();
+            change(&mut stack);
+            assert!(!InputMode::Menu(stack.clone()).at_base(), "{stack:?}");
+        }
+        assert!(!InputMode::Menu(MenuStack::root()).at_base());
+        assert!(!InputMode::Chat(ChatBuffer::from_world()).at_base());
+    }
+
+    #[test]
+    fn the_log_takes_the_keys_over_the_engaged_list_and_the_main_menu_on_it() {
+        let mut stack = engaged_list();
+        assert!(stack.admits_log_focus());
+        stack.push(MenuKind::Root);
+        assert!(stack.admits_log_focus());
+        assert!(!stack.is_engaged_list());
+        stack.push(MenuKind::Status);
+        assert!(!stack.admits_log_focus());
+
+        let mut page = engaged_list();
+        page.push(MenuKind::UsableItems);
+        assert!(!page.admits_log_focus());
     }
 
     #[test]

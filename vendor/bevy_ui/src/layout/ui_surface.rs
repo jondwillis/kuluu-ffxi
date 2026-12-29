@@ -74,6 +74,12 @@ pub struct UiSurface {
     pub(crate) changed_nodes: EntityHashSet,
     /// Kuluu patch: `changed_nodes` and all their UI ancestors.
     pub(crate) changed_subtrees: EntityHashSet,
+    /// Kuluu patch: the target size each root was last computed for. An entry lives no
+    /// longer than the root's viewport node.
+    pub(super) computed_sizes: EntityHashMap<UVec2>,
+    /// Kuluu patch: how many times `compute_layout` ran.
+    #[cfg(test)]
+    pub(super) layout_computes: usize,
 }
 
 fn _assert_send_sync_ui_surface_impl_safe() {
@@ -110,6 +116,9 @@ impl Default for UiSurface {
             dirty_ghost_children_scratch: EntityHashSet::new(),
             changed_nodes: EntityHashSet::new(),
             changed_subtrees: EntityHashSet::new(),
+            computed_sizes: Default::default(),
+            #[cfg(test)]
+            layout_computes: 0,
         }
     }
 }
@@ -169,6 +178,7 @@ impl UiSurface {
                     self.taffy.remove(viewport_id).ok();
                 }
                 self.root_entity_to_viewport_node.remove(&child);
+                self.computed_sizes.remove(&child);
             }
         }
 
@@ -226,6 +236,23 @@ impl UiSurface {
             })
     }
 
+    /// Kuluu patch: true when `compute_layout` would leave every layout in this root's tree
+    /// as it is: the target size is the one last computed for, and Taffy still holds its
+    /// cached result. Taffy drops that cache on each style, measure or child-list change,
+    /// also when a node leaves the tree without a hierarchy change in the ECS.
+    /// `compute_layout` would then only round the whole tree again.
+    pub(super) fn layout_is_current(
+        &self,
+        ui_root_entity: Entity,
+        render_target_resolution: UVec2,
+    ) -> bool {
+        self.computed_sizes.get(&ui_root_entity) == Some(&render_target_resolution)
+            && self
+                .root_entity_to_viewport_node
+                .get(&ui_root_entity)
+                .is_some_and(|&viewport| self.taffy.dirty(viewport).is_ok_and(|dirty| !dirty))
+    }
+
     /// Compute the layout for the given implicit taffy viewport node
     pub fn compute_layout<'a>(
         &mut self,
@@ -235,6 +262,12 @@ impl UiSurface {
         font_system: &'a mut FontCx,
     ) {
         let implicit_viewport_node = self.get_or_insert_taffy_viewport_node(ui_root_entity);
+        self.computed_sizes
+            .insert(ui_root_entity, render_target_resolution);
+        #[cfg(test)]
+        {
+            self.layout_computes += 1;
+        }
 
         let available_space = taffy::geometry::Size {
             width: taffy::style::AvailableSpace::Definite(render_target_resolution.x as f32),
@@ -303,6 +336,7 @@ impl UiSurface {
                 }
             }
             self.root_entity_to_viewport_node.remove(&entity);
+            self.computed_sizes.remove(&entity);
         }
     }
 

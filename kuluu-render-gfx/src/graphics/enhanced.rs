@@ -18,6 +18,7 @@ use bevy::prelude::*;
 
 use super::settings::{
     apply_anti_aliasing_system, apply_bloom_system, apply_volumetric_fog_system,
+    fit_bloom_to_view_system,
 };
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 pub use kuluu_render_core::graphics_settings::{
@@ -91,6 +92,10 @@ impl Plugin for EnhancedBloomPlugin {
             apply_bloom_system
                 .before(apply_anti_aliasing_system)
                 .run_if(resource_changed::<GraphicsSettings>),
+        );
+        app.add_systems(
+            Update,
+            fit_bloom_to_view_system.after(apply_anti_aliasing_system),
         );
     }
 }
@@ -227,6 +232,275 @@ mod tests {
             .remove_asset(std::path::Path::new(FOG_SHADER_PATH))
             .expect("the shader is registered");
         assert_eq!(shader.value(), include_bytes!("volumetric_fog.wesl"));
+    }
+
+    const FOG_SHADER: &str = include_str!("volumetric_fog.wesl");
+    const QUAD_PIXELS: u32 = 4;
+    const QUAD_RAY_TOLERANCE: f32 = 0.25;
+
+    /// The Bevy modules that the fog shader imports, reduced to the items it names.
+    #[cfg(not(target_arch = "wasm32"))]
+    const FOG_IMPORTS: [(&str, &str); 11] = [
+        (
+            "bevy_core_pipeline/fullscreen_vertex_shader",
+            "struct FullscreenVertexOutput { @builtin(position) position: vec4<f32> }",
+        ),
+        (
+            "bevy_render/maths",
+            "fn orthonormalize(z: vec3<f32>) -> mat3x3<f32> { return mat3x3<f32>(z, z, z); }",
+        ),
+        (
+            "bevy_pbr/atmosphere/types",
+            "struct Atmosphere { inner_radius: f32, world_to_atmosphere: mat4x4<f32> }",
+        ),
+        (
+            "bevy_pbr/atmosphere/functions",
+            "import package::atmosphere::types::Atmosphere;
+fn calculate_visible_sun_ratio(a: Atmosphere, r: f32, mu: f32, size: f32) -> f32 {
+    return a.inner_radius * r * mu * size;
+}
+fn clamp_to_surface(a: Atmosphere, position: vec3<f32>) -> vec3<f32> {
+    return position * a.inner_radius;
+}",
+        ),
+        (
+            "bevy_pbr/atmosphere/bruneton_functions",
+            "import package::atmosphere::types::Atmosphere;
+fn transmittance_lut_r_mu_to_uv(a: Atmosphere, r: f32, mu: f32) -> vec2<f32> {
+    return vec2<f32>(r, mu) * a.inner_radius;
+}",
+        ),
+        (
+            "bevy_pbr/render/mesh_functions",
+            "fn get_world_from_local(i: u32) -> mat4x4<f32> { return mat4x4<f32>(); }
+fn mesh_position_local_to_clip(m: mat4x4<f32>, p: vec4<f32>) -> vec4<f32> { return m * p; }",
+        ),
+        (
+            "bevy_pbr/render/mesh_view_types",
+            "const DIRECTIONAL_LIGHT_FLAGS_VOLUMETRIC_BIT: u32 = 2u;
+struct DirectionalCascade { clip_from_world: mat4x4<f32>, texel_size: f32, far_bound: f32 }
+struct DirectionalLight {
+    cascades: array<DirectionalCascade, 4>,
+    color: vec4<f32>,
+    direction_to_light: vec3<f32>,
+    flags: u32,
+    shadow_depth_bias: f32,
+    num_cascades: u32,
+    depth_texture_base_index: u32,
+    sun_disk_angular_size: f32,
+}
+struct Lights { directional_lights: array<DirectionalLight, 10>, n_directional_lights: u32 }
+struct Globals { frame_count: u32 }
+struct View { world_position: vec3<f32>, exposure: f32 }",
+        ),
+        (
+            "bevy_pbr/render/mesh_view_bindings",
+            "import package::atmosphere::types::Atmosphere;
+import package::render::mesh_view_types::{Globals, Lights, View};
+@group(0) @binding(0) var<uniform> view: View;
+@group(0) @binding(1) var<uniform> lights: Lights;
+@group(0) @binding(11) var<uniform> globals: Globals;
+@group(0) @binding(31) var atmosphere_transmittance_texture: texture_2d<f32>;
+@group(0) @binding(32) var atmosphere_transmittance_sampler: sampler;
+@group(0) @binding(33) var<storage> atmosphere: Atmosphere;",
+        ),
+        (
+            "bevy_pbr/render/shadow_sampling",
+            "fn sample_shadow_map_hardware(uv: vec2<f32>, depth: f32, array_index: i32) -> f32 {
+    return uv.x * uv.y * depth * f32(array_index);
+}",
+        ),
+        (
+            "bevy_pbr/render/utils",
+            "fn interleaved_gradient_noise(pixel: vec2<f32>, frame: u32) -> f32 {
+    return pixel.x * pixel.y * f32(frame);
+}",
+        ),
+        (
+            "bevy_pbr/render/view_transformations",
+            "fn depth_ndc_to_view_z(depth: f32) -> f32 { return -depth; }
+fn frag_coord_to_ndc(p: vec4<f32>) -> vec3<f32> { return p.xyz; }
+fn position_ndc_to_view(p: vec3<f32>) -> vec3<f32> { return p; }
+fn position_ndc_to_world(p: vec3<f32>) -> vec3<f32> { return p; }
+fn position_view_to_world(p: vec3<f32>) -> vec3<f32> { return p; }",
+        ),
+    ];
+
+    /// Compiles every variant through Bevy's shader cache and wgpu's validator. The
+    /// imports are stand-ins, so this checks only the fog shader's own code.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn every_fog_shader_variant_validates() {
+        use bevy::asset::{uuid::Uuid, AssetId};
+        use bevy::shader::{Shader, ShaderCache, ShaderCacheSource, ShaderDefVal};
+        use wgpu::naga;
+
+        let id = |n: usize| -> AssetId<Shader> {
+            AssetId::Uuid {
+                uuid: Uuid::from_u128(n as u128 + 1),
+            }
+        };
+        let mut cache: ShaderCache<String, ()> =
+            ShaderCache::new((), |_, source, _| match source {
+                ShaderCacheSource::Wgsl(wgsl) => Ok(wgsl),
+                ShaderCacheSource::SpirV(_) => panic!("the fog shader is not SPIR-V"),
+            });
+        for (n, (module, source)) in FOG_IMPORTS.into_iter().enumerate() {
+            let path = format!("embedded://{module}.wesl");
+            cache.set_shader(id(n), Shader::from_wesl(source, path));
+        }
+        let fog = id(FOG_IMPORTS.len());
+        cache.set_shader(
+            fog,
+            Shader::from_wesl(FOG_SHADER, format!("embedded://{FOG_SHADER_PATH}")),
+        );
+
+        let names = ["MULTISAMPLED", "DENSITY_TEXTURE", "ATMOSPHERE"];
+        for mask in 0..1usize << names.len() {
+            let defs: Vec<ShaderDefVal> = names
+                .into_iter()
+                .enumerate()
+                .map(|(bit, name)| ShaderDefVal::Bool(name.into(), mask & (1 << bit) != 0))
+                .collect();
+            let wgsl = cache
+                .get(mask, fog, &defs)
+                .unwrap_or_else(|error| panic!("{defs:?}: {error}"));
+            let module = naga::front::wgsl::parse_str(&wgsl)
+                .unwrap_or_else(|error| panic!("{defs:?}: {}", error.emit_to_string(&wgsl)));
+            assert_eq!(module.entry_points.len(), 2, "{defs:?}");
+            naga::valid::Validator::new(
+                naga::valid::ValidationFlags::all(),
+                naga::valid::Capabilities::all(),
+            )
+            .validate(&module)
+            .unwrap_or_else(|error| panic!("{defs:?}: {error:?}"));
+        }
+    }
+
+    /// Pins the shader statements that the CPU mirrors below repeat.
+    #[test]
+    fn the_fog_mirrors_match_the_shader() {
+        for want in [
+            "const QUAD_PIXELS: u32 = 4u;",
+            "const QUAD_RAY_TOLERANCE: f32 = 0.25;",
+            "let limit = vec3<f32>(QUAD_RAY_TOLERANCE * max(ray_length, 1.0));",
+            "let first_step = quad_pixel.x + 2u * quad_pixel.y;",
+            "let shadow_ndc = clip_origin + clip_dir * t;",
+            "while (cascade + 1u < (*light).num_cascades && depth_view >= far_bound) {",
+        ] {
+            assert_eq!(FOG_SHADER.matches(want).count(), 1, "{want}");
+        }
+        // The lit march and the density-only march share one step plan.
+        for want in [
+            "var covered_steps = f32(first_step + 1u);",
+            "for (var step = first_step; step < end_step; step += QUAD_PIXELS) {",
+            "optical_depth += density * covered_steps * step_size_world * sigma;",
+            "covered_steps = f32(QUAD_PIXELS);",
+            "optical_depth += last_density * f32(QUAD_PIXELS - 1u - first_step) * step_size_world * sigma;",
+        ] {
+            assert_eq!(FOG_SHADER.matches(want).count(), 2, "{want}");
+        }
+    }
+
+    /// An early exit would leave the rest of the quad with undefined derivatives.
+    #[test]
+    fn the_fog_fragment_returns_only_at_its_end() {
+        let (_, body) = FOG_SHADER.split_once("fn fragment(").unwrap();
+        let body = body.trim_end().strip_suffix("\n}").unwrap();
+        assert_eq!(body.matches("return ").count(), 1);
+        assert!(!body.contains("discard"));
+        assert!(body
+            .lines()
+            .last()
+            .unwrap()
+            .trim_start()
+            .starts_with("return "));
+    }
+
+    #[test]
+    fn a_fog_quad_takes_every_step_once_and_each_pixel_covers_the_ray() {
+        use kuluu_render_core::graphics_settings::FOG_STEP_SLOTS;
+        for &step_count in FOG_STEP_SLOTS {
+            assert_eq!(step_count.next_multiple_of(QUAD_PIXELS), step_count);
+            let mut taken = Vec::new();
+            for first_step in 0..QUAD_PIXELS {
+                let mut covered = 0;
+                let mut covered_steps = first_step + 1;
+                for step in (first_step..step_count).step_by(QUAD_PIXELS as usize) {
+                    taken.push(step);
+                    covered += covered_steps;
+                    covered_steps = QUAD_PIXELS;
+                    assert_eq!(covered, step + 1);
+                }
+                assert_eq!(covered + QUAD_PIXELS - 1 - first_step, step_count);
+            }
+            taken.sort_unstable();
+            assert_eq!(taken, (0..step_count).collect::<Vec<_>>());
+        }
+    }
+
+    /// `quad_mean` for one pixel, on `(value, ray length)` pairs.
+    fn quad_mean(own: (f32, f32), others: [(f32, f32); 3]) -> f32 {
+        let limit = QUAD_RAY_TOLERANCE * own.1.max(1.0);
+        let (sum, count) = others
+            .into_iter()
+            .filter(|other| (other.1 - own.1).abs() <= limit)
+            .fold((own.0, 1.0), |(sum, count), other| {
+                (sum + other.0, count + 1.0)
+            });
+        sum / count
+    }
+
+    #[test]
+    fn a_fog_quad_averages_only_rays_of_about_one_length() {
+        let near = [(2.0, 100.0), (3.0, 110.0), (6.0, 90.0)];
+        assert_eq!(quad_mean((1.0, 100.0), near), 3.0);
+        let edge = [(2.0, 100.0), (3.0, 110.0), (50.0, 1000.0)];
+        assert_eq!(quad_mean((1.0, 100.0), edge), 2.0);
+        // The far pixel of that quad keeps its own value.
+        let far = [(1.0, 100.0), (2.0, 100.0), (3.0, 110.0)];
+        assert_eq!(quad_mean((50.0, 1000.0), far), 50.0);
+    }
+
+    #[test]
+    fn a_fog_ray_is_a_straight_line_in_a_cascade() {
+        let light = Transform::from_xyz(30.0, 200.0, -40.0).looking_at(Vec3::ZERO, Vec3::Y);
+        // An orthographic box of 600 x 600 x 1000 around the light, with depth from 0 to 1.
+        let clip_from_light = Mat4::from_translation(Vec3::new(0.0, 0.0, 0.5))
+            * Mat4::from_scale(Vec3::new(1.0 / 300.0, 1.0 / 300.0, 1.0 / 1000.0));
+        let clip_from_world = clip_from_light * light.to_matrix().inverse();
+        let origin = Vec3::new(12.0, 5.0, -8.0);
+        let dir = Vec3::new(0.3, -0.1, 0.9).normalize();
+        let clip_origin = (clip_from_world * origin.extend(1.0)).truncate();
+        let clip_dir = (clip_from_world * dir.extend(0.0)).truncate();
+        for t in [0.0, 1.5, 40.0, 250.0] {
+            let full = clip_from_world * (origin + dir * t).extend(1.0);
+            assert!((full.w - 1.0).abs() < 1e-6);
+            let line = clip_origin + clip_dir * t;
+            assert!(line.abs_diff_eq(full.truncate(), 1e-4), "{t}");
+        }
+    }
+
+    #[test]
+    fn the_rising_cascade_search_matches_the_full_search() {
+        let far_bounds = [10.0f32, 60.0, 200.0, 700.0];
+        // Bevy's `get_cascade_index`, held to the last cascade past its far bound.
+        let full = |depth: f32| {
+            far_bounds
+                .iter()
+                .position(|&bound| depth < bound)
+                .unwrap_or(far_bounds.len() - 1)
+        };
+        for stride in [3.0f32, 31.0, 150.0] {
+            let mut cascade = 0;
+            for step in 0..32 {
+                let depth = step as f32 * stride;
+                while cascade + 1 < far_bounds.len() && depth >= far_bounds[cascade] {
+                    cascade += 1;
+                }
+                assert_eq!(cascade, full(depth), "{depth}");
+            }
+        }
     }
 
     fn enhanced_settings() -> GraphicsSettings {

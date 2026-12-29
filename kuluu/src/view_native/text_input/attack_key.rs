@@ -18,7 +18,6 @@ use kuluu_render::{InputMode, SceneState, Target};
 use kuluu_session::state::{AgentCommand, CheckKind};
 use kuluu_snapshot::{EntityKind, ReactorGoal};
 
-use super::engaged_action_menu::EngagedActionMenuOwner;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, CommandSurface};
 use crate::view_native::engage::{
@@ -101,7 +100,6 @@ fn attack_key_system(
     registry: Res<SlashCommandRegistry>,
     surface: Res<CommandSurface>,
     fishing_spot: Option<Res<kuluu_render::fishing_spot::FishingSpot>>,
-    mut engaged_menu: Option<ResMut<EngagedActionMenuOwner>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     if pressed.read().count() == 0 {
@@ -146,11 +144,8 @@ fn attack_key_system(
     );
     match outcome {
         SlashOutcome::AttackOnCurrentTarget { target_id } => {
-            let engage = AgentCommand::Engage { target_id };
-            if cmd_tx.0.try_send(engage).is_ok() {
-                if let Some(owner) = engaged_menu.as_deref_mut() {
-                    owner.arm_slash(&state, target.id, target_id, fishing.is_ready());
-                }
+            if let Err(e) = cmd_tx.0.try_send(AgentCommand::Engage { target_id }) {
+                tracing::warn!("attack key command dropped: {e}");
             }
         }
         SlashOutcome::Command(command) => {

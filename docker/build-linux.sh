@@ -3,9 +3,12 @@
 # amd64 container on OrbStack (Rosetta, no QEMU).
 #
 # Usage:  docker/build-linux.sh [cargo-args...]
-#   default: build --release --locked -p kuluu --no-default-features
-#            --features native-window
+#   default: build --profile dist --locked -p kuluu --no-default-features
+#            --features native-window --target x86_64-unknown-linux-gnu
 #   `--no-default-features` keeps dlss out: the container has no DLSS SDK.
+#   The dist profile links with thin LTO. KULUU_LINUX_CPU=znver2 also tunes the
+#   code for one CPU, here the Steam Deck; such a binary needs that CPU or a later one.
+#   Other cargo args need KULUU_LINUX_BIN, the path of the binary they write.
 #
 # Output: build/deck/kuluu, stripped. build/ is git-ignored.
 #
@@ -45,9 +48,16 @@ OUT="$REPO/build/$OUT_NAME"
 export DOCKER_CONTEXT="${KULUU_DOCKER_CONTEXT:-orbstack}"
 
 CARGO_ARGS=("$@")
+TRIPLE="x86_64-unknown-linux-gnu"
 if [ "${#CARGO_ARGS[@]}" -eq 0 ]; then
-    CARGO_ARGS=(build --release --locked -p kuluu --no-default-features --features native-window)
+    CARGO_ARGS=(build --profile dist --locked -p kuluu --no-default-features --features native-window
+        --target "$TRIPLE")
+    LINUX_BIN="/target/$TRIPLE/dist/kuluu"
+else
+    LINUX_BIN="${KULUU_LINUX_BIN:?set it to the binary path that these cargo args write}"
 fi
+# With --target these flags leave build scripts alone, which run under Rosetta.
+LINUX_RUSTFLAGS="${KULUU_LINUX_CPU:+-C target-cpu=$KULUU_LINUX_CPU}"
 
 RUST_TOOLCHAIN="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$REPO/rust-toolchain.toml")"
 : "${RUST_TOOLCHAIN:?no channel in rust-toolchain.toml}"
@@ -93,9 +103,11 @@ docker run --rm -t --platform "$PLATFORM" \
     -e CXXFLAGS= \
     -e CXX=g++ \
     -e KULUU_BUILD_SOURCE="${KULUU_BUILD_SOURCE:-}" \
+    -e CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="$LINUX_RUSTFLAGS" \
+    -e LINUX_BIN="$LINUX_BIN" \
     -w /src \
     "$IMAGE" \
-    bash -euo pipefail -c 'cargo "$@"; strip -s /target/release/kuluu -o /target/kuluu.stripped; ls -lh /target/release/kuluu /target/kuluu.stripped' _ "${CARGO_ARGS[@]}"
+    bash -euo pipefail -c 'rm -f "$LINUX_BIN" /target/kuluu.stripped; cargo "$@"; strip -s "$LINUX_BIN" -o /target/kuluu.stripped; ls -lh "$LINUX_BIN" /target/kuluu.stripped' _ "${CARGO_ARGS[@]}"
 
 echo ">> [4/4] extracting binary to ${OUT#"$REPO"/}/kuluu..."
 mkdir -p "$OUT"

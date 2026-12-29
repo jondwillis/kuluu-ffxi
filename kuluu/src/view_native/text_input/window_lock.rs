@@ -3,7 +3,8 @@
 //! The reference closes every open menu, list and target prompt at a zone
 //! request and at the start of a server lock (freeze, charm, fishing), and
 //! closes a spell or ability target prompt when its target is lost. The prompt returns to the list that opened
-//! it. Nothing reopens at the end of a lock. An event start keeps its own
+//! it. Nothing reopens at the end of a lock but the engaged Commands list, which
+//! `engaged_action_menu.rs` opens while the fight goes on. An event start keeps its own
 //! close in `dialog.rs` because the event may open a map itself.
 
 use super::commands_row_memory::CommandsRowMemory;

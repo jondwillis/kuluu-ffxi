@@ -836,6 +836,7 @@ pub(super) fn gamepad_action_system(
     // instead of navigating trade slots.
     let trading = trade_state.is_some_and(|t| t.open);
     let in_world = matches!(*mode, InputMode::World) && !trading;
+    let at_base = mode.at_base() && !trading;
     // The K.O. prompts keep `InputMode::World` too. Their cursor takes the d-pad, Confirm and
     // Cancel; the other functions keep their field roles.
     let dead = scene.is_some_and(|scene| is_dead(&scene));
@@ -860,7 +861,7 @@ pub(super) fn gamepad_action_system(
             continue;
         }
         pad_pressed.cancel |= pad_action == PadAction::Cancel;
-        if in_world {
+        if at_base {
             pad_pressed.logout |= pad_action == PadAction::Logout;
         }
         // An open palette takes both; the target and the list under it keep still.
@@ -874,7 +875,7 @@ pub(super) fn gamepad_action_system(
                 && keyboard.draft.as_ref().is_some_and(|d| d.editing.is_some());
             match function_12(
                 hud_hidden.as_ref().is_some_and(|h| h.manual),
-                in_world || macro_line,
+                at_base || macro_line,
                 config
                     .as_ref()
                     .is_some_and(|c| c.get_or(SOFTWARE_KEYBOARD, 0) != 0),
@@ -897,12 +898,24 @@ pub(super) fn gamepad_action_system(
         {
             ROOT_PAGE_EFFECT
         } else {
-            // A focused window at rest takes the same window key.
+            // A focused window at rest takes the same window key, and so does the engaged
+            // Commands list, with the log focused over it or not.
             let cycles_windows = pad_action == PadAction::ActiveWindow
-                && matches!(*mode, InputMode::PassiveCursor(_));
+                && (matches!(*mode, InputMode::PassiveCursor(_))
+                    || matches!(&*mode, InputMode::Menu(stack) if stack.is_engaged_list()));
+            // The engaged list stays up for the whole fight, so the functions that neither pick a
+            // target nor answer the list keep their field role over it.
+            let keeps_field_role = at_base
+                && matches!(
+                    pad_action,
+                    PadAction::Autorun | PadAction::HealLock | PadAction::OpenChat
+                );
             let drives_prompt =
                 ko_prompt && matches!(pad_action, PadAction::Confirm | PadAction::Cancel);
-            pad_action_effect(pad_action, (in_world && !drives_prompt) || cycles_windows)
+            pad_action_effect(
+                pad_action,
+                (in_world && !drives_prompt) || cycles_windows || keeps_field_role,
+            )
         };
         pad_pressed.fired.extend(effect.presses.iter().copied());
         if let Some(action) = effect.key {
@@ -1212,6 +1225,59 @@ mod tests {
             *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
             assert_eq!(tap(&mut app, pad, button), [menu_key]);
         }
+    }
+
+    /// The engaged Commands list is up for a whole fight. It takes Confirm, Cancel and the
+    /// d-pad; the target functions stay off, and the other field functions work.
+    #[test]
+    fn the_field_functions_work_over_the_engaged_list() {
+        use super::super::text_input::world_commands::fixture::engaged_list;
+        let (mut app, pad) = ko_app(100);
+        {
+            let mut pad_bindings = app.world_mut().resource_mut::<PadBindings>();
+            pad_bindings.set(PadAction::OpenChat, Some(GamepadButton::Start));
+            pad_bindings.set(PadAction::TargetNearbyNpc, Some(GamepadButton::Select));
+        }
+        app.insert_resource(engaged_list());
+        for (action, sent, fired) in [
+            (PadAction::Confirm, Some(Action::NavConfirm), None),
+            (PadAction::Cancel, Some(Action::NavCancel), None),
+            (PadAction::OpenChat, Some(Action::OpenChat), None),
+            (
+                PadAction::ActiveWindow,
+                Some(Action::SelectActiveWindow),
+                None,
+            ),
+            (PadAction::Autorun, None, Some(Action::ToggleAutorun)),
+            (PadAction::HealLock, None, Some(Action::ToggleLockOn)),
+            (PadAction::TargetNearbyNpc, None, None),
+        ] {
+            let button = app
+                .world()
+                .resource::<PadBindings>()
+                .button(action)
+                .expect("the function has a button");
+            let sent: Vec<KeyCode> = sent
+                .and_then(|sent| bound_key(app.world().resource::<Bindings>(), sent))
+                .into_iter()
+                .collect();
+            assert_eq!(tap(&mut app, pad, button), sent, "{action:?}");
+            let pressed = app.world().resource::<PadPressed>();
+            for field in [
+                Action::ToggleAutorun,
+                Action::ToggleLockOn,
+                Action::ClearTarget,
+                Action::ConfirmAction,
+                Action::TargetNearestNpc,
+            ] {
+                assert_eq!(
+                    pressed.just_pressed(field),
+                    fired == Some(field),
+                    "{action:?}: {field:?}"
+                );
+            }
+        }
+        assert!(palette_scope(&engaged_list()));
     }
 
     #[test]

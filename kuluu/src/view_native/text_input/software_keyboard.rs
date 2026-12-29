@@ -96,7 +96,7 @@ fn open_keyboard(
     if requests.read().count() == 0 || state.owner().is_some() || layout.0.is_none() {
         return;
     }
-    if matches!(*mode, InputMode::World) {
+    if mode.at_base() {
         *mode = InputMode::Chat(ChatBuffer::from_world());
     }
     if let Some(owner) = line_under_edit(&mode, draft.as_deref()) {

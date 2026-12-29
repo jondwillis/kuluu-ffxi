@@ -2,7 +2,7 @@
 
 use bevy::camera::{Camera3dDepthTextureUsage, Hdr};
 use bevy::light::{ShadowFilteringMethod, VolumetricFog};
-use bevy::post_process::bloom::Bloom;
+use bevy::post_process::bloom::{Bloom, BloomPrefilter};
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureUsages;
 
@@ -13,6 +13,18 @@ use bevy::anti_alias::taa::TemporalAntiAliasing;
 use crate::graphics::settings::AaMode;
 use crate::graphics::settings::GraphicsSettings;
 use kuluu_render_core::view_camera::{OperatorCamera, WORLD_GIZMO_LAYER};
+
+/// The operator camera's bloom. Only highlights above the threshold glow.
+pub fn operator_bloom(intensity: f32) -> Bloom {
+    Bloom {
+        intensity,
+        prefilter: BloomPrefilter {
+            threshold: 1.0,
+            threshold_softness: 0.4,
+        },
+        ..Bloom::NATURAL
+    }
+}
 
 /// DLSS SR replaces both MSAA and TAA (settings.msaa() reports Off for
 /// AaMode::Dlss, and dlss_active() is not true at the same time as wants_taa()).
@@ -67,15 +79,7 @@ pub fn build_operator_camera(
         settings.tonemapping(),
         ShadowFilteringMethod::Gaussian,
         settings.msaa(),
-        Bloom {
-            intensity: settings.bloom_intensity,
-
-            prefilter: bevy::post_process::bloom::BloomPrefilter {
-                threshold: 1.0,
-                threshold_softness: 0.4,
-            },
-            ..Bloom::NATURAL
-        },
+        operator_bloom(settings.bloom_intensity),
         projection,
         transform,
     ));
