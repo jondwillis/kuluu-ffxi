@@ -185,7 +185,6 @@ pub struct VanaboutDetailPresentationAvailable;
 #[derive(Component)]
 struct Surface(DrawKey);
 
-/// The down triangle of a description with a second page.
 /// The Yes answer of the question box, which the removal owner reads for a
 /// mouse hold.
 #[derive(Component)]
@@ -195,6 +194,7 @@ pub struct VanaboutYesAnswer;
 #[derive(Component)]
 struct GaugeFill;
 
+/// The down triangle of a description with a second page.
 #[derive(Component)]
 struct NextPageArrow;
 

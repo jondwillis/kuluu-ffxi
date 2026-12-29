@@ -1201,7 +1201,7 @@ mod char_status_tests {
         assert!(animation::is_mounted(cs.server_status));
     }
 
-    /// The two Flags1 words the pinned reference received with GM hide on and off.
+    /// Bit 30 of Flags1 alone sets `charmed`; its neighbours do not.
     #[test]
     fn char_status_decodes_the_self_charm_flag() {
         let mut body = vec![0u8; CharStatus::MIN_LEN];
@@ -1212,6 +1212,7 @@ mod char_status_tests {
         }
     }
 
+    /// The two Flags1 words the pinned reference received with GM hide on and off.
     #[test]
     fn char_status_decodes_the_self_invisible_flag() {
         let mut body = vec![0u8; CharStatus::MIN_LEN];
