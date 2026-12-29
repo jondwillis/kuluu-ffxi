@@ -257,11 +257,13 @@ Restore: `!addtime 0`.
 
 ## 11. Launch 2 (optional): draw-log recipes
 
-The patch is `scripts/reference-patches/fog-light-drawlog.patch` (sha256 `49bbb69e...9174dfba`). Its README section gives the output format.
+The patch is `scripts/reference-patches/fog-light-drawlog.patch` (sha256 `675252c7...5faeb2fd`). Its README section gives the output format.
+The scene-light record address and field layout are in `docs/scene-light-record-20261203.json`.
+Pair the light lines with Kuluu through `scripts/pair_draw_lights.py`.
 On the Mac mini the built clone is `/Volumes/Kuluu/src/xi-ref-fog` (pin plus commit `c99668e`). Lease `build:/Volumes/Kuluu/src/xi-ref-fog`.
 Elsewhere, rebuild first (pre-hold task): isolated clone of the pin, `git apply` the patch, copy `build/` and `generated/`, build the app.
 Launch with `FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --reference-root <clone> --reference-profile baseline`.
-Create `<path>.go` to capture one frame. Read the `fogrs` and `lights` lines of each draw.
+Create `<path>.go` to capture one frame. Read the `fogrs`, `lightpos` and `lights` lines of each draw.
 Record the patch hash. Treat this reference as a labelled local modification.
 
 Config pages remember their last page. Use Config > Misc. 2 > Clipping Plane. Drive the slider with Left and Right (w22 method).
@@ -273,7 +275,7 @@ Config pages remember their last page. Use Config > Misc. 2 > Clipping Plane. Dr
    comparison of far-hill haze (Kuluu has no fog readback). The Kuluu binding is kuluu-next-vxne.6.
 3. O2: `!zone 231`, `!pos -207.5 -7.2 102.4 231`, Vana 22:00. w30 found that this pose frames no lamp. Look for a pose between two lamps first,
    with a short walk and a `!pos` readback. Log the enabled light count per actor draw (expect at most one point light) and per zone
-   chunk (expect at most four). Kuluu has `model_light_count`; compare by code value and a frame, since no readback exists.
+   chunk (expect at most four). Read Kuluu with `{"query":"draw_lights"}` and pair both with `scripts/pair_draw_lights.py`.
 
 ## 12. G7: sky colour at every Vana hour (Selbina 248, fk50.15.2)
 
