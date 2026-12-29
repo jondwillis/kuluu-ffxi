@@ -1,0 +1,85 @@
+{
+ "id": "particle-sprite-draw-turns-implement-2d89-w128-20261228",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-w7r7.171",
+ "actor": "implement-2d89-w128",
+ "kind": "Offline comparison of stored draw logs and element censuses. No client was launched and nothing was compiled.",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+  "dat": "ROM/76/32.DAT, directory hm_0/0031"
+ },
+ "question": "Which sort key does each client give the elements of g010 (additive fire), g003 and g011 (source-alpha smoke), and why does the smoke cover the fire in Kuluu?",
+ "authored": {
+  "all_three": "Billboard word 0x0001, render word 0x0000, sprite sheet (link 0x0E): depth priority, no low or pinned class. No op 0x30 or 0x72, so the offset is 0.",
+  "blend_word": {
+   "g010": "0x48",
+   "g003": "0x44",
+   "g011": "0x44"
+  }
+ },
+ "reference_rule": "Each element enters the draw table by itself. Its key is the view depth of its own origin along the camera axis. The key is not the distance to the eye.",
+ "check_of_the_rule": {
+  "method": "View depth and eye distance of each effect draw, from the world matrix in the draw log, against the draw index. Textures of the burst only.",
+  "frames": [
+   {
+    "log": "r3 dl00_4.17",
+    "draws": 82,
+    "depth_inversions": 0,
+    "eye_distance_inversions": 28,
+    "g010_after_last_smoke": {
+     "log": 11,
+     "depth_rule": 11
+    }
+   },
+   {
+    "log": "r4 dl00_3.69",
+    "draws": 104,
+    "depth_inversions": 0,
+    "eye_distance_inversions": 33,
+    "g010_after_last_smoke": {
+     "log": 10,
+     "depth_rule": 10
+    }
+   },
+   {
+    "log": "r5 dl00_3.88",
+    "draws": 114,
+    "depth_inversions": 0,
+    "eye_distance_inversions": 43,
+    "g010_after_last_smoke": {
+     "log": 8,
+     "depth_rule": 8
+    }
+   }
+  ]
+ },
+ "kuluu_before": {
+  "rule": "All sprites of a generator share one mesh and one draw, so one key: the centre of the mesh box, or the centre of the element origins after commit 6fd844c83. That commit splits only fixed-mesh generators with 12 elements or fewer.",
+  "generator_centre_depth": {
+   "r3": {
+    "g010": 4.354,
+    "g011": 4.191
+   },
+   "r4": {
+    "g010": 4.45,
+    "g003": 4.358,
+    "g011": 4.222
+   },
+   "r5": {
+    "g010": 4.428,
+    "g003": 4.554,
+    "g011": 4.267
+   }
+  },
+  "result": "g010 is centred behind g011 in all three frames, so one key for each generator draws every fire sprite before the smoke. No g010 draw follows the last smoke draw; the reference has 8 to 11.",
+  "kuluu_elements": "The stored Kuluu elements spread in depth as the reference ones do. With the per-element rule, 9 to 11 of them lie nearer than all smoke at the matching moments of runs r3, r4 and the stage 59 pair."
+ },
+ "inferred": [
+  "One draw for a generator gives the same picture as one draw for each element, unless another generator that does not simply add overlaps it in depth and on the screen."
+ ],
+ "open": [
+  "No paired frame was taken after the change.",
+  "A source-alpha sprite generator that overlaps no other keeps its elements in age order inside one draw. The reference orders them by depth.",
+  "A sheet with more than 64 live sprites, a sheet with frames of different vertex counts and a batched sheet keep one draw."
+ ]
+}

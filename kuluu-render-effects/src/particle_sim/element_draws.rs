@@ -5,24 +5,32 @@
 //! beam of Stellar Fulcrum the source-alpha sheets `hks1` draw between the additive sheets `hks2`.
 //! Bevy sorts one mesh by the centre of its box, which for a column hundreds of yalms high lies far
 //! from the origin. A generator of a few mesh elements therefore draws each element by itself, as a
-//! child of its own entity. Every other depth-sorted generator keeps one draw, which sorts at the
-//! centre of its element origins.
-//! Reference observation: `docs/particle-depth-key-origin-static-read-implement-2d89-w80-20261228.json`.
+//! child of its own entity. A sprite generator does the same while its elements have to draw in
+//! turns with those of another generator ([`find_turns`]). Every other depth-sorted generator keeps
+//! one draw, which sorts at the centre of its element origins.
+//! Reference observations: `docs/particle-depth-key-origin-static-read-implement-2d89-w80-20261228.json`
+//! and `docs/particle-sprite-draw-turns-implement-2d89-w128-20261228.json`.
 
 use bevy::camera::visibility::NoFrustumCulling;
 use bevy::light::{NotShadowCaster, NotShadowReceiver};
 use bevy::mesh::{Indices, VertexAttributeValues};
 use bevy::prelude::*;
+use ffxi_dat::particle_gen::ParticleBlend;
+use kuluu_render_core::element_sort::transparent_sort_bias;
 use std::ops::Range;
 
 use super::{
-    draw_distance_alpha, empty_mesh, is_batched_sheet, is_lamp_halo_def, particle_draw, CameraView,
-    CelestialClock, DrawPriority, LiveGenerator, ParticleMeshKind, ParticleSimulator,
+    draw_distance_alpha, empty_mesh, generator_bounds, is_batched_sheet, is_lamp_halo_def,
+    particle_draw, CameraView, CelestialClock, DrawPriority, LiveGenerator, ParticleMeshKind,
+    ParticleSimulator, NO_DAT_ORDER,
 };
-use crate::ffxi_particle_material::FfxiParticleMaterial;
+use crate::ffxi_particle_material::{FfxiParticleMaterial, ADDITIVE_BLEND_BYTE_49};
 
 /// The most elements that draw one by one. Each costs one draw call; a particle spray keeps one.
 const MAX_SEPARATE_ELEMENTS: usize = 12;
+/// The most sprites that draw one by one while they take turns with another generator. The fire
+/// ball of Red Lotus Blade holds 30. A larger spray keeps one draw, and then sorts as a whole.
+const MAX_SEPARATE_SPRITES: usize = 64;
 /// Added to the sort distance for each newer element of the same generator. Among equal keys the
 /// reference draws the newest element first
 /// (`docs/particle-equal-key-draw-order-static-read-implement-d433-w171-20261226.json`).
@@ -44,6 +52,10 @@ pub(super) struct ElementDraws {
     later: Vec<Handle<Mesh>>,
     /// The children that draw `later`.
     entities: Vec<Entity>,
+    /// The sprites have to draw in turns with the elements of another generator ([`find_turns`]).
+    in_turns: bool,
+    /// `in_turns` changed after the last rebuild, so the built meshes hold the wrong split.
+    turns_changed: bool,
 }
 
 /// Whether the elements of `g` sort by their view depth.
@@ -57,6 +69,125 @@ fn draws_whole_meshes(g: &LiveGenerator) -> bool {
         && g.template.parts.len() < 2
         && g.footprint.is_none()
         && !is_batched_sheet(&g.def)
+}
+
+/// Whether each element of `g` is one sprite, with the same vertex count in every sheet frame.
+fn draws_equal_sprites(g: &LiveGenerator) -> bool {
+    g.def.mesh_kind == ParticleMeshKind::SpriteSheet
+        && g.template.parts.len() < 2
+        && g.footprint.is_none()
+        && !is_batched_sheet(&g.def)
+        && g.sprite_frames.iter().all(|frame| {
+            frame.positions.len() == g.template.positions.len()
+                && frame.indices.len() == g.template.indices.len()
+        })
+}
+
+/// The most elements of `g` that draw one by one.
+fn separate_limit(g: &LiveGenerator) -> usize {
+    if draws_whole_meshes(g) {
+        MAX_SEPARATE_ELEMENTS
+    } else if g.element_draws.in_turns && draws_equal_sprites(g) {
+        MAX_SEPARATE_SPRITES
+    } else {
+        0
+    }
+}
+
+/// Where the elements of one generator lie in the draw order and on the screen.
+struct DrawSpan {
+    /// The smallest and the largest draw key of its elements.
+    nearest: f32,
+    farthest: f32,
+    /// The bounding sphere, in view space.
+    centre: Vec3,
+    radius: f32,
+    /// The draws only add to the frame, so their order among other such draws has no effect.
+    adds: bool,
+}
+
+impl DrawSpan {
+    fn of(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> Option<Self> {
+        if !depth_sorted(g) || g.def.distortion_model {
+            return None;
+        }
+        let bounds = generator_bounds(g, clock)?;
+        let to_view =
+            |local: Vec3| cam.rot.inverse() * (g.entity_world.transform_point(local) - cam.pos);
+        let bias = transparent_sort_bias(&g.def, NO_DAT_ORDER);
+        let (nearest, farthest) = g
+            .drawn_elements()
+            .iter()
+            .map(|p| -to_view(particle_draw(g, p, clock).world).z - bias)
+            .fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), key| {
+                (lo.min(key), hi.max(key))
+            });
+        (nearest <= farthest).then(|| Self {
+            nearest,
+            farthest,
+            centre: to_view(bounds.center.into()),
+            radius: g.entity_world.radius_vec3a(bounds.half_extents),
+            adds: g.def.blend == ParticleBlend::Additive
+                && g.def.blend_byte != ADDITIVE_BLEND_BYTE_49,
+        })
+    }
+
+    /// The centre and radius of a circle that holds the sphere on the plane one yalm ahead of the
+    /// eye. `None` for a sphere that reaches the eye.
+    fn on_screen(&self) -> Option<(Vec2, f32)> {
+        let depth = -self.centre.z;
+        (depth > self.radius).then(|| {
+            let at = self.centre.truncate() / depth;
+            let reach = self.radius / (depth - self.radius) * (1.0 + at.length());
+            (at, reach)
+        })
+    }
+
+    /// Whether one draw for each generator can give another picture than one draw for each element.
+    fn takes_turns_with(&self, other: &Self) -> bool {
+        if self.adds && other.adds {
+            return false;
+        }
+        if self.nearest > other.farthest || other.nearest > self.farthest {
+            return false;
+        }
+        match (self.on_screen(), other.on_screen()) {
+            (Some((a, a_reach)), Some((b, b_reach))) => a.distance(b) <= a_reach + b_reach,
+            _ => true,
+        }
+    }
+}
+
+/// Finds the sprite generators whose elements have to draw one by one. The reference sorts every
+/// element by itself. One draw for a whole generator gives the same picture until a generator that
+/// does not simply add lies between its elements in depth and over them on the screen. Red Lotus
+/// Blade needs the turns: a third of its fire sprites lie in front of the smoke column, and the
+/// rest behind it.
+///
+/// This reads the entity transforms of the last sync, so a generator can change one frame late.
+pub(super) fn find_turns(
+    generators: &mut [LiveGenerator],
+    cam: CameraView,
+    clock: &CelestialClock,
+) {
+    let spans: Vec<Option<DrawSpan>> = generators
+        .iter()
+        .map(|g| DrawSpan::of(g, cam, clock))
+        .collect();
+    for (index, g) in generators.iter_mut().enumerate() {
+        let in_turns = draws_equal_sprites(g)
+            && spans[index].as_ref().is_some_and(|own| {
+                spans.iter().enumerate().any(|(other_index, other)| {
+                    other_index != index
+                        && other
+                            .as_ref()
+                            .is_some_and(|other| own.takes_turns_with(other))
+                })
+            });
+        let draws = &mut g.element_draws;
+        draws.turns_changed |= draws.in_turns != in_turns;
+        draws.in_turns = in_turns;
+    }
 }
 
 /// The origins of the elements that `rebuild_mesh` writes, in the entity's frame, oldest first.
@@ -151,11 +282,12 @@ pub(super) fn split(
     mesh: &mut Mesh,
 ) -> Vec<Mesh> {
     g.element_draws.points.clear();
+    g.element_draws.turns_changed = false;
     if !depth_sorted(g) {
         return Vec::new();
     }
     let origins = drawn_origins(g, cam, clock);
-    if (2..=MAX_SEPARATE_ELEMENTS).contains(&origins.len()) && draws_whole_meshes(g) {
+    if (2..=separate_limit(g)).contains(&origins.len()) {
         if let Some(mut elements) = split_elements(mesh, origins.len()) {
             g.element_draws.points = element_points(&origins);
             *mesh = elements.remove(0);
@@ -196,6 +328,11 @@ impl ElementDraws {
     /// The number of draws after the first.
     pub(super) fn later_draws(&self) -> usize {
         self.points.len().saturating_sub(1)
+    }
+
+    /// Whether the built meshes hold the wrong split of the elements.
+    pub(super) fn needs_split(&self) -> bool {
+        self.turns_changed
     }
 
     /// Records the child that draws the next of the later meshes.
