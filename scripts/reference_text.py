@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import tab_stack_guard  # noqa: E402
 from reference_packet_tap import Control  # noqa: E402
 
 MAX_TEXT = 64
@@ -141,6 +142,11 @@ def run(port, mode, items, with_keys=False):
     code = build_code(mode, items, with_keys)
     if mode == "text" and not with_keys:
         require_field(control)
+    if mode == "keys" and SCANCODES["tab"] in items:
+        try:
+            tab_stack_guard.check(control.request, ["tab"])
+        except tab_stack_guard.StackedActors as err:
+            raise TextError(str(err))
     res = control.lua(code)
     if not (isinstance(res, dict) and res.get("ok") is True):
         raise TextError(f"push refused: {res}")

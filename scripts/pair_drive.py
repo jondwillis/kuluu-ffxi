@@ -153,6 +153,7 @@ import pair_state  # noqa: E402
 import reference_target  # noqa: E402
 import reference_text  # noqa: E402
 import slash_line  # noqa: E402
+import tab_stack_guard  # noqa: E402
 import trial_timing  # noqa: E402
 import world_state_guard  # noqa: E402
 import wait_for  # noqa: E402
@@ -778,6 +779,10 @@ class Reference:
         return pair_state.read_sections(pair_state.REF_READERS, self.call, sections, degrade)
 
     def keys(self, names, hold=0.08, gap=0.12):
+        try:
+            tab_stack_guard.check(self.call, names)
+        except tab_stack_guard.StackedActors as err:
+            raise DriveError(str(err))
         self.call("keys", {"keys": [ref_key(n) for n in names], "hold_ms": int(hold * 1000), "gap_ms": int(gap * 1000)})
 
     def reset(self):
