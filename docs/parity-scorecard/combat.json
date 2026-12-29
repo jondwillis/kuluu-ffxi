@@ -3125,6 +3125,16 @@
    "bead": "kuluu-next-f6s0.150",
    "evidence": "artifacts/implement-2d89/s65/server-engage-lock/engaged_ref.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_kuluu.png",
    "identity": "implement-2d89-23a9fc28e"
+  },
+  {
+   "family": "combat",
+   "scenario": "Sword swing during Light Shot while engaged: the main and sub weapons are visible from the start of the swing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: both blades are back from the first frame of the swing and stay. Kuluu: both stay hidden until about 0.6 s after the gun vanishes. The gun at the feet during the swing is the same in both.",
+   "bead": "kuluu-next-dwfc.4.50",
+   "evidence": "artifacts/implement-2d89/s68/lightshot-swing/swing-and-return.png; artifacts/implement-2d89/s68/lightshot-swing/sheet0.png; artifacts/implement-2d89/s68/lightshot-swing/result.txt",
+   "identity": "implement-2d89-5d144e247"
   }
  ]
 }
