@@ -5728,7 +5728,7 @@ fn arm_motion_hold(
             ffxi_event::TURN_HOLD_KEY,
             Some(TURN_HOLD_UNITS),
         ),
-        // 0x8A: the host reports when the event map window is off the screen, and 0xB4 case
+        // 0x8A: the host reports when the event map window has finished its close, and 0xB4 case
         // 0x15 waits for that report.
         EventCue::MapClose => arm_pending_hold_as(
             runner,

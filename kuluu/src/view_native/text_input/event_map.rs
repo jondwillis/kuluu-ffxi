@@ -1,6 +1,7 @@
 use super::*;
 
 use std::ops::DerefMut;
+use std::time::Duration;
 
 use ffxi_dat::main_dll::ZoneMapRecord;
 use kuluu_render::hud::event_picture::EventPicture;
@@ -8,8 +9,44 @@ use kuluu_render::hud::map_screen::{EventMapSelection, MapMarker, MapMarkers, Ma
 use kuluu_render::minimap::retail::{event_marker_world, MapCalibration, MinimapDatRoot};
 use kuluu_render::scheduler_runtime::{CutsceneMotionDone, MAP_CLOSE_HOLD_KEY};
 
+/// How long an event map window takes to go after its close: 30 frames at the baseline 30 FPS,
+/// a 17-frame fade and then the frame unwind. The fade counts frames in the reference, so its
+/// close is shorter at 60 FPS; Kuluu keeps the baseline length at each rate
+/// (docs/charts/npc-event-load-waits.md).
+const WINDOW_CLOSE: Duration = Duration::from_secs(1);
+
+/// The event map closes that are not reported yet.
+#[derive(Default)]
+pub struct ClosingWindows {
+    /// The elapsed time of this update.
+    now: Duration,
+    /// The elapsed time at which each closed window is gone.
+    gone: Vec<Duration>,
+}
+
+impl ClosingWindows {
+    /// A close with no window open has nothing to wait for.
+    fn close(&mut self, window_open: bool) {
+        let wait = if window_open {
+            WINDOW_CLOSE
+        } else {
+            Duration::ZERO
+        };
+        self.gone.push(self.now + wait);
+    }
+
+    /// Takes the closes that are over and returns their count.
+    fn take_finished(&mut self) -> usize {
+        let before = self.gone.len();
+        self.gone.retain(|gone| *gone > self.now);
+        before - self.gone.len()
+    }
+}
+
 /// Applies event map requests in the order published by the VM.
 pub fn event_map_sync_system(
+    time: Res<Time>,
+    mut closing: Local<ClosingWindows>,
     state: Res<SceneState>,
     events: Res<kuluu_render::EventLog>,
     mut cursor: Local<u64>,
@@ -21,7 +58,9 @@ pub fn event_map_sync_system(
     mut calibration: Option<ResMut<MapCalibration>>,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
 ) {
-    let closed = apply_event_maps(
+    closing.now = time.elapsed();
+    apply_event_maps(
+        &mut closing,
         state.snapshot.zone_id,
         &events,
         &mut cursor,
@@ -35,9 +74,9 @@ pub fn event_map_sync_system(
                 .event_record(root.as_deref()?, zone, submap)
         },
     );
-    // Each close takes the window off the screen in this frame, and the event's map close wait
-    // holds until it hears so.
-    for _ in 0..closed {
+    // Kuluu stops drawing the window at once, but the event's map close wait holds for the time
+    // that the reference window takes to go.
+    for _ in 0..closing.take_finished() {
         motion_done.write(CutsceneMotionDone {
             actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
             key: MAP_CLOSE_HOLD_KEY,
@@ -46,6 +85,7 @@ pub fn event_map_sync_system(
 }
 
 fn apply_event_maps(
+    closing: &mut ClosingWindows,
     live_zone: Option<u16>,
     events: &kuluu_render::EventLog,
     cursor: &mut u64,
@@ -54,8 +94,7 @@ fn apply_event_maps(
     markers: &mut impl DerefMut<Target = MapMarkers>,
     picture: &mut EventPicture,
     mut record: impl FnMut(u16, i16) -> Option<(u8, ZoneMapRecord)>,
-) -> usize {
-    let mut closed = 0;
+) {
     let total = events.pushed_total;
     let len = events.recent.len() as u64;
     let first_global = total - len;
@@ -80,7 +119,10 @@ fn apply_event_maps(
                 }
             }
             ViewerEvent::MapViewSet(command) => picture.command(*command),
-            ViewerEvent::CutsceneEnded => picture.close(),
+            ViewerEvent::CutsceneEnded => {
+                closing.gone.clear();
+                picture.close();
+            }
             ViewerEvent::MapMarkerPlaced {
                 map_id,
                 x_milli,
@@ -111,7 +153,7 @@ fn apply_event_maps(
                 }
             }
             kuluu_snapshot::ViewerEvent::MapClosed => {
-                closed += 1;
+                closing.close(picture.is_open() || map_state.event_view);
                 picture.close();
                 close_event_map(mode, map_state);
             }
@@ -134,7 +176,6 @@ fn apply_event_maps(
         }
     }
     *cursor = total;
-    closed
 }
 
 /// The event opens the Markers list and keeps the live surface for its main floor.
@@ -277,6 +318,7 @@ mod tests {
         let (mut cursor, mut mode, mut map_state, mut markers, mut picture) =
             (cursor, mode, map_state, markers, picture);
         apply_event_maps(
+            &mut ClosingWindows::default(),
             scene.snapshot.zone_id,
             &events,
             &mut cursor,
@@ -327,6 +369,7 @@ mod tests {
 
         let mut app = App::new();
         app.insert_resource(SceneState::default())
+            .init_resource::<Time>()
             .init_resource::<kuluu_render::EventLog>()
             .insert_resource(InputMode::World)
             .init_resource::<MapScreenState>()
@@ -362,6 +405,23 @@ mod tests {
             app.update();
             assert_eq!(app.world().resource::<Changed>().0, expected);
         }
+    }
+
+    #[test]
+    fn a_close_is_reported_when_the_window_would_be_gone() {
+        let mut closing = ClosingWindows::default();
+        let start = Duration::from_secs(5);
+        closing.now = start;
+        closing.close(true);
+        assert_eq!(closing.take_finished(), 0);
+        closing.now = start + Duration::from_millis(990);
+        assert_eq!(closing.take_finished(), 0);
+        closing.now = start + WINDOW_CLOSE;
+        assert_eq!(closing.take_finished(), 1);
+        assert_eq!(closing.take_finished(), 0);
+
+        closing.close(false);
+        assert_eq!(closing.take_finished(), 1, "no window, no wait");
     }
 
     #[test]
