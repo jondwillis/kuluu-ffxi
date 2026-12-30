@@ -2313,6 +2313,10 @@ pub struct SceneSnapshot {
     /// The signature names of held items, in container and slot order.
     #[serde(default)]
     pub item_signatures: Vec<ItemSignature>,
+
+    /// The event's open text roll.
+    #[serde(default)]
+    pub event_text_roll: Option<EventTextRoll>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -2490,6 +2494,20 @@ pub struct MazeTabulaItem {
     pub index: u8,
     pub item_no: u16,
     pub exdata: [u8; 24],
+}
+
+/// The text roll an event has open (opcode 0x71 cases 0x50 to 0x55,
+/// docs/charts/npc-event-text-roll.md).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventTextRoll {
+    /// Picks the text file.
+    pub text_id: u16,
+    /// The seconds the whole text takes to pass, once the script started it.
+    pub seconds: Option<u32>,
+    /// Left, top, right and bottom of the backdrop in percent, as the script gave them.
+    pub rect: Option<[i32; 4]>,
+    /// The backdrop colour; 0 draws no backdrop.
+    pub argb: Option<u32>,
 }
 
 /// The tabula an event shows view only (opcode 0x71 sub 0x20).
@@ -6508,6 +6526,7 @@ mod tests {
             item_help_lines: Vec::new(),
             model_radii: Default::default(),
             item_signatures: Vec::new(),
+            event_text_roll: None,
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -7466,6 +7485,7 @@ mod tests {
             "weather_requests",
             "model_radii",
             "item_signatures",
+            "event_text_roll",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");

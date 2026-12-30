@@ -21,6 +21,7 @@ pub use model_load::{ModelRequest, ModelResidency};
 pub use motion_load::MotionResidency;
 mod event_timer;
 mod event_work;
+mod text_roll;
 pub use event_work::EventWork;
 
 pub mod scene;
@@ -35,13 +36,13 @@ use crate::cancel_enable::CancelEnable;
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, is_routine_hold_key, scheduler_twin_base,
     tpc_motion_packages, ActorFieldChange, ActorLookup, EventActorFlag, EventCue,
-    ExtSchedulerMotion, FourCc, QueryConfirm, EMOTE_ANIMATION_KEY,
+    ExtSchedulerMotion, FourCc, QueryConfirm, TextRoll, EMOTE_ANIMATION_KEY,
     LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MAP_CLOSE_HOLD_KEY,
     MOUNT_HOLD_KEY, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
     SCHEDULER_DURATION_FROM_DAT, SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_SPECIAL_CHAT,
     STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2,
     STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
-    STATUS_EVENT_MOUNT, TURN_HOLD_KEY,
+    STATUS_EVENT_MOUNT, TEXT_ROLL_HOLD_KEY, TURN_HOLD_KEY,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -1045,6 +1046,13 @@ const MAZE_VIEW_CLOSE: u8 = 0x21;
 /// at +2, +4, ... +0xE.
 const MAZE_VIEW_ITEM_OFS: usize = 2;
 const MAZE_VIEW_EXDATA_DWORDS: usize = 6;
+/// 0x71 cases of the text roll (docs/charts/npc-event-text-roll.md).
+const TEXT_ROLL_OPEN: u8 = 0x50;
+const TEXT_ROLL_CLOSE: u8 = 0x51;
+const TEXT_ROLL_START: u8 = 0x52;
+const TEXT_ROLL_WAIT: u8 = 0x53;
+const TEXT_ROLL_RECT: u8 = 0x54;
+const TEXT_ROLL_COLOUR: u8 = 0x55;
 
 /// The tabula an event shows view only.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1574,6 +1582,10 @@ struct EventSignals {
     ranking: ranking::RankingState,
     /// The source 0x12 and 0x13 draw from, one sequence for all the event's tasks.
     random: EventRandom,
+    /// The one text roll of the client, from 0x71 case 0x50 until case 0x51.
+    text_roll: Option<TextRoll>,
+    /// The host reported that the last line of the roll left the screen.
+    text_roll_ended: bool,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1616,6 +1628,8 @@ impl Default for EventSignals {
             item_card: None,
             message_position: MessagePosition::default(),
             maze_view: None,
+            text_roll: None,
+            text_roll_ended: false,
             music_track: None,
             music: None,
             music_load_units: 0.0,
@@ -2376,6 +2390,9 @@ impl EventVm {
     /// No-op when nothing is pending for the pair, so a report for a routine
     /// outside the pending set (stopped, superseded, event ended) is safe.
     pub fn release_action_hold(&mut self, actor: ActorLookup, key: FourCc) {
+        if key == TEXT_ROLL_HOLD_KEY {
+            self.end_text_roll_movement();
+        }
         let actor = self.resolve_hold_actor(actor);
         self.pending_action_holds
             .retain(|(a, k)| !(a == &actor && k == &key));
@@ -5402,6 +5419,15 @@ impl EventVm {
                             self.setworkofs(group_ofs, pick.group_id as i32, 0);
                             self.setworkofs(attributes_ofs, pick.attributes as i32, 0);
                             self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Every case ends the update. Case 0x53 stays until
+                        // the host reports the end of the roll.
+                        (OP_MENU, TEXT_ROLL_OPEN..=TEXT_ROLL_COLOUR) => {
+                            if self.step_text_roll(sub) {
+                                self.exec_pointer += width as usize;
+                            }
                             self.update_yielded = true;
                             return StepResult::Waiting;
                         }

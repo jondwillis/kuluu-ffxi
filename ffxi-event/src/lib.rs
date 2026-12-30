@@ -33,13 +33,13 @@ mod test_support;
 pub use cancel_enable::{CancelEnable, RELEASE_BLOCK_FLAG};
 pub use cue::{
     dat_id_helper, event_motion_dat_id, is_routine_hold_key, tpc_b_for_waist, tpc_motion_packages,
-    ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, QueryConfirm,
+    ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, QueryConfirm, TextRoll,
     TpcMotionPackages, EMOTE_ANIMATION_KEY, MAP_CLOSE_HOLD_KEY, MOUNT_HOLD_KEY, MUSIC_VOLUME_MAX,
     NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, SCHEDULER_FADE_DAT_ID,
     SCHEDULER_TAG_FADE_IN, SCHEDULER_TAG_FADE_OUT, SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_EFFECT,
     SOUND_TYPE_MASTER, SOUND_TYPE_SPECIAL_CHAT, SOUND_TYPE_SYSTEM, SOUND_TYPE_ZONE,
-    STATUS_EVENT_CHOCOBO, STATUS_EVENT_IDLE, STATUS_EVENT_MOUNT, TPC_PACKAGE_OUT_OF_RANGE,
-    TURN_HOLD_KEY,
+    STATUS_EVENT_CHOCOBO, STATUS_EVENT_IDLE, STATUS_EVENT_MOUNT, TEXT_ROLL_HOLD_KEY,
+    TPC_PACKAGE_OUT_OF_RANGE, TURN_HOLD_KEY,
 };
 pub use dialog_text::{
     clean_display, clean_log_line, color_mark, message_sounds, name_slot, resolve_gender_brackets,

@@ -4626,6 +4626,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MapViewSet(_) => (),
         AgentEvent::EventTimerSet { .. } => (),
         AgentEvent::EventQueryConfirmSet(_) => (),
+        AgentEvent::EventTextRollChanged { .. } => (),
         AgentEvent::MapClosed
         | AgentEvent::EventActorPlaced { .. }
         | AgentEvent::EventActorModel { .. }
@@ -9495,4 +9496,16 @@ fn a_client_error_stays_out_of_the_baseline_chat_log() {
     });
     let line = state.chat.last().expect("the error is kept");
     assert_eq!(line.channel, ChatChannel::Debug);
+}
+
+#[test]
+fn the_event_end_closes_the_text_roll() {
+    let mut state = SessionState::default();
+    let open = AgentEvent::EventTextRollChanged {
+        roll: Some(kuluu_snapshot::EventTextRoll::default()),
+    };
+    assert!(state.apply_event(&open));
+    assert!(state.event_text_roll.is_some());
+    assert!(state.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(state.event_text_roll, None);
 }

@@ -795,6 +795,10 @@ pub struct SessionState {
     #[serde(default)]
     pub weather_requests: u32,
 
+    /// [`kuluu_snapshot::SceneSnapshot::event_text_roll`].
+    #[serde(default)]
+    pub event_text_roll: Option<kuluu_snapshot::EventTextRoll>,
+
     /// The ids of the last s2c 0x077 list. A gated actor stays hidden unless this list names
     /// it. `None` until the first list arrives, which hides every gated actor
     /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
@@ -2892,6 +2896,7 @@ impl SessionState {
         self.event_actor_flags.clear();
         self.overwritten_server_looks.clear();
         self.dialog = None;
+        let changed = self.event_text_roll.take().is_some() | changed;
         self.fish_ranking = None;
         self.chocobet = None;
         // The search answers a query of the zone being left.
@@ -3325,6 +3330,7 @@ impl SessionState {
             | AgentEvent::MapViewSet(_)
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)
+            | AgentEvent::EventTextRollChanged { .. }
             | AgentEvent::MapClosed
             | AgentEvent::EventActorPlaced { .. }
             | AgentEvent::EventActorModel { .. }
@@ -4446,6 +4452,10 @@ pub enum AgentEvent {
     },
     /// Whether the event's selection window answers itself.
     EventQueryConfirmSet(kuluu_snapshot::QueryConfirm),
+    /// The event opened, changed or closed its text roll (0x71 cases 0x50 to 0x55).
+    EventTextRollChanged {
+        roll: Option<kuluu_snapshot::EventTextRoll>,
+    },
 
     LevelUp {
         player_id: u32,

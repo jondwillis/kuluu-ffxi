@@ -1179,6 +1179,9 @@ impl SessionState {
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)
             | AgentEvent::MapClosed => false,
+            AgentEvent::EventTextRollChanged { roll } => {
+                std::mem::replace(&mut self.event_text_roll, *roll) != *roll
+            }
             AgentEvent::EventActorPlaced {
                 id,
                 position,
@@ -1329,6 +1332,8 @@ impl SessionState {
                     || self.chocobet.is_some();
                 self.fish_ranking = None;
                 self.chocobet = None;
+                // The end of the event closes an open text roll.
+                let changed = self.event_text_roll.take().is_some() || changed;
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
