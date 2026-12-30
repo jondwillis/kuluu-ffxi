@@ -253,6 +253,13 @@ fn load_transport_models(
         commands.entity(entity).insert((
             Size4ModelOwner::Transport,
             body,
+            // The wire pose stands in until the first path pose, because effects can take their
+            // place from the root in the update that ends the load.
+            PathPosed,
+            native_model_transform(
+                wire_native_position(record.entity.pos),
+                heading_yaw(record.entity.heading),
+            ),
             LoadingTransport {
                 file_id,
                 task: {
@@ -287,7 +294,6 @@ fn load_transport_models(
                 asset,
                 TransportPlayback::default(),
                 RenderedTransportPose::default(),
-                PathPosed,
             ));
         }
         commands.entity(entity).remove::<LoadingTransport>();
@@ -930,6 +936,13 @@ mod tests {
     fn a_built_transport_keeps_its_owner_after_the_animation_becomes_55() {
         let root = EmptyRoot::new("transport");
         let (mut app, entity) = size4_app(&root, true, 0, 0);
+        app.update();
+        assert!(app.world().get::<PathPosed>(entity).is_some());
+        assert_eq!(
+            app.world().get::<Transform>(entity),
+            Some(&native_model_transform(Vec3::ZERO, 0.0)),
+            "the wire pose stands in from the start of the load"
+        );
         update_until(&mut app, |world| {
             world.get::<TransportAsset>(entity).is_some()
         });

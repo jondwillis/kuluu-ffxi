@@ -9,7 +9,7 @@ use ffxi_actor::ground_tilt::{status_box_index, STATUS_BOXES};
 use kuluu_snapshot::EntityKind;
 
 use kuluu_render_core::components::{
-    CurrRenderPos, IsSelf, LookComp, MorphIn, PrevRenderPos, WorldEntity,
+    CurrRenderPos, IsSelf, LookComp, MorphIn, PathPosed, PrevRenderPos, WorldEntity,
 };
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
@@ -441,7 +441,7 @@ pub fn setup_world(
 /// ceiling (it was already at it before the floor gate landed).
 #[derive(SystemParam)]
 pub struct EntitySyncQueries<'w, 's> {
-    xform: Query<'w, 's, &'static mut Transform, With<WorldEntity>>,
+    xform: Query<'w, 's, &'static mut Transform, (With<WorldEntity>, Without<PathPosed>)>,
     vis: Query<'w, 's, &'static mut Visibility, (With<WorldEntity>, Without<IsSelf>)>,
     self_tagged: Query<'w, 's, Has<IsSelf>, With<WorldEntity>>,
     mounted: Query<'w, 's, Has<kuluu_render_core::components::MountedRider>, With<WorldEntity>>,
