@@ -183,7 +183,10 @@ fn recast(c: &SlashCtx) -> SlashOutcome {
     let held = vocabulary.job_ability(name, abilities.job);
     if held.is_none()
         && vocabulary.job_ability_id(name).is_none()
-        && ffxi_vocab::spell_names::id_for(name).is_none()
+        && c.surface.spells().map_or_else(
+            || ffxi_vocab::spell_names::id_for(name).is_none(),
+            |spells| spells.by_name(name).is_none(),
+        )
     {
         return command_error(c);
     }

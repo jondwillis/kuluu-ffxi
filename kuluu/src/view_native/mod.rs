@@ -1,5 +1,6 @@
 #![cfg_attr(not(test), deny(clippy::disallowed_methods))]
 
+mod action_names;
 mod app_icon;
 mod app_nap;
 pub mod auto_target;
@@ -750,6 +751,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         client_options::OptionCommandSet.after(text_input::text_input_system),
     );
     app.add_plugins((
+        action_names::ActionNamesPlugin,
         key_items::KeyItemsUiPlugin,
         currencies::CurrenciesUiPlugin,
         config_pages::ConfigPagesPlugin,

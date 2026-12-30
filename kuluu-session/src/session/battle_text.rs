@@ -1335,25 +1335,18 @@ pub(super) fn install_ability_names(
     )
 }
 
-/// Weapon skill ids in the install's command name table, where an id is its own
-/// ordinal. Id 0 names no skill.
-const INSTALL_WEAPON_SKILL_IDS: std::ops::Range<u16> = 1..256;
-
 /// The install's weapon skill names by skill id, read from the command name
-/// table. A nameless slot holds "." or nothing and has no entry.
+/// table.
 pub(super) fn install_weapon_skill_names(
     root: &ffxi_dat::DatRoot,
 ) -> Option<std::collections::HashMap<u16, String>> {
-    use ffxi_dat::command_text::{CommandOrdinal, OriginalCommandTextTable};
+    use ffxi_dat::command_text::OriginalCommandTextTable;
     let text = OriginalCommandTextTable::open(root)
         .map_err(|e| tracing::warn!(error = %e, "no install weapon skill names; battle lines use the built-in names"))
         .ok()?;
     Some(
-        INSTALL_WEAPON_SKILL_IDS
-            .filter_map(|id| {
-                let name = text.entry(CommandOrdinal(id))?.name;
-                (!name.is_empty() && name != ".").then(|| (id, name.to_owned()))
-            })
+        text.weapon_skill_names()
+            .map(|(id, name)| (id, name.to_owned()))
             .collect(),
     )
 }
