@@ -961,6 +961,15 @@
    "bead": "kuluu-next-zm81.62",
    "evidence": "artifacts/implement-2d89/s64/zm81.62-target/result.txt",
    "identity": "implement-2d89-7ee8670a5"
+  },
+  {
+   "family": "audio",
+   "scenario": "Sound of an attached generator while its actor moves: volume follows the actor (Impact, sound 14064, target moved 25 yalms)",
+   "status": "matched",
+   "reason": "The volume drops when the target moves away while the sound plays: from 0.93 to 0.37 of full scale in Kuluu, from 0.89 to 0.31 in the reference. The listeners stood 2 yalms apart.",
+   "bead": "kuluu-next-dwfc.32",
+   "evidence": "artifacts/implement-2d89/s75/sound/follow-kuluu.txt; artifacts/implement-2d89/s75/sound/follow-reference-log.txt",
+   "identity": "implement-2d89-aa778cf09"
   }
  ]
 }

@@ -964,10 +964,13 @@
    "family": "audio",
    "scenario": "Sound of an attached generator while its actor moves: volume and pan follow the actor",
    "feature_id": "audio.sound-of-an-attached-generator-while-its-7d959f",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.32",
-   "basis": "implement-2d89-w269 2026-12-30 static read: the reference recomputes the position on every update; Kuluu takes it once at the start; not observed live"
+   "basis": "implement-2d89-w269 2026-12-30 static read: the reference recomputes the position on every update; Kuluu takes it once at the start; not observed live",
+   "scorecard_rows": [
+    "audio: Sound of an attached generator while its actor moves: volume follows the actor (Impact, sound 14064, target moved 25 yalms)"
+   ]
   }
  ]
 }
