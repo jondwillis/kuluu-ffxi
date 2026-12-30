@@ -154,6 +154,15 @@
    "bead": "kuluu-next-pk4gi",
    "evidence": "artifacts/implement-2d89/s69/hidetrust-return/A_off.png; artifacts/implement-2d89/s69/hidetrust-return/B_off.png; artifacts/implement-2d89/s69/hidetrust-return/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "trust",
+   "scenario": "/hidetrust on while an effect runs on the other player's alter ego: the effect ends with the body",
+   "status": "matched",
+   "reason": "The call-in effect has about 50 particles 1.3 s after /hidetrust off. When /hidetrust on follows then, the next reading has 0 in both clients, twice each. Left alone it lasts 3.9 s in Kuluu and 4.2 s in the reference.",
+   "bead": "kuluu-next-1yjl.20.5",
+   "evidence": "artifacts/implement-2d89/s79/hidetrust/cut.txt; artifacts/implement-2d89/s79/hidetrust/A_on.png; artifacts/implement-2d89/s79/hidetrust/B_on.png",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
