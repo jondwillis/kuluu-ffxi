@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use {
     kuluu_render_core::{
-        components::WorldEntity,
+        components::{PathPosed, WorldEntity},
         entity_table::{EntityRecord, EntityTable},
         vana_time::VanaClock,
     },
@@ -204,6 +204,7 @@ fn release_stale_transports(
                 TransportAsset,
                 TransportPlayback,
                 RenderedTransportPose,
+                PathPosed,
             )>();
         },
     );
@@ -286,6 +287,7 @@ fn load_transport_models(
                 asset,
                 TransportPlayback::default(),
                 RenderedTransportPose::default(),
+                PathPosed,
             ));
         }
         commands.entity(entity).remove::<LoadingTransport>();
@@ -932,6 +934,7 @@ mod tests {
             world.get::<TransportAsset>(entity).is_some()
         });
         assert!(!has_static_model(app.world(), entity));
+        assert!(app.world().get::<PathPosed>(entity).is_some());
         set_animation(&mut app, 55);
         for _ in 0..5 {
             app.update();
@@ -1061,6 +1064,7 @@ mod tests {
                 app.update();
             }
             assert!(app.world().get_entity(body).is_err(), "{animation}");
+            assert!(app.world().get::<PathPosed>(entity).is_none());
             assert!(app.world().get::<Size4ModelOwner>(entity).is_none());
             assert!(!has_transport_model(app.world(), entity));
             assert!(!has_static_model(app.world(), entity));

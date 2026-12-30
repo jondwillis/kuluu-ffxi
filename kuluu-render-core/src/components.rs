@@ -31,6 +31,12 @@ impl ActorVisualPosition {
 #[derive(Component, Debug, Clone, Copy)]
 pub struct IsSelf;
 
+/// The root transform of this entity is posed from a path of its own model, such as a ship's.
+/// Motion prediction and floor snapping leave it alone. They run before the pose is written, and
+/// effects read the transform in between, so a snapped one puts a ship's effects off its hull.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct PathPosed;
+
 #[derive(Component, Debug, Clone, Copy)]
 pub struct InGameEntity;
 
