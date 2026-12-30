@@ -1933,7 +1933,7 @@
    "family": "npc",
    "scenario": "Talk from behind an NPC: the first event line waits until the actor's turn ends",
    "feature_id": "npc.talk-from-behind-an-npc-the-first-event-73205c",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.11",
    "basis": "implement-084c-w696 5434f66d7: Kuluu first line 0.80-0.87 s from behind, 0.47-0.59 s from the front; reference timing not observed.",
@@ -1944,7 +1944,10 @@
     "start value of the 6F wait timer",
     "whether the talk command turns the player before the event starts"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "npc: Talk from behind an NPC: the first event line waits until the actor's turn ends"
+   ]
   },
   {
    "family": "npc",
