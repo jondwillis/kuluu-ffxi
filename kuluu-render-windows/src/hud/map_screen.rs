@@ -478,7 +478,7 @@ pub struct MapScreenState {
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
-    /// The cursor on [`STOP_TRACKING_ROWS`] while the stop-tracking prompt is
+    /// The choice, 0 for Yes and 1 for No, while the stop-tracking prompt is
     /// up over the command menu. `None` otherwise.
     pub stop_tracking_prompt: Option<usize>,
     /// The Change Map page showing, with the pages and cursors it opened from.
@@ -930,8 +930,7 @@ pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2
 /// The prompt the reference asks when Wide Scan is chosen while tracking.
 pub const STOP_TRACKING_PROMPT: &str =
     "Stop tracking current target and proceed with wide area scan?";
-/// The prompt's choices, Yes then No. The cursor opens on No, as in the reference.
-pub const STOP_TRACKING_ROWS: [&str; 2] = ["Yes", "No"];
+/// The No choice of Yes then No. The cursor opens on it, as in the reference.
 pub const STOP_TRACKING_DEFAULT: usize = 1;
 
 /// The side menu's list. The Map commands show with the cursor on the
