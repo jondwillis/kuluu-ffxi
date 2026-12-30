@@ -18,7 +18,7 @@ use crate::hud::log_view::LogViewMode;
 use kuluu_render_ui::input_mode::InputMode;
 
 /// Seconds from opening the view to the start of the fade.
-const HOLD_SECS: f32 = 3.17;
+const HOLD_SECS: f32 = 3.05;
 const FADE_SECS: f32 = 0.3;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
