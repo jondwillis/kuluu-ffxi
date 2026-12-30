@@ -2562,17 +2562,25 @@ fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f
     }
 }
 
-// The point a stage-spawned sound generator sounds from. An attached one uses the attach frame
-// its particle siblings use: the level-up cue g0s0 (mode 1, reference 1) sits at the leveller's
-// waist, not the feet, and the camera-distance gain follows from that. An unattached one keeps
-// the action target's root, or the owner's when there is no target. None when neither has a
-// transform.
+// The point a stage-spawned sound generator sounds from. An unattached one has no attach frame,
+// so its setup position is its zone position, as for a drawn generator (`generator_frame`)
+// (docs/unattached-generator-sound-position-static-read-implement-2d89-w269-20261230.json). An
+// attached one uses the attach frame its particle siblings use: the level-up cue g0s0 (mode 1,
+// reference 1) sits at the leveller's waist, not the feet, and the camera-distance gain follows
+// from that. Without a frame it keeps the action target's root, or the owner's when there is no
+// target. None when neither has a transform.
+// Unverified: the point is taken once. The reference applies the generator's frame on each update
+// of the sound element.
 fn generator_sound_origin(
     sound: &ffxi_dat::particle_gen::SoundGeneratorDef,
     owner: Entity,
     target: AttachTarget,
     q: &AttachQueries<'_, '_>,
 ) -> Option<Vec3> {
+    let setup_position = Vec3::from_array(sound.base_position);
+    if sound.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED {
+        return Some(AttachFrame::at(Vec3::ZERO).point(setup_position));
+    }
     if sound.attach_type != ffxi_dat::particle_gen::AttachType::None {
         let view = ParticleGeneratorDef {
             attach_type: sound.attach_type,
@@ -2586,7 +2594,7 @@ fn generator_sound_origin(
             ..Default::default()
         };
         if let Some(frame) = attach_frame(&view, owner, target, q) {
-            return Some(frame.point(Vec3::from_array(sound.base_position)));
+            return Some(frame.point(setup_position));
         }
     }
     let side = target
@@ -19152,18 +19160,22 @@ mod tests {
         );
     }
 
-    // An unattached sound generator keeps the action target's root and the unattached vertical
-    // weight; its setup position does not move it.
+    // An unattached sound generator sounds from its zone position with the unattached vertical
+    // weight, wherever the caster and the target stand.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn an_unattached_sound_generator_sounds_from_the_action_targets_root() {
+    fn an_unattached_sound_generator_sounds_from_its_zone_position() {
+        const ZONE_POSITION: Vec3 = Vec3::new(780.0, -3.0, 20.0);
         let unattached = ffxi_dat::particle_gen::SoundGeneratorDef {
-            base_position: [1.0, 2.0, 3.0],
+            base_position: ZONE_POSITION.to_array(),
             far: 20.0,
             ..Default::default()
         };
         let cues = fire_sound_stage(unattached);
-        assert_eq!(only_emitter(&cues, SYNTHETIC_SE), SOUND_TARGET_WORLD);
+        assert_eq!(
+            only_emitter(&cues, SYNTHETIC_SE),
+            ZONE_POSITION * WORLD_PARTICLE_VEL_BASIS
+        );
         assert_eq!(
             cues[0].vertical_weight,
             crate::audio::UNATTACHED_VERTICAL_WEIGHT
