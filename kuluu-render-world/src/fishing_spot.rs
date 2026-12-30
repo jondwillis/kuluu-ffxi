@@ -13,6 +13,10 @@ use bevy::prelude::*;
 const SLOT_RANGE: usize = kuluu_render_core::equip_slot::EquipmentIndex::Range as usize;
 const SLOT_AMMO: usize = kuluu_render_core::equip_slot::EquipmentIndex::Ammo as usize;
 
+/// Cloister of Tides, where the reference's `/fish` refuses even facing water
+/// (docs/charts/craft-fish-without-rod-or-bait.md).
+const CLOISTER_OF_TIDES_ZONE: u16 = 211;
+
 /// Why the menu offers no cast, or that it does. `/fish` refuses on its own only
 /// for [`FishingGate::Busy`] and [`FishingGate::NoWater`]; the menu asks whether
 /// the gate is [`FishingGate::Ready`].
@@ -28,7 +32,8 @@ pub enum FishingGate {
     AlreadyFishing,
     NoRod,
     NoBait,
-    /// Nothing castable ahead, regardless of equipped fishing gear.
+    /// Nothing castable ahead, or a zone the reference refuses, regardless of
+    /// equipped fishing gear.
     NoWater,
 }
 
@@ -133,7 +138,7 @@ impl Plugin for FishingEligibilityPlugin {
     }
 }
 
-/// Fails open while the zone collision has not landed: a gate that refused
+/// Fails open on water while the zone collision has not landed: a gate that refused
 /// while the geometry loads would make fishing unusable right after a
 /// zone-in, and the server validates the spot regardless. The equipment and
 /// busy half still follows the snapshot then, so no earlier `Ready` survives
@@ -147,8 +152,12 @@ pub fn update_fishing_spot(
     mut dig: ResMut<DigSpot>,
 ) {
     let snapshot = &state.snapshot;
-    #[allow(unused_mut)]
     let mut gate = gate_from_snapshot(snapshot);
+    if !matches!(gate, FishingGate::Busy | FishingGate::AlreadyFishing)
+        && snapshot.zone_id == Some(CLOISTER_OF_TIDES_ZONE)
+    {
+        gate = FishingGate::NoWater;
+    }
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(geom) = geom.as_deref().filter(|g| g.tri_count() > 0) {
         use kuluu_render_actors::combat_stance::heading_forward;
@@ -320,6 +329,24 @@ mod tests {
             FishingGate::NoWater
         );
 
+        for (zone_id, want) in [
+            (CLOISTER_OF_TIDES_ZONE, FishingGate::NoWater),
+            (100, FishingGate::Ready),
+        ] {
+            let mut state = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>();
+            state.snapshot.zone_id = Some(zone_id);
+            state.snapshot.self_pos.heading = 192;
+            app.update();
+            assert_eq!(app.world().resource::<FishingSpot>().0, want, "{zone_id}");
+        }
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 64;
+
         for slot in [SLOT_RANGE, SLOT_AMMO] {
             {
                 let mut state = app
@@ -362,6 +389,19 @@ mod tests {
         set_snapshot(&mut app, SceneSnapshot::default());
         app.update();
         assert_eq!(app.world().resource::<FishingSpot>().0, FishingGate::NoRod);
+    }
+
+    #[test]
+    fn the_refusing_zone_does_not_wait_for_collision() {
+        let mut app = eligibility_app();
+        let mut snapshot = rigged();
+        snapshot.zone_id = Some(CLOISTER_OF_TIDES_ZONE);
+        set_snapshot(&mut app, snapshot);
+        app.update();
+        assert_eq!(
+            app.world().resource::<FishingSpot>().0,
+            FishingGate::NoWater
+        );
     }
 
     /// With a ready snapshot, only the host that adds the plugin offers fishing.
