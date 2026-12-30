@@ -976,7 +976,7 @@ const RECIPIENT_FIELD_HEIGHT_PX: f32 = 24.0;
 /// The recipient field under the cursor.
 const RECIPIENT_FIELD_BG: Color = Color::srgba(0.0, 0.02, 0.35, 0.9);
 /// The recipient field with the cursor elsewhere, almost black as in the reference.
-const RECIPIENT_FIELD_IDLE_BG: Color = Color::srgba(0.0, 0.0, 0.1, 0.9);
+const RECIPIENT_FIELD_IDLE_BG: Color = Color::BLACK;
 
 pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);

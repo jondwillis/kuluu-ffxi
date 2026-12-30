@@ -743,6 +743,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         .add_message::<client_options::OptionCommandIssued>()
         .add_message::<slash_commands::StorageCommandIssued>();
     app.add_plugins((
+        action_names::ActionNamesPlugin,
         client_options::OptionCommandsPlugin,
         text_input::MenuKeyRepeatPlugin,
     ))
@@ -751,7 +752,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         client_options::OptionCommandSet.after(text_input::text_input_system),
     );
     app.add_plugins((
-        action_names::ActionNamesPlugin,
         key_items::KeyItemsUiPlugin,
         currencies::CurrenciesUiPlugin,
         config_pages::ConfigPagesPlugin,
