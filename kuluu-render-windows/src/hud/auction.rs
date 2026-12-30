@@ -1006,7 +1006,7 @@ pub fn drawn_catalog_items(state: &AuctionScreenState, snap: &SceneSnapshot) -> 
     let start = state.catalog_top(*cursor, rows.len());
     rows.iter()
         .skip(start)
-        .take(CATALOG_ROWS)
+        .take(state.rows())
         .map(|row| row.item_id)
         .collect()
 }
@@ -1643,7 +1643,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     TextColor(STACK_ROW_NAME),
                     Node {
                         position_type: PositionType::Absolute,
-                        top: Val::Percent(100.0 / CATALOG_ROWS as f32),
+                        top: pt(list_view::ROW_HEIGHT_PX),
                         left: Val::Percent(10.0),
                         ..default()
                     },
