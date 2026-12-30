@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_snapshot::CHAT_HISTORY_CAP;
 
 #[test]
 fn voyage_disconnect_clears_snapshot_and_legacy_state_deserializes() {

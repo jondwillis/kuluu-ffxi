@@ -148,10 +148,10 @@ pub use kuluu_snapshot::speed::{
     WALK_SPEED_SCALE,
 };
 
+use kuluu_snapshot::chat_history_excess;
 pub use kuluu_snapshot::ActorRelation;
 pub use kuluu_snapshot::BattleResultMeta;
 pub use kuluu_snapshot::BattleResultTag;
-use kuluu_snapshot::{chat_history_excess, CHAT_HISTORY_CAP};
 pub use session_chat::SessionChat;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
@@ -652,7 +652,7 @@ pub struct SessionState {
 
     pub chat: SessionChat,
 
-    /// Lines already evicted from `chat` by [`CHAT_HISTORY_CAP`], so
+    /// Lines already evicted from `chat` by [`chat_history_excess`], so
     /// `chat_dropped + i` is the absolute history index of `chat[i]`. The viewer
     /// merges its local toasts against that index; anything derived from the
     /// live position renumbers on every eviction (kuluu-zvc3).

@@ -1,5 +1,5 @@
-//! The empty bar over a party member pick, over the full-screen log and after a menu holds, then
-//! fades
+//! The empty bar over a party member pick, over the full-screen log and after a
+//! menu holds, then fades
 //! (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json,
 //! docs/full-log-empty-bar-fade-paired-implement-2d89-20261229.json).
 
@@ -13,7 +13,7 @@ use super::tests::{help_texts, ordinary_help_fixture};
 use super::{MenuHelpBar, MenuHelpCaption};
 use crate::hud::chrome::{ChromeLayer, PanelChrome};
 
-fn tick(app: &mut App, seconds: f32) {
+pub(super) fn tick(app: &mut App, seconds: f32) {
     app.world_mut()
         .resource_mut::<Time<Real>>()
         .advance_by(Duration::from_secs_f32(seconds));
@@ -180,7 +180,7 @@ fn the_fade_dims_the_captions_and_the_following_panel_and_restores_them() {
     let full = caption(&mut app);
 
     // Halfway through the fade.
-    tick(&mut app, 3.32);
+    tick(&mut app, 3.2);
     assert!((caption(&mut app) - full * 0.5).abs() < 0.05);
     assert!((fill(&app, frame) - 0.5).abs() < 0.05);
     assert_eq!(fill(&app, content), 1.0, "panel content stays");

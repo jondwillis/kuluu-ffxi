@@ -2407,7 +2407,8 @@ mod tests {
             );
         }
         app.insert_resource(InputMode::World);
-        app.update();
+        empty_fade_tests::tick(&mut app, 0.0);
+        empty_fade_tests::tick(&mut app, 4.0);
         let world = app.world_mut();
         assert_eq!(
             world
@@ -2894,7 +2895,8 @@ mod tests {
             .0
             .is_empty());
         app.insert_resource(InputMode::World);
-        app.update();
+        empty_fade_tests::tick(&mut app, 0.0);
+        empty_fade_tests::tick(&mut app, 4.0);
         let world = app.world_mut();
         assert_eq!(
             world

@@ -4284,11 +4284,7 @@ mod tests {
                 ..default()
             })
             .with_children(spawn_chat_panels_as_children);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         app.update();
         app.update();
         {
@@ -4471,11 +4467,7 @@ mod tests {
             InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat());
         app.world_mut().resource_mut::<ChatScroll>().rows = 0;
         settle_chat(&mut app);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         settle_chat(&mut app);
         app.world_mut().entity_mut(root).despawn();
         assert_eq!(
@@ -4818,11 +4810,7 @@ mod tests {
             "no clipped row without a line at the scroll offset"
         );
         app.world_mut().resource_mut::<ChatScroll>().rows = 0;
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         app.world_mut()
             .get_mut::<ChatArea>(area)
             .unwrap()

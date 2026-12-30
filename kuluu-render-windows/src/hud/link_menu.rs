@@ -717,11 +717,7 @@ mod tests {
 
     fn anchor_app() -> App {
         let mut app = menu_app(LinkAction::Target);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         arrive(&mut app, "Surveynat", "first");
         arrive(&mut app, "Other", "second");
         arrive(&mut app, "Other", "third");
