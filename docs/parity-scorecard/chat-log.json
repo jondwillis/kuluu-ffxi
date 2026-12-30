@@ -19,12 +19,11 @@
   {
    "family": "chat-log",
    "scenario": "Log window reopened by a message during a long NPC menu event shows the same lines (zone 236 fellow menu) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference showed only the new message; Kuluu showed all earlier event lines. Zone 238 agreed. Trigger open.",
+   "status": "matched",
+   "reason": "Event 347 in zone 236, battle > Combat styles > Shield style > appearances > Headwear > Fashionable: at the 'What equipment looks best?' query both windows hold the same seven rows and keep them for 30 s. Under the waited 'Give me a style' message older rows leave in the same order at the same samples.",
    "bead": "kuluu-next-f6s0.27.102",
-   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s72/fellow/fashion_query_00_ref.png; artifacts/implement-2d89/s72/fellow/fashion_query_00_kuluu.png; artifacts/implement-2d89/s72/fellow/fashion_query_06_ref.png; artifacts/implement-2d89/s72/fellow/fashion_query_06_kuluu.png; artifacts/implement-2d89/s72/fellow/style_msg_04_ref.png; artifacts/implement-2d89/s72/fellow/style_msg_04_kuluu.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "chat-log",
