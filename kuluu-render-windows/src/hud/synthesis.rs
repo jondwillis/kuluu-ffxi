@@ -1413,6 +1413,9 @@ fn fit_material_page(
         grid.page_rows = rows;
         if let Some(cursor) = grid.picker {
             grid.viewport.follow_rows(cursor, total, rows);
+        } else {
+            // A taller page while the picker is closed keeps the list's last row at the bottom.
+            grid.viewport.start = grid.viewport.start.min(total.saturating_sub(rows));
         }
     }
 }
