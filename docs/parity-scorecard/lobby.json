@@ -1320,12 +1320,11 @@
   {
    "family": "lobby",
    "scenario": "Delete Character: Yes/No box highlight and chrome",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The highlight, the warning sign and the box match, and the highlight follows Left and Right. The second warning's box is 1.7 times as wide in Kuluu, because its text has two lines and the reference's has four.",
+   "status": "matched",
+   "reason": "The highlight follows Left and Right, and the box and the warning sign match. The second warning has the reference's four lines, and its box has the reference's width (512 of 1280).",
    "bead": "kuluu-next-f6s0.32.1.22",
-   "evidence": "artifacts/implement-2d89/s75/lobbydel/ask_left_ref.png; artifacts/implement-2d89/s75/lobbydel/ask_left_kuluu.png; artifacts/implement-2d89/s75/lobbydel/gate_ref.png; artifacts/implement-2d89/s75/lobbydel/gate_kuluu.png",
-   "identity": "implement-2d89-aa778cf09"
+   "evidence": "artifacts/implement-2d89/s76/lobbydel/gate_pair.png; artifacts/implement-2d89/s76/lobbydel/gate_ref.png; artifacts/implement-2d89/s76/lobbydel/gate_kuluu.png; artifacts/implement-2d89/s76/lobbydel/ask_left_ref.png; artifacts/implement-2d89/s76/lobbydel/ask_left_kuluu.png; artifacts/implement-2d89/s76/lobbydel/result.txt",
+   "identity": "implement-2d89-0e013d3ca"
   },
   {
    "family": "lobby",
