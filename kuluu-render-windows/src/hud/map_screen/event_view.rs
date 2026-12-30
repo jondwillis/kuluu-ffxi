@@ -34,6 +34,7 @@ impl MapScreenState {
             self.zoom = zoom;
         }
         self.event_view = false;
+        self.close_opacity = None;
         self.event_selection = None;
         self.marker_menu_open = false;
         self.marker_entry = None;

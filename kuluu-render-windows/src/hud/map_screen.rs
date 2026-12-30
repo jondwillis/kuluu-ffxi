@@ -1,3 +1,4 @@
+mod close_fade;
 mod event_view;
 mod landmarks;
 mod list_name;
@@ -91,7 +92,11 @@ impl Plugin for MapScreenPresentationPlugin {
             crate::hud::map_party_markers::MapPartyMarkerPlugin,
             crate::hud::map_teleport_markers::MapTeleportMarkerPlugin,
         ))
-        .add_systems(self.spawn_schedule, spawn_map_screen);
+        .add_systems(self.spawn_schedule, spawn_map_screen)
+        .add_systems(
+            PostUpdate,
+            close_fade::fade_event_map.before(bevy::ui::UiSystems::Layout),
+        );
         crate::hud::list_view::add_scroll_grip(app);
         app.add_systems(
             Update,
@@ -461,6 +466,9 @@ pub struct MapScreenState {
     pub focus: Option<Vec2>,
     /// An event script opened this map; the open-edge reset leaves it as set.
     pub event_view: bool,
+    /// The opacity of an event map that fades out, from 1 to 0. `None` while
+    /// no close runs.
+    pub close_opacity: Option<f32>,
     /// The window shows the live zone's route chart
     /// ([`crate::minimap::retail::ZoneMapKind::RouteChart`]): the whole chart
     /// with no position, markers or command menu.

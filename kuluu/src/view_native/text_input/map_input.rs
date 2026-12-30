@@ -54,6 +54,7 @@ impl Plugin for MapInputPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MapScreenKeys>()
+            .init_resource::<super::event_map::ClosingWindows>()
             .add_message::<kuluu_render::scheduler_runtime::CutsceneMotionDone>()
             .configure_sets(
                 Update,
@@ -77,7 +78,14 @@ impl Plugin for MapInputPlugin {
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
-            .add_systems(OnExit(AppPhase::InGame), forget_map_command_row);
+            .add_systems(
+                OnExit(AppPhase::InGame),
+                (
+                    super::event_map::end_event_map_closes,
+                    forget_map_command_row,
+                )
+                    .chain(),
+            );
     }
 }
 
