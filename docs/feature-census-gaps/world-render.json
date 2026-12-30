@@ -6338,7 +6338,7 @@
    "family": "world-render",
    "scenario": "Monster ntob and bton start time while an action holds the monster",
    "feature_id": "world-render.monster-ntob-and-bton-start-time-while-a-8d8f6a",
-   "state": "open: fix committed uncompiled on branch implement-2d89-w229, no paired check",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "basis": "Static: the reference runs both inside the busy-gated status change (0x1008ec50 to 0x1008c6c0); Kuluu started them on the received byte (code read, implement-2d89-w229)",
    "existing_row": null,
@@ -6349,13 +6349,15 @@
     "fixture_group": "combat-synmob",
     "provider": "lock-server"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Monster that stops fighting while another player's swing lands on it: the idle clip waits for the hit's hold"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Textured D3m-only weather sky sheet vertex alpha and colour clamp",
    "feature_id": "world-render.textured-d3m-only-weather-sky-sheet-vert-e20330",
-   "state": "open: fix committed uncompiled on branch implement-2d89-w229, no paired check",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "basis": "Static D3m vertex doubling plus kuluu-next-fk50.162 paired layer contribution (reference about twice Kuluu at weather 1); Kuluu passed D3m colour unchanged into MMB units",
    "existing_row": null,
@@ -6366,7 +6368,9 @@
     "fixture_group": "weather-sky",
     "provider": "lock-server"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)"
+   ]
   }
  ]
 }

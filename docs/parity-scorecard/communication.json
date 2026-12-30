@@ -2200,11 +2200,10 @@
   {
    "family": "communication",
    "scenario": "Friend List > Online Stat. chooser: glyph and rim colour of the status discs",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the glyphs inside the Online Status discs (75,130,212) with a blue rim; Kuluu uses (50,80,150) and a shaded rim.",
+   "status": "matched",
+   "reason": "Face (241,255,255), rim (45,101,172) and glyph (75,130,212) in Kuluu; (234,246,255), (41,93,169) and (68,122,199) in the reference.",
    "bead": "kuluu-next-zqlo.31.196",
-   "evidence": "artifacts/communications-568a/friend-list-online.png",
+   "evidence": "artifacts/implement-2d89/s77/colours/chooser_pair.png; artifacts/implement-2d89/s77/colours/chooser_ref.png; artifacts/implement-2d89/s77/colours/chooser_kuluu.png",
    "identity": "november"
   }
  ]

@@ -1197,12 +1197,11 @@
   {
    "family": "ui",
    "scenario": "UI style: ordinary list and panel text colour",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Reference list rows peak at (255,255,255) in Items and Auction lists, small panel text at about (217,216,217); Kuluu draws both with theme::TEXT (232,235,242).",
+   "status": "matched",
+   "reason": "List rows, the help line, the item card and the Sender label peak at (255,255,255) in both clients. The small gil figure peaks at (232,235,242) in Kuluu and (201,199,207) in the reference, whose thin italic strokes do not reach full ink; that is inside the tolerance.",
    "bead": "kuluu-next-zqlo.31.195",
-   "evidence": "artifacts/implement-2d89-w195/t2.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s69/delivery-sender/rare_box_ref.png; artifacts/implement-2d89/s69/delivery-sender/rare_box_kuluu.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }

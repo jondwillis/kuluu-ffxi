@@ -30,11 +30,11 @@
    "family": "crafting",
    "scenario": "Synthesis and trade lists: colour of a placed item's name",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a placed item's list name salmon, about (255,170,112), in synthesis; Kuluu uses trade::PLACED_TINT (217,89,26). Trade list not measured.",
+   "reason": "Synthesis matches: (255,172,116) in Kuluu and (255,171,116) in the stored reference picture. Trade has its own colour from stored reference pictures, and no Kuluu picture of it exists yet.",
    "bead": "kuluu-next-zqlo.31.194",
-   "evidence": "artifacts/implement-2d89-w195/t20.png; artifacts/implement-084c-w109/synthesis-ref-filled.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s77/colours/placed_pair.png; artifacts/implement-2d89/s77/colours/placed_kuluu.png; artifacts/implement-084c-w109/synthesis-ref-filled.png",
+   "identity": "implement-2d89-6a87a47bb",
+   "reason_class": "needs-fix"
   }
  ]
 }
