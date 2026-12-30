@@ -6241,19 +6241,25 @@
    "family": "world-render",
    "scenario": "sakura petal effect saku suk1 (ROM/97/12.DAT) alpha cycle over the Vana'diel day",
    "feature_id": "world-render.sakura-petal-effect-saku-suk1-rom-97-12-ca3112",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.14",
-   "basis": "Static reading only, no trial: updater 0x3F samples track s1ta at fmod(day_fraction * 24, 1.0), one cycle per Vana hour (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu applies the repeat count since this Bead; uncompiled and unseen."
+   "basis": "Static reading only, no trial: updater 0x3F samples track s1ta at fmod(day_fraction * 24, 1.0), one cycle per Vana hour (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu applies the repeat count since this Bead; uncompiled and unseen.",
+   "scorecard_rows": [
+    "world-render: Sakura petal alpha track (sakura suk1 s1ta, flags 0x300) repeats every Vana hour"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "time-of-day light track steps inside one Vana'diel minute (San d'Oria lamp or Empyreal Paradox c004 colour)",
    "feature_id": "world-render.time-of-day-light-track-steps-inside-one-7bb469",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.15",
-   "basis": "Static reading only, no trial: the reference day fraction at 0x1065dccc advances every Vana second (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu samples whole Vana seconds since this Bead; uncompiled and unseen."
+   "basis": "Static reading only, no trial: the reference day fraction at 0x1065dccc advances every Vana second (docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json). Kuluu samples whole Vana seconds since this Bead; uncompiled and unseen.",
+   "scorecard_rows": [
+    "world-render: Zone point light time-of-day track sampling resolution (Empyreal Paradox c004 colour tracks across a Vana-minute boundary)"
+   ]
   },
   {
    "family": "world-render",

@@ -13541,12 +13541,11 @@
   {
    "family": "world-render",
    "scenario": "Sakura petal alpha track (sakura suk1 s1ta, flags 0x300) repeats every Vana hour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Static read (pin 4cb22de1, game 30261102_0): the sec2 0x63 flags word 0x300 of generator /saku:01/ef_s:01/suk1:05 (ROM/97/12.DAT) sets the 0x3F repeat count to (0x300>>5)&0x1ff = 24, so the s1ta alpha track samples at fmod(day_fraction*24,1) and repeats once per Vana hour. Kuluu parses only flags&0xf as the curve and samples tod_color tracks at day_fraction, playing the curve once per Vana day. Live paired check not yet run.",
+   "status": "matched",
+   "reason": "Zone 270, tree model 390, matched cameras, 160 s. The alpha factor of the 23 petals follows the s1ta keys with a 144 s period (one Vana hour) in both clients: pulses of 14 s and 19 s, almost nothing between. Phases are 0.75 s apart. Below 0.01 the reference skips the draw and writes the factor back to 1, so a read of 1 there is no drawn petal.",
    "bead": "kuluu-next-dwfc.8.14",
-   "evidence": "artifacts/implement-5f9d-w60/tod-flags-census.json | artifacts/implement-5f9d-w60/s1ta-track.json | docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
-   "identity": "implement-5f9d-w60-7f4741ea2"
+   "evidence": "artifacts/implement-2d89/s72/petals/view/petals.json; artifacts/implement-2d89/s72/petals/view/pulse1_ref.png; artifacts/implement-2d89/s72/petals/view/pulse1_kuluu.png; artifacts/implement-2d89/s72/petals/view/pulse3_ref.png; artifacts/implement-2d89/s72/petals/view/pulse3_kuluu.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",
