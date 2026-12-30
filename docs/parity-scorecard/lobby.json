@@ -1311,22 +1311,21 @@
   {
    "family": "lobby",
    "scenario": "Delete Character: list state after a deletion (empty slot, cursor, info block, backdrop behind the notice)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the list behind the notice and leaves the slot empty under the cursor; Kuluu shows a title-scene backdrop, compacts the list and selects the first character.",
+   "status": "matched",
+   "reason": "Kuluu keeps the list behind the notice, leaves Walnut's slot empty in its place, keeps Pumpkin and Mandarin where they were, and puts the cursor on the empty slot with no info block, as the stored reference pictures show.",
    "bead": "kuluu-next-f6s0.32.1.21",
-   "evidence": "artifacts/survey-b64a-w112/case1/z2-ref-left-kuluu-right.png",
-   "identity": "b64a-w112-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s75/lobbydel/notice_kuluu.png; artifacts/implement-2d89/s75/lobbydel/list_after_kuluu.png; artifacts/survey-b64a-w112/case1/z2-ref-left-kuluu-right.png",
+   "identity": "implement-2d89-aa778cf09"
   },
   {
    "family": "lobby",
    "scenario": "Delete Character: Yes/No box highlight and chrome",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "After Left the reference highlights Yes; Kuluu keeps No filled blue and outlines Yes. Kuluu's delete boxes lack the warning icon and the lobby confirm chrome.",
+   "reason": "The highlight, the warning sign and the box match, and the highlight follows Left and Right. The second warning's box is 1.7 times as wide in Kuluu, because its text has two lines and the reference's has four.",
    "bead": "kuluu-next-f6s0.32.1.22",
-   "evidence": "artifacts/survey-b64a-w112/case1/u-ref-left-kuluu-right.png",
-   "identity": "b64a-w112-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s75/lobbydel/ask_left_ref.png; artifacts/implement-2d89/s75/lobbydel/ask_left_kuluu.png; artifacts/implement-2d89/s75/lobbydel/gate_ref.png; artifacts/implement-2d89/s75/lobbydel/gate_kuluu.png",
+   "identity": "implement-2d89-aa778cf09"
   },
   {
    "family": "lobby",
