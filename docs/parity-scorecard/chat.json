@@ -1860,6 +1860,15 @@
    "bead": "kuluu-next-zqlo.31.204",
    "evidence": "artifacts/implement-2d89/s72/log-tab/firstline.png; artifacts/implement-2d89/s72/log-tab/result.txt",
    "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "chat",
+   "scenario": "Delivery box: chat lines when Take is refused and when ten parcels wait",
+   "status": "matched",
+   "reason": "Stage 79, both clients: a refused Take prints only 'You can only hold one item of that type.' in mode 123 and keeps the parcel in its slot. A box with ten parcels shows eight and prints nothing about the other two.",
+   "bead": "kuluu-next-zdd.163",
+   "evidence": "artifacts/implement-2d89/s79/takefail/sheet.png; artifacts/implement-2d89/s79/takefail/result.txt",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
