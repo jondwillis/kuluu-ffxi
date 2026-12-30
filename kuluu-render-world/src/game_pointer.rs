@@ -1,13 +1,17 @@
 //! The reference game pointer: a sprite drawn into the frame, not an OS cursor icon.
 //!
-//! Over the world it is a small brown arrow. Over an actor or an interactive UI element a white
-//! ring surrounds it. A held list scroll grip makes it an up/down double arrow. A held camera or
-//! walking drag draws a blue arrow that points along the drag. Keyboard or pad input hides it
-//! until the pointer moves, and Hide Windows (Scroll Lock) hides it even while the pointer moves.
-//! After a menu focus change without pointer motion it glides to the focused row. The art is
-//! built from Bevy UI nodes, so it scales with the UI scale. Omitting [`GamePointerSpritePlugin`]
-//! leaves [`crate::cursor::CursorPlugin`] writing OS cursor icons.
+//! Over the world it is a small brown up-left arrow with a square trailing it and a light that
+//! moves over both. Over an actor or an interactive UI element a white ring surrounds it. A held
+//! list scroll grip makes it an up/down double arrow. A held camera or walking drag draws a blue
+//! arrow that points along the drag. Keyboard or pad input hides it until the pointer moves, and
+//! Hide Windows (Scroll Lock) hides it even while the pointer moves. After a menu focus change
+//! without pointer motion it glides to the focused row. The art is Bevy UI nodes and generated
+//! images, so it scales with the UI scale. Omitting [`GamePointerSpritePlugin`] leaves
+//! [`crate::cursor::CursorPlugin`] writing OS cursor icons.
 
+mod arrow;
+
+use arrow::ArrowFrames;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -71,15 +75,13 @@ struct PointerGrip;
 #[derive(Component)]
 struct PointerDragArrow;
 
-const ARROW_WIDTH: f32 = 9.0;
-const ARROW_HEIGHT: f32 = 14.0;
 const RING_DIAMETER: f32 = 22.0;
 const RING_BORDER: f32 = 2.0;
 const ARROW_FILL: Color = Color::hsl(30.0, 0.65, 0.32);
 const DRAG_FILL: Color = Color::hsl(230.0, 0.75, 0.55);
-/// The reference draws the drag arrow at twice the pointer arrow.
-const DRAG_WIDTH: f32 = ARROW_WIDTH * 2.0;
-const DRAG_HEIGHT: f32 = ARROW_HEIGHT * 2.0;
+/// The reference draws the drag arrow at twice the pointer arrow's scale.
+const DRAG_WIDTH: f32 = 18.0;
+const DRAG_HEIGHT: f32 = 28.0;
 const GRIP_HALF_WIDTH: f32 = 5.0;
 const GRIP_HEAD: f32 = 6.0;
 const GRIP_GAP: f32 = 2.0;
@@ -151,6 +153,7 @@ impl Plugin for GamePointerSpritePlugin {
                     glide_to_focused_row_system,
                     resolve_presentation_system,
                     place_pointer_sprite_system,
+                    animate_pointer_arrow_system,
                 )
                     .chain()
                     .after(resolve_cursor_style_system),
@@ -162,7 +165,10 @@ fn pointer_node() -> impl Bundle {
     (Pickable::IGNORE, Visibility::Hidden)
 }
 
-fn spawn_pointer_sprite(mut commands: Commands) {
+fn spawn_pointer_sprite(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let frames = ArrowFrames::new(&mut images);
+    let first = frames.0[0].clone();
+    commands.insert_resource(frames);
     commands
         .spawn((
             PointerSprite,
@@ -180,11 +186,24 @@ fn spawn_pointer_sprite(mut commands: Commands) {
         ))
         .with_children(|sprite| {
             sprite.spawn((
+                PointerArrow,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Length::points(arrow::ART_ORIGIN).val(),
+                    top: Length::points(arrow::ART_ORIGIN).val(),
+                    width: Length::points(arrow::ART_SPAN).val(),
+                    height: Length::points(arrow::ART_SPAN).val(),
+                    ..default()
+                },
+                ImageNode::new(first),
+                pointer_node(),
+            ));
+            sprite.spawn((
                 PointerRing,
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Length::points(-RING_DIAMETER / 2.0 + ARROW_WIDTH / 3.0).val(),
-                    top: Length::points(-RING_DIAMETER / 2.0 + ARROW_HEIGHT / 3.0).val(),
+                    left: Length::points(-RING_DIAMETER / 2.0).val(),
+                    top: Length::points(-RING_DIAMETER / 2.0).val(),
                     width: Length::points(RING_DIAMETER).val(),
                     height: Length::points(RING_DIAMETER).val(),
                     border: UiRect::all(Length::points(RING_BORDER).val()),
@@ -192,24 +211,6 @@ fn spawn_pointer_sprite(mut commands: Commands) {
                     ..default()
                 },
                 BorderColor::all(Color::WHITE),
-                pointer_node(),
-            ));
-            // A zero-size node whose left border mitres into a right triangle, tip at the origin.
-            sprite.spawn((
-                PointerArrow,
-                Node {
-                    position_type: PositionType::Absolute,
-                    border: UiRect {
-                        left: Length::points(ARROW_WIDTH).val(),
-                        bottom: Length::points(ARROW_HEIGHT).val(),
-                        ..default()
-                    },
-                    ..default()
-                },
-                BorderColor {
-                    left: ARROW_FILL,
-                    ..BorderColor::all(Color::NONE)
-                },
                 pointer_node(),
             ));
             // Up and down heads about the pointer. Each is a zero-size node whose bottom or top
@@ -594,6 +595,20 @@ fn place_pointer_sprite_system(
     }
 }
 
+/// Swaps the arrow's image only when the light's step changes.
+fn animate_pointer_arrow_system(
+    time: Option<Res<Time>>,
+    frames: Res<ArrowFrames>,
+    mut arrows: Query<&mut ImageNode, With<PointerArrow>>,
+) {
+    let frame = &frames.0[arrow::frame_at(time.map_or(0.0, |time| time.elapsed_secs()))];
+    for mut image in &mut arrows {
+        if image.image != *frame {
+            image.image = frame.clone();
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -827,7 +842,8 @@ mod tests {
     #[test]
     fn no_sprite_node_takes_the_hover() {
         let mut app = App::new();
-        app.add_systems(Startup, spawn_pointer_sprite);
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_pointer_sprite);
         app.update();
         let world = app.world_mut();
         // The app spawns only the sprite, so every UI node belongs to it.
@@ -855,6 +871,7 @@ mod tests {
             .init_resource::<crate::mouse::CursorLockRequest>()
             .insert_resource(HoveredEntity { id: Some(1) })
             .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Assets<Image>>()
             .add_plugins(CursorPlugin);
         if with_sprite {
             app.add_plugins(GamePointerSpritePlugin);
