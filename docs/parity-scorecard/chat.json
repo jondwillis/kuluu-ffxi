@@ -1847,22 +1847,20 @@
   {
    "family": "chat",
    "scenario": "Help bar and Network frame after Escape from the main menu or the Log Window cursor to the world",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps the empty bar for 3.1 s and fades it over 0.3 s. Kuluu removes it at once.",
+   "status": "matched",
+   "reason": "Stage 72, one paired film. After Escape the help text goes and the empty bar with the Network frame stays, then fades. From the end of the text to half fade: 3.23 s in the reference and 3.27 s in Kuluu for the Log Window cursor; 3.23 s and about 3.3 s for the main menu.",
    "bead": "kuluu-next-zqlo.31.203",
-   "evidence": "artifacts/implement-2d89/s70/empty-help-bar/bars.png; artifacts/implement-2d89/s70/empty-help-bar/result.txt",
-   "identity": "implement-2d89-46c81e015"
+   "evidence": "artifacts/implement-2d89/s72/help-bar/bars.png; artifacts/implement-2d89/s72/help-bar/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "chat",
    "scenario": "Full-screen log: how far back a channel tab reaches",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Over 130 Say lines in a full log: the Say tab holds 50 rows in the reference (thumb 0.80 of the bar) and about 263 in Kuluu (0.15), which lists every kept line of the channel.",
+   "status": "matched",
+   "reason": "Stage 72: with more than 130 Say lines in the log, the Say tab opens on its newest 50 rows in both clients (scroll bar thumb 0.80 of the bar), and Up goes no further back.",
    "bead": "kuluu-next-zqlo.31.204",
-   "evidence": "artifacts/implement-2d89/s71/log-length/say-tab.png; artifacts/implement-2d89/s71/log-length/say-tab.txt",
-   "identity": "implement-2d89-d605fe833"
+   "evidence": "artifacts/implement-2d89/s72/log-tab/firstline.png; artifacts/implement-2d89/s72/log-tab/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }

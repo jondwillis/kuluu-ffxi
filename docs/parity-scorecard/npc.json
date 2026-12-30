@@ -5522,22 +5522,29 @@
   {
    "family": "npc",
    "scenario": "Event map close: marker list, title and help bar during and after the fade",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference drops the Markers list, grid label, title and marks at the start of the fade, and its empty help bar holds until about 3.1 s after that start. Kuluu keeps them until the sheet is gone, then drops the bar at once. A fix is written on implement-2d89-s71, not compiled.",
+   "status": "matched",
+   "reason": "Stage 72, event 503 in zone 230, one paired film. In both clients the title, grid label and marks go at the start of the fade and the list frame shrinks during it; Kuluu starts about 0.1 s later. The empty help bar holds through the cut and is gone 3.1 s after that start in the reference and 3.2 to 3.3 s in Kuluu.",
    "bead": "kuluu-next-dwfc.3.25",
-   "evidence": "artifacts/implement-2d89/s71/event-map-close/top-of-screen.png; artifacts/implement-2d89/s71/event-map-close/fade.png",
-   "identity": "implement-2d89-d605fe833"
+   "evidence": "artifacts/implement-2d89/s72/event-map-close/top-of-screen.png; artifacts/implement-2d89/s72/event-map-close/fade.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "npc",
    "scenario": "Event gestures with a timer (0x5F cases 5 to 7): the speaker's gesture and the wait after it",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Zone 291 event 9, line 'I feared you had fallen in battle!': in the reference Iroha plays clip aa30 and then holds aa40, a raised hand. In Kuluu Iroha stands idle, because the event VM steps over the opcode. 237 events hold these cases. A fix is written on implement-2d89-s71, not compiled.",
+   "status": "matched",
+   "reason": "Stage 72, zone 291 event 9, line 'I feared you had fallen in battle!': Iroha plays aa30 and then holds aa40 in both clients, 1.34 s apart in the reference and 1.32 s in Kuluu, with the same pose in the picture. The start is 0.4 s later in Kuluu, as the whole event is.",
    "bead": "kuluu-next-dwfc.3.26",
-   "evidence": "artifacts/implement-2d89/s71/event-gesture-timer/at60_ref.png; artifacts/implement-2d89/s71/event-gesture-timer/at60_kuluu.png; artifacts/implement-2d89/s71/event-gesture-timer/motion_iroha_ref.json",
-   "identity": "implement-2d89-d605fe833"
+   "evidence": "artifacts/implement-2d89/s72/event-gesture-timer/gesture.png; artifacts/implement-2d89/s72/event-gesture-timer/motion_iroha_ref.json; artifacts/implement-2d89/s72/event-gesture-timer/motion_iroha_kuluu.json",
+   "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "npc",
+   "scenario": "Iroha's orange outline glow in zone 291 event 9: colour, width and position",
+   "status": "matched",
+   "reason": "Stages 71 and 72, five shots at 1280x720. Both clients draw an orange glow 2 to 3 px wide around the body in the same colour. The reference glow stands about 1 px further right, so its left edge is mostly hidden behind the body; Kuluu's is even on both sides. Within tolerance.",
+   "bead": "kuluu-next-dwfc.3.26",
+   "evidence": "artifacts/implement-2d89/s72/event-gesture-timer/glow-far.png; artifacts/implement-2d89/s72/event-gesture-timer/glow-close.png; artifacts/implement-2d89/s72/event-gesture-timer/gesture.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }
