@@ -3043,12 +3043,11 @@
   {
    "family": "slash-commands",
    "scenario": "/recast with the name of a ready ability or a spell: [name] 0:00 or --:--",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints the typed name with 0:00 for a ready ability and --:-- for Utsusemi: Ichi. Kuluu prints nothing for either.",
+   "status": "matched",
+   "reason": "The 23 lines read the same in both clients: ready, running, unlearned, not held, unknown, and the charge count of stratagems. Kuluu's countdowns read up to 5 s lower because the script types its lines, about 1.3 s each.",
    "bead": "kuluu-next-1yjl.143",
-   "evidence": "artifacts/implement-2d89/s74/recast/result.txt",
-   "identity": "implement-2d89-16d1a2dbf"
+   "evidence": "artifacts/implement-2d89/s75/recast/result.txt",
+   "identity": "implement-2d89-aa778cf09"
   }
  ]
 }
