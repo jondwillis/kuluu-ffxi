@@ -88,13 +88,8 @@ pub fn camera_height_pitch_rate_rad_per_sec(
 
 /// Same screen-space convention as `mouse_aim_axis`; kuluu drives aim from this while a drag is
 /// engaged, and from `mouse_aim_axis` otherwise (see the mode note there).
-pub fn mouse_drag_aim_axis(
-    cursor: Vec2,
-    anchor: Vec2,
-    window_size: Vec2,
-    saturation_fraction: f32,
-) -> Vec2 {
-    let span = window_size * saturation_fraction;
+pub fn mouse_drag_aim_axis(cursor: Vec2, anchor: Vec2, window_size: Vec2) -> Vec2 {
+    let span = window_size * DRAG_SATURATION_FRACTION;
     if span.x <= 0.0 || span.y <= 0.0 {
         return Vec2::ZERO;
     }
@@ -150,10 +145,9 @@ const DRAG_ENGAGE_HOLD_SECS: f32 = 25.0 / 60.0;
 /// dispatcher takes only while the mode byte reads 5 — see `mouse_drag_aim_axis`).
 pub const DRAG_SATURATION_FRACTION: f32 = 0.2;
 
-/// The left-button chain's saturation is a twenty-first of the extent instead (`FFXiMain.dll
-/// retail-2026-09 .rdata` RVA 0x32DF9C
-/// = `3d430c31` = 0.0476185), so it saturates almost three times sooner than the right one does.
-pub const LEFT_DRAG_SATURATION_FRACTION: f32 = 1.0 / 21.0;
+/// A walk drag presses an axis past a twenty-first of the extent (`FFXiMain.dll retail-2026-09
+/// .rdata` RVA 0x32DF9C = `3d430c31` = 0.0476185).
+const WALK_DRAG_THRESHOLD_FRACTION: f32 = 1.0 / 21.0;
 
 #[derive(Resource, Debug, Default, Clone, Copy)]
 pub struct CursorLockRequest {
@@ -185,26 +179,25 @@ pub enum MouseButtonRoles {
 }
 
 impl MouseButtonRoles {
-    /// Whether a left drag aims the camera in `mode`. First person keeps the left-drag aim in both
-    /// states; the reference trials did not cover it.
-    pub fn left_aims(self, mode: CameraMode) -> bool {
-        self == Self::MiddleWalks || mode == CameraMode::FirstPerson
+    /// Whether a left drag turns the camera. The camera mode does not matter: in first person at
+    /// Full the reference walked on a left drag and kept its view.
+    pub fn left_aims(self) -> bool {
+        self == Self::MiddleWalks
     }
 }
 
-/// The walk a third-person walk drag asks for this frame, as virtual movement presses: x is
-/// camera-right (+1) or camera-left (-1), y is forward (+1) or backward (-1). Zero when no drag
-/// walks. The movement dispatcher reads it like a stick fully deflected on each pressed axis.
+/// The movement a walk drag asks for this frame, as virtual movement presses: x is right (+1) or
+/// left (-1), y is forward (+1) or backward (-1). Zero when no drag walks. The movement dispatcher reads it like a stick fully deflected on each pressed axis.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct PointerWalk(pub Vec2);
 
 /// The walk presses for a cursor at `cursor` measured from `reference`, in a `window` of that size,
 /// all in logical pixels with y down. An axis presses once the cursor is more than
-/// [`LEFT_DRAG_SATURATION_FRACTION`] of the window's extent from the reference along it: the
+/// [`WALK_DRAG_THRESHOLD_FRACTION`] of the window's extent from the reference along it: the
 /// reference started walking at 61 px horizontally and 35 px vertically on a 1280x720 window, and not at
 /// 60 and 34; the threshold is a window fraction, so it scales with the window.
 pub fn pointer_walk_axes(cursor: Vec2, reference: Vec2, window: Vec2) -> Vec2 {
-    let threshold = window * LEFT_DRAG_SATURATION_FRACTION;
+    let threshold = window * WALK_DRAG_THRESHOLD_FRACTION;
     let offset = Vec2::new(cursor.x - reference.x, reference.y - cursor.y);
     let press = |offset: f32, threshold: f32| {
         if threshold > 0.0 && offset.abs() > threshold {
@@ -216,14 +209,12 @@ pub fn pointer_walk_axes(cursor: Vec2, reference: Vec2, window: Vec2) -> Vec2 {
     Vec2::new(press(offset.x, threshold.x), press(offset.y, threshold.y))
 }
 
-/// Publishes [`PointerWalk`] from the walk button of [`MouseButtonRoles`] in third person: an
-/// engaged left drag, or a held middle button, which walks from the press with no engagement wait.
-/// Holding the right button too walks nowhere, as in the reference. First person keeps its
-/// left-drag aim instead, and a drag the minimap pan owns does not walk.
+/// Publishes [`PointerWalk`] from the walk button of [`MouseButtonRoles`]: an engaged left drag, or
+/// a held middle button, which walks from the press with no engagement wait. Holding the right
+/// button too walks nowhere, as in the reference. A drag the minimap pan owns does not walk.
 pub fn pointer_walk_system(
     pointer: Res<MousePointer>,
     input_mode: Res<InputMode>,
-    camera_mode: Res<CameraMode>,
     control: Option<Res<MouseControl>>,
     roles: Option<Res<MouseButtonRoles>>,
     #[cfg(not(target_arch = "wasm32"))] minimap_drag: Option<
@@ -246,10 +237,7 @@ pub fn pointer_walk_system(
     };
     let axes = match (pointer.cursor_pos, windows.single(), walking) {
         (Some(cursor), Ok(window), Some(track))
-            if !pointer.right
-                && !minimap_panning
-                && matches!(*input_mode, InputMode::World)
-                && *camera_mode == CameraMode::Chase =>
+            if !pointer.right && !minimap_panning && matches!(*input_mode, InputMode::World) =>
         {
             let reference = match control.as_deref().copied().unwrap_or_default() {
                 MouseControl::Type1 => track.press_pos,
@@ -674,25 +662,17 @@ pub fn mouse_camera_system(
     // so the byte ends up reading 4: kuluu checks left first. Addresses are `FFXiMain.dll
     // retail-2026-09`. The minimap pan claims the same cursor by clearing `cursor_pos` on the
     // frames it owns. Where the left button walks ([`pointer_walk_system`]) it leaves the camera
-    // alone. First person keeps its tighter left-drag saturation, which the reference trials did
-    // not cover.
-    let left_saturation = match mode {
-        CameraMode::FirstPerson => LEFT_DRAG_SATURATION_FRACTION,
-        CameraMode::Chase => DRAG_SATURATION_FRACTION,
-    };
+    // alone.
     // The pinned reference maps its Type 2 origin (-4, -15.5) px off the centre. That is a
     // reference-port defect (`bd recall reference-mouse-frame-metrics`), so it is not copied.
     let window_centre = (control.as_deref() == Some(&MouseControl::Type2))
         .then(|| windows.single().ok().map(|window| window.size() * 0.5))
         .flatten();
     let anchor_of = |press: Option<Vec2>| window_centre.or(shared_anchor).or(press);
-    let drag = if pointer.left_dragged && roles.left_aims(mode) {
-        Some((anchor_of(pointer.left_track.press_pos), left_saturation))
+    let drag = if pointer.left_dragged && roles.left_aims() {
+        Some(anchor_of(pointer.left_track.press_pos))
     } else if pointer.right_dragged {
-        Some((
-            anchor_of(pointer.right_track.press_pos),
-            DRAG_SATURATION_FRACTION,
-        ))
+        Some(anchor_of(pointer.right_track.press_pos))
     } else {
         None
     };
@@ -706,11 +686,11 @@ pub fn mouse_camera_system(
             .cursor_pos
             .zip(windows.single().ok())
             .and_then(|(cursor, window)| {
-                if let Some((Some(anchor), saturation)) = drag.filter(|_| world_input) {
+                if let Some(Some(anchor)) = drag.filter(|_| world_input) {
                     Some((
                         anchor,
                         cursor,
-                        mouse_drag_aim_axis(cursor, anchor, window.size(), saturation),
+                        mouse_drag_aim_axis(cursor, anchor, window.size()),
                         false,
                     ))
                 // Reference observation
@@ -1858,61 +1838,23 @@ mod tests {
     fn mouse_drag_aim_axis_saturates_at_a_fifth_of_the_extent() {
         let size = Vec2::new(800.0, 600.0);
         let anchor = Vec2::new(400.0, 300.0);
-        assert_eq!(
-            mouse_drag_aim_axis(anchor, anchor, size, DRAG_SATURATION_FRACTION),
-            Vec2::ZERO
-        );
+        assert_eq!(mouse_drag_aim_axis(anchor, anchor, size), Vec2::ZERO);
 
         // A fifth of an 800-wide extent is 160 px, which `mouse_drag_aim_axis` clamps to +/-1, so half
         // that distance -- 80 px right of the press -- must read half deflection.
-        let mid = mouse_drag_aim_axis(
-            Vec2::new(480.0, 300.0),
-            anchor,
-            size,
-            DRAG_SATURATION_FRACTION,
-        );
+        let mid = mouse_drag_aim_axis(Vec2::new(480.0, 300.0), anchor, size);
         assert!((mid.x - 0.5).abs() < 1e-5 && mid.y.abs() < 1e-5, "{mid}");
-        let edge = mouse_drag_aim_axis(
-            Vec2::new(560.0, 300.0),
-            anchor,
-            size,
-            DRAG_SATURATION_FRACTION,
-        );
+        let edge = mouse_drag_aim_axis(Vec2::new(560.0, 300.0), anchor, size);
         assert!((edge.x - 1.0).abs() < 1e-5, "{edge}");
 
         // Screen-down stays negative pitch here as everywhere else: a fifth of the height (120 px)
         // down pins it to -1.
-        let down = mouse_drag_aim_axis(
-            Vec2::new(400.0, 420.0),
-            anchor,
-            size,
-            DRAG_SATURATION_FRACTION,
-        );
+        let down = mouse_drag_aim_axis(Vec2::new(400.0, 420.0), anchor, size);
         assert!(down.x.abs() < 1e-5 && (down.y + 1.0).abs() < 1e-5, "{down}");
-
-        // `LEFT_DRAG_SATURATION_FRACTION` is a twenty-first rather than a fifth of the extent, so it
-        // pins nearly three times sooner for the same offset.
-        let left_at_40 = mouse_drag_aim_axis(
-            Vec2::new(440.0, 300.0),
-            anchor,
-            size,
-            LEFT_DRAG_SATURATION_FRACTION,
-        );
-        assert!(
-            (left_at_40.x - 1.0).abs() < 1e-5,
-            "left must already be pinned at 40 px: {left_at_40}"
-        );
-        let left_half = mouse_drag_aim_axis(
-            Vec2::new(400.0 + size.x / 42.0, 300.0),
-            anchor,
-            size,
-            LEFT_DRAG_SATURATION_FRACTION,
-        );
-        assert!((left_half.x - 0.5).abs() < 1e-3, "{left_half}");
 
         // A degenerate extent must not divide by zero.
         assert_eq!(
-            mouse_drag_aim_axis(Vec2::ZERO, Vec2::ZERO, Vec2::ZERO, DRAG_SATURATION_FRACTION),
+            mouse_drag_aim_axis(Vec2::ZERO, Vec2::ZERO, Vec2::ZERO),
             Vec2::ZERO
         );
     }
@@ -1984,7 +1926,7 @@ mod tests {
     }
 
     /// Which of camera yaw and walk a held drag of one button produces.
-    fn drag_effect(roles: MouseButtonRoles, button: MouseButton) -> (bool, bool) {
+    fn drag_effect(mode: CameraMode, roles: MouseButtonRoles, button: MouseButton) -> (bool, bool) {
         let track = DragTrack {
             press_pos: Some(Vec2::new(400.0, 300.0)),
             ..Default::default()
@@ -2002,7 +1944,8 @@ mod tests {
             _ => pointer.middle = true,
         }
         let mut app = aim_test_app(pointer);
-        app.insert_resource(roles)
+        app.insert_resource(mode)
+            .insert_resource(roles)
             .init_resource::<PointerWalk>()
             .add_systems(Update, pointer_walk_system)
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
@@ -2028,11 +1971,13 @@ mod tests {
             (LeftWalks, Right, true, false),
             (LeftWalks, Middle, false, false),
         ] {
-            assert_eq!(
-                drag_effect(roles, button),
-                (turns, walks),
-                "{roles:?} {button:?}"
-            );
+            for mode in [CameraMode::Chase, CameraMode::FirstPerson] {
+                assert_eq!(
+                    drag_effect(mode, roles, button),
+                    (turns, walks),
+                    "{mode:?} {roles:?} {button:?}"
+                );
+            }
         }
     }
 

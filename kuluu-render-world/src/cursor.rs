@@ -125,20 +125,16 @@ fn trace_pointer_system(
 /// the cursor during a walking drag is unobserved.
 fn rotate_writer_system(
     pointer: Res<MousePointer>,
-    camera_mode: Option<Res<crate::camera::CameraMode>>,
     roles: Option<Res<crate::mouse::MouseButtonRoles>>,
     mode: Option<Res<kuluu_render_ui::input_mode::InputMode>>,
     mut req: ResMut<CursorRequests>,
 ) {
     let roles = roles.as_deref().copied().unwrap_or_default();
-    let left_aims = camera_mode
-        .as_deref()
-        .is_some_and(|mode| roles.left_aims(*mode));
     // Only the world and the engaged Commands list take a camera drag; any other menu keeps the
     // cursor free.
     let world = mode.is_none_or(|mode| mode.at_base());
     req.rotate = world
-        && ((left_aims && pointer.left && pointer.left_dragged)
+        && ((roles.left_aims() && pointer.left && pointer.left_dragged)
             || (pointer.right && pointer.right_dragged));
 }
 
@@ -300,7 +296,7 @@ mod tests {
     #[test]
     fn only_a_camera_drag_asks_for_the_rotate_cursor() {
         use crate::mouse::MouseButtonRoles::{LeftWalks, MiddleWalks};
-        let rotate = |mode: crate::camera::CameraMode, left: bool, roles| {
+        let rotate = |left: bool, roles| {
             let mut app = App::new();
             app.insert_resource(MousePointer {
                 left,
@@ -309,21 +305,18 @@ mod tests {
                 right_dragged: !left,
                 ..Default::default()
             })
-            .insert_resource(mode)
             .insert_resource::<crate::mouse::MouseButtonRoles>(roles)
             .init_resource::<CursorRequests>()
             .add_systems(Update, rotate_writer_system);
             app.update();
             app.world().resource::<CursorRequests>().rotate
         };
-        use crate::camera::CameraMode::{Chase, FirstPerson};
         assert!(
-            !rotate(Chase, true, LeftWalks),
+            !rotate(true, LeftWalks),
             "a walking left drag keeps the cursor"
         );
-        assert!(rotate(Chase, true, MiddleWalks));
-        assert!(rotate(Chase, false, LeftWalks));
-        assert!(rotate(FirstPerson, true, LeftWalks));
+        assert!(rotate(true, MiddleWalks));
+        assert!(rotate(false, LeftWalks));
     }
 
     #[cfg(not(target_arch = "wasm32"))]
