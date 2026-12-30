@@ -1,15 +1,16 @@
 //! The reference game pointer: a sprite drawn into the frame, not an OS cursor icon.
 //!
 //! Over the world it is a small brown up-left arrow with a square trailing it and a light that
-//! moves over both. Over an actor or an interactive UI element a white ring surrounds it. A held
-//! list scroll grip makes it an up/down double arrow. A held camera or walking drag draws a blue
-//! arrow that points along the drag. Keyboard or pad input hides it until the pointer moves, and
-//! Hide Windows (Scroll Lock) hides it even while the pointer moves. After a menu focus change
-//! without pointer motion it glides to the focused row. The art is Bevy UI nodes and generated
-//! images, so it scales with the UI scale. Omitting [`GamePointerSpritePlugin`] leaves
+//! moves over both. Over an actor or an interactive UI element a pulsing white ring surrounds it.
+//! A held list scroll grip makes it an up/down double arrow. A held camera or walking drag draws
+//! a blue arrow that points along the drag. Keyboard or pad input hides it until the pointer
+//! moves, and Hide Windows (Scroll Lock) hides it even while the pointer moves. After a menu focus
+//! change without pointer motion it glides to the focused row. The art is Bevy UI nodes and
+//! generated images, so it scales with the UI scale. Omitting [`GamePointerSpritePlugin`] leaves
 //! [`crate::cursor::CursorPlugin`] writing OS cursor icons.
 
 mod arrow;
+mod ring;
 
 use arrow::ArrowFrames;
 use bevy::picking::Pickable;
@@ -18,6 +19,7 @@ use bevy::window::PrimaryWindow;
 
 use crate::cursor::{resolve_cursor_style_system, CursorStyle};
 use crate::mouse::{DragTrack, MouseButtonRoles, MousePointer};
+use kuluu_render_ui::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiQuad};
 use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
 use kuluu_render_ui::input_mode::InputMode;
 use kuluu_render_ui::pointer_marks::{
@@ -75,8 +77,6 @@ struct PointerGrip;
 #[derive(Component)]
 struct PointerDragArrow;
 
-const RING_DIAMETER: f32 = 22.0;
-const RING_BORDER: f32 = 2.0;
 const ARROW_FILL: Color = Color::hsl(30.0, 0.65, 0.32);
 const DRAG_FILL: Color = Color::hsl(230.0, 0.75, 0.55);
 /// The reference draws the drag arrow at twice the pointer arrow's scale.
@@ -153,7 +153,7 @@ impl Plugin for GamePointerSpritePlugin {
                     glide_to_focused_row_system,
                     resolve_presentation_system,
                     place_pointer_sprite_system,
-                    animate_pointer_arrow_system,
+                    animate_pointer_sprite_system,
                 )
                     .chain()
                     .after(resolve_cursor_style_system),
@@ -169,6 +169,7 @@ fn spawn_pointer_sprite(mut commands: Commands, mut images: ResMut<Assets<Image>
     let frames = ArrowFrames::new(&mut images);
     let first = frames.0[0].clone();
     commands.insert_resource(frames);
+    commands.insert_resource(RingArt(images.add(ring::image())));
     commands
         .spawn((
             PointerSprite,
@@ -198,19 +199,18 @@ fn spawn_pointer_sprite(mut commands: Commands, mut images: ResMut<Assets<Image>
                 ImageNode::new(first),
                 pointer_node(),
             ));
+            // Over the arrow. It gets its image or byte-space quad from the animation system.
             sprite.spawn((
                 PointerRing,
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Length::points(-RING_DIAMETER / 2.0).val(),
-                    top: Length::points(-RING_DIAMETER / 2.0).val(),
-                    width: Length::points(RING_DIAMETER).val(),
-                    height: Length::points(RING_DIAMETER).val(),
-                    border: UiRect::all(Length::points(RING_BORDER).val()),
-                    border_radius: BorderRadius::MAX,
+                    left: Length::points(-ring::HALF_EXTENT).val(),
+                    top: Length::points(-ring::HALF_EXTENT).val(),
+                    width: Length::points(2.0 * ring::HALF_EXTENT).val(),
+                    height: Length::points(2.0 * ring::HALF_EXTENT).val(),
                     ..default()
                 },
-                BorderColor::all(Color::WHITE),
+                UiTransform::default(),
                 pointer_node(),
             ));
             // Up and down heads about the pointer. Each is a zero-size node whose bottom or top
@@ -595,16 +595,65 @@ fn place_pointer_sprite_system(
     }
 }
 
-/// Swaps the arrow's image only when the light's step changes.
-fn animate_pointer_arrow_system(
+#[derive(Resource)]
+struct RingArt(Handle<Image>);
+
+/// Advances the arrow's light and the ring's pulse, and writes only what a new step changes. The
+/// ring draws additively on the byte-space path, and blends over the frame where that is absent.
+fn animate_pointer_sprite_system(
+    mut commands: Commands,
     time: Option<Res<Time>>,
+    byte_space: Option<Res<ByteSpaceUiAvailable>>,
     frames: Res<ArrowFrames>,
-    mut arrows: Query<&mut ImageNode, With<PointerArrow>>,
+    art: Res<RingArt>,
+    mut arrows: Query<&mut ImageNode, (With<PointerArrow>, Without<PointerRing>)>,
+    mut rings: Query<
+        (
+            Entity,
+            &mut UiTransform,
+            Option<&mut ByteSpaceUiQuad>,
+            Option<&mut ImageNode>,
+        ),
+        With<PointerRing>,
+    >,
 ) {
-    let frame = &frames.0[arrow::frame_at(time.map_or(0.0, |time| time.elapsed_secs()))];
+    let step = arrow::frame_at(time.map_or(0.0, |time| time.elapsed_secs()));
+    let frame = &frames.0[step];
     for mut image in &mut arrows {
         if image.image != *frame {
             image.image = frame.clone();
+        }
+    }
+    let scale = Vec2::splat(ring::scale(step));
+    let colour = Color::WHITE.with_alpha(ring::opacity(step));
+    for (entity, mut transform, quad, image) in &mut rings {
+        if transform.scale != scale {
+            transform.scale = scale;
+        }
+        match (byte_space.is_some(), quad, image) {
+            (true, Some(mut quad), _) => {
+                let colours = ring::loaded_colors(step);
+                if quad.prepared.loaded_colors != colours {
+                    quad.prepared.loaded_colors = colours;
+                }
+            }
+            (true, None, _) => {
+                commands
+                    .entity(entity)
+                    .remove::<ImageNode>()
+                    .insert(ring::quad(art.0.clone(), step));
+            }
+            (false, _, Some(mut image)) => {
+                if image.color != colour {
+                    image.color = colour;
+                }
+            }
+            (false, _, None) => {
+                commands.entity(entity).insert(ImageNode {
+                    color: colour,
+                    ..ImageNode::new(art.0.clone())
+                });
+            }
         }
     }
 }
