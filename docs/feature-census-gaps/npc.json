@@ -2030,7 +2030,7 @@
    "family": "npc",
    "scenario": "Event waits on the closing map window, a loading mount model and a loading actor model: script pause length",
    "feature_id": "npc.event-waits-on-the-closing-map-window-a-1ade20",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "basis": "implement-2d89-w111 2026-12-28 (uncompiled): Kuluu now holds 0xB4 case 0x15, 0x7E case 2 and 0xC1 on a host report. Neither client's pause is timed.",
    "reachability": "LSB: !cs 225 in zone 102; !cs 191 in zone 210",
@@ -2045,7 +2045,10 @@
     "How the 12 to 15 updates recorded for an actor model divide into fixed load steps, chained files and disk time",
     "Length of a mount model load; no trial measured it"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event waits on a loading mount model: script pause length"
+   ]
   },
   {
    "family": "npc",
