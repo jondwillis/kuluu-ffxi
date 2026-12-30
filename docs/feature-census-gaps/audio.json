@@ -950,6 +950,15 @@
    "basis": "Static: the reference recomputes distance volume of every sound element each update; Kuluu follows it only for loops and tracked singletons (implement-2d89-w144).",
    "reachability": "Zone 100, clear weather, Vana 12:00: walk away from a f_ro/effe/aose emitter while its call plays.",
    "evidence": "docs/environment-audit-static-answers-implement-2d89-w144-20261228.json"
+  },
+  {
+   "family": "audio",
+   "scenario": "Sound generators with attach mode 0 that a routine of an event or effect file starts: position they are heard from",
+   "feature_id": "audio.sound-generators-with-attach-mode-0-that-d65765",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.31",
+   "basis": "implement-2d89-w266 2026-12-30: 890 such generators have zone positions; Kuluu plays them at the target or caster; the reference's sound element is not read"
   }
  ]
 }
