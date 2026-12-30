@@ -38,6 +38,24 @@ pub struct SfxEvent {
     /// The actor that the generator of this cue is aimed at. Its voice also ends when the client
     /// frees that actor, unless the owner is casting.
     pub aimed_at: Option<Entity>,
+
+    /// Set when the generator of this cue follows its attach frame while the sound plays.
+    pub follow: Option<SfxFollow>,
+}
+
+/// What a playing voice takes its point from again, on each update.
+#[derive(Debug, Clone, Copy)]
+pub struct SfxFollow {
+    pub sound: ffxi_dat::particle_gen::SoundGeneratorDef,
+    pub owner: Entity,
+    pub target: Option<Entity>,
+    /// Instance and call of the routine whose position proxies stand in for the actors.
+    pub routine: Option<(u64, u32)>,
+    /// The generator's attach frame, as last blended.
+    pub translation: Vec3,
+    pub rotation: Quat,
+    /// The fit of the frame at the start of the sound.
+    pub position_fit: Vec3,
 }
 
 /// A sound generator on an actor: the owner of a voice.
@@ -83,6 +101,7 @@ impl SfxEvent {
             source: None,
             release_frames: 0.0,
             aimed_at: None,
+            follow: None,
         }
     }
 

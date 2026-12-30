@@ -4008,6 +4008,9 @@ pub struct SoundGeneratorDef {
     pub attach_model_fit: u8,
     pub position_fit_factor: f32,
     pub model_fit_factor: f32,
+    /// Section 1 updater 0x11, as [`ParticleGeneratorDef::association`]. A sound without it
+    /// keeps the attach frame it started in.
+    pub association: Option<AssociationFollow>,
 
     /// sec2 0x68 with section-3 0x43: the keyframe track that gives the sound's volume, 0 to 1,
     /// at the Vana'diel day fraction. Every shipped record has both opcodes
@@ -4066,6 +4069,7 @@ impl SoundGeneratorDef {
             attach_model_fit: s.attach_model_fit,
             position_fit_factor: s.position_fit_factor,
             model_fit_factor: s.model_fit_factor,
+            association: s.association,
             tod_volume_track: s.tod_volume_track,
             tod_volume_curve: s.tod_volume_curve,
             clock_emission_rate_track: s.clock_emission_rate_track,
