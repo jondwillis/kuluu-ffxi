@@ -1,3 +1,4 @@
+mod attach_light;
 mod census;
 mod child_frame;
 mod child_links;
@@ -7239,6 +7240,8 @@ struct ParticleKey {
     // The element's own UV-translate: it scrolls per element, so it keys per element.
     uv: [i32; 2],
     weights: Option<[i32; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS]>,
+    // The lights an attach frame turned: they move with the camera and with that frame.
+    attach_light: Option<[i32; 15]>,
 }
 
 fn quantized(v: f32, quantum: f32) -> i32 {
@@ -7348,6 +7351,8 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                         .map(|m| m.normalize_or_zero().to_array().map(spatial)),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                     uv: p.uv.to_array().map(spatial),
+                    attach_light: attach_light::turned(g, p, &clock.element_light)
+                        .map(|light| light.key()),
                 }
             })
             .collect(),
@@ -7797,6 +7802,8 @@ fn rebuild_mesh_shifted(
         let orient_map = element_orient(g, p, &draw, cam, eye, draw_basis, axial);
         let orient = |v: Vec3| orient_map.apply(v);
         let element_scale = draw.scale.extend(sz) * particle_frame(g, p).model_fit;
+        let element_light =
+            attach_light::turned(g, p, &clock.element_light).unwrap_or(clock.element_light);
         // A batched element draws one quad per sub-particle, all sharing its frame and colour.
         let cloud_centres;
         let centres: &[Vec3] = if p.cloud.is_empty() {
@@ -7842,7 +7849,7 @@ fn rebuild_mesh_shifted(
                     Some(n) => {
                         let mesh_n = orient_map.lit_normal(n, element_scale);
                         let world_n = g.entity_world.affine().transform_vector3(mesh_n);
-                        clock.element_light.shade(*vertex, world_n)
+                        element_light.shade(*vertex, world_n)
                     }
                     None => *vertex,
                 };
@@ -8363,6 +8370,7 @@ mod tests {
     // Tests use Duration directly; non-test code does not import it at the file root.
     use std::time::Duration;
 
+    mod attach_light;
     mod batched_orientation;
     mod birth_frame;
     mod camera_space_mesh;
