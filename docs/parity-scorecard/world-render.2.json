@@ -13607,6 +13607,16 @@
    "bead": "kuluu-next-fk50.269",
    "evidence": "artifacts/implement-2d89/s69/monster-status-hold/result.txt; artifacts/implement-2d89/s69/monster-status-hold/sheet-bee.png",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ceizak event 36 at 396 to 405 s by day: no dark patch over the palm and the sky",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu darkens the left part of the tilted-ground shot, palm and sky alike, and draws the ground's lower edge black. The reference does neither.",
+   "bead": "kuluu-next-f6s0.67.134",
+   "evidence": "artifacts/implement-2d89/s74/ev36lens/at399_ref.png; artifacts/implement-2d89/s74/ev36lens/at399_kuluu.png; artifacts/implement-2d89/s74/ev36lens/at405_ref.png; artifacts/implement-2d89/s74/ev36lens/at405_kuluu.png; artifacts/implement-2d89/s74/ev36lens/night_20261226_ref-kuluu.png",
+   "identity": "implement-2d89-16d1a2dbf"
   }
  ]
 }
