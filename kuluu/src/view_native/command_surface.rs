@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use bevy::prelude::Resource;
 
 use ffxi_dat::main_dll::CommandTable;
@@ -232,12 +234,59 @@ pub struct PetCommandEntry {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PetCommandVocabulary {
     entries: Vec<PetCommandEntry>,
+    /// The kind of command each group entry stands for, by ordinal.
+    member_kinds: HashMap<u16, u8>,
 }
+
+/// The command kinds that refill one charge at a time: Quick Draw shots,
+/// stratagems and Ready moves.
+const CHARGE_KINDS: [u8; 3] = [9, 15, KIND_READY_MOVE];
 
 impl PetCommandVocabulary {
     pub fn new(mut entries: Vec<PetCommandEntry>) -> Self {
         entries.sort_by_key(|e| e.ordinal);
-        Self { entries }
+        Self {
+            entries,
+            member_kinds: HashMap::new(),
+        }
+    }
+
+    pub fn with_member_kinds(mut self, member_kinds: HashMap<u16, u8>) -> Self {
+        self.member_kinds = member_kinds;
+        self
+    }
+
+    /// The id of a job ability or pet ability with this install name, in any
+    /// letter case, held or not. A pet ability wins over a job ability.
+    pub fn ability_id(&self, name: &str) -> Option<u16> {
+        self.entries
+            .iter()
+            .rev()
+            .find(|e| e.name != "." && e.name.eq_ignore_ascii_case(name))
+            .map(|e| e.ordinal - ABILITY_ORDINAL_BASE)
+    }
+
+    /// The ability whose recast a named ability reads. A group of charge
+    /// abilities reads its first held member, and any other ability itself.
+    pub fn timer_ability(&self, ability_id: u16, held: impl IntoIterator<Item = u16>) -> u16 {
+        let member_kind = ability_id
+            .checked_add(ABILITY_ORDINAL_BASE)
+            .and_then(|ordinal| self.member_kinds.get(&ordinal))
+            .filter(|kind| CHARGE_KINDS.contains(kind));
+        member_kind
+            .and_then(|&kind| held.into_iter().find(|&id| self.kind(id) == Some(kind)))
+            .unwrap_or(ability_id)
+    }
+
+    /// Whether this ability is one of those that refill a charge at a time.
+    pub fn has_charges(&self, ability_id: u16) -> bool {
+        self.kind(ability_id)
+            .is_some_and(|kind| CHARGE_KINDS.contains(&kind))
+    }
+
+    fn kind(&self, ability_id: u16) -> Option<u8> {
+        let ordinal = ability_id.checked_add(ABILITY_ORDINAL_BASE)?;
+        self.entry(ordinal).map(|e| e.kind)
     }
 
     fn from_dat_root(root: &ffxi_dat::DatRoot) -> Option<Self> {
@@ -260,7 +309,13 @@ impl PetCommandVocabulary {
                 })
             })
             .collect();
-        Some(Self { entries })
+        let member_kinds = (ABILITY_ORDINAL_BASE..ABILITY_RANGE_END)
+            .filter_map(|ordinal| Some((ordinal, meta.member_kind(CommandOrdinal(ordinal))?)))
+            .collect();
+        Some(Self {
+            entries,
+            member_kinds,
+        })
     }
 
     fn entry(&self, ordinal: u16) -> Option<&PetCommandEntry> {

@@ -3,6 +3,7 @@ use ffxi_dat::spell_info::MagicType;
 use ffxi_vocab::valid_target::TargetFlags;
 use kuluu_render::name_claim::{in_team_block, PC_COLOR_SIDES};
 use kuluu_render::Preset;
+use kuluu_snapshot::ability_charges::ChargeState;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
 use kuluu_session::state::{
@@ -163,6 +164,11 @@ pub struct SlashFacts<'a> {
     /// Whether the job and level rule refuses the spell. `None`, or an input
     /// the rule lacks, refuses nothing.
     pub job_refuses_spell: Option<&'a dyn Fn(u16) -> bool>,
+    /// Seconds until a spell can be cast again. `None`, or no answer, reads as
+    /// ready.
+    pub spell_recast_next: Option<&'a dyn Fn(u16) -> Option<u16>>,
+    /// The charges of a charge ability on the current jobs.
+    pub ability_charges: Option<&'a dyn Fn(u16) -> Option<ChargeState>>,
     /// The actors the player's options keep the target cursor from taking,
     /// with the scene that decides them. `None` passes over nothing.
     #[cfg(feature = "enhanced-targetname")]
@@ -11172,9 +11178,12 @@ pub(crate) mod tests {
             }),
             ..Default::default()
         };
-        for line in ["/recast Berserk", "/recast \"berserk\""] {
+        for (line, want) in [
+            ("/recast Berserk", "[Berserk] 4:37"),
+            ("/recast \"berserk\"", "[berserk] 4:37"),
+        ] {
             let out = parse_info(line, &surface, facts);
-            assert_eq!(mode_line_of(&out), Some((121, "[Berserk] 4:37")), "{line}");
+            assert_eq!(mode_line_of(&out), Some((121, want)), "{line}");
         }
         let ready = SlashFacts {
             recasts: Some(RecastFacts {
@@ -11183,15 +11192,133 @@ pub(crate) mod tests {
             }),
             ..facts
         };
-        let out = parse_info("/recast Berserk", &surface, ready);
-        assert!(matches!(
-            out,
-            SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
-        ));
+        let out = parse_info("/recast berserk", &surface, ready);
+        assert_eq!(mode_line_of(&out), Some((121, "[berserk] 0:00")));
         for line in ["/recast", "/recast abc", "/recast magic"] {
             let out = parse_info(line, &surface, facts);
             assert!(is_command_error(&out, line), "{line}: {out:?}");
         }
+    }
+
+    fn recast_line(surface: &CommandSurface, facts: SlashFacts, line: &str) -> Option<String> {
+        mode_line_of(&parse_info(line, surface, facts)).map(|(mode, text)| {
+            assert_eq!(mode, 121, "{line}");
+            text.to_owned()
+        })
+    }
+
+    /// The spell branches of docs/recast-command-static-read-20261230.json
+    /// (`f_1007bc10`, `f_1022ca40`, `f_1022c900`, `f_101ca990`).
+    #[test]
+    fn recast_reads_a_spell_the_player_can_cast() {
+        let surface = test_surface().with_spells(test_spells());
+        let known = [338];
+        let refuses = |id: u16| id == 394;
+        let next = |_: u16| Some(0);
+        let ready = SlashFacts {
+            spells_known: Some(&known),
+            job_refuses_spell: Some(&refuses),
+            spell_recast_next: Some(&next),
+            ..Default::default()
+        };
+        assert_eq!(
+            recast_line(&surface, ready, "/recast \"utsusemi: ichi\"").as_deref(),
+            Some("[utsusemi: ichi] 0:00")
+        );
+        for (secs, time) in [(27, "0:27"), (3599, "59:59"), (3600, "1:00:00")] {
+            let next = move |_: u16| Some(secs);
+            let facts = SlashFacts {
+                spell_recast_next: Some(&next),
+                ..ready
+            };
+            assert_eq!(
+                recast_line(&surface, facts, "/recast \"Utsusemi: Ichi\"").unwrap(),
+                format!("[Utsusemi: Ichi] {time}")
+            );
+        }
+        // Not learned, then refused for the job.
+        assert_eq!(
+            recast_line(&surface, ready, "/recast Cure").as_deref(),
+            Some("[Cure] --:--")
+        );
+        let song = SlashFacts {
+            spells_known: Some(&[394]),
+            ..ready
+        };
+        assert_eq!(
+            recast_line(&surface, song, "/recast \"Valor Minuet\"").as_deref(),
+            Some("[Valor Minuet] --:--")
+        );
+        for line in [
+            "/recast \"Utsusemi Ichi\"",
+            "/recast 338",
+            "/recast Nosuchname",
+            "/recast \"Blade: Ten\"",
+        ] {
+            let out = parse_info(line, &surface, ready);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+    }
+
+    /// The ability branches of the same record (`f_10224430`, `f_102242a0`,
+    /// `f_10226730`, `f_10226830`).
+    #[test]
+    fn recast_reads_abilities_held_charged_and_not_held() {
+        use crate::view_native::command_surface::PetCommandEntry;
+        let entry = |id: u16, kind, name: &str| PetCommandEntry {
+            ordinal: 512 + id,
+            kind,
+            name: name.into(),
+        };
+        // Quick Draw (124) groups kind 9, which Fire Shot (125) is.
+        let surface = test_surface().with_pet_commands(
+            PetCommandVocabulary::new(vec![
+                entry(31, 1, "Berserk"),
+                entry(35, 1, "Provoke"),
+                entry(124, 1, "Quick Draw"),
+                entry(125, 9, "Fire Shot"),
+                entry(527, 6, "Altana's Favor"),
+            ])
+            .with_member_kinds([(512 + 124, 9)].into()),
+        );
+        let job = [31, 124, 125];
+        let state = |_: u16| {
+            Some(ChargeState {
+                charges: 1,
+                next_secs: 42,
+            })
+        };
+        let facts = SlashFacts {
+            abilities: Some(AbilityFacts {
+                job: &job,
+                pet: &[15],
+            }),
+            ability_charges: Some(&state),
+            ..Default::default()
+        };
+        for (line, want) in [
+            ("/recast BERSERK", "[BERSERK] 0:00"),
+            ("/recast Berserk extra", "[Berserk] 0:00"),
+            ("/recast Provoke", "[Provoke] --:--"),
+            ("/recast \"Altana's Favor\"", "[Altana's Favor] 0:00"),
+            ("/recast \"Fire Shot\"", "[Fire Shot] 0:42 (1)"),
+            ("/recast \"Quick Draw\"", "[Quick Draw] 0:42 (1)"),
+        ] {
+            assert_eq!(
+                recast_line(&surface, facts, line).as_deref(),
+                Some(want),
+                "{line}"
+            );
+        }
+        let none = |_: u16| None;
+        let without_charges = SlashFacts {
+            ability_charges: Some(&none),
+            ..facts
+        };
+        assert_eq!(
+            recast_line(&surface, without_charges, "/recast \"Fire Shot\"").as_deref(),
+            Some("[Fire Shot] 0:00 (0)")
+        );
     }
 
     #[test]

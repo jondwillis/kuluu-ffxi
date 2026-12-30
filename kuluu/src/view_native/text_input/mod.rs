@@ -1822,6 +1822,15 @@ fn apply_chat_action_in(
                         id,
                     )
                 };
+                let spell_recast_next =
+                    |id: u16| catalogue_menu::spell_next(&scene_state.snapshot, id);
+                let ability_charges = |id: u16| {
+                    ability_groups::charges(
+                        &scene_state.snapshot,
+                        id,
+                        kuluu_snapshot::recast_now_unix(),
+                    )
+                };
                 let mut outcome = parse_slash_with(
                     trimmed,
                     &slash_writers.slash_registry,
@@ -1847,6 +1856,8 @@ fn apply_chat_action_in(
                             .spells_known_received
                             .then_some(&scene_state.snapshot.spells_known[..]),
                         job_refuses_spell: Some(&job_refuses_spell),
+                        spell_recast_next: Some(&spell_recast_next),
+                        ability_charges: Some(&ability_charges),
                         monster_skills: monster_skills.as_deref(),
                         gear: Some(crate::view_native::slash_commands::GearFacts {
                             inventory: scene_state.snapshot.inventory_main(),
