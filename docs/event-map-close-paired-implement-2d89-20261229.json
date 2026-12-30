@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-29",
+ "actor": "implement-2d89",
+ "beads": [
+  "kuluu-next-dwfc.3.24",
+  "kuluu-next-dwfc.3.25"
+ ],
+ "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile",
+ "kuluu": "d605fe833 (stage 71)",
+ "host": "Mac mini, both clients --timing, one 30 fps window recording",
+ "script": "build/implement-2d89/checks/g266_mapfade.py",
+ "scenario": "!cs 503 in zone 230. Enter to the coupon line, which opens the map of Southern San d'Oria with the marker Ailevia. Enter closes it.",
+ "times_from_the_start_of_the_fade_s": {
+  "sheet_gone": {
+   "reference": "0.45 to 0.5",
+   "kuluu": "0.5 to 0.55"
+  },
+  "cut_to_the_next_shot": {
+   "reference": 0.95,
+   "kuluu": 1.03
+  }
+ },
+ "reference_parts": {
+  "at_the_start": "The marker list, the grid label, the bar's title and every mark on the sheet go. The list's frame shrinks to nothing in about 0.2 s. The help bar stays empty.",
+  "after": "The empty bar and the Network frame hold through the cut and the next line, start to fade about 2.8 s after the start of the map's fade and are gone at 3.1 s."
+ },
+ "kuluu_before": "The list, the label and the title stay until the sheet is gone. Then the bar goes at once and an empty list frame shrinks.",
+ "evidence": [
+  "artifacts/implement-2d89/s71/event-map-close/fade.png",
+  "artifacts/implement-2d89/s71/event-map-close/top-of-screen.png"
+ ]
+}

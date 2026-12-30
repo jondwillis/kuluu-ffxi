@@ -3698,6 +3698,7 @@ fn handle_passive_cursor_key(
     {
         state.full_log_tab =
             kuluu_render::hud::log_view::next_full_log_tab(state.full_log_tab, layout);
+        state.full_log_tab_opened = scene_state.chat_arrivals();
         state.full_log_cursor = 0;
         *scroll_rows = 0;
         return None;
@@ -3731,7 +3732,7 @@ fn handle_passive_cursor_key(
                     active_chat_tab.0,
                     layout,
                     debug_chat,
-                    state.full_log_tab,
+                    state,
                 )
                 .len()
             } else {
@@ -4349,6 +4350,31 @@ mod chat_window_tests {
             assert_eq!(rows, 0, "the view does not scroll");
             assert!(state.chat_expanded);
         }
+    }
+
+    #[test]
+    fn a_tab_key_marks_the_lines_that_had_arrived() {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut scene = SceneState::default();
+        for _ in 0..3 {
+            let line = kuluu_render::snapshot::system_chat_line("message".into());
+            scene.snapshot.chat.push(line);
+        }
+        let mut state = PassiveCursorState::fresh_chat();
+        state.chat_expanded = true;
+        handle_passive_cursor_key(
+            &Key::Character("+".into()),
+            &bindings,
+            &mut state,
+            &mut 0,
+            &mut ActiveChatTab(ChatKind::Social),
+            ChatLayout::Unified,
+            &Default::default(),
+            false,
+            &scene,
+        );
+        assert_eq!(state.full_log_tab_opened, scene.chat_arrivals());
+        assert_eq!(state.full_log_tab_opened.server, 3);
     }
 
     #[test]

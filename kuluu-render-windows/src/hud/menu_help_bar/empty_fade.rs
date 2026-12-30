@@ -6,12 +6,15 @@
 //! In the log it does not, and the help of the Link menu over the log stops the
 //! clock until that menu closes
 //! (docs/full-log-empty-bar-fade-paired-implement-2d89-20261229.json).
+//! After an event map it holds through the event's next line
+//! (docs/event-map-close-paired-implement-2d89-20261229.json).
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use super::{
-    update_menu_help_bar, MenuHelpBar, MenuHelpContentSet, MenuHelpNameBox, MenuHelpTextBox,
+    update_menu_help_bar, HelpSources, MenuHelpBar, MenuHelpContentSet, MenuHelpNameBox,
+    MenuHelpTextBox,
 };
 use crate::hud::chrome::{
     apply_panel_chrome, fade_paint, hold_fade_alpha, ChromeLayer, FadePaint, PanelChrome, TitleRow,
@@ -32,7 +35,8 @@ enum EmptyView {
     FullLog {
         link_menu: bool,
     },
-    /// The world, just after a menu with a bar closed.
+    /// The world or an event line, just after a menu with a bar closed. An event map
+    /// counts as closed when its close starts.
     LeftMenu,
 }
 
@@ -61,19 +65,25 @@ struct EmptyClock {
 }
 
 #[derive(Resource, Default)]
-pub struct EmptyBarFade(Option<EmptyClock>);
+pub struct EmptyBarFade {
+    clock: Option<EmptyClock>,
+    /// Whether a menu was open, and whether the bar was shown, at the last advance.
+    /// A key handler can close that menu later in the same frame, before the bar updates.
+    in_menu: bool,
+    bar_shown: bool,
+}
 
 impl EmptyBarFade {
     fn advance(&mut self, view: Option<EmptyView>, delta: f32) {
         let Some(view) = view else {
-            self.0 = None;
+            self.clock = None;
             return;
         };
         let same_kind = |clock: &&mut EmptyClock| {
             std::mem::discriminant(&clock.view) == std::mem::discriminant(&view)
         };
-        let Some(clock) = self.0.as_mut().filter(same_kind) else {
-            self.0 = Some(EmptyClock {
+        let Some(clock) = self.clock.as_mut().filter(same_kind) else {
+            self.clock = Some(EmptyClock {
                 view,
                 elapsed: 0.0,
                 fade_from: HOLD_SECS,
@@ -90,7 +100,7 @@ impl EmptyBarFade {
     }
 
     fn alpha(&self) -> f32 {
-        match self.0 {
+        match self.clock {
             None
             | Some(EmptyClock {
                 view: EmptyView::FullLog { link_menu: true },
@@ -102,7 +112,7 @@ impl EmptyBarFade {
 
     fn left_menu(&self) -> bool {
         matches!(
-            self.0,
+            self.clock,
             Some(EmptyClock {
                 view: EmptyView::LeftMenu,
                 ..
@@ -110,15 +120,20 @@ impl EmptyBarFade {
         )
     }
 
-    /// Whether the empty bar of a closed menu still stands over the world.
-    pub fn stands_after_menu(&self) -> bool {
+    /// Whether the empty bar of a closed menu still stands.
+    pub fn holds_after_menu(&self) -> bool {
         self.left_menu() && !self.gone()
+    }
+
+    /// [`Self::holds_after_menu`] over the world, from the frame that closes the menu.
+    pub fn stands_over_world(&self) -> bool {
+        self.in_menu && self.bar_shown || self.holds_after_menu()
     }
 
     /// Ends the hold after a menu, because the bar has a line to show again.
     pub fn end_after_menu(&mut self) {
         if self.left_menu() {
-            self.0 = None;
+            self.clock = None;
         }
     }
 
@@ -140,21 +155,24 @@ pub(super) fn install(app: &mut App) {
     );
 }
 
-fn advance_empty_fade(
+pub(super) fn advance_empty_fade(
     time: Res<Time<Real>>,
     mode: Res<InputMode>,
     bar: Query<&Node, With<MenuHelpBar>>,
-    mut in_menu: Local<bool>,
+    sources: HelpSources,
     mut fade: ResMut<EmptyBarFade>,
 ) {
-    let was_in_menu = std::mem::replace(
-        &mut *in_menu,
-        matches!(*mode, InputMode::Menu(_) | InputMode::PassiveCursor(_)),
-    );
+    let in_menu = matches!(*mode, InputMode::Menu(_) | InputMode::PassiveCursor(_));
+    let bar_shown = bar.iter().any(|node| node.display != Display::None);
+    fade.bar_shown = bar_shown;
+    let closed = std::mem::replace(&mut fade.in_menu, in_menu) && bar_shown;
     let left_menu = || {
-        let closed = was_in_menu && bar.iter().any(|node| node.display != Display::None);
-        (matches!(*mode, InputMode::World) && (closed || fade.left_menu()))
-            .then_some(EmptyView::LeftMenu)
+        let stands = match *mode {
+            InputMode::World => closed || fade.left_menu(),
+            InputMode::Dialog(_) => fade.left_menu(),
+            _ => sources.map_closing(),
+        };
+        stands.then_some(EmptyView::LeftMenu)
     };
     let view = EmptyView::of(&mode).or_else(left_menu);
     fade.advance(view, time.delta_secs());

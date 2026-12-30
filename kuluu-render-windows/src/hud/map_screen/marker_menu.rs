@@ -115,7 +115,8 @@ pub(in crate::hud) fn update_map_marker_menu(
     mut arrows: Query<&mut Node, (With<MapPageArrow>, Without<MapSlotMenuRoot>)>,
     mut menu_q: Query<(&mut Node, &mut MenuList), With<MapSlotMenuRoot>>,
 ) {
-    let markers_open = map_open(&mode) && map_state.mode == MapSubMode::Markers;
+    let markers_open =
+        map_open(&mode) && !map_state.closing() && map_state.mode == MapSubMode::Markers;
     let arrow_display = if markers_open {
         Display::Flex
     } else {

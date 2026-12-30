@@ -11,47 +11,46 @@ const WIDESCAN_CURSOR_CROSS_THICKNESS_PX: f32 = 2.0;
 const WIDESCAN_CURSOR_COLOR: Color = Color::srgb_u8(223, 93, 24);
 const WIDESCAN_CURSOR_END_COLOR: Color = Color::srgb_u8(86, 44, 15);
 
-/// The scan dot in the middle of the [`MapTrackedMarker`]'s crosshair.
-#[derive(Component)]
-pub(crate) struct MapTrackedDot;
+/// The dot under a crosshair is twice as wide as the other scan dots.
+const CROSSHAIR_DOT_PX: f32 = 2.0 * WIDESCAN_DOT_PX;
 
-/// The hidden mark of the tracked target: its scan dot under the crosshair.
-pub(super) fn spawn_tracked_marker(overlay_layer: &mut ChildSpawnerCommands) {
-    spawn_crosshair(overlay_layer, MapTrackedMarker).with_child((
-        MapTrackedDot,
-        Node {
-            position_type: PositionType::Absolute,
-            left: Val::Percent(50.0),
-            top: Val::Percent(50.0),
-            width: pt(WIDESCAN_DOT_PX),
-            height: pt(WIDESCAN_DOT_PX),
-            margin: UiRect {
-                left: pt(-WIDESCAN_DOT_PX * 0.5),
-                top: pt(-WIDESCAN_DOT_PX * 0.5),
-                ..default()
-            },
-            border_radius: BorderRadius::MAX,
-            ..default()
-        },
-        BackgroundColor(overlay::widescan_color(
-            ffxi_proto::map::tracking::kind::MOB,
-        )),
-    ));
+/// The scan dot in the middle of a crosshair.
+#[derive(Component)]
+pub(crate) struct CrosshairDot;
+
+/// Gives each crosshair's dot the colour of the scan entry under it.
+pub(super) fn color_crosshair_dots(
+    scene_state: Res<SceneState>,
+    map_state: Res<MapScreenState>,
+    mut dots: Query<(&ChildOf, &mut BackgroundColor), With<CrosshairDot>>,
+    tracked_marks: Query<(), With<MapTrackedMarker>>,
+) {
+    let snap = &scene_state.snapshot;
+    for (mark, mut paint) in &mut dots {
+        let act_index = if tracked_marks.contains(mark.parent()) {
+            snap.widescan.tracked.map(|t| t.act_index)
+        } else {
+            let rows = widescan_rows(snap);
+            rows.get(map_state.cursor).map(|row| row.act_index)
+        };
+        if let Some(kind) = act_index.and_then(|index| scan_kind(snap, index)) {
+            let color = overlay::widescan_color(kind).with_alpha(1.0);
+            paint.set_if_neq(BackgroundColor(color));
+        }
+    }
 }
 
 /// The scan type of the entry at `act_index` in the last reply.
-pub(super) fn scan_kind(snap: &SceneSnapshot, act_index: u16) -> Option<u8> {
+fn scan_kind(snap: &SceneSnapshot, act_index: u16) -> Option<u8> {
     let entry = |e: &&kuluu_snapshot::WidescanEntry| e.act_index == act_index;
     snap.widescan.entries.iter().find(entry).map(|e| e.kind)
 }
 
-/// The hidden crosshair of `marker`, centred on the scan dot it stands over.
-pub(super) fn spawn_crosshair<'a>(
-    overlay_layer: &'a mut ChildSpawnerCommands,
-    marker: impl Component,
-) -> EntityCommands<'a> {
+/// The hidden crosshair of `marker`, centred on the scan entry it stands over.
+pub(super) fn spawn_crosshair(overlay_layer: &mut ChildSpawnerCommands, marker: impl Component) {
     let whalf = WIDESCAN_CURSOR_CROSS_SPAN_PX * 0.5;
     let thalf = WIDESCAN_CURSOR_CROSS_THICKNESS_PX * 0.5;
+    let half_dot = CROSSHAIR_DOT_PX * 0.5;
     let mut cross = overlay_layer.spawn((
         marker,
         Node {
@@ -98,8 +97,25 @@ pub(super) fn spawn_crosshair<'a>(
             },
             widescan_cursor_arm(LinearGradient::TO_BOTTOM),
         ));
+        cross.spawn((
+            CrosshairDot,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Percent(50.0),
+                top: Val::Percent(50.0),
+                width: pt(CROSSHAIR_DOT_PX),
+                height: pt(CROSSHAIR_DOT_PX),
+                margin: UiRect {
+                    left: pt(-half_dot),
+                    top: pt(-half_dot),
+                    ..default()
+                },
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundColor(Color::NONE),
+        ));
     });
-    cross
 }
 
 /// One Wide Scan cursor arm: brightest at the crossing, darker at both ends.
@@ -119,7 +135,7 @@ fn widescan_cursor_arm(angle: f32) -> BackgroundGradient {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_snapshot::{WidescanEntry, WidescanList};
+    use kuluu_snapshot::{WidescanEntry, WidescanList, WidescanTracked};
 
     fn entry(act_index: u16, kind: u8) -> WidescanEntry {
         WidescanEntry {
@@ -133,16 +149,35 @@ mod tests {
     }
 
     #[test]
-    fn a_tracked_target_takes_the_dot_colour_of_its_scan_entry() {
-        let snap = SceneSnapshot {
-            widescan: WidescanList {
-                entries: vec![entry(4, 1), entry(5, 2)],
-                tracked: None,
-            },
-            ..Default::default()
+    fn each_crosshair_dot_takes_the_colour_of_the_scan_entry_under_it() {
+        let mut scene = SceneState::default();
+        scene.snapshot.widescan = WidescanList {
+            entries: vec![entry(4, 1), entry(5, 2)],
+            tracked: Some(WidescanTracked {
+                act_index: 5,
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            }),
         };
-        assert_eq!(scan_kind(&snap, 4), Some(1));
-        assert_eq!(scan_kind(&snap, 5), Some(2));
-        assert_eq!(scan_kind(&snap, 6), None);
+        let mut app = App::new();
+        app.insert_resource(scene)
+            .init_resource::<MapScreenState>()
+            .add_systems(Update, color_crosshair_dots);
+        let mut dot = |marker: bool| {
+            let mut mark = app.world_mut().spawn_empty();
+            if marker {
+                mark.insert(MapTrackedMarker);
+            }
+            let mark = mark.id();
+            app.world_mut()
+                .spawn((CrosshairDot, BackgroundColor(Color::NONE), ChildOf(mark)))
+                .id()
+        };
+        let (cursor, tracked) = (dot(false), dot(true));
+        app.update();
+        let paint = |entity| app.world().get::<BackgroundColor>(entity).unwrap().0;
+        let solid = |kind| overlay::widescan_color(kind).with_alpha(1.0);
+        assert_eq!((paint(cursor), paint(tracked)), (solid(1), solid(2)));
     }
 }

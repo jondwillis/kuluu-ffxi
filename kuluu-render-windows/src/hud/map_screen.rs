@@ -18,7 +18,7 @@ mod route_chart;
 mod self_marker;
 mod side_menu;
 use crate::hud::style::pt;
-use crosshair::{scan_kind, spawn_crosshair, spawn_tracked_marker, MapTrackedDot};
+use crosshair::{color_crosshair_dots, spawn_crosshair};
 pub(crate) use list_name::{list_name, party_list_name};
 pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
@@ -121,6 +121,7 @@ impl Plugin for MapScreenPresentationPlugin {
                 update_map_widescan_dots
                     .after(update_map_view)
                     .after(update_map_screen_markers),
+                color_crosshair_dots.after(update_map_widescan_dots),
                 update_map_placed_markers.after(update_map_view),
                 update_map_self_marker.after(MapRouteChartSet),
                 animate_map_self_marker,
@@ -1183,7 +1184,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 },
             ))
             .with_children(|overlay_layer| {
-                spawn_tracked_marker(overlay_layer);
+                spawn_crosshair(overlay_layer, MapTrackedMarker);
                 spawn_crosshair(overlay_layer, MapWidescanCursorMarker);
                 spawn_self_marker(overlay_layer);
                 spawn_placed_markers(overlay_layer);
@@ -1458,10 +1459,7 @@ pub(crate) fn update_map_screen_markers(
             Without<MapTrackedMarker>,
         ),
     >,
-    (mut grid_q, mut tracked_dot_q): (
-        Query<&mut Text, With<MapGridLabel>>,
-        Query<&mut BackgroundColor, (With<MapTrackedDot>, Without<MinimapDot>)>,
-    ),
+    mut grid_q: Query<&mut Text, With<MapGridLabel>>,
 ) {
     let open = map_open(&mode);
     if let Ok(mut node) = root_q.single_mut() {
@@ -1569,11 +1567,6 @@ pub(crate) fn update_map_screen_markers(
         })
         .and_then(|world| aabb.world_to_uv_or_offscreen(world));
         set_overlay_marker(&mut node, uv);
-        if let Some(kind) = tracked.and_then(|t| scan_kind(snap, t.act_index)) {
-            for mut dot in &mut tracked_dot_q {
-                dot.set_if_neq(BackgroundColor(overlay::widescan_color(kind)));
-            }
-        }
     }
 
     if let Ok(mut node) = place_q.single_mut() {
@@ -1743,7 +1736,7 @@ pub(super) fn update_map_panel(
 ) {
     let open = map_open(&mode);
     // The command menu is the side menu's list, not this panel's.
-    let shown = open && map_state.mode != MapSubMode::Command;
+    let shown = open && !map_state.closing() && map_state.mode != MapSubMode::Command;
     let snap = &scene_state.snapshot;
     let want = shown.then(|| {
         let zone = map_state.displayed_zone(snap.zone_id).unwrap_or(0);

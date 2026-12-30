@@ -144,6 +144,64 @@ fn a_closed_menu_leaves_the_empty_bar_over_the_world_for_the_hold() {
     }
 }
 
+/// The key handler runs between the clock and the bar update of one frame.
+#[test]
+fn a_menu_that_closes_within_a_frame_leaves_the_empty_bar_for_the_hold() {
+    #[derive(Resource)]
+    struct CloseNow;
+    let mut app = ordinary_help_fixture();
+    app.add_systems(
+        Update,
+        (|mut commands: Commands, mut mode: ResMut<InputMode>| {
+            *mode = InputMode::World;
+            commands.remove_resource::<CloseNow>();
+        })
+        .run_if(resource_exists::<CloseNow>)
+        .after(super::empty_fade::advance_empty_fade)
+        .before(super::update_menu_help_bar),
+    );
+    app.insert_resource(InputMode::Menu(MenuStack::root()));
+    tick(&mut app, 0.0);
+    tick(&mut app, 0.1);
+    app.insert_resource(CloseNow);
+    tick(&mut app, 0.1);
+    assert!(shown(&mut app), "the bar stays in the closing frame");
+    tick(&mut app, 0.0);
+    tick(&mut app, 3.0);
+    assert!(shown(&mut app));
+    tick(&mut app, 0.4);
+    assert!(!shown(&mut app));
+}
+
+#[test]
+fn a_closing_event_map_empties_the_bar_through_the_next_event_line() {
+    use crate::hud::map_screen::MapScreenState;
+    use kuluu_render_ui::input_mode::{DialogCursor, MenuKind};
+    let mut app = ordinary_help_fixture();
+    let mut stack = MenuStack::root();
+    stack.push(MenuKind::Map);
+    app.insert_resource(InputMode::Menu(stack));
+    app.insert_resource(MapScreenState {
+        close_opacity: Some(1.0),
+        ..default()
+    });
+    tick(&mut app, 0.0);
+    assert!(shown(&mut app));
+    assert!(help_texts(app.world_mut()).iter().all(String::is_empty));
+    tick(&mut app, 0.5);
+    app.insert_resource(MapScreenState::default());
+    app.insert_resource(InputMode::World);
+    tick(&mut app, 0.5);
+    app.insert_resource(InputMode::Dialog(DialogCursor::default()));
+    tick(&mut app, 2.0);
+    assert!(
+        shown(&mut app),
+        "the hold counts from the start of the close"
+    );
+    tick(&mut app, 0.4);
+    assert!(!shown(&mut app));
+}
+
 #[test]
 fn the_fade_dims_the_captions_and_the_following_panel_and_restores_them() {
     let mut app = picking();

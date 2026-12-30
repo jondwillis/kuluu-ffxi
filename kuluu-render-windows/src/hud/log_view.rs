@@ -132,6 +132,33 @@ fn tab_lists(label: &str, channel: ChatChannel) -> bool {
     }
 }
 
+fn tab_label(tab: usize, layout: ChatLayout) -> &'static str {
+    full_log_tabs(layout)
+        .get(tab)
+        .copied()
+        .unwrap_or(WINDOW_ONE_TAB)
+}
+
+fn is_channel_tab(tab: usize, layout: ChatLayout) -> bool {
+    ![WINDOW_ONE_TAB, WINDOW_TWO_TAB].contains(&tab_label(tab, layout))
+}
+
+/// Lines that a channel tab loads when it opens, and the most that it holds as lines
+/// arrive while it is open.
+const CHANNEL_TAB_OPENING_LINES: usize = 50;
+const CHANNEL_TAB_MAX_LINES: usize = 100;
+
+/// How many of its newest lines `tab` lists, of `total` matching lines of which `arrived`
+/// came after the tab opened. A window tab lists them all.
+pub fn tab_reach(tab: usize, layout: ChatLayout, total: usize, arrived: usize) -> usize {
+    if !is_channel_tab(tab, layout) {
+        return total;
+    }
+    let arrived = arrived.min(total);
+    let loaded = (total - arrived).min(CHANNEL_TAB_OPENING_LINES);
+    (loaded + arrived).min(CHANNEL_TAB_MAX_LINES)
+}
+
 /// Whether the full-screen log lists a line of `channel` under `tab`. A window
 /// tab lists what that window's Log Settings route shows. With two windows a
 /// channel tab lists its channel from either window.
@@ -142,12 +169,9 @@ pub fn full_log_accepts(
     layout: ChatLayout,
     channel: ChatChannel,
 ) -> bool {
-    let label = full_log_tabs(layout)
-        .get(tab)
-        .copied()
-        .unwrap_or(WINDOW_ONE_TAB);
+    let label = tab_label(tab, layout);
     let kind = full_log_kind(tab, layout, active);
-    let channel_tab = label != WINDOW_ONE_TAB && label != WINDOW_TWO_TAB;
+    let channel_tab = is_channel_tab(tab, layout);
     let routed = if channel_tab && is_multi_window(layout) && kind != ChatKind::Debug {
         [ChatKind::Battle, ChatKind::Social]
             .into_iter()
@@ -592,6 +616,22 @@ mod tests {
         assert!(lists(1, tell) && !lists(1, say));
         assert!(lists(2, say) && !lists(2, tell));
         assert!(lists(3, tell) && !lists(3, say));
+    }
+
+    #[test]
+    fn a_channel_tab_opens_on_fifty_lines_and_grows_to_a_hundred() {
+        let reach = |tab, total, arrived| tab_reach(tab, ChatLayout::Unified, total, arrived);
+        assert_eq!(reach(1, 30, 0), 30);
+        assert_eq!(reach(1, 260, 0), 50);
+        assert_eq!(reach(1, 270, 10), 60);
+        assert_eq!(reach(1, 400, 140), 100);
+        assert_eq!(reach(0, 400, 140), 400, "Window 1 lists its whole history");
+        assert_eq!(
+            tab_reach(1, ChatLayout::SideBySide, 400, 0),
+            400,
+            "Window 2"
+        );
+        assert_eq!(tab_reach(2, ChatLayout::SideBySide, 400, 0), 50);
     }
 
     #[test]

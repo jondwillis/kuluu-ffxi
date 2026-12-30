@@ -806,6 +806,41 @@ fn place_committed_actors(
     table.apply_delta(&delta);
 }
 
+/// How many chat lines of each producer have arrived: a mark to find later lines from.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ChatArrivals {
+    pub server: u64,
+    pub toasts: u64,
+}
+
+impl SceneState {
+    pub fn chat_arrivals(&self) -> ChatArrivals {
+        ChatArrivals {
+            server: self.snapshot.chat_base_seq + self.snapshot.chat.len() as u64,
+            toasts: self.local_toasts_pushed,
+        }
+    }
+
+    /// The drawn lines that arrived after `mark` and are still kept: session lines, then
+    /// toasts.
+    pub fn lines_since(&self, mark: ChatArrivals) -> impl Iterator<Item = &ChatLine> {
+        let now = self.chat_arrivals();
+        let newest = |total: u64, seen: u64, kept: usize| {
+            kept - total.saturating_sub(seen).min(kept as u64) as usize
+        };
+        let chat = &self.snapshot.chat;
+        let first = newest(now.server, mark.server, chat.len());
+        let first_seq = self.snapshot.chat_base_seq + first as u64;
+        let toasts = &self.local_toasts;
+        chat[first..]
+            .iter()
+            .zip(first_seq..)
+            .filter(|(_, seq)| !self.chat_hidden.contains(seq))
+            .map(|(line, _)| line)
+            .chain(&toasts[newest(now.toasts, mark.toasts, toasts.len())..])
+    }
+}
+
 /// Interleave the two chat producers — session lines carried in the snapshot and
 /// renderer-local toasts — back into arrival order. They share no clock
 /// (`server_ts` is 0 on every client-authored line), so the merge runs on

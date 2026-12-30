@@ -28,6 +28,13 @@ impl MapScreenState {
         self.event_view = true;
     }
 
+    /// An event map fades out. The reference drops the marker list, the grid label and
+    /// every mark on the sheet when the fade starts
+    /// (docs/event-map-close-paired-implement-2d89-20261229.json).
+    pub fn closing(&self) -> bool {
+        self.close_opacity.is_some()
+    }
+
     /// Leave the event-opened view and give the player's zoom back.
     pub fn leave_event_view(&mut self) {
         if let Some(zoom) = self.zoom_before_event.take() {

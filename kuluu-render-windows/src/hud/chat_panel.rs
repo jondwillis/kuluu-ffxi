@@ -22,9 +22,9 @@ use crate::hud::menu_cell_art::{spawn_unclipped_list_pointer_anchor, MenuCellCur
 use crate::hud::style::{self, theme};
 use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_core::pointer_state::MousePointer;
-use kuluu_render_core::snapshot::{rendered_chat, SceneState};
+use kuluu_render_core::snapshot::{rendered_chat, ChatArrivals, SceneState};
 use kuluu_render_ui::byte_space_ui::{ByteSpaceGlyphTint, ByteSpaceUiAvailable, ByteSpaceUiText};
-use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
+use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus, PassiveCursorState};
 
 pub use super::style::CHAT_LOG_Z;
 
@@ -279,10 +279,8 @@ impl LogInteraction {
 /// to one and then none. A panel without reactive sizing always shows every row that fits.
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct ChatPanelDecay {
-    /// Absolute session chat lines already counted.
-    pub seen_server: u64,
-    /// Local toasts already counted.
-    pub seen_toasts: u64,
+    /// The chat lines already counted.
+    pub seen: ChatArrivals,
     /// Rows the idle hide keeps, newest first.
     pub shown_rows: usize,
     /// Newest rows the idle hide never removes: the message an event waits on and every row
@@ -317,8 +315,7 @@ pub struct ChatPanelDecay {
 impl ChatPanelDecay {
     /// Counts every line and toast received so far as seen.
     fn count_seen(&mut self, state: &SceneState) {
-        self.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
-        self.seen_toasts = state.local_toasts_pushed;
+        self.seen = state.chat_arrivals();
     }
 
     /// Queues `arrived` new lines and advances the queue by `dt`. Returns how many lines
@@ -1270,6 +1267,31 @@ fn full_log_view(mode: &InputMode, layout: ChatLayout, active: ChatKind) -> (usi
     (tab, super::log_view::full_log_kind(tab, layout, active))
 }
 
+/// The lines of `all`, the drawn chat, that `accepts` takes, oldest first. Fills `all` on
+/// first use.
+fn listed_lines<'a, 'b>(
+    all: &'b mut Option<Vec<&'a ChatLine>>,
+    state: &'a SceneState,
+    accepts: impl Fn(&ChatLine) -> bool + 'b,
+) -> impl DoubleEndedIterator<Item = &'a ChatLine> + 'b {
+    all.get_or_insert_with(|| rendered_chat(state))
+        .iter()
+        .copied()
+        .filter(move |line| accepts(line))
+}
+
+/// The lines of the full-screen log's open tab, oldest first.
+fn open_log_lines<'a>(
+    state: &'a SceneState,
+    log: &ChatLogSettings,
+    active: ChatKind,
+    hud: &HudSettings,
+    open: &PassiveCursorState,
+) -> Vec<&'a ChatLine> {
+    let layout = hud.chat_layout;
+    crate::hud::link_menu::full_log_lines(state, log, active, layout, hud.debug_chat, open)
+}
+
 /// Whether panel `kind` lists a line of `channel`. `full` holds the active log
 /// and the open tab while the panel draws the full-screen log.
 fn panel_lists(
@@ -1383,8 +1405,7 @@ struct LogHoldTrace {
     shown_rows: usize,
     interaction: LogInteraction,
     /// Lines and toasts counted so far: a change is an arrival.
-    seen_server: u64,
-    seen_toasts: u64,
+    seen: ChatArrivals,
     /// A change opens the whole window again.
     zone_entry: Option<ZoneEntry>,
     view: Option<PanelView>,
@@ -1404,8 +1425,7 @@ fn trace_log_holds(
             protected_rows: decay.protected_rows,
             shown_rows: decay.shown_rows,
             interaction: decay.interaction,
-            seen_server: decay.seen_server,
-            seen_toasts: decay.seen_toasts,
+            seen: decay.seen,
             zone_entry: decay.seen_zone_entry,
             view: decay.seen_view,
         };
@@ -1571,12 +1591,8 @@ pub fn update_chat_panel(
         // A positive viewport can clip the newest line when no complete row fits.
         if cap == 0
             && compact_limit > 0.0
-            && all
-                .get_or_insert_with(|| rendered_chat(&state))
-                .iter()
+            && listed_lines(&mut all, &state, accepts)
                 .rev()
-                .copied()
-                .filter(|line| accepts(line))
                 .nth(scroll_offset)
                 .is_some()
         {
@@ -1636,12 +1652,11 @@ pub fn update_chat_panel(
             continue;
         }
         decay.filled_rows = filled_rows;
-        let mut filtered: Vec<&ChatLine> = all
-            .get_or_insert_with(|| rendered_chat(&state))
-            .iter()
-            .copied()
-            .filter(|l| accepts(l))
-            .collect();
+        let open_log = mode.passive_cursor().filter(|_| chat_expanded);
+        let mut filtered = match open_log {
+            Some(s) => open_log_lines(&state, &log, active.0, &hud, s),
+            None => listed_lines(&mut all, &state, accepts).collect(),
+        };
         filtered.truncate(filtered.len().saturating_sub(decay.waiting));
         extent.set_if_neq(if chat_expanded {
             FullLogExtent::of(filtered.len(), scroll_offset)
@@ -1834,11 +1849,8 @@ fn waited_rows<'a>(
     accepts: impl Fn(&ChatLine) -> bool,
 ) -> usize {
     held.and_then(|held| {
-        all.get_or_insert_with(|| rendered_chat(state))
-            .iter()
+        listed_lines(all, state, accepts)
             .rev()
-            .copied()
-            .filter(|line| accepts(line))
             .position(|line| held.matches(line))
     })
     .map_or(0, |newer| newer + 1)
@@ -1850,24 +1862,8 @@ fn new_panel_lines(
     holds: &super::speaker_panel::SpeakerHolds,
     accepts: impl Fn(&ChatLine) -> bool,
 ) -> (usize, bool) {
-    let chat = &state.snapshot.chat;
-    let server_total = state.snapshot.chat_base_seq + chat.len() as u64;
-    let new_server = server_total
-        .saturating_sub(decay.seen_server)
-        .min(chat.len() as u64) as usize;
-    let toasts = &state.local_toasts;
-    let new_toasts = state
-        .local_toasts_pushed
-        .saturating_sub(decay.seen_toasts)
-        .min(toasts.len() as u64) as usize;
-    let first_new = chat.len() - new_server;
-    let base = state.snapshot.chat_base_seq;
-    let accepted: Vec<&ChatLine> = chat[first_new..]
-        .iter()
-        .enumerate()
-        .filter(|(i, _)| !state.chat_hidden.contains(&(base + (first_new + i) as u64)))
-        .map(|(_, line)| line)
-        .chain(&toasts[toasts.len() - new_toasts..])
+    let accepted: Vec<&ChatLine> = state
+        .lines_since(decay.seen)
         .filter(|l| accepts(l))
         .collect();
     let held = accepted.iter().any(|l| holds.holds(l.channel));
@@ -2426,15 +2422,8 @@ pub fn chat_wheel_scroll_system(
         return;
     }
     let kind = active.0;
-    let tab = open.full_log_tab;
     let log = log.as_deref().copied().unwrap_or_default();
-    let lines = rendered_chat(&state)
-        .iter()
-        .filter(|l| {
-            super::log_view::full_log_accepts(&log, kind, tab, hud.chat_layout, l.channel)
-                && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
-        })
-        .count();
+    let lines = open_log_lines(&state, &log, kind, &hud, open).len();
     let (rows, frac) = match kind {
         ChatKind::Social => (&mut scroll.rows, &mut accum.frac),
         ChatKind::Battle => (&mut battle_scroll.rows, &mut battle_accum.frac),
@@ -6025,8 +6014,9 @@ mod tests {
         let mut state = SceneState::default();
         state.snapshot.chat = vec![drop_line(); 4].into();
         state.snapshot.chat_base_seq = 100;
+        let seen = |server, toasts| ChatArrivals { server, toasts };
         let decay = ChatPanelDecay {
-            seen_server: 102,
+            seen: seen(102, 0),
             ..default()
         };
         assert_eq!(new_panel_lines(&state, &decay, &no_holds, |_| true).0, 2);
@@ -6034,7 +6024,7 @@ mod tests {
 
         state.push_local_toast(drop_line());
         let caught_up = ChatPanelDecay {
-            seen_server: 104,
+            seen: seen(104, 0),
             ..default()
         };
         assert_eq!(
@@ -6044,8 +6034,7 @@ mod tests {
 
         // A reset history (reconnect) counts nothing.
         let ahead = ChatPanelDecay {
-            seen_server: 500,
-            seen_toasts: 1,
+            seen: seen(500, 1),
             ..default()
         };
         assert_eq!(new_panel_lines(&state, &ahead, &no_holds, |_| true).0, 0);

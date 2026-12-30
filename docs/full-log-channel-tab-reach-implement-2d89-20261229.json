@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-29",
+ "actor": "implement-2d89",
+ "bead": "kuluu-next-zqlo.31.204",
+ "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile",
+ "kuluu": "d605fe833 (stage 71)",
+ "host": "Mac mini, zone 230, 1280x720, 40 visible rows",
+ "script": "build/implement-2d89/checks/g262_logtabs.py say",
+ "steps": "A log with over 1,000 rows, then 130 Say lines from the server. Log Window key, Enter, one tab step to Say, 30 Up.",
+ "observed": {
+  "reference": "The Say tab's thumb covers 0.80 of the bar: 50 rows of which 40 show. Window 1's thumb covers 0.04: about 1,000 rows.",
+  "kuluu_before": "The Say tab's thumb covers 0.15: about 263 rows, every Say line kept."
+ },
+ "static_read": "A tab switch loads matching lines from the store, newest first, until 50 rows are held (f_1012aa60). Lines that arrive while the tab is open join a ring of 100 rows (f_10129680, f_1012a170). Window 1 and Window 2 load older rows on demand and have no such limit.",
+ "not_observed": [
+  "growth of an open tab to 100 rows",
+  "the limit in display rows for lines that wrap; Kuluu counts lines"
+ ],
+ "evidence": [
+  "artifacts/implement-2d89/s71/log-length/say-tab.png",
+  "artifacts/implement-2d89/s71/log-length/say-tab.txt"
+ ]
+}

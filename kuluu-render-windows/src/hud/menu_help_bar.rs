@@ -884,6 +884,8 @@ pub fn update_menu_help_bar(
         {
             (empty_until_faded(), false)
         }
+        // An event map that fades out has already given up its title.
+        InputMode::Menu(_) if sources.map_closing() => (empty_until_faded(), false),
         // The log window focused over the main menu titles the bar.
         InputMode::Menu(stack) if stack.log_focus.as_ref().is_some_and(|s| !s.chat_expanded) => {
             (Some(log_window_bar()), false)
@@ -1450,21 +1452,18 @@ pub fn update_menu_help_bar(
                     Some(death) => death.bar_or_else(other),
                     None => other(),
                 };
-                match (line, empty_fade.as_deref_mut()) {
-                    (Some((title, hint)), fade) => {
-                        if let Some(fade) = fade {
-                            fade.end_after_menu();
-                        }
-                        Some(BarContent {
-                            title,
-                            counter: None,
-                            hint,
-                        })
-                    }
-                    // A closed menu leaves its bar empty for a while.
-                    (None, Some(fade)) => fade.stands_after_menu().then(BarContent::default),
-                    (None, None) => None,
-                }
+                line.map(|(title, hint)| BarContent {
+                    title,
+                    counter: None,
+                    hint,
+                })
+                // A closed menu leaves its bar empty for a while.
+                .or_else(|| {
+                    empty_fade
+                        .as_ref()
+                        .is_some_and(|fade| fade.stands_over_world())
+                        .then(BarContent::default)
+                })
             },
             false,
         ),
@@ -1526,6 +1525,12 @@ pub fn update_menu_help_bar(
                     title,
                     counter: sources.mog_house.as_ref().and_then(|help| help.1),
                     hint,
+                })
+                .or_else(|| {
+                    empty_fade
+                        .as_ref()
+                        .is_some_and(|fade| fade.holds_after_menu())
+                        .then(BarContent::default)
                 }),
             false,
         ),
@@ -1548,6 +1553,13 @@ pub fn update_menu_help_bar(
         ),
         _ => (None, false),
     };
+    let has_line = |bar: &BarContent| !bar.title.is_empty() || !bar.hint.is_empty();
+    if let Some(fade) = empty_fade
+        .as_mut()
+        .filter(|_| content.as_ref().is_some_and(has_line))
+    {
+        fade.end_after_menu();
+    }
 
     let handle = match presented {
         InputMode::Menu(stack)
@@ -1718,6 +1730,18 @@ impl HelpSources<'_> {
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.map.as_ref().is_some_and(|map| map.event_view)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            false
+        }
+    }
+
+    /// An event map fades out.
+    fn map_closing(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map.as_ref().is_some_and(|map| map.closing())
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -2742,6 +2766,7 @@ mod tests {
             status_cursor: 1,
             chat_expanded: false,
             full_log_tab: 0,
+            full_log_tab_opened: Default::default(),
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,
