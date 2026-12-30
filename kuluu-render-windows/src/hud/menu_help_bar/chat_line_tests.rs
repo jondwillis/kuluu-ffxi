@@ -58,6 +58,52 @@ fn the_full_screen_log_keeps_an_empty_bar() {
 }
 
 #[test]
+fn the_link_menu_titles_the_bar_and_helps_its_row() {
+    let mut app = bar_app();
+    let mut log = kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat();
+    log.chat_expanded = true;
+    log.link_menu = Some(crate::hud::link_menu::ROW_TELL);
+    let empty = (Display::Flex, String::new(), String::new());
+    let link = |hint: &str| (Display::Flex, "Link".to_string(), hint.to_string());
+
+    app.insert_resource(InputMode::PassiveCursor(log));
+    app.update();
+    assert_eq!(
+        texts(&mut app),
+        link("Chat with selected character privately using \"Tell.\"")
+    );
+
+    app.insert_resource(crate::hud::status_text::StatusText {
+        help: crate::hud::status_text::test_table(&[
+            (18, "Table tell line."),
+            (954, "Table request line."),
+        ]),
+        ..Default::default()
+    });
+    app.update();
+    assert_eq!(texts(&mut app), link("Table tell line."));
+
+    log.link_menu = Some(crate::hud::link_menu::ROW_REQUEST);
+    app.insert_resource(InputMode::PassiveCursor(log));
+    app.update();
+    assert_eq!(texts(&mut app), link("Table request line."));
+
+    let mut asking = log;
+    asking.link_confirm = Some(kuluu_render_ui::input_mode::LinkConfirm {
+        action: ffxi_proto::assist_channel::AssistModeration::Warn,
+        yes: false,
+    });
+    app.insert_resource(InputMode::PassiveCursor(asking));
+    app.update();
+    assert_eq!(texts(&mut app), empty);
+
+    log.link_menu = None;
+    app.insert_resource(InputMode::PassiveCursor(log));
+    app.update();
+    assert_eq!(texts(&mut app), empty);
+}
+
+#[test]
 fn a_chat_line_over_a_list_window_empties_the_bar_until_it_closes() {
     let mut app = bar_app();
     for kind in [MenuKind::Items, MenuKind::Status] {

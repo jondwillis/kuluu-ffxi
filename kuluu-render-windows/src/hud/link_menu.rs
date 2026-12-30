@@ -27,6 +27,10 @@ pub const LINK_TITLE: &str = "Link";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LinkRow {
     pub label: &'static str,
+    /// The row's entry of the menu help table
+    /// (`ffxi_dat::menu_text::MENU_HELP_FILE_ID`).
+    pub help_id: u16,
+    /// The line for an install without that table.
     pub help: &'static str,
     /// Drawn dimmed on a character without mentor rank. The cursor still
     /// reaches the row.
@@ -37,46 +41,55 @@ pub struct LinkRow {
 pub const LINK_ROWS: [LinkRow; 9] = [
     LinkRow {
         label: "Tell",
+        help_id: 18,
         help: "Chat with selected character privately using \"Tell.\"",
         dimmed: false,
     },
     LinkRow {
         label: "Request",
+        help_id: 954,
         help: "Express desire to join another's party.",
         dimmed: false,
     },
     LinkRow {
         label: "Cancel Request",
+        help_id: 955,
         help: "Cancel request to join another's party.",
         dimmed: false,
     },
     LinkRow {
         label: "Copy to Clipboard",
+        help_id: 1091,
         help: "Copy selected line to the clipboard.",
         dimmed: false,
     },
     LinkRow {
         label: "Search",
+        help_id: 908,
         help: "Search for a designated player.",
         dimmed: false,
     },
     LinkRow {
         label: "Target",
+        help_id: 909,
         help: "Target a designated player. The command will fail if they are out of range.",
         dimmed: false,
     },
     LinkRow {
         label: "Warn Player",
+        help_id: 1043,
         help: "Issue a warning to target player.",
         dimmed: true,
     },
     LinkRow {
         label: "Thumbs Up",
+        help_id: 1051,
         help: "Give a thumbs up to target player.",
         dimmed: true,
     },
     LinkRow {
         label: "Mute Player",
+        help_id: 1044,
         help: "Prohibit target player from chatting on Assist channels.",
         dimmed: true,
     },

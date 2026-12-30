@@ -858,6 +858,24 @@ pub fn update_menu_help_bar(
         // A chat line over the Items window or the Status screen leaves the
         // bar empty.
         _ if mode.items_or_status_under_chat() => (Some(BarContent::default()), false),
+        // The Link menu titles the bar and helps the row under its cursor. The bar
+        // under its confirm question or a /tell line is unobserved and falls
+        // through to the log's.
+        InputMode::PassiveCursor(s)
+            if s.link_confirm.is_none() && crate::hud::link_menu::open_row(&mode).is_some() =>
+        {
+            (
+                crate::hud::link_menu::open_row(&mode).map(|row| {
+                    let row = &crate::hud::link_menu::LINK_ROWS[row];
+                    BarContent {
+                        title: crate::hud::link_menu::LINK_TITLE.to_string(),
+                        counter: None,
+                        hint: table_line(row.help_id, row.help, sources.status_text.as_deref()),
+                    }
+                }),
+                false,
+            )
+        }
         // The full-screen log keeps the bar above it, with no title and no help.
         _ if crate::hud::log_view::LogViewMode::of(&mode)
             == crate::hud::log_view::LogViewMode::FullScreen =>
@@ -984,15 +1002,6 @@ pub fn update_menu_help_bar(
                         .to_string()
                     })
                     .unwrap_or_default(),
-            }),
-            false,
-        ),
-        // The Link menu titles the bar "Link" and helps the row under its cursor.
-        mode if crate::hud::link_menu::open_row(mode).is_some() => (
-            crate::hud::link_menu::open_row(mode).map(|row| BarContent {
-                title: crate::hud::link_menu::LINK_TITLE.to_string(),
-                counter: None,
-                hint: crate::hud::link_menu::LINK_ROWS[row].help.to_string(),
             }),
             false,
         ),
