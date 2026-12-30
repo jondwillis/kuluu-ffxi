@@ -84,12 +84,11 @@
   {
    "family": "events",
    "scenario": "Closing scene of zone 291 event 9 after the credits: crystal passage, shots and nameplate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows the player inside a bright crystal passage with no nameplate. Kuluu draws no passage, shows the player's name in some shots, and has a far shot where the reference shows the face.",
+   "status": "matched",
+   "reason": "Stage 74 pictures 1.5 s apart: crystal passage, the curled figure, the face, the arms, the pull back from below and its lens agree; no own nameplate. Kuluu runs about 13 s ahead, the credits roll gap that the credits row records. The reference pictures stop 13 s before its end, so its last white frames are not compared.",
    "bead": "kuluu-next-dwfc.3.28",
-   "evidence": "artifacts/implement-2d89/s73/credits/at816_ref.png; artifacts/implement-2d89/s73/credits/at804_kuluu.png; artifacts/implement-2d89/s73/credits/at822_ref.png; artifacts/implement-2d89/s73/credits/at810_kuluu.png; artifacts/implement-2d89/s73/credits/at828_ref.png; artifacts/implement-2d89/s73/credits/at816_kuluu.png",
-   "identity": "implement-2d89-847b7bcac"
+   "evidence": "artifacts/implement-2d89/s74/crystal/closing_ref.png; artifacts/implement-2d89/s74/crystal/closing_kuluu.png; artifacts/implement-2d89/s74/crystal/result.txt",
+   "identity": "implement-2d89-16d1a2dbf"
   }
  ]
 }
