@@ -724,6 +724,16 @@
    "bead": "kuluu-next-56mk.25",
    "evidence": "artifacts/implement-2d89/s79/sell-list/lists.png; artifacts/implement-2d89/s79/sell-list/sheet.png",
    "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction root menu (Bid, Sell, Sales Status): the row it opens on again",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 79: the reference opens on the row that was lit last, also after a cursor move alone and after a zone change. Kuluu always opens on Bid.",
+   "bead": "kuluu-next-56mk.25",
+   "evidence": "artifacts/implement-2d89/s79/ahroot/result.txt; artifacts/implement-2d89/s79/ahroot/after-move_ref.png; artifacts/implement-2d89/s79/ahroot/after-move_kuluu.png",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
