@@ -26,7 +26,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         entities: s.entities.iter().map(|e| entity_to_wire_in(s, e)).collect(),
         party: s.party.iter().map(party_to_wire).collect(),
         zone_generation: s.zone_generation,
-        chat: s.chat.iter().map(chat_to_wire).collect(),
+        chat: s.chat.wire(),
         chat_base_seq: s.chat_dropped,
         diagnostics: diagnostics_to_wire(&s.diagnostics),
         net_stats: net_stats_to_wire(&s.net_stats),

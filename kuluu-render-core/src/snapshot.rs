@@ -2,14 +2,14 @@ use bevy::platform::time::Instant;
 
 use bevy::prelude::*;
 use kuluu_snapshot::{
-    ChatChannel, ChatLine, Entity, PartyMember, SceneDelta, SceneSnapshot, ViewerEvent,
+    ChatChannel, ChatHistory, ChatLine, Entity, PartyMember, SceneDelta, SceneSnapshot, ViewerEvent,
 };
 
 use crate::entity_table::EntityTable;
 use crate::source::{SceneSource, SourceEventUpdate};
 use crate::source_receipts::{ActionReceiptFacts, ReceiptScope};
 
-pub const CHAT_HISTORY_CAP: usize = 256;
+pub use kuluu_snapshot::CHAT_HISTORY_CAP;
 
 /// Single render key for zone-keyed DAT resources: inside the Mog House LSB
 /// keeps `zone_id` as the surrounding city, so `zone_id` edges miss the swap.
@@ -220,6 +220,9 @@ pub struct SceneState {
     /// Session chat lines seen so far, in absolute history indices. Stamped onto
     /// each local toast as the point in the server stream it follows.
     pub server_chat_seen: u64,
+
+    /// The history the source last delivered, before stamps and filters.
+    pub chat_source: ChatHistory,
 
     /// Local toasts pushed so far, including those evicted by
     /// [`LOCAL_TOAST_CAP`]; the chat log counts new lines from it.
@@ -469,6 +472,19 @@ impl SceneState {
             .any(|&seq| std::ptr::eq(&self.snapshot.chat[(seq - base) as usize], line))
     }
 
+    /// Moves the stamped and filtered history into `snap` when its own is the
+    /// one already judged, so an unchanged history is neither copied nor walked.
+    fn keep_judged_chat(&mut self, snap: &mut SceneSnapshot) -> bool {
+        let judged = snap.chat.ptr_eq(&self.chat_source)
+            && snap.chat_base_seq == self.snapshot.chat_base_seq;
+        if judged {
+            snap.chat = std::mem::take(&mut self.snapshot.chat);
+        } else {
+            self.chat_source = snap.chat.clone();
+        }
+        judged
+    }
+
     fn observe_server_chat(&mut self) {
         let base = self.snapshot.chat_base_seq;
         let total = base + self.snapshot.chat.len() as u64;
@@ -706,13 +722,16 @@ pub fn ingest_system<
     // poisoning is_changed()/resource_changed gating for every consumer.
     state.bypass_change_detection().dirty = false;
 
-    if let Some(snap) = source.poll_snapshot() {
+    if let Some(mut snap) = source.poll_snapshot() {
+        let judged = state.keep_judged_chat(&mut snap);
         state.snapshot = *snap;
-        state.observe_server_chat();
-        let policy = crate::chat_filter::ChatFilterPolicy {
-            words: state.snapshot.chat_filter_words.or(host_policy.words),
-        };
-        state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        if !judged {
+            state.observe_server_chat();
+            let policy = crate::chat_filter::ChatFilterPolicy {
+                words: state.snapshot.chat_filter_words.or(host_policy.words),
+            };
+            state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        }
         state.dirty = true;
         table.apply_snapshot(&state.snapshot);
         table.set_self_id(state.snapshot.self_char_id.filter(|&c| c != 0));
@@ -721,11 +740,19 @@ pub fn ingest_system<
 
     for delta in source.drain_deltas() {
         apply_delta(&mut state.snapshot, &delta);
-        state.observe_server_chat();
-        let policy = crate::chat_filter::ChatFilterPolicy {
-            words: state.snapshot.chat_filter_words.or(host_policy.words),
-        };
-        state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        let appended = !delta.chat_appended.is_empty();
+        if appended {
+            // A repeat of the source's last snapshot no longer holds these lines.
+            state.chat_source = ChatHistory::default();
+        }
+        let total = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
+        if appended || total != state.chat_admitted {
+            state.observe_server_chat();
+            let policy = crate::chat_filter::ChatFilterPolicy {
+                words: state.snapshot.chat_filter_words.or(host_policy.words),
+            };
+            state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        }
         state.dirty = true;
         table.apply_delta(&delta);
     }
@@ -835,9 +862,9 @@ pub fn apply_delta(snap: &mut SceneSnapshot, delta: &SceneDelta) {
     for line in &delta.chat_appended {
         snap.chat.push(line.clone());
     }
-    if snap.chat.len() > CHAT_HISTORY_CAP {
-        let drop_n = snap.chat.len() - CHAT_HISTORY_CAP;
-        snap.chat.drain(0..drop_n);
+    let drop_n = kuluu_snapshot::chat_history_excess(snap.chat.len());
+    if drop_n > 0 {
+        snap.chat.drop_oldest(drop_n);
         snap.chat_base_seq += drop_n as u64;
     }
 
@@ -989,7 +1016,7 @@ mod tests {
     #[test]
     fn a_session_line_is_stamped_on_arrival_and_keeps_it_across_a_replaced_snapshot() {
         let mut state = SceneState::default();
-        state.snapshot.chat = vec![on(ChatChannel::Say)];
+        state.snapshot.chat = vec![on(ChatChannel::Say)].into();
         state.observe_server_chat();
         state.chat_timestamp = ChatTimestamp::Seconds;
         state.snapshot.chat.push(on(ChatChannel::Party));
@@ -1000,13 +1027,13 @@ mod tests {
 
         // The session republishes its lines without viewer-local stamps.
         state.chat_timestamp = ChatTimestamp::Off;
-        state.snapshot.chat = vec![on(ChatChannel::Say), on(ChatChannel::Party)];
+        state.snapshot.chat = vec![on(ChatChannel::Say), on(ChatChannel::Party)].into();
         state.observe_server_chat();
         assert!(state.snapshot.chat[0].stamp.is_empty());
         assert_eq!(state.snapshot.chat[1].stamp, stamp);
 
         // Eviction moves the base; the stamp follows its line.
-        state.snapshot.chat.remove(0);
+        state.snapshot.chat.drop_oldest(1);
         state.snapshot.chat_base_seq = 1;
         state.snapshot.chat[0].stamp.clear();
         state.observe_server_chat();
@@ -1044,7 +1071,7 @@ mod tests {
         ];
         let admit = |mode| {
             let mut state = SceneState::default();
-            state.snapshot.chat = lines.clone();
+            state.snapshot.chat = lines.clone().into();
             let rules = TermFilterRules::new(mode, b"badterm\n", b"");
             state.admit_server_chat_with_terms(&Default::default(), Default::default(), &rules);
             (state, rules)
@@ -1056,7 +1083,7 @@ mod tests {
             texts(&state),
             [crate::term_filter::DELETED_TEXT, "a badterm b"]
         );
-        state.snapshot.chat = lines;
+        state.snapshot.chat = lines.into();
         state.admit_server_chat_with_terms(&Default::default(), Default::default(), &rules);
         assert_eq!(
             texts(&state),
@@ -1078,7 +1105,8 @@ mod tests {
             line(ChatChannel::Shout, "a badterm b"),
             line(ChatChannel::Say, crate::term_filter::DELETED_TEXT),
             line(ChatChannel::Shout, "plain"),
-        ];
+        ]
+        .into();
         let rules = TermFilterRules::new(TermFilterMode::DisplayNameOnly, b"badterm\n", b"");
         state.admit_server_chat_with_terms(&Default::default(), Default::default(), &rules);
         let marked: Vec<bool> = rendered_chat(&state)
@@ -1093,7 +1121,8 @@ mod tests {
         use crate::damage_display::{DamageDisplayMode, DamageDisplayPolicy};
         let off = crate::chat_filter::ChatFilterPolicy::default();
         let mut state = SceneState::default();
-        state.snapshot.chat = vec![battle_line(20, "hit"), battle_line(52, "starts casting")];
+        state.snapshot.chat =
+            vec![battle_line(20, "hit"), battle_line(52, "starts casting")].into();
         state.admit_server_chat(&off, DamageDisplayPolicy::from_mode(DamageDisplayMode::Log));
         assert_eq!(texts(&state), ["hit", "starts casting"]);
         state.snapshot.chat.push(battle_line(31, "recovers"));
@@ -1113,7 +1142,7 @@ mod tests {
             words: Some([0b111 << 6, 0]),
         };
         let mut state = SceneState::default();
-        state.snapshot.chat = vec![battle_line(20, "hit before")];
+        state.snapshot.chat = vec![battle_line(20, "hit before")].into();
         state.admit_server_chat(&off, Default::default());
         state.snapshot.chat.push(battle_line(20, "hit hidden"));
         state.snapshot.chat.push(battle_line(28, "mob hit"));
@@ -1132,11 +1161,11 @@ mod tests {
         assert_eq!(texts(&state)[2..], ["hello", "hit after"]);
 
         // A restarted history is judged afresh; eviction prunes the record.
-        state.snapshot.chat = vec![battle_line(20, "new history")];
+        state.snapshot.chat = vec![battle_line(20, "new history")].into();
         state.snapshot.chat_base_seq = 0;
         state.admit_server_chat(&own_rows, Default::default());
         assert!(texts(&state).is_empty());
-        state.snapshot.chat = vec![battle_line(28, "kept")];
+        state.snapshot.chat = vec![battle_line(28, "kept")].into();
         state.snapshot.chat_base_seq = 5;
         state.chat_admitted = 5;
         state.admit_server_chat(&off, Default::default());
@@ -1158,7 +1187,7 @@ mod tests {
             words: Some([1 << 3, 0]),
         };
         let mut state = SceneState::default();
-        state.snapshot.chat = vec![emote("", "Lobbykone waves.")];
+        state.snapshot.chat = vec![emote("", "Lobbykone waves.")].into();
         state.admit_server_chat(&Default::default(), Default::default());
         state.snapshot.chat.extend([
             emote("", "Lobbykone bows."),
@@ -1173,7 +1202,7 @@ mod tests {
     #[test]
     fn ingest_without_a_policy_resource_admits_every_line() {
         let mut state = SceneState::default();
-        state.snapshot.chat = vec![battle_line(20, "own hit")];
+        state.snapshot.chat = vec![battle_line(20, "own hit")].into();
         state.admit_server_chat(&Default::default(), Default::default());
         assert_eq!(texts(&state), ["own hit"]);
     }
@@ -1210,7 +1239,7 @@ mod tests {
 
         let off = crate::chat_filter::ChatFilterPolicy::default();
         let mut screen = SceneState::default();
-        screen.snapshot.chat = lines.clone();
+        screen.snapshot.chat = lines.clone().into();
         screen.admit_server_chat(
             &off,
             DamageDisplayPolicy::from_mode(DamageDisplayMode::Screen),
@@ -1218,7 +1247,7 @@ mod tests {
         assert_eq!(texts(&screen), ["readies", "starts"]);
 
         let mut log = SceneState::default();
-        log.snapshot.chat = lines.clone();
+        log.snapshot.chat = lines.clone().into();
         log.admit_server_chat(&off, DamageDisplayPolicy::from_mode(DamageDisplayMode::Log));
         assert_eq!(texts(&log), ["own hit", "readies", "miss", "starts"]);
 
@@ -1228,7 +1257,7 @@ mod tests {
         let incoming = meta_line(28, "incoming", BattlePacketKind::Action, 1, 0x0106, 7);
         let mut filtered = SceneState::default();
         filtered.snapshot.self_char_id = Some(7);
-        filtered.snapshot.chat = vec![own_hit, incoming];
+        filtered.snapshot.chat = vec![own_hit, incoming].into();
         filtered.admit_server_chat(&own_rows, DamageDisplayPolicy::default());
         assert_eq!(texts(&filtered), ["incoming"]);
     }
@@ -1616,7 +1645,7 @@ mod tests {
         state.push_local_toast(chat_line("client", "toast"));
         arrive_server_line(&mut state, "kept");
 
-        state.snapshot.chat.remove(0);
+        state.snapshot.chat.drop_oldest(1);
         state.snapshot.chat_base_seq += 1;
         state.observe_server_chat();
 
@@ -1647,6 +1676,23 @@ mod tests {
     }
 
     #[test]
+    fn a_repeated_history_keeps_its_judged_lines() {
+        let mut state = SceneState::default();
+        let source = ChatHistory::from(vec![ChatLine::default()]);
+        let delivered = || SceneSnapshot {
+            chat: source.clone(),
+            ..Default::default()
+        };
+        let mut first = delivered();
+        assert!(!state.keep_judged_chat(&mut first));
+        state.snapshot = first;
+        state.snapshot.chat[0].stamp = "[04:57]".into();
+        let mut again = delivered();
+        assert!(state.keep_judged_chat(&mut again));
+        assert_eq!(again.chat[0].stamp, "[04:57]");
+    }
+
+    #[test]
     fn chat_appends_and_caps() {
         let mut snap = SceneSnapshot::default();
         let line = ChatLine {
@@ -1666,7 +1712,11 @@ mod tests {
             ..Default::default()
         };
         apply_delta(&mut snap, &delta);
-        assert_eq!(snap.chat.len(), CHAT_HISTORY_CAP);
+        assert_eq!(
+            snap.chat.len(),
+            CHAT_HISTORY_CAP + 5 - kuluu_snapshot::CHAT_HISTORY_DROP
+        );
+        assert_eq!(snap.chat_base_seq, kuluu_snapshot::CHAT_HISTORY_DROP as u64);
     }
 
     #[test]

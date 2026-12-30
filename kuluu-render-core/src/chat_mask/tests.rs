@@ -67,21 +67,21 @@ fn system_table_and_canned_emote_lines_stay() {
 #[test]
 fn switching_the_filter_changes_only_later_lines() {
     let mut state = SceneState::default();
-    state.snapshot.chat = vec![line(ChatChannel::Say, "Aa", "zorp one")];
+    state.snapshot.chat = vec![line(ChatChannel::Say, "Aa", "zorp one")].into();
     admit(&mut state);
     let first = state.snapshot.chat.clone();
     assert_eq!(first[0].text, "zorp one");
 
     state.chat_word_mask = ChatWordMask(Some(mask()));
     let second = line(ChatChannel::Say, "Aa", "zorp two");
-    state.snapshot.chat = vec![line(ChatChannel::Say, "Aa", "zorp one"), second.clone()];
+    state.snapshot.chat = vec![line(ChatChannel::Say, "Aa", "zorp one"), second.clone()].into();
     admit(&mut state);
     assert_eq!(state.snapshot.chat[0].text, "zorp one");
     assert_eq!(state.snapshot.chat[1].text, "???? two");
 
     // The next snapshot carries the raw text again.
     state.chat_word_mask = ChatWordMask(None);
-    state.snapshot.chat = vec![line(ChatChannel::Say, "Aa", "zorp one"), second];
+    state.snapshot.chat = vec![line(ChatChannel::Say, "Aa", "zorp one"), second].into();
     admit(&mut state);
     assert_eq!(state.snapshot.chat[0].text, "zorp one");
     assert_eq!(state.snapshot.chat[1].text, "???? two");

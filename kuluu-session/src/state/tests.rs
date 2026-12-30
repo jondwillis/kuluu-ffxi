@@ -3522,9 +3522,31 @@ fn check_equip_out_of_range_slot_is_ignored() {
 }
 
 #[test]
+fn snapshots_share_the_chat_history_until_a_line_arrives() {
+    let mut s = SessionState::default();
+    let line = |text: &str| ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::Say,
+        sender: "x".into(),
+        text: text.into(),
+        server_ts: 0,
+        relation: None,
+        result: None,
+        battle: None,
+    };
+    s.push_chat(line("first"));
+    let first = crate::wire_translate::state_to_snapshot(&s).chat;
+    assert!(first.ptr_eq(&crate::wire_translate::state_to_snapshot(&s).chat));
+    s.push_chat(line("second"));
+    let second = crate::wire_translate::state_to_snapshot(&s).chat;
+    assert_eq!((first.len(), second.len()), (1, 2));
+    assert_eq!(second[1].text, "second");
+}
+
+#[test]
 fn apply_event_caps_chat_history() {
     let mut s = SessionState::default();
-    for i in 0..(CHAT_HISTORY_CAP + 50) {
+    for i in 0..(CHAT_HISTORY_CAP + 1) {
         s.apply_event(&AgentEvent::ChatLine {
             line: ChatLine {
                 spans: Vec::new(),
@@ -3538,8 +3560,8 @@ fn apply_event_caps_chat_history() {
             },
         });
     }
-    assert_eq!(s.chat.len(), CHAT_HISTORY_CAP);
-
+    assert_eq!(s.chat.len(), CHAT_HISTORY_CAP - 49);
+    assert_eq!(s.chat_dropped, 50);
     assert_eq!(s.chat[0].text, "msg 50");
 }
 

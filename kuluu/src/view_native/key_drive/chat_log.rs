@@ -158,7 +158,8 @@ mod tests {
                 line(ChatChannel::GameMessage { log_mode: Some(21) }, "You miss."),
                 line(ChatChannel::Linkshell2, "ls2"),
                 line(ChatChannel::Unity, "unity"),
-            ],
+            ]
+            .into(),
             ..SceneSnapshot::default()
         }
     }
@@ -231,7 +232,7 @@ mod tests {
         let hit = || line(ChatChannel::GameMessage { log_mode: Some(20) }, "You hit.");
         let snapshot = SceneSnapshot {
             chat_base_seq: 10,
-            chat: vec![hit(), hit(), line(ChatChannel::Say, "filtered")],
+            chat: vec![hit(), hit(), line(ChatChannel::Say, "filtered")].into(),
             ..SceneSnapshot::default()
         };
         let mut released = [hit(), hit()];

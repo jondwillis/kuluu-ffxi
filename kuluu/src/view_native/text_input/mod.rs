@@ -4167,7 +4167,8 @@ mod chat_window_tests {
             sender: "Surveynat".into(),
             text: "hello".into(),
             ..Default::default()
-        }];
+        }]
+        .into();
         let mut state = PassiveCursorState {
             chat_expanded: true,
             ..PassiveCursorState::fresh_chat()
@@ -4273,7 +4274,8 @@ mod chat_window_tests {
             sender: "Surveynat".into(),
             text: "hello".into(),
             ..Default::default()
-        }];
+        }]
+        .into();
         let chat_log = Default::default();
         let cases = [
             (1, Some(LinkAction::Request)),

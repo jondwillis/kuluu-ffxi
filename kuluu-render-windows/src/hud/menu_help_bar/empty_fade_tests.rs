@@ -98,12 +98,39 @@ fn the_full_log_bar_fades_on_its_own_clock_and_a_cursor_move_does_not_start_it()
     assert!(set(&mut app, log, 1.0));
     assert!(set(&mut app, log, 2.0), "a cursor move starts no fade");
     assert!(!set(&mut app, log, 0.6));
+}
 
+/// The full-screen log with its Link menu open `opened_at` seconds after the
+/// log, closed `closed_at` seconds after it; whether the bar shows at the
+/// close and 0.4 s later.
+fn bar_around_link_close(opened_at: f32, closed_at: f32) -> (bool, bool) {
+    let mut app = ordinary_help_fixture();
+    let mut log = PassiveCursorState::fresh_chat();
+    log.chat_expanded = true;
+    let set = |app: &mut App, log: PassiveCursorState, seconds: f32| {
+        app.insert_resource(InputMode::PassiveCursor(log));
+        tick(app, seconds);
+        shown(app)
+    };
+    set(&mut app, log, 0.0);
     log.link_menu = Some(crate::hud::link_menu::ROW_TELL);
-    assert!(set(&mut app, log, 5.0), "the Link menu has help");
+    assert!(set(&mut app, log, opened_at));
+    assert!(
+        set(&mut app, log, closed_at - opened_at),
+        "the Link menu has help"
+    );
     log.link_menu = None;
-    assert!(set(&mut app, log, 0.0), "the log holds again after it");
-    assert!(!set(&mut app, log, 3.6));
+    (set(&mut app, log, 0.0), set(&mut app, log, 0.4))
+}
+
+#[test]
+fn a_link_menu_closed_after_the_hold_fades_the_log_bar_at_once() {
+    assert_eq!(bar_around_link_close(2.0, 4.0), (true, false));
+}
+
+#[test]
+fn a_link_menu_closed_during_the_hold_fades_the_log_bar_at_once() {
+    assert_eq!(bar_around_link_close(1.0, 2.0), (true, false));
 }
 
 #[test]

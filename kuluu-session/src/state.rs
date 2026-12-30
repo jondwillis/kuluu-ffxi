@@ -2,6 +2,7 @@ mod apply_character;
 mod apply_connection;
 mod equipment_detail;
 mod pet_ownership;
+mod session_chat;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -150,6 +151,8 @@ pub use kuluu_snapshot::speed::{
 pub use kuluu_snapshot::ActorRelation;
 pub use kuluu_snapshot::BattleResultMeta;
 pub use kuluu_snapshot::BattleResultTag;
+use kuluu_snapshot::{chat_history_excess, CHAT_HISTORY_CAP};
+pub use session_chat::SessionChat;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
     use EntityKind::*;
@@ -647,7 +650,7 @@ pub struct SessionState {
     #[serde(default)]
     pub zone_generation: u64,
 
-    pub chat: Vec<ChatLine>,
+    pub chat: SessionChat,
 
     /// Lines already evicted from `chat` by [`CHAT_HISTORY_CAP`], so
     /// `chat_dropped + i` is the absolute history index of `chat[i]`. The viewer
@@ -2593,8 +2596,6 @@ pub struct PartyMember {
     pub in_mog_house: bool,
 }
 
-const CHAT_HISTORY_CAP: usize = 256;
-
 /// The ribbon icons and expiries. The ids come from the s2c 0x037 slots, and a
 /// timer shows only when 0x063 type 9 has the same id in the same slot. The
 /// server packs an id of 768 or more as id - 256 in 0x037, so its icon has no
@@ -2718,9 +2719,9 @@ impl SessionState {
     /// evictions that make it true.
     pub fn push_chat(&mut self, line: ChatLine) {
         self.chat.push(line);
-        if self.chat.len() > CHAT_HISTORY_CAP {
-            let drop = self.chat.len() - CHAT_HISTORY_CAP;
-            self.chat.drain(0..drop);
+        let drop = chat_history_excess(self.chat.len());
+        if drop > 0 {
+            self.chat.drop_oldest(drop);
             self.chat_dropped += drop as u64;
         }
     }

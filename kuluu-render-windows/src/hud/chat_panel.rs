@@ -3450,7 +3450,8 @@ mod tests {
             },
             text: "You cannot obtain the .\nCome back after sorting your inventory.".into(),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -3937,7 +3938,8 @@ mod tests {
                 channel: ChatChannel::System,
                 text: "x".repeat(127),
                 ..default()
-            }];
+            }]
+            .into();
             app.add_systems(
                 Update,
                 (|panels: Query<&ChildOf, With<ChatPanel>>, mut nodes: Query<&mut Node>| {
@@ -4513,7 +4515,8 @@ mod tests {
             channel: ChatChannel::System,
             text: "A line".into(),
             ..default()
-        }];
+        }]
+        .into();
         settle_chat(&mut app);
         let shown = |app: &mut App| {
             let world = app.world_mut();
@@ -4551,7 +4554,8 @@ mod tests {
                 channel: ChatChannel::System,
                 text: "A line".into(),
                 ..default()
-            }];
+            }]
+            .into();
             settle_chat(&mut app);
             *app.world_mut().resource_mut::<InputMode>() =
                 InputMode::Menu(MenuStack::direct(MenuKind::Provided {
@@ -4727,7 +4731,8 @@ mod tests {
             channel: ChatChannel::System,
             text: "x".repeat(127),
             ..default()
-        }];
+        }]
+        .into();
         app.update();
         let root = {
             let world = app.world_mut();
@@ -6030,7 +6035,7 @@ mod tests {
     fn new_lines_count_after_the_history_cap_evicts() {
         let no_holds = super::super::speaker_panel::SpeakerHolds::default();
         let mut state = SceneState::default();
-        state.snapshot.chat = vec![drop_line(); 4];
+        state.snapshot.chat = vec![drop_line(); 4].into();
         state.snapshot.chat_base_seq = 100;
         let decay = ChatPanelDecay {
             seen_server: 102,
@@ -6117,7 +6122,8 @@ mod tests {
                 panel_height: 600.0,
                 horizontal: false,
             });
-            app.world_mut().resource_mut::<SceneState>().snapshot.chat = variants(channel, sender);
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat =
+                variants(channel, sender).into();
             for _ in 0..60 {
                 app.update();
             }
@@ -6171,7 +6177,8 @@ mod tests {
             channel: ChatChannel::ServerMessage,
             text: "0".repeat(40),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -6205,7 +6212,8 @@ mod tests {
             line("short"),
             line("A message that wraps across several lines in this narrow chat panel width."),
             line("short"),
-        ];
+        ]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -6237,7 +6245,8 @@ mod tests {
             },
             text: "a ".repeat(400),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -6278,7 +6287,7 @@ mod tests {
             ..default()
         };
         app.world_mut().resource_mut::<SceneState>().snapshot.chat =
-            vec![line(format!("{fire}99")), line("..99".into())];
+            vec![line(format!("{fire}99")), line("..99".into())].into();
         for _ in 0..60 {
             app.update();
         }
@@ -6328,7 +6337,8 @@ mod tests {
             sender: "A".into(),
             text: format!("Total:\n{fire}99"),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }

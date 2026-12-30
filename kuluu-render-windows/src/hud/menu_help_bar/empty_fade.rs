@@ -3,7 +3,8 @@
 //! return while the same view stays open. In the pick, a cursor move during the
 //! hold starts the fade at once
 //! (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
-//! In the log it does not
+//! In the log it does not, and closing the Link menu over the log starts the
+//! fade at once
 //! (docs/full-log-empty-bar-fade-paired-implement-2d89-20261229.json).
 
 use bevy::ecs::system::SystemParam;
@@ -24,15 +25,16 @@ const FADE_SECS: f32 = 0.3;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum EmptyView {
     PartyPick { row: usize },
-    FullLog,
+    FullLog { link_menu: bool },
 }
 
 impl EmptyView {
     /// The view that `mode` opens with an empty bar. The Link menu over the log
-    /// has help of its own, and the log starts a new hold when that menu closes.
+    /// has help of its own, and the log's clock runs on under it.
     fn of(mode: &InputMode) -> Option<Self> {
         if LogViewMode::of(mode) == LogViewMode::FullScreen {
-            return link_menu::open_row(mode).is_none().then_some(Self::FullLog);
+            let link_menu = link_menu::open_row(mode).is_some();
+            return Some(Self::FullLog { link_menu });
         }
         match mode {
             InputMode::Menu(stack) => stack
@@ -72,16 +74,28 @@ impl EmptyBarFade {
             return;
         };
         clock.elapsed += delta;
-        if clock.view != view {
-            clock.view = view;
-            clock.fade_from = clock.fade_from.min(clock.elapsed);
+        if clock.view == view {
+            return;
+        }
+        clock.view = view;
+        match view {
+            EmptyView::PartyPick { .. } => clock.fade_from = clock.fade_from.min(clock.elapsed),
+            // A close before the first hold ends is not observed (unverified);
+            // it takes the same rule.
+            EmptyView::FullLog { link_menu: false } => clock.fade_from = clock.elapsed,
+            EmptyView::FullLog { link_menu: true } => {}
         }
     }
 
     fn alpha(&self) -> f32 {
-        self.0.map_or(1.0, |clock| {
-            hold_fade_alpha(clock.elapsed, clock.fade_from, FADE_SECS)
-        })
+        match self.0 {
+            None
+            | Some(EmptyClock {
+                view: EmptyView::FullLog { link_menu: true },
+                ..
+            }) => 1.0,
+            Some(clock) => hold_fade_alpha(clock.elapsed, clock.fade_from, FADE_SECS),
+        }
     }
 
     pub fn gone(&self) -> bool {
