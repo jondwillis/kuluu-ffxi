@@ -270,16 +270,15 @@ pub fn auto_clear_target_system(
     }
 }
 
-/// Snapshot frames a server retarget waits for its entity to appear. The 0x058
-/// (0x058_assist.cpp) reaches the viewer on the event channel while the entity
-/// reaches it in the snapshot, so a retarget onto a mob spawning into view can
-/// beat its own entity by a frame; expiring keeps a retarget whose entity does
-/// not arrive from firing much later.
+/// Snapshot frames a server retarget waits for its entity. The session publishes a retarget
+/// only for an actor it already holds, but the 0x058 reaches the viewer on the event channel
+/// while the entity reaches it in the snapshot, so the retarget can beat its own entity.
 pub const RETARGET_ENTITY_WAIT_FRAMES: u8 = 3;
 
 #[derive(Clone, Copy)]
 pub struct PendingRetarget {
     id: u32,
+    zone_generation: u64,
     frames_left: u8,
 }
 
@@ -290,17 +289,13 @@ pub struct PendingRetarget {
 /// only channel that can move the target cursor for those.
 ///
 /// A `None` target_id (wire `AssistNo` 0, which LSB emits from
-/// `CCharEntity::OnChangeTarget` when the target went away) is left alone:
-/// [`auto_clear_target_system`] already drops a target whose entity is gone,
-/// and retail's `RecvAssist` behaviour for a zero id is not established.
+/// `CCharEntity::OnChangeTarget` when the target went away) is left alone, as
+/// the reference leaves it.
 ///
-/// A held lock rides along with the target rather than pinning it: xim keeps
-/// the lock as a flag over the one target slot (research/xim/src/jsMain/kotlin/
-/// xim/poc/game/PlayerTargetSelector.kt isTargetLocked reads
-/// `state.targetState.locked` beside `state.targetState.targetId`), so only
-/// player targeting input is gated on it
-/// ([`kuluu_render_core::lock_on::suppresses_retarget`]) and a server-side target change
-/// carries the lock with it.
+/// A change of target ends a held lock and plays the target cue, as the
+/// player's own selection does in the reference. The host's engage lock owns
+/// whether the new target locks
+/// (docs/charts/targeting-server-retarget-same-frame.md).
 ///
 /// The `Target` write deliberately reaches `dispatch_target_change_system` and
 /// goes back out as c2s 0x01A ChangeTarget: `battleutils::assistTarget` pushes
@@ -315,10 +310,14 @@ pub fn apply_server_retarget_system(
     mut pending: Local<Option<PendingRetarget>>,
     mut target: ResMut<Target>,
     mut lock_on: ResMut<kuluu_render_core::lock_on::LockOn>,
-    mut assist_lock: Option<ResMut<kuluu_render_core::lock_on::AssistLockRequest>>,
-    real_time: Option<Res<Time<Real>>>,
+    #[cfg(not(target_arch = "wasm32"))] table: Option<
+        Res<kuluu_render_core::audio_state::SystemSfxTable>,
+    >,
+    #[cfg(not(target_arch = "wasm32"))] mut sfx: Option<
+        ResMut<Messages<kuluu_render_core::audio_state::SfxEvent>>,
+    >,
 ) {
-    let now_secs = real_time.map_or(0.0, |t| t.elapsed_secs());
+    let zone_generation = state.snapshot.zone_generation;
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
@@ -328,6 +327,7 @@ pub fn apply_server_retarget_system(
         {
             *pending = Some(PendingRetarget {
                 id,
+                zone_generation,
                 frames_left: RETARGET_ENTITY_WAIT_FRAMES,
             });
         }
@@ -337,6 +337,10 @@ pub fn apply_server_retarget_system(
     let Some(p) = *pending else {
         return;
     };
+    if p.zone_generation != zone_generation {
+        *pending = None;
+        return;
+    }
 
     let landed = state
         .snapshot
@@ -352,15 +356,19 @@ pub fn apply_server_retarget_system(
     }
 
     *pending = None;
-    if target.id != Some(p.id) {
-        target.id = Some(p.id);
+    let before = target.id;
+    if before == Some(p.id) {
+        return;
     }
-    // The reference locks on to the target `/assist` takes.
-    if assist_lock.as_mut().is_some_and(|r| r.take_live(now_secs)) {
-        lock_on.target_id = Some(p.id);
+    target.id = Some(p.id);
+    if lock_on.is_active() {
+        lock_on.target_id = None;
     }
-    if lock_on.target_id.is_some() && lock_on.target_id != Some(p.id) {
-        lock_on.target_id = Some(p.id);
+    #[cfg(not(target_arch = "wasm32"))]
+    if let (Some(table), Some(sfx)) = (table.as_deref(), sfx.as_deref_mut()) {
+        for se_id in table.target_cues(before, target.id, false) {
+            sfx.write(kuluu_render_core::audio_state::SfxEvent::new(se_id));
+        }
     }
 }
 
@@ -1978,61 +1986,8 @@ pub(crate) mod tests {
             .init_resource::<SceneState>()
             .init_resource::<Target>()
             .init_resource::<kuluu_render_core::lock_on::LockOn>()
-            .init_resource::<kuluu_render_core::lock_on::AssistLockRequest>()
             .add_systems(Update, apply_server_retarget_system);
         app
-    }
-
-    /// The reference locks on to the target `/assist` takes: an armed request
-    /// turns the lock on when the retarget lands, once.
-    #[test]
-    fn an_armed_assist_locks_on_to_the_taken_target() {
-        let mut app = retarget_app();
-        push_snapshot(&mut app, &[22]);
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::lock_on::AssistLockRequest>()
-            .arm(0.0);
-        push_event(&mut app, retarget_to(22));
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(22));
-        assert_eq!(
-            app.world()
-                .resource::<kuluu_render_core::lock_on::LockOn>()
-                .target_id,
-            Some(22)
-        );
-    }
-
-    /// Engage and auto-target pushes carry no assist request, so this system
-    /// does not lock for them.
-    #[test]
-    fn an_unrequested_retarget_does_not_lock() {
-        let mut app = retarget_app();
-        push_snapshot(&mut app, &[22]);
-        push_event(&mut app, retarget_to(22));
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(22));
-        assert!(app
-            .world()
-            .resource::<kuluu_render_core::lock_on::LockOn>()
-            .target_id
-            .is_none());
-    }
-
-    /// An assistee with no battle target draws no push: nothing is locked.
-    #[test]
-    fn an_assist_without_a_push_locks_nothing() {
-        let mut app = retarget_app();
-        push_snapshot(&mut app, &[22]);
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::lock_on::AssistLockRequest>()
-            .arm(0.0);
-        app.update();
-        assert!(app
-            .world()
-            .resource::<kuluu_render_core::lock_on::LockOn>()
-            .target_id
-            .is_none());
     }
 
     /// A fresh authoritative frame carrying `ids`, as ingest would leave it.
@@ -2139,12 +2094,14 @@ pub(crate) mod tests {
         );
     }
 
-    /// A held lock is a flag over the one target slot in retail's model
-    /// (research/xim Actor.kt createFrom), so a server-side target change carries
-    /// the lock with it instead of leaving camera and target panel on
-    /// different mobs.
+    fn locked(app: &App) -> Option<u32> {
+        app.world()
+            .resource::<kuluu_render_core::lock_on::LockOn>()
+            .target_id
+    }
+
     #[test]
-    fn a_held_lock_follows_the_server_retarget() {
+    fn a_retarget_onto_another_target_ends_a_held_lock() {
         let mut app = retarget_app();
         push_snapshot(&mut app, &[11, 22]);
         app.world_mut().resource_mut::<Target>().id = Some(11);
@@ -2153,26 +2110,35 @@ pub(crate) mod tests {
             .target_id = Some(11);
         push_event(&mut app, retarget_to(22));
         app.update();
-        assert_eq!(
-            app.world()
-                .resource::<kuluu_render_core::lock_on::LockOn>()
-                .target_id,
-            Some(22)
-        );
+        assert_eq!(app.world().resource::<Target>().id, Some(22));
+        assert_eq!(locked(&app), None);
     }
 
     #[test]
-    fn an_unlocked_camera_stays_unlocked_through_a_retarget() {
+    fn a_retarget_onto_the_held_target_keeps_the_lock() {
         let mut app = retarget_app();
-        push_snapshot(&mut app, &[22]);
+        push_snapshot(&mut app, &[11]);
+        app.world_mut().resource_mut::<Target>().id = Some(11);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::lock_on::LockOn>()
+            .target_id = Some(11);
+        push_event(&mut app, retarget_to(11));
+        app.update();
+        assert_eq!(locked(&app), Some(11));
+    }
+
+    #[test]
+    fn a_pending_retarget_does_not_survive_a_zone_change() {
+        let mut app = retarget_app();
         push_event(&mut app, retarget_to(22));
         app.update();
-        assert_eq!(
-            app.world()
-                .resource::<kuluu_render_core::lock_on::LockOn>()
-                .target_id,
-            None
-        );
+        push_snapshot(&mut app, &[22]);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
     }
 
     /// The 0x058 (0x058_assist.cpp) rides the event channel while the entity

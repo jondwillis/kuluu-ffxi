@@ -317,7 +317,6 @@ pub struct SlashWriters<'w, 's> {
     /// and menu paths both funnel through here, so the writer rides the bundle
     /// (text_input_system is at the 16-param cap on unix).
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
-    pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
 
     pub item_screen_container: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
 
@@ -468,8 +467,8 @@ use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
 ///
 /// A Switch Target confirm holds the picker up until the server's 0x058
 /// (`vendor/server/src/map/packets/s2c/0x058_assist.cpp`) commits the
-/// candidate into the main target (apply_server_retarget_system runs before
-/// this one); the frame tracks the candidate meanwhile, so the swap lands on
+/// candidate into the main target (apply_server_retarget_system runs after
+/// this one, so the picker reads it the next frame); the frame tracks the candidate meanwhile, so the swap lands on
 /// the server's word. The lapse covers the server answering with a rejection
 /// line instead (its not-engaged fall-through). If the main target dies while
 /// the picker is up (auto_clear dropped it, which runs before this system),

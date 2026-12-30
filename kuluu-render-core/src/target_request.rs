@@ -13,6 +13,12 @@ use crate::target_state::Target;
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TargetAssignSet;
 
+/// The server's retarget (s2c 0x058). The host orders it after every local selection step and
+/// before the ChangeTarget dispatch, so the server's target is the one left at the end of the
+/// frame (docs/charts/targeting-server-retarget-same-frame.md).
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ServerRetargetSet;
+
 /// One chosen target, or no target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TargetAssign {

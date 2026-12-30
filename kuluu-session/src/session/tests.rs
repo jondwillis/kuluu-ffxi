@@ -625,7 +625,15 @@ fn assist_packet_retargets_to_assist_no() {
     body[Assist::ACT_INDEX_OFFSET..Assist::ACT_INDEX_OFFSET + 2]
         .copy_from_slice(&0x0442u16.to_le_bytes());
 
-    let events = sub_packet_events(ffxi_proto::map::s2c::ASSIST, &body);
+    let mut kinds =
+        std::collections::HashMap::from([(0x0100_07D1, CachedEntityKind::from(EntityKind::Mob))]);
+    let events = sub_packet_events_with_kind_cache(
+        ffxi_proto::map::s2c::ASSIST,
+        &body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut kinds,
+    );
     assert!(
         matches!(
             events.as_slice(),
@@ -635,6 +643,9 @@ fn assist_packet_retargets_to_assist_no() {
         ),
         "{events:?}"
     );
+
+    let unloaded = sub_packet_events(ffxi_proto::map::s2c::ASSIST, &body);
+    assert!(unloaded.is_empty(), "{unloaded:?}");
 }
 
 /// LSB builds the packet over a zeroed buffer and leaves `AssistNo` at 0 when
