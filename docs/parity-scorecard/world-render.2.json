@@ -12853,12 +12853,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family tonb (model 1177): model routine long (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Body motion and flash burst play in both. The reference flash is right of the mob's head on screen and in front of it; Kuluu draws it up-left and partly behind the head, in two runs.",
+   "status": "matched",
+   "reason": "Kuluu 8f3f1c2ec and the reference, seven injects at one mob pose: gs10 is born at the same height (0.595 yalm) and depth (0.34) in all, and at the same point (0.0 yalm apart) with another actor as target. With the mob as its own target, attach points 16 and 18 are exactly equally far, and float rounding picks the left or right one; the reference picked both sides at heading 128 in two runs. Motion and burst as before.",
    "bead": "kuluu-next-w7r7.178",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/32_zoom.jpg artifacts/survey-b64a-w104/32_strip.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s72/tonberry-flash/reads.json; artifacts/implement-2d89/s72/tonberry-flash/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",

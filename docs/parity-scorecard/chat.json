@@ -1739,12 +1739,11 @@
   {
    "family": "chat",
    "scenario": "Chocobo race commentary: Sakura's katakana lines in the chat log (event 427)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints empty boxes for the kana the reference draws.",
+   "status": "matched",
+   "reason": "Kuluu 8f3f1c2ec prints Sakura's line of event 427 as katakana glyphs, as the stored reference frame does; no empty box in four frames.",
    "bead": "kuluu-next-03q",
-   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json; artifacts/survey-b64a-w92/race/kana-ref-kuluu.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s72/kana/sheet.png; artifacts/survey-b64a-w92/race/kana-ref-kuluu.jpg",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "chat",

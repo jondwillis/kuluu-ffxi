@@ -5253,12 +5253,11 @@
   {
    "family": "npc",
    "scenario": "Chat log rows in a long NPC menu event: older lines leave under a waited message (event 347, Namonutice, Ramua recipe lines)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db held every event line. Commit 275028e62 lets older lines leave about every 5 s under a waited message, which fits the stored frames; confirm-to-capture times are not recorded. Needs a timed paired reading.",
+   "status": "matched",
+   "reason": "Kuluu 8f3f1c2ec and the reference in the same run, event 347 with older lines, one waited message for 40 s: in both the older lines leave one about every 5 s and the message stays (reference 10 rows to 2, Kuluu 10 to 3 with one line more at the start).",
    "bead": "kuluu-next-f6s0.27.102",
-   "evidence": "artifacts/survey-b64a-w15/z236-*; artifacts/survey-b64a-w11/fame/line2_*, craft/recipe2_*; docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s72/fellow/greeting-0-5-15-40s.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "npc",
