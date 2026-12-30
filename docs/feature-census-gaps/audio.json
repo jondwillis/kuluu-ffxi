@@ -959,6 +959,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.31",
    "basis": "implement-2d89-w266 2026-12-30: 890 such generators have zone positions; Kuluu plays them at the target or caster; the reference's sound element is not read"
+  },
+  {
+   "family": "audio",
+   "scenario": "Sound of an attached generator while its actor moves: volume and pan follow the actor",
+   "feature_id": "audio.sound-of-an-attached-generator-while-its-7d959f",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.32",
+   "basis": "implement-2d89-w269 2026-12-30 static read: the reference recomputes the position on every update; Kuluu takes it once at the start; not observed live"
   }
  ]
 }
