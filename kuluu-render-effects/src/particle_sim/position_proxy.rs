@@ -45,6 +45,14 @@ pub(crate) struct RoutineScope {
 }
 
 impl RoutineScope {
+    pub(super) fn parts(self) -> (u64, u32) {
+        (self.instance, self.call)
+    }
+
+    pub(super) fn from_parts((instance, call): (u64, u32)) -> Self {
+        Self { instance, call }
+    }
+
     pub(crate) fn of(ev: &SchedulerStageEvent) -> Self {
         Self {
             instance: ev.identity.routine_instance,

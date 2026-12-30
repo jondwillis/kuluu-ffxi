@@ -107,3 +107,50 @@ fn real_dat_every_layer_of_the_crystal_passage_sits_on_the_player() {
         );
     }
 }
+
+/// Routine `shna` of file 30902 starts the mode 0 sound generator `1017`. Events of zones 230,
+/// 234 and 241 load it.
+#[test]
+fn real_dat_an_unattached_event_sound_sounds_from_its_zone_position() {
+    const EVENT_FILE: u32 = 30902;
+    const ROUTINE: [u8; 4] = *b"shna";
+    const SOUND: [u8; 4] = *b"1017";
+    const SOUND_EFFECT: u32 = 41017;
+    const AUTHORED: Vec3 = Vec3::new(-12.62, -0.74, -125.85);
+    const AUTHORED_ROUNDING: f32 = 0.01;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("SKIP: the unattached event sound test needs a registered install");
+        return;
+    };
+    let bytes = std::fs::read(root.resolve(EVENT_FILE).unwrap().path_under(&root)).unwrap();
+    let (schedulers, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+    let stage = *schedulers
+        .iter()
+        .find(|s| s.name == ROUTINE)
+        .expect("the file holds the routine")
+        .stages
+        .iter()
+        .find(|t| t.stage.kind == StageKind::Particle && t.stage.id == SOUND)
+        .expect("the routine starts the sound generator");
+    let position = Vec3::from_array(assets.sound_defs[&SOUND].base_position);
+    assert!(
+        position.distance(AUTHORED) < AUTHORED_ROUNDING,
+        "{position:?}"
+    );
+    let (mut app, actor) = app_with_routine_actor();
+    app.world_mut().entity_mut(actor).insert(assets);
+    app.world_mut().write_message(SchedulerStageEvent {
+        identity: Default::default(),
+        actor,
+        target: Some(actor),
+        stage,
+        scheduler: ROUTINE,
+    });
+    app.update();
+    let emitter = only_emitter(&drain_sfx(&mut app), SOUND_EFFECT);
+    let expected = position * WORLD_PARTICLE_VEL_BASIS;
+    assert!(
+        emitter.distance(expected) < PLACE_TOLERANCE,
+        "the cue {emitter:?} must sound from {expected:?}, not from the actor"
+    );
+}

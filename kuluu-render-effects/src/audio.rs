@@ -48,12 +48,13 @@ use resume::resume_on_switch;
 pub use resume::ZoneResume;
 pub use slot_ramp::*;
 pub use title_music::*;
-use voice::{update_sfx_voices, voice_mix, SfxVoice};
+pub(crate) use voice::{follow_sfx_voices, SfxVoice};
+use voice::{update_sfx_voices, voice_mix};
 pub use voice::{EarGains, SfxListenerQuery};
 
 pub use kuluu_render_core::audio_state::{
-    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SfxEvent, SfxSource, SfxStop,
-    SystemSfxTable, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
+    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SfxEvent, SfxFollow, SfxSource,
+    SfxStop, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
 };
 pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
 
@@ -1286,6 +1287,7 @@ impl Plugin for AudioPlugin {
                     drive_event_sound_gains,
                     play_sfx_system,
                     stop_sfx_voices,
+                    follow_sfx_voices,
                     update_sfx_voices,
                     release::tick_voice_releases,
                     tick_audio_fades,

@@ -1,6 +1,8 @@
 //! Playing one-shot effects that stand in the world. The reference mixes such a sound again on
 //! every frame, so its level and pan follow the listener until the sound ends
-//! (docs/home-point-bind-effect-paired-observations-2-20261202.json).
+//! (docs/home-point-bind-effect-paired-observations-2-20261202.json). A sound whose generator
+//! follows its attach frame also moves with it
+//! (docs/attached-sound-follow-static-read-implement-2d89-w269-20261230.json).
 
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
@@ -8,6 +10,7 @@ use std::sync::Arc;
 use bevy::audio::{AudioSink, AudioSinkPlayback, Volume};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
 
 use super::{
     se_mixer, sfx_mix, AudioMuteState, EventSoundGains, SfxCameraEar, SfxEvent, SfxListeners,
@@ -39,6 +42,20 @@ impl EarGains {
 pub struct SfxVoice {
     pub(super) request: SfxEvent,
     pub(super) ears: EarGains,
+}
+
+#[cfg(test)]
+impl SfxVoice {
+    pub(crate) fn for_request(request: SfxEvent) -> Self {
+        Self {
+            request,
+            ears: EarGains::new([1.0, 1.0]),
+        }
+    }
+
+    pub(crate) fn emitter(&self) -> Option<Vec3> {
+        self.request.emitter
+    }
 }
 
 /// The player and the camera, as the listeners of this frame's effects.
@@ -74,6 +91,30 @@ pub(super) fn voice_mix(request: &SfxEvent, listeners: &SfxListeners, effects: f
         mix.amplitude = se_mixer::index_amplitude(1, mix.pan);
     }
     mix
+}
+
+/// Takes the point of each following voice again, before [`update_sfx_voices`] mixes it. A
+/// voice that a stop or a freed actor ended is no [`SfxVoice`] any more, so it keeps its last
+/// mix. A voice whose point did not move is not written.
+pub(crate) fn follow_sfx_voices(
+    attach: crate::particle_sim::AttachQueries,
+    time: Res<Time>,
+    mut voices: Query<&mut SfxVoice>,
+) {
+    let frames = time.delta_secs() * ROUTINE_FPS;
+    for mut voice in &mut voices {
+        let Some(mut follow) = voice.request.follow else {
+            continue;
+        };
+        let Some(point) = crate::particle_sim::follow_sound_point(&mut follow, &attach, frames)
+        else {
+            continue;
+        };
+        if voice.request.emitter != Some(point) {
+            voice.request.emitter = Some(point);
+            voice.request.follow = Some(follow);
+        }
+    }
 }
 
 /// Mixes each playing world effect against this frame's listeners.

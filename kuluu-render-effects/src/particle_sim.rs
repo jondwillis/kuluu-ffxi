@@ -2562,31 +2562,36 @@ fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f
     }
 }
 
-// The point a stage-spawned sound generator sounds from. An attached one uses the attach frame
-// its particle siblings use: the level-up cue g0s0 (mode 1, reference 1) sits at the leveller's
-// waist, not the feet, and the camera-distance gain follows from that. An unattached one keeps
-// the action target's root, or the owner's when there is no target. None when neither has a
-// transform.
+// The point a stage-spawned sound generator sounds from. An unattached one has no attach frame,
+// so its setup position is its zone position, as for a drawn generator (`generator_frame`)
+// (docs/unattached-generator-sound-position-static-read-implement-2d89-w269-20261230.json). An
+// attached one uses the attach frame its particle siblings use: the level-up cue g0s0 (mode 1,
+// reference 1) sits at the leveller's waist, not the feet, and the camera-distance gain follows
+// from that. Without a frame it keeps the action target's root, or the owner's when there is no
+// target. None when neither has a transform. A generator with updater 0x11 also gives what its
+// voice follows while it plays ([`follow_sound_point`]).
 fn generator_sound_origin(
     sound: &ffxi_dat::particle_gen::SoundGeneratorDef,
     owner: Entity,
     target: AttachTarget,
     q: &AttachQueries<'_, '_>,
-) -> Option<Vec3> {
+) -> Option<(Vec3, Option<crate::audio::SfxFollow>)> {
+    let setup_position = Vec3::from_array(sound.base_position);
+    if sound.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED {
+        return Some((AttachFrame::at(Vec3::ZERO).point(setup_position), None));
+    }
     if sound.attach_type != ffxi_dat::particle_gen::AttachType::None {
-        let view = ParticleGeneratorDef {
-            attach_type: sound.attach_type,
-            attach_mode: sound.attach_mode,
-            attach_eid: sound.attach_eid,
-            attach_target_reference: sound.attach_target_reference,
-            attach_position_fit: sound.attach_position_fit,
-            attach_model_fit: sound.attach_model_fit,
-            position_fit_factor: sound.position_fit_factor,
-            model_fit_factor: sound.model_fit_factor,
-            ..Default::default()
-        };
-        if let Some(frame) = attach_frame(&view, owner, target, q) {
-            return Some(frame.point(Vec3::from_array(sound.base_position)));
+        if let Some(frame) = attach_frame(&sound_attach_view(sound), owner, target, q) {
+            let follow = sound_follows(sound).then(|| crate::audio::SfxFollow {
+                sound: *sound,
+                owner,
+                target: target.entity,
+                routine: target.scope.map(RoutineScope::parts),
+                translation: frame.translation,
+                rotation: frame.rotation,
+                position_fit: frame.position_fit,
+            });
+            return Some((frame.point(setup_position), follow));
         }
     }
     let side = target
@@ -2598,6 +2603,67 @@ fn generator_sound_origin(
             let actor = q.xf.get(target.entity.unwrap_or(owner)).ok()?;
             Some(actor.translation)
         })
+        .map(|point| (point, None))
+}
+
+fn sound_attach_view(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> ParticleGeneratorDef {
+    ParticleGeneratorDef {
+        attach_type: sound.attach_type,
+        attach_mode: sound.attach_mode,
+        attach_eid: sound.attach_eid,
+        attach_target_reference: sound.attach_target_reference,
+        attach_position_fit: sound.attach_position_fit,
+        attach_model_fit: sound.attach_model_fit,
+        position_fit_factor: sound.position_fit_factor,
+        model_fit_factor: sound.model_fit_factor,
+        ..Default::default()
+    }
+}
+
+// The follow word of a drawn element (`track_attached_origins`) rules a sound element too: the
+// reference applies updater 0x11 on the generator's update and on the element's
+// (docs/attached-sound-follow-static-read-implement-2d89-w269-20261230.json).
+fn sound_follows(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> bool {
+    use ffxi_dat::particle_gen::AttachType;
+    !matches!(
+        sound.attach_type,
+        AttachType::None | AttachType::Sun | AttachType::Moon
+    ) && sound
+        .association
+        .is_some_and(|a| a.follow_position || a.follow_facing)
+}
+
+/// The point of a followed sound after an update of `frames` frames: its stored frame blends
+/// toward a fresh attach frame by the follow word. None keeps the point, because the owner or
+/// the target has no transform to take it from.
+pub(crate) fn follow_sound_point(
+    follow: &mut crate::audio::SfxFollow,
+    q: &AttachQueries<'_, '_>,
+    frames: f32,
+) -> Option<Vec3> {
+    let word = follow.sound.association?;
+    if !q.xf.contains(follow.owner) || follow.target.is_some_and(|t| !q.xf.contains(t)) {
+        return None;
+    }
+    let target = AttachTarget {
+        entity: follow.target,
+        scope: follow.routine.map(RoutineScope::from_parts),
+    };
+    let frame = attach_frame(&sound_attach_view(&follow.sound), follow.owner, target, q)?;
+    let blend = follow_blend(word.rate(), frames);
+    if word.follow_position {
+        follow.translation = follow.translation.lerp(frame.translation, blend);
+    }
+    if word.follow_facing {
+        follow.rotation = follow.rotation.slerp(frame.rotation, blend);
+    }
+    let stored = AttachFrame {
+        translation: follow.translation,
+        rotation: follow.rotation,
+        position_fit: follow.position_fit,
+        model_fit: Vec3::ONE,
+    };
+    Some(stored.point(Vec3::from_array(follow.sound.base_position)))
 }
 
 fn play_generator_sound(
@@ -2609,6 +2675,7 @@ fn play_generator_sound(
     vertical_weight: f32,
     release_frames: f32,
     origin_pos: Vec3,
+    follow: Option<crate::audio::SfxFollow>,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
 ) {
     // sec2 0x4C AudioRangeSetup: full inside near, linear to silence at far.
@@ -2616,6 +2683,7 @@ fn play_generator_sound(
         source,
         aimed_at,
         release_frames,
+        follow,
         ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
     });
 }
@@ -2872,7 +2940,7 @@ pub fn spawn_particle_generators(
                     });
                     let aimed_at = target.entity;
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
-                        Some(origin) => play_generator_sound(
+                        Some((origin, follow)) => play_generator_sound(
                             se_id,
                             source,
                             aimed_at,
@@ -2881,6 +2949,7 @@ pub fn spawn_particle_generators(
                             sound_vertical_weight(sound),
                             sound.max_life_frames,
                             origin,
+                            follow,
                             &mut sfx_writer,
                         ),
                         None => {
@@ -4904,6 +4973,7 @@ fn instantiate_child_generators(
                     *vertical_weight,
                     *release_frames,
                     r.pos,
+                    None,
                     sfx_writer,
                 );
             }
@@ -8320,6 +8390,8 @@ mod tests {
     mod sandoria_lamp_tracks;
     #[cfg(not(target_arch = "wasm32"))]
     mod scheduler_composition;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod sound_follow;
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
@@ -19152,18 +19224,22 @@ mod tests {
         );
     }
 
-    // An unattached sound generator keeps the action target's root and the unattached vertical
-    // weight; its setup position does not move it.
+    // An unattached sound generator sounds from its zone position with the unattached vertical
+    // weight, wherever the caster and the target stand.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn an_unattached_sound_generator_sounds_from_the_action_targets_root() {
+    fn an_unattached_sound_generator_sounds_from_its_zone_position() {
+        const ZONE_POSITION: Vec3 = Vec3::new(780.0, -3.0, 20.0);
         let unattached = ffxi_dat::particle_gen::SoundGeneratorDef {
-            base_position: [1.0, 2.0, 3.0],
+            base_position: ZONE_POSITION.to_array(),
             far: 20.0,
             ..Default::default()
         };
         let cues = fire_sound_stage(unattached);
-        assert_eq!(only_emitter(&cues, SYNTHETIC_SE), SOUND_TARGET_WORLD);
+        assert_eq!(
+            only_emitter(&cues, SYNTHETIC_SE),
+            ZONE_POSITION * WORLD_PARTICLE_VEL_BASIS
+        );
         assert_eq!(
             cues[0].vertical_weight,
             crate::audio::UNATTACHED_VERTICAL_WEIGHT
