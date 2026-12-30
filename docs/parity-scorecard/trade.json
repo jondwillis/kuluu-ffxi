@@ -258,12 +258,11 @@
   {
    "family": "trade",
    "scenario": "NPC Trade window: empty item frame in the detail box with no item under the cursor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 79: the reference draws the empty item frame in the detail box on an empty slot, on the gil field and after gil is staged. Kuluu draws none since 74f2be1ee.",
+   "status": "matched",
+   "reason": "Stage 80, both clients: with the cursor on an empty slot, on the gil field and after gil is staged, the detail box shows the empty item frame at its left end. The gil counter replaces it in both.",
    "bead": "kuluu-next-eww3.15",
-   "evidence": "artifacts/implement-2d89/s79/tradecounter/pane_ref.png; artifacts/implement-2d89/s79/tradecounter/pane_kuluu.png",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/tradeframe/sheet.png; artifacts/implement-2d89/s80/tradeframe/list-zoom.png",
+   "identity": "implement-2d89-b26ee4180"
   },
   {
    "family": "trade",
