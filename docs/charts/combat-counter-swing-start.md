@@ -127,8 +127,13 @@ A routine's elapsed gains one step, plus one step for each routine it starts tha
 Not compiled or compared live yet.
 
 - The flatten charges a `0x03` or `0x57` start after the caller's first update when `creates_in_first_update` is true.
+- A called routine spends its first update in the call frame. So its own starts are charged from tick 5 of its delays.
+  In `effects/roll.jsonl` `sub0` (`d_01`) starts a routine at tick 5 and gains 2, then 4.
+- The passes of a target block pay it too. The second Circle Blade `hit1` follows the first by 34 ms at an authored 58 ms
+  (`docs/parity-scorecard/effects.json`, the 0.7 row of kuluu-next-lzfe9).
 - The charge comes out of the caller's next waits, as a walker deficit does.
-- A call under a branch is not charged, because the flatten cannot tell which case of a switch runs.
+- A call under a branch of its own routine is not charged, because the flatten cannot tell which case of a switch runs.
+  A routine that runs whole under its caller's branch charges its own starts.
 - Not covered: the task-graph executor, `0x09` links, blocking links, and a start whose only object is behind `0x2B`.
   So the `dada` start does not shorten the end of `ati?`.
 

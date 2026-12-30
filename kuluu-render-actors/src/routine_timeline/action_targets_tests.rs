@@ -1,5 +1,7 @@
 use super::*;
-use crate::routine_timeline::{RoutineLookup, ACTION_FIELD_RESOLUTION};
+use crate::routine_timeline::{
+    RoutineLookup, ACTION_FIELD_RESOLUTION, CALL_BIRTH_TICKS, UPDATE_TICKS,
+};
 use ffxi_dat::scheduler::{
     Scheduler, SCHEDULER_HEADER_LEN, TARGET_LOOP_LABEL_OPCODE, TARGET_LOOP_NEXT_OPCODE,
 };
@@ -15,6 +17,10 @@ const GENERATOR_DURATION: i16 = 20;
 /// The length of the target block of [`area_file`]: the label's delay and the link's.
 const BLOCK_LENGTH: u32 = 8;
 const BLOCK_START: u32 = 5;
+/// The pass length of the flatten. The link starts a routine that places a generator, so it takes
+/// one update from the block's wait. The reference's Circle Blade passes show it
+/// (docs/charts/combat-counter-swing-start.md). The task graph does not charge the link.
+const FLAT_BLOCK_LENGTH: u32 = BLOCK_LENGTH - 2;
 
 fn routine(name: &[u8; 4], stages: &[(u8, i16, &[u8; 4])]) -> Scheduler {
     let mut body = vec![0; SCHEDULER_HEADER_LEN];
@@ -113,11 +119,14 @@ fn frames_and_targets(sent: &[Sent], id: &[u8; 4]) -> Vec<(u32, Option<Entity>)>
 fn a_target_block_runs_once_per_target_in_packet_order() {
     for count in [2, 3, 18] {
         let targets = targets(count, &[]);
-        let each: Vec<_> = (0u32..)
-            .zip(&targets)
-            .map(|(pass, target)| (pass * BLOCK_LENGTH, target.entity))
-            .collect();
-        for sent in both_ways(&area_file(), &targets) {
+        for (sent, length) in both_ways(&area_file(), &targets)
+            .into_iter()
+            .zip([FLAT_BLOCK_LENGTH, BLOCK_LENGTH])
+        {
+            let each: Vec<_> = (0u32..)
+                .zip(&targets)
+                .map(|(pass, target)| (pass * length, target.entity))
+                .collect();
             assert_eq!(frames_and_targets(&sent, b"each"), each);
             assert_eq!(
                 frames_and_targets(&sent, b"burs"),
@@ -139,7 +148,34 @@ fn the_stages_after_a_block_wait_for_every_pass() {
         let [flat, _] = both_ways(&area_file(), &targets(count, &[]));
         flat.iter().find(|s| s.0 == *b"last").unwrap().1
     };
-    assert_eq!(end(3), end(1) + 2 * BLOCK_LENGTH);
+    assert_eq!(end(3), end(1) + 2 * FLAT_BLOCK_LENGTH);
+}
+
+/// The shape of Fighter's Roll: `sub0` starts a routine at tick 5, after the 4 ticks of its birth
+/// frame, and the reference charges that start in the next update.
+#[test]
+fn a_called_routine_pays_for_a_start_after_its_birth_frame() {
+    let after = |child: &[u8; 4]| {
+        let file = [
+            routine(b"main", &[(LINK, 0, b"sub0")]),
+            routine(
+                b"sub0",
+                &[
+                    (TARGET_FROZEN_PROXY, 5, NO_ID),
+                    (LINK, 20, child),
+                    (GENERATOR, 0, b"last"),
+                ],
+            ),
+            routine(b"draw", &[(GENERATOR, 0, b"each")]),
+            routine(b"bare", &[(TARGET_FROZEN_PROXY, 0, NO_ID)]),
+        ];
+        let lookup = RoutineLookup::new().with_dat(&file);
+        let fields = ActionResultFields::default();
+        let flat = ActiveScheduler::from_action_routine(&lookup, b"main", fields).unwrap();
+        sent(&flat).iter().find(|s| s.0 == *b"last").unwrap().1
+    };
+    assert_eq!(after(b"bare"), 5 + 20 - CALL_BIRTH_TICKS);
+    assert_eq!(after(b"draw"), after(b"bare") - UPDATE_TICKS);
 }
 
 #[test]

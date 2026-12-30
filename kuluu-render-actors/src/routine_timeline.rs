@@ -2705,6 +2705,8 @@ impl RoutineCompiler<'_, '_> {
         // Frames a 0x3C link holds this routine. Every later record waits for it.
         let mut hold = 0;
         let mut charge = CallCharge::starting_at(base_frame);
+        // A called child spends its birth ticks in the call frame, so its next update can charge.
+        let first_update = base_frame + CALL_BIRTH_TICKS.saturating_sub(birth_ticks);
         for (mut timed, guards, target) in items {
             self.target = target;
             timed.frame = charge.apply(timed.frame + hold);
@@ -2732,11 +2734,12 @@ impl RoutineCompiler<'_, '_> {
             }
             match timed.stage.kind {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
-                    // A guarded call is one case of a switch, which the flatten cannot decide.
-                    if guards.is_empty()
+                    // A call under a branch of this routine is one case of a switch, which the
+                    // flatten cannot decide.
+                    if guards.len() == outer.len()
                         && timed.stage.kind == StageKind::SubRoutine
                         && CALL_START_OPCODES.contains(&timed.stage.raw_type)
-                        && timed.frame.saturating_sub(base_frame) > CALL_BIRTH_TICKS
+                        && timed.frame > first_update
                         && creates_in_first_update(self.lookup, &timed.stage.id, 0)
                     {
                         charge.add_call();

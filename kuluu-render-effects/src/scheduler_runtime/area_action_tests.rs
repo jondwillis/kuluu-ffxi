@@ -288,10 +288,12 @@ fn a_shipped_weapon_skill_shortens_for_several_results_on_one_target() {
     }
 }
 
-/// The block length is the delay of its `hit1` link.
+/// The block length is the delay of its `hit1` link, less the update that the link takes from it.
+/// The reference shows the second pass 34 ms after the first.
 #[test]
 fn a_shipped_target_block_repeats_for_each_entry() {
-    const BLOCK_LENGTH: f32 = 5.0;
+    const LINK_DELAY: f32 = 5.0;
+    const UPDATE_TICKS: f32 = 2.0;
     let Some(circle_blade) = shipped(CIRCLE_BLADE_FILE) else {
         return;
     };
@@ -302,7 +304,10 @@ fn a_shipped_target_block_repeats_for_each_entry() {
         let hits: Vec<_> = starts.iter().filter(|s| s.0 == CIRCLE_BLADE_HIT).collect();
         for pair in hits.windows(2) {
             let gap = (pair[1].1 - pair[0].1) * 60.0;
-            assert!((gap - BLOCK_LENGTH * 0.7).abs() <= 1.0, "{gap} frames");
+            assert!(
+                (gap - (LINK_DELAY * 0.7 - UPDATE_TICKS)).abs() <= 1.0,
+                "{gap} frames"
+            );
         }
         let index = |target| scene.targets.iter().position(|t| Some(*t) == target);
         hits.iter().map(|s| index(s.2)).collect::<Vec<_>>()

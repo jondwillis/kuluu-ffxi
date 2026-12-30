@@ -6021,7 +6021,7 @@ fn run_child_routine_on(
     pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
     global: Option<&GlobalEffectDir>,
     commands: &mut Commands,
-) {
+) -> Option<String> {
     start_routine_on(
         FirstTick::SameUpdate,
         entity,
@@ -6036,7 +6036,7 @@ fn run_child_routine_on(
         pending_inserts,
         global,
         commands,
-    );
+    )
 }
 
 /// When a started routine runs its first tick.
