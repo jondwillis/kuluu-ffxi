@@ -970,6 +970,15 @@
    "bead": "kuluu-next-dwfc.32",
    "evidence": "artifacts/implement-2d89/s75/sound/follow-kuluu.txt; artifacts/implement-2d89/s75/sound/follow-reference-log.txt",
    "identity": "implement-2d89-aa778cf09"
+  },
+  {
+   "family": "audio",
+   "scenario": "Positioned sound of a cutscene effect with attach mode 0: heard from its zone position (zone 239 event 514, sound 35220)",
+   "status": "matched",
+   "reason": "Kuluu plays it at 82 of 127 and pan 66 (centre 64). The reference plays it at -723 hundredths of a decibel and pan +317, about 77 of 127 on the scale of eight other sounds in the same scene, whose full centred volume is -298. Both start it at the same point of the scene.",
+   "bead": "kuluu-next-dwfc.31",
+   "evidence": "artifacts/implement-2d89/s76/sound/event-reference-log.txt; artifacts/implement-2d89/s76/sound/event-kuluu-log.txt; artifacts/implement-2d89/s76/sound/event.json",
+   "identity": "implement-2d89-0e013d3ca"
   }
  ]
 }
