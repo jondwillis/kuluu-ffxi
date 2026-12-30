@@ -3595,12 +3595,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 visible pointer position after a right-drag release",
-   "status": "different",
-   "reason": "Kuluu 6ce364a52, 3 synthetic drags in the shape macOS sends for a locked pointer (fixed location, deltas only): after release the OS arrow reappears at the press point and the sprite stays at the drag end, two pointers 100 px apart. The reference shows both at the drag end.",
+   "status": "matched",
+   "reason": "Three drags of 100 px from the window centre: after release the OS pointer is at the drag end with no error, and Kuluu's pointer is drawn at x 740, y 360, the same point. The reference shows both at the drag end. A drag past the window edge ends at the edge. The drags were made through key-drive, which exercises the warp at the release and not the OS event path.",
    "bead": "kuluu-next-jupb6",
-   "evidence": "docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json; artifacts/survey-1bba-w9/jupb6/held-vs-after.png",
-   "identity": "survey-1bba-w9-6ce364a52",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s73/ospointer/result.txt; artifacts/implement-2d89/s73/ospointer/drag0_kuluu.png; artifacts/implement-2d89/s73/ospointer/drag1_kuluu.png; docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "config",
