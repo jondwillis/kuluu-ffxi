@@ -3171,6 +3171,15 @@
    "bead": "kuluu-next-ptu4.46",
    "evidence": "artifacts/implement-2d89/s70/tp-gauge-pulse/pulse.md; artifacts/implement-2d89/s70/tp-gauge-pulse/disengaged.png",
    "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "combat",
+   "scenario": "Hip cloth of a harness and of a robe body in the engaged idle and in dual-wield swings of class 0 weapons (motion trace)",
+   "status": "matched",
+   "reason": "Stage 79, one Hume male fighter traced in both clients, Bronze Harness and Iga Ningi: the cloth clip (btl2, arN2, alN2) starts with the body clip in 30 of 30 starts in each run and client. 20 of 20 swings use the same hand; median start difference 0.03 and 0.045 s. The variant N is a random draw of each client. No clip ending in 6 plays.",
+   "bead": "kuluu-next-dwfc.5.2.1",
+   "evidence": "artifacts/implement-2d89/s79/hipcloth/sheet-trousers.png; artifacts/implement-2d89/s79/hipcloth/sheet-robe.png; artifacts/implement-2d89/s79/hipcloth/swings-trousers.txt; artifacts/implement-2d89/s79/hipcloth/swings-robe.txt",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }

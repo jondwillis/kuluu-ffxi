@@ -1525,7 +1525,7 @@
    "family": "combat",
    "scenario": "Hip cloth of a trouser body and a robe body in the battle stance and swings, with one weapon and with two",
    "feature_id": "combat.hip-cloth-of-a-trouser-body-and-a-robe-b-408530",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.5.2.1",
    "basis": "Static tables implemented in 1e50e4f7b (skirt motion selector and off-hand table); no paired view of an engaged player with a waist type 1 or type 2 body.",
@@ -1539,7 +1539,10 @@
     "visible result of actor status 3",
     "what plays the final-digit-6 motions"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "combat: Hip cloth of a harness and of a robe body in the engaged idle and in dual-wield swings of class 0 weapons (motion trace)"
+   ]
   },
   {
    "family": "combat",
