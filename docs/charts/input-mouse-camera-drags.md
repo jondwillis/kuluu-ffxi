@@ -73,11 +73,19 @@ Host layer (`runtime/portable`), not the original:
 - `user32.c` posts `WM_ACTIVATE` and `WM_KILLFOCUS`, then releases every held key and button in the DirectInput state (`input_release_all`).
 - That release posts no window message. In a windowed mode the host's focus handler alone does not end the drag.
 
+## Observed in both clients
+
+Paired run 2026-12-30, zone 100, level ground, first person, Mouse Control Type 1, 1280x720 (`artifacts/implement-2d89/s79/drags/`):
+
+- Keyboard value 0, left drag 150 px up: the character runs forward and the view stays level.
+- Keyboard value 0, left drag 150 px right: the body turns at 109 degrees a second. Up and right together run and turn at 77 degrees a second.
+- Keyboard value 2, middle drag up: the character runs forward.
+- Keyboard value 2, left drag 64 px right: the view holds 26.5 degrees from the heading and returns on release. That is the camera drag's fifth of the width.
+
 ## Unknowns
 
 - "Mouse Control Type 2" is taken to be config `0x90` = 1. The help text (`ROM/97/42.DAT`) offers cursor or character as the movement reference; no menu label was read.
 - "Compact 2" is taken to be keyboard value 2, the third value of the setting. No menu label was read.
-- Walking with the walk drag in first person: the axes are read, but the first-person mover was not followed.
 - The first-person look has input conditions that were not named.
 - A gate on focus inside the frame was not searched.
 - Whether Windows delivers the release to an inactive game window needs a run on the original.
