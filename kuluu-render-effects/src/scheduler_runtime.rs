@@ -30,6 +30,8 @@ use ffxi_dat::sep::Sep;
 use ffxi_event::vm::scene::{EVENT_ANIMATION_SPEED_SCALE, EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
 /// The hold the client releases when the event map window is off the screen.
 pub use ffxi_event::MAP_CLOSE_HOLD_KEY;
+/// The hold the client releases when the event's text roll has left the screen.
+pub use ffxi_event::TEXT_ROLL_HOLD_KEY;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::knockback_shove::KnockbackShove;
 #[cfg(not(target_arch = "wasm32"))]

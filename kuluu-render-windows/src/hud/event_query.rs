@@ -132,6 +132,9 @@ impl Plugin for BaselineEventDialogPlugin {
                 crate::hud::event_input_bar::BaselineEventInputBarPlugin::new(self.spawn_schedule),
             )
             .add_plugins(crate::hud::event_timer::EventTimerPlugin)
+            .add_plugins(crate::hud::event_text_roll::EventTextRollPlugin::new(
+                self.spawn_schedule,
+            ))
             .add_plugins(crate::hud::chocobet::ChocobetPlugin::new(
                 self.spawn_schedule,
             ))

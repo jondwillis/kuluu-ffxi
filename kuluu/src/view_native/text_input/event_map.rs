@@ -5,27 +5,84 @@ use std::time::Duration;
 
 use ffxi_dat::main_dll::ZoneMapRecord;
 use kuluu_render::hud::event_picture::EventPicture;
-use kuluu_render::hud::map_screen::{EventMapSelection, MapMarker, MapMarkers, MapScreenState};
+use kuluu_render::hud::map_screen::{
+    map_open, EventMapSelection, MapMarker, MapMarkers, MapScreenState,
+};
 use kuluu_render::minimap::retail::{event_marker_world, MapCalibration, MinimapDatRoot};
 use kuluu_render::scheduler_runtime::{CutsceneMotionDone, MAP_CLOSE_HOLD_KEY};
 
-/// How long an event map window takes to go after its close: 30 frames at the baseline 30 FPS,
-/// a 17-frame fade and then the frame unwind. The fade counts frames in the reference, so its
-/// close is shorter at 60 FPS; Kuluu keeps the baseline length at each rate
+/// One interface update of the reference at the baseline 30 FPS. The close counts in these and
+/// runs on the clock, so Kuluu keeps the 30 FPS length at each frame rate
 /// (docs/charts/npc-event-load-waits.md).
-const WINDOW_CLOSE: Duration = Duration::from_secs(1);
+const UPDATE: Duration = Duration::from_nanos(33_333_333);
+/// The fade out of a fully open map window. One more update ends the window.
+const FADE: Duration = UPDATE.saturating_mul(16);
+/// The fade in of a map window. A close during it starts from the opacity reached.
+const OPENING: Duration = UPDATE.saturating_mul(16);
+/// The frame close that follows the end of the window.
+const UNWIND: Duration = UPDATE.saturating_mul(13);
+/// A fully open window from its close request until it is gone: fade, end and frame close.
+const WINDOW_CLOSE: Duration = UPDATE.saturating_mul(30);
+
+/// The map surface that still fades out.
+#[derive(Clone, Copy)]
+struct Fade {
+    start: Duration,
+    length: Duration,
+}
+
+impl Fade {
+    /// The elapsed time at which the window ends and its frame starts to close.
+    fn surface_end(self) -> Duration {
+        self.start + self.length + UPDATE
+    }
+
+    fn opacity(self, now: Duration) -> f32 {
+        let done = now.saturating_sub(self.start).as_secs_f32() / self.length.as_secs_f32();
+        1.0 - done.min(1.0)
+    }
+}
 
 /// The event map closes that are not reported yet.
-#[derive(Default)]
+#[derive(Resource, Default)]
 pub struct ClosingWindows {
     /// The elapsed time of this update.
     now: Duration,
+    /// The elapsed time at which the event map window opened.
+    opened: Option<Duration>,
+    fade: Option<Fade>,
     /// The elapsed time at which each closed window is gone.
     gone: Vec<Duration>,
+    /// The zone that the closes belong to.
+    zone: Option<u16>,
 }
 
 impl ClosingWindows {
-    /// A close with no window open has nothing to wait for.
+    /// Starts the fade of the Map window. A close during the fade ends with the first one.
+    fn close_map(&mut self) {
+        let fade = match self.fade {
+            Some(fade) => fade,
+            None => {
+                let shown = self.opened.map_or(1.0, |opened| {
+                    self.now.saturating_sub(opened).as_secs_f64() / OPENING.as_secs_f64()
+                });
+                // The opening fade starts half way along the opacity range of the close.
+                let length = if shown < 1.0 {
+                    FADE.mul_f64((1.0 + shown) / 2.0)
+                } else {
+                    FADE
+                };
+                Fade {
+                    start: self.now,
+                    length,
+                }
+            }
+        };
+        self.fade = Some(fade);
+        self.gone.push(fade.surface_end() + UNWIND);
+    }
+
+    /// A close with no map window on the screen: an event picture, or nothing to wait for.
     fn close(&mut self, window_open: bool) {
         let wait = if window_open {
             WINDOW_CLOSE
@@ -33,6 +90,15 @@ impl ClosingWindows {
             Duration::ZERO
         };
         self.gone.push(self.now + wait);
+    }
+
+    /// Makes each pending close due now. Returns true while the map surface still fades, so the
+    /// caller removes it.
+    fn end(&mut self) -> bool {
+        for gone in &mut self.gone {
+            *gone = self.now;
+        }
+        self.fade.take().is_some()
     }
 
     /// Takes the closes that are over and returns their count.
@@ -43,10 +109,61 @@ impl ClosingWindows {
     }
 }
 
+fn report_closes(
+    closing: &mut ClosingWindows,
+    motion_done: &mut MessageWriter<CutsceneMotionDone>,
+) {
+    for _ in 0..closing.take_finished() {
+        motion_done.write(CutsceneMotionDone {
+            actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+            key: MAP_CLOSE_HOLD_KEY,
+        });
+    }
+}
+
+/// Ends each pending close and removes a map that still fades.
+fn end_closes(closing: &mut ClosingWindows, mode: &mut InputMode, map_state: &mut MapScreenState) {
+    if closing.end() {
+        close_event_map(mode, map_state);
+    }
+}
+
+/// Draws the fade and removes the Map window when the fade is over.
+fn advance_fade(
+    closing: &mut ClosingWindows,
+    mode: &mut InputMode,
+    map_state: &mut MapScreenState,
+) {
+    let Some(fade) = closing.fade else {
+        return;
+    };
+    if closing.now >= fade.surface_end() || !map_open(mode) {
+        closing.fade = None;
+        close_event_map(mode, map_state);
+    } else {
+        map_state.close_opacity = Some(fade.opacity(closing.now));
+    }
+}
+
+/// A logout ends each pending close.
+pub fn end_event_map_closes(
+    mut closing: ResMut<ClosingWindows>,
+    mode: Option<ResMut<InputMode>>,
+    map_state: Option<ResMut<MapScreenState>>,
+    mut motion_done: MessageWriter<CutsceneMotionDone>,
+) {
+    if let (Some(mut mode), Some(mut map_state)) = (mode, map_state) {
+        end_closes(&mut closing, &mut mode, &mut map_state);
+    } else {
+        closing.end();
+    }
+    report_closes(&mut closing, &mut motion_done);
+}
+
 /// Applies event map requests in the order published by the VM.
 pub fn event_map_sync_system(
     time: Res<Time>,
-    mut closing: Local<ClosingWindows>,
+    mut closing: ResMut<ClosingWindows>,
     state: Res<SceneState>,
     events: Res<kuluu_render::EventLog>,
     mut cursor: Local<u64>,
@@ -74,14 +191,7 @@ pub fn event_map_sync_system(
                 .event_record(root.as_deref()?, zone, submap)
         },
     );
-    // Kuluu stops drawing the window at once, but the event's map close wait holds for the time
-    // that the reference window takes to go.
-    for _ in 0..closing.take_finished() {
-        motion_done.write(CutsceneMotionDone {
-            actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
-            key: MAP_CLOSE_HOLD_KEY,
-        });
-    }
+    report_closes(&mut closing, &mut motion_done);
 }
 
 fn apply_event_maps(
@@ -95,6 +205,10 @@ fn apply_event_maps(
     picture: &mut EventPicture,
     mut record: impl FnMut(u16, i16) -> Option<(u8, ZoneMapRecord)>,
 ) {
+    if closing.zone != live_zone {
+        closing.zone = live_zone;
+        end_closes(closing, mode, map_state);
+    }
     let total = events.pushed_total;
     let len = events.recent.len() as u64;
     let first_global = total - len;
@@ -107,6 +221,9 @@ fn apply_event_maps(
                     ViewerEvent::MapOpenOnSubmap { submap, .. } => *submap,
                     _ => 0,
                 };
+                // A new map replaces one that is closing.
+                end_closes(closing, mode, map_state);
+                let was_open = map_state.event_view;
                 match record(*map_id, requested) {
                     Some((_, row)) if row.is_event_picture() => {
                         close_event_map(mode, map_state);
@@ -117,10 +234,13 @@ fn apply_event_maps(
                         open_event_map(*map_id, requested, live_zone, mode, map_state, &mut record);
                     }
                 }
+                if !was_open && map_state.event_view {
+                    closing.opened = Some(closing.now);
+                }
             }
             ViewerEvent::MapViewSet(command) => picture.command(*command),
             ViewerEvent::CutsceneEnded => {
-                closing.gone.clear();
+                end_closes(closing, mode, map_state);
                 picture.close();
             }
             ViewerEvent::MapMarkerPlaced {
@@ -140,22 +260,28 @@ fn apply_event_maps(
                     ViewerEvent::MapMarkerInSlot { slot, .. } => Some(*slot),
                     _ => None,
                 };
-                let row = if map_state.event_view {
+                // A map that fades out takes no new page and no new focus.
+                let shown = map_state.event_view && closing.fade.is_none();
+                let row = if shown {
                     open_event_map(*map_id, -1, live_zone, mode, map_state, &mut record)
                 } else {
                     record(*map_id, -1).map(|(_, row)| row)
                 };
                 let position = row.map(|row| event_marker_world(&row, *x_milli, *y_milli));
                 if let Some(world) = store_event_marker(markers, *map_id, slot, position, label) {
-                    if map_state.event_view {
+                    if shown {
                         map_state.focus = Some(Vec2::new(world.x, world.z));
                     }
                 }
             }
             kuluu_snapshot::ViewerEvent::MapClosed => {
-                closing.close(picture.is_open() || map_state.event_view);
+                if map_state.event_view && map_open(mode) {
+                    closing.close_map();
+                } else {
+                    closing.close(picture.is_open() || map_state.event_view);
+                    close_event_map(mode, map_state);
+                }
                 picture.close();
-                close_event_map(mode, map_state);
             }
             ViewerEvent::MapMarkerRemoved { map_id, slot } => {
                 let open_zone = map_state
@@ -176,6 +302,7 @@ fn apply_event_maps(
         }
     }
     *cursor = total;
+    advance_fade(closing, mode, map_state);
 }
 
 /// The event opens the Markers list and keeps the live surface for its main floor.
@@ -299,29 +426,48 @@ mod tests {
         world.insert_resource(MapScreenState::default());
         world.insert_resource(MapMarkers::default());
         world.insert_resource(EventPicture::default());
+        world.insert_resource(ClosingWindows::default());
+        world.insert_resource(Cursor::default());
         world.clear_trackers();
         world
     }
 
-    fn run(world: &mut World) {
+    /// The event log position that the runs of one test share.
+    #[derive(Resource, Default)]
+    struct Cursor(u64);
+
+    fn run(world: &mut World) -> usize {
+        run_after(world, Duration::ZERO)
+    }
+
+    /// One update `step` after the last one. Returns the closes it reports.
+    fn run_after(world: &mut World, step: Duration) -> usize {
         let mut state = bevy::ecs::system::SystemState::<(
             Res<SceneState>,
             Res<kuluu_render::EventLog>,
-            Local<u64>,
+            ResMut<Cursor>,
             ResMut<InputMode>,
             ResMut<MapScreenState>,
             ResMut<MapMarkers>,
             ResMut<EventPicture>,
+            ResMut<ClosingWindows>,
         )>::new(world);
-        let (scene, events, cursor, mode, map_state, markers, picture) =
-            state.get_mut(world).expect("event-map params");
-        let (mut cursor, mut mode, mut map_state, mut markers, mut picture) =
-            (cursor, mode, map_state, markers, picture);
+        let (
+            scene,
+            events,
+            mut cursor,
+            mut mode,
+            mut map_state,
+            mut markers,
+            mut picture,
+            mut closing,
+        ) = state.get_mut(world).expect("event-map params");
+        closing.now += step;
         apply_event_maps(
-            &mut ClosingWindows::default(),
+            &mut closing,
             scene.snapshot.zone_id,
             &events,
-            &mut cursor,
+            &mut cursor.0,
             &mut mode,
             &mut map_state,
             &mut markers,
@@ -342,6 +488,115 @@ mod tests {
                 ))
             },
         );
+        closing.take_finished()
+    }
+
+    fn open_map(world: &mut World) {
+        push(
+            world,
+            ViewerEvent::MapOpenOnSubmap {
+                map_id: 234,
+                submap: 0,
+                tutorial: true,
+            },
+        );
+        run(world);
+    }
+
+    /// A map that has finished its opening fade, then a close request.
+    fn close_open_map(world: &mut World) {
+        open_map(world);
+        assert_eq!(run_after(world, OPENING), 0);
+        push(world, ViewerEvent::MapClosed);
+        assert_eq!(run(world), 0);
+    }
+
+    fn close_opacity(world: &World) -> Option<f32> {
+        world.resource::<MapScreenState>().close_opacity
+    }
+
+    #[test]
+    fn a_map_close_fades_and_is_reported_30_frames_later() {
+        let mut world = world_with_zone(Some(234));
+        close_open_map(&mut world);
+        assert_eq!(close_opacity(&world), Some(1.0));
+        for frame in 1..30 {
+            assert_eq!(run_after(&mut world, UPDATE), 0, "frame {frame}");
+            assert_eq!(mode_is_map_open(&world), frame < 17, "frame {frame}");
+            if frame == 8 {
+                let opacity = close_opacity(&world).expect("fading");
+                assert!((opacity - 0.5).abs() < 0.01, "{opacity}");
+            }
+        }
+        assert_eq!(run_after(&mut world, UPDATE), 1);
+        assert_eq!(run_after(&mut world, WINDOW_CLOSE), 0);
+        assert_eq!(close_opacity(&world), None);
+    }
+
+    #[test]
+    fn a_close_during_the_opening_fade_is_shorter() {
+        let mut world = world_with_zone(Some(234));
+        open_map(&mut world);
+        push(&mut world, ViewerEvent::MapClosed);
+        run(&mut world);
+        let reported = (1..=30)
+            .find(|_| run_after(&mut world, UPDATE) == 1)
+            .expect("reported");
+        assert_eq!(reported, 22);
+    }
+
+    #[test]
+    fn an_event_end_or_a_zone_change_during_the_close_reports_it_once() {
+        let mut world = world_with_zone(Some(234));
+        close_open_map(&mut world);
+        push(&mut world, ViewerEvent::CutsceneEnded);
+        assert_eq!(run_after(&mut world, UPDATE), 1);
+        assert!(mode_is_world(&world));
+        assert_eq!(run_after(&mut world, WINDOW_CLOSE), 0);
+
+        let mut world = world_with_zone(Some(234));
+        close_open_map(&mut world);
+        world.resource_mut::<SceneState>().snapshot.zone_id = None;
+        assert_eq!(run_after(&mut world, UPDATE), 1);
+        assert!(mode_is_world(&world));
+        assert_eq!(run_after(&mut world, WINDOW_CLOSE), 0);
+    }
+
+    #[test]
+    fn a_new_map_during_the_close_replaces_it_and_reports_it_once() {
+        let mut world = world_with_zone(Some(234));
+        close_open_map(&mut world);
+        push(
+            &mut world,
+            ViewerEvent::MapOpenOnSubmap {
+                map_id: 238,
+                submap: 0,
+                tutorial: false,
+            },
+        );
+        assert_eq!(run_after(&mut world, UPDATE), 1);
+        assert_eq!(run_after(&mut world, WINDOW_CLOSE), 0);
+        assert!(mode_is_map_open(&world));
+        assert_eq!(close_opacity(&world), None);
+    }
+
+    #[test]
+    fn a_logout_during_the_close_reports_it_once() {
+        use bevy::prelude::{App, Update};
+
+        let mut app = App::new();
+        app.insert_resource(InputMode::World)
+            .init_resource::<MapScreenState>()
+            .init_resource::<ClosingWindows>()
+            .add_message::<CutsceneMotionDone>()
+            .add_systems(Update, end_event_map_closes);
+        app.world_mut().resource_mut::<ClosingWindows>().close(true);
+        app.update();
+        app.update();
+        let done = app
+            .world()
+            .resource::<bevy::prelude::Messages<CutsceneMotionDone>>();
+        assert_eq!(done.len(), 1);
     }
 
     fn mode_is_map_open(world: &World) -> bool {
@@ -375,6 +630,7 @@ mod tests {
             .init_resource::<MapScreenState>()
             .init_resource::<MapMarkers>()
             .init_resource::<EventPicture>()
+            .init_resource::<ClosingWindows>()
             .init_resource::<Changed>()
             .add_message::<CutsceneMotionDone>()
             .add_systems(
@@ -551,6 +807,7 @@ mod tests {
 
         push(&mut world, ViewerEvent::MapClosed);
         run(&mut world);
+        run_after(&mut world, WINDOW_CLOSE);
         let map_state = world.resource::<MapScreenState>();
         assert!(!map_state.event_view);
         assert_eq!(map_state.zoom, player);
@@ -714,6 +971,7 @@ mod tests {
 
         push(&mut world, ViewerEvent::MapClosed);
         run(&mut world);
+        run_after(&mut world, WINDOW_CLOSE);
 
         assert!(mode_is_world(&world));
         let map_state = world.resource::<MapScreenState>();
@@ -760,6 +1018,7 @@ mod tests {
         );
         push(&mut world, ViewerEvent::MapClosed);
         run(&mut world);
+        run_after(&mut world, WINDOW_CLOSE);
 
         assert!(mode_is_world(&world), "the burst ends back in World mode");
         let markers = world.resource::<MapMarkers>();
