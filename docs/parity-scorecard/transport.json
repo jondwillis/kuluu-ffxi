@@ -1715,12 +1715,11 @@
   {
    "family": "transport",
    "scenario": "Port San d'Oria airship arrival: first ship shot after zone-in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "One sample on a loaded host: 25 to 30 s after zone-in the reference shows the airship and Kuluu is black.",
+   "status": "matched",
+   "reason": "Boarded from Port Jeuno 89 s before the docking, both clients: Kuluu's first ship frame is 14.8 s after its own zone change, the reference's 12.0 s after its own, which is 5.4 s later on one clock; so Kuluu shows the ship 2.6 s earlier. Same shot, then the same dock shot. The conquest reply came (replied=true, 3.1 s). Light not compared: the reference's scene clock was held. The missing propeller is a row of its own.",
    "bead": "kuluu-next-f6s0.30.31",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "artifacts/implement-2d89/s73/airship/sheet.png; artifacts/implement-2d89/s73/airship/result.txt; artifacts/implement-2d89/s73/airship/z232-ref-019.png; artifacts/implement-2d89/s73/airship/z232-kuluu-022.png",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "transport",
@@ -1730,6 +1729,16 @@
    "bead": "kuluu-next-fk50.257",
    "evidence": "artifacts/implement-2d89/s59/fk50.257/",
    "identity": "implement-2d89-58080cd07"
+  },
+  {
+   "family": "transport",
+   "scenario": "Docked airship in Port San d'Oria (zone 232 event 702): propeller above the engine",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a four-blade propeller above the engine beside the hull. Kuluu draws none.",
+   "bead": "kuluu-next-f6s0.30.35",
+   "evidence": "artifacts/implement-2d89/s73/airship/z232-ref-019.png; artifacts/implement-2d89/s73/airship/z232-kuluu-022.png",
+   "identity": "implement-2d89-847b7bcac"
   }
  ]
 }
