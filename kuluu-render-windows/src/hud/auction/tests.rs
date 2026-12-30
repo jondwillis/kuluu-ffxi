@@ -443,14 +443,10 @@ fn history_rows_ellipsize_names() {
 }
 
 #[test]
-fn wrap_and_viewport_math() {
+fn wrap_math() {
     assert_eq!(wrap_up(0, 3), 2);
     assert_eq!(wrap_down(2, 3), 0);
     assert_eq!(wrap_down(0, 0), 0);
-    assert_eq!(viewport_start(0, 30, 10), 0);
-    assert_eq!(viewport_start(29, 30, 10), 20);
-    assert_eq!(viewport_start(15, 30, 10), 10);
-    assert_eq!(viewport_start(3, 8, 10), 0);
 }
 
 #[test]

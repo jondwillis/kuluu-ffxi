@@ -4902,6 +4902,10 @@ pub struct DeliveryBoxState {
     /// equal.
     #[serde(default)]
     pub recipient_checks: u32,
+    /// How many refusals that the reference marks with the menu error sound the
+    /// server has sent since the box opened.
+    #[serde(default)]
+    pub audible_refusals: u32,
 }
 
 /// One row of the Fish Ranking list window.

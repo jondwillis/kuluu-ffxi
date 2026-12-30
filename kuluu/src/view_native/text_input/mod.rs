@@ -6032,7 +6032,7 @@ mod sub_target_pick_tests {
     }
 
     #[test]
-    fn a_targeting_key_moves_a_spell_cursor_only_to_an_actor_the_spell_takes() {
+    fn a_targeting_key_moves_a_cursor_only_to_an_actor_its_action_takes() {
         let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
         let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
         let mut camera = Camera::default();
@@ -6041,14 +6041,13 @@ mod sub_target_pick_tests {
             bevy::prelude::Vec3::new(10.0, 1.0, 0.0),
             bevy::prelude::Vec3::Y,
         );
-        let press = |spell: u16, key: KeyCode, flags: Option<u16>| {
+        let press = |action: SubTargetAction, key: KeyCode, flags: Option<u16>| {
             let mut scene = battle_scene();
-            let mode = open_sub_target(
-                SubTargetAction::Spell(spell),
-                Some(MOB_ID),
-                &mut scene,
-                InputMode::World,
-            );
+            if matches!(action, SubTargetAction::Trade { .. }) {
+                let npc = ent(NPC_ID, EntityKind::Npc, 2.0);
+                scene.snapshot.entities.push(npc);
+            }
+            let mode = open_sub_target(action, Some(MOB_ID), &mut scene, InputMode::World);
             let Some(InputMode::SubTarget(mut st)) = mode else {
                 panic!("expected the sub-target picker");
             };
@@ -6063,7 +6062,7 @@ mod sub_target_pick_tests {
                 target_key_over_cursor(&mut st, key, &Bindings::default(), &scene, &sources);
             (taken, st.candidate)
         };
-        let moved = |spell, key| press(spell, key, None);
+        let moved = |spell, key| press(SubTargetAction::Spell(spell), key, None);
         assert_eq!(moved(cure, KeyCode::F1), (true, Some(SELF_ID)));
         assert_eq!(moved(cure, KeyCode::F2), (true, Some(PARTY_ID)));
         assert_eq!(moved(cure, KeyCode::F3), (true, Some(MOB2_ID)), "empty row");
@@ -6078,10 +6077,19 @@ mod sub_target_pick_tests {
         assert_eq!(moved(cure, KeyCode::Tab), (false, Some(MOB2_ID)));
         let party_only = Some(ffxi_vocab::valid_target::TargetFlags::PLAYER_PARTY);
         assert_eq!(
-            press(cure, KeyCode::F1, party_only),
+            press(SubTargetAction::Spell(cure), KeyCode::F1, party_only),
             (true, Some(MOB2_ID)),
             "the player needs the self flag"
         );
+        let trade = |key| {
+            let return_root_cursor = 0;
+            press(SubTargetAction::Trade { return_root_cursor }, key, None).1
+        };
+        assert_eq!(trade(KeyCode::F1), Some(MOB2_ID));
+        assert_eq!(trade(KeyCode::F2), Some(PARTY_ID));
+        assert_eq!(trade(KeyCode::F8), Some(NPC_ID));
+        assert_eq!(trade(KeyCode::F9), Some(PARTY_ID));
+        assert_eq!(trade(KeyCode::F10), Some(NPC_ID));
     }
 
     /// The retail "confirm on the current target" rule stays for actions:

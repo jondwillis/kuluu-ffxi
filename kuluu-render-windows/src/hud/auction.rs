@@ -41,7 +41,6 @@ mod list_box;
 #[path = "auction/market.rs"]
 pub mod market;
 mod menu_memory;
-pub use menu_memory::viewport_start;
 pub mod sort_memory;
 pub use market::{
     sale_menu_help, same_market, zone_market, SaleMenuRows, ITEM_MENU_STOP_SALE, SALE_MENU_LEN,
@@ -838,13 +837,15 @@ pub struct AuctionScreenState {
     /// The item menu reopens on this row for the same list row. It ends with
     /// the screen.
     pub item_menu_use: Option<ItemMenuUse>,
-    /// The first drawn row of the Bid list.
-    pub catalog_view: list_view::ListViewport,
+    /// The first drawn row of the open Bid or Sell list.
+    pub item_view: list_view::ListViewport,
     /// Rows the list has room for. `None` before a layout measured it.
     pub page_rows: Option<usize>,
     /// The row each category menu was left on, by its path. It outlives the
     /// screen and ends at logout.
     pub category_rows: BTreeMap<Vec<usize>, usize>,
+    /// The root menu row that was lit last. It has the same lifetime.
+    pub root_row: usize,
 }
 
 impl Default for AuctionScreenState {
@@ -863,40 +864,15 @@ impl Default for AuctionScreenState {
             awaiting_quote: false,
             sale_menu_cursor: SALE_MENU_PRICE_HISTORY,
             item_menu_use: None,
-            catalog_view: Default::default(),
+            item_view: Default::default(),
             page_rows: None,
             category_rows: BTreeMap::new(),
+            root_row: 0,
         }
     }
 }
 
 impl AuctionScreenState {
-    pub fn open(&mut self) {
-        self.reset();
-        self.active = true;
-    }
-
-    pub fn close(&mut self) {
-        self.reset();
-    }
-
-    /// Drops the screen. The item facts are DAT text, and a bid result that arrives after the
-    /// screen closes still names its item from them. The kept orders stay for the store, which
-    /// reads them again at the next open, and the category menus keep their rows.
-    fn reset(&mut self) {
-        self.remember_category_row();
-        let category_rows = std::mem::take(&mut self.category_rows);
-        let item_facts = std::mem::take(&mut self.item_facts);
-        let mut sort_memory = std::mem::take(&mut self.sort_memory);
-        sort_memory.stale = true;
-        *self = AuctionScreenState {
-            item_facts,
-            sort_memory,
-            category_rows,
-            ..Default::default()
-        };
-    }
-
     /// The row the item menu opens on for this list row: the one last used on
     /// it, else Price History.
     pub fn item_menu_row(&self, item_id: u16, stack: bool) -> usize {
@@ -1003,7 +979,7 @@ pub fn drawn_catalog_items(state: &AuctionScreenState, snap: &SceneSnapshot) -> 
         return Vec::new();
     }
     let rows = catalog_rows(state, snap);
-    let start = state.catalog_top(*cursor, rows.len());
+    let start = state.item_top(*cursor, rows.len());
     rows.iter()
         .skip(start)
         .take(state.rows())
@@ -1967,7 +1943,7 @@ fn frame_model(
             }
             if snap.auction.browse.is_some() {
                 let rows = catalog_rows(state, snap);
-                let start = state.catalog_top(*cursor, rows.len());
+                let start = state.item_top(*cursor, rows.len());
                 model.list.visible = true;
                 model.list.focused = overlay.is_none();
                 model.list.page = list_box::AhListPage {
@@ -2096,7 +2072,7 @@ fn sell_list_model(
     let focused = matches!(state.screen, AhScreen::SellList { .. });
     let sel = sel.min(inv.rows.len().saturating_sub(1));
     let answering = matches!(state.screen, AhScreen::SellConfirm { .. });
-    let start = viewport_start(sel, inv.rows.len(), state.rows());
+    let start = state.item_top(sel, inv.rows.len());
     model.list.visible = true;
     model.list.focused = focused;
     model.list.page = list_box::AhListPage {
@@ -2903,11 +2879,11 @@ pub fn apply_hover(
     let row = AhHotRow { region, slot };
     let row = &row;
     let catalog_len = catalog_rows(screen, snap).len();
-    let catalog_top = match screen.screen {
-        AhScreen::Catalog { cursor, .. } => screen.catalog_top(cursor, catalog_len),
+    let item_top = match screen.screen {
+        AhScreen::Catalog { cursor, .. } => screen.item_top(cursor, catalog_len),
+        AhScreen::SellList { cursor } => screen.item_top(cursor, inv_len),
         _ => 0,
     };
-    let rows = screen.rows();
     let sales_top = match screen.screen {
         AhScreen::SalesStatus { cursor } => screen.sales_top(cursor),
         _ => 0,
@@ -2944,14 +2920,13 @@ pub fn apply_hover(
                 overlay: None,
             },
         ) => {
-            if catalog_top + row.slot < catalog_len {
-                *cursor = catalog_top + row.slot;
+            if item_top + row.slot < catalog_len {
+                *cursor = item_top + row.slot;
             }
         }
         (AhRegion::List, AhScreen::SellList { cursor }) => {
-            let start = viewport_start(*cursor, inv_len, rows);
-            if start + row.slot < inv_len {
-                *cursor = start + row.slot;
+            if item_top + row.slot < inv_len {
+                *cursor = item_top + row.slot;
             }
         }
         (AhRegion::List, AhScreen::SalesStatus { cursor })

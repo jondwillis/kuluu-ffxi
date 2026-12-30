@@ -75,3 +75,37 @@ fn real_dat_batched_rain_offsets_turn_with_the_camera() {
         assert!(quad[0].distance(centre) < 1e-3, "{} {centre}", quad[0]);
     }
 }
+
+// No rain sheet aims at the eye, so the test changes the billboard of one. Its quads then turn as
+// the single quad of the same element does.
+#[test]
+fn real_dat_batched_quads_of_an_aimed_sheet_turn_with_their_element() {
+    let Some(mut g) = rain_sheet(*b"~1ra") else {
+        return;
+    };
+    g.def.billboard = ParticleBillboard::Camera;
+    g.def.camera_billboard = true;
+    g.orientation = particle_orientation(&g.def);
+    let edges = |g: &LiveGenerator, eye: Vec3| -> Vec<[Vec3; 2]> {
+        let (pos, _) = rebuilt(g, element_view(g, Quat::from_rotation_y(0.9), eye));
+        pos.as_chunks::<{ CORNERS.len() }>()
+            .0
+            .iter()
+            .map(|quad| [1, 2].map(|corner: usize| (quad[corner] - quad[0]).normalize()))
+            .collect()
+    };
+    let element = particle_draw(&g, &g.particles[0], &CelestialClock::default()).world;
+    let eyes = [Vec3::new(3.0, 2.0, 5.0), Vec3::new(-4.0, 1.0, 2.0)].map(|eye| element + eye);
+    let batched = eyes.map(|eye| edges(&g, eye));
+    g.def.batched = false;
+    g.particles[0].cloud.clear();
+    let single = eyes.map(|eye| edges(&g, eye)[0]);
+    assert!(single[0][0].distance(single[1][0]) > 0.1);
+    for (quads, want) in batched.iter().zip(single) {
+        assert!(quads.len() > 1);
+        for quad in quads {
+            assert!(quad[0].distance(want[0]) < 1e-3, "{} {}", quad[0], want[0]);
+            assert!(quad[1].distance(want[1]) < 1e-3, "{} {}", quad[1], want[1]);
+        }
+    }
+}

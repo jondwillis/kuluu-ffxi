@@ -7391,15 +7391,12 @@ fn needs_rebuild(built: &MeshKey, next: &MeshKey) -> bool {
 // rotation, for every Camera element whatever its mesh. A flat XY quad therefore faces the eye
 // only when its authored rotation turns its normal onto local X. The model 2825 death flare
 // (`fs02`, `fs01`, `ppp1`) and the file 230 sheet `bun4` are XY quads turned -pi/2 about y;
-// the Enigmatic Footprints `kr_a` is a YZ quad with no rotation. A batched sheet keeps the screen
-// basis, because its sub-particle cloud is laid out in that basis.
-// The static read says batching does not change the reference's rule
-// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Orientation by
-// setup word").
+// the Enigmatic Footprints `kr_a` is a YZ quad with no rotation. The quads of a batched sheet aim
+// with their element (static read:
+// docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Orientation by
+// setup word"). Their offsets do not (`sub_particle_centres`).
 fn is_axial_camera_billboard(g: &LiveGenerator) -> bool {
-    g.def.billboard == ParticleBillboard::Camera
-        && g.orientation.is_none()
-        && !is_batched_sheet(&g.def)
+    g.def.billboard == ParticleBillboard::Camera && g.orientation.is_none()
 }
 
 // The distance from the particle centre to the farthest vertex any frame of this generator can

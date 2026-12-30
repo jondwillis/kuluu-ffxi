@@ -156,7 +156,9 @@ fn magic_schedulor_files(
 
 #[cfg(not(target_arch = "wasm32"))]
 /// Starts each server-named routine on its actor, aimed at its target. The reference drops
-/// the packet unless both actors exist, so an untracked actor or target starts nothing.
+/// the packet unless both actors exist, so an untracked actor or target starts nothing. It
+/// creates an actor after it reads the packets of the frame, so a routine that arrives with
+/// its actor's spawn starts nothing either.
 /// The actor state-bit and global-flag gates, including the 0x039 bit 30 gate, are not
 /// implemented.
 pub fn dispatch_server_actor_routines(
@@ -164,6 +166,7 @@ pub fn dispatch_server_actor_routines(
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     table: Res<kuluu_render_core::entity_table::EntityTable>,
     q_look: Query<&kuluu_render_core::components::LookComp>,
+    q_spawned: Query<Ref<kuluu_render_core::components::WorldEntity>>,
     dll: Option<Res<ActionMainDll>>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -181,6 +184,13 @@ pub fn dispatch_server_actor_routines(
     if new_count == 0 {
         return;
     }
+    let present = |id: &u32| {
+        tracked
+            .by_id
+            .get(id)
+            .copied()
+            .filter(|&actor| !q_spawned.get(actor).is_ok_and(|spawned| spawned.is_added()))
+    };
     for ev in events.recent.iter().rev().take(new_count).rev() {
         if let kuluu_snapshot::ViewerEvent::ActorMagicCast {
             actor_id,
@@ -192,10 +202,7 @@ pub fn dispatch_server_actor_routines(
             // The reference drops the packet unless both actors exist, then starts `main`
             // of the loaded DAT, or nothing when the DAT has none. Its actor index, server
             // id, and state-bit gates are not implemented.
-            let (Some(&actor_entity), true) = (
-                tracked.by_id.get(&actor_id),
-                tracked.by_id.contains_key(&target_id),
-            ) else {
+            let (Some(actor_entity), Some(_)) = (present(&actor_id), present(&target_id)) else {
                 continue;
             };
             let race = q_look
@@ -267,8 +274,7 @@ pub fn dispatch_server_actor_routines(
             }
             _ => continue,
         };
-        let (Some(&actor_entity), Some(&target_entity)) =
-            (tracked.by_id.get(&actor_id), tracked.by_id.get(&target_id))
+        let (Some(actor_entity), Some(target_entity)) = (present(&actor_id), present(&target_id))
         else {
             continue;
         };
@@ -914,6 +920,69 @@ mod server_routine_tests {
                 .get::<ActiveSchedulers>(entity)
                 .is_some_and(|s| s.routines.iter().any(|r| &r.name == b"glob"));
             assert_eq!(started, expected, "look class decides the global search");
+        }
+    }
+
+    #[test]
+    fn s2c_038_in_the_frame_of_its_actors_spawn_starts_nothing() {
+        const ACTOR: u32 = 17;
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_core::entity_table::EntityTable>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<ActionDatCache>()
+            .insert_resource(GlobalEffectDir {
+                schedulers: vec![Scheduler {
+                    name: *b"kesu",
+                    stages: Vec::new(),
+                }],
+                assets: Default::default(),
+                resource_tree: None,
+            })
+            .add_systems(Update, dispatch_server_actor_routines);
+        let actor: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+            "id": ACTOR, "act_index": 500, "kind": "npc", "name": "Actor",
+            "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
+            "bt_target_id": 0, "look": {"kind": "standard", "modelid": 82}
+        }))
+        .expect("a minimal actor entity");
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&actor);
+        app.update();
+        let entity = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                kuluu_render_core::components::WorldEntity {
+                    id: ACTOR,
+                    act_index: 500,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(ACTOR, entity);
+        for (send, expected) in [(true, 0), (false, 0), (true, 1)] {
+            if send {
+                app.world_mut()
+                    .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                    .push(kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
+                        actor_id: ACTOR,
+                        target_id: ACTOR,
+                        key: *b"kesu",
+                        zone_id: 0,
+                        zone_dat: false,
+                    });
+            }
+            app.update();
+            let running = app
+                .world()
+                .get::<ActiveSchedulers>(entity)
+                .map_or(0, |s| s.routines.len());
+            assert_eq!(running, expected);
         }
     }
 }

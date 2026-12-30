@@ -12,7 +12,7 @@ use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::exchange_panes::{self, CELL_PX};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::item_screen::{
-    detail_body_text, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+    detail_body_text, detail_card_text, spawn_detail_icon, KeptEmptyPlate, DETAIL_ICON_GAP_PX,
 };
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus,
@@ -857,7 +857,14 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 ))
                 .with_children(|card| {
                     // The reference draws the plate with or without an item.
-                    spawn_detail_icon(card, (TradeDetailIcon, ImageNode::new(placeholder.clone())));
+                    spawn_detail_icon(
+                        card,
+                        (
+                            TradeDetailIcon,
+                            KeptEmptyPlate(true),
+                            ImageNode::new(placeholder.clone()),
+                        ),
+                    );
                     card.spawn(Node {
                         flex_direction: FlexDirection::Column,
                         flex_grow: 1.0,
@@ -2522,7 +2529,7 @@ mod tests {
     }
 
     /// The offered item is described on the shared item card: the plate, a white name and
-    /// proportional text.
+    /// proportional text. The plate stays when no item is described.
     #[test]
     fn the_trade_card_is_the_item_description_card() {
         use crate::hud::item_screen::card_checks;
@@ -2553,6 +2560,8 @@ mod tests {
             .single(&world)
             .unwrap();
         card_checks::assert_card_plate(&world, icon);
+        let kept = world.get::<KeptEmptyPlate>(icon).is_some_and(|kept| kept.0);
+        assert!(kept, "the plate stays without an item");
         let badges = world
             .query_filtered::<Entity, With<TradeDetailBadges>>()
             .single(&world)

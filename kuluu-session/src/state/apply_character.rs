@@ -710,6 +710,7 @@ impl SessionState {
                             recipient: None,
                             recipient_status: RecipientStatus::Unset,
                             recipient_checks: 0,
+                            audible_refusals: 0,
                         };
                     }
                     DeliveryBoxUpdate::Closed => {
@@ -755,7 +756,13 @@ impl SessionState {
                             dbox.recipient_status = RecipientStatus::NoSuchChar;
                         }
                     }
-                    DeliveryBoxUpdate::Failed { .. } => return false,
+                    DeliveryBoxUpdate::Failed { command, .. } => {
+                        let window = dbox.open.unwrap_or(*box_no);
+                        if !crate::delivery_box::refusal_is_audible(window, *command) {
+                            return false;
+                        }
+                        dbox.audible_refusals = dbox.audible_refusals.wrapping_add(1);
+                    }
                 }
                 true
             }
