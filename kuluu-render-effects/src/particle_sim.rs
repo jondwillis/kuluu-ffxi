@@ -8438,6 +8438,7 @@ mod tests {
             blend_byte: 0x48,
             ignore_texture_alpha: false,
             fog_enabled: true,
+            area: 0,
             lit: false,
             draw_priority: Default::default(),
             sort_offset: 0.0,

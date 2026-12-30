@@ -5,7 +5,7 @@ import bevy_pbr::render::mesh_view_types;
 import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
-import kuluu_render_gfx::stored_fog::{fog_view_depth, linear_rgba, stored_fog_params, stored_rgba};
+import kuluu_render_gfx::stored_fog::{fog_view_depth, fog_with_color, fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
 
 // Particle element shader — reproduces retail's fixed-function texture-stage tables exactly,
 // per stage, with D3D8 saturation after every op. The vertex colour attribute carries the
@@ -55,6 +55,10 @@ struct ParticleUniform {
     // x = the near-plane shift of the element: minus its op 0x30 or 0x72 offset, or 0.
     // y = 1.0 when a textured D3m table has no texture; the binding then holds a white texel.
     depth: vec4<f32>,
+    // x = fog start, y = fog end of the generator's area; y <= 0 keeps the view fog.
+    fog_range: vec4<f32>,
+    // xyz = stored fog colour of the generator's area; w <= 0 keeps the view fog colour.
+    fog_color: vec4<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> data: ParticleUniform;
@@ -228,7 +232,10 @@ fn apply_element_fog(color: vec4<f32>, world_pos: vec3<f32>, selector: f32) -> v
         return color;
     }
     @if(DISTANCE_FOG)
-    var fog_params = stored_fog_params(view_bindings::fog);
+    var fog_params = fog_with_color(
+        fog_with_range(stored_fog_params(view_bindings::fog), data.fog_range),
+        data.fog_color,
+    );
     @if(DISTANCE_FOG)
     let stored = stored_rgba(color);
     @if(DISTANCE_FOG)

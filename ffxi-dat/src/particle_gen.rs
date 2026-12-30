@@ -1,3 +1,4 @@
+use crate::mzb::AreaResourceId;
 use crate::{DatError, Result};
 
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
@@ -676,6 +677,10 @@ fn rotate_z_then_y(v: [f32; 3], z: f32, y: f32) -> [f32; 3] {
 pub(crate) const GEN_FLAGS_OFFSET: usize = 0x68;
 // docs/item-use-rate-track-observations.json generator: the source age, emission countdown and
 // emission window fields precede the flags word.
+/// The FourCC of the generator's area. The reference reads the fog colour, start and end of an
+/// element from it, and the place of the player takes no part
+/// (docs/charts/world-render-element-area-fog.md).
+const AREA_OFFSET: usize = 0x54;
 const SOURCE_AGE_OFFSET: usize = 0x58;
 const SOURCE_COUNTDOWN_OFFSET: usize = 0x5C;
 const SOURCE_WINDOW_OFFSET: usize = 0x60;
@@ -1023,6 +1028,8 @@ pub struct ParticleGeneratorDef {
     // CMoElem::PrepDX); the weat/ sky layers past the fog range turn it off. False for every
     // specular element.
     pub fog_enabled: bool,
+    /// The area whose fog the elements take, 0 for the zone-wide environment.
+    pub area: AreaResourceId,
 
     /// Set = the element draws with D3D lighting, so its vertex colour is scaled by the
     /// area's ambient and diffuse lights (CMoElem.cpp CMoElem::PrepDX). False for every
@@ -1960,6 +1967,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) blend_byte: u8,
     pub(crate) ignore_texture_alpha: bool,
     pub(crate) fog_enabled: bool,
+    pub(crate) area: AreaResourceId,
     pub(crate) lit: bool,
     pub(crate) draw_priority: DrawPriority,
     pub(crate) sort_offset: f32,
@@ -2255,6 +2263,7 @@ impl ParticleGeneratorDef {
             blend_byte: s.blend_byte,
             ignore_texture_alpha: s.ignore_texture_alpha,
             fog_enabled: s.fog_enabled,
+            area: s.area,
             lit: s.lit,
             draw_priority: s.draw_priority,
             sort_offset: s.sort_offset,
@@ -2439,6 +2448,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
 
     let frames_per_emission = u16_le(body, 0x66) as f32 + 1.0;
     let emission_variance = u16_le(body, 0x64) as f32;
+    let area = u32_le(body, AREA_OFFSET);
     let flags = u32_le(body, GEN_FLAGS_OFFSET);
     let particles_per_emission = flags & PARTICLE_COUNT_MASK;
     let continuous = flags & GEN_FLAG_CONTINUOUS != 0;
@@ -3801,6 +3811,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             blend_byte,
             ignore_texture_alpha,
             fog_enabled,
+            area,
             lit,
             draw_priority,
             sort_offset,
@@ -7662,6 +7673,18 @@ mod tests {
         assert!(!element(0x0FFF), "only bit 0x1000 selects the element");
         assert!(element(0x1000));
         assert!(element(0x1200), "other render-state bits do not mask it");
+    }
+
+    #[test]
+    fn the_header_names_the_fog_area() {
+        let mut body = build(&setup_with_link(LinkedDataKind::STATIC_MESH), 1, 1);
+        let area = |body: &[u8]| ParticleGeneratorDef::parse(body).unwrap().unwrap().area;
+        assert_eq!(area(&body), 0);
+        body[AREA_OFFSET..AREA_OFFSET + 4].copy_from_slice(b"ev01");
+        assert_eq!(
+            area(&body),
+            crate::mzb::area_resource_id_from_dir_name(b"ev01")
+        );
     }
 
     // CMoElem.cpp CMoElem::PrepDX — fog is on unless the element sets 0x0200.
