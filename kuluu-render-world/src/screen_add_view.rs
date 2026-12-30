@@ -139,6 +139,10 @@ fn sync_frame_colour(
                 },
                 BackgroundColor(colour),
                 GlobalZIndex(i32::MAX),
+                // The frame colour covers the whole frame, also while the HUD is hidden, and
+                // takes no pointer input from what it covers.
+                kuluu_render_ui::hud_hide::HudHideExempt,
+                Pickable::IGNORE,
             ));
         }
         (None, Ok((entity, _))) => commands.entity(entity).despawn(),

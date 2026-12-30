@@ -150,8 +150,8 @@ pub fn footstep_sound(
     Some(tables.sound_id(&id, wet).unwrap_or(FALLBACK_FOOT_SOUND))
 }
 
-/// The current zone DAT's footstep tables. Empty while no zone is loaded or when the zone
-/// ships none, which leaves the zone without footsteps.
+/// The current zone DAT's footstep tables. While no zone is loaded there are no footsteps; a
+/// zone that ships no tables plays the `foot` fallback for every step.
 #[derive(Resource, Default)]
 pub struct ZoneFootstepTables {
     file_id: Option<u32>,

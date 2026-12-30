@@ -5496,11 +5496,11 @@ mod auto_enter_tests {
     }
 }
 
-/// "Switch Target" (PickSub) starts the sub-target cursor on the main target,
-/// and confirming asks the server to move the battle target to the cursor's mob.
 #[cfg(test)]
 mod party_cursor_tests;
 
+/// "Switch Target" (PickSub) starts the sub-target cursor on the main target,
+/// and confirming asks the server to move the battle target to the cursor's mob.
 #[cfg(test)]
 mod sub_target_pick_tests {
     use super::*;
