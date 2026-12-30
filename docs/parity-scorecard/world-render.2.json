@@ -13449,12 +13449,11 @@
   {
    "family": "world-render",
    "scenario": "Weather change: fade of a zone light that belongs to one weather set (zone 153 ki03, sunny to clouds and back)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference ramps the light in a straight line to 0 in about 39 s and back to 400 in about 41 s. Kuluu switches it at once.",
+   "status": "matched",
+   "reason": "Stage 72, both clients on the same weather packets. Sunny to clouds: 400 to 0 in a straight line in about 17.5 s in the reference and 16.5 s in Kuluu. Back: 0 to 400 in about 22 s and 21 s. The largest gap at one moment is 20 of 400. For sunny to fine, where both sets own the lamp, the lowest value is 31 and 39.",
    "bead": "kuluu-next-fk50.258",
-   "evidence": "artifacts/implement-2d89/s56/checks/weather3/",
-   "identity": "implement-2d89-bfff9102d"
+   "evidence": "artifacts/implement-2d89/s72/weather-lamp-fade/result.txt; artifacts/implement-2d89/s72/weather-lamp-fade/sheet-to-clouds.png; artifacts/implement-2d89/s72/weather-lamp-fade/sheet-to-suny.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",

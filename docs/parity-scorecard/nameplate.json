@@ -682,12 +682,11 @@
   {
    "family": "nameplate",
    "scenario": "Overhead name: colour of the outline around the letters",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "White name on pale ground: the reference outline is dark grey (38,38,38), Kuluu's is black.",
+   "status": "matched",
+   "reason": "Stage 72, own name on the same pale ground: the band under the letters is (41,40,41) in the reference and (38,38,38) in Kuluu, and 1.47 px against 1.43 px wide. The pictures show the same dark grey outline.",
    "bead": "kuluu-next-vca1u",
-   "evidence": "artifacts/implement-2d89/s60/outline/enlarged.png",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s72/name-outline/sheet.png; artifacts/implement-2d89/s72/name-outline/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "nameplate",
