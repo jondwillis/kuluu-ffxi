@@ -595,6 +595,16 @@
    "bead": "kuluu-next-zqlo.31.192",
    "evidence": "artifacts/implement-2d89/s69/delivery-sender/sender_pair.png; artifacts/implement-2d89/s69/delivery-sender/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: cursor, name entry and field colour after OK on a refused recipient name",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: after OK on 'Bo' or an unknown name the cursor is on the name field, text kept, entry closed; the field is blue under the cursor and near black elsewhere. Kuluu 8f3f1c2ec stays on OK for a short name, reopens the entry for an unknown one, and keeps the field blue.",
+   "bead": "kuluu-next-8k3",
+   "evidence": "artifacts/implement-2d89/s72/refused-name/sheet.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }
