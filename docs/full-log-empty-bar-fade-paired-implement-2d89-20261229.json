@@ -1,40 +1,63 @@
 {
-  "date": "2026-12-29",
-  "actor": "implement-2d89",
-  "bead": "kuluu-next-zqlo.31.197",
-  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile",
-  "kuluu": "d0c9c82d4 (stage 69)",
-  "host": "Mac mini, both clients --timing, one 30 fps window recording",
-  "script": "build/implement-2d89/checks/g251_logbar.py",
-  "rule": "The full-screen log opens with an empty help bar. The bar and the Network frame hold about 3.15 s from the Enter that opens the log, then fade out over about 0.3 s and stay gone. The time that the log had focus before Enter takes no part. A cursor move in the log does not start the fade.",
-  "seconds_after_enter": {
-    "A, numpad+ 1.55 s before Enter": {
-      "fade_starts": 3.16,
-      "half": 3.39,
-      "gone": 3.5
+ "date": "2026-12-29",
+ "actor": "implement-2d89",
+ "bead": "kuluu-next-zqlo.31.197",
+ "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile",
+ "kuluu": "d0c9c82d4 (stage 69)",
+ "host": "Mac mini, both clients --timing, one 30 fps window recording",
+ "script": "build/implement-2d89/checks/g251_logbar.py",
+ "rule": "The full-screen log opens with an empty help bar. The bar and the Network frame hold about 3.15 s from the Enter that opens the log, then fade out over about 0.3 s and stay gone. The time that the log had focus before Enter takes no part. A cursor move in the log does not start the fade.",
+ "seconds_after_enter": {
+  "A, numpad+ 1.55 s before Enter": {
+   "fade_starts": 3.16,
+   "half": 3.39,
+   "gone": 3.5
+  },
+  "B, numpad+ 5.55 s before Enter": {
+   "fade_starts": 3.2,
+   "half": 3.37
+  },
+  "C, one Up 1 s after Enter": {
+   "fade_starts": 3.14,
+   "half": 3.36
+  }
+ },
+ "kuluu_before_the_fix": "the bar stays",
+ "link_menu_close": {
+  "bead": "kuluu-next-zqlo.31.202",
+  "kuluu": "46c81e015 (stage 70)",
+  "observed": "Escape closed the Link menu about 4 s after the log opened. The reference bar was half faded 0.5 s after the key and gone at 2 s. It did not hold again.",
+  "evidence": "artifacts/implement-2d89/s70/full-log-scroll-bar/link-close-zoom.png",
+  "second_recording": {
+   "script": "build/implement-2d89/checks/g260_emptybar.py, both clients on one 30 fps window recording, 2026-12-29",
+   "cases": [
+    {
+     "link_open_s": 1.06,
+     "empty_before_link_s": 1.03,
+     "empty_after_close_to_half_s": 2.24,
+     "sum_s": 3.27
     },
-    "B, numpad+ 5.55 s before Enter": {
-      "fade_starts": 3.2,
-      "half": 3.37
-    },
-    "C, one Up 1 s after Enter": {
-      "fade_starts": 3.14,
-      "half": 3.36
+    {
+     "link_open_s": 4.54,
+     "empty_before_link_s": 1.09,
+     "empty_after_close_to_half_s": 2.19,
+     "sum_s": 3.28
     }
-  },
-  "kuluu_before_the_fix": "the bar stays",
-  "link_menu_close": {
-    "bead": "kuluu-next-zqlo.31.202",
-    "kuluu": "46c81e015 (stage 70)",
-    "observed": "Escape closed the Link menu about 4 s after the log opened. The reference bar was half faded 0.5 s after the key and gone at 2 s. It did not hold again.",
-    "evidence": "artifacts/implement-2d89/s70/full-log-scroll-bar/link-close-zoom.png"
-  },
-  "not_observed": [
-    "the bar after a Link menu closes before the first hold ends",
-    "the bar while a Link confirm question is open"
-  ],
-  "evidence": [
-    "artifacts/implement-2d89/s69/full-log-bar-fade/bars.png",
-    "artifacts/implement-2d89/s69/full-log-bar-fade/result.txt"
-  ]
+   ],
+   "rule": "The clock of the empty bar stops while the Link menu shows its help and runs on when the menu closes. The first recording fits when the bar had stood empty for most of the hold before that Link menu opened; that time was not measured."
+  }
+ },
+ "not_observed": [
+  "the bar while a Link confirm question is open",
+  "the bar after a menu that closes by a choice, not by Escape"
+ ],
+ "evidence": [
+  "artifacts/implement-2d89/s69/full-log-bar-fade/bars.png",
+  "artifacts/implement-2d89/s69/full-log-bar-fade/result.txt"
+ ],
+ "left_menu_to_world": {
+  "observed": "Escape from the main menu and Escape from the Log Window cursor to the world: the text goes within 0.07 s, the empty bar holds, is half faded 3.24 and 3.22 s after the text and gone 0.16 s later. The Network frame goes with it.",
+  "kuluu_before": "The bar went in the frame the menu closed.",
+  "evidence": "artifacts/implement-2d89/s70/empty-help-bar/bars.png"
+ }
 }

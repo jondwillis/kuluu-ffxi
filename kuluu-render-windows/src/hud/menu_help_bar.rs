@@ -844,15 +844,15 @@ pub fn update_menu_help_bar(
     sources: HelpSources,
     page: Option<Res<crate::hud::status_panel::StatusPageOpen>>,
     page_view: Option<Res<crate::hud::help_desk_page::PrimerPageView>>,
-    empty_fade: Option<Res<empty_fade::EmptyBarFade>>,
+    mut empty_fade: Option<ResMut<empty_fade::EmptyBarFade>>,
     mut views: HelpBarViews,
 ) {
     let Ok(mut node) = views.bar.single_mut() else {
         return;
     };
 
-    let empty_until_faded =
-        || (!empty_fade.as_ref().is_some_and(|fade| fade.gone())).then(BarContent::default);
+    let empty_faded = empty_fade.as_ref().is_some_and(|fade| fade.gone());
+    let empty_until_faded = || (!empty_faded).then(BarContent::default);
     // The help line follows the active pane's level: at Root the left column,
     // after a drill the right column, and the parent again once focus toggles.
     let presented = mode.menu_presentation();
@@ -1446,16 +1446,26 @@ pub fn update_menu_help_bar(
                         .and_then(|help| help.0.clone())
                         .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
                 };
-                match sources.death.as_deref() {
+                let line = match sources.death.as_deref() {
                     Some(death) => death.bar_or_else(other),
                     None => other(),
+                };
+                match (line, empty_fade.as_deref_mut()) {
+                    (Some((title, hint)), fade) => {
+                        if let Some(fade) = fade {
+                            fade.end_after_menu();
+                        }
+                        Some(BarContent {
+                            title,
+                            counter: None,
+                            hint,
+                        })
+                    }
+                    // A closed menu leaves its bar empty for a while.
+                    (None, Some(fade)) => fade.stands_after_menu().then(BarContent::default),
+                    (None, None) => None,
                 }
-            }
-            .map(|(title, hint)| BarContent {
-                title,
-                counter: None,
-                hint,
-            }),
+            },
             false,
         ),
         InputMode::Dialog(_)

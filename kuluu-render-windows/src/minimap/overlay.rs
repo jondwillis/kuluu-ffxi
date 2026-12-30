@@ -356,23 +356,26 @@ fn fill_fallback(kind: EntityKind) -> Color {
     }
 }
 
-// The Wide Scan NPC and mob dots let the map show through and carry one brighter spot. The
+// The Wide Scan dots let the map show through and carry one brighter spot. The
 // reference blends in sRGB space and Bevy UI in linear light, so these are the values that give
 // the measured pixels over the map's grounds
-// (docs/wide-scan-dot-colour-implement-2d89-w8-20261228.json).
+// (docs/wide-scan-dot-colour-implement-2d89-w8-20261228.json; the player dot:
+// docs/wide-scan-short-list-paired-implement-2d89-20261229.json).
+const WIDESCAN_PC_COLOR: Color = Color::srgba_u8(47, 35, 155, 217);
+const WIDESCAN_PC_HIGHLIGHT: Color = Color::srgba_u8(117, 95, 158, 77);
 const WIDESCAN_NPC_COLOR: Color = Color::srgba_u8(43, 142, 59, 217);
 const WIDESCAN_NPC_HIGHLIGHT: Color = Color::srgba_u8(121, 222, 125, 77);
 const WIDESCAN_MOB_COLOR: Color = Color::srgba_u8(165, 42, 33, 217);
 const WIDESCAN_MOB_HIGHLIGHT: Color = Color::srgba_u8(212, 119, 83, 77);
 
 /// Wide Scan dot colour for the packed `Type` byte of the tracking list
-/// (0 = char, 1 = npc, 2 = mob). The reference draws NPC hits green and mob hits red, not in the
-/// live map palette. Other kinds keep the map palette until observed.
+/// (0 = char, 1 = npc, 2 = mob). The reference draws player hits blue, NPC hits green and mob hits red,
+/// not in the live map palette. Other kinds keep the map palette until observed.
 pub fn widescan_color(kind: u8) -> Color {
     match kind {
         1 => WIDESCAN_NPC_COLOR,
         2 => WIDESCAN_MOB_COLOR,
-        0 => fill_fallback(EntityKind::Pc),
+        0 => WIDESCAN_PC_COLOR,
         _ => fill_fallback(EntityKind::Other),
     }
 }
@@ -380,6 +383,7 @@ pub fn widescan_color(kind: u8) -> Color {
 /// The bright spot drawn over the upper left of a Wide Scan dot, for the kinds that have one.
 pub fn widescan_highlight(kind: u8) -> Option<Color> {
     match kind {
+        0 => Some(WIDESCAN_PC_HIGHLIGHT),
         1 => Some(WIDESCAN_NPC_HIGHLIGHT),
         2 => Some(WIDESCAN_MOB_HIGHLIGHT),
         _ => None,
@@ -680,13 +684,14 @@ mod tests {
     }
 
     #[test]
-    fn widescan_npc_and_mob_dots_use_the_reference_green_and_red() {
+    fn widescan_dots_use_the_reference_blue_green_and_red() {
         let npc = widescan_color(1).to_srgba();
         let mob = widescan_color(2).to_srgba();
         assert!(npc.green > npc.red && npc.green > npc.blue);
         assert!(mob.red > mob.green && mob.red > mob.blue);
-        assert_eq!(widescan_color(0), fill_fallback(EntityKind::Pc));
-        assert_eq!(widescan_highlight(0), None);
+        let pc = widescan_color(0).to_srgba();
+        assert!(pc.blue > pc.red && pc.blue > pc.green);
+        assert_eq!(widescan_highlight(3), None);
     }
 
     /// The sRGB pixel Bevy UI leaves when `top` is blended over `under` in linear light.
@@ -707,6 +712,8 @@ mod tests {
             (1, [90, 82, 49], [78_u8, 164, 84]),
             (1, [117, 109, 89], [85, 173, 95]),
             (2, [106, 89, 51], [178, 80, 55]),
+            (0, [111, 98, 64], [84, 68, 151]),
+            (0, [104, 88, 52], [82, 66, 148]),
         ] {
             let [r, g, b] = ground;
             let body = over(widescan_color(kind), Color::srgb_u8(r, g, b));

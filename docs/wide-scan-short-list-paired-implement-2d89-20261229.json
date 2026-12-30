@@ -1,0 +1,79 @@
+{
+ "title": "Wide Scan: a short list, an empty list, the dots of players and the tracked target",
+ "date": "2026-12-29",
+ "actor": "implement-2d89",
+ "game": "30261102_0",
+ "reference_pin": "4cb22de1",
+ "kuluu": "46c81e015",
+ "fixture": "Zone 102, both characters RNG 75, injected 0x0F6 and 0x0F4 packets: first an empty reply, then nine entries of which five give a row. 1280x720, map at the default zoom.",
+ "same": "The five rows, their order (Steppe Hare, none, Replast, Scanpal, Spikehelm Argok on two lines), the crosshair, and the place of the five dots.",
+ "reference": {
+  "list_height": "The window keeps the height of a full page with five rows and with none.",
+  "empty_list": "No text. The cursor bar and the pointer stand on the first, empty row.",
+  "player_dot": {
+   "over_111_98_64": {
+    "highlight": [
+     84,
+     68,
+     151
+    ],
+    "body": [
+     62,
+     50,
+     147
+    ]
+   },
+   "over_104_88_52": {
+    "highlight": [
+     82,
+     66,
+     148
+    ],
+    "body": [
+     60,
+     48,
+     144
+    ]
+   }
+  }
+ },
+ "kuluu_before": {
+  "list_height": "The window ends below the last row.",
+  "empty_list": "'(no targets in range)' in a two-line window without a cursor.",
+  "player_dot": "white, (255, 255, 255)"
+ },
+ "kuluu_values": {
+  "note": "Bevy UI blends in linear light; these give the reference pixels within one level over both grounds.",
+  "body_rgba": [
+   47,
+   35,
+   155,
+   217
+  ],
+  "highlight_rgba": [
+   117,
+   95,
+   158,
+   77
+  ]
+ },
+ "evidence": [
+  "artifacts/implement-2d89/s70/wide-scan/sheet.png",
+  "artifacts/implement-2d89/s70/wide-scan/lists.png"
+ ],
+ "stop_tracking_question": {
+  "fixture": "Zone 100, both characters RNG 75, a real Wide Scan, Track on the first row, then Map > Wide Scan again. g253_sidebyside.py on stage 70.",
+  "same": "The question, its place, No as the first choice; Left and Right move the choice, Up and Down do not.",
+  "reference": {
+   "tracked_target": "Its red scan dot with the orange crosshair of the scan cursor over it, also behind the question and on the Map command menu.",
+   "help_title": "Empty while the question is open; the area name stays."
+  },
+  "kuluu_before": {
+   "tracked_target": "A 14 px pink dot with a white edge.",
+   "help_title": "Map"
+  },
+  "evidence": [
+   "artifacts/implement-2d89/s70/wide-scan/stop-question.png"
+  ]
+ }
+}

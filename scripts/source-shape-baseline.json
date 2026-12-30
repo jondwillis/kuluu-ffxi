@@ -229,7 +229,7 @@
     "kuluu-render-actors": 4,
     "kuluu-render-gfx": 42,
     "kuluu-render-ui": 47,
-    "kuluu-render-windows": 42,
+    "kuluu-render-windows": 41,
     "kuluu-render-world": 10
    },
    "files": {
@@ -252,7 +252,7 @@
     "kuluu-render-windows/src/hud/digit_spinner.rs": 1,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 1,
     "kuluu-render-windows/src/hud/exchange_panes.rs": 1,
-    "kuluu-render-windows/src/hud/map_screen.rs": 2,
+    "kuluu-render-windows/src/hud/map_screen.rs": 1,
     "kuluu-render-windows/src/hud/menu_cell_art.rs": 2,
     "kuluu-render-windows/src/hud/party_frame.rs": 1,
     "kuluu-render-windows/src/hud/pool_marker.rs": 1,
@@ -364,7 +364,8 @@
     "kuluu-render-windows/src/hud/macro_bar.rs": 1,
     "kuluu-render-windows/src/hud/macro_editor.rs": 1,
     "kuluu-render-windows/src/hud/map_party_markers.rs": 1,
-    "kuluu-render-windows/src/hud/map_screen.rs": 6,
+    "kuluu-render-windows/src/hud/map_screen.rs": 2,
+    "kuluu-render-windows/src/hud/map_screen/crosshair.rs": 4,
     "kuluu-render-windows/src/hud/map_screen/marker_menu.rs": 2,
     "kuluu-render-windows/src/hud/map_screen/no_map_stamp.rs": 1,
     "kuluu-render-windows/src/hud/map_screen/placed_marker.rs": 4,

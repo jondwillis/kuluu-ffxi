@@ -1,4 +1,5 @@
-//! The empty bar over a party member pick and over the full-screen log holds, then fades
+//! The empty bar over a party member pick, over the full-screen log and after a menu holds, then
+//! fades
 //! (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json,
 //! docs/full-log-empty-bar-fade-paired-implement-2d89-20261229.json).
 
@@ -8,7 +9,7 @@ use bevy::prelude::*;
 use kuluu_render_ui::input_mode::{InputMode, MenuStack, PassiveCursorState};
 use kuluu_render_ui::menu_nav::{PartyMemberPick, PartyPickAction};
 
-use super::tests::ordinary_help_fixture;
+use super::tests::{help_texts, ordinary_help_fixture};
 use super::{MenuHelpBar, MenuHelpCaption};
 use crate::hud::chrome::{ChromeLayer, PanelChrome};
 
@@ -100,10 +101,8 @@ fn the_full_log_bar_fades_on_its_own_clock_and_a_cursor_move_does_not_start_it()
     assert!(!set(&mut app, log, 0.6));
 }
 
-/// The full-screen log with its Link menu open `opened_at` seconds after the
-/// log, closed `closed_at` seconds after it; whether the bar shows at the
-/// close and 0.4 s later.
-fn bar_around_link_close(opened_at: f32, closed_at: f32) -> (bool, bool) {
+#[test]
+fn the_link_menu_over_the_log_stops_the_clock_of_the_empty_bar() {
     let mut app = ordinary_help_fixture();
     let mut log = PassiveCursorState::fresh_chat();
     log.chat_expanded = true;
@@ -113,24 +112,36 @@ fn bar_around_link_close(opened_at: f32, closed_at: f32) -> (bool, bool) {
         shown(app)
     };
     set(&mut app, log, 0.0);
+    assert!(set(&mut app, log, 1.0));
     log.link_menu = Some(crate::hud::link_menu::ROW_TELL);
-    assert!(set(&mut app, log, opened_at));
-    assert!(
-        set(&mut app, log, closed_at - opened_at),
-        "the Link menu has help"
-    );
+    assert!(set(&mut app, log, 4.5), "the Link menu has help");
     log.link_menu = None;
-    (set(&mut app, log, 0.0), set(&mut app, log, 0.4))
+    assert!(set(&mut app, log, 0.0));
+    assert!(set(&mut app, log, 2.0), "1.0 s before the menu counts");
+    assert!(!set(&mut app, log, 0.4));
 }
 
 #[test]
-fn a_link_menu_closed_after_the_hold_fades_the_log_bar_at_once() {
-    assert_eq!(bar_around_link_close(2.0, 4.0), (true, false));
-}
-
-#[test]
-fn a_link_menu_closed_during_the_hold_fades_the_log_bar_at_once() {
-    assert_eq!(bar_around_link_close(1.0, 2.0), (true, false));
+fn a_closed_menu_leaves_the_empty_bar_over_the_world_for_the_hold() {
+    let mut app = ordinary_help_fixture();
+    app.insert_resource(InputMode::World);
+    tick(&mut app, 0.0);
+    assert!(!shown(&mut app), "no menu was open");
+    for menu in [
+        InputMode::Menu(MenuStack::root()),
+        InputMode::PassiveCursor(PassiveCursorState::fresh_chat()),
+    ] {
+        app.insert_resource(menu);
+        tick(&mut app, 0.0);
+        assert!(shown(&mut app));
+        app.insert_resource(InputMode::World);
+        tick(&mut app, 0.0);
+        tick(&mut app, 3.0);
+        assert!(shown(&mut app));
+        assert!(help_texts(app.world_mut()).iter().all(String::is_empty));
+        tick(&mut app, 0.4);
+        assert!(!shown(&mut app));
+    }
 }
 
 #[test]
