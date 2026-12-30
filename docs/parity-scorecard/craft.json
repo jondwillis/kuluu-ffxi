@@ -85,7 +85,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
-   "reason": "On the Selbina transect at z \u221244.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu refuses at x38, x41, x44 and accepts at (46,-47.5), as the reference does.",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu refuses at x38, x41, x44 and accepts at (46,-47.5), as the reference does.",
    "identity": "november"
   },
   {
@@ -1397,12 +1397,11 @@
   {
    "family": "craft",
    "scenario": "Synthesis: Alt, Rare and Ex badges on the item card of the focused item",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference card for Hume M boots shows the Alt and Ex badges at the top right. Kuluu's synthesis card has no badge row.",
+   "status": "matched",
+   "reason": "Stage 69, Hume M boots focused in the Synthesis list: both cards show the Alt and Ex badges at the top right on the name line, same order and size, x 314 to 344 in both. The Ex disc is a flatter green in Kuluu's own art. No Rare item was in the list; it uses the same badge row.",
    "bead": "kuluu-next-zqlo.31.189",
-   "evidence": "artifacts/implement-084c-w109/synthesis-ref-filled.png",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s69/synthesis-badges/sheet_badges.png; artifacts/implement-2d89/s69/synthesis-badges/result-synthesis.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
