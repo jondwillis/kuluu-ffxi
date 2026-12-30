@@ -1209,22 +1209,20 @@
   {
    "family": "input",
    "scenario": "Game pointer arrow: shape, trailing square and moving highlight over the world and the log",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a shaded arrowhead that points up-left with a small square behind it; light moves over both. Kuluu draws one flat brown right triangle.",
+   "status": "matched",
+   "reason": "Same shaded arrowhead with a square behind it and the light moving over both. The cycle takes 0.234 s in Kuluu and 0.240 s in the reference.",
    "bead": "kuluu-next-lg9.24",
-   "evidence": "artifacts/implement-2d89/s73/pointer/zoom.png; artifacts/implement-2d89/s73/pointer/rest20_ref.png; artifacts/implement-2d89/s73/pointer/moving40_kuluu.png",
-   "identity": "implement-2d89-847b7bcac"
+   "evidence": "artifacts/implement-2d89/s75/pointer/arrow_steps.png; artifacts/implement-2d89/s75/pointer/result.txt",
+   "identity": "implement-2d89-aa778cf09"
   },
   {
    "family": "input",
    "scenario": "Game pointer ring over an actor or a menu row: broken arcs, centre dot and pulse",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference ring has broken arcs and a solid centre dot, pulses between 7 and 10 px half-extent and adds light. Kuluu draws a plain white circle of 22 px.",
+   "status": "matched",
+   "reason": "Same broken arcs, centre dot and sizes; the largest ring holds for two frames in both. The cycle takes 0.234 s in Kuluu and 0.240 s in the reference.",
    "bead": "kuluu-next-lg9.25",
-   "evidence": "docs/pointer-hover-observations.md; docs/pointer-groundtargetst-paired-observations-20261202.json",
-   "identity": "implement-2d89-847b7bcac"
+   "evidence": "artifacts/implement-2d89/s75/pointer/ring_steps.png; artifacts/implement-2d89/s75/pointer/result.txt",
+   "identity": "implement-2d89-aa778cf09"
   }
  ]
 }
