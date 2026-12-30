@@ -41,6 +41,8 @@ fn blade() -> LiveGenerator {
         attach_mode: attach_mode::SOURCE_REFERENCE_MATRIX,
         ..Default::default()
     });
+    // World-fixed, not a screen billboard.
+    g.orientation = Some(Quat::IDENTITY);
     g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
     g.origin = BERTH * WORLD_PARTICLE_VEL_BASIS;
     g.frame_rot = Quat::from_rotation_y(FRAME_YAW);

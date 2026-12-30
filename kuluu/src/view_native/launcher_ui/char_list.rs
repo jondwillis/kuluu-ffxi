@@ -475,6 +475,13 @@ pub(super) struct DeleteConfirmRoot;
 /// falls one second at a time.
 pub(super) const DELETE_COUNTDOWN_SECS: f64 = 30.0;
 
+/// The question of [`DeleteStage::Gate`], broken into the lines the reference draws, which fit its
+/// question box.
+const GATE_QUESTION: &str = "Are you sure you want to erase this data?\n\
+     To delete your character, hold down\n\
+     the L3 button or the \"D\" key and\n\
+     select the \"Delete\" button.";
+
 /// The reference's three delete steps: a Yes/No question, a Delete/Cancel
 /// gate that needs D or the left stick button held, then a cancellable
 /// countdown.
@@ -608,11 +615,7 @@ pub(super) fn delete_stage_ui_system(
             Some("Yes"),
             "No",
         ),
-        DeleteStage::Gate => (
-            "Are you sure you want to erase this data?\nTo delete your character, hold down the L3 button or the \"D\" key and select the \"Delete\" button.".into(),
-            Some("Delete"),
-            "Cancel",
-        ),
+        DeleteStage::Gate => (GATE_QUESTION.into(), Some("Delete"), "Cancel"),
         DeleteStage::Countdown { ends_at } => (
             countdown_line(countdown_seconds(
                 ends_at,

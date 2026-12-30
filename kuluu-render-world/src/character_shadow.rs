@@ -40,6 +40,7 @@ use kuluu_render_actors::actor_draw_budget::BudgetCulled;
 use kuluu_render_actors::ffxi_actor_render::{
     CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
 };
+use kuluu_render_actors::near_camera_fade::NearCameraFade;
 use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
@@ -883,6 +884,7 @@ fn update_character_shadows(
             Option<&RoutineActorColour>,
             Option<&CutsceneOpacity>,
             Option<&WholeActorFade>,
+            Option<&NearCameraFade>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -985,6 +987,7 @@ fn update_character_shadows(
         colour,
         event_opacity,
         whole_fade,
+        near_camera,
     ) in &mut actors
     {
         let model = root.map_or(entity, |root| root.0);
@@ -1070,6 +1073,7 @@ fn update_character_shadows(
         // actor is tested by its own draw. Under Normal the player holds the mount's silhouette,
         // so a player who draws nothing takes it too.
         if body_draws_nothing(whole_fade, colour, event_opacity)
+            || near_camera.is_some_and(|near| near.0 <= 0.0)
             || floor_casts_no_shadow(zone, terrain)
         {
             continue;
@@ -1820,7 +1824,10 @@ mod tests {
             RoutineActorColour::starting([128.0; 4], [128, 128, 128, alpha], 0, false)
         }
         type Apply = fn(&mut EntityWorldMut);
-        let hidden: [Apply; 5] = [
+        let hidden: [Apply; 6] = [
+            |actor| {
+                actor.insert(NearCameraFade(0.0));
+            },
             |actor| {
                 actor.insert(CutsceneOpacity(0.0));
             },
@@ -1840,7 +1847,10 @@ mod tests {
                 ));
             },
         ];
-        let translucent: [Apply; 4] = [
+        let translucent: [Apply; 5] = [
+            |actor| {
+                actor.insert(NearCameraFade(0.1));
+            },
             |actor| {
                 actor.insert(CutsceneOpacity(0.375));
             },
@@ -1885,6 +1895,7 @@ mod tests {
                             CutsceneOpacity,
                             RoutineActorColour,
                             WholeActorFade,
+                            NearCameraFade,
                         )>();
                     }
                 }
