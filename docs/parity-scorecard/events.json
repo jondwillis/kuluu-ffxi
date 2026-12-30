@@ -71,6 +71,16 @@
    "bead": "kuluu-next-f6s0.18.114",
    "evidence": "artifacts/implement-5f9d-w26/ref-soa, artifacts/implement-5f9d-w26/run4-soa",
    "identity": "implement-5f9d-w26-3a7d14d3a"
+  },
+  {
+   "family": "events",
+   "scenario": "Closing credits (zone 291 event 9): size of the story pictures and the names beside them",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: each 256-texel picture is 570 px square at (20, 85) of 1280x720 and the names scroll beside it. Kuluu 8f3f1c2ec draws every sheet as 512 texels wide: 1139 px, over the names. The names' capitals are 15 px tall in Kuluu and 17 px in the reference.",
+   "bead": "kuluu-next-dwfc.3.23",
+   "evidence": "artifacts/implement-2d89/s72/credits-end/sheet.png; artifacts/implement-2d89/s72/credits-end/at600_ref.png; artifacts/implement-2d89/s72/credits-end/at600_kuluu.png; artifacts/implement-2d89/s72/credits-end/at540_ref.png; artifacts/implement-2d89/s72/credits-end/at540_kuluu.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }
