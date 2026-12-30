@@ -1778,6 +1778,35 @@ fn a_wide_scan_wire_name_stays_verbatim() {
     )));
 }
 
+/// 1793 is 0x701, which shares its low ten bits with row 769, and 0x400 shares
+/// them with the leading `none` record.
+#[test]
+fn a_wide_scan_npc_takes_the_zone_row_with_the_low_ten_bits_of_its_index() {
+    const NPC: u32 = 1;
+    let mut resolver = npc_name_resolver(0, &[(0, "none"), (769, "Old_Marker")]);
+    let mut name_of = |act_index: u16| -> Option<String> {
+        let mut body = vec![0u8; 24];
+        let packed = u32::from(act_index) | (NPC << 24);
+        body[..4].copy_from_slice(&packed.to_le_bytes());
+        sub_packet_events_with_npc_names(
+            ffxi_proto::map::s2c::TRACKING_LIST,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            0,
+            &mut std::collections::HashMap::new(),
+            &mut resolver,
+        )
+        .into_iter()
+        .find_map(|event| match event {
+            AgentEvent::WidescanEntryReceived { entry } => Some(entry.name),
+            _ => None,
+        })
+    };
+    assert_eq!(name_of(1793).as_deref(), Some("Old Marker"));
+    assert_eq!(name_of(0x400).as_deref(), Some("none"));
+    assert_eq!(name_of(2).as_deref(), Some(""));
+}
+
 /// 0x067 carries the master's act index at body offset 8; zero names none.
 #[test]
 fn set_name_reports_the_master_index() {

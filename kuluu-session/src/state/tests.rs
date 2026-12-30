@@ -221,6 +221,35 @@ fn widescan_list_builds_between_start_and_end_and_clears_on_zone_change() {
 }
 
 #[test]
+fn a_wide_scan_list_holds_one_entry_for_each_index_below_the_limit_in_ascending_order() {
+    let mut s = SessionState::default();
+    let entry = |act: u16, level: u8| WidescanEntry {
+        act_index: act,
+        level,
+        kind: 0,
+        rel_x: 1,
+        rel_z: 2,
+        name: "Aaaa".to_string(),
+    };
+    let held = |s: &SessionState| -> Vec<(u16, u8)> {
+        s.widescan
+            .entries
+            .iter()
+            .map(|e| (e.act_index, e.level))
+            .collect()
+    };
+
+    s.apply_event(&AgentEvent::WidescanListStart);
+    for (act, level) in [(0x8ff, 1), (0x400, 2), (7, 3), (0x900, 4), (0x400, 5)] {
+        s.apply_event(&AgentEvent::WidescanEntryReceived {
+            entry: entry(act, level),
+        });
+    }
+    s.apply_event(&AgentEvent::WidescanListEnd);
+    assert_eq!(held(&s), [(7, 3), (0x400, 5), (0x8ff, 1)]);
+}
+
+#[test]
 fn widescan_tracking_ends_when_the_tracked_actor_despawns_nearby_only() {
     let place = |s: &mut SessionState, id: u32, x: f32| {
         let mut e = make_test_entity(id, Some("Forest Hare"), EntityKind::Mob);

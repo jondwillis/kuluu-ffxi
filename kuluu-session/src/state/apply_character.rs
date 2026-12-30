@@ -2,6 +2,10 @@
 
 use super::*;
 
+/// The reference holds a Wide Scan entry only for an ActIndex below this
+/// (docs/charts/map-wide-scan-unnamed-entry.md).
+const WIDESCAN_INDEX_SLOTS: u16 = 0x900;
+
 impl SessionState {
     fn apply_mission_log(&mut self, update: MissionLogUpdate) -> bool {
         let mut next = self.mission_log.clone();
@@ -1491,10 +1495,14 @@ impl SessionState {
                 changed
             }
             AgentEvent::WidescanEntryReceived { entry } => {
-                if !self.widescan.building {
+                if !self.widescan.building || entry.act_index >= WIDESCAN_INDEX_SLOTS {
                     return false;
                 }
-                self.widescan.entries.push(entry.clone());
+                let entries = &mut self.widescan.entries;
+                match entries.binary_search_by_key(&entry.act_index, |e| e.act_index) {
+                    Ok(at) => entries[at] = entry.clone(),
+                    Err(at) => entries.insert(at, entry.clone()),
+                }
                 true
             }
             AgentEvent::WidescanListEnd => {

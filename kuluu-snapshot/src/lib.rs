@@ -2854,7 +2854,8 @@ pub enum DeathMenuOffer {
 }
 
 /// Mirror of `kuluu`'s wide-scan model across the wire boundary. Entries
-/// arrive between s2c 0x0F6 ListStart/ListEnd frames; `tracked` follows 0x0F5.
+/// arrive between s2c 0x0F6 ListStart/ListEnd frames and are held one for each
+/// ActIndex, in ascending ActIndex; `tracked` follows 0x0F5.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct WidescanList {
     pub entries: Vec<WidescanEntry>,

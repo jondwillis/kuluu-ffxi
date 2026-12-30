@@ -51,6 +51,7 @@ const ID_MARKER: u32 = 0x0100_0000;
 const ID_MARKER_MASK: u32 = 0xFF00_0000;
 const ZONE_FIELD_MASK: u32 = 0xFFF;
 const SLOT_MASK: u16 = 0xFFF;
+const WIDE_SCAN_INDEX_MASK: u32 = 0x3FF;
 
 const MAX_ZONE_ID: u16 = 0x0FFF;
 
@@ -164,7 +165,22 @@ impl NpcNameTable {
     /// reference takes the first 24 bytes of the 28-byte name field and uses an
     /// empty name as is (docs/npc-0x00e-name-selection-research-20261204-w12.json).
     pub fn lookup_record_by_id(&self, npc_id: u32) -> Option<String> {
-        let index = self.record_index_by_id(npc_id)?;
+        self.copied_name(self.record_index_by_id(npc_id)?)
+    }
+
+    /// The name a Wide Scan entry takes: the first record in file order whose id
+    /// has the low ten bits of `act_index`, the leading `none` record included
+    /// (docs/charts/map-wide-scan-unnamed-entry.md). `Some("")` is a record with
+    /// no name.
+    pub fn lookup_by_wide_scan_index(&self, act_index: u16) -> Option<String> {
+        let wanted = u32::from(act_index) & WIDE_SCAN_INDEX_MASK;
+        let index = (0..self.len()).find(|&index| {
+            record_id(&self.bytes, index).is_some_and(|id| id & WIDE_SCAN_INDEX_MASK == wanted)
+        })?;
+        self.copied_name(index)
+    }
+
+    fn copied_name(&self, index: usize) -> Option<String> {
         let offset = index.checked_mul(RECORD_SIZE)?;
         let field = self.bytes.get(offset..offset.checked_add(NAME_COPY_LEN)?)?;
         let end = field.iter().position(|&b| b == 0).unwrap_or(field.len());
@@ -290,6 +306,16 @@ mod tests {
 
         assert_eq!(split_id(0x0000_0000), None);
         assert_eq!(split_id(0x0200_0000), None);
+    }
+
+    #[test]
+    fn a_wide_scan_index_takes_the_first_row_with_its_low_ten_bits() {
+        let t = synth_table(230);
+        let name = |act_index| t.lookup_by_wide_scan_index(act_index);
+        assert_eq!(name(10).as_deref(), Some("Apairemant"));
+        assert_eq!(name(0x40a).as_deref(), Some("Apairemant"));
+        assert_eq!(name(0x400).as_deref(), Some("none"));
+        assert_eq!(name(11), None);
     }
 
     #[test]

@@ -2104,14 +2104,14 @@ mod tests {
     }
 
     #[test]
-    fn widescan_rows_list_creatures_first_in_reply_order() {
+    fn widescan_rows_keep_the_snapshot_order() {
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
-                    named_entry(3, 9, 1, 6, 8),   // NPC
-                    named_entry(1, 5, 2, 30, 40), // dist 50
-                    named_entry(4, 0, 1, 1, 1),   // NPC
-                    named_entry(2, 3, 2, 3, 4),   // dist 5
+                    named_entry(1, 9, 1, 6, 8),   // NPC
+                    named_entry(2, 5, 2, 30, 40), // dist 50
+                    named_entry(3, 0, 1, 1, 1),   // NPC
+                    named_entry(4, 3, 2, 3, 4),   // dist 5
                 ],
                 tracked: None,
             },
@@ -2122,7 +2122,7 @@ mod tests {
         assert_eq!(
             order,
             vec![1, 2, 3, 4],
-            "creatures lead; distance does not reorder a group"
+            "neither kind nor distance reorders the list"
         );
     }
 

@@ -146,6 +146,13 @@ impl NpcNameResolver {
             .unwrap_or_else(|| "NPC".to_string())
     }
 
+    /// The zone list's name for a Wide Scan entry, `None` when no record
+    /// matches or the zone has no list.
+    fn wide_scan_name(&mut self, zone: u16, act_index: u16) -> Option<String> {
+        self.table_for(ffxi_dat::compose_id(zone, act_index))?
+            .lookup_by_wide_scan_index(act_index)
+    }
+
     /// Gives every NPC the zone's name list covers its identity and name
     /// before the server sends it. The reference names an event speaker
     /// from that list when no update for the NPC has arrived. A later
