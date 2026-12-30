@@ -211,9 +211,9 @@
    "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
    "status": "matched",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_e2.png",
+   "evidence": "artifacts/implement-2d89/s78/chooser/pair.png; artifacts/implement-2d89/s78/chooser/chooser_ref.png; artifacts/implement-2d89/s78/chooser/chooser_kuluu.png",
    "reason": "Chooser x 784-1154, 64 high against 67, three icons and gold star agree.",
-   "identity": "november",
+   "identity": "implement-2d89-3860614c2",
    "reason_class": "needs-fix"
   },
   {
@@ -2203,8 +2203,8 @@
    "status": "matched",
    "reason": "Face (241,255,255), rim (45,101,172) and glyph (75,130,212) in Kuluu; (234,246,255), (41,93,169) and (68,122,199) in the reference.",
    "bead": "kuluu-next-zqlo.31.196",
-   "evidence": "artifacts/implement-2d89/s77/colours/chooser_pair.png; artifacts/implement-2d89/s77/colours/chooser_ref.png; artifacts/implement-2d89/s77/colours/chooser_kuluu.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s78/chooser/pair.png; artifacts/implement-2d89/s78/chooser/chooser_ref.png; artifacts/implement-2d89/s78/chooser/chooser_kuluu.png; artifacts/implement-2d89/s77/colours/chooser_pair.png",
+   "identity": "implement-2d89-3860614c2"
   }
  ]
 }
