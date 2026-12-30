@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use super::combat_vitals::{CombatTp, TpPulse};
 
-/// Provider availability and qualified update admission are separate from panel visibility.
+/// `admitted` is the open state of the panel. A missing `available_tp` leaves the panel open.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CombatVitalsUpdateInput {
     pub available_tp: Option<CombatTp>,
@@ -49,12 +49,21 @@ impl Plugin for CombatVitalsPulseDriverPlugin {
 
 fn advance(
     input: Option<Res<CombatVitalsUpdateInput>>,
+    mut was_open: Local<bool>,
     mut controller: ResMut<Controller>,
     mut frame: ResMut<CombatVitalsPulseFrame>,
 ) {
-    let Some(input) = input.filter(|input| input.admitted) else {
+    let admitted = input.filter(|input| input.admitted);
+    let opening = admitted.is_some() && !*was_open;
+    *was_open = admitted.is_some();
+    let Some(input) = admitted else {
         return;
     };
+    // Each opening of the panel starts over: docs/charts/combat-self-gauge-tp-pulse.md#self-gauge-tp-pulse
+    if opening {
+        controller.0 = TpPulse::default();
+        frame.alpha = CombatVitalsPulseFrame::default().alpha;
+    }
     frame.admitted_updates = frame
         .admitted_updates
         .checked_add(1)
@@ -103,7 +112,7 @@ mod tests {
     }
 
     #[test]
-    fn provider_absence_and_unadmitted_context_preserve_phase_and_remembered_tp() {
+    fn provider_absence_in_an_open_panel_preserves_phase_and_remembered_tp() {
         let mut app = App::new();
         app.add_plugins(CombatVitalsPulseDriverPlugin);
         input(&mut app, Some(1000), true);
@@ -111,21 +120,39 @@ mod tests {
         app.update();
         let before = app.world().resource::<Controller>().0.clone();
         let mut frame = *app.world().resource::<CombatVitalsPulseFrame>();
-        for (tp, admitted) in [(None, true), (Some(0), false), (None, false)] {
-            input(&mut app, tp, admitted);
-            app.update();
-            frame.admitted_updates += u64::from(admitted);
-            assert_eq!(app.world().resource::<Controller>().0, before);
-            assert_eq!(*app.world().resource::<CombatVitalsPulseFrame>(), frame);
-        }
-        app.world_mut().remove_resource::<CombatVitalsUpdateInput>();
+        input(&mut app, None, true);
         app.update();
+        frame.admitted_updates += 1;
         assert_eq!(app.world().resource::<Controller>().0, before);
+        assert_eq!(*app.world().resource::<CombatVitalsPulseFrame>(), frame);
         input(&mut app, Some(2000), true);
         app.update();
         let mut expected = before;
         expected.update(CombatTp::new(2000));
         assert_eq!(app.world().resource::<Controller>().0, expected);
+    }
+
+    #[test]
+    fn reopening_the_panel_restarts_the_pulse_at_its_first_level() {
+        let mut app = App::new();
+        app.add_plugins(CombatVitalsPulseDriverPlugin);
+        input(&mut app, Some(1000), true);
+        for _ in 0..3 {
+            app.update();
+        }
+        let closed_phase = app.world().resource::<Controller>().0.clone();
+        input(&mut app, Some(1000), false);
+        app.update();
+        assert_eq!(app.world().resource::<Controller>().0, closed_phase);
+        input(&mut app, Some(1000), true);
+        app.update();
+        let mut expected = TpPulse::default();
+        let first = expected.update(CombatTp::new(1000)).unwrap();
+        assert_eq!(app.world().resource::<Controller>().0, expected);
+        assert_eq!(
+            app.world().resource::<CombatVitalsPulseFrame>().alpha,
+            first.alpha()
+        );
     }
 
     #[test]
