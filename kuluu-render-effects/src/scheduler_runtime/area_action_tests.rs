@@ -145,9 +145,11 @@ fn shipped(file: u32) -> Option<Arc<ParsedActionDat>> {
     Some(Arc::new(load_action_dat(Some(Arc::new(root)), file)))
 }
 
-/// The target block length of each file is its label delay plus its link delay.
+/// The target block length of each file is its label delay plus its link delay, less the update
+/// that the link takes from the block's wait.
 #[test]
 fn shipped_area_spells_play_on_each_target() {
+    const UPDATE_TICKS: f32 = 2.0;
     for (file, burst, each, block_length) in [
         (CURAGA_FILE, *b"une1", *b"une0", 8.0),
         (PROTECTRA_FILE, *b"pik7", *b"pik1", 90.0),
@@ -170,7 +172,7 @@ fn shipped_area_spells_play_on_each_target() {
             for pair in of(each).windows(2) {
                 let gap = (pair[1].0 - pair[0].0) * 60.0;
                 assert!(
-                    (gap - block_length * 0.7).abs() <= 1.0,
+                    (gap - (block_length - UPDATE_TICKS) * 0.7).abs() <= 1.0,
                     "file {file}: {gap} frames between two targets"
                 );
             }

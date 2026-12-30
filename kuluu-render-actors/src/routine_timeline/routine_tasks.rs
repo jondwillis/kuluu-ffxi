@@ -19,6 +19,9 @@
 //!   destroyed. Nonblocking children and siblings keep running.
 //! - New children run before their creator on later passes, so a child destroyed in a pass
 //!   releases a parent that can still update in that pass.
+//! - A call after the caller's first update takes one update from the caller's next waits when
+//!   the started routine places a generator or a sound, or runs a damage callback, in its first
+//!   update (docs/charts/combat-counter-swing-start.md).
 //!
 //! Item and spell completions select this executor. A spell `main` blocks on the caster's finish
 //! routine (`shbk`), which blocks on `wash`, so the spell's own sounds and sparks wait for it.
@@ -43,6 +46,9 @@ struct TaskId(u64);
 #[derive(Debug)]
 struct Program {
     routines: HashMap<[u8; 4], Vec<TimedStage>>,
+    /// The routines whose start costs the caller an update after its first one. The reaction
+    /// that a damage callback starts is chosen later, so the callback alone counts.
+    charged: HashSet<[u8; 4]>,
 }
 
 /// END consumption, disposal marking and destruction happen on separate eligible updates.
@@ -59,6 +65,8 @@ struct Task {
     name: [u8; 4],
     cursor: usize,
     countdown: f32,
+    /// The authored frame of the record at `cursor`: the sum of the delays before it.
+    frame: u32,
     /// The caller this task holds. Cleared when that caller is destroyed first.
     waiter: Option<TaskId>,
     /// Blocking children that hold this task. The task skips its updates while any remain.
@@ -123,6 +131,7 @@ impl RoutineTasks {
                 name: root,
                 cursor: 0,
                 countdown: 0.0,
+                frame: 0,
                 waiter: None,
                 holds: HashSet::new(),
                 ancestry: Vec::new(),
@@ -250,6 +259,7 @@ impl RoutineTasks {
                 name,
                 cursor: 0,
                 countdown: 0.0,
+                frame: 0,
                 waiter: None,
                 holds: HashSet::new(),
                 ancestry,
@@ -282,6 +292,8 @@ impl RoutineTasks {
         // The step back returns the delay of the block's end and charges the label's again.
         let label_delay = label.map_or(0, |label| stages[label].stage.delay_frames);
         task.countdown += f32::from(label_delay) - f32::from(stages[next].stage.delay_frames);
+        let label_frames = label.map_or(0, |label| stages[label].stage.delay_u32());
+        task.frame = (task.frame + label_frames).saturating_sub(stages[next].stage.delay_u32());
         true
     }
 
@@ -336,6 +348,9 @@ impl RoutineTasks {
             task.cursor += 1;
             task.scope.stamp(&mut record.stage);
             task.countdown += f32::from(record.stage.delay_frames);
+            // The flatten's bound for a routine's first update, so the frame rate does not move it.
+            let after_first_update = task.frame > CALL_BIRTH_TICKS;
+            task.frame += record.stage.delay_u32();
             let target = task.target;
             if is_end_record(&record) {
                 task.lifecycle = Lifecycle::EndConsumed;
@@ -345,6 +360,15 @@ impl RoutineTasks {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
                     if let Some(child) = self.spawn(id, &record, out) {
                         self.update(child, frames, budget, out);
+                        if after_first_update
+                            && record.stage.kind == StageKind::SubRoutine
+                            && CALL_START_OPCODES.contains(&record.stage.raw_type)
+                            && program.charged.contains(&record.stage.id)
+                        {
+                            if let Some(task) = self.task_mut(id) {
+                                task.countdown -= UPDATE_TICKS as f32;
+                            }
+                        }
                         if record.stage.kind == StageKind::BlockingSubRoutine
                             && self.alive(child)
                             && self.alive(id)
@@ -420,7 +444,14 @@ fn prepare_program(lookup: &RoutineLookup, root: [u8; 4]) -> Option<Program> {
         );
         routines.insert(name, stages);
     }
-    routines.contains_key(&root).then_some(Program { routines })
+    let charged = routines
+        .keys()
+        .filter(|name| creates_in_first_update(lookup, name, 0, true))
+        .copied()
+        .collect();
+    routines
+        .contains_key(&root)
+        .then_some(Program { routines, charged })
 }
 
 #[cfg(test)]
