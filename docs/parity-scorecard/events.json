@@ -75,12 +75,21 @@
   {
    "family": "events",
    "scenario": "Closing credits (zone 291 event 9): size of the story pictures and the names beside them",
+   "status": "matched",
+   "reason": "The 256-texel pictures stand at the same place and size (about 20 to 590 of 1280), the names start at the same column with the same line pitch, and the last picture slides to the centre after the last name has left. The reference's roll is 3 percent slower on this host. Kuluu's letters stand closer together, as in all its text.",
+   "bead": "kuluu-next-dwfc.3.23",
+   "evidence": "artifacts/implement-2d89/s73/credits/at480_ref.png; artifacts/implement-2d89/s73/credits/at480_kuluu.png; artifacts/implement-2d89/s73/credits/at600_ref.png; artifacts/implement-2d89/s73/credits/at600_kuluu.png; artifacts/implement-2d89/s73/credits/at720_ref.png; artifacts/implement-2d89/s73/credits/at720_kuluu.png; artifacts/implement-2d89/s73/credits/at792_ref.png; artifacts/implement-2d89/s73/credits/at786_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
+  },
+  {
+   "family": "events",
+   "scenario": "Closing scene of zone 291 event 9 after the credits: crystal passage, shots and nameplate",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference: each 256-texel picture is 570 px square at (20, 85) of 1280x720 and the names scroll beside it. Kuluu 8f3f1c2ec draws every sheet as 512 texels wide: 1139 px, over the names. The names' capitals are 15 px tall in Kuluu and 17 px in the reference.",
-   "bead": "kuluu-next-dwfc.3.23",
-   "evidence": "artifacts/implement-2d89/s72/credits-end/sheet.png; artifacts/implement-2d89/s72/credits-end/at600_ref.png; artifacts/implement-2d89/s72/credits-end/at600_kuluu.png; artifacts/implement-2d89/s72/credits-end/at540_ref.png; artifacts/implement-2d89/s72/credits-end/at540_kuluu.png",
-   "identity": "implement-2d89-8f3f1c2ec"
+   "reason": "The reference shows the player inside a bright crystal passage with no nameplate. Kuluu draws no passage, shows the player's name in some shots, and has a far shot where the reference shows the face.",
+   "bead": "kuluu-next-dwfc.3.28",
+   "evidence": "artifacts/implement-2d89/s73/credits/at816_ref.png; artifacts/implement-2d89/s73/credits/at804_kuluu.png; artifacts/implement-2d89/s73/credits/at822_ref.png; artifacts/implement-2d89/s73/credits/at810_kuluu.png; artifacts/implement-2d89/s73/credits/at828_ref.png; artifacts/implement-2d89/s73/credits/at816_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   }
  ]
 }
