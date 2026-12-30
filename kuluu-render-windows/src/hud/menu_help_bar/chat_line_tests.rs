@@ -41,7 +41,7 @@ fn texts(app: &mut App) -> (Display, String, String) {
 }
 
 #[test]
-fn the_full_screen_log_keeps_an_empty_bar() {
+fn the_full_screen_log_opens_with_an_empty_bar() {
     let mut app = bar_app();
     let mut log = kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat();
     app.insert_resource(InputMode::PassiveCursor(log));

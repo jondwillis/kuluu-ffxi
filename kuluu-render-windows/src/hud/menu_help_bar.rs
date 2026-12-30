@@ -5,8 +5,8 @@
 //! (horizonxi-2023); no pinned-executable observation is recorded. The counter
 //! is bag fill, NOT cursor position.
 
+mod empty_fade;
 mod marquee;
-mod pick_fade;
 mod remove_all;
 mod search_download;
 mod spend_question;
@@ -98,7 +98,7 @@ impl Plugin for MenuHelpBarPlugin {
             );
         marquee::install(app);
         search_download::install(app);
-        pick_fade::install(app);
+        empty_fade::install(app);
     }
 }
 
@@ -844,13 +844,15 @@ pub fn update_menu_help_bar(
     sources: HelpSources,
     page: Option<Res<crate::hud::status_panel::StatusPageOpen>>,
     page_view: Option<Res<crate::hud::help_desk_page::PrimerPageView>>,
-    pick_fade: Option<Res<pick_fade::PickBarFade>>,
+    empty_fade: Option<Res<empty_fade::EmptyBarFade>>,
     mut views: HelpBarViews,
 ) {
     let Ok(mut node) = views.bar.single_mut() else {
         return;
     };
 
+    let empty_until_faded =
+        || (!empty_fade.as_ref().is_some_and(|fade| fade.gone())).then(BarContent::default);
     // The help line follows the active pane's level: at Root the left column,
     // after a drill the right column, and the parent again once focus toggles.
     let presented = mode.menu_presentation();
@@ -876,26 +878,19 @@ pub fn update_menu_help_bar(
                 false,
             )
         }
-        // The full-screen log keeps the bar above it, with no title and no help.
+        // The full-screen log opens with an empty bar above it, which then fades.
         _ if crate::hud::log_view::LogViewMode::of(&mode)
             == crate::hud::log_view::LogViewMode::FullScreen =>
         {
-            (Some(BarContent::default()), false)
+            (empty_until_faded(), false)
         }
-        // The party-list member picker opens with an empty bar, which then
-        // fades and stays gone for the rest of the pick.
         // The log window focused over the main menu titles the bar.
         InputMode::Menu(stack) if stack.log_focus.as_ref().is_some_and(|s| !s.chat_expanded) => {
             (Some(log_window_bar()), false)
         }
-        InputMode::Menu(stack) if stack.party_pick.is_some() => (
-            (!pick_fade.is_some_and(|fade| fade.gone())).then(|| BarContent {
-                title: String::new(),
-                counter: None,
-                hint: String::new(),
-            }),
-            false,
-        ),
+        // The party-list member picker opens with an empty bar, which then
+        // fades and stays gone for the rest of the pick.
+        InputMode::Menu(stack) if stack.party_pick.is_some() => (empty_until_faded(), false),
         // The reference bar is empty behind the removal question.
         InputMode::Menu(stack) if stack.level_sync.as_ref().is_some_and(|s| !s.shows_window()) => {
             (Some(BarContent::default()), false)
@@ -1854,11 +1849,11 @@ fn equipment_storage_phrase(cursor: usize) -> String {
 #[cfg(test)]
 mod chat_line_tests;
 #[cfg(test)]
+mod empty_fade_tests;
+#[cfg(test)]
 mod mog_house_tests;
 #[cfg(test)]
 mod monipulator_tests;
-#[cfg(test)]
-mod pick_fade_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]

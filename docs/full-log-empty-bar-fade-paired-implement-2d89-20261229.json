@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-29",
+  "actor": "implement-2d89",
+  "bead": "kuluu-next-zqlo.31.197",
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile",
+  "kuluu": "d0c9c82d4 (stage 69)",
+  "host": "Mac mini, both clients --timing, one 30 fps window recording",
+  "script": "build/implement-2d89/checks/g251_logbar.py",
+  "rule": "The full-screen log opens with an empty help bar. The bar and the Network frame hold about 3.15 s from the Enter that opens the log, then fade out over about 0.3 s and stay gone. The time that the log had focus before Enter takes no part. A cursor move in the log does not start the fade.",
+  "seconds_after_enter": {
+    "A, numpad+ 1.55 s before Enter": {
+      "fade_starts": 3.16,
+      "half": 3.39,
+      "gone": 3.5
+    },
+    "B, numpad+ 5.55 s before Enter": {
+      "fade_starts": 3.2,
+      "half": 3.37
+    },
+    "C, one Up 1 s after Enter": {
+      "fade_starts": 3.14,
+      "half": 3.36
+    }
+  },
+  "kuluu_before_the_fix": "the bar stays",
+  "not_observed": [
+    "the bar after the Link menu closes over the log",
+    "the bar while a Link confirm question is open"
+  ],
+  "evidence": [
+    "artifacts/implement-2d89/s69/full-log-bar-fade/bars.png",
+    "artifacts/implement-2d89/s69/full-log-bar-fade/result.txt"
+  ]
+}

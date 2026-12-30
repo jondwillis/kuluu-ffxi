@@ -675,12 +675,12 @@ fn rotate_z_then_y(v: [f32; 3], z: f32, y: f32) -> [f32; 3] {
 // (ParticleGeneratorParser.kt read); both are views onto this one word, so the flag bits sit
 // eight higher than XIM's. Continuous-singleton + auto-run semantics: xim Actor.kt startAutoRunParticles.
 pub(crate) const GEN_FLAGS_OFFSET: usize = 0x68;
-// docs/item-use-rate-track-observations.json generator: the source age, emission countdown and
-// emission window fields precede the flags word.
 /// The FourCC of the generator's area. The reference reads the fog colour, start and end of an
 /// element from it, and the place of the player takes no part
 /// (docs/charts/world-render-element-area-fog.md).
 const AREA_OFFSET: usize = 0x54;
+// docs/item-use-rate-track-observations.json generator: the source age, emission countdown and
+// emission window fields precede the flags word.
 const SOURCE_AGE_OFFSET: usize = 0x58;
 const SOURCE_COUNTDOWN_OFFSET: usize = 0x5C;
 const SOURCE_WINDOW_OFFSET: usize = 0x60;
