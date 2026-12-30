@@ -12686,12 +12686,11 @@
    "needs": [
     "kuluu-next-w7r7.175"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Ready, leap, dust ring and damage line agree. Both draw the closing column dark and translucent. Kuluu's flat panels are the rock box st01, 1.0 to 1.3 yalms too high because a sec2 0x3C link did not copy its parent's birth position into its height track. Corrected in source; not checked on screen.",
+   "status": "matched",
+   "reason": "Ready, leap, dust ring and damage line agree. The rock box st01 now stands at the feet with st00's turn: height 0.55 and 0.67 at ages 22 and 34 against 0.50 and 0.61 in the stored reference census, and between 1.17 (age 4) and 0.78 (age 8) around the reference's 0.90 at age 6. The chest-high dark panels are gone and the smoke is the same mid grey as in the stored reference frames.",
    "bead": "kuluu-next-w7r7.175",
-   "evidence": "docs/linked-generator-anchor-static-read-implement-2d89-w37-20261228.json | docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/seismo-column.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s73/seismostomp/sheet.png; artifacts/implement-2d89/s73/seismostomp/census.json; artifacts/implement-d433-w295/seismo-age-matched.jpg; docs/linked-generator-anchor-static-read-implement-2d89-w37-20261228.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "world-render",
