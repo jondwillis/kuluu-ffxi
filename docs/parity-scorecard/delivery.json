@@ -599,12 +599,11 @@
   {
    "family": "delivery",
    "scenario": "Deliveries: cursor, name entry and field colour after OK on a refused recipient name",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: after OK on 'Bo' or an unknown name the cursor is on the name field, text kept, entry closed; the field is blue under the cursor and near black elsewhere. Kuluu 8f3f1c2ec stays on OK for a short name, reopens the entry for an unknown one, and keeps the field blue.",
+   "status": "matched",
+   "reason": "OK on 'Bo' (too short) and on an unknown name: both return the cursor to the Recipient field with the text kept and the entry closed; Enter opens it again on the kept text. The field is dark blue under the cursor and almost black while the cursor is on OK.",
    "bead": "kuluu-next-8k3",
-   "evidence": "artifacts/implement-2d89/s72/refused-name/sheet.png",
-   "identity": "implement-2d89-8f3f1c2ec"
+   "evidence": "artifacts/implement-2d89/s73/refused-name/bo/Bo_OK_3s_ref.png; artifacts/implement-2d89/s73/refused-name/bo/Bo_OK_3s_kuluu.png; artifacts/implement-2d89/s73/refused-name/unknown_down_ref.png; artifacts/implement-2d89/s73/refused-name/unknown_down_kuluu.png; artifacts/implement-2d89/s73/refused-name/unknown_OK_3s_ref.png; artifacts/implement-2d89/s73/refused-name/unknown_OK_3s_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   }
  ]
 }
