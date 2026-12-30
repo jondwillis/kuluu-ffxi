@@ -1204,6 +1204,16 @@
    "bead": "kuluu-next-zdd.32.26",
    "evidence": "docs/survey-b64a-w119-paired-20261227.json",
    "identity": "b64a-w119-29fae3e3a"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog House Gardening pot view with the own character in the room: body and name not drawn",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 79: both clients hide the own body. Kuluu still draws the own name over the pot; the reference draws none.",
+   "bead": "kuluu-next-f6s0.147",
+   "evidence": "artifacts/implement-2d89/s79/potview/entry-pot_kuluu.png; artifacts/implement-2d89/s79/potview/entry-pot_ref.png",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
