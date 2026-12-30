@@ -553,13 +553,17 @@ impl ParticleSimulator {
     /// routine directory's own generator of that name. When it is unattached and persistent, the
     /// hand-off also reaches the instance the zone itself started from that chunk
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
+    ///
+    /// `None` starts no replacement. An empty list starts the replacement on its own: a routine's
+    /// instance was there but had built no element
+    /// (docs/ship-propeller-hand-off-static-implement-2d89-w267-20261230.json).
     fn take_hand_off_elements(
         &mut self,
         owner: Entity,
         local_dir: [u8; 4],
         gen_id: [u8; 4],
         template: Option<&ParticleGeneratorDef>,
-    ) -> Vec<AnchorState> {
+    ) -> Option<Vec<AnchorState>> {
         let template = template.filter(|def| {
             ActorAutoStart::of(def) == Some(ActorAutoStart::ResourceBuild)
                 && (def.continuous || def.max_life_frames == 0.0)
@@ -570,6 +574,7 @@ impl ParticleSimulator {
         };
         let mut routine_elements = Vec::new();
         let mut zone_elements = Vec::new();
+        let mut unbuilt_instance = false;
         for g in &mut self.generators {
             let zone_instance = template.is_some_and(|t| {
                 g.auto_run
@@ -584,6 +589,9 @@ impl ParticleSimulator {
             }
             // A replacement that has not run its first update yet still owes its elements.
             emit_hand_off(g);
+            // The reference hands off from a persistent zone instance directly and creates no
+            // replacement of its own there, so only a routine's instance counts.
+            unbuilt_instance |= template.is_none() && !g.stopped && g.next_particle_id == 0;
             let elements = if zone_instance {
                 &mut zone_elements
             } else {
@@ -602,10 +610,10 @@ impl ParticleSimulator {
         // The reference has one template instance. A routine start of it is the same
         // instance there, so its copy here adds no elements of its own.
         if !zone_elements.is_empty() {
-            return zone_elements;
+            return Some(zone_elements);
         }
         if !routine_elements.is_empty() {
-            return routine_elements;
+            return Some(routine_elements);
         }
         let mut expired = Vec::new();
         self.expired_elements.retain_mut(|(actor, name, elements)| {
@@ -615,7 +623,7 @@ impl ParticleSimulator {
             }
             !taken
         });
-        expired
+        (!expired.is_empty() || unbuilt_instance).then_some(expired)
     }
 
     // Routine frames advance by the paced clock (34 ms for 2 frames) and element ages by host
@@ -2770,9 +2778,9 @@ pub fn spawn_particle_generators(
         let Ok((actor_xf, entity_assets, zone_routine)) = q_actors.get(ev.actor) else {
             continue;
         };
-        // Stage 0x3F starts its replacement only when it took elements over; it never stands for
-        // a sound or haze cue (docs/waypoint-activation-scheduler-observations-20261129.json
-        // rule 1).
+        // Stage 0x3F starts its replacement only when it found an instance to replace; it never
+        // stands for a sound or haze cue
+        // (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
         let hand_off = if ev.stage.stage.kind == StageKind::GeneratorHandOff {
             let Some(replacement) = ev.stage.stage.hand_off_to else {
                 continue;
@@ -2784,10 +2792,11 @@ pub fn spawn_particle_generators(
                 entity_assets,
             )
             .and_then(|assets| assets.particle_def(local_dir, &replaced));
-            let elements = sim.take_hand_off_elements(ev.actor, local_dir, replaced, template);
-            if elements.is_empty() {
+            let Some(elements) =
+                sim.take_hand_off_elements(ev.actor, local_dir, replaced, template)
+            else {
                 continue;
-            }
+            };
             Some((replacement, elements))
         } else {
             None
@@ -2795,7 +2804,11 @@ pub fn spawn_particle_generators(
         let gen_id = hand_off
             .as_ref()
             .map_or(ev.stage.stage.id, |(replacement, _)| *replacement);
-        let hand_off_anchors = hand_off.map(|(_, elements)| elements);
+        let is_hand_off = hand_off.is_some();
+        // A replacement with no element to take over emits as a plain start does.
+        let hand_off_anchors = hand_off
+            .map(|(_, elements)| elements)
+            .filter(|elements| !elements.is_empty());
         let local_assets = crate::scheduler_runtime::stage_dat_assets(
             ev,
             q_scheds.get(ev.actor).ok(),
@@ -2830,7 +2843,7 @@ pub fn spawn_particle_generators(
             )
         };
         let Some(assets) = particle_assets else {
-            if hand_off_anchors.is_some() {
+            if is_hand_off {
                 continue;
             }
             // A SpawnGenerator whose target links a Sep (not a mesh) is a sound cue, not a
