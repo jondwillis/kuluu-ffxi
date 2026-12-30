@@ -590,12 +590,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery box detail card and sender block: lettering face, card name colour and sender indent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the card name, description and sender block fixed pitch, tints the card name (200,223,250), starts the sender name flush with its label and draws it (203,187,5); the reference is proportional, white, indented and (238,231,99).",
+   "status": "matched",
+   "reason": "Stage 69: proportional lettering in all five strings, widths 0.98 to 1.06 of the reference; card name white; sender name yellow (230,225,87) and (233,226,98), indented 10 px under its label in both. Text rows within 4 px.",
    "bead": "kuluu-next-zqlo.31.192",
-   "evidence": "artifacts/implement-2d89/s62/audit196/delivery_rare_1_ref.png; artifacts/implement-2d89/s62/audit196/delivery_rare_1_kuluu.png",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s69/delivery-sender/sender_pair.png; artifacts/implement-2d89/s69/delivery-sender/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
