@@ -197,6 +197,16 @@
    "bead": "kuluu-next-uku6f",
    "evidence": "artifacts/implement-5f9d-w56/ref_routines2.jsonl and artifacts/implement-5f9d-w56/kuluu_routines.json; paired local slot 0 zone 52 event 148: reference kesu 1.543 s, Kuluu kesu 1.45 s on owner 16990659",
    "identity": "implement-5f9d-w56-1b6ed77f5"
+  },
+  {
+   "family": "effects",
+   "scenario": "Server action (0x038) in the datagram of its actor's spawn: dropped, not played late",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic packets, stage 79: the fade-out 'kesu' sent with the spawn does nothing in the reference, and fades the body when it is sent again 5 s later. Kuluu fades the body on the first send.",
+   "bead": "kuluu-next-dwfc.4.2",
+   "evidence": "artifacts/implement-2d89/s79/unready/sheet.png",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
