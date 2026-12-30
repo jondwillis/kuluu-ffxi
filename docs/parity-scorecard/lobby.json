@@ -1259,12 +1259,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle exit: own model keeps the previewed appearance briefly after the fade in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Two paired runs: the reference draws the previewed model until the next own 0x00D, about 15.6 s after Exit and about 4 to 5 s after the fade in; Kuluu draws the worn model at once.",
+   "status": "matched",
+   "reason": "Exit with no edits: both fade in on the previewed Tarutaru and draw the worn model again at 14.9 to 15.7 s (Kuluu) and 15.6 to 16.3 s (reference) after Exit, 0.7 s frame step, inside the 10 percent limit.",
    "bead": "kuluu-next-w97nj",
-   "evidence": "docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/packet-times.json",
-   "identity": "084c-w765-ec451ea9d"
+   "evidence": "artifacts/implement-2d89/s72/moogle/ref_model.png; artifacts/implement-2d89/s72/moogle/kuluu_model.png; artifacts/implement-2d89/s72/moogle/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "lobby",
