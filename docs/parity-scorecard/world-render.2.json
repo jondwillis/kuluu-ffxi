@@ -13616,6 +13616,15 @@
    "bead": "kuluu-next-f6s0.67.134",
    "evidence": "artifacts/implement-2d89/s76/ev36strip/pair.png; artifacts/implement-2d89/s76/ev36strip/at405_ref.png; artifacts/implement-2d89/s76/ev36strip/at405_kuluu.png; artifacts/implement-2d89/s76/ev36strip/result.txt; artifacts/implement-2d89/s75/ev36patch/at399_kuluu.png; artifacts/implement-2d89/s75/ev36patch/at399_ref.png",
    "identity": "implement-2d89-0e013d3ca"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Rented chocobo in an [S] zone: the armoured model on own and remote rider, and the plain one elsewhere",
+   "status": "matched",
+   "reason": "Zone 81: black chocobo with steel and red armour. Zone 101: the plain yellow one. The same model in both clients under the own character and under another player.",
+   "bead": "kuluu-next-dwfc.3.22",
+   "evidence": "artifacts/implement-2d89/s79/chocobo/sheet.png; artifacts/implement-2d89/s79/chocobo/remote-sheet.png",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
