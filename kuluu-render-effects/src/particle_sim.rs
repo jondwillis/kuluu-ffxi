@@ -2039,12 +2039,25 @@ impl AttachActor<'_> {
     }
 }
 
+// The facing of an owner with no pose. A ship or a static model is placed as a DAT-space root, so
+// its rotation holds the FFXI->Bevy basis, which [`AttachFrame::point`] applies itself; no other
+// owner stands upside down.
+fn poseless_yaw(rotation: Quat) -> Quat {
+    if (rotation * Vec3::Y).y < 0.0 {
+        rotation * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse()
+    } else {
+        rotation
+    }
+}
+
 fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<AttachActor<'a>> {
     let xf = q.xf.get(entity).ok()?;
     let pose = attach_pose(entity, q);
     Some(AttachActor {
         world: xf.translation,
-        yaw: pose.as_ref().map_or(xf.rotation, AttachPose::yaw),
+        yaw: pose
+            .as_ref()
+            .map_or_else(|| poseless_yaw(xf.rotation), AttachPose::yaw),
         host_bounds: q.host_bounds.get(entity).ok().copied(),
         pose,
         fixed_height: None,
@@ -8375,6 +8388,8 @@ mod tests {
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
     mod point_spawn;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod poseless_owner;
     #[cfg(not(target_arch = "wasm32"))]
     mod position_proxy;
     #[cfg(not(target_arch = "wasm32"))]
