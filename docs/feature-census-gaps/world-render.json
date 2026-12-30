@@ -6304,7 +6304,7 @@
    "family": "world-render",
    "scenario": "A monster that disengages while another player's swing lands on it changes to the normal idle after the swing's hold",
    "feature_id": "world-render.a-monster-that-disengages-while-another-16db83",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.268",
    "basis": "Static read, survey-2c21-w8",
@@ -6315,7 +6315,10 @@
     "No trial made a monster disengage during another player's swing",
     "When the server sends the status relative to the swing"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "world-render: Monster that stops fighting while another player's swing lands on it: the idle clip waits for the hit's hold"
+   ]
   },
   {
    "family": "world-render",
