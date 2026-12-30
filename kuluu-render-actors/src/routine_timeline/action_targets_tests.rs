@@ -17,10 +17,10 @@ const GENERATOR_DURATION: i16 = 20;
 /// The length of the target block of [`area_file`]: the label's delay and the link's.
 const BLOCK_LENGTH: u32 = 8;
 const BLOCK_START: u32 = 5;
-/// The pass length of the flatten. The link starts a routine that places a generator, so it takes
-/// one update from the block's wait. The reference's Circle Blade passes show it
-/// (docs/charts/combat-counter-swing-start.md). The task graph does not charge the link.
-const FLAT_BLOCK_LENGTH: u32 = BLOCK_LENGTH - 2;
+/// The length of one pass. The link starts a routine that places a generator, so it takes one
+/// update from the block's wait. The reference's Circle Blade passes show it
+/// (docs/charts/combat-counter-swing-start.md).
+const PASS_LENGTH: u32 = BLOCK_LENGTH - UPDATE_TICKS;
 
 fn routine(name: &[u8; 4], stages: &[(u8, i16, &[u8; 4])]) -> Scheduler {
     let mut body = vec![0; SCHEDULER_HEADER_LEN];
@@ -119,13 +119,10 @@ fn frames_and_targets(sent: &[Sent], id: &[u8; 4]) -> Vec<(u32, Option<Entity>)>
 fn a_target_block_runs_once_per_target_in_packet_order() {
     for count in [2, 3, 18] {
         let targets = targets(count, &[]);
-        for (sent, length) in both_ways(&area_file(), &targets)
-            .into_iter()
-            .zip([FLAT_BLOCK_LENGTH, BLOCK_LENGTH])
-        {
+        for sent in both_ways(&area_file(), &targets) {
             let each: Vec<_> = (0u32..)
                 .zip(&targets)
-                .map(|(pass, target)| (pass * length, target.entity))
+                .map(|(pass, target)| (pass * PASS_LENGTH, target.entity))
                 .collect();
             assert_eq!(frames_and_targets(&sent, b"each"), each);
             assert_eq!(
@@ -148,7 +145,7 @@ fn the_stages_after_a_block_wait_for_every_pass() {
         let [flat, _] = both_ways(&area_file(), &targets(count, &[]));
         flat.iter().find(|s| s.0 == *b"last").unwrap().1
     };
-    assert_eq!(end(3), end(1) + 2 * FLAT_BLOCK_LENGTH);
+    assert_eq!(end(3), end(1) + 2 * PASS_LENGTH);
 }
 
 /// The shape of Fighter's Roll: `sub0` starts a routine at tick 5, after the 4 ticks of its birth

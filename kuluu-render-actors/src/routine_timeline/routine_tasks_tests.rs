@@ -521,6 +521,72 @@ fn spell_completions_reach_the_damage_callback_on_the_reference_pass() {
     }
 }
 
+fn callback() -> Vec<TimedStage> {
+    vec![stage(StageKind::DamageCallback, *b"    ", 0), end()]
+}
+
+/// The pass, counting the creation pass, of each damage callback and `proc` generator, and of the
+/// root's END.
+fn record_passes(tasks: &mut RoutineTasks) -> Vec<(StageKind, u32)> {
+    let mut passes = Vec::new();
+    for pass in 1..=400 {
+        for (sent, _) in tasks.tick(2.0) {
+            let kind = sent.stage.kind;
+            if kind == StageKind::DamageCallback || sent.stage.id == *b"proc" {
+                passes.push((kind, pass));
+            }
+        }
+        let root = tasks.tasks.iter().find(|task| task.id == ROOT_TASK);
+        if root.is_some_and(|task| task.lifecycle == Lifecycle::EndConsumed) {
+            passes.push((StageKind::Unknown, pass));
+            break;
+        }
+    }
+    passes
+}
+
+/// Cure IV's `tgt0` (ROM/10/12.DAT) in the reference at 30 FPS: `mdam` starts on the 98th update
+/// and costs one, so the END comes on the 104th
+/// (docs/charts/combat-counter-swing-start.md, record `effects/cure4.jsonl`).
+#[test]
+fn a_cure_iv_target_routine_pays_for_its_damage_callback_start() {
+    let delays = [2, 2, 15, 0, 2, 1, 3, 11, 1, 1, 1, 1, 60, 16, 80];
+    let mut tgt0: Vec<_> = delays.map(|delay| marker(*b"gen!", delay)).to_vec();
+    tgt0.extend([link(*b"mdam", 14), end()]);
+    let mut tasks = graph(&[(*b"main", tgt0), (*b"mdam", callback())]);
+    assert_eq!(
+        record_passes(&mut tasks),
+        [(StageKind::DamageCallback, 98), (StageKind::Unknown, 104)]
+    );
+}
+
+/// Fire IV's `main` (ROM/11/20.DAT) from the update that its blocking link releases it: the `mdam`
+/// start costs one update, and the `proc` start, which places nothing, costs none. The reference
+/// starts them on updates 40 and 104 and reads the END on 115 (record `effects/fire4.jsonl`).
+#[test]
+fn a_fire_iv_main_routine_pays_only_for_a_start_that_creates() {
+    let delays = [0, 0, 1, 0, 8, 0, 0, 1, 30, 0, 20, 20, 0];
+    let mut main: Vec<_> = delays.map(|delay| marker(*b"gen!", delay)).to_vec();
+    main.extend([
+        link(*b"mdam", 20),
+        marker(*b"gen!", 30),
+        marker(*b"gen!", 50),
+        marker(*b"gen!", 30),
+        link(*b"proc", 21),
+        end(),
+    ]);
+    let proc = vec![stage(StageKind::Unknown, *b"proc", 0), end()];
+    let mut tasks = graph(&[(*b"main", main), (*b"mdam", callback()), (*b"proc", proc)]);
+    assert_eq!(
+        record_passes(&mut tasks),
+        [
+            (StageKind::DamageCallback, 40),
+            (StageKind::Unknown, 104),
+            (StageKind::Unknown, 115),
+        ]
+    );
+}
+
 #[test]
 fn a_motion_stage_is_found_through_blocking_links() {
     let scheduler = |name: [u8; 4], stages: Vec<TimedStage>| Scheduler { name, stages };

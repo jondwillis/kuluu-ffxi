@@ -134,8 +134,27 @@ Not compiled or compared live yet.
 - The charge comes out of the caller's next waits, as a walker deficit does.
 - A call under a branch of its own routine is not charged, because the flatten cannot tell which case of a switch runs.
   A routine that runs whole under its caller's branch charges its own starts.
-- Not covered: the task-graph executor, `0x09` links, blocking links, and a start whose only object is behind `0x2B`.
+- Not covered in the flatten: `0x09` links, blocking links, and a start whose only object is behind `0x2B`.
   So the `dada` start does not shorten the end of `ati?`.
+
+The task graph (`RoutineTasks`: spell and item finishes, and model routines) has the same charge:
+
+- A `0x03` or `0x57` start costs the caller 2 ticks when its authored frame is after tick 4 (`CALL_BIRTH_TICKS`).
+- A child that runs `0x2B` in its first update counts, because the reaction places the generator. The graph cannot see which reaction runs.
+  Without this, neither `mdam` start in `effects/cure4.jsonl` (`tgt0`) and `effects/fire4.jsonl` (`main`) is charged.
+  Fire IV's `proc` start in the same records places nothing and is not charged.
+- Not compiled or compared live yet.
+- A graph has no control-flow routines, so it has no branch-held start.
+- Not covered: `0x09` and blocking links. A resisted or missed spell, whose reaction can place nothing, is not measured.
+
+Updates earlier at the visible stages of one target, from the DAT files (authored clock):
+
+| Spell file | Updates earlier |
+| --- | --- |
+| Cure IV (`ROM/10/12`) | 0; only the END of `tgt0`, by 1 |
+| Fire IV (`ROM/11/20`) | 1, from the stages after the `mdam` start |
+| Curaga (`ROM/10/15`) | `tgt0` stages and `mdam`: 2 |
+| Protectra (`ROM/11/5`) | 0; only the target loop and END stages, by 1 |
 
 Updates earlier at each visible stage under this rule, from the DAT files:
 
@@ -152,7 +171,7 @@ The last two lines also count calls that a branch may guard.
 
 ## Not measured
 
-- Spell, item, ability, event, NPC turn and death starts. They keep the old timing.
+- Item, ability, event, NPC turn and death starts.
 - The swing speed 0.7 of a multi-swing round, and other frame rates than 30 FPS.
 
 ## Unknowns

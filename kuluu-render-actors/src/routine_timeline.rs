@@ -2447,7 +2447,13 @@ impl CallCharge {
 /// update. After a caller's first update, the reference takes one update from the caller for each
 /// such start and none for a start that places nothing
 /// (docs/charts/combat-counter-swing-start.md). A routine the lookup lacks starts nothing.
-fn creates_in_first_update(lookup: &RoutineLookup, name: &[u8; 4], depth: usize) -> bool {
+/// `reaction_places` also counts a damage callback, whose reaction routine the call starts.
+fn creates_in_first_update(
+    lookup: &RoutineLookup,
+    name: &[u8; 4],
+    depth: usize,
+    reaction_places: bool,
+) -> bool {
     depth <= MAX_SUBROUTINE_DEPTH
         && lookup.get(name).is_some_and(|routine| {
             selected_stages(routine)
@@ -2457,8 +2463,9 @@ fn creates_in_first_update(lookup: &RoutineLookup, name: &[u8; 4], depth: usize)
                         true
                     }
                     StageKind::SubRoutine | StageKind::SubRoutineOnTarget => {
-                        creates_in_first_update(lookup, &t.stage.id, depth + 1)
+                        creates_in_first_update(lookup, &t.stage.id, depth + 1, reaction_places)
                     }
+                    StageKind::DamageCallback => reaction_places,
                     _ => false,
                 })
         })
@@ -2740,7 +2747,7 @@ impl RoutineCompiler<'_, '_> {
                         && timed.stage.kind == StageKind::SubRoutine
                         && CALL_START_OPCODES.contains(&timed.stage.raw_type)
                         && timed.frame > first_update
-                        && creates_in_first_update(self.lookup, &timed.stage.id, 0)
+                        && creates_in_first_update(self.lookup, &timed.stage.id, 0, false)
                     {
                         charge.add_call();
                     }
