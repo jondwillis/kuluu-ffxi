@@ -28,7 +28,7 @@ use bevy::mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology};
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_resource::{
-    AsBindGroup, CompareFunction, DepthBiasState, DepthStencilState, Extent3d,
+    AsBindGroup, CompareFunction, DepthBiasState, DepthStencilState, Extent3d, Face,
     RenderPipelineDescriptor, SpecializedMeshPipelineError, StencilFaceState, StencilState,
     TextureDimension, TextureFormat,
 };
@@ -209,9 +209,10 @@ impl Material for CharacterShadowMaterial {
         _layout: &MeshVertexBufferLayoutRef,
         _key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        // The collision triangles keep their own winding; retail flips the cull mode per
-        // object, which the shader cannot see, so draw both faces.
-        descriptor.primitive.cull_mode = None;
+        // The reference culls the back faces of the ground it shadows, and flips the cull mode
+        // for a mirrored object (f_101865b0, f_10187270). The meshes here are wound to the
+        // ground's normal, so an eye under the floor sees no shadow on it.
+        descriptor.primitive.cull_mode = Some(Face::Back);
         // MaterialPlugin pipelines carry no depth state, which wgpu reads as no depth test.
         // Test like the 3D pass (reversed-Z) and never write. The vertex shader brings the
         // shadow in front of the ground it lies on.
@@ -434,7 +435,8 @@ fn push_terrain_triangles(
 }
 
 /// [`push_terrain_triangles`] for the triangles near the box from `min` to `max` in x and z that
-/// `keep` accepts.
+/// `keep` accepts. Each triangle goes out wound counter-clockwise about its `normal`: a mirrored
+/// placement turns the collision mesh's own winding over.
 fn push_ground_triangles(
     geom: &MzbCollisionGeometry,
     feet: Vec3,
@@ -448,6 +450,12 @@ fn push_ground_triangles(
         if normal.y < 0.0 || mesh_flags != 0 || !keep(&tri) {
             return;
         }
+        let [a, b, c] = tri;
+        let tri = if (b - a).cross(c - a).dot(normal) < 0.0 {
+            [a, c, b]
+        } else {
+            tri
+        };
         let gray = tri.map(|v| gray_of(v.y - feet.y));
         if gray.iter().all(|g| *g <= 0.0) {
             return;
@@ -2929,6 +2937,28 @@ mod tests {
             assert_eq!(out.positions.len(), vertices, "flags {flags}");
             assert_eq!(geom.ground_raycast(feet.xz(), 10.0), Some(0.0));
             assert_eq!(geom.camera_triangles().len(), 1);
+        }
+    }
+
+    /// Zone 261 event 36 puts the eye under the floor, where a two-sided blob darkened all
+    /// that lay beyond it.
+    #[test]
+    fn a_shadow_triangle_faces_its_ground_normal_whatever_the_collision_winding() {
+        for indices in [vec![0, 1, 2], vec![0, 2, 1]] {
+            let mut block = kuluu_render_gfx::dat_mzb::MzbCollisionBlock::default();
+            block.positions = vec![Vec3::ZERO, Vec3::Z, Vec3::X];
+            block.indices = indices.clone();
+            block.tri_normals = vec![Vec3::Y];
+            block.cell_index.insert((0, 0), vec![0]);
+            let geom = MzbCollisionGeometry::from_block(block);
+            let mut terrain = ShadowMeshData::default();
+            push_terrain_triangles(&geom, Vec3::ZERO, 1.0, |_| Vec2::ZERO, &mut terrain);
+            let mut quad = ShadowMeshData::default();
+            push_flat_quad(Vec3::ZERO, 0.5, &mut quad);
+            for tri in terrain.positions.chunks(3).chain(quad.positions.chunks(3)) {
+                let [a, b, c] = [tri[0], tri[1], tri[2]].map(Vec3::from);
+                assert!((b - a).cross(c - a).y > 0.0, "indices {indices:?}");
+            }
         }
     }
 
