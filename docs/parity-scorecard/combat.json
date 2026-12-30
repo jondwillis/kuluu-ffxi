@@ -2895,12 +2895,11 @@
   {
    "family": "combat",
    "scenario": "Knockback from a skill with no main-routine knockback stage (Powder Keg at level 1): the player is shoved",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Synthetic provider level 1. Reference moves 1.40 y away in 0.82 to 0.89 s; Kuluu does not move.",
+   "status": "matched",
+   "reason": "Synthetic provider, level 1 on skill 2893, not LSB-produced behaviour. When the skill hit, the reference moved 1.402 yalm in 0.72 s, 4.1 s after the command; Kuluu 1.404 yalm in 0.67 and 0.66 s, 3.8 and 3.6 s after it; both straight away from the mob. When it did no damage neither client moved (reference 2 of 3 runs, Kuluu 1 of 3). The start includes the time of the chat command.",
    "bead": "kuluu-next-dwfc.7.15",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/kb/",
-   "identity": "b64a-w109-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/knockback/result.txt; artifacts/implement-2d89/s73/knockback/ref0.json; artifacts/implement-2d89/s73/knockback/kuluu0.json; artifacts/implement-2d89/s73/knockback/kuluu2.json; docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "combat",
