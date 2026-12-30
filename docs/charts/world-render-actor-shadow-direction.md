@@ -92,3 +92,78 @@ Own character and other actors:
 - That time of day 0 is 00:00, and which compass direction +x is.
 - Whether zone 238's environment replaces the computed sun and moon direction.
 - Which actors the straight-overhead test matches.
+
+## Noon hold
+
+Read from the same game for kuluu-next-fk50.272. No client was launched.
+
+Scenario: zone 230 at `!pos -37 2 -5`, Vana 12:40 to 12:51, after a zone load. Reference launched with `--timing`.
+The reference lays the silhouette under the feet. Kuluu lays it about 0.25 yalm to the east (+x).
+
+### What is the same in both
+
+- The floor there is at height 2.1, area 0, with no floor lamps (zone DAT collision data). So the zone's sun lights it.
+- The sun toward-light x is `-sin(2*pi*hour/24)`. No record at this floor gives a fixed direction.
+- The elevation at this hour is 75 to 80 degrees, so the 60-degree rule does not act.
+- The silhouette camera and the ground mapping give the same side and length as `SilhouetteFrame::lay`.
+
+### The hold
+
+- The second smoothed vector gets x = 0.01 when `|x|` and `|z|` are both under 0.01. The test runs after each step.
+- From x = 0.01 the next step gives `0.01 + (target - 0.01) * t`. It is inside the band again when `(0.01 - target) * t < 0.02`.
+- So the vector stays at x = +0.01 after noon. The shadow lies 0.01 yalm per yalm of height to the west.
+- The hold ends when the target passes `0.01 - 0.02 / t`: about 13:58 at 60 FPS, 12:56 at 30 FPS, 12:27 at 15 FPS.
+- Frame units are the mean of the last four frame times, cut to a whole number (combat-low-frame-rate-clocks.md, "Shared clock").
+  So uneven frames near 30 FPS still count 2. A clock that takes each frame's own time ends the hold at the first long frame.
+- The hold needs a vector that starts beside the vertical, or that passed noon. A vector that starts at zero in the
+  afternoon takes the target in its first step, when `|target| * t` is 0.01 or more.
+
+### Ground offset for each yalm of height, + is east
+
+| Vana | sun, no hold | held |
+| --- | --- | --- |
+| 12:00 | -0.010 | -0.010 |
+| 12:40 | +0.176 | -0.010 |
+| 12:45 | +0.199 | -0.010 |
+| 12:51 | +0.226 | -0.010 |
+| 13:00 | +0.268 | +0.268 at 30 FPS |
+| 15:00 | +1.155 | +1.155 |
+
+Kuluu gives a new actor a whole first step, so it shows the "no hold" column after a zone load.
+
+### Unknowns
+
+- The exact minute at which the hold ends in the reference. It still held at 12:51.
+
+### Live readings, 2026-12-29
+
+Both clients at 30 FPS, zone 230 at `!pos -37 2 -5` (`artifacts/implement-2d89/s68/noon-shadow/`).
+
+- After a load at 12:40 or 15:00 the reference's vectors are zero for 0.9 s. The second one then takes the sun in one step. No hold.
+- With the character in place since 11:55, the second vector reads (0.010, -1.000, 0) at each sample from 12:04 to 12:51.
+- Kuluu 5d144e247 held at 12:38 and followed the sun by 12:42. It eased by each frame's own time.
+
+### Value to read live
+
+In the reference, three floats at `ActorPointer + 0x6d0` for slot 0 (the eased vector, game axes).
+Held reads about (0.01, -1.0, 0). Not held reads x = -0.17 to -0.22 at 12:40 to 12:51.
+
+## San d'Oria lamps
+
+Read from the zone DATs (install 30261102_0) on 2026-12-29 for kuluu-next-fk50.273. Positions and offsets are in game axes.
+The reference vectors are in `artifacts/implement-2d89/s68/shadow-vectors/result.txt`.
+
+| Point | Floor light list | Lamp at the reference's offset | Offset | Distance | Range | Theta | Weight |
+|---|---|---|---|---|---|---|---|
+| 231, (131.287, -0.199, -3.0) | pl15, pl16 | pl15, first position | (1.68, -3.68, 0.98) | 4.16 | 6 | 8 | 0.46 |
+| 230, (159.5, -2, 160.736) | pl38, pl39 | pl38, first position | (0.82, -2.33, 3.79) | 4.52 | 6 | 8 | 0.39 |
+
+Both lamps pass each rule above: listed by the floor, in range, weight above 0.001 and a position before the fourth.
+A static read of Kuluu's path finds no step that drops them: floor query, id mapping, range, weight and floor position.
+The test `the_san_doria_lamps_lay_the_shadow_where_the_reference_reads_a_lamp` checks this (not yet run).
+
+The paired frames of these two points do not compare one position. The reference's own character stands at the point.
+Kuluu's own character stands to the left of it in the reference's picture, farther from both lamps.
+The range leaves 1.84 yalm (231) and 1.48 yalm (230) before a lamp at the point drops out.
+Kuluu's position in those frames was not recorded, so the pictures do not show a difference in the lamp choice.
+To decide it, stand Kuluu's own character at the point and compare its shadow with the reference's own shadow.

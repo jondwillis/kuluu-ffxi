@@ -1,0 +1,19 @@
+{
+ "title": "Objective fence: colour between two light pillars",
+ "date": "2026-12-29",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "kuluu": "d0c9c82d4 (stage 69)"
+ },
+ "method": "0x075 blue fence, zone 230 at 159,158.7, radius 6, same eye. Median RGB of a 340 x 150 px area with two gaps and one pillar (x 760 to 1100, y 180 to 330), minus the same area with no fence, on frames spread over 10 s.",
+ "reference": {
+  "samples": 13,
+  "blue_added": 1
+ },
+ "kuluu": {
+  "samples": 11,
+  "blue_added": 18
+ },
+ "note": "Kuluu's added blue ends in a visible line on the ground along the ring; the reference shows no line.",
+ "evidence": "artifacts/implement-2d89/s69/objective-fence/sheet_pillars.png"
+}

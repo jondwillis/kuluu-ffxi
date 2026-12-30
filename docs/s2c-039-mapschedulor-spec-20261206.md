@@ -15,7 +15,7 @@ The body is the 0x038 layout: UniqueNoCas +4, UniqueNoTar +8, routine FourCC +0x
 
 - Nil-actor form: `AgentEvent::ZoneRoutineStart` becomes `ViewerEvent::ZoneRoutineStarted` (protocol v110). `ZoneAmbientRoutinePlugin` resolves the file with `ffxi_dat::scheduler::zone_scene_file_id` and starts the routine from the zone file.
 - Actor-set form: emitted as `AgentEvent::ActorRoutineStart` with `zone_dat` true (protocol v111). The plugin searches the zone DAT only, with the caster as host and the target as target. The actor gates match 0x038, and the bit 30 gate is not modeled.
-- A nil-actor routine runs on the zone ambient host at the zone origin, one instance per trigger (kuluu-next-dwfc.5.13.1). It loops when its DAT marks it looping. An actor-set routine runs on its caster. Zone-DAT generators place in zone coordinates (`zone_space_unattached`), so the host only matters for routines with actor-relative tracks.
+- A nil-actor routine runs on the zone ambient host at the zone origin, one instance per trigger (kuluu-next-dwfc.5.13.1). It loops when its DAT marks it looping. An actor-set routine runs on its caster. Unattached generators place in zone coordinates, so the host only matters for routines with actor-relative tracks.
 - Zone change: the host entity and its schedulers go with the zone's entities.
 
 ## Open evidence

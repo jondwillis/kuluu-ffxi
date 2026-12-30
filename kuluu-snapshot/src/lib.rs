@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
 
 pub mod ability_charges;
@@ -1047,6 +1049,105 @@ pub struct TreasureDecision {
     pub lot: Option<u16>,
 }
 
+/// The reference's log store drops its oldest lines a block of this many at a
+/// time (`FFXiMain.dll` 0x1018fea0, build 30261102_0; static read).
+pub const CHAT_HISTORY_DROP: usize = 50;
+
+/// The most lines of history. Each of the reference's two log windows keeps
+/// twenty full blocks and the block it is filling (0x1018fea0, 0x1018faa0;
+/// static read). The reference counts wrapped display rows; this counts
+/// messages, in one history both windows list from.
+pub const CHAT_HISTORY_CAP: usize = 21 * CHAT_HISTORY_DROP;
+
+/// The oldest lines to drop from a history of `len` lines.
+pub fn chat_history_excess(len: usize) -> usize {
+    len.saturating_sub(CHAT_HISTORY_CAP)
+        .div_ceil(CHAT_HISTORY_DROP)
+        * CHAT_HISTORY_DROP
+}
+
+/// The log history, shared between a snapshot and its copies. A clone costs a
+/// reference count; the first write through a shared copy clones the lines.
+/// The wire form is that of `Vec<ChatLine>`.
+#[derive(Clone, Default)]
+pub struct ChatHistory(Arc<Vec<ChatLine>>);
+
+impl ChatHistory {
+    pub fn push(&mut self, line: ChatLine) {
+        Arc::make_mut(&mut self.0).push(line);
+    }
+
+    pub fn drop_oldest(&mut self, count: usize) {
+        if count > 0 {
+            Arc::make_mut(&mut self.0).drain(..count);
+        }
+    }
+
+    /// Whether both hold one allocation, and therefore the same lines.
+    pub fn ptr_eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl std::ops::Deref for ChatHistory {
+    type Target = [ChatLine];
+
+    fn deref(&self) -> &[ChatLine] {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for ChatHistory {
+    fn deref_mut(&mut self) -> &mut [ChatLine] {
+        Arc::make_mut(&mut self.0).as_mut_slice()
+    }
+}
+
+impl std::fmt::Debug for ChatHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl From<Vec<ChatLine>> for ChatHistory {
+    fn from(lines: Vec<ChatLine>) -> Self {
+        Self(Arc::new(lines))
+    }
+}
+
+impl FromIterator<ChatLine> for ChatHistory {
+    fn from_iter<I: IntoIterator<Item = ChatLine>>(lines: I) -> Self {
+        lines.into_iter().collect::<Vec<_>>().into()
+    }
+}
+
+impl Extend<ChatLine> for ChatHistory {
+    fn extend<I: IntoIterator<Item = ChatLine>>(&mut self, lines: I) {
+        Arc::make_mut(&mut self.0).extend(lines);
+    }
+}
+
+impl<'a> IntoIterator for &'a ChatHistory {
+    type Item = &'a ChatLine;
+    type IntoIter = std::slice::Iter<'a, ChatLine>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl Serialize for ChatHistory {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.as_slice().serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for ChatHistory {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Vec::<ChatLine>::deserialize(deserializer).map(Self::from)
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ChatLine {
     pub channel: ChatChannel,
@@ -1703,7 +1804,7 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub zone_generation: u64,
 
-    pub chat: Vec<ChatLine>,
+    pub chat: ChatHistory,
 
     /// Absolute index of `chat[0]` in the session's whole chat history, so
     /// `chat_base_seq + i` is a stable id for `chat[i]` that survives both a
@@ -2313,6 +2414,10 @@ pub struct SceneSnapshot {
     /// The signature names of held items, in container and slot order.
     #[serde(default)]
     pub item_signatures: Vec<ItemSignature>,
+
+    /// The event's open text roll.
+    #[serde(default)]
+    pub event_text_roll: Option<EventTextRoll>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -2490,6 +2595,20 @@ pub struct MazeTabulaItem {
     pub index: u8,
     pub item_no: u16,
     pub exdata: [u8; 24],
+}
+
+/// The text roll an event has open (opcode 0x71 cases 0x50 to 0x55,
+/// docs/charts/npc-event-text-roll.md).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventTextRoll {
+    /// Picks the text file.
+    pub text_id: u16,
+    /// The seconds the whole text takes to pass, once the script started it.
+    pub seconds: Option<u32>,
+    /// Left, top, right and bottom of the backdrop in percent, as the script gave them.
+    pub rect: Option<[i32; 4]>,
+    /// The backdrop colour; 0 draws no backdrop.
+    pub argb: Option<u32>,
 }
 
 /// The tabula an event shows view only (opcode 0x71 sub 0x20).
@@ -2854,7 +2973,8 @@ pub enum DeathMenuOffer {
 }
 
 /// Mirror of `kuluu`'s wide-scan model across the wire boundary. Entries
-/// arrive between s2c 0x0F6 ListStart/ListEnd frames; `tracked` follows 0x0F5.
+/// arrive between s2c 0x0F6 ListStart/ListEnd frames and are held one for each
+/// ActIndex, in ascending ActIndex; `tracked` follows 0x0F5.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct WidescanList {
     pub entries: Vec<WidescanEntry>,
@@ -6376,7 +6496,8 @@ mod tests {
                 relation: None,
                 result: None,
                 battle: None,
-            }],
+            }]
+            .into(),
             chat_base_seq: 0,
             treasure_pool: vec![],
             party_invite: Some("Readability".into()),
@@ -6508,6 +6629,7 @@ mod tests {
             item_help_lines: Vec::new(),
             model_radii: Default::default(),
             item_signatures: Vec::new(),
+            event_text_roll: None,
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -7466,6 +7588,7 @@ mod tests {
             "weather_requests",
             "model_radii",
             "item_signatures",
+            "event_text_roll",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7620,7 +7743,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -8453,5 +8576,45 @@ mod party_call_tests {
         ] {
             assert_eq!(party_call_variant(text), expected, "{text}");
         }
+    }
+}
+
+#[cfg(test)]
+mod chat_history_tests {
+    use super::*;
+
+    #[test]
+    fn a_full_history_drops_its_oldest_block() {
+        assert_eq!(CHAT_HISTORY_CAP, 1050);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP), 0);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP + 1), 50);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP + 50), 50);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP + 51), 100);
+    }
+
+    #[test]
+    fn a_shared_history_has_the_wire_form_of_a_vector() {
+        let lines = vec![ChatLine {
+            text: "hi".into(),
+            ..Default::default()
+        }];
+        let history = ChatHistory::from(lines.clone());
+        let bytes = postcard::to_allocvec(&lines).unwrap();
+        assert_eq!(postcard::to_allocvec(&history).unwrap(), bytes);
+        assert_eq!(
+            serde_json::to_value(&history).unwrap(),
+            serde_json::to_value(&lines).unwrap()
+        );
+        let decoded: ChatHistory = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(decoded[0].text, "hi");
+    }
+
+    #[test]
+    fn a_write_leaves_the_other_copies_of_a_history_alone() {
+        let mut history = ChatHistory::from(vec![ChatLine::default()]);
+        let copy = history.clone();
+        assert!(copy.ptr_eq(&history));
+        history.push(ChatLine::default());
+        assert_eq!((copy.len(), history.len()), (1, 2));
     }
 }

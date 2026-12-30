@@ -6,6 +6,8 @@ use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::cutscene_camera::CutsceneCameraTasks;
+#[cfg(not(target_arch = "wasm32"))]
+use bevy::ecs::message::{MessageCursor, Messages};
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_actor::actor_state;
@@ -28,6 +30,8 @@ use ffxi_dat::sep::Sep;
 use ffxi_event::vm::scene::{EVENT_ANIMATION_SPEED_SCALE, EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
 /// The hold the client releases when the event map window is off the screen.
 pub use ffxi_event::MAP_CLOSE_HOLD_KEY;
+/// The hold the client releases when the event's text roll has left the screen.
+pub use ffxi_event::TEXT_ROLL_HOLD_KEY;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::knockback_shove::KnockbackShove;
 #[cfg(not(target_arch = "wasm32"))]
@@ -47,8 +51,10 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
+mod costume_entry;
 #[cfg(not(target_arch = "wasm32"))]
 mod counter_swing;
+pub use costume_entry::CostumeEntryPlugin;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
 pub use kuluu_render_actors::melee_swing::follow_up_swing;
@@ -65,11 +71,21 @@ mod event_turn;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod event_turn_tests;
 #[cfg(not(target_arch = "wasm32"))]
+mod finish_targets;
+#[cfg(not(target_arch = "wasm32"))]
+use finish_targets::FinishStart;
+#[cfg(not(target_arch = "wasm32"))]
+pub use finish_targets::FinishTargets;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod finish_targets_tests;
+#[cfg(not(target_arch = "wasm32"))]
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 mod routine_light;
 #[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
+#[cfg(not(target_arch = "wasm32"))]
+pub use routine_light::RoutineLightPlugin;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod cast_finish_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -77,18 +93,24 @@ mod caster_link_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod equipment_motion_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
+mod routine_colour_tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod swingless_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod unready_actor_tests;
 #[cfg(not(target_arch = "wasm32"))]
-use kuluu_render_actors::routine_colour;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-mod routine_colour_tests;
-#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::routine_colour::{RoutineActorColour, RoutineColourSystems};
 #[cfg(not(target_arch = "wasm32"))]
-use kuluu_render_actors::routine_overlay::{self, RoutineOverlaySystems};
+mod consumers;
 mod npc_turn;
+#[cfg(not(target_arch = "wasm32"))]
+pub use consumers::{
+    claim_required_consumer, configure_routine_stage_order, RequiredConsumer, RoutineCameraPlugin,
+    RoutineHitPlugin, RoutineMotionPlugin, RoutineParticlePlugin, RoutineSoundPlugin,
+    RoutineStageSet, RoutineTintPlugin,
+};
+mod plugins;
+pub use plugins::SchedulerPlugins;
 #[cfg(not(target_arch = "wasm32"))]
 mod ranged;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -138,11 +160,11 @@ use kuluu_render_actors::routine_timeline::routine_tasks;
 pub use kuluu_render_actors::routine_timeline::{
     advance_routine_clock, dispatch_routine_control_stages, flush_active_scheduler_inserts,
     queue_active_scheduler, routine_delta_secs, stage_dat_assets, tick_active_schedulers,
-    ActionResultFields, ActionTarget, ActionTargetEntry, ActionTargets, ActiveScheduler,
-    ActiveSchedulers, BaselineRoutineClockPlugin, CutsceneMotionDone, ExpansionEntitlement,
-    MotionStages, PacedRoutineClock, RoutineClock, RoutineLookup, RoutineSource,
-    RoutineStageIdentity, SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER,
-    DEFAULT_FLINCH_LEVEL,
+    tick_started_routines, ActionResultFields, ActionTarget, ActionTargetEntry, ActionTargets,
+    ActiveScheduler, ActiveSchedulers, BaselineRoutineClockPlugin, CutsceneMotionDone,
+    ExpansionEntitlement, MotionStages, PacedRoutineClock, RoutineClock, RoutineLookup,
+    RoutineSource, RoutineStageIdentity, SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE,
+    DADA_IMPACT_MARKER, DEFAULT_FLINCH_LEVEL,
 };
 use kuluu_render_actors::routine_timeline::{next_random_pick, sync_expansion_entitlement};
 #[cfg(test)]
@@ -738,9 +760,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, key: u32) -> ParsedActi
     };
     if ffxi_dat::zone_dat::is_zone_model_file(file_id) {
         // A zone routine (s2c 0x038, the MAPSCHEDULOR cue) reads the zone's model DAT, which
-        // the zone load already read. Its unattached generators sit at their zone position,
-        // as the zone-DAT door directories' do.
-        assets.zone_space_unattached = true;
+        // the zone load already read.
         assets.apply_d3m_load_context(EffectFileLoad::ZoneLoad);
     } else {
         // An action requests its effect DAT on demand, after the zone load has finished.
@@ -848,8 +868,9 @@ fn finish_blocks_swings(action_kind: u8) -> bool {
     )
 }
 
-/// How long a melee start that drew no swing releases its results at once. Both the popups and
-/// the battle log read it; the two parts of one packet can reach them a few frames apart.
+/// How long a melee start that drew no swing, or a finish that started no `main`, releases its
+/// results at once. Both the popups and the battle log read it; the two parts of one packet can
+/// reach them a few frames apart.
 const SWINGLESS_RELEASE_SECS: f32 = 0.5;
 
 /// Attackers whose latest melee result drew no swing. The reference applies such a result's main
@@ -857,17 +878,35 @@ const SWINGLESS_RELEASE_SECS: f32 = 0.5;
 /// and no reaction, spark, add-effect number or spikes number follows (FFXiMain.dll 30261102_0,
 /// VA 0x1018C620 applies only the first pass).
 #[derive(Resource, Debug, Default)]
-pub struct SwinglessRounds(HashMap<u32, f32>);
+pub struct SwinglessRounds {
+    swings: HashMap<u32, f32>,
+    /// Casters whose latest finish started no `main` ([`FinishTargets`]).
+    finishes: HashMap<u32, f32>,
+}
 
 impl SwinglessRounds {
     pub fn mark(&mut self, actor_id: u32, now: f32) {
-        self.0.retain(|_, until| *until > now);
-        self.0.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
+        self.swings.retain(|_, until| *until > now);
+        self.swings.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
+    }
+
+    pub fn mark_finish(&mut self, actor_id: u32, now: f32) {
+        self.finishes.retain(|_, until| *until > now);
+        self.finishes.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
     }
 
     /// The attackers whose held melee results are due at `now`.
     pub fn due(&self, now: f32) -> impl Iterator<Item = u32> + '_ {
-        self.0
+        Self::open(&self.swings, now)
+    }
+
+    /// The casters whose held action results are due at `now`.
+    pub fn due_finishes(&self, now: f32) -> impl Iterator<Item = u32> + '_ {
+        Self::open(&self.finishes, now)
+    }
+
+    fn open(marks: &HashMap<u32, f32>, now: f32) -> impl Iterator<Item = u32> + '_ {
+        marks
             .iter()
             .filter(move |(_, until)| **until > now)
             .map(|(&actor_id, _)| actor_id)
@@ -916,8 +955,13 @@ fn apply_action_dispatch(
     targets: ActionTargets,
     shortens_time: bool,
     blocks_swings: bool,
+    start: FinishStart,
     commands: &mut Commands,
 ) {
+    if start == FinishStart::Nothing {
+        commands.queue(release_start_pose(actor_entity, executor));
+        return;
+    }
     // A spell DAT's `main` links the caster's own finish routine (0x3C `shbk`), which in turn
     // links global-dir routines — so the lookup must span all three tiers.
     let mut lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
@@ -928,6 +972,37 @@ fn apply_action_dispatch(
         lookup = lookup.with_dat(&g.schedulers);
     }
     let is_area = !targets.is_empty();
+    if start == FinishStart::OpeningMotions {
+        let opening =
+            ActiveScheduler::from_area_action_routine(&lookup, b"main", action_result, targets)
+                .map(|active| {
+                    if executor == CompletionExecutor::FittedFlatten {
+                        active.fitting_motion_loops()
+                    } else {
+                        active
+                    }
+                })
+                .and_then(ActiveScheduler::opening_motions);
+        let Some(mut active) = opening else {
+            commands.queue(release_start_pose(actor_entity, executor));
+            return;
+        };
+        if is_area && shortens_time {
+            active = active.at_area_speed();
+        }
+        enqueue_routine(
+            commands,
+            actor_entity,
+            active
+                .with_target(target_entity)
+                .with_assets(Arc::clone(&parsed.assets)),
+        );
+        commands
+            .entity(actor_entity)
+            .try_insert_if_new((*parsed.assets).clone())
+            .try_insert_if_new(ActionTarget(target_entity));
+        return;
+    }
     // No Motion stage will replace the start pose: an unreadable DAT parses empty.
     if !lookup.plays_motion(*b"main") {
         commands.queue(release_start_pose(actor_entity, executor));
@@ -966,6 +1041,8 @@ fn apply_action_dispatch(
         .with_assets(Arc::clone(&parsed.assets));
     let active = if blocks_swings {
         active.holding_busy_and_swings()
+    } else if executor == CompletionExecutor::Tasks {
+        active.holding_busy_by_finish_stages()
     } else {
         active.holding_busy()
     };
@@ -1617,8 +1694,9 @@ struct DeferredAction<'a> {
     blocks_swings: bool,
 }
 
-/// Dispatches a deferred completion action on its current actor. Returns false when the actor
-/// is gone or a replacement actor took its server ID while an item DAT loaded.
+/// Dispatches a deferred completion action on its current actor. Nothing starts when the actor
+/// is gone or a replacement actor took its server ID while an item DAT loaded. A finish with no
+/// ready target starts what [`FinishTargets`] still admits.
 #[cfg(not(target_arch = "wasm32"))]
 fn dispatch_deferred_action(
     parsed: &ParsedActionDat,
@@ -1627,18 +1705,23 @@ fn dispatch_deferred_action(
     q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<&GlobalEffectDir>,
     action: DeferredAction<'_>,
+    finish_targets: &mut FinishTargets,
+    q_scheds: &Query<&mut ActiveSchedulers>,
     commands: &mut Commands,
-) -> bool {
+) {
     let Some(&current_actor) = tracked.by_id.get(&action.actor_id) else {
-        return false;
+        return;
     };
     // A server ID can identify a new actor by the time this item DAT loads.
     if action.executor == CompletionExecutor::ItemTasks && current_actor != action.actor_entity {
-        return false;
+        return;
     }
     let target_entity = action
         .target_id
         .and_then(|id| tracked.by_id.get(&id).copied());
+    let targets = action.area.scene_targets(tracked);
+    let caster = (action.actor_id, current_actor);
+    let start = finish_targets.admit(caster, target_entity, &targets, q_scheds);
     let actor_routines = actor_routines_via_mut(current_actor, q_children, q_actors);
     apply_action_dispatch(
         parsed,
@@ -1648,12 +1731,12 @@ fn dispatch_deferred_action(
         target_entity,
         action.executor,
         action.action_result,
-        action.area.scene_targets(tracked),
+        targets,
         action.area.shortens_time,
         action.blocks_swings,
+        start,
         commands,
     );
-    true
 }
 
 // Applies dispatches whose action-DAT parse has landed. A cache miss therefore delays the
@@ -1676,9 +1759,10 @@ pub fn poll_action_dat_tasks(
             Without<OperatorCamera>,
         ),
     >,
-    (mode, placement): (
+    (mode, placement, mut finish_targets): (
         Res<kuluu_render_core::view_camera::CameraMode>,
         Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
+        FinishTargets,
     ),
     state: Res<kuluu_render_core::snapshot::SceneState>,
     trace: Option<Res<VfxTrace>>,
@@ -1728,7 +1812,7 @@ pub fn poll_action_dat_tasks(
                 area,
                 blocks_swings,
             } => {
-                if !dispatch_deferred_action(
+                dispatch_deferred_action(
                     &parsed,
                     &tracked,
                     &q_children,
@@ -1743,10 +1827,10 @@ pub fn poll_action_dat_tasks(
                         area: &area,
                         blocks_swings,
                     },
+                    &mut finish_targets,
+                    &q_scheds,
                     &mut commands,
-                ) {
-                    continue;
-                }
+                );
             }
             PendingActionDispatch::Routine {
                 actor_id,
@@ -1996,6 +2080,22 @@ fn drop_camera_stages(active: &mut ActiveScheduler) {
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct BellSounds(pub bool);
 
+/// Ends the voices of the generator that a dampen stage names. The particle consumer ends the
+/// generator itself, so a composition without particles still ends the sound.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn dispatch_sound_dampen_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    // Absent in an app without the audio player.
+    mut sound_stops: Option<ResMut<Messages<crate::audio::SfxStop>>>,
+) {
+    for ev in events.read() {
+        if ev.stage.stage.kind == StageKind::ParticleDampen {
+            let target = Some(ev.routine_target());
+            stop_generator_sound(&mut sound_stops, ev.actor, ev.stage.stage.id, target);
+        }
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_sound_stages(
     mut events: MessageReader<SchedulerStageEvent>,
@@ -2176,7 +2276,13 @@ pub fn dispatch_motion_stages(
         let swing_motion = q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.runs_melee_swing(ev.identity.routine_instance));
+        let spell_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_spell_finish(ev.identity.routine_instance));
         let event_motion = event_routine();
+        let opening_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_opening_motions(ev.identity.routine_instance));
         let routine_name = q_scheds.get(ev.actor).ok().and_then(|s| {
             s.routines
                 .iter()
@@ -2243,7 +2349,9 @@ pub fn dispatch_motion_stages(
                     clip_range: stage.motion_clip_range,
                 };
                 let keeps_end = stage.max_loops != 0 && actor.keeps_event_motion_ends();
-                if item_motion {
+                if opening_motion {
+                    actor.begin_unended_motion(clip, motion);
+                } else if item_motion {
                     actor.begin_item_motion(clip, motion);
                 } else if fitted_motion {
                     actor.begin_fitted_motion(clip, motion);
@@ -2271,6 +2379,8 @@ pub fn dispatch_motion_stages(
                     actor.begin_work_motion(clip, motion);
                 } else if swing_motion {
                     actor.begin_swing_motion(clip, motion);
+                } else if spell_motion {
+                    actor.begin_spell_finish_motion(clip, motion);
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }
@@ -3390,6 +3500,7 @@ pub fn dispatch_action_started(
     mut last_seen: Local<u64>,
     mut area_targets: Local<HashMap<u32, Vec<kuluu_snapshot::ActionTargetResult>>>,
     item_use: Option<Res<kuluu_render_actors::item_use_presentation::ItemUsePresentation>>,
+    mut finish_targets: FinishTargets,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -3482,6 +3593,9 @@ pub fn dispatch_action_started(
 
         match cache.lru.get_and_promote(file_id) {
             Some(parsed) => {
+                let targets = area.scene_targets(&tracked);
+                let caster = (actor_id, actor_entity);
+                let start = finish_targets.admit(caster, target_entity, &targets, &q_scheds);
                 let actor_routines = actor_render_routines(actor_entity, &q_children, &q_render);
                 apply_action_dispatch(
                     &parsed,
@@ -3491,9 +3605,10 @@ pub fn dispatch_action_started(
                     target_entity,
                     executor,
                     action_result,
-                    area.scene_targets(&tracked),
+                    targets,
                     area.shortens_time,
                     finish_blocks_swings(action_kind),
+                    start,
                     &mut commands,
                 );
             }
@@ -5213,6 +5328,35 @@ fn resolved_offhand_context(
 #[cfg(not(target_arch = "wasm32"))]
 const MELEE_VOICE_ROUTINE: [u8; 4] = *b"atk0";
 
+// The global routine that shows the main and sub weapons and hides the ranged one with 0x75 stages.
+#[cfg(not(target_arch = "wasm32"))]
+const HAND_WEAPON_ROUTINE: [u8; 4] = *b"hwat";
+
+/// The routines one swing of a round starts. The reference's `atk0` loops over the round's results
+/// (0x32), and each pass calls `hwat` before it starts that result's swing
+/// (docs/charts/combat-light-shot-weapon-swap.md). Kuluu starts `atk0` once per round, so a
+/// follow-up swing takes the `hwat` link alone.
+#[cfg(not(target_arch = "wasm32"))]
+fn swing_start_routines(lookup: &RoutineLookup, swing: [u8; 4], follow_up: bool) -> Vec<[u8; 4]> {
+    if !follow_up {
+        return vec![MELEE_VOICE_ROUTINE, swing];
+    }
+    let shows_hands = lookup.get(&MELEE_VOICE_ROUTINE).is_some_and(|voice| {
+        voice.stages.iter().any(|t| {
+            matches!(
+                t.stage.kind,
+                StageKind::SubRoutine | StageKind::BlockingSubRoutine
+            ) && t.stage.id == HAND_WEAPON_ROUTINE
+        })
+    });
+    if shows_hands {
+        // The swing first: the merged timeline takes its name from the first routine.
+        vec![swing, HAND_WEAPON_ROUTINE]
+    } else {
+        vec![swing]
+    }
+}
+
 /// KULUU_COMBAT_LOG=1 - live trace of which BATTLE2 results reach the
 /// render, what gets armed on the attacker, whether the DamageCallback fires and where the
 /// victim's reaction routine resolves. Read-only; no state, no behaviour change (same pattern
@@ -5418,11 +5562,7 @@ pub fn dispatch_melee_action_started(
             })
             .unwrap_or(*b"ati0");
         // The voice routine starts once per round, with its first swing.
-        let merged: &[[u8; 4]] = if follow_ups.is_follow_up(event_index) {
-            &[swing]
-        } else {
-            &[MELEE_VOICE_ROUTINE, swing]
-        };
+        let merged = swing_start_routines(&lookup, swing, follow_ups.is_follow_up(event_index));
         let offhand_context = resolved_offhand_context(
             lookup.get(&swing).map(|routine| routine.name),
             q_look.get(actor_entity).ok().map(|look| &look.0),
@@ -5436,7 +5576,7 @@ pub fn dispatch_melee_action_started(
             let swing_secs = follow_up_swing::swing_duration_secs(swing_only.end_frame(), speed);
             follow_ups.swing_armed(actor_id, time.elapsed_secs() + swing_secs);
         }
-        let Some(active) = ActiveScheduler::effects_only_merged(&lookup, merged)
+        let Some(active) = ActiveScheduler::effects_only_swing(&lookup, &merged, swing)
             .map(|active| active.at_speed(speed))
         else {
             tracing::debug!(target: "combat", "COMBAT_DROP actor={} merged-none swing={}",
@@ -5568,7 +5708,7 @@ fn fire_hit_reaction(
             ctx,
             UnknownFieldPolicy::Random,
         )) {
-            run_routine_on(
+            run_child_routine_on(
                 attacker,
                 routine,
                 Some(victim),
@@ -5588,7 +5728,8 @@ fn fire_hit_reaction(
                     ctx.info,
                     fourcc(*routine),
                     lookup.get(routine).is_some());
-            run_routine_with_motion_on(
+            start_routine_on(
+                FirstTick::SameUpdate,
                 victim,
                 routine,
                 MotionStages::Play,
@@ -5609,7 +5750,7 @@ fn fire_hit_reaction(
     for routine in evaluate_switch(&lookup, b"atpr", ctx, UnknownFieldPolicy::Match) {
         tracing::debug!(target: "combat", "COMBAT_RX_ADD_EFFECT attacker={} routine={}",
                 attacker.index(), fourcc(routine));
-        run_routine_on(
+        run_child_routine_on(
             attacker,
             &routine,
             Some(victim),
@@ -5628,7 +5769,7 @@ fn fire_hit_reaction(
         for routine in evaluate_switch(&lookup, b"crtl", ctx, UnknownFieldPolicy::Match) {
             tracing::debug!(target: "combat", "COMBAT_RX_CRIT attacker={} routine={}",
                     attacker.index(), fourcc(routine));
-            run_routine_on(
+            run_child_routine_on(
                 attacker,
                 &routine,
                 Some(victim),
@@ -5744,9 +5885,45 @@ pub fn target_link_context(actor: Entity, target: Option<Entity>) -> (Entity, Op
     }
 }
 
+/// The stage events that the target-link passes have read. The passes share it, so each link
+/// starts once.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Resource, Default)]
+pub struct TargetLinkCursor(MessageCursor<SchedulerStageEvent>);
+
+/// The second target-link pass, for a link of a routine that the first pass started: a counter's
+/// `dcnt` links `damg`, which links `chit` (ROM/0/0.DAT).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn dispatch_nested_target_routine_stages(
+    cursor: ResMut<TargetLinkCursor>,
+    events: Res<Messages<SchedulerStageEvent>>,
+    q_target: Query<&ActionTarget>,
+    q_children: Query<&Children>,
+    q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    q_active: Query<&mut ActiveSchedulers>,
+    pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
+    global: Option<Res<GlobalEffectDir>>,
+    trace: Option<Res<VfxTrace>>,
+    commands: Commands,
+) {
+    dispatch_target_routine_stages(
+        cursor,
+        events,
+        q_target,
+        q_children,
+        q_render,
+        q_active,
+        pending_inserts,
+        global,
+        trace,
+        commands,
+    );
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_target_routine_stages(
-    mut events: MessageReader<SchedulerStageEvent>,
+    mut cursor: ResMut<TargetLinkCursor>,
+    events: Res<Messages<SchedulerStageEvent>>,
     q_target: Query<&ActionTarget>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -5757,7 +5934,7 @@ pub fn dispatch_target_routine_stages(
     mut commands: Commands,
 ) {
     let tracing = trace.is_some_and(|t| t.0);
-    for ev in events.read() {
+    for ev in cursor.0.read(&events) {
         if ev.stage.stage.kind != StageKind::SubRoutineOnTarget {
             continue;
         }
@@ -5768,7 +5945,7 @@ pub fn dispatch_target_routine_stages(
                 .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0)),
         };
         let (host, flipped_target) = target_link_context(ev.actor, linked);
-        match run_routine_on(
+        match run_child_routine_on(
             host,
             &ev.stage.stage.id,
             flipped_target,
@@ -5831,11 +6008,83 @@ fn run_routine_on(
     )
 }
 
+/// [`run_routine_on`] for a routine that a stage starts and that runs its first tick in that
+/// stage's update ([`ActiveScheduler::ticking_this_update`]).
+#[cfg(not(target_arch = "wasm32"))]
+fn run_child_routine_on(
+    entity: Entity,
+    routine: &[u8; 4],
+    flipped_target: Option<Entity>,
+    q_children: &Query<&Children>,
+    q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    q_active: &mut Query<&mut ActiveSchedulers>,
+    pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
+    global: Option<&GlobalEffectDir>,
+    commands: &mut Commands,
+) -> Option<String> {
+    start_routine_on(
+        FirstTick::SameUpdate,
+        entity,
+        routine,
+        MotionStages::Play,
+        ActionResultFields::default(),
+        DEFAULT_FLINCH_LEVEL,
+        flipped_target,
+        q_children,
+        q_render,
+        q_active,
+        pending_inserts,
+        global,
+        commands,
+    )
+}
+
+/// When a started routine runs its first tick.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FirstTick {
+    NextUpdate,
+    SameUpdate,
+}
+
 /// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says, and its
 /// flinch stages played at reaction level `flinch_level`. `action_result` answers its condition
 /// fields, empty for a routine that reads none.
 #[cfg(not(target_arch = "wasm32"))]
 fn run_routine_with_motion_on(
+    entity: Entity,
+    routine: &[u8; 4],
+    motion: MotionStages,
+    action_result: ActionResultFields,
+    flinch_level: u8,
+    flipped_target: Option<Entity>,
+    q_children: &Query<&Children>,
+    q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    q_active: &mut Query<&mut ActiveSchedulers>,
+    pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
+    global: Option<&GlobalEffectDir>,
+    commands: &mut Commands,
+) -> Option<String> {
+    start_routine_on(
+        FirstTick::NextUpdate,
+        entity,
+        routine,
+        motion,
+        action_result,
+        flinch_level,
+        flipped_target,
+        q_children,
+        q_render,
+        q_active,
+        pending_inserts,
+        global,
+        commands,
+    )
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn start_routine_on(
+    first_tick: FirstTick,
     entity: Entity,
     routine: &[u8; 4],
     motion: MotionStages,
@@ -5856,7 +6105,10 @@ fn run_routine_with_motion_on(
     }
     let active =
         ActiveScheduler::from_action_routine_with_motion(&lookup, routine, motion, action_result)?;
-    let active = active.with_flinch_level(flinch_level);
+    let mut active = active.with_flinch_level(flinch_level);
+    if first_tick == FirstTick::SameUpdate {
+        active = active.ticking_this_update();
+    }
     let summary = stage_summary(&active);
     match q_active.get_mut(entity) {
         Ok(mut scheds) => scheds.push(active.with_target(flipped_target)),
@@ -5921,8 +6173,6 @@ pub fn dispatch_particle_dampen_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
     mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
-    // Absent in an app without the audio player, as the particle tests build it.
-    mut sound_stops: Option<ResMut<Messages<crate::audio::SfxStop>>>,
 ) {
     for (ev, message) in events.read_with_id() {
         if ev.stage.stage.kind != StageKind::ParticleDampen {
@@ -5931,7 +6181,6 @@ pub fn dispatch_particle_dampen_stages(
         let target = Some(ev.routine_target());
         sim.dampen_generator_before(ev.actor, target, ev.stage.stage.id, message.id);
         distortion.dampen_owned_by(ev.actor, ev.stage.stage.id);
-        stop_generator_sound(&mut sound_stops, ev.actor, ev.stage.stage.id, target);
     }
 }
 
@@ -6262,46 +6511,14 @@ fn play_local_emote_clip(
     }
 }
 
+/// The one owner of routine requests, the routine clocks, the stages that start and stop routines,
+/// and the completion reports. The plugins of [`SchedulerPlugins`] handle the other stages.
 pub struct SchedulerRuntimePlugin;
-
-/// The colour task and body overlay systems of routine stages.
-#[cfg(not(target_arch = "wasm32"))]
-fn add_routine_tint_systems(app: &mut App) {
-    // The colour tasks follow the stage dispatch of the same frame. The actor fade
-    // composition runs after them, so a stage and its first draw share a frame.
-    app.add_systems(
-        Update,
-        (
-            routine_colour::dispatch_routine_colour_stages,
-            routine_colour::tick_routine_colour,
-            routine_colour::clear_revived_routine_colour,
-        )
-            .chain()
-            .in_set(RoutineColourSystems)
-            .after(tick_active_schedulers),
-    );
-    // The body overlay stages of the same frame, then their draws. They read the colour
-    // locks the colour dispatch of this frame placed.
-    app.add_systems(
-        Update,
-        (
-            routine_overlay::dispatch_routine_overlay_stages
-                .after(routine_colour::dispatch_routine_colour_stages)
-                .before(routine_colour::tick_routine_colour),
-            routine_overlay::tick_routine_overlay,
-            routine_overlay::apply_routine_overlays,
-        )
-            .chain()
-            .in_set(RoutineOverlaySystems)
-            .after(tick_active_schedulers),
-    );
-}
 
 impl Plugin for SchedulerRuntimePlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<SchedulerStageEvent>();
         app.add_message::<CutsceneMotionDone>();
-        app.add_plugins(ScreenStagePlugin);
         // The test box's panel mirrors these lines (kuluu animation_test_scene collect_spawn_traces).
         app.add_message::<ParticleSpawnTrace>();
         // Prediction and grounding read this on every target (combat_stance.rs
@@ -6309,12 +6526,14 @@ impl Plugin for SchedulerRuntimePlugin {
         // systems write it.
         app.init_resource::<CutsceneActorState>();
         app.init_resource::<ExpansionEntitlement>();
-        app.init_resource::<RoutineCensus>().add_systems(
-            Update,
-            record_routine_census
-                .after(tick_active_schedulers)
-                .after(dispatch_routine_control_stages),
-        );
+        let census = record_routine_census
+            .after(tick_active_schedulers)
+            .after(dispatch_routine_control_stages);
+        // A routine that a stage starts for this update is recorded in this update.
+        #[cfg(not(target_arch = "wasm32"))]
+        let census = census.after(RoutineStageSet::NestedLinks);
+        app.init_resource::<RoutineCensus>()
+            .add_systems(Update, census);
 
         #[cfg(target_arch = "wasm32")]
         app.add_systems(
@@ -6330,10 +6549,6 @@ impl Plugin for SchedulerRuntimePlugin {
         #[cfg(not(target_arch = "wasm32"))]
         {
             app.add_plugins(crate::particle_sim::position_proxy::PositionProxyPlugin);
-            // spawn_particle_generators and tick_particle_simulator hold this as `ResMut`, so every
-            // app that schedules them owns it: a haze field is armed while the generator runs, not by
-            // a lazy command. The render world gets its own copy from DistortionPassPlugin.
-            app.init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
             app.init_resource::<ActionDatCache>();
             app.init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>();
             app.init_resource::<VfxTrace>();
@@ -6343,15 +6558,9 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<CutsceneCameraTasks>();
             app.init_resource::<crate::cutscene_camera::CutsceneCameraOverride>();
             app.init_resource::<ActionDatRoot>();
-            app.init_resource::<PendingKnockbacks>();
             app.init_resource::<MeleeTravel>();
             app.init_resource::<follow_up_swing::FollowUpSwings>();
             app.init_resource::<SwinglessRounds>();
-            // The one-frame hand-off of an authored heading to the local walker. It is taken by
-            // the client's movement dispatch whichever way that tick goes,
-            // and reset with the other transient actor state when in-game entities despawn.
-            app.init_resource::<kuluu_render_actors::rotation_drives::SelfAuthoredHeading>();
-            app.init_resource::<kuluu_render_actors::ffxi_actor_render::SelfKnockback>();
             app.add_systems(Startup, load_global_effect_dir);
             app.add_systems(Update, event_mount::report_event_mounts);
             app.add_systems(
@@ -6391,8 +6600,6 @@ impl Plugin for SchedulerRuntimePlugin {
                     dispatch_level_up,
                     dispatch_cutscene_motion,
                     poll_action_dat_tasks,
-                    fire_queued_camera_routes
-                        .before(crate::cutscene_camera::advance_cutscene_camera_task),
                 )
                     .chain()
                     // The overlay and this chain both drain EventLog with private cursors; the
@@ -6400,15 +6607,10 @@ impl Plugin for SchedulerRuntimePlugin {
                     // (ffxi_actor_render.rs dispatch_action_overlay), so it runs before a
                     // completion routine's Motion stage begins here.
                     .after(kuluu_render_actors::ffxi_actor_render::dispatch_action_overlay)
-                    // Bevy chains tuples of at most 20 systems (bevy_ecs schedule/config.rs,
-                    // IntoScheduleConfigs tuple impls), so the inserters and the stage
-                    // consumers are two chained halves pinned together: every inserter runs
-                    // before tick_active_schedulers, which keeps a routine's frame-0 stages
-                    // firing on the frame it is inserted.
+                    // Every inserter runs before the tick, which keeps a routine's frame-0
+                    // stages firing on the frame it is inserted.
                     .before(tick_active_schedulers),
             );
-            app.init_resource::<BellSounds>();
-            routine_light::register(app);
             // A rebuilt look publishes its new root before the pose tick enqueues the new
             // model's `init`, so the replaced root's model routines end first.
             app.add_systems(
@@ -6439,110 +6641,27 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(dispatch_action_started)
                     .after(dispatch_melee_action_started),
             );
+            configure_routine_stage_order(app);
+            app.init_resource::<TargetLinkCursor>();
             app.add_systems(
                 Update,
                 (
-                    // Chained after the inserter half so every stage is consumed the same
-                    // frame it is written. StopRoutine removal runs right after the tick that
-                    // emits its StopRoutine stage (ffxi-dat/src/scheduler.rs StageKind).
                     tick_active_schedulers
+                        .in_set(RoutineStageSet::Clock)
                         .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),
-                    dispatch_routine_control_stages,
-                    crate::particle_sim::spawn_actor_auto_run_particles,
-                    crate::particle_sim::spawn_particle_generators,
-                    dispatch_stop_particle_stages,
-                    dispatch_particle_dampen_stages,
-                    dispatch_spell_effect_stages,
-                    crate::particle_sim::stop_generators_for_despawned_owners,
-                    (
-                        crate::particle_sim::clear_routine_effects_of_disappeared_owners,
-                        crate::particle_sim::hide_effects_of_actorless_records,
-                    )
-                        .chain(),
-                    crate::particle_sim::track_attached_origins,
-                    crate::particle_sim::tick_particle_simulator,
-                    crate::particle_sim::sync_particle_meshes,
-                    dispatch_sound_stages,
-                    dispatch_motion_stages,
-                    collect_knockback_hits,
-                    dispatch_knockback_stages,
-                    dispatch_flinch_stages,
-                    tick_knockbacks,
-                    (dispatch_damage_callback_stages, settle_dead_from_action).chain(),
-                    dispatch_target_routine_stages,
-                )
-                    .chain(),
-            );
-            // The actor's own authored motion, stored as it is fired. Animation mode first: it selects the
-            // family every later id in that routine resolves against, then come the orientation hold and
-            // the queued turn and rotation drive each actor collects — none of these integrates anything
-            // per frame, which is what the block below does. A tuple of its own because Bevy chains at
-            // most 20 systems into one (`bevy_ecs schedule/config.rs` IntoScheduleConfigs impls), and this
-            // schedule's consumer chain was already at that ceiling.
-            app.add_systems(
-                Update,
-                (
-                    dispatch_animation_mode_stages,
-                    dispatch_actor_camera_stages,
-                    crate::cutscene_camera::mark_actor_camera_driver,
-                    hold_orientations_from_stages,
-                    spawn_actor_rotation_drives,
-                    queue_turns_from_stages,
-                )
-                    .chain()
-                    .after(dispatch_target_routine_stages),
-            );
-            app.add_systems(
-                PostUpdate,
-                crate::particle_sim::ride_camera_with_view_space_meshes
-                    .before(bevy::transform::TransformSystems::Propagate),
+                    // A stopped routine leaves right after the tick that wrote its stop stage.
+                    dispatch_routine_control_stages.in_set(RoutineStageSet::Control),
+                    dispatch_spell_effect_stages.in_set(RoutineStageSet::SpellEffects),
+                    dispatch_target_routine_stages.in_set(RoutineStageSet::TargetRoutines),
+                    // A routine that a step starts for this update ticks before the next step.
+                    tick_started_routines.in_set(RoutineStageSet::HitChildren),
+                    tick_started_routines.in_set(RoutineStageSet::TargetChildren),
+                    (dispatch_nested_target_routine_stages, tick_started_routines)
+                        .chain()
+                        .in_set(RoutineStageSet::NestedLinks),
+                ),
             );
             register_event_model_hidden(app);
-            app.add_systems(
-                Update,
-                (
-                    crate::particle_sim::attach_particle_mesh_parts,
-                    crate::particle_sim::attach_particle_element_draws,
-                )
-                    .after(crate::particle_sim::sync_particle_meshes),
-            );
-            // The sec3 0x60 elements' screen flash, from the generators this frame placed.
-            app.add_systems(
-                Update,
-                crate::particle_sim::accumulate_screen_flash
-                    .after(crate::particle_sim::sync_particle_meshes),
-            );
-            // The authored-facing integrators, and the control order they run in.
-            //
-            // Retail's own walker/drive order is unread in this build (the stage handlers say what each
-            // task stores, not which lands last per frame), so the order below is this project's explicit
-            // policy rather than a reconstructed retail sequence — and it is pinned here because the
-            // alternative is whatever Bevy happens to schedule first:
-            //   1. the airborne gate before anything that consults it (a knock-back blocks a queued turn);
-            //   2. a drive's angle over a queued turn's, since a running ActorRotation task owns the
-            //      actor's orientation record while it lives and a turn cannot claim facing underneath it;
-            //   3. everything after the prediction/grounding pass, so an authored heading is not clobbered
-            //      by the wire copy in the same frame;
-            //   4. all of it inside Update, which Bevy runs after FixedUpdate (`bevy_app main_schedule.rs`
-            //      `Default for MainScheduleOrder`), and the local walker lives in FixedUpdate: an authored
-            //      heading published this frame is taken by the walker's next tick, where any travel the
-            //      player is doing re-aims over it. That is what makes the hand-off self-clearing — see
-            //      `kuluu_render_actors::rotation_drives::SelfAuthoredHeading`.
-            add_routine_tint_systems(app);
-            app.add_systems(
-                Update,
-                (
-                    sync_actor_airborne,
-                    step_pending_turns,
-                    tick_actor_rotation_drives,
-                )
-                    .chain()
-                    .after(kuluu_render_actors::combat_stance::predict_entities_system)
-                    .after(kuluu_render_actors::combat_stance::ground_remote_movers_system)
-                    .after(hold_orientations_from_stages)
-                    .after(spawn_actor_rotation_drives)
-                    .after(queue_turns_from_stages),
-            );
             app.add_systems(
                 Update,
                 (
@@ -6576,6 +6695,11 @@ impl Plugin for SchedulerRuntimePlugin {
             );
             app.add_systems(Last, trace_actor_yaw);
         }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn finish(&self, app: &mut App) {
+        consumers::assert_required_consumers(app);
     }
 }
 
@@ -8117,7 +8241,7 @@ mod tests {
         t
     }
 
-    fn make_scheduler(name: [u8; 4], stages: Vec<TimedStage>) -> Scheduler {
+    pub(super) fn make_scheduler(name: [u8; 4], stages: Vec<TimedStage>) -> Scheduler {
         Scheduler { name, stages }
     }
 
@@ -8915,12 +9039,13 @@ mod tests {
         assert!(running.contains(b"lop0"), "{running:?}");
     }
 
-    // Stage 0x73 starts the routine it names as a looping entry that restarts at its end
-    // frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
+    // Stage 0x73 starts the routine it names as a looping entry that restarts one reference
+    // update after its end frame, and 0x5F ends the loop (docs/door-type-lamp-light-routines-static-research-20261205.md
     // rules 4 and 6). The name resolves through the entity's routine tree here.
     #[test]
     fn looping_start_stage_repeats_its_routine_until_stopped() {
-        const PERIOD: u32 = 10;
+        const END_FRAME: u32 = 10;
+        const PERIOD: u32 = END_FRAME + 2;
         const PASSES: u32 = 4;
         let mut app = App::new();
         app.add_message::<SchedulerStageEvent>()
@@ -8949,7 +9074,7 @@ mod tests {
                 *b"lton",
                 vec![
                     stage(0, StageKind::Particle, 0x02, *b"RR09"),
-                    stage(PERIOD, StageKind::Unknown, 0x00, [0; 4]),
+                    stage(END_FRAME, StageKind::Unknown, 0x00, [0; 4]),
                 ],
             ),
         );
@@ -10599,6 +10724,25 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_follow_up_swing_takes_the_voice_routines_hand_weapon_show() {
+        let call = |id| stage(0, StageKind::SubRoutine, 0x03, id);
+        let swing = *b"bti0";
+        let dat = [make_scheduler(*b"atk0", vec![call(*b"hwat")])];
+        let lookup = RoutineLookup::new().with_dat(&dat);
+        assert_eq!(
+            swing_start_routines(&lookup, swing, false),
+            [*b"atk0", swing]
+        );
+        assert_eq!(
+            swing_start_routines(&lookup, swing, true),
+            [swing, *b"hwat"]
+        );
+        let silent = [make_scheduler(*b"atk0", vec![call(*b"vatk")])];
+        let lookup = RoutineLookup::new().with_dat(&silent);
+        assert_eq!(swing_start_routines(&lookup, swing, true), [swing]);
+    }
+
     // effects_only_merged names the merged timeline after the first routine that resolved, which
     // is what a stage event reports as its scheduler — the value the reaction is armed with.
     #[test]
@@ -12040,6 +12184,282 @@ mod tests {
             assert_eq!(active.stages.len(), 1, "exactly one grunt per swing");
             assert!(active.stages[0].stage.id.starts_with(b"atk"));
         }
+    }
+
+    /// The `ati?` routines of model 268 (ROM/172/69.DAT) call `dada` at frames 32, 30 and 26.
+    /// With one update each 2 ticks, the reference runs the 0x2B 14, 13 and 11 updates after the
+    /// swing's first one (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_swing_reaches_its_damage_callback_in_the_reference_update() {
+        for (call, expected) in [(32, 14), (30, 13), (26, 11)] {
+            let dat = vec![
+                make_scheduler(
+                    *b"ati0",
+                    vec![stage(call, StageKind::SubRoutine, 0x03, *b"dada")],
+                ),
+                make_scheduler(
+                    *b"dada",
+                    vec![stage(4, StageKind::DamageCallback, 0x2B, *b"    ")],
+                ),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let swing = ActiveScheduler::effects_only_swing(&lookup, &[*b"ati0"], *b"ati0")
+                .expect("the swing flattens");
+
+            let mut app = App::new();
+            app.add_message::<SchedulerStageEvent>()
+                .add_message::<CutsceneMotionDone>()
+                .init_resource::<Time>()
+                .init_resource::<CapturedStages>()
+                .add_systems(Update, (tick_active_schedulers, capture_stages).chain());
+            app.world_mut().spawn(ActiveSchedulers::many(vec![swing]));
+            let fired = (0..40).find(|_| {
+                // A hair over two ticks, so float sums do not fall short of a frame.
+                app.world_mut()
+                    .resource_mut::<Time>()
+                    .advance_by(std::time::Duration::from_micros(33_334));
+                app.update();
+                app.world()
+                    .resource::<CapturedStages>()
+                    .0
+                    .iter()
+                    .any(|ev| ev.stage.stage.kind == StageKind::DamageCallback)
+            });
+            assert_eq!(fired, Some(expected), "dada called at {call}");
+        }
+    }
+
+    /// A counter's `dcnt` links `damg`, which links `chit` back, each with a 0x09 stage, and the
+    /// reference runs a started routine's first update inside the start call
+    /// (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_chain_of_target_links_runs_in_the_update_of_its_first_stage() {
+        const ATTACKER_ID: u32 = 8;
+        const VICTIM_ID: u32 = 9;
+        let routines = |name, stages| -> HashMap<_, _> {
+            let routine = make_scheduler(name, stages);
+            [(ffxi_dat::datid::DatId::from_name(&routine.name), routine)].into()
+        };
+        let dcnt = vec![make_scheduler(
+            *b"dcnt",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"damg")],
+        )];
+
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .init_resource::<TargetLinkCursor>()
+            .add_systems(
+                Update,
+                (
+                    tick_started_routines,
+                    dispatch_target_routine_stages,
+                    tick_started_routines,
+                    dispatch_nested_target_routine_stages,
+                    tick_started_routines,
+                    capture_stages,
+                )
+                    .chain(),
+            );
+        let attacker = app.world_mut().spawn_empty().id();
+        let victim = app.world_mut().spawn_empty().id();
+        let chit = routines(
+            *b"chit",
+            vec![stage(0, StageKind::Particle, 0x02, *b"g012")],
+        );
+        let damg = routines(
+            *b"damg",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"chit")],
+        );
+        for (actor, id, routines) in [(attacker, ATTACKER_ID, chit), (victim, VICTIM_ID, damg)] {
+            app.world_mut().spawn((
+                ChildOf(actor),
+                kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                    id, routines,
+                ),
+            ));
+        }
+        let counter = ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&dcnt), b"dcnt")
+            .expect("dcnt flattens")
+            .ticking_this_update()
+            .with_target(Some(victim));
+        app.world_mut()
+            .entity_mut(attacker)
+            .insert(ActiveSchedulers::many(vec![counter]));
+
+        app.update();
+
+        let captured = &app.world().resource::<CapturedStages>().0;
+        assert!(
+            captured
+                .iter()
+                .any(|ev| ev.actor == attacker && ev.stage.stage.kind == StageKind::Particle),
+            "the linked routine's generator stage is written in the first update"
+        );
+    }
+
+    /// The update, counted from the routine's first, that writes its first stage of `kind`.
+    fn update_of_first(active: ActiveScheduler, kind: StageKind) -> Option<i32> {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .add_systems(Update, (tick_active_schedulers, capture_stages).chain());
+        app.world_mut().spawn(ActiveSchedulers::many(vec![active]));
+        (0..60).find(|_| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_micros(33_334));
+            app.update();
+            app.world()
+                .resource::<CapturedStages>()
+                .0
+                .iter()
+                .any(|ev| ev.stage.stage.kind == kind)
+        })
+    }
+
+    /// The call frames of the player's `ati0` and `ati1` (ROM/32/21.DAT) and of model 268's
+    /// (ROM/172/69.DAT). The reference reaches `dada` 15 and 13 updates after the player's swing
+    /// starts and 14, 13 and 11 after the monster's: only the player's `skaz` is a routine that
+    /// places something (docs/charts/combat-counter-swing-start.md).
+    #[test]
+    fn a_started_routine_that_places_something_takes_an_update_from_its_caller() {
+        let dada = || {
+            make_scheduler(
+                *b"dada",
+                vec![stage(4, StageKind::DamageCallback, 0x2B, *b"    ")],
+            )
+        };
+        for (skaz_frame, dada_frame, expected) in [(32, 36, 15), (26, 32, 13)] {
+            let dat = vec![
+                make_scheduler(
+                    *b"ati0",
+                    vec![
+                        stage(skaz_frame, StageKind::SubRoutine, 0x57, *b"skaz"),
+                        stage(dada_frame, StageKind::SubRoutine, 0x03, *b"dada"),
+                    ],
+                ),
+                make_scheduler(
+                    *b"skaz",
+                    vec![stage(0, StageKind::SoundOnCaster, 0x0A, *b"swng")],
+                ),
+                dada(),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let swing = ActiveScheduler::effects_only_swing(&lookup, &[*b"ati0"], *b"ati0")
+                .expect("the swing flattens");
+            assert_eq!(
+                update_of_first(swing, StageKind::DamageCallback),
+                Some(expected),
+                "skaz at {skaz_frame}"
+            );
+        }
+        for (skaz_frame, dada_frame, expected) in [(18, 32, 14), (16, 30, 13), (10, 26, 11)] {
+            let dat = vec![
+                make_scheduler(
+                    *b"ati0",
+                    vec![
+                        stage(0, StageKind::SubRoutine, 0x03, *b"aloc"),
+                        stage(skaz_frame, StageKind::SoundOnCaster, 0x0A, *b"swng"),
+                        stage(dada_frame, StageKind::SubRoutine, 0x03, *b"dada"),
+                    ],
+                ),
+                make_scheduler(*b"aloc", Vec::new()),
+                dada(),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let swing = ActiveScheduler::effects_only_swing(&lookup, &[*b"ati0"], *b"ati0")
+                .expect("the swing flattens");
+            assert_eq!(
+                update_of_first(swing, StageKind::DamageCallback),
+                Some(expected),
+                "dada at {dada_frame}"
+            );
+        }
+    }
+
+    /// The player's `cni0` (ROM/32/21.DAT): the reference reaches `dcnt` 18 updates after it
+    /// starts. Without a `skaz` that places something, the same frames take 19.
+    #[test]
+    fn the_counter_routine_reaches_its_damage_link_in_the_reference_update() {
+        for (skaz_stages, expected) in [
+            (vec![stage(0, StageKind::SoundOnCaster, 0x0A, *b"swng")], 18),
+            (Vec::new(), 19),
+        ] {
+            let dat = vec![
+                make_scheduler(
+                    *b"cni0",
+                    vec![
+                        stage(32, StageKind::SubRoutine, 0x57, *b"skaz"),
+                        stage(40, StageKind::SubRoutine, 0x03, *b"dcnt"),
+                    ],
+                ),
+                make_scheduler(*b"skaz", skaz_stages),
+                make_scheduler(
+                    *b"dcnt",
+                    vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"damg")],
+                ),
+            ];
+            let lookup = RoutineLookup::new().with_dat(&dat);
+            let counter = ActiveScheduler::from_routine(&lookup, b"cni0").expect("flattens");
+            assert_eq!(
+                update_of_first(counter, StageKind::SubRoutineOnTarget),
+                Some(expected)
+            );
+        }
+    }
+
+    #[test]
+    fn a_routine_with_no_calls_keeps_its_frames() {
+        let dat = vec![make_scheduler(
+            *b"main",
+            vec![stage(10, StageKind::SoundOnCaster, 0x53, *b"skaz")],
+        )];
+        let lookup = RoutineLookup::new().with_dat(&dat);
+        let routine = ActiveScheduler::from_routine(&lookup, b"main").expect("flattens");
+        assert_eq!(update_of_first(routine, StageKind::SoundOnCaster), Some(4));
+    }
+
+    #[test]
+    fn a_spell_routine_keeps_its_frames_and_waits_for_the_clock_step() {
+        let dat = vec![
+            make_scheduler(
+                *b"main",
+                vec![stage(32, StageKind::SubRoutine, 0x03, *b"burs")],
+            ),
+            make_scheduler(
+                *b"burs",
+                vec![stage(10, StageKind::SoundOnCaster, 0x53, *b"skaz")],
+            ),
+        ];
+        let lookup = RoutineLookup::new().with_dat(&dat);
+        let spell = ActiveScheduler::from_routine(&lookup, b"main").expect("flattens");
+        let sound = spell
+            .stages
+            .iter()
+            .find(|t| t.stage.kind == StageKind::SoundOnCaster)
+            .expect("the inlined sound");
+        assert_eq!(sound.frame, 32 + 10 - 4);
+
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .add_systems(Update, tick_started_routines);
+        let caster = app
+            .world_mut()
+            .spawn(ActiveSchedulers::many(vec![spell]))
+            .id();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_micros(33_334));
+        app.update();
+        let running = app.world().get::<ActiveSchedulers>(caster).unwrap();
+        assert_eq!(running.routines[0].elapsed, 0.0);
     }
 
     // `dada` tail-calls `dam0`, ten mutually exclusive additional-effect branches keyed on a
@@ -14896,7 +15316,7 @@ mod tests {
     /// The consumers that act on a routine's authored facing have to be live in the app production
     /// builds, not only when a test asks for them: scheduled nowhere, a turn an author wrote stepped
     /// internal bookkeeping and never reached an actor. This runs all of them through
-    /// `SchedulerRuntimePlugin` alone — this test registers no system and writes no stage event; every
+    /// `SchedulerPlugins` alone — this test registers no system and writes no stage event; every
     /// stage fires from routines the plugin's own scheduler advances.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
@@ -14921,7 +15341,7 @@ mod tests {
         app.set_error_handler(bevy::ecs::error::ignore);
         app.init_resource::<Time>()
             .init_resource::<kuluu_render_core::snapshot::SceneState>()
-            .add_plugins(SchedulerRuntimePlugin);
+            .add_plugins(SchedulerPlugins);
 
         {
             let mut scene = app

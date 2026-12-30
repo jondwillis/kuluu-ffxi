@@ -167,7 +167,7 @@ fn accept_pending_trade(
     };
     if let Err(err) = cmd_tx.try_send(command) {
         tracing::warn!(error = %err, "player trade command not queued");
-        push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+        push_debug_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
         return;
     }
     flow.origin = Some(origin);
@@ -1496,6 +1496,29 @@ mod tests {
                 TRADE_SUBMIT_NOT_QUEUED.to_string(),
                 kuluu_snapshot::ChatChannel::Debug
             )]
+        );
+    }
+
+    #[test]
+    fn an_unqueued_trade_accept_stays_out_of_the_baseline_log() {
+        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        drop(cmd_rx);
+        let mut scene = SceneState::default();
+
+        accept_pending_trade(
+            kuluu_snapshot::TradeParty {
+                id: 0x0100_0001,
+                act_index: 0x45,
+            },
+            PlayerTradeOrigin::World,
+            &mut scene,
+            &cmd_tx,
+            &mut PlayerTradeFlow::default(),
+        );
+
+        assert_eq!(
+            scene.local_toasts.last().map(|l| l.channel),
+            Some(kuluu_snapshot::ChatChannel::Debug)
         );
     }
 

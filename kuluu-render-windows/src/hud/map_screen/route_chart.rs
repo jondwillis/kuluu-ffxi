@@ -34,12 +34,12 @@ pub(crate) fn publish_map_route_chart(
     }
 }
 
-/// Hides the marker layer and the grid label over a route chart.
+/// Hides the marker layer and the grid label over a route chart and over a map that fades out.
 pub(super) fn update_map_route_chart_layers(
     map_state: Res<MapScreenState>,
     mut layers: Query<&mut Node, Or<(With<MapScreenOverlayLayer>, With<MapGridAnchor>)>>,
 ) {
-    let want = if map_state.route_chart {
+    let want = if map_state.route_chart || map_state.closing() {
         Display::None
     } else {
         Display::Flex
@@ -134,5 +134,9 @@ mod tests {
         let world = app.world_mut();
         assert_ne!(displays::<With<MapSideMenuRoot>>(world), [Display::None]);
         assert_eq!(displays::<Layers>(world), [Display::Flex; 2]);
+
+        world.resource_mut::<MapScreenState>().close_opacity = Some(1.0);
+        run(&mut app);
+        assert_eq!(displays::<Layers>(app.world_mut()), [Display::None; 2]);
     }
 }

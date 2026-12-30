@@ -1,3 +1,4 @@
+use crate::mzb::AreaResourceId;
 use crate::{DatError, Result};
 
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
@@ -674,6 +675,10 @@ fn rotate_z_then_y(v: [f32; 3], z: f32, y: f32) -> [f32; 3] {
 // (ParticleGeneratorParser.kt read); both are views onto this one word, so the flag bits sit
 // eight higher than XIM's. Continuous-singleton + auto-run semantics: xim Actor.kt startAutoRunParticles.
 pub(crate) const GEN_FLAGS_OFFSET: usize = 0x68;
+/// The FourCC of the generator's area. The reference reads the fog colour, start and end of an
+/// element from it, and the place of the player takes no part
+/// (docs/charts/world-render-element-area-fog.md).
+const AREA_OFFSET: usize = 0x54;
 // docs/item-use-rate-track-observations.json generator: the source age, emission countdown and
 // emission window fields precede the flags word.
 const SOURCE_AGE_OFFSET: usize = 0x58;
@@ -806,6 +811,22 @@ pub struct ParticleRateTrack {
     /// True for exactly one complete 20-byte record with an empty track slot in an
     /// END-terminated section. Other shapes are outside the recorded contract.
     pub qualified: bool,
+}
+
+/// The sec3 0x59 updater payload: the roll per ordering-key unit and the angle at key 0, in
+/// radians (docs/charts/effects-order-key-roll.md).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OrderKeyRoll {
+    pub per_key: f32,
+    pub phase: f32,
+}
+
+impl OrderKeyRoll {
+    /// The element's Z rotation for ordering key `key`: the sum wrapped to one turn with the
+    /// dividend's sign, then half a turn back.
+    pub fn angle(&self, key: f32) -> f32 {
+        (key * self.per_key + self.phase) % std::f32::consts::TAU - std::f32::consts::PI
+    }
 }
 
 /// The sec3 0x5A updater payload: a base scale, a key threshold and a slope (five f32).
@@ -1007,6 +1028,8 @@ pub struct ParticleGeneratorDef {
     // CMoElem::PrepDX); the weat/ sky layers past the fog range turn it off. False for every
     // specular element.
     pub fog_enabled: bool,
+    /// The area whose fog the elements take, 0 for the zone-wide environment.
+    pub area: AreaResourceId,
 
     /// Set = the element draws with D3D lighting, so its vertex colour is scaled by the
     /// area's ambient and diffuse lights (CMoElem.cpp CMoElem::PrepDX). False for every
@@ -1030,6 +1053,8 @@ pub struct ParticleGeneratorDef {
     /// Set = the ordering key takes its flipped form (see [`Self::order_key`]): the billboard
     /// word holds both 0x0004 and 0x0008.
     pub flipped_order_key: bool,
+    /// sec3 0x59: each update the element's Z rotation follows the element's ordering key.
+    pub order_key_roll: Option<OrderKeyRoll>,
     /// sec3 0x5A: each frame the element scale follows the element's ordering key.
     pub order_key_scale: Option<OrderKeyScale>,
 
@@ -1870,6 +1895,7 @@ const SEC3_OPCODE_DAMPENING_FACTOR: u8 = 0x44;
 const SEC3_OPCODE_CHILD_GENERATOR_BILLBOARD: u8 = 0x46;
 const SEC3_OPCODE_CAMERA_SHAKE_UPDATER: u8 = 0x5F;
 const SEC3_OPCODE_SCREEN_FLASH: u8 = 0x60;
+const SEC3_OPCODE_ORDER_KEY_ROLL: u8 = 0x59;
 const SEC3_OPCODE_ORDER_KEY_SCALE: u8 = 0x5A;
 const SEC4_OFFSET: usize = 0x7C;
 const SEC4_OPCODE_RELIFE: u8 = 0x05;
@@ -1941,6 +1967,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) blend_byte: u8,
     pub(crate) ignore_texture_alpha: bool,
     pub(crate) fog_enabled: bool,
+    pub(crate) area: AreaResourceId,
     pub(crate) lit: bool,
     pub(crate) draw_priority: DrawPriority,
     pub(crate) sort_offset: f32,
@@ -2047,6 +2074,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) dampening_factor_applier: bool,
     pub(crate) velocity_dampener: Option<[f32; 2]>,
     pub(crate) flipped_order_key: bool,
+    pub(crate) order_key_roll: Option<OrderKeyRoll>,
     pub(crate) order_key_scale: Option<OrderKeyScale>,
     pub(crate) velocity_rotator: Option<[f32; 3]>,
     pub(crate) velocity_rotation_updater: bool,
@@ -2077,6 +2105,28 @@ pub(crate) struct GeneratorSections {
     /// sec2 0x6B — the Sph rail resource (chunk kind 0x4A) whose nearest point to the camera eye
     /// is a sound generator's attenuation origin (CYyGenerator.cpp ElemGenerate case 0x6B).
     pub(crate) sound_path_ref: Option<[u8; 4]>,
+}
+
+/// The blend byte at which a D3m draw promotes its TEXTUREFACTOR alpha and halves the alpha gain
+/// of an untextured mesh (docs/particle-mesh-stage-tables-observations-20261129.json, `d3m_path`).
+pub const D3M_BLEND_BYTE_44: u8 = 0x44;
+/// What a promoted TEXTUREFACTOR alpha becomes: the stored byte 0xFF.
+pub const D3M_TFACTOR_PROMOTED: f32 = 1.0;
+const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
+
+/// The TEXTUREFACTOR alpha a D3m draw uploads: at blend byte 0x44 a stored byte of 0x7F or more
+/// becomes 0xFF.
+pub fn d3m_tfactor_alpha(blend_byte: u8, alpha: f32) -> f32 {
+    if blend_byte == D3M_BLEND_BYTE_44 && alpha >= D3M_TFACTOR_PROMOTE_MIN {
+        D3M_TFACTOR_PROMOTED
+    } else {
+        alpha
+    }
+}
+
+/// Whether a D3m with no material draws its alpha as 2 x D x F instead of 4 x D x F.
+pub fn d3m_halves_untextured_alpha(blend_byte: u8) -> bool {
+    blend_byte == D3M_BLEND_BYTE_44
 }
 
 impl ParticleGeneratorDef {
@@ -2213,6 +2263,7 @@ impl ParticleGeneratorDef {
             blend_byte: s.blend_byte,
             ignore_texture_alpha: s.ignore_texture_alpha,
             fog_enabled: s.fog_enabled,
+            area: s.area,
             lit: s.lit,
             draw_priority: s.draw_priority,
             sort_offset: s.sort_offset,
@@ -2320,6 +2371,7 @@ impl ParticleGeneratorDef {
             dampening_factor_applier: s.dampening_factor_applier,
             velocity_dampener: s.velocity_dampener,
             flipped_order_key: s.flipped_order_key,
+            order_key_roll: s.order_key_roll,
             order_key_scale: s.order_key_scale,
             velocity_rotator: s.velocity_rotator,
             velocity_rotation_updater: s.velocity_rotation_updater,
@@ -2396,6 +2448,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
 
     let frames_per_emission = u16_le(body, 0x66) as f32 + 1.0;
     let emission_variance = u16_le(body, 0x64) as f32;
+    let area = u32_le(body, AREA_OFFSET);
     let flags = u32_le(body, GEN_FLAGS_OFFSET);
     let particles_per_emission = flags & PARTICLE_COUNT_MASK;
     let continuous = flags & GEN_FLAG_CONTINUOUS != 0;
@@ -3232,6 +3285,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut point_list_updater = false;
     let mut rumble_falloff = None;
     let mut screen_flash = None;
+    let mut order_key_roll = None;
     let mut order_key_scale = None;
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
@@ -3505,6 +3559,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_SCREEN_FLASH if payload + SCREEN_FLASH_PAYLOAD_LEN <= body.len() => {
                     screen_flash = Some(ScreenFlash::read(&body[payload..]));
                 }
+                SEC3_OPCODE_ORDER_KEY_ROLL if payload + 8 <= body.len() => {
+                    order_key_roll = Some(OrderKeyRoll {
+                        per_key: f32_le(body, payload),
+                        phase: f32_le(body, payload + 4),
+                    });
+                }
                 SEC3_OPCODE_ORDER_KEY_SCALE if payload + 20 <= body.len() => {
                     order_key_scale = Some(OrderKeyScale {
                         base: [
@@ -3751,6 +3811,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             blend_byte,
             ignore_texture_alpha,
             fog_enabled,
+            area,
             lit,
             draw_priority,
             sort_offset,
@@ -3866,6 +3927,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             dampening_factor_applier,
             velocity_dampener,
             flipped_order_key,
+            order_key_roll,
             order_key_scale,
             velocity_rotator,
             velocity_rotation_updater,
@@ -3946,6 +4008,9 @@ pub struct SoundGeneratorDef {
     pub attach_model_fit: u8,
     pub position_fit_factor: f32,
     pub model_fit_factor: f32,
+    /// Section 1 updater 0x11, as [`ParticleGeneratorDef::association`]. A sound without it
+    /// keeps the attach frame it started in.
+    pub association: Option<AssociationFollow>,
 
     /// sec2 0x68 with section-3 0x43: the keyframe track that gives the sound's volume, 0 to 1,
     /// at the Vana'diel day fraction. Every shipped record has both opcodes
@@ -4004,6 +4069,7 @@ impl SoundGeneratorDef {
             attach_model_fit: s.attach_model_fit,
             position_fit_factor: s.position_fit_factor,
             model_fit_factor: s.model_fit_factor,
+            association: s.association,
             tod_volume_track: s.tod_volume_track,
             tod_volume_curve: s.tod_volume_curve,
             clock_emission_rate_track: s.clock_emission_rate_track,
@@ -7613,6 +7679,18 @@ mod tests {
         assert!(element(0x1200), "other render-state bits do not mask it");
     }
 
+    #[test]
+    fn the_header_names_the_fog_area() {
+        let mut body = build(&setup_with_link(LinkedDataKind::STATIC_MESH), 1, 1);
+        let area = |body: &[u8]| ParticleGeneratorDef::parse(body).unwrap().unwrap().area;
+        assert_eq!(area(&body), 0);
+        body[AREA_OFFSET..AREA_OFFSET + 4].copy_from_slice(b"ev01");
+        assert_eq!(
+            area(&body),
+            crate::mzb::area_resource_id_from_dir_name(b"ev01")
+        );
+    }
+
     // CMoElem.cpp CMoElem::PrepDX — fog is on unless the element sets 0x0200.
     #[test]
     fn render_state_flag_0x0200_disables_fog() {
@@ -9232,6 +9310,22 @@ mod tests {
         assert!(near.iter().all(|s| (s - 0.08).abs() < 1e-6), "{near:?}");
         let far = k.scale(ggg1.order_key(24.95))[0];
         assert!((far - 0.1339).abs() < 1e-3, "{far}");
+    }
+
+    // The Selbina pier lamp flare: 5 degrees of roll for each yalm of ordering key.
+    #[test]
+    fn real_dat_selbina_lamp_flare_rolls_with_the_order_key() {
+        let Some(lt07) = find_particle_generator("ROM/1/43.DAT", b"lt07") else {
+            return;
+        };
+        assert!((lt07.sort_offset + 3.0).abs() < 1e-5);
+        assert_eq!(lt07.init_rotation, [0.0; 3]);
+        let roll = lt07.order_key_roll.expect("lt07 carries sec3 0x59");
+        assert!((roll.per_key.to_degrees() - 5.0).abs() < 1e-3, "{roll:?}");
+        assert_eq!(roll.phase, 0.0);
+        let at = |depth: f32| roll.angle(lt07.order_key(depth)).to_degrees();
+        assert!((at(15.0) - -120.0).abs() < 0.02, "{}", at(15.0));
+        assert!((at(23.0) - -80.0).abs() < 0.02, "{}", at(23.0));
     }
 
     // Port Jeuno's water sheets and the ripple ring over them

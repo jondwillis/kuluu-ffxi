@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{BusyHold, Scheduler, StageKind, TimedStage};
 
-use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
+use kuluu_render_core::frame_clock::{REFERENCE_FRAME_DIVISOR, RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::vana_time::VanaClock;
@@ -36,6 +36,16 @@ use proxy_scope::ProxyScope;
 
 /// The parts a 0x75 stage can address: the reference tags them `wep0` to `wep9`.
 pub const VISIBILITY_SLOTS: usize = 10;
+
+/// The frames from one pass of a looping routine to the next, for a pass that ends at `end_frame`.
+/// The reference counts whole updates. The restart takes one update, and the update that then
+/// starts the first stages also counts toward the pass
+/// (docs/routine-loop-pass-length-implement-2d89-w218-20261229.json).
+fn loop_pass_frames(end_frame: u32) -> f32 {
+    const RESTART_UPDATES: f32 = 1.0;
+    let updates = (end_frame as f32 / REFERENCE_FRAME_DIVISOR).ceil().max(1.0) + RESTART_UPDATES;
+    updates * REFERENCE_FRAME_DIVISOR
+}
 
 /// The routine frame at which a timed 0x75 stage expires, `None` for duration 0 (no task, the
 /// value applies at once and never reverts). The stored duration counts frames of the reference
@@ -529,6 +539,9 @@ pub struct ActiveScheduler {
     /// this one has left play nothing ([`ActiveSchedulers::supersede_event_motions`]).
     event_motions_superseded: bool,
 
+    /// True for a routine cut down to its first Motion stages ([`Self::opening_motions`]).
+    opening_motions_only: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -539,6 +552,9 @@ pub struct ActiveScheduler {
     /// rebuild replaces that root, and the reference releases the old model's routines with it.
     /// `None` for every other routine.
     pub model_root: Option<Entity>,
+
+    /// True until the first tick of a routine that [`Self::ticking_this_update`] marked.
+    first_tick_due: bool,
 
     /// The first frame of a looping routine (see [`Self::looping`]), copied back in when a
     /// pass ends. `None` for a routine that runs once.
@@ -611,8 +627,10 @@ impl ActiveScheduler {
             targets: ActionTargets::default(),
             motion_suppressed: false,
             event_motions_superseded: false,
+            opening_motions_only: false,
             assets: None,
             model_root: None,
+            first_tick_due: false,
             loop_start: None,
             busy: RoutineBusy::None,
             calls: Vec::new(),
@@ -724,14 +742,38 @@ impl ActiveScheduler {
     // are merged into one entry so the swing's DamageCallback reports a single scheduler
     // name - the value PendingHitReaction arms with.
     pub fn effects_only_merged(lookup: &RoutineLookup, names: &[[u8; 4]]) -> Option<Self> {
+        Self::merged_effects(lookup, names, None)
+    }
+
+    /// [`Self::effects_only_merged`] for a melee swing: the stages of `swing` start
+    /// `SWING_BIRTH_TICKS` earlier. The other names keep their authored frames.
+    pub fn effects_only_swing(
+        lookup: &RoutineLookup,
+        names: &[[u8; 4]],
+        swing: [u8; 4],
+    ) -> Option<Self> {
+        Self::merged_effects(lookup, names, Some(swing))
+    }
+
+    fn merged_effects(
+        lookup: &RoutineLookup,
+        names: &[[u8; 4]],
+        swing: Option<[u8; 4]>,
+    ) -> Option<Self> {
         let first = *names.iter().find(|n| lookup.get(n).is_some())?;
         let mut body = RoutineBody::default();
         let mut compiled = Vec::new();
         for name in names {
+            let birth_ticks = if swing == Some(*name) {
+                SWING_BIRTH_TICKS
+            } else {
+                0
+            };
             compile_root(
                 lookup,
                 None,
                 name,
+                birth_ticks,
                 MotionStages::Suppress,
                 &mut body,
                 &mut compiled,
@@ -768,8 +810,10 @@ impl ActiveScheduler {
             targets: ActionTargets::default(),
             motion_suppressed: true,
             event_motions_superseded: false,
+            opening_motions_only: false,
             assets: None,
             model_root: None,
+            first_tick_due: false,
             loop_start: None,
             busy: RoutineBusy::None,
             calls,
@@ -858,8 +902,10 @@ impl ActiveScheduler {
             targets,
             motion_suppressed: motion == MotionStages::Suppress,
             event_motions_superseded: false,
+            opening_motions_only: false,
             assets: None,
             model_root: None,
+            first_tick_due: false,
             loop_start: None,
             busy: RoutineBusy::None,
             calls,
@@ -918,6 +964,49 @@ impl ActiveScheduler {
         active.tasks = Some(tasks.on_targets(targets.cursor()));
         active.targets = targets;
         Some(active)
+    }
+
+    /// Marks a routine that a stage of a running routine starts, so [`tick_started_routines`]
+    /// runs its first tick in the update of that stage. The reference runs a started routine's
+    /// first update inside the start call (docs/charts/combat-counter-swing-start.md).
+    pub fn ticking_this_update(mut self) -> Self {
+        self.first_tick_due = true;
+        self
+    }
+
+    /// Cuts a flattened routine down to the Motion stages of its first update, those before any
+    /// delay. No later stage ends their clips. `None` when the first update starts no motion.
+    pub fn opening_motions(mut self) -> Option<Self> {
+        let keep: Vec<usize> = self
+            .stages
+            .iter()
+            .enumerate()
+            .filter(|(_, timed)| timed.frame == 0 && timed.stage.kind == StageKind::Motion)
+            .map(|(index, _)| index)
+            .collect();
+        if keep.is_empty() {
+            return None;
+        }
+        self.stages = keep.iter().map(|&index| self.stages[index]).collect();
+        self.branches.stage_guards = keep
+            .iter()
+            .map(|&index| {
+                self.branches
+                    .stage_guards
+                    .get(index)
+                    .cloned()
+                    .unwrap_or_default()
+            })
+            .collect();
+        self.targets.of_stage = keep
+            .iter()
+            .map(|&index| self.targets.of_stage.get(index).copied().unwrap_or(0))
+            .collect();
+        self.targets.steps.clear();
+        self.calls.clear();
+        self.gates.clear();
+        self.opening_motions_only = true;
+        Some(self)
     }
 
     /// Attaches the asset set of the effect DAT this routine was read from.
@@ -996,27 +1085,62 @@ impl ActiveScheduler {
         self
     }
 
-    /// Whether this routine keeps `who` busy now. The time a finished routine lingers for its
-    /// post-finish TTL does not count.
-    pub fn holds_busy(&self, who: BusyHold) -> bool {
+    /// Marks the routine as a spell finish whose busy stages hold its caster and targets
+    /// ([`RoutineBusy::FinishStages`]).
+    pub fn holding_busy_by_finish_stages(mut self) -> Self {
+        self.busy = RoutineBusy::FinishStages;
+        self
+    }
+
+    /// Whether this routine keeps the actor that runs it busy now. The time a finished routine
+    /// lingers for its post-finish TTL does not count.
+    pub fn holds_actor_busy(&self) -> bool {
+        self.holds_busy(Self::actor_in_busy_stage)
+    }
+
+    /// Whether this routine keeps `target`, one of [`Self::all_targets`], busy now.
+    pub fn holds_target_busy(&self, target: Entity) -> bool {
+        self.holds_busy(|routine| routine.target_in_busy_stage(target))
+    }
+
+    fn holds_busy(&self, in_busy_stage: impl Fn(&Self) -> bool) -> bool {
         match self.busy {
             RoutineBusy::None => false,
             RoutineBusy::WholeRoutine | RoutineBusy::WholeRoutineBlockingSwing => {
                 !self.finished() || self.current_frame() < self.end_frame()
             }
-            RoutineBusy::Stages => self.in_busy_stage(who),
+            RoutineBusy::Stages => in_busy_stage(self),
+            RoutineBusy::FinishStages => self.elapsed == 0.0 || in_busy_stage(self),
         }
     }
 
-    /// Whether one of this routine's authored busy stages holds `who` now, whatever started the
-    /// routine.
-    pub fn in_busy_stage(&self, who: BusyHold) -> bool {
+    /// The authored busy stages that run now, whatever started the routine: each stage's slot and
+    /// whom it holds.
+    fn busy_stages_now(&self) -> impl Iterator<Item = (usize, BusyHold)> + '_ {
         let frame = self.current_frame();
-        self.stages.iter().enumerate().any(|(index, t)| {
-            self.branches.stage_admitted(index) == Some(true)
-                && t.stage.busy_hold() == Some(who)
-                && t.frame <= frame
-                && frame < t.frame + t.stage.duration_u32()
+        self.stages
+            .iter()
+            .enumerate()
+            .filter(move |(slot, t)| {
+                self.branches.stage_admitted(*slot) == Some(true)
+                    && t.frame <= frame
+                    && frame < t.frame + t.stage.duration_u32()
+            })
+            .filter_map(|(slot, t)| Some((slot, t.stage.busy_hold()?)))
+    }
+
+    /// Whether an authored busy stage holds the actor that runs this routine now.
+    pub fn actor_in_busy_stage(&self) -> bool {
+        self.busy_stages_now()
+            .any(|(_, hold)| hold == BusyHold::Actor)
+    }
+
+    /// Whether an authored busy stage holds `target`, one of [`Self::all_targets`], now.
+    pub fn target_in_busy_stage(&self, target: Entity) -> bool {
+        self.busy_stages_now().any(|(slot, hold)| match hold {
+            BusyHold::Actor => false,
+            BusyHold::Target => self.stage_target(slot) == Some(target),
+            BusyHold::EveryTarget => true,
         })
     }
 
@@ -1147,7 +1271,7 @@ impl ActiveScheduler {
         self
     }
 
-    /// Makes the routine restart from its first frame each time it reaches its end frame,
+    /// Makes the routine restart from its first frame after each pass ([`loop_pass_frames`]),
     /// until a StopRoutine stage names it. This is the loop flag a stage 0x73 start sets
     /// (FFXiMain.dll 30261102_0 VA 0x10057C20,
     /// docs/door-type-lamp-light-routines-static-research-20261205.md rule 4). Call it after
@@ -1162,14 +1286,13 @@ impl ActiveScheduler {
     }
 
     /// Starts the next pass of a looping routine whose current pass has dispatched every stage
-    /// and reached its end frame. The time past the end carries into the new pass, and the new
+    /// and lasted [`loop_pass_frames`]. The time past that carries into the new pass, and the new
     /// pass is a new running instance. Returns whether a pass started.
     fn restart_if_ended(&mut self) -> bool {
         let Some(start) = self.loop_start.take() else {
             return false;
         };
-        // A routine with no length would restart on every tick; one frame is the shortest pass.
-        let period = self.end_frame().max(1) as f32 / ROUTINE_FPS;
+        let period = loop_pass_frames(self.end_frame()) / ROUTINE_FPS;
         if !self.finished() || self.elapsed < period {
             self.loop_start = Some(start);
             return false;
@@ -1438,9 +1561,9 @@ pub enum RoutineBusy {
     /// It holds nobody.
     #[default]
     None,
-    /// It holds both from its start until its stages have all ended. Spell, ability and item
-    /// routines that an s2c 0x028 action started keep this until an observation of their own
-    /// busy stages replaces it.
+    /// It holds both from its start until its stages have all ended. Ability and item routines
+    /// that an s2c 0x028 action started keep this until an observation of their own busy stages
+    /// replaces it.
     WholeRoutine,
     /// [`Self::WholeRoutine`] for a weapon skill, dance or rune finish. Its actor draws no
     /// standing swing until the finish has waited through its own last record. The reference drops
@@ -1449,8 +1572,14 @@ pub enum RoutineBusy {
     WholeRoutineBlockingSwing,
     /// Each busy stage holds its actor while its interval covers the routine's current frame
     /// ([`ffxi_dat::scheduler::SchedulerStage::busy_hold`]). Stage times are on the routine
-    /// clock, so the hold ends on the same clip frame at any swing tempo.
+    /// clock, so the hold ends on the same clip frame at any swing tempo. A melee swing holds so.
     Stages,
+    /// [`Self::Stages`] for a spell finish. Its particles and sounds outlast its busy stages: a
+    /// self Cure lets go after 1.9 s and ends after 5.2 s
+    /// (docs/cure-finish-busy-hold-implement-2d89-w236-20261229.json). It also holds from the
+    /// moment it is queued to its first update, as the reference does from the action packet to
+    /// the start of the routine.
+    FinishStages,
 }
 
 /// The routines an entity is running right now - one entry per routine. Retail's
@@ -1505,11 +1634,19 @@ impl ActiveSchedulers {
         })
     }
 
+    /// Whether the routine instance `instance` holds only the first Motion stages of its file
+    /// routine ([`ActiveScheduler::opening_motions`]).
+    pub fn runs_opening_motions(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.opening_motions_only)
+    }
+
     /// Whether an authored busy stage of a running routine holds this actor.
     pub fn in_busy_stage(&self) -> bool {
         self.routines
             .iter()
-            .any(|r| r.in_busy_stage(BusyHold::Actor))
+            .any(ActiveScheduler::actor_in_busy_stage)
     }
 
     /// Whether the routine instance `instance` is a melee swing
@@ -1518,6 +1655,14 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.busy == RoutineBusy::Stages)
+    }
+
+    /// Whether the routine instance `instance` is a spell finish
+    /// ([`ActiveScheduler::holding_busy_by_finish_stages`]).
+    pub fn runs_spell_finish(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.busy == RoutineBusy::FinishStages)
     }
 
     /// The clock speed of routine instance `instance` ([`ActiveScheduler::at_speed`]), or 1.0
@@ -1928,63 +2073,14 @@ pub fn tick_active_schedulers(
             .map_or_else(ModelRoutineContext::default, ModelRoutineContext::of_actor);
         #[cfg(target_arch = "wasm32")]
         let mut context = ModelRoutineContext::default();
-        if let Ok(world) = q_world.get(entity) {
-            context.act_index = Some(world.act_index);
-            context.trust = scene.as_deref().is_some_and(|scene| {
-                scene
-                    .snapshot
-                    .entities
-                    .iter()
-                    .any(|record| record.id == world.id && record.char_flags.trust)
-            });
-        }
+        add_world_fields(&mut context, q_world.get(entity).ok(), scene.as_deref());
         let mut passes = Vec::new();
         let building = q_building.contains(entity);
         for sched in &mut scheds.routines {
             if building && sched.waits_for_model() {
                 continue;
             }
-            let dt = dt * sched.speed;
-            sched.elapsed += dt;
-            let frame_now = sched.current_frame();
-            let reader = sched.condition_reader();
-            sched.branches.decide_with(frame_now, |test| {
-                reader
-                    .condition_field(context, test.field)
-                    .map(|value| test.matches(value))
-            });
-
-            let scheduler_name = sched.name;
-            for (stage_slot, stage) in sched.tick_tasks(dt) {
-                writer.write(SchedulerStageEvent {
-                    identity: RoutineStageIdentity {
-                        routine_instance: sched.instance,
-                        stage_slot,
-                    },
-                    actor: entity,
-                    target: sched.stage_target(stage_slot),
-                    stage: sched.sent_stage(stage),
-                    scheduler: scheduler_name,
-                });
-            }
-            dispatch_due_stages(sched, entity, &mut writer);
-            if sched.restart_if_ended() {
-                sched.branches.decide_with(sched.current_frame(), |test| {
-                    reader
-                        .condition_field(context, test.field)
-                        .map(|value| test.matches(value))
-                });
-                dispatch_due_stages(sched, entity, &mut writer);
-            }
-            if !sched.done_reported && sched.event_wait_over() {
-                if let Some(actor) = sched.cutscene_motion_actor {
-                    motion_done.write(CutsceneMotionDone {
-                        actor,
-                        key: sched.cutscene_motion_key.unwrap_or(scheduler_name),
-                    });
-                    sched.done_reported = true;
-                }
-            }
+            tick_routine(sched, entity, dt, context, &mut writer, &mut motion_done);
             if let Some(clock) = vana_clock.as_deref().filter(|_| sched.holds_clock_gate()) {
                 passes.extend(sched.open_clock_gates(clock_ticks(clock)));
             }
@@ -2004,6 +2100,113 @@ pub fn tick_active_schedulers(
             commands
                 .entity(entity)
                 .remove::<(ActiveSchedulers, ActionAssets, ActionTarget)>();
+        }
+    }
+}
+
+fn add_world_fields(
+    context: &mut ModelRoutineContext,
+    world: Option<&kuluu_render_core::components::WorldEntity>,
+    scene: Option<&SceneState>,
+) {
+    let Some(world) = world else {
+        return;
+    };
+    context.act_index = Some(world.act_index);
+    context.trust = scene.is_some_and(|scene| {
+        scene
+            .snapshot
+            .entities
+            .iter()
+            .any(|record| record.id == world.id && record.char_flags.trust)
+    });
+}
+
+/// Advances one routine by `dt` routine seconds at its own speed and writes its due stages.
+fn tick_routine(
+    sched: &mut ActiveScheduler,
+    entity: Entity,
+    dt: f32,
+    context: ModelRoutineContext,
+    writer: &mut MessageWriter<SchedulerStageEvent>,
+    motion_done: &mut MessageWriter<CutsceneMotionDone>,
+) {
+    sched.first_tick_due = false;
+    let dt = dt * sched.speed;
+    sched.elapsed += dt;
+    let frame_now = sched.current_frame();
+    let reader = sched.condition_reader();
+    sched.branches.decide_with(frame_now, |test| {
+        reader
+            .condition_field(context, test.field)
+            .map(|value| test.matches(value))
+    });
+
+    let scheduler_name = sched.name;
+    for (stage_slot, stage) in sched.tick_tasks(dt) {
+        writer.write(SchedulerStageEvent {
+            identity: RoutineStageIdentity {
+                routine_instance: sched.instance,
+                stage_slot,
+            },
+            actor: entity,
+            target: sched.stage_target(stage_slot),
+            stage: sched.sent_stage(stage),
+            scheduler: scheduler_name,
+        });
+    }
+    dispatch_due_stages(sched, entity, writer);
+    if sched.restart_if_ended() {
+        sched.branches.decide_with(sched.current_frame(), |test| {
+            reader
+                .condition_field(context, test.field)
+                .map(|value| test.matches(value))
+        });
+        dispatch_due_stages(sched, entity, writer);
+    }
+    if !sched.done_reported && sched.event_wait_over() {
+        if let Some(actor) = sched.cutscene_motion_actor {
+            motion_done.write(CutsceneMotionDone {
+                actor,
+                key: sched.cutscene_motion_key.unwrap_or(scheduler_name),
+            });
+            sched.done_reported = true;
+        }
+    }
+}
+
+/// Gives each routine that [`ActiveScheduler::ticking_this_update`] marked its first tick. It runs
+/// after each step that starts such routines, in the update of the starting stage.
+pub fn tick_started_routines(
+    time: Res<Time>,
+    routine_clock: Option<Res<RoutineClock>>,
+    mut q: Query<(Entity, &mut ActiveSchedulers)>,
+    mut writer: MessageWriter<SchedulerStageEvent>,
+    mut motion_done: MessageWriter<CutsceneMotionDone>,
+    #[cfg(not(target_arch = "wasm32"))] q_children: Query<&Children>,
+    #[cfg(not(target_arch = "wasm32"))] q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
+    q_world: Query<&kuluu_render_core::components::WorldEntity>,
+    scene: Option<Res<SceneState>>,
+) {
+    let dt = routine_delta_secs(&time, routine_clock.as_deref());
+    for (entity, mut scheds) in &mut q {
+        // A read first, so an entity with no new routine is not marked changed.
+        if !scheds.routines.iter().any(|sched| sched.first_tick_due) {
+            continue;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut context = q_children
+            .get(entity)
+            .ok()
+            .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()))
+            .map_or_else(ModelRoutineContext::default, ModelRoutineContext::of_actor);
+        #[cfg(target_arch = "wasm32")]
+        let mut context = ModelRoutineContext::default();
+        add_world_fields(&mut context, q_world.get(entity).ok(), scene.as_deref());
+        for sched in &mut scheds.routines {
+            if sched.first_tick_due {
+                tick_routine(sched, entity, dt, context, &mut writer, &mut motion_done);
+            }
         }
     }
 }
@@ -2208,10 +2411,71 @@ pub fn selected_stages_with(
     })
 }
 
+/// The ticks a routine's own waits have lost to the routines it started, carried as the walker
+/// carries a deficit: each takes from the next wait, so a stage at the call's frame does not move.
+struct CallCharge {
+    /// The last stage frame before any charge.
+    previous: u32,
+    owed: u32,
+    paid: u32,
+}
+
+impl CallCharge {
+    fn starting_at(frame: u32) -> Self {
+        Self {
+            previous: frame,
+            owed: 0,
+            paid: 0,
+        }
+    }
+
+    /// The frame a stage authored at `frame` runs on.
+    fn apply(&mut self, frame: u32) -> u32 {
+        let paid = frame.saturating_sub(self.previous).min(self.owed);
+        self.previous = self.previous.max(frame);
+        self.owed -= paid;
+        self.paid += paid;
+        frame.saturating_sub(self.paid)
+    }
+
+    fn add_call(&mut self) {
+        self.owed += UPDATE_TICKS;
+    }
+}
+
+/// Whether `name`, or a routine it starts in turn, places a generator or a sound in its first
+/// update. After a caller's first update, the reference takes one update from the caller for each
+/// such start and none for a start that places nothing
+/// (docs/charts/combat-counter-swing-start.md). A routine the lookup lacks starts nothing.
+/// `reaction_places` also counts a damage callback, whose reaction routine the call starts.
+fn creates_in_first_update(
+    lookup: &RoutineLookup,
+    name: &[u8; 4],
+    depth: usize,
+    reaction_places: bool,
+) -> bool {
+    depth <= MAX_SUBROUTINE_DEPTH
+        && lookup.get(name).is_some_and(|routine| {
+            selected_stages(routine)
+                .filter(|t| t.frame <= CALL_BIRTH_TICKS)
+                .any(|t| match t.stage.kind {
+                    StageKind::Particle | StageKind::SoundOnCaster | StageKind::SoundOnTarget => {
+                        true
+                    }
+                    StageKind::SubRoutine | StageKind::SubRoutineOnTarget => {
+                        creates_in_first_update(lookup, &t.stage.id, depth + 1, reaction_places)
+                    }
+                    StageKind::DamageCallback => reaction_places,
+                    _ => false,
+                })
+        })
+}
+
 fn compile_root(
     lookup: &RoutineLookup,
     caster: Option<&RoutineLookup>,
     name: &[u8; 4],
+    birth_ticks: u32,
     motion: MotionStages,
     body: &mut RoutineBody,
     out: &mut Vec<CompiledStage>,
@@ -2233,7 +2497,7 @@ fn compile_root(
         calls: &mut body.calls,
         gates: &mut body.gates,
     }
-    .inline(name, 0, 0, &[]);
+    .inline(name, 0, birth_ticks, &[]);
 }
 
 /// Opcodes 0x03 and 0x57 start the named routine as a new task and run its first update at
@@ -2248,6 +2512,15 @@ const CALL_START_OPCODES: [u8; 2] = [0x03, START_SUBROUTINE_OPCODE];
 /// in the call frame. With 4, Kuluu's melee 0x2B frame matches the reference on every measured
 /// player and Forest Hare row (docs/melee-0x2b-steady30-implement-ad37-w36-20261216.json).
 pub(crate) const CALL_BIRTH_TICKS: u32 = 4;
+
+/// The routine ticks of one update at 30 FPS with even frames.
+const UPDATE_TICKS: u32 = 2;
+
+/// Ticks a swing routine (`ati?` and its travel variants) has run by the end of its first frame,
+/// beyond the one update that [`tick_active_schedulers`] gives it there. The reference starts it
+/// from the voice routine, as a call, and first shows it with 4 ticks
+/// (docs/charts/combat-counter-swing-start.md).
+pub(crate) const SWING_BIRTH_TICKS: u32 = CALL_BIRTH_TICKS - UPDATE_TICKS;
 
 /// Opcode 0x57 starts its named routine as a child task with the caller's caster and target, and
 /// the caller continues on the same frame. The child evaluates its own conditions against that
@@ -2438,9 +2711,12 @@ impl RoutineCompiler<'_, '_> {
         };
         // Frames a 0x3C link holds this routine. Every later record waits for it.
         let mut hold = 0;
+        let mut charge = CallCharge::starting_at(base_frame);
+        // A called child spends its birth ticks in the call frame, so its next update can charge.
+        let first_update = base_frame + CALL_BIRTH_TICKS.saturating_sub(birth_ticks);
         for (mut timed, guards, target) in items {
             self.target = target;
-            timed.frame += hold;
+            timed.frame = charge.apply(timed.frame + hold);
             self.scope.stamp(&mut timed.stage);
             end_frame = end_frame.max(timed.frame + timed.stage.duration_u32());
             waits_end_frame = waits_end_frame.max(timed.frame + timed.stage.delay_u32());
@@ -2465,6 +2741,16 @@ impl RoutineCompiler<'_, '_> {
             }
             match timed.stage.kind {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
+                    // A call under a branch of this routine is one case of a switch, which the
+                    // flatten cannot decide.
+                    if guards.len() == outer.len()
+                        && timed.stage.kind == StageKind::SubRoutine
+                        && CALL_START_OPCODES.contains(&timed.stage.raw_type)
+                        && timed.frame > first_update
+                        && creates_in_first_update(self.lookup, &timed.stage.id, 0, false)
+                    {
+                        charge.add_call();
+                    }
                     // Other calls into a control-flow routine are switches whose conditions read
                     // per-hit results (ffxi-dat/src/scheduler.rs has_control_flow): inlining one
                     // here would leave every branch undecided, so the CALL survives as a marker

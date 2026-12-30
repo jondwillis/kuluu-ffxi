@@ -431,7 +431,7 @@ fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>) {
         Text::new(text),
         list_view::list_row_text_style(),
         LineHeight::RelativeToFont(DETAIL_LINE_PX / text_size::LIST.pt()),
-        TextColor(theme::TEXT),
+        TextColor(theme::LIST_TEXT),
     ));
 }
 
@@ -606,13 +606,13 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                     let color = if slot == cursor.slot {
                         theme::CURSOR
                     } else {
-                        theme::TEXT
+                        theme::LIST_TEXT
                     };
                     label(tile, format!("{:02}", slot + 1), color);
                 });
                 if let Some(name) = name {
                     icons.spawn(line, data.slot_icons.get(slot).copied().flatten());
-                    list_label(line, name.clone(), theme::TEXT);
+                    list_label(line, name.clone(), theme::LIST_TEXT);
                 }
             });
     }
@@ -662,7 +662,7 @@ fn choice_rows(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons, act
                 } else if !line.enabled {
                     theme::FAINT
                 } else {
-                    theme::TEXT
+                    theme::LIST_TEXT
                 };
                 list_label(entry, line.label.clone(), color);
             });
@@ -1225,7 +1225,7 @@ mod tests {
                 .iter()
                 .find(|(text, ..)| text == line)
                 .unwrap_or_else(|| panic!("{line}"));
-            assert_eq!(*color, theme::TEXT, "{line}");
+            assert_eq!(*color, theme::LIST_TEXT, "{line}");
             assert!(*proportional, "{line}");
             let left = app.world().get::<Node>(*parent).unwrap().padding.left;
             let expected = if indented.contains(&line) {

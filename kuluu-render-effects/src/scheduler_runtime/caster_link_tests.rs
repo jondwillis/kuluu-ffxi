@@ -223,8 +223,9 @@ fn read_dat(file_id: u32) -> Option<Vec<u8>> {
 
 /// DAT 2922 (ROM/11/2.DAT) is the Survival Guide departure. Its `main` links `shwh` with 0x3C.
 /// A Hume male caster (7072) carries `shwh`, which blocks on `wash` from ROM/0/0.DAT, so `sub0`
-/// starts 63 frames after its authored frame 4 and `main` ends at 238 + 63. The guide that casts
-/// it in the event carries no `shwh`, so there `main` keeps its authored frames.
+/// starts 63 frames after its authored frame 4. That start is then past the first update and takes
+/// one update from `main`, which ends 2 frames short of 238 + 63. The guide that casts it in the
+/// event carries no `shwh`, so there `main` keeps its authored frames.
 #[test]
 fn installed_departure_holds_main_only_for_a_caster_with_shwh() {
     const DEPARTURE_FILE: u32 = 2922;
@@ -259,7 +260,7 @@ fn installed_departure_holds_main_only_for_a_caster_with_shwh() {
         Some(4 + 63),
         "sub0 waits for shwh"
     );
-    assert_eq!(held.end_frame(), 238 + 63);
+    assert_eq!(held.end_frame(), 238 - 2 + 63);
 
     let guide = RoutineLookup::new().with_dat(&departure).with_dat(&global);
     let unheld = ActiveScheduler::from_routine_with_caster(&guide, &RoutineLookup::new(), b"main")

@@ -8,7 +8,7 @@
     "ffxi-dat": 1,
     "ffxi-event": 1,
     "ffxi-vocab": 1,
-    "kuluu": 5,
+    "kuluu": 4,
     "kuluu-render": 2,
     "kuluu-render-actors": 1,
     "kuluu-render-effects": 1,
@@ -35,7 +35,6 @@
     "kuluu-render/tests/nameplate_capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 1,
     "kuluu/src/view_native/input/local_movement.rs": 1,
-    "kuluu/src/view_native/launcher_ui/mod.rs": 1,
     "kuluu/src/view_native/mod.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 1
    }
@@ -229,8 +228,8 @@
     "kuluu-render": 4,
     "kuluu-render-actors": 4,
     "kuluu-render-gfx": 42,
-    "kuluu-render-ui": 48,
-    "kuluu-render-windows": 43,
+    "kuluu-render-ui": 47,
+    "kuluu-render-windows": 41,
     "kuluu-render-world": 10
    },
    "files": {
@@ -243,7 +242,7 @@
     "kuluu-render-ui/src/byte_space_ui/bevy_phase_oracle.rs": 3,
     "kuluu-render-ui/src/nameplate_color.rs": 21,
     "kuluu-render-ui/src/ui_element_atlas/layered.rs": 3,
-    "kuluu-render-ui/src/ui_style.rs": 21,
+    "kuluu-render-ui/src/ui_style.rs": 20,
     "kuluu-render-windows/src/hud/casting_time/tests.rs": 1,
     "kuluu-render-windows/src/hud/chat_panel.rs": 7,
     "kuluu-render-windows/src/hud/chrome.rs": 5,
@@ -253,8 +252,7 @@
     "kuluu-render-windows/src/hud/digit_spinner.rs": 1,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 1,
     "kuluu-render-windows/src/hud/exchange_panes.rs": 1,
-    "kuluu-render-windows/src/hud/item_screen.rs": 1,
-    "kuluu-render-windows/src/hud/map_screen.rs": 2,
+    "kuluu-render-windows/src/hud/map_screen.rs": 1,
     "kuluu-render-windows/src/hud/menu_cell_art.rs": 2,
     "kuluu-render-windows/src/hud/party_frame.rs": 1,
     "kuluu-render-windows/src/hud/pool_marker.rs": 1,
@@ -366,7 +364,8 @@
     "kuluu-render-windows/src/hud/macro_bar.rs": 1,
     "kuluu-render-windows/src/hud/macro_editor.rs": 1,
     "kuluu-render-windows/src/hud/map_party_markers.rs": 1,
-    "kuluu-render-windows/src/hud/map_screen.rs": 6,
+    "kuluu-render-windows/src/hud/map_screen.rs": 2,
+    "kuluu-render-windows/src/hud/map_screen/crosshair.rs": 4,
     "kuluu-render-windows/src/hud/map_screen/marker_menu.rs": 2,
     "kuluu-render-windows/src/hud/map_screen/no_map_stamp.rs": 1,
     "kuluu-render-windows/src/hud/map_screen/placed_marker.rs": 4,
@@ -720,6 +719,22 @@
     "kuluu/src/view_native/walker/reference_motion.rs": 4,
     "kuluu/src/view_native/walker/step.rs": 1
    }
+  },
+  "bracketed_client_lines": {
+   "description": "Tagged client line literals that no diagnostic sink (push_debug_chat_line, ChatLine::client_diagnostic) takes, so they can reach the baseline chat log",
+   "crates": {
+    "kuluu": 1,
+    "kuluu-render-windows": 1
+   },
+   "files": {
+    "kuluu-render-windows/src/hud/chat_panel.rs": 1,
+    "kuluu/src/view_native/text_input/trade.rs": 1
+   }
+  },
+  "client_failure_lines": {
+   "description": "Failure line literals (an interpolated error, a dropped or unsent request) passed to the baseline chat log; send them to push_debug_chat_line or ChatLine::client_diagnostic",
+   "crates": {},
+   "files": {}
   },
   "render_layer_forbidden_refs": {
    "description": "kuluu-render references to a module in a layer that scripts/render-layers.json forbids",

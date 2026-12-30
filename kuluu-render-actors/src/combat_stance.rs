@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use ffxi_dat::anim::Mo2Animation;
 use ffxi_dat::{walk, ChunkKind, DatRoot};
 
-use kuluu_render_core::components::{CurrRenderPos, IsSelf, PrevRenderPos, WorldEntity};
+use kuluu_render_core::components::{CurrRenderPos, IsSelf, PathPosed, PrevRenderPos, WorldEntity};
 pub use kuluu_render_core::rest_stance::{RestExit, RestKind, RestStance};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_snapshot::EntityKind;
@@ -2027,7 +2027,10 @@ pub fn predict_entities_system(
     mut probe: ResMut<MotionProbe>,
     cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
     #[cfg(not(target_arch = "wasm32"))] scene: Option<Res<SceneState>>,
-    mut q: Query<(Entity, &WorldEntity, &mut Transform, Option<&Children>), Without<IsSelf>>,
+    mut q: Query<
+        (Entity, &WorldEntity, &mut Transform, Option<&Children>),
+        (Without<IsSelf>, Without<PathPosed>),
+    >,
     #[cfg(not(target_arch = "wasm32"))] mut q_render: Query<
         &mut crate::ffxi_actor_render::FfxiRenderActor,
     >,
@@ -2141,7 +2144,7 @@ pub fn ground_remote_movers_system(
     collision: Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
     prediction: Res<EntityPrediction>,
     cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
-    mut q: Query<(Entity, &WorldEntity, &mut Transform), Without<IsSelf>>,
+    mut q: Query<(Entity, &WorldEntity, &mut Transform), (Without<IsSelf>, Without<PathPosed>)>,
     q_children: Query<&Children>,
     mut q_render: RenderActors,
     q_self: Query<(Entity, &WorldEntity, &Transform), With<IsSelf>>,
@@ -3866,6 +3869,40 @@ mod tests {
         assert!(transform
             .rotation
             .abs_diff_eq(Quat::from_rotation_y(-heading_to_rad(RECEIVED)), 1e-5));
+    }
+
+    // Zone 232's docked airship: its path pose holds the root at the wire height -2.0, and the
+    // floor under the berth is at -1.70 (FFXI axes, y down).
+    #[test]
+    fn a_path_posed_root_is_not_moved_by_prediction() {
+        const POSED: Vec3 = Vec3::new(20.0, 2.0, -44.0);
+        const FLOOR: Vec3 = Vec3::new(20.0, 1.702_636_7, -44.0);
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>();
+        app.world_mut().insert_resource(MotionProbe::init());
+        app.add_systems(Update, predict_entities_system);
+        let ship = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 9,
+                    act_index: 31,
+                    kind: EntityKind::Npc,
+                },
+                Transform::from_translation(POSED),
+                PathPosed,
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<EntityPrediction>()
+            .observe(9, FLOOR, 64, 40, 40);
+        app.update();
+
+        let transform = app.world().get::<Transform>(ship).unwrap();
+        assert_eq!(transform.translation, POSED);
+        assert_eq!(transform.rotation, Quat::IDENTITY);
     }
 
     fn cutscene_sampler_app() -> (App, Entity) {

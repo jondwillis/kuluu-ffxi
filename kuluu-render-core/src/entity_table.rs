@@ -127,6 +127,12 @@ impl EntityRecord {
         self.over_limit
     }
 
+    /// Whether this record owns no actor although its entity is there: an event end, the actor
+    /// limit or a player option took it. Its model is built again when this ends.
+    pub fn without_actor(&self) -> bool {
+        self.actor_released() || self.over_limit || self.withheld
+    }
+
     /// [`Self::is_invisible`] without the actor limit: whether the server, an event or a
     /// player option hides this record.
     pub fn hidden_apart_from_actor_limit(&self) -> bool {

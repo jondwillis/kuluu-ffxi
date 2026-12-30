@@ -7,6 +7,12 @@
 //! Each frame [`project_zone_haze_fields`] writes one [`LiveField`] per live element into
 //! [`ActiveDistortion`]. The distortion pass then draws those fields as it draws spell haze.
 //!
+//! A 0x22 child that an element binds by sec2 0x44 runs the same way, once per parent element. The
+//! water ring `i900` binds `ai90`: base 0.2 below the ring, 0.15 of random spread, sinking 0.004 a
+//! frame for 70 frames, and one element every 30 frames of the ring's 90-frame life. The reference
+//! census holds 14.3 `ai90` for 5.9 `i900` elements, which is that rate
+//! (`docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json`).
+//!
 //! An element's field alpha is the element's own alpha: the authored base or alpha track, times
 //! the time-of-day alpha track (sec2 0x63, armed by sec3 0x3F). West Ronfaure's bonfire haze
 //! binds the `kota` track, so it shows only at night.
@@ -18,15 +24,56 @@ use ffxi_dat::particle_gen::DistortionGeneratorDef;
 
 use super::{
     empty_mesh, particle_draw, particle_orientation, particle_world, routine_emit_window,
-    start_routine_auto_run, ActorAttach, AttachFrame, ChunkLabel, D3mDrawPath, GeneratorTracks,
-    LiveGenerator, ParticleSimulator, RoutineOrigin, RoutineScope, SpriteTemplate,
-    ZoneGeneratorOptions, WORLD_PARTICLE_VEL_BASIS,
+    start_routine_auto_run, ActorAttach, AttachFrame, ChildDraw, ChildFactory, ChildPayload,
+    ChildPlacement, ChunkLabel, D3mDrawPath, GeneratorTracks, LiveGenerator, ParticleSimulator,
+    RoutineOrigin, RoutineScope, SpriteTemplate, ZoneGeneratorOptions, WORLD_PARTICLE_VEL_BASIS,
 };
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_gfx::distortion_pass::{
     ActiveDistortion, EffectHandle, LiveField, FOOTPRINT_LOCAL,
 };
+
+/// The entity of a haze generator. It carries no material and stays hidden.
+pub(super) fn spawn_hidden_entity(commands: &mut Commands, mesh: &Handle<Mesh>) -> Entity {
+    commands
+        .spawn((
+            InGameEntity,
+            Mesh3d(mesh.clone()),
+            Transform::IDENTITY,
+            Visibility::Hidden,
+        ))
+        .id()
+}
+
+/// The binding of the 0x22 child generator `label`. Its elements take the authored base, spread,
+/// velocity and period like the elements of any other child.
+pub(super) fn child_factory(
+    dist: &DistortionGeneratorDef,
+    tier: &ActionAssets,
+    global: Option<&ActionAssets>,
+    label: ChunkLabel,
+) -> ChildFactory {
+    let def = dist.generator_view;
+    ChildFactory {
+        name: label.name,
+        on_expiry: false,
+        placement: ChildPlacement::Generator,
+        payload: ChildPayload::Draw(Box::new(ChildDraw {
+            label,
+            def,
+            template: empty_template(),
+            sprite_frames: Vec::new(),
+            mat: Handle::default(),
+            // No mesh draws. This path keeps the element alpha unpromoted in `particle_draw`.
+            draw_path: D3mDrawPath::Mmb,
+            tracks: GeneratorTracks::resolve(&def, label.directory, tier, global),
+            links: Vec::new(),
+            haze_offset: Some(dist.haze_offset),
+        })),
+        children: Vec::new(),
+    }
+}
 
 /// Starts one auto-run 0x22 generator of the zone DAT at `origin` (Bevy world space).
 ///
@@ -43,14 +90,7 @@ pub fn spawn_zone_haze_generator(
     commands: &mut Commands,
 ) -> Entity {
     let mesh = meshes.add(empty_mesh());
-    let entity = commands
-        .spawn((
-            InGameEntity,
-            Mesh3d(mesh.clone()),
-            Transform::IDENTITY,
-            Visibility::Hidden,
-        ))
-        .id();
+    let entity = spawn_hidden_entity(commands, &mesh);
     let tracks = GeneratorTracks::resolve(&dist.generator_view, opts.directory, assets, global);
     sim.generators
         .push(haze_generator(dist, tracks, mesh, entity, origin, &opts));
@@ -184,14 +224,7 @@ pub(super) fn start_camera_space_haze(
     commands: &mut Commands,
 ) {
     let mesh = meshes.add(empty_mesh());
-    let entity = commands
-        .spawn((
-            InGameEntity,
-            Mesh3d(mesh.clone()),
-            Transform::IDENTITY,
-            Visibility::Hidden,
-        ))
-        .id();
+    let entity = spawn_hidden_entity(commands, &mesh);
     let mut generator = LiveGenerator {
         emit_window_frames: routine_emit_window(&dist.generator_view, stage.duration),
         origin_routine: Some(stage.origin),
@@ -225,14 +258,7 @@ pub(super) fn start_world_haze(
 ) {
     let def = dist.generator_view;
     let mesh = meshes.add(empty_mesh());
-    let entity = commands
-        .spawn((
-            InGameEntity,
-            Mesh3d(mesh.clone()),
-            Transform::IDENTITY,
-            Visibility::Hidden,
-        ))
-        .id();
+    let entity = spawn_hidden_entity(commands, &mesh);
     let mut generator = LiveGenerator {
         emit_window_frames: routine_emit_window(&def, stage.duration),
         origin_routine: Some(stage.origin),
@@ -394,6 +420,7 @@ fn element_field(
                 .map(|c| c.name)
                 .or(g.origin_routine.map(|o| o.gen_id))
                 .or(g.auto_owner.map(|(_, name)| name))
+                .or(g.child_label.map(|c| c.name))
                 .unwrap_or([0; 4]),
         }),
         camera_space: g.camera_space,

@@ -465,6 +465,19 @@ pub(crate) fn self_in_battle(
             .is_some_and(|e| e.bt_target_id != 0)
 }
 
+/// A weapon skill typed by number or by name. An install that names its weapon
+/// skills accepts only those names ("Blade: Ten"); the built-in names serve a
+/// run with no readable install.
+fn weapon_skill_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
+    match ctx.surface.weapon_skills() {
+        Some(vocabulary) => word
+            .parse::<u32>()
+            .ok()
+            .or_else(|| vocabulary.id_for(word).map(u32::from)),
+        None => action_id(word, ffxi_vocab::weapon_skill_names::id_for),
+    }
+}
+
 /// Outside battle the reference answers every form, named skill or not,
 /// with one refusal. The forms it refuses during battle are unobserved; they
 /// take the command error the other action commands print.
@@ -476,10 +489,7 @@ pub(super) fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
         ));
     }
     let args = split_command_args(ctx.rest);
-    let Some(skill_id) = args
-        .first()
-        .and_then(|name| action_id(name, ffxi_vocab::weapon_skill_names::id_for))
-    else {
+    let Some(skill_id) = args.first().and_then(|name| weapon_skill_id(ctx, name)) else {
         return command_error(ctx);
     };
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {
@@ -594,6 +604,19 @@ pub(super) fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// The refusal of a `/ma` or `/ja` line. With a sub-target word the reference opens the
+/// cursor first and prints nothing; the confirm runs the line again, which then prints the
+/// command error, and a cancel prints nothing. This held for a spell not learned, one the
+/// job cannot use, a name that does not exist and an ability the job lacks.
+pub(super) fn refuse_action_line(c: &SlashCtx, args: &[String]) -> SlashOutcome {
+    match args.get(1).and_then(|word| sub_target_token(word)) {
+        Some(narrow) if c.facts.sub_target_pick.is_none() => {
+            SlashOutcome::HoldForSubTarget { narrow }
+        }
+        _ => command_error(c),
+    }
+}
+
 /// A job ability typed by number or by name. An install that names its
 /// abilities accepts only those names ("Corsair's Roll"), as the reference
 /// does; the built-in names serve a run with no readable install.
@@ -610,8 +633,17 @@ fn job_ability_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
 pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
     let Some(ability_id) = args.first().and_then(|name| job_ability_id(ctx, name)) else {
-        return command_error(ctx);
+        return refuse_action_line(ctx, &args);
     };
+    // The reference refuses an ability the player does not have and sends nothing
+    // (docs/parity-scorecard/chat.json, "Failed typed command echoes the line").
+    if ctx
+        .facts
+        .abilities
+        .is_some_and(|a| !u16::try_from(ability_id).is_ok_and(|id| a.job.contains(&id)))
+    {
+        return refuse_action_line(ctx, &args);
+    }
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, _)) => (pair, 0),
         // A self-only ability typed with no target fires at the player without

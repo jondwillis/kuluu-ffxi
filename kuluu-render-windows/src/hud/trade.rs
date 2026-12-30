@@ -31,7 +31,7 @@ pub const TRADE_COLS: usize = 4;
 pub const TRADE_ROWS: usize = 2;
 pub const TRADE_SLOTS: usize = TRADE_COLS * TRADE_ROWS;
 
-pub const PLACED_TINT: Color = Color::srgb(0.85, 0.35, 0.10);
+pub const LOCKED_NAME_TINT: Color = Color::srgb(0.85, 0.35, 0.10);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TradeSlotItem {
@@ -987,7 +987,7 @@ fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
 /// The name colour: orange while that player's OK lock holds (a/16, b/16).
 fn name_color(locked: bool) -> Color {
     if locked {
-        PLACED_TINT
+        LOCKED_NAME_TINT
     } else {
         theme::TEXT
     }
@@ -1492,12 +1492,12 @@ pub(crate) fn update_trade_window(
             TradeRole::RowName(i) => match rows.get(start + i) {
                 Some(item) => {
                     let color = if is_placed(&trade, item.inv_slot) {
-                        PLACED_TINT
+                        theme::TRADE_PLACED_NAME
                     } else if !item.selectable {
                         theme::MUTED
                     } else {
                         // The cursor row keeps its colour over the bar.
-                        theme::TEXT
+                        theme::LIST_TEXT
                     };
                     (name_of(item.item_no), color)
                 }
@@ -1523,10 +1523,10 @@ pub(crate) fn update_trade_window(
             },
             TradeRole::DetailName => (
                 detail_name.clone(),
-                crate::hud::item_ui::item_name_color(shown_worn, false, false, theme::TEXT),
+                crate::hud::item_ui::item_name_color(shown_worn, false, false, theme::LIST_TEXT),
             ),
-            TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
-            TradeRole::DetailFooter => (detail_footer.clone(), theme::TEXT),
+            TradeRole::DetailBody => (detail_rows.join("\n"), theme::LIST_TEXT),
+            TradeRole::DetailFooter => (detail_footer.clone(), theme::LIST_TEXT),
             TradeRole::Count(part) => {
                 let (label, tint, fill) = stack_count::part_style(trade.quantity.as_ref(), part);
                 if let Some(mut background) = background {
@@ -2546,7 +2546,7 @@ mod tests {
         assert_eq!(texts.len(), 3);
         for (text, color) in texts {
             card_checks::assert_card_text(&world, text);
-            assert_eq!(color, theme::TEXT);
+            assert_eq!(color, theme::LIST_TEXT);
         }
         let icon = world
             .query_filtered::<Entity, With<TradeDetailIcon>>()
@@ -2625,7 +2625,7 @@ mod tests {
             .iter(&world)
             .find(|(tag, _)| matches!(tag.0, TradeRole::DetailName))
             .map(|(_, color)| color.0);
-        assert_eq!(name, Some(theme::TEXT), "the card name is not tinted");
+        assert_eq!(name, Some(theme::LIST_TEXT), "the card name is not tinted");
         let shown: Vec<String> = world
             .query::<(&TradeText, &Text, &Node)>()
             .iter(&world)
@@ -2635,6 +2635,19 @@ mod tests {
             .map(|(_, text, _)| text.0.clone())
             .collect();
         assert_eq!(shown, ["12"]);
+
+        world.resource_mut::<TradeState>().slots[0] = Some(TradeSlotItem {
+            item_no: 4358,
+            count: 1,
+            inv_slot: 1,
+        });
+        world.run_system_once(update_trade_window).unwrap();
+        let row = world
+            .query::<(&TradeText, &TextColor)>()
+            .iter(&world)
+            .find(|(tag, _)| matches!(tag.0, TradeRole::RowName(0)))
+            .map(|(_, color)| color.0);
+        assert_eq!(row, Some(theme::TRADE_PLACED_NAME), "an offered row");
     }
 
     #[test]

@@ -9,6 +9,10 @@ pub const COMMAND_NAMES_FILE_ID: u32 = 55701;
 pub const COMMAND_HELP_FILE_ID: u32 = 55733;
 pub const COMMAND_TEXT_ENTRY_COUNT: usize = 5888;
 
+/// Weapon skill ids in the shared table, where an id is its own ordinal. Id 0
+/// names no skill.
+pub const WEAPON_SKILL_IDS: std::ops::Range<u16> = 1..256;
+
 /// Original shared command ordinal, without a family or eligibility interpretation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CommandOrdinal(pub u16);
@@ -73,6 +77,15 @@ impl OriginalCommandTextTable {
         Some(CommandTextEntry {
             name: self.names.get(ordinal.0)?,
             help: self.help.get(ordinal.0)?,
+        })
+    }
+
+    /// The named weapon skills by id, in id order. A nameless slot holds "."
+    /// or nothing and is left out.
+    pub fn weapon_skill_names(&self) -> impl Iterator<Item = (u16, &str)> {
+        WEAPON_SKILL_IDS.filter_map(|id| {
+            let name = self.names.get(id)?;
+            (!name.is_empty() && name != ".").then_some((id, name))
         })
     }
 

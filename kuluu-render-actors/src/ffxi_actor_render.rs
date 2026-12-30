@@ -6,6 +6,7 @@ mod npc;
 mod prop;
 use model_ready::is_fixture_look;
 pub use model_ready::{ModelReadyKept, ModelReadyMarks, ModelReadyStep};
+use npc::load_mount_file;
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{
     colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors, PropActor,
@@ -129,6 +130,10 @@ pub enum ActorSubject {
     /// tail, legs and feet. A chocobo look carries them in its head to feet words
     /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
     Mount { race: u8, models: [u16; 5] },
+
+    /// A ridden chocobo whose skeleton, clips and body are one model file. `race` is the chocobo
+    /// race config with the same skeleton and Info record.
+    MountFile { race: u8, file_id: u32 },
 
     /// Either kind of mount model under a rider, who decides its size.
     Ridden {
@@ -910,6 +915,12 @@ pub enum ActorPrepKey {
         mipmaps: bool,
         anisotropy: u16,
     },
+    MountFile {
+        race: u8,
+        file_id: u32,
+        mipmaps: bool,
+        anisotropy: u16,
+    },
     Ridden {
         mount: Box<ActorPrepKey>,
         rider: crate::mount_scale::MountRider,
@@ -1029,7 +1040,9 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
         ActorSubject::Npc { graph_size, .. }
         | ActorSubject::InitializedNpc { graph_size, .. }
         | ActorSubject::Pc { graph_size, .. } => *graph_size,
-        ActorSubject::Mount { .. } | ActorSubject::Ridden { .. } => return 1.0,
+        ActorSubject::Mount { .. }
+        | ActorSubject::MountFile { .. }
+        | ActorSubject::Ridden { .. } => return 1.0,
     };
     cib.map_or(1.0, |cib| cib.scale_factor(graph_size))
 }
@@ -1045,7 +1058,9 @@ fn prepared_model_scale(
         return actor_model_scale(subject, cib);
     };
     let mount = match subject {
-        ActorSubject::Mount { race, .. } => race_info(root, *race),
+        ActorSubject::Mount { race, .. } | ActorSubject::MountFile { race, .. } => {
+            race_info(root, *race)
+        }
         _ => cib,
     };
     crate::mount_scale::ridden_mount_scale(mount, race_info(root, rider.race), rider.graph_size)
@@ -1098,6 +1113,12 @@ fn prep_key(
         ActorSubject::Mount { race, models } => ActorPrepKey::Mount {
             race: *race,
             models: *models,
+            mipmaps: q.mipmaps,
+            anisotropy: q.anisotropy,
+        },
+        ActorSubject::MountFile { race, file_id } => ActorPrepKey::MountFile {
+            race: *race,
+            file_id: *file_id,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -1306,6 +1327,10 @@ pub(crate) fn mount_part_file(
     dll.equipment_model_index(table_index, slot, model_id)
         .or_else(|| dll.equipment_model_index(table_index, slot, 0))
 }
+
+/// The rented chocobo of an \[S\] zone: one file with the skeleton, clips and Info record of the
+/// yellow race config and an armoured body (`FFXiMain.dll 30261102_0` `f_100d2f60`).
+pub const PAST_CHOCOBO_FILE_ID: u32 = 0x996C;
 
 pub fn chocobo_race_for_colour(colour: kuluu_snapshot::ChocoboColour) -> u8 {
     use kuluu_snapshot::ChocoboColour as C;
@@ -2602,9 +2627,12 @@ pub struct FfxiRenderActor {
     /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
     engage_observed: bool,
 
-    /// The applied status of an observed player
+    /// The applied status of a seen actor
     /// ([`crate::self_battle_status::ActorStatusGate`]).
     observed_battle: crate::self_battle_status::ActorStatusGate,
+    /// The model battle routine that this frame's change of the applied status owes, and whether
+    /// the change is a death ([`applied_battle_routine`]).
+    battle_routine_due: Option<([u8; 4], bool)>,
 
     knockback: Option<KnockbackPlayback>,
     /// The motion of the running knockback, which outlasts or ends before its clips.
@@ -3563,11 +3591,52 @@ impl FfxiRenderActor {
 
     /// Starts a Motion stage of a melee swing routine. It plays to its end unless the base pick
     /// changes after the actor's animation lock lapses, which replaces it
-    /// (docs/race-standing-swing-release-implement-1462-w65-20261222.json).
+    /// (docs/race-standing-swing-release-implement-1462-w65-20261222.json), or a new status brings
+    /// its own pose: the sheathe after a killing swing starts before the swing's clip has played out
+    /// (docs/kill-swing-sheathe-kneel-implement-2d89-20261229.json).
     pub fn begin_swing_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.begin_completion_motion(clip_id, motion);
         if let Some(action) = self.action.as_mut() {
             action.yields_to_pick = true;
+            action.yields_to_status = true;
+        }
+    }
+
+    /// Starts a Motion stage that no later stage of its routine ends. A clip with no loop limit
+    /// stays until another motion replaces it, the base pick changes, the server status byte
+    /// changes, the actor dies or it starts another action. A death does not wait for it.
+    pub fn begin_unended_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        let status = self.wire_animation;
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+            action.holds_through_replay = true;
+            action.yields_to_status = true;
+            action.unended_from = Some(status);
+        }
+    }
+
+    /// Drops the clip of [`Self::begin_unended_motion`] when the actor starts another action.
+    fn drop_unended_motion(&mut self) {
+        if self.action.is_some_and(|a| a.unended_from.is_some()) {
+            self.action = None;
+            self.action_clips.clear();
+        }
+    }
+
+    /// Whether a death waits for the action in progress to end.
+    fn death_waits_on_action(&self) -> bool {
+        self.action.is_some_and(|a| a.unended_from.is_none()) && !self.death_holds_action
+    }
+
+    /// Starts a Motion stage of a spell finish. It plays to its end unless the actor takes a new
+    /// status first: the draw, the sheathe, the sit or the rest then replaces it. The reference
+    /// starts the rest clip of a self Cure 28 frames into the first of the two loops of `mw20`
+    /// (docs/cure-finish-busy-hold-implement-2d89-w236-20261229.json).
+    pub fn begin_spell_finish_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.begin_completion_motion(clip_id, motion);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_status = true;
         }
     }
 
@@ -3970,7 +4039,9 @@ impl FfxiRenderActor {
             elapsed: 0.0,
             yields_to_pick: false,
             holds_through_replay: false,
+            yields_to_status: false,
             turn: false,
+            unended_from: None,
             routine: None,
         });
     }
@@ -4544,8 +4615,16 @@ struct ActionPlayback {
     /// ([`FfxiRenderActor::begin_item_motion`]).
     holds_through_replay: bool,
 
+    /// Whether the pose of a newly applied status ends this playback
+    /// ([`FfxiRenderActor::begin_spell_finish_motion`], [`FfxiRenderActor::begin_swing_motion`]).
+    yields_to_status: bool,
+
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
     turn: bool,
+
+    /// The server status byte when a motion with no routine end started
+    /// ([`FfxiRenderActor::begin_unended_motion`]). `None` for every other playback.
+    unended_from: Option<u8>,
 
     /// The running routine whose Motion stage started this playback
     /// ([`FfxiRenderActor::tag_action_routine`]). `None` when no routine did.
@@ -4736,6 +4815,17 @@ enum RestPlayback {
     Stood {
         kind: RestKind,
     },
+}
+
+impl RestPlayback {
+    /// Whether an actor in this phase that wants `desired` starts to kneel or to sit.
+    fn sits_down_for(self, desired: RestKind) -> bool {
+        matches!(desired, RestKind::Sit | RestKind::Heal)
+            && match self {
+                Self::Starting { kind, .. } | Self::Looping { kind } => kind != desired,
+                Self::Inactive | Self::Stopping { .. } | Self::Stood { .. } => true,
+            }
+    }
 }
 
 impl LoadedActor {
@@ -5196,6 +5286,7 @@ pub fn make_render_actor(
         turn_due: false,
         engage_observed: false,
         observed_battle: Default::default(),
+        battle_routine_due: None,
         knockback: None,
         shove: None,
         action: None,
@@ -6202,6 +6293,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.turn_due = false;
     actor.engage_observed = false;
     actor.observed_battle = Default::default();
+    actor.battle_routine_due = None;
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
     actor.shove = None;
@@ -8305,6 +8397,7 @@ pub fn kick_load_actor_tasks(
             let mut loaded = match subject {
                 ActorSubject::Ridden { .. } => Err("a mount cannot ride a mount".to_string()),
                 ActorSubject::Mount { race, models } => load_mount_race(&root, race, models),
+                ActorSubject::MountFile { race, file_id } => load_mount_file(&root, race, file_id),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
                 ActorSubject::InitializedNpc {
                     appearance_file_id, ..
@@ -9165,6 +9258,8 @@ pub struct SnapshotActorState {
     face_target: u16,
     /// The record's own model variant 2; a PC record authors none.
     motion_variant_two: bool,
+    /// Every entity but a player starts its model's battle routines.
+    battle_routines: bool,
     // Engaged combat stance is the server's animation byte (ANIMATION_ATTACK),
     // set on every entity at engage and broadcast in the General block — see LSB
     // CBattleEntity::OnEngage, vendor/server/src/map/entities/battle_entity.h. The
@@ -9227,6 +9322,7 @@ impl SnapshotActorState {
             animation: ffxi_proto::decode::animation::NONE,
             face_target: 0,
             motion_variant_two: false,
+            battle_routines: false,
             engaged: false,
             dead: false,
             disappeared: false,
@@ -9295,13 +9391,19 @@ pub struct FrameScratch {
     /// Engaged actors that died and whose `bton` has not started yet. Cross-frame memory: see
     /// [`take_due_death_routines`].
     dying_routines: Vec<u32>,
-    /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`] and
-    /// [`settled_state_routine`].
+    /// The animation byte last observed per non-PC entity, for [`settled_state_routine`].
     prev_animation: HashMap<u32, u8>,
+    /// The status gate of each seen entity, which outlives its actor. A status that changes while
+    /// a model loads is applied when the model is ready, as in the reference (30261102_0, VA
+    /// 0x1008EB65). Pruned to the live ids.
+    status_gates: HashMap<u32, crate::self_battle_status::ActorStatusGate>,
     /// The actor root each entity's model-ready step last ran on. Cross-frame memory like
     /// `special_mem`, pruned to the same live ids and cleared while the entity is hidden. See
     /// [`rebuilt_root_inits`] and [`model_ready_routines`].
     init_roots: HashMap<u32, Entity>,
+    /// The entities that own an actor, for the arrival routine. Cross-frame memory, pruned to the
+    /// live ids.
+    actors_built: special_spawn::ActorsBuilt,
 }
 
 /// The `init` routines owed to actor roots that were rebuilt after their load routine ran.
@@ -9518,7 +9620,7 @@ fn model_routine_lookup<'a>(
 }
 
 /// The model routine a monster or NPC actor starts when its animation byte changes to attack, or
-/// from attack to idle or death. The reference (30261102_0) starts `ntob` on any change to attack,
+/// from attack to another status. The reference (30261102_0) starts `ntob` on any change to attack,
 /// also from the resting byte (docs/paired-measurements-implement-084c-w652-20261226.json), and
 /// `bton` when an actor in a battle state leaves the attack status, from the model DAT: a totem's
 /// `bton` lights its eyes again, also as it dies. A first observation and every other change
@@ -9526,12 +9628,61 @@ fn model_routine_lookup<'a>(
 /// docs/actor-battle-transition-routines-implement-b978-w22-20261222.json
 /// docs/atomos-douz-stone-cause-specs-implement-8d80-w5-20261223.json
 fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
-    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
+    use ffxi_proto::decode::animation::ATTACK;
     match (previous?, current) {
-        (from, ATTACK) if from != ATTACK => Some(ENGAGE_ROUTINE),
-        (ATTACK, NONE | DEATH) => Some(DISENGAGE_ROUTINE),
+        (ATTACK, ATTACK) => None,
+        (_, ATTACK) => Some(ENGAGE_ROUTINE),
+        (ATTACK, _) => Some(DISENGAGE_ROUTINE),
         _ => None,
     }
+}
+
+/// The battle routine owed when an actor's applied status goes from `before` to `applied`, and
+/// whether that change is a death. The reference (30261102_0) starts `ntob` and `bton` inside the
+/// status change that waits for the actor's busy count, so both start with the applied status, not
+/// the received one (docs/charts/world-render-monster-engaged-motion.md).
+fn applied_battle_routine(before: Option<u8>, applied: Option<u8>) -> Option<([u8; 4], bool)> {
+    let applied = applied?;
+    battle_transition_routine(before, applied)
+        .map(|routine| (routine, applied == ffxi_proto::decode::animation::DEATH))
+}
+
+/// Queues a model routine on the entity, resolved against the model it comes from.
+fn start_model_routine(
+    commands: &mut Commands,
+    wire_e: Entity,
+    actor_root: Entity,
+    actor: &FfxiRenderActor,
+    global: Option<&[Scheduler]>,
+    routine: &[u8; 4],
+    at_death: bool,
+) -> bool {
+    crate::routine_timeline::end_routines(commands, wire_e, routines_ended_by(routine));
+    let lookup = model_routine_lookup(actor.routines(), routine, global);
+    let Some(active) = model_routine_timeline(&lookup, routine, at_death) else {
+        return false;
+    };
+    // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
+    // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
+    // retail; each carries the StopRoutine that stops the other, so the overlap resolves
+    // through StopRoutine. The push path leaves the first writer's ActionAssets/ActionTarget
+    // alone.
+    // The model routine resolves its generators and sounds against the model DAT it came
+    // from. The wire entity's ActionAssets keeps its first writer, so a rebuilt look would
+    // otherwise resolve the new model's `init` in the old model's directory.
+    crate::routine_timeline::enqueue_routine(
+        commands,
+        wire_e,
+        active
+            .with_target(Some(wire_e))
+            .with_assets(actor.action_assets_arc())
+            .with_model_root(actor_root),
+    );
+    commands
+        .entity(wire_e)
+        .try_insert_if_new(actor.action_assets().clone())
+        .try_insert_if_new(crate::routine_timeline::ActionTarget(None));
+    true
 }
 
 /// The model routine a built actor starts when its animation byte enters or leaves
@@ -9698,7 +9849,7 @@ pub fn tick_live_ffxi_actors(
     let mut special_routines: Vec<(u32, [u8; 4])> = Vec::new();
 
     if state.is_changed() {
-        use ffxi_actor::actor_state::{next_special_pose, SpecialPose};
+        use ffxi_actor::actor_state::{next_special_pose, SpecialPose, SPECIAL_SPAWN_ROUTINE};
 
         index.by_id.clear();
         index.id_by_targid.clear();
@@ -9740,22 +9891,26 @@ pub fn tick_live_ffxi_actors(
             if let Some(routine) = step.follow_up {
                 special_routines.push((e.id, routine));
             }
-            if let Some(routine) = ffxi_actor::actor_state::special_spawn_routine(
-                &prev,
-                &step,
-                e.char_flags.special_spawn,
-            ) {
+            let has_actor = !step.pose.hidden && !context.without_actor(e.id);
+            if !has_actor {
+                frame_scratch
+                    .waiting_routines
+                    .retain(|&waiting| waiting != (e.id, SPECIAL_SPAWN_ROUTINE));
+            }
+            if let Some(routine) =
+                frame_scratch
+                    .actors_built
+                    .observe(e.id, has_actor, e.char_flags.special_spawn)
+            {
                 special_routines.push((e.id, routine));
+            }
+            if !is_self {
+                frame_scratch.status_gates.entry(e.id).or_insert_with(|| {
+                    crate::self_battle_status::ActorStatusGate::first_seen(e.animation)
+                });
             }
             if e.kind != kuluu_snapshot::EntityKind::Pc {
                 let previous = frame_scratch.prev_animation.insert(e.id, e.animation);
-                if let Some(routine) = battle_transition_routine(previous, e.animation) {
-                    if e.animation == ffxi_proto::decode::animation::DEATH {
-                        frame_scratch.dying_routines.push(e.id);
-                    } else {
-                        special_routines.push((e.id, routine));
-                    }
-                }
                 let built_before = previous
                     .filter(|_| frame_scratch.init_roots.contains_key(&e.id) && !step.pose.hidden);
                 if let Some(routine) = settled_state_routine(built_before, e.animation) {
@@ -9797,6 +9952,7 @@ pub fn tick_live_ffxi_actors(
                     face_target: e.face_target,
                     motion_variant_two: e.kind != kuluu_snapshot::EntityKind::Pc
                         && e.char_flags.motion_variant_two,
+                    battle_routines: e.kind != kuluu_snapshot::EntityKind::Pc,
                     engaged: e.animation == ffxi_proto::decode::animation::ATTACK,
                     dead: reads_dead,
                     disappeared: e.status == kuluu_snapshot::status_type::DISAPPEAR,
@@ -9844,6 +10000,7 @@ pub fn tick_live_ffxi_actors(
                         animation: e.animation,
                         face_target: 0,
                         motion_variant_two: false,
+                        battle_routines: false,
                         engaged: false,
                         dead: false,
                         disappeared: false,
@@ -9935,6 +10092,10 @@ pub fn tick_live_ffxi_actors(
         frame_scratch
             .init_roots
             .retain(|id, _| live_ids.contains(id));
+        frame_scratch
+            .status_gates
+            .retain(|id, _| live_ids.contains(id));
+        frame_scratch.actors_built.keep_only(live_ids);
     }
 
     // Fire the queued routines on their wire entities (scheduler_runtime.rs ActiveScheduler):
@@ -9972,7 +10133,8 @@ pub fn tick_live_ffxi_actors(
         },
         |world_id| special_mem.get(&world_id).map_or(0, |pose| pose.sub),
     );
-    ready_routines.extend(rebuilt);
+    // `init` runs ahead of the other routines of the same build, as at a first appearance.
+    ready_routines.splice(0..0, rebuilt);
     if let Some(events) = context.events.as_deref() {
         frame_scratch.pops.observe(events, time.delta_secs());
     }
@@ -10048,7 +10210,7 @@ pub fn tick_live_ffxi_actors(
                     && !actor_death_deferred(
                         wire_dead,
                         self_id == Some(world_id),
-                        a.action.is_some() && !a.death_holds_action,
+                        a.death_waits_on_action(),
                     )
             })
         },
@@ -10071,21 +10233,22 @@ pub fn tick_live_ffxi_actors(
         else {
             continue;
         };
-        crate::routine_timeline::end_routines(&mut commands, wire_e, routines_ended_by(&routine));
-        let lookup = model_routine_lookup(
-            actor.routines(),
-            &routine,
+        let started = start_model_routine(
+            &mut commands,
+            wire_e,
+            actor_root,
+            actor,
             context
                 .global_effects
                 .as_ref()
                 .map(|global| global.schedulers.as_slice()),
+            &routine,
+            at_death,
         );
-        let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
-            continue;
-        };
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
         // caster fade stages then fade it in. With no `spop` to run, the model stays visible.
-        if routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE
+        if started
+            && routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE
             && state
                 .snapshot
                 .entities
@@ -10096,26 +10259,6 @@ pub fn tick_live_ffxi_actors(
                 .entity(wire_e)
                 .try_insert(crate::routine_colour::RoutineActorColour::transparent());
         }
-        // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
-        // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
-        // retail; each carries the StopRoutine that stops the other, so the overlap resolves
-        // through StopRoutine. The push path leaves the first writer's ActionAssets/ActionTarget
-        // alone.
-        // The model routine resolves its generators and sounds against the model DAT it came
-        // from. The wire entity's ActionAssets keeps its first writer, so a rebuilt look would
-        // otherwise resolve the new model's `init` in the old model's directory.
-        crate::routine_timeline::enqueue_routine(
-            &mut commands,
-            wire_e,
-            active
-                .with_target(Some(wire_e))
-                .with_assets(actor.action_assets_arc())
-                .with_model_root(actor_root),
-        );
-        commands
-            .entity(wire_e)
-            .try_insert_if_new(actor.action_assets().clone())
-            .try_insert_if_new(crate::routine_timeline::ActionTarget(None));
     }
     crate::routine_timeline::flush_active_scheduler_inserts(
         &mut frame_scratch.pending_routine_inserts,
@@ -10375,7 +10518,7 @@ pub fn tick_live_ffxi_actors(
         self_move.locked,
     );
 
-    // The routines that hold each observed player busy, read before the parallel pass.
+    // The routines that hold each tracked actor busy, read before the parallel pass.
     let routine_busy = crate::self_battle_status::busy_counts(
         tracked
             .by_id
@@ -10389,6 +10532,7 @@ pub fn tick_live_ffxi_actors(
         .collect();
     let dt = time.delta_secs();
 
+    let status_gates = &frame_scratch.status_gates;
     let motion = &*motion;
     q_actors.par_iter_mut().for_each(
         |(_entity, mut actor, actor_global, mut vis, dead_from_action)| {
@@ -10445,15 +10589,25 @@ pub fn tick_live_ffxi_actors(
                 .decide(pose_gate, is_self || drives_from_self_input);
             let sample = motion.sample(motion_id).unwrap_or_default();
 
-            // Only a player's status is gated: monsters, NPCs, pets and trusts take the wire byte.
-            let observed_status = snap
-                .filter(|s| !is_self && s.pc_speed_base.is_some())
-                .map(|player| {
-                    let busy = observed_busy.get(&world_id).copied().unwrap_or(0);
-                    actor
-                        .observed_battle
-                        .step(player.animation, busy, player.dead, dt)
-                });
+            if !zone_changed {
+                actor.observed_battle =
+                    actor.observed_battle.or_carried(status_gates.get(&world_id));
+            }
+            let applied_before = actor.observed_battle.applied();
+            let observed_status = snap.and_then(|seen| {
+                crate::self_battle_status::step_seen_status(
+                    &mut actor.observed_battle,
+                    is_self,
+                    seen.motion_from,
+                    seen.animation,
+                    observed_busy.get(&world_id).copied().unwrap_or(0),
+                    seen.dead,
+                    dt,
+                )
+            });
+            if snap.is_some_and(|seen| seen.battle_routines) {
+                actor.battle_routine_due = applied_battle_routine(applied_before, observed_status);
+            }
             let engaged = if is_self {
                 self_server_engaged
             } else if let Some(status) = observed_status {
@@ -10483,7 +10637,7 @@ pub fn tick_live_ffxi_actors(
                 actor_death_deferred(
                     wire_dead,
                     is_self,
-                    actor.action.is_some() && !actor.death_holds_action,
+                    actor.death_waits_on_action(),
                 );
             let death_held = context.death_held(world_id);
             let dead = ((is_self && self_dead)
@@ -10874,7 +11028,36 @@ pub fn tick_live_ffxi_actors(
         },
     );
 
+    for (actor_root, mut actor, _, _, _) in &mut q_actors {
+        // Read before writing, so an actor that owes nothing is not marked changed.
+        let Some((routine, at_death)) = actor.battle_routine_due else {
+            continue;
+        };
+        actor.battle_routine_due = None;
+        if at_death {
+            frame_scratch.dying_routines.push(actor.world_id);
+        } else if let Some(&wire_e) = tracked.by_id.get(&actor.world_id) {
+            start_model_routine(
+                &mut commands,
+                wire_e,
+                actor_root,
+                &actor,
+                context
+                    .global_effects
+                    .as_ref()
+                    .map(|global| global.schedulers.as_slice()),
+                &routine,
+                false,
+            );
+        }
+    }
+
     for (_, actor, _, _, _) in &q_actors {
+        if actor.observed_battle.applied().is_some() {
+            if let Some(gate) = frame_scratch.status_gates.get_mut(&actor.world_id) {
+                *gate = actor.observed_battle;
+            }
+        }
         if actor.pose_schedule.holds() {
             continue;
         }
@@ -10963,6 +11146,7 @@ pub fn dispatch_action_overlay(
         let Some(mut actor) = q_actors.iter_mut().find(|a| a.world_id == actor_id) else {
             continue;
         };
+        actor.drop_unended_motion();
 
         // An interrupt arrives on any start category carrying a "sp*" FourCC
         // (vendor/server/src/map/action/interrupts.cpp MagicInterrupt); treating it as a start would
@@ -11178,7 +11362,11 @@ pub fn dispatch_action_overlay(
                     elapsed: 0.0,
                     yields_to_pick: false,
                     holds_through_replay: false,
+                    // The sheathe after a killing swing starts before the swing's clip has played
+                    // out (docs/kill-swing-sheathe-kneel-implement-2d89-20261229.json).
+                    yields_to_status: action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
                     turn: false,
+                    unended_from: None,
                     routine: None,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -11321,6 +11509,7 @@ pub fn update_ffxi_render_actor_lighting(
         point_atten: [Vec4::ZERO; kuluu_render_gfx::skinned_ffxi_material::MAX_POINT_LIGHTS],
         time_params: Vec4::ZERO,
         fog_range: Vec4::ZERO,
+        fog_color: Vec4::ZERO,
     };
 
     const MINUTES_PER_HOUR: f32 = 60.0;
@@ -16627,6 +16816,30 @@ mod pose_resolution_tests {
         );
     }
 
+    /// The past chocobo is a chocobo like the yellow race config, with its own body. Self-skips
+    /// without a retail install.
+    #[test]
+    fn the_past_chocobo_file_loads_as_a_chocobo_with_its_own_body() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let race = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow);
+        let past = load_mount_file(&root, race, PAST_CHOCOBO_FILE_ID).expect("past chocobo");
+        let yellow = load_mount_race(&root, race, RIDDEN_CHOCOBO_MODELS).expect("yellow chocobo");
+        assert_eq!(past.chocobo_race, Some(race));
+        assert!(past.cib.is_none());
+        assert_eq!(past.skel_meshes.len(), 5);
+        for clip in ["chi", "run", "wlk"] {
+            let has = |actor: &LoadedActor| {
+                actor
+                    .animations
+                    .iter()
+                    .any(|a| a.id.as_str().starts_with(clip))
+            };
+            assert!(has(&past) && has(&yellow), "both ship {clip}?");
+        }
+    }
+
     /// Pins the whole ridden-chocobo model path against the real DAT: the
     /// FFXiMain race table entry, its body parts, and the `chi?` seat clip the
     /// rider needs. Self-skips without a retail install.
@@ -16914,6 +17127,58 @@ mod pose_resolution_tests {
         {
             frames += 1;
             assert!(frames < 60, "the crafter never returned to idle");
+        }
+    }
+
+    /// docs/cure-finish-busy-hold-implement-2d89-w236-20261229.json: `rx00` starts inside the first
+    /// loop of `mw20`, as soon as the status applies. With no new status `mw20` plays both loops.
+    #[test]
+    fn a_rest_or_a_sit_replaces_the_clip_of_a_spell_finish() {
+        let finish = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 60.0,
+            max_loops: 2,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+        let caster = |spell: bool| {
+            let mut actor = render_actor_stub(1);
+            actor.animations = Arc::new(vec![
+                keyed_test_anim(b"idl0", 0, 100),
+                keyed_test_anim(b"mw20", 0, 30),
+                keyed_test_anim(b"rx00", 0, 30),
+                keyed_test_anim(b"si00", 0, 30),
+            ]);
+            let clip = DatId::from_str("mw2?");
+            if spell {
+                actor.begin_spell_finish_motion(clip, finish());
+            } else {
+                actor.begin_completion_motion(clip, finish());
+            }
+            actor
+        };
+        let select = |actor: &mut FfxiRenderActor| {
+            motion_selection::select_motion(actor, 1.0, false, None)
+                .id
+                .as_str()
+        };
+
+        for (rest, clip) in [(RestKind::Heal, "rx0?"), (RestKind::Sit, "si0?")] {
+            let mut actor = caster(true);
+            for _ in 0..20 {
+                assert_eq!(select(&mut actor), "mw2?");
+            }
+            actor.inputs.rest = rest;
+            assert_eq!(select(&mut actor), clip);
+
+            let mut actor = caster(false);
+            actor.inputs.rest = rest;
+            assert_eq!(
+                select(&mut actor),
+                "mw2?",
+                "the clip of another routine keeps the pose"
+            );
         }
     }
 
@@ -18348,7 +18613,9 @@ mod pose_resolution_tests {
             elapsed: 0.0,
             yields_to_pick: false,
             holds_through_replay: false,
+            yields_to_status: false,
             turn: false,
+            unended_from: None,
             routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -18402,7 +18669,9 @@ mod pose_resolution_tests {
             elapsed: 0.0,
             yields_to_pick: false,
             holds_through_replay: false,
+            yields_to_status: false,
             turn: false,
+            unended_from: None,
             routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -20247,6 +20516,87 @@ mod pose_resolution_tests {
         assert_eq!(starts, 1, "the draw motion was started over");
     }
 
+    /// docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json
+    /// `sit_engage_after_self_cure`: the draw starts as the finish lets go, inside `mw20`.
+    #[test]
+    fn a_draw_or_a_sheathe_replaces_the_clip_of_a_spell_finish() {
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 60),
+            keyed_test_anim(b"otd0", 1, 60),
+            keyed_test_anim(b"mw20", 1, 30),
+        ];
+        for engaged in [false, true] {
+            let mut actor =
+                two_weapon_test_actor(routines.clone(), clips.clone(), EngageRoutines::default());
+            for _ in 0..80 {
+                drive_engage(&mut actor, engaged);
+            }
+            actor.begin_spell_finish_motion(
+                DatId::from_str("mw2?"),
+                CompletionMotion {
+                    local_clips: &[],
+                    duration_frames: 60.0,
+                    max_loops: 2,
+                    transition_in: HalfFrames::ZERO,
+                    transition_out: HalfFrames::ZERO,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                },
+            );
+            let clip = |actor: &FfxiRenderActor| actor.current_clip_id().map(|id| id.as_str());
+            for _ in 0..20 {
+                drive_engage(&mut actor, engaged);
+                assert_eq!(clip(&actor).as_deref(), Some("mw2?"));
+            }
+            drive_engage(&mut actor, !engaged);
+            let expected = if engaged { "otd?" } else { "ind?" };
+            assert_eq!(clip(&actor).as_deref(), Some(expected));
+        }
+    }
+
+    /// docs/kill-swing-sheathe-kneel-implement-2d89-20261229.json: the sheathe replaces the killing swing's clip and
+    /// plays in full before another pose follows.
+    #[test]
+    fn a_sheathe_replaces_the_clip_of_a_swing_and_plays_to_its_end() {
+        const SHEATHE_FRAMES: usize = 30;
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 20),
+            keyed_test_anim(b"otd0", 1, SHEATHE_FRAMES),
+            keyed_test_anim(b"at00", 1, 40),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+        for _ in 0..40 {
+            drive_engage(&mut actor, true);
+        }
+        actor.begin_swing_motion(
+            DatId::from_str("at0?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 80.0,
+                max_loops: 1,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        let clip = |actor: &FfxiRenderActor| actor.current_clip_id().map(|id| id.as_str());
+        for _ in 0..20 {
+            drive_engage(&mut actor, true);
+            assert_eq!(clip(&actor).as_deref(), Some("at0?"));
+        }
+        let mut sheathed = 0;
+        for _ in 0..2 * SHEATHE_FRAMES {
+            drive_engage(&mut actor, false);
+            assert_ne!(clip(&actor).as_deref(), Some("at0?"));
+            sheathed += usize::from(clip(&actor).as_deref() == Some("otd?"));
+        }
+        assert!(
+            sheathed >= SHEATHE_FRAMES - 1,
+            "the sheathe showed for {sheathed} frames"
+        );
+    }
+
     /// With no hold or busy stage in its routines, a hand takes its weapon as the draw starts and keeps it through the
     /// stance, and lets it go as the sheathe starts (`FFXiMain.dll retail-2026-09` RVA 0x8B789..0x8B794 raises the
     /// engaged flag the update after the draw routine starts; RVA 0x8B98C..0x8B9A6 drops it as the sheathe routine
@@ -21983,6 +22333,53 @@ mod pose_resolution_tests {
     }
 
     #[test]
+    fn an_unended_motion_loops_until_the_actor_does_something_else() {
+        let wind = DatId::from_str("tlk?");
+        let mut actor = idle_motion_actor();
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"run0", 0, 100),
+            keyed_test_anim(b"tlk0", 0, 100),
+        ]);
+
+        actor.begin_unended_motion(wind, looping_motion());
+        for _ in 0..400 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert_eq!(actor.active_action_clip(), Some(&wind));
+        assert!(!actor.death_waits_on_action());
+
+        actor.inputs = inputs_for_pose(PoseState::Run, false);
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("run?"));
+        assert!(!actor.has_action(), "a move ends it");
+
+        actor.inputs = inputs_for_pose(PoseState::Idle, false);
+        settled_clip(&mut actor);
+        actor.begin_unended_motion(wind, looping_motion());
+        actor.wire_animation = ffxi_proto::decode::animation::ATTACK;
+        settled_clip(&mut actor);
+        assert!(!actor.has_action(), "a new status byte ends it");
+
+        actor.begin_unended_motion(wind, looping_motion());
+        actor.drop_unended_motion();
+        assert!(!actor.has_action(), "another action ends it");
+
+        actor.begin_unended_motion(wind, looping_motion());
+        actor.inputs.dead = true;
+        settled_clip(&mut actor);
+        assert!(!actor.has_action(), "a death ends it");
+    }
+
+    #[test]
+    fn a_death_waits_for_a_motion_that_a_routine_ends() {
+        let mut actor = idle_motion_actor();
+        actor.begin_completion_motion(DatId::from_str("tlk?"), looping_motion());
+        assert!(actor.death_waits_on_action());
+        actor.drop_unended_motion();
+        assert!(actor.has_action());
+    }
+
+    #[test]
     fn an_idle_motion_name_ends_a_loop_that_another_routine_started() {
         let mut actor = idle_motion_actor();
         actor.begin_event_motion(DatId::from_str("tlk?"), looping_motion());
@@ -22928,6 +23325,7 @@ pub mod equipment_idle;
 mod native_layers;
 #[path = "ffxi_actor_render/pop_routine.rs"]
 mod pop_routine;
+mod special_spawn;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};
 use native_layers::{
     live_retarget_rate, register_idle_layers, register_presentation_locomotion,

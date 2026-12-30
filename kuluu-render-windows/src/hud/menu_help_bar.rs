@@ -5,8 +5,8 @@
 //! (horizonxi-2023); no pinned-executable observation is recorded. The counter
 //! is bag fill, NOT cursor position.
 
+mod empty_fade;
 mod marquee;
-mod pick_fade;
 mod remove_all;
 mod search_download;
 mod spend_question;
@@ -98,7 +98,7 @@ impl Plugin for MenuHelpBarPlugin {
             );
         marquee::install(app);
         search_download::install(app);
-        pick_fade::install(app);
+        empty_fade::install(app);
     }
 }
 
@@ -188,7 +188,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                             Text::new(""),
                             text_nowrap(),
                             style::text_font(10.0),
-                            TextColor(theme::TEXT),
+                            TextColor(theme::LIST_TEXT),
                             Node {
                                 align_self: AlignSelf::FlexStart,
                                 flex_shrink: 0.0,
@@ -200,7 +200,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                             Text::new(""),
                             text_nowrap(),
                             style::text_font(10.0),
-                            TextColor(theme::TEXT),
+                            TextColor(theme::LIST_TEXT),
                             Node {
                                 align_self: AlignSelf::FlexEnd,
                                 flex_shrink: 0.0,
@@ -844,13 +844,15 @@ pub fn update_menu_help_bar(
     sources: HelpSources,
     page: Option<Res<crate::hud::status_panel::StatusPageOpen>>,
     page_view: Option<Res<crate::hud::help_desk_page::PrimerPageView>>,
-    pick_fade: Option<Res<pick_fade::PickBarFade>>,
+    mut empty_fade: Option<ResMut<empty_fade::EmptyBarFade>>,
     mut views: HelpBarViews,
 ) {
     let Ok(mut node) = views.bar.single_mut() else {
         return;
     };
 
+    let empty_faded = empty_fade.as_ref().is_some_and(|fade| fade.gone());
+    let empty_until_faded = || (!empty_faded).then(BarContent::default);
     // The help line follows the active pane's level: at Root the left column,
     // after a drill the right column, and the parent again once focus toggles.
     let presented = mode.menu_presentation();
@@ -858,20 +860,39 @@ pub fn update_menu_help_bar(
         // A chat line over the Items window or the Status screen leaves the
         // bar empty.
         _ if mode.items_or_status_under_chat() => (Some(BarContent::default()), false),
-        // The party-list member picker opens with an empty bar, which then
-        // fades and stays gone for the rest of the pick.
+        // The Link menu titles the bar and helps the row under its cursor. The bar
+        // under its confirm question or a /tell line is unobserved and falls
+        // through to the log's.
+        InputMode::PassiveCursor(s)
+            if s.link_confirm.is_none() && crate::hud::link_menu::open_row(&mode).is_some() =>
+        {
+            (
+                crate::hud::link_menu::open_row(&mode).map(|row| {
+                    let row = &crate::hud::link_menu::LINK_ROWS[row];
+                    BarContent {
+                        title: crate::hud::link_menu::LINK_TITLE.to_string(),
+                        counter: None,
+                        hint: table_line(row.help_id, row.help, sources.status_text.as_deref()),
+                    }
+                }),
+                false,
+            )
+        }
+        // The full-screen log opens with an empty bar above it, which then fades.
+        _ if crate::hud::log_view::LogViewMode::of(&mode)
+            == crate::hud::log_view::LogViewMode::FullScreen =>
+        {
+            (empty_until_faded(), false)
+        }
+        // An event map that fades out has already given up its title.
+        InputMode::Menu(_) if sources.map_closing() => (empty_until_faded(), false),
         // The log window focused over the main menu titles the bar.
         InputMode::Menu(stack) if stack.log_focus.as_ref().is_some_and(|s| !s.chat_expanded) => {
             (Some(log_window_bar()), false)
         }
-        InputMode::Menu(stack) if stack.party_pick.is_some() => (
-            (!pick_fade.is_some_and(|fade| fade.gone())).then(|| BarContent {
-                title: String::new(),
-                counter: None,
-                hint: String::new(),
-            }),
-            false,
-        ),
+        // The party-list member picker opens with an empty bar, which then
+        // fades and stays gone for the rest of the pick.
+        InputMode::Menu(stack) if stack.party_pick.is_some() => (empty_until_faded(), false),
         // The reference bar is empty behind the removal question.
         InputMode::Menu(stack) if stack.level_sync.as_ref().is_some_and(|s| !s.shows_window()) => {
             (Some(BarContent::default()), false)
@@ -978,15 +999,6 @@ pub fn update_menu_help_bar(
                         .to_string()
                     })
                     .unwrap_or_default(),
-            }),
-            false,
-        ),
-        // The Link menu titles the bar "Link" and helps the row under its cursor.
-        mode if crate::hud::link_menu::open_row(mode).is_some() => (
-            crate::hud::link_menu::open_row(mode).map(|row| BarContent {
-                title: crate::hud::link_menu::LINK_TITLE.to_string(),
-                counter: None,
-                hint: crate::hud::link_menu::LINK_ROWS[row].help.to_string(),
             }),
             false,
         ),
@@ -1436,16 +1448,23 @@ pub fn update_menu_help_bar(
                         .and_then(|help| help.0.clone())
                         .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
                 };
-                match sources.death.as_deref() {
+                let line = match sources.death.as_deref() {
                     Some(death) => death.bar_or_else(other),
                     None => other(),
-                }
-            }
-            .map(|(title, hint)| BarContent {
-                title,
-                counter: None,
-                hint,
-            }),
+                };
+                line.map(|(title, hint)| BarContent {
+                    title,
+                    counter: None,
+                    hint,
+                })
+                // A closed menu leaves its bar empty for a while.
+                .or_else(|| {
+                    empty_fade
+                        .as_ref()
+                        .is_some_and(|fade| fade.stands_over_world())
+                        .then(BarContent::default)
+                })
+            },
             false,
         ),
         InputMode::Dialog(_)
@@ -1506,6 +1525,12 @@ pub fn update_menu_help_bar(
                     title,
                     counter: sources.mog_house.as_ref().and_then(|help| help.1),
                     hint,
+                })
+                .or_else(|| {
+                    empty_fade
+                        .as_ref()
+                        .is_some_and(|fade| fade.holds_after_menu())
+                        .then(BarContent::default)
                 }),
             false,
         ),
@@ -1528,6 +1553,13 @@ pub fn update_menu_help_bar(
         ),
         _ => (None, false),
     };
+    let has_line = |bar: &BarContent| !bar.title.is_empty() || !bar.hint.is_empty();
+    if let Some(fade) = empty_fade
+        .as_mut()
+        .filter(|_| content.as_ref().is_some_and(has_line))
+    {
+        fade.end_after_menu();
+    }
 
     let handle = match presented {
         InputMode::Menu(stack)
@@ -1705,6 +1737,18 @@ impl HelpSources<'_> {
         }
     }
 
+    /// An event map fades out.
+    fn map_closing(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map.as_ref().is_some_and(|map| map.closing())
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            false
+        }
+    }
+
     fn map_submode_title(&self) -> Option<&'static str> {
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -1839,11 +1883,11 @@ fn equipment_storage_phrase(cursor: usize) -> String {
 #[cfg(test)]
 mod chat_line_tests;
 #[cfg(test)]
+mod empty_fade_tests;
+#[cfg(test)]
 mod mog_house_tests;
 #[cfg(test)]
 mod monipulator_tests;
-#[cfg(test)]
-mod pick_fade_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
@@ -2387,7 +2431,8 @@ mod tests {
             );
         }
         app.insert_resource(InputMode::World);
-        app.update();
+        empty_fade_tests::tick(&mut app, 0.0);
+        empty_fade_tests::tick(&mut app, 4.0);
         let world = app.world_mut();
         assert_eq!(
             world
@@ -2721,6 +2766,7 @@ mod tests {
             status_cursor: 1,
             chat_expanded: false,
             full_log_tab: 0,
+            full_log_tab_opened: Default::default(),
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,
@@ -2874,7 +2920,8 @@ mod tests {
             .0
             .is_empty());
         app.insert_resource(InputMode::World);
-        app.update();
+        empty_fade_tests::tick(&mut app, 0.0);
+        empty_fade_tests::tick(&mut app, 4.0);
         let world = app.world_mut();
         assert_eq!(
             world

@@ -83,6 +83,7 @@ pub mod sprite_sheet;
 pub mod sub_area;
 pub mod support_desk;
 pub mod sysmes;
+pub mod text_roll;
 pub mod texture;
 pub mod trust_message;
 pub mod ui_element;

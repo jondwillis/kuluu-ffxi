@@ -47,6 +47,7 @@ pub(crate) struct AgreementPlugin;
 
 impl Plugin for AgreementPlugin {
     fn build(&self, app: &mut App) {
+        super::composition::provide_step(app, super::composition::LauncherStep::Agreement);
         app.insert_resource(AgreementAccepted::from_env())
             .add_systems(OnEnter(LauncherState::Agreement), spawn_ui)
             .add_systems(OnExit(LauncherState::Agreement), despawn_ui);

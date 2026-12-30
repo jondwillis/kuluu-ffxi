@@ -9,7 +9,7 @@ import kuluu_render_gfx::point_shadow::point_shadow_factor;
 import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add, sky_layer_blend, sky_layer_subtract};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
-import kuluu_render_gfx::stored_fog::{fog_view_depth, fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
+import kuluu_render_gfx::stored_fog::{fog_view_depth, fog_with_color, fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
 
 // FFXI faithful zone/scenery shader — an UNSKINNED port of the character
 // shader (skinned_ffxi.wesl), reproducing FFXI's zone-mesh texture-stage chain.
@@ -81,6 +81,8 @@ struct FfxiLighting {
     time_params: vec4<f32>,
     // x = fog start, y = fog end for this draw's class and area; y <= 0 keeps the view fog.
     fog_range: vec4<f32>,
+    // xyz = stored fog colour of this draw's area; w <= 0 keeps the view fog colour.
+    fog_color: vec4<f32>,
 };
 
 // Mirror of `FfxiMaterialFlags`. `flags.x` = has_texture (1.0 / 0.0);
@@ -220,6 +222,20 @@ fn light_shadow(n: vec3<f32>, to_light: vec3<f32>, color: vec4<f32>, p: vec3<f32
     return directional_shadow_factor(p, n, to_light, frag);
 }
 
+// The reference fogs every SRCALPHA/ONE element to black
+// (docs/additive-sky-sheet-fog-implement-2d89-w218-20261229.json), so a sheet past the fog end
+// adds nothing. The zone fog colour would add the horizon tint over the whole sheet.
+@if(DISTANCE_FOG && FFXI_SKY_CANOPY_ADD)
+fn blend_fog(zone: mesh_view_types::Fog) -> mesh_view_types::Fog {
+    var fog = zone;
+    fog.base_color = vec4<f32>(0.0, 0.0, 0.0, zone.base_color.a);
+    return fog;
+}
+@if(DISTANCE_FOG && !FFXI_SKY_CANOPY_ADD)
+fn blend_fog(zone: mesh_view_types::Fog) -> mesh_view_types::Fog {
+    return zone;
+}
+
 // Fade a lit fragment toward the fog colour by view depth. Scattering is
 // left at zero (the weather DAT drives a flat horizon colour, not sun-inscatter
 // fog), so this is the plain distance blend Bevy's `apply_fog` does, run on stored
@@ -227,7 +243,9 @@ fn light_shadow(n: vec3<f32>, to_light: vec3<f32>, color: vec4<f32>, p: vec3<f32
 // no DistanceFog (the whole body compiles out).
 fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     @if(DISTANCE_FOG)
-    let fog_params = fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range);
+    let ranged = fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range);
+    @if(DISTANCE_FOG)
+    let fog_params = blend_fog(fog_with_color(ranged, lighting.fog_color));
     @if(DISTANCE_FOG)
     let stored = stored_rgba(color);
     @if(DISTANCE_FOG && !FFXI_SKY_CANOPY_CHAIN)
@@ -272,7 +290,8 @@ fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec
 // table. The reference logs tss0 MODULATE2X(DIFFUSE, TEXTURE) on colour and alpha, then
 // tss1 MODULATE2X on colour and MODULATE4X on alpha with the TEXTUREFACTOR, unlit, so the
 // diffuse is the vertex colour. A sheet with no texture, such as the `lf*` glow mesh `sunl`,
-// takes only the second step on its diffuse, as the reference's untextured star mesh does.
+// takes only the second step on its diffuse, as the reference's untextured star mesh does. At
+// blend byte 0x44 that step's alpha is 2x; zone_clouds.rs halves the TEXTUREFACTOR alpha for it.
 @if(FFXI_SKY_SHEET_GENERATOR)
 fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec4<f32> {
     let diffuse = vec4<f32>(vertex.rgb, vertex.a * VERTEX_ALPHA_TO_BYTE_SCALE);
@@ -315,14 +334,20 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (has_texture) {
         texel = textureSample(base_tex, base_samp, in.uv + uv_offset.xy);
     }
-    // XIM `coloredPixel.a = vertexColor.a * texel.a` (XIM's 4·(va/255)·(ta/255)
-    // matches our /128 vertex alpha × remapped texel alpha). Vertex alpha is a
-    // second alpha-clip layer FFXI leans on for river/water edges, so fold it
-    // into the cutout discard — not just the blend output. Opaque subs carry
-    // flags.w = 0, so the test never fires and ground/walls stay solid. A custom
-    // fragment bypasses Bevy's built-in mask handling, so do the test manually.
-    // A shader that can discard delays its depth write, so opaque pipelines omit both tests.
-    let combined_a = clamp(in.color.a, 0.0, 1.0) * texel.a;
+    // Vertex alpha is a second alpha-clip layer that river and water edges lean on, so it takes
+    // part in the cutout discard, not just the blend output. Opaque subs carry flags.w = 0, so
+    // the test never fires and ground/walls stay solid. A custom fragment bypasses Bevy's
+    // built-in mask handling, so do the test manually. A shader that can discard delays its
+    // depth write, so opaque pipelines omit both tests.
+    //
+    // The placed-zone stage is MODULATE4X(TEXTURE, DIFFUSE) on alpha and saturates only its
+    // result (docs/zone-render-lod-stage-static-research-20261202.md). Leaf sections author
+    // vertex alpha 0xFF, twice the opaque 0x80, so their filtered edges pass the test at half
+    // the texel alpha. Clamping the vertex alpha first thins the leaves.
+    @if(!FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
+    let combined_a = saturate(in.color.a * texel.a);
+    @if(FFXI_GENERATOR_STAGE_CHAIN || FFXI_SKY_CANOPY_CHAIN)
+    let combined_a = saturate(in.color.a) * texel.a;
     @if(!FFXI_NO_ALPHA_TEST)
     if (combined_a < material_flags.flags.w) {
         discard;

@@ -1,6 +1,7 @@
 use super::super::input::LobbyKey;
 use super::super::RosterMode;
 use super::model::{TitleAction, TitleCursor, TitleRow};
+use crate::view_native::launcher_ui::composition::LauncherWorkflows;
 use crate::view_native::launcher_ui::LauncherState;
 
 #[test]
@@ -22,9 +23,12 @@ fn rows_follow_the_reference_order() {
 fn the_cursor_starts_on_select_character_and_wraps() {
     let mut cursor = TitleCursor::default();
     assert_eq!(cursor.row(), TitleRow::SelectCharacter);
-    assert_eq!(cursor.apply(LobbyKey::Up), None);
+    assert_eq!(
+        cursor.apply(LobbyKey::Up, &LauncherWorkflows::every()),
+        None
+    );
     assert_eq!(cursor.row(), TitleRow::Back);
-    cursor.apply(LobbyKey::Down);
+    cursor.apply(LobbyKey::Down, &LauncherWorkflows::every());
     assert_eq!(cursor.row(), TitleRow::SelectCharacter);
 }
 
@@ -32,34 +36,53 @@ fn the_cursor_starts_on_select_character_and_wraps() {
 fn enter_acts_on_the_cursor_row() {
     let mut cursor = TitleCursor::default();
     assert_eq!(
-        cursor.apply(LobbyKey::Confirm),
+        cursor.apply(LobbyKey::Confirm, &LauncherWorkflows::every()),
         Some(TitleAction::Roster(RosterMode::Play))
     );
-    cursor.apply(LobbyKey::Down);
+    cursor.apply(LobbyKey::Down, &LauncherWorkflows::every());
     assert_eq!(
-        cursor.apply(LobbyKey::Confirm),
+        cursor.apply(LobbyKey::Confirm, &LauncherWorkflows::every()),
         Some(TitleAction::Open(LauncherState::CharCreate))
     );
-    cursor.apply(LobbyKey::Down);
+    cursor.apply(LobbyKey::Down, &LauncherWorkflows::every());
     assert_eq!(
-        cursor.apply(LobbyKey::Confirm),
+        cursor.apply(LobbyKey::Confirm, &LauncherWorkflows::every()),
         Some(TitleAction::Roster(RosterMode::Delete))
     );
 }
 
 #[test]
+fn the_cursor_passes_over_create_character_when_no_plugin_offers_it() {
+    let none = LauncherWorkflows::default();
+    let mut cursor = TitleCursor::default();
+    cursor.apply(LobbyKey::Down, &none);
+    assert_eq!(cursor.row(), TitleRow::DeleteCharacter);
+    cursor.apply(LobbyKey::Up, &none);
+    assert_eq!(cursor.row(), TitleRow::SelectCharacter);
+}
+
+#[test]
 fn back_exits_the_client() {
     let mut cursor = TitleCursor(TitleRow::ALL.len() - 1);
-    assert_eq!(cursor.apply(LobbyKey::Confirm), Some(TitleAction::Exit));
+    assert_eq!(
+        cursor.apply(LobbyKey::Confirm, &LauncherWorkflows::every()),
+        Some(TitleAction::Exit)
+    );
 }
 
 /// Escape leaves nothing; it only moves the cursor to Back.
 #[test]
 fn escape_moves_the_cursor_to_back() {
     let mut cursor = TitleCursor(2);
-    assert_eq!(cursor.apply(LobbyKey::Cancel), None);
+    assert_eq!(
+        cursor.apply(LobbyKey::Cancel, &LauncherWorkflows::every()),
+        None
+    );
     assert_eq!(cursor.row(), TitleRow::Back);
-    assert_eq!(cursor.apply(LobbyKey::Cancel), None);
+    assert_eq!(
+        cursor.apply(LobbyKey::Cancel, &LauncherWorkflows::every()),
+        None
+    );
     assert_eq!(cursor.row(), TitleRow::Back);
 }
 

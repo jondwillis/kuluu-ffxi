@@ -1,0 +1,42 @@
+{
+ "title": "Killing swing, sheathe and kneel: when the sheathe clip starts and how long it plays",
+ "date": "2026-12-29",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, stored traces artifacts/survey-b64a-w147/b-1.5.json, b-1.7.json, b-2.0.json",
+  "kuluu": "d0c9c82d4 (stage 69), artifacts/implement-2d89/s69/kill-swing-kneel/kill0.json, kill1.json"
+ },
+ "method": "Clip starts of the own player from motion_trace, seconds from the swing clip start. /heal typed 1.5 to 2.0 s after the killing swing.",
+ "reference": [
+  {
+   "swing": "at00",
+   "sheathe_otk0": 1.34,
+   "kneel_rx00": 2.63
+  },
+  {
+   "swing": "at10",
+   "sheathe_otk0": 1.06,
+   "kneel_rx00": 2.36
+  },
+  {
+   "swing": "at00",
+   "sheathe_otk0": 1.34,
+   "kneel_rx00": 2.63
+  }
+ ],
+ "kuluu": [
+  {
+   "swing": "at10",
+   "sheathe_state_starts": 1.01,
+   "sheathe_otk0": 1.38,
+   "kneel_rx00": 2.25
+  },
+  {
+   "swing": "at10",
+   "sheathe_state_starts": 1.03,
+   "sheathe_otk0": 1.39,
+   "kneel_rx00": 2.25
+  }
+ ],
+ "rule": "In the reference the sheathe clip replaces the swing clip before that clip ends (otk0 1.06 s into at10, whose layer then blends out). The sheathe clip plays its 18 key frames once (finish after 1.22 s), one update of idl0 follows, and the rest starts 1.29 to 1.30 s after the sheathe clip, although status 33 had arrived up to 1 s earlier.",
+ "kuluu_before": "The sheathe state starts on time, but the swing clip keeps the pose for 0.37 s more. That time comes off the sheathe clip, which is replaced by the kneel at key frame 13 of 18, 0.87 s after it starts."
+}

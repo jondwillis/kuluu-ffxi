@@ -30,7 +30,7 @@ fn state_with(lines: Vec<ChatLine>) -> SceneState {
         server_chat_seen: lines.len() as u64,
         ..Default::default()
     };
-    state.snapshot.chat = lines;
+    state.snapshot.chat = lines.into();
     state
 }
 
@@ -165,7 +165,7 @@ fn the_plugin_holds_nothing_for_an_actor_without_a_model() {
         .init_resource::<SceneState>()
         .init_resource::<EventLog>()
         .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
-        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerRuntimePlugin)
+        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerPlugins)
         .add_plugins(BattleLogReleasePlugin);
     app.world_mut().spawn(WorldEntity {
         id: PLAYER,
@@ -188,7 +188,7 @@ fn a_zone_change_drops_the_held_lines() {
         .init_resource::<SceneState>()
         .init_resource::<EventLog>()
         .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
-        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerRuntimePlugin)
+        .add_plugins(kuluu_render_effects::scheduler_runtime::SchedulerPlugins)
         .add_plugins(BattleLogReleasePlugin);
     let mut state = cure_log();
     let mut held = HeldBattleLog::default();
@@ -307,4 +307,14 @@ fn a_swingless_round_prints_the_held_attack_and_keeps_the_finish() {
     print(&mut state, out, Release::Callback, 1, 0.0);
     assert_eq!(shown(&state), vec!["Player hits the Hare."]);
     assert!(!held.is_empty());
+
+    let mut out = Vec::new();
+    held.flush_finishes(PLAYER, &mut out);
+    print(&mut state, out, Release::Callback, 2, 0.0);
+    assert_eq!(
+        shown(&state),
+        vec!["Player hits the Hare.", "Player casts Cure IV."],
+        "a finish that started no routine prints on its own mark"
+    );
+    assert!(held.is_empty());
 }

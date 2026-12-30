@@ -1733,12 +1733,11 @@
   {
    "family": "transport",
    "scenario": "Docked airship in Port San d'Oria (zone 232 event 702): propeller above the engine",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The propeller draws with its light on the same sides as in the reference. It stands 0.3 yalms too low: its origin is on the floor (-1.70) and not at the ship's height (-2.0).",
+   "status": "matched",
+   "reason": "All six propellers stand at the reference's place to 0.001 yalms, for example stp1 at 20.0, -22.086, 29.07 in both, and their light is on the same sides.",
    "bead": "kuluu-next-f6s0.30.35",
-   "evidence": "artifacts/implement-2d89/s76/airship/propeller_ref_stage76_stage75.png; artifacts/implement-2d89/s76/airship/rotor-kuluu-late.json; artifacts/implement-2d89/s76/airship/rotor-ref-late.json",
-   "identity": "implement-2d89-0e013d3ca"
+   "evidence": "artifacts/implement-2d89/s77/airship/pair.png; artifacts/implement-2d89/s77/airship/positions.txt; artifacts/implement-2d89/s77/airship/rotor-ref-late.json; artifacts/implement-2d89/s77/airship/rotor-kuluu-late.json; artifacts/implement-2d89/s77/airship/result.txt",
+   "identity": "implement-2d89-6a87a47bb"
   }
  ]
 }

@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use {
     kuluu_render_core::{
-        components::WorldEntity,
+        components::{PathPosed, WorldEntity},
         entity_table::{EntityRecord, EntityTable},
         vana_time::VanaClock,
     },
@@ -204,6 +204,7 @@ fn release_stale_transports(
                 TransportAsset,
                 TransportPlayback,
                 RenderedTransportPose,
+                PathPosed,
             )>();
         },
     );
@@ -252,6 +253,13 @@ fn load_transport_models(
         commands.entity(entity).insert((
             Size4ModelOwner::Transport,
             body,
+            // The wire pose stands in until the first path pose, because effects can take their
+            // place from the root in the update that ends the load.
+            PathPosed,
+            native_model_transform(
+                wire_native_position(record.entity.pos),
+                heading_yaw(record.entity.heading),
+            ),
             LoadingTransport {
                 file_id,
                 task: {
@@ -928,10 +936,18 @@ mod tests {
     fn a_built_transport_keeps_its_owner_after_the_animation_becomes_55() {
         let root = EmptyRoot::new("transport");
         let (mut app, entity) = size4_app(&root, true, 0, 0);
+        app.update();
+        assert!(app.world().get::<PathPosed>(entity).is_some());
+        assert_eq!(
+            app.world().get::<Transform>(entity),
+            Some(&native_model_transform(Vec3::ZERO, 0.0)),
+            "the wire pose stands in from the start of the load"
+        );
         update_until(&mut app, |world| {
             world.get::<TransportAsset>(entity).is_some()
         });
         assert!(!has_static_model(app.world(), entity));
+        assert!(app.world().get::<PathPosed>(entity).is_some());
         set_animation(&mut app, 55);
         for _ in 0..5 {
             app.update();
@@ -1061,6 +1077,7 @@ mod tests {
                 app.update();
             }
             assert!(app.world().get_entity(body).is_err(), "{animation}");
+            assert!(app.world().get::<PathPosed>(entity).is_none());
             assert!(app.world().get::<Size4ModelOwner>(entity).is_none());
             assert!(!has_transport_model(app.world(), entity));
             assert!(!has_static_model(app.world(), entity));

@@ -162,6 +162,7 @@ pub(crate) struct LobbyDialogPlugin;
 
 impl Plugin for LobbyDialogPlugin {
     fn build(&self, app: &mut App) {
+        super::composition::provide_step(app, super::composition::LauncherStep::LobbyDialogs);
         app.init_resource::<PendingLobbyNotice>()
             .add_systems(
                 OnEnter(LauncherState::CharCreateConfirm),

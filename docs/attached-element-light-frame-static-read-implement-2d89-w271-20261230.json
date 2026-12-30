@@ -1,0 +1,57 @@
+{
+ "beads": ["kuluu-next-f6s0.30.35"],
+ "date": "2026-12-30",
+ "actor": "implement-2d89-w271",
+ "question": "Which light does the reference use for a lit mesh element of an effect that an actor owns?",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0. Static read, no client was launched. Behaviour in prose and numbers only.",
+  "propeller": "file 31006 (ROM/62/115.DAT), directory ship/prop, generators stp1 to stp6, attach mode 9, setup dword 0x00011200"
+ },
+ "answer": "The same light set as any other element (the landscape sun, moon and ambient of the owner's area), with other directions. For an element with an attach frame the directions also pass through the inverse of that frame.",
+ "rule": {
+  "view_space": "The element draws with a view-space matrix, so its lights are set in view space: each travel direction goes through the element's view basis with the translation cleared.",
+  "framed": "When the element has a frame, the view basis is then multiplied by a turn of 4.7124 radians about Y (1.5 pi) and by the inverse of the whole frame matrix.",
+  "translation": "The inverse keeps its translation row, and the direction is transformed as a point. The device normalises the result. In column terms: toward' = normalize(F^-1 (t + Ry(1.5 pi) V toward)), with F the frame rotation, t the frame position in FFXI zone axes, V the view rotation and toward the unit vector to the light.",
+  "effect": "Away from the zone origin t outweighs the unit light. Sun and moon then shine from nearly one view-space direction, F^-1 t, whatever the hour and the camera.",
+  "conditions": [
+   "The element is lit (dword bit 0x10000). The specular class draws unlit.",
+   "It has a frame: its own birth frame, else the matrix of its parent generator, else the matrix of its generator. A generator allocates a matrix only for an attach mode other than 0.",
+   "The byte at offset 0x24 of the setup payload is 0. It is 1 in 6 of 335702 generators, none of them lit with an attach mode.",
+   "The generator is not one of a fixed list of door pieces. Files 83895, 83896, 83903 and 83904: 0b11, 0b12, 0b21, 0b22, 0b31, 0b32. File 83897: pb41. Files 83905 to 83908: 0b10, 0b11, 0b12, 0b20, 0b21, 0b22."
+  ],
+  "after_the_frame": "A movement billboard with bit 0x01 adds two more matrices. They were read but not worked out."
+ },
+ "where": {
+  "element render-state setup": "0x100467e0; lit branch 0x10046a63",
+  "view basis": "0x10045c50, translation cleared at 0x10046a86",
+  "gates": "0x10046a96 to 0x10046ad7 (flag byte +0xdf bit 1, set in 0x10047ce0; element byte +0x179, set from 0x10051199)",
+  "frame pick": "0x100473f0",
+  "turn and inverse frame": "0x10046ade to 0x10046b2c; matrix inverse 0x10045800",
+  "directions transformed": "0x10046c6c (one light), 0x10046d22 and 0x10046d3e (two lights); point transform 0x1006d720",
+  "light set": "0x1018cf30 with the owner's area handle, then 0x1018a140",
+  "frame matrix": "allocated by 0x10053e00 from 0x10053e60, which returns early for attach mode 0"
+ },
+ "picture_check": {
+  "scene": "Zone 232 event 702, propeller stp3 of the docked airship, Vana 9:25. Frame position (20, -2, 44), frame rows (0,0,-1), (0,1,0), (1,0,0) from the live reference census.",
+  "camera": "Fitted to five points of the reference picture (root of the summed squares 4.6 px): position (26.96, -3.38, 6.40), toward FFXI +Z, yaw 0.198 rad left, pitch 0.137 rad up.",
+  "method": "The DAT mesh was projected with that camera. The mean channel of each pixel on the near and right blades (about 2600) was fitted to base + sun x N.L + moon x N.L, with N.L taken per vertex.",
+  "view_direction_toward_lights": {"sun": [-0.9123, -0.0247, 0.4087], "moon": [-0.9065, -0.0583, 0.4182]},
+  "kuluu_before": "Landscape directions in the world: base 39, sun +105, moon +21, R2 0.68.",
+  "reference": {
+   "this_rule": "base 40, +57 for sun and moon together, R2 0.90. The Kuluu colours predict 39 and (105 + 21) / 2 = 63, so ambient and light colours agree between the clients.",
+   "landscape directions": "R2 0.18",
+   "this rule without the translation": "R2 0.94, but only with a moon of -66, which no light can give"
+  },
+  "regions": "Near blade, edge toward the ship: reference 132,117,96, Kuluu 56,49,44. Near blade, other edge: 56,49,41 and 48,41,36."
+ },
+ "ruled_out": {
+  "another light set": "Base and light sums agree, and the set comes from the landscape builder.",
+  "mesh normals": "The stp normals are unit vectors, and the same decoded normals reproduce both pictures."
+ },
+ "scope": "1700 lit generators with an attach mode in 321 files, besides 8793 lit ones without: 610 of mode 1, 291 of mode 2, 289 of mode 9, 264 of mode 20 (voyage scenery), 194 of mode 10, 52 of other modes. 56 of them use a draw basis other than the world-fixed one.",
+ "not_established": [
+  "No draw log of an element with a frame was taken. In the fog-light draw log the lights of a stp draw should have a direction of length near 49 (as set, before the device normalises it), and both directions should be nearly equal.",
+  "Which frame matrix a child generator's element gives for its light, in terms of Kuluu's child frames.",
+  "The one-light mode, which uses the same transform for one blended light."
+ ]
+}

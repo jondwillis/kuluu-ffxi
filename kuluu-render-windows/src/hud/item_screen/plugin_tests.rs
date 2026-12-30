@@ -231,7 +231,7 @@ fn the_detail_card_icon_stands_on_a_plate_under_a_white_name() {
         .iter(world)
         .find(|(tag, _)| tag.0 == ItemRole::DetailName)
         .map(|(_, color)| color.0);
-    assert_eq!(name, Some(theme::TEXT));
+    assert_eq!(name, Some(theme::LIST_TEXT));
 }
 
 /// A card with no item focused shows no plate, whether its window hides the

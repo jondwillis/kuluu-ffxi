@@ -26,7 +26,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         entities: s.entities.iter().map(|e| entity_to_wire_in(s, e)).collect(),
         party: s.party.iter().map(party_to_wire).collect(),
         zone_generation: s.zone_generation,
-        chat: s.chat.iter().map(chat_to_wire).collect(),
+        chat: s.chat.wire(),
         chat_base_seq: s.chat_dropped,
         diagnostics: diagnostics_to_wire(&s.diagnostics),
         net_stats: net_stats_to_wire(&s.net_stats),
@@ -90,6 +90,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         weather: s.current_weather.map(wire::Weather::from_lsb),
         weather_transition_minutes: s.current_weather_transition_minutes,
         weather_requests: s.weather_requests,
+        event_text_roll: s.event_text_roll,
 
         equipped: resolve_equipment(s),
         equipped_refs: s.equipment.map(|reference| {

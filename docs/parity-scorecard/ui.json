@@ -1193,6 +1193,15 @@
    "bead": "kuluu-next-zqlo.31.190",
    "evidence": "artifacts/implement-2d89/s69/guild-shop-colours/count_ref.png; artifacts/implement-2d89/s69/guild-shop-colours/count_kuluu.png; artifacts/implement-2d89/s69/guild-shop-colours/sheet.png",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: ordinary list and panel text colour",
+   "status": "matched",
+   "reason": "List rows, the help line, the item card and the Sender label peak at (255,255,255) in both clients. The small gil figure peaks at (232,235,242) in Kuluu and (201,199,207) in the reference, whose thin italic strokes do not reach full ink; that is inside the tolerance.",
+   "bead": "kuluu-next-zqlo.31.195",
+   "evidence": "artifacts/implement-2d89/s69/delivery-sender/rare_box_ref.png; artifacts/implement-2d89/s69/delivery-sender/rare_box_kuluu.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }

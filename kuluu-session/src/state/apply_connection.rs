@@ -276,17 +276,15 @@ impl SessionState {
                 changed || cleared
             }
 
+            // Every error event is Kuluu's own wording, so none reaches the
+            // baseline log.
             AgentEvent::Error { message } => {
-                self.push_chat(ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::System,
-                    sender: "<error>".into(),
-                    text: message.clone(),
-                    server_ts: 0,
-                    relation: None,
-                    result: None,
-                    battle: None,
-                });
+                tracing::warn!(%message, "client error");
+                self.push_chat(ChatLine::plain(
+                    ChatChannel::Debug,
+                    "<error>",
+                    message.clone(),
+                ));
                 true
             }
             AgentEvent::Reconnected { downtime_ms } => {

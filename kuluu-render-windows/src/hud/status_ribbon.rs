@@ -1,4 +1,4 @@
-use crate::hud::style::{pt, space};
+use crate::hud::style::pt;
 use bevy::picking::hover::Hovered;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -247,7 +247,7 @@ const MIN_ICON_GAP_PX: f32 = 2.0;
 
 /// Clearance between two wrapped rows of icons, on top of whatever line the
 /// enhanced countdown adds.
-const ROW_CLEARANCE_PX: f32 = 4.0;
+const ROW_CLEARANCE_PX: f32 = 2.0;
 
 /// Reference wrap: nine icons fill one row before the ribbon wraps.
 pub const ICONS_PER_ROW: usize = 9;
@@ -322,23 +322,18 @@ pub mod baseline_timer {
 
     /// The label has no horizontal inset, so the chip's `justify_content` centres it.
     pub(super) fn spawn_chip_timer(chip: &mut ChildSpawnerCommands) {
-        chip.spawn((
-            BaselineChipTimer,
+        style::spawn_outlined_smooth(
+            chip,
             Node {
                 position_type: PositionType::Absolute,
                 bottom: pt(-TIMER_DROP_PX),
                 ..default()
             },
-            Text::new(""),
-            TextLayout {
-                justify: Justify::Center,
-                linebreak: LineBreak::NoWrap,
-            },
-            style::text_font(TIMER_FONT_PX),
-            crate::hud::typography::CatalogueItalic,
-            TextColor(theme::STATUS_COUNTDOWN),
-            style::text_outline(),
-        ));
+            (BaselineChipTimer, crate::hud::typography::CatalogueItalic),
+            "",
+            TIMER_FONT_PX,
+            theme::STATUS_COUNTDOWN,
+        );
     }
 
     pub fn update_baseline_status_timers(
@@ -347,19 +342,20 @@ pub mod baseline_timer {
         cache: Res<StatusIconCache>,
         time: Res<Time<Real>>,
         mut chips: Query<(
+            Entity,
             &StatusChip,
-            &Children,
             &mut ChipExpiryPhase,
             &mut ImageNode,
             &Node,
         )>,
+        children: Query<&Children>,
         mut timers: Query<&mut Text, With<BaselineChipTimer>>,
     ) {
         // Status expiries use local Unix seconds, as the enhanced formatter reads them.
         let now = kuluu_snapshot::recast_now_unix();
         let elapsed = time.elapsed_secs();
         let expiries = &state.snapshot.status_icon_expiries;
-        for (chip, children, mut chip_phase, mut image, node) in &mut chips {
+        for (entity, chip, mut chip_phase, mut image, node) in &mut chips {
             let counts_down = node.display != Display::None
                 && state
                     .snapshot
@@ -380,8 +376,8 @@ pub mod baseline_timer {
                 .filter(|_| display.0 && phase != ExpiryPhase::LabelHidden)
                 .map(|expiry| timer_label(expiry.saturating_sub(now)))
                 .unwrap_or_default();
-            for child in children.iter() {
-                if let Ok(mut text) = timers.get_mut(child) {
+            for part in children.iter_descendants(entity) {
+                if let Ok(mut text) = timers.get_mut(part) {
                     if **text != want {
                         **text = want.clone();
                     }
@@ -414,13 +410,15 @@ pub mod baseline_timer {
                 .iter(world)
                 .map(|(e, text)| (e, text.0.clone()))
                 .collect();
-            let mut by_slot: Vec<(usize, String)> = world
-                .query::<(&StatusChip, &Children)>()
+            let mut chips = world.query::<(Entity, &StatusChip)>();
+            let mut children = world.query::<&Children>();
+            let children = children.query(world);
+            let mut by_slot: Vec<(usize, String)> = chips
                 .iter(world)
-                .map(|(chip, children)| {
+                .map(|(entity, chip)| {
                     let label = children
-                        .iter()
-                        .find_map(|child| labels.get(&child).cloned())
+                        .iter_descendants(entity)
+                        .find_map(|part| labels.get(&part).cloned())
                         .expect("every chip carries a countdown label");
                     (chip.slot, label)
                 })
@@ -430,7 +428,7 @@ pub mod baseline_timer {
         }
 
         #[test]
-        fn the_countdown_is_italic_outlined_light_grey() {
+        fn a_countdown_draws_over_the_icon_row_below() {
             let mut app = App::new();
             app.init_resource::<Assets<Image>>();
             app.world_mut()
@@ -438,19 +436,41 @@ pub mod baseline_timer {
                 .unwrap();
 
             let world = app.world_mut();
-            let faces: Vec<(Color, Option<TextShadow>)> = world
-                .query_filtered::<(&TextColor, Option<&TextShadow>), (
+            let depth: HashMap<usize, i32> = world
+                .query::<(&StatusChip, &ZIndex)>()
+                .iter(world)
+                .map(|(chip, z)| (chip.slot, z.0))
+                .collect();
+            assert_eq!(depth.len(), MAX_VISIBLE);
+            for slot in ICONS_PER_ROW..MAX_VISIBLE {
+                assert!(depth[&(slot - ICONS_PER_ROW)] > depth[&slot]);
+            }
+        }
+
+        #[test]
+        fn the_countdown_is_italic_and_outlined_on_every_side() {
+            let mut app = App::new();
+            app.init_resource::<Assets<Image>>();
+            app.world_mut()
+                .run_system_once(spawn_status_ribbon)
+                .unwrap();
+
+            let world = app.world_mut();
+            let labels: Vec<(Color, Entity)> = world
+                .query_filtered::<(&TextColor, &ChildOf), (
                     With<BaselineChipTimer>,
                     With<crate::hud::typography::CatalogueItalic>,
                 )>()
                 .iter(world)
-                .map(|(color, shadow)| (color.0, shadow.copied()))
+                .map(|(color, parent)| (color.0, parent.parent()))
                 .collect();
+            assert_eq!(labels.len(), MAX_VISIBLE);
 
-            assert!(!faces.is_empty(), "every countdown takes the italic face");
-            for (color, shadow) in faces {
+            let mut strokes = world.query_filtered::<&ChildOf, With<style::OutlineStroke>>();
+            for (color, holder) in labels {
                 assert_eq!(color, theme::STATUS_COUNTDOWN);
-                assert_eq!(shadow, Some(style::text_outline()));
+                let around = strokes.iter(world).filter(|c| c.parent() == holder).count();
+                assert_eq!(around, style::OUTLINE_OFFSETS.len());
             }
         }
 
@@ -651,7 +671,6 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::StatusIcons),
             Node {
                 width: pt(row_width),
-                margin: UiRect::left(Val::Percent(space::STATUS_ROW_START_PERCENT)),
                 flex_direction: FlexDirection::Row,
                 flex_wrap: FlexWrap::Wrap,
                 align_items: AlignItems::FlexStart,
@@ -668,6 +687,8 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
                 p.spawn((
                     StatusChip { slot },
                     ChipExpiryPhase::default(),
+                    // A countdown reaches into the icon row below it and draws over those icons.
+                    ZIndex((MAX_VISIBLE - slot) as i32),
                     Node {
                         width: pt(ICON_SIZE_PX),
                         height: pt(ICON_SIZE_PX),
@@ -1302,14 +1323,15 @@ mod tests {
             pt(ICONS_PER_ROW as f32 * (ICON_SIZE_PX + MIN_ICON_GAP_PX))
         );
         assert_eq!(
-            ribbon.margin.left,
-            Val::Percent(space::STATUS_ROW_START_PERCENT)
+            ribbon.margin,
+            UiRect::default(),
+            "the HUD slot before the row sets its start"
         );
         assert_eq!(ICONS_PER_ROW, 9, "the reference wraps nine icons per row");
         assert_eq!(ICON_SIZE_PX, 24.0);
 
         let texts: Vec<Entity> = world
-            .query_filtered::<Entity, With<Text>>()
+            .query_filtered::<Entity, (With<Text>, Without<style::OutlineStroke>)>()
             .iter(world)
             .collect();
         assert_eq!(
@@ -1317,15 +1339,15 @@ mod tests {
             2 * MAX_VISIBLE,
             "a chip holds the icon-id fallback text and one countdown label"
         );
-        let labels: Vec<Node> = world
-            .query_filtered::<&Node, With<baseline_timer::BaselineChipTimer>>()
+        let holders: Vec<Entity> = world
+            .query_filtered::<&ChildOf, With<baseline_timer::BaselineChipTimer>>()
             .iter(world)
-            .cloned()
+            .map(ChildOf::parent)
             .collect();
-        assert_eq!(labels.len(), MAX_VISIBLE);
-        assert!(labels
-            .iter()
-            .all(|node| node.position_type == PositionType::Absolute));
+        assert_eq!(holders.len(), MAX_VISIBLE);
+        assert!(holders.iter().all(|&holder| {
+            world.get::<Node>(holder).unwrap().position_type == PositionType::Absolute
+        }));
         let italic_labels = world
             .query_filtered::<Entity, With<crate::hud::typography::CatalogueItalic>>()
             .iter(world)

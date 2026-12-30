@@ -50,7 +50,7 @@ The routine search (`f_100cee40`) first looks in the actor's own resources. A wi
 - `ffxi_proto::decode::Schedulor` decodes the body.
 - `kuluu-session` emits `AgentEvent::ActorRoutineStart` with `zone_dat` false. The snapshot carries it as `ViewerEvent::ActorRoutineStarted` (protocol v109, `zone_dat` since v111).
 - `ServerActorRoutinePlugin` (`kuluu-render/src/scheduler_runtime/server_routine.rs`) starts the routine. It drops the event unless both actors are tracked. It tries the actor's own routines, then the global DAT. It does not search the zone DAT. A miss starts nothing.
-- Zone model DAT generators place in zone coordinates (`ActionAssets::zone_space_unattached`). This also applies to MAPSCHEDULOR routines.
+- Unattached generators place in zone coordinates, whichever file they are from. This also applies to MAPSCHEDULOR routines.
 
 Not implemented, known gaps:
 

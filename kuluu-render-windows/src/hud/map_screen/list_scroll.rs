@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// One wide-scan list row for display, in the server's reply order. Shared by the
+/// One wide-scan list row for display, in ascending ActIndex. Shared by the
 /// renderer and the client's confirm handler so the cursor index and the
 /// `WidescanTrack(act_index)` it fires stay in lockstep.
 #[derive(Debug, Clone, PartialEq)]
@@ -13,23 +13,15 @@ pub struct WidescanRow {
     pub color: Color,
 }
 
-/// Build the wide-scan rows from the snapshot in the order the server sent
-/// them, colored by kind. The reference lists the entries in that order, which
-/// for the server's NPC list is ascending target index: Northern San d'Oria
-/// starts Nonterene (1), Guilerme (5), Bacherume (6). The name is the entry's own;
+/// Build the wide-scan rows from the snapshot in its order, ascending target
+/// index, as the reference lists them: Northern San d'Oria starts Nonterene (1),
+/// Guilerme (5), Bacherume (6). The name is the entry's own;
 /// `widescan_entry_hidden` says which entries get no row.
 pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
-    let mut entries: Vec<_> = snap
-        .widescan
+    snap.widescan
         .entries
         .iter()
         .filter(|e| !widescan_entry_hidden(e, snap))
-        .collect();
-    // The reference lists the creatures first and every other entry after them,
-    // each group in reply order.
-    entries.sort_by_key(|e| e.kind != ffxi_proto::map::tracking::kind::MOB);
-    entries
-        .into_iter()
         .map(|e| WidescanRow {
             act_index: e.act_index,
             // The reference rows carry no level.

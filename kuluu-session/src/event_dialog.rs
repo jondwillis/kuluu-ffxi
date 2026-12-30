@@ -125,7 +125,7 @@ impl StallReason {
     }
 }
 
-/// The chat line a stalled or stopped event ends with: one shape for every
+/// The diagnostic a stalled or stopped event ends with: one shape for every
 /// cancel, the reason naming what broke.
 pub(crate) fn cutscene_error_line(
     event_id: u16,
@@ -2680,6 +2680,8 @@ const PLAYER_LOOK_RACES: std::ops::RangeInclusive<u8> = 1..=8;
 /// A drained [`EventCue`] with its actors resolved.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolvedCue {
+    /// The text roll as it now is, for [`AgentEvent::EventTextRollChanged`].
+    TextRoll(Option<kuluu_snapshot::EventTextRoll>),
     ActorRetention {
         actor: CutsceneActor,
         change: ffxi_event::cue::ActorRetention,
@@ -2824,6 +2826,14 @@ fn window_or_audio_cue(cue: &EventCue) -> Option<ResolvedCue> {
             volume,
         },
         EventCue::MusicRestart => ResolvedCue::MusicRestart,
+        EventCue::TextRoll { roll, .. } => {
+            ResolvedCue::TextRoll(roll.map(|roll| kuluu_snapshot::EventTextRoll {
+                text_id: roll.text_id,
+                seconds: roll.seconds,
+                rect: roll.rect,
+                argb: roll.argb,
+            }))
+        }
         EventCue::SoundVolume {
             mask,
             permille,
@@ -3124,13 +3134,12 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         | EventCue::MusicVolume { .. }
         | EventCue::MusicSong { .. }
         | EventCue::MusicRestart
-        | EventCue::SoundVolume { .. } => {
-            unreachable!("window and audio cues resolve before this match")
-        }
-        EventCue::AutoConfirm { .. }
+        | EventCue::SoundVolume { .. }
+        | EventCue::TextRoll { .. }
+        | EventCue::AutoConfirm { .. }
         | EventCue::SceneSubAreaReport { .. }
         | EventCue::ZoneSchedulerStop { .. } => {
-            unreachable!("the session consumes or rewrites these cues before resolution")
+            unreachable!("window, audio and session-consumed cues resolve before this match")
         }
         EventCue::MapOpen { .. }
         | EventCue::MapMarker { .. }
@@ -3528,6 +3537,9 @@ impl CutsceneScope {
             }
             ResolvedCue::Timer(units) => {
                 let _ = event_tx.send(AgentEvent::EventTimerSet { units });
+            }
+            ResolvedCue::TextRoll(roll) => {
+                let _ = event_tx.send(AgentEvent::EventTextRollChanged { roll });
             }
             ResolvedCue::QueryConfirm(mode) => {
                 let _ = event_tx.send(AgentEvent::EventQueryConfirmSet(mode));
@@ -5627,6 +5639,7 @@ fn arm_motion_holds(
             release_stopped_holds(runner, pending, resolve_actor(actor, event_entity), key);
         }
         arm_motion_hold(runner, &cue, root, event_entity, zone, pending);
+        arm_text_roll_hold(runner, &cue, pending);
         routed.push(cue);
     }
     routed
@@ -5690,6 +5703,36 @@ fn release_stopped_holds(
     });
 }
 
+/// 0x71 case 0x52 gives the roll its seconds, and case 0x53 waits for the host's report. The
+/// deadline is for a host that draws no roll.
+fn arm_text_roll_hold(runner: &mut DialogRunner, cue: &EventCue, pending: &mut PendingMotionHolds) {
+    let report = (CutsceneActor::LocalPlayer, ffxi_event::TEXT_ROLL_HOLD_KEY);
+    match *cue {
+        EventCue::TextRoll {
+            roll:
+                Some(ffxi_event::TextRoll {
+                    seconds: Some(seconds),
+                    ..
+                }),
+            started: true,
+        } => {
+            pending.remove(&report);
+            arm_pending_hold_as(
+                runner,
+                pending,
+                (ActorLookup::ZONE, ffxi_event::TEXT_ROLL_HOLD_KEY),
+                report,
+                Some(seconds as f32 * WAIT_UNITS_PER_SEC),
+            );
+        }
+        // A closed roll has no report to wait for.
+        EventCue::TextRoll { roll: None, .. } => {
+            pending.remove(&report);
+        }
+        _ => {}
+    }
+}
+
 /// Arm the hold for one motion cue; see [`arm_motion_holds`].
 fn arm_motion_hold(
     runner: &mut DialogRunner,
@@ -5728,7 +5771,7 @@ fn arm_motion_hold(
             ffxi_event::TURN_HOLD_KEY,
             Some(TURN_HOLD_UNITS),
         ),
-        // 0x8A: the host reports when the event map window is off the screen, and 0xB4 case
+        // 0x8A: the host reports when the event map window has finished its close, and 0xB4 case
         // 0x15 waits for that report.
         EventCue::MapClose => arm_pending_hold_as(
             runner,

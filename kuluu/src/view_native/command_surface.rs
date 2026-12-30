@@ -1,6 +1,9 @@
+use std::collections::HashMap;
+
 use bevy::prelude::Resource;
 
 use ffxi_dat::main_dll::CommandTable;
+use kuluu_render::hud::action_names::ActionNames;
 
 /// Retail reserves every line beginning with this, so nothing a player could
 /// legally say is lost to it.
@@ -114,6 +117,9 @@ pub struct CommandSurface {
     /// The install's spell names and kinds, the vocabulary of `/magic`,
     /// `/ninjutsu` and `/song`. `None` when the spell tables could not be read.
     spells: Option<SpellVocabulary>,
+    /// The install's weapon skill names, the vocabulary of `/weaponskill`.
+    /// `None` when the command names could not be read.
+    weapon_skills: Option<WeaponSkillVocabulary>,
     /// The install's patch stamp, which `/ver` prints. `None` when the install
     /// carries no stamp.
     client_version: Option<String>,
@@ -169,6 +175,40 @@ impl SpellVocabulary {
     }
 }
 
+/// The install's weapon skill names, which keep the punctuation the player
+/// types ("Blade: Ten").
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct WeaponSkillVocabulary {
+    entries: Vec<(u16, String)>,
+}
+
+impl WeaponSkillVocabulary {
+    pub fn new(entries: Vec<(u16, String)>) -> Self {
+        Self { entries }
+    }
+
+    fn from_dat_root(root: &ffxi_dat::DatRoot) -> Option<Self> {
+        let text = ffxi_dat::command_text::OriginalCommandTextTable::open(root)
+            .map_err(|e| tracing::warn!(error = %e, "no install weapon skill names; typed words use the built-in names"))
+            .ok()?;
+        let entries = text
+            .weapon_skill_names()
+            .map(|(id, name)| (id, name.to_owned()))
+            .collect();
+        Some(Self { entries })
+    }
+
+    /// The id of the whole name, without regard to ASCII letter case, known to
+    /// the player or not. A static read of game 30261102_0 shows the reference
+    /// compares the whole name so (`f_10224850`, `f_101ca150`).
+    pub fn id_for(&self, name: &str) -> Option<u16> {
+        self.entries
+            .iter()
+            .find(|(_, n)| n.eq_ignore_ascii_case(name))
+            .map(|&(id, _)| id)
+    }
+}
+
 /// A command kind from the install's command metadata
 /// ([`ffxi_dat::catalogue_icons::OriginalCommandIconTable::kind`]).
 const KIND_PET_COMMAND: u8 = 2;
@@ -194,12 +234,59 @@ pub struct PetCommandEntry {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PetCommandVocabulary {
     entries: Vec<PetCommandEntry>,
+    /// The kind of command each group entry stands for, by ordinal.
+    member_kinds: HashMap<u16, u8>,
 }
+
+/// The command kinds that refill one charge at a time: Quick Draw shots,
+/// stratagems and Ready moves.
+const CHARGE_KINDS: [u8; 3] = [9, 15, KIND_READY_MOVE];
 
 impl PetCommandVocabulary {
     pub fn new(mut entries: Vec<PetCommandEntry>) -> Self {
         entries.sort_by_key(|e| e.ordinal);
-        Self { entries }
+        Self {
+            entries,
+            member_kinds: HashMap::new(),
+        }
+    }
+
+    pub fn with_member_kinds(mut self, member_kinds: HashMap<u16, u8>) -> Self {
+        self.member_kinds = member_kinds;
+        self
+    }
+
+    /// The id of a job ability or pet ability with this install name, in any
+    /// letter case, held or not. A pet ability wins over a job ability.
+    pub fn ability_id(&self, name: &str) -> Option<u16> {
+        self.entries
+            .iter()
+            .rev()
+            .find(|e| e.name != "." && e.name.eq_ignore_ascii_case(name))
+            .map(|e| e.ordinal - ABILITY_ORDINAL_BASE)
+    }
+
+    /// The ability whose recast a named ability reads. A group of charge
+    /// abilities reads its first held member, and any other ability itself.
+    pub fn timer_ability(&self, ability_id: u16, held: impl IntoIterator<Item = u16>) -> u16 {
+        let member_kind = ability_id
+            .checked_add(ABILITY_ORDINAL_BASE)
+            .and_then(|ordinal| self.member_kinds.get(&ordinal))
+            .filter(|kind| CHARGE_KINDS.contains(kind));
+        member_kind
+            .and_then(|&kind| held.into_iter().find(|&id| self.kind(id) == Some(kind)))
+            .unwrap_or(ability_id)
+    }
+
+    /// Whether this ability is one of those that refill a charge at a time.
+    pub fn has_charges(&self, ability_id: u16) -> bool {
+        self.kind(ability_id)
+            .is_some_and(|kind| CHARGE_KINDS.contains(&kind))
+    }
+
+    fn kind(&self, ability_id: u16) -> Option<u8> {
+        let ordinal = ability_id.checked_add(ABILITY_ORDINAL_BASE)?;
+        self.entry(ordinal).map(|e| e.kind)
     }
 
     fn from_dat_root(root: &ffxi_dat::DatRoot) -> Option<Self> {
@@ -222,7 +309,13 @@ impl PetCommandVocabulary {
                 })
             })
             .collect();
-        Some(Self { entries })
+        let member_kinds = (ABILITY_ORDINAL_BASE..ABILITY_RANGE_END)
+            .filter_map(|ordinal| Some((ordinal, meta.member_kind(CommandOrdinal(ordinal))?)))
+            .collect();
+        Some(Self {
+            entries,
+            member_kinds,
+        })
     }
 
     fn entry(&self, ordinal: u16) -> Option<&PetCommandEntry> {
@@ -307,6 +400,7 @@ impl CommandSurface {
             mount_names: ffxi_dat::MenuTextTable::default(),
             pet_commands: None,
             spells: None,
+            weapon_skills: None,
             client_version: None,
         }
     }
@@ -339,6 +433,31 @@ impl CommandSurface {
     /// The install's pet commands, or `None` when they could not be read.
     pub fn pet_commands(&self) -> Option<&PetCommandVocabulary> {
         self.pet_commands.as_ref()
+    }
+
+    pub fn with_weapon_skills(mut self, vocabulary: WeaponSkillVocabulary) -> Self {
+        self.weapon_skills = Some(vocabulary);
+        self
+    }
+
+    /// The install's weapon skills, or `None` when they could not be read.
+    pub fn weapon_skills(&self) -> Option<&WeaponSkillVocabulary> {
+        self.weapon_skills.as_ref()
+    }
+
+    /// The install's action names by id, for the menus that list actions.
+    pub fn action_names(&self) -> ActionNames {
+        let spells = self.spells.iter().flat_map(|v| &v.entries);
+        let abilities = self.pet_commands.iter().flat_map(|v| &v.entries);
+        let weapon_skills = self.weapon_skills.iter().flat_map(|v| &v.entries);
+        ActionNames::new(
+            spells.map(|e| (e.id, e.name.clone())).collect(),
+            abilities
+                .filter(|e| e.name != ".")
+                .map(|e| (e.ordinal - ABILITY_ORDINAL_BASE, e.name.clone()))
+                .collect(),
+            weapon_skills.cloned().collect(),
+        )
     }
 
     pub fn with_mount_names(mut self, names: ffxi_dat::MenuTextTable) -> Self {
@@ -385,8 +504,12 @@ impl CommandSurface {
             Some(vocabulary) => surface.with_pet_commands(vocabulary),
             None => surface,
         };
-        match dat_root.and_then(SpellVocabulary::from_dat_root) {
+        let surface = match dat_root.and_then(SpellVocabulary::from_dat_root) {
             Some(vocabulary) => surface.with_spells(vocabulary),
+            None => surface,
+        };
+        match dat_root.and_then(WeaponSkillVocabulary::from_dat_root) {
+            Some(vocabulary) => surface.with_weapon_skills(vocabulary),
             None => surface,
         }
     }
@@ -829,5 +952,25 @@ mod tests {
         let total = words.len();
         words.dedup();
         assert_eq!(words.len(), total);
+    }
+
+    /// Weapon skill 135 keeps the colon, and 31 the apostrophe, that the
+    /// built-in names drop.
+    #[test]
+    fn install_weapon_skills_resolve_by_their_own_names() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let surface = CommandSurface::from_dat_root(Some(&root));
+        let skills = surface.weapon_skills().expect("command text");
+        assert_eq!(skills.id_for("Blade: Ten"), Some(135));
+        assert_eq!(skills.id_for("rudra's storm"), Some(31));
+        assert_eq!(skills.id_for("Blade Ten"), None);
+        assert_eq!(skills.id_for("Blade"), None);
+        let names = surface.action_names();
+        assert_eq!(names.weapon_skill(135), Some("Blade: Ten"));
+        assert_eq!(names.ability(114), Some("Corsair's Roll"));
+        assert_eq!(names.spell(338), Some("Utsusemi: Ichi"));
     }
 }

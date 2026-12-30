@@ -313,7 +313,7 @@ mod zone_ambient_tests {
     }
 
     /// Foret de Hennetiel (zone 262, ROM9/0/9.DAT) auto-starts `nam1`..`nam4`, and not
-    /// `kil1`..`kil4`. Each 700-frame sea pass restarts in place. Each actorless 0x039 `nam4`
+    /// `kil1`..`kil4`. Each 700-frame sea pass restarts in place, 702 frames after it began. Each actorless 0x039 `nam4`
     /// adds one looping instance, and a 0x039 `kil4` stops them all. Dangruf Wadi's `kan1`
     /// runs on a host the same way. Self-skips without a real install.
     #[test]
@@ -404,10 +404,10 @@ mod zone_ambient_tests {
             .file
             .is_some_and(|f| f == file));
 
-        // One routine frame per update: 1400 frames cover two full 700-frame passes.
+        // One routine frame per update: a 700-frame pass restarts after 702 frames.
         let frame = std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS);
         let mut instances: HashMap<[u8; 4], HashSet<u64>> = HashMap::new();
-        for _ in 0..1402 {
+        for _ in 0..1410 {
             app.world_mut().resource_mut::<Time>().advance_by(frame);
             app.update();
             let mut q = app
@@ -448,7 +448,7 @@ mod zone_ambient_tests {
             until(&mut app, &|app| count(app, b"nam4") == want);
             assert_eq!(count(&mut app, b"nam4"), want, "each trigger adds one");
         }
-        for _ in 0..1402 {
+        for _ in 0..1410 {
             app.world_mut().resource_mut::<Time>().advance_by(frame);
             app.update();
         }
@@ -458,7 +458,7 @@ mod zone_ambient_tests {
         until(&mut app, &|app| count(app, b"nam4") == 0);
         assert_eq!(count(&mut app, b"nam4"), 0, "kil4 stops every nam4");
         assert_eq!(count(&mut app, b"kil4"), 1);
-        for _ in 0..1402 {
+        for _ in 0..1410 {
             app.world_mut().resource_mut::<Time>().advance_by(frame);
             app.update();
         }

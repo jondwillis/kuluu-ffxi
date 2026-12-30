@@ -14,7 +14,8 @@ Source: static reading of the reference at pin 4cb22de1, game 30261102_0
 - Both particle lives are 60 frames. Both meshes are crossed vertical planes centred on the
   floor point, so they face no camera.
 
-- One pass of `lp00` lasts 59 frames, about one second. Elements are born at frames 0, 22 and 44
+- `lp00` is 59 frames long and starts again after 62 frames, 1.06 s at the reference's 34.2 ms update
+  (docs/routine-loop-pass-length-implement-2d89-w218-20261229.json). Elements are born at frames 0, 22 and 44
   (`bou2`) and 0, 25 and 50 (`bou3`) of a pass. The uneven spacing makes the summed alpha pulse.
 - The reference keeps eight pillar actors. Each update moves them to the eight ring places that
   the camera direction selects. No undrawn pillar exists, and a new colour leaves none of the old.
@@ -50,5 +51,5 @@ A pillar holds about three live elements of each generator, so eight pillars hol
 
 ## Not established
 
-- Whether the pillar loops run in phase. Kuluu starts all pillars on the same frame.
+- Why the outer halo of `bou3` is about 20 percent weaker in the reference than the pixel model.
 - The curtain between pillars is not part of these models. Kuluu keeps its screen estimate.

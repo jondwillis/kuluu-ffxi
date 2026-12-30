@@ -25,6 +25,9 @@ const ZONE_NAME_FILE: u32 = 55661;
 
 const EMBLEM: Length = Length::points(22.0);
 const ORB: Length = Length::points(12.0);
+/// A Campaign area whose owner has not been received: the reference's "?"
+/// disc is about 15 of 720 high.
+const UNKNOWN_AREA: Length = Length::points(15.0);
 /// The heroism gauge under the selected Campaign area; it is full at 100.
 const HEROISM_WIDTH: Length = Length::points(22.0);
 const HEROISM_HEIGHT: Length = Length::points(3.0);
@@ -366,7 +369,10 @@ fn marker_style(
             crest: Some(Crest::Blank),
         },
         _ if candescence => emblem(Crest::Candescence, style::theme::TEXT),
-        _ if campaign_area => orb(Some(Crest::Unknown)),
+        _ if campaign_area => MarkerStyle {
+            size: UNKNOWN_AREA,
+            ..orb(Some(Crest::Unknown))
+        },
         RegionMarkerKind::Territory if unavailable => orb(Some(Crest::Unavailable)),
         RegionMarkerKind::Territory | RegionMarkerKind::Zone => orb(None),
     }
@@ -417,6 +423,16 @@ mod tests {
             marker_style(seat, false, false, true).crest,
             marker_style(seat, false, false, false).crest
         );
+    }
+
+    #[test]
+    fn a_campaign_area_with_no_table_is_a_larger_unknown_disc() {
+        let set = set();
+        let area = &set.markers[2].0;
+        let style = marker_style(area, true, false, false);
+        assert_eq!(style.crest, Some(Crest::Unknown));
+        assert_eq!(style.size, UNKNOWN_AREA);
+        assert!(style.round);
     }
 
     #[test]

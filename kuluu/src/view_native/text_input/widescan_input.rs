@@ -41,13 +41,10 @@ pub(super) fn handle_stop_prompt_key(
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
     cmd_tx: &Sender<AgentCommand>,
 ) {
-    use kuluu_render::hud::map_screen::STOP_TRACKING_ROWS;
     let Some(cursor) = map_state.stop_tracking_prompt else {
         return;
     };
-    if let Some(dir) = nav_dir(bindings, key) {
-        map_state.stop_tracking_prompt = Some(wrap_cursor(cursor, STOP_TRACKING_ROWS.len(), dir));
-    } else if bindings.matches_logical(Action::NavConfirm, key) {
+    if bindings.matches_logical(Action::NavConfirm, key) {
         map_state.stop_tracking_prompt = None;
         if cursor == 0 {
             let _ = cmd_tx.try_send(AgentCommand::WidescanEnd);
@@ -55,6 +52,9 @@ pub(super) fn handle_stop_prompt_key(
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
         map_state.stop_tracking_prompt = None;
+    } else {
+        map_state.stop_tracking_prompt =
+            Some(ConfirmShape::SideBySide.after_key(cursor, bindings, key));
     }
 }
 
@@ -215,6 +215,30 @@ mod tests {
             drain(&mut rx).as_slice(),
             [AgentCommand::WidescanRequest]
         ));
+    }
+
+    #[test]
+    fn the_stop_tracking_question_moves_with_left_and_right_only() {
+        let bindings = Bindings::default();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut map = MapScreenState {
+            stop_tracking_prompt: Some(STOP_TRACKING_DEFAULT),
+            ..Default::default()
+        };
+        for (key, want) in [
+            (Key::ArrowUp, 1),
+            (Key::ArrowDown, 1),
+            (Key::ArrowLeft, 0),
+            (Key::ArrowUp, 0),
+            (Key::ArrowDown, 0),
+            (Key::ArrowLeft, 1),
+            (Key::ArrowRight, 0),
+            (Key::ArrowRight, 1),
+        ] {
+            handle_stop_prompt_key(&key, &bindings, &mut map, &tx);
+            assert_eq!(map.stop_tracking_prompt, Some(want), "{key:?}");
+        }
+        assert!(drain(&mut rx).is_empty());
     }
 
     #[test]

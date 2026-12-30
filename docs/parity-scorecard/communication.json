@@ -2196,6 +2196,15 @@
    "bead": "kuluu-next-1yjl.142",
    "evidence": "artifacts/implement-2d89/s60/b87_blist/enlarged.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List > Online Stat. chooser: glyph and rim colour of the status discs",
+   "status": "matched",
+   "reason": "Face (241,255,255), rim (45,101,172) and glyph (75,130,212) in Kuluu; (234,246,255), (41,93,169) and (68,122,199) in the reference.",
+   "bead": "kuluu-next-zqlo.31.196",
+   "evidence": "artifacts/implement-2d89/s77/colours/chooser_pair.png; artifacts/implement-2d89/s77/colours/chooser_ref.png; artifacts/implement-2d89/s77/colours/chooser_kuluu.png",
+   "identity": "november"
   }
  ]
 }

@@ -1,3 +1,5 @@
+mod close_fade;
+mod crosshair;
 mod event_view;
 mod landmarks;
 mod list_name;
@@ -16,6 +18,7 @@ mod route_chart;
 mod self_marker;
 mod side_menu;
 use crate::hud::style::pt;
+use crosshair::{color_crosshair_dots, spawn_crosshair};
 pub(crate) use list_name::{list_name, party_list_name};
 pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
@@ -91,7 +94,11 @@ impl Plugin for MapScreenPresentationPlugin {
             crate::hud::map_party_markers::MapPartyMarkerPlugin,
             crate::hud::map_teleport_markers::MapTeleportMarkerPlugin,
         ))
-        .add_systems(self.spawn_schedule, spawn_map_screen);
+        .add_systems(self.spawn_schedule, spawn_map_screen)
+        .add_systems(
+            PostUpdate,
+            close_fade::fade_event_map.before(bevy::ui::UiSystems::Layout),
+        );
         crate::hud::list_view::add_scroll_grip(app);
         app.add_systems(
             Update,
@@ -114,6 +121,7 @@ impl Plugin for MapScreenPresentationPlugin {
                 update_map_widescan_dots
                     .after(update_map_view)
                     .after(update_map_screen_markers),
+                color_crosshair_dots.after(update_map_widescan_dots),
                 update_map_placed_markers.after(update_map_view),
                 update_map_self_marker.after(MapRouteChartSet),
                 animate_map_self_marker,
@@ -236,26 +244,11 @@ const MARKER_LIT_MIX: f32 = 0.6;
 /// The caret after the name being typed into a slot row.
 const MARKER_NAME_CARET: &str = "|";
 
-const TRACKED_MARKER_PX: f32 = 14.0;
-const TRACKED_MARKER_RING_PX: f32 = 2.0;
-
-/// Distinct color for the currently tracked (0x0F5) target, kept clear of the
-/// per-kind list palette and the minimap's target/lock colors.
-pub(crate) const TRACKED_MARKER_COLOR: Color = Color::srgb(1.0, 0.30, 0.95);
-
 /// The reference draws each Wide Scan hit as a small filled dot about 0.56% of the
 /// viewport height across (4 px on a 720-line frame).
 const WIDESCAN_DOT_PX: f32 = 4.0;
 /// The side of the dot's bright spot, and its distance from the dot's left and top edges.
 const WIDESCAN_HIGHLIGHT_PX: f32 = 1.0;
-
-/// The reference marks the Wide Scan list's selected entry with an orange
-/// crosshair centred on the entity. Each arm is about 16% of the viewport height
-/// long (114 px on a 720-line frame) and darkens toward its end.
-const WIDESCAN_CURSOR_CROSS_SPAN_PX: f32 = 114.0;
-const WIDESCAN_CURSOR_CROSS_THICKNESS_PX: f32 = 2.0;
-const WIDESCAN_CURSOR_COLOR: Color = Color::srgb_u8(223, 93, 24);
-const WIDESCAN_CURSOR_END_COLOR: Color = Color::srgb_u8(86, 44, 15);
 
 /// The Map screen's four sub-modes. It opens on a floating command submenu
 /// (Markers / Wide Scan / Change Map); selecting a row drills into that mode.
@@ -461,6 +454,9 @@ pub struct MapScreenState {
     pub focus: Option<Vec2>,
     /// An event script opened this map; the open-edge reset leaves it as set.
     pub event_view: bool,
+    /// The opacity of an event map that fades out, from 1 to 0. `None` while
+    /// no close runs.
+    pub close_opacity: Option<f32>,
     /// The window shows the live zone's route chart
     /// ([`crate::minimap::retail::ZoneMapKind::RouteChart`]): the whole chart
     /// with no position, markers or command menu.
@@ -478,7 +474,7 @@ pub struct MapScreenState {
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
-    /// The cursor on [`STOP_TRACKING_ROWS`] while the stop-tracking prompt is
+    /// The choice, 0 for Yes and 1 for No, while the stop-tracking prompt is
     /// up over the command menu. `None` otherwise.
     pub stop_tracking_prompt: Option<usize>,
     /// The Change Map page showing, with the pages and cursors it opened from.
@@ -622,9 +618,9 @@ impl MapScreenState {
 
     /// The help bar's title cell for the open submode, when the submode
     /// names it. The reference leaves the cell blank while a marker is being
-    /// placed.
+    /// placed and while the map asks to stop tracking.
     pub fn help_title(&self) -> Option<&'static str> {
-        if self.route_chart {
+        if self.route_chart || self.stop_tracking_prompt.is_some() {
             return Some("");
         }
         match self.mode {
@@ -930,8 +926,7 @@ pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2
 /// The prompt the reference asks when Wide Scan is chosen while tracking.
 pub const STOP_TRACKING_PROMPT: &str =
     "Stop tracking current target and proceed with wide area scan?";
-/// The prompt's choices, Yes then No. The cursor opens on No, as in the reference.
-pub const STOP_TRACKING_ROWS: [&str; 2] = ["Yes", "No"];
+/// The No choice of Yes then No. The cursor opens on it, as in the reference.
 pub const STOP_TRACKING_DEFAULT: usize = 1;
 
 /// The side menu's list. The Map commands show with the cursor on the
@@ -1028,30 +1023,18 @@ fn panel_rows(
                 party: false,
             })
             .collect(),
-        MapSubMode::WideScan => {
-            let rows = widescan_rows(snap);
-            if rows.is_empty() {
-                return vec![PanelRow {
-                    text: "(no targets in range)".to_string(),
-                    detail: String::new(),
-                    color: theme::MUTED,
-                    is_cursor: false,
-                    slot_icon: None,
-                    party: false,
-                }];
-            }
-            rows.into_iter()
-                .enumerate()
-                .map(|(i, r)| PanelRow {
-                    text: r.label,
-                    detail: String::new(),
-                    color: r.color,
-                    is_cursor: i == cursor,
-                    slot_icon: None,
-                    party: false,
-                })
-                .collect()
-        }
+        MapSubMode::WideScan => widescan_rows(snap)
+            .into_iter()
+            .enumerate()
+            .map(|(i, r)| PanelRow {
+                text: r.label,
+                detail: String::new(),
+                color: r.color,
+                is_cursor: i == cursor,
+                slot_icon: None,
+                party: false,
+            })
+            .collect(),
         MapSubMode::Markers if state.party_page.is_some() => {
             crate::hud::map_party_markers::party_page_rows(party, state)
                 .into_iter()
@@ -1201,76 +1184,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 },
             ))
             .with_children(|overlay_layer| {
-                let half = TRACKED_MARKER_PX * 0.5;
-                overlay_layer.spawn((
-                    MapTrackedMarker,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        width: pt(TRACKED_MARKER_PX),
-                        height: pt(TRACKED_MARKER_PX),
-                        margin: UiRect {
-                            left: pt(-half),
-                            top: pt(-half),
-                            ..default()
-                        },
-                        border: UiRect::all(pt(TRACKED_MARKER_RING_PX)),
-                        display: Display::None,
-                        border_radius: BorderRadius::MAX,
-                        ..default()
-                    },
-                    BackgroundColor(TRACKED_MARKER_COLOR),
-                    BorderColor::all(Color::WHITE),
-                ));
-                let whalf = WIDESCAN_CURSOR_CROSS_SPAN_PX * 0.5;
-                let thalf = WIDESCAN_CURSOR_CROSS_THICKNESS_PX * 0.5;
-                overlay_layer
-                    .spawn((
-                        MapWidescanCursorMarker,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            width: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
-                            height: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
-                            margin: UiRect {
-                                left: pt(widescan_dots::DOT_ART_OFFSET_PX - whalf),
-                                top: pt(widescan_dots::DOT_ART_OFFSET_PX - whalf),
-                                ..default()
-                            },
-                            display: Display::None,
-                            ..default()
-                        },
-                    ))
-                    .with_children(|cross| {
-                        cross.spawn((
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: Val::ZERO,
-                                top: Val::Percent(50.0),
-                                width: Val::Percent(100.0),
-                                height: pt(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
-                                margin: UiRect {
-                                    top: pt(-thalf),
-                                    ..default()
-                                },
-                                ..default()
-                            },
-                            widescan_cursor_arm(LinearGradient::TO_RIGHT),
-                        ));
-                        cross.spawn((
-                            Node {
-                                position_type: PositionType::Absolute,
-                                top: Val::ZERO,
-                                left: Val::Percent(50.0),
-                                height: Val::Percent(100.0),
-                                width: pt(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
-                                margin: UiRect {
-                                    left: pt(-thalf),
-                                    ..default()
-                                },
-                                ..default()
-                            },
-                            widescan_cursor_arm(LinearGradient::TO_BOTTOM),
-                        ));
-                    });
+                spawn_crosshair(overlay_layer, MapTrackedMarker);
+                spawn_crosshair(overlay_layer, MapWidescanCursorMarker);
                 spawn_self_marker(overlay_layer);
                 spawn_placed_markers(overlay_layer);
             });
@@ -1357,20 +1272,6 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 },
             );
         });
-}
-
-/// One Wide Scan cursor arm: brightest at the crossing, darker at both ends.
-fn widescan_cursor_arm(angle: f32) -> BackgroundGradient {
-    LinearGradient {
-        angle,
-        stops: vec![
-            ColorStop::percent(WIDESCAN_CURSOR_END_COLOR, 0.0),
-            ColorStop::percent(WIDESCAN_CURSOR_COLOR, 50.0),
-            ColorStop::percent(WIDESCAN_CURSOR_END_COLOR, 100.0),
-        ],
-        ..default()
-    }
-    .into()
 }
 
 /// Reset the submode to the command submenu on the rising edge of the Map
@@ -1769,9 +1670,16 @@ pub(super) fn update_map_side_menu(
 
 /// The list panel's rows for the scroll window starting at `start`, with the
 /// cursor row relative to the window. A Wide Scan row that opened its actions
-/// keeps the cursor mark, but the side menu holds the pointer.
+/// keeps the cursor mark, but the side menu holds the pointer. The reference
+/// Wide Scan list keeps the height of a full page and its cursor bar with few
+/// hits or none, so blank rows fill the page.
 fn panel_list(state: &MapScreenState, rows: &[PanelRow], start: usize, visible: usize) -> MenuList {
     let window = rows.iter().skip(start).take(visible);
+    let filler = match state.mode {
+        MapSubMode::WideScan => visible.saturating_sub(window.len()),
+        _ => 0,
+    };
+    let no_hits = state.mode == MapSubMode::WideScan && rows.is_empty();
     MenuList {
         rows: window
             .clone()
@@ -1788,8 +1696,12 @@ fn panel_list(state: &MapScreenState, rows: &[PanelRow], start: usize, visible: 
                 square_icon: entry.party,
                 ..MenuListRow::new(&entry.text)
             })
+            .chain(std::iter::repeat_n(MenuListRow::new(""), filler))
             .collect(),
-        cursor: window.clone().position(|entry| entry.is_cursor),
+        cursor: window
+            .clone()
+            .position(|entry| entry.is_cursor)
+            .or(no_hits.then_some(0)),
         focused: state.widescan_action.is_none() && !marker_step_open(state),
         ..default()
     }
@@ -1824,7 +1736,7 @@ pub(super) fn update_map_panel(
 ) {
     let open = map_open(&mode);
     // The command menu is the side menu's list, not this panel's.
-    let shown = open && map_state.mode != MapSubMode::Command;
+    let shown = open && !map_state.closing() && map_state.mode != MapSubMode::Command;
     let snap = &scene_state.snapshot;
     let want = shown.then(|| {
         let zone = map_state.displayed_zone(snap.zone_id).unwrap_or(0);
@@ -2104,14 +2016,14 @@ mod tests {
     }
 
     #[test]
-    fn widescan_rows_list_creatures_first_in_reply_order() {
+    fn widescan_rows_keep_the_snapshot_order() {
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
-                    named_entry(3, 9, 1, 6, 8),   // NPC
-                    named_entry(1, 5, 2, 30, 40), // dist 50
-                    named_entry(4, 0, 1, 1, 1),   // NPC
-                    named_entry(2, 3, 2, 3, 4),   // dist 5
+                    named_entry(1, 9, 1, 6, 8),   // NPC
+                    named_entry(2, 5, 2, 30, 40), // dist 50
+                    named_entry(3, 0, 1, 1, 1),   // NPC
+                    named_entry(4, 3, 2, 3, 4),   // dist 5
                 ],
                 tracked: None,
             },
@@ -2122,7 +2034,7 @@ mod tests {
         assert_eq!(
             order,
             vec![1, 2, 3, 4],
-            "creatures lead; distance does not reorder a group"
+            "neither kind nor distance reorders the list"
         );
     }
 
@@ -2177,6 +2089,14 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(widescan_rows(&snap)[0].label, "E9");
+    }
+
+    #[test]
+    fn the_stop_tracking_question_leaves_the_help_title_blank() {
+        let mut state = MapScreenState::default();
+        assert_eq!(state.help_title(), None);
+        state.stop_tracking_prompt = Some(STOP_TRACKING_DEFAULT);
+        assert_eq!(state.help_title(), Some(""));
     }
 
     #[test]

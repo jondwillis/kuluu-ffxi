@@ -312,6 +312,7 @@ fn a_finish_flinches_at_the_level_of_its_hit_distortion() {
             ActionTargets::default(),
             false,
             false,
+            FinishStart::Main,
             &mut world.commands(),
         );
         world.flush();

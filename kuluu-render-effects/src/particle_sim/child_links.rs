@@ -40,6 +40,7 @@ pub(super) fn drawable_child(
             tracks: GeneratorTracks::resolve(def, directory, tier, None)
                 .with_point_spawn(def, directory, tier, global),
             links,
+            haze_offset: None,
         })),
         children,
     })

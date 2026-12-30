@@ -1,4 +1,4 @@
-//! A player's applied status: the wire status, held back while an action names the player.
+//! An actor's applied status: the wire status, held back while an action names the actor.
 //!
 //! FFXiMain.dll 30261102_0 keeps two copies of an actor's status. The wire copy takes each
 //! 0x037 at once. The applied copy takes the wire copy only while the actor's busy count is zero
@@ -9,23 +9,27 @@
 //! The engage machine and the music selector both read the applied copy. On the frame it leaves
 //! the engaged status, the disengage motion and the sheathe start, and the selector asks for the
 //! zone track. So after a kill both wait for the killing swing's busy stages to end, not for the
-//! defeat line or a timer. A melee swing counts by its busy stages
-//! ([`crate::routine_timeline::RoutineBusy::Stages`]); other action routines still count until
-//! they end. An engage, a sit and a rest wait the same way. [`SelfBattleStatus`] is that applied
+//! defeat line or a timer. A melee swing and a spell finish count by their busy stages
+//! ([`crate::routine_timeline::RoutineBusy::Stages`],
+//! [`crate::routine_timeline::RoutineBusy::FinishStages`]); other action routines still count
+//! until they end. An engage, a sit and a rest wait the same way. [`SelfBattleStatus`] is that applied
 //! copy for the local player. The sheathe in [`crate::ffxi_actor_render`], the own rest pose and
 //! the battle music read it, so they change together.
 //!
-//! An observed player has the same two copies. The reference held the applied status of a third
+//! Every other actor has the same two copies. The reference held the applied status of a third
 //! player's sword kill until the swing's busy hold ended
-//! (docs/battle-end-sword-observer-trace-implement-3417-w25-20261223.json), so the pose pass keeps an
-//! [`ActorStatusGate`] for each observed player.
+//! (docs/battle-end-sword-observer-trace-implement-3417-w25-20261223.json), and it keeps a monster's
+//! new status while an attack holds the monster as attacker or as target
+//! (docs/charts/world-render-monster-engaged-motion.md, "What an attack in progress does"). So the
+//! pose pass keeps an [`ActorStatusGate`] for each seen player, monster, NPC, pet and trust.
 //!
 //! The reference rule covers every status change
 //! (docs/charts/audio-battle-music-return.md, "Defeat slot"). Only the idle, engaged, sit and
 //! rest statuses wait here. The effects of the other statuses in Kuluu are not established.
 
 use bevy::prelude::*;
-use ffxi_dat::scheduler::BusyHold;
+
+use crate::routine_timeline::ActiveScheduler;
 
 /// Seconds a busy count may stay unchanged before it is cleared: the client's 1800-tick timer
 /// at 60 ticks per second.
@@ -79,7 +83,7 @@ fn change_waits(from: u8, to: u8) -> bool {
     from != to && gated(from) && gated(to)
 }
 
-/// The busy gate between a player's wire status byte and the status the client acts on.
+/// The busy gate between an actor's wire status byte and the status the client acts on.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct ActorStatusGate {
     /// `None` until the first step, which takes the wire byte.
@@ -88,8 +92,24 @@ pub struct ActorStatusGate {
 }
 
 impl ActorStatusGate {
+    /// The gate of an entity at its first record, which applies the wire byte at once.
+    pub fn first_seen(wire: u8) -> Self {
+        Self {
+            applied: Some(wire),
+            ..Self::default()
+        }
+    }
+
+    /// This gate, or the one the entity carried before its actor was built.
+    pub fn or_carried(self, carried: Option<&Self>) -> Self {
+        match (self.applied, carried) {
+            (None, Some(carried)) => *carried,
+            _ => self,
+        }
+    }
+
     /// Steps the gate by `dt` seconds. `wire` is the latest status byte, `busy_count` the running
-    /// action routines that name the player, and `cancel` a K.O. or zone change. Returns the
+    /// action routines that name the actor, and `cancel` a K.O. or zone change. Returns the
     /// applied status byte.
     pub fn step(&mut self, wire: u8, busy_count: usize, cancel: bool, dt: f32) -> u8 {
         self.busy.step(busy_count, dt);
@@ -101,7 +121,7 @@ impl ActorStatusGate {
         applied
     }
 
-    /// Whether an action routine that names the player still runs, within the safety timer.
+    /// Whether an action routine that names the actor still runs, within the safety timer.
     pub fn busy(&self) -> bool {
         self.busy.busy()
     }
@@ -110,6 +130,21 @@ impl ActorStatusGate {
     pub fn applied(&self) -> Option<u8> {
         self.applied
     }
+}
+
+/// Steps the gate of a seen actor and returns its applied status. `None` for the local player,
+/// which [`SelfBattleStatus`] gates, and for a mount body, which takes its rider's byte through
+/// `motion_from`.
+pub fn step_seen_status(
+    gate: &mut ActorStatusGate,
+    is_self: bool,
+    motion_from: Option<u32>,
+    wire: u8,
+    busy_count: usize,
+    dead: bool,
+    dt: f32,
+) -> Option<u8> {
+    (!is_self && motion_from.is_none()).then(|| gate.step(wire, busy_count, dead, dt))
 }
 
 /// The local player's applied status, stepped once per frame before the pose pass and the
@@ -174,7 +209,8 @@ pub fn busy_counts<'a>(
 ) -> bevy::platform::collections::HashMap<Entity, usize> {
     busy_counts_by(
         running,
-        crate::routine_timeline::ActiveScheduler::holds_busy,
+        ActiveScheduler::holds_actor_busy,
+        ActiveScheduler::holds_target_busy,
     )
 }
 
@@ -185,23 +221,25 @@ pub fn stage_busy_counts<'a>(
 ) -> bevy::platform::collections::HashMap<Entity, usize> {
     busy_counts_by(
         running,
-        crate::routine_timeline::ActiveScheduler::in_busy_stage,
+        ActiveScheduler::actor_in_busy_stage,
+        ActiveScheduler::target_in_busy_stage,
     )
 }
 
 fn busy_counts_by<'a>(
     running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
-    holds: impl Fn(&crate::routine_timeline::ActiveScheduler, BusyHold) -> bool,
+    holds_actor: impl Fn(&ActiveScheduler) -> bool,
+    holds_target: impl Fn(&ActiveScheduler, Entity) -> bool,
 ) -> bevy::platform::collections::HashMap<Entity, usize> {
     let mut counts = bevy::platform::collections::HashMap::default();
     for (entity, scheds) in running {
         for routine in &scheds.routines {
-            let holds_actor = holds(routine, BusyHold::Actor);
-            if holds_actor {
+            let actor_held = holds_actor(routine);
+            if actor_held {
                 *counts.entry(entity).or_insert(0) += 1;
             }
             for target in routine.all_targets() {
-                if holds(routine, BusyHold::Target) && !(holds_actor && target == entity) {
+                if !(actor_held && target == entity) && holds_target(routine, target) {
                     *counts.entry(target).or_insert(0) += 1;
                 }
             }
@@ -256,6 +294,9 @@ pub fn update_self_battle_status(
         );
     }
 }
+
+#[cfg(test)]
+mod finish_hold_tests;
 
 #[cfg(test)]
 pub(crate) mod tests {
@@ -507,6 +548,66 @@ pub(crate) mod tests {
         let counts = busy_counts([(player, &self_cast), (player, &swing)]);
         assert_eq!(counts.get(&player), Some(&2));
         assert_eq!(counts.get(&mob), Some(&1));
+    }
+
+    #[test]
+    fn a_monster_keeps_the_engaged_status_while_a_swing_holds_it_as_target() {
+        use crate::routine_timeline::ActiveSchedulers;
+        use ffxi_dat::scheduler::StageKind;
+        use ffxi_proto::decode::animation::{ATTACK, NONE};
+        let player = Entity::from_bits(1 << 32 | 1);
+        let mob = Entity::from_bits(1 << 32 | 2);
+        let held_mob = |frame: f32| {
+            let mut swing = routine_of(&[
+                (0, StageKind::TargetBusyFor, 0x20, 30),
+                (86, StageKind::SubRoutine, 0x00, 0),
+            ])
+            .with_target(Some(mob))
+            .holding_busy_by_stages();
+            swing.elapsed = frame / kuluu_render_core::frame_clock::ROUTINE_FPS;
+            busy_count_for(mob, [(player, &ActiveSchedulers::one(swing))])
+        };
+        let mut gate = ActorStatusGate::default();
+        let mut seen =
+            |wire, busy| step_seen_status(&mut gate, false, None, wire, busy, false, FRAME);
+        assert_eq!(seen(ATTACK, held_mob(10.0)), Some(ATTACK));
+        assert_eq!(seen(NONE, held_mob(20.0)), Some(ATTACK));
+        assert_eq!(seen(NONE, held_mob(31.0)), Some(NONE));
+    }
+
+    #[test]
+    fn a_monster_no_action_holds_takes_the_new_status_on_the_next_step() {
+        use ffxi_proto::decode::animation::{ATTACK, NONE};
+        let mut gate = ActorStatusGate::default();
+        let mut seen = |wire| step_seen_status(&mut gate, false, None, wire, 0, false, FRAME);
+        assert_eq!(seen(ATTACK), Some(ATTACK));
+        assert_eq!(seen(NONE), Some(NONE));
+    }
+
+    #[test]
+    fn a_hold_that_is_never_released_ends_after_1800_ticks() {
+        use ffxi_proto::decode::animation::{ATTACK, NONE};
+        const LIMIT_TICKS: u32 = 1800;
+        // The f32 age accumulates one tick at a time.
+        const ROUNDING_TICKS: u32 = 2;
+        let mut gate = ActorStatusGate::default();
+        gate.step(ATTACK, 0, false, FRAME);
+        gate.step(ATTACK, 1, false, FRAME);
+        let mut held = 0;
+        while gate.step(NONE, 1, false, FRAME) == ATTACK {
+            held += 1;
+            assert!(held <= LIMIT_TICKS + ROUNDING_TICKS, "the hold never ended");
+        }
+        assert!(held >= LIMIT_TICKS - ROUNDING_TICKS, "{held}");
+    }
+
+    #[test]
+    fn the_local_player_and_a_mount_body_take_no_seen_gate() {
+        use ffxi_proto::decode::animation::ATTACK;
+        let mut gate = ActorStatusGate::default();
+        let own = step_seen_status(&mut gate, true, None, ATTACK, 0, false, FRAME);
+        let mount = step_seen_status(&mut gate, false, Some(7), ATTACK, 0, false, FRAME);
+        assert_eq!((own, mount), (None, None));
     }
 
     #[test]

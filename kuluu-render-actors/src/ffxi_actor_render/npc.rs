@@ -17,6 +17,18 @@ pub fn load_npc(root: &DatRoot, file_id: u32) -> Result<LoadedActor, String> {
     load_npc_source(root, file_id, &ResourceDir::from_bytes(bytes))
 }
 
+/// A ridden chocobo that one model file holds. It counts as a chocobo of race config `race`, and
+/// like [`load_mount_race`] it reads no Info record.
+pub fn load_mount_file(root: &DatRoot, race: u8, file_id: u32) -> Result<LoadedActor, String> {
+    Ok(LoadedActor {
+        chocobo_race: Some(race),
+        mount_seats: None,
+        cib: None,
+        ranged_info: None,
+        ..load_npc(root, file_id)?
+    })
+}
+
 fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<LoadedActor, String> {
     let bytes = dir.bytes();
     let skeleton =

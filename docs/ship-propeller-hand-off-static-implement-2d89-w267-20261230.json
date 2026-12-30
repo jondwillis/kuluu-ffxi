@@ -1,0 +1,27 @@
+{
+ "beads": ["kuluu-next-f6s0.30.35"],
+ "date": "2026-12-30",
+ "actor": "implement-2d89-w267",
+ "question": "Why does Kuluu draw no propeller above the engine of an airship that is docked when the client enters the zone?",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, generated C read as evidence only",
+  "airships": "files 31004, 31005, 31006 (ROM/62/115.DAT), 31009, 31010: all hold directory ship/prop with the same routine names"
+ },
+ "read_dat": [
+  "The rotor is a particle effect of the ship file: directory ship/prop, three D3M models and six generators for each of four states: mov (turning, life 0), sla and slb (spin up and slow down, life 600 frames), stp (still, life 0). None is auto-run.",
+  "Arrival seq0 starts mov at frame 60, starts slb (routine slob, stage duration 600) and dampens mov at frame 900, and hands slb over to stp with stage 3F (routine eslb) at frame 1470.",
+  "Departure seq1 hands stp over to sla at frame 0, sla over to mov at frame 600, and dampens mov at frame 2300.",
+  "No sequence starts stp in another way. Routine stop names it, and no sequence names routine stop."
+ ],
+ "read_reference": [
+  "A catch-up stage 02 starts a generator with a finite element life only when stage duration plus element life reaches the present frame.",
+  "Stage 3F runs its normal handler in the catch-up. When it finds an instance of the replaced generator on the actor, the replacement instance stays, also when that instance has no element yet."
+ ],
+ "conclusion": "An arrival that the client catches up between frame 1470 and frame 2100 starts slb and hands it over to stp in one step, before slb has built an element. Kuluu then stopped slb and started nothing. Kuluu now starts stp.",
+ "not_established": [
+  "No live run has read the generators of the ship in either client.",
+  "An arrival caught up after frame 2100 starts no slb. The reference handler then emits a persistent replacement once and releases it in the same call; whether an element survives that release was not read. Kuluu draws no rotor there.",
+  "The age of the arrival in the 2026-12-30 paired trial was not recorded."
+ ],
+ "live_value": "Enter zone 232 by riding the airship, so the ship is docked between 25 s and 35 s after its arrival began. Read the ship actor's live generators (stp1 to stp6) and the rotor on screen. Repeat once more than 40 s after the arrival began."
+}

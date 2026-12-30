@@ -34,7 +34,7 @@ pub(super) fn apply_game_outcome(
                     | kuluu_render::fishing_spot::FishingGate::NoBait
             ) {
                 if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
-                    push_system_chat_line(
+                    push_debug_chat_line(
                         scene_state,
                         format!("command dropped (channel issue): {err}"),
                     );
@@ -67,7 +67,7 @@ pub(super) fn apply_game_outcome(
             match admit_style_lock(slash_writers, mode) {
                 Some(mode) => {
                     if let Err(e) = cmd_tx.try_send(AgentCommand::StyleLock { mode }) {
-                        push_system_chat_line(
+                        push_debug_chat_line(
                             scene_state,
                             format!("command dropped (channel issue): {e}"),
                         );
@@ -90,13 +90,6 @@ pub(super) fn apply_game_outcome(
             if matches!(cmd, AgentCommand::Cancel) {
                 slash_writers.lock_on.target_id = None;
             }
-            let arms_assist_lock = matches!(
-                cmd,
-                AgentCommand::Action {
-                    kind: kuluu_session::state::ActionKind::Assist,
-                    ..
-                }
-            );
             let told = match &cmd {
                 AgentCommand::Tell { to, .. } => Some(to.clone()),
                 _ => None,
@@ -108,15 +101,8 @@ pub(super) fn apply_game_outcome(
                 |_| {},
             );
             if let Err(e) = send_result {
-                push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
+                push_debug_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
             } else {
-                if let (true, Some(request), Some(time)) = (
-                    arms_assist_lock,
-                    slash_writers.assist_lock.as_deref_mut(),
-                    slash_writers.real_time.as_deref(),
-                ) {
-                    request.arm(time.elapsed_secs());
-                }
                 if let (Some(to), Some(tells)) = (told, slash_writers.recent_tells.as_deref_mut()) {
                     tells.record(&to);
                 }
@@ -124,7 +110,7 @@ pub(super) fn apply_game_outcome(
         }
         SlashOutcome::CommandWithFeedback { command, feedback } => {
             if let Err(e) = cmd_tx.try_send(command) {
-                push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
+                push_debug_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
             } else {
                 slash_writers
                     .feedback
@@ -137,7 +123,7 @@ pub(super) fn apply_game_outcome(
                     slash_writers.logout_requested.write(request);
                 }
                 if let Err(e) = cmd_tx.try_send(cmd) {
-                    push_system_chat_line(
+                    push_debug_chat_line(
                         scene_state,
                         format!("command dropped (channel issue): {e}"),
                     );

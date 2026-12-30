@@ -14,8 +14,9 @@
 //!   not yet seen in a trial
 //!   (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
 //! - While a damage or recovery number moves, a coloured echo trails it: blue behind a recovery,
-//!   dim red behind damage, added to what is behind it
-//!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
+//!   red behind damage, added to what is behind it
+//!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json). It peaks at the
+//!   top of the bounce and fades faster than its number.
 //! - Config > Misc. > Damage Display Log draws no popups (`kuluu_render_core::damage_display`).
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
 //!   red; "Miss!" is light green and also stands for a full resist and "no effect". All have a
@@ -34,7 +35,8 @@
 //!   rises, drops and settles lower; "Miss!" mirrors that) and then holds still.
 //! - A popup appears when the attacker's routine reaches its damage callback (the hit), not on
 //!   packet arrival: a spell's number after its effect lands, a ranged number with the impact
-//!   spark. A closed skillchain's number follows the chain effect by about 0.9 s.
+//!   spark. A closed skillchain's number waits for the chain effect's own release stage
+//!   (docs/charts/combat-skillchain-number.md).
 //! - A result with several entries (several targets, or several results on one target) shows one
 //!   entry per damage callback. What the routine has not shown when it ends shows together
 //!   (docs/action-result-loop-implement-d433-w218-20261227.json).
@@ -56,7 +58,8 @@ use ab_glyph::FontArc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{
-    SchedulerStage, StageKind, RESULT_RELEASE_OPCODE, RESULT_RELEASE_SPIKES_SLOT,
+    SchedulerStage, StageKind, RESULT_RELEASE_ADDITIONAL_SLOT, RESULT_RELEASE_OPCODE,
+    RESULT_RELEASE_SPIKES_SLOT,
 };
 use ffxi_vocab::battle_message_class::is_transfer;
 use kuluu_snapshot::{BattleResultSlot, CombatPopupResult, CombatPopupText, ViewerEvent};
@@ -93,9 +96,10 @@ const CALLBACK_FALLBACK_SECS: f32 = 3.0;
 /// The same wait for every other category. A weapon skill reaches its callback about two seconds
 /// after its 0x028, Stone about 4.6 s; the reference shows Stone's number about 4.8 s after it.
 const ACTION_CALLBACK_FALLBACK_SECS: f32 = 8.0;
-/// Delay from the attacker's additional-effect stage to the skillchain number (reference:
-/// chain ring at frame 90, its number at frame 117).
-const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
+/// How long skillchain damage waits, from the additional-effect stage, for the chain effect's
+/// release stage. The latest shipped one is 177 routine frames (2.95 s); the rest of this is the
+/// effect file's load. A composition that plays no chain effect shows the number here.
+const CHAIN_RELEASE_FALLBACK_SECS: f32 = 4.0;
 /// How long skillchain damage waits for the additional-effect stage before it shows anyway.
 const SKILLCHAIN_FALLBACK_SECS: f32 = 8.0;
 /// Delay from a hit's number to its additional-effect number (reference: 0.3 to 0.4 s).
@@ -143,27 +147,26 @@ const OWN_RECOVERY_FILL: (Color, Color) =
 const RECOVERY_FILL: (Color, Color) =
     (Color::srgb_u8(255, 255, 255), Color::srgb_u8(231, 255, 255));
 
-/// The copy of a number that trails it while it moves.
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct EchoLook {
-    color: Color,
-    /// Multiplies the popup's own opacity.
-    strength: f32,
-}
-
-/// The echo is added to the stored bytes behind it. This colour lands on the reference pixels of
-/// a recovery number over grass, hair and a near-black ceiling
+/// The colour an opaque echo adds to the stored bytes behind it, from the reference's authored
+/// element colour through its two texture stages: each doubles and clamps, and the second
+/// multiplies by the same colour again. [`echo_alpha`] scales it
 /// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
-const RECOVERY_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(30, 56, 170),
-    strength: 1.0,
-};
-/// Fitted to what the reference adds under a dealt number over dark ground
-/// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
-const DAMAGE_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(127, 32, 28),
-    strength: 1.0,
-};
+const RECOVERY_ECHO: Color = Color::srgb_u8(23, 56, 255);
+/// The same for the echo of a dealt number.
+const DAMAGE_ECHO: Color = Color::srgb_u8(255, 23, 23);
+/// The authored alpha track of an echo, as (share of the element's life, alpha).
+const ECHO_ALPHA_TRACK: [(f32, f32); 6] = [
+    (0.0, 0.0),
+    (0.125, 0.62),
+    (0.205, 0.36),
+    (0.33, 0.18),
+    (0.534, 0.18),
+    (1.0, 0.0),
+];
+/// Life of the reference's number element, in 30 fps frames.
+const ECHO_LIFE_FRAMES: f32 = 24.0;
+/// Frames the element has lived when its number is first visible.
+const ECHO_AGE_AT_FIRST_FRAME: f32 = 1.0;
 /// Game frames by which the echo's position lags the number. The reference trail is 3 to 5 px of
 /// a 720-line frame, one to two frames of the bounce.
 const ECHO_LAG_FRAMES: f32 = 1.0;
@@ -345,7 +348,7 @@ impl PopupStyle {
         }
     }
 
-    fn echo(self) -> Option<EchoLook> {
+    fn echo(self) -> Option<Color> {
         match self {
             Self::Recovery | Self::OwnRecovery => Some(RECOVERY_ECHO),
             Self::OtherDamage | Self::SelfDamage | Self::Drain | Self::OwnDrain => {
@@ -415,6 +418,20 @@ fn echo_rise(style: PopupStyle, frame: f32) -> Option<f32> {
     ((popup_rise(style, frame) - past).abs() > ECHO_STILL_YALMS).then_some(past)
 }
 
+/// Opacity of an echo at `frame` of its popup. The reference's texture stages multiply the track by
+/// itself and by four, so the echo is opaque only around the top of the bounce.
+fn echo_alpha(frame: f32) -> f32 {
+    let life = ((frame + ECHO_AGE_AT_FIRST_FRAME) / ECHO_LIFE_FRAMES).clamp(0.0, 1.0);
+    let alpha = ECHO_ALPHA_TRACK
+        .windows(2)
+        .find(|pair| life <= pair[1].0)
+        .map_or(0.0, |pair| {
+            let ((from, start), (to, end)) = (pair[0], pair[1]);
+            start + (end - start) * (life - from) / (to - from)
+        });
+    (4.0 * alpha * alpha).min(1.0)
+}
+
 struct PendingBatch {
     /// A basic attack's results are separate swings, each with its own damage callback.
     swings: bool,
@@ -428,11 +445,13 @@ struct PendingBatch {
     armed: bool,
 }
 
-/// A number that shows at its own time: a skillchain's, after the chain effect, or an
-/// additional effect's, after the hit that carried it.
+/// A number that shows at its own time: a skillchain's, at the chain effect's release stage,
+/// or an additional effect's, after the hit that carried it.
 struct PendingChain {
     result: CombatPopupResult,
     show_at: Option<f32>,
+    /// The attacker's additional-effect stage ran, so a release stage can take this number.
+    effect_started: bool,
     deadline: f32,
 }
 
@@ -498,6 +517,7 @@ impl PendingCombatPopups {
                 .extend(chain.into_iter().map(|result| PendingChain {
                     result,
                     show_at: None,
+                    effect_started: false,
                     deadline: now + SKILLCHAIN_FALLBACK_SECS,
                 }));
         }
@@ -646,6 +666,7 @@ impl PendingCombatPopups {
                 Some(delay) => self.chains.entry(actor_id).or_default().push(PendingChain {
                     result,
                     show_at: Some(now + delay),
+                    effect_started: false,
                     deadline: now + delay,
                 }),
                 None => out.push(result),
@@ -653,9 +674,48 @@ impl PendingCombatPopups {
         }
     }
 
+    /// The caster's finish started no routine: its waiting actions show now ([`SwinglessRounds`]).
+    fn flush_finishes(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
+        let Some(queue) = self.batches.get_mut(&actor_id) else {
+            return;
+        };
+        let mut released = Vec::new();
+        queue.retain_mut(|batch| {
+            if batch.swings {
+                return true;
+            }
+            released.extend(batch.results.drain(..));
+            false
+        });
+        if queue.is_empty() {
+            self.batches.remove(&actor_id);
+        }
+        self.release(actor_id, released, now, out);
+    }
+
+    /// The attacker's routine reached its additional-effect stage: the chain effect starts.
     fn chain_effect(&mut self, actor_id: u32, now: f32) {
         for chain in self.chains.get_mut(&actor_id).into_iter().flatten() {
-            chain.show_at.get_or_insert(now + SKILLCHAIN_DELAY_SECS);
+            if chain.result.skillchain && !chain.effect_started {
+                chain.effect_started = true;
+                chain.deadline = now + CHAIN_RELEASE_FALLBACK_SECS;
+            }
+        }
+    }
+
+    /// The chain effect reached its release stage: the skillchain number shows.
+    fn release_chain(&mut self, actor_id: u32, out: &mut Vec<CombatPopupResult>) {
+        let Some(chains) = self.chains.get_mut(&actor_id) else {
+            return;
+        };
+        chains.retain(|chain| {
+            if chain.effect_started {
+                out.push(chain.result);
+            }
+            !chain.effect_started
+        });
+        if chains.is_empty() {
+            self.chains.remove(&actor_id);
         }
     }
 
@@ -754,6 +814,13 @@ pub(crate) fn is_damage_callback(ev: &SchedulerStageEvent) -> bool {
         ) && stage.id == kuluu_render_effects::scheduler_runtime::DADA_IMPACT_MARKER
 }
 
+/// Whether `stage` releases the number of an additional effect, which is where a chain effect
+/// shows its skillchain damage.
+fn releases_chain(stage: &SchedulerStage) -> bool {
+    stage.raw_type == RESULT_RELEASE_OPCODE
+        && u32::from_le_bytes(stage.id) == RESULT_RELEASE_ADDITIONAL_SLOT
+}
+
 /// Whether `stage` releases the number of a spikes block.
 fn releases_reaction(stage: &SchedulerStage) -> bool {
     stage.raw_type == RESULT_RELEASE_OPCODE
@@ -778,6 +845,9 @@ fn release_combat_popups(
     for actor_id in swingless.iter().flat_map(|rounds| rounds.due(now)) {
         pending.flush_swings(actor_id, &mut due);
     }
+    for actor_id in swingless.iter().flat_map(|rounds| rounds.due_finishes(now)) {
+        pending.flush_finishes(actor_id, now, &mut due);
+    }
     for ev in stages.read() {
         let Ok((actor, _)) = q_id.get(ev.actor) else {
             continue;
@@ -789,6 +859,8 @@ fn release_combat_popups(
                 .and_then(|target| q_id.get(target).ok())
                 .map(|(world, _)| world.id);
             pending.release_reaction(actor.id, attacker, &mut due);
+        } else if releases_chain(&ev.stage.stage) {
+            pending.release_chain(actor.id, &mut due);
         } else if is_damage_callback(ev) {
             pending.hit(actor.id, now, &mut due);
         } else if ev.stage.stage.kind == StageKind::AdditionalEffect {
@@ -871,14 +943,14 @@ fn spawn_popup(
             Visibility::Hidden,
         ))
         .id();
-    let Some(look) = style.echo() else {
+    let Some(color) = style.echo() else {
         return;
     };
     let echo = raster::raster_popup(
         &face.0,
         &text,
-        (look.color, look.color),
-        look.color,
+        (color, color),
+        color,
         OUTLINE.pt() / style.size().pt(),
     );
     commands.spawn((
@@ -1057,10 +1129,7 @@ fn layout_combat_popups(
         };
         let placement = PopupPlacement {
             fill: place(popup_rise(style, frame), alpha),
-            echo: style
-                .echo()
-                .zip(echo_rise(style, frame))
-                .and_then(|(look, rise)| place(rise, alpha * look.strength)),
+            echo: echo_rise(style, frame).and_then(|rise| place(rise, echo_alpha(frame))),
         };
         apply_placement(placement.fill, 0.0, &mut transform, &mut quad, &mut vis);
         placements.insert(entity, placement);

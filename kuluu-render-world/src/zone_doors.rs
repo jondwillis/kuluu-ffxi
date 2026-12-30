@@ -147,7 +147,6 @@ impl DoorDir {
     fn new(node: &ChunkNode<'_>, kind: DoorKind, order: usize) -> Self {
         let (_schedulers, mut assets, _cameras) = parse_action_tree(node);
         assets.routine_tree = RoutineTree::from_dir(node);
-        assets.zone_space_unattached = true;
         Self {
             kind,
             root: node.chunk.name,
@@ -2334,7 +2333,6 @@ mod tests {
                 "the lamp's generators sit at zone positions"
             );
         }
-        assert!(lamp.assets.zone_space_unattached);
         assert!(
             lamp.assets.mmbs.contains_key(b"rnp2"),
             "the glass mesh is read"

@@ -6,8 +6,12 @@
 //! it when the zone changes, the player disengages, or the game exits.
 
 use bevy::prelude::*;
-use kuluu_render::{InputMode, SceneState};
+use kuluu_render::hud::party_menu::PartyRowOrder;
+use kuluu_render::{Bindings, InputMode, SceneState};
 
+use super::actor_order::ActorOrder;
+use super::input::pick_actor;
+use super::model::{NearestPick, TARGET_KEYS};
 use super::party_cursor;
 use crate::view_native::input::heading_to_forward;
 use crate::view_native::text_input::push_system_chat_line;
@@ -283,6 +287,71 @@ pub fn lock_follows_sub_cursor_system(
     let mut next = *lock_on;
     next.follow_sub_cursor(open, actor);
     lock_on.set_if_neq(next);
+}
+
+/// What a targeting key over a sub-target cursor resolves against, as the same
+/// key does for the main target.
+pub(crate) struct CursorPickSources<'a> {
+    pub order: Option<&'a PartyRowOrder>,
+    pub actor_order: Option<&'a ActorOrder>,
+    pub camera: Option<(&'a Camera, &'a Transform)>,
+}
+
+/// Moves an open cursor to the actor a targeting key (F1 to F12) names, and
+/// returns whether `key_code` is such a key. The prompt's valid-target flags
+/// narrow the actors before a nearest search, and the player needs the self
+/// flag; with no such actor the cursor stays. In the reference both rules are in
+/// the key dispatcher (`FFXiMain.dll` 30261102_0 VA 0x10159DC0) and its search
+/// (VA 0x10083F20), whose first F8 pass uses a fixed mask instead; that pass is
+/// not copied. The `<stpt>` and `<stal>` row cursor and the Trade pick are not
+/// surveyed, so these keys do not reach them.
+pub(crate) fn target_key_over_cursor(
+    state: &mut kuluu_render::input_mode::SubTargetState,
+    key_code: KeyCode,
+    bindings: &Bindings,
+    scene_state: &SceneState,
+    sources: &CursorPickSources,
+) -> bool {
+    use ffxi_vocab::valid_target::TargetFlags;
+    use kuluu_render::input_mode::SubTargetAction;
+    use kuluu_render::sub_target;
+
+    if state.party.is_some() || matches!(state.action, SubTargetAction::Trade { .. }) {
+        return false;
+    }
+    let Some(pick) = TARGET_KEYS
+        .into_iter()
+        .find(|action| bindings.matches_keycode(*action, key_code))
+        .and_then(NearestPick::from_action)
+    else {
+        return false;
+    };
+    let flags = TargetFlags(state.flags);
+    let entities = gather_filtered_sub_targets(scene_state, state.candidate_filter);
+    let takes = |id: u32| {
+        entities.iter().any(|e| {
+            e.id == id
+                && sub_target::entity_valid(flags, e)
+                && (!e.is_self || flags.contains(TargetFlags::SELF))
+        })
+    };
+    let order = sources.order.cloned().unwrap_or_default();
+    let no_arrivals = ActorOrder::default();
+    let actor_order = sources.actor_order.unwrap_or(&no_arrivals);
+    let picked = pick_actor(
+        pick,
+        scene_state,
+        actor_order,
+        &order,
+        sources.camera,
+        takes,
+    );
+    if let Some(id) = picked {
+        state.candidate = Some(id);
+        state.pending_switch = None;
+        state.pending_since = None;
+    }
+    true
 }
 
 /// Mirrors the cursor into [`SceneState::sub_target_open`]. A chat line open over

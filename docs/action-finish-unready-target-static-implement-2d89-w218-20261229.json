@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-w7r7.174",
+ "actor": "implement-2d89-w218",
+ "date": "2026-12-29",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0"
+ },
+ "question": "Why does the reference start no main for mob skill Frog Song (0x028 category 11, animation 1359) on a player?",
+ "answer": "The skill gives its target a costume. The reference releases the results and, after the clip of main's first update, shows nothing more of main. The routine the player then runs, hen0, is the entry of the costume model and not part of the action.",
+ "read": [
+  "The finish loads its effect file, then a task starts main (0x100A8FB0). It needs the caster ready and at least one target that exists and is ready. Without one it leaves by 0x100A912E: the results are released, main does not start, and no retry is kept.",
+  "The model costume is entity word +0x166. The writer 0x1008CCE0 stores a changed value and sets bit 4 of +0x120. Its callers are the character update and the self status packet.",
+  "The actor pass (0x10095900, consumer 0x10095E90) answers that bit with a nonzero costume: it frees the built model (0x10092900, which clears bit 9 of +0x120) and sets bit 30 of +0x128.",
+  "Bit 30 has one writer, that consumer, and one reader: 0x1008C480 starts hen0 once, on the first pass in which the rebuilt model reports ready.",
+  "The 0x028 handler skips an action when bit 9 is clear on the caster or the target (0x1009E475 to 0x1009E490). Both exits release the results.",
+  "hen0 is in the costume's own model file: model 1812, file 52107, directory toad. The effect file 51006 holds no hen0. The stored routine census names the directory toad."
+ ],
+ "server": "LSB scripts/actions/mobskills/frog_song.lua adds the COSTUME effect with model 1812 while it computes the skill, and the effect pushes the self status packet. The 0x028 follows.",
+ "measured": "docs/paired-effect-readings-implement-d433-w295-20261227.json: in two casts no main, cst0 or tgt0 showed in the routine trace, and hen0 ran on the player after the 0x028. By the reading above, hen0 proves that the costume freed the model. The trace samples once per frame, so it cannot show a main that starts and ends in one frame.",
+ "measured_clip": "Stage 69 (d0c9c82d4), artifacts/implement-2d89/s69/frog-song: wz00, a clip that only main of file 51006 names, starts on the mob in the frame of the finish 0x028, blends out idl0 in about 0.31 s and loops every 1.71 s until the record ends 8.0 s later. In the control cast it starts with main, and idl0 returns about 3.5 s later, when main ends.",
+ "inferred": [
+  "main does start: the target is still built when the 0x028 is handled, so main runs its first update, which starts wz00. The costume then frees the target's model and main ends in the same frame, so nothing stops the clip. This replaces the earlier inference that the start task finds no ready target.",
+  "The exit belongs to the skill and its costume, not to the dynamic mob: the caster is not what fails. A skill without a costume on the same mob plays its file (Howl, same docs file)."
+ ],
+ "kuluu_before": "main started on arrival, or when the file was parsed, whatever the target's model state.",
+ "kuluu_after": "main starts only when one known target has a built model with no pending look change. Otherwise the held log lines and the popups are released at once. When a built target has a pending look change, the Motion stages of main's first update also start on the caster, and no other stage runs; their clip stays until the caster moves, takes another action or server status, or dies. With no built model the start pose is released and nothing starts. A player who takes a costume starts hen0 of the costume model when that model is published; before, no code started it.",
+ "not_changed": [
+  "A target that is not in the scene still lets main start with no target.",
+  "Categories 3, 14 and 15 need every target ready in the reference (docs/action-result-loop-implement-d433-w218-20261227.json). Kuluu asks for one.",
+  "The ready state of the caster is not tested."
+ ]
+}

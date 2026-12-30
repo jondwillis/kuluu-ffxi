@@ -17,7 +17,9 @@
 //! +--------------------------------------+-----------+
 //! ```
 //!
-//! `Window` covers the whole window, margins included. `AboveChat` is a line
+//! `Window` covers the whole window, margins included. `StatusSlot` is the
+//! column at the start of `StatusIcons` that the status icons follow.
+//! `AboveChat` is a line
 //! inside `LowerLeft`, on the top edge of the chat log. `OnChat` is the
 //! corner of `LowerLeft` that covers the log. `OnWindows` starts where
 //! `LeftStack` starts and covers its first window.
@@ -35,9 +37,14 @@ pub enum HudRegion {
     Window,
     /// Top row. The help bar fills it and the network panel ends it.
     TopBar,
-    /// Left cell, from the top, under the windows: the engaged HP, MP and TP
-    /// panel when it shows, then the status icons in the same row.
+    /// Left cell, from the top, under the windows: [`Self::StatusSlot`], then
+    /// the status icons in the same row.
     StatusIcons,
+    /// The column that starts [`Self::StatusIcons`]: the engaged HP, MP and
+    /// TP panel, the objective box or the match scoreboard, from the top. It
+    /// keeps its width while empty, so the status icons start at one place
+    /// (docs/battlefield-time-limit-box-20261202.md).
+    StatusSlot,
     /// Left cell, from the top: windows side by side in a row.
     LeftStack,
     /// The corner of [`Self::LeftStack`], outside its row. A surface here
@@ -63,10 +70,11 @@ pub enum HudRegion {
 }
 
 impl HudRegion {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::Window,
         Self::TopBar,
         Self::StatusIcons,
+        Self::StatusSlot,
         Self::LeftStack,
         Self::OnWindows,
         Self::LowerLeft,
@@ -78,15 +86,13 @@ impl HudRegion {
         Self::Centre,
     ];
 
-    /// Order of the engaged vitals panel in [`Self::StatusIcons`], before the
-    /// status icons.
+    /// Order of the engaged vitals panel in [`Self::StatusSlot`], at its top.
     pub const VITALS_ORDER: i8 = -2;
     /// Order of the objective column (the s2c 0x075 time-limit box and
-    /// progress rows) in [`Self::StatusIcons`]: after the engaged vitals,
-    /// before the status icons.
+    /// progress rows) in [`Self::StatusSlot`]: below the engaged vitals.
     pub const OBJECTIVE_ORDER: i8 = -1;
-    /// Order of the Ballista and Brenner scoreboard in [`Self::StatusIcons`].
-    /// A match zone has no 0x075 objective, so the two never share the row.
+    /// Order of the Ballista and Brenner scoreboard in [`Self::StatusSlot`].
+    /// A match zone has no 0x075 objective, so the two never share the slot.
     pub const CONFLICT_ORDER: i8 = -1;
     /// Order of the chat log in [`Self::LowerLeft`].
     pub const CHAT_ORDER: i8 = 0;
@@ -97,7 +103,16 @@ impl HudRegion {
     const fn parent(self) -> Option<Self> {
         match self {
             Self::AboveChat | Self::OnChat => Some(Self::LowerLeft),
+            Self::StatusSlot => Some(Self::StatusIcons),
             _ => None,
+        }
+    }
+
+    /// The order of a nested region among the surfaces of its parent.
+    const fn order_in_parent(self) -> i8 {
+        match self {
+            Self::StatusSlot => -1,
+            _ => 1,
         }
     }
 
@@ -123,13 +138,19 @@ impl HudRegion {
                 column_gap: space::GUTTER.val(),
                 ..default()
             },
-            // Stretches across the left cell so a child's percentage inset
-            // resolves against the full column width.
+            // No gap: the icons start at the slot's edge, as in the reference.
             Self::StatusIcons => Node {
                 align_self: AlignSelf::Start,
                 align_items: AlignItems::FlexStart,
-                column_gap: space::GUTTER.val(),
                 ..cell(2, 1)
+            },
+            Self::StatusSlot => Node {
+                min_width: space::STATUS_SLOT_WIDTH.val(),
+                flex_shrink: 0.0,
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                row_gap: space::GUTTER.val(),
+                ..default()
             },
             Self::LeftStack | Self::OnWindows => Node {
                 align_self: AlignSelf::Start,
@@ -298,7 +319,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                                 HudLayoutNode,
                                 Pickable::IGNORE,
                                 inner.node(),
-                                HudPlace::at(region).order(1),
+                                HudPlace::at(region).order(inner.order_in_parent()),
                             ));
                         }
                     });
@@ -869,6 +890,63 @@ mod tests {
         assert_eq!(chat.max.y, 720.0 - space::BOTTOM.pt());
         assert_eq!(card.max.y, chat.max.y);
         assert_eq!(card.min.x, chat.min.x);
+    }
+
+    #[test]
+    fn the_status_row_starts_at_one_place_with_or_without_the_slot_surfaces() {
+        const ICON: f32 = 24.0;
+        for scale in [1.0, 1.5] {
+            let mut app = laid_out_app(scale);
+            let row = app
+                .world_mut()
+                .spawn((
+                    HudPlace::at(HudRegion::StatusIcons),
+                    Node {
+                        width: pt(2.0 * ICON),
+                        flex_wrap: FlexWrap::Wrap,
+                        ..default()
+                    },
+                ))
+                .id();
+            let icons: Vec<Entity> = (0..3)
+                .map(|_| {
+                    app.world_mut()
+                        .spawn((
+                            ChildOf(row),
+                            Node {
+                                width: pt(ICON),
+                                height: pt(ICON),
+                                ..default()
+                            },
+                        ))
+                        .id()
+                })
+                .collect();
+            settle(&mut app);
+            let start = (space::MARGIN.pt() + space::STATUS_SLOT_WIDTH.pt()) * scale;
+            let empty = rect(&app, row);
+            assert_eq!(empty.min.x, start);
+
+            let slot = HudPlace::at(HudRegion::StatusSlot);
+            let gauge = panel(
+                &mut app,
+                slot.order(HudRegion::VITALS_ORDER),
+                space::STATUS_SLOT_WIDTH.pt(),
+                40.0,
+            );
+            let objective = panel(
+                &mut app,
+                slot.order(HudRegion::OBJECTIVE_ORDER),
+                space::STATUS_SLOT_WIDTH.pt(),
+                24.0,
+            );
+            settle(&mut app);
+            assert_eq!(rect(&app, row), empty);
+            assert_eq!(rect(&app, gauge).min.x, space::MARGIN.pt() * scale);
+            assert!(rect(&app, objective).min.y >= rect(&app, gauge).max.y);
+            assert_eq!(rect(&app, icons[2]).min.x, start, "the second row");
+            assert!(rect(&app, icons[2]).min.y >= rect(&app, icons[0]).max.y);
+        }
     }
 
     #[test]

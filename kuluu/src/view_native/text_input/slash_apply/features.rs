@@ -87,7 +87,7 @@ pub(crate) fn apply_status_menu_outcomes(
                 // The server status changes the pose. The reference sends the request for each
                 // command, also when the pose is the same.
                 if let Err(err) = cmd_tx.try_send(AgentCommand::Sit { mode }) {
-                    push_system_chat_line(
+                    push_debug_chat_line(
                         scene_state,
                         format!("command dropped (channel issue): {err}"),
                     );
@@ -98,17 +98,17 @@ pub(crate) fn apply_status_menu_outcomes(
                 let _ = cmd_tx.try_send(AgentCommand::WidescanRequest);
                 let rows = kuluu_render::hud::map_screen::widescan_rows(&scene_state.snapshot);
                 if rows.is_empty() {
-                    push_system_chat_line(
+                    push_debug_chat_line(
                         scene_state,
                         "[widescan] no targets (requesting refresh…)".into(),
                     );
                 } else {
-                    push_system_chat_line(
+                    push_debug_chat_line(
                         scene_state,
                         format!("[widescan] {} target(s):", rows.len()),
                     );
                     for row in rows {
-                        push_system_chat_line(scene_state, format!("  {}", row.label));
+                        push_debug_chat_line(scene_state, format!("  {}", row.label));
                     }
                 }
             }

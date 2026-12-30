@@ -1,0 +1,34 @@
+{
+ "bead": "kuluu-next-fk50.168",
+ "actor": "implement-2d89-w218",
+ "date": "2026-12-29",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "kuluu": "branch implement-2d89-s66 at 420195279, not run"
+ },
+ "question": "Which sky layer makes the Kuluu sky of zone 291 brighter than the reference at weather 0?",
+ "answer": "The additive haze sheet cld2. It takes distance fog and lies past the fog end. The reference fogs an additive element to black, so the sheet adds nothing. Kuluu fogged it to the zone fog colour, so it added that colour times its alpha.",
+ "read": [
+  "The element blend setter 0x100467E0 sets a local flag in its SRCALPHA/ONE case (0x1004697F). With the flag set it writes render state 0x22, the fog colour, as 0 (0x10047126 to 0x10047139). It is the shared element path, not a sheet path.",
+  "File 83926 (zone 291), weather set fine: cld1 has flag word 0x00440004 and blend 0x44, cld2 has 0x00440004 and 0x48. The fog-off bit 0x02000000 is clear on both. sun1 (0x02C400C0) takes no fog.",
+  "The 0x2F records at 15:00 and 16:30 end the fog at 123.8. The sheets are 750 to 890 units away in the recorded view.",
+  "The four suny sheets and sun0 have the fog-off bit set, so this difference does not exist at weather 1.",
+  "Of 298 zone files read, only zones 291 and 292 have a fogged 0x48 sheet named cld*, bkc*, wlt*, ring* or map*. In both it is fine/cld2."
+ ],
+ "measured": [
+  "In 27 stored reference draw logs, all 195 fogged SRCALPHA/ONE draws with an ADD operation have fog colour 0. All fogged alpha-blended draws and all fogged reverse-subtract draws have the zone colour. None of the 195 is known to be this sheet.",
+  "Stored weather 0 pair at Vana 15.93: over 271 sky points that clip in neither client, Kuluu minus reference is +15.1/+19.7/+21.3. The computed zone fog colour is 135/153/182, the cloud track is 51/41/43 and the sun track is 61/43/37. Only the fog colour rises toward blue as the excess does."
+ ],
+ "inferred": [
+  "With the sheet alpha averaged over 60 random texture offsets, the zone fog colour gives +12.9/+11.8/+8.9, and black gives 0. The term covers most of the red excess and about half of the blue.",
+  "The sheet alpha at each point correlates with the excess at 0.04 to 0.66 over 16 texture and yaw orientations, which were all tried because the drawn orientation was not known. A constant remains in each. The position of the excess is therefore not proven, and a second smaller cause is possible."
+ ],
+ "ruled_out": [
+  "Weather 1, stage table: the drawn vertex colour is 128, so twice diffuse times texel is at most 1.00. Neither stage table saturates, and both give one result.",
+  "Weather 1, draw order: the reference draws two suny sheets after sun0 and Kuluu draws all four before the sun. In the stored target dumps at Vana 16.84, that change of order moves the share of rows 60 to 230 at 254 or more from 0.305 to 0.303."
+ ],
+ "limit": [
+  "No build and no client ran. The reference draw of cld2 at weather 0 was not logged with its fog colour.",
+  "The clip share 0.54 against 0.24 of the scorecard rows was read at weather 1. This change does not alter weather 1, and no cause is known for that figure. Two other weather 1 pairs of 2026-12-22 and 2026-12-23, at 16:46 to 16:50 and at 17:12, read within tolerance; one at 17.07 to 17.10 read blue +3 and +4."
+ ]
+}

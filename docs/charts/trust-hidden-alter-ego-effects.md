@@ -66,4 +66,53 @@ A reader that reaches the bit another way would be missed.
 - Who raises the hold count at `+0xf2`. Only forwarding methods call the increment slot in the code that was searched.
 - Who sets bit 3 at `+0x130`.
 - Whether the member list includes the other parties of an alliance.
-- Whether an effect returns when the alter ego is shown again.
+
+## Return after /hidetrust off
+
+Scenario: `/hidetrust off: the hidden alter ego returns`.
+
+### Question
+
+Why does the call-in effect play again when the option goes off, and which other returns play it?
+
+### Rule
+
+The effect belongs to the model build, not to the call.
+Each time the actor pass builds a model, it reads the special spawn flag of the entity.
+With the flag set, the new model starts at alpha 0 and runs its `spop` routine as soon as it is loaded.
+Hiding destroys the model. The first actor pass that finds the entity shown builds it as for a new arrival.
+Neither the build nor the unload clears the flag. Only a later entity update with the general section (send flag 0x04) writes it.
+
+| Return | Result | Basis |
+| --- | --- | --- |
+| Shown again after `/hidetrust off` | name, call-in burst, body | observed |
+| Own alter ego, or one that was never hidden | no second effect: its model stays | observed that it is not hidden; the rest is static |
+| Called while hidden, then shown | one effect, when it is shown | static |
+| Called long ago | effect plays: the age is not read, only the flag | static |
+| Flag cleared by an update while hidden | plain return without the effect | static |
+| Hidden before its model loaded | one effect, at the later build | static |
+| Out of the visible range and back, option off | effect plays if the new spawn update carries the flag | static |
+| Unloaded by the Character Models Displayed limit, then loaded | effect plays: the same build | static |
+
+The LSB server sets the flag in every 0x00E of an alter ego (`entity_update.cpp`, byte 0x28, value 0x45).
+On that server the flag therefore never clears, and every new model of an alter ego plays the effect.
+For a pet the server sets it in the first spawn update only.
+
+Body and motion of the returned alter ego:
+
+- The body fade is the colour fade of the `spop` burst, from alpha 0.
+- The model is a new object, so its idle motion starts anew. This is static and not measured.
+
+### Where read
+
+- Build: 0x1008f740. It reads bit 23 at `+0x12c` at 0x1008f91d and passes `spop` to the model initialiser 0x100c56e0.
+  An entity whose form value (0x10087dc0) is 1 takes the initialiser 0x100c5880, which has no such request.
+- Callers in the actor pass: 0x10095a64, 0x10095af6, 0x10095bb7 and 0x10095d3c. The rebuild request at 0x10095da0 also reaches it.
+- Start on the loaded model: 0x100d1070 (docs/avatar-summon-arrival-spec-20261221.md).
+- Flag writes: 0x1009c42a to 0x1009c456 for 0x00E, 0x1009a77f for 0x00D.
+- Unload 0x10092900 and its tail 0x1008f1d0 do not write `+0x12c`.
+- Live: `artifacts/implement-2d89/s64/hidetrust/B_off.png`.
+
+### Unknowns
+
+- Whether a look change of a flagged actor plays the effect in play. The static path unloads and builds the model again.

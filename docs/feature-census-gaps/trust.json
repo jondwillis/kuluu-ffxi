@@ -220,8 +220,7 @@
     "What a routine that an action starts on an already hidden alter ego does",
     "Who raises the actor hold count at +0xf2 that keeps a hidden actor processed",
     "Who sets bit 3 at +0x130 that keeps a hidden entity loaded",
-    "Whether the party member list includes the other alliance parties",
-    "Whether an effect returns when the alter ego is shown again"
+    "Whether the party member list includes the other alliance parties"
    ],
    "chart_kuluu": "differs"
   }

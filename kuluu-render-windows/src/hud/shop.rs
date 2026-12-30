@@ -39,7 +39,7 @@ use crate::hud::item_screen::{
 };
 use crate::hud::item_ui::{self, set_icon, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
+use crate::hud::list_view::{self, name_color, row_color, ListViewport, LIST_ROWS};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
@@ -1153,10 +1153,18 @@ pub(super) fn update_shop_panel_system(
         }
     }
 
+    // A sale and a guild purchase turn the picked name orange while it is counted or confirmed.
+    // A purchase from a shopkeeper leaves it white.
+    let picked_row = (matches!(screen.focus, ShopFocus::Quantity | ShopFocus::Confirm)
+        && (screen.mode == ShopMode::Sell || is_guild(snap)))
+    .then_some(screen.cursor);
     for (tag, mut text, mut ti, mut color, background) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {
             ShopTextRole::RowName(i) => match rows.get(start + i) {
-                Some(row) => (row_name(row), row_color(enabled(row))),
+                Some(row) => (
+                    row_name(row),
+                    name_color(enabled(row), picked_row == Some(start + i)),
+                ),
                 None => (String::new(), theme::TEXT),
             },
             ShopTextRole::RowPrice(i) => match rows.get(start + i) {
@@ -1183,7 +1191,7 @@ pub(super) fn update_shop_panel_system(
                 (label, tint)
             }
             ShopTextRole::DetailName => match focused_item {
-                Some(_) => (detail_name.clone(), theme::TEXT),
+                Some(_) => (detail_name.clone(), theme::LIST_TEXT),
                 // The inventory row and an emptied guild inventory list leave
                 // the box blank on the reference.
                 None if guild_sell => (String::new(), theme::MUTED),
@@ -1196,7 +1204,7 @@ pub(super) fn update_shop_panel_system(
                     .cloned()
                     .collect::<Vec<_>>()
                     .join("\n");
-                (body, theme::TEXT)
+                (body, theme::LIST_TEXT)
             }
         };
         write_game_text(&mut text, ti.as_mut(), want);
@@ -1743,7 +1751,7 @@ mod tests {
             .iter(world)
             .find(|(tag, _)| matches!(tag.0, ShopTextRole::DetailName))
             .map(|(_, color)| color.0);
-        assert_eq!(name, Some(theme::TEXT));
+        assert_eq!(name, Some(theme::LIST_TEXT));
     }
 
     /// The shop describes its focused ware on the shared item card: the plate, a white
@@ -2436,6 +2444,47 @@ mod tests {
         SceneSnapshot {
             shop: Some(shop),
             ..Default::default()
+        }
+    }
+
+    /// The colour of the first ware's name with the list's focus on `focus`.
+    fn first_name_colour(app: &mut App, focus: ShopFocus) -> Color {
+        app.world_mut().resource_mut::<ShopScreenState>().focus = focus;
+        app.update();
+        let world = app.world_mut();
+        world
+            .query::<(&ShopText, &TextColor)>()
+            .iter(world)
+            .find(|(tag, _)| matches!(tag.0, ShopTextRole::RowName(0)))
+            .map(|(_, colour)| colour.0)
+            .expect("a first row name")
+    }
+
+    #[test]
+    fn a_guild_ware_turns_orange_while_counted_and_confirmed() {
+        let mut app = listing_app(guild_snapshot(&[(848, 2, 0)]));
+        for (focus, colour) in [
+            (ShopFocus::List, theme::LIST_TEXT),
+            (ShopFocus::Quantity, theme::PICKED_NAME),
+            (ShopFocus::Confirm, theme::PICKED_NAME),
+            (ShopFocus::List, theme::LIST_TEXT),
+        ] {
+            assert_eq!(first_name_colour(&mut app, focus), colour, "{focus:?}");
+        }
+    }
+
+    #[test]
+    fn a_shopkeeper_ware_stays_white_while_counted() {
+        let mut app = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 0)])),
+            ..Default::default()
+        });
+        for focus in [ShopFocus::Quantity, ShopFocus::Confirm] {
+            assert_eq!(
+                first_name_colour(&mut app, focus),
+                theme::LIST_TEXT,
+                "{focus:?}"
+            );
         }
     }
 

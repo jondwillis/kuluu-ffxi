@@ -2974,7 +2974,7 @@
    ],
    "needs": "kuluu-next-dwfc.5.6.2",
    "bundle": "kuluu-next-sgqb",
-   "blocker_note": "no reference trigger starts kan1 (wave 0x2C unreached); 0x23 Heavens Tower block not reached",
+   "blocker_note": "kan1 (0x2C wave) starts from the actor form of s2c 0x039, not from 0x038: see the gap for the Dangruf Wadi eruption; 0x23 Heavens Tower block not reached",
    "branch_review": "2026-12-09 survey-131d-n526: the 0x2C wave comparison and the kan1 trigger search stay under owner dwfc.5.6; no blocker Bead exists and the trigger is unknown."
   },
   {
@@ -6263,6 +6263,28 @@
   },
   {
    "family": "world-render",
+   "scenario": "Rented chocobo in an [S] zone: the armoured model on own and remote rider, and the plain one elsewhere",
+   "feature_id": "world-render.rented-chocobo-in-an-s-zone-the-armoured-f207fb",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.22",
+   "confidence": "charted",
+   "reachability": "!mount 0 in zone 81; no shipped event puts a rider on a default chocobo in an [S] zone.",
+   "basis": "Static read of pin 4cb22de1, game 30261102_0, no trial: a rider with chocobo mode 0 or 1 draws one whole model file, 39275 or, in zones 80 to 99, 136 and 137, 39276 (ROM/211/25.DAT: same skeleton, seat, run and walk clips; five body meshes; black feathers and steel and red armour textures). Modes 2 to 4 draw the race config and the rider's parts in every zone. Kuluu drew the plain one everywhere; the change is uncompiled and unseen."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dangruf Wadi eruption kan1, kan2, kan3 started on the blank geyser NPCs by the actor form of s2c 0x039",
+   "feature_id": "world-render.dangruf-wadi-eruption-kan1-kan2-kan3-sta-90e997",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.5.6.2",
+   "confidence": "charted",
+   "reachability": "!exec SendEntityVisualPacket(17559913,'kan1') at !pos -426.21 4.1 -4.3 191; one line reaches both clients. LSB never sends kan1 itself, so this is staged. Script: build/implement-2d89/checks/g205_geyser.py.",
+   "basis": "Static read of pin 4cb22de1, game 30261102_0, no trial: kan1 to kan3 exist only as routines of the zone model DAT (file 291). They do not loop, so zone load does not start them. No event script of the zone and no other zone routine names them. Only s2c 0x039 passes a name from the server to a zone DAT search. kan1 lasts 2800 frames (about 47 s) and starts the 0x2C wave generator at frame 920. Kuluu has the same rule in code (scheduler_runtime/server_routine.rs); not run. docs/s2c-038-routine-lookup-research-20261206.md"
+  },
+  {
+   "family": "world-render",
    "scenario": "Routine length while the frame rate is not a whole step (bee death at 25 FPS)",
    "feature_id": "world-render.routine-length-while-the-frame-rate-is-n-15f2f0",
    "state": "charted 2026-12-29",
@@ -6294,6 +6316,61 @@
     "When the server sends the status relative to the swing"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle op 0x0C colour drift rate at frame rates other than 30 FPS",
+   "feature_id": "world-render.particle-op-0x0c-colour-drift-rate-at-fr-3cb7dc",
+   "state": "open: fix committed uncompiled on branch implement-2d89-w229, no paired check",
+   "priority": 3,
+   "basis": "Static: handler 0x1004d822 truncates once per reference update; Kuluu truncated once per own frame (code read, implement-2d89-w229)",
+   "existing_row": null,
+   "reachability": "Solo: cast Flurry in La Theine with Kuluu at a 15 and a 60 FPS cap; compare the core colour drift by time with the stored 30 FPS reference",
+   "owner_bead": "kuluu-next-dwfc.4.49",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster ntob and bton start time while an action holds the monster",
+   "feature_id": "world-render.monster-ntob-and-bton-start-time-while-a-8d8f6a",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "basis": "Static: the reference runs both inside the busy-gated status change (0x1008ec50 to 0x1008c6c0); Kuluu started them on the received byte (code read, implement-2d89-w229)",
+   "existing_row": null,
+   "reachability": "Local server: a model that ships bton with motion (model 2671 or 2336); disengage it while a second character's swing holds it; compare the routine start with the swing end in both clients with --timing",
+   "owner_bead": "kuluu-next-fk50.269",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "combat-synmob",
+    "provider": "lock-server"
+   },
+   "scorecard_rows": [
+    "world-render: Monster that stops fighting while another player's swing lands on it: the idle clip waits for the hit's hold"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Textured D3m-only weather sky sheet vertex alpha and colour clamp",
+   "feature_id": "world-render.textured-d3m-only-weather-sky-sheet-vert-e20330",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "basis": "Static D3m vertex doubling plus kuluu-next-fk50.162 paired layer contribution (reference about twice Kuluu at weather 1); Kuluu passed D3m colour unchanged into MMB units",
+   "existing_row": null,
+   "reachability": "Local server --why weather: zone 291 weather 1 at the open-sky pose; capture with and without the four suny layers in both clients",
+   "owner_bead": "kuluu-next-fk50.270",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "weather-sky",
+    "provider": "lock-server"
+   },
+   "scorecard_rows": [
+    "world-render: Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)"
+   ]
   }
  ]
 }

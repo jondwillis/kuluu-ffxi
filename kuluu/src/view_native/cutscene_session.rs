@@ -5,7 +5,8 @@
 //! stopped routines and sessions that run no renderer at all).
 
 use bevy::prelude::*;
-use kuluu_render::scheduler_runtime::CutsceneMotionDone;
+use kuluu_render::hud::event_text_roll::EventTextRollEnded;
+use kuluu_render::scheduler_runtime::{CutsceneMotionDone, TEXT_ROLL_HOLD_KEY};
 
 use super::input::CommandTx;
 use super::AppPhase;
@@ -17,16 +18,19 @@ pub struct CutsceneSessionPlugin;
 
 impl Plugin for CutsceneSessionPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
-            Update,
-            report_cutscene_motion_done_system
-                .after(kuluu_render::chase_camera_system)
-                .run_if(in_state(AppPhase::InGame)),
-        )
-        .add_systems(
-            OnExit(AppPhase::InGame),
-            kuluu_render::cutscene::release_cutscene_control,
-        );
+        app.add_message::<EventTextRollEnded>()
+            .add_systems(
+                Update,
+                (
+                    report_cutscene_motion_done_system.after(kuluu_render::chase_camera_system),
+                    report_text_roll_end_system,
+                )
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(
+                OnExit(AppPhase::InGame),
+                kuluu_render::cutscene::release_cutscene_control,
+            );
     }
 }
 
@@ -48,6 +52,19 @@ pub fn report_cutscene_motion_done_system(
         let _ = cmd_tx.0.try_send(AgentCommand::CutsceneMotionDone {
             actor: session_actor(*actor),
             key: *key,
+        });
+    }
+}
+
+/// The roll's end report releases the event's 0x71 case 0x53 wait.
+pub fn report_text_roll_end_system(
+    cmd_tx: Res<CommandTx>,
+    mut ended: MessageReader<EventTextRollEnded>,
+) {
+    for EventTextRollEnded in ended.read() {
+        let _ = cmd_tx.0.try_send(AgentCommand::CutsceneMotionDone {
+            actor: CutsceneActor::LocalPlayer,
+            key: TEXT_ROLL_HOLD_KEY,
         });
     }
 }

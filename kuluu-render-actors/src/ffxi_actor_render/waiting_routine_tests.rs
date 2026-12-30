@@ -186,21 +186,65 @@ fn engage_and_disengage_start_the_model_battle_routines() {
             "from {from}"
         );
     }
-    assert_eq!(
-        battle_transition_routine(Some(ATTACK), NONE),
-        Some(*b"bton")
-    );
+    for to in [NONE, HEALING, DEATH] {
+        assert_eq!(
+            battle_transition_routine(Some(ATTACK), to),
+            Some(*b"bton"),
+            "to {to}"
+        );
+    }
     assert_eq!(battle_transition_routine(None, NONE), None);
     assert_eq!(battle_transition_routine(None, ATTACK), None);
     assert_eq!(battle_transition_routine(Some(ATTACK), ATTACK), None);
-    assert_eq!(
-        battle_transition_routine(Some(ATTACK), DEATH),
-        Some(*b"bton")
-    );
     assert_eq!(battle_transition_routine(Some(NONE), DEATH), None);
     assert_eq!(battle_transition_routine(None, DEATH), None);
     assert_eq!(battle_transition_routine(Some(DEATH), DEATH), None);
     assert_eq!(battle_transition_routine(Some(DEATH), NONE), None);
+}
+
+#[test]
+fn the_battle_routines_start_with_the_applied_status() {
+    use crate::self_battle_status::ActorStatusGate;
+    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
+    const FRAME: f32 = 1.0 / 60.0;
+    let mut gate = ActorStatusGate::default();
+    let mut step = |wire: u8, busy: usize| {
+        let before = gate.applied();
+        applied_battle_routine(before, Some(gate.step(wire, busy, false, FRAME)))
+    };
+    assert_eq!(step(NONE, 0), None, "a first observation starts nothing");
+    assert_eq!(step(ATTACK, 1), None, "an engage waits for the hold");
+    assert_eq!(step(ATTACK, 0), Some((*b"ntob", false)));
+    assert_eq!(step(NONE, 1), None, "a disengage waits for the hold");
+    assert_eq!(step(NONE, 0), Some((*b"bton", false)));
+    assert_eq!(step(ATTACK, 0), Some((*b"ntob", false)));
+    assert_eq!(step(NONE, 1), None);
+    assert_eq!(
+        step(DEATH, 1),
+        Some((*b"bton", true)),
+        "a death does not wait, and the actor was still engaged"
+    );
+}
+
+#[test]
+fn a_status_that_changes_while_the_model_loads_starts_its_routine_with_the_actor() {
+    use crate::self_battle_status::ActorStatusGate;
+    use ffxi_proto::decode::animation::{ATTACK, NONE};
+    const FRAME: f32 = 1.0 / 60.0;
+    let on_build = |first_seen: u8, wire: u8| {
+        let carried = ActorStatusGate::first_seen(first_seen);
+        let mut gate = ActorStatusGate::default().or_carried(Some(&carried));
+        let before = gate.applied();
+        applied_battle_routine(before, Some(gate.step(wire, 0, false, FRAME)))
+    };
+    assert_eq!(on_build(NONE, ATTACK), Some((*b"ntob", false)));
+    assert_eq!(on_build(ATTACK, NONE), Some((*b"bton", false)));
+    assert_eq!(on_build(ATTACK, ATTACK), None, "first seen engaged");
+    let mut built = ActorStatusGate::first_seen(ATTACK);
+    built.step(NONE, 1, false, FRAME);
+    built.step(NONE, 0, false, FRAME);
+    let stale = ActorStatusGate::first_seen(ATTACK);
+    assert_eq!(built.or_carried(Some(&stale)).applied(), Some(NONE));
 }
 
 #[test]

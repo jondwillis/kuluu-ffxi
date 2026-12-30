@@ -212,17 +212,7 @@ fn level_sync_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, scene: 
     let cancel = bindings.matches_logical(Action::NavCancel, key);
     let confirm = bindings.matches_logical(Action::NavConfirm, key);
     if let Some(question) = state.question.as_mut() {
-        let toggle = [
-            Action::NavUp,
-            Action::NavDown,
-            Action::NavLeft,
-            Action::NavRight,
-        ]
-        .into_iter()
-        .any(|action| bindings.matches_logical(action, key));
-        if toggle {
-            question.choice = 1 - question.choice.min(1);
-        } else if confirm && question.choice != LevelSyncQuestion::NO {
+        if confirm && question.choice != LevelSyncQuestion::NO {
             state.submit = true;
         } else if confirm || cancel {
             if question.remove {
@@ -230,6 +220,8 @@ fn level_sync_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, scene: 
             } else {
                 state.question = None;
             }
+        } else {
+            question.choice = ConfirmShape::SideBySide.after_key(question.choice, bindings, key);
         }
         return;
     }
@@ -311,6 +303,37 @@ mod tests {
             autogroup_question_key(&key, &bindings, &mut stack);
             let question = stack.autogroup_question.expect("question up");
             assert_eq!(question.choice, want, "{key:?}");
+        }
+    }
+
+    #[test]
+    fn the_level_sync_question_moves_with_left_and_right_only() {
+        let bindings = Bindings::default();
+        let scene = SceneState::default();
+        for remove in [false, true] {
+            let mut stack = MenuStack::root();
+            stack.level_sync = Some(Box::new(kuluu_render::menu_nav::LevelSyncState {
+                cursor: 0,
+                question: Some(LevelSyncQuestion::new("Two".into(), remove)),
+                submit: false,
+                zone_generation: 0,
+            }));
+            for (key, want) in [
+                (Key::ArrowUp, 1),
+                (Key::ArrowDown, 1),
+                (Key::ArrowLeft, 0),
+                (Key::ArrowUp, 0),
+                (Key::ArrowDown, 0),
+                (Key::ArrowLeft, 1),
+                (Key::ArrowRight, 0),
+                (Key::ArrowRight, 1),
+            ] {
+                level_sync_key(&key, &bindings, &mut stack, &scene);
+                let state = stack.level_sync.as_ref().expect("window open");
+                let question = state.question.as_ref().expect("question up");
+                assert_eq!(question.choice, want, "{key:?}");
+                assert!(!state.submit);
+            }
         }
     }
 

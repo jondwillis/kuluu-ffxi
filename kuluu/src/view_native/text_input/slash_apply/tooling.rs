@@ -173,7 +173,7 @@ fn apply_tooling_outcome(
                         event_num: csid,
                         choice: 0,
                     }) {
-                        push_system_chat_line(
+                        push_debug_chat_line(
                             scene_state,
                             format!("/endcutscene: dropped (channel issue): {e}"),
                         );

@@ -542,17 +542,13 @@ pub(super) struct MarkerStyle {
 
 /// The emblem a nation or city marker carries. The shapes are Kuluu's own
 /// vector art, matched to the reference's colour and shape class: a winged
-/// figure on red, a ring on the beastmen's square (red on grey-blue where
-/// they hold a Conquest region, dark on pale elsewhere), an inverted wedge on
+/// figure on red, a red ringed boss on the beastmen's grey-blue square, an inverted wedge on
 /// Jeuno's white one, a blue disc on Bastok's white frame, a green tree on
 /// Windurst's yellow one, a gold-headed silver shield between two wings on Adoulin's blue and grey
 /// horns over a ring on the Empire's black, orange-rimmed square.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Crest {
     Nation(ConquestControl),
-    /// The beastmen as holders on the Conquest map. The Besieged and Campaign
-    /// maps draw `Nation(Beastmen)`, whose reference look is unobserved.
-    ConquestBeastmen,
     Jeuno,
     Adoulin,
     AhtUrhgan,
@@ -571,11 +567,24 @@ pub(super) enum Crest {
 /// unrecognized control stay plain markers.
 fn crest_for(control: Option<ConquestControl>) -> Option<Crest> {
     match control? {
-        c @ (ConquestControl::SanDOria | ConquestControl::Bastok | ConquestControl::Windurst) => {
-            Some(Crest::Nation(c))
-        }
-        ConquestControl::Beastmen => Some(Crest::ConquestBeastmen),
+        c @ (ConquestControl::SanDOria
+        | ConquestControl::Bastok
+        | ConquestControl::Windurst
+        | ConquestControl::Beastmen) => Some(Crest::Nation(c)),
         ConquestControl::Neutral | ConquestControl::Unknown(_) => None,
+    }
+}
+
+/// A disc `inset` inside each edge of its parent. Equal insets round alike, so
+/// nested discs stay concentric at every scale.
+fn crest_disc(inset: Length, border: Length) -> Node {
+    Node {
+        flex_grow: 1.0,
+        align_self: AlignSelf::Stretch,
+        margin: UiRect::all(inset.val()),
+        border: UiRect::all(border.val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
     }
 }
 
@@ -611,14 +620,9 @@ fn region_style(control: Option<ConquestControl>) -> MarkerStyle {
 /// The face and rim of a crest's square.
 fn crest_frame(crest: Crest) -> (Color, Color) {
     match crest {
-        Crest::ConquestBeastmen => (
-            style::theme::CONQUEST_BEASTMEN_FACE,
-            style::theme::DANGER.lighter(0.1),
-        ),
-        Crest::Nation(ConquestControl::Beastmen) => (
-            style::theme::TEXT.darker(0.1),
-            style::theme::DANGER.lighter(0.1),
-        ),
+        Crest::Nation(ConquestControl::Beastmen) => {
+            (style::theme::BEASTMEN_FACE, Color::BLACK.with_alpha(0.7))
+        }
         Crest::Nation(ConquestControl::Bastok) => {
             (Color::WHITE, control_color(Some(ConquestControl::Bastok)))
         }
@@ -636,19 +640,10 @@ fn crest_frame(crest: Crest) -> (Color, Color) {
             Color::BLACK.with_alpha(0.9),
             style::theme::DANGER.rotate_hue(20.0),
         ),
-        Crest::Unknown => (Color::BLACK.with_alpha(0.8), style::theme::MUTED),
+        Crest::Unknown => (Color::BLACK.with_alpha(0.6), Color::BLACK.with_alpha(0.6)),
         Crest::Unavailable => (Color::BLACK.with_alpha(0.8), Color::BLACK.with_alpha(0.9)),
         Crest::Candescence => (style::theme::COIN_FACE, style::theme::TEXT),
         Crest::Blank => (Color::NONE, Color::NONE),
-    }
-}
-
-/// The ring and dot of a beastmen crest.
-fn beastmen_ink(crest: Crest) -> Color {
-    if crest == Crest::ConquestBeastmen {
-        style::theme::CONQUEST_BEASTMEN_INK
-    } else {
-        Color::BLACK
     }
 }
 
@@ -657,8 +652,7 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
         return;
     }
     let (face, rim) = crest_frame(crest);
-    let ink = beastmen_ink(crest);
-    let border_radius = if crest == Crest::Unavailable {
+    let border_radius = if matches!(crest, Crest::Unknown | Crest::Unavailable) {
         BorderRadius::MAX
     } else {
         BorderRadius::ZERO
@@ -695,31 +689,15 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
                     wings.spawn(crest_bar(26.0, 100.0, style::theme::DANGER.darker(0.45)));
                 });
             }
-            Crest::Nation(ConquestControl::Beastmen) | Crest::ConquestBeastmen => {
+            Crest::Nation(ConquestControl::Beastmen) => {
                 face.spawn((
-                    Node {
-                        width: Val::Percent(62.0),
-                        height: Val::Percent(62.0),
-                        flex_shrink: 0.0,
-                        border: UiRect::all(Length::points(2.0).val()),
-                        border_radius: BorderRadius::MAX,
-                        align_items: AlignItems::Center,
-                        justify_content: JustifyContent::Center,
-                        ..default()
-                    },
-                    BorderColor::all(ink),
+                    crest_disc(size.times(1.0 / 22.0), Length::points(0.0)),
+                    BackgroundColor(style::theme::BEASTMEN_INK),
                 ))
-                .with_children(|ring| {
-                    ring.spawn((
-                        Node {
-                            width: Val::Percent(40.0),
-                            height: Val::Percent(40.0),
-                            border_radius: BorderRadius::MAX,
-                            ..default()
-                        },
-                        BackgroundColor(ink),
-                    ));
-                });
+                .with_child((
+                    crest_disc(size.times(5.0 / 22.0), size.times(2.0 / 22.0)),
+                    BorderColor::all(style::theme::BEASTMEN_FACE),
+                ));
             }
             Crest::Jeuno => {
                 let grey = style::theme::MUTED.darker(0.1);
@@ -805,7 +783,7 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
             Crest::Unknown | Crest::Unavailable => {
                 face.spawn((
                     Text::new("?"),
-                    style::text_font(Length::points(9.0)),
+                    style::text_font(size.times(0.75)),
                     TextColor(style::theme::TEXT),
                 ));
             }
@@ -1848,9 +1826,10 @@ mod tests {
     }
 
     #[test]
-    fn conquest_beastmen_ink_reads_red_on_a_grey_blue_face() {
+    fn beastmen_ink_reads_red_on_a_grey_blue_face() {
         let crest = crest_for(Some(ConquestControl::Beastmen)).unwrap();
-        let ink = beastmen_ink(crest).to_srgba();
+        assert_eq!(crest, Crest::Nation(ConquestControl::Beastmen));
+        let ink = style::theme::BEASTMEN_INK.to_srgba();
         assert!(ink.red > 0.4 && ink.red > 2.0 * ink.green && ink.red > 2.0 * ink.blue);
         let face = crest_frame(crest).0.to_srgba();
         assert!(face.blue > face.red && face.red > 0.4 && face.blue < 0.85);
@@ -1892,13 +1871,10 @@ mod tests {
             ConquestControl::SanDOria,
             ConquestControl::Bastok,
             ConquestControl::Windurst,
+            ConquestControl::Beastmen,
         ] {
             assert_eq!(crest_for(Some(control)), Some(Crest::Nation(control)));
         }
-        assert_eq!(
-            crest_for(Some(ConquestControl::Beastmen)),
-            Some(Crest::ConquestBeastmen)
-        );
         assert_eq!(crest_for(Some(ConquestControl::Neutral)), None);
         assert_eq!(crest_for(Some(ConquestControl::Unknown(9))), None);
         assert_eq!(crest_for(None), None);

@@ -18,6 +18,7 @@ use bevy::render::view::ExtractedView;
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use bevy::shader::ShaderRef;
 
+use ffxi_dat::mzb::AreaResourceId;
 use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
 use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath, ParticleSimulator, SortPoint};
@@ -25,6 +26,8 @@ use kuluu_render_core::element_sort::{
     chunk_order_key, constant_key_distance, transparent_sort_bias,
 };
 use kuluu_render_gfx::dat_d3m::D3mBlendMode;
+use kuluu_render_gfx::ffxi_zone_material::ZoneGlobalLighting;
+use kuluu_render_gfx::weather::ZONE_WIDE_AREA;
 
 // `ffxi_particle.wesl`'s `PREMULTIPLY_*`: which premultiply the blend state this alpha mode
 // resolves to expects. Bevy applies these inside `pbr_functions::premultiply_alpha`, which
@@ -202,6 +205,32 @@ pub struct ParticleUniform {
     /// `x` is the view-ray distance that the vertex shader moves the depth toward the camera.
     /// `y` is 1 for a textured D3m table whose texture did not resolve; its texel is white.
     pub depth: Vec4,
+    /// The fog of `FfxiParticleMaterial::area`. Zero keeps the fog of the view.
+    pub area_fog: AreaFog,
+}
+
+/// The fog range and the stored fog colour of one area, as `stored_fog.wesl` takes them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, ShaderType)]
+pub struct AreaFog {
+    pub range: Vec4,
+    pub color: Vec4,
+}
+
+impl AreaFog {
+    /// The parts of a yalm and of a stored level that the uniform holds. The weather clock moves
+    /// the fog in every frame, and a material uploads again only after a step.
+    const RANGE_STEPS: f32 = 4.0;
+    const LEVELS: f32 = 255.0;
+
+    /// The fog of `area`, or of the zone when the zone ships no environment for `area`.
+    fn of(area: AreaResourceId, lighting: &ZoneGlobalLighting) -> Self {
+        let uniform = lighting.1.get(&area).unwrap_or(&lighting.0);
+        let stepped = |value: Vec4, steps: f32| (value * steps).round() / steps;
+        Self {
+            range: stepped(uniform.fog_range, Self::RANGE_STEPS),
+            color: stepped(uniform.fog_color, Self::LEVELS),
+        }
+    }
 }
 
 /// The specular-element layer (`particle_sim::specular`). `params.x` is zero on every other
@@ -236,6 +265,9 @@ pub struct FfxiParticleMaterial {
     specular_texture: Option<Handle<Image>>,
     #[uniform(6)]
     specular: ParticleSpecular,
+
+    // `ParticleGeneratorDef::area`, which selects `data.area_fog`.
+    area: AreaResourceId,
 
     pub alpha_mode: AlphaMode,
     // element_sort.rs — added to the view distance in the transparent sort.
@@ -368,6 +400,7 @@ impl FfxiParticleMaterial {
             material.constant_key = chunk_order_key(def, dat_offset);
         }
         material.data.depth.x = halo_depth_shift(def);
+        material.area = def.area;
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
             material.data.params.w = PATH_D3M_UNTEXTURED_ALPHA_2X;
         }
@@ -415,8 +448,10 @@ impl FfxiParticleMaterial {
                     path.stage_selector(blend),
                 ),
                 depth: Vec4::Y * f32::from(unbound),
+                area_fog: AreaFog::default(),
             },
             texture,
+            area: ZONE_WIDE_AREA,
             alpha_mode,
             sort_bias,
             constant_key: None,
@@ -705,6 +740,32 @@ fn update_lamp_glow_blending(
     }
 }
 
+/// Gives each fogged element the fog of its generator's own area. The view's fog follows the
+/// player's area, which can be another one: the light beam of a Stellar Fulcrum cutscene has no
+/// area, while the player stands in a hall with black fog
+/// (docs/charts/world-render-element-area-fog.md).
+fn update_area_fog(
+    lighting: Option<Res<ZoneGlobalLighting>>,
+    mut materials: ResMut<Assets<FfxiParticleMaterial>>,
+) {
+    let Some(lighting) = lighting else {
+        return;
+    };
+    let changes: Vec<_> = materials
+        .iter()
+        .filter(|(_, material)| material.data.params.y != FOG_OFF)
+        .filter_map(|(id, material)| {
+            let fog = AreaFog::of(material.area, &lighting);
+            (material.data.area_fog != fog).then_some((id, fog))
+        })
+        .collect();
+    for (id, fog) in changes {
+        if let Some(mut material) = materials.get_mut(id) {
+            material.data.area_fog = fog;
+        }
+    }
+}
+
 /// Any offset past [`NO_DAT_ORDER`](crate::particle_sim::NO_DAT_ORDER) selects the zone key.
 const ZONE_ROUTINE_OFFSET: usize = 1;
 
@@ -849,7 +910,7 @@ impl Plugin for FfxiParticleMaterialPlugin {
         embedded_asset!(app, "ffxi_particle.wesl");
         kuluu_render_gfx::ffxi_zone_material::load_sky_and_fog_libraries(app);
         app.add_plugins(MaterialPlugin::<FfxiParticleMaterial>::default())
-            .add_systems(PostUpdate, update_lamp_glow_blending);
+            .add_systems(PostUpdate, (update_lamp_glow_blending, update_area_fog));
         let Some(render) = app.get_sub_app_mut(RenderApp) else {
             return;
         };
@@ -872,6 +933,62 @@ impl Plugin for FfxiParticleMaterialPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The fog of zone 179 in clear weather: 39.5 to 250 for the zone, and 0 to 99 in black for
+    /// the area `ev01` that the player stands in during the cutscene.
+    #[test]
+    fn an_element_takes_the_fog_of_its_generators_area() {
+        const EV01: AreaResourceId = u32::from_le_bytes(*b"ev01");
+        const UNKNOWN: AreaResourceId = u32::from_le_bytes(*b"ev09");
+        let zone_range = Vec4::new(39.5, 250.0, 0.0, 0.0);
+        let hall_range = Vec4::new(0.0, 99.0, 0.0, 0.0);
+        let mut lighting = ZoneGlobalLighting::default();
+        lighting.0.fog_range = zone_range;
+        lighting.0.fog_color = Vec4::ONE;
+        let mut hall = lighting.0.clone();
+        hall.fog_range = hall_range;
+        hall.fog_color = Vec4::W;
+        lighting.1.insert(EV01, hall);
+
+        let mut app = App::new();
+        app.insert_resource(lighting)
+            .init_resource::<Assets<FfxiParticleMaterial>>()
+            .add_systems(Update, update_area_fog);
+        let mut material = |area, fog_enabled| {
+            let def = ParticleGeneratorDef {
+                area,
+                fog_enabled,
+                ..Default::default()
+            };
+            app.world_mut()
+                .resource_mut::<Assets<FfxiParticleMaterial>>()
+                .add(FfxiParticleMaterial::for_def(
+                    &def,
+                    None,
+                    0,
+                    D3mDrawPath::Mmb,
+                ))
+        };
+        let handles = [
+            material(ZONE_WIDE_AREA, true),
+            material(EV01, true),
+            material(UNKNOWN, true),
+            material(EV01, false),
+        ];
+        app.update();
+        let materials = app.world().resource::<Assets<FfxiParticleMaterial>>();
+        let fogs = handles.map(|handle| materials.get(&handle).unwrap().data.area_fog);
+        let fog = |range, color| AreaFog { range, color };
+        assert_eq!(
+            fogs,
+            [
+                fog(zone_range, Vec4::ONE),
+                fog(hall_range, Vec4::W),
+                fog(zone_range, Vec4::ONE),
+                AreaFog::default(),
+            ]
+        );
+    }
 
     // The San d'Oria gate lamp halos carry op 0x30 -0.4.
     #[test]

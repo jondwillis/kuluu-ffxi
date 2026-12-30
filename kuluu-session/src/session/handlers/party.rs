@@ -88,9 +88,8 @@ pub(super) fn handle(
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 let entry = crate::state::WidescanEntry::from(e);
-                let zone_name = npc_name_resolver
-                    .lookup(ffxi_dat::compose_id(*current_zone_id, entry.act_index));
-                let entry = named_widescan_entry(entry, zone_name);
+                let zone_name = npc_name_resolver.wide_scan_name(*current_zone_id, entry.act_index);
+                let entry = named_widescan_entry(entry, zone_name.as_deref());
                 let _ = event_tx.send(AgentEvent::WidescanEntryReceived { entry });
             }
         }

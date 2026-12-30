@@ -223,16 +223,21 @@ fn evaluate_on_enter(
     }
 }
 
-pub(super) fn register(app: &mut App) {
-    app.init_resource::<ClientEraStatus>()
-        .init_resource::<ManualInstallPick>()
-        .add_systems(
-            OnEnter(LauncherState::Login),
-            (select_entry_install, evaluate_on_enter)
-                .chain()
-                .after(super::decide_initial_screen)
-                .before(super::login::spawn_login_ui),
-        );
+/// Compares the install's era with the chosen server's.
+pub(crate) struct ClientEraCheckPlugin;
+
+impl Plugin for ClientEraCheckPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ClientEraStatus>()
+            .init_resource::<ManualInstallPick>()
+            .add_systems(
+                OnEnter(LauncherState::Login),
+                (select_entry_install, evaluate_on_enter)
+                    .chain()
+                    .after(super::decide_initial_screen)
+                    .before(super::login::spawn_login_ui),
+            );
+    }
 }
 
 #[cfg(test)]

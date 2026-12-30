@@ -167,7 +167,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                         TintedText::default(),
                         detail_text_style(),
                         TextLayout::default(),
-                        TextColor(theme::TEXT),
+                        TextColor(theme::LIST_TEXT),
                         Node {
                             width: Val::Percent(100.0),
                             min_width: pt(0.0),
@@ -284,7 +284,7 @@ pub(super) struct CardParts<'w, 's> {
 /// The colour of a row's name.
 fn name_colour(placed: bool, under_cursor: bool) -> Color {
     match (placed, under_cursor) {
-        (false, _) => theme::TEXT,
+        (false, _) => theme::LIST_TEXT,
         (true, false) => theme::PLACED_FURNISHING_TEXT,
         (true, true) => theme::PLACED_FURNISHING_CURSOR_TEXT,
     }
@@ -793,9 +793,9 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         let on_bed = colours(&mut app);
-        assert_eq!(on_bed[1], theme::TEXT);
-        assert_ne!(on_bed[2], theme::TEXT);
-        assert_ne!(on_bed[0], theme::TEXT);
+        assert_eq!(on_bed[1], theme::LIST_TEXT);
+        assert_ne!(on_bed[2], theme::LIST_TEXT);
+        assert_ne!(on_bed[0], theme::LIST_TEXT);
         assert_ne!(on_bed[0], on_bed[2], "the cursor row is paler");
 
         app.insert_resource(InputMode::Dialog(DialogCursor {
@@ -804,7 +804,7 @@ mod tests {
         }));
         let on_table = colours(&mut app);
         assert_eq!(on_table[0], on_table[2]);
-        assert_eq!(on_table[1], theme::TEXT);
+        assert_eq!(on_table[1], theme::LIST_TEXT);
     }
 
     /// The seed list badges each stack with its size; the pot list does not

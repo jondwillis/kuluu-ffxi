@@ -2,7 +2,7 @@ use crate::hud::style::pt;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
-use kuluu_snapshot::{Entity as WireEntity, EntityKind, ReactorGoal};
+use kuluu_snapshot::{Entity as WireEntity, EntityKind};
 
 use crate::hud::gauge::{Gauge, GaugeKind};
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -279,7 +279,7 @@ pub(super) fn update_target_lock_art_system(
     let actor = shown_target(Some(&mode), target.id);
     let locked = state.snapshot.stage == kuluu_snapshot::Stage::InZone
         && actor.is_some_and(|id| {
-            lock_on.target_id == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
+            lock_on.held_target() == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
         });
     let comparison = art_selection.as_deref().copied().unwrap_or_default()
         == crate::hud::HudCursorArt::ClientDat;
@@ -731,7 +731,7 @@ pub fn update_target_panel_system(
     cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     hidden: Option<Res<kuluu_render_core::target_state::TargetMarksHidden>>,
     live_dead: Option<Res<kuluu_render_core::live_dead::LiveDead>>,
-    mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
+    mut panel_q: Query<&mut Node, (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
         (With<TargetHeader>, Without<TargetLockBadge>),
@@ -754,7 +754,7 @@ pub fn update_target_panel_system(
         return;
     }
 
-    let Ok((mut panel_node, mut panel_border)) = panel_q.single_mut() else {
+    let Ok(mut panel_node) = panel_q.single_mut() else {
         return;
     };
 
@@ -798,27 +798,8 @@ pub fn update_target_panel_system(
         panel_node.display = Display::Flex;
     }
 
-    let self_engaged_on_target = snap
-        .self_char_id
-        .and_then(|sid| snap.entities.iter().find(|e| e.id == sid))
-        .map(|self_pc| self_pc.bt_target_id == target_id)
-        .unwrap_or(false);
-    let goal_engaged_on_target = matches!(
-        snap.current_goal,
-        Some(ReactorGoal::Engaged { target_id: g, .. }) if g == target_id
-    );
-    let engaged_on_this = self_engaged_on_target || goal_engaged_on_target;
-    let want_border = if engaged_on_this {
-        theme::DANGER
-    } else {
-        crate::hud::chrome::PANEL_EDGE
-    };
-    if panel_border.left != want_border {
-        *panel_border = BorderColor::all(want_border);
-    }
-
     if let Ok(mut text) = lock_q.single_mut() {
-        let want = if lock_on.target_id == Some(target_id) {
+        let want = if lock_on.held_target() == Some(target_id) {
             LOCK_LABEL
         } else {
             ""
@@ -1193,6 +1174,26 @@ mod tests {
         }
     }
 
+    /// A fight alone gives the window no red edge: the reference marks only the held lock.
+    #[test]
+    fn a_fought_target_without_a_lock_keeps_the_plain_edge() {
+        let mut world = owned_lock_world(false);
+        world.init_resource::<kuluu_render_ui::nameplate_color::NameColorTable>();
+        {
+            let snapshot = &mut world.resource_mut::<SceneState>().snapshot;
+            let mut own = ent("Own", EntityKind::Pc, Some(100), 0.0);
+            own.id = 2;
+            own.bt_target_id = 1;
+            snapshot.entities.push(own);
+            snapshot.self_char_id = Some(2);
+        }
+        world.run_system_once(update_target_panel_system).unwrap();
+        let mut panels = world.query_filtered::<(&Node, &BorderColor), With<TargetPanel>>();
+        let (node, border) = panels.single(&world).unwrap();
+        assert_eq!(node.display, Display::Flex);
+        assert_eq!(*border, BorderColor::all(crate::hud::chrome::PANEL_EDGE));
+    }
+
     fn owned_lock_world(locked: bool) -> World {
         let mut world = World::new();
         world.insert_resource(crate::hud::HudCursorArt::Owned);
@@ -1375,6 +1376,40 @@ mod tests {
             .run_system_once(update_target_lock_art_system)
             .unwrap();
         assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn lock_frame_stays_off_while_a_cursor_has_released_the_lock() {
+        const OTHER: u32 = 2;
+        let mut world = owned_lock_world(true);
+        let shown = |world: &mut World| {
+            world
+                .run_system_once(update_target_lock_art_system)
+                .unwrap();
+            let row = world
+                .query_filtered::<&Node, With<TargetLockRow>>()
+                .single(world)
+                .unwrap()
+                .display;
+            let frame = world
+                .query_filtered::<&Node, With<TargetLockFrame>>()
+                .single(world)
+                .unwrap()
+                .display;
+            assert_eq!(row, frame);
+            row == Display::Flex
+        };
+        for (open, actor, want) in [
+            (true, Some(1), true),
+            (true, Some(OTHER), false),
+            (true, Some(1), false),
+            (false, None, true),
+        ] {
+            world
+                .resource_mut::<LockOn>()
+                .follow_sub_cursor(open, actor);
+            assert_eq!(shown(&mut world), want, "{open} {actor:?}");
+        }
     }
 
     #[test]

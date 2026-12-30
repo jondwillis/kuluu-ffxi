@@ -418,6 +418,7 @@ fn step_selection_state(
         rejected_routines,
         model_dat,
         drives_camera,
+        wire_animation,
         ..
     } = actor;
     let animations: &[SkeletonAnimation] = animations;
@@ -483,7 +484,12 @@ fn step_selection_state(
     // reference shows running 0.07-0.14 s after key down and receives `spit` 0.72 s after it
     // (docs/item-use-precision-observations.json `interrupt`). The pose does not come back
     // when the actor stops; the later `spit` finds nothing to drop.
-    if inputs.moving && action.as_ref().is_some_and(|a| a.item_preparation) {
+    // A clip with no routine end also goes at a death and with the status it started under.
+    if action.is_some_and(|a| {
+        (inputs.moving && a.item_preparation)
+            || a.unended_from
+                .is_some_and(|status| inputs.dead || status != *wire_animation)
+    }) {
         *action = None;
         action_clips.clear();
     }
@@ -839,10 +845,15 @@ pub(super) fn select_motion(
         ..
     } = actor;
     // The draw is the later Motion stage, so it replaces the turn's clip instead of waiting for it.
-    if matches!(*engage, EngageMachine::Drawing { .. })
-        && engage_overlay_progress.starts_motion()
-        && action.as_ref().is_some_and(|a| a.turn)
-    {
+    // The pose of a new status replaces the clip of a swing or a spell finish the same way: the
+    // status has already waited for the busy stages of that routine.
+    let draws = matches!(*engage, EngageMachine::Drawing { .. });
+    let sheathes = matches!(*engage, EngageMachine::Sheathing { .. });
+    let overlay_starts = (draws || sheathes) && engage_overlay_progress.starts_motion();
+    let sits_down = !animation_locked && rest_phase.sits_down_for(inputs.rest);
+    if action.as_ref().is_some_and(|a| {
+        (a.turn && draws && overlay_starts) || (a.yields_to_status && (overlay_starts || sits_down))
+    }) {
         *action = None;
         action_clips.clear();
         action_id = None;

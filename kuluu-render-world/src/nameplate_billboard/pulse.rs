@@ -2,6 +2,7 @@
 //! (docs/charts/nameplate-target-pulse.md).
 
 use super::target_alpha_pulse;
+use crate::actor_marks::open_cursor;
 use bevy::prelude::*;
 use kuluu_render_actors::scene::Target;
 use kuluu_render_core::frame_clock::RETAIL_FPS;
@@ -80,15 +81,11 @@ impl PulseRegion {
     }
 }
 
-/// The sub-target candidate while a sub-target cursor is open, also under a
-/// chat line, else the main target.
+/// The sub-target candidate while a sub-target cursor is open, else the main target.
 fn pulse_actor(mode: Option<&InputMode>, target: Option<u32>) -> Option<u32> {
-    let cursor = match mode {
-        Some(InputMode::SubTarget(state)) => Some(state),
-        Some(InputMode::Chat(buffer)) => buffer.under_sub_target.as_deref(),
-        _ => None,
-    };
-    cursor.and_then(|cursor| cursor.candidate).or(target)
+    open_cursor(mode)
+        .and_then(|cursor| cursor.candidate)
+        .or(target)
 }
 
 pub(super) fn step_nameplate_pulse(

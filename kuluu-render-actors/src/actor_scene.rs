@@ -5,6 +5,7 @@
 
 use bevy::prelude::*;
 use kuluu_render_core::schedule_sets::{configure_entity_scene_order, EntitySceneSet};
+use kuluu_render_core::target_request::ServerRetargetSet;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::{self, tick_live_ffxi_actors};
@@ -17,7 +18,8 @@ use crate::scene::{
     sync_aggro_system, sync_entities_system, sync_entity_looks_system, EntityMesh,
 };
 
-/// Applies the server's retarget and clears a stale target before entities sync.
+/// Applies the server's retarget in [`ServerRetargetSet`], and clears a stale target before
+/// entities sync.
 pub struct TargetUpkeepPlugin;
 
 impl Plugin for TargetUpkeepPlugin {
@@ -25,10 +27,12 @@ impl Plugin for TargetUpkeepPlugin {
         configure_entity_scene_order(app);
         app.add_systems(
             Update,
-            (apply_server_retarget_system, auto_clear_target_system)
-                .chain()
-                .in_set(EntitySceneSet::Targets)
-                .before(sync_entities_system),
+            (
+                apply_server_retarget_system.in_set(ServerRetargetSet),
+                auto_clear_target_system
+                    .in_set(EntitySceneSet::Targets)
+                    .before(sync_entities_system),
+            ),
         );
     }
 }

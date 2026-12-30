@@ -307,7 +307,7 @@ fn view(level: MogHouseMenuLevel, frame: MannequinFrame, cursor: usize) -> View 
 
 fn row_tint(state: MannequinRowState) -> Color {
     match state {
-        MannequinRowState::Free => theme::TEXT,
+        MannequinRowState::Free => theme::LIST_TEXT,
         MannequinRowState::Worn => theme::GOOD,
         MannequinRowState::Unavailable => theme::FAINT,
     }
@@ -407,7 +407,7 @@ pub(super) fn update_mannequin_window(
     };
     for (CellLabel(cell), mut color, mut visibility) in &mut labels {
         let tint = if MANNEQUIN_CELLS[*cell].1.is_some() {
-            theme::TEXT
+            theme::LIST_TEXT
         } else {
             theme::FAINT
         };
@@ -433,7 +433,7 @@ pub(super) fn update_mannequin_window(
         let label = row.map(|row| name(&mut cache, row.item));
         text.set_if_neq(Text(label.unwrap_or_default()));
         color.set_if_neq(TextColor(
-            row.map_or(theme::TEXT, |row| row_tint(row.state)),
+            row.map_or(theme::LIST_TEXT, |row| row_tint(row.state)),
         ));
     }
     for (cell, row, card, mut image) in &mut icons {

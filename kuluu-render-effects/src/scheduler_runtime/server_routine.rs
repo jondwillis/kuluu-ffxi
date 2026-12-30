@@ -24,6 +24,8 @@ pub struct ServerActorRoutinePlugin;
 impl Plugin for ServerActorRoutinePlugin {
     fn build(&self, app: &mut App) {
         #[cfg(not(target_arch = "wasm32"))]
+        configure_routine_stage_order(app);
+        #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
             (
@@ -31,7 +33,9 @@ impl Plugin for ServerActorRoutinePlugin {
                     .after(dispatch_level_up)
                     .before(dispatch_cutscene_motion),
                 dispatch_equipment_motion_stages.after(dispatch_target_routine_stages),
-                counter_swing::dispatch_counter_swing_stages.after(dispatch_target_routine_stages),
+                counter_swing::dispatch_counter_swing_stages
+                    .after(dispatch_target_routine_stages)
+                    .in_set(RoutineStageSet::TargetRoutines),
                 dispatch_chocobo_dig_motion.after(dispatch_server_actor_routines),
             ),
         );
@@ -780,13 +784,9 @@ mod server_routine_tests {
             app.update();
         }
         assert!(started(&app), "kan1 did not start on the geyser NPC");
-        let assets = app
-            .world()
-            .get::<ActionAssets>(npc)
-            .expect("the zone DAT assets attach to the NPC");
         assert!(
-            assets.zone_space_unattached,
-            "zone DAT generators place in zone coordinates"
+            app.world().get::<ActionAssets>(npc).is_some(),
+            "the zone DAT assets attach to the NPC"
         );
     }
 

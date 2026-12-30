@@ -28,7 +28,7 @@ use bevy::mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology};
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_resource::{
-    AsBindGroup, CompareFunction, DepthBiasState, DepthStencilState, Extent3d,
+    AsBindGroup, CompareFunction, DepthBiasState, DepthStencilState, Extent3d, Face,
     RenderPipelineDescriptor, SpecializedMeshPipelineError, StencilFaceState, StencilState,
     TextureDimension, TextureFormat,
 };
@@ -40,11 +40,13 @@ use kuluu_render_actors::actor_draw_budget::BudgetCulled;
 use kuluu_render_actors::ffxi_actor_render::{
     CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
 };
+use kuluu_render_actors::near_camera_fade::NearCameraFade;
 use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::config_values::{ConfigFieldValues, ConfigKey};
 use kuluu_render_core::element_sort::GROUND_SHADOW_SORT_BIAS;
+use kuluu_render_core::frame_clock::{MeanFrameClock, ROUTINE_FPS};
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
 use kuluu_render_gfx::skinned_ffxi_material::{FfxiSkinRegistry, FfxiSkinSlot};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
@@ -101,7 +103,6 @@ const ABOVE_EYE_CUTOFF: f32 = 2.0;
 
 /// `ShadowRenderer::Init`: per-tick easing toward the light, at the game's 60 ticks a second.
 const EASE_PER_TICK: f32 = 0.04;
-const TICKS_PER_SECOND: f32 = 60.0;
 /// Below this elevation the direction's height is reset to `sin(60°)` times its horizontal
 /// length, which leaves it near 41°.
 const MIN_ELEVATION: f32 = FRAC_PI_3;
@@ -209,9 +210,10 @@ impl Material for CharacterShadowMaterial {
         _layout: &MeshVertexBufferLayoutRef,
         _key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        // The collision triangles keep their own winding; retail flips the cull mode per
-        // object, which the shader cannot see, so draw both faces.
-        descriptor.primitive.cull_mode = None;
+        // The reference culls the back faces of the ground it shadows, and flips the cull mode
+        // for a mirrored object (f_101865b0, f_10187270). The meshes here are wound to the
+        // ground's normal, so an eye under the floor sees no shadow on it.
+        descriptor.primitive.cull_mode = Some(Face::Back);
         // MaterialPlugin pipelines carry no depth state, which wgpu reads as no depth test.
         // Test like the 3D pass (reversed-Z) and never write. The vertex shader brings the
         // shadow in front of the ground it lies on.
@@ -434,7 +436,8 @@ fn push_terrain_triangles(
 }
 
 /// [`push_terrain_triangles`] for the triangles near the box from `min` to `max` in x and z that
-/// `keep` accepts.
+/// `keep` accepts. Each triangle goes out wound counter-clockwise about its `normal`: a mirrored
+/// placement turns the collision mesh's own winding over.
 fn push_ground_triangles(
     geom: &MzbCollisionGeometry,
     feet: Vec3,
@@ -448,6 +451,12 @@ fn push_ground_triangles(
         if normal.y < 0.0 || mesh_flags != 0 || !keep(&tri) {
             return;
         }
+        let [a, b, c] = tri;
+        let tri = if (b - a).cross(c - a).dot(normal) < 0.0 {
+            [a, c, b]
+        } else {
+            tri
+        };
         let gray = tri.map(|v| gray_of(v.y - feet.y));
         if gray.iter().all(|g| *g <= 0.0) {
             return;
@@ -853,7 +862,7 @@ fn update_character_shadows(
         Option<Res<kuluu_render_core::vana_time::VanaClock>>,
         Local<GroundLightingMemo>,
     ),
-    time: Res<Time>,
+    (time, mut mean_frames): (Res<Time>, Local<MeanFrameClock>),
     mut meshes: ResMut<Assets<Mesh>>,
     zone_lighting: Option<Res<ZoneDirectionalLighting>>,
     lights: Query<
@@ -875,6 +884,7 @@ fn update_character_shadows(
             Option<&RoutineActorColour>,
             Option<&CutsceneOpacity>,
             Option<&WholeActorFade>,
+            Option<&NearCameraFade>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -916,7 +926,7 @@ fn update_character_shadows(
     let own_texels = own_silhouette_texels(camera.and_then(Camera::physical_viewport_size));
     let forward = eye.forward().as_vec3();
     let eye = eye.translation();
-    let ticks = time.delta_secs() * TICKS_PER_SECOND;
+    let ticks = mean_frames.advance(time.delta_secs() * ROUTINE_FPS);
     let zone_light = toward_light(zone_lighting.as_deref(), &lights);
     let minutes = clock.as_deref().map(vana_minutes);
     let sun_map = lights.iter().any(|(light, _, _)| light.shadow_maps_enabled);
@@ -977,6 +987,7 @@ fn update_character_shadows(
         colour,
         event_opacity,
         whole_fade,
+        near_camera,
     ) in &mut actors
     {
         let model = root.map_or(entity, |root| root.0);
@@ -1062,6 +1073,7 @@ fn update_character_shadows(
         // actor is tested by its own draw. Under Normal the player holds the mount's silhouette,
         // so a player who draws nothing takes it too.
         if body_draws_nothing(whole_fade, colour, event_opacity)
+            || near_camera.is_some_and(|near| near.0 <= 0.0)
             || floor_casts_no_shadow(zone, terrain)
         {
             continue;
@@ -1812,7 +1824,10 @@ mod tests {
             RoutineActorColour::starting([128.0; 4], [128, 128, 128, alpha], 0, false)
         }
         type Apply = fn(&mut EntityWorldMut);
-        let hidden: [Apply; 5] = [
+        let hidden: [Apply; 6] = [
+            |actor| {
+                actor.insert(NearCameraFade(0.0));
+            },
             |actor| {
                 actor.insert(CutsceneOpacity(0.0));
             },
@@ -1832,7 +1847,10 @@ mod tests {
                 ));
             },
         ];
-        let translucent: [Apply; 4] = [
+        let translucent: [Apply; 5] = [
+            |actor| {
+                actor.insert(NearCameraFade(0.1));
+            },
             |actor| {
                 actor.insert(CutsceneOpacity(0.375));
             },
@@ -1877,6 +1895,7 @@ mod tests {
                             CutsceneOpacity,
                             RoutineActorColour,
                             WholeActorFade,
+                            NearCameraFade,
                         )>();
                     }
                 }
@@ -2588,6 +2607,56 @@ mod tests {
         assert!(after.distance(tilted) > 0.5 * before.distance(tilted));
     }
 
+    /// Frames at 30 FPS, the baseline rate, that settle the eased direction.
+    const SETTLE_FRAMES: u32 = 900;
+
+    fn settle(light: &mut ShadowLight, hour: f32) -> Vec3 {
+        for _ in 0..SETTLE_FRAMES {
+            light.advance(kuluu_render_gfx::sun_moon::sun_direction(hour), 2.0);
+        }
+        light.direction()
+    }
+
+    /// A direction that has passed noon stays beside the vertical: while the sun is only a little
+    /// to the west, each step from x = 0.01 ends inside the 0.01 band again
+    /// (docs/charts/world-render-actor-shadow-direction.md#noon-hold).
+    #[test]
+    fn a_direction_eased_through_noon_holds_the_vertical_past_12_45() {
+        let mut light = ShadowLight::default();
+        let noon = light.advance(kuluu_render_gfx::sun_moon::sun_direction(12.0), f32::MAX);
+        assert!((noon.x - 0.01).abs() < 1e-3, "{noon}");
+
+        let held = settle(&mut light, 12.75);
+        assert!((held.x - 0.01).abs() < 1e-3, "{held}");
+
+        let afternoon = settle(&mut light, 15.0);
+        assert!(afternoon.x < -0.7, "{afternoon}");
+    }
+
+    /// Uneven frames around 30 FPS count two ticks each on the reference's frame clock, so a
+    /// 50 ms frame does not end the hold early.
+    #[test]
+    fn uneven_frames_keep_the_noon_hold() {
+        const UNEVEN_FRAMES: [f32; 5] = [2.0, 1.75, 3.0, 1.75, 2.0];
+        let mut clock = MeanFrameClock::default();
+        let mut light = ShadowLight::default();
+        light.advance(kuluu_render_gfx::sun_moon::sun_direction(12.0), f32::MAX);
+        for frames in UNEVEN_FRAMES.into_iter().cycle().take(900) {
+            let ticks = clock.advance(frames);
+            light.advance(kuluu_render_gfx::sun_moon::sun_direction(12.75), ticks);
+        }
+        let held = light.direction();
+        assert!((held.x - 0.01).abs() < 1e-3, "{held}");
+    }
+
+    /// The first step after a zone load is a whole one, so it takes the sun at once.
+    #[test]
+    fn a_new_direction_takes_the_sun_of_12_45() {
+        let sun = kuluu_render_gfx::sun_moon::sun_direction(12.75);
+        let dir = ShadowLight::default().advance(sun, f32::MAX);
+        assert!(dir.distance(sun) < 1e-5, "{dir} against {sun}");
+    }
+
     #[test]
     fn a_highlight_follows_the_eased_light_and_falls_back_to_a_settled_one() {
         let mut eased = ShadowLight::default();
@@ -2879,6 +2948,28 @@ mod tests {
             assert_eq!(out.positions.len(), vertices, "flags {flags}");
             assert_eq!(geom.ground_raycast(feet.xz(), 10.0), Some(0.0));
             assert_eq!(geom.camera_triangles().len(), 1);
+        }
+    }
+
+    /// Zone 261 event 36 puts the eye under the floor, where a two-sided blob darkened all
+    /// that lay beyond it.
+    #[test]
+    fn a_shadow_triangle_faces_its_ground_normal_whatever_the_collision_winding() {
+        for indices in [vec![0, 1, 2], vec![0, 2, 1]] {
+            let mut block = kuluu_render_gfx::dat_mzb::MzbCollisionBlock::default();
+            block.positions = vec![Vec3::ZERO, Vec3::Z, Vec3::X];
+            block.indices = indices.clone();
+            block.tri_normals = vec![Vec3::Y];
+            block.cell_index.insert((0, 0), vec![0]);
+            let geom = MzbCollisionGeometry::from_block(block);
+            let mut terrain = ShadowMeshData::default();
+            push_terrain_triangles(&geom, Vec3::ZERO, 1.0, |_| Vec2::ZERO, &mut terrain);
+            let mut quad = ShadowMeshData::default();
+            push_flat_quad(Vec3::ZERO, 0.5, &mut quad);
+            for tri in terrain.positions.chunks(3).chain(quad.positions.chunks(3)) {
+                let [a, b, c] = [tri[0], tri[1], tri[2]].map(Vec3::from);
+                assert!((b - a).cross(c - a).y > 0.0, "indices {indices:?}");
+            }
         }
     }
 

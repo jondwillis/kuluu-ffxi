@@ -170,9 +170,29 @@ pub fn nearest_in_view(
     camera: &Camera,
     camera_transform: &Transform,
 ) -> Option<u32> {
+    nearest_in_view_where(state, order, candidates, camera, camera_transform, |_| true)
+}
+
+/// [`nearest_in_view`] over the actors `allowed` takes, so a refused actor does
+/// not stand in front of a farther one.
+pub(super) fn nearest_in_view_where(
+    state: &SceneState,
+    order: &ActorOrder,
+    candidates: Candidates,
+    camera: &Camera,
+    camera_transform: &Transform,
+    allowed: impl Fn(u32) -> bool,
+) -> Option<u32> {
     let snapshot = &state.snapshot;
+    let entities: Vec<Entity> = state
+        .cursor_ignores
+        .filter(snapshot)
+        .iter()
+        .filter(|e| allowed(e.id))
+        .cloned()
+        .collect();
     nearest_target(
-        &state.cursor_ignores.filter(snapshot),
+        &entities,
         order,
         viewer_in(snapshot),
         candidates,

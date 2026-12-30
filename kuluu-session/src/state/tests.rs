@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_snapshot::CHAT_HISTORY_CAP;
 
 #[test]
 fn voyage_disconnect_clears_snapshot_and_legacy_state_deserializes() {
@@ -218,6 +219,35 @@ fn widescan_list_builds_between_start_and_end_and_clears_on_zone_change() {
         WidescanList::default(),
         "zone change clears widescan"
     );
+}
+
+#[test]
+fn a_wide_scan_list_holds_one_entry_for_each_index_below_the_limit_in_ascending_order() {
+    let mut s = SessionState::default();
+    let entry = |act: u16, level: u8| WidescanEntry {
+        act_index: act,
+        level,
+        kind: 0,
+        rel_x: 1,
+        rel_z: 2,
+        name: "Aaaa".to_string(),
+    };
+    let held = |s: &SessionState| -> Vec<(u16, u8)> {
+        s.widescan
+            .entries
+            .iter()
+            .map(|e| (e.act_index, e.level))
+            .collect()
+    };
+
+    s.apply_event(&AgentEvent::WidescanListStart);
+    for (act, level) in [(0x8ff, 1), (0x400, 2), (7, 3), (0x900, 4), (0x400, 5)] {
+        s.apply_event(&AgentEvent::WidescanEntryReceived {
+            entry: entry(act, level),
+        });
+    }
+    s.apply_event(&AgentEvent::WidescanListEnd);
+    assert_eq!(held(&s), [(7, 3), (0x400, 5), (0x8ff, 1)]);
 }
 
 #[test]
@@ -3378,6 +3408,23 @@ fn bazaar_buy_success_prints_the_seller_bazaar_line_in_mode_121() {
 }
 
 #[test]
+fn bazaar_buy_refusal_prints_the_reference_error_line() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarBuyResult {
+        ok: false,
+        seller: "Surveynat".into(),
+    });
+    let line = s.chat.last().expect("refusal line");
+    assert_eq!(line.text, "You were unable to make that purchase.");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(123)
+        }
+    );
+}
+
+#[test]
 fn bazaar_view_drops_on_close_and_on_zone_change() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::BazaarOpened {
@@ -3476,9 +3523,31 @@ fn check_equip_out_of_range_slot_is_ignored() {
 }
 
 #[test]
+fn snapshots_share_the_chat_history_until_a_line_arrives() {
+    let mut s = SessionState::default();
+    let line = |text: &str| ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::Say,
+        sender: "x".into(),
+        text: text.into(),
+        server_ts: 0,
+        relation: None,
+        result: None,
+        battle: None,
+    };
+    s.push_chat(line("first"));
+    let first = crate::wire_translate::state_to_snapshot(&s).chat;
+    assert!(first.ptr_eq(&crate::wire_translate::state_to_snapshot(&s).chat));
+    s.push_chat(line("second"));
+    let second = crate::wire_translate::state_to_snapshot(&s).chat;
+    assert_eq!((first.len(), second.len()), (1, 2));
+    assert_eq!(second[1].text, "second");
+}
+
+#[test]
 fn apply_event_caps_chat_history() {
     let mut s = SessionState::default();
-    for i in 0..(CHAT_HISTORY_CAP + 50) {
+    for i in 0..(CHAT_HISTORY_CAP + 1) {
         s.apply_event(&AgentEvent::ChatLine {
             line: ChatLine {
                 spans: Vec::new(),
@@ -3492,8 +3561,8 @@ fn apply_event_caps_chat_history() {
             },
         });
     }
-    assert_eq!(s.chat.len(), CHAT_HISTORY_CAP);
-
+    assert_eq!(s.chat.len(), CHAT_HISTORY_CAP - 49);
+    assert_eq!(s.chat_dropped, 50);
     assert_eq!(s.chat[0].text, "msg 50");
 }
 
@@ -4609,6 +4678,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MapViewSet(_) => (),
         AgentEvent::EventTimerSet { .. } => (),
         AgentEvent::EventQueryConfirmSet(_) => (),
+        AgentEvent::EventTextRollChanged { .. } => (),
         AgentEvent::MapClosed
         | AgentEvent::EventActorPlaced { .. }
         | AgentEvent::EventActorModel { .. }
@@ -9468,4 +9538,26 @@ fn connected_before_login_leaves_the_zone_unknown() {
     );
     state.apply_event(&connected(230));
     assert_eq!(state.zone_id, Some(230));
+}
+
+#[test]
+fn a_client_error_stays_out_of_the_baseline_chat_log() {
+    let mut state = SessionState::default();
+    state.apply_event(&AgentEvent::Error {
+        message: "[delivery] Recipient check still pending.".into(),
+    });
+    let line = state.chat.last().expect("the error is kept");
+    assert_eq!(line.channel, ChatChannel::Debug);
+}
+
+#[test]
+fn the_event_end_closes_the_text_roll() {
+    let mut state = SessionState::default();
+    let open = AgentEvent::EventTextRollChanged {
+        roll: Some(kuluu_snapshot::EventTextRoll::default()),
+    };
+    assert!(state.apply_event(&open));
+    assert!(state.event_text_roll.is_some());
+    assert!(state.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(state.event_text_roll, None);
 }

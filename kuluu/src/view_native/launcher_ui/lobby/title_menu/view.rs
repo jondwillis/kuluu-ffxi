@@ -16,6 +16,7 @@ use super::input::perform;
 use super::model::{TitleCursor, TitleRow};
 use crate::view_native::launcher_ui::brand::{spawn_brand_mark, BrandMark};
 use crate::view_native::launcher_ui::client_era_check::active_install;
+use crate::view_native::launcher_ui::composition::LauncherWorkflows;
 use crate::view_native::launcher_ui::{LauncherState, OpenedLobby};
 use crate::view_native::DatRootRes;
 
@@ -47,6 +48,7 @@ const SPACE_BELOW: f32 = 1.0;
 pub(super) fn spawn_title_menu(
     mut commands: Commands,
     cursor: Res<TitleCursor>,
+    workflows: Res<LauncherWorkflows>,
     mark: Option<Res<BrandMark>>,
     dat: Option<Res<DatRootRes>>,
     opened: Res<OpenedLobby>,
@@ -63,7 +65,7 @@ pub(super) fn spawn_title_menu(
                 ..default()
             })
             .with_children(|area| {
-                spawn_menu_column(area, mark.as_deref(), cursor.0);
+                spawn_menu_column(area, mark.as_deref(), cursor.0, &workflows);
                 spawn_version(area, stamp.as_deref());
             });
             spawn_banners(root, &opened);
@@ -73,7 +75,12 @@ pub(super) fn spawn_title_menu(
 }
 
 /// The brand mark and the rows, left of centre and low on the screen.
-fn spawn_menu_column(area: &mut ChildSpawnerCommands, mark: Option<&BrandMark>, cursor: usize) {
+fn spawn_menu_column(
+    area: &mut ChildSpawnerCommands,
+    mark: Option<&BrandMark>,
+    cursor: usize,
+    workflows: &LauncherWorkflows,
+) {
     area.spawn(Node {
         flex_grow: 1.0,
         width: Val::Percent(COLUMN_WIDTH_PERCENT),
@@ -88,7 +95,9 @@ fn spawn_menu_column(area: &mut ChildSpawnerCommands, mark: Option<&BrandMark>, 
             spawn_brand_mark(column, mark);
         }
         for (index, row) in TitleRow::ALL.into_iter().enumerate() {
-            spawn_row(column, index, row, index == cursor);
+            if row.offered(workflows) {
+                spawn_row(column, index, row, index == cursor);
+            }
         }
         spawn_spacer(column, SPACE_BELOW);
     });
@@ -317,6 +326,32 @@ mod tests {
         assert_eq!(others, 3);
     }
 
+    #[test]
+    fn the_menu_has_no_create_row_when_the_composition_cannot_create() {
+        for (workflows, rows) in [
+            (LauncherWorkflows::every(), vec![0, 1, 2, 3, 4]),
+            (LauncherWorkflows::default(), vec![0, 2, 3, 4]),
+        ] {
+            let mut app = App::new();
+            app.world_mut()
+                .run_system_once(move |mut commands: Commands| {
+                    commands.spawn(Node::default()).with_children(|area| {
+                        spawn_menu_column(area, None, 0, &workflows);
+                    });
+                })
+                .unwrap();
+            app.world_mut().flush();
+            let world = app.world_mut();
+            let mut drawn: Vec<usize> = world
+                .query::<&TitleRowNode>()
+                .iter(world)
+                .map(|row| row.0)
+                .collect();
+            drawn.sort_unstable();
+            assert_eq!(drawn, rows);
+        }
+    }
+
     /// The reference hangs its menu under the logo, centred near 0.415 of the
     /// width, with the first row near 0.58 of the height
     /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json). The column
@@ -328,7 +363,7 @@ mod tests {
         app.world_mut()
             .run_system_once(|mut commands: Commands| {
                 commands.spawn(Node::default()).with_children(|area| {
-                    spawn_menu_column(area, None, 0);
+                    spawn_menu_column(area, None, 0, &LauncherWorkflows::every());
                 });
             })
             .unwrap();

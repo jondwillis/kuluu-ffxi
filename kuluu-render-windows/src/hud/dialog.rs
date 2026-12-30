@@ -1165,7 +1165,7 @@ mod tests {
             let rows = shown_rows(app.world_mut());
             assert_eq!(
                 rows[0].color,
-                theme::TEXT,
+                theme::LIST_TEXT,
                 "the choice menu keeps the cursor row's label colour"
             );
             assert!(
@@ -1173,7 +1173,7 @@ mod tests {
                 "the cursor row asks for the shared pointer"
             );
             for row in &rows[1..] {
-                assert_eq!(row.color, theme::TEXT);
+                assert_eq!(row.color, theme::LIST_TEXT);
                 assert!(!row.pointer);
             }
         }
@@ -1284,7 +1284,7 @@ mod tests {
                 .insert_resource(InputMode::Dialog(DialogCursor::default()));
             run_draw(&mut app);
             let rows = shown_rows(app.world_mut());
-            assert_eq!(rows[1].color, theme::TEXT);
+            assert_eq!(rows[1].color, theme::LIST_TEXT);
             assert_eq!(rows[2].color, theme::DISABLED_LIST_TEXT);
         }
 

@@ -45,41 +45,27 @@ impl LockOn {
     }
 }
 
-/// How long a sent `/assist` waits for the server's retarget push before the
-/// request lapses. An assistee with no battle target draws no push, and the
-/// reference then neither retargets nor locks.
-pub const ASSIST_LOCK_WINDOW_SECS: f32 = 3.0;
-
-/// Owns the target lock and the `/assist` lock request.
+/// Owns the target lock.
 pub struct LockOnPlugin;
 
 impl Plugin for LockOnPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<LockOn>()
-            .init_resource::<AssistLockRequest>();
+        app.init_resource::<LockOn>();
     }
 }
 
-/// Armed when `/assist` is sent. The reference locks on to the target it takes
-/// from the assistee, so the retarget push that follows turns the lock on.
-/// Other retargets (engaging, auto-target after a kill) never lock. The
-/// targeting plugin owns the lock; the slash command only arms this request.
-#[derive(Resource, Debug, Clone, Copy, Default)]
-pub struct AssistLockRequest {
-    expires_at_secs: Option<f32>,
-}
-
-impl AssistLockRequest {
-    pub fn arm(&mut self, now_secs: f32) {
-        self.expires_at_secs = Some(now_secs + ASSIST_LOCK_WINDOW_SECS);
-    }
-
-    /// Consumes the request. True when it was armed and still within its window.
-    pub fn take_live(&mut self, now_secs: f32) -> bool {
-        self.expires_at_secs
-            .take()
-            .is_some_and(|deadline| now_secs <= deadline)
-    }
+/// Whether a server retarget (s2c 0x058) locks on to the actor it names. It needs Config
+/// Auto-target, and either the actor's monster flag (Flags1 bit 0 of s2c 0x00D/0x00E) or an
+/// allegiance of 8 or 9 (s2c 0x00D, 0x00E, 0x037) on both the player and the actor
+/// (docs/charts/targeting-server-retarget-same-frame.md).
+pub fn retarget_relocks(
+    auto_target: bool,
+    monster: bool,
+    own_allegiance: u8,
+    actor_allegiance: u8,
+) -> bool {
+    let relocks = |allegiance: u8| matches!(allegiance, 8 | 9);
+    auto_target && (monster || (relocks(own_allegiance) && relocks(actor_allegiance)))
 }
 
 // An active engage goal or a held camera lock pins the main target: ordinary
@@ -106,17 +92,6 @@ pub enum ToggleResult {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn assist_lock_request_lapses_after_its_window() {
-        let mut r = AssistLockRequest::default();
-        assert!(!r.take_live(0.0), "unarmed request never locks");
-        r.arm(10.0);
-        assert!(r.take_live(10.0 + ASSIST_LOCK_WINDOW_SECS));
-        assert!(!r.take_live(10.0), "taken request is spent");
-        r.arm(10.0);
-        assert!(!r.take_live(10.1 + ASSIST_LOCK_WINDOW_SECS));
-    }
 
     fn locked_on(id: u32) -> LockOn {
         let mut lock = LockOn::default();
@@ -199,5 +174,16 @@ mod tests {
     #[test]
     fn an_engaged_goal_pins_the_target_without_a_camera_lock() {
         assert!(suppresses_retarget(true, &LockOn::default()));
+    }
+
+    #[test]
+    fn a_server_retarget_locks_only_under_auto_target_on_a_monster_or_allegiance_pair() {
+        assert!(retarget_relocks(true, true, 0, 0));
+        assert!(!retarget_relocks(false, true, 8, 9));
+        assert!(retarget_relocks(true, false, 8, 9));
+        assert!(retarget_relocks(true, false, 9, 9));
+        assert!(!retarget_relocks(true, false, 1, 8));
+        assert!(!retarget_relocks(true, false, 8, 1));
+        assert!(!retarget_relocks(true, false, 1, 1));
     }
 }

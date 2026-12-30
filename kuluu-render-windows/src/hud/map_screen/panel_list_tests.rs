@@ -84,3 +84,26 @@ fn the_wide_scan_list_keeps_the_zoom_of_the_map() {
         assert_eq!(shown.max.x - shown.min.x, 100.0 / MapZoom::DEFAULT);
     }
 }
+
+#[test]
+fn a_short_wide_scan_list_keeps_the_height_of_a_full_page() {
+    let state = MapScreenState {
+        mode: MapSubMode::WideScan,
+        ..Default::default()
+    };
+    let hit = PanelRow {
+        text: "Steppe Hare".into(),
+        detail: String::new(),
+        color: theme::TEXT,
+        is_cursor: true,
+        slot_icon: None,
+        party: false,
+    };
+    for (rows, first) in [(vec![], ""), (vec![hit], "Steppe Hare")] {
+        let list = panel_list(&state, &rows, 0, WIDESCAN_VISIBLE_ROWS);
+        assert_eq!(list.rows.len(), WIDESCAN_VISIBLE_ROWS);
+        assert_eq!(list.rows[0].label, first);
+        assert!(list.rows[1..].iter().all(|row| row.label.is_empty()));
+        assert_eq!(list.cursor, Some(0));
+    }
+}

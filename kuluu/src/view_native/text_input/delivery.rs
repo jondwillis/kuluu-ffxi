@@ -424,7 +424,8 @@ fn handle_recipient_entry_key(
 
 /// OK under the Recipient field. Observed: with a committed name it checks the
 /// name, and the result moves the cursor (`follow_recipient_check`). With an
-/// empty name it returns the cursor to the field.
+/// empty name, or one the reference would not send, it returns the cursor to
+/// the field and keeps the text.
 fn press_recipient_ok(
     screen: &mut kuluu_render::hud::delivery::DeliveryScreenState,
     recipient_ok: bool,
@@ -434,8 +435,8 @@ fn press_recipient_ok(
     use kuluu_render::hud::delivery::DeliveryFocus;
     match screen.recipient_draft.clone() {
         Some(typed) => {
-            // A name the reference would not send keeps the entry as it is.
             let Some(name) = kuluu_session::delivery_box::recipient_name(&typed) else {
+                screen.focus = DeliveryFocus::Recipient;
                 return DeliveryKeyAnswer::Refused;
             };
             screen.begin_recipient_check(name.clone(), recipient_checks);
@@ -578,7 +579,7 @@ pub(super) fn handle_delivery_key(
     // While a check waits the reference reads no name entry.
     let checking = screen.recipient_check.is_some();
     let notice = |scene: &mut SceneState, msg: &str| {
-        push_system_chat_line(scene, format!("[delivery] {msg}"));
+        push_debug_chat_line(scene, format!("[delivery] {msg}"));
     };
     match screen.focus {
         DeliveryFocus::Recipient if checking => {}
@@ -813,6 +814,27 @@ mod plugin_tests {
         ));
     }
 
+    /// The reference words no line for a refusal of the client's own, so it
+    /// stays out of the baseline log.
+    #[test]
+    fn a_client_refusal_goes_to_the_debug_channel() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, _rx) = app(true);
+        open_outgoing_box(&mut app);
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Gil;
+
+        press(&mut app, Key::Enter);
+
+        let toasts = &app.world().resource::<SceneState>().local_toasts;
+        assert_eq!(
+            toasts.last().map(|line| (line.text.as_str(), line.channel)),
+            Some((
+                "[delivery] Specify a recipient first.",
+                kuluu_snapshot::ChatChannel::Debug
+            ))
+        );
+    }
+
     /// Send box with no recipient: Up from the Recipient field enters the
     /// grid at slot 5 and prints the cancel-mode line; Escape returns to the
     /// field without closing, and Escape there closes the box.
@@ -849,7 +871,7 @@ mod plugin_tests {
 
     /// OK moves the cursor to slot 1 and sends the Query. The answer to that
     /// Query moves it again, also when no Pending snapshot came between: a
-    /// refusal reopens the name entry with the typed name and the screen
+    /// refusal takes it back to the field with the typed name and the screen
     /// prints nothing. A confirmed name leaves the cursor on slot 1.
     #[test]
     fn the_recipient_check_result_moves_the_cursor() {
@@ -893,16 +915,12 @@ mod plugin_tests {
         );
 
         assert_eq!(
-            app.world()
-                .resource::<DeliveryScreenState>()
-                .recipient_buf
-                .as_deref(),
-            Some("Bob"),
-            "the name entry reopens"
+            app.world().resource::<DeliveryScreenState>().recipient_buf,
+            None,
+            "the name entry stays closed"
         );
 
-        // Ending the edit and OK again re-checks the kept name.
-        press(&mut app, Key::Enter);
+        // OK again re-checks the kept name.
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
         assert_eq!(drain(&mut rx).len(), 1);
@@ -932,12 +950,14 @@ mod plugin_tests {
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
         assert!(drain(&mut rx).is_empty());
-        assert_eq!(screen(&app).focus, DeliveryFocus::RecipientOk);
+        assert_eq!(screen(&app).focus, DeliveryFocus::Recipient);
+        assert_eq!(screen(&app).recipient_buf, None);
         assert_eq!(screen(&app).recipient_draft.as_deref(), Some("B0b"));
 
         app.world_mut()
             .resource_mut::<DeliveryScreenState>()
             .recipient_draft = Some("bOB".into());
+        press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
         assert_eq!(drain(&mut rx).len(), 1);
         for focus in [DeliveryFocus::Recipient, DeliveryFocus::RecipientOk] {
