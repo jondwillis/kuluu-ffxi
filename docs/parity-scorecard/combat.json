@@ -3158,6 +3158,15 @@
    "bead": "kuluu-next-ptu4.48",
    "evidence": "artifacts/implement-2d89/s69/sub-target-keys/target-windows.png; artifacts/implement-2d89/s69/sub-target-keys/reference-locked-before.png",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest kneel after /heal typed once a Cure on another player finishes: caster hold",
+   "status": "matched",
+   "reason": "Stage 69, Cure <p1>, 3 tries each: from the finish clip (mw10) to the kneel (rx00) 1.06 to 1.10 s in the reference and 0.99 to 1.03 s in Kuluu, the same clips in the same order. A Cure on self holds about 2 s.",
+   "bead": "kuluu-next-f6s0.134",
+   "evidence": "artifacts/implement-2d89/s69/cure-other-hold/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
