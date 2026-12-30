@@ -30,7 +30,7 @@ fn state_with(lines: Vec<ChatLine>) -> SceneState {
         server_chat_seen: lines.len() as u64,
         ..Default::default()
     };
-    state.snapshot.chat = lines;
+    state.snapshot.chat = lines.into();
     state
 }
 

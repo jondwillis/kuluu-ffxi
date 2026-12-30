@@ -575,7 +575,8 @@ mod tests {
         scene.snapshot.chat = vec![ChatLine {
             sender: "Surveynat".into(),
             ..line(ChatChannel::Say, "Surveynat")
-        }];
+        }]
+        .into();
         scene.snapshot.entities.push(kuluu_snapshot::Entity {
             id: 10,
             act_index: 0,

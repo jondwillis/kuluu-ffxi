@@ -2,6 +2,7 @@ mod apply_character;
 mod apply_connection;
 mod equipment_detail;
 mod pet_ownership;
+mod session_chat;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -151,6 +152,7 @@ pub use kuluu_snapshot::ActorRelation;
 pub use kuluu_snapshot::BattleResultMeta;
 pub use kuluu_snapshot::BattleResultTag;
 use kuluu_snapshot::{chat_history_excess, CHAT_HISTORY_CAP};
+pub use session_chat::SessionChat;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
     use EntityKind::*;
@@ -648,7 +650,7 @@ pub struct SessionState {
     #[serde(default)]
     pub zone_generation: u64,
 
-    pub chat: Vec<ChatLine>,
+    pub chat: SessionChat,
 
     /// Lines already evicted from `chat` by [`CHAT_HISTORY_CAP`], so
     /// `chat_dropped + i` is the absolute history index of `chat[i]`. The viewer
@@ -2719,7 +2721,7 @@ impl SessionState {
         self.chat.push(line);
         let drop = chat_history_excess(self.chat.len());
         if drop > 0 {
-            self.chat.drain(0..drop);
+            self.chat.drop_oldest(drop);
             self.chat_dropped += drop as u64;
         }
     }
