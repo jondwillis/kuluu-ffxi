@@ -5509,6 +5509,35 @@
    "bead": "kuluu-next-f6s0.27.14.2",
    "evidence": "artifacts/implement-2d89/s60/f6s0.27.14.2/result.txt; artifacts/implement-2d89/s60/f6s0.27.14.2/sheet.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event map close: length of the fade and the wait before the script goes on",
+   "status": "matched",
+   "reason": "Event 503 in zone 230, one paired film on stage 71. From the start of the fade the sheet is gone after 0.45 to 0.5 s in the reference and 0.5 to 0.55 s in Kuluu; the event cuts to its next shot after 0.95 s and 1.03 s. Event 225 in zone 102 waits 1.07 s and 1.12 s.",
+   "bead": "kuluu-next-dwfc.3.24",
+   "evidence": "artifacts/implement-2d89/s71/event-map-close/fade.png; artifacts/implement-2d89/s71/event-map-close/result.txt",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event map close: marker list, title and help bar during and after the fade",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference drops the Markers list, grid label, title and marks at the start of the fade, and its empty help bar holds until about 3.1 s after that start. Kuluu keeps them until the sheet is gone, then drops the bar at once. A fix is written on implement-2d89-s71, not compiled.",
+   "bead": "kuluu-next-dwfc.3.25",
+   "evidence": "artifacts/implement-2d89/s71/event-map-close/top-of-screen.png; artifacts/implement-2d89/s71/event-map-close/fade.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event gestures with a timer (0x5F cases 5 to 7): the speaker's gesture and the wait after it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 291 event 9, line 'I feared you had fallen in battle!': in the reference Iroha plays clip aa30 and then holds aa40, a raised hand. In Kuluu Iroha stands idle, because the event VM steps over the opcode. 237 events hold these cases. A fix is written on implement-2d89-s71, not compiled.",
+   "bead": "kuluu-next-dwfc.3.26",
+   "evidence": "artifacts/implement-2d89/s71/event-gesture-timer/at60_ref.png; artifacts/implement-2d89/s71/event-gesture-timer/at60_kuluu.png; artifacts/implement-2d89/s71/event-gesture-timer/motion_iroha_ref.json",
+   "identity": "implement-2d89-d605fe833"
   }
  ]
 }

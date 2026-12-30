@@ -3014,11 +3014,10 @@
   {
    "family": "combat",
    "scenario": "Rest kneel after /heal typed once a killing swing lands: waits for the sheathe, own and observed PC",
-   "status": "different",
-   "evidence": "artifacts/implement-2d89/s70/kill-swing/result.txt; artifacts/implement-2d89/s70/kill-swing/kill0.json; artifacts/implement-2d89/s70/kill-swing/kill1.json; docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "implement-2d89-46c81e015",
-   "reason_class": "needs-fix",
-   "reason": "Stage 70: the kneel starts 2.57 and 2.59 s after the swing (reference 2.63), but the sheathe clip starts 1.62 s into the swing (reference 1.34) and plays 0.90 s (reference 1.29) before the kneel. The first fix missed the path that starts a melee body clip; corrected on implement-2d89-s71.",
+   "status": "matched",
+   "evidence": "artifacts/implement-2d89/s71/kill-swing/result.txt; artifacts/implement-2d89/s71/kill-swing/kill0.json; artifacts/implement-2d89/s71/kill-swing/kill1.json; docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "implement-2d89-d605fe833",
+   "reason": "Stage 71, swing at10 in both: the sheathe clip starts 1.05 and 1.06 s into the swing (reference 1.06) and the kneel 2.25 and 2.26 s (reference 2.36).",
    "bead": "kuluu-next-f6s0.134"
   },
   {
@@ -3150,12 +3149,11 @@
   {
    "family": "combat",
    "scenario": "Target window under a sub-target cursor on the locked monster (engaged, Cure, F8): lock frame and Locked label",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 70: the side arrows, thick frame and Locked label now leave as in the reference. Kuluu still draws a one-pixel red edge on the upper half of the window; the reference draws the plain window.",
+   "status": "matched",
+   "reason": "Stage 71: under Cure and F8 both draw the plain window with no lock frame, side points, label or red edge; Dia keeps the lock frame, and it returns after the cursor closes, in both.",
    "bead": "kuluu-next-ptu4.48",
-   "evidence": "artifacts/implement-2d89/s70/lock-sub-target/cure-and-f8-ref-above-kuluu-below.png; artifacts/implement-2d89/s70/lock-sub-target/sheet.png",
-   "identity": "implement-2d89-46c81e015"
+   "evidence": "artifacts/implement-2d89/s71/lock-sub-target/before-cure-f8-ref-above-kuluu-below.png; artifacts/implement-2d89/s71/lock-sub-target/sheet.png",
+   "identity": "implement-2d89-d605fe833"
   },
   {
    "family": "combat",

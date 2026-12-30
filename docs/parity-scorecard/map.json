@@ -1081,21 +1081,46 @@
   {
    "family": "map",
    "scenario": "Wide Scan map: colour of a player's dot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference dot is blue, (62,50,147) with a brighter spot; Kuluu draws it white.",
+   "status": "matched",
+   "reason": "Stage 71: two player hits draw the same blue dot with a brighter spot in both clients.",
    "bead": "kuluu-next-rvly.70",
-   "evidence": "artifacts/implement-2d89/s70/wide-scan/sheet.png",
-   "identity": "implement-2d89-46c81e015"
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/dots.png; artifacts/implement-2d89/s71/wide-scan/sheet.png",
+   "identity": "implement-2d89-d605fe833"
   },
   {
    "family": "map",
    "scenario": "Wide Scan list with few entries or none: window height and empty state",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps the height of a full page and shows only the cursor bar when the list is empty. Kuluu shrinks the window and writes '(no targets in range)'.",
+   "status": "matched",
+   "reason": "Stage 71: five entries and no entries both keep the full-page window, and the empty list shows only the cursor row, as in the reference.",
    "bead": "kuluu-next-rvly.70",
-   "evidence": "artifacts/implement-2d89/s70/wide-scan/sheet.png; artifacts/implement-2d89/s70/wide-scan/lists.png",
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/lists.png; artifacts/implement-2d89/s71/wide-scan/sheet.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: mark of the target tracked by Wide Scan",
+   "status": "matched",
+   "reason": "Stage 71: the scan dot under the orange crosshair, also behind the question, in both. Kuluu's dot is 4 px against about 7 px.",
+   "bead": "kuluu-next-rvly.71",
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/tracked.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan stop-tracking question: help bar title",
+   "status": "matched",
+   "reason": "Stage 71: the title cell is empty and the area name stays, in both.",
+   "bead": "kuluu-next-rvly.71",
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/tracked.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan stop-tracking question: direction keys",
+   "status": "matched",
+   "reason": "Stage 70: Up and Down leave the choice, Left moves it to Yes and Right back to No, in both clients.",
+   "bead": "kuluu-next-f6s0.149",
+   "evidence": "artifacts/implement-2d89/s70/wide-scan/stop-question-keys.png; artifacts/implement-2d89/s70/wide-scan/stop-question-keys.txt",
    "identity": "implement-2d89-46c81e015"
   }
  ]

@@ -2062,7 +2062,7 @@
    "family": "npc",
    "scenario": "Event map close (0x8A then 0xB4 case 0x15): the map fades, its frame closes, and the script waits about 1 s",
    "feature_id": "npc.event-map-close-0x8a-then-0xb4-case-0x15-bd65b8",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-29 on stage 71",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.24",
    "basis": "Static read, survey-2c21-w7",
@@ -2074,7 +2074,8 @@
     "What clears the map window when its picture failed to load",
     "Which player setting is configuration value 0xA4, which removes the 25 tick unwind"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "existing_row": "Event map close: length of the fade and the wait before the script goes on"
   }
  ]
 }

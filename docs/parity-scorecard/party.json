@@ -739,6 +739,15 @@
    "bead": "kuluu-next-f6s0.37.21",
    "evidence": "artifacts/implement-2d89/s60/rearrange/result.txt; artifacts/implement-2d89/s60/rearrange/sheet.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync question: direction keys",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 on stage 71 (d605fe833), 'Synchronize your level with that of Shadenative?': the cursor starts on No, Up and Down leave it, Left moves it to Yes and Right back to No in both clients.",
+   "bead": "kuluu-next-f6s0.149",
+   "evidence": "artifacts/implement-2d89/s71/level-sync-question/keys.png; artifacts/implement-2d89/s71/level-sync-question/result.txt",
+   "identity": "implement-2d89-d605fe833"
   }
  ]
 }
