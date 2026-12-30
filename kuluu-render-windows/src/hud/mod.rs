@@ -1,3 +1,4 @@
+pub mod action_names;
 pub mod alter_ego_panel;
 mod art;
 pub mod auction;

@@ -4962,6 +4962,70 @@ pub(crate) mod tests {
         assert!(is_command_error(&run(old), old));
     }
 
+    /// `/ws` takes the install's own names, and the built-in names only
+    /// without an install.
+    #[test]
+    fn weapon_skill_words_follow_the_install_table() {
+        use crate::view_native::command_surface::WeaponSkillVocabulary;
+        let install = test_surface().with_weapon_skills(WeaponSkillVocabulary::new(vec![
+            (31, "Rudra's Storm".into()),
+            (131, "Blade: To".into()),
+            (135, "Blade: Ten".into()),
+        ]));
+        let entities = vec![
+            ent(9, "Me", EntityKind::Pc, 0.0, 0.0),
+            ent(20, "Foe", EntityKind::Mob, 1.0, 0.0),
+        ];
+        let run = |surface: &CommandSurface, line: &str| {
+            parse_slash(
+                line,
+                surface,
+                &entities,
+                origin(),
+                Some(20),
+                None,
+                Some(9),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                Some(20),
+                None,
+            )
+        };
+        let skill = |surface: &CommandSurface, line: &str| match run(surface, line) {
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id: 20,
+                kind: ActionKind::Weaponskill { skill_id },
+                ..
+            }) => skill_id,
+            other => panic!("{line}: {other:?}"),
+        };
+        for (word, id) in [
+            ("\"Blade: Ten\"", 135),
+            ("\"blade: TEN\"", 135),
+            ("\"Blade: To\"", 131),
+            ("\"Rudra's Storm\"", 31),
+            ("135", 135),
+        ] {
+            assert_eq!(skill(&install, &format!("/ws {word} <t>")), id, "{word}");
+        }
+        for line in [
+            "/ws \"Blade Ten\" <t>",
+            "/ws \"Blade\" <t>",
+            "/ws Zzzqq <t>",
+        ] {
+            assert!(is_command_error(&run(&install, line), line), "{line}");
+        }
+        assert_eq!(skill(&test_surface(), "/ws \"Blade Ten\" <t>"), 135);
+    }
+
+    /// A pet ability keeps the apostrophe the built-in name drops.
+    #[test]
+    fn pet_words_keep_the_install_punctuation() {
+        let line = "/pet \"altana's favor\" <me>";
+        let out = parse_with_pet(line, Some(0x704), &[], &[15]);
+        assert_eq!(ability_action(out).0, 527, "{line}");
+    }
+
     /// The reference refused a learned spell of the other kind under
     /// `/ninjutsu` and `/song`, and a white spell under either.
     #[test]
@@ -5292,6 +5356,7 @@ pub(crate) mod tests {
             entry(1024 + 162, 18, "Whirl Claws"),
             entry(1024 + 223, 18, "Hare Move"),
             entry(1024 + 1, 6, "Poison Nails"),
+            entry(1024 + 15, 6, "Altana's Favor"),
         ])
     }
 
