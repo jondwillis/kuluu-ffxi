@@ -1144,12 +1144,11 @@
   {
    "family": "input",
    "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "NPC trade opened with Enter with the pointer resting on the third cell of row two: the reference keeps the first cell, Kuluu focuses the rested cell.",
+   "status": "matched",
+   "reason": "NPC trade opened with Enter with the pointer resting on the third cell of row two: Kuluu keeps the first cell, as the stored reference frame does. A move of 1 px then gives the focus to the cell under the pointer, and the focus follows the pointer after that.",
    "bead": "kuluu-next-zqlo.31.182",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/tradefocus/result.txt; artifacts/implement-2d89/s73/tradefocus/sheet.png; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "input",
