@@ -1123,12 +1123,11 @@
   {
    "family": "input",
    "scenario": "Mouse Control Type 2 with Keyboard Size Compact 2: a left drag measures the camera drag from the window centre",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "A still left press 96 px right of centre turns the reference camera about 103 degrees in 2.5 s; Kuluu does not turn.",
+   "status": "matched",
+   "reason": "A still left press a tenth of the window width right of centre turns Kuluu's camera 108.8 degrees in 2.62 s (103.8 in 2.5 s) with no walk; the stored reference turns 102.9 degrees in 2.5 s. The clients report yaw with opposite signs, so the direction is the same.",
    "bead": "kuluu-next-znnrh",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/drags/result.txt; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "input",
