@@ -1402,6 +1402,25 @@
    "bead": "kuluu-next-zqlo.31.189",
    "evidence": "artifacts/implement-2d89/s69/synthesis-badges/sheet_badges.png; artifacts/implement-2d89/s69/synthesis-badges/result-synthesis.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish without a rod or bait sends the fish action and the server's refusal is the only line",
+   "status": "matched",
+   "reason": "Selbina, first and second /fish, no rod and rod without bait: one c2s 0x01A action 0x0E and one refusal line with the same text in each client.",
+   "bead": "kuluu-next-dwfc.9.5",
+   "evidence": "artifacts/implement-2d89/s72/fishing/result.txt; artifacts/implement-2d89/s72/fishing/line_no_rod_ref.png; artifacts/implement-2d89/s72/fishing/line_no_rod_kuluu.png",
+   "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: colour and log mode of the server's fishing lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the rod and bait refusals are log mode 142 and white. Kuluu 8f3f1c2ec prints them in the pale yellow system colour with no log mode.",
+   "bead": "kuluu-next-dwfc.9.5",
+   "evidence": "artifacts/implement-2d89/s72/fishing/result.txt; artifacts/implement-2d89/s72/fishing/line_no_rod_ref.png; artifacts/implement-2d89/s72/fishing/line_no_rod_kuluu.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }

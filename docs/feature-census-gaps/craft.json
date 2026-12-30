@@ -1275,7 +1275,7 @@
    "family": "craft",
    "scenario": "/fish with no rod or no bait sends the action before the server refuses",
    "feature_id": "craft.fish-with-no-rod-or-no-bait-sends-the-ac-b9153b",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.9.5",
    "basis": "docs/fishing-gap-research-20261202.md item 2 static rule (implement-2d89-w136)",
@@ -1286,7 +1286,10 @@
     "What the flag in check 3 means",
     "The refusal text of a server that is not LSB"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "craft: Fishing: /fish without a rod or bait sends the fish action and the server's refusal is the only line"
+   ]
   },
   {
    "family": "craft",
