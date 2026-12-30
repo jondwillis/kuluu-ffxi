@@ -4593,12 +4593,11 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 30 FPS run on 98e6f88a3 (stored reference half from w35): 17846785 keeps run0 alone through its 169.66 s placement (no idl0 or wlk0 layer until the walk end, run0 frames continuous, no phase jump), then one wlk0 fade and one idl0 fade; .86.11 fixed. Remaining: the 199.77/426.10 s restarts were motion_trace read-boundary artifacts (w38, .86.12 closed); the 0x6B idle restart on already-idle 785 at 296.87 s is inside tolerance; Kuluu event timing drifts (aak0 landmark aligned; placement 0.11 s early) and the event-walk gait speed decays faster than the reference rate, so wlk0 starts 0.07 s early relative to the placement; 780 plays abf0 while hidden (.67.120 residue).",
+   "status": "matched",
+   "reason": "Stage 69, two paired runs whose late offsets agree within 0.1 s. Second run: Kuluu plays 210 of the reference's 213 clips in the same order over 497 s; all 171 paired starts before 392 s are within 0.33 s, and 189 of 210 in all. Later starts are 0.4 to 1.0 s early: the reference lags about 1 percent in stretches without a key press, and at 471 s it loads models behind a fade (1.4 s). Not in Kuluu: a run0 of 0.24 s (781 at 494.5 s) and a gait restart after a placement (786 at 408.2 s); one extra wlk0 at 169 s in one run.",
    "bead": "kuluu-next-f6s0.67.133",
-   "evidence": "docs/landed-checks-implement-5f9d-w36-20261228.json; artifacts/implement-5f9d-w36/compare.txt",
-   "identity": "implement-5f9d-w36-98e6f88a3",
+   "evidence": "artifacts/implement-2d89/s69/ceizak-event36-repeat/result.txt; artifacts/implement-2d89/s69/ceizak-event36-repeat/segments.json",
+   "identity": "implement-2d89-d0c9c82d4",
    "needs": [
     "kuluu-next-f6s0.67.86.12",
     "kuluu-next-f6s0.67.86.13"
