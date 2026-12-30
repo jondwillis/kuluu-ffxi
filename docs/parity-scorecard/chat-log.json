@@ -28,12 +28,11 @@
   {
    "family": "chat-log",
    "scenario": "Chat log idle shrink continues after a zone change",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference log hid 2 minutes after zone-in; the Kuluu log stayed open over 8 minutes.",
+   "status": "matched",
+   "reason": "The log that stayed open had the mouse pointer over it, which Kuluu took as a hold; the reference has no such hold. Now, after a zone change with the pointer placed on the log, Kuluu drops one row each 5 s and the log is gone, as in the reference frame at the end of the run.",
    "bead": "kuluu-next-zdd.151",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s73/log-zone/after_zone_ref.png; artifacts/implement-2d89/s73/log-zone/after_zone_kuluu.png; artifacts/implement-2d89/s73/log-zone/log_hold.txt",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "chat-log",
