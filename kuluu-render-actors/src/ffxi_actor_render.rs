@@ -11362,7 +11362,9 @@ pub fn dispatch_action_overlay(
                     elapsed: 0.0,
                     yields_to_pick: false,
                     holds_through_replay: false,
-                    yields_to_status: false,
+                    // The sheathe after a killing swing starts before the swing's clip has played
+                    // out (docs/kill-swing-sheathe-kneel-implement-2d89-20261229.json).
+                    yields_to_status: action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
                     turn: false,
                     unended_from: None,
                     routine: None,

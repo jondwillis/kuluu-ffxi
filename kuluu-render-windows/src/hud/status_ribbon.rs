@@ -428,6 +428,26 @@ pub mod baseline_timer {
         }
 
         #[test]
+        fn a_countdown_draws_over_the_icon_row_below() {
+            let mut app = App::new();
+            app.init_resource::<Assets<Image>>();
+            app.world_mut()
+                .run_system_once(spawn_status_ribbon)
+                .unwrap();
+
+            let world = app.world_mut();
+            let depth: HashMap<usize, i32> = world
+                .query::<(&StatusChip, &ZIndex)>()
+                .iter(world)
+                .map(|(chip, z)| (chip.slot, z.0))
+                .collect();
+            assert_eq!(depth.len(), MAX_VISIBLE);
+            for slot in ICONS_PER_ROW..MAX_VISIBLE {
+                assert!(depth[&(slot - ICONS_PER_ROW)] > depth[&slot]);
+            }
+        }
+
+        #[test]
         fn the_countdown_is_italic_and_outlined_on_every_side() {
             let mut app = App::new();
             app.init_resource::<Assets<Image>>();
@@ -667,6 +687,8 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
                 p.spawn((
                     StatusChip { slot },
                     ChipExpiryPhase::default(),
+                    // A countdown reaches into the icon row below it and draws over those icons.
+                    ZIndex((MAX_VISIBLE - slot) as i32),
                     Node {
                         width: pt(ICON_SIZE_PX),
                         height: pt(ICON_SIZE_PX),

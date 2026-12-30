@@ -1342,10 +1342,12 @@ type FocusMarks<'w, 's> =
 
 /// Gives a log window the fill and corner mark of a held log, or takes them
 /// back. The full-screen log holds the input whichever window it draws, so it
-/// takes the fill; the reference shows no corner mark on it.
+/// takes the fill until the Link menu opens over it and takes the input; the
+/// reference shows no corner mark on it.
 fn show_log_focus(
     held: bool,
     full_screen: bool,
+    link_menu_open: bool,
     border: &mut Mut<BorderColor>,
     chrome: Option<Mut<PanelChrome>>,
     panel_children: &Children,
@@ -1357,7 +1359,7 @@ fn show_log_focus(
         **border = BorderColor::all(edge);
     }
     if let Some(mut chrome) = chrome {
-        set_log_focus(&mut chrome, held || full_screen);
+        set_log_focus(&mut chrome, (held || full_screen) && !link_menu_open);
     }
     let want = if held && !full_screen {
         Visibility::Inherited
@@ -1527,6 +1529,7 @@ pub fn update_chat_panel(
         show_log_focus(
             log_window_held,
             chat_expanded,
+            crate::hud::link_menu::open_row(&mode).is_some(),
             &mut border,
             chrome,
             panel_children,
@@ -6584,6 +6587,29 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(*mark, Visibility::Hidden);
+    }
+
+    #[test]
+    fn the_full_screen_log_loses_the_focus_fill_under_the_link_menu() {
+        let mut app = chat_layout_app();
+        let mut fill_with = |link_menu| {
+            app.insert_resource(InputMode::PassiveCursor(
+                kuluu_render_ui::input_mode::PassiveCursorState {
+                    chat_expanded: true,
+                    link_menu,
+                    ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+                },
+            ));
+            app.update();
+            let world = app.world_mut();
+            *world
+                .query_filtered::<&PanelChrome, With<ChatPanel>>()
+                .single(world)
+                .unwrap()
+        };
+        assert!(fill_with(None).draws_like(&PanelChrome::CHAT_LOG_FOCUSED));
+        assert!(fill_with(Some(0)).draws_like(&PanelChrome::CHAT_LOG));
+        assert!(fill_with(None).draws_like(&PanelChrome::CHAT_LOG_FOCUSED));
     }
 
     /// Log Window mode gives the compact log the held fill and its corner mark,
