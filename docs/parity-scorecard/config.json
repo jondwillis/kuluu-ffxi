@@ -3277,13 +3277,12 @@
   },
   {
    "family": "config",
-   "identity": "implement-2d89-d0c9c82d4",
+   "identity": "implement-2d89-46c81e015",
    "bead": "kuluu-next-vxne.23.5",
-   "status": "different",
-   "evidence": "artifacts/implement-2d89/s69/area-disc/monster-pulse.png; artifacts/implement-2d89/s69/area-disc/result.txt",
+   "status": "matched",
+   "evidence": "artifacts/implement-2d89/s70/area-pulse/pulse.md; artifacts/implement-2d89/s70/area-pulse/sheet.png",
    "scenario": "Config > Misc. 3: Target Expressions ON pulses a monster inside the hostile area cursor radius (Banishga <stnpc>); OFF leaves it unchanged",
-   "reason": "OFF is flat in both. With ON, the monster that the cursor itself is on pulses once about every 1.1 s in the reference and returns to its unlit level; in Kuluu two pulses add up (cursor and circle) and it stays bright. Seen on stage 69; the cursor pulse is on main too.",
-   "reason_class": "needs-fix"
+   "reason": "Paired on stage 70: one pulse at the same pace in both; the monster falls back to its unlit level between peaks (0.99 of it in the reference, 1.03 in Kuluu) and peaks at 2.23 and 1.95 of it. OFF is flat in both."
   },
   {
    "family": "config",

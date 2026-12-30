@@ -12787,12 +12787,11 @@
    "needs": [
     "kuluu-next-w7r7.174"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 69: the bubble cloud on the charmed player, no gold rings, the ready routines and both combat lines agree. At the finish the reference mob starts its skill clip wz00 and loops it to the end of the 7 s record; the Kuluu mob stays in its idle clip.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29: ready clip, bubble cloud on the charmed player, no gold rings, combat lines, and the mob's skill clip wz00 from the finish, looping four times to the end of the record in both (every 1.72 s in the reference, 1.77 s in Kuluu). The costume appears 0.8 s sooner in Kuluu because its model loads faster.",
    "bead": "kuluu-next-w7r7.174",
-   "evidence": "artifacts/implement-2d89/s69/frog-song/result.txt; artifacts/implement-2d89/s69/frog-song/skill-ref-above-kuluu-below.png; artifacts/implement-2d89/s69/frog-song/skill_clips_ref.json; artifacts/implement-2d89/s69/frog-song/skill_clips.json",
-   "identity": "implement-2d89-d0c9c82d4"
+   "evidence": "artifacts/implement-2d89/s70/frog-song/finish-ref-left-kuluu-right.png; artifacts/implement-2d89/s70/frog-song/skill_clips.json; artifacts/implement-2d89/s70/frog-song/skill_clips_ref.json; artifacts/implement-2d89/s70/frog-song/result.txt",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "world-render",
@@ -13432,12 +13431,11 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: white core of the light beam at 'It... It cannot be!'",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 69, 30 frames each: mean core width 32.1 and 34.1 px in the reference, 27.4 and 30.4 px in Kuluu (0.85 and 0.89; standard error 1). The band right of the core is darker in Kuluu: mean (153,156,210) against (186,196,225). Core white, stripes, blue edge and rings agree.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29, 30 frames each: mean core width 32.3 and 34.2 px in the reference, 31.4 and 33.2 px in Kuluu (standard error 1). The band right of the core is (180,190,223) and (181,193,221). Core white and stripe levels agree.",
    "bead": "kuluu-next-fk50.255",
-   "evidence": "artifacts/implement-2d89/s69/stellar-fulcrum-beam/sheet30.png; artifacts/implement-2d89/s69/stellar-fulcrum-beam/sheet30-stripes.png; artifacts/implement-2d89/s69/stellar-fulcrum-beam/result30.txt",
-   "identity": "implement-2d89-d0c9c82d4"
+   "evidence": "artifacts/implement-2d89/s70/fulcrum-beam/sheet-stripes.png; artifacts/implement-2d89/s70/fulcrum-beam/sheet.png; artifacts/implement-2d89/s70/fulcrum-beam/result.txt",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "world-render",

@@ -1364,12 +1364,11 @@
   {
    "family": "targeting",
    "scenario": "Typed /ma with <stnpc> for a spell the player does not know or the job cannot use: cursor and command error",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the target cursor first and prints the command error on Enter, nothing on Escape; Kuluu prints the error at once and opens no cursor. For /ja with an ability the job lacks, Kuluu opens the cursor and Enter prints 'Unable to use job ability.' instead of the command error.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29, WHM 75 and WAR 75: unknown spell, wrong job, unknown name and /ja for an ability the job lacks all open the target cursor first; Enter prints '...A command error occurred.', Escape prints nothing. With <me> the error prints at once. Both clients agree in all ten steps.",
    "bead": "kuluu-next-ptu4.49",
-   "evidence": "artifacts/implement-2d89/s69/unusable-with-cursor/sheet.png; artifacts/implement-2d89/s69/unusable-with-cursor/result.txt",
-   "identity": "implement-2d89-d0c9c82d4"
+   "evidence": "artifacts/implement-2d89/s70/unusable-typed-spell/sheet.png; artifacts/implement-2d89/s70/unusable-typed-spell/result.txt",
+   "identity": "implement-2d89-46c81e015"
   }
  ]
 }

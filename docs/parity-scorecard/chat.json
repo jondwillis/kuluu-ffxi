@@ -1793,32 +1793,69 @@
   {
    "family": "chat",
    "scenario": "Link menu over the full-screen log: help bar title and row text",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 69: the reference shows 'Link' and 'Chat with selected character privately using \"Tell.\"'; Kuluu's bar is empty.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29: both show the title 'Link' and 'Chat with selected character privately using \"Tell.\"' on the first row.",
    "bead": "kuluu-next-zqlo.31.198",
-   "evidence": "artifacts/implement-2d89/s69/full-log/link_ref.png; artifacts/implement-2d89/s69/full-log/link_kuluu.png; artifacts/implement-2d89/s69/full-log/tops.png",
-   "identity": "implement-2d89-d0c9c82d4"
+   "evidence": "artifacts/implement-2d89/s70/full-log-link-menu/log_pairs.png; artifacts/implement-2d89/s70/full-log-link-menu/link_ref.png; artifacts/implement-2d89/s70/full-log-link-menu/link_kuluu.png",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "chat",
    "scenario": "Full-screen log: the empty help bar and the Network frame fade after opening",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference holds the empty bar and the Network frame 3.14 to 3.20 s from the Enter that opens the log, then fades both in about 0.3 s. Kuluu keeps them. Fix on stage 70, not compiled.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 on one 30 fps recording, three cases: from the opening of the log the fade starts after 3.09 to 3.10 s in the reference and 3.24 s in Kuluu (limit 0.2 s), and lasts 0.25 to 0.3 s in both. The bar stays gone until the log closes, and a cursor move does not start the fade.",
    "bead": "kuluu-next-zqlo.31.197",
-   "evidence": "artifacts/implement-2d89/s69/full-log-bar-fade/result.txt; artifacts/implement-2d89/s69/full-log-bar-fade/bars.png",
-   "identity": "implement-2d89-d0c9c82d4"
+   "evidence": "artifacts/implement-2d89/s70/full-log-bar-fade/from-opening.md; artifacts/implement-2d89/s70/full-log-bar-fade/result.txt; artifacts/implement-2d89/s70/full-log-bar-fade/bars.png",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "chat",
    "scenario": "Full-screen log: scroll bar on the right edge",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 with 102 new lines in both logs: light track on the panel's right edge from top to bottom (y 46 to 699 and 45 to 702) and a pink thumb at its bottom on the newest page. The thumb is longer in Kuluu only because it keeps fewer lines (row 'number of lines kept for scroll-back').",
+   "bead": "kuluu-next-zqlo.31.199",
+   "evidence": "artifacts/implement-2d89/s70/full-log-scroll-bar/scroll.png; artifacts/implement-2d89/s70/full-log-scroll-bar/edge.png; artifacts/implement-2d89/s70/full-log-scroll-bar/thumb.md",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: the panel loses its focus fill while the Link menu is open",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a vertical scroll bar with a pink thumb on the right edge of the log panel. Kuluu draws none.",
-   "bead": "kuluu-next-zqlo.31.199",
-   "evidence": "artifacts/implement-2d89/s69/full-log-panel/fulllog_ref.jpg; artifacts/implement-2d89/s69/full-log-panel/fulllog_kuluu.jpg",
-   "identity": "implement-2d89-d0c9c82d4"
+   "reason": "The reference draws the log panel with the fill of a window without focus while the Link menu is open (upper panel mean 23/20/53 to 55/50/65). Kuluu keeps the focused fill.",
+   "bead": "kuluu-next-zqlo.31.200",
+   "evidence": "artifacts/implement-2d89/s70/full-log-link-menu/link_ref.png; artifacts/implement-2d89/s70/full-log-link-menu/link_kuluu.png; artifacts/implement-2d89/s70/full-log-link-menu/open_ref.png; artifacts/implement-2d89/s70/full-log-link-menu/open_kuluu.png",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: number of lines kept for scroll-back",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With 40 visible lines the thumb is 29 px of 653 in the reference (about 900 to 1,000 lines) and 100 px in Kuluu, which keeps 256.",
+   "bead": "kuluu-next-zqlo.31.201",
+   "evidence": "artifacts/implement-2d89/s70/full-log-scroll-bar/thumb.md; artifacts/implement-2d89/s70/full-log-scroll-bar/edge.png",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: the empty help bar after the Link menu closes",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference stops the bar's 3.1 s clock while the Link menu shows its help: 1.03 and 1.09 s before the menu plus 2.24 and 2.19 s after it. Kuluu starts the hold again and fades 3.4 s after the close.",
+   "bead": "kuluu-next-zqlo.31.202",
+   "evidence": "artifacts/implement-2d89/s70/empty-help-bar/bars.png; artifacts/implement-2d89/s70/empty-help-bar/result.txt",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "chat",
+   "scenario": "Help bar and Network frame after Escape from the main menu or the Log Window cursor to the world",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the empty bar for 3.1 s and fades it over 0.3 s. Kuluu removes it at once.",
+   "bead": "kuluu-next-zqlo.31.203",
+   "evidence": "artifacts/implement-2d89/s70/empty-help-bar/bars.png; artifacts/implement-2d89/s70/empty-help-bar/result.txt",
+   "identity": "implement-2d89-46c81e015"
   }
  ]
 }

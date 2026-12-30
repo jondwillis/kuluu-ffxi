@@ -1637,7 +1637,7 @@
    "family": "combat",
    "scenario": "Engaged self gauge TP pulse period, and the pulse after a disengage and second engage",
    "feature_id": "combat.engaged-self-gauge-tp-pulse-period-and-t-c048a5",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-29 stage 70",
    "priority": 3,
    "owner_bead": "kuluu-next-ptu4.46",
    "basis": "The matched self gauge row compares colours and steady or pulsing state, not the period (kuluu-next-zqlo.11: sampling too coarse for a number).",
