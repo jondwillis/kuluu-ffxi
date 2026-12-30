@@ -1259,6 +1259,24 @@
    "bead": "kuluu-next-znnrh",
    "evidence": "artifacts/implement-2d89/s79/drags/fp2.txt",
    "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "input",
+   "scenario": "Delivery box Return question: Up and Down keep the cursor, Left and Right move it and wrap",
+   "status": "matched",
+   "reason": "The question opens on No. After Up, Down, Left, Left, Right, Right the cursor is on No, No, Yes, No, Yes, No in both clients.",
+   "bead": "kuluu-next-f6s0.145",
+   "evidence": "artifacts/implement-2d89/s79/returnkeys/keys.png; artifacts/implement-2d89/s79/returnkeys/question.png",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "input",
+   "scenario": "Auction Sell question (Sell, Cancel) and fee question (Yes, No): cursor after each direction key",
+   "status": "matched",
+   "reason": "Stage 79, both clients: Sell/Cancel opens on Cancel, Left and Right do nothing, Up and Down move and wrap. The fee question opens on No, Up and Down do nothing, Left and Right move and wrap.",
+   "bead": "kuluu-next-f6s0.145",
+   "evidence": "artifacts/implement-2d89/s79/ahkeys/boxes.png; artifacts/implement-2d89/s79/ahkeys/result.txt",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }

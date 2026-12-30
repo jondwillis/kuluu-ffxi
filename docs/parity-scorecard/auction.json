@@ -714,6 +714,26 @@
    "bead": "kuluu-next-56mk.24",
    "evidence": "docs/map-auction-menus-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sell item list: Up on the first row and page keys",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 79: Up on the first row does nothing in the reference and goes to the last row in Kuluu. Right keeps the view row in the reference (0, 8, 17 of 18 items).",
+   "bead": "kuluu-next-56mk.25",
+   "evidence": "artifacts/implement-2d89/s79/sell-list/lists.png; artifacts/implement-2d89/s79/sell-list/sheet.png",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction root menu (Bid, Sell, Sales Status): the row it opens on again",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 79: the reference opens on the row that was lit last, also after a cursor move alone and after a zone change. Kuluu always opens on Bid.",
+   "bead": "kuluu-next-56mk.25",
+   "evidence": "artifacts/implement-2d89/s79/ahroot/result.txt; artifacts/implement-2d89/s79/ahroot/after-move_ref.png; artifacts/implement-2d89/s79/ahroot/after-move_kuluu.png",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }

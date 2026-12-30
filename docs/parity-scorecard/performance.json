@@ -3,12 +3,11 @@
   {
    "family": "performance",
    "scenario": "Idle frame pacing: no periodic frame spikes (Kuluu-only contract)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-4m38",
-   "evidence": "artifacts/parity-survey-20261111/nat-sh47/client.log and identity.json; diagnostic log rate limit in kuluu/src/view_native/perf_hud.rs",
-   "reason_class": "needs-fix",
-   "reason": "The debug build logs long frames during idle. The diagnostic coalesces spike warnings for one second, so warning frequency does not establish spike periodicity. This is a Kuluu-only performance contract.",
-   "identity": "kuluu-only"
+   "evidence": "artifacts/implement-2d89/s79/idle/result.txt; artifacts/implement-2d89/s79/idle/debug-city.log; artifacts/implement-2d89/s79/idle/release-city.log",
+   "reason": "Two 60 s idle windows in debug and two in release, stage 79. City: 42 spikes in debug and 76 in release, neither periodic (p 0.040 and 0.675; the declared limit is 0.01). Mog House: 1 and 0 spikes, too few to form a period. The remaining city spikes are render-thread work.",
+   "identity": "implement-2d89-a8f0b210c"
   },
   {
    "family": "performance",

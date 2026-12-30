@@ -208,7 +208,7 @@
    "family": "trust",
    "scenario": "/hidetrust on: a lasting effect on the hidden alter ego",
    "feature_id": "trust.hidetrust-on-a-lasting-effect-on-the-hid-ff7890",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20.5",
    "basis": "Cornelia aura shows no visible effect and independentAnimation on an alter ego drew nothing in the reference",
@@ -222,7 +222,10 @@
     "Who sets bit 3 at +0x130 that keeps a hidden entity loaded",
     "Whether the party member list includes the other alliance parties"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "trust: /hidetrust on while an effect runs on the other player's alter ego: the effect ends with the body"
+   ]
   }
  ]
 }

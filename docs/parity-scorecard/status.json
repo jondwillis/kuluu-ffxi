@@ -1518,6 +1518,15 @@
    "bead": "kuluu-next-f6s0.151",
    "evidence": "artifacts/implement-2d89/s71/status-timer/zoom-ref-left-kuluu-right.png; artifacts/implement-2d89/s71/status-timer/many.png; artifacts/implement-2d89/s71/status-timer/timed.png",
    "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon labels when the effect expiry is behind the client clock",
+   "status": "matched",
+   "reason": "Stage 79, both clients, injected 0x063: icons that expired 30 s, 1 h and 100 h ago show no label. The controls with 5 min, 30 min and 2.5 h left read 4m, 29m and 2h.",
+   "bead": "kuluu-next-3boga",
+   "evidence": "artifacts/implement-2d89/s79/expired/sheet.png; artifacts/implement-2d89/s79/expired/result.txt",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }

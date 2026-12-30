@@ -634,7 +634,7 @@
    "family": "input",
    "scenario": "Two-row confirm boxes outside the shop: Left and Right leave the cursor on its row",
    "feature_id": "input.two-row-confirm-boxes-outside-the-shop-l-ae4a01",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.145",
    "basis": "static read of the menu record links, docs on kuluu-next-f6s0.143; no paired run",
@@ -648,7 +648,10 @@
     "The text of the Level Sync questions",
     "Which items bring up the second Item Drop question"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "input: Auction Sell question (Sell, Cancel) and fee question (Yes, No): cursor after each direction key"
+   ]
   },
   {
    "family": "input",

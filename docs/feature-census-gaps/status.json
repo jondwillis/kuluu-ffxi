@@ -787,12 +787,15 @@
    "family": "status",
    "scenario": "Status icon label when the effect expiry is already behind the client clock",
    "feature_id": "status.status-icon-label-when-the-effect-expiry-699778",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "3",
    "owner_bead": "kuluu-next-3boga",
    "basis": "Reference translation, not observed on screen: the label callback draws nothing for a past expiry; Kuluu reads 99h (docs/recomp-oracle-status-timer-implement-2d89-w212-20261229.json, class expired).",
    "evidence": "docs/recomp-oracle-status-timer-implement-2d89-w212-20261229.json",
-   "reachability": "Synthetic provider 0x063 with a timestamp below the client clock"
+   "reachability": "Synthetic provider 0x063 with a timestamp below the client clock",
+   "scorecard_rows": [
+    "status: Status icon labels when the effect expiry is behind the client clock"
+   ]
   }
  ]
 }

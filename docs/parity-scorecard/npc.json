@@ -5544,6 +5544,24 @@
    "bead": "kuluu-next-dwfc.3.26",
    "evidence": "artifacts/implement-2d89/s72/event-gesture-timer/glow-far.png; artifacts/implement-2d89/s72/event-gesture-timer/glow-close.png; artifacts/implement-2d89/s72/event-gesture-timer/gesture.png",
    "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "npc",
+   "scenario": "Talk from behind an NPC: the first event line waits until the actor's turn ends",
+   "status": "matched",
+   "reason": "Zone 230 events 610 and 606, two talks each, from behind. The turn wait (op 70) takes 0.34 to 0.38 s in both clients. The step after the first line comes 0.89, 0.79, 0.82, 0.72 s after the start in the reference and 0.87, 0.82, 0.85, 0.71 s in Kuluu.",
+   "bead": "kuluu-next-dwfc.3.11",
+   "evidence": "artifacts/implement-2d89/s79/talkturn/result-talk.txt; artifacts/implement-2d89/s79/talkturn/talk-ref-Hae0.json; artifacts/implement-2d89/s79/talkturn/talk-kuluu-Hae0.json; artifacts/implement-2d89/s79/talkturn/sheet.png",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event waits on a loading mount model: script pause length",
+   "status": "matched",
+   "reason": "Event 191, zone 210: three actors wait at op 7E, script offset 38, for 0.92 s in the reference and 1.05, 1.16 and 1.16 s in Kuluu (debug build). The other 7E tests pass after one frame in both. The length depends on the file load.",
+   "bead": "kuluu-next-dwfc.3.11",
+   "evidence": "artifacts/implement-2d89/s79/loadwaits/load-ref-cs191.json; artifacts/implement-2d89/s79/loadwaits/load-kuluu-cs191.json; artifacts/implement-2d89/s79/loadwaits/result-load.txt",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }

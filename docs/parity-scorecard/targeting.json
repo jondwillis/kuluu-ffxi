@@ -1378,6 +1378,25 @@
    "bead": "kuluu-next-7m8.46",
    "evidence": "artifacts/implement-2d89/s71/retarget/result-on.txt; artifacts/implement-2d89/s71/retarget/result-off.txt; artifacts/implement-2d89/s71/retarget/injected_OFF_ref.png; artifacts/implement-2d89/s71/retarget/injected_OFF_kuluu.png",
    "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "targeting",
+   "scenario": "F1 to F11 over the <stpt> party cursor",
+   "status": "matched",
+   "reason": "Stage 79, both clients, party of two: F1, F2, F3, F8, F9, F10 and F11 leave the cursor on its row and keep it open.",
+   "bead": "kuluu-next-ptu4.47",
+   "evidence": "artifacts/implement-2d89/s79/fkeys/stpt.png; artifacts/implement-2d89/s79/fkeys/result.txt",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "targeting",
+   "scenario": "F1 to F11 over the target pick of the Trade row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 79: F8 and F10 move the pick from the partner to the nearest NPC in the reference; Kuluu ignores every F key here. F1, F2, F3, F9 and F11 leave the pick on the partner in both.",
+   "bead": "kuluu-next-ptu4.47",
+   "evidence": "artifacts/implement-2d89/s79/fkeys/trade.png; artifacts/implement-2d89/s79/fkeys/result.txt",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }

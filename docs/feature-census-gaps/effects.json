@@ -58,7 +58,7 @@
    "owner_bead": "kuluu-next-dwfc.4.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
@@ -71,7 +71,10 @@
     "s2c 0x028 actor test not followed",
     "other packets that start a routine"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "effects: Server action (0x038) in the datagram of its actor's spawn: dropped, not played late"
+   ]
   },
   {
    "family": "effects",
@@ -399,6 +402,15 @@
     "No trial ran a door or transport actor with a global-only routine"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "effects",
+   "scenario": "Batched sheet with the eye-aimed billboard (Corsair file ROM/265/33 cor_/d_29 oya1, oya2): turn of its quads from two camera yaws",
+   "feature_id": "effects.batched-sheet-with-the-eye-aimed-billboa-64f28e",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.51",
+   "basis": "static read only: the reference turns the quads with the element, Kuluu kept them on the screen; no trial"
   }
  ]
 }
