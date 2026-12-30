@@ -206,6 +206,25 @@
    "bead": "kuluu-next-dwfc.4.2",
    "evidence": "artifacts/implement-2d89/s80/unready/sheet.png; artifacts/implement-2d89/s80/unready/result.txt",
    "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect mesh with several textures: Avenger's Roll cards show their numerals",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 80, matched camera: the reference draws the numerals I to VI on the inner card faces; Kuluu draws the back texture on every part of the card mesh. Kuluu binds only the first of the mesh's three textures.",
+   "bead": "kuluu-next-dwfc.4.52",
+   "evidence": "artifacts/implement-2d89/s80/avroll/frames.png; artifacts/implement-2d89/s80/avroll/sheet0.png; artifacts/implement-2d89/s80/avroll/sheet1.png",
+   "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "effects",
+   "scenario": "Batched sheet with the eye-aimed billboard: comet trails of Avenger's Roll from two camera headings",
+   "status": "matched",
+   "reason": "Stage 80, matched camera at headings 0 and 64 (0.000 rad, 0.000 yalm apart): the two comet trails around the character, their heads, the flash and the ring have the same place, shape and turn in both clients.",
+   "bead": "kuluu-next-dwfc.4.51",
+   "evidence": "artifacts/implement-2d89/s80/avroll/late0.png; artifacts/implement-2d89/s80/avroll/late1.png; artifacts/implement-2d89/s80/avroll/result.txt",
+   "identity": "implement-2d89-b26ee4180"
   }
  ]
 }
