@@ -13625,6 +13625,15 @@
    "bead": "kuluu-next-dwfc.3.22",
    "evidence": "artifacts/implement-2d89/s79/chocobo/sheet.png; artifacts/implement-2d89/s79/chocobo/remote-sheet.png",
    "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount start, own view: rider clip before the non-chocobo mount clip",
+   "status": "matched",
+   "reason": "Stage 80, both clients, Raptor, Tiger and Crab, two starts each, motion trace: the rider goes from idle to 6hi0 and no chi clip plays in either client. Stage 79 showed chi0 for 0.03 to 0.06 s in Kuluu.",
+   "bead": "kuluu-next-f6s0.30.32",
+   "evidence": "artifacts/implement-2d89/s80/mount-start/run.txt",
+   "identity": "implement-2d89-b26ee4180"
   }
  ]
 }
