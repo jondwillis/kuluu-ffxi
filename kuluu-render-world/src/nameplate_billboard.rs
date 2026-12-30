@@ -493,8 +493,11 @@ fn other_name_withheld(
         .map_or_else(server_rule, |shown| !shown)
 }
 
-/// Whether the local player's own name is withheld. While an event runs, the
-/// event's show or hide (0x4E) of the player decides it. The Mhaura ferry
+/// Whether the local player's own name is withheld. While an event runs, a
+/// player whom the event marked with 0x92 has no name: the reference tests the
+/// mark on every actor of the event, the player included
+/// (docs/own-name-event-mark-static-read-implement-2d89-w266-20261230.json).
+/// Otherwise the event's show or hide (0x4E) of the player decides it. The Mhaura ferry
 /// departure hides the player for its ship shots, and the reference draws the
 /// player's name on the dock before the event and none in the shots
 /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json,
@@ -506,8 +509,12 @@ fn other_name_withheld(
 fn self_name_withheld(
     record: &kuluu_render_core::entity_table::EntityRecord,
     event_loaded: bool,
+    event_name_hidden: bool,
     server_hidden: bool,
 ) -> bool {
+    if event_loaded && event_name_hidden {
+        return true;
+    }
     match record.event_shown() {
         Some(shown) if event_loaded => !shown,
         _ => server_hidden,
@@ -864,15 +871,22 @@ pub fn update_nameplate_billboards_system(
             continue;
         }
 
+        let event_hides_name = event_name_hidden.contains(&np.entity_id);
         if table.get(np.entity_id).is_some_and(|r| {
             visibility_withheld.contains(&np.entity_id)
-                || (is_self && self_name_withheld(r, event_loaded, state.snapshot.self_hide_flag))
+                || (is_self
+                    && self_name_withheld(
+                        r,
+                        event_loaded,
+                        event_hides_name,
+                        state.snapshot.self_hide_flag,
+                    ))
                 || (!is_self
                     && other_name_withheld(
                         r,
                         server_looks.get(&np.entity_id),
                         event_loaded,
-                        event_name_hidden.contains(&np.entity_id),
+                        event_hides_name,
                     ))
         }) || sequence_ended.contains(&np.entity_id)
             || bodyless.contains(&np.entity_id)
@@ -2985,8 +2999,9 @@ mod tests {
         );
     }
 
-    /// An event that hides the local player withholds the player's own name,
-    /// and the name returns when the event shows the player again or ends.
+    /// An event that hides the local player, or marks it with 0x92, withholds
+    /// the player's own name. The name returns when the event shows the player
+    /// again, clears the mark or ends.
     #[test]
     fn an_event_that_hides_the_local_player_withholds_its_name() {
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
@@ -3032,6 +3047,27 @@ mod tests {
         check(&mut app, Visibility::Hidden, "the event hides the player");
         shown(&mut app, Some(true));
         check(&mut app, Visibility::Visible, "the event shows the player");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_actor_flags = vec![kuluu_snapshot::EventActorFlags {
+            id: 1,
+            extra_a: true,
+            ..Default::default()
+        }];
+        check(&mut app, Visibility::Hidden, "0x92 withholds the own name");
+        shown(&mut app, None);
+        check(
+            &mut app,
+            Visibility::Hidden,
+            "0x92 on a player whom the event does not show",
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_actor_flags
+            .clear();
+        check(&mut app, Visibility::Visible, "the mark is gone");
         shown(&mut app, Some(false));
         app.insert_resource(crate::cutscene::EventNameplates {
             event_loaded: false,

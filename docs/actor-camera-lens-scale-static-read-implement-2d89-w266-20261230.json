@@ -1,0 +1,49 @@
+{
+ "title": "A camera actor's zoom and roll are the animated scale of its lens joint",
+ "date": "2026-12-30",
+ "actor": "implement-2d89-w266",
+ "beads": [
+  "kuluu-next-dwfc.3.28"
+ ],
+ "reference_pin": "4cb22de1",
+ "game_build": "2026-11-02",
+ "method": "Static read of the pinned translation, and a data read of the camera model and its clips. No client was launched.",
+ "rule": "The camera actor step (0x100CCE60) takes the full matrix of attachment 28, and multiplies its X-row Z element by 60 degrees for the roll and its Y-row Y element by 200 for the focal length. That matrix (0x100D49D0, 0x1002A900) is the attachment record times the published joint matrix (+0x14 of the skeleton object). The published joint matrix carries the cumulative joint scale (docs/skeletal-actor-stacked-scale-observations.json). So the X scale of the joint multiplies the roll, and its Y scale multiplies the focal length.",
+ "corrects": "docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json measured a focal length of 200 on a model whose attachments are all the unscaled root joint. That run could not show the scale.",
+ "camera_model": {
+  "server_id": 17969925,
+  "model": 524,
+  "file": "1824 = ROM/313/37.DAT",
+  "joints": 5,
+  "attachments": {
+   "23": "joint 2, the eye",
+   "24": "joint 3, the look-at point",
+   "28": "joint 4, the lens"
+  }
+ },
+ "clip": {
+  "event": "zone 291 event 9, 5B 3444 'i0a0' at 0x2C90",
+  "file": "69783 = ROM/311/56.DAT",
+  "note": "Joint 4 of the clip moves only its X and Y scale. The seconds count from the clip start.",
+  "columns": [
+   "second",
+   "x_scale",
+   "y_scale",
+   "focal_length"
+  ],
+  "rows": [
+   [0, -0.039, 4.432, 886],
+   [1.2, -0.039, 4.274, 855],
+   [3, -0.055, 3.701, 740],
+   [4.2, -0.186, 2.779, 556],
+   [6, -0.218, 2.101, 420],
+   [12, -0.218, 1.834, 367]
+  ]
+ },
+ "census": "138 five-joint clips in the install belong to a routine that takes the actor camera. 98 hold a constant Y scale from 1.75 to 6 and 39 animate it. One, clip i010 of file 69783, has a Y scale of 0.",
+ "recorded_frames": "artifacts/implement-2d89/s73/credits/: at 4.2 s after the clip start the reference draws the body large. Kuluu used a focal length of 200 for the whole clip and drew the body small from the same angle.",
+ "not_covered": [
+  "The view of a lens with a Y scale of 0.",
+  "A paired frame with this rule in Kuluu."
+ ]
+}
