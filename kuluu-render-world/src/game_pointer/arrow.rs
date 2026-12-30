@@ -15,9 +15,13 @@ pub(super) const FRAMES: usize = 6;
 /// VA 0x10126340).
 pub(super) const FRAME_SECS: f32 = 2.0 / ROUTINE_FPS;
 
-/// The frame on screen after `elapsed_secs`.
+/// Drawn frames in one cycle. The draw that finds the end of the cell list goes back to the first
+/// cell and does not advance, so the first cell shows for two frames.
+const CYCLE_STEPS: usize = FRAMES + 1;
+
+/// The cell on screen after `elapsed_secs`.
 pub(super) fn frame_at(elapsed_secs: f32) -> usize {
-    (elapsed_secs / FRAME_SECS) as usize % FRAMES
+    ((elapsed_secs / FRAME_SECS) as usize % CYCLE_STEPS).saturating_sub(1)
 }
 
 const CELL: Vec2 = Vec2::new(32.0, 20.0);
@@ -215,11 +219,11 @@ mod tests {
     }
 
     #[test]
-    fn the_frame_steps_at_thirty_hertz_and_wraps() {
-        assert_eq!(frame_at(0.0), 0);
-        assert_eq!(frame_at(FRAME_SECS * 1.5), 1);
-        assert_eq!(frame_at(FRAME_SECS * 5.5), 5);
-        assert_eq!(frame_at(FRAME_SECS * 6.5), 0);
+    fn the_cell_steps_at_thirty_hertz_and_the_first_shows_twice_a_cycle() {
+        let cells: Vec<usize> = (0..=CYCLE_STEPS)
+            .map(|step| frame_at(FRAME_SECS * (step as f32 + 0.5)))
+            .collect();
+        assert_eq!(cells, [0, 0, 1, 2, 3, 4, 5, 0]);
     }
 
     #[test]
