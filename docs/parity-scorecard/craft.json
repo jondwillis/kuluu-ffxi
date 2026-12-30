@@ -1415,12 +1415,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: colour and log mode of the server's fishing lines",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: the rod and bait refusals are log mode 142 and white. Kuluu 8f3f1c2ec prints them in the pale yellow system colour with no log mode.",
+   "status": "matched",
+   "reason": "Selbina, first and second /fish, no rod and rod without bait: the refusal is log mode 142 with the same text in both clients, and the rod line is white in both pictures (the reference's log had already faded in the bait picture). Kuluu sent the no-rod request twice with one sequence number, a resend. Catch lines use the same rule and were not part of this run.",
    "bead": "kuluu-next-dwfc.9.5",
-   "evidence": "artifacts/implement-2d89/s72/fishing/result.txt; artifacts/implement-2d89/s72/fishing/line_no_rod_ref.png; artifacts/implement-2d89/s72/fishing/line_no_rod_kuluu.png",
-   "identity": "implement-2d89-8f3f1c2ec"
+   "evidence": "artifacts/implement-2d89/s73/fishing/result.txt; artifacts/implement-2d89/s73/fishing/line_no_rod_ref.png; artifacts/implement-2d89/s73/fishing/line_no_rod_kuluu.png; artifacts/implement-2d89/s73/fishing/line_no_bait_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "craft",
