@@ -12,6 +12,7 @@ use kuluu_snapshot::{ChatChannel, ChatLine};
 
 use crate::hud::chat_log_settings::ChatLogSettings;
 use crate::hud::chat_panel::{ActiveChatTab, ChatKind};
+use crate::hud::log_view;
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, space, text_size, theme};
 use crate::hud::yes_no_prompt::YesNoPrompt;
@@ -27,6 +28,10 @@ pub const LINK_TITLE: &str = "Link";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LinkRow {
     pub label: &'static str,
+    /// The row's entry of the menu help table
+    /// (`ffxi_dat::menu_text::MENU_HELP_FILE_ID`).
+    pub help_id: u16,
+    /// The line for an install without that table.
     pub help: &'static str,
     /// Drawn dimmed on a character without mentor rank. The cursor still
     /// reaches the row.
@@ -37,46 +42,55 @@ pub struct LinkRow {
 pub const LINK_ROWS: [LinkRow; 9] = [
     LinkRow {
         label: "Tell",
+        help_id: 18,
         help: "Chat with selected character privately using \"Tell.\"",
         dimmed: false,
     },
     LinkRow {
         label: "Request",
+        help_id: 954,
         help: "Express desire to join another's party.",
         dimmed: false,
     },
     LinkRow {
         label: "Cancel Request",
+        help_id: 955,
         help: "Cancel request to join another's party.",
         dimmed: false,
     },
     LinkRow {
         label: "Copy to Clipboard",
+        help_id: 1091,
         help: "Copy selected line to the clipboard.",
         dimmed: false,
     },
     LinkRow {
         label: "Search",
+        help_id: 908,
         help: "Search for a designated player.",
         dimmed: false,
     },
     LinkRow {
         label: "Target",
+        help_id: 909,
         help: "Target a designated player. The command will fail if they are out of range.",
         dimmed: false,
     },
     LinkRow {
         label: "Warn Player",
+        help_id: 1043,
         help: "Issue a warning to target player.",
         dimmed: true,
     },
     LinkRow {
         label: "Thumbs Up",
+        help_id: 1051,
         help: "Give a thumbs up to target player.",
         dimmed: true,
     },
     LinkRow {
         label: "Mute Player",
+        help_id: 1044,
         help: "Prohibit target player from chatting on Assist channels.",
         dimmed: true,
     },
@@ -171,23 +185,30 @@ pub fn line_facts_at(lines: &[&ChatLine], cursor: usize, own_name: Option<&str>)
     }
 }
 
-/// The lines the full-screen log lists under tab `tab`, oldest first. The log
-/// view and the cursor count the same lines.
+/// The lines the full-screen log lists under the open tab of `s`, oldest first. The log
+/// view, its scroll bar, the wheel and the cursor count the same lines.
 pub fn full_log_lines<'a>(
     state: &'a SceneState,
     log: &ChatLogSettings,
     kind: ChatKind,
     layout: ChatLayout,
     debug_chat: bool,
-    tab: usize,
+    s: &PassiveCursorState,
 ) -> Vec<&'a ChatLine> {
-    rendered_chat(state)
-        .into_iter()
-        .filter(|l| {
-            super::log_view::full_log_accepts(log, kind, tab, layout, l.channel)
-                && kuluu_render_core::snapshot::chat_line_visible(l.channel, debug_chat)
-        })
-        .collect()
+    let tab = s.full_log_tab;
+    let lists = |l: &&ChatLine| {
+        log_view::full_log_accepts(log, kind, tab, layout, l.channel)
+            && kuluu_render_core::snapshot::chat_line_visible(l.channel, debug_chat)
+    };
+    let mut lines = rendered_chat(state);
+    lines.retain(lists);
+    let arrived = state
+        .lines_since(s.full_log_tab_opened)
+        .filter(lists)
+        .count();
+    let reach = log_view::tab_reach(tab, layout, lines.len(), arrived);
+    lines.drain(..lines.len() - reach);
+    lines
 }
 
 /// The speaker for the menu state `s`: the one the open menu took from its
@@ -204,7 +225,7 @@ pub fn speaker_for(
     if let Some(name) = s.link_speaker.filter(|_| s.link_menu.is_some()) {
         return Some(name.as_str().to_owned());
     }
-    let lines = full_log_lines(state, log, kind, layout, debug_chat, s.full_log_tab);
+    let lines = full_log_lines(state, log, kind, layout, debug_chat, s);
     speaker_at(&lines, s.full_log_cursor).map(str::to_owned)
 }
 
@@ -217,7 +238,7 @@ pub fn line_facts_for(
     layout: ChatLayout,
     debug_chat: bool,
 ) -> LinkLine {
-    let lines = full_log_lines(state, log, kind, layout, debug_chat, s.full_log_tab);
+    let lines = full_log_lines(state, log, kind, layout, debug_chat, s);
     line_facts_at(
         &lines,
         s.full_log_cursor,
@@ -530,6 +551,46 @@ mod tests {
         }
     }
 
+    /// The reference with 130 Say lines and more in its log: the Say tab opens on 50
+    /// (docs/full-log-channel-tab-reach-implement-2d89-20261229.json).
+    #[test]
+    fn a_channel_tab_lists_the_newest_fifty_lines_and_those_that_arrive() {
+        let mut state = SceneState::default();
+        for _ in 0..130 {
+            state.snapshot.chat.push(line(ChatChannel::Say, "Zed"));
+            state.snapshot.chat.push(line(ChatChannel::Tell, "Zed"));
+        }
+        let mut open = PassiveCursorState {
+            chat_expanded: true,
+            full_log_tab: 1,
+            full_log_tab_opened: state.chat_arrivals(),
+            ..PassiveCursorState::fresh_chat()
+        };
+        let count = |state: &SceneState, open: &PassiveCursorState| {
+            let log = ChatLogSettings::default();
+            full_log_lines(
+                state,
+                &log,
+                ChatKind::Social,
+                ChatLayout::Unified,
+                false,
+                open,
+            )
+            .len()
+        };
+        assert_eq!(count(&state, &open), 50);
+        for _ in 0..3 {
+            state.snapshot.chat.push(line(ChatChannel::Say, "New"));
+        }
+        assert_eq!(count(&state, &open), 53);
+        open.full_log_tab = 0;
+        assert_eq!(
+            count(&state, &open),
+            263,
+            "Window 1 lists its whole history"
+        );
+    }
+
     #[test]
     fn rows_follow_the_reference_order_with_the_last_three_dimmed() {
         let labels: Vec<_> = LINK_ROWS.iter().map(|r| r.label).collect();
@@ -562,7 +623,8 @@ mod tests {
         scene.snapshot.chat = vec![ChatLine {
             sender: "Surveynat".into(),
             ..line(ChatChannel::Say, "Surveynat")
-        }];
+        }]
+        .into();
         scene.snapshot.entities.push(kuluu_snapshot::Entity {
             id: 10,
             act_index: 0,
@@ -703,11 +765,7 @@ mod tests {
 
     fn anchor_app() -> App {
         let mut app = menu_app(LinkAction::Target);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         arrive(&mut app, "Surveynat", "first");
         arrive(&mut app, "Other", "second");
         arrive(&mut app, "Other", "third");

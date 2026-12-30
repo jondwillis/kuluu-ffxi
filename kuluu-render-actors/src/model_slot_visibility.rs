@@ -7,6 +7,8 @@
 //! The toggle is a state: it outlives the routine that set it. It ends with the model: the
 //! reference keeps it on the model object, so a new NPC model shows every slot
 //! (docs/event36-actor-draw-causes-implement-084c-w297-20261225.json).
+//! A stage writes its slot once, when it starts or its timed hide ends. A routine that leaves the
+//! actor writes nothing, so an older routine's earlier stage does not come back.
 
 use std::collections::HashSet;
 
@@ -40,8 +42,27 @@ pub(crate) fn prop_slot_of_mesh_name(name: &str) -> Option<u8> {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct ActorModelSlot(pub u8);
 
+type SlotFold = [Option<bool>; VISIBILITY_SLOTS];
+
+/// What the stages of one running routine set so far.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct RoutineFold {
+    instance: u64,
+    visibility: SlotFold,
+    slot_hides: SlotFold,
+}
+
+/// Writes the slots of `fold` that differ from `last`.
+fn take_changed(slots: &mut SlotFold, fold: SlotFold, last: SlotFold) {
+    for (slot, (new, old)) in slots.iter_mut().zip(fold.into_iter().zip(last)) {
+        if new.is_some() && new != old {
+            *slot = new;
+        }
+    }
+}
+
 /// The slot states the actor's routines last set; `None` leaves the prop drawn.
-#[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Component, Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct ModelSlotToggles {
     pub slots: [Option<bool>; VISIBILITY_SLOTS],
     /// The 0xA3 slot-hide flag, separate from `slots`: a 0x75 show leaves it in place.
@@ -50,31 +71,32 @@ pub(crate) struct ModelSlotToggles {
     seen_locomotion_starts: u32,
     /// The model root whose load routine the restore already followed.
     load_followed: Option<Entity>,
-    /// What the live routines folded to last frame. A slot takes the fold only when it changes,
-    /// so a stage that stays in a running routine does not undo a later restore.
-    last_fold: [Option<bool>; VISIBILITY_SLOTS],
-    last_hide_fold: [Option<bool>; VISIBILITY_SLOTS],
+    /// What each live routine folded to last frame. A slot takes a routine's fold only when it
+    /// changes, so a stage of a running routine does not undo a later restore or routine.
+    last_folds: Vec<RoutineFold>,
 }
 
 impl ModelSlotToggles {
-    /// Takes the slots the live routines changed since the last fold.
-    fn take_fold(&mut self, fold: [Option<bool>; VISIBILITY_SLOTS]) {
-        for (slot, (new, old)) in fold.iter().zip(self.last_fold).enumerate() {
-            if new.is_some() && *new != old {
-                self.slots[slot] = *new;
-            }
+    /// Takes the slots each live routine changed since its last fold, in routine order.
+    fn take_folds(&mut self, folds: Vec<RoutineFold>) {
+        for fold in &folds {
+            let last = self
+                .last_folds
+                .iter()
+                .find(|last| last.instance == fold.instance);
+            let none = [None; VISIBILITY_SLOTS];
+            take_changed(
+                &mut self.slots,
+                fold.visibility,
+                last.map_or(none, |last| last.visibility),
+            );
+            take_changed(
+                &mut self.slot_hides,
+                fold.slot_hides,
+                last.map_or(none, |last| last.slot_hides),
+            );
         }
-        self.last_fold = fold;
-    }
-
-    /// Takes the 0xA3 slots the live routines changed since the last fold.
-    fn take_hide_fold(&mut self, fold: [Option<bool>; VISIBILITY_SLOTS]) {
-        for (slot, (new, old)) in fold.iter().zip(self.last_hide_fold).enumerate() {
-            if new.is_some() && *new != old {
-                self.slot_hides[slot] = *new;
-            }
-        }
-        self.last_hide_fold = fold;
+        self.last_folds = folds;
     }
 
     /// Restores for a new locomotion start of an engaged actor, or of one that
@@ -190,13 +212,12 @@ fn record_slot_toggles(
         let mut next = if model_replaced {
             ModelSlotToggles::default()
         } else {
-            current.copied().unwrap_or_default()
+            current.cloned().unwrap_or_default()
         };
         let current_root = root.map(|root| root.0);
         let render = current_root.and_then(|root| render_actors.get(root).ok());
         let engaged = render.is_some_and(FfxiRenderActor::weapons_drawn);
-        let mut fold = [None; VISIBILITY_SLOTS];
-        let mut hide_fold = [None; VISIBILITY_SLOTS];
+        let mut folds = Vec::new();
         let mut load_ran = false;
         // The routines of a replaced model, its `init` among them, set nothing on the new one.
         let routines = scheds
@@ -206,11 +227,16 @@ fn record_slot_toggles(
         for routine in routines {
             let frame = routine.current_frame();
             load_ran |= routine.name == LOAD_ROUTINE && frame >= CALL_BIRTH_TICKS;
-            routine.fold_visibility_state_at(frame, engaged, 1.0, &mut fold);
-            routine.fold_slot_hide_state_at(frame, &mut hide_fold);
+            let mut fold = RoutineFold {
+                instance: routine.instance,
+                visibility: [None; VISIBILITY_SLOTS],
+                slot_hides: [None; VISIBILITY_SLOTS],
+            };
+            routine.fold_visibility_state_at(frame, engaged, 1.0, &mut fold.visibility);
+            routine.fold_slot_hide_state_at(frame, &mut fold.slot_hides);
+            folds.push(fold);
         }
-        next.take_fold(fold);
-        next.take_hide_fold(hide_fold);
+        next.take_folds(folds);
         if let (Some(render), Some(root)) = (render, current_root) {
             let starts = render.locomotion_starts;
             let new_start = starts != next.seen_locomotion_starts;
@@ -319,21 +345,14 @@ mod tests {
     #[test]
     fn a_0x75_show_leaves_a_0xa3_hide() {
         let mut t = ModelSlotToggles::default();
-        let mut hide = [None; VISIBILITY_SLOTS];
-        hide[3] = Some(true);
-        t.take_hide_fold(hide);
+        t.take_folds(vec![hide_fold(1, 3, true)]);
         assert!(t.slot_hidden(3));
-        let mut show = [None; VISIBILITY_SLOTS];
-        show[3] = Some(false);
-        t.take_fold(show);
+        t.take_folds(vec![fold(2, 3, false)]);
         assert_eq!(t.slots[3], Some(false));
         assert!(t.slot_hidden(3));
-        hide[3] = Some(false);
-        t.take_hide_fold(hide);
+        t.take_folds(vec![hide_fold(3, 3, false)]);
         assert!(!t.slot_hidden(3));
-        let mut hidden75 = [None; VISIBILITY_SLOTS];
-        hidden75[4] = Some(true);
-        t.take_fold(hidden75);
+        t.take_folds(vec![fold(4, 4, true)]);
         assert!(t.slot_hidden(4));
     }
 
@@ -617,11 +636,28 @@ mod tests {
         assert_eq!(prop_slot_of_mesh_name("wepx"), None);
     }
 
+    fn fold(instance: u64, slot: usize, hidden: bool) -> RoutineFold {
+        let mut visibility = [None; VISIBILITY_SLOTS];
+        visibility[slot] = Some(hidden);
+        RoutineFold {
+            instance,
+            visibility,
+            slot_hides: [None; VISIBILITY_SLOTS],
+        }
+    }
+
+    fn hide_fold(instance: u64, slot: usize, hidden: bool) -> RoutineFold {
+        let folded = fold(instance, slot, hidden);
+        RoutineFold {
+            visibility: folded.slot_hides,
+            slot_hides: folded.visibility,
+            ..folded
+        }
+    }
+
     fn hidden_hands() -> ModelSlotToggles {
         let mut t = ModelSlotToggles::default();
-        let mut fold = [None; VISIBILITY_SLOTS];
-        fold[0] = Some(true);
-        t.take_fold(fold);
+        t.take_folds(vec![fold(1, 0, true)]);
         t
     }
 
@@ -690,17 +726,34 @@ mod tests {
 
     #[test]
     fn weapon_fold_does_not_undo_a_restore_while_the_routine_lives() {
-        let mut t = ModelSlotToggles::default();
-        let mut fold = [None; VISIBILITY_SLOTS];
-        fold[0] = Some(true);
-        t.take_fold(fold);
+        let mut t = hidden_hands();
         assert_eq!(t.slots[0], Some(true));
         restore_drawn_stance(&mut t.slots);
-        t.take_fold(fold);
+        t.take_folds(vec![fold(1, 0, true)]);
         assert_eq!(t.slots[0], Some(false));
-        t.take_fold([None; VISIBILITY_SLOTS]);
+        t.take_folds(Vec::new());
         assert_eq!(t.slots[0], Some(false));
-        t.take_fold(fold);
+        t.take_folds(vec![fold(2, 0, true)]);
         assert_eq!(t.slots[0], Some(true));
+    }
+
+    // A swing inside Light Shot: the shot's hide is still listed when the swing routine shows the
+    // blade, and after the swing retires.
+    #[test]
+    fn a_swing_show_stays_while_the_older_hide_runs() {
+        let mut t = hidden_hands();
+        t.take_folds(vec![fold(1, 0, true), fold(2, 0, false)]);
+        assert!(!t.slot_hidden(0));
+        t.take_folds(vec![fold(1, 0, true)]);
+        assert!(!t.slot_hidden(0));
+    }
+
+    #[test]
+    fn a_timed_hide_end_shows_over_a_later_routine() {
+        let mut t = ModelSlotToggles::default();
+        t.take_folds(vec![fold(1, 2, true), fold(2, 2, true)]);
+        assert!(t.slot_hidden(2));
+        t.take_folds(vec![fold(1, 2, false), fold(2, 2, true)]);
+        assert!(!t.slot_hidden(2));
     }
 }

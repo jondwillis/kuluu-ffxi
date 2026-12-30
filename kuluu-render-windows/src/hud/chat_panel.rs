@@ -15,13 +15,16 @@ use crate::hud::chat_log_settings::{
 use crate::hud::chrome::{set_log_focus, spawn_focus_mark, FocusMark, PanelChrome};
 use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::list_view::apply_wheel_delta;
+use crate::hud::list_view::{
+    apply_wheel_delta, list_bar_colors, scrollbar_dock, spawn_still_page_scrollbar,
+};
+use crate::hud::menu_cell_art::{spawn_unclipped_list_pointer_anchor, MenuCellCursor};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_core::pointer_state::MousePointer;
-use kuluu_render_core::snapshot::{rendered_chat, SceneState};
+use kuluu_render_core::snapshot::{rendered_chat, ChatArrivals, SceneState};
 use kuluu_render_ui::byte_space_ui::{ByteSpaceGlyphTint, ByteSpaceUiAvailable, ByteSpaceUiText};
-use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
+use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus, PassiveCursorState};
 
 pub use super::style::CHAT_LOG_Z;
 
@@ -157,6 +160,8 @@ impl Plugin for ChatPanelPlugin {
                     release_log_scroll.before(update_chat_panel),
                     update_chat_panel.in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink),
                     trace_log_holds.after(update_chat_panel),
+                    point_at_log_cursor_row.after(update_chat_panel),
+                    draw_full_log_bar.after(update_chat_panel),
                     (
                         super::speaker_panel::follow_speaker_holds,
                         super::speaker_panel::update_speaker_panel
@@ -250,11 +255,10 @@ fn release_log_scroll(
 }
 
 /// The player's own holds on one log window. Any of them shows every row that fits and
-/// restarts the idle timer.
+/// restarts the idle timer. A pointer over the panel is no hold: the reference's rows leave
+/// under it, at rest or moving.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct LogInteraction {
-    /// The pointer rests over the panel, moving or not.
-    pub pointer: bool,
     /// The Log Window cursor is on this window.
     pub log_window: bool,
     pub scrolled: bool,
@@ -263,7 +267,7 @@ pub struct LogInteraction {
 
 impl LogInteraction {
     pub fn holds(self) -> bool {
-        self.pointer || self.log_window || self.scrolled || self.expanded
+        self.log_window || self.scrolled || self.expanded
     }
 }
 
@@ -274,10 +278,8 @@ impl LogInteraction {
 /// to one and then none. A panel without reactive sizing always shows every row that fits.
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct ChatPanelDecay {
-    /// Absolute session chat lines already counted.
-    pub seen_server: u64,
-    /// Local toasts already counted.
-    pub seen_toasts: u64,
+    /// The chat lines already counted.
+    pub seen: ChatArrivals,
     /// Rows the idle hide keeps, newest first.
     pub shown_rows: usize,
     /// Newest rows the idle hide never removes: the message an event waits on and every row
@@ -312,8 +314,7 @@ pub struct ChatPanelDecay {
 impl ChatPanelDecay {
     /// Counts every line and toast received so far as seen.
     fn count_seen(&mut self, state: &SceneState) {
-        self.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
-        self.seen_toasts = state.local_toasts_pushed;
+        self.seen = state.chat_arrivals();
     }
 
     /// Queues `arrived` new lines and advances the queue by `dt`. Returns how many lines
@@ -695,8 +696,63 @@ impl ChatKind {
 }
 
 #[derive(Component)]
+#[require(FullLogExtent)]
 pub struct ChatPanel {
     pub kind: ChatKind,
+}
+
+/// The first line drawn, counted from the oldest, and the lines the open tab holds, while this
+/// panel draws a full-screen log with more lines than rows.
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct FullLogExtent(Option<(usize, usize)>);
+
+/// The dock on the panel's right edge that holds the full-screen log's scroll bar.
+#[derive(Component)]
+struct FullLogBar;
+
+impl FullLogExtent {
+    /// `offset` is the view's distance back from the newest of `total` lines.
+    fn of(total: usize, offset: usize) -> Self {
+        let oldest = total.saturating_sub(EXPANDED_ROWS);
+        Self((oldest > 0).then(|| (oldest.saturating_sub(offset), total)))
+    }
+}
+
+/// Draws the full-screen log's scroll bar with the shared list bar. The thumb takes no drag:
+/// the pointer on the reference's bar is not observed.
+fn draw_full_log_bar(
+    mut commands: Commands,
+    panels: Query<(Entity, &FullLogExtent, Option<&Children>), Changed<FullLogExtent>>,
+    bars: Query<(), With<FullLogBar>>,
+) {
+    for (panel, extent, children) in &panels {
+        for child in children.into_iter().flat_map(|children| children.iter()) {
+            if bars.contains(child) {
+                commands.entity(child).despawn();
+            }
+        }
+        let Some((start, total)) = extent.0 else {
+            continue;
+        };
+        commands.entity(panel).with_children(|panel| {
+            panel
+                .spawn((FullLogBar, scrollbar_dock(), ZIndex(1)))
+                .with_children(|strip| {
+                    spawn_still_page_scrollbar(
+                        strip,
+                        Node {
+                            width: style::space::SCROLL_BAR_WIDTH.val(),
+                            align_self: AlignSelf::Stretch,
+                            ..default()
+                        },
+                        list_bar_colors(),
+                        start,
+                        total,
+                        EXPANDED_ROWS,
+                    );
+                });
+        });
+    }
 }
 
 pub fn advance_split_focus(active: &mut ChatKind, layout: ChatLayout, debug_chat: bool) -> bool {
@@ -720,6 +776,14 @@ pub fn advance_split_focus(active: &mut ChatKind, layout: ChatLayout, debug_chat
 pub struct ChatRow {
     pub slot: usize,
 }
+
+/// Whether the full-screen log's line cursor is on this row.
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct LogCursorRow(pub bool);
+
+/// Room between the pointer's tip and the text of its line: the tip stands on
+/// the panel's left rule, and the pointer in the margin beside the panel.
+const LINE_POINTER_CLEARANCE: style::Length = style::Length::points(3.0);
 
 /// A chat row's text root. Its Font Colors runs draw on the byte-space path.
 #[derive(Component)]
@@ -1137,7 +1201,8 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
             for slot in 0..EXPANDED_ROWS {
                 p.spawn((
                     ChatRow { slot },
-                    BackgroundColor(Color::NONE),
+                    LogCursorRow::default(),
+                    MenuCellCursor::default(),
                     Node {
                         flex_direction: FlexDirection::Row,
                         flex_shrink: 0.0,
@@ -1169,6 +1234,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                         chat_letter_spacing(),
                         TextColor(theme::TEXT),
                     ));
+                    spawn_unclipped_list_pointer_anchor(row, LINE_POINTER_CLEARANCE);
                 });
             }
             spawn_focus_mark(p);
@@ -1198,6 +1264,31 @@ fn full_log_view(mode: &InputMode, layout: ChatLayout, active: ChatKind) -> (usi
         _ => 0,
     };
     (tab, super::log_view::full_log_kind(tab, layout, active))
+}
+
+/// The lines of `all`, the drawn chat, that `accepts` takes, oldest first. Fills `all` on
+/// first use.
+fn listed_lines<'a, 'b>(
+    all: &'b mut Option<Vec<&'a ChatLine>>,
+    state: &'a SceneState,
+    accepts: impl Fn(&ChatLine) -> bool + 'b,
+) -> impl DoubleEndedIterator<Item = &'a ChatLine> + 'b {
+    all.get_or_insert_with(|| rendered_chat(state))
+        .iter()
+        .copied()
+        .filter(move |line| accepts(line))
+}
+
+/// The lines of the full-screen log's open tab, oldest first.
+fn open_log_lines<'a>(
+    state: &'a SceneState,
+    log: &ChatLogSettings,
+    active: ChatKind,
+    hud: &HudSettings,
+    open: &PassiveCursorState,
+) -> Vec<&'a ChatLine> {
+    let layout = hud.chat_layout;
+    crate::hud::link_menu::full_log_lines(state, log, active, layout, hud.debug_chat, open)
 }
 
 /// Whether panel `kind` lists a line of `channel`. `full` holds the active log
@@ -1271,10 +1362,13 @@ type FocusMarks<'w, 's> =
     Query<'w, 's, &'static mut Visibility, (With<FocusMark>, Without<ChatPanel>, Without<ChatRow>)>;
 
 /// Gives a log window the fill and corner mark of a held log, or takes them
-/// back. The reference shows both on the compact log; the held full-screen log
-/// was not observed and keeps the resting chrome.
+/// back. The full-screen log holds the input whichever window it draws, so it
+/// takes the fill until the Link menu opens over it and takes the input; the
+/// reference shows no corner mark on it.
 fn show_log_focus(
     held: bool,
+    full_screen: bool,
+    link_menu_open: bool,
     border: &mut Mut<BorderColor>,
     chrome: Option<Mut<PanelChrome>>,
     panel_children: &Children,
@@ -1286,9 +1380,9 @@ fn show_log_focus(
         **border = BorderColor::all(edge);
     }
     if let Some(mut chrome) = chrome {
-        set_log_focus(&mut chrome, held);
+        set_log_focus(&mut chrome, (held || full_screen) && !link_menu_open);
     }
-    let want = if held {
+    let want = if held && !full_screen {
         Visibility::Inherited
     } else {
         Visibility::Hidden
@@ -1310,8 +1404,7 @@ struct LogHoldTrace {
     shown_rows: usize,
     interaction: LogInteraction,
     /// Lines and toasts counted so far: a change is an arrival.
-    seen_server: u64,
-    seen_toasts: u64,
+    seen: ChatArrivals,
     /// A change opens the whole window again.
     zone_entry: Option<ZoneEntry>,
     view: Option<PanelView>,
@@ -1331,8 +1424,7 @@ fn trace_log_holds(
             protected_rows: decay.protected_rows,
             shown_rows: decay.shown_rows,
             interaction: decay.interaction,
-            seen_server: decay.seen_server,
-            seen_toasts: decay.seen_toasts,
+            seen: decay.seen,
             zone_entry: decay.seen_zone_entry,
             view: decay.seen_view,
         };
@@ -1360,10 +1452,10 @@ pub fn update_chat_panel(
         &mut Node,
         &mut ChatPanelDecay,
         &mut Visibility,
-        &RelativeCursorPosition,
         &Children,
         &super::speaker_panel::SpeakerPanel,
         Option<&mut PanelChrome>,
+        &mut FullLogExtent,
     )>,
     mut rows: Query<
         (
@@ -1372,7 +1464,7 @@ pub fn update_chat_panel(
             &ComputedNode,
             &mut Visibility,
             &mut Node,
-            &mut BackgroundColor,
+            &mut LogCursorRow,
         ),
         Without<ChatPanel>,
     >,
@@ -1435,10 +1527,10 @@ pub fn update_chat_panel(
         mut node,
         mut decay,
         mut visibility,
-        rel_cursor,
         panel_children,
         speaker,
         chrome,
+        mut extent,
     ) in &mut panel_q
     {
         let (chat_expanded, log_window_held) = log_window_focus(&mode, panel.kind, full_kind);
@@ -1452,7 +1544,9 @@ pub fn update_chat_panel(
         };
 
         show_log_focus(
-            log_window_held && !chat_expanded,
+            log_window_held,
+            chat_expanded,
+            crate::hud::link_menu::open_row(&mode).is_some(),
             &mut border,
             chrome,
             panel_children,
@@ -1494,12 +1588,8 @@ pub fn update_chat_panel(
         // A positive viewport can clip the newest line when no complete row fits.
         if cap == 0
             && compact_limit > 0.0
-            && all
-                .get_or_insert_with(|| rendered_chat(&state))
-                .iter()
+            && listed_lines(&mut all, &state, accepts)
                 .rev()
-                .copied()
-                .filter(|line| accepts(line))
                 .nth(scroll_offset)
                 .is_some()
         {
@@ -1515,7 +1605,6 @@ pub fn update_chat_panel(
             decay.zone_entered(entry, cap, now);
         }
         let interaction = LogInteraction {
-            pointer: rel_cursor.cursor_over(),
             log_window: log_window_held,
             scrolled: scroll_offset != 0,
             expanded: chat_expanded,
@@ -1559,13 +1648,17 @@ pub fn update_chat_panel(
             continue;
         }
         decay.filled_rows = filled_rows;
-        let mut filtered: Vec<&ChatLine> = all
-            .get_or_insert_with(|| rendered_chat(&state))
-            .iter()
-            .copied()
-            .filter(|l| accepts(l))
-            .collect();
+        let open_log = mode.passive_cursor().filter(|_| chat_expanded);
+        let mut filtered = match open_log {
+            Some(s) => open_log_lines(&state, &log, active.0, &hud, s),
+            None => listed_lines(&mut all, &state, accepts).collect(),
+        };
         filtered.truncate(filtered.len().saturating_sub(decay.waiting));
+        extent.set_if_neq(if chat_expanded {
+            FullLogExtent::of(filtered.len(), scroll_offset)
+        } else {
+            FullLogExtent::default()
+        });
         let marked: Option<&ChatLine> = held.and_then(|held| {
             filtered
                 .iter()
@@ -1579,7 +1672,7 @@ pub fn update_chat_panel(
         let row_lines = visible_row_lines(&filtered, scroll_offset);
 
         for child in panel_children.iter() {
-            let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_bg)) =
+            let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_cursor)) =
                 rows.get_mut(child)
             else {
                 continue;
@@ -1590,16 +1683,9 @@ pub fn update_chat_panel(
                 Visibility::Hidden
             });
             let line = row_lines.get(row.slot).copied().flatten();
-            let want_bg = line_cursor_colour(
-                &mode,
-                chat_expanded,
-                row.slot,
-                line.is_some(),
-                scroll_offset,
-            );
-            if row_bg.0 != want_bg {
-                row_bg.0 = want_bg;
-            }
+            row_cursor.set_if_neq(LogCursorRow(
+                chat_expanded && line.is_some() && line_cursor_on(&mode, row.slot, scroll_offset),
+            ));
             let held_row = line.zip(marked).is_some_and(|(l, m)| std::ptr::eq(l, m));
             page_row(
                 &mut row_node,
@@ -1759,11 +1845,8 @@ fn waited_rows<'a>(
     accepts: impl Fn(&ChatLine) -> bool,
 ) -> usize {
     held.and_then(|held| {
-        all.get_or_insert_with(|| rendered_chat(state))
-            .iter()
+        listed_lines(all, state, accepts)
             .rev()
-            .copied()
-            .filter(|line| accepts(line))
             .position(|line| held.matches(line))
     })
     .map_or(0, |newer| newer + 1)
@@ -1775,24 +1858,8 @@ fn new_panel_lines(
     holds: &super::speaker_panel::SpeakerHolds,
     accepts: impl Fn(&ChatLine) -> bool,
 ) -> (usize, bool) {
-    let chat = &state.snapshot.chat;
-    let server_total = state.snapshot.chat_base_seq + chat.len() as u64;
-    let new_server = server_total
-        .saturating_sub(decay.seen_server)
-        .min(chat.len() as u64) as usize;
-    let toasts = &state.local_toasts;
-    let new_toasts = state
-        .local_toasts_pushed
-        .saturating_sub(decay.seen_toasts)
-        .min(toasts.len() as u64) as usize;
-    let first_new = chat.len() - new_server;
-    let base = state.snapshot.chat_base_seq;
-    let accepted: Vec<&ChatLine> = chat[first_new..]
-        .iter()
-        .enumerate()
-        .filter(|(i, _)| !state.chat_hidden.contains(&(base + (first_new + i) as u64)))
-        .map(|(_, line)| line)
-        .chain(&toasts[toasts.len() - new_toasts..])
+    let accepted: Vec<&ChatLine> = state
+        .lines_since(decay.seen)
         .filter(|l| accepts(l))
         .collect();
     let held = accepted.iter().any(|l| holds.holds(l.channel));
@@ -2351,15 +2418,8 @@ pub fn chat_wheel_scroll_system(
         return;
     }
     let kind = active.0;
-    let tab = open.full_log_tab;
     let log = log.as_deref().copied().unwrap_or_default();
-    let lines = rendered_chat(&state)
-        .iter()
-        .filter(|l| {
-            super::log_view::full_log_accepts(&log, kind, tab, hud.chat_layout, l.channel)
-                && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
-        })
-        .count();
+    let lines = open_log_lines(&state, &log, kind, &hud, open).len();
     let (rows, frac) = match kind {
         ChatKind::Social => (&mut scroll.rows, &mut accum.frac),
         ChatKind::Battle => (&mut battle_scroll.rows, &mut battle_accum.frac),
@@ -2759,24 +2819,28 @@ pub fn follow_full_log_cursor(cursor: usize, scroll: usize) -> usize {
     }
 }
 
-/// Row tint of the full-screen log's line cursor. `scroll` is the view's
-/// offset from the newest line.
-fn line_cursor_colour(
-    mode: &InputMode,
-    expanded: bool,
-    slot: usize,
-    filled: bool,
-    scroll: usize,
-) -> Color {
-    match mode.passive_cursor() {
-        Some(s)
-            if expanded
-                && filled
-                && s.full_log_cursor.checked_sub(scroll) == Some(EXPANDED_ROWS - 1 - slot) =>
-        {
-            theme::CURSOR.with_alpha(0.35)
-        }
-        _ => Color::NONE,
+/// Whether the full-screen log's line cursor points at the row in `slot`.
+/// `scroll` is the view's offset from the newest line. The Link character menu
+/// takes the pointer while it is open.
+fn line_cursor_on(mode: &InputMode, slot: usize, scroll: usize) -> bool {
+    mode.passive_cursor().is_some_and(|s| {
+        s.chat_expanded
+            && s.link_menu.is_none()
+            && s.full_log_cursor.checked_sub(scroll) == Some(EXPANDED_ROWS - 1 - slot)
+    })
+}
+
+/// Asks for the shared row pointer at the full-screen log's current line. The
+/// reference marks that line with the pointer alone and fills no row.
+fn point_at_log_cursor_row(
+    mut rows: Query<(&LogCursorRow, &mut MenuCellCursor), Changed<LogCursorRow>>,
+) {
+    for (current, mut cursor) in &mut rows {
+        cursor.set_if_neq(if current.0 {
+            MenuCellCursor::Answer
+        } else {
+            MenuCellCursor::Hidden
+        });
     }
 }
 
@@ -3371,7 +3435,8 @@ mod tests {
             },
             text: "You cannot obtain the .\nCome back after sorting your inventory.".into(),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -3538,8 +3603,106 @@ mod tests {
             ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
         });
         // Scrolled to 15, the oldest line (54) sits in the top slot.
-        assert_ne!(line_cursor_colour(&mode, true, 0, true, 15), Color::NONE);
-        assert_eq!(line_cursor_colour(&mode, true, 0, true, 0), Color::NONE);
+        assert!(line_cursor_on(&mode, 0, 15));
+        assert!(!line_cursor_on(&mode, 0, 0));
+    }
+
+    #[test]
+    fn the_full_logs_current_line_takes_the_pointer_and_no_fill() {
+        let mut app = chat_layout_app_with(|app| {
+            app.add_systems(Update, point_at_log_cursor_row.after(update_chat_panel));
+        });
+        let pointed =
+            |app: &mut App, state: Option<kuluu_render_ui::input_mode::PassiveCursorState>| {
+                app.insert_resource(state.map_or(InputMode::World, InputMode::PassiveCursor));
+                app.update();
+                let world = app.world_mut();
+                let rows: Vec<(usize, MenuCellCursor, Color)> = world
+                    .query::<(&ChatRow, &MenuCellCursor, &BackgroundColor)>()
+                    .iter(world)
+                    .map(|(row, cursor, fill)| (row.slot, *cursor, fill.0))
+                    .collect();
+                assert!(rows.iter().all(|(_, _, fill)| *fill == Color::NONE));
+                rows.into_iter()
+                    .filter(|(_, cursor, _)| *cursor != MenuCellCursor::Hidden)
+                    .map(|(slot, _, _)| slot)
+                    .collect::<Vec<_>>()
+            };
+        let compact = kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat();
+        let full = |line| kuluu_render_ui::input_mode::PassiveCursorState {
+            chat_expanded: true,
+            full_log_cursor: line,
+            ..compact
+        };
+        assert!(pointed(&mut app, Some(compact)).is_empty());
+        assert_eq!(pointed(&mut app, Some(full(0))), [EXPANDED_ROWS - 1]);
+        assert_eq!(pointed(&mut app, Some(full(2))), [EXPANDED_ROWS - 3]);
+        let mut link = full(2);
+        link.link_menu = Some(0);
+        assert!(pointed(&mut app, Some(link)).is_empty());
+        assert!(pointed(&mut app, None).is_empty());
+    }
+
+    /// The top and height of each drawn full-screen log thumb, in percent of its track.
+    fn full_log_thumbs(app: &mut App) -> Vec<(f32, f32)> {
+        app.update();
+        let world = app.world_mut();
+        let strips: Vec<Entity> = world
+            .query_filtered::<Entity, With<FullLogBar>>()
+            .iter(world)
+            .collect();
+        strips
+            .into_iter()
+            .map(|strip| {
+                let track = world.get::<Children>(strip).unwrap()[0];
+                let thumb = world.get::<Children>(track).unwrap()[0];
+                let node = world.get::<Node>(thumb).unwrap();
+                let (Val::Percent(top), Val::Percent(height)) = (node.top, node.height) else {
+                    panic!("thumb {:?} {:?}", node.top, node.height);
+                };
+                (top, height)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_full_logs_scroll_bar_follows_the_view() {
+        let mut app = chat_layout_app_with(|app| {
+            app.add_systems(Update, draw_full_log_bar.after(update_chat_panel));
+        });
+        let fill = |app: &mut App, lines: usize| {
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = (0..lines)
+                .map(|_| ChatLine {
+                    channel: ChatChannel::Say,
+                    text: "line".into(),
+                    ..default()
+                })
+                .collect();
+        };
+        let compact = kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat();
+        let full = kuluu_render_ui::input_mode::PassiveCursorState {
+            chat_expanded: true,
+            ..compact
+        };
+        let near = |thumbs: Vec<(f32, f32)>, top: f32, height: f32| matches!(thumbs[..], [(t, h)] if (t - top).abs() < 0.01 && (h - height).abs() < 0.01);
+
+        fill(&mut app, 100);
+        app.insert_resource(InputMode::PassiveCursor(compact));
+        assert!(full_log_thumbs(&mut app).is_empty());
+
+        app.insert_resource(InputMode::PassiveCursor(full));
+        assert!(near(full_log_thumbs(&mut app), 60.0, 40.0), "newest page");
+
+        app.world_mut().resource_mut::<ChatScroll>().rows = 10;
+        assert!(near(full_log_thumbs(&mut app), 50.0, 40.0), "scrolled back");
+
+        app.insert_resource(InputMode::PassiveCursor(compact));
+        assert!(full_log_thumbs(&mut app).is_empty());
+
+        app.world_mut().resource_mut::<ChatScroll>().rows = 0;
+        app.insert_resource(InputMode::PassiveCursor(full));
+        fill(&mut app, EXPANDED_ROWS);
+        assert!(full_log_thumbs(&mut app).is_empty(), "the lines fit");
     }
 
     #[test]
@@ -3760,7 +3923,8 @@ mod tests {
                 channel: ChatChannel::System,
                 text: "x".repeat(127),
                 ..default()
-            }];
+            }]
+            .into();
             app.add_systems(
                 Update,
                 (|panels: Query<&ChildOf, With<ChatPanel>>, mut nodes: Query<&mut Node>| {
@@ -4105,11 +4269,7 @@ mod tests {
                 ..default()
             })
             .with_children(spawn_chat_panels_as_children);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         app.update();
         app.update();
         {
@@ -4292,11 +4452,7 @@ mod tests {
             InputMode::PassiveCursor(kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat());
         app.world_mut().resource_mut::<ChatScroll>().rows = 0;
         settle_chat(&mut app);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         settle_chat(&mut app);
         app.world_mut().entity_mut(root).despawn();
         assert_eq!(
@@ -4336,7 +4492,8 @@ mod tests {
             channel: ChatChannel::System,
             text: "A line".into(),
             ..default()
-        }];
+        }]
+        .into();
         settle_chat(&mut app);
         let shown = |app: &mut App| {
             let world = app.world_mut();
@@ -4374,7 +4531,8 @@ mod tests {
                 channel: ChatChannel::System,
                 text: "A line".into(),
                 ..default()
-            }];
+            }]
+            .into();
             settle_chat(&mut app);
             *app.world_mut().resource_mut::<InputMode>() =
                 InputMode::Menu(MenuStack::direct(MenuKind::Provided {
@@ -4550,7 +4708,8 @@ mod tests {
             channel: ChatChannel::System,
             text: "x".repeat(127),
             ..default()
-        }];
+        }]
+        .into();
         app.update();
         let root = {
             let world = app.world_mut();
@@ -4636,11 +4795,7 @@ mod tests {
             "no clipped row without a line at the scroll offset"
         );
         app.world_mut().resource_mut::<ChatScroll>().rows = 0;
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = Default::default();
         app.world_mut()
             .get_mut::<ChatArea>(area)
             .unwrap()
@@ -5594,10 +5749,6 @@ mod tests {
         assert!(!LogInteraction::default().holds());
         for interaction in [
             LogInteraction {
-                pointer: true,
-                ..Default::default()
-            },
-            LogInteraction {
                 log_window: true,
                 ..Default::default()
             },
@@ -5853,10 +6004,11 @@ mod tests {
     fn new_lines_count_after_the_history_cap_evicts() {
         let no_holds = super::super::speaker_panel::SpeakerHolds::default();
         let mut state = SceneState::default();
-        state.snapshot.chat = vec![drop_line(); 4];
+        state.snapshot.chat = vec![drop_line(); 4].into();
         state.snapshot.chat_base_seq = 100;
+        let seen = |server, toasts| ChatArrivals { server, toasts };
         let decay = ChatPanelDecay {
-            seen_server: 102,
+            seen: seen(102, 0),
             ..default()
         };
         assert_eq!(new_panel_lines(&state, &decay, &no_holds, |_| true).0, 2);
@@ -5864,7 +6016,7 @@ mod tests {
 
         state.push_local_toast(drop_line());
         let caught_up = ChatPanelDecay {
-            seen_server: 104,
+            seen: seen(104, 0),
             ..default()
         };
         assert_eq!(
@@ -5874,8 +6026,7 @@ mod tests {
 
         // A reset history (reconnect) counts nothing.
         let ahead = ChatPanelDecay {
-            seen_server: 500,
-            seen_toasts: 1,
+            seen: seen(500, 1),
             ..default()
         };
         assert_eq!(new_panel_lines(&state, &ahead, &no_holds, |_| true).0, 0);
@@ -5940,7 +6091,8 @@ mod tests {
                 panel_height: 600.0,
                 horizontal: false,
             });
-            app.world_mut().resource_mut::<SceneState>().snapshot.chat = variants(channel, sender);
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat =
+                variants(channel, sender).into();
             for _ in 0..60 {
                 app.update();
             }
@@ -5994,7 +6146,8 @@ mod tests {
             channel: ChatChannel::ServerMessage,
             text: "0".repeat(40),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -6028,7 +6181,8 @@ mod tests {
             line("short"),
             line("A message that wraps across several lines in this narrow chat panel width."),
             line("short"),
-        ];
+        ]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -6060,7 +6214,8 @@ mod tests {
             },
             text: "a ".repeat(400),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -6101,7 +6256,7 @@ mod tests {
             ..default()
         };
         app.world_mut().resource_mut::<SceneState>().snapshot.chat =
-            vec![line(format!("{fire}99")), line("..99".into())];
+            vec![line(format!("{fire}99")), line("..99".into())].into();
         for _ in 0..60 {
             app.update();
         }
@@ -6151,7 +6306,8 @@ mod tests {
             sender: "A".into(),
             text: format!("Total:\n{fire}99"),
             ..default()
-        }];
+        }]
+        .into();
         for _ in 0..60 {
             app.update();
         }
@@ -6387,6 +6543,52 @@ mod tests {
                 ChatKind::Battle.accepts(ChatChannel::System)
             );
         }
+    }
+
+    #[test]
+    fn the_full_screen_log_takes_the_focus_fill_without_the_mark() {
+        let mut app = chat_layout_app();
+        app.insert_resource(InputMode::PassiveCursor(
+            kuluu_render_ui::input_mode::PassiveCursorState {
+                chat_expanded: true,
+                ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+            },
+        ));
+        app.update();
+        let world = app.world_mut();
+        let chrome = world
+            .query_filtered::<&PanelChrome, With<ChatPanel>>()
+            .single(world)
+            .unwrap();
+        assert!(chrome.draws_like(&PanelChrome::CHAT_LOG_FOCUSED));
+        let mark = world
+            .query_filtered::<&Visibility, With<FocusMark>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(*mark, Visibility::Hidden);
+    }
+
+    #[test]
+    fn the_full_screen_log_loses_the_focus_fill_under_the_link_menu() {
+        let mut app = chat_layout_app();
+        let mut fill_with = |link_menu| {
+            app.insert_resource(InputMode::PassiveCursor(
+                kuluu_render_ui::input_mode::PassiveCursorState {
+                    chat_expanded: true,
+                    link_menu,
+                    ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+                },
+            ));
+            app.update();
+            let world = app.world_mut();
+            *world
+                .query_filtered::<&PanelChrome, With<ChatPanel>>()
+                .single(world)
+                .unwrap()
+        };
+        assert!(fill_with(None).draws_like(&PanelChrome::CHAT_LOG_FOCUSED));
+        assert!(fill_with(Some(0)).draws_like(&PanelChrome::CHAT_LOG));
+        assert!(fill_with(None).draws_like(&PanelChrome::CHAT_LOG_FOCUSED));
     }
 
     /// Log Window mode gives the compact log the held fill and its corner mark,

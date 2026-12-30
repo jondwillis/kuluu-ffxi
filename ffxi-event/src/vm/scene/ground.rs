@@ -37,6 +37,14 @@ pub(in crate::vm) struct FloorlessStep {
     pub(in crate::vm) drawn: (i32, i32),
 }
 
+/// The height a walk step to `at`, (x, z), started from. The step leaves the work height
+/// at the goal's, which can lie so far under a climb that a probe from it misses the floor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::vm) struct StepOrigin {
+    pub(in crate::vm) at: (i32, i32),
+    pub(in crate::vm) height: i32,
+}
+
 /// Whether the host knows of no floor under (x, z) at any of `heights`, in event units.
 /// Without a floor query the answer is `false`.
 pub(super) fn floorless_under(
@@ -109,7 +117,14 @@ impl EventVm {
             };
             let [x, y, z] =
                 [position.x, position.y, position.z].map(|axis| axis as f32 / EVENT_COORD_UNITS);
-            let Some(floor) = ground.ground(x, z, y) else {
+            let origin = movement
+                .step_origin
+                .filter(|origin| origin.at == (position.x, position.z));
+            let Some(floor) = ground.ground(x, z, y).or_else(|| {
+                origin.and_then(|origin| {
+                    ground.ground(x, z, origin.height as f32 / EVENT_COORD_UNITS)
+                })
+            }) else {
                 continue;
             };
             let floor = (floor * EVENT_COORD_UNITS).round() as i32;

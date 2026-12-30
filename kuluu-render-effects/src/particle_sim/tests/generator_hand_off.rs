@@ -185,7 +185,9 @@ fn hand_over(
         ..default()
     };
     let owner = Entity::from_bits(OWNER_BITS);
-    let anchors = sim.take_hand_off_elements(owner, [0; 4], REPLACED, None);
+    let anchors = sim
+        .take_hand_off_elements(owner, [0; 4], REPLACED, None)
+        .expect("the instance is there");
     assert_eq!(anchors.len(), 1);
     assert!(sim.generators[0].stopped && sim.generators[0].particles.is_empty());
     let mut g = live(def, 0.0);
@@ -322,6 +324,46 @@ fn hand_off_without_a_live_instance_starts_nothing() {
         sim.generators.is_empty(),
         "no live instance: the replacement never appears"
     );
+}
+
+// A ship that is already docked catches its arrival up in one step: it starts the slowing rotor
+// and hands it to the still one before the slowing rotor has emitted.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn hand_off_from_an_instance_without_elements_starts_the_replacement() {
+    let mut app = particle_app();
+    let actor = hand_off_actor(&mut app, Vec3::ZERO);
+    for stage in [
+        particle_stage(REPLACED),
+        hand_off_stage(REPLACED, REPLACEMENT),
+    ] {
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage,
+            scheduler: *b"s000",
+        });
+    }
+    app.update();
+
+    let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+    assert!(
+        generators_named(&sim, actor, REPLACED).all(|g| g.stopped && g.particles.is_empty()),
+        "the replaced instance goes"
+    );
+    let replacement = sim
+        .generators
+        .iter_mut()
+        .find(|g| g.origin_routine.is_some_and(|o| o.gen_id == REPLACEMENT))
+        .expect("the replacement starts");
+    assert!(replacement.hand_off_anchors.is_empty());
+    if replacement.particles.is_empty() {
+        advance_generator(replacement, 1.0);
+    }
+    assert_eq!(replacement.particles.len(), 1);
+    advance_generator(replacement, MANY_FRAMES);
+    assert_eq!(replacement.particles.len(), 1);
 }
 
 #[cfg(not(target_arch = "wasm32"))]

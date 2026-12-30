@@ -350,6 +350,53 @@ def metric_window_chrome(path, crate, text, masked):
     return len(CHROME_CALL_RE.findall(code)) + len(CHROME_COLOR_RE.findall(code)) + imported
 
 
+# A literal that opens a line with a tag such as "[trade] ". The chat filter already
+# drops the menu and mog tags.
+BRACKET_LINE_RE = re.compile(r'"\[(?!(?:menu|mog)\])[a-z][a-z _-]*\] (?!\[)')
+# Sinks that keep a line out of the baseline chat log.
+DIAGNOSTIC_SINK_RE = re.compile(r"push_debug_chat_line|client_diagnostic|AgentEvent::Error\b|tracing::|eprintln!")
+
+
+# A literal that reports a client failure: an interpolated error or a dropped or
+# failed request. A slash command's reply ("/name: ...") answers the player.
+FAILURE_LINE_RE = re.compile(
+    r'"(?![/\[])(?:[^"\\\n]|\\.)*?(?:\{(?:e|err|error)(?::[^}"]*)?\}|\bdropped\b|\bnot sent\b|\brequest failed\b)'
+)
+CHAT_SINK_RE = re.compile(r"push_system_chat_line|system_chat_line|ChatChannel::System\b")
+
+
+def outside_tests(text, masked, matches):
+    skipped = []
+    mask(text, skipped)
+    for m in TEST_MOD_RE.finditer(masked):
+        depth, j = 1, m.end()
+        while j < len(masked) and depth:
+            depth += {"{": 1, "}": -1}.get(masked[j], 0)
+            j += 1
+        skipped.append((m.start(), j))
+    return [m for m in matches if not any(a <= m.start() < b for a, b in skipped)]
+
+
+def metric_bracket_lines(path, crate, text, masked):
+    if crate not in LINT_CRATES or is_test_file(path) or not BRACKET_LINE_RE.search(text):
+        return 0
+    return sum(
+        1
+        for m in outside_tests(text, masked, BRACKET_LINE_RE.finditer(text))
+        if not DIAGNOSTIC_SINK_RE.search(masked, masked.rfind(";", 0, m.start()) + 1, m.start())
+    )
+
+
+def metric_failure_lines(path, crate, text, masked):
+    if crate not in LINT_CRATES or is_test_file(path) or not FAILURE_LINE_RE.search(text):
+        return 0
+    return sum(
+        1
+        for m in outside_tests(text, masked, FAILURE_LINE_RE.finditer(text))
+        if CHAT_SINK_RE.search(masked, masked.rfind(";", 0, m.start()) + 1, m.start())
+    )
+
+
 # name -> (description, per-file counting function)
 METRICS = {
     "functions_over_300_lines": ("Functions longer than 300 lines", metric_long_fn),
@@ -379,6 +426,16 @@ METRICS = {
         metric_ignored_path_citations,
     ),
     "comment_task_id_lines": ("Comment lines that name a kuluu-next- task", metric_task_id_comments),
+    "bracketed_client_lines": (
+        "Tagged client line literals that no diagnostic sink (push_debug_chat_line, "
+        "ChatLine::client_diagnostic) takes, so they can reach the baseline chat log",
+        metric_bracket_lines,
+    ),
+    "client_failure_lines": (
+        "Failure line literals (an interpolated error, a dropped or unsent request) passed to the "
+        "baseline chat log; send them to push_debug_chat_line or ChatLine::client_diagnostic",
+        metric_failure_lines,
+    ),
 }
 PER_FILE_METRICS = (
     "hud_absolute_nodes",
@@ -387,6 +444,8 @@ PER_FILE_METRICS = (
     "item_cards_outside_shared",
     "comment_ignored_path_citations",
     "comment_task_id_lines",
+    "bracketed_client_lines",
+    "client_failure_lines",
 )
 
 

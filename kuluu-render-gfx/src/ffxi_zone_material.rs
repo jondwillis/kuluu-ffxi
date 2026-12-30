@@ -822,18 +822,18 @@ fn update_zone_material_lighting(
     global.0.dir1_dir = dir1_dir;
     global.0.dir1_color = dir1_color;
     global.1.clear();
-    // Each terrain block fogs through its own area's landscape range, and a block without an
-    // area through the zone's.
+    // Each terrain block fogs through its own area's landscape range and colour, and a block
+    // without an area through the zone's (docs/charts/world-render-area-fog-colour.md).
     let settings_scale = settings.map_or(1.0, |s| s.draw_distance_scale);
     let clipping = clipping.as_deref().copied().unwrap_or_default();
     let landscape_fog = |record: &ffxi_dat::weather::WeatherRecord| {
         let fog_scale = settings_scale * clipping.in_zone(Some(record)).world;
         crate::weather::fog_range(record, crate::weather::FogClass::Landscape, fog_scale).uniform()
     };
-    global.0.fog_range = weather
-        .as_deref()
-        .and_then(|w| w.current)
-        .map_or(Vec4::ZERO, |rec| landscape_fog(&rec));
+    let zone_record = weather.as_deref().and_then(|w| w.current);
+    global.0.fog_range = zone_record.map_or(Vec4::ZERO, |rec| landscape_fog(&rec));
+    global.0.fog_color =
+        zone_record.map_or(Vec4::ZERO, |rec| crate::weather::landscape_fog_color(&rec));
     if let (Some(weather), Some(clock), Some(zone)) = (weather, clock, zone_lighting) {
         let sky = crate::sun_moon::vana_sky_from_clock(&clock);
         const MINUTES_PER_HOUR: f32 = 60.0;
@@ -851,6 +851,7 @@ fn update_zone_material_lighting(
             uniform.dir1_dir = (-land.moon_dir).normalize_or_zero().extend(0.0);
             uniform.dir1_color = land.moon_color.extend(land.moon_k);
             uniform.fog_range = landscape_fog(&record);
+            uniform.fog_color = crate::weather::landscape_fog_color(&record);
             global.1.insert(area, uniform);
         }
     }
@@ -1126,6 +1127,83 @@ mod tests {
         assert!(app.world().resource::<ZoneGlobalLighting>().1.is_empty());
     }
 
+    /// The inside of the Southern San d'Oria gate arch is area `ev01`, and the wall around it
+    /// has no area. So the two fog towards different colours
+    /// (docs/charts/world-render-area-fog-colour.md).
+    #[test]
+    fn the_gate_arch_fogs_to_its_area_colour_and_the_wall_to_the_zone_colour() {
+        use crate::weather::{sample_zone_weather, ZoneDirectionalLighting, ZoneWeather};
+        const SOUTHERN_SAN_DORIA: u16 = 230;
+        const AREA: u32 = u32::from_le_bytes(*b"ev01");
+        const NOON: f32 = 12.0;
+        // View depth of the tunnel surfaces in the measured box, and the levels Kuluu showed
+        // above the reference there while it fogged them to the zone colour.
+        const ARCH_DEPTH: f32 = 57.9;
+        const MEASURED_EXCESS: Vec3 = Vec3::new(15.8, 17.5, 19.0);
+        // The measured frames are at Vana 12:44, so the noon records differ by a few levels.
+        const EXCESS_TOLERANCE: f32 = 2.5;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file =
+            ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SOUTHERN_SAN_DORIA), None).unwrap();
+        let bytes = std::fs::read(root.resolve(file).unwrap().path_under(&root)).unwrap();
+
+        let chunk = ffxi_dat::vehicle::collision_mzb_index(&bytes)
+            .and_then(|i| ffxi_dat::walk(&bytes).filter_map(Result::ok).nth(i))
+            .unwrap();
+        let plain = ffxi_dat::mzb::decrypt(chunk.data).unwrap();
+        let header = ffxi_dat::mzb::MzbHeader::parse(&plain).unwrap();
+        let placements = ffxi_dat::mzb::parse_mmb_placements(&plain, &header).unwrap();
+        for (name, area) in [("mid_03", AREA), ("mid_03s", 0), ("mid_04", 0)] {
+            let areas: Vec<u32> = placements
+                .iter()
+                .filter(|p| p.id_str().trim_end() == name)
+                .map(|p| p.effective_area_resource_id())
+                .collect();
+            assert!(!areas.is_empty(), "{name}");
+            assert!(areas.iter().all(|&a| a == area), "{name}: {areas:?}");
+        }
+
+        let mut weather = ZoneWeather::default();
+        let sets = ffxi_dat::weather::collect_zone_weather_sets(&bytes);
+        weather.sets.by_type = sets.by_type;
+        weather.sets.by_area = sets.by_area;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(weather)
+            .insert_resource(crate::weather_fx::CurrentWeather(Some(
+                kuluu_snapshot::Weather::None,
+            )))
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                NOON,
+            ))
+            .init_resource::<GlobalAmbientLight>()
+            .insert_resource(ZoneDirectionalLighting {
+                valid: true,
+                ..default()
+            })
+            .init_resource::<ZoneGlobalLighting>()
+            .add_systems(
+                Update,
+                (sample_zone_weather, update_zone_material_lighting).chain(),
+            );
+        app.update();
+
+        let lighting = app.world().resource::<ZoneGlobalLighting>();
+        let (wall, arch) = (&lighting.0, &lighting.1[&AREA]);
+        let levels = |colour: Vec4| (colour.truncate() * 255.0).round();
+        assert_eq!(levels(wall.fog_color), Vec3::new(111.0, 126.0, 145.0));
+        assert_eq!(levels(arch.fog_color), Vec3::new(28.0, 29.0, 36.0));
+
+        let fog = (ARCH_DEPTH - arch.fog_range.x) / (arch.fog_range.y - arch.fog_range.x);
+        let excess = (levels(wall.fog_color) - levels(arch.fog_color)) * fog;
+        assert!(
+            excess.abs_diff_eq(MEASURED_EXCESS, EXCESS_TOLERANCE),
+            "{excess}"
+        );
+    }
+
     fn bare_material() -> FfxiZoneMaterial {
         FfxiZoneMaterial::new(
             None,
@@ -1293,6 +1371,28 @@ mod tests {
             lines[scaled[0] - 1],
             "@if(DISTANCE_FOG && FFXI_SKY_CANOPY_CHAIN)"
         );
+    }
+
+    // Reisenjima's additive haze sheet lies past the fog end, so the zone fog colour there
+    // replaced its own colour and brightened the sky behind it.
+    #[test]
+    fn an_additive_sky_sheet_fogs_to_black() {
+        let src = include_str!("zone_ffxi.wesl");
+        let body = |gate: String| {
+            let start = src
+                .find(&format!("{gate}\nfn blend_fog"))
+                .unwrap_or_else(|| panic!("no blend_fog under {gate}"));
+            let len = src[start..].find("\n}").expect("unterminated function");
+            &src[start..start + len]
+        };
+        let additive = body(format!("@if(DISTANCE_FOG && {SKY_CANOPY_ADD_DEF})"));
+        assert!(
+            additive.contains("fog.base_color = vec4<f32>(0.0, 0.0, 0.0, zone.base_color.a);"),
+            "{additive}"
+        );
+        let other = body(format!("@if(DISTANCE_FOG && !{SKY_CANOPY_ADD_DEF})"));
+        assert!(other.contains("return zone;"), "{other}");
+        assert!(src.contains("let fog_params = blend_fog("));
     }
 
     // The reference's table fog mixes stored bytes. Bevy's fog functions mix whatever
@@ -1614,6 +1714,27 @@ mod tests {
                 lines[i - 1]
             );
         }
+    }
+
+    // Reisenjima's leaf sections author vertex alpha 0xFF: the reference keeps a filtered edge
+    // at 0.19 of an opaque texel, and an opaque vertex (0x80) needs 0.375.
+    #[test]
+    fn zone_alpha_saturates_only_the_product() {
+        const RULE: &str = "saturate(in.color.a * texel.a)";
+        let fragment = wgsl_body(ZONE_WGSL, "fn fragment(in: VertexOutput)");
+        let gated = format!(
+            "@if(!{GENERATOR_STAGE_CHAIN_DEF} && !{SKY_CANOPY_CHAIN_DEF})\n    \
+             let combined_a = {RULE};"
+        );
+        assert!(fragment.contains(&gated), "{fragment}");
+        let prepass = wgsl_body(
+            include_str!("zone_ffxi_prepass.wesl"),
+            "fn prepass_alpha_discard(",
+        );
+        assert!(
+            prepass.contains("saturate(vertex_alpha * texel.a) < material_flags.flags.w"),
+            "{prepass}"
+        );
     }
 
     #[test]

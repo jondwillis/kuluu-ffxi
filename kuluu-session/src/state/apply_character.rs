@@ -2,6 +2,10 @@
 
 use super::*;
 
+/// The reference holds a Wide Scan entry only for an ActIndex below this
+/// (docs/charts/map-wide-scan-unnamed-entry.md).
+const WIDESCAN_INDEX_SLOTS: u16 = 0x900;
+
 impl SessionState {
     fn apply_mission_log(&mut self, update: MissionLogUpdate) -> bool {
         let mut next = self.mission_log.clone();
@@ -1027,25 +1031,18 @@ impl SessionState {
             }
             AgentEvent::BazaarBuyResult { ok, seller } => {
                 // Reference observation (pinned reference 4cb22de,
-                // f_101dcc90): a successful purchase prints the bazaar-line
-                // message "You made a purchase from <seller>'s bazaar." in the
-                // bazaar log mode (table 9 id 0x28). The failure line is the
-                // reference's error path (0x7c).
-                let text = if *ok && seller.is_empty() {
-                    "Purchased.".to_string()
-                } else if *ok {
-                    format!("You made a purchase from {seller}'s bazaar.")
+                // f_101de260): a purchase prints notice entry 40 with the
+                // seller's name in mode 121, a refusal error entry 124 in
+                // mode 123.
+                let (log_mode, text) = if *ok {
+                    (121, format!("You made a purchase from {seller}'s bazaar."))
                 } else {
-                    "The purchase failed.".to_string()
+                    (123, "You were unable to make that purchase.".to_string())
                 };
                 self.push_chat(ChatLine {
                     spans: Vec::new(),
-                    channel: if *ok {
-                        ChatChannel::GameMessage {
-                            log_mode: Some(121),
-                        }
-                    } else {
-                        ChatChannel::System
+                    channel: ChatChannel::GameMessage {
+                        log_mode: Some(log_mode),
                     },
                     sender: "<bazaar>".into(),
                     text,
@@ -1186,6 +1183,9 @@ impl SessionState {
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)
             | AgentEvent::MapClosed => false,
+            AgentEvent::EventTextRollChanged { roll } => {
+                std::mem::replace(&mut self.event_text_roll, *roll) != *roll
+            }
             AgentEvent::EventActorPlaced {
                 id,
                 position,
@@ -1336,6 +1336,8 @@ impl SessionState {
                     || self.chocobet.is_some();
                 self.fish_ranking = None;
                 self.chocobet = None;
+                // The end of the event closes an open text roll.
+                let changed = self.event_text_roll.take().is_some() || changed;
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
@@ -1498,10 +1500,14 @@ impl SessionState {
                 changed
             }
             AgentEvent::WidescanEntryReceived { entry } => {
-                if !self.widescan.building {
+                if !self.widescan.building || entry.act_index >= WIDESCAN_INDEX_SLOTS {
                     return false;
                 }
-                self.widescan.entries.push(entry.clone());
+                let entries = &mut self.widescan.entries;
+                match entries.binary_search_by_key(&entry.act_index, |e| e.act_index) {
+                    Ok(at) => entries[at] = entry.clone(),
+                    Err(at) => entries.insert(at, entry.clone()),
+                }
                 true
             }
             AgentEvent::WidescanListEnd => {

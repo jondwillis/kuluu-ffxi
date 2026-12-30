@@ -653,7 +653,10 @@ pub(in super::super) fn current_cost(
     };
     u16::try_from(value).ok()
 }
-pub(super) fn spell_next(snapshot: &SceneSnapshot, id: u16) -> Option<u16> {
+pub(in crate::view_native::text_input) fn spell_next(
+    snapshot: &SceneSnapshot,
+    id: u16,
+) -> Option<u16> {
     let recasts = snapshot.spell_recasts.as_ref()?;
     if snapshot.stage != Stage::InZone
         || snapshot.self_char_id != Some(recasts.actor_id)

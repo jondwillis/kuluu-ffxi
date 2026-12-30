@@ -2,6 +2,7 @@ use std::collections::VecDeque;
 
 use bevy::prelude::Resource;
 use ffxi_proto::assist_channel::AssistModeration;
+use kuluu_render_core::snapshot::ChatArrivals;
 
 #[derive(Resource, Debug, Clone, Default)]
 pub enum InputMode {
@@ -1719,6 +1720,10 @@ pub struct PassiveCursorState {
     /// Entering the full log resets it.
     pub full_log_tab: usize,
 
+    /// The lines that had arrived when the key opened that tab. A channel tab loads only
+    /// the newest of them.
+    pub full_log_tab_opened: ChatArrivals,
+
     /// Line cursor of the full-screen log, counted back from the newest line
     /// (0 is the newest). The view stays fixed while the cursor moves.
     pub full_log_cursor: usize,
@@ -1812,6 +1817,7 @@ impl PassiveCursorState {
             status_cursor: 0,
             chat_expanded: false,
             full_log_tab: 0,
+            full_log_tab_opened: ChatArrivals::default(),
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,
@@ -1828,6 +1834,7 @@ impl PassiveCursorState {
             status_cursor: 0,
             chat_expanded: false,
             full_log_tab: 0,
+            full_log_tab_opened: ChatArrivals::default(),
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,

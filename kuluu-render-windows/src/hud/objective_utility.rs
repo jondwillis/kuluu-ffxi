@@ -4,8 +4,8 @@
 //! docs/battlefield-time-limit-box-20261202.md).
 //!
 //! Every member reads `SceneSnapshot::objective`, which the session builds
-//! packet by packet. The box and the rows share one column at the start of the
-//! status icon row, so the icons start right of them. The world-space fence is
+//! packet by packet. The box and the rows share one column in the slot before
+//! the status icons, below the engaged gauge. The world-space fence is
 //! drawn by `kuluu_render_world::objective_fence`.
 
 mod column;

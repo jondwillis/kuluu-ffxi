@@ -272,6 +272,7 @@ impl Plugin for DeliveryPresentationPlugin {
                         update_delivery_screen,
                         update_list_scrollbar,
                         update_price_panel,
+                        fill_recipient_field,
                         update_return_veil,
                     )
                         .chain(),
@@ -416,9 +417,9 @@ impl DeliveryScreenState {
     }
 
     /// Settles the check that the OK button started. The reference moves the
-    /// cursor to slot 1 when OK is pressed. When the name is refused it
-    /// reopens the name entry, name kept; this returns `true` for that case.
-    /// A confirmed name leaves the cursor on slot 1.
+    /// cursor to slot 1 when OK is pressed. When the name is refused it takes
+    /// the cursor back to the field, name kept and the entry closed; this
+    /// returns `true` for that case. A confirmed name leaves the cursor on slot 1.
     ///
     /// The status can still hold an earlier result when the check starts, so
     /// a refusal counts only after this check's Pending was seen.
@@ -437,7 +438,7 @@ impl DeliveryScreenState {
             }
             RecipientStatus::NoSuchChar => {
                 let name = self.recipient_check.take().map(|check| check.name);
-                self.recipient_buf = self.recipient_draft.clone().or(name);
+                self.recipient_draft = self.recipient_draft.take().or(name);
                 self.focus = DeliveryFocus::Recipient;
                 return true;
             }
@@ -972,7 +973,10 @@ pub(crate) struct DeliveryScrollThumb;
 pub(crate) struct DeliveryRowBar(usize);
 
 const RECIPIENT_FIELD_HEIGHT_PX: f32 = 24.0;
+/// The recipient field under the cursor.
 const RECIPIENT_FIELD_BG: Color = Color::srgba(0.0, 0.02, 0.35, 0.9);
+/// The recipient field with the cursor elsewhere, almost black as in the reference.
+const RECIPIENT_FIELD_IDLE_BG: Color = Color::BLACK;
 
 pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
@@ -1022,8 +1026,14 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                         });
                     left.spawn(exchange_panes::lower_pane(menu_frame()))
                         .with_children(|lower| {
-                            spawn_row_hidden(lower, Role::RecipientLabel, 13.0, theme::TEXT);
-                            spawn_row_hidden(lower, Role::SenderLine, 13.0, theme::TEXT);
+                            let label = UiRect {
+                                left: pt(LABEL_INDENT_PT),
+                                top: pt(LABEL_TOP_PT),
+                                ..default()
+                            };
+                            spawn_row_hidden(lower, Role::RecipientLabel, label, 0.0);
+                            let sender = UiRect::left(pt(SENDER_INDENT_PT));
+                            spawn_row_hidden(lower, Role::SenderLine, sender, SENDER_LEAD_PT);
                             lower
                                 .spawn((
                                     DeliveryFrame(FrameId::RecipientField),
@@ -1047,12 +1057,13 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                     // pointer hangs outside the field's left edge.
                                     field.spawn(list_view::row_label_clip()).with_children(
                                         |clip| {
-                                            spawn_text(
-                                                clip,
-                                                Role::RecipientValue,
-                                                13.0,
-                                                theme::TEXT,
-                                            );
+                                            clip.spawn((
+                                                DeliveryText(Role::RecipientValue),
+                                                Text::new(""),
+                                                list_view::list_row_text_style(),
+                                                TextColor(theme::LIST_TEXT),
+                                                TextLayout::no_wrap(),
+                                            ));
                                         },
                                     );
                                 });
@@ -1129,14 +1140,23 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color)
     style::spawn_text(p, DeliveryText(role), size, color).insert(TextLayout::no_wrap());
 }
 
-fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {
+/// Where the pane's label and the sender's name under it start, past the pane's padding.
+const LABEL_INDENT_PT: f32 = 4.0;
+const SENDER_INDENT_PT: f32 = 14.0;
+/// What sets the label's cap top and the name's pitch under it (24 points) to the reference.
+const LABEL_TOP_PT: f32 = 3.0;
+const SENDER_LEAD_PT: f32 = 4.0;
+
+fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, inset: UiRect, lead: f32) {
     p.spawn((
         DeliveryText(role),
         TintedText::default(),
-        text_font(size),
-        TextColor(color),
+        list_view::list_row_text_style(),
+        TextColor(theme::LIST_TEXT),
         Node {
             display: Display::None,
+            padding: inset,
+            margin: UiRect::top(pt(lead)),
             ..default()
         },
     ));
@@ -1233,6 +1253,23 @@ fn update_list_scrollbar(
         return;
     };
     list_view::apply_scrollbar(&mut track, &mut thumb, list_start(&screen, total), total);
+}
+
+/// Fills the recipient field blue only while the cursor is on it.
+fn fill_recipient_field(
+    screen: Res<DeliveryScreenState>,
+    mut fields: Query<(&DeliveryFrame, &mut menu_cell_art::BareCell)>,
+) {
+    let fill = Some(if screen.focus == DeliveryFocus::Recipient {
+        RECIPIENT_FIELD_BG
+    } else {
+        RECIPIENT_FIELD_IDLE_BG
+    });
+    for (tag, mut face) in &mut fields {
+        if tag.0 == FrameId::RecipientField && face.fill != fill {
+            face.fill = fill;
+        }
+    }
 }
 
 /// Swaps the item card for the gil amount control while it is open, and draws
@@ -1451,6 +1488,9 @@ fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> S
 /// Committed recipient name colour, sampled from the reference's yellow-green
 /// text.
 const COMMITTED_NAME: Color = Color::srgb(207.0 / 255.0, 191.0 / 255.0, 0.0);
+/// The sender's name, brighter than the recipient field's. Sampled from the reference
+/// Receive pane.
+const SENDER_NAME: Color = Color::srgb_u8(238, 231, 99);
 
 /// The inventory list viewport only moves while the cursor is in the list, so
 /// a background inventory change does not scroll it under the player.
@@ -1766,13 +1806,13 @@ fn text_value(
         // "Sender:" line above the name.
         Role::RecipientLabel if !outgoing => (
             "Sender:".to_string(),
-            theme::TEXT,
+            theme::LIST_TEXT,
             focused_sender(d, screen).is_some(),
         ),
-        Role::RecipientLabel => (recipient_label(d, screen), theme::TEXT, outgoing),
+        Role::RecipientLabel => (recipient_label(d, screen), theme::LIST_TEXT, outgoing),
         Role::RecipientValue => {
             let color = if screen.recipient_buf.is_some() {
-                theme::TEXT
+                theme::LIST_TEXT
             } else {
                 COMMITTED_NAME
             };
@@ -1797,11 +1837,10 @@ fn text_value(
         // Retail labels the focused parcel's sender under the Receive grid
         // (untracked note 2026-07-17-moghouse-menu.md,
         // "Delivery Box receive with pending mail").
-        // The name sits on its own line below the "Sender:" label, in the
-        // committed-name colour.
+        // The name sits on its own line below the "Sender:" label, indented past it.
         // The note is untracked, so the retail layout is an unverified lead.
         Role::SenderLine => match focused_sender(d, screen) {
-            Some(name) if !outgoing => (name.to_string(), COMMITTED_NAME, true),
+            Some(name) if !outgoing => (name.to_string(), SENDER_NAME, true),
             _ => (String::new(), theme::TEXT, false),
         },
         Role::Count(part) => {
@@ -1816,9 +1855,9 @@ fn text_value(
             }
             None => (String::new(), theme::TEXT, false),
         },
-        Role::DetailName => (detail_name.to_string(), theme::TEXT, true),
+        Role::DetailName => (detail_name.to_string(), theme::LIST_TEXT, true),
         Role::DetailRow(i) => match detail_rows.get(i) {
-            Some(line) => (line.clone(), theme::TEXT, true),
+            Some(line) => (line.clone(), theme::LIST_TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
         Role::InvRow(i) => match rows.get(inv_start + i) {
@@ -1827,7 +1866,7 @@ fn text_value(
         },
         Role::InvQty(i) => match rows.get(inv_start + i) {
             Some(r) => match crate::hud::item_screen::stack_count_label(r.item_no, r.quantity) {
-                Some(label) => (label, theme::TEXT, true),
+                Some(label) => (label, theme::LIST_TEXT, true),
                 None => (String::new(), theme::TEXT, false),
             },
             None => (String::new(), theme::TEXT, false),

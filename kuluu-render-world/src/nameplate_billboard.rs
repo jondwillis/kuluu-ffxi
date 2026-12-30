@@ -58,6 +58,10 @@ const MAX_DRAWABLE_DEPTH_FIXED: u32 = NDC_DEPTH_FIXED_POINT_SCALE - 1;
 // 4 to 100 yalms).
 const FADE_START_DEPTH_FIXED: u32 = 0xFB4;
 const FADE_END_DEPTH_FIXED: u32 = 0x1004;
+
+/// The depth scale of a plate nearer than the ramp.
+const NEAR_PLATE_SCALE: f32 = 1.0;
+
 // Names under one yalm of view depth are not drawn. In a paired check both clients
 // drew the name at about 1.07 yalms and hid it at about 0.93.
 const MIN_VIEW_DEPTH_YALMS: f32 = 1.0;
@@ -396,6 +400,7 @@ pub fn spawn_nameplate_billboard(
 #[derive(SystemParam)]
 pub struct RasterInputs<'w> {
     pulse: Option<Res<'w, NameplatePulse>>,
+    marks: Option<Res<'w, crate::actor_marks::MarkedActors>>,
     pub font: Res<'w, BillboardFont>,
     pub owned_font: Option<Res<'w, OwnedNameplateFont>>,
     pub name_colors: Res<'w, kuluu_render_ui::nameplate_color::NameColorTable>,
@@ -488,8 +493,11 @@ fn other_name_withheld(
         .map_or_else(server_rule, |shown| !shown)
 }
 
-/// Whether the local player's own name is withheld. While an event runs, the
-/// event's show or hide (0x4E) of the player decides it. The Mhaura ferry
+/// Whether the local player's own name is withheld. While an event runs, a
+/// player whom the event marked with 0x92 has no name: the reference tests the
+/// mark on every actor of the event, the player included
+/// (docs/own-name-event-mark-static-read-implement-2d89-w266-20261230.json).
+/// Otherwise the event's show or hide (0x4E) of the player decides it. The Mhaura ferry
 /// departure hides the player for its ship shots, and the reference draws the
 /// player's name on the dock before the event and none in the shots
 /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json,
@@ -501,8 +509,12 @@ fn other_name_withheld(
 fn self_name_withheld(
     record: &kuluu_render_core::entity_table::EntityRecord,
     event_loaded: bool,
+    event_name_hidden: bool,
     server_hidden: bool,
 ) -> bool {
+    if event_loaded && event_name_hidden {
+        return true;
+    }
     match record.event_shown() {
         Some(shown) if event_loaded => !shown,
         _ => server_hidden,
@@ -563,6 +575,7 @@ impl Plugin for NameplateBillboardPlugin {
         let plates = update_nameplate_billboards_system
             .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
             .after(crate::nameplate::update_nameplates_system)
+            .after(crate::actor_marks::ActorMarksSet)
             .after(kuluu_render_actors::scene::sync_entities_system)
             .after(kuluu_render_actors::scene::apply_invis_flag_system)
             .after(kuluu_render_actors::despawn_sequence::DespawnSequenceSystems)
@@ -858,15 +871,22 @@ pub fn update_nameplate_billboards_system(
             continue;
         }
 
+        let event_hides_name = event_name_hidden.contains(&np.entity_id);
         if table.get(np.entity_id).is_some_and(|r| {
             visibility_withheld.contains(&np.entity_id)
-                || (is_self && self_name_withheld(r, event_loaded, state.snapshot.self_hide_flag))
+                || (is_self
+                    && self_name_withheld(
+                        r,
+                        event_loaded,
+                        event_hides_name,
+                        state.snapshot.self_hide_flag,
+                    ))
                 || (!is_self
                     && other_name_withheld(
                         r,
                         server_looks.get(&np.entity_id),
                         event_loaded,
-                        event_name_hidden.contains(&np.entity_id),
+                        event_hides_name,
                     ))
         }) || sequence_ended.contains(&np.entity_id)
             || bodyless.contains(&np.entity_id)
@@ -901,13 +921,16 @@ pub fn update_nameplate_billboards_system(
                 vis.set_if_neq(Visibility::Hidden);
             }
             Some(legible_scale) => {
+                let full_size = raster
+                    .marks
+                    .as_deref()
+                    .is_some_and(|marks| marks.contains(np.entity_id));
+                let depth_scale =
+                    plate_depth_scale(view_depth, legible_scale, aspect.window_shaped, full_size);
                 let (scale, across) = if aspect.window_shaped {
-                    (
-                        window_shaped_plate_scale(view_depth, legible_scale),
-                        drawn_aspect,
-                    )
+                    (depth_scale, drawn_aspect)
                 } else {
-                    (legible_scale * NAMEPLATE_LEGIBILITY_SCALE, 1.0)
+                    (depth_scale * NAMEPLATE_LEGIBILITY_SCALE, 1.0)
                 };
                 let line_px = aspect.line_px;
                 let aspect_ratio = aspect.width.max(1) as f32 / aspect.height.max(1) as f32;
@@ -1171,6 +1194,23 @@ pub fn window_shaped_plate_scale(view_depth_yalms: f32, legible_scale: f32) -> f
     scale_for_view_depth(view_depth_yalms).unwrap_or(legible_scale)
 }
 
+/// The depth scale of a drawn plate. A marked actor's name is `full_size`: it has the
+/// near size at every drawn depth. Its icons and outline are in the same raster and follow it.
+fn plate_depth_scale(
+    view_depth_yalms: f32,
+    legible_scale: f32,
+    window_shaped: bool,
+    full_size: bool,
+) -> f32 {
+    if full_size {
+        NEAR_PLATE_SCALE
+    } else if window_shaped {
+        window_shaped_plate_scale(view_depth_yalms, legible_scale)
+    } else {
+        legible_scale
+    }
+}
+
 /// How far the top of a plate's name line sits above its anchor on screen
 /// at this view depth, in the units of `viewport_height`. `None` when the
 /// plate is not drawn at that depth.
@@ -1178,11 +1218,13 @@ pub fn line_top_above_anchor(
     lettering: NameplateLettering,
     view_depth_yalms: f32,
     viewport_height: f32,
+    full_size: bool,
 ) -> Option<f32> {
     match lettering {
         NameplateLettering::Legible => {
-            let scale =
-                legibility_scale_for_view_depth(view_depth_yalms)? * NAMEPLATE_LEGIBILITY_SCALE;
+            let legible = legibility_scale_for_view_depth(view_depth_yalms)?;
+            let scale = plate_depth_scale(view_depth_yalms, legible, false, full_size)
+                * NAMEPLATE_LEGIBILITY_SCALE;
             Some(viewport_height * NAME_LINE_SCREEN_FRACTION * scale / 2.0)
         }
         // The letter cell hangs from the anchor.
@@ -1198,7 +1240,7 @@ pub fn scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
         return None;
     }
     if depth_fixed < FADE_START_DEPTH_FIXED {
-        return Some(1.0);
+        return Some(NEAR_PLATE_SCALE);
     }
     Some(
         (FADE_END_DEPTH_FIXED - depth_fixed) as f32
@@ -1262,8 +1304,8 @@ const ICON_ALPHA_MODULATE: u16 = 2;
 // units above the letter cell. Offsets are in glyph units, from the plate's
 // horizontal centre and the letter cell's top.
 const CROWN_BIG_BOTTOM_UNITS: f32 = -3.0;
-const CROWN_SIDE_DX_UNITS: f32 = 13.0;
-const CROWN_SIDE_DROP_UNITS: f32 = 2.0;
+const CROWN_SIDE_DX_UNITS: f32 = 11.0;
+const CROWN_SIDE_DROP_UNITS: f32 = 2.7;
 
 /// The three stars of the job-master run, centred on `centre_units`.
 fn crown_units(
@@ -2708,6 +2750,56 @@ mod tests {
         (app, plate)
     }
 
+    #[test]
+    fn a_full_size_name_ignores_its_depth_until_the_mark_ends() {
+        use crate::actor_marks::MarkedActors;
+        const DEPTH: f32 = 20.0;
+        let marked = |id| MarkedActors {
+            cursor: Some(id),
+            ..default()
+        };
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -DEPTH), Some(100));
+        // The first frame rasters the plate, the second sizes the new raster.
+        app.update();
+        app.update();
+        let scale = |app: &App| app.world().get::<Transform>(plate).unwrap().scale;
+        let far = scale(&app);
+        app.insert_resource(marked(2));
+        app.update();
+        assert_eq!(scale(&app), far, "another actor's mark");
+        app.insert_resource(marked(1));
+        app.update();
+        let growth = scale(&app) / far;
+        let want = 1.0 / legibility_scale_for_view_depth(DEPTH).unwrap();
+        assert!(want > 1.0);
+        assert!((growth.x - want).abs() < 1e-4, "{growth:?}");
+        assert!((growth.y - want).abs() < 1e-4, "{growth:?}");
+        app.insert_resource(MarkedActors::default());
+        app.update();
+        assert_eq!(scale(&app), far, "the distance size returns at once");
+    }
+
+    #[test]
+    fn full_size_replaces_the_depth_ramp_in_both_letterings() {
+        const DEPTH: f32 = 25.0;
+        let ramp = scale_for_view_depth(DEPTH).unwrap();
+        let legible = legibility_scale_for_view_depth(DEPTH).unwrap();
+        assert_eq!(plate_depth_scale(DEPTH, legible, true, false), ramp);
+        assert_eq!(plate_depth_scale(DEPTH, legible, false, false), legible);
+        for window_shaped in [true, false] {
+            assert_eq!(plate_depth_scale(DEPTH, legible, window_shaped, true), 1.0);
+        }
+        let top = |full_size| {
+            line_top_above_anchor(NameplateLettering::Legible, DEPTH, 720.0, full_size).unwrap()
+        };
+        assert!((top(true) * legible - top(false)).abs() < 1e-4);
+        assert_eq!(
+            line_top_above_anchor(NameplateLettering::Owned, DEPTH, 720.0, true),
+            Some(0.0),
+            "a hung line starts on the anchor at any size"
+        );
+    }
+
     fn move_test_actor(app: &mut App, position: Vec3) {
         let world = app.world_mut();
         let mut actors = world.query_filtered::<&mut Transform, With<WorldEntity>>();
@@ -2907,8 +2999,9 @@ mod tests {
         );
     }
 
-    /// An event that hides the local player withholds the player's own name,
-    /// and the name returns when the event shows the player again or ends.
+    /// An event that hides the local player, or marks it with 0x92, withholds
+    /// the player's own name. The name returns when the event shows the player
+    /// again, clears the mark or ends.
     #[test]
     fn an_event_that_hides_the_local_player_withholds_its_name() {
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
@@ -2954,6 +3047,27 @@ mod tests {
         check(&mut app, Visibility::Hidden, "the event hides the player");
         shown(&mut app, Some(true));
         check(&mut app, Visibility::Visible, "the event shows the player");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_actor_flags = vec![kuluu_snapshot::EventActorFlags {
+            id: 1,
+            extra_a: true,
+            ..Default::default()
+        }];
+        check(&mut app, Visibility::Hidden, "0x92 withholds the own name");
+        shown(&mut app, None);
+        check(
+            &mut app,
+            Visibility::Hidden,
+            "0x92 on a player whom the event does not show",
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_actor_flags
+            .clear();
+        check(&mut app, Visibility::Visible, "the mark is gone");
         shown(&mut app, Some(false));
         app.insert_resource(crate::cutscene::EventNameplates {
             event_loaded: false,

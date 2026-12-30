@@ -110,19 +110,36 @@ fn action_max_range(action: kuluu_render_ui::input_mode::SubTargetAction) -> f32
     }
 }
 
+/// The span between two actors' render-space positions.
+pub(crate) fn placement_span(from: Vec3, to: Vec3, radii: f32) -> CommandSpan {
+    CommandSpan {
+        flat: Vec2::new(from.x, from.z).distance(Vec2::new(to.x, to.z)),
+        full: from.distance(to),
+        radii,
+    }
+}
+
+/// How the world cursor's candidate stands against the pending command. A
+/// command with a known range has the band at that range; the others have two
+/// states.
+pub(crate) fn sub_target_reach(
+    span: CommandSpan,
+    st: &kuluu_render_ui::input_mode::SubTargetState,
+) -> CommandReach {
+    match st.command_range() {
+        Some(range) => CommandReach::of(span, range),
+        None if span.full < action_max_range(st.action) => CommandReach::Within,
+        None => CommandReach::Beyond,
+    }
+}
+
 /// The colour gain for the cursor over its candidate while choosing a
-/// sub-target. A command with a known range has the band at that range; the
-/// others have two states.
+/// sub-target.
 fn sub_target_tint(
     span: CommandSpan,
     st: &kuluu_render_ui::input_mode::SubTargetState,
 ) -> LinearRgba {
-    let reach = match st.command_range() {
-        Some(range) => CommandReach::of(span, range),
-        None if span.full < action_max_range(st.action) => CommandReach::Within,
-        None => CommandReach::Beyond,
-    };
-    match reach {
+    match sub_target_reach(span, st) {
         CommandReach::Within => SUB_TARGET_IN_RANGE,
         CommandReach::AtLimit => SUB_TARGET_AT_LIMIT,
         CommandReach::Beyond => SUB_TARGET_OUT_OF_RANGE,
@@ -513,6 +530,7 @@ fn cursor_tip(
     anchor: Vec3,
     viewport_to_window: f32,
     lettering: crate::nameplate_billboard::NameplateLettering,
+    full_size: bool,
 ) -> Option<Vec2> {
     let screen = camera
         .world_to_viewport(&GlobalTransform::from(*cam_t), anchor)
@@ -520,9 +538,13 @@ fn cursor_tip(
         * viewport_to_window;
     let view_depth = (anchor - cam_t.translation).dot(Vec3::from(cam_t.forward()));
     let viewport_height = camera.logical_viewport_size()?.y * viewport_to_window;
-    let rise =
-        crate::nameplate_billboard::line_top_above_anchor(lettering, view_depth, viewport_height)
-            .unwrap_or(0.0);
+    let rise = crate::nameplate_billboard::line_top_above_anchor(
+        lettering,
+        view_depth,
+        viewport_height,
+        full_size,
+    )
+    .unwrap_or(0.0);
     Some(screen - Vec2::Y * rise)
 }
 
@@ -581,7 +603,10 @@ fn place_target_cursor(
     time: Res<Time>,
     settings: Option<Res<kuluu_render_gfx::graphics::settings::GraphicsSettings>>,
     ui_scale: Option<Res<UiScale>>,
-    lettering: Option<Res<crate::nameplate_billboard::NameplateLettering>>,
+    (lettering, marks): (
+        Option<Res<crate::nameplate_billboard::NameplateLettering>>,
+        Option<Res<crate::actor_marks::MarkedActors>>,
+    ),
     layout: Option<Res<kuluu_render_core::mog_view_state::MogLayoutView>>,
     cameras: Query<(&Camera, &Transform), With<OperatorCamera>>,
     actors: Query<(
@@ -634,11 +659,7 @@ fn place_target_cursor(
             let radii = scene.as_deref().zip(self_id).map_or(0.0, |(scene, own)| {
                 CommandSpan::radii_of(&scene.snapshot, own, id)
             });
-            Some(CommandSpan {
-                flat: Vec2::new(from.x, from.z).distance(Vec2::new(to.x, to.z)),
-                full: from.distance(to),
-                radii,
-            })
+            Some(placement_span(from, to, radii))
         })
     };
     let beside = beside_subject(mode.as_deref(), &target).filter(|_| !layout);
@@ -674,7 +695,15 @@ fn place_target_cursor(
         }
         let placement = visual.map_or(*t, |position| position.transform(t));
         let anchor = nameplate_anchor(&placement, locator, mounted)?;
-        cursor_tip(camera, cam_t, anchor, viewport_to_window, lettering)
+        let full_size = marks.as_deref().is_some_and(|marks| marks.contains(id));
+        cursor_tip(
+            camera,
+            cam_t,
+            anchor,
+            viewport_to_window,
+            lettering,
+            full_size,
+        )
     };
     let frame_secs = if layout {
         LAYOUT_FRAME_SECS
@@ -835,10 +864,11 @@ mod tests {
     fn the_tip_rests_on_the_name_line_at_any_distance() {
         for depth in [4.0, 30.0] {
             let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, depth), Vec3::ZERO);
-            let tip =
-                cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).expect("anchor ahead");
+            let tip = cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default(), false)
+                .expect("anchor ahead");
             let rise =
-                crate::nameplate_billboard::line_top_above_anchor(default(), depth, 720.0).unwrap();
+                crate::nameplate_billboard::line_top_above_anchor(default(), depth, 720.0, false)
+                    .unwrap();
             assert!(rise > 0.0);
             assert!((tip.x - 640.0).abs() < 0.01, "centred over the anchor");
             assert!(
@@ -851,6 +881,7 @@ mod tests {
                 Vec3::ZERO,
                 1.0,
                 crate::nameplate_billboard::NameplateLettering::ShapeGroup,
+                false,
             )
             .expect("anchor ahead");
             assert!(
@@ -1078,7 +1109,7 @@ mod tests {
     #[test]
     fn an_anchor_behind_the_camera_has_no_tip() {
         let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 4.0), Vec3::new(0.0, 0.0, 8.0));
-        assert!(cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).is_none());
+        assert!(cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default(), false).is_none());
     }
 
     fn owned_world() -> (App, Entity) {

@@ -1,0 +1,20 @@
+{
+ "title": "The event name mark (0x92) hides the local player's own name too",
+ "date": "2026-12-30",
+ "actor": "implement-2d89-w266",
+ "beads": [
+  "kuluu-next-dwfc.3.28"
+ ],
+ "reference_pin": "4cb22de1",
+ "game_build": "2026-11-02",
+ "method": "Static read of the pinned translation and of the zone 291 event DAT (ROM/342/79.DAT). The two recorded frames are from the coordinator's paired run. No client was launched.",
+ "mark": "Opcode 0x92 (0x100B9BA0) copies bit 0 of its value byte to bit 0x10000 of the flag word at +0x12C of the named actor.",
+ "name_test": "The name test (0x100977F0) is one function for every actor. During a loaded event, an actor that takes part in the event has no name when that bit is set or when the event hides the actor. The test has no branch for the local player.",
+ "player_takes_part": "An actor takes part when its event block lists the event number or the tag 0xFFFE (0x100BD1A0). The player block of zone 291 (block 0, actor 0x7FFFFFF0) has the tag 0xFFFE.",
+ "witness": {
+  "event": "zone 291 event 9, actor block 0x1123304",
+  "mark_on_player": "92 01 at 0x2B9D, before the crystal passage. It is the first 0x92 of the event that names the player.",
+  "frames": "artifacts/implement-2d89/s73/credits/: the reference draws the player's name at 300 s, before the mark, and no name after the credits. Kuluu draws it at 804 s and 810 s."
+ },
+ "not_covered": "Whether the event end clears the mark on a player whom the next event does not list. Kuluu clears it at event end."
+}

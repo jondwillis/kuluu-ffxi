@@ -45,6 +45,16 @@ fn fog_view_depth(view_from_world: mat4x4<f32>, world_pos: vec3<f32>) -> f32 {
     return abs((view_from_world * vec4<f32>(world_pos, 1.0)).z);
 }
 
+// The view's fog colour replaced by the colour of a draw's own area (`FfxiLighting.fog_color`,
+// stored bytes). The alpha of the view colour stays. A `w` of zero or less keeps the view colour.
+fn fog_with_color(fog: Fog, color: vec4<f32>) -> Fog {
+    var coloured = fog;
+    if (color.w > 0.0) {
+        coloured.base_color = vec4<f32>(color.rgb, fog.base_color.a);
+    }
+    return coloured;
+}
+
 // The view's linear fog range replaced by a draw's own class and area range
 // (`FfxiLighting.fog_range`: x = start, y = end). An end of zero or less keeps the view range.
 fn fog_with_range(fog: Fog, range: vec4<f32>) -> Fog {

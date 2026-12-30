@@ -180,11 +180,11 @@ fn receive_sender_is_a_label_with_a_yellow_name_below() {
     };
     assert_eq!(
         value(Role::RecipientLabel, &screen),
-        ("Sender:".to_string(), theme::TEXT, true)
+        ("Sender:".to_string(), theme::LIST_TEXT, true)
     );
     assert_eq!(
         value(Role::SenderLine, &screen),
-        ("AH-Jeuno".to_string(), COMMITTED_NAME, true)
+        ("AH-Jeuno".to_string(), SENDER_NAME, true)
     );
     let empty = DeliveryScreenState {
         focus: DeliveryFocus::Slot(1),
@@ -328,6 +328,31 @@ fn the_plugin_spawns_one_closed_window_on_its_schedule() {
     app.world_mut().run_schedule(EnterGame);
     app.update();
     assert_eq!(roots(&mut app), [Display::None]);
+}
+
+#[test]
+fn the_sender_block_takes_the_list_face_with_an_indented_name() {
+    use crate::hud::typography::ProportionalFace;
+    let mut app = delivery_app();
+    app.world_mut().run_schedule(EnterGame);
+    let world = app.world_mut();
+    let mut rows = world.query_filtered::<(&DeliveryText, &Node), With<ProportionalFace>>();
+    let indents: Vec<(bool, Val)> = rows
+        .iter(world)
+        .filter(|(tag, _)| matches!(tag.0, Role::RecipientLabel | Role::SenderLine))
+        .map(|(tag, node)| (matches!(tag.0, Role::SenderLine), node.padding.left))
+        .collect();
+    assert_eq!(indents.len(), 2);
+    assert!(indents.contains(&(false, pt(LABEL_INDENT_PT))));
+    assert!(indents.contains(&(true, pt(SENDER_INDENT_PT))));
+    let mut rows = world.query::<(&DeliveryText, &Node)>();
+    for (tag, node) in rows.iter(world) {
+        match tag.0 {
+            Role::RecipientLabel => assert_eq!(node.padding.top, pt(LABEL_TOP_PT)),
+            Role::SenderLine => assert_eq!(node.margin.top, pt(SENDER_LEAD_PT)),
+            _ => {}
+        }
+    }
 }
 
 #[test]
@@ -584,6 +609,7 @@ fn flat_cells_mark_focus_until_their_art_loads() {
         Update,
         (
             update_delivery_screen,
+            fill_recipient_field,
             crate::hud::menu_cell_art::paint_bare_cells,
         )
             .chain(),
@@ -615,7 +641,16 @@ fn flat_cells_mark_focus_until_their_art_loads() {
             .map(|(_, b)| b.left)
             .unwrap()
     };
+    let field_fill = |app: &mut App| {
+        let world = app.world_mut();
+        let mut q = world.query::<(&DeliveryFrame, &BackgroundColor)>();
+        q.iter(world)
+            .find(|(f, _)| f.0 == FrameId::RecipientField)
+            .map(|(_, fill)| fill.0)
+            .unwrap()
+    };
     assert_eq!(field_edge(&mut app), theme::CELL_EDGE);
+    assert_eq!(field_fill(&mut app), RECIPIENT_FIELD_IDLE_BG);
     assert_eq!(
         edge(&mut app, |id| matches!(id, FrameId::Cell(0))),
         (theme::CURSOR, true)
@@ -628,6 +663,7 @@ fn flat_cells_mark_focus_until_their_art_loads() {
     app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Recipient;
     app.update();
     assert_eq!(field_edge(&mut app), theme::CURSOR);
+    assert_eq!(field_fill(&mut app), RECIPIENT_FIELD_BG);
     // The grid keeps its tint on the remembered slot.
     assert_eq!(
         edge(&mut app, |id| matches!(id, FrameId::Cell(0))),
@@ -1390,8 +1426,8 @@ fn the_field_keeps_the_name_through_a_check_and_a_refusal() {
     assert!(screen.recipient_check.is_none());
     assert_eq!(
         recipient_value_text(&refused, &screen),
-        "Zzqxnobody|",
-        "the name entry reopens"
+        "Zzqxnobody",
+        "the name entry stays closed"
     );
 
     screen.recipient_buf = Some("Zz".into());
@@ -1438,7 +1474,7 @@ fn committed_names_are_coloured_and_edits_are_plain() {
     };
     assert_eq!(color(&screen), COMMITTED_NAME);
     screen.recipient_buf = Some("Sha".into());
-    assert_eq!(color(&screen), theme::TEXT);
+    assert_eq!(color(&screen), theme::LIST_TEXT);
 }
 
 #[test]
@@ -1580,7 +1616,7 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
     };
     assert_eq!(color(0), theme::DISABLED_LIST_TEXT);
     assert_eq!(color(1), theme::DISABLED_LIST_TEXT);
-    assert_eq!(color(2), theme::TEXT);
+    assert_eq!(color(2), theme::LIST_TEXT);
 }
 
 fn list_rows(len: u8) -> Vec<InvRow> {
@@ -1708,7 +1744,7 @@ fn the_card_name_of_a_worn_list_item_takes_the_worn_colour() {
             .unwrap()
     };
     assert_eq!(name_color(&mut app, 0), ItemNameTone::Equipped.color());
-    assert_eq!(name_color(&mut app, 1), theme::TEXT);
+    assert_eq!(name_color(&mut app, 1), theme::LIST_TEXT);
 }
 
 /// The reference draws a sent parcel's icon opaque and darker, so the light

@@ -2,6 +2,7 @@ mod apply_character;
 mod apply_connection;
 mod equipment_detail;
 mod pet_ownership;
+mod session_chat;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -147,9 +148,11 @@ pub use kuluu_snapshot::speed::{
     WALK_SPEED_SCALE,
 };
 
+use kuluu_snapshot::chat_history_excess;
 pub use kuluu_snapshot::ActorRelation;
 pub use kuluu_snapshot::BattleResultMeta;
 pub use kuluu_snapshot::BattleResultTag;
+pub use session_chat::SessionChat;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
     use EntityKind::*;
@@ -349,6 +352,13 @@ pub struct TreasureDecision {
 }
 
 impl ChatLine {
+    /// A line Kuluu wrote itself for a failure, a skipped step or a tool. The
+    /// reference prints no such line, so it takes [`ChatChannel::Debug`], which
+    /// the chat log shows only with debug chat on.
+    pub fn client_diagnostic(text: impl Into<String>) -> Self {
+        Self::plain(ChatChannel::Debug, "client", text)
+    }
+
     /// A line with no per-substitution colouring — the common case.
     pub fn plain(channel: ChatChannel, sender: impl Into<String>, text: impl Into<String>) -> Self {
         Self {
@@ -640,9 +650,9 @@ pub struct SessionState {
     #[serde(default)]
     pub zone_generation: u64,
 
-    pub chat: Vec<ChatLine>,
+    pub chat: SessionChat,
 
-    /// Lines already evicted from `chat` by [`CHAT_HISTORY_CAP`], so
+    /// Lines already evicted from `chat` by [`chat_history_excess`], so
     /// `chat_dropped + i` is the absolute history index of `chat[i]`. The viewer
     /// merges its local toasts against that index; anything derived from the
     /// live position renumbers on every eviction (kuluu-zvc3).
@@ -787,6 +797,10 @@ pub struct SessionState {
     /// [`kuluu_snapshot::SceneSnapshot::weather_requests`].
     #[serde(default)]
     pub weather_requests: u32,
+
+    /// [`kuluu_snapshot::SceneSnapshot::event_text_roll`].
+    #[serde(default)]
+    pub event_text_roll: Option<kuluu_snapshot::EventTextRoll>,
 
     /// The ids of the last s2c 0x077 list. A gated actor stays hidden unless this list names
     /// it. `None` until the first list arrives, which hides every gated actor
@@ -2582,8 +2596,6 @@ pub struct PartyMember {
     pub in_mog_house: bool,
 }
 
-const CHAT_HISTORY_CAP: usize = 256;
-
 /// The ribbon icons and expiries. The ids come from the s2c 0x037 slots, and a
 /// timer shows only when 0x063 type 9 has the same id in the same slot. The
 /// server packs an id of 768 or more as id - 256 in 0x037, so its icon has no
@@ -2707,9 +2719,9 @@ impl SessionState {
     /// evictions that make it true.
     pub fn push_chat(&mut self, line: ChatLine) {
         self.chat.push(line);
-        if self.chat.len() > CHAT_HISTORY_CAP {
-            let drop = self.chat.len() - CHAT_HISTORY_CAP;
-            self.chat.drain(0..drop);
+        let drop = chat_history_excess(self.chat.len());
+        if drop > 0 {
+            self.chat.drop_oldest(drop);
             self.chat_dropped += drop as u64;
         }
     }
@@ -2885,6 +2897,7 @@ impl SessionState {
         self.event_actor_flags.clear();
         self.overwritten_server_looks.clear();
         self.dialog = None;
+        let changed = self.event_text_roll.take().is_some() | changed;
         self.fish_ranking = None;
         self.chocobet = None;
         // The search answers a query of the zone being left.
@@ -3318,6 +3331,7 @@ impl SessionState {
             | AgentEvent::MapViewSet(_)
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)
+            | AgentEvent::EventTextRollChanged { .. }
             | AgentEvent::MapClosed
             | AgentEvent::EventActorPlaced { .. }
             | AgentEvent::EventActorModel { .. }
@@ -4439,6 +4453,10 @@ pub enum AgentEvent {
     },
     /// Whether the event's selection window answers itself.
     EventQueryConfirmSet(kuluu_snapshot::QueryConfirm),
+    /// The event opened, changed or closed its text roll (0x71 cases 0x50 to 0x55).
+    EventTextRollChanged {
+        roll: Option<kuluu_snapshot::EventTextRoll>,
+    },
 
     LevelUp {
         player_id: u32,
@@ -5047,10 +5065,10 @@ pub enum AgentCommand {
         z: f32,
         blocked: bool,
     },
-    /// Client-side height repair for the under-every-floor wedge (kuluu-mo4q).
-    /// The identity and horizontal coordinates identify the position whose
-    /// height was diagnosed; the session applies `z` only while they still
-    /// match.
+    /// Client-side correction of a position: the under-every-floor wedge
+    /// (kuluu-mo4q) and the settle of a placement. The identity and horizontal
+    /// coordinates identify the position that was diagnosed; the session applies
+    /// `z` and `settled` only while they still match.
     GroundCorrection {
         #[serde(default)]
         zone_id: u16,
@@ -5060,6 +5078,9 @@ pub enum AgentCommand {
         y: f32,
         z: f32,
         heading: u8,
+        /// Horizontal position where a placement settled. `None` corrects the height alone.
+        #[serde(default)]
+        settled: Option<[f32; 2]>,
     },
 
     /// Free-text answer to a client-local text-entry dialog frame (currently
@@ -6185,6 +6206,19 @@ impl AgentCommand {
     /// boundaries reject these before planning, persistence, or transport.
     pub fn non_finite_field(&self) -> Option<&'static str> {
         let fields: &[(&'static str, f32)] = match self {
+            AgentCommand::GroundCorrection {
+                x,
+                y,
+                z,
+                settled: Some([to_x, to_y]),
+                ..
+            } => &[
+                ("x", *x),
+                ("y", *y),
+                ("z", *z),
+                ("settled x", *to_x),
+                ("settled y", *to_y),
+            ],
             AgentCommand::Move { x, y, z, .. }
             | AgentCommand::GroundCorrection { x, y, z, .. }
             | AgentCommand::EventWalkResolved { x, y, z, .. }

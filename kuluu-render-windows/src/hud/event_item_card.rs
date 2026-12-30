@@ -170,7 +170,7 @@ pub(super) fn spawn_item_card(
                         FitDetailLines,
                         crate::hud::tinted_text::TintedText::default(),
                         detail_text_style(),
-                        TextColor(theme::TEXT),
+                        TextColor(theme::LIST_TEXT),
                         Node {
                             width: Val::Percent(100.0),
                             min_width: style::Length::points(0.0).val(),
@@ -272,7 +272,11 @@ pub(super) fn show_item_card(
         }
         set_display(&mut node, rows.get(slot.0).is_some());
         let is_charge = charge_row == Some(slot.0);
-        let want_color = if is_charge { theme::TIMER } else { theme::TEXT };
+        let want_color = if is_charge {
+            theme::TIMER
+        } else {
+            theme::LIST_TEXT
+        };
         if color.0 != want_color {
             color.0 = want_color;
         }

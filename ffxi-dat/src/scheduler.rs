@@ -211,6 +211,9 @@ const BUSY_FOR_OPCODE: u8 = 0x1F;
 // (constructor VA 0x100601F0) built on the routine's target (VA 0x100627D0) instead of its actor. It raises the
 // target's busy count for the stage's duration.
 const TARGET_BUSY_FOR_OPCODE: u8 = 0x20;
+// FFXiMain.dll 30261102_0 handler VA 0x1005A3B4: one 0x1F task on each target of the action, or the 0x20 stage when
+// the routine has no action (docs/effect-scheduler-opcodes-20-b2-56-20261221.json).
+const EVERY_TARGET_BUSY_FOR_OPCODE: u8 = 0x56;
 // Its dword is 1 in 521 event motion routines and 0 in 9, of 30261102_0. All ten one-shot gestures
 // of zone 261 event 36 whose routine carries a 1 hold their last frame; the ones without return to
 // idle (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json).
@@ -1141,7 +1144,8 @@ impl SchedulerStage {
     ///
     /// FFXiMain.dll 30261102_0: three stage tasks raise an actor's busy count (+0x11C, through VA 0x10083300) when
     /// they are built and lower it when they end (VA 0x10083310). The 0x59 lock (constructor VA 0x10062650) and the
-    /// 0x1F busy stage hold the routine's actor; the 0x20 busy stage holds its target. The 0x07 lock (constructor
+    /// 0x1F busy stage hold the routine's actor; the 0x20 busy stage holds its target, and the 0x56 busy stage every
+    /// target of the action. The 0x07 lock (constructor
     /// VA 0x100607E0) locks the actor but leaves the count alone. The client applies a status change only while
     /// the count is zero, so these stages decide when a melee swing stops holding battle end
     /// (docs/battle-end-swing-busy-stages-20261220-w110.json).
@@ -1151,6 +1155,7 @@ impl SchedulerStage {
                 Some(BusyHold::Actor)
             }
             (StageKind::TargetBusyFor, _) => Some(BusyHold::Target),
+            (StageKind::EveryTargetBusyFor, _) => Some(BusyHold::EveryTarget),
             _ => None,
         }
     }
@@ -1163,6 +1168,8 @@ pub enum BusyHold {
     Actor,
     /// The routine's target.
     Target,
+    /// Every target of the action.
+    EveryTarget,
 }
 
 // ROM/0/0.DAT dam0 switch-test word ops (LE u32s of the byte runs `1C 00 03 00` / `1C 00 01 00`).
@@ -1446,6 +1453,9 @@ pub enum StageKind {
     /// 0x20 - the routine's target is busy for `duration_frames` (see `TARGET_BUSY_FOR_OPCODE`): the 0x1F hold on the
     /// target instead of the actor.
     TargetBusyFor,
+
+    /// 0x56 - every target of the action is busy for `duration_frames` (see `EVERY_TARGET_BUSY_FOR_OPCODE`).
+    EveryTargetBusyFor,
 
     /// 0xBA with a non-zero dword - the actor keeps the last frame of its one-shot Motion stage
     /// (see `MOTION_END_HOLD_OPCODE`).
@@ -1871,6 +1881,7 @@ impl StageKind {
             BUSY_FOR_OPCODE => Self::BusyFor,
             BLINK_HOLD_OPCODE => Self::BlinkHold,
             TARGET_BUSY_FOR_OPCODE => Self::TargetBusyFor,
+            EVERY_TARGET_BUSY_FOR_OPCODE => Self::EveryTargetBusyFor,
             MOTION_END_HOLD_OPCODE => Self::MotionEndHold,
             ACTOR_CAMERA_OPCODE => Self::ActorCamera,
             ACTOR_ROTATION_OPCODE | ACTOR_ROTATION_ALT_OPCODE
@@ -1970,8 +1981,12 @@ pub const COUNTER_SWING_OPCODE: u8 = 0x5C;
 
 /// Releases one held result number of the action; the +8 dword names its result slot. `sb00` to
 /// `sb09` carry it for spikes and `dcnt` for a counter or a retaliation
-/// (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
+/// (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json). `mprc`, which
+/// every chain effect's `main` links, carries it for the additional effect
+/// (docs/charts/combat-skillchain-number.md).
 pub const RESULT_RELEASE_OPCODE: u8 = 0x71;
+/// The [`RESULT_RELEASE_OPCODE`] slot of the additional effect.
+pub const RESULT_RELEASE_ADDITIONAL_SLOT: u32 = 1;
 /// The [`RESULT_RELEASE_OPCODE`] slot of the spikes block.
 pub const RESULT_RELEASE_SPIKES_SLOT: u32 = 2;
 
@@ -5342,7 +5357,7 @@ mod vehicle_contract_tests {
     }
 
     /// Hume M's unarmed `bti1` holds its actor through the 0x59 lock and its target through the 0x20 stage. The
-    /// 0x07 lock holds no busy count.
+    /// 0x07 lock holds no busy count. The 0x56 stage is the one of the white magic finish `eis4`.
     #[test]
     fn busy_stages_name_the_actor_they_hold() {
         let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
@@ -5350,6 +5365,12 @@ mod vehicle_contract_tests {
         body.extend(three_word_stage(ANIMATION_LOCK_MAGIC_OPCODE, 0, 56, [0; 4]));
         body.extend(three_word_stage(ANIMATION_LOCK_OPCODE, 0, 30, [0; 4]));
         body.extend(three_word_stage(BUSY_FOR_OPCODE, 0, 20, [0; 4]));
+        body.extend(three_word_stage(
+            EVERY_TARGET_BUSY_FOR_OPCODE,
+            0,
+            110,
+            [0; 4],
+        ));
 
         let s = Scheduler::parse(*b"bti1", &body).unwrap();
         let holds: Vec<_> = s
@@ -5363,7 +5384,8 @@ mod vehicle_contract_tests {
                 (Some(BusyHold::Target), 44),
                 (Some(BusyHold::Actor), 56),
                 (None, 30),
-                (Some(BusyHold::Actor), 20)
+                (Some(BusyHold::Actor), 20),
+                (Some(BusyHold::EveryTarget), 110)
             ]
         );
     }

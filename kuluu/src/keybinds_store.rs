@@ -109,7 +109,7 @@ pub fn persist_keybinds_on_change(
             "keybinds: failed to persist settings",
         );
         if let Some(mut scene) = scene {
-            scene.push_local_toast(kuluu_render::snapshot::system_chat_line(format!(
+            scene.push_local_toast(kuluu_render::snapshot::debug_chat_line(format!(
                 "/keybinds: save failed: {e}"
             )));
         }

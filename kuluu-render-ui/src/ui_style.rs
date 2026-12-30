@@ -19,7 +19,7 @@ pub const WINDOW_Z: i32 = 20;
 // | (0, n)   | local `ZIndex` or none | full-screen pages, compass, clock, cast and pet   |
 // | (18, 0)  | [`CHAT_LOG_Z`]         | chat log                                          |
 // | (19, -3) | [`help_bar_layer`]     | menu help bar                                     |
-// | (19, -2) | [`target_panel_layer`] | target panel                                      |
+// | (19, -2) | [`target_panel_layer`] | target panel, tab strip of the full-screen log    |
 // | (19, -1) | [`command_menu_layer`] | Commands menu, its submenus and command lists     |
 // | (19, 0)  | [`HUD_PANEL_Z`]        | chat line, map boxes, pointer into a command menu |
 // | (19, 1)  | [`hud_pointer_layer`]  | menu pointer into a map box                       |
@@ -210,11 +210,10 @@ pub mod space {
     /// whose top rules the reference draws at y 48 of 720.
     pub const WINDOW_TOP_INSET: Length = Length::points(1.0);
 
-    /// Start inset of the status icon row inside the left HUD column, as a
-    /// percentage of that column's width. The reference starts the row at
-    /// 11.25 % of a 1280-wide window (x = 144). That is 11.2 % of the
-    /// 1134-wide left column inside the grid margin.
-    pub const STATUS_ROW_START_PERCENT: f32 = 11.2;
+    /// Width of the column before the status icons. The reference's engaged
+    /// gauge and time-limit box span x 16 to 144 of 1280, and its status icon
+    /// row starts at x 144 whether or not either one shows.
+    pub const STATUS_SLOT_WIDTH: Length = Length::points(128.0);
 
     /// Retail stacks the self, target, and party panels in one right-hand
     /// column, so their width, inset, and gap are a shared contract, not
@@ -277,6 +276,13 @@ pub const OUTLINE_OFFSETS: [(f32, f32); 8] = [
 #[derive(Component)]
 pub struct OutlineStroke;
 
+/// Main text of [`spawn_outlined_smooth`]: its layers stay smoothed whatever the text.
+#[derive(Component)]
+pub struct SmoothOutline;
+
+/// The stroke copies overlap, so this gives an edge of about half black.
+const SMOOTH_STROKE_ALPHA: f32 = 0.35;
+
 /// Spawns outlined text: `container` takes part in layout, eight absolute
 /// stroke copies draw first, and the main text carries `main`.
 /// Rasterize both layers without smoothing so small status glyphs retain
@@ -297,6 +303,30 @@ pub fn spawn_outlined(
         size.into(),
         color,
         OutlineSpacing::default(),
+    );
+}
+
+/// [`spawn_outlined`] for digits of about 10 px, whose thin strokes break up with hard edges:
+/// every layer is smoothed, and the ring is lighter than [`OUTLINE_STROKE`].
+pub fn spawn_outlined_smooth(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: impl Into<FontSize>,
+    color: Color,
+) {
+    spawn_outlined_spaced(
+        parent,
+        container,
+        (main, SmoothOutline),
+        text,
+        size.into(),
+        color,
+        OutlineSpacing {
+            smooth: true,
+            ..default()
+        },
     );
 }
 
@@ -440,8 +470,8 @@ pub fn spawn_outlined_hanging(
                 color,
                 Some(line_height),
                 OutlineSpacing {
-                    letter_spacing: LetterSpacing::default(),
                     continuation_indent: indent,
+                    ..default()
                 },
             );
         });
@@ -478,6 +508,7 @@ pub fn spawn_outlined_entity_name(
                     OutlineSpacing {
                         letter_spacing: LetterSpacing::Px(0.4),
                         continuation_indent: 4.0,
+                        ..default()
                     },
                 );
             });
@@ -498,12 +529,13 @@ fn bounded_text_node() -> Node {
 struct OutlineSpacing {
     letter_spacing: LetterSpacing,
     continuation_indent: f32,
+    smooth: bool,
 }
 
-/// Outlined text has hard edges. An underscore at these sizes is about half a
-/// pixel thick and would vanish, so text that holds one is smoothed.
-fn outlined_smoothing(text: &str) -> bevy::text::FontSmoothing {
-    if text.contains('_') {
+/// Outlined text has hard edges unless `smooth` asks otherwise. An underscore at these sizes is
+/// about half a pixel thick and would vanish, so text that holds one is smoothed.
+fn outlined_smoothing(text: &str, smooth: bool) -> bevy::text::FontSmoothing {
+    if smooth || text.contains('_') {
         bevy::text::FontSmoothing::AntiAliased
     } else {
         bevy::text::FontSmoothing::None
@@ -521,7 +553,12 @@ fn spawn_outline_layers(
 ) {
     let letter_spacing = spacing.letter_spacing;
     let indent = spacing.continuation_indent;
-    let smoothing = outlined_smoothing(text);
+    let smoothing = outlined_smoothing(text, spacing.smooth);
+    let stroke_color = if spacing.smooth {
+        OUTLINE_STROKE.with_alpha(SMOOTH_STROKE_ALPHA)
+    } else {
+        OUTLINE_STROKE
+    };
     let wrap = line_height.is_some();
     let line_height = line_height.unwrap_or_default();
     let layout = if wrap {
@@ -536,7 +573,7 @@ fn spawn_outline_layers(
             letter_spacing,
             Text::new(text),
             text_font(size).with_font_smoothing(smoothing),
-            TextColor(OUTLINE_STROKE),
+            TextColor(stroke_color),
             layout,
             Node {
                 position_type: PositionType::Absolute,
@@ -585,7 +622,7 @@ pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text:
         theme::TEXT,
         OutlineSpacing {
             letter_spacing: LetterSpacing::Px(text_size::RULE_TITLE_TRACKING_PX),
-            continuation_indent: 0.0,
+            ..default()
         },
     );
 }
@@ -593,12 +630,15 @@ pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text:
 /// Copies outlined text to its stroke siblings when it changes, and picks the smoothing of all
 /// layers again, because a label can spawn empty and take a name with an underscore later.
 pub fn sync_title_strokes(
-    mut titles: Query<(&Text, &mut TextFont, &ChildOf), (Changed<Text>, Without<OutlineStroke>)>,
+    mut titles: Query<
+        (&Text, &mut TextFont, &ChildOf, Has<SmoothOutline>),
+        (Changed<Text>, Without<OutlineStroke>),
+    >,
     children: Query<&Children>,
     mut strokes: Query<(&mut Text, &mut TextFont), With<OutlineStroke>>,
 ) {
-    for (text, mut font, parent) in &mut titles {
-        let smoothing = outlined_smoothing(&text.0);
+    for (text, mut font, parent, smooth) in &mut titles {
+        let smoothing = outlined_smoothing(&text.0, smooth);
         let Ok(siblings) = children.get(parent.parent()) else {
             continue;
         };
@@ -866,15 +906,15 @@ pub mod theme {
     /// a tenth too dark (docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json).
     pub const REGION_SHEET_TINT: Color = Color::srgb_u8(173, 175, 187);
     /// The dark red emblem and grey-blue square of the beastmen's crest on the
-    /// Conquest map.
-    pub const CONQUEST_BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
-    pub const CONQUEST_BEASTMEN_FACE: Color = Color::srgb_u8(138, 150, 176);
+    /// Region Info maps.
+    pub const BEASTMEN_INK: Color = Color::srgb_u8(118, 14, 30);
+    pub const BEASTMEN_FACE: Color = Color::srgb_u8(110, 116, 130);
 
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
 
-    /// The countdown digits under a status icon: the reference draws them light grey, not white.
-    pub const STATUS_COUNTDOWN: Color = Color::srgb_u8(208, 208, 208);
+    /// The countdown digits under a status icon: the reference draws them just under white.
+    pub const STATUS_COUNTDOWN: Color = Color::srgb_u8(236, 236, 236);
 
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);
@@ -945,13 +985,31 @@ pub mod theme {
     pub const SEARCH_SEEK_MARK: Color = Color::srgb_u8(72, 156, 60);
     pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
-    pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
+    /// Window titles and panel headings. The reference draws them with no tint.
+    pub const TITLE: Color = Color::WHITE;
+    /// The name of a list row that something further acts on: a row whose child step is open, a
+    /// row Manual move picked, or a lot already cast.
+    pub const PICKED_NAME: Color = Color::srgb_u8(255, 140, 102);
+    /// The name of a list row whose item is in a synthesis cell.
+    pub const SYNTH_PLACED_NAME: Color = Color::srgb_u8(255, 172, 116);
+    /// The name of a list row whose item is in a trade cell, pinker than the synthesis one.
+    pub const TRADE_PLACED_NAME: Color = Color::srgb_u8(255, 168, 150);
+    /// The pet's name over its gauge, sampled from the reference pet box.
+    pub const PET_NAME: Color = Color::srgb_u8(194, 255, 255);
+    /// The disc of an unfocused Online Status choice, sampled from the reference chooser.
+    pub const STATUS_DISC: Color = Color::srgb_u8(241, 255, 255);
+    /// The Chevron mark and its star on the Check window, sampled from the reference.
+    pub const CHECK_CHEVRON_MARK: Color = Color::srgb_u8(200, 178, 177);
+    pub const CHECK_STAR_MARK: Color = Color::srgb_u8(212, 180, 77);
     /// An objective detail title, outside the Records of Eminence log and in
     /// it, from the reference detail frames
     /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
     pub const DETAIL_TITLE: Color = Color::WHITE;
     pub const DETAIL_TITLE_IN_LOG: Color = Color::srgb_u8(208, 255, 212);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// Text in the proportional list face: row names, description cards, menu rows and the
+    /// help bar. The reference draws it untinted; its smaller panel figures read as [`TEXT`].
+    pub const LIST_TEXT: Color = Color::WHITE;
     /// The small mark of a Records of Eminence record that is completed or
     /// claimable: the mean of the reference's shaded dot
     /// (docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).
@@ -967,8 +1025,8 @@ pub mod theme {
     /// The soft dark edge below and right of a pill label, in place of the
     /// full outline ring of other rows (same record).
     pub const PILL_SHADOW: Color = Color::srgba_u8(10, 10, 26, 115);
-    /// The purple city label of the reference Conquest map.
-    pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
+    /// The purple city label of the reference Conquest and Campaign maps.
+    pub const CITY_LABEL: Color = Color::srgb_u8(180, 164, 255);
     /// The pink beastman stronghold names of the reference Campaign map.
     pub const STRONGHOLD_LABEL: Color = Color::srgb_u8(255, 156, 255);
     /// The gold front names of the same map, sampled from the reference Campaign map.
@@ -1225,13 +1283,43 @@ mod tests {
     }
 
     #[test]
-    fn only_outlined_text_with_an_underscore_is_smoothed() {
+    fn hard_outlined_text_is_smoothed_only_for_an_underscore() {
         use bevy::text::FontSmoothing;
         assert_eq!(
-            outlined_smoothing("(ThroneRm_S)"),
+            outlined_smoothing("(ThroneRm_S)", false),
             FontSmoothing::AntiAliased
         );
-        assert_eq!(outlined_smoothing("(S.SandOria)"), FontSmoothing::None);
+        assert_eq!(
+            outlined_smoothing("(S.SandOria)", false),
+            FontSmoothing::None
+        );
+    }
+
+    #[test]
+    fn a_smooth_outline_stays_smoothed_when_its_text_changes() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|holder| {
+                spawn_outlined_smooth(holder, Node::default(), Title, "", 10.0, theme::TEXT);
+            });
+        })
+        .add_systems(Update, sync_title_strokes);
+        app.update();
+        let world = app.world_mut();
+        let digits = world
+            .query_filtered::<Entity, With<Title>>()
+            .single(world)
+            .unwrap();
+        world.get_mut::<Text>(digits).unwrap().0 = "18m".into();
+        app.update();
+        let world = app.world_mut();
+        let layers: Vec<_> = world
+            .query::<(&Text, &TextFont)>()
+            .iter(world)
+            .map(|(text, font)| (text.0.clone(), font.font_smoothing))
+            .collect();
+        let smoothed = ("18m".to_owned(), bevy::text::FontSmoothing::AntiAliased);
+        assert_eq!(layers, vec![smoothed; OUTLINE_OFFSETS.len() + 1]);
     }
 
     #[test]

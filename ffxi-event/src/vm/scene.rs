@@ -12,7 +12,7 @@ mod group;
 mod scheduler;
 mod smove;
 pub use ground::EventGround;
-pub(in crate::vm) use ground::FloorlessStep;
+pub(in crate::vm) use ground::{FloorlessStep, StepOrigin};
 pub(crate) use group::MemberSelector;
 pub use group::{GroupMember, GroupRoster};
 pub use scheduler::ActorDispatch;
@@ -49,6 +49,7 @@ impl Default for super::ActorMovement {
             floor_snap_hold: false,
             skip_ground: false,
             floorless_step: None,
+            step_origin: None,
         }
     }
 }
@@ -1190,6 +1191,12 @@ impl EventVm {
                 current.y = goal.y;
             }
             let position = *current;
+            if commits_over_floor && steps {
+                actor.movement.step_origin = Some(StepOrigin {
+                    at: (position.x, position.z),
+                    height: start_height,
+                });
+            }
             // A goal off the floor can be farther than one step from the ground
             // under it, so a pass before every step would hold the actor there.
             // Reference actor 682 in Jugner Forest stops over its goal for four

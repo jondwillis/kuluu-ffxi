@@ -404,7 +404,11 @@ fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Co
 
 /// An item description line of the detail box, which can hold element icons.
 fn description_line(p: &mut ChildSpawnerCommands, line: String) {
-    p.spawn((TintedText(line), detail_style(), TextColor(theme::TEXT)));
+    p.spawn((
+        TintedText(line),
+        detail_style(),
+        TextColor(theme::LIST_TEXT),
+    ));
 }
 
 fn frame_node(width: f32, height: Option<f32>) -> impl Bundle {
@@ -690,7 +694,7 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
                     list_label(line, "Element ▸", theme::TITLE);
                 }
                 ListRow::RemoveAll => {
-                    list_label(line, "(Remove All)", theme::TEXT);
+                    list_label(line, "(Remove All)", theme::LIST_TEXT);
                 }
                 ListRow::Item(id) => {
                     if let Some(handle) = art.icon(id) {
@@ -712,7 +716,7 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
                     {
                         theme::FAINT
                     } else {
-                        theme::TEXT
+                        theme::LIST_TEXT
                     };
                     list_label(line, name, color);
                 }

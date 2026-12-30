@@ -44,7 +44,10 @@ use super::{
     KeyEventStreams, KeybindsStateRes, SessionGates, SlashWriters,
 };
 use crate::view_native::slash_commands::{in_conflict, SlashOutcome};
-use crate::view_native::target_selection::{party_cursor, sub_target::sync_sub_target_open};
+use crate::view_native::target_selection::{
+    party_cursor,
+    sub_target::{sync_sub_target_open, target_key_over_cursor},
+};
 use kuluu_session::state::AgentCommand;
 
 /// Selects send-time token expansion and the sub-target hold. Without it,
@@ -200,12 +203,16 @@ fn held_line_pick_system(
         mut outcomes,
         cutscene_mode,
     } = p;
-    let pad: Vec<Key> = events.pad.read().map(|e| e.0.logical_key.clone()).collect();
-    let pressed: Vec<Key> = events
+    let pad: Vec<(Key, KeyCode)> = events
+        .pad
+        .read()
+        .map(|e| (e.0.logical_key.clone(), e.0.key_code))
+        .collect();
+    let pressed: Vec<(Key, KeyCode)> = events
         .keyboard
         .read()
         .filter(|ev| ev.state == ButtonState::Pressed)
-        .map(|ev| ev.logical_key.clone())
+        .map(|ev| (ev.logical_key.clone(), ev.key_code))
         .chain(pad)
         .collect();
     let shift = keys.is_some_and(|k| k.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]));
@@ -226,10 +233,14 @@ fn held_line_pick_system(
     if super::dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
         return;
     }
-    for key in pressed {
+    for (key, key_code) in pressed {
         let InputMode::SubTarget(state) = &mut *mode else {
             return;
         };
+        let sources = slash_writers.pick_sources();
+        if target_key_over_cursor(state, key_code, &bindings, &scene_state, &sources) {
+            continue;
+        }
         let ents = gather_filtered_sub_targets(&scene_state, state.candidate_filter);
         match held_line_key(&key, shift, &bindings, state, &ents) {
             HeldKey::Stay => {}

@@ -14,6 +14,8 @@ const PLAY_TIME_MODE: u8 = 139;
 const CHAT_MODE_MODE: u8 = 157;
 const LAST_SYNTH_MODE: u8 = 123;
 const RECAST_MODE: u8 = 121;
+/// Pet ability bit `n` of the server's list is ability id `n` plus this.
+const PET_ABILITY_ID_BASE: u16 = 512;
 
 pub(super) const INFO_COMMANDS: &[Command] = &[
     Command {
@@ -167,38 +169,85 @@ fn server_message(c: &SlashCtx) -> SlashOutcome {
     SlashOutcome::Command(AgentCommand::RequestServerMessage)
 }
 
-/// `/recast <ability>` printed `[Name] m:ss` while the ability cooled down. A bare `/recast`, and a
-/// word that names no action, printed the command error. A ready ability, an ability the player does
-/// not hold and a spell name are unobserved.
+/// `/recast <name>` for a spell, a job ability or a pet ability, by the rule of
+/// docs/recast-command-static-read-20261230.json. Every line names the action
+/// with the letters typed. A spell the player cannot cast, or an ability not
+/// held, shows `--:--`; a word that names none is the command error.
+/// A spell or ability list not yet received refuses nothing.
 fn recast(c: &SlashCtx) -> SlashOutcome {
-    let name = c.rest.trim().trim_matches('"').trim();
-    if name.is_empty() {
-        return command_error(c);
-    }
-    let (Some(vocabulary), Some(abilities), Some(recasts)) =
-        (c.surface.pet_commands(), c.facts.abilities, c.facts.recasts)
-    else {
+    let args = split_command_args(c.rest);
+    let Some(name) = args.first() else {
         return command_error(c);
     };
-    let held = vocabulary.job_ability(name, abilities.job);
-    if held.is_none()
-        && vocabulary.job_ability_id(name).is_none()
-        && ffxi_vocab::spell_names::id_for(name).is_none()
-    {
-        return command_error(c);
+    let timed = |secs: u32| format!("[{name}] {}", kuluu_render::hud::format_timer(secs));
+    let spell = match c.surface.spells() {
+        Some(spells) => spells.by_name(name).map(|e| e.id),
+        None => ffxi_vocab::spell_names::id_for(name),
+    };
+    let mut unusable = false;
+    if let Some(id) = spell {
+        let learned = c.facts.spells_known.is_none_or(|known| known.contains(&id));
+        if learned && !c.facts.job_refuses_spell.is_some_and(|refuses| refuses(id)) {
+            let next = c.facts.spell_recast_next.and_then(|next| next(id));
+            return mode_line(RECAST_MODE, timed(u32::from(next.unwrap_or(0))));
+        }
+        unusable = true;
     }
-    let remaining = held.and_then(|(id, label)| {
-        let group = ffxi_vocab::recast::ability_recast_id(id)?;
-        let (_, expiry) = recasts.timers.iter().find(|(g, _)| *g == group)?;
-        let left = expiry.saturating_sub(recasts.now);
-        (left > 0).then_some((label, left))
+    if let Some(vocabulary) = c.surface.pet_commands() {
+        if let Some(id) = vocabulary.ability_id(name) {
+            let held = c.facts.abilities.is_none_or(|abilities| {
+                match id.checked_sub(PET_ABILITY_ID_BASE) {
+                    Some(bit) => abilities.pet.contains(&bit),
+                    None => abilities.job.contains(&id),
+                }
+            });
+            if held {
+                return mode_line(RECAST_MODE, ability_recast(c, vocabulary, id, timed));
+            }
+            unusable = true;
+        }
+    }
+    if unusable {
+        mode_line(RECAST_MODE, format!("[{name}] --:--"))
+    } else {
+        command_error(c)
+    }
+}
+
+/// The line of a held ability: the wait, and for a charge ability the wait for
+/// its next charge and the charges ready.
+fn ability_recast(
+    c: &SlashCtx,
+    vocabulary: &PetCommandVocabulary,
+    id: u16,
+    timed: impl Fn(u32) -> String,
+) -> String {
+    let held = c.facts.abilities.into_iter().flat_map(|abilities| {
+        let pet = abilities
+            .pet
+            .iter()
+            .filter_map(|bit| bit.checked_add(PET_ABILITY_ID_BASE));
+        abilities.job.iter().copied().chain(pet)
     });
-    match remaining {
-        Some((label, left)) => mode_line(
-            RECAST_MODE,
-            format!("[{label}] {}", kuluu_render::hud::format_timer(left)),
-        ),
-        None => unsupported(c),
+    let id = vocabulary.timer_ability(id, held);
+    let remaining = c
+        .facts
+        .recasts
+        .and_then(|recasts| {
+            let group = ffxi_vocab::recast::ability_recast_id(id)?;
+            let (_, expiry) = recasts.timers.iter().find(|(g, _)| *g == group)?;
+            Some(expiry.saturating_sub(recasts.now))
+        })
+        .unwrap_or(0);
+    let charges = c
+        .facts
+        .ability_charges
+        .filter(|_| vocabulary.has_charges(id));
+    match charges.map(|charges| charges(id)) {
+        None => timed(remaining),
+        Some(Some(state)) => format!("{} ({})", timed(state.next_secs), state.charges),
+        // The reference gives a job without the charges a count of zero.
+        Some(None) => format!("{} (0)", timed(remaining)),
     }
 }
 

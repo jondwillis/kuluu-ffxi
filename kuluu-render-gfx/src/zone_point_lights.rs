@@ -2223,6 +2223,43 @@ mod tests {
         Some((best.light.light_id.to_le_bytes(), lays))
     }
 
+    /// The offsets are the reference's own first shadow vector at these two points, in game axes
+    /// (docs/charts/world-render-actor-shadow-direction.md, "San d'Oria lamps").
+    #[test]
+    fn the_san_doria_lamps_lay_the_shadow_where_the_reference_reads_a_lamp() {
+        let points = [
+            (
+                331,
+                Vec3::new(131.287, 0.199, 3.0),
+                *b"pl15",
+                Vec3::new(1.6803, -3.6816, 0.9755),
+            ),
+            (
+                330,
+                Vec3::new(159.5, 2.0, -160.736),
+                *b"pl38",
+                Vec3::new(0.8194, -2.3314, 3.7857),
+            ),
+        ];
+        for (file_id, feet, name, game_offset) in points {
+            let Some(chosen) = shadow_lamp_at(file_id, feet) else {
+                return;
+            };
+            assert_eq!(chosen, (name, true), "zone file {file_id}");
+            let lamp =
+                point_lights_from_dat(&kuluu_render_core::test_support::zone_dat(file_id).unwrap())
+                    .into_iter()
+                    .find(|lamp| lamp.light_id == u32::from_le_bytes(name))
+                    .expect("the chosen lamp");
+            let offset = Vec3::new(game_offset.x, -game_offset.y, -game_offset.z);
+            assert!(
+                (lamp.world_pos - feet).distance(offset) < 0.05,
+                "zone file {file_id}: {:?}",
+                lamp.world_pos - feet
+            );
+        }
+    }
+
     // Reference readings: at the Windurst Waters pose the shadow light is the sun or moon
     // (docs/charts/world-render-actor-shadow-direction.md), and in Cirdas Caverns it is the lamp
     // (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).

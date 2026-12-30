@@ -1772,6 +1772,7 @@ pub fn update_ffxi_lighting_system(
         point_atten: [Vec4::ZERO; kuluu_render_gfx::skinned_ffxi_material::MAX_POINT_LIGHTS],
         time_params: Vec4::ZERO,
         fog_range: Vec4::ZERO,
+        fog_color: Vec4::ZERO,
     };
 
     for actor in &q_actors {

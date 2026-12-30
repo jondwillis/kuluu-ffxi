@@ -625,7 +625,15 @@ fn assist_packet_retargets_to_assist_no() {
     body[Assist::ACT_INDEX_OFFSET..Assist::ACT_INDEX_OFFSET + 2]
         .copy_from_slice(&0x0442u16.to_le_bytes());
 
-    let events = sub_packet_events(ffxi_proto::map::s2c::ASSIST, &body);
+    let mut kinds =
+        std::collections::HashMap::from([(0x0100_07D1, CachedEntityKind::from(EntityKind::Mob))]);
+    let events = sub_packet_events_with_kind_cache(
+        ffxi_proto::map::s2c::ASSIST,
+        &body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut kinds,
+    );
     assert!(
         matches!(
             events.as_slice(),
@@ -635,6 +643,9 @@ fn assist_packet_retargets_to_assist_no() {
         ),
         "{events:?}"
     );
+
+    let unloaded = sub_packet_events(ffxi_proto::map::s2c::ASSIST, &body);
+    assert!(unloaded.is_empty(), "{unloaded:?}");
 }
 
 /// LSB builds the packet over a zeroed buffer and leaves `AssistNo` at 0 when
@@ -1776,6 +1787,35 @@ fn a_wide_scan_wire_name_stays_verbatim() {
         event,
         AgentEvent::WidescanEntryReceived { entry } if entry.name == "Scan_Mob"
     )));
+}
+
+/// 1793 is 0x701, which shares its low ten bits with row 769, and 0x400 shares
+/// them with the leading `none` record.
+#[test]
+fn a_wide_scan_npc_takes_the_zone_row_with_the_low_ten_bits_of_its_index() {
+    const NPC: u32 = 1;
+    let mut resolver = npc_name_resolver(0, &[(0, "none"), (769, "Old_Marker")]);
+    let mut name_of = |act_index: u16| -> Option<String> {
+        let mut body = vec![0u8; 24];
+        let packed = u32::from(act_index) | (NPC << 24);
+        body[..4].copy_from_slice(&packed.to_le_bytes());
+        sub_packet_events_with_npc_names(
+            ffxi_proto::map::s2c::TRACKING_LIST,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            0,
+            &mut std::collections::HashMap::new(),
+            &mut resolver,
+        )
+        .into_iter()
+        .find_map(|event| match event {
+            AgentEvent::WidescanEntryReceived { entry } => Some(entry.name),
+            _ => None,
+        })
+    };
+    assert_eq!(name_of(1793).as_deref(), Some("Old Marker"));
+    assert_eq!(name_of(0x400).as_deref(), Some("none"));
+    assert_eq!(name_of(2).as_deref(), Some(""));
 }
 
 /// 0x067 carries the master's act index at body offset 8; zero names none.
@@ -3547,6 +3587,12 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             panic!("catch must emit chat")
         };
         assert!(line.text.starts_with("Angler caught "), "{}", line.text);
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(142)
+            }
+        );
         assert!(line.text.contains(name), "{}", line.text);
         assert!(!line.text.contains('{'), "{}", line.text);
         assert!(line
@@ -6477,6 +6523,20 @@ fn status_icon_expiry_recovers_remaining_seconds() {
 }
 
 #[test]
+fn a_status_icon_timestamp_behind_the_client_clock_has_expired() {
+    let now_unix = 1_700_000_000u64;
+    for vana_now in [100_000u32, 788_000_000] {
+        let expiry = |late: u32| {
+            let timestamp = vana_now.wrapping_sub(late).wrapping_mul(60);
+            super::status_icon_expiry_unix(timestamp, vana_now, now_unix)
+        };
+        for late in [1, 2, 59, 60, 61, 3600] {
+            assert_eq!(expiry(late), 0, "{late} s late at clock {vana_now}");
+        }
+    }
+}
+
+#[test]
 fn status_icon_expiry_follows_a_server_clock_ahead_of_the_wall_clock() {
     let now_unix = 1_794_418_548u64;
     let synced = std::time::Instant::now();
@@ -8092,7 +8152,7 @@ fn system_message_unknown_id_falls_through() {
     });
     assert!(line.text.contains("msg #48879"), "{}", line.text);
     assert!(line.text.contains("para=7,42"), "{}", line.text);
-    assert!(matches!(line.channel, ChatChannel::System));
+    assert_eq!(line.channel, ChatChannel::Debug);
 }
 
 #[test]
@@ -14939,7 +14999,15 @@ fn an_empty_zone_zero_event_start_prints_no_line() {
     assert!(rx.try_recv().is_err());
 
     report_undriveable_event(&tx, 230, 0, None, reason);
-    assert!(matches!(rx.try_recv(), Ok(AgentEvent::ChatLine { .. })));
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("expected the skip marker line");
+    };
+    assert_eq!(line.channel, ChatChannel::Debug);
+    assert!(
+        line.text.contains(EVENT_AUTO_SKIPPED_MARKER),
+        "{}",
+        line.text
+    );
     assert!(matches!(rx.try_recv(), Ok(AgentEvent::Error { .. })));
 }
 

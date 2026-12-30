@@ -22,7 +22,7 @@ use super::item_screen::{
 };
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
-use super::list_view::{self, row_color, ListViewport, LIST_ROWS};
+use super::list_view::{self, name_color, row_color, ListViewport, LIST_ROWS};
 use super::menu::sort_by_display_order;
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
@@ -714,7 +714,7 @@ fn update_prices_texts(
             PricesText::RowName(slot) => match rows.get(start + slot) {
                 Some(row) => (
                     super::item_detail::list_name(table.as_deref(), row.item_no),
-                    row_color(row.eligible),
+                    name_color(row.eligible, entry.is_some_and(|e| e.index == row.index)),
                     Color::NONE,
                 ),
                 None => (String::new(), theme::TEXT, Color::NONE),
@@ -730,7 +730,7 @@ fn update_prices_texts(
                 Some(row) => (row_price(row), row_color(row.eligible), Color::NONE),
                 None => (String::new(), theme::TEXT, Color::NONE),
             },
-            PricesText::DetailName => (detail_name.clone(), theme::TEXT, Color::NONE),
+            PricesText::DetailName => (detail_name.clone(), theme::LIST_TEXT, Color::NONE),
             PricesText::DetailBody => (
                 detail_rows
                     .iter()
@@ -738,7 +738,7 @@ fn update_prices_texts(
                     .cloned()
                     .collect::<Vec<_>>()
                     .join("\n"),
-                theme::TEXT,
+                theme::LIST_TEXT,
                 Color::NONE,
             ),
             PricesText::Price(part) => stack_count::part_style(entry.map(|e| &e.price), part),

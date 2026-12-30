@@ -1451,16 +1451,9 @@ impl<'a> Keepalive<'a> {
                     "released pinned event: player walked away from dialog"
                 );
                 let _ = self.event_tx.send(AgentEvent::ChatLine {
-                    line: ChatLine {
-                        spans: Vec::new(),
-                        channel: ChatChannel::System,
-                        sender: "<client>".into(),
-                        text: "Released the pinned event (you walked away from it).".into(),
-                        server_ts: 0,
-                        relation: None,
-                        result: None,
-                        battle: None,
-                    },
+                    line: ChatLine::client_diagnostic(
+                        "Released the pinned event (you walked away from it).",
+                    ),
                 });
             } else if watchdog_fires {
                 tracing::warn!(
@@ -1486,17 +1479,9 @@ impl<'a> Keepalive<'a> {
                 "player moving while a server event is pinned"
             );
             let _ = self.event_tx.send(AgentEvent::ChatLine {
-                line: ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::System,
-                    sender: "<client>".into(),
-                    text: "You moved while a server event is pending; hold position for the ctx.cutscene."
-                        .into(),
-                    server_ts: 0,
-                    relation: None,
-                    result: None,
-                    battle: None,
-                },
+                line: ChatLine::client_diagnostic(
+                    "You moved while a server event is pending; hold position for the ctx.cutscene.",
+                ),
             });
         }
 

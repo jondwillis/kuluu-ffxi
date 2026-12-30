@@ -10,10 +10,12 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 use kuluu_session::lobby_client::CharSlot;
 
+use super::async_work;
 use super::common::{
     chip_group, hint, row, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
     DefaultFocusTarget,
 };
+use super::composition::{provide_step, LauncherStep, LauncherWorkflow, LauncherWorkflows};
 use super::lobby::{cursor_row, question_box, screen_root as lobby_screen_root, warning_mark};
 use super::lobby_dialog::{dialog_text, spawn_answer};
 use super::{
@@ -77,6 +79,7 @@ pub(crate) struct CompactCharListPlugin;
 
 impl Plugin for CompactCharListPlugin {
     fn build(&self, app: &mut App) {
+        provide_step(app, LauncherStep::CharacterList);
         app.add_systems(OnEnter(LauncherState::CharList), spawn_char_list_ui)
             .add_systems(OnExit(LauncherState::CharList), despawn_char_list_ui)
             .add_systems(
@@ -114,7 +117,9 @@ pub(super) fn spawn_char_list_ui(
     server: Res<ServerInfo>,
     creds: Res<Credentials>,
     opened: Res<OpenedLobby>,
+    workflows: Res<LauncherWorkflows>,
 ) {
+    let creates = workflows.offers(LauncherWorkflow::CreateCharacter);
     let expansions = opened
         .0
         .lock()
@@ -244,33 +249,35 @@ pub(super) fn spawn_char_list_ui(
                     });
                 }
 
-                panel.spawn(row()).with_children(|r| {
-                    let new_variant = if new_char_index == initial_cursor {
-                        ButtonVariant::Primary
-                    } else {
-                        ButtonVariant::Normal
-                    };
-                    r.spawn_empty().apply_scene(bsn! {
-                        @FeathersButton {
-                            @variant: new_variant,
-                            @caption: bsn! {
-                                Text::new("+ New character")
-                                ThemedText
+                if creates {
+                    panel.spawn(row()).with_children(|r| {
+                        let new_variant = if new_char_index == initial_cursor {
+                            ButtonVariant::Primary
+                        } else {
+                            ButtonVariant::Normal
+                        };
+                        r.spawn_empty().apply_scene(bsn! {
+                            @FeathersButton {
+                                @variant: new_variant,
+                                @caption: bsn! {
+                                    Text::new("+ New character")
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        }).insert(CharRowButton(new_char_index))
+                        .insert_if(DefaultFocusTarget, || new_char_index == initial_cursor)
+                        .observe(
+                            move |_ev: On<Activate>,
+                                  mut cursor: ResMut<CharCursor>,
+                                  mut next: ResMut<NextState<LauncherState>>| {
+                                cursor.0 = new_char_index;
+                                next.set(LauncherState::CharCreate);
                             },
-                        }
-                        Node { flex_grow: 1.0 }
-                        InheritableFont { font: {Handle::<Font>::default()} }
-                    }).insert(CharRowButton(new_char_index))
-                    .insert_if(DefaultFocusTarget, || new_char_index == initial_cursor)
-                    .observe(
-                        move |_ev: On<Activate>,
-                              mut cursor: ResMut<CharCursor>,
-                              mut next: ResMut<NextState<LauncherState>>| {
-                            cursor.0 = new_char_index;
-                            next.set(LauncherState::CharCreate);
-                        },
-                    );
-                });
+                        );
+                    });
+                }
                 super::settings_mgmt::spawn_list_buttons(panel);
             });
         });
@@ -315,6 +322,7 @@ pub(super) fn keyboard_nav_system(
     mut sel: ResMut<SelectedChar>,
     mut next: ResMut<NextState<LauncherState>>,
     state: Res<State<LauncherState>>,
+    workflows: Res<LauncherWorkflows>,
 ) {
     // Messages stay readable for two frames. The Enter that closed the
     // previous screen must not also enter the world from this one.
@@ -322,7 +330,9 @@ pub(super) fn keyboard_nav_system(
         events.clear();
         return;
     }
-    let count = chars.0.len() + 1;
+    let creates = workflows.offers(LauncherWorkflow::CreateCharacter);
+    // An empty list without the new-character row still needs a modulus.
+    let count = (chars.0.len() + usize::from(creates)).max(1);
     let step = |delta: usize, focus: &mut InputFocus, visible: &mut InputFocusVisible| {
         let target = (cursor.0 + delta) % count;
         if let Some((e, _)) = q_rows.iter().find(|(_, row)| row.0 == target) {
@@ -342,7 +352,7 @@ pub(super) fn keyboard_nav_system(
             }
             Key::Character(s) if s.eq_ignore_ascii_case("s") => step(1, &mut focus, &mut visible),
             Key::Enter if !focus.get().is_some_and(|e| q_rows.contains(e)) => {
-                if cursor.0 == chars.0.len() {
+                if creates && cursor.0 == chars.0.len() {
                     next.set(LauncherState::CharCreate);
                 } else if let Some(slot) = chars.0.get(cursor.0).cloned() {
                     sel.0 = Some(slot);
@@ -410,6 +420,52 @@ pub(super) fn sync_cursor_to_focus_system(
 
 pub(super) fn handle_click_system() {}
 
+/// The delete question with its hold gate and countdown, and the request it sends.
+pub(crate) struct CharacterDeletionPlugin;
+
+impl Plugin for CharacterDeletionPlugin {
+    fn build(&self, app: &mut App) {
+        provide_step(app, LauncherStep::CharacterDeletion);
+        app.add_systems(
+            OnEnter(LauncherState::CharDeleteConfirm),
+            spawn_delete_confirm_ui,
+        )
+        .add_systems(
+            OnExit(LauncherState::CharDeleteConfirm),
+            despawn_delete_confirm_ui,
+        )
+        .add_systems(
+            Update,
+            (
+                delete_stage_ui_system,
+                delete_countdown_system,
+                (
+                    delete_confirm_keyboard_system,
+                    super::lobby_dialog::light_focused_answer,
+                )
+                    .chain(),
+            )
+                .run_if(in_state(LauncherState::CharDeleteConfirm)),
+        );
+
+        app.add_systems(
+            OnEnter(LauncherState::CharDeleteInFlight),
+            (
+                async_work::spawn_char_delete_task,
+                async_work::spawn_char_delete_ui,
+            ),
+        )
+        .add_systems(
+            OnExit(LauncherState::CharDeleteInFlight),
+            async_work::despawn_char_delete_ui,
+        )
+        .add_systems(
+            Update,
+            async_work::poll_char_delete_system.run_if(in_state(LauncherState::CharDeleteInFlight)),
+        );
+    }
+}
+
 #[derive(Component)]
 pub(super) struct DeleteConfirmRoot;
 
@@ -418,6 +474,13 @@ pub(super) struct DeleteConfirmRoot;
 /// the hold key down, and 13 seconds at 17.7 s, so it starts at 30 and
 /// falls one second at a time.
 pub(super) const DELETE_COUNTDOWN_SECS: f64 = 30.0;
+
+/// The question of [`DeleteStage::Gate`], broken into the lines the reference draws, which fit its
+/// question box.
+const GATE_QUESTION: &str = "Are you sure you want to erase this data?\n\
+     To delete your character, hold down\n\
+     the L3 button or the \"D\" key and\n\
+     select the \"Delete\" button.";
 
 /// The reference's three delete steps: a Yes/No question, a Delete/Cancel
 /// gate that needs D or the left stick button held, then a cancellable
@@ -552,11 +615,7 @@ pub(super) fn delete_stage_ui_system(
             Some("Yes"),
             "No",
         ),
-        DeleteStage::Gate => (
-            "Are you sure you want to erase this data?\nTo delete your character, hold down the L3 button or the \"D\" key and select the \"Delete\" button.".into(),
-            Some("Delete"),
-            "Cancel",
-        ),
+        DeleteStage::Gate => (GATE_QUESTION.into(), Some("Delete"), "Cancel"),
         DeleteStage::Countdown { ends_at } => (
             countdown_line(countdown_seconds(
                 ends_at,
@@ -787,6 +846,7 @@ mod tests {
             .init_resource::<SelectedChar>()
             .insert_resource(State::new(LauncherState::CharList))
             .init_resource::<NextState<LauncherState>>()
+            .insert_resource(LauncherWorkflows::every())
             .add_systems(Update, keyboard_nav_system);
         let enter = |app: &mut App| {
             let window = Entity::PLACEHOLDER;
@@ -811,6 +871,47 @@ mod tests {
         enter(&mut app);
         app.update();
         assert!(pending(&app));
+    }
+
+    /// With no characters the cursor rests on the new-character row, which a
+    /// composition without creation does not have.
+    #[test]
+    fn enter_on_an_empty_list_opens_creation_only_when_it_is_offered() {
+        for (workflows, opens) in [
+            (LauncherWorkflows::every(), true),
+            (LauncherWorkflows::default(), false),
+        ] {
+            let mut app = App::new();
+            app.add_message::<KeyboardInput>()
+                .init_resource::<CharListData>()
+                .insert_resource(CharCursor(0))
+                .init_resource::<InputFocus>()
+                .init_resource::<InputFocusVisible>()
+                .init_resource::<SelectedChar>()
+                .insert_resource(State::new(LauncherState::CharList))
+                .init_resource::<NextState<LauncherState>>()
+                .insert_resource(workflows)
+                .add_systems(Update, keyboard_nav_system);
+            app.update();
+            for logical_key in [Key::ArrowUp, Key::ArrowDown, Key::Enter] {
+                app.world_mut().write_message(KeyboardInput {
+                    key_code: KeyCode::Enter,
+                    logical_key,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            }
+            app.update();
+            assert_eq!(
+                matches!(
+                    app.world().resource::<NextState<LauncherState>>(),
+                    NextState::Pending(LauncherState::CharCreate)
+                ),
+                opens
+            );
+        }
     }
 
     #[test]

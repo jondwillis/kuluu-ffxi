@@ -1425,6 +1425,7 @@ pub fn refresh_dynamic_menu_rows(
     key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
     equipment_order: Option<Res<super::equipment_screen::EquipmentItemOrder>>,
     emote_list: Option<Res<super::emote_list::EmoteListState>>,
+    action_names: Option<Res<super::action_names::ActionNames>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
     // The Emote List keeps its rows while its pick is open.
@@ -1452,12 +1453,14 @@ pub fn refresh_dynamic_menu_rows(
         return;
     };
     let snap = &scene.snapshot;
+    let built_in = super::action_names::ActionNames::default();
+    let names = action_names.as_deref().unwrap_or(&built_in);
     let rows: Vec<DynamicMenuRow> = match kind {
         MenuKind::Magic => snap
             .spells_known
             .iter()
             .filter_map(|&id| {
-                ffxi_vocab::spell_names::lookup(id).map(|name| DynamicMenuRow {
+                names.spell(id).map(|name| DynamicMenuRow {
                     label: name.to_string(),
                     action: DynamicMenuAction::CastSpell { spell_id: id },
                 })
@@ -1470,19 +1473,19 @@ pub fn refresh_dynamic_menu_rows(
                     + snap.pet_abilities_known.len(),
             );
             out.extend(snap.job_abilities_known.iter().filter_map(|&id| {
-                ffxi_vocab::ability_names::lookup(id).map(|name| DynamicMenuRow {
+                names.ability(id).map(|name| DynamicMenuRow {
                     label: name.to_string(),
                     action: DynamicMenuAction::JobAbility { ability_id: id },
                 })
             }));
             out.extend(snap.weaponskills_known.iter().filter_map(|&id| {
-                ffxi_vocab::weapon_skill_names::lookup(id).map(|name| DynamicMenuRow {
+                names.weapon_skill(id).map(|name| DynamicMenuRow {
                     label: format!("{name} (WS)"),
                     action: DynamicMenuAction::Weaponskill { skill_id: id },
                 })
             }));
             out.extend(snap.pet_abilities_known.iter().filter_map(|&id| {
-                ffxi_vocab::ability_names::lookup(id).map(|name| DynamicMenuRow {
+                names.ability(id).map(|name| DynamicMenuRow {
                     label: format!("{name} (Pet)"),
                     action: DynamicMenuAction::PetAbility { ability_id: id },
                 })

@@ -1,17 +1,18 @@
-//! The area of a spell while its target is chosen: the reference draws a blue perimeter
-//! and a level disc just above the sub-target's feet when Area Display is on, and with
-//! Target Expressions on it pulses the party or monsters inside
+//! The area of a spell while its target is chosen: the reference draws the effect of
+//! [`cursor_effect`] around the sub-target when Area Display is on, and with
+//! Target Expressions also on it pulses the party or monsters inside
 //! (docs/november-field-survey-20261120.json trial "Army's Paeon";
 //! docs/area-cursor-monster-pulse-paired-observations-20261208.json and the other
 //! docs/area-cursor-*.json records).
 //!
-//! [`AreaEffectIndicatorPlugin`] owns [`AreaEffectPreview`], the geometry and the pulse.
-//! The pick, the spell catalogue and the applied switches stay with their owners; the
-//! plugin only reads them. Omitting the plugin leaves target selection and the cast
-//! unchanged.
+//! [`AreaEffectIndicatorPlugin`] owns [`AreaEffectPreview`], [`AreaEffectMembers`], the
+//! geometry and the pulse.
+//! The pick, the spell catalogue, the Target Expressions switch and the marks of
+//! [`crate::actor_marks`] stay with their owners; the plugin only reads them. Omitting the
+//! plugin leaves target selection and the cast unchanged.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, PrimitiveTopology};
+mod cursor_effect;
+
 use bevy::prelude::*;
 use std::f32::consts::TAU;
 
@@ -26,21 +27,8 @@ use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinRegistry;
 use kuluu_render_ui::input_mode::{GroundPoint, InputMode, SubTargetAction};
 use kuluu_snapshot::EntityKind;
 
-use crate::target_strobe::{sub_target_pulse_system, TargetExpressions};
-
-/// Yalms the ring and disc stand above the centre's feet, fitted to paired frames
-/// (docs/area-cursor-paired-observations-20261222.json).
-const GROUND_LIFT: f32 = 0.7;
-const SEGMENTS: usize = 96;
-const REBUILD_DISTANCE: f32 = 0.05;
-const PERIMETER_RGBA: [f32; 4] = [0.09, 0.115, 0.75, 1.0];
-const TINT_RGBA: [f32; 4] = [0.02, 0.04, 0.28, 0.25];
-const PERIMETER_THICKNESS: [f32; 3] = [-0.06, 0.0, 0.06];
-/// Seconds of one growth of the reference disc from the centre to the ring; it repeats
-/// while the cursor is up (docs/area-cursor-paired-observations-20261222.json).
-const DISC_GROW_SECONDS: f32 = 1.0;
-/// The share of its alpha the disc has lost by the time it reaches the ring.
-const DISC_FADE: f32 = 0.7;
+use crate::actor_marks::{ActorMarksSet, MarkedActors};
+use cursor_effect::{draw_indicator_system, CursorEffect};
 
 /// Seconds of one reference pulse of an actor inside the area.
 const PULSE_PERIOD_SECONDS: f32 = 0.72;
@@ -132,6 +120,11 @@ pub struct AreaEffectPreview {
     pub age: f32,
 }
 
+/// The actors the current pick's circle would affect, whatever the applied switches say.
+/// [`crate::actor_marks`] marks them.
+#[derive(Resource, Debug, Clone, PartialEq, Eq, Default)]
+pub struct AreaEffectMembers(pub Vec<u32>);
+
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct AreaEffectPreviewSet;
 
@@ -140,20 +133,27 @@ pub struct AreaEffectIndicatorPlugin;
 impl Plugin for AreaEffectIndicatorPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<AreaEffectDisplay>()
-            .init_resource::<TargetExpressions>()
+            .init_resource::<MarkedActors>()
             .init_resource::<AreaEffectPreview>()
+            .init_resource::<AreaEffectMembers>()
+            .init_resource::<CursorEffect>()
             .add_systems(
                 Update,
                 (
                     publish_preview_system,
                     draw_indicator_system,
-                    // An actor that both pulses mark shows the area pulse.
-                    pulse_area_actors_system.after(sub_target_pulse_system),
+                    pick_area_members_system,
                 )
                     .chain()
                     .in_set(AreaEffectPreviewSet)
                     .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
                     .after(kuluu_render_actors::scene::sync_entities_system),
+            )
+            .add_systems(
+                Update,
+                pulse_area_actors_system
+                    .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
+                    .after(ActorMarksSet),
             );
     }
 }
@@ -217,24 +217,17 @@ fn publish_preview_system(
     }
 }
 
-fn pulse_area_actors_system(
-    time: Res<Time>,
+fn pick_area_members_system(
     preview: Res<AreaEffectPreview>,
-    expressions: Res<TargetExpressions>,
     state: Res<SceneState>,
     world_q: Query<(
         &Transform,
         &WorldEntity,
         Option<&kuluu_render_core::components::ActorVisualPosition>,
     )>,
-    actors: Query<&FfxiRenderActor>,
-    registry: Option<ResMut<FfxiSkinRegistry>>,
-    mut lit: Local<Vec<u32>>,
+    mut members: ResMut<AreaEffectMembers>,
 ) {
-    let Some(mut registry) = registry else {
-        return;
-    };
-    let members = if preview.spell.is_some() && !preview.ground && expressions.0 {
+    let next = if preview.spell.is_some() && !preview.ground {
         let kinds = &state.snapshot.entities;
         let allies: Vec<u32> = state
             .snapshot
@@ -256,6 +249,20 @@ fn pulse_area_actors_system(
     } else {
         Vec::new()
     };
+    members.set_if_neq(AreaEffectMembers(next));
+}
+
+fn pulse_area_actors_system(
+    time: Res<Time>,
+    marks: Res<MarkedActors>,
+    actors: Query<&FfxiRenderActor>,
+    registry: Option<ResMut<FfxiSkinRegistry>>,
+    mut lit: Local<Vec<u32>>,
+) {
+    let Some(mut registry) = registry else {
+        return;
+    };
+    let members: Vec<u32> = marks.area_pulse_actors().collect();
     let phase = pulse_phase(time.elapsed_secs());
     for actor in &actors {
         let id = actor.world_id;
@@ -273,144 +280,9 @@ fn pulse_area_actors_system(
     *lit = members;
 }
 
-#[derive(Component)]
-struct IndicatorTint {
-    center: Vec2,
-    ground_y: f32,
-    radius: f32,
-}
-
-fn rim_point(center: Vec2, radius: f32, ground_y: f32, i: usize) -> Vec3 {
-    let a = i as f32 / SEGMENTS as f32 * TAU;
-    let xz = center + Vec2::new(a.cos(), a.sin()) * radius;
-    Vec3::new(xz.x, ground_y + GROUND_LIFT, xz.y)
-}
-
-/// The reference disc is level: rising terrain cuts into it.
-fn tint_mesh(preview: &AreaEffectPreview) -> Mesh {
-    let (center, y) = (preview.center, preview.ground_y);
-    let mut positions: Vec<[f32; 3]> = vec![[center.x, y + GROUND_LIFT, center.y]];
-    positions.extend((0..SEGMENTS).map(|i| rim_point(center, preview.radius, y, i).to_array()));
-    let indices: Vec<u32> = (0..SEGMENTS as u32)
-        .flat_map(|i| [0, 1 + i, 1 + (i + 1) % SEGMENTS as u32])
-        .collect();
-    let normals = vec![[0.0, 1.0, 0.0]; positions.len()];
-    let mut mesh = Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    );
-    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
-    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
-    mesh.insert_indices(Indices::U32(indices));
-    mesh
-}
-
-/// How far through its current growth the disc is `age` seconds after the cursor opened.
-fn disc_phase(age: f32) -> f32 {
-    (age / DISC_GROW_SECONDS).rem_euclid(1.0)
-}
-
-fn disc_tint(phase: f32) -> Color {
-    let [r, g, b, a] = TINT_RGBA;
-    Color::linear_rgba(r, g, b, a * (1.0 - DISC_FADE * phase))
-}
-
-fn draw_indicator_system(
-    display: Res<AreaEffectDisplay>,
-    preview: Res<AreaEffectPreview>,
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    mut tint: Query<(
-        Entity,
-        &mut IndicatorTint,
-        &Mesh3d,
-        &MeshMaterial3d<StandardMaterial>,
-    )>,
-    mut gizmos: Gizmos,
-) {
-    if preview.spell.is_none() || !display.0 {
-        for (entity, ..) in &tint {
-            commands.entity(entity).despawn();
-        }
-        return;
-    }
-    let perimeter = LinearRgba::new(
-        PERIMETER_RGBA[0],
-        PERIMETER_RGBA[1],
-        PERIMETER_RGBA[2],
-        PERIMETER_RGBA[3],
-    );
-    for dr in PERIMETER_THICKNESS {
-        let r = preview.radius + dr;
-        let at = |i| rim_point(preview.center, r, preview.ground_y, i);
-        let mut prev = at(0);
-        for i in 1..=SEGMENTS {
-            let cur = at(i % SEGMENTS);
-            gizmos.line(prev, cur, perimeter);
-            prev = cur;
-        }
-    }
-
-    let disc = AreaEffectPreview {
-        radius: preview.radius * disc_phase(preview.age),
-        ..*preview
-    };
-    match tint.single_mut() {
-        Ok((_, mut held, mesh, material)) => {
-            if let Some(mut material) = materials.get_mut(&material.0) {
-                material.base_color = disc_tint(disc_phase(preview.age));
-            }
-            if held.center.distance(disc.center) > REBUILD_DISTANCE
-                || (held.ground_y - disc.ground_y).abs() > REBUILD_DISTANCE
-                || held.radius != disc.radius
-            {
-                if let Some(mut slot) = meshes.get_mut(&mesh.0) {
-                    *slot = tint_mesh(&disc);
-                }
-                held.center = disc.center;
-                held.ground_y = disc.ground_y;
-                held.radius = disc.radius;
-            }
-        }
-        Err(_) => {
-            let material = materials.add(StandardMaterial {
-                base_color: disc_tint(disc_phase(preview.age)),
-                unlit: true,
-                alpha_mode: AlphaMode::Blend,
-                cull_mode: None,
-                ..default()
-            });
-            commands.spawn((
-                IndicatorTint {
-                    center: disc.center,
-                    ground_y: disc.ground_y,
-                    radius: disc.radius,
-                },
-                Mesh3d(meshes.add(tint_mesh(&disc))),
-                MeshMaterial3d(material),
-                bevy::light::NotShadowCaster,
-                bevy::light::NotShadowReceiver,
-            ));
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_tint_covers_the_circle_with_triangles() {
-        let preview = AreaEffectPreview {
-            spell: Some(1),
-            radius: 10.0,
-            ..default()
-        };
-        let mesh = tint_mesh(&preview);
-        let count = mesh.indices().unwrap().len() / 3;
-        assert_eq!(count, SEGMENTS);
-    }
 
     #[test]
     fn the_preview_is_empty_by_default() {
@@ -461,12 +333,5 @@ mod tests {
         assert!(pulse_phase(0.0).abs() < 1e-6);
         assert!((pulse_phase(PULSE_PERIOD_SECONDS * 0.5) - 1.0).abs() < 1e-6);
         assert!(pulse_phase(PULSE_PERIOD_SECONDS * 3.0).abs() < 1e-4);
-    }
-
-    #[test]
-    fn the_disc_regrows_from_the_centre_each_cycle() {
-        assert_eq!(disc_phase(0.0), 0.0);
-        assert_eq!(disc_phase(DISC_GROW_SECONDS * 0.5), 0.5);
-        assert_eq!(disc_phase(DISC_GROW_SECONDS * 3.25), 0.25);
     }
 }

@@ -157,9 +157,12 @@ impl DispatchLocals {
         )
     }
 
-    /// Whether the movement step has already resolved the ground seed of this zone-in.
+    /// Whether the movement step has already resolved the ground seed of this zone-in, or found
+    /// the loaded collision without a face in its column.
     fn has_placed(&self, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
-        self.identity == Some(Self::identity_of(snapshot)) && self.zone_in_seed && !self.ground_seed
+        self.identity == Some(Self::identity_of(snapshot))
+            && self.zone_in_seed
+            && (!self.ground_seed || self.grounding_failure.is_some())
     }
 }
 
@@ -218,6 +221,7 @@ pub struct WorldOutputParams<'w> {
     /// Present with the feedback presenter; without it a refused rest key prints nothing.
     pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
 }
+use kuluu_render::lock_on::retarget_relocks;
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
     ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuKind, MenuStack,
@@ -228,6 +232,7 @@ use tokio::sync::mpsc;
 
 use kuluu_session::state::{ActionKind, AgentCommand};
 
+use super::auto_target::AutoAttack;
 use super::command_surface::{error_message, CommandFeedback, MessageResource};
 
 mod local_movement;
@@ -1838,7 +1843,30 @@ pub fn dispatch_target_change_system(
     });
 }
 
-/// The engage lock follows the server's own status.
+/// A server retarget that takes the lock once its target lands.
+#[derive(Clone, Copy)]
+pub struct PushedLock {
+    id: u32,
+    frames_left: u8,
+}
+
+/// What the engage lock keeps of the server retargets it has read.
+#[derive(Default)]
+pub struct RetargetLock {
+    cursor: u64,
+    pending: Option<PushedLock>,
+    taken: Option<u32>,
+    zone_generation: u64,
+}
+
+/// The engage lock follows the server's retarget and its status.
+///
+/// A retarget push (s2c 0x058) locks on to the actor it names as
+/// [`retarget_relocks`] rules, whether it comes before or after the status. This
+/// is how a fight that the server starts locks, since it sets no engage goal
+/// (docs/charts/targeting-server-retarget-same-frame.md). A repeat push for
+/// the same target does not lock again. The dead and the player's own actor
+/// take no lock.
 ///
 /// The server's animation byte turning to ATTACK is its acceptance of the
 /// engage, so a "wait longer" refusal never locks. A re-engage on another
@@ -1848,13 +1876,18 @@ pub fn dispatch_target_change_system(
 /// every route: `/attackoff`, the Disengage row and the server.
 pub fn engage_locks_target_system(
     state: Res<SceneState>,
+    events: Res<kuluu_render::EventLog>,
+    target: Res<Target>,
+    auto_target: Res<AutoAttack>,
     mut lock_on: ResMut<LockOn>,
     mut last_engaged: Local<Option<u32>>,
     mut was_engaged: Local<bool>,
+    mut retarget: Local<RetargetLock>,
 ) {
     let server_engaged = state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
     if std::mem::replace(&mut *was_engaged, server_engaged) && !server_engaged {
         lock_on.target_id = None;
+        retarget.taken = None;
     }
     let engaged_target = if server_engaged {
         match &state.snapshot.current_goal {
@@ -1865,10 +1898,77 @@ pub fn engage_locks_target_system(
         None
     };
     if engaged_target != *last_engaged {
+        // A switch of battle target reaches here as a retarget, which locks only
+        // under Auto-target.
+        let switched = last_engaged.is_some();
         *last_engaged = engaged_target;
         if let Some(target_id) = engaged_target {
-            lock_on.target_id = Some(target_id);
+            if !switched || auto_target.enabled {
+                lock_on.target_id = Some(target_id);
+            }
         }
+    }
+
+    let zone_generation = state.snapshot.zone_generation;
+    if std::mem::replace(&mut retarget.zone_generation, zone_generation) != zone_generation {
+        retarget.pending = None;
+        retarget.taken = None;
+    }
+    // A target that moved off the taken one may lock again when a push brings it back.
+    if retarget.taken.is_some() && retarget.taken != target.id {
+        retarget.taken = None;
+    }
+
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    for g in retarget.cursor.max(first)..total {
+        if let kuluu_snapshot::ViewerEvent::TargetChanged {
+            target_id: Some(id),
+        } = events.recent[(g - first) as usize]
+        {
+            retarget.pending = (retarget.taken != Some(id)).then_some(PushedLock {
+                id,
+                frames_left: kuluu_render::scene::RETARGET_ENTITY_WAIT_FRAMES,
+            });
+        }
+    }
+    retarget.cursor = total;
+    let Some(pushed) = retarget.pending else {
+        return;
+    };
+    // A lock with no main target under it is released, so wait for the target.
+    let landed = (target.id == Some(pushed.id))
+        .then(|| state.snapshot.entities.iter().find(|e| e.id == pushed.id))
+        .flatten()
+        .filter(|e| e.is_targetable());
+    if let Some(entity) = landed {
+        retarget.pending = None;
+        retarget.taken = Some(pushed.id);
+        let own_id = state.snapshot.self_char_id;
+        let own_allegiance = state
+            .snapshot
+            .entities
+            .iter()
+            .find(|e| Some(e.id) == own_id)
+            .map_or(0, |own| own.char_flags.allegiance);
+        let dead = ffxi_proto::decode::animation::is_defeated(state.snapshot.self_server_status);
+        if !dead
+            && own_id != Some(pushed.id)
+            && retarget_relocks(
+                auto_target.enabled,
+                entity.char_flags.monster,
+                own_allegiance,
+                entity.char_flags.allegiance,
+            )
+        {
+            lock_on.target_id = Some(pushed.id);
+        }
+    } else if state.dirty {
+        let frames_left = pushed.frames_left.saturating_sub(1);
+        retarget.pending = (frames_left > 0).then_some(PushedLock {
+            frames_left,
+            ..pushed
+        });
     }
 }
 
@@ -2212,6 +2312,181 @@ mod tests {
         let chase = app.world().resource::<ChaseCamera>();
         assert!(chase.snap_in_zone);
         assert_eq!(chase.seat_rise, -UNDER);
+    }
+
+    /// `!pos 234 17 -104 18` in Promyvion - Dem has no collision face in its column. The body stays
+    /// on the sent point, and the camera does not wait for a floor that never comes.
+    #[test]
+    fn a_zone_in_over_no_collision_ends_the_camera_wait() {
+        const BESIDE_THE_SLAB: f32 = 50.0;
+        const SEED_Z: f32 = 17.0;
+        let (mut app, _commands) = movement_app();
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos.x = BESIDE_THE_SLAB;
+            scene.snapshot.self_pos.pos.z = SEED_Z;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.world_mut().resource_mut::<ChaseCamera>().awaiting_floor = true;
+        app.update();
+        assert!(
+            app.world().resource::<ChaseCamera>().awaiting_floor,
+            "the zone's collision is not there yet"
+        );
+
+        app.insert_resource(zone_slab_collision(0.0, file_id));
+        app.update();
+        let locals = app.world().resource::<DispatchLocals>();
+        assert!(locals.grounding_failure.is_some());
+        assert!(locals.has_placed(&app.world().resource::<SceneState>().snapshot));
+        assert_eq!(
+            app.world().resource::<LocalPlayerPrediction>().pos,
+            Vec3::new(BESIDE_THE_SLAB, 0.0, SEED_Z)
+        );
+        let chase = app.world().resource::<ChaseCamera>();
+        assert!(!chase.awaiting_floor);
+        assert_eq!(chase.seat_rise, 0.0);
+    }
+
+    /// The curb beside Mystrix in Southern San d'Oria, moved to x 0: a floor at wire height 4 that
+    /// ends at x -0.2, a riser, a 45 degree rim up to x 0, a wall, and a beam overhead at -2.8.
+    fn curb_collision(file_id: Option<u32>) -> kuluu_render::dat_mzb::MzbCollisionGeometry {
+        use kuluu_render::dat_mzb::{
+            build_collision_geometry, MzbCollisionGeometry, MzbInstance, MzbSubMesh,
+            TerrainContactGrid, TerrainContactPlacement,
+        };
+        const HALF: f32 = 4.0;
+        let slope = std::f32::consts::FRAC_1_SQRT_2;
+        let mut positions = Vec::new();
+        let mut indices = Vec::new();
+        let mut tri_normal = Vec::new();
+        for ((x0, y0), (x1, y1), normal) in [
+            ((-4.0, -4.0), (-0.2, -4.0), [0.0, 1.0, 0.0]),
+            ((-0.2, -4.0), (-0.2, -3.0), [-1.0, 0.0, 0.0]),
+            ((-0.2, -3.0), (0.0, -2.8), [-slope, slope, 0.0]),
+            ((0.0, -2.8), (0.0, -0.8), [-1.0, 0.0, 0.0]),
+            ((-4.0, 2.8), (0.0, 2.8), [0.0, 1.0, 0.0]),
+        ] {
+            let base = positions.len() as u32;
+            positions.extend([
+                [x0, y0, -HALF],
+                [x1, y1, -HALF],
+                [x1, y1, HALF],
+                [x0, y0, HALF],
+            ]);
+            indices.extend([0, 1, 2, 0, 2, 3].map(|corner| base + corner));
+            tri_normal.extend([normal; 2]);
+        }
+        let triangles = tri_normal.len();
+        let sub = MzbSubMesh {
+            positions,
+            indices,
+            tri_terrain: vec![0; triangles],
+            tri_normal,
+            tri_camera_transparent: vec![false; triangles],
+            tri_contact_valid: Vec::new(),
+            flags: 0,
+        };
+        let inst = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: bevy::prelude::Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: Mat4::IDENTITY,
+                normal_transform: Mat3::IDENTITY,
+                reverse_winding: false,
+                deferred: false,
+                object_index: Some(0),
+                source_cell: (16, 16),
+                vertical_bounds: [-4.0, 2.8],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+                map_number: 0,
+                place_code: false,
+            }),
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], file_id))
+    }
+
+    /// `setPos(108,4,56)` in Southern San d'Oria. The column over the point has a curb rim and a
+    /// beam, and nothing lies under it. The reference stays at height 4. The session echoes each
+    /// Move and ground correction into the snapshot, as live.
+    #[test]
+    fn a_placement_beside_a_floor_edge_stays_under_the_beam() {
+        const FLOOR_Z: f32 = 4.0;
+        let (mut app, mut commands) = movement_app();
+        app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64))
+            .insert_resource(crate::view_native::walker::terrain_policy::TerrainPolicy::Reference)
+            .add_systems(
+                Update,
+                recover_self_ground_system.after(dispatch_movement_system),
+            );
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos = WireVec3 {
+                x: -1.0,
+                y: 0.0,
+                z: FLOOR_Z,
+            };
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        let curb = curb_collision(file_id);
+        let rim = curb.ground_seed_wire_z(0.0, 0.0, FLOOR_Z).unwrap();
+        assert!((rim - 2.8).abs() < 1e-3, "{rim}");
+        app.insert_resource(curb);
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        let mut tick = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+            app.update();
+            while let Ok(command) = commands.try_recv() {
+                let (x, y, z) = match command {
+                    AgentCommand::Move { x, y, z, .. }
+                    | AgentCommand::GroundCorrection { x, y, z, .. } => (x, y, z),
+                    _ => continue,
+                };
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.self_pos.pos = WireVec3 { x, y, z };
+            }
+        };
+        tick(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos = WireVec3 {
+            x: 0.0,
+            y: 0.0,
+            z: FLOOR_Z,
+        };
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, FLOOR_Z), 128));
+        for _ in 0..(2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize {
+            tick(&mut app);
+            let drawn = app.world().resource::<LocalPlayerPrediction>().pos;
+            let reported = app.world().resource::<SceneState>().snapshot.self_pos.pos;
+            assert!((drawn.z - FLOOR_Z).abs() < 0.01, "drawn at {drawn}");
+            assert!(
+                (reported.z - FLOOR_Z).abs() < 0.01,
+                "reported at {}",
+                reported.z
+            );
+        }
     }
 
     /// A floor farther below the seed than `GROUND_SEED_FAR_DOWN_REACH` (64.85) does not
@@ -2637,10 +2912,13 @@ mod tests {
         schedule: impl bevy::ecs::schedule::ScheduleLabel,
     ) -> (App, mpsc::Receiver<AgentCommand>) {
         let (mut app, rx) = movement_world();
-        app.add_systems(
-            schedule,
-            (dispatch_movement_system, engage_locks_target_system),
-        );
+        app.init_resource::<kuluu_render::EventLog>()
+            .init_resource::<Target>()
+            .init_resource::<AutoAttack>()
+            .add_systems(
+                schedule,
+                (dispatch_movement_system, engage_locks_target_system),
+            );
         (app, rx)
     }
 
@@ -3237,6 +3515,98 @@ mod tests {
             Some(3),
             "a lock taken outside a fight must stay"
         );
+    }
+
+    /// A movement app with two monsters and the server retarget applied ahead
+    /// of the engage lock.
+    fn server_engage_app() -> (App, mpsc::Receiver<AgentCommand>) {
+        let (mut app, rx) = movement_app();
+        app.add_systems(
+            Update,
+            kuluu_render::scene::apply_server_retarget_system.before(engage_locks_target_system),
+        );
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        for (id, x) in [(2, 3.0), (3, 4.0)] {
+            let mut mob = ent(id, x, 0.0);
+            mob.char_flags.monster = true;
+            scene.snapshot.entities.push(mob);
+        }
+        (app, rx)
+    }
+
+    fn push_retarget(app: &mut App, id: u32) {
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                target_id: Some(id),
+            });
+        app.update();
+    }
+
+    fn set_server_status(app: &mut App, status: u8) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = status;
+        app.update();
+    }
+
+    fn locked(app: &App) -> Option<u32> {
+        app.world().resource::<LockOn>().target_id
+    }
+
+    #[test]
+    fn a_server_engage_with_no_goal_locks_once() {
+        let (mut app, _rx) = server_engage_app();
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        assert_eq!(locked(&app), None, "the status alone names no target");
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), Some(2));
+
+        app.world_mut().resource_mut::<LockOn>().target_id = None;
+        app.update();
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), None, "the H release must hold");
+
+        push_retarget(&mut app, 3);
+        assert_eq!(locked(&app), Some(3), "another monster takes the lock");
+
+        set_server_status(&mut app, ffxi_proto::decode::animation::NONE);
+        assert_eq!(locked(&app), None);
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        push_retarget(&mut app, 3);
+        assert_eq!(locked(&app), Some(3), "a new fight locks again");
+    }
+
+    #[test]
+    fn a_server_retarget_before_the_status_locks_and_stays() {
+        let (mut app, _rx) = server_engage_app();
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), Some(2));
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        assert_eq!(locked(&app), Some(2));
+    }
+
+    #[test]
+    fn a_server_retarget_does_not_lock_with_auto_target_off() {
+        let (mut app, _rx) = server_engage_app();
+        app.world_mut().resource_mut::<AutoAttack>().enabled = false;
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        push_retarget(&mut app, 2);
+        assert_eq!(app.world().resource::<Target>().id, Some(2));
+        assert_eq!(locked(&app), None);
+    }
+
+    #[test]
+    fn a_retarget_with_auto_target_off_ends_a_held_lock() {
+        let (mut app, _rx) = server_engage_app();
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), Some(2));
+        app.world_mut().resource_mut::<AutoAttack>().enabled = false;
+        push_retarget(&mut app, 3);
+        assert_eq!(app.world().resource::<Target>().id, Some(3));
+        assert_eq!(locked(&app), None);
     }
 
     #[test]

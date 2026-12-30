@@ -183,6 +183,7 @@ pub(crate) struct SettingsManagementPlugin;
 
 impl Plugin for SettingsManagementPlugin {
     fn build(&self, app: &mut App) {
+        super::composition::provide_step(app, super::composition::LauncherStep::SettingsManagement);
         app.add_message::<LauncherNav>()
             .add_systems(
                 OnEnter(LauncherState::SettingsSlots),

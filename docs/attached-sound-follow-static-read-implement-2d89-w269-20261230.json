@@ -1,0 +1,32 @@
+{
+ "title": "A sound element follows its attach frame only when its generator has a follow word",
+ "date": "2026-12-30",
+ "actor": "implement-2d89-w269",
+ "beads": ["kuluu-next-dwfc.32"],
+ "reference_pin": "4cb22de1",
+ "game_build": "2026-11-02",
+ "method": "Static read of the pinned translation, and a data census of the installed DATs. No client was launched and no code was compiled.",
+ "rule": [
+  "A sound element applies its generator's attach frame on every update (docs/unattached-generator-sound-position-static-read-implement-2d89-w269-20261230.json). So its point moves only when the frame moves.",
+  "Section 1 updater 0x11 rebuilds the attach frame and blends the stored frame toward it: bit 0 the translation, bit 1 the rotation, bits 2..9 the rate over 255 (0x10053C80). The generator update runs it (0x1004A533), and so does the element update (0x10044AE0, 0x10053DD0) once the generator has run it. The attach mode only selects how the frame is built (0x1003BE10).",
+  "Without 0x11 the frame is built at the start (0x100531D0) and keeps its value. Updaters 0x0E to 0x10 also rebuild it (0x1004A0B6); no sound generator of the action files has one.",
+  "A sound element's life count is held above 1 by its own update (0x100368B0), so it does not expire while its voice plays.",
+  "A dampen stage and a freed actor destroy the element (0x100538E0, 0x100543A0). The destructor (0x10036AF0) ramps the voice out, and no update places it again, so it keeps its last volume and pan."
+ ],
+ "census": {
+  "script": "artifacts/implement-2d89-w269/follow.py",
+  "output": "artifacts/implement-2d89-w269/follow.txt",
+  "scope": "Sound generators that a routine of the same file starts. Count with 0x11 bit 0, of all.",
+  "spell": "61 of 147",
+  "ability": "54 of 154",
+  "weapon_skill": "422 of 767",
+  "mob_skill": "503 of 1160",
+  "global_effect_directory": "0 of 44",
+  "rate": "Every 0x11 word of these generators has rate 255. 19 also set the facing bit."
+ },
+ "not_covered": [
+  "How long the reference keeps a generator alive after its routine stage ends was not read; a drawn element depends on the same.",
+  "Child-bound sounds and draw routine sounds were not read.",
+  "No live reading in either client."
+ ]
+}

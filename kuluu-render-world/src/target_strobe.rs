@@ -5,7 +5,8 @@ use bevy::prelude::*;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_actors::scene::Target;
 use kuluu_render_gfx::skinned_ffxi_material::{FfxiInstance, FfxiSkinRegistry};
-use kuluu_render_ui::input_mode::InputMode;
+
+use crate::actor_marks::{ActorMarksSet, MarkedActors};
 
 const STROBE_DURATION: f32 = 2.1;
 
@@ -17,6 +18,10 @@ const STROBE_PEAK: f32 = 0.6;
 /// (docs/config-targeting-paired-observations-20261202.json case A).
 const SUB_TARGET_PERIOD: f32 = 0.72;
 
+/// Seconds a candidate without a mark pulses: three cycles from when it became the candidate
+/// (docs/charts/nameplate-lettering-size.md, "Model pulse").
+const SELECTION_SECONDS: f32 = 3.0 * SUB_TARGET_PERIOD;
+
 /// Amount added to the actor's lit colour at the bottom and top of the sub-target cycle.
 /// An addition before the texture stage multiplies a dim actor far more than a bright
 /// one, as the reference does (docs/config-targeting-paired-observations-20261202.json
@@ -26,7 +31,8 @@ const SUB_TARGET_PERIOD: f32 = 0.72;
 const SUB_TARGET_TROUGH: f32 = 0.0;
 const SUB_TARGET_PEAK: f32 = 0.5;
 
-/// Applied Target Expressions switch. `ClientOptions` reads and writes it through its consumer slot.
+/// Applied Target Expressions switch: OFF marks and pulses no actor ([`crate::actor_marks`]).
+/// `ClientOptions` reads and writes it through its consumer slot.
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TargetExpressions(pub bool);
 
@@ -47,15 +53,14 @@ impl Plugin for TargetHighlightPlugin {
     }
 }
 
-/// Pulses the sub-target candidate for as long as an action asks for one while
-/// [`TargetExpressions`] is on, as the reference does. It reads [`InputMode`] and
-/// submits no command.
+/// Pulses the model of the actor under a command's cursor: for as long as it is marked, and for
+/// [`SELECTION_SECONDS`] when it is a red candidate. It submits no command.
 pub struct SubTargetPulsePlugin;
 
 impl Plugin for SubTargetPulsePlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<TargetExpressions>()
-            .add_systems(Update, sub_target_pulse_system);
+        app.init_resource::<MarkedActors>()
+            .add_systems(Update, sub_target_pulse_system.after(ActorMarksSet));
     }
 }
 
@@ -71,11 +76,44 @@ pub fn strobe_intensity(elapsed: f32) -> f32 {
     (t * STROBE_PULSES * PI).sin().abs() * STROBE_PEAK
 }
 
-/// The actor the sub-target pulse marks, and how far into its cycle it is.
+/// The actor that pulses for the cursor, how long it has, and when it goes flat without a mark.
 #[derive(Default)]
 pub struct SubTargetPulse {
     id: Option<u32>,
     elapsed: f32,
+    end: f32,
+}
+
+impl SubTargetPulse {
+    /// Moves the pulse to `actor`, from the start of a cycle, or runs it on by `seconds`. A mark
+    /// moves the end past the current cycle. Returns the actor that lost the pulse.
+    fn follow(&mut self, actor: Option<u32>, marked: bool, seconds: f32) -> Option<u32> {
+        let lost = if self.id == actor {
+            if marked && self.elapsed >= self.end {
+                self.elapsed = 0.0;
+            } else {
+                self.elapsed += seconds;
+            }
+            None
+        } else {
+            self.elapsed = 0.0;
+            self.end = SELECTION_SECONDS;
+            std::mem::replace(&mut self.id, actor)
+        };
+        if marked {
+            let cycle_end = ((self.elapsed / SUB_TARGET_PERIOD).floor() + 1.0) * SUB_TARGET_PERIOD;
+            self.end = cycle_end.max(SELECTION_SECONDS);
+        }
+        lost
+    }
+
+    fn lift(&self) -> f32 {
+        if self.elapsed < self.end {
+            sub_target_lift(self.elapsed)
+        } else {
+            0.0
+        }
+    }
 }
 
 /// The lit-colour addition at `elapsed` seconds into a sub-target cycle.
@@ -85,33 +123,23 @@ pub fn sub_target_lift(elapsed: f32) -> f32 {
     SUB_TARGET_TROUGH + (SUB_TARGET_PEAK - SUB_TARGET_TROUGH) * triangle
 }
 
-fn pulsed_actor(mode: Option<&InputMode>, enabled: bool) -> Option<u32> {
-    match mode {
-        Some(InputMode::SubTarget(st)) if enabled => st.candidate,
-        _ => None,
-    }
-}
-
-pub(crate) fn sub_target_pulse_system(
+fn sub_target_pulse_system(
     time: Res<Time>,
-    mode: Option<Res<InputMode>>,
-    enabled: Res<TargetExpressions>,
+    marks: Res<MarkedActors>,
     mut pulse: Local<SubTargetPulse>,
     q_actors: Query<&FfxiRenderActor>,
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
-    let cur = pulsed_actor(mode.as_deref(), enabled.0);
-    if pulse.id != cur {
-        if let Some(old) = pulse.id {
-            set_actor_lift(old, 0.0, &q_actors, &mut registry);
-        }
-        pulse.id = cur;
-        pulse.elapsed = 0.0;
-    } else {
-        pulse.elapsed += time.delta_secs();
+    let lost = pulse.follow(
+        marks.cursor_pulse(),
+        marks.cursor_pulse_marked(),
+        time.delta_secs(),
+    );
+    if let Some(old) = lost {
+        set_actor_lift(old, 0.0, &q_actors, &mut registry);
     }
     if let Some(id) = pulse.id {
-        set_actor_lift(id, sub_target_lift(pulse.elapsed), &q_actors, &mut registry);
+        set_actor_lift(id, pulse.lift(), &q_actors, &mut registry);
     }
 }
 
@@ -223,20 +251,58 @@ mod tests {
         );
     }
 
+    const FRAME: f32 = SUB_TARGET_PERIOD / 8.0;
+
+    /// The brightest lift of the next `cycles` cycles.
+    fn peak(pulse: &mut SubTargetPulse, marked: bool, cycles: usize) -> f32 {
+        (0..cycles * 8)
+            .map(|_| {
+                pulse.follow(Some(7), marked, FRAME);
+                pulse.lift()
+            })
+            .fold(0.0, f32::max)
+    }
+
     #[test]
-    fn the_option_and_the_sub_target_cursor_select_what_pulses() {
-        use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
-        let mut state = SubTargetState::open(SubTargetAction::PickSub, 7, InputMode::World);
-        state.candidate = Some(7);
-        let open = InputMode::SubTarget(state);
-        assert_eq!(pulsed_actor(Some(&open), true), Some(7));
-        assert_eq!(pulsed_actor(Some(&open), false), None, "option off");
-        assert_eq!(
-            pulsed_actor(Some(&InputMode::World), true),
-            None,
-            "cancelled"
-        );
-        assert_eq!(pulsed_actor(None, true), None);
+    fn the_pulse_starts_over_on_each_actor_and_leaves_the_old_one() {
+        let mut pulse = SubTargetPulse::default();
+        assert_eq!(pulse.follow(Some(7), true, FRAME), None);
+        assert_eq!((pulse.id, pulse.elapsed), (Some(7), 0.0));
+        assert_eq!(pulse.follow(Some(7), true, FRAME), None);
+        assert_eq!(pulse.elapsed, FRAME);
+        assert_eq!(pulse.follow(Some(9), false, FRAME), Some(7));
+        assert_eq!((pulse.id, pulse.elapsed), (Some(9), 0.0));
+        assert_eq!(pulse.follow(None, false, FRAME), Some(9));
+        assert_eq!(pulse.id, None);
+    }
+
+    #[test]
+    fn an_unmarked_candidate_pulses_three_times_and_goes_flat() {
+        let mut pulse = SubTargetPulse::default();
+        pulse.follow(Some(7), false, FRAME);
+        for cycle in 0..3 {
+            assert!(
+                peak(&mut pulse, false, 1) > 0.9 * SUB_TARGET_PEAK,
+                "{cycle}"
+            );
+        }
+        pulse.follow(Some(7), false, FRAME);
+        assert_eq!(peak(&mut pulse, false, 4), 0.0);
+        pulse.follow(Some(7), true, FRAME);
+        assert_eq!(pulse.elapsed, 0.0, "a mark starts a new cycle");
+        assert!(peak(&mut pulse, true, 1) > 0.9 * SUB_TARGET_PEAK);
+    }
+
+    #[test]
+    fn a_mark_keeps_the_pulse_going_and_the_last_cycle_finishes_without_it() {
+        let mut pulse = SubTargetPulse::default();
+        pulse.follow(Some(7), true, FRAME);
+        peak(&mut pulse, true, 10);
+        assert!(peak(&mut pulse, true, 1) > 0.9 * SUB_TARGET_PEAK);
+        pulse.follow(Some(7), true, FRAME * 2.0);
+        assert!(peak(&mut pulse, false, 1) > 0.9 * SUB_TARGET_PEAK);
+        pulse.follow(Some(7), false, FRAME);
+        assert_eq!(peak(&mut pulse, false, 2), 0.0);
     }
 
     #[test]

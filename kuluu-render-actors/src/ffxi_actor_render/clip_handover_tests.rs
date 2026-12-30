@@ -529,6 +529,35 @@ fn a_swing_that_ends_early_still_leaves_over_its_own_time() {
     }
 }
 
+/// The status falls when the busy stage of the killing swing ends, 76 of the 98 units into its clip.
+#[test]
+fn a_sheathe_takes_the_pose_from_a_killing_swing_on_the_frame_it_starts() {
+    let mut battle = weapon_clips();
+    battle.extend(both_slots("at0", 50, 1.0));
+    let mut play = Play::new(
+        standing_clips(),
+        battle,
+        vec![
+            once(b"ati0", b"at0?", 98, (12, 12)),
+            once(b"out0", b"otd?", 72, (10, 20)),
+        ],
+    );
+    play.engaged = true;
+    play.run(20);
+    play.swing();
+    play.until_start(0, "at00");
+    play.run(37);
+    assert_eq!(play.newest(0).unwrap().clip.as_str(), "at00");
+    play.engaged = false;
+    play.run(1);
+    for slot in 0..2 {
+        let node = play.newest(slot).unwrap();
+        assert_eq!(node.clip.as_str(), format!("otd{slot}"));
+    }
+    play.run(30);
+    assert_eq!(play.newest(0).unwrap().clip.as_str(), "otd0");
+}
+
 /// The key a clip of `keys` keys at `rate` shows on the frame it starts in phase with
 /// `replaced`, a clip of `old_keys` keys at `old_rate` (`rule.proof.aligned_start`).
 fn in_phase(

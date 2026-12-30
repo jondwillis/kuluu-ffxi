@@ -21,6 +21,7 @@ pub(super) use crate::view_native::target_selection::sub_target::{
     gather_filtered_sub_targets, gather_sub_target_entities, open_held_line_sub_target,
     open_sub_target, open_sub_target_narrowed, open_typed_spell_sub_target,
 };
+use crate::view_native::target_selection::sub_target::{target_key_over_cursor, CursorPickSources};
 
 mod ability_groups;
 mod catalogue_menu;
@@ -316,7 +317,6 @@ pub struct SlashWriters<'w, 's> {
     /// and menu paths both funnel through here, so the writer rides the bundle
     /// (text_input_system is at the 16-param cap on unix).
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
-    pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
 
     pub item_screen_container: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
 
@@ -467,8 +467,8 @@ use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
 ///
 /// A Switch Target confirm holds the picker up until the server's 0x058
 /// (`vendor/server/src/map/packets/s2c/0x058_assist.cpp`) commits the
-/// candidate into the main target (apply_server_retarget_system runs before
-/// this one); the frame tracks the candidate meanwhile, so the swap lands on
+/// candidate into the main target (apply_server_retarget_system runs after
+/// this one, so the picker reads it the next frame); the frame tracks the candidate meanwhile, so the swap lands on
 /// the server's word. The lapse covers the server answering with a rejection
 /// line instead (its not-engaged fall-through). If the main target dies while
 /// the picker is up (auto_clear dropped it, which runs before this system),
@@ -788,8 +788,9 @@ pub(crate) fn text_input_system(
                 if ground_target::consumes(state, &ev.logical_key, events.held.as_deref()) {
                     continue;
                 }
-                let keys = (&key_assignments, &*bindings, &events.held);
-                if typed_cursor_key(state, &scene_state, keys, ev) {
+                let sources = slash_writers.pick_sources();
+                let keys = (&key_assignments, &*bindings, &events.held, sources);
+                if cursor_step_key(state, &scene_state, keys, ev) {
                     continue;
                 }
                 let mut confirmed = false;
@@ -1172,6 +1173,16 @@ fn nearest_of(
     )
 }
 
+impl SlashWriters<'_, '_> {
+    fn pick_sources(&self) -> CursorPickSources<'_> {
+        CursorPickSources {
+            order: self.party_order.as_deref(),
+            actor_order: self.actor_order.as_deref(),
+            camera: self.operator_camera.single().ok(),
+        }
+    }
+}
+
 /// The order Party > Rearrange gave the own party's list, empty without one.
 fn party_row_order<'a>(slash_writers: &'a SlashWriters) -> &'a [u32] {
     slash_writers
@@ -1467,7 +1478,7 @@ fn send_plain_chat(
         text: text.to_string(),
     });
     if let Err(e) = send_result {
-        push_system_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
+        push_debug_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
     }
 }
 
@@ -1504,7 +1515,7 @@ fn send_mode_tell(
                 _ => None,
             };
             if let Err(e) = cmd_tx.try_send(command) {
-                push_system_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
+                push_debug_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
             } else if let (Some(to), Some(tells)) =
                 (told, slash_writers.recent_tells.as_deref_mut())
             {
@@ -1811,6 +1822,15 @@ fn apply_chat_action_in(
                         id,
                     )
                 };
+                let spell_recast_next =
+                    |id: u16| catalogue_menu::spell_next(&scene_state.snapshot, id);
+                let ability_charges = |id: u16| {
+                    ability_groups::charges(
+                        &scene_state.snapshot,
+                        id,
+                        kuluu_snapshot::recast_now_unix(),
+                    )
+                };
                 let mut outcome = parse_slash_with(
                     trimmed,
                     &slash_writers.slash_registry,
@@ -1836,6 +1856,8 @@ fn apply_chat_action_in(
                             .spells_known_received
                             .then_some(&scene_state.snapshot.spells_known[..]),
                         job_refuses_spell: Some(&job_refuses_spell),
+                        spell_recast_next: Some(&spell_recast_next),
+                        ability_charges: Some(&ability_charges),
                         monster_skills: monster_skills.as_deref(),
                         gear: Some(crate::view_native::slash_commands::GearFacts {
                             inventory: scene_state.snapshot.inventory_main(),
@@ -2069,9 +2091,10 @@ pub(crate) fn push_system_chat_line(scene_state: &mut SceneState, text: String) 
     scene_state.push_local_toast(system_chat_line(text));
 }
 
-/// Adds a client-internal diagnostic line to the opt-in Debug channel, which
-/// the chat log shows only when `HudSettings::debug_chat` is on.
+/// Logs a client-internal diagnostic and adds it to the opt-in Debug channel,
+/// which the chat log shows only when `HudSettings::debug_chat` is on.
 pub(super) fn push_debug_chat_line(scene_state: &mut SceneState, text: String) {
+    tracing::debug!(%text, "client diagnostic line");
     scene_state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
 }
 
@@ -2372,23 +2395,28 @@ fn ground_offset(
     ground_target::offset(at, origin)
 }
 
-/// The key bindings and held keys a typed spell cursor reads.
-type TypedCursorInputs<'a, 'w> = (
+/// The key bindings, held keys and targeting sources a cursor step reads.
+type CursorStepInputs<'a, 'w> = (
     &'a Option<Res<'w, KeybindsStateRes>>,
     &'a Bindings,
     &'a Option<Res<'w, ButtonInput<KeyCode>>>,
+    CursorPickSources<'a>,
 );
 
-/// Steps a typed spell cursor for one key. Bound Target Cursor Up/Down keys
+/// Steps the cursor for one key: a targeting key on any cursor it reaches, else a
+/// typed spell cursor's own keys. Bound Target Cursor Up/Down keys
 /// walk the party list, and bound Left/Right keys and Tab walk the actors
 /// left to right on screen. Returns whether the key was
 /// consumed.
-fn typed_cursor_key(
+fn cursor_step_key(
     state: &mut kuluu_render::input_mode::SubTargetState,
     scene: &SceneState,
-    (key_assignments, bindings, held): TypedCursorInputs,
+    (key_assignments, bindings, held, sources): CursorStepInputs,
     ev: &KeyboardInput,
 ) -> bool {
+    if target_key_over_cursor(state, ev.key_code, bindings, scene, &sources) {
+        return true;
+    }
     let key = &ev.logical_key;
     let bound = key_assignments.as_deref().and_then(|k| {
         let tables = k.persisted.assignments_for(scene.snapshot.self_char_id);
@@ -2609,7 +2637,7 @@ fn handle_sub_target_key(
     }
 
     // A typed spell cursor ignores the arrows (they turn the camera in the
-    // reference under Compact 2); typed_cursor_key took its other keys.
+    // reference under Compact 2); cursor_step_key took its other keys.
     let arrows = !state.typed_spell;
     let forward = bindings.matches_logical(Action::CycleTarget, key)
         || (arrows
@@ -3184,7 +3212,7 @@ pub fn mouse_nav_dispatch_system(
         if let Err(e) = cmd_tx.0.try_send(AgentCommand::StackInventory {
             container: ev.container,
         }) {
-            push_system_chat_line(&mut scene_state, format!("sort dropped (channel): {e}"));
+            push_debug_chat_line(&mut scene_state, format!("sort dropped (channel): {e}"));
         }
     }
 }
@@ -3681,6 +3709,7 @@ fn handle_passive_cursor_key(
     {
         state.full_log_tab =
             kuluu_render::hud::log_view::next_full_log_tab(state.full_log_tab, layout);
+        state.full_log_tab_opened = scene_state.chat_arrivals();
         state.full_log_cursor = 0;
         *scroll_rows = 0;
         return None;
@@ -3714,7 +3743,7 @@ fn handle_passive_cursor_key(
                     active_chat_tab.0,
                     layout,
                     debug_chat,
-                    state.full_log_tab,
+                    state,
                 )
                 .len()
             } else {
@@ -4150,7 +4179,8 @@ mod chat_window_tests {
             sender: "Surveynat".into(),
             text: "hello".into(),
             ..Default::default()
-        }];
+        }]
+        .into();
         let mut state = PassiveCursorState {
             chat_expanded: true,
             ..PassiveCursorState::fresh_chat()
@@ -4256,7 +4286,8 @@ mod chat_window_tests {
             sender: "Surveynat".into(),
             text: "hello".into(),
             ..Default::default()
-        }];
+        }]
+        .into();
         let chat_log = Default::default();
         let cases = [
             (1, Some(LinkAction::Request)),
@@ -4330,6 +4361,31 @@ mod chat_window_tests {
             assert_eq!(rows, 0, "the view does not scroll");
             assert!(state.chat_expanded);
         }
+    }
+
+    #[test]
+    fn a_tab_key_marks_the_lines_that_had_arrived() {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut scene = SceneState::default();
+        for _ in 0..3 {
+            let line = kuluu_render::snapshot::system_chat_line("message".into());
+            scene.snapshot.chat.push(line);
+        }
+        let mut state = PassiveCursorState::fresh_chat();
+        state.chat_expanded = true;
+        handle_passive_cursor_key(
+            &Key::Character("+".into()),
+            &bindings,
+            &mut state,
+            &mut 0,
+            &mut ActiveChatTab(ChatKind::Social),
+            ChatLayout::Unified,
+            &Default::default(),
+            false,
+            &scene,
+        );
+        assert_eq!(state.full_log_tab_opened, scene.chat_arrivals());
+        assert_eq!(state.full_log_tab_opened.server, 3);
     }
 
     #[test]
@@ -5973,6 +6029,59 @@ mod sub_target_pick_tests {
             };
             assert_eq!(st.candidate, Some(expected), "spell {spell}");
         }
+    }
+
+    #[test]
+    fn a_targeting_key_moves_a_spell_cursor_only_to_an_actor_the_spell_takes() {
+        let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
+        let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
+        let mut camera = Camera::default();
+        camera.computed.clip_from_view = bevy::math::proj::perspective(1.0, 16.0 / 9.0, 0.1, 100.0);
+        let eye = bevy::prelude::Transform::from_xyz(-5.0, 1.0, 0.0).looking_at(
+            bevy::prelude::Vec3::new(10.0, 1.0, 0.0),
+            bevy::prelude::Vec3::Y,
+        );
+        let press = |spell: u16, key: KeyCode, flags: Option<u16>| {
+            let mut scene = battle_scene();
+            let mode = open_sub_target(
+                SubTargetAction::Spell(spell),
+                Some(MOB_ID),
+                &mut scene,
+                InputMode::World,
+            );
+            let Some(InputMode::SubTarget(mut st)) = mode else {
+                panic!("expected the sub-target picker");
+            };
+            st.candidate = Some(MOB2_ID);
+            st.flags = flags.unwrap_or(st.flags);
+            let sources = CursorPickSources {
+                order: None,
+                actor_order: None,
+                camera: Some((&camera, &eye)),
+            };
+            let taken =
+                target_key_over_cursor(&mut st, key, &Bindings::default(), &scene, &sources);
+            (taken, st.candidate)
+        };
+        let moved = |spell, key| press(spell, key, None);
+        assert_eq!(moved(cure, KeyCode::F1), (true, Some(SELF_ID)));
+        assert_eq!(moved(cure, KeyCode::F2), (true, Some(PARTY_ID)));
+        assert_eq!(moved(cure, KeyCode::F3), (true, Some(MOB2_ID)), "empty row");
+        assert_eq!(moved(cure, KeyCode::F7), (true, Some(SELF_ID)));
+        assert_eq!(moved(cure, KeyCode::F8), (true, Some(MOB_ID)));
+        assert_eq!(moved(cure, KeyCode::F9), (true, Some(PARTY_ID)));
+        assert_eq!(moved(cure, KeyCode::F10), (true, Some(MOB_ID)));
+        assert_eq!(moved(dia, KeyCode::F1), (true, Some(MOB2_ID)));
+        assert_eq!(moved(dia, KeyCode::F2), (true, Some(MOB2_ID)));
+        assert_eq!(moved(dia, KeyCode::F7), (true, Some(MOB2_ID)));
+        assert_eq!(moved(dia, KeyCode::F8), (true, Some(MOB_ID)));
+        assert_eq!(moved(cure, KeyCode::Tab), (false, Some(MOB2_ID)));
+        let party_only = Some(ffxi_vocab::valid_target::TargetFlags::PLAYER_PARTY);
+        assert_eq!(
+            press(cure, KeyCode::F1, party_only),
+            (true, Some(MOB2_ID)),
+            "the player needs the self flag"
+        );
     }
 
     /// The retail "confirm on the current target" rule stays for actions:

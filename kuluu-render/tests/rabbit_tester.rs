@@ -1,6 +1,6 @@
 //! Rabbit (Savanna Rarab) front-to-end animation tester.
 //!
-//! Drives a deterministic Bevy app with the real `SchedulerRuntimePlugin` plus the pose path,
+//! Drives a deterministic Bevy app with the real `SchedulerPlugins` plus the pose path,
 //! feeds hand-packed BATTLE2 bytes through the real session decoder, and asserts what the
 //! retail DATs say should happen: swing clips on the attacker, victim reactions AT the inlined
 //! DamageCallback impact frame (not packet arrival), flinch on idle hosts (dfm? for PCs / dfi? for mobs,
@@ -34,7 +34,7 @@ use kuluu_render::ffxi_actor_render::{
 };
 use kuluu_render::scene::{apply_invis_flag_system, EntityMesh, Target, TrackedEntities};
 use kuluu_render::scheduler_runtime::{
-    ActionDatRoot, ActiveSchedulers, GlobalEffectDir, SchedulerRuntimePlugin,
+    ActionDatRoot, ActiveSchedulers, GlobalEffectDir, SchedulerPlugins,
 };
 use kuluu_render::skinned_ffxi_material::{FfxiSkinRegistry, FfxiSkinnedMaterialCache};
 use kuluu_render::snapshot::{EventLog, SceneState};
@@ -202,7 +202,7 @@ fn build_app() -> App {
     // which takes a bare Res<CameraMode>; a bare app has no such resource, so the first
     // update panics.
     app.init_resource::<kuluu_render::camera::CameraMode>();
-    app.add_plugins(SchedulerRuntimePlugin);
+    app.add_plugins(SchedulerPlugins);
     // The plugin's chain is .after(dispatch_action_overlay) - register it and the pose pass in the
     // production order (lib.rs: overlay before tick). Pinning the pose pass between the melee
     // dispatcher and the routine tick makes S9's D5 hold path run on the event frame itself:

@@ -217,38 +217,47 @@ fn apply_nearest(
     target: &mut Target,
     camera: Option<(&Camera, &Transform)>,
 ) {
+    if let Some(id) = pick_actor(pick, state, actor_order, order, camera, |_| true) {
+        target.id = Some(id);
+    }
+}
+
+/// The actor a targeting key names among those `allowed` takes, whether it sets
+/// the main target or moves a sub-target cursor. A nearest search looks only at
+/// allowed actors; a key that names one row takes nothing when that row is refused.
+pub(crate) fn pick_actor(
+    pick: NearestPick,
+    state: &SceneState,
+    actor_order: &ActorOrder,
+    order: &PartyRowOrder,
+    camera: Option<(&Camera, &Transform)>,
+    allowed: impl Fn(u32) -> bool,
+) -> Option<u32> {
     let snapshot = &state.snapshot;
-    let picked = match pick {
+    let nearest_of = |candidates| {
+        camera.and_then(|(camera, cam_t)| {
+            nearest::nearest_in_view_where(state, actor_order, candidates, camera, cam_t, &allowed)
+        })
+    };
+    let named = match pick {
         NearestPick::PartyRow(row) => drawn_party_rows(snapshot, order).get(row).copied(),
+        NearestPick::AlliedPartyLeader(window) => {
+            party_frame::allied_party_leader(&snapshot.party, snapshot.self_char_id, window)
+        }
         NearestPick::SelfActor => snapshot.self_char_id,
-        NearestPick::NearestNpc => camera.and_then(|(camera, cam_t)| {
-            nearest::nearest_in_view(state, actor_order, nearest::Candidates::F8, camera, cam_t)
-        }),
+        NearestPick::NearestNpc => nearest_of(nearest::Candidates::F8),
+        NearestPick::Enter => nearest_of(nearest::Candidates::Everyone),
         NearestPick::NearestPartyMember => camera.and_then(|(camera, cam_t)| {
             let self_id = snapshot.self_char_id?;
             let party_ids: Vec<u32> =
                 party_frame::own_party_rows(&snapshot.party, snapshot.self_char_id)
                     .into_iter()
-                    .filter(|&id| id != self_id)
+                    .filter(|&id| id != self_id && allowed(id))
                     .collect();
             nearest::nearest_party_member_in_view(snapshot, &party_ids, camera, cam_t)
         }),
-        NearestPick::AlliedPartyLeader(window) => {
-            party_frame::allied_party_leader(&snapshot.party, snapshot.self_char_id, window)
-        }
-        NearestPick::Enter => camera.and_then(|(camera, cam_t)| {
-            nearest::nearest_in_view(
-                state,
-                actor_order,
-                nearest::Candidates::Everyone,
-                camera,
-                cam_t,
-            )
-        }),
     };
-    if let Some(id) = picked {
-        target.id = Some(id);
-    }
+    named.filter(|&id| allowed(id))
 }
 
 /// Drops any open sub-target cursor and the actor order when the game ends.

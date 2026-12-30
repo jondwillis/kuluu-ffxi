@@ -382,6 +382,7 @@ fn shoot(
         .init_resource::<crate::particle_sim::ParticleSimulator>()
         .add_message::<SchedulerStageEvent>()
         .add_message::<CutsceneMotionDone>()
+        .init_resource::<TargetLinkCursor>()
         .add_systems(
             Update,
             (

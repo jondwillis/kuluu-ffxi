@@ -5,20 +5,17 @@
 //! (docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
 //! `rule`). Each pillar is the looping effect of NPC model 2446 (red) or 2456
 //! (blue), started by its `efon` routine
-//! (docs/fence-pillar-model-effects-static-20261225.md). Spacing and the curtain
-//! are screen estimates from reference frames
+//! (docs/fence-pillar-model-effects-static-20261225.md). Spacing is a screen
+//! estimate from reference frames
 //! (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
+//! Nothing hangs between the pillars
+//! (docs/fence-gap-colour-paired-implement-2d89-20261229.json).
 //!
 //! [`ObjectiveFencePlugin`] owns the ring entity, the pillar routines and their
 //! cleanup. It only reads `SceneSnapshot::objective.fence`, which the session
 //! sets and clears.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::image::ImageSampler;
-use bevy::light::{NotShadowCaster, NotShadowReceiver};
-use bevy::picking::Pickable;
 use bevy::prelude::*;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use std::f32::consts::TAU;
 use std::sync::Arc;
 
@@ -37,15 +34,11 @@ use kuluu_snapshot::ObjectiveFenceView;
 /// The places on the ring where a pillar can stand.
 const PLACE_COUNT: usize = 24;
 const PILLAR_COUNT: usize = 8;
-/// The curtain's height.
-const PILLAR_HEIGHT: f32 = 4.5;
 /// The files of NPC models 2446 (red) and 2456 (blue).
 const RED_PILLAR_FILE: u32 = 52741;
 const BLUE_PILLAR_FILE: u32 = 52751;
 /// The models' routine that starts the looping effect.
 const PILLAR_START_ROUTINE: [u8; 4] = *b"efon";
-const CURTAIN_RGBA: [u8; 4] = [45, 35, 130, 14];
-const CURTAIN_ROWS: u32 = 32;
 /// A view angle this close to 0, in degrees, is on the step there.
 const ZERO_STEP_DEGREES: f32 = 0.01;
 
@@ -59,67 +52,6 @@ struct ObjectiveFenceRing {
 /// A pillar, by its position in the run of eight.
 #[derive(Component)]
 struct ObjectiveFencePillar(usize);
-
-/// The curtain from the place of the same index to the next one.
-#[derive(Component)]
-struct ObjectiveFenceCurtain(usize);
-
-fn texture(width: u32, height: u32, data: Vec<u8>) -> Image {
-    let mut image = Image::new(
-        Extent3d {
-            width,
-            height,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        data,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::default(),
-    );
-    image.sampler = ImageSampler::linear();
-    image
-}
-
-/// The curtain's colour, clear at the top and full over its lower half.
-fn curtain_image() -> Image {
-    let [r, g, b, a] = CURTAIN_RGBA;
-    let data = (0..CURTAIN_ROWS)
-        .flat_map(|row| {
-            let down = (row as f32 / (CURTAIN_ROWS / 2) as f32).min(1.0);
-            [r, g, b, (a as f32 * down).round() as u8]
-        })
-        .collect();
-    texture(1, CURTAIN_ROWS, data)
-}
-
-#[derive(Clone)]
-struct FenceArt {
-    curtain_mesh: Handle<Mesh>,
-    curtain: Handle<StandardMaterial>,
-}
-
-impl FenceArt {
-    fn new(
-        meshes: &mut Assets<Mesh>,
-        materials: &mut Assets<StandardMaterial>,
-        images: &mut Assets<Image>,
-    ) -> Self {
-        Self {
-            // One yalm wide, scaled to the chord between two pillars.
-            curtain_mesh: meshes.add(Rectangle::new(1.0, PILLAR_HEIGHT)),
-            curtain: materials.add(StandardMaterial {
-                base_color: Color::WHITE,
-                base_color_texture: Some(images.add(curtain_image())),
-                unlit: true,
-                alpha_mode: AlphaMode::Blend,
-                fog_enabled: false,
-                double_sided: true,
-                cull_mode: None,
-                ..default()
-            }),
-        }
-    }
-}
 
 /// The routine every pillar of one colour runs, or `None` when the install
 /// does not hold its model.
@@ -173,14 +105,6 @@ fn places(
     std::array::from_fn(|index| place_translation(fence, index, player_y, geometry))
 }
 
-fn curtain_transform(from: Vec3, to: Vec3) -> Transform {
-    let chord = to - from;
-    let length = Vec2::new(chord.x, chord.z).length();
-    Transform::from_translation((from + to) * 0.5 + Vec3::Y * PILLAR_HEIGHT * 0.5)
-        .with_rotation(Quat::from_rotation_y((-chord.z).atan2(chord.x)))
-        .with_scale(Vec3::new(length, 1.0, 1.0))
-}
-
 /// The place of the first pillar for a camera looking along `forward`, the
 /// horizontal view direction in game (x, z). The reference run starts one
 /// place earlier when `forward` points toward -x. A view angle of exactly 0
@@ -196,17 +120,12 @@ fn first_pillar_place(forward: Vec2) -> usize {
     (steps - behind).rem_euclid(PLACE_COUNT as i32) as usize
 }
 
-fn place_has_pillar(index: usize, first: usize) -> bool {
-    (index + PLACE_COUNT - first) % PLACE_COUNT < PILLAR_COUNT
-}
-
-/// Stands the pillars on the run of places the camera chooses and shows the
-/// curtains between them. A pillar keeps its running effect when it moves.
+/// Stands the pillars on the run of places the camera chooses. A pillar keeps
+/// its running effect when it moves.
 fn place_pillars(
     cameras: Query<&Transform, With<OperatorCamera>>,
     rings: Query<&ObjectiveFenceRing>,
     mut pillars: Query<(&ObjectiveFencePillar, &ChildOf, &mut Transform), Without<OperatorCamera>>,
-    mut curtains: Query<(&ObjectiveFenceCurtain, &mut Visibility)>,
 ) {
     let first = cameras.iter().next().map_or(0, |camera| {
         let forward = camera.forward();
@@ -220,30 +139,16 @@ fn place_pillars(
             ring.places[(first + pillar.0) % PLACE_COUNT],
         ));
     }
-    for (curtain, mut visibility) in &mut curtains {
-        let both = place_has_pillar(curtain.0, first)
-            && place_has_pillar((curtain.0 + 1) % PLACE_COUNT, first);
-        visibility.set_if_neq(if both {
-            Visibility::Inherited
-        } else {
-            Visibility::Hidden
-        });
-    }
 }
 
 fn sync_objective_fence(
     state: Res<SceneState>,
     geometry: Option<Res<MzbCollisionGeometry>>,
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    mut images: ResMut<Assets<Image>>,
     dat_root: Option<Res<SharedDatRoot>>,
     mut sim: Option<ResMut<ParticleSimulator>>,
-    mut art: Local<Option<FenceArt>>,
     mut rings: Query<(Entity, &mut ObjectiveFenceRing)>,
     pillars: Query<Entity, With<ObjectiveFencePillar>>,
-    mut curtains: Query<(&ObjectiveFenceCurtain, &mut Transform)>,
 ) {
     let wanted = state.snapshot.objective.fence;
     let player_y = ffxi_to_bevy(state.snapshot.self_pos.pos).y;
@@ -255,12 +160,6 @@ fn sync_objective_fence(
             standing = true;
             if geometry_changed {
                 ring.places = places(&ring.fence, player_y, geometry);
-                for (curtain, mut transform) in &mut curtains {
-                    *transform = curtain_transform(
-                        ring.places[curtain.0],
-                        ring.places[(curtain.0 + 1) % PLACE_COUNT],
-                    );
-                }
             }
         } else {
             // The pillars' effects go with the ring, so no old colour runs on.
@@ -275,9 +174,6 @@ fn sync_objective_fence(
     let Some(fence) = wanted.filter(|_| !standing) else {
         return;
     };
-    let art = art
-        .get_or_insert_with(|| FenceArt::new(&mut meshes, &mut materials, &mut images))
-        .clone();
     let routine = dat_root
         .as_ref()
         .and_then(|root| root.get())
@@ -300,18 +196,6 @@ fn sync_objective_fence(
                 if let Some(routine) = &routine {
                     pillar.insert(ActiveSchedulers::one(routine.clone()));
                 }
-            }
-            for index in 0..PLACE_COUNT {
-                ring.spawn((
-                    ObjectiveFenceCurtain(index),
-                    Mesh3d(art.curtain_mesh.clone()),
-                    MeshMaterial3d(art.curtain.clone()),
-                    curtain_transform(places[index], places[(index + 1) % PLACE_COUNT]),
-                    Visibility::default(),
-                    Pickable::IGNORE,
-                    NotShadowCaster,
-                    NotShadowReceiver,
-                ));
             }
         });
 }

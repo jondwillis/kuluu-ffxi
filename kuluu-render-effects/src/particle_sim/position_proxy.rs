@@ -25,7 +25,10 @@ impl Plugin for PositionProxyPlugin {
             (
                 dispatch_position_proxy_stages
                     .after(crate::scheduler_runtime::tick_active_schedulers)
-                    .before(spawn_particle_generators),
+                    .after(crate::scheduler_runtime::RoutineStageSet::TargetChildren)
+                    .before(spawn_particle_generators)
+                    // Sounds stand on the proxies too, also in an app that draws no particles.
+                    .before(crate::scheduler_runtime::RoutineStageSet::Sounds),
                 release_position_proxies
                     .after(stop_generators_for_despawned_owners)
                     .before(track_attached_origins),
@@ -42,6 +45,14 @@ pub(crate) struct RoutineScope {
 }
 
 impl RoutineScope {
+    pub(super) fn parts(self) -> (u64, u32) {
+        (self.instance, self.call)
+    }
+
+    pub(super) fn from_parts((instance, call): (u64, u32)) -> Self {
+        Self { instance, call }
+    }
+
     pub(crate) fn of(ev: &SchedulerStageEvent) -> Self {
         Self {
             instance: ev.identity.routine_instance,

@@ -1932,6 +1932,31 @@ fn forced_move_suppresses_explicit_move_command() {
 }
 
 #[test]
+fn forced_move_takes_the_point_a_placement_settled_on() {
+    let mut r = Reactor::new(step_test_cfg());
+    r.observe_event(&connected(1));
+    r.state.zone_id = Some(0);
+    let placed = Vec3 {
+        x: 10.0,
+        y: 0.0,
+        z: 0.0,
+    };
+    r.set_override_for_test(placed, 0, Duration::from_secs(5));
+    let routing = r.handle_command(AgentCommand::GroundCorrection {
+        zone_id: 0,
+        self_id: 1,
+        x: placed.x,
+        y: placed.y,
+        z: 2.0,
+        heading: 0,
+        settled: Some([10.5, -0.5]),
+    });
+    assert!(routing.forward.is_some());
+    let target = r.current_override().expect("override").target;
+    assert_eq!((target.x, target.y, target.z), (10.5, -0.5, 2.0));
+}
+
+#[test]
 fn forced_move_expires_and_resumes_normal_flow() {
     let mut r = Reactor::new(step_test_cfg());
     r.observe_event(&connected(1));

@@ -137,10 +137,7 @@ fn the_block_ends_with_the_waits_of_the_finish_itself() {
     assert_eq!(swing_during(flourish(1.64)), (false, true));
     assert_eq!(swing_during(flourish(2.46)), (false, true));
     let after = flourish(2.87);
-    assert!(
-        after.holds_busy(ffxi_dat::scheduler::BusyHold::Actor),
-        "the called routine still runs"
-    );
+    assert!(after.holds_actor_busy(), "the called routine still runs");
     assert_eq!(swing_during(after), (true, false));
 }
 

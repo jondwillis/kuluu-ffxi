@@ -24,6 +24,7 @@ use crate::view_native::launcher_backdrop::creation_movie::CreationRace;
 use crate::view_native::launcher_backdrop::nation::NationBackdrop;
 use crate::view_native::launcher_ui::async_work::NameChecked;
 use crate::view_native::launcher_ui::char_create_preview::{self, PreviewStyle};
+use crate::view_native::launcher_ui::composition::{offer_workflow, LauncherWorkflow};
 use crate::view_native::launcher_ui::lobby_dialog::PendingLobbyNotice;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 
@@ -46,6 +47,7 @@ pub(crate) struct CharacterCreationPlugin;
 
 impl Plugin for CharacterCreationPlugin {
     fn build(&self, app: &mut App) {
+        offer_workflow(app, LauncherWorkflow::CreateCharacter);
         app.init_resource::<CreationStage>()
             .init_resource::<CreationFlow>()
             .init_resource::<CreationWorlds>()

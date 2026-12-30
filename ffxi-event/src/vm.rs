@@ -17,10 +17,12 @@ pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
 mod model_load;
 mod motion_load;
 mod routine_start;
+mod routine_timer;
 pub use model_load::{ModelRequest, ModelResidency};
 pub use motion_load::MotionResidency;
 mod event_timer;
 mod event_work;
+mod text_roll;
 pub use event_work::EventWork;
 
 pub mod scene;
@@ -35,13 +37,13 @@ use crate::cancel_enable::CancelEnable;
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, is_routine_hold_key, scheduler_twin_base,
     tpc_motion_packages, ActorFieldChange, ActorLookup, EventActorFlag, EventCue,
-    ExtSchedulerMotion, FourCc, QueryConfirm, EMOTE_ANIMATION_KEY,
+    ExtSchedulerMotion, FourCc, QueryConfirm, TextRoll, EMOTE_ANIMATION_KEY,
     LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MAP_CLOSE_HOLD_KEY,
     MOUNT_HOLD_KEY, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
     SCHEDULER_DURATION_FROM_DAT, SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_SPECIAL_CHAT,
     STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2,
     STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
-    STATUS_EVENT_MOUNT, TURN_HOLD_KEY,
+    STATUS_EVENT_MOUNT, TEXT_ROLL_HOLD_KEY, TURN_HOLD_KEY,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -748,6 +750,17 @@ const SUBSCHED_KILL_LAST_ACTION: u8 = 2;
 const SUBSCHED_EXT_SCHEDULER: u8 = 3;
 /// The case of [`OP_SUBSCHED`] that loads and plays a motion package as 0x66 does.
 const SUBSCHED_EXT_SCHEDULER2: u8 = 4;
+/// [`SUBSCHED_EXT_SCHEDULER`] that also sets a timer on the actor.
+const SUBSCHED_EXT_SCHEDULER_TIMED: u8 = 5;
+/// [`SUBSCHED_EXT_SCHEDULER2`] that also sets a timer on the actor.
+const SUBSCHED_EXT_SCHEDULER2_TIMED: u8 = 6;
+/// The case of [`OP_SUBSCHED`] that waits for such a timer.
+const SUBSCHED_WAIT_TIMER: u8 = 7;
+/// The timer length of the two timed cases.
+const SUBSCHED_TIMER_UNITS_OFS: usize = 16;
+/// The two actors and the routine name of [`SUBSCHED_WAIT_TIMER`].
+const SUBSCHED_ACTORS_OFS: usize = 2;
+const SUBSCHED_TIMER_KEY_OFS: usize = 10;
 /// The case of [`OP_STATUSSET`] that writes the event entity's `StatusEvent`.
 const STATUSSET_EVENT_STATUS: u8 = 1;
 const LOADEXTSCHEDULER_FILE_OFS: usize = 1; // 0x005B / 0x0066
@@ -1045,6 +1058,13 @@ const MAZE_VIEW_CLOSE: u8 = 0x21;
 /// at +2, +4, ... +0xE.
 const MAZE_VIEW_ITEM_OFS: usize = 2;
 const MAZE_VIEW_EXDATA_DWORDS: usize = 6;
+/// 0x71 cases of the text roll (docs/charts/npc-event-text-roll.md).
+const TEXT_ROLL_OPEN: u8 = 0x50;
+const TEXT_ROLL_CLOSE: u8 = 0x51;
+const TEXT_ROLL_START: u8 = 0x52;
+const TEXT_ROLL_WAIT: u8 = 0x53;
+const TEXT_ROLL_RECT: u8 = 0x54;
+const TEXT_ROLL_COLOUR: u8 = 0x55;
 
 /// The tabula an event shows view only.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1273,6 +1293,8 @@ struct ActorMovement {
     skip_ground: bool,
     /// The latest 0x1F step is over no floor and is not committed.
     floorless_step: Option<scene::FloorlessStep>,
+    /// The latest committed-walk step, for the ground pass of the next frame.
+    step_origin: Option<scene::StepOrigin>,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
@@ -1558,6 +1580,7 @@ struct EventSignals {
     /// Wait units left on the music load the last song change started.
     /// 0x9A MUSICREADWAIT holds every task that reaches it until zero.
     music_load_units: f32,
+    routine_timers: routine_timer::RoutineTimers,
     /// The pass counter that 0x34 and 0x35 share. Event start resets it with the signals.
     map_load_passes: u16,
     /// The abort marker of the current actor pass; see [`ActorPass`].
@@ -1572,6 +1595,10 @@ struct EventSignals {
     ranking: ranking::RankingState,
     /// The source 0x12 and 0x13 draw from, one sequence for all the event's tasks.
     random: EventRandom,
+    /// The one text roll of the client, from 0x71 case 0x50 until case 0x51.
+    text_roll: Option<TextRoll>,
+    /// The host reported that the last line of the roll left the screen.
+    text_roll_ended: bool,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1614,9 +1641,12 @@ impl Default for EventSignals {
             item_card: None,
             message_position: MessagePosition::default(),
             maze_view: None,
+            text_roll: None,
+            text_roll_ended: false,
             music_track: None,
             music: None,
             music_load_units: 0.0,
+            routine_timers: routine_timer::RoutineTimers::default(),
             map_load_passes: 0,
             actor_pass: ActorPass::Continue,
             recipe_pending: false,
@@ -2374,6 +2404,9 @@ impl EventVm {
     /// No-op when nothing is pending for the pair, so a report for a routine
     /// outside the pending set (stopped, superseded, event ended) is safe.
     pub fn release_action_hold(&mut self, actor: ActorLookup, key: FourCc) {
+        if key == TEXT_ROLL_HOLD_KEY {
+            self.end_text_roll_movement();
+        }
         let actor = self.resolve_hold_actor(actor);
         self.pending_action_holds
             .retain(|(a, k)| !(a == &actor && k == &key));
@@ -3074,10 +3107,11 @@ impl EventVm {
         self.release_delayed_casts(dt_secs);
         let hold_dt = dt_secs * WAIT_UNITS_PER_SEC;
         // Child task VMs tick too; only the scheduler owner drains the shared
-        // load, so it drains once a frame.
+        // load and timers, so they drain once a frame.
         if self.scene.is_none() || self.owns_scheduler() {
             let mut signals = self.event_signals.lock().unwrap();
             signals.music_load_units = (signals.music_load_units - hold_dt).max(0.0);
+            signals.routine_timers.tick(hold_dt);
         }
         // A routine outlives the update in which its wait reaches 0 by one
         // more, so a hold that expired on the previous update goes now.
@@ -4118,18 +4152,28 @@ impl EventVm {
                 // (docs/event-start-pass-model-wait-20261215.json).
                 // 0x5F cases 3 and 4 are 0x5B and 0x66 with the case byte before the operands
                 // (docs/event36-end-scene-and-opcode-ac-static-implement-084c-w196-20261224.json).
+                // Cases 5 and 6 add a timer to them ([`routine_timer`]).
                 // A ready or refused 0x5F load runs on to the next op in the same update
                 // (docs/event36-clip-start-drift-analysis-implement-084c-w300-20261225.json).
                 OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 | OP_SUBSCHED
                     if op != OP_SUBSCHED
                         || matches!(
                             self.event_data.get(self.exec_pointer + 1),
-                            Some(&(SUBSCHED_EXT_SCHEDULER | SUBSCHED_EXT_SCHEDULER2))
+                            Some(
+                                &(SUBSCHED_EXT_SCHEDULER
+                                    | SUBSCHED_EXT_SCHEDULER2
+                                    | SUBSCHED_EXT_SCHEDULER_TIMED
+                                    | SUBSCHED_EXT_SCHEDULER2_TIMED)
+                            )
                         ) =>
                 {
                     let shift = usize::from(op == OP_SUBSCHED);
+                    let case = (op == OP_SUBSCHED).then(|| self.byte_at(1));
                     let tpc = op == OP_LOADEXTSCHEDULER2
-                        || (op == OP_SUBSCHED && self.byte_at(1) == SUBSCHED_EXT_SCHEDULER2);
+                        || matches!(
+                            case,
+                            Some(SUBSCHED_EXT_SCHEDULER2 | SUBSCHED_EXT_SCHEDULER2_TIMED)
+                        );
                     let operand = self.getworkofs(LOADEXTSCHEDULER_FILE_OFS + shift, 0);
                     let motion = if tpc {
                         tpc_motion_packages(operand).map(ExtSchedulerMotion::Tpc)
@@ -4168,11 +4212,19 @@ impl EventVm {
                             key,
                         });
                     }
-                    if op == OP_SUBSCHED {
-                        self.exec_pointer +=
-                            crate::opcode_meta::sub_size(OP_SUBSCHED, self.byte_at(1))
-                                .expect("0x5F cases 3 and 4 have a width")
-                                as usize;
+                    if let Some(case) = case {
+                        if accepted
+                            && matches!(
+                                case,
+                                SUBSCHED_EXT_SCHEDULER_TIMED | SUBSCHED_EXT_SCHEDULER2_TIMED
+                            )
+                        {
+                            let units = self.getworkofs(SUBSCHED_TIMER_UNITS_OFS, 0);
+                            self.start_routine_timer(actor1, key, units);
+                        }
+                        self.exec_pointer += crate::opcode_meta::sub_size(OP_SUBSCHED, case)
+                            .expect("the load cases of 0x5F have a width")
+                            as usize;
                     } else {
                         self.exec_pointer += OPCODE_META[op as usize].size as usize;
                         self.update_yielded = true;
@@ -5363,6 +5415,10 @@ impl EventVm {
                             self.emit_status_event_cue(self.getworkofs(2, 0) as u8);
                         }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        (OP_SUBSCHED, SUBSCHED_WAIT_TIMER) if self.routine_timer_holds() => {
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
                         // 0xC1 one byte later, without its frame yield.
                         (OP_SUBSCHED, SUBSCHED_KILL_LAST_ACTION) => {
                             let actor =
@@ -5400,6 +5456,15 @@ impl EventVm {
                             self.setworkofs(group_ofs, pick.group_id as i32, 0);
                             self.setworkofs(attributes_ofs, pick.attributes as i32, 0);
                             self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Every case ends the update. Case 0x53 stays until
+                        // the host reports the end of the roll.
+                        (OP_MENU, TEXT_ROLL_OPEN..=TEXT_ROLL_COLOUR) => {
+                            if self.step_text_roll(sub) {
+                                self.exec_pointer += width as usize;
+                            }
                             self.update_yielded = true;
                             return StepResult::Waiting;
                         }

@@ -115,6 +115,7 @@ impl Scene {
             targets,
             area.shortens_time,
             false,
+            FinishStart::Main,
             &mut world.commands(),
         );
         world.flush();
@@ -144,9 +145,11 @@ fn shipped(file: u32) -> Option<Arc<ParsedActionDat>> {
     Some(Arc::new(load_action_dat(Some(Arc::new(root)), file)))
 }
 
-/// The target block length of each file is its label delay plus its link delay.
+/// The target block length of each file is its label delay plus its link delay, less the update
+/// that the link takes from the block's wait.
 #[test]
 fn shipped_area_spells_play_on_each_target() {
+    const UPDATE_TICKS: f32 = 2.0;
     for (file, burst, each, block_length) in [
         (CURAGA_FILE, *b"une1", *b"une0", 8.0),
         (PROTECTRA_FILE, *b"pik7", *b"pik1", 90.0),
@@ -169,7 +172,7 @@ fn shipped_area_spells_play_on_each_target() {
             for pair in of(each).windows(2) {
                 let gap = (pair[1].0 - pair[0].0) * 60.0;
                 assert!(
-                    (gap - block_length * 0.7).abs() <= 1.0,
+                    (gap - (block_length - UPDATE_TICKS) * 0.7).abs() <= 1.0,
                     "file {file}: {gap} frames between two targets"
                 );
             }
@@ -287,10 +290,12 @@ fn a_shipped_weapon_skill_shortens_for_several_results_on_one_target() {
     }
 }
 
-/// The block length is the delay of its `hit1` link.
+/// The block length is the delay of its `hit1` link, less the update that the link takes from it.
+/// The reference shows the second pass 34 ms after the first.
 #[test]
 fn a_shipped_target_block_repeats_for_each_entry() {
-    const BLOCK_LENGTH: f32 = 5.0;
+    const LINK_DELAY: f32 = 5.0;
+    const UPDATE_TICKS: f32 = 2.0;
     let Some(circle_blade) = shipped(CIRCLE_BLADE_FILE) else {
         return;
     };
@@ -301,7 +306,10 @@ fn a_shipped_target_block_repeats_for_each_entry() {
         let hits: Vec<_> = starts.iter().filter(|s| s.0 == CIRCLE_BLADE_HIT).collect();
         for pair in hits.windows(2) {
             let gap = (pair[1].1 - pair[0].1) * 60.0;
-            assert!((gap - BLOCK_LENGTH * 0.7).abs() <= 1.0, "{gap} frames");
+            assert!(
+                (gap - (LINK_DELAY * 0.7 - UPDATE_TICKS)).abs() <= 1.0,
+                "{gap} frames"
+            );
         }
         let index = |target| scene.targets.iter().position(|t| Some(*t) == target);
         hits.iter().map(|s| index(s.2)).collect::<Vec<_>>()

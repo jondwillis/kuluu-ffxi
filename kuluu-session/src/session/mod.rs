@@ -146,6 +146,13 @@ impl NpcNameResolver {
             .unwrap_or_else(|| "NPC".to_string())
     }
 
+    /// The zone list's name for a Wide Scan entry, `None` when no record
+    /// matches or the zone has no list.
+    fn wide_scan_name(&mut self, zone: u16, act_index: u16) -> Option<String> {
+        self.table_for(ffxi_dat::compose_id(zone, act_index))?
+            .lookup_by_wide_scan_index(act_index)
+    }
+
     /// Gives every NPC the zone's name list covers its identity and name
     /// before the server sends it. The reference names an event speaker
     /// from that list when no update for the NPC has arrived. A later
@@ -1635,7 +1642,7 @@ const EVENT_WALKAWAY_YALMS: f32 = 2.0;
 
 const NAME_MISS_BODY_HEX_CAP: usize = 96;
 
-/// Marker the auto-release chat line carries. The live event tests assert its
+/// Marker the auto-release diagnostic line carries. The live event tests assert its
 /// absence to prove the event played rather than being skipped, so a silent
 /// reword here would turn every one of them permanently green.
 pub const EVENT_AUTO_SKIPPED_MARKER: &str = "auto-skipped";
@@ -1892,28 +1899,16 @@ fn report_undriveable_event(
     if zone_id == 0 && event_id == 0 && stopped_op.is_none() {
         return;
     }
+    let detail = match stopped_op {
+        Some(op) => format!("unimplemented opcode 0x{op:02X}"),
+        None => reason.as_str().to_owned(),
+    };
     let _ = event_tx.send(AgentEvent::ChatLine {
-        line: ChatLine {
-            spans: Vec::new(),
-            channel: ChatChannel::System,
-            sender: "client".into(),
-            text: match stopped_op {
-                Some(op) => format!(
-                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} (unimplemented opcode 0x{op:02X})"
-                ),
-                None => format!(
-                    "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({})",
-                    reason.as_str()
-                ),
-            },
-            server_ts: 0,
-            relation: None,
-            result: None,
-            battle: None,
-        },
+        line: ChatLine::client_diagnostic(format!(
+            "[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} ({detail})"
+        )),
     });
-    // The error line the player sees: the auto-skip system line above
-    // is the operator's marker, this is the cancel reason.
+    // The skip line above is the operator's marker, this is the cancel reason.
     let _ = event_tx.send(AgentEvent::Error {
         message: crate::event_dialog::cutscene_error_line(
             event_id,
@@ -2439,9 +2434,11 @@ fn emit_zone_message_chat(
             // Fishing lines resolve against the DAT-located fishing block,
             // reconciling server/install client-era skew; anything else takes
             // the direct lookup.
-            // A fishing line keeps the system channel: its reference colour
-            // is not observed.
-            let mut zone_channel = ChatChannel::System;
+            // The reference prints a fishing line in the packet Type's mode, 142 for
+            // the refusals and the catch (docs/fishing-branches-paired-observations-20261202.json).
+            let mut zone_channel = ChatChannel::GameMessage {
+                log_mode: Some(msg.chat_mode),
+            };
             let (zone_text, size) =
                 match dialog_session.fishing_chat(zone_id, msg.message_index, opcode) {
                     FishingChat::Line { text, offset } => (Some(text), fish_size_of_offset(offset)),
@@ -2652,20 +2649,22 @@ fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state:
     out
 }
 
+/// The vocabulary wording for a system message the install does not word. An
+/// id neither table knows has no line to show, so it becomes a diagnostic.
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
-    let text = match ffxi_vocab::msg_system::lookup(m.message_id) {
-        Some(raw) => substitute_system_placeholders(raw, m.para, m.para2),
-        None => format!("[system] msg #{} para={},{}", m.message_id, m.para, m.para2),
-    };
-    ChatLine {
-        spans: Vec::new(),
-        channel: ChatChannel::System,
-        sender: "<server>".into(),
-        text,
-        server_ts: 0,
-        relation: None,
-        result: None,
-        battle: None,
+    match ffxi_vocab::msg_system::lookup(m.message_id) {
+        Some(raw) => ChatLine::plain(
+            ChatChannel::System,
+            "<server>",
+            substitute_system_placeholders(raw, m.para, m.para2),
+        ),
+        None => {
+            tracing::warn!(msg_id = m.message_id, "system message without a known text");
+            ChatLine::client_diagnostic(format!(
+                "[system] msg #{} para={},{}",
+                m.message_id, m.para, m.para2
+            ))
+        }
     }
 }
 
@@ -3225,7 +3224,8 @@ impl ServerVanaClock {
 // vendor/server/src/map/packets/s2c/0x063_miscdata_status_icons.cpp:
 // timestamp = (remaining_seconds + vanadiel_timestamp()) * 60, u32-wrapping;
 // 0x7FFFFFFF marks a no-timer (permanent) effect. Recover absolute Unix expiry,
-// returning 0 for permanent and already-expired values. A timestamp that
+// returning 0 for permanent and already-expired values. The difference is signed, as in the
+// reference, so a timestamp behind the client clock has expired. A timestamp that
 // resolves past MAX_STATUS_TIMER_SECS (a server packet overflow writes icon ids
 // into the first timestamp) clamps to the cap, as the reference's "99h" shows.
 fn status_icon_expiry_unix(timestamp: u32, vana_now: u32, now_unix: u64) -> u32 {
@@ -3233,11 +3233,11 @@ fn status_icon_expiry_unix(timestamp: u32, vana_now: u32, now_unix: u64) -> u32 
     if timestamp == 0 || timestamp == NO_TIMER {
         return 0;
     }
-    let remaining = timestamp.wrapping_sub(vana_now.wrapping_mul(60)) / 60;
-    if remaining == 0 {
+    let remaining_60ths = timestamp.wrapping_sub(vana_now.wrapping_mul(60)) as i32;
+    if remaining_60ths < 60 {
         return 0;
     }
-    let remaining = remaining.min(kuluu_snapshot::MAX_STATUS_TIMER_SECS);
+    let remaining = (remaining_60ths as u32 / 60).min(kuluu_snapshot::MAX_STATUS_TIMER_SECS);
     (now_unix + remaining as u64) as u32
 }
 

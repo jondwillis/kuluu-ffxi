@@ -1,0 +1,49 @@
+{
+ "bead": "kuluu-next-1yjl.143",
+ "method": "Static read of the pinned translation, game 30261102_0 (reference pin 4cb22de1), with scripts/reference_function.py. No trial beyond the observation below.",
+ "observation": "artifacts/implement-2d89/s74/recast/result.txt: ready abilities print '[typed] 0:00', Utsusemi: Ichi printed '[Utsusemi: Ichi] --:--' after !addallspells, which sends no spell list, so the client had not learned it. A running Warcry printed '[Warcry] 4:57'.",
+ "handler": "Command id 0x2e, f_1007bc10.",
+ "rules": [
+  {
+   "address": "f_1007bc10",
+   "rule": "The argument is the first word after the command (quotes group a name). Every line prints it with the letters typed."
+  },
+  {
+   "address": "f_1022ca40, f_10315660",
+   "rule": "A spell is matched first: whole name, ASCII case-insensitive. A record that no job learns matches nothing. Returns -2 when the player has not learned it or f_1022cde0 refuses the job."
+  },
+  {
+   "address": "f_1022c900, f_10358f90",
+   "rule": "A usable spell prints '[%s] %s' with its recast counter in ticks rounded up to seconds; ready is 0:00."
+  },
+  {
+   "address": "f_10224430",
+   "rule": "Then job abilities (command records 0x200..0x3ff) and pet abilities (0x400..0x5ff); the later range wins. Weapon skills and items are not searched. An ability outside the player's command list returns -2."
+  },
+  {
+   "address": "f_1007bc10, 0x10358fa8",
+   "rule": "With a -2 from either search and no line printed: '[%s] --:--'. With no match at all: the command error."
+  },
+  {
+   "address": "f_101ca990",
+   "rule": "Under 3600 s '%d:%02d', else '%d:%02d:%02d'."
+  },
+  {
+   "address": "f_102242a0, f_10224220",
+   "rule": "An ability whose record byte 14 (member kind) is 9, 0x0f or 0x12 reads the first held command of that kind. No recast entry for its group reads as 0 s."
+  },
+  {
+   "address": "f_102242a0, f_10226730, f_10226830, 0x10358f98",
+   "rule": "A record of kind 9 (Quick Draw), 0x0f (stratagem) or 0x12 (Ready) prints '[%s] %s (%d)': wait for the next charge, then charges ready. Maxima: Quick Draw 2 from COR 40 (main or support) over 120 s; stratagems (level-10)/20+1 from SCH (main or support) over 240 s; Ready 3 from BST main 25 over 90 s. A job without them gives count 0 and the plain group wait."
+  },
+  {
+   "address": "f_10226830",
+   "rule": "With no recast entry for the group the charge count is 0."
+  }
+ ],
+ "kuluu_differences": [
+  "Kuluu reads charges from its own charge model (kuluu-snapshot ability_charges), so no recast entry means full charges, as the settled scorecard row 'Ready Charge row before any Ready recast entry' does.",
+  "f_102242a0 compares the support job with 20 for Ready, so a BST support job gets count 0 in the reference; Kuluu counts it.",
+  "A spell no job learns prints '--:--' in Kuluu and the command error in the reference."
+ ]
+}

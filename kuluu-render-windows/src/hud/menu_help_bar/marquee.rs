@@ -117,7 +117,7 @@ pub(super) fn spawn_hint(parent: &mut ChildSpawnerCommands) {
             style::text_font(style::text_size::HELP),
             ProportionalFace,
             bevy::text::LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX),
-            TextColor(theme::TEXT),
+            TextColor(theme::LIST_TEXT),
         )
     });
 }
@@ -307,6 +307,18 @@ mod tests {
             .query_filtered::<Has<ProportionalFace>, With<Text>>();
         let faces: Vec<bool> = texts.iter(app.world()).collect();
         assert_eq!(faces, [true; 3]);
+    }
+
+    #[test]
+    fn the_help_title_is_white_on_every_copy() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(spawn_title);
+        });
+        app.update();
+        let mut texts = app.world_mut().query_filtered::<&TextColor, With<Text>>();
+        let colours: Vec<Color> = texts.iter(app.world()).map(|colour| colour.0).collect();
+        assert_eq!(colours, [Color::WHITE; 3]);
     }
 
     #[test]

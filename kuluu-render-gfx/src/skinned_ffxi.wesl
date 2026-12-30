@@ -75,6 +75,8 @@ struct FfxiLighting {
     time_params: vec4<f32>,
     // x = fog start, y = fog end for this draw's class and area; y <= 0 keeps the view fog.
     fog_range: vec4<f32>,
+    // xyz = stored fog colour of this draw's area; w <= 0 keeps the view fog colour.
+    fog_color: vec4<f32>,
 };
 
 // Extra brightness per channel at the top of an area-cursor pulse, fitted to the reference

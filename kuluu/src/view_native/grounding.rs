@@ -57,8 +57,8 @@ fn ground_snap_needed(current_y: f32, ground_y: f32) -> bool {
 // CPathFind::StepTo walks Y to a waypoint from detour_navmesh.cpp), so the POS packet Y only picks the
 // level. This system keeps two jobs: snapping self onto its wire Y when no collision is loaded,
 // and grounding the static Other kind (doors/transports), whose wire position is an authored
-// placement rather than a pathfind step. Under an unloaded interior shell the entity keeps
-// its reported pose: the shell cannot supply a floor.
+// placement rather than a pathfind step. A ship with a path pose keeps that pose. Under an unloaded
+// interior shell the entity keeps its reported pose: the shell cannot supply a floor.
 fn snap_entities_to_mzb_floor_system(
     collision_geom: Res<kuluu_render::dat_mzb::MzbCollisionGeometry>,
     interiors: Res<kuluu_render::sub_area_activation::SubAreaActivation>,
@@ -72,7 +72,10 @@ fn snap_entities_to_mzb_floor_system(
             &mut Transform,
             Has<kuluu_render::components::IsSelf>,
         ),
-        With<WorldEntity>,
+        (
+            With<WorldEntity>,
+            Without<kuluu_render::components::PathPosed>,
+        ),
     >,
 ) {
     if collision_geom.tri_count() == 0 {
@@ -228,6 +231,21 @@ mod tests {
                     < GROUND_SNAP_EPSILON_YALMS
             );
         }
+    }
+
+    /// Zone 232's docked airship stands at -2.0 in FFXI axes, over a floor at -1.70.
+    #[test]
+    fn a_path_posed_ship_is_not_snapped_to_the_floor() {
+        const FLOOR: f32 = 1.702_636_7;
+        const POSED: Vec3 = Vec3::new(0.5, 2.0, 0.0);
+        let (mut app, ship) = remote_app(floors(&[(0.0, 2.0, FLOOR)]), EntityKind::Other);
+        app.world_mut().entity_mut(ship).insert((
+            Transform::from_translation(POSED),
+            kuluu_render::components::PathPosed,
+        ));
+        app.update();
+        let pose = app.world().get::<Transform>(ship).unwrap();
+        assert_eq!(pose.translation, POSED);
     }
 
     #[test]

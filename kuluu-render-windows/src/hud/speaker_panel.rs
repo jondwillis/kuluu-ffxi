@@ -36,7 +36,7 @@ use super::config_page::ConfigFieldValuesExt;
 use super::config_page::{ConfigFieldValues, ConfigKey, STATE_HOLD, STATE_MASK};
 use super::style::{self, theme};
 use kuluu_render_core::hud_settings::HudSettings;
-use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_core::snapshot::{ChatArrivals, SceneState};
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
 /// Most pinned rows the panel shows.
@@ -155,8 +155,7 @@ impl SpeakerLog {
 #[derive(Component, Debug, Default, Clone)]
 pub struct SpeakerPanel {
     log: SpeakerLog,
-    seen_server: u64,
-    seen_toasts: u64,
+    seen: ChatArrivals,
     seen_zone_entry: Option<ZoneEntry>,
     /// Height of the pinned rows and their rule as laid out; zero while none show.
     pub reserved_px: f32,
@@ -261,7 +260,6 @@ pub fn update_speaker_panel(
 ) {
     let now = time.elapsed_secs();
     let log = log_settings.as_deref().copied().unwrap_or_default();
-    let server_total = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
     for (panel, mut speaker, mut decay) in &mut panels {
         let view = log.panel_view(panel.kind, hud.chat_layout);
         let lifetime = view.settings.secs_per_row();
@@ -279,24 +277,7 @@ pub fn update_speaker_panel(
             speaker.seen_zone_entry = entry;
         }
 
-        let chat = &state.snapshot.chat;
-        let new_server = server_total
-            .saturating_sub(speaker.seen_server)
-            .min(chat.len() as u64) as usize;
-        let toasts = &state.local_toasts;
-        let new_toasts = state
-            .local_toasts_pushed
-            .saturating_sub(speaker.seen_toasts)
-            .min(toasts.len() as u64) as usize;
-        let first_new = chat.len() - new_server;
-        let base = state.snapshot.chat_base_seq;
-        let arrivals = chat[first_new..]
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| !state.chat_hidden.contains(&(base + (first_new + i) as u64)))
-            .map(|(_, line)| line)
-            .chain(&toasts[toasts.len() - new_toasts..]);
-        for line in arrivals {
+        for line in state.lines_since(speaker.seen) {
             let accepted = log.panel_accepts(panel.kind, line.channel, hud.chat_layout)
                 && kuluu_render_core::snapshot::chat_line_visible(line.channel, hud.debug_chat);
             if accepted && !full_log {
@@ -305,8 +286,7 @@ pub fn update_speaker_panel(
                     .arrive(line, holds.holds(line.channel), now, lifetime);
             }
         }
-        speaker.seen_server = server_total;
-        speaker.seen_toasts = state.local_toasts_pushed;
+        speaker.seen = state.chat_arrivals();
 
         if full_log {
             speaker.log.clear();

@@ -244,7 +244,8 @@ pub struct ChaseCamera {
 
     /// A zone-in has seated the camera and its ground seed has not resolved: the body still stands
     /// on the sent point while the zone's collision loads. Every solve seats again meanwhile, so
-    /// the load time does not move the rest (docs/charts/zone-arrival-floor.md).
+    /// the load time does not move the rest (docs/charts/zone-arrival-floor.md). Loaded collision
+    /// without a face under the sent point ends the wait too.
     pub awaiting_floor: bool,
 
     /// Yaw a Q/E turn has given the camera that it has yet to swing through:

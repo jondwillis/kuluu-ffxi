@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 
 use kuluu_render::target_apply::TargetAssignPlugin;
-use kuluu_render::target_request::TargetAssignSet;
+use kuluu_render::target_request::{ServerRetargetSet, TargetAssignSet};
 
 use crate::view_native::input;
 use crate::view_native::slash_commands::SlashSystems;
@@ -21,8 +21,8 @@ use super::{
 /// target this set picks, so the press that selects a target does not also
 /// open the Commands list.
 ///
-/// In one frame the server retarget applies before the player's selection, so
-/// the player's selection wins.
+/// In one frame the player's selection applies before the server retarget, so
+/// the server's target wins.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TargetSelectionSet;
 
@@ -51,8 +51,18 @@ pub(crate) fn add_target_assign(app: &mut App) {
     }
     app.configure_sets(
         Update,
+        ServerRetargetSet
+            .after(TargetSelectionSet)
+            .after(TargetAssignSet)
+            .after(SubTargetStartSet)
+            .after(text_input::text_input_system)
+            .after(text_input::mouse_nav_dispatch_system)
+            .before(input::dispatch_target_change_system)
+            .before(kuluu_render::hud::target_panel::TargetPanelSet),
+    )
+    .configure_sets(
+        Update,
         TargetAssignSet
-            .after(kuluu_render::scene::apply_server_retarget_system)
             .after(TargetSelectionSet)
             .after(text_input::text_input_system)
             .after(SlashSystems::Parse)
@@ -82,7 +92,6 @@ impl Plugin for TargetSelectionPlugin {
                 Update,
                 TargetSelectionSet
                     .after(input::handle_input_system)
-                    .after(kuluu_render::scene::apply_server_retarget_system)
                     .before(text_input::text_input_system)
                     .before(text_input::mouse_nav_dispatch_system)
                     .before(input::dispatch_target_change_system)
@@ -393,10 +402,12 @@ pub(crate) mod tests {
 
     /// The server's 0x058 and a chosen target in one frame.
     #[test]
-    fn a_target_request_beats_a_server_retarget_in_the_same_frame() {
+    fn a_server_retarget_beats_a_target_request_in_the_same_frame() {
         let (mut app, mut rx) = engaged_app();
-        app.init_resource::<kuluu_render::EventLog>()
-            .add_systems(Update, kuluu_render::scene::apply_server_retarget_system);
+        app.init_resource::<kuluu_render::EventLog>().add_systems(
+            Update,
+            kuluu_render::scene::apply_server_retarget_system.in_set(ServerRetargetSet),
+        );
         app.world_mut()
             .resource_mut::<kuluu_render::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::TargetChanged {
@@ -407,31 +418,24 @@ pub(crate) mod tests {
             .0
             .push(TargetAssign::silent(Some(SELF_ID)));
         app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
-        assert_eq!(sent_targets(&mut rx), [SELF_ID]);
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_ID));
+        assert_eq!(sent_targets(&mut rx), [MOB_ID]);
     }
 
     /// The server's 0x058 and a player's key in one frame.
     #[test]
-    fn the_players_selection_beats_a_server_retarget_in_the_same_frame() {
+    fn a_server_retarget_beats_the_players_selection_in_the_same_frame() {
         let (mut app, mut rx) = engaged_app();
-        app.init_resource::<kuluu_render::EventLog>()
-            .add_systems(Update, kuluu_render::scene::apply_server_retarget_system);
-        let push_retarget = |app: &mut App| {
-            app.world_mut()
-                .resource_mut::<kuluu_render::EventLog>()
-                .push(kuluu_snapshot::ViewerEvent::TargetChanged {
-                    target_id: Some(MOB_ID),
-                });
-        };
-
-        push_retarget(&mut app);
+        app.init_resource::<kuluu_render::EventLog>().add_systems(
+            Update,
+            kuluu_render::scene::apply_server_retarget_system.in_set(ServerRetargetSet),
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                target_id: Some(MOB_ID),
+            });
         tap(&mut app, KeyCode::F1);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
-        assert_eq!(sent_targets(&mut rx), [SELF_ID]);
-
-        push_retarget(&mut app);
         app.update();
         assert_eq!(app.world().resource::<Target>().id, Some(MOB_ID));
         assert_eq!(sent_targets(&mut rx), [MOB_ID]);

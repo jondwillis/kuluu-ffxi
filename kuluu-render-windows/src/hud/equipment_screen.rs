@@ -517,7 +517,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                         EquipText(EquipRole::StorageRow(i)),
                                                         Text::new(""),
                                                         super::list_view::item_text_style(),
-                                                        TextColor(theme::TEXT),
+                                                        TextColor(theme::LIST_TEXT),
                                                         super::list_view::row_label_layout(),
                                                     ));
                                                 });
@@ -1357,11 +1357,11 @@ fn role_value(
         }
         EquipRole::DetailName => (
             detail_name.to_string(),
-            item_ui::item_name_color(focused_worn, false, false, theme::TEXT),
+            item_ui::item_name_color(focused_worn, false, false, theme::LIST_TEXT),
             true,
         ),
         EquipRole::DetailRow(i) => match detail_rows.get(i) {
-            Some(line) => (line.clone(), theme::TEXT, true),
+            Some(line) => (line.clone(), theme::LIST_TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
         EquipRole::StorageBadge => (String::new(), theme::TEXT, true),
@@ -1381,7 +1381,7 @@ fn role_value(
                         snap.equipped_refs.contains(&Some(row.reference)),
                         false,
                         !row.equippable,
-                        theme::TEXT,
+                        theme::LIST_TEXT,
                     );
                     (row.label.clone(), color, true)
                 }
@@ -1589,13 +1589,13 @@ mod tests {
             .1
         };
         assert_eq!(color(&snapshot, 0), item_ui::EQUIPPED);
-        assert_eq!(color(&snapshot, 1), theme::TEXT);
+        assert_eq!(color(&snapshot, 1), theme::LIST_TEXT);
         snapshot.equipped_refs[0] = Some(rows[1].reference);
-        assert_eq!(color(&snapshot, 0), theme::TEXT);
+        assert_eq!(color(&snapshot, 0), theme::LIST_TEXT);
         assert_eq!(color(&snapshot, 1), item_ui::EQUIPPED);
         snapshot.equipped_refs = [None; 16];
-        assert_eq!(color(&snapshot, 0), theme::TEXT);
-        assert_eq!(color(&snapshot, 1), theme::TEXT);
+        assert_eq!(color(&snapshot, 0), theme::LIST_TEXT);
+        assert_eq!(color(&snapshot, 1), theme::LIST_TEXT);
     }
 
     #[test]
@@ -1652,7 +1652,11 @@ mod tests {
         };
         assert_eq!(
             row_colors(app.world_mut()),
-            [item_ui::PENDING_EQUIPMENT, theme::TEXT, theme::TEXT]
+            [
+                item_ui::PENDING_EQUIPMENT,
+                theme::LIST_TEXT,
+                theme::LIST_TEXT
+            ]
         );
         if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
             stack.equipment_pending_item.as_mut().unwrap().item_no = 13455;
@@ -1660,7 +1664,7 @@ mod tests {
         app.update();
         assert_eq!(
             row_colors(app.world_mut()),
-            [item_ui::EQUIPPED, theme::TEXT, theme::TEXT]
+            [item_ui::EQUIPPED, theme::LIST_TEXT, theme::LIST_TEXT]
         );
         if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
             stack.equipment_pending_item = None;
@@ -1670,7 +1674,7 @@ mod tests {
         app.update();
         assert_eq!(
             row_colors(app.world_mut()),
-            [item_ui::EQUIPPED, theme::TEXT, theme::TEXT]
+            [item_ui::EQUIPPED, theme::LIST_TEXT, theme::LIST_TEXT]
         );
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
@@ -2043,7 +2047,7 @@ mod tests {
         assert_eq!(texts.len(), style::DETAIL_ROWS + 1);
         for (text, color) in texts {
             card_checks::assert_card_text(world, text);
-            assert_eq!(color, theme::TEXT);
+            assert_eq!(color, theme::LIST_TEXT);
         }
         let icon = world
             .query::<(Entity, &EquipIcon)>()

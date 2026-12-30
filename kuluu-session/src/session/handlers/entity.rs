@@ -143,7 +143,7 @@ pub(super) fn handle(
                 send_own_pet(event_tx, &pet);
             }
         }
-        s2c::ASSIST => publish_assist(sub.data, sub.opcode, event_tx),
+        s2c::ASSIST => publish_assist(sub.data, sub.opcode, kind_cache, event_tx),
         s2c::MOTIONMES => {
             if let Ok(m) =
                 decode::MotionMes::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -346,12 +346,21 @@ pub(super) fn handle(
     true
 }
 
-/// Publishes one s2c 0x058 ASSIST as the retarget it asks for.
-fn publish_assist(data: &[u8], opcode: u16, event_tx: &EventSender) {
+/// Publishes one s2c 0x058 ASSIST as the retarget it asks for. The reference
+/// drops one that names an actor it has not loaded
+/// (docs/charts/targeting-server-retarget-same-frame.md).
+fn publish_assist(
+    data: &[u8],
+    opcode: u16,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+    event_tx: &EventSender,
+) {
     if let Ok(a) = decode::Assist::decode(data).inspect_err(|e| warn_decode_err(opcode, e)) {
-        let _ = event_tx.send(AgentEvent::TargetChanged {
-            target_id: a.target(),
-        });
+        let target_id = a.target();
+        if target_id.is_some_and(|id| !kind_cache.contains_key(&id)) {
+            return;
+        }
+        let _ = event_tx.send(AgentEvent::TargetChanged { target_id });
     }
 }
 

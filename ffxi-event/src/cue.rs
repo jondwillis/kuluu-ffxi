@@ -164,6 +164,10 @@ pub const TURN_HOLD_KEY: FourCc = *b"turn";
 /// it apart from every routine name a DAT carries.
 pub const MAP_CLOSE_HOLD_KEY: FourCc = *b"\0map";
 
+/// The hold key of the text roll, on [`ActorLookup::ZONE`]: the host releases it when the last
+/// line has left the screen. 0x71 case 0x53 waits for that release.
+pub const TEXT_ROLL_HOLD_KEY: FourCc = *b"\0rol";
+
 /// The hold key of a mount model: the host arms it for a cue that mounts an actor and releases
 /// it when that mount's model is resident. 0x7E case 2 polls it.
 pub const MOUNT_HOLD_KEY: FourCc = *b"\0mnt";
@@ -171,7 +175,13 @@ pub const MOUNT_HOLD_KEY: FourCc = *b"\0mnt";
 /// Whether a hold under `key` waits for a routine the actor plays. The other hold keys name a
 /// state, which no routine stop ends and no animation wait sees.
 pub fn is_routine_hold_key(key: FourCc) -> bool {
-    ![TURN_HOLD_KEY, MAP_CLOSE_HOLD_KEY, MOUNT_HOLD_KEY].contains(&key)
+    ![
+        TURN_HOLD_KEY,
+        MAP_CLOSE_HOLD_KEY,
+        MOUNT_HOLD_KEY,
+        TEXT_ROLL_HOLD_KEY,
+    ]
+    .contains(&key)
 }
 
 /// `GameStatus` values opcode 0x7E writes to the target's `StatusEvent`
@@ -797,6 +807,13 @@ pub enum EventCue {
     },
     /// 0x8A CLOSE_MAP: close the map window (research/XiEvents/OpCodes/0x008A.md).
     MapClose,
+    /// 0x71 cases 0x50 to 0x55: the text roll as it now is, `None` once case 0x51 closed it.
+    /// `started` marks the case 0x52 that began its movement
+    /// (docs/charts/npc-event-text-roll.md).
+    TextRoll {
+        roll: Option<TextRoll>,
+        started: bool,
+    },
     /// 0xB9 cases 0 and 1, and 0xA8: clear an event marker slot's position and
     /// label. Case 0 names the zone and also ends any open event map. Case 1 has
     /// `map_id` `None` and clears the slot on the map that is open.
@@ -814,6 +831,19 @@ pub enum EventCue {
     /// 0x5C sub 0xB1: start the selected song again when its stream stopped
     /// (docs/event-music-research-20261202.md).
     MusicRestart,
+}
+
+/// The one text roll of the client.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct TextRoll {
+    /// Picks the text file.
+    pub text_id: u16,
+    /// The seconds the whole text takes to pass, once case 0x52 started it.
+    pub seconds: Option<u32>,
+    /// Left, top, right and bottom of the backdrop in percent, as case 0x54 read them.
+    pub rect: Option<[i32; 4]>,
+    /// The backdrop colour of case 0x55; 0 draws no backdrop.
+    pub argb: Option<u32>,
 }
 
 impl EventCue {

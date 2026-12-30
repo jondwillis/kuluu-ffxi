@@ -5,9 +5,8 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::space;
 use kuluu_render_core::snapshot::SceneState;
 
-/// The column at the start of the status icon row that holds the box and the
-/// rows. It exists only while it has something to show, so the icons start
-/// at the left margin otherwise.
+/// The box and the rows, in the slot before the status icons. It exists only
+/// while it has something to show.
 #[derive(Component)]
 pub(super) struct ObjectiveColumn;
 
@@ -44,7 +43,7 @@ pub(super) fn sync_column(
             commands.spawn((
                 kuluu_render_core::components::InGameEntity,
                 ObjectiveColumn,
-                HudPlace::at(HudRegion::StatusIcons).order(HudRegion::OBJECTIVE_ORDER),
+                HudPlace::at(HudRegion::StatusSlot).order(HudRegion::OBJECTIVE_ORDER),
                 Node {
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::FlexStart,

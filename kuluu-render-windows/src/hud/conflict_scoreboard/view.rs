@@ -125,7 +125,7 @@ fn spawn_scoreboard(commands: &mut Commands, hud: ConflictHud, star: Option<Hand
         .spawn((
             InGameEntity,
             ConflictScoreboard(hud.clone()),
-            HudPlace::at(HudRegion::StatusIcons).order(HudRegion::CONFLICT_ORDER),
+            HudPlace::at(HudRegion::StatusSlot).order(HudRegion::CONFLICT_ORDER),
             Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,

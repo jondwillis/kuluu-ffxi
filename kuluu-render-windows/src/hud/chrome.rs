@@ -123,7 +123,7 @@ impl PanelChrome {
         ],
         ..Self::PLAIN
     };
-    /// A chat log window that Log Window mode holds.
+    /// A chat log window that holds the input: in Log Window mode, or as the full-screen log.
     pub const CHAT_LOG_FOCUSED: Self = Self {
         fill: &[
             (LOG_FOCUS_TOP, 0.0),

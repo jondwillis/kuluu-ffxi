@@ -211,6 +211,7 @@ pub struct ActorPoseContext<'w> {
     death_holds: Option<Res<'w, crate::defeat_latch::DeathHolds>>,
     /// The global system DAT routines, for an arrival routine the model lacks.
     pub(crate) global_effects: Option<Res<'w, kuluu_render_gfx::action_assets::GlobalEffectDir>>,
+    entities: Option<Res<'w, kuluu_render_core::entity_table::EntityTable>>,
 }
 
 impl ActorPoseContext<'_> {
@@ -218,6 +219,13 @@ impl ActorPoseContext<'_> {
         self.death_holds
             .as_ref()
             .is_some_and(|holds| holds.0.contains(&world_id))
+    }
+    /// [`kuluu_render_core::entity_table::EntityRecord::without_actor`] of the entity.
+    pub(crate) fn without_actor(&self, world_id: u32) -> bool {
+        self.entities
+            .as_ref()
+            .and_then(|table| table.get(world_id))
+            .is_some_and(|record| record.without_actor())
     }
     pub(crate) fn publication(&self) -> Option<MotionPublication> {
         self.clock.as_ref().and_then(|clock| clock.publication())

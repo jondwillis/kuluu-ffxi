@@ -1706,9 +1706,8 @@ pub fn is_input_wait(op: u8, sub: u8) -> bool {
         // 0x01/0x02 poll the password window and the server's reply; 0x11/0x13/
         // 0x31 the numeric/string input buffer; 0x41 the Linkshell Concierge
         // choice. Excludes 0x53 and 0xB4/0x15, which wait for no answer: they hold while
-        // their UI object is on screen. The VM waits at 0xB4/0x15 for the host's map close
-        // report. Kuluu draws no 0x71/0x53 text roll, so that case advances, as the
-        // reference does with none open.
+        // their UI object is on screen. The VM waits for the host's report of the text
+        // roll's end at 0x71/0x53 and of the map close at 0xB4/0x15.
         OP_MENU => matches!(sub, 0x01 | 0x02 | 0x11 | 0x13 | 0x31 | 0x41),
         _ => false,
     }
@@ -1989,7 +1988,7 @@ mod tests {
         assert!(!is_input_wait(0xCC, 0x10));
         assert!(!is_input_wait(0xCC, 0x02));
         // Object-existence polls, not input waits: retail advances when the
-        // object is absent, and this VM never creates one.
+        // object is absent.
         assert!(!is_input_wait(0x71, 0x53));
         assert!(!is_input_wait(0xB4, 0x15));
         assert!(!is_input_wait(0xB4, 0x14));

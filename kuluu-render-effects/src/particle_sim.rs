@@ -1,3 +1,4 @@
+mod attach_light;
 mod census;
 mod child_frame;
 mod child_links;
@@ -31,7 +32,6 @@ pub use screen_flash::accumulate_screen_flash;
 use specular::is_specular_element;
 use specular::specular_layer;
 
-use bevy::platform::time::Instant;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;
 
@@ -40,9 +40,11 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    DrawBasis, DrawPriority, KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef,
-    ParticleMeshKind, PointPick, TransformSlot,
+    d3m_halves_untextured_alpha, d3m_tfactor_alpha, DrawBasis, DrawPriority, KeyFrameTrack,
+    ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick, TransformSlot,
 };
+#[cfg(test)]
+use ffxi_dat::particle_gen::{D3M_BLEND_BYTE_44, D3M_TFACTOR_PROMOTED};
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 use ffxi_dat::ChunkKind;
 
@@ -552,13 +554,17 @@ impl ParticleSimulator {
     /// routine directory's own generator of that name. When it is unattached and persistent, the
     /// hand-off also reaches the instance the zone itself started from that chunk
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
+    ///
+    /// `None` starts no replacement. An empty list starts the replacement on its own: a routine's
+    /// instance was there but had built no element
+    /// (docs/ship-propeller-hand-off-static-implement-2d89-w267-20261230.json).
     fn take_hand_off_elements(
         &mut self,
         owner: Entity,
         local_dir: [u8; 4],
         gen_id: [u8; 4],
         template: Option<&ParticleGeneratorDef>,
-    ) -> Vec<AnchorState> {
+    ) -> Option<Vec<AnchorState>> {
         let template = template.filter(|def| {
             ActorAutoStart::of(def) == Some(ActorAutoStart::ResourceBuild)
                 && (def.continuous || def.max_life_frames == 0.0)
@@ -569,6 +575,7 @@ impl ParticleSimulator {
         };
         let mut routine_elements = Vec::new();
         let mut zone_elements = Vec::new();
+        let mut unbuilt_instance = false;
         for g in &mut self.generators {
             let zone_instance = template.is_some_and(|t| {
                 g.auto_run
@@ -583,6 +590,9 @@ impl ParticleSimulator {
             }
             // A replacement that has not run its first update yet still owes its elements.
             emit_hand_off(g);
+            // The reference hands off from a persistent zone instance directly and creates no
+            // replacement of its own there, so only a routine's instance counts.
+            unbuilt_instance |= template.is_none() && !g.stopped && g.next_particle_id == 0;
             let elements = if zone_instance {
                 &mut zone_elements
             } else {
@@ -601,10 +611,10 @@ impl ParticleSimulator {
         // The reference has one template instance. A routine start of it is the same
         // instance there, so its copy here adds no elements of its own.
         if !zone_elements.is_empty() {
-            return zone_elements;
+            return Some(zone_elements);
         }
         if !routine_elements.is_empty() {
-            return routine_elements;
+            return Some(routine_elements);
         }
         let mut expired = Vec::new();
         self.expired_elements.retain_mut(|(actor, name, elements)| {
@@ -614,7 +624,7 @@ impl ParticleSimulator {
             }
             !taken
         });
-        expired
+        (!expired.is_empty() || unbuilt_instance).then_some(expired)
     }
 
     // Routine frames advance by the paced clock (34 ms for 2 frames) and element ages by host
@@ -712,17 +722,10 @@ const SHEET_DRAW_PATH: D3mDrawPath = D3mDrawPath::D3m;
 // CMoD3mElem.cpp CMoD3mElem::DoMMBDraw — DoMMBDraw forces the ignore-texture-alpha table at this blend byte,
 // whatever the render-state bit says.
 const D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE: u8 = 0x64;
-// On the D3m path, blend byte 0x44 changes two things. A TEXTUREFACTOR alpha at or above 0x7F is
-// promoted to 0xFF before the stage math, and a D3m with no textured subset draws stage 0 alpha
-// as MODULATE2X instead of MODULATE4X. The MMB path does neither
-// (docs/particle-mesh-stage-tables-observations-20261129.json, draw_paths).
-const D3M_BLEND_BYTE_44: u8 = 0x44;
 // On the D3m path, blend byte 0x49 draws a textured subset as a white source with the blend
 // DESTCOLOR / SRCALPHA, which brightens the destination by (1 + alpha)
 // (docs/particle-mesh-stage-tables-observations-20261129.json, d3m_path textured_blend_0x49).
 const D3M_BLEND_BYTE_49: u8 = 0x49;
-const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
-const D3M_TFACTOR_PROMOTED: f32 = 1.0;
 
 const LAMP_HALO_INIT_ALPHA_MAX: f32 = 0.2;
 
@@ -792,7 +795,7 @@ pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPat
 
 /// Whether a textureless D3m takes the halved alpha gain of blend byte 0x44.
 pub(crate) fn d3m_untextured_alpha_2x(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
-    path == D3mDrawPath::D3mUntextured && def.blend_byte == D3M_BLEND_BYTE_44
+    path == D3mDrawPath::D3mUntextured && d3m_halves_untextured_alpha(def.blend_byte)
 }
 
 /// Whether a textured D3m brightens the destination as blend byte 0x49 does.
@@ -807,10 +810,8 @@ fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f
     if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
         && def.mesh_kind == ParticleMeshKind::StaticMesh
         && !is_specular_element(def)
-        && def.blend_byte == D3M_BLEND_BYTE_44
-        && alpha >= D3M_TFACTOR_PROMOTE_MIN
     {
-        D3M_TFACTOR_PROMOTED
+        d3m_tfactor_alpha(def.blend_byte, alpha)
     } else {
         alpha
     }
@@ -837,6 +838,8 @@ struct ChildDraw {
     tracks: GeneratorTracks,
     /// The generators that sec2 0x3C links to this one, each a [`ChildPayload::Draw`].
     links: Vec<ChildFactory>,
+    /// See [`LiveGenerator::haze_offset`]. A 0x22 child draws no mesh and takes no material.
+    haze_offset: Option<f32>,
 }
 
 // A generator's keyframe channels, resolved against the DAT's keyframe chunks at spawn.
@@ -997,14 +1000,6 @@ enum ChildPayload {
         far: f32,
         vertical_weight: f32,
         release_frames: f32,
-    },
-    Distortion {
-        haze_offset: f32,
-        life_frames: f32,
-        envelope: Option<ffxi_dat::particle_gen::KeyFrameTrack>,
-        // Built-in footprint at the authored scale, resolved once at factory time. None = a
-        // degenerate scale; the child then arms nothing but keeps running.
-        half_extent: Option<Vec2>,
     },
     Rumble {
         envelope: ffxi_dat::particle_gen::KeyFrameTrack,
@@ -1239,7 +1234,7 @@ struct LiveGenerator {
     /// The directory that holds the def of a routine-started or actor auto-run generator, or
     /// `[0; 4]` when the spawn site does not record one. Only `census` reads it.
     def_directory: [u8; 4],
-    /// The authored haze offset of a zone 0x22 generator. Its elements draw as distortion
+    /// The authored haze offset of a 0x22 generator. Its elements draw as distortion
     /// fields (`haze`), never as a mesh.
     haze_offset: Option<f32>,
 }
@@ -1867,12 +1862,17 @@ struct ColorTransformState {
     alpha: Option<f32>,
 }
 
-// Seconds per 60 Hz frame; the 0x0C modifier scales by the update's wall seconds.
-const COLOR_TRANSFORM_FRAME_SECONDS: f32 = 1.0 / 60.0;
+// Seconds of one reference update at its 30 FPS; the 0x0C modifier scales by them.
+const COLOR_TRANSFORM_UPDATE_SECONDS: f32 = REFERENCE_TICK_FRAMES / 60.0;
 
-// Reference tick step (globals+0xeb0 = max(60/fps, 1)) in 60 Hz frames: the updated frame
-// count, never below one tick.
-const COLOR_TRANSFORM_MIN_STEP: f32 = 1.0;
+// The reference updates that end while an element goes from age `before` to `after`. The 0x0B step
+// drops the low byte and the 0x0C step truncates in each update, so a colour that steps with
+// Kuluu's own frames would change at a rate that depends on the frame rate.
+fn color_transform_updates(before: f32, after: f32) -> u32 {
+    let updates =
+        |age: f32| ((age + ORDINARY_TICK_JITTER_FRAMES) / REFERENCE_TICK_FRAMES).floor() as u32;
+    updates(after).saturating_sub(updates(before))
+}
 
 // One 0x0B channel step (helper 0x1003e500): c = clamp((c << 8) + trunc(t x step), 0, 0xffff)
 // >> 8. The low eight bits drop every tick, so a small positive t never moves the byte and a
@@ -2040,12 +2040,25 @@ impl AttachActor<'_> {
     }
 }
 
+// The facing of an owner with no pose. A ship or a static model is placed as a DAT-space root, so
+// its rotation holds the FFXI->Bevy basis, which [`AttachFrame::point`] applies itself; no other
+// owner stands upside down.
+fn poseless_yaw(rotation: Quat) -> Quat {
+    if (rotation * Vec3::Y).y < 0.0 {
+        rotation * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse()
+    } else {
+        rotation
+    }
+}
+
 fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<AttachActor<'a>> {
     let xf = q.xf.get(entity).ok()?;
     let pose = attach_pose(entity, q);
     Some(AttachActor {
         world: xf.translation,
-        yaw: pose.as_ref().map_or(xf.rotation, AttachPose::yaw),
+        yaw: pose
+            .as_ref()
+            .map_or_else(|| poseless_yaw(xf.rotation), AttachPose::yaw),
         host_bounds: q.host_bounds.get(entity).ok().copied(),
         pose,
         fixed_height: None,
@@ -2313,20 +2326,19 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 // reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
 // never loses its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
-/// The frame a generator from `assets` spawns in. An unattached generator of a set flagged
-/// [`ActionAssets::zone_space_unattached`] spawns at the zone origin, so its authored
-/// position is its zone position. Every other generator uses [`attach_frame`], or `fallback`
-/// when the owner has no actor.
+/// The frame a generator spawns in. An unattached generator has no attach frame, so its authored
+/// position is its zone position, whichever file it is from and wherever the actor of its routine
+/// stands (docs/unattached-generator-zone-frame-static-read-implement-2d89-w266-20261230.json).
+/// Every other generator uses [`attach_frame`], or `fallback` when the owner has no actor. So does
+/// an unattached camera-space one, which has no zone position.
 fn generator_frame(
-    assets: &ActionAssets,
     def: &ParticleGeneratorDef,
     owner: Entity,
     target: AttachTarget,
     q: &AttachQueries<'_, '_>,
     fallback: Vec3,
 ) -> AttachFrame {
-    if assets.zone_space_unattached
-        && def.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED
+    if def.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED && !def.element_projection
     {
         return AttachFrame::at(Vec3::ZERO);
     }
@@ -2537,27 +2549,9 @@ fn follow_blend(rate: f32, frames: f32) -> f32 {
 #[derive(Resource, Default)]
 pub struct TestAlphaOverride(pub std::collections::HashSet<[u8; 4]>);
 
-// The non-drawable generator kinds share their track resolution (`authored_track`), sound
-// weight and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
+// The sound and rumble generators share their track resolution (`authored_track`), sound weight
+// and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
 // sec2 0x44/0x53/0x6A binding that name the same def must behave identically.
-// The footprint a 0x22 element draws: its built-in unit diamond (center plus four axis endpoints at
-// ±1) at the authored init scale. Nothing is resolved for it — no mesh, image or sprite sheet — so an
-// absent linked name is normal here and arms anyway (`kuluu-render-gfx/src/distortion_pass.rs`,
-// docs/screen-distortion-research-20261202.md F3). A zero scale is
-// degenerate, so that def draws nothing rather than something guessed.
-fn procedural_half_extent(
-    generator: &ffxi_dat::particle_gen::ParticleGeneratorDef,
-) -> Option<Vec2> {
-    let sx = generator.init_scale[0].abs();
-    let sy = generator.init_scale[1].abs();
-    if sx == 0.0 || sy == 0.0 {
-        return None;
-    }
-    Some(Vec2::new(
-        sx * kuluu_render_gfx::distortion_pass::FOOTPRINT_LOCAL[3][0].abs(),
-        sy * kuluu_render_gfx::distortion_pass::FOOTPRINT_LOCAL[4][1].abs(),
-    ))
-}
 
 // The sound effect of a sound generator's Sep: the copy of the tier that holds the generator,
 // else the global effect directory's. The `sefl` and `sehp` generators of a race base file name
@@ -2582,31 +2576,36 @@ fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f
     }
 }
 
-// The point a stage-spawned sound generator sounds from. An attached one uses the attach frame
-// its particle siblings use: the level-up cue g0s0 (mode 1, reference 1) sits at the leveller's
-// waist, not the feet, and the camera-distance gain follows from that. An unattached one keeps
-// the action target's root, or the owner's when there is no target. None when neither has a
-// transform.
+// The point a stage-spawned sound generator sounds from. An unattached one has no attach frame,
+// so its setup position is its zone position, as for a drawn generator (`generator_frame`)
+// (docs/unattached-generator-sound-position-static-read-implement-2d89-w269-20261230.json). An
+// attached one uses the attach frame its particle siblings use: the level-up cue g0s0 (mode 1,
+// reference 1) sits at the leveller's waist, not the feet, and the camera-distance gain follows
+// from that. Without a frame it keeps the action target's root, or the owner's when there is no
+// target. None when neither has a transform. A generator with updater 0x11 also gives what its
+// voice follows while it plays ([`follow_sound_point`]).
 fn generator_sound_origin(
     sound: &ffxi_dat::particle_gen::SoundGeneratorDef,
     owner: Entity,
     target: AttachTarget,
     q: &AttachQueries<'_, '_>,
-) -> Option<Vec3> {
+) -> Option<(Vec3, Option<crate::audio::SfxFollow>)> {
+    let setup_position = Vec3::from_array(sound.base_position);
+    if sound.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED {
+        return Some((AttachFrame::at(Vec3::ZERO).point(setup_position), None));
+    }
     if sound.attach_type != ffxi_dat::particle_gen::AttachType::None {
-        let view = ParticleGeneratorDef {
-            attach_type: sound.attach_type,
-            attach_mode: sound.attach_mode,
-            attach_eid: sound.attach_eid,
-            attach_target_reference: sound.attach_target_reference,
-            attach_position_fit: sound.attach_position_fit,
-            attach_model_fit: sound.attach_model_fit,
-            position_fit_factor: sound.position_fit_factor,
-            model_fit_factor: sound.model_fit_factor,
-            ..Default::default()
-        };
-        if let Some(frame) = attach_frame(&view, owner, target, q) {
-            return Some(frame.point(Vec3::from_array(sound.base_position)));
+        if let Some(frame) = attach_frame(&sound_attach_view(sound), owner, target, q) {
+            let follow = sound_follows(sound).then(|| crate::audio::SfxFollow {
+                sound: *sound,
+                owner,
+                target: target.entity,
+                routine: target.scope.map(RoutineScope::parts),
+                translation: frame.translation,
+                rotation: frame.rotation,
+                position_fit: frame.position_fit,
+            });
+            return Some((frame.point(setup_position), follow));
         }
     }
     let side = target
@@ -2618,6 +2617,67 @@ fn generator_sound_origin(
             let actor = q.xf.get(target.entity.unwrap_or(owner)).ok()?;
             Some(actor.translation)
         })
+        .map(|point| (point, None))
+}
+
+fn sound_attach_view(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> ParticleGeneratorDef {
+    ParticleGeneratorDef {
+        attach_type: sound.attach_type,
+        attach_mode: sound.attach_mode,
+        attach_eid: sound.attach_eid,
+        attach_target_reference: sound.attach_target_reference,
+        attach_position_fit: sound.attach_position_fit,
+        attach_model_fit: sound.attach_model_fit,
+        position_fit_factor: sound.position_fit_factor,
+        model_fit_factor: sound.model_fit_factor,
+        ..Default::default()
+    }
+}
+
+// The follow word of a drawn element (`track_attached_origins`) rules a sound element too: the
+// reference applies updater 0x11 on the generator's update and on the element's
+// (docs/attached-sound-follow-static-read-implement-2d89-w269-20261230.json).
+fn sound_follows(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> bool {
+    use ffxi_dat::particle_gen::AttachType;
+    !matches!(
+        sound.attach_type,
+        AttachType::None | AttachType::Sun | AttachType::Moon
+    ) && sound
+        .association
+        .is_some_and(|a| a.follow_position || a.follow_facing)
+}
+
+/// The point of a followed sound after an update of `frames` frames: its stored frame blends
+/// toward a fresh attach frame by the follow word. None keeps the point, because the owner or
+/// the target has no transform to take it from.
+pub(crate) fn follow_sound_point(
+    follow: &mut crate::audio::SfxFollow,
+    q: &AttachQueries<'_, '_>,
+    frames: f32,
+) -> Option<Vec3> {
+    let word = follow.sound.association?;
+    if !q.xf.contains(follow.owner) || follow.target.is_some_and(|t| !q.xf.contains(t)) {
+        return None;
+    }
+    let target = AttachTarget {
+        entity: follow.target,
+        scope: follow.routine.map(RoutineScope::from_parts),
+    };
+    let frame = attach_frame(&sound_attach_view(&follow.sound), follow.owner, target, q)?;
+    let blend = follow_blend(word.rate(), frames);
+    if word.follow_position {
+        follow.translation = follow.translation.lerp(frame.translation, blend);
+    }
+    if word.follow_facing {
+        follow.rotation = follow.rotation.slerp(frame.rotation, blend);
+    }
+    let stored = AttachFrame {
+        translation: follow.translation,
+        rotation: follow.rotation,
+        position_fit: follow.position_fit,
+        model_fit: Vec3::ONE,
+    };
+    Some(stored.point(Vec3::from_array(follow.sound.base_position)))
 }
 
 fn play_generator_sound(
@@ -2629,6 +2689,7 @@ fn play_generator_sound(
     vertical_weight: f32,
     release_frames: f32,
     origin_pos: Vec3,
+    follow: Option<crate::audio::SfxFollow>,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
 ) {
     // sec2 0x4C AudioRangeSetup: full inside near, linear to silence at far.
@@ -2636,6 +2697,7 @@ fn play_generator_sound(
         source,
         aimed_at,
         release_frames,
+        follow,
         ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
     });
 }
@@ -2797,9 +2859,9 @@ pub fn spawn_particle_generators(
         let Ok((actor_xf, entity_assets, zone_routine)) = q_actors.get(ev.actor) else {
             continue;
         };
-        // Stage 0x3F starts its replacement only when it took elements over; it never stands for
-        // a sound or haze cue (docs/waypoint-activation-scheduler-observations-20261129.json
-        // rule 1).
+        // Stage 0x3F starts its replacement only when it found an instance to replace; it never
+        // stands for a sound or haze cue
+        // (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
         let hand_off = if ev.stage.stage.kind == StageKind::GeneratorHandOff {
             let Some(replacement) = ev.stage.stage.hand_off_to else {
                 continue;
@@ -2811,10 +2873,11 @@ pub fn spawn_particle_generators(
                 entity_assets,
             )
             .and_then(|assets| assets.particle_def(local_dir, &replaced));
-            let elements = sim.take_hand_off_elements(ev.actor, local_dir, replaced, template);
-            if elements.is_empty() {
+            let Some(elements) =
+                sim.take_hand_off_elements(ev.actor, local_dir, replaced, template)
+            else {
                 continue;
-            }
+            };
             Some((replacement, elements))
         } else {
             None
@@ -2822,7 +2885,11 @@ pub fn spawn_particle_generators(
         let gen_id = hand_off
             .as_ref()
             .map_or(ev.stage.stage.id, |(replacement, _)| *replacement);
-        let hand_off_anchors = hand_off.map(|(_, elements)| elements);
+        let is_hand_off = hand_off.is_some();
+        // A replacement with no element to take over emits as a plain start does.
+        let hand_off_anchors = hand_off
+            .map(|(_, elements)| elements)
+            .filter(|elements| !elements.is_empty());
         let local_assets = crate::scheduler_runtime::stage_dat_assets(
             ev,
             q_scheds.get(ev.actor).ok(),
@@ -2857,7 +2924,7 @@ pub fn spawn_particle_generators(
             )
         };
         let Some(assets) = particle_assets else {
-            if hand_off_anchors.is_some() {
+            if is_hand_off {
                 continue;
             }
             // A SpawnGenerator whose target links a Sep (not a mesh) is a sound cue, not a
@@ -2887,7 +2954,7 @@ pub fn spawn_particle_generators(
                     });
                     let aimed_at = target.entity;
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
-                        Some(origin) => play_generator_sound(
+                        Some((origin, follow)) => play_generator_sound(
                             se_id,
                             source,
                             aimed_at,
@@ -2896,6 +2963,7 @@ pub fn spawn_particle_generators(
                             sound_vertical_weight(sound),
                             sound.max_life_frames,
                             origin,
+                            follow,
                             &mut sfx_writer,
                         ),
                         None => {
@@ -2971,7 +3039,6 @@ pub fn spawn_particle_generators(
                     // A world-space haze emits elements like a particle generator, and each
                     // element draws its own fan over its own scene copy.
                     let frame = generator_frame(
-                        dist_assets,
                         &dist.generator_view,
                         ev.actor,
                         target,
@@ -3093,14 +3160,7 @@ pub fn spawn_particle_generators(
             ) else {
                 continue;
             };
-            let frame = generator_frame(
-                assets,
-                &def,
-                ev.actor,
-                target,
-                &attach,
-                actor_xf.translation,
-            );
+            let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
             let origin = frame.point(Vec3::from_array(def.base_position));
             arm_rumble_effect(
                 envelope.clone(),
@@ -3150,14 +3210,7 @@ pub fn spawn_particle_generators(
             }
             continue;
         };
-        let frame = generator_frame(
-            assets,
-            &def,
-            ev.actor,
-            target,
-            &attach,
-            actor_xf.translation,
-        );
+        let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
         let origin = frame.translation;
         let specular = specular_layer(
             &def,
@@ -4438,7 +4491,6 @@ pub fn tick_particle_simulator(
     wall_washes: Option<Res<WallWashOff>>,
     mut trace_writer: MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
     mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
-    mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
     ground: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     attach: AttachQueries,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
@@ -4490,7 +4542,6 @@ pub fn tick_particle_simulator(
             tracing,
             &mut trace_writer,
             &mut sfx_writer,
-            &mut distortion,
         ) {}
     };
     let first_new_child = sim.generators.len();
@@ -4877,7 +4928,6 @@ fn instantiate_child_generators(
     tracing: bool,
     trace_writer: &mut MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
-    distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
 ) -> bool {
     let reqs = take_spawn_requests(sim);
     let mut updated = false;
@@ -4893,8 +4943,6 @@ fn instantiate_child_generators(
         let children = f.children.clone();
         let placement = f.placement;
         let child_name = f.name;
-        // A child's field answers to the generator holding its factory, so a dampen on that generator
-        // takes the haze with the rest of the effect instead of only its particles.
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
         let stage_target = sim.generators[r.factory_owner].stage_target;
         let lineage = lineage_origin(&sim.generators, r.factory_owner);
@@ -4923,8 +4971,8 @@ fn instantiate_child_generators(
                     info!("animationtest trace: {line}");
                     trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
                 }
-                // The child's sound answers to the generator its parent hangs from, as its haze
-                // field does. Unverified: play a child-bound sound and dampen that generator.
+                // The child's sound answers to the generator its parent hangs from. Unverified:
+                // play a child-bound sound and dampen that generator.
                 let source = lineage.map(|o| crate::audio::SfxSource {
                     owner: o.owner,
                     generator: o.gen_id,
@@ -4939,58 +4987,9 @@ fn instantiate_child_generators(
                     *vertical_weight,
                     *release_frames,
                     r.pos,
+                    None,
                     sfx_writer,
                 );
-            }
-            ChildPayload::Distortion {
-                haze_offset,
-                life_frames,
-                envelope,
-                half_extent,
-            } => {
-                let armed = match half_extent {
-                    Some(half) => {
-                        distortion.push(kuluu_render_gfx::distortion_pass::LiveField {
-                            center_rgb: Vec3::splat(
-                                kuluu_render_gfx::distortion_pass::FAN_RIM_VERTEX_RGB,
-                            ),
-                            center: r.pos,
-                            half_extent: *half,
-                            roll: 0.0,
-                            haze_offset: *haze_offset,
-                            started_at: Instant::now(),
-                            duration_secs: *life_frames / ROUTINE_FPS,
-                            envelope: envelope.clone(),
-                            // A child fires at a point along its parent's path, and no attach mode
-                            // governs that placement, so nothing anchors it to an actor.
-                            follow: None,
-                            owned_by: factory_origin.map(|o| {
-                                kuluu_render_gfx::distortion_pass::EffectHandle {
-                                    owner: o.owner,
-                                    generator: o.gen_id,
-                                }
-                            }),
-                            camera_space: false,
-                        });
-                        true
-                    }
-                    None => false,
-                };
-                if tracing {
-                    let line = format!(
-                        "child {} — DISTORTION field haze={:.3} life {:.1}s{}",
-                        String::from_utf8_lossy(&f.name),
-                        *haze_offset,
-                        *life_frames / ROUTINE_FPS,
-                        if armed {
-                            ""
-                        } else {
-                            " — NOT ARMED: authored scale is degenerate"
-                        },
-                    );
-                    info!("animationtest trace: {line}");
-                    trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
-                }
             }
             ChildPayload::Rumble {
                 envelope,
@@ -5045,7 +5044,11 @@ fn instantiate_child_generators(
                 .map_or(EmissionClock::Legacy, EmissionClock::Ordinary);
                 let links = std::mem::take(&mut d.links);
                 let mesh = meshes.add(empty_mesh());
-                let entity = child_links::spawn_mesh_entity(commands, &mesh, &d.mat);
+                let entity = if d.haze_offset.is_some() {
+                    haze::spawn_hidden_entity(commands, &mesh)
+                } else {
+                    child_links::spawn_mesh_entity(commands, &mesh, &d.mat)
+                };
                 let single = r.owner.is_none() && range_exempt(&d.def);
                 let expiry_origin = lineage
                     .filter(|_| r.owner.is_none())
@@ -5085,6 +5088,7 @@ fn instantiate_child_generators(
                     parent: r.owner,
                     child_placement: placement,
                     child_label: Some(d.label),
+                    haze_offset: d.haze_offset,
                     child_factories: children,
                     anchor: r.anchor,
                     orientation: particle_orientation(&d.def),
@@ -5227,27 +5231,19 @@ fn resolve_child_bindings(
                 .get(&id)
                 .or_else(|| global.and_then(|g| g.distortion_defs.get(&id)))
             {
-                if let Ok(envelope) = authored_envelope(
-                    assets,
-                    global,
-                    dist.envelope_track,
-                    id,
-                    def_dir,
-                    dist.generator_view.alpha_track_curve,
-                ) {
-                    out.push(ChildFactory {
-                        name: id,
-                        on_expiry,
-                        placement,
-                        payload: ChildPayload::Distortion {
-                            haze_offset: dist.haze_offset,
-                            life_frames: dist.max_life_frames,
-                            envelope,
-                            half_extent: procedural_half_extent(&dist.generator_view),
+                out.push(ChildFactory {
+                    on_expiry,
+                    placement,
+                    ..haze::child_factory(
+                        dist,
+                        assets,
+                        global,
+                        ChunkLabel {
+                            directory: def_dir,
+                            name: id,
                         },
-                        children: Vec::new(),
-                    });
-                }
+                    )
+                });
             } else {
                 error!(
                     "child generator '{}' of gen '{}' [{}] unresolved — no tier holds a particle, sound or distortion def; parent keeps running",
@@ -5627,27 +5623,32 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
                 p.scale_z_vel += accel[2] * frames;
             }
         }
-        // sec3 0x0C ColorTransformModifier: the transform itself drifts — floor(modifier ×
-        // dt/30) per channel (research/xim ParticleUpdaters.kt ColorTransformModifier). The
-        // applier reads the drifted value; no shipped generator carries both a nonzero base
-        // and a modifier, so xim's table order between them is unobservable in the data.
+        // sec3 0x0C ColorTransformModifier: the transform itself drifts, and the applier reads the
+        // drifted value. No shipped generator carries both a nonzero base and a modifier, so the
+        // table order between them is unobservable in the data.
         if let Some(ct) = p.color_transform.as_mut() {
-            // Handler 0x1004d822: each word gains trunc(modifier x wall seconds), truncating
-            // toward zero per update, as a wrapping 16-bit add.
-            if let Some(modifier) = g.def.color_transform_modifier {
-                let seconds = frames * COLOR_TRANSFORM_FRAME_SECONDS;
-                for (word, m) in ct.words.iter_mut().zip(modifier) {
-                    *word = word.wrapping_add((f32::from(m) * seconds).trunc() as i32 as i16);
+            let applier = g.def.color_transform_applier;
+            let mut alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
+            for _ in 0..color_transform_updates(age - frames, age) {
+                // Handler 0x1004d822: each word gains trunc(modifier x seconds of the update),
+                // truncating toward zero, as a wrapping 16-bit add.
+                if let Some(modifier) = g.def.color_transform_modifier {
+                    for (word, m) in ct.words.iter_mut().zip(modifier) {
+                        let gain = (f32::from(m) * COLOR_TRANSFORM_UPDATE_SECONDS).trunc();
+                        *word = word.wrapping_add(gain as i32 as i16);
+                    }
+                }
+                // Handler 0x1004d808: R, G, B and alpha each take the byte step of their word.
+                if applier {
+                    let step = REFERENCE_TICK_FRAMES;
+                    p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
+                    p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
+                    p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
+                    alpha = apply_color_transform_channel(alpha, ct.words[3], step);
                 }
             }
-            // Handler 0x1004d808: R, G, B and alpha each take the byte step of their word.
-            if g.def.color_transform_applier {
-                let step = frames.max(COLOR_TRANSFORM_MIN_STEP);
-                p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
-                p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
-                p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
-                let alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
-                ct.alpha = Some(apply_color_transform_channel(alpha, ct.words[3], step));
+            if applier {
+                ct.alpha = Some(alpha);
             }
         }
         // Every shipped generator orders sec3 0x69 after 0x0B and before the colour tracks, so
@@ -5655,7 +5656,22 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         // track replace the lit channel.
         relight(p, g.environment_light);
     }
+    roll_by_order_key(g, elements.clone());
     store_motion(g, elements.start, positions_before);
+}
+
+// sec3 0x59 replaces the Z rotation from the ordering key. The key reads the camera of the last
+// sync, as the reference reads the key its last draw stored (docs/charts/effects-order-key-roll.md).
+fn roll_by_order_key(g: &mut LiveGenerator, elements: std::ops::Range<usize>) {
+    let Some(roll) = g.def.order_key_roll else {
+        return;
+    };
+    for i in elements {
+        if !g.particles[i].ended {
+            let key = g.def.order_key(element_view_depth(g, &g.particles[i]));
+            g.particles[i].rotation.z = roll.angle(key);
+        }
+    }
 }
 
 // The reference draws no element before its first update. An element of a routine generator gets
@@ -7224,6 +7240,8 @@ struct ParticleKey {
     // The element's own UV-translate: it scrolls per element, so it keys per element.
     uv: [i32; 2],
     weights: Option<[i32; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS]>,
+    // The lights an attach frame turned: they move with the camera and with that frame.
+    attach_light: Option<[i32; 15]>,
 }
 
 fn quantized(v: f32, quantum: f32) -> i32 {
@@ -7333,6 +7351,8 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                         .map(|m| m.normalize_or_zero().to_array().map(spatial)),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                     uv: p.uv.to_array().map(spatial),
+                    attach_light: attach_light::turned(g, p, &clock.element_light)
+                        .map(|light| light.key()),
                 }
             })
             .collect(),
@@ -7782,6 +7802,8 @@ fn rebuild_mesh_shifted(
         let orient_map = element_orient(g, p, &draw, cam, eye, draw_basis, axial);
         let orient = |v: Vec3| orient_map.apply(v);
         let element_scale = draw.scale.extend(sz) * particle_frame(g, p).model_fit;
+        let element_light =
+            attach_light::turned(g, p, &clock.element_light).unwrap_or(clock.element_light);
         // A batched element draws one quad per sub-particle, all sharing its frame and colour.
         let cloud_centres;
         let centres: &[Vec3] = if p.cloud.is_empty() {
@@ -7827,7 +7849,7 @@ fn rebuild_mesh_shifted(
                     Some(n) => {
                         let mesh_n = orient_map.lit_normal(n, element_scale);
                         let world_n = g.entity_world.affine().transform_vector3(mesh_n);
-                        clock.element_light.shade(*vertex, world_n)
+                        element_light.shade(*vertex, world_n)
                     }
                     None => *vertex,
                 };
@@ -8136,27 +8158,6 @@ fn linked_zone_mesh(
 
 struct UnresolvedTrack;
 
-// An envelope the def names but no tier holds is a resolution failure, not an authoring choice:
-// the effect is dropped with an error instead of running on a curve no DAT supplies. A def that
-// names no track keeps its constant strength (Ok(None)). The values stay on the element's byte/255
-// scale, where the fan stage's 4x makes 0x80 full coverage.
-fn authored_envelope(
-    assets: &ActionAssets,
-    global: Option<&ActionAssets>,
-    track: Option<[u8; 4]>,
-    generator: [u8; 4],
-    dir: [u8; 4],
-    curve: ffxi_dat::particle_gen::KeyFrameCurve,
-) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
-    authored_track(assets, global, track, generator, dir).map(|t| {
-        t.as_ref().map(|track| {
-            let mut track = track.clone();
-            track.curve = curve;
-            track
-        })
-    })
-}
-
 // The named track as authored. The sec3 0x5F element samples it raw.
 fn authored_track(
     assets: &ActionAssets,
@@ -8369,6 +8370,7 @@ mod tests {
     // Tests use Duration directly; non-test code does not import it at the file root.
     use std::time::Duration;
 
+    mod attach_light;
     mod batched_orientation;
     mod birth_frame;
     mod camera_space_mesh;
@@ -8395,6 +8397,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod point_spawn;
     #[cfg(not(target_arch = "wasm32"))]
+    mod poseless_owner;
+    #[cfg(not(target_arch = "wasm32"))]
     mod position_proxy;
     #[cfg(not(target_arch = "wasm32"))]
     mod position_track;
@@ -8408,8 +8412,14 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod sandoria_lamp_tracks;
     #[cfg(not(target_arch = "wasm32"))]
+    mod scheduler_composition;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod sound_follow;
+    #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod unattached_frame;
     mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;
@@ -8522,6 +8532,7 @@ mod tests {
             blend_byte: 0x48,
             ignore_texture_alpha: false,
             fog_enabled: true,
+            area: 0,
             lit: false,
             draw_priority: Default::default(),
             sort_offset: 0.0,
@@ -8616,6 +8627,7 @@ mod tests {
             dampening_factor_applier: false,
             velocity_dampener: None,
             flipped_order_key: false,
+            order_key_roll: None,
             order_key_scale: None,
             velocity_rotator: None,
             velocity_rotation_updater: false,
@@ -12083,8 +12095,24 @@ mod tests {
         );
     }
 
+    // The fence pillar halo steps green by -16: one byte an update, at any frame rate.
+    #[test]
+    fn color_transform_fades_alike_at_every_frame_rate() {
+        for frames in [1.0, 2.0, 4.0] {
+            let mut age = 0.0;
+            let mut green = 28.0 / 255.0;
+            while age < 40.0 {
+                for _ in 0..color_transform_updates(age, age + frames) {
+                    green = apply_color_transform_channel(green, -16, REFERENCE_TICK_FRAMES);
+                }
+                age += frames;
+            }
+            assert_eq!((green * 255.0).round(), 8.0, "{frames} frames an update");
+        }
+    }
+
     // Handler 0x1004d822: each word gains trunc(modifier x seconds) per update. One 1/30 s
-    // update (two 60 Hz frames) adds trunc(m / 30).
+    // update (two 60 Hz frames) adds trunc(m / 30), at any Kuluu frame rate.
     #[test]
     fn color_transform_modifier_truncates_toward_zero() {
         let run = |m: i16, frames: f32, updates: usize| -> i16 {
@@ -12109,11 +12137,9 @@ mod tests {
             30,
             "30 updates of 1/30 s add 30 for m = 45"
         );
-        assert_eq!(
-            run(45, 1.0, 60),
-            0,
-            "60 updates of 1/60 s add 0: each truncates"
-        );
+        for (frames, updates) in [(0.5, 120), (1.0, 60), (4.0, 15)] {
+            assert_eq!(run(45, frames, updates), 30, "{frames} frames a step");
+        }
     }
 
     // Handler 0x10051e4f: the 0x1A draw is a signed integer in (-|v|, |v|) added to the R, G
@@ -14892,6 +14918,27 @@ mod tests {
             particle_draw(&g, &g.particles[0], &clock).scale,
             Vec2::splat(0.2)
         );
+    }
+
+    // sec3 0x59 turns the element from its ordering key: the Selbina pier lamp flare (sort offset
+    // -3, 5 degrees for each yalm).
+    #[test]
+    fn order_key_roll_turns_the_element_by_camera_depth() {
+        let mut def = def(1.0, 1000.0, 1);
+        def.sort_offset = -3.0;
+        def.order_key_roll = Some(ffxi_dat::particle_gen::OrderKeyRoll {
+            per_key: 5f32.to_radians(),
+            phase: 0.0,
+        });
+        let mut g = celestial(def);
+        g.particles[0].life_frames = 1000.0;
+        let element = particle_world(&g, &g.particles[0]);
+        for (depth, degrees) in [(15.0, -120.0f32), (23.0, -80.0)] {
+            g.view_depth_axis = Some((element + Vec3::Z * depth, Vec3::NEG_Z));
+            update_elements(&mut g, 0..1, 1.0);
+            let got = g.particles[0].rotation.z.to_degrees();
+            assert!((got - degrees).abs() < 0.01, "{depth}: {got}");
+        }
     }
 
     // sec3 0x40..0x42 arm the sec2 0x64..0x66 time-of-day scale tracks: each armed axis is
@@ -19200,18 +19247,22 @@ mod tests {
         );
     }
 
-    // An unattached sound generator keeps the action target's root and the unattached vertical
-    // weight; its setup position does not move it.
+    // An unattached sound generator sounds from its zone position with the unattached vertical
+    // weight, wherever the caster and the target stand.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn an_unattached_sound_generator_sounds_from_the_action_targets_root() {
+    fn an_unattached_sound_generator_sounds_from_its_zone_position() {
+        const ZONE_POSITION: Vec3 = Vec3::new(780.0, -3.0, 20.0);
         let unattached = ffxi_dat::particle_gen::SoundGeneratorDef {
-            base_position: [1.0, 2.0, 3.0],
+            base_position: ZONE_POSITION.to_array(),
             far: 20.0,
             ..Default::default()
         };
         let cues = fire_sound_stage(unattached);
-        assert_eq!(only_emitter(&cues, SYNTHETIC_SE), SOUND_TARGET_WORLD);
+        assert_eq!(
+            only_emitter(&cues, SYNTHETIC_SE),
+            ZONE_POSITION * WORLD_PARTICLE_VEL_BASIS
+        );
         assert_eq!(
             cues[0].vertical_weight,
             crate::audio::UNATTACHED_VERTICAL_WEIGHT
@@ -19967,6 +20018,7 @@ mod tests {
                 draw_path: D3mDrawPath::D3m,
                 tracks: GeneratorTracks::default(),
                 links: Vec::new(),
+                haze_offset: None,
             })),
             children: Vec::new(),
         }
@@ -20526,63 +20578,60 @@ mod tests {
         assert_eq!(rows[0].live_particles, 2);
     }
 
-    // A distortion child (the ai90 shape: i900 binds it via sec2 0x44) arms the same screen-space
-    // pass a 0x02 stage would — no mesh, no MissingResource.
+    // Selbina's `ai90` under its ring `i900`: a new element every 30 frames of the ring's 90-frame
+    // life, each born 0.2 below the ring and sinking 0.004 a frame.
     #[test]
-    fn distortion_child_arms_the_shared_dispatch() {
-        let mut sim = ParticleSimulator::default();
-        let mut parent = live(def(60.0, 30.0, 1), f32::MAX);
-        prime(&mut parent);
-        parent.child_factories.push(ChildFactory {
-            name: *b"ai90",
-            on_expiry: false,
-            placement: ChildPlacement::Generator,
-            payload: ChildPayload::Distortion {
-                haze_offset: 0.02,
-                life_frames: 60.0,
-                envelope: None,
-                half_extent: Some(Vec2::ONE),
-            },
-            children: Vec::new(),
-        });
-        sim.generators.push(parent);
-
-        let mut world = child_test_world(sim);
-        tick_world(&mut world, ONE_FRAME_SECS); // parent emits; the child arms on instantiation
-
-        // The primed first tick emits ppe+1 = 2 parent particles; each particle arms its own
-        // field at its own position.
-        let dist = world.resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
-        assert_eq!(dist.fields.len(), 2);
-        for f in &dist.fields {
-            assert_eq!(f.haze_offset, 0.02);
-            assert_eq!(f.half_extent, Vec2::ONE);
-        }
-    }
-
-    // Unverified (trace the resource lookup for a 0x22 element): the resolver branches on element
-    // type 0x22 and returns before the named-resource search, so
-    // a haze element whose linked name resolves to nothing is the ordinary case rather than a failure:
-    // g142 in the crit chain names `dist`, and no mesh or image called `dist` exists in the global DAT
-    // set at all.
-    #[test]
-    fn haze_def_arms_with_no_mesh_or_image_resolved() {
+    fn a_haze_child_emits_below_its_parent_for_the_parents_life() {
+        const BASE_DROP: f32 = 0.2;
+        const SINK: f32 = 0.004;
+        const TICK: f32 = 2.0;
         let view = ParticleGeneratorDef {
-            init_scale: [1.0, 1.0, 1.0],
+            base_position: [0.0, BASE_DROP, 0.0],
+            init_velocity: [0.0, SINK, 0.0],
+            init_scale: [0.3, 0.3, 1.0],
             mesh_id: *b"dist",
+            ..def(70.0, 30.0, 0)
+        };
+        let dist = ffxi_dat::particle_gen::DistortionGeneratorDef {
+            haze_offset: 0.04,
+            generator_view: view,
             ..Default::default()
         };
-        assert_eq!(procedural_half_extent(&view), Some(Vec2::ONE));
-
-        let degenerate = ParticleGeneratorDef {
-            init_scale: [0.0, 1.5, 1.0],
-            ..view
+        let ring = ParticleGeneratorDef {
+            init_velocity: [0.0; 3],
+            ..def(90.0, 1.0e9, 0)
         };
-        assert_eq!(
-            procedural_half_extent(&degenerate),
+        let mut parent = live(ring, f32::MAX);
+        parent.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        prime(&mut parent);
+        parent.child_factories.push(haze::child_factory(
+            &dist,
+            &ActionAssets::default(),
             None,
-            "a zero authored scale leaves no footprint to draw"
-        );
+            ChunkLabel {
+                directory: *b"fefs",
+                name: *b"ai90",
+            },
+        ));
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(parent);
+        let mut world = child_test_world(sim);
+        for _ in 0..33 {
+            tick_world(&mut world, TICK / ROUTINE_FPS);
+        }
+
+        let sim = world.resource::<ParticleSimulator>();
+        let [parent, child] = sim.generators.as_slice() else {
+            panic!("one parent and one haze child: {}", sim.generators.len());
+        };
+        assert_eq!(child.haze_offset, Some(0.04));
+        assert_eq!(child.particles.len(), 3, "births at 0, 30 and 60 frames");
+        let ring_height = particle_world(parent, &parent.particles[0]).y;
+        for p in &child.particles {
+            let drop = ring_height - particle_world(child, p).y;
+            let want = BASE_DROP + SINK * p.age_frames;
+            assert!((drop - want).abs() < 1e-4, "{drop} at age {}", p.age_frames);
+        }
     }
 
     // A sound child writes the same SfxEvent a 0x02 stage naming that generator would.

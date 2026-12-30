@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-29",
+ "actor": "implement-2d89",
+ "reference": "xi-on-anything 4cb22de1, game 30261102_0",
+ "method": "Static read of the generated reference code, checked against one motion trace of zone 291 event 9 in both clients (build/implement-2d89/checks/g261_credits.py).",
+ "rule": {
+  "handler": "0x5F, f_100b72c0. Cases 3 to 6 call the shared loader f_100b5210: 3 and 5 as 0x5B, 4 and 6 as 0x66. None ends the update when the motion is resident.",
+  "cases_5_and_6": "The instruction is 18 bytes. The work operand at +16 is a length. After the routine start the loader attaches a timer to actor 1 with that length and the routine name (f_10084e70). A refused load attaches none.",
+  "timer": "Each frame it subtracts the frame step, 2.0 at 30 FPS, so the length is in 1/60 s. It goes when it is below 0 (f_10084f40).",
+  "case_7": "14 bytes: actor 1, actor 2, name. It holds and yields while actor 1 has a timer with that name (f_10084fb0), and does not look at the routine. It passes when an actor is missing."
+ },
+ "scan": {
+  "tool": "scripts/event_dat_opcode_scan.py",
+  "events_with_a_case_5_6_or_7": 237,
+  "zones": 56,
+  "instructions": {
+   "case_5": 760,
+   "case_6": 367,
+   "case_7": 1119
+  }
+ },
+ "observed": "Zone 291 event 9, actor 17969955, the line 'I feared you had fallen in battle!': the reference plays aa30 once, then aa40, from the case 5 start of tlk0 (motion file 3861, 100 units). Kuluu d605fe833 plays neither."
+}

@@ -1,0 +1,29 @@
+{
+ "title": "An unattached sound element is heard from its authored zone position",
+ "date": "2026-12-30",
+ "actor": "implement-2d89-w269",
+ "beads": ["kuluu-next-dwfc.31"],
+ "reference_pin": "4cb22de1",
+ "game_build": "2026-11-02",
+ "method": "Static read of the pinned translation, and a data census of the installed DATs. No client was launched and no code was compiled.",
+ "rule": [
+  "Every sound element is updated once per frame from one list (0x10036230, 0x100364a0, 0x100364e0).",
+  "Each update takes the element's own position. When the element's generator has an attach frame (0x100473F0), the frame is applied to it. Without a frame the position is used as it is, so it is a zone position.",
+  "Volume and pan both come from that one point (0x10036C70).",
+  "Attach mode 0 builds no frame (0x10053E60). The particle stage of a routine (0x100575A0) adds no actor position for mode 0: it only hands the routine's actor links to a generator that keeps running.",
+  "The position is recomputed on every update, so an attached sound moves as far as its generator's frame is rebuilt by the generator's follow words. An unattached sound does not move."
+ ],
+ "kuluu_before": "kuluu-render-effects/src/particle_sim.rs generator_sound_origin: an unattached sound took the action target's root, or the owner's. An attached one took the attach frame once, at spawn.",
+ "kuluu_after": "An unattached sound takes its authored zone position. The attached case is unchanged.",
+ "census": {
+  "script": "artifacts/implement-2d89-w269/census_action.py",
+  "output": "artifacts/implement-2d89-w269/census_action.txt",
+  "scope": "Sound generators that a routine of the same file starts, in the files that the server's animation ids name, and in ROM/0/0.DAT.",
+  "mode_0_in_action_files": {"spell": 0, "ability": 0, "weapon_skill": 0, "mob_skill": 0, "global_effect_directory": 0}
+ },
+ "not_covered": [
+  "The attached case: the reference applies the generator frame on each update; Kuluu takes the point once. No attached sound was followed across a moving actor.",
+  "Child-bound sounds and draw routine sounds were not read.",
+  "No live reading in either client."
+ ]
+}

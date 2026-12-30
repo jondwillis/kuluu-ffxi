@@ -16,6 +16,36 @@ pub(super) fn spawn_shape(
     spans: &[Span],
     color: Color,
 ) {
+    spawn_layers(parent, width, height, spans, &[(0.0, color)]);
+}
+
+/// [`spawn_shape`] over a copy of itself in `drop_color`, `drop` points below and right.
+pub(super) fn spawn_dropped_shape(
+    parent: &mut ChildSpawnerCommands,
+    width: f32,
+    height: f32,
+    spans: &[Span],
+    color: Color,
+    drop: f32,
+    drop_color: Color,
+) {
+    spawn_layers(
+        parent,
+        width,
+        height,
+        spans,
+        &[(drop, drop_color), (0.0, color)],
+    );
+}
+
+/// The spans once per `(offset, colour)` layer, first layer at the back.
+fn spawn_layers(
+    parent: &mut ChildSpawnerCommands,
+    width: f32,
+    height: f32,
+    spans: &[Span],
+    layers: &[(f32, Color)],
+) {
     parent
         .spawn(Node {
             width: pt(width),
@@ -24,18 +54,20 @@ pub(super) fn spawn_shape(
             ..default()
         })
         .with_children(|shape| {
-            for &[x, y, w, h] in spans {
-                shape.spawn((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: pt(x),
-                        top: pt(y),
-                        width: pt(w),
-                        height: pt(h),
-                        ..default()
-                    },
-                    BackgroundColor(color),
-                ));
+            for &(offset, color) in layers {
+                for &[x, y, w, h] in spans {
+                    shape.spawn((
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: pt(x + offset),
+                            top: pt(y + offset),
+                            width: pt(w),
+                            height: pt(h),
+                            ..default()
+                        },
+                        BackgroundColor(color),
+                    ));
+                }
             }
         });
 }
