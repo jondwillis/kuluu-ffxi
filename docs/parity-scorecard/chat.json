@@ -1784,12 +1784,11 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: panel opacity and the mark of the current line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 64: the reference panel lets 0 to 9 percent of the world through and marks the line with the hand pointer; Kuluu lets 22 to 37 percent through and fills the row orange.",
+   "status": "matched",
+   "reason": "Stage 69, one spot at night in zone 230: the panel keeps 0.12 of the world in the reference and 0.17 in Kuluu near its top, and 0.02 and 0.00 below, with the same fade from top to bottom. The hand at the left margin marks the current line in both, moves 48 px up for three Up presses and returns. No row fill in either.",
    "bead": "kuluu-next-zqlo.31.197",
-   "evidence": "artifacts/implement-2d89/s64/fulllog/sheet_fulllog.png",
-   "identity": "implement-2d89-7ee8670a5"
+   "evidence": "artifacts/implement-2d89/s69/full-log-panel/result.txt; artifacts/implement-2d89/s69/full-log-panel/fulllog_ref.jpg; artifacts/implement-2d89/s69/full-log-panel/fulllog_kuluu.jpg",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "chat",
@@ -1799,6 +1798,26 @@
    "reason": "Stage 69: the reference shows 'Link' and 'Chat with selected character privately using \"Tell.\"'; Kuluu's bar is empty.",
    "bead": "kuluu-next-zqlo.31.198",
    "evidence": "artifacts/implement-2d89/s69/full-log/link_ref.png; artifacts/implement-2d89/s69/full-log/link_kuluu.png; artifacts/implement-2d89/s69/full-log/tops.png",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: the empty help bar and the Network frame fade after opening",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference holds the empty bar and the Network frame 3.14 to 3.20 s from the Enter that opens the log, then fades both in about 0.3 s. Kuluu keeps them. Fix on stage 70, not compiled.",
+   "bead": "kuluu-next-zqlo.31.197",
+   "evidence": "artifacts/implement-2d89/s69/full-log-bar-fade/result.txt; artifacts/implement-2d89/s69/full-log-bar-fade/bars.png",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: scroll bar on the right edge",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a vertical scroll bar with a pink thumb on the right edge of the log panel. Kuluu draws none.",
+   "bead": "kuluu-next-zqlo.31.199",
+   "evidence": "artifacts/implement-2d89/s69/full-log-panel/fulllog_ref.jpg; artifacts/implement-2d89/s69/full-log-panel/fulllog_kuluu.jpg",
    "identity": "implement-2d89-d0c9c82d4"
   }
  ]
