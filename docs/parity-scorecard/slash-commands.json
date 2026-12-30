@@ -326,7 +326,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
-   "reason": "On dry ground both displayed \u201cYou cannot fish here.\u201d The reference displayed it in pink and Kuluu in yellow. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu pink 'You cannot fish here.' (mode 123) matches the reference.",
+   "reason": "On dry ground both displayed “You cannot fish here.” The reference displayed it in pink and Kuluu in yellow. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu pink 'You cannot fish here.' (mode 123) matches the reference.",
    "identity": "november"
   },
   {
@@ -2359,7 +2359,7 @@
    "bead": "kuluu-next-1yjl.11.2",
    "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
    "identity": "november",
-   "reason": "Golden translate-lines matches, 6 of 6 paths; unknown English term reads (E)\u21d2(E). After stage 6 is on the hub."
+   "reason": "Golden translate-lines matches, 6 of 6 paths; unknown English term reads (E)⇒(E). After stage 6 is on the hub."
   },
   {
    "family": "slash-commands",
@@ -3030,6 +3030,16 @@
    "evidence": "artifacts/survey-b64a-w115/jump/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
    "identity": "b64a-w108-29fae3e3a",
    "intent": "reference-defect"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ws with a name that has a colon ('Blade: Ten') in battle: accepted as a weapon skill",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference takes the name and answers 'does not have enough TP.' at 149 TP. Kuluu prints its command error and sends nothing, because its name table has 'Blade Ten'.",
+   "bead": "kuluu-next-dwfc.30",
+   "evidence": "artifacts/implement-2d89/s73/wsname/ws24_ref.png; artifacts/implement-2d89/s73/wsname/ws24_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   }
  ]
 }
