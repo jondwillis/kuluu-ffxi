@@ -295,6 +295,8 @@ impl ParticleSimulator {
 
     /// The Vana'diel day fraction the time-of-day tracks sample at (the zone lighting's clock —
     /// the ambient mixer multiplies its ToD volume track by this, as retail's ClockValueUpdater does).
+    /// Partial contract for the volume track:
+    /// docs/reference-citation-formats-particle-gen2-contracts.json.
     pub fn clock(&self) -> CelestialClock {
         self.clock
     }
@@ -1134,12 +1136,16 @@ struct LiveGenerator {
     // CYyGenerator.cpp CYyGenerator::ElemGenerate case 0x1F — retail's stepped azimuth indexes
     // the generator's element counter (field_9C), advanced once per emitted element; it resets
     // with the generator (field_9C = 0 at resource load and routine start).
+    // Static read: docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md,
+    // "Creation 0x1F".
     elements_emitted: u32,
     /// The camera rotation at the last sync, for the 0x1F camera-oriented ring: the ring is
     /// authored in the camera's frame, so the offset is mapped camera->local before it lands
     /// in the generator's local space (retail multiplies the offset chain by the inverse of
     /// attach x view). One sync behind like `emit_culled`
     /// (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
+    /// Static read: docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md,
+    /// "Creation 0x1F".
     cam_view: Quat,
     /// The camera position and forward axis at the last sync, in Bevy world space. The sec3
     /// 0x5A scale reads each element's depth along that axis; None before the first sync.
@@ -1543,6 +1549,7 @@ impl LiveGenerator {
             // World-space origin, so DAT velocities integrate through the mzb->bevy basis:
             // retail steps elements in FFXI space (CYyGenerator.cpp ElemIdle case 0x02) and
             // the attach matrix carries them to world at draw time.
+            // Contract observed (static): docs/reference-citation-effects-particle-contracts.json.
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
             scope: None,
@@ -1667,6 +1674,8 @@ impl LiveGenerator {
 // each of them from where the chunk sits in the DAT tree, not from its own fields.
 // element_sort.rs orders equal depth-sort keys by DAT chunk offset; an effect DAT's routines carry
 // no such order, so their elements pass this and tie on the key alone.
+// The weat/ ancestry walk is a static read
+// (docs/particle-weather-sheet-population-observations-20261129.json); the rest is unverified.
 pub const NO_DAT_ORDER: usize = 0;
 
 #[derive(Clone, Copy)]
@@ -1840,12 +1849,12 @@ fn resolve_reference_alias(reference: u8) -> usize {
 
 // The mzb->bevy axis mapping (dat_mzb.rs to_bevy) for world-space particle math: FFXI's -Y up
 // becomes Bevy +Y up and Z mirrors, so a DAT velocity/spread authored in the FFXI frame lands
-// where retail puts it.
+// where retail puts it (unverified).
 const WORLD_PARTICLE_VEL_BASIS: Vec3 = Vec3::new(1.0, -1.0, -1.0);
 
-// research/xim ParticleUpdaters.kt VelocityRotator — "TODO - 0.5 is needed for Ice Spikes to
-// work": the rotateAmount accumulates into the velocity rotation at half the authored rate per
-// frame. No XIClient symbol found; flagged for retail verification.
+// Identified binary (static): the sec3 0x26 handler applies the full payload angle once per
+// update, with no frame step. Kuluu counts 60 Hz frames, so 0.5 gives the same rate at the
+// 30 FPS baseline (docs/particle-rotator-reflection-static-research-20261202.md section A).
 const VELOCITY_ROTATOR_RATE_HALF: f32 = 0.5;
 
 // Identified binary (FFXiMain.dll, reference pin 4cb22de1): the sec3 0x1C/0x1D updaters store
@@ -2567,7 +2576,9 @@ fn generator_se_id(
         .map(|sep| sep.se_id)
 }
 
-// Retail sets the unattached flag exactly when the attach code is 0.
+// Unverified: retail sets the unattached flag exactly when the attach code is 0. That attach
+// mode 0 builds no frame is a static read
+// (docs/unattached-generator-sound-position-static-read-implement-2d89-w269-20261230.json).
 fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f32 {
     if sound.attach_type == ffxi_dat::particle_gen::AttachType::None {
         crate::audio::UNATTACHED_VERTICAL_WEIGHT
@@ -2981,7 +2992,7 @@ pub fn spawn_particle_generators(
             if !played_sound {
                 // A SpawnGenerator whose target links a 0x22 Distortion def is a screen-space
                 // haze cue, not a particle: arm the distortion pass for the generator's life.
-                // g142 in hi14 (the crit chain) is retail's motion smear.
+                // g142 in hi14 (the crit chain) is retail's motion smear (unverified).
                 let dist_pair = scoped_dist.or_else(|| {
                     tiers
                         .into_iter()
@@ -5523,6 +5534,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
     // only while the generator's sec3 carries the 0x02 PositionUpdater, so a velocity without
     // the block never moves the particle (research/xim ParticleUpdaters.kt PositionUpdater is
     // the only integrator of the position transform's velocity).
+    // Contract observed (static): docs/reference-citation-effects-particle-contracts.json.
     let position_updater = g.def.position_updater;
     let positions_before = movement_positions(g, elements.clone(), frames);
     let uv_scroll = Vec2::from_array(g.def.uv_scroll);
@@ -5748,7 +5760,9 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
     reap_expired(g);
 
     // Particles emitted below were born during this tick, so the ageing pass must not charge them
-    // the whole frame: at 30 fps retail that error is invisible, but one long frame (the blocking
+    // the whole frame: at 30 fps retail (frame step 2, static read in
+    // docs/particle-rotator-reflection-static-research-20261202.md) that error is invisible,
+    // but one long frame (the blocking
     // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
@@ -6276,6 +6290,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     // ParticleInitializers.kt RelativeVelocityVarianceSetup — retail's CYyGenerator.cpp
     // CYyGenerator::ElemGenerate case 0x41 scales the normalized offset by frand of the
     // value and adds it to the same allocation vector as 0x08).
+    // Contract observed (static): docs/reference-citation-effects-particle-contracts.json.
     if let Some(v) = g.def.relative_velocity_variance {
         if pos_local.length_squared() > 0.0 {
             let add = pos_local.normalize() * ((next_unit(&mut g.emit_rng) * 2.0 - 1.0) * v);
@@ -6321,8 +6336,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     }
     // 0x0C VelocityVarianceSetup (rotation): a uniform [-v, v] draw per axis on top of the
     // 0x0B spin rate, per particle (research/xim ParticleInitializers.kt
-    // VelocityVarianceSetup — the allocationOffset binds it to the rotation transform; retail's
-    // shared 0x03/0x0C/0x13 case adds frand(bounds) to the transform's velocity).
+    // VelocityVarianceSetup — the allocationOffset binds it to the rotation transform; retail
+    // adds frand(bounds) to the transform's velocity, static read in
+    // docs/reference-citation-effects-particle-contracts.json).
     let spin = match g.def.spin() {
         Some(base) => {
             let mut spin = Vec3::from_array(base);
@@ -6897,8 +6913,10 @@ fn element_view_depth(g: &LiveGenerator, p: &Particle) -> f32 {
 fn life_colour(g: &LiveGenerator, p: &Particle, progress: f32) -> (Vec3, f32) {
     // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
     // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
-    // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
-    // and never written, so retail applies no life-based fade: the authored alpha holds for the
+    // field_138 is set to 1.0 in ElemIdle and field_134 starts at 1.0 (CMoElem ctor). A show/hide
+    // switch writes field_134, but age does not, so retail applies no life-based fade
+    // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md): the authored
+    // alpha holds for the
     // whole element life; fades come from explicit keyframe tracks, sampled below.
     // Alpha is a raw D3DCOLOR byte/255: the 0x16 base and the alpha track's points share that
     // space (the seed must stay in it for the opening-segment override), and the PS2 half-scale
@@ -6915,7 +6933,8 @@ fn life_colour(g: &LiveGenerator, p: &Particle, progress: f32) -> (Vec3, f32) {
         .map(|t| t.sample_from(progress, Some(base_alpha)))
         .unwrap_or(base_alpha);
     // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
-    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
+    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0
+    // (unverified).
     let mut rgb = p.rgb;
     let seed_rgb = p.unlit_rgb.unwrap_or(p.rgb);
     for (channel, track) in g.tracks.color.iter().enumerate() {
@@ -7374,6 +7393,9 @@ fn needs_rebuild(built: &MeshKey, next: &MeshKey) -> bool {
 // (`fs02`, `fs01`, `ppp1`) and the file 230 sheet `bun4` are XY quads turned -pi/2 about y;
 // the Enigmatic Footprints `kr_a` is a YZ quad with no rotation. A batched sheet keeps the screen
 // basis, because its sub-particle cloud is laid out in that basis.
+// The static read says batching does not change the reference's rule
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Orientation by
+// setup word").
 fn is_axial_camera_billboard(g: &LiveGenerator) -> bool {
     g.def.billboard == ParticleBillboard::Camera
         && g.orientation.is_none()
@@ -7672,7 +7694,8 @@ fn element_orient(
 ) -> ElementOrient {
     // research/xim Particle.kt applyMovementOrientation — a Movement billboard keeps its world
     // orientation (identity while the element stands still) and carries the full per-particle
-    // Euler; hi14's g140 authors a ±π x-variance, so its burst fans out into retail's crit flash.
+    // Euler; hi14's g140 authors a ±π x-variance, so its burst fans out into the crit flash
+    // (likeness to retail unverified).
     let movement_bb = matches!(
         g.def.billboard,
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
@@ -8219,6 +8242,7 @@ fn resolve_mesh(
     // first, wider scopes after. Retail's tree is one merged virtual filesystem, so a mesh or
     // texture absent from this tier resolves against the global effect dir: i900 in 120.DAT
     // binds asi1, which exists only under syst/effe of 0.DAT.
+    // Contract observed: docs/particle-mesh-lookup-order-observations-20261129.json.
     let tiers = [Some(assets), global];
     if def.mesh_kind == ParticleMeshKind::WeightedMesh {
         if let Some((owner, mesh)) = tiers.into_iter().flatten().find_map(|a| {
@@ -9702,6 +9726,7 @@ mod tests {
         assert_eq!(ambient.age_frames, frames);
         assert_eq!(ambient.age_frames, routine.age_frames);
         // ppe=1 emits two per period (authored count plus retail's closing iteration).
+        // Partial static read: docs/charts/effects-generator-emission-and-blend.md.
         assert_eq!(ambient.particles.len(), (frames * 2.0) as usize);
         assert_eq!(ambient.particles.len(), routine.particles.len());
     }
@@ -10158,6 +10183,7 @@ mod tests {
 
     // Everything outside weat/ emits its authored count plus retail's closing iteration, and an
     // authored count of 0 still emits the one particle that loop gives it.
+    // Partial static read: docs/charts/effects-generator-emission-and-blend.md.
     #[test]
     fn non_weather_emission_counts_are_unscaled() {
         let mut g = live(def(600.0, 1.0, 5), f32::MAX);
@@ -10205,6 +10231,7 @@ mod tests {
     fn spherical_full_stepped_azimuth_walks_the_ring() {
         const STEPS: u32 = 6;
         // Authored count plus retail's closing iteration lands exactly one particle per step.
+        // Partial static read: docs/charts/effects-generator-emission-and-blend.md.
         let mut d = def(60.0, 1.0, STEPS - 1);
         d.init_velocity = [0.0; 3];
         d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
@@ -10435,6 +10462,8 @@ mod tests {
     // ffxi_particle.wesl runs retail's fixed-function tables per stage with D3D8 saturation
     // after every op; this mirror reproduces that math in Rust so the canonical values are
     // pinned without a GPU. The WGSL is the source of truth — keep the two in lockstep.
+    // The tables match the static read in
+    // docs/particle-mesh-stage-tables-observations-20261129.json.
     mod stage_chain {
         use super::*;
 
@@ -10602,6 +10631,8 @@ mod tests {
         // ZeroOneTSS: a textureless D3m submesh is one stage against TFACTOR. An identity
         // (byte-128) vertex stores as 1.0 at /128, so under an identity raw factor the rgb
         // saturates to retail's full — the PS2 "0x80 = 1.0" convention expressed in stages.
+        // The stage ops match the static read in
+        // docs/particle-mesh-stage-tables-observations-20261129.json.
         #[test]
         fn d3m_untextured_identity_vertex_reaches_full() {
             let stored = 0x80 as f32 / ffxi_dat::d3m::VERTEX_COLOR_DIVISOR;
@@ -10889,6 +10920,7 @@ mod tests {
 
         // One particle at half life; a trackless generator holds its authored init_color[3]
         // (1.0 here) as F.a for the whole element life — retail has no life-based fade.
+        // Static read: docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md.
         fn half_life_gen(blend: ffxi_dat::particle_gen::ParticleBlend, byte: u8) -> LiveGenerator {
             let mut d = def(100.0, 1.0, 1);
             d.blend = blend;
@@ -10948,6 +10980,7 @@ mod tests {
         // The factor attribute carries the authored init_color (F.a = 1.0 here, held constant
         // over life — retail has no life fade), and the template's vertex alpha stays its own
         // value in COLOR; the shader's MODULATE4X does the combining.
+        // Static read: docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md.
         #[test]
         fn blended_particle_factor_carries_the_authored_alpha() {
             let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Blend, 0x03);
@@ -10966,6 +10999,8 @@ mod tests {
         fn blend_byte_44_promotes_the_particle_alpha() {
             let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Blend, 0x44);
             // The authored alpha (retail's constant field_F8.a) the promotion acts on.
+            // Static read:
+            // docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md.
             g.def.init_color[3] = 0.5;
             set_template_color(&mut g, Vec3::ONE.extend(0.125));
             let (_, promoted) = mesh_colors_and_factors(&g);
@@ -10982,6 +11017,7 @@ mod tests {
         // pre-multiplying it into rgb, so the shader's premultiply applies it to the colour
         // stage 1 already saturated — retail's order. The factor is the authored 0x16 value,
         // held constant mid-life (CMoElem.cpp VirtOt1: no life-based fade).
+        // Stage tables, static read: docs/particle-mesh-stage-tables-observations-20261129.json.
         #[test]
         fn additive_particle_carries_the_authored_alpha_as_src_alpha() {
             let mut g = half_life_gen(ffxi_dat::particle_gen::ParticleBlend::Additive, 0x48);
@@ -11022,8 +11058,10 @@ mod tests {
         }
 
         // Retail applies no life-based fade: VirtOt1 scales field_F8's alpha by field_138 *
-        // field_134, both 1.0 (CYyGenerator.cpp ElemIdle sets field_138; the CMoElem ctor
-        // initialises field_134 and nothing writes it), so a trackless additive spray holds its
+        // field_134. ElemIdle sets field_138 to 1.0; field_134 starts at 1.0 and only a show/hide
+        // switch writes it
+        // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md), so a
+        // trackless additive spray holds its
         // authored brightness to end of life.
         #[test]
         fn additive_brightness_holds_the_authored_alpha_to_end_of_life() {
@@ -11069,8 +11107,9 @@ mod tests {
 
     // 0x0C VelocityVarianceSetup (rotation): every emitted particle draws a uniform [-v, v]
     // offset per axis on top of the 0x0B spin rate (research/xim ParticleInitializers.kt
-    // VelocityVarianceSetup — the allocationOffset binds it to the rotation transform; retail's
-    // shared 0x03/0x0C/0x13 case adds frand(bounds) to the transform's velocity). The burst is
+    // VelocityVarianceSetup — the allocationOffset binds it to the rotation transform; retail
+    // adds frand(bounds) to the transform's velocity, static read in
+    // docs/reference-citation-effects-particle2-contracts.json). The burst is
     // held (stopped) so the 10-frame tick ages only the original eight, not the re-emissions it
     // would otherwise add behind them.
     #[test]
@@ -11112,8 +11151,9 @@ mod tests {
     // 0x13 VelocityVarianceSetup (scale): every emitted particle draws a uniform [-v, v]
     // offset per axis on top of the 0x12 scale velocity (research/xim
     // ParticleInitializers.kt VelocityVarianceSetup — the allocationOffset binds it to the
-    // scale transform; retail's shared 0x03/0x0C/0x13 case adds frand(bounds) to the
-    // transform's velocity). The burst is held (stopped) so the 10-frame tick ages only the
+    // scale transform; retail adds frand(bounds) to the transform's velocity, static read in
+    // docs/reference-citation-effects-particle2-contracts.json). The burst is held (stopped) so the
+    // 10-frame tick ages only the
     // original eight, not the re-emissions it would otherwise add behind them.
     #[test]
     fn scale_velocity_variance_spreads_the_rate_per_particle() {
@@ -11153,6 +11193,7 @@ mod tests {
     // 0x11 SingleScaleVarianceInitializer: every emitted particle draws one [0, v) offset
     // shared by the scale axes, on top of the 0x0F base (research/xim ParticleInitializers.kt
     // — scale += posRand(v); retail's ElemGenerate case 0x11 adds a single ufrand to x, y, z).
+    // Contract observed (static): docs/reference-citation-effects-particle2-contracts.json.
     #[test]
     fn single_scale_variance_spreads_the_scale_per_particle() {
         let mut d = def(120.0, 1.0, 7);
@@ -11923,6 +11964,7 @@ mod tests {
             let mut g = live(d, 1000.0);
             advance(&mut g, 1.0);
             // One burst: ppe plus retail's closing iteration.
+            // Partial static read: docs/charts/effects-generator-emission-and-blend.md.
             assert_eq!(g.particles.len(), 2);
             g
         };
@@ -12431,6 +12473,7 @@ mod tests {
         // The D3m stage chain folds the element's alpha into the key's colour, so an alpha
         // change alone dirties the mesh. Retail fades come from an explicit keyframe track
         // (CMoElem.cpp VirtOt1 has no life-based fade), so drive the change through one.
+        // Static read: docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md.
         #[test]
         fn alpha_stage_change_rebuilds() {
             let mut g = one_particle_gen();
@@ -12591,6 +12634,7 @@ mod tests {
     // research/xim EffectRoutineParser.kt parseSection2 StopParticleGeneratorRoutine: the cast aura's
     // authored emit window is 1800 frames (60 s), so retail's 0x2D stop is what ends it at the
     // end of the cast — emission ceases at once, live particles still play out their life.
+    // Contract observed (static): docs/reference-citation-effects-particle2-contracts.json.
     #[test]
     fn stopped_generator_ceases_emission_but_keeps_live_particles() {
         const LIFE_FRAMES: f32 = 10.0;
@@ -12637,6 +12681,7 @@ mod tests {
     // 0x11 AssociationUpdater: retail re-snaps the associated position to the attach actor's
     // position every frame (research/xim ParticleGeneratorAttachment.kt updateAssociatedPosition),
     // so the live origin tracks the actor instead of staying at the spawn-time position.
+    // Contract observed (static): docs/reference-citation-effects-particle2-contracts.json.
     #[test]
     fn attached_generator_origin_tracks_the_actor_while_the_effect_runs() {
         use bevy::ecs::system::RunSystemOnce;
@@ -12683,6 +12728,7 @@ mod tests {
     // Without the 0x11 updater the origin stays where the spawn path put it - retail's handler
     // only runs for defs that carry the updater (research/xim
     // ParticleGeneratorParser.kt AssociationUpdater).
+    // Contract observed (static): docs/reference-citation-effects-particle2-contracts.json.
     #[test]
     fn generator_without_the_association_updater_keeps_its_spawn_origin() {
         use bevy::ecs::system::RunSystemOnce;
@@ -13264,6 +13310,7 @@ mod tests {
     // keep charging it) but the position never steps, retail's ElemIdle behavior for the 8
     // shipped generators that carry a base velocity without the block (CYyGenerator.cpp
     // CYyGenerator::ElemIdle).
+    // Contract observed (static): docs/reference-citation-effects-particle-contracts.json.
     #[test]
     fn position_updater_off_holds_the_particle_at_its_spawn() {
         let mut d = def(10.0, 1.0, 1);
@@ -13446,6 +13493,7 @@ mod tests {
         let mut g = live(d, 30.0);
         advance(&mut g, 1.0);
         // life=0 is retail's singleton marker: one particle, not the ppe+1 burst.
+        // Partial contract: docs/reference-citation-effects-particle-contracts.json.
         assert_eq!(g.particles.len(), 1);
         assert_eq!(g.particles[0].vel, Vec3::from_array([0.0, 0.01, 0.0]));
     }
@@ -14041,6 +14089,8 @@ mod tests {
     // ScaleInitializer writes all three (research/xim ParticleInitializers.kt) and file
     // 104's `weat/suny/sun1` authors [40, 30, 100]. A screen sprite drops it; an axial dome
     // must not.
+    // Unverified: no pinned handler is recorded
+    // (docs/reference-citation-effects-particle2-contracts.json).
     #[test]
     fn camera_billboard_applies_the_authored_z_scale() {
         const Z_SCALE: f32 = 100.0;
@@ -15840,6 +15890,7 @@ mod tests {
         base.blend = ParticleBlend::Blend;
         // Raw alpha byte/255: the factor carries it verbatim for the whole life — retail has
         // no CPU rescale and no life fade (CMoElem.cpp VirtOt1).
+        // Static read: docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md.
         base.init_color = [1.0, 1.0, 1.0, 0.25];
 
         // Vertex alpha stays its own value in COLOR; only the factor is asserted here.
@@ -15917,6 +15968,7 @@ mod tests {
     // The authored byte 50/255 is raw D3DCOLOR space: particle_draw carries it verbatim (no CPU
     // rescale — the fixed-function stages do the doubling). Pinned here is that the value holds
     // for the whole life — retail has no life-based fade.
+    // Static read: docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md.
     #[test]
     fn real_dat_monument_shaft_retains_authored_alpha() {
         const LOWER_JEUNO_DAT: u32 = 345;
@@ -16532,6 +16584,7 @@ mod tests {
     // Retail steps elements in FFXI space, where -Y is up (CYyGenerator.cpp ElemIdle case 0x02):
     // a world-space generator's DAT velocity integrates through WORLD_PARTICLE_VEL_BASIS, so a
     // +Y drift settles toward the ground.
+    // Contract observed (static): docs/reference-citation-effects-particle-contracts.json.
     #[test]
     fn world_space_velocity_integrates_through_the_mzb_bevy_basis() {
         let Some(assets) = retail_global_effect_assets() else {
@@ -16551,7 +16604,8 @@ mod tests {
     }
 
     // Pinned against the install: hit1's g010 authors a ±π rotation variance on all axes — each
-    // streak of the 11-particle burst fans out at its own angle into retail's starburst. A screen
+    // streak of the 11-particle burst fans out at its own angle into retail's starburst (likeness
+    // unverified). A screen
     // billboard must keep that per-particle spin about the view axis; without it every particle
     // of a burst lies along the same line.
     #[test]
@@ -16639,6 +16693,8 @@ mod tests {
     // Pinned against the install: hit1's dust g012 authors a +Y base drift — settling from the
     // contact point toward the ground in retail's -Y-up frame (its spherical scatter rides on
     // top, so per-particle motion is not monotonic).
+    // DAT Y points down: static read in
+    // docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md.
     #[test]
     fn real_dat_hit_dust_authors_a_downward_drift() {
         let Some(defs) = retail_hit_spark_defs() else {

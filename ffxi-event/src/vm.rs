@@ -61,6 +61,7 @@ pub struct EventMessage {
     /// name argument, `MESCASNAMEINDEX`/`MESTARNAMEINDEX`. `None` for the
     /// speakerless message opcodes, which print through `EventMessDecodePut`
     /// with no name (research/XiEvents/OpCodes/0x0048.md, 0x0049.md).
+    /// Contract observed (static): docs/reference-citation-events-vm-contracts.json.
     pub speaker_index: Option<u16>,
     /// Set by 0x48, the one message opcode the reference prints as narration
     /// (chat mode 0x97, logged as 190) instead of dialogue (0x96, logged as
@@ -467,6 +468,7 @@ const OP_SET_EVENT_POS: u8 = 0x36;
 const OP_SET_ACTOR_POS: u8 = 0xBA;
 // 0x0020: writes retail's CliEventUcFlag — the player-control lock
 // (research/XiEvents/OpCodes/0x0020.md).
+// Contract observed (static): docs/reference-citation-events-vm-contracts.json.
 const OP_PLAYER_CONTROL: u8 = 0x20;
 const OP_DEFCAMERA: u8 = 0x46;
 const OP_EVENTHIDE: u8 = 0x4E;
@@ -697,9 +699,11 @@ fn name_work_string(name: &str) -> [u8; 16] {
     bytes
 }
 
-/// The stop family's tag operand values that name no routine slot: zero, and
-/// the four spaces retail writes over a cleared tag
-/// (research/XiEvents/OpCodes/0x005E.md `Unknown0001 = 0x20202020`).
+/// The stop family's tag operand values that name no routine slot: zero and
+/// four spaces. Partial contract: retail's 0x5E writes the spaces to a second model
+/// field when it stores a tag, not over a cleared one, and no reader that treats them
+/// as empty is traced (docs/reference-citation-events-vm-contracts.json).
+/// research/XiEvents/OpCodes/0x005E.md `Unknown0001 = 0x20202020`.
 const STOP_TAG_ZERO: FourCc = [0, 0, 0, 0];
 const STOP_TAG_SPACES: FourCc = *b"    ";
 
@@ -770,6 +774,7 @@ const LOADEXTSCHEDULER_KEY_OFS: usize = 11;
 // The WAIT* family's host-armed hold matches on (actor1, key) only; retail's
 // IsMovingAction also takes actor2, but the partner does not change which armed
 // hold a wait parks on (research/XiEvents/OpCodes/0x0053.md, 0x0054.md).
+// Partial contract: docs/reference-citation-events-vm-contracts.json.
 const WAITSCHEDULOR_ACTOR1_OFS: usize = 1;
 const WAITSCHEDULOR_KEY_OFS: usize = 9;
 // 0x0044: the work operand at +1 names the entity to test, the else-target
@@ -1399,6 +1404,8 @@ pub struct EventVm {
     /// actor's server id and target index: the gate both motion resource
     /// readers apply before loading. An absent entry is Type 0 — retail's
     /// value when the entity has no back-ptr.
+    /// Contract observed (static): the Type read defaults to 0,
+    /// docs/reference-citation-events-vm-contracts.json.
     actor_types: std::collections::HashMap<u32, u8>,
     entity_positions: std::collections::HashMap<u32, scene::EventPosition>,
     /// Session publication mode, separate from raw scripts and explicit provider fixtures.
@@ -1472,6 +1479,8 @@ pub struct EventVm {
     /// `pGlobalNowZone->ZoneNo`, injected by the host via
     /// [`Self::set_current_zone`] before driving
     /// (research/XiEvents/OpCodes/0x00D4.md).
+    /// Contract observed (static): the reference reads the zone itself,
+    /// docs/reference-citation-events-vm-contracts.json.
     current_zone: i32,
     /// The install's DAT root the VM resolves motion DATs against to read the
     /// authored routine lengths its WAIT* holds wait out: retail times those
@@ -1480,6 +1489,8 @@ pub struct EventVm {
     /// host via [`Self::set_dat_root`]; `None` in a host that never injects it,
     /// where [`Self::routine_length`] returns nothing and the WAIT* hold falls
     /// through instead of holding on a guessed length.
+    /// Partial contract for the live WAIT* queries:
+    /// docs/reference-citation-events-vm2-contracts.json.
     dat_root: Option<Arc<ffxi_dat::DatRoot>>,
     /// Authored routine lengths keyed by `(dat_id, tag, duration_override)`,
     /// misses included so a re-issued routine does not re-read its file. The
@@ -1696,6 +1707,7 @@ struct Wait {
 /// DAT-authored routine length when it publishes a motion cue the renderer
 /// plays without a finish report (the `OP_LOADEVENTSCHEDULER2` fades); the VM
 /// invents no hold of its own, so an un-armed wait falls through.
+/// Partial contract for IsMovingAction: docs/reference-citation-events-vm2-contracts.json.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct ActionHold {
     actor: ActorLookup,
@@ -1707,6 +1719,7 @@ struct ActionHold {
 /// hold the way retail's arrival test does. Armed by the host from its own
 /// distance and speed when it publishes an [`EventCue::ActorMove`]; with none
 /// armed the case falls through.
+/// Partial contract for the 0x1F arrival test: docs/reference-citation-events-vm-contracts.json.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct MoveHold {
     actor: ActorLookup,
@@ -1914,7 +1927,8 @@ impl EventVm {
 
     /// [`Self::start_at`] over the event's shared Work_Zone cell: owner and
     /// REQSET children alias the master's cell instead of snapshotting it
-    /// (retail keeps one Work_Zone per event, not one per VM — see
+    /// (retail keeps one global Work_Zone that every sibling VM reads,
+    /// docs/reference-citation-events-vm3-contracts.json; see
     /// [`SharedWorkZone`]).
     fn start_at_shared(
         block: &EventBlock,
@@ -2033,6 +2047,7 @@ impl EventVm {
     /// A message frame the host has not dismissed yet: retail's
     /// `PTR_TalkWinFlag` for the message half of the talk window. The menu
     /// half is `pending_choice`, checked by the QUERYWAIT arms themselves.
+    /// The retail flag is unverified: no pinned read of that name is recorded.
     fn message_frame_open(&self) -> bool {
         (!self.message_uses_outbox && self.pending_message.is_some())
             || self.message_open() == MESSAGE_OPEN_AWAITING
@@ -2671,6 +2686,7 @@ impl EventVm {
     /// the zone range rect named by `rect_id`. `false` when no scene tracks a
     /// position (retail's null-entity early return) or no rect matches
     /// (research/XiEvents/OpCodes/0x0082.md).
+    /// Contract observed (static): docs/reference-citation-events-vm-contracts.json.
     fn range_rect_hit(&self, rect_id: u32) -> bool {
         let Some(pos) = self.event_entity_rid_position() else {
             return false;
@@ -2806,6 +2822,8 @@ impl EventVm {
     /// index. Anything else — party/alliance selectors, an entity the host
     /// has not published — is Type 0, retail's value when the entity has no
     /// back-ptr.
+    /// Contract observed (static) for the Type default:
+    /// docs/reference-citation-events-vm-contracts.json.
     fn actor_type(&self, actor: ActorLookup) -> u8 {
         // On the zone player block the event entity is the local player, whoever spoke. The
         // Runic Portal departure loads its kneel there (zone 50 event 101, request ordinal 24).
@@ -2921,6 +2939,7 @@ impl EventVm {
     /// model (research/XiEvents/Event VM Functions.md GetActorIndex): the
     /// reserved selectors the host always stands in for, or a literal server
     /// id the host has published.
+    /// Partial contract: docs/reference-citation-events-vm2-contracts.json.
     fn actor_resolved(&self, actor: ActorLookup) -> bool {
         actor.is_local_player()
             || actor == ActorLookup::EVENT_ENTITY
@@ -2937,6 +2956,7 @@ impl EventVm {
     /// True while any host-armed or this-pass started action holds the event
     /// entity: retail's `AnimationPlay` is a per-entity "any animation" flag
     /// (research/XiEvents/OpCodes/0x009B.md), not a routine slot.
+    /// Partial contract: docs/reference-citation-events-vm2-contracts.json.
     fn entity_animation_running(&self) -> bool {
         let actor = self.resolve_hold_actor(ActorLookup::EVENT_ENTITY);
         let animates = |a: &ActorLookup, k: &FourCc| *a == actor && is_routine_hold_key(*k);
@@ -3174,6 +3194,7 @@ impl EventVm {
     /// must count — an answered menu closes its frame just as a dismissed
     /// message does. A child request holding the open frame counts too (retail's
     /// one global flag is shared by every entity's VM).
+    /// Contract observed (static): docs/reference-citation-events-vm2-contracts.json.
     pub fn frame_displayed(&self) -> bool {
         if !self.event_signals.lock().unwrap().completion.active {
             return false;
@@ -3586,6 +3607,8 @@ impl EventVm {
         // render state, so the same-pass bridge (this VM's own loader cues not
         // yet armed by the host) spans only the pass that emitted them
         // (research/XiEvents/OpCodes/0x0053.md).
+        // Partial contract for the live query: docs/reference-citation-events-vm2-contracts.json.
+        // The bridge itself has no reference counterpart.
         self.pending_action_starts.clear();
         self.pending_move_starts.clear();
         self.parked_on_request = false;
@@ -3598,6 +3621,7 @@ impl EventVm {
         // retail yields every tick with the open flag up and runs nothing else,
         // so re-stepping here must not reach the opcode again
         // (research/XiEvents/OpCodes/0x0023.md).
+        // Contract observed (static): docs/reference-citation-events-vm2-contracts.json.
         if self.current_opcode() == OP_MESWAIT
             && self.message_open() == MESSAGE_OPEN_AWAITING
             && self.pending_message.is_some()
@@ -3628,6 +3652,8 @@ impl EventVm {
             // moved a loop's condition along; without a budget that is a hung
             // client rather than a dropped scene
             // (research/XiEvents/Event VM Functions.md EventIdle).
+            // Static read of the dispatcher: docs/reference-citation-events-vm2-contracts.json.
+            // The budget is Kuluu's own.
             budget -= 1;
             if budget == 0 {
                 self.finished = true;
@@ -3686,6 +3712,8 @@ impl EventVm {
                 // (EntityTargetIndex[1], no target operand) — research/XiEvents/OpCodes/0x0022.md.
                 // It rides the same cue as 0x4E; retail stops consulting the flag when the
                 // event ends, so release_cutscene_actors owns the unhide.
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
+                // That retail stops consulting the flag at event end is unverified.
                 OP_EVENT_HIDE_SELF => {
                     self.cues.push(EventCue::ActorHide {
                         target: ActorLookup::EVENT_ENTITY,
@@ -3716,6 +3744,8 @@ impl EventVm {
                 // skipping them by width is what turns a `for` into a spin
                 // (kuluu-cjct). Wrapping throughout: retail is C++ `int` on x86,
                 // and a panicking client is worse than a wrong scene.
+                // Contract observed (static) for 0x07-0x15:
+                // docs/reference-citation-events-vm3-contracts.json.
                 OP_SET_ONE => self.store_unary(1, 3),
                 OP_SET_ZERO => self.store_unary(0, 3),
                 OP_INC => {
@@ -3734,6 +3764,7 @@ impl EventVm {
                 // (research/XiEvents/OpCodes/0x0015.md); wrapping_div
                 // additionally spares us the i32::MIN / -1 panic where x86
                 // idiv would trap.
+                // Contract observed (static): docs/reference-citation-events-vm2-contracts.json.
                 OP_DIV => self.store_binary(|a, b| {
                     if a != 0 && b != 0 {
                         a.wrapping_div(b)
@@ -3782,6 +3813,7 @@ impl EventVm {
                 // `wrapping_shl`/`shr` mask the shift to 5 bits, which is what
                 // the x86 shift retail compiles to already does
                 // (research/XiEvents/OpCodes/0x0010.md, 0x0011.md).
+                // Contract observed (static): docs/reference-citation-events-vm2-contracts.json.
                 OP_SHL => self.store_binary(|a, b| a.wrapping_shl(b as u32)),
                 OP_SHR => self.store_binary(|a, b| a.wrapping_shr(b as u32)),
                 OP_BIT_SET => self.store_binary(|a, b| 1i32.wrapping_shl(b as u32) | a),
@@ -3851,6 +3883,7 @@ impl EventVm {
                 // case-1 poll, which yields until the server acks. Case 1 with no
                 // outstanding tag advances and yields; retail spins on any other case
                 // byte, so authored data cannot hold one (research/XiEvents/OpCodes/0x0043.md).
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_SENDTAG => match self.byte_at(1) {
                     0 => {
                         self.event_signals.lock().unwrap().send_tag_pending = true;
@@ -4031,6 +4064,7 @@ impl EventVm {
                     // byte is set — a hang unless it is always 0, so treat a set
                     // byte as bytecode we cannot run
                     // (research/XiEvents/OpCodes/0x00B0.md).
+                    // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                     if self.byte_at(ACTOR_PAIR_STALL_FLAG_OFS) != 0 {
                         return StepResult::Unimplemented(op);
                     }
@@ -4237,6 +4271,7 @@ impl EventVm {
                 // renderer's finish report releases; with nothing armed the
                 // wait falls through, which is also retail's path when either
                 // actor fails to resolve.
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_WAITSCHEDULOR => {
                     if self.routine_wait_holds(ROUTINE_OPERANDS) {
                         return StepResult::Waiting;
@@ -4246,6 +4281,7 @@ impl EventVm {
                 // XiEvent WAITMAPSCHEDULOR (research/XiEvents/OpCodes/0x0054.md):
                 // retail polls the zone object for the 0x2D routine, not an
                 // actor, so this parks on the host's hold for the zone sentinel.
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_WAITMAPSCHEDULOR => {
                     let key = self.fourcc_at(WAITSCHEDULOR_KEY_OFS);
                     if self.action_running(ActorLookup::ZONE, key) {
@@ -4286,6 +4322,7 @@ impl EventVm {
                 // stop-all the ActorStopAction cue already carries, on the
                 // resolved actor, no key. An actor retail's GetActorIndex would
                 // drop emits nothing.
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_KILL_LAST_ACTION => {
                     let actor = ActorLookup(self.eventgetcode2(KILL_LAST_ACTION_ACTOR_OFS));
                     // The stop waits in place for the actor's model, as 0x80 does.
@@ -4361,6 +4398,8 @@ impl EventVm {
                 // renderer's finish report releases (the routine's authored length in the
                 // file is its deadline); the same-batch bridge covers a 0x54 that runs
                 // before this cue drains.
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
+                // That retail reads the same file is unverified.
                 OP_MAPSCHEDULOR if !self.routine_actors_resolve(ROUTINE_OPERANDS) => {
                     self.advance(op);
                 }
@@ -4382,6 +4421,7 @@ impl EventVm {
                     // running, the way retail's IsMovingAction does
                     // (research/XiEvents/OpCodes/0x0053.md). The host's pending hold from
                     // the drained cue takes over from the bridge.
+                    // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                     self.pending_action_starts
                         .push((self.resolve_hold_actor(actor1), key));
                     self.event_pass_repeats = false;
@@ -4479,6 +4519,7 @@ impl EventVm {
                 // (research/XiEvents/OpCodes/0x0073.md). A work operand outside
                 // u16 names no file and plays nothing, like retail's
                 // unresolved-actor early return.
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_MAGICSCHEDULOR => {
                     let actor1 = ActorLookup(self.eventgetcode2(MAGICSCHEDULOR_ACTOR1_OFS));
                     let actor2 = ActorLookup(self.eventgetcode2(MAGICSCHEDULOR_ACTOR2_OFS));
@@ -4523,6 +4564,7 @@ impl EventVm {
                 }
                 // Unsupported cases skip the declared width to avoid decoding operands as
                 // opcodes; this fallback is not retail's non-advancing unknown-case path.
+                // Contract observed (static): docs/reference-citation-events-vm-contracts.json.
                 OP_MAGIC_TWIN => {
                     let case = self.byte_at(MAGIC_TWIN_CASE_OFS);
                     let actor1 = ActorLookup(self.eventgetcode2(MAGIC_TWIN_ACTOR1_OFS));
@@ -4674,6 +4716,7 @@ impl EventVm {
                 // Case 2 queries the camera state into a work slot rather than
                 // changing it, and every other case is retail's no-op
                 // fall-through (research/XiEvents/OpCodes/0x0046.md).
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_DEFCAMERA => {
                     match self.byte_at(DEFCAMERA_CASE_OFS) {
                         DEFCAMERA_CASE_LOCK => self.cues.push(EventCue::CameraLock { lock: true }),
@@ -4691,6 +4734,7 @@ impl EventVm {
                 }
                 // 0x20 writes retail's CliEventUcFlag; while it holds, the
                 // player's CanIMove is false (research/XiEvents/OpCodes/0x0020.md).
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_PLAYER_CONTROL => {
                     self.cues.push(EventCue::PlayerControl {
                         locked: self.byte_at(PLAYER_CONTROL_FLAG_OFS) != 0,
@@ -5277,6 +5321,7 @@ impl EventVm {
                 // loader waits arm, read for the event entity against every
                 // key, retail's AnimationPlay being a per-entity flag, not a
                 // routine slot.
+                // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_ANIM_YIELD => {
                     if self.entity_animation_running() {
                         self.parked_on_action_hold = true;
@@ -5938,6 +5983,8 @@ impl EventVm {
     /// not model, so they resolve to the event speaker; retail instead drops
     /// the whole line when a lookup fails, which is the failure mode this VM
     /// exists to avoid.
+    /// Static read: the 0x2B and 0x49 handlers print nothing when the lookup fails
+    /// (FFXiMain.dll 30261102_0 VA 0x100B1E80, 0x100B1DE0).
     fn actor_index(&self, lookup: u32) -> u16 {
         self.resolve_hold_actor(ActorLookup(lookup))
             .target_index()
@@ -6503,6 +6550,7 @@ impl EventVm {
     /// bytecode refutes that reading (ffxi-event/examples/zz-jump-check.rs: across
     /// zones 77, 234 and 241 every IF target lands on an instruction boundary only
     /// when read absolute).
+    /// Contract observed (static): docs/reference-citation-events-vm3-contracts.json.
     fn op_if(&mut self) {
         let kind = self.byte_at(5) & IF_KIND_MASK;
         let target = self.eventgetcode(6) as usize;
@@ -6778,6 +6826,7 @@ mod tests {
     /// session's EventRecvPending gate keys on it — and the master's
     /// ack_server releases the child (retail's RecPendingFlag is one global
     /// shared by every entity VM, research/XiEvents/OpCodes/0x0043.md).
+    /// Contract observed (static): docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn owner_childs_pending_tag_is_visible_and_released_through_the_master() {
         let mut owner_a = block(vec![OP_SENDTAG, 0, OP_SENDTAG, 1, OP_END], vec![]);
@@ -7268,6 +7317,7 @@ mod tests {
 
     /// Retail re-reads `WaitTime` only when it is not already counting, so a
     /// stepped-but-unexpired wait must not restart and strand the scene.
+    /// Identified binary (static): FFXiMain.dll 30261102_0, 0x1C handler VA 0x100B0870.
     #[test]
     fn stepping_a_held_wait_does_not_restart_it() {
         let mut e = vm(
@@ -7420,6 +7470,7 @@ mod tests {
     /// testing the timer — so the tick cost applies at zero length too.
     /// Expiry is strictly `< 0.0` as in retail, so clearing takes a real
     /// (nonzero) slice of host clock, not the instant it was armed.
+    /// Identified binary (static): FFXiMain.dll 30261102_0, 0x1C handler VA 0x100B0870.
     #[test]
     fn a_zero_length_wait_still_costs_a_tick() {
         let mut e = vm(vec![OP_WAIT, 0x00, 0x80, OP_END], vec![0]);
@@ -8472,6 +8523,7 @@ mod tests {
     /// 0xC1 emits the stop-all for a resolved actor and parks one frame; an
     /// actor retail's GetActorIndex would drop emits nothing but still parks
     /// (research/XiEvents/OpCodes/0x00C1.md).
+    /// Partial contract: docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn kill_last_action_stops_the_resolved_actor_and_yields() {
         let program = |actor: u32| {
@@ -8834,6 +8886,7 @@ mod tests {
     /// The `OP_LOADEXTSCHEDULER` gate's accepted Type for the bridge tests'
     /// literal actor, installed under the target index retail's GetActorIndex
     /// resolves it to.
+    /// Partial contract: docs/reference-citation-events-vm2-contracts.json.
     fn bridge_types(actor: u32) -> std::collections::HashMap<u32, u8> {
         let mut m = std::collections::HashMap::new();
         m.insert(actor, 2u8);
@@ -9067,6 +9120,7 @@ mod tests {
         // with the open flag up, so a re-step reports Waiting rather than an
         // ack that would dismiss the displayed frame
         // (research/XiEvents/OpCodes/0x0023.md).
+        // Contract observed (static): docs/reference-citation-events-vm2-contracts.json.
         assert_eq!(e.step(), StepResult::Waiting);
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Done);
@@ -9299,6 +9353,7 @@ mod tests {
     /// would land on 25, past this program's END. Layout: [0..5] WZ[0] =
     /// ref[0] (=5); [5..13] IF case 1 (jump when equal), v1 = WZ[0], v2 =
     /// ref[1] (=5), val3 = 20; [13..20) filler; [20..23] WZ[2] = 1; [23] END.
+    /// Contract observed (static): docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn if_taken_branch_target_is_absolute_into_event_data() {
         let mut data = seed().to_vec();
@@ -9979,6 +10034,7 @@ mod tests {
     /// work slot holding 0 (research/XiEvents/OpCodes/0x0071.md, 0x00CC.md,
     /// 0x00B4.md). The string cases 0x01, 0x02 and 0x31 have typed steps;
     /// the `text_input` tests cover them.
+    /// Partial contract: docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn a_list_window_holds_until_the_pick_and_stores_it() {
         let mut data = vec![OP_MENU, LIST_WINDOW_OPEN, 0x00, 0x80];
@@ -10412,6 +10468,7 @@ mod tests {
 
     /// A set stall flag makes retail return without advancing `ExecPointer`;
     /// stop instead of spinning (research/XiEvents/OpCodes/0x00B0.md).
+    /// Partial contract: docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn actor_pair_message_with_stall_flag_stops() {
         let mut operands = vec![1];
@@ -10439,6 +10496,8 @@ mod tests {
     /// `OP_LOADEXTSCHEDULER2` gate reads installed before the step: a bare VM
     /// has no Type data, and an absent entry is Type 0 — retail's no-back-ptr
     /// value, which refuses `OP_LOADEXTSCHEDULER`.
+    /// Contract observed (static) for the Type default:
+    /// docs/reference-citation-events-vm-contracts.json.
     fn cues_of_with_types(
         op: u8,
         operands: &[u8],
@@ -12529,6 +12588,7 @@ mod tests {
     /// MAP_MARKER, the coupon line, MESWAIT, CLOSE_MAP. Retail parks at MESWAIT
     /// with the map window still open — 0x8A only runs after the player answers
     /// (research/XiEvents/OpCodes/0x0023.md: RetFlag up until dismissal).
+    /// Contract observed (static): docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn close_map_holds_until_the_player_answers_the_line() {
         let mut data = vec![OP_MAP_TUTORIAL];
@@ -12568,6 +12628,7 @@ mod tests {
         // Re-step stays parked on MESWAIT (retail yields every tick with the
         // open flag up); the map still does not close
         // (research/XiEvents/OpCodes/0x0023.md).
+        // Contract observed (static): docs/reference-citation-events-vm3-contracts.json.
         assert_eq!(e.step(), StepResult::Waiting);
         assert!(!e
             .take_cues()
@@ -12937,6 +12998,8 @@ mod tests {
 
     /// 0x20 writes retail's CliEventUcFlag: any nonzero byte locks the
     /// player, zero releases it (research/XiEvents/OpCodes/0x0020.md).
+    /// Contract observed (static): docs/reference-citation-events-dialog-contracts.json.
+    /// One other reader compares with 1 (docs/reference-citation-events-vm2-contracts.json).
     #[test]
     fn player_control_opcode_writes_the_flag() {
         assert_eq!(
@@ -13246,6 +13309,7 @@ mod tests {
     /// A bare 0xA7 case-1 poll with no outstanding tag writes the zero result
     /// and advances its width, matching retail's acknowledged path
     /// (research/XiEvents/OpCodes/0x00A7.md).
+    /// Contract observed (static): docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn a7_case1_without_a_tag_writes_the_zero_result() {
         let data = vec![OP_A7_WAIT, 0x01, 0x03, 0x10, OP_END];
@@ -13294,6 +13358,7 @@ mod tests {
     /// A bare 0xA6 case-2 read with no outstanding request writes the zero
     /// MapNum and advances its width, like retail's unanswered path
     /// (research/XiEvents/OpCodes/0x00A6.md).
+    /// Partial contract: docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn a6_case2_without_a_request_writes_the_zero_result() {
         let mut data = vec![OP_A6_SUBMAP, 0x02];
@@ -13436,6 +13501,7 @@ mod tests {
     /// byte. A quarter turn lands at 63.998 on the wire's 0..=255 scale:
     /// retail's f32 literals fall just short of exactly a quarter and the
     /// conversion truncates rather than rounds.
+    /// Partial contract: docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn xzy_tag_pair_scales_work_slots_and_holds_until_ack() {
         let mut data = vec![OP_EVENTPOSSET, 0x00];
@@ -14108,6 +14174,8 @@ mod tests {
     /// Two children that both park on a dialog in one pass: retail's single
     /// global open flag holds one frame at a time, so only the first surfaces;
     /// the second is dropped rather than stalling its own stack behind it.
+    /// The one global flag is a static read (docs/reference-citation-events-vm3-contracts.json).
+    /// What retail does with the second message is unverified.
     #[test]
     fn second_child_parking_on_a_dialog_is_dropped_while_the_first_frame_stays_up() {
         const NPC2_SERVER_ID: u32 = 0x0100_02C6;
@@ -14188,6 +14256,8 @@ mod tests {
     /// References table; [11..13) CodeMOVE2 case 1; then an EVENTHIDE cue that
     /// only runs if case 1 advanced two bytes instead of the table's widest
     /// eight. A placed actor holds case 1 until the walk arrives.
+    /// 0x5A as the three-axis twin of 0x1F is a static read:
+    /// docs/reference-citation-events-scene-cue-contracts.json.
     #[test]
     fn code_move2_walks_like_move_on_an_npc_child() {
         const CODE_MOVE2: u8 = 0x5A;
@@ -14548,6 +14618,7 @@ mod tests {
 
     /// The `OP_WINDOW` case 1 with a literal index past the four-entry table:
     /// retail lands on entry 0, not the clamped last entry.
+    /// Contract observed (static): docs/reference-citation-events-vm3-contracts.json.
     #[test]
     fn window_case_one_out_of_range_index_reads_slot_zero() {
         let mut data = vec![OP_WINDOW, 0x01];
