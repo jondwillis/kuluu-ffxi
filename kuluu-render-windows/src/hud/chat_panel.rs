@@ -255,11 +255,10 @@ fn release_log_scroll(
 }
 
 /// The player's own holds on one log window. Any of them shows every row that fits and
-/// restarts the idle timer.
+/// restarts the idle timer. A pointer over the panel is no hold: the reference's rows leave
+/// under it, at rest or moving.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct LogInteraction {
-    /// The pointer rests over the panel, moving or not.
-    pub pointer: bool,
     /// The Log Window cursor is on this window.
     pub log_window: bool,
     pub scrolled: bool,
@@ -268,7 +267,7 @@ pub struct LogInteraction {
 
 impl LogInteraction {
     pub fn holds(self) -> bool {
-        self.pointer || self.log_window || self.scrolled || self.expanded
+        self.log_window || self.scrolled || self.expanded
     }
 }
 
@@ -1453,7 +1452,6 @@ pub fn update_chat_panel(
         &mut Node,
         &mut ChatPanelDecay,
         &mut Visibility,
-        &RelativeCursorPosition,
         &Children,
         &super::speaker_panel::SpeakerPanel,
         Option<&mut PanelChrome>,
@@ -1529,7 +1527,6 @@ pub fn update_chat_panel(
         mut node,
         mut decay,
         mut visibility,
-        rel_cursor,
         panel_children,
         speaker,
         chrome,
@@ -1608,7 +1605,6 @@ pub fn update_chat_panel(
             decay.zone_entered(entry, cap, now);
         }
         let interaction = LogInteraction {
-            pointer: rel_cursor.cursor_over(),
             log_window: log_window_held,
             scrolled: scroll_offset != 0,
             expanded: chat_expanded,
@@ -5752,10 +5748,6 @@ mod tests {
     fn each_interaction_alone_holds_the_log() {
         assert!(!LogInteraction::default().holds());
         for interaction in [
-            LogInteraction {
-                pointer: true,
-                ..Default::default()
-            },
             LogInteraction {
                 log_window: true,
                 ..Default::default()

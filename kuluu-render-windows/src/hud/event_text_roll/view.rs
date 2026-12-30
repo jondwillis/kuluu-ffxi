@@ -15,8 +15,9 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style;
 use crate::hud::typography::ProportionalFace;
 
-/// The text height in the 480 high space, inside the line pitch.
-const TEXT_HEIGHT: f32 = 12.0;
+/// The font size in the 480 high space, inside the line pitch. The capitals of
+/// Kuluu's face are then as tall as the reference's.
+const TEXT_HEIGHT: f32 = 13.6;
 
 #[derive(Component)]
 pub(super) struct TextRollRoot;

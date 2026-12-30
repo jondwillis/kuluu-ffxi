@@ -2434,9 +2434,11 @@ fn emit_zone_message_chat(
             // Fishing lines resolve against the DAT-located fishing block,
             // reconciling server/install client-era skew; anything else takes
             // the direct lookup.
-            // A fishing line keeps the system channel: its reference colour
-            // is not observed.
-            let mut zone_channel = ChatChannel::System;
+            // The reference prints a fishing line in the packet Type's mode, 142 for
+            // the refusals and the catch (docs/fishing-branches-paired-observations-20261202.json).
+            let mut zone_channel = ChatChannel::GameMessage {
+                log_mode: Some(msg.chat_mode),
+            };
             let (zone_text, size) =
                 match dialog_session.fishing_chat(zone_id, msg.message_index, opcode) {
                     FishingChat::Line { text, offset } => (Some(text), fish_size_of_offset(offset)),

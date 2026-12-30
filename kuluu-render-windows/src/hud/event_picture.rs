@@ -23,9 +23,10 @@ use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHideExempt;
 
-/// The view command measures its centre on a sheet this many units wide, which
-/// is the whole picture width at zoom 1.
-const SHEET_UNITS: f32 = 512.0;
+/// The view command measures its centre in sheet texels, and this many of them
+/// span the window width at zoom 1. A smaller sheet draws smaller: the 256-texel
+/// sheets of the closing credits (zone 291 event 9) take half that width.
+const WINDOW_TEXELS: f32 = 512.0;
 
 /// The reference advances a view animation by `rate / 1000 * 0.005` of the way
 /// per 60 Hz tick.
@@ -298,12 +299,13 @@ fn spawn_picture(
 }
 
 /// The picture node's left, top, width and height, each as a percentage of the
-/// window's width or height. `window_aspect` and `image_aspect` are height
-/// over width.
-fn picture_rect(pose: PicturePose, window_aspect: f32, image_aspect: f32) -> [f32; 4] {
-    let width = pose.zoom;
-    let height = pose.zoom * image_aspect / window_aspect;
-    let shift = pose.center * pose.zoom / SHEET_UNITS;
+/// window's width or height. `window_aspect` is height over width, `sheet` the
+/// image size in texels.
+fn picture_rect(pose: PicturePose, window_aspect: f32, sheet: Vec2) -> [f32; 4] {
+    let scale = pose.zoom / WINDOW_TEXELS;
+    let width = sheet.x * scale;
+    let height = sheet.y * scale / window_aspect;
+    let shift = pose.center * scale;
     [
         0.5 - width / 2.0 - shift.x,
         0.5 - height / 2.0 - shift.y / window_aspect,
@@ -348,11 +350,8 @@ fn draw_picture(
     let (Some(image), true) = (images.get(&handle), size.x > 0.0) else {
         return;
     };
-    let [left, top, width, height] = picture_rect(
-        picture.pose(),
-        size.y / size.x,
-        image.height() as f32 / image.width() as f32,
-    );
+    let [left, top, width, height] =
+        picture_rect(picture.pose(), size.y / size.x, image.size_f32());
     node.left = Val::Percent(left);
     node.top = Val::Percent(top);
     node.width = Val::Percent(width);
@@ -483,9 +482,22 @@ mod tests {
     fn the_storybook_view_ends_left_of_the_window_centre() {
         let mut view = PictureView::default();
         view.command(command(258_050, 19_980, 480, 0, 1));
-        let [left, _, width, _] = picture_rect(view.pose(), 0.5625, 1.0);
+        let [left, _, width, _] = picture_rect(view.pose(), 0.5625, Vec2::splat(512.0));
         assert!((left - 1.8).abs() < 0.1, "{left}");
         assert!((left + width - 49.8).abs() < 0.1, "{width}");
+    }
+
+    /// The view of the credits pictures in zone 291 event 9. The reference draws
+    /// the 256-texel sheet at 20 to 590 by 85 to 655 of a 1280 by 720 window.
+    #[test]
+    fn a_credits_picture_leaves_the_right_half_to_the_names() {
+        let mut view = PictureView::default();
+        view.command(command(150_470, -4_270, 890, 0, 1));
+        let [left, top, width, height] = picture_rect(view.pose(), 0.5625, Vec2::splat(256.0));
+        let px = [left * 12.8, top * 7.2, width * 12.8, height * 7.2];
+        for (got, want) in px.into_iter().zip([20.0, 85.0, 570.0, 570.0]) {
+            assert!((got - want).abs() < 1.0, "{px:?}");
+        }
     }
 
     /// Event 225 of zone 102: an immediate view, then a linear pan to the
@@ -506,7 +518,7 @@ mod tests {
 
     #[test]
     fn the_picture_scales_about_the_window_centre_and_moves_against_the_view() {
-        let fit = picture_rect(PicturePose::default(), 0.5625, 1.0);
+        let fit = picture_rect(PicturePose::default(), 0.5625, Vec2::splat(512.0));
         assert_eq!(fit[0], 0.0);
         assert_eq!(fit[2], 100.0);
         assert!((fit[1] + 38.888_89).abs() < 0.001);
@@ -516,7 +528,7 @@ mod tests {
                 zoom: 2.0,
             },
             0.5625,
-            1.0,
+            Vec2::splat(512.0),
         );
         assert_eq!(right[0], -75.0);
     }

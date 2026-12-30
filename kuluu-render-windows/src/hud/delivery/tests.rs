@@ -609,6 +609,7 @@ fn flat_cells_mark_focus_until_their_art_loads() {
         Update,
         (
             update_delivery_screen,
+            fill_recipient_field,
             crate::hud::menu_cell_art::paint_bare_cells,
         )
             .chain(),
@@ -640,7 +641,16 @@ fn flat_cells_mark_focus_until_their_art_loads() {
             .map(|(_, b)| b.left)
             .unwrap()
     };
+    let field_fill = |app: &mut App| {
+        let world = app.world_mut();
+        let mut q = world.query::<(&DeliveryFrame, &BackgroundColor)>();
+        q.iter(world)
+            .find(|(f, _)| f.0 == FrameId::RecipientField)
+            .map(|(_, fill)| fill.0)
+            .unwrap()
+    };
     assert_eq!(field_edge(&mut app), theme::CELL_EDGE);
+    assert_eq!(field_fill(&mut app), RECIPIENT_FIELD_IDLE_BG);
     assert_eq!(
         edge(&mut app, |id| matches!(id, FrameId::Cell(0))),
         (theme::CURSOR, true)
@@ -653,6 +663,7 @@ fn flat_cells_mark_focus_until_their_art_loads() {
     app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Recipient;
     app.update();
     assert_eq!(field_edge(&mut app), theme::CURSOR);
+    assert_eq!(field_fill(&mut app), RECIPIENT_FIELD_BG);
     // The grid keeps its tint on the remembered slot.
     assert_eq!(
         edge(&mut app, |id| matches!(id, FrameId::Cell(0))),
@@ -1415,8 +1426,8 @@ fn the_field_keeps_the_name_through_a_check_and_a_refusal() {
     assert!(screen.recipient_check.is_none());
     assert_eq!(
         recipient_value_text(&refused, &screen),
-        "Zzqxnobody|",
-        "the name entry reopens"
+        "Zzqxnobody",
+        "the name entry stays closed"
     );
 
     screen.recipient_buf = Some("Zz".into());

@@ -582,7 +582,7 @@ impl DeliveryBoxSession {
             },
         ));
         let refusal = refusal_for(self.open.unwrap_or(box_no), r.command, r.result);
-        // A refused recipient check reopens the name entry, which lists the
+        // A refused recipient check goes back to the name field, which lists the
         // box again. An unknown name logs nothing.
         if r.command == pbx::command::QUERY {
             out.sends.push(vec![DeliveryBoxOp::Work { box_no }]);

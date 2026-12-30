@@ -3587,6 +3587,12 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             panic!("catch must emit chat")
         };
         assert!(line.text.starts_with("Angler caught "), "{}", line.text);
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(142)
+            }
+        );
         assert!(line.text.contains(name), "{}", line.text);
         assert!(!line.text.contains('{'), "{}", line.text);
         assert!(line

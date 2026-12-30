@@ -272,6 +272,7 @@ impl Plugin for DeliveryPresentationPlugin {
                         update_delivery_screen,
                         update_list_scrollbar,
                         update_price_panel,
+                        fill_recipient_field,
                         update_return_veil,
                     )
                         .chain(),
@@ -416,9 +417,9 @@ impl DeliveryScreenState {
     }
 
     /// Settles the check that the OK button started. The reference moves the
-    /// cursor to slot 1 when OK is pressed. When the name is refused it
-    /// reopens the name entry, name kept; this returns `true` for that case.
-    /// A confirmed name leaves the cursor on slot 1.
+    /// cursor to slot 1 when OK is pressed. When the name is refused it takes
+    /// the cursor back to the field, name kept and the entry closed; this
+    /// returns `true` for that case. A confirmed name leaves the cursor on slot 1.
     ///
     /// The status can still hold an earlier result when the check starts, so
     /// a refusal counts only after this check's Pending was seen.
@@ -437,7 +438,7 @@ impl DeliveryScreenState {
             }
             RecipientStatus::NoSuchChar => {
                 let name = self.recipient_check.take().map(|check| check.name);
-                self.recipient_buf = self.recipient_draft.clone().or(name);
+                self.recipient_draft = self.recipient_draft.take().or(name);
                 self.focus = DeliveryFocus::Recipient;
                 return true;
             }
@@ -972,7 +973,10 @@ pub(crate) struct DeliveryScrollThumb;
 pub(crate) struct DeliveryRowBar(usize);
 
 const RECIPIENT_FIELD_HEIGHT_PX: f32 = 24.0;
+/// The recipient field under the cursor.
 const RECIPIENT_FIELD_BG: Color = Color::srgba(0.0, 0.02, 0.35, 0.9);
+/// The recipient field with the cursor elsewhere, almost black as in the reference.
+const RECIPIENT_FIELD_IDLE_BG: Color = Color::srgba(0.0, 0.0, 0.1, 0.9);
 
 pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
@@ -1249,6 +1253,23 @@ fn update_list_scrollbar(
         return;
     };
     list_view::apply_scrollbar(&mut track, &mut thumb, list_start(&screen, total), total);
+}
+
+/// Fills the recipient field blue only while the cursor is on it.
+fn fill_recipient_field(
+    screen: Res<DeliveryScreenState>,
+    mut fields: Query<(&DeliveryFrame, &mut menu_cell_art::BareCell)>,
+) {
+    let fill = Some(if screen.focus == DeliveryFocus::Recipient {
+        RECIPIENT_FIELD_BG
+    } else {
+        RECIPIENT_FIELD_IDLE_BG
+    });
+    for (tag, mut face) in &mut fields {
+        if tag.0 == FrameId::RecipientField && face.fill != fill {
+            face.fill = fill;
+        }
+    }
 }
 
 /// Swaps the item card for the gil amount control while it is open, and draws
