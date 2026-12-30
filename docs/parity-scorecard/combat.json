@@ -2823,12 +2823,11 @@
   {
    "family": "combat",
    "scenario": "Recovery number echo over a very dark background (below 40 per channel)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "survey-b64a-w68 2026-12-27: over a near-black ceiling the reference echo is (38,50,145) over (22,22,24); Kuluu fec83f0f7 draws (52,105,209) over (14,14,18). Green and blue differ by more than 30.",
+   "status": "matched",
+   "reason": "Stage 69, Cure on self: over the dark ceiling both clients follow one fade curve (peak 237 blue in Kuluu, 198 to 215 in the reference; about 0.16 s after the start 147 and near 141). Over grass Kuluu adds (26,50,199) and the reference (21,51,189). All within 30 per channel at equal ages, without the pixels under a Cure sparkle.",
    "bead": "kuluu-next-2j8rv",
-   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s69/recovery-echo/dark.png; artifacts/implement-2d89/s69/recovery-echo/grass.png; artifacts/implement-2d89/s69/recovery-echo/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
