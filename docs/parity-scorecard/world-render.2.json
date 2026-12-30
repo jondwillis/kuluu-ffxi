@@ -13605,6 +13605,15 @@
    "bead": "kuluu-next-fk50.267",
    "evidence": "artifacts/implement-2d89/s69/zhayolm-sun-glow/sheet-sun.png; artifacts/implement-2d89/s69/zhayolm-sun-glow/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster that stops fighting while another player's swing lands on it: the idle clip waits for the hit's hold",
+   "status": "matched",
+   "reason": "Stage 69, bee (model 272) disengaged by the server 0.2 s after a swing resolves, three tries: idl0 starts 0.65, 0.72 and 0.72 s after the swing clip in the reference and 0.60, 0.67 and 0.66 s in Kuluu, after dfi0 in both. The status arrives sooner, so both clients hold it.",
+   "bead": "kuluu-next-fk50.269",
+   "evidence": "artifacts/implement-2d89/s69/monster-status-hold/result.txt; artifacts/implement-2d89/s69/monster-status-hold/sheet-bee.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
