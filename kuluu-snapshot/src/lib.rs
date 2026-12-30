@@ -1047,6 +1047,23 @@ pub struct TreasureDecision {
     pub lot: Option<u16>,
 }
 
+/// The reference's log store drops its oldest lines a block of this many at a
+/// time (`FFXiMain.dll` 0x1018fea0, build 30261102_0; static read).
+pub const CHAT_HISTORY_DROP: usize = 50;
+
+/// The most lines of history. Each of the reference's two log windows keeps
+/// twenty full blocks and the block it is filling (0x1018fea0, 0x1018faa0;
+/// static read). The reference counts wrapped display rows; this counts
+/// messages, in one history both windows list from.
+pub const CHAT_HISTORY_CAP: usize = 21 * CHAT_HISTORY_DROP;
+
+/// The oldest lines to drop from a history of `len` lines.
+pub fn chat_history_excess(len: usize) -> usize {
+    len.saturating_sub(CHAT_HISTORY_CAP)
+        .div_ceil(CHAT_HISTORY_DROP)
+        * CHAT_HISTORY_DROP
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ChatLine {
     pub channel: ChatChannel,
@@ -8474,5 +8491,19 @@ mod party_call_tests {
         ] {
             assert_eq!(party_call_variant(text), expected, "{text}");
         }
+    }
+}
+
+#[cfg(test)]
+mod chat_history_tests {
+    use super::*;
+
+    #[test]
+    fn a_full_history_drops_its_oldest_block() {
+        assert_eq!(CHAT_HISTORY_CAP, 1050);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP), 0);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP + 1), 50);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP + 50), 50);
+        assert_eq!(chat_history_excess(CHAT_HISTORY_CAP + 51), 100);
     }
 }

@@ -9,7 +9,7 @@ use crate::entity_table::EntityTable;
 use crate::source::{SceneSource, SourceEventUpdate};
 use crate::source_receipts::{ActionReceiptFacts, ReceiptScope};
 
-pub const CHAT_HISTORY_CAP: usize = 256;
+pub use kuluu_snapshot::CHAT_HISTORY_CAP;
 
 /// Single render key for zone-keyed DAT resources: inside the Mog House LSB
 /// keeps `zone_id` as the surrounding city, so `zone_id` edges miss the swap.
@@ -835,8 +835,8 @@ pub fn apply_delta(snap: &mut SceneSnapshot, delta: &SceneDelta) {
     for line in &delta.chat_appended {
         snap.chat.push(line.clone());
     }
-    if snap.chat.len() > CHAT_HISTORY_CAP {
-        let drop_n = snap.chat.len() - CHAT_HISTORY_CAP;
+    let drop_n = kuluu_snapshot::chat_history_excess(snap.chat.len());
+    if drop_n > 0 {
         snap.chat.drain(0..drop_n);
         snap.chat_base_seq += drop_n as u64;
     }
@@ -1666,7 +1666,11 @@ mod tests {
             ..Default::default()
         };
         apply_delta(&mut snap, &delta);
-        assert_eq!(snap.chat.len(), CHAT_HISTORY_CAP);
+        assert_eq!(
+            snap.chat.len(),
+            CHAT_HISTORY_CAP + 5 - kuluu_snapshot::CHAT_HISTORY_DROP
+        );
+        assert_eq!(snap.chat_base_seq, kuluu_snapshot::CHAT_HISTORY_DROP as u64);
     }
 
     #[test]

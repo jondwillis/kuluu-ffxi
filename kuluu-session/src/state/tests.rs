@@ -3524,7 +3524,7 @@ fn check_equip_out_of_range_slot_is_ignored() {
 #[test]
 fn apply_event_caps_chat_history() {
     let mut s = SessionState::default();
-    for i in 0..(CHAT_HISTORY_CAP + 50) {
+    for i in 0..(CHAT_HISTORY_CAP + 1) {
         s.apply_event(&AgentEvent::ChatLine {
             line: ChatLine {
                 spans: Vec::new(),
@@ -3538,8 +3538,8 @@ fn apply_event_caps_chat_history() {
             },
         });
     }
-    assert_eq!(s.chat.len(), CHAT_HISTORY_CAP);
-
+    assert_eq!(s.chat.len(), CHAT_HISTORY_CAP - 49);
+    assert_eq!(s.chat_dropped, 50);
     assert_eq!(s.chat[0].text, "msg 50");
 }
 
