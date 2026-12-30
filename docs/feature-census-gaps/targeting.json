@@ -605,10 +605,13 @@
    "family": "targeting",
    "scenario": "F1 to F12 over the <stpt>/<stal> row cursor and over the Trade target pick",
    "feature_id": "targeting.f7-to-f10-while-a-sub-target-cursor-is-u-e46b25",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-ptu4.47",
-   "basis": "F1 to F12 under an actor sub-target cursor are implemented from kuluu-next-ptu4.47. Still unsurveyed: these keys over the <stpt>/<stal> row cursor and over the Trade pick; Kuluu leaves both unchanged. Also unobserved: the reference's first F8/F10 search pass uses a fixed enemy/NPC mask (0x10083F20), not the prompt's flags, so under an enemy-only spell it may take an NPC; Kuluu filters by the prompt's flags."
+   "basis": "F1 to F12 under an actor sub-target cursor are implemented from kuluu-next-ptu4.47. Still unsurveyed: these keys over the <stpt>/<stal> row cursor and over the Trade pick; Kuluu leaves both unchanged. Also unobserved: the reference's first F8/F10 search pass uses a fixed enemy/NPC mask (0x10083F20), not the prompt's flags, so under an enemy-only spell it may take an NPC; Kuluu filters by the prompt's flags.",
+   "scorecard_rows": [
+    "targeting: F1 to F11 over the <stpt> party cursor"
+   ]
   }
  ]
 }
