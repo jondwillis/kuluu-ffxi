@@ -1523,10 +1523,20 @@
    "family": "status",
    "scenario": "Status icon labels when the effect expiry is behind the client clock",
    "status": "matched",
-   "reason": "Stage 79, both clients, injected 0x063: icons that expired 30 s, 1 h and 100 h ago show no label. The controls with 5 min, 30 min and 2.5 h left read 4m, 29m and 2h.",
+   "reason": "Stage 80, both clients, injected 0x063: icons 3 to 5, expired 30 s, 1 h and 100 h ago, show no label; icon 6 with 2.5 h left reads 2h. Stage 79: 5 min and 30 min left read 4m and 29m. Slots 1 and 2 hold other effects than the packet names, so both clients draw no label there.",
    "bead": "kuluu-next-3boga",
-   "evidence": "artifacts/implement-2d89/s79/expired/sheet.png; artifacts/implement-2d89/s79/expired/result.txt",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/expired/sheet.png; artifacts/implement-2d89/s80/expired/result.txt; artifacts/implement-2d89/s79/expired/sheet.png",
+   "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon pulse when the effect expiry is behind the client clock",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 80, 16 frames in 3.5 s: icons that expired 30 s, 1 h and 100 h ago pulse in the reference (icon 3 mean brightness 94 to 166) and hold steady in Kuluu (163). The reference pulses at 15 s or less, also below zero.",
+   "bead": "kuluu-next-3boga",
+   "evidence": "artifacts/implement-2d89/s80/expired/sheet.png; artifacts/implement-2d89/s80/expired/result.txt",
+   "identity": "implement-2d89-b26ee4180"
   }
  ]
 }
