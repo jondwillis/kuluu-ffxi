@@ -1733,12 +1733,12 @@
   {
    "family": "transport",
    "scenario": "Docked airship in Port San d'Oria (zone 232 event 702): propeller above the engine",
-   "status": "missing",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a four-blade propeller above the engine beside the hull. Kuluu draws none.",
+   "reason": "Kuluu now draws the four-blade propeller above the engine. Its near blade is dark where the reference's is bright (29 against 161), the far blade the other way round, and it sits 0.3 yalm lower on the engine.",
    "bead": "kuluu-next-f6s0.30.35",
-   "evidence": "artifacts/implement-2d89/s73/airship/z232-ref-019.png; artifacts/implement-2d89/s73/airship/z232-kuluu-022.png",
-   "identity": "implement-2d89-847b7bcac"
+   "evidence": "artifacts/implement-2d89/s75/airship/propeller_ref-left_kuluu-right.png; artifacts/implement-2d89/s75/airship/rotor-ref-late.json; artifacts/implement-2d89/s75/airship/rotor-kuluu-late.json",
+   "identity": "implement-2d89-aa778cf09"
   }
  ]
 }
