@@ -3039,6 +3039,16 @@
    "bead": "kuluu-next-dwfc.30",
    "evidence": "artifacts/implement-2d89/s74/wsname/result.txt; artifacts/implement-2d89/s74/wsname/lines_ref.png; artifacts/implement-2d89/s74/wsname/lines_kuluu.png",
    "identity": "implement-2d89-16d1a2dbf"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recast with the name of a ready ability or a spell: [name] 0:00 or --:--",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints the typed name with 0:00 for a ready ability and --:-- for Utsusemi: Ichi. Kuluu prints nothing for either.",
+   "bead": "kuluu-next-1yjl.143",
+   "evidence": "artifacts/implement-2d89/s74/recast/result.txt",
+   "identity": "implement-2d89-16d1a2dbf"
   }
  ]
 }
