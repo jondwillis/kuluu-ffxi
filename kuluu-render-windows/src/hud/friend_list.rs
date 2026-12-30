@@ -305,6 +305,9 @@ fn spawn_friend_panels(mut commands: Commands) {
         .val();
     node.width = space::LIST_PANE_WIDTH.val();
     node.height = CHOOSER_HEIGHT.val();
+    // The choices set their own top inset, and the frame's padding would push their labels onto the
+    // bottom edge.
+    node.padding = UiRect::ZERO;
     node.flex_direction = FlexDirection::Row;
     node.justify_content = JustifyContent::Center;
     node.display = Display::None;
@@ -789,6 +792,7 @@ mod tests {
             .query_filtered::<&Node, With<FriendChooser>>();
         let chooser = choosers.single(app.world()).unwrap();
         assert_eq!(chooser.width, space::LIST_PANE_WIDTH.val());
+        assert_eq!(chooser.padding, UiRect::ZERO, "only CHOICE_TOP insets it");
     }
 
     #[test]

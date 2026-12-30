@@ -95,9 +95,7 @@ impl ClosingWindows {
     /// Makes each pending close due now. Returns true while the map surface still fades, so the
     /// caller removes it.
     fn end(&mut self) -> bool {
-        for gone in &mut self.gone {
-            *gone = self.now;
-        }
+        self.gone.fill(self.now);
         self.fade.take().is_some()
     }
 
