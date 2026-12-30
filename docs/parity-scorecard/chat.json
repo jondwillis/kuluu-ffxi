@@ -1790,6 +1790,16 @@
    "bead": "kuluu-next-zqlo.31.197",
    "evidence": "artifacts/implement-2d89/s64/fulllog/sheet_fulllog.png",
    "identity": "implement-2d89-7ee8670a5"
+  },
+  {
+   "family": "chat",
+   "scenario": "Link menu over the full-screen log: help bar title and row text",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 69: the reference shows 'Link' and 'Chat with selected character privately using \"Tell.\"'; Kuluu's bar is empty.",
+   "bead": "kuluu-next-zqlo.31.198",
+   "evidence": "artifacts/implement-2d89/s69/full-log/link_ref.png; artifacts/implement-2d89/s69/full-log/link_kuluu.png; artifacts/implement-2d89/s69/full-log/tops.png",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }
