@@ -1232,6 +1232,33 @@
    "bead": "kuluu-next-znnrh",
    "evidence": "artifacts/implement-2d89/s78/drags/result-second.txt",
    "identity": "implement-2d89-3860614c2"
+  },
+  {
+   "family": "input",
+   "scenario": "First person, Keyboard Size Full, Mouse Control Type 1: left drag upward",
+   "status": "matched",
+   "reason": "Runs forward with a level view: 4.49 yalms a second in Kuluu, 4.56 in the reference.",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "artifacts/implement-2d89/s79/drags/full.txt",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "input",
+   "scenario": "First person, Keyboard Size Full, Mouse Control Type 1: left drag sideways and diagonal",
+   "status": "matched",
+   "reason": "Sideways turns the body at 110.7 deg/s in Kuluu and 108.8 in the reference. Up and right runs at 3.14 and 2.87 yalms a second and turns at 77.9 and 77.1 deg/s.",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "artifacts/implement-2d89/s79/drags/full.txt",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "input",
+   "scenario": "First person, Keyboard Size Compact 2, Mouse Control Type 1: middle drag upward and left drag sideways",
+   "status": "matched",
+   "reason": "Middle drag up runs at 4.67 yalms a second in Kuluu and 4.57 in the reference. A left drag of 64 px holds the view 26.9 and 26.5 degrees off the heading and returns on release.",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "artifacts/implement-2d89/s79/drags/fp2.txt",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
