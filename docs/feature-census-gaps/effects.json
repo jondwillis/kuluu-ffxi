@@ -402,6 +402,15 @@
     "No trial ran a door or transport actor with a global-only routine"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "effects",
+   "scenario": "Batched sheet with the eye-aimed billboard (Corsair file ROM/265/33 cor_/d_29 oya1, oya2): turn of its quads from two camera yaws",
+   "feature_id": "effects.batched-sheet-with-the-eye-aimed-billboa-64f28e",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.51",
+   "basis": "static read only: the reference turns the quads with the element, Kuluu kept them on the screen; no trial"
   }
  ]
 }
