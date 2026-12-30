@@ -1223,6 +1223,15 @@
    "bead": "kuluu-next-lg9.25",
    "evidence": "artifacts/implement-2d89/s75/pointer/ring_steps.png; artifacts/implement-2d89/s75/pointer/result.txt",
    "identity": "implement-2d89-aa778cf09"
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard Size Compact 2, Mouse Control Type 1: left button pressed during a held right-drag keeps the camera's turn rate",
+   "status": "matched",
+   "reason": "Right held 100 px from its press point, then left pressed at the same place. Turn rate before and after: 37.9 and 38.7 deg/s in Kuluu, 36.6 and 36.4 deg/s in the reference. Neither character walks.",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "artifacts/implement-2d89/s78/drags/result-second.txt",
+   "identity": "implement-2d89-3860614c2"
   }
  ]
 }

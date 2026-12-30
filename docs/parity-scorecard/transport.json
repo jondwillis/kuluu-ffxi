@@ -1738,6 +1738,15 @@
    "bead": "kuluu-next-f6s0.30.35",
    "evidence": "artifacts/implement-2d89/s77/airship/pair.png; artifacts/implement-2d89/s77/airship/positions.txt; artifacts/implement-2d89/s77/airship/rotor-ref-late.json; artifacts/implement-2d89/s77/airship/rotor-kuluu-late.json; artifacts/implement-2d89/s77/airship/result.txt",
    "identity": "implement-2d89-6a87a47bb"
+  },
+  {
+   "family": "transport",
+   "scenario": "Mount 3 (tiger), own view from behind: a Hume female sits side-saddle, a Hume male faces forward",
+   "status": "matched",
+   "reason": "Hume female: turned 90 degrees to the right in both clients. Hume male: faces forward in both. Same place on the mount's back.",
+   "bead": "kuluu-next-f6s0.30.27",
+   "evidence": "artifacts/implement-2d89/s78/mount-rider/sheet-hf.png; artifacts/implement-2d89/s78/mount-rider/sheet-hm.png",
+   "identity": "implement-2d89-3860614c2"
   }
  ]
 }
