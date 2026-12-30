@@ -13613,10 +13613,10 @@
    "scenario": "Ceizak event 36 at 396 to 405 s by day: no dark patch over the palm and the sky",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu darkens the left part of the tilted-ground shot, palm and sky alike, and draws the ground's lower edge black. The reference does neither.",
+   "reason": "The patch over the palm and the sky is gone. The strip of ground seen from below is still about 9,7,7 in Kuluu and 56,48,34 in the reference: the black edge at 405 s and a thin black line at 396 s.",
    "bead": "kuluu-next-f6s0.67.134",
-   "evidence": "artifacts/implement-2d89/s74/ev36lens/at399_ref.png; artifacts/implement-2d89/s74/ev36lens/at399_kuluu.png; artifacts/implement-2d89/s74/ev36lens/at405_ref.png; artifacts/implement-2d89/s74/ev36lens/at405_kuluu.png; artifacts/implement-2d89/s74/ev36lens/night_20261226_ref-kuluu.png",
-   "identity": "implement-2d89-16d1a2dbf"
+   "evidence": "artifacts/implement-2d89/s75/ev36patch/at399_ref.png; artifacts/implement-2d89/s75/ev36patch/at399_kuluu.png; artifacts/implement-2d89/s75/ev36patch/edge_ref-left_kuluu-right_405-top_396-bottom.png",
+   "identity": "implement-2d89-aa778cf09"
   }
  ]
 }
