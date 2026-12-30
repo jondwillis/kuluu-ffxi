@@ -254,6 +254,25 @@
    "bead": "kuluu-next-r5ksr",
    "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/trade/empty_slot_reopen_kuluu.png; artifacts/implement-d433-w290/s45/trade/filled_slot_reopen_kuluu.png; artifacts/implement-d433-w290/s45/trade/new_window_kuluu.png; reference artifacts/implement-d433-w272/trade/",
    "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "NPC Trade window: empty item frame in the detail box with no item under the cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 79: the reference draws the empty item frame in the detail box on an empty slot, on the gil field and after gil is staged. Kuluu draws none since 74f2be1ee.",
+   "bead": "kuluu-next-eww3.15",
+   "evidence": "artifacts/implement-2d89/s79/tradecounter/pane_ref.png; artifacts/implement-2d89/s79/tradecounter/pane_kuluu.png",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "trade",
+   "scenario": "NPC Trade window: gil amount counter opened, typed and staged",
+   "status": "matched",
+   "reason": "Stage 79, both clients: the counter replaces the detail box with plus, All, amount and G, minus and the cap line in the same order. The same keys stage 13 gil.",
+   "bead": "kuluu-next-eww3.15",
+   "evidence": "artifacts/implement-2d89/s79/tradecounter/steps.png; artifacts/implement-2d89/s79/tradecounter/close.png",
+   "identity": "implement-2d89-a8f0b210c"
   }
  ]
 }
