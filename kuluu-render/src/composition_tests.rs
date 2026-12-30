@@ -1834,7 +1834,6 @@ fn the_snapshot_chain_keeps_its_order_across_its_plugins() {
             .unwrap_or_else(|| panic!("{wanted} is not scheduled"))
     };
     let chain = [
-        "::apply_server_retarget_system",
         "::auto_clear_target_system",
         "::sync_entities_system",
         "::sync_riding_camera_span",

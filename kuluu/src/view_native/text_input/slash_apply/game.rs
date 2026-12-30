@@ -90,13 +90,6 @@ pub(super) fn apply_game_outcome(
             if matches!(cmd, AgentCommand::Cancel) {
                 slash_writers.lock_on.target_id = None;
             }
-            let arms_assist_lock = matches!(
-                cmd,
-                AgentCommand::Action {
-                    kind: kuluu_session::state::ActionKind::Assist,
-                    ..
-                }
-            );
             let told = match &cmd {
                 AgentCommand::Tell { to, .. } => Some(to.clone()),
                 _ => None,
@@ -110,13 +103,6 @@ pub(super) fn apply_game_outcome(
             if let Err(e) = send_result {
                 push_debug_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
             } else {
-                if let (true, Some(request), Some(time)) = (
-                    arms_assist_lock,
-                    slash_writers.assist_lock.as_deref_mut(),
-                    slash_writers.real_time.as_deref(),
-                ) {
-                    request.arm(time.elapsed_secs());
-                }
                 if let (Some(to), Some(tells)) = (told, slash_writers.recent_tells.as_deref_mut()) {
                     tells.record(&to);
                 }

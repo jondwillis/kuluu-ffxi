@@ -9,7 +9,7 @@ use kuluu_render_core::target_state::{LastTalkTarget, Target};
 
 /// Interaction target release: an event or the delivery window drops the target,
 /// and a talk's NPC is remembered for the next confirm. Runs after the
-/// server retarget and the stale-target clear, before entities sync.
+/// stale-target clear, before entities sync.
 pub struct EventTargetPlugin;
 
 impl Plugin for EventTargetPlugin {

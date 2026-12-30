@@ -221,6 +221,7 @@ pub struct WorldOutputParams<'w> {
     /// Present with the feedback presenter; without it a refused rest key prints nothing.
     pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
 }
+use kuluu_render::lock_on::retarget_relocks;
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
     ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuKind, MenuStack,
@@ -1855,15 +1856,17 @@ pub struct RetargetLock {
     cursor: u64,
     pending: Option<PushedLock>,
     taken: Option<u32>,
+    zone_generation: u64,
 }
 
 /// The engage lock follows the server's retarget and its status.
 ///
-/// A retarget push (s2c 0x058) locks on to the monster it names while Config
-/// Auto-target is on, whether it comes before or after the status. This is how
-/// a fight that the server starts locks, since it sets no engage goal
+/// A retarget push (s2c 0x058) locks on to the actor it names as
+/// [`retarget_relocks`] rules, whether it comes before or after the status. This
+/// is how a fight that the server starts locks, since it sets no engage goal
 /// (docs/charts/targeting-server-retarget-same-frame.md). A repeat push for
-/// the same target does not lock again.
+/// the same target does not lock again. The dead and the player's own actor
+/// take no lock.
 ///
 /// The server's animation byte turning to ATTACK is its acceptance of the
 /// engage, so a "wait longer" refusal never locks. A re-engage on another
@@ -1895,10 +1898,25 @@ pub fn engage_locks_target_system(
         None
     };
     if engaged_target != *last_engaged {
+        // A switch of battle target reaches here as a retarget, which locks only
+        // under Auto-target.
+        let switched = last_engaged.is_some();
         *last_engaged = engaged_target;
         if let Some(target_id) = engaged_target {
-            lock_on.target_id = Some(target_id);
+            if !switched || auto_target.enabled {
+                lock_on.target_id = Some(target_id);
+            }
         }
+    }
+
+    let zone_generation = state.snapshot.zone_generation;
+    if std::mem::replace(&mut retarget.zone_generation, zone_generation) != zone_generation {
+        retarget.pending = None;
+        retarget.taken = None;
+    }
+    // A target that moved off the taken one may lock again when a push brings it back.
+    if retarget.taken.is_some() && retarget.taken != target.id {
+        retarget.taken = None;
     }
 
     let total = events.pushed_total;
@@ -1919,14 +1937,30 @@ pub fn engage_locks_target_system(
         return;
     };
     // A lock with no main target under it is released, so wait for the target.
-    let monster = (target.id == Some(pushed.id))
+    let landed = (target.id == Some(pushed.id))
         .then(|| state.snapshot.entities.iter().find(|e| e.id == pushed.id))
         .flatten()
         .filter(|e| e.is_targetable());
-    if let Some(entity) = monster {
+    if let Some(entity) = landed {
         retarget.pending = None;
         retarget.taken = Some(pushed.id);
-        if auto_target.enabled && entity.kind == EntityKind::Mob {
+        let own_id = state.snapshot.self_char_id;
+        let own_allegiance = state
+            .snapshot
+            .entities
+            .iter()
+            .find(|e| Some(e.id) == own_id)
+            .map_or(0, |own| own.char_flags.allegiance);
+        let dead = ffxi_proto::decode::animation::is_defeated(state.snapshot.self_server_status);
+        if !dead
+            && own_id != Some(pushed.id)
+            && retarget_relocks(
+                auto_target.enabled,
+                entity.char_flags.monster,
+                own_allegiance,
+                entity.char_flags.allegiance,
+            )
+        {
             lock_on.target_id = Some(pushed.id);
         }
     } else if state.dirty {
@@ -3492,8 +3526,11 @@ mod tests {
             kuluu_render::scene::apply_server_retarget_system.before(engage_locks_target_system),
         );
         let mut scene = app.world_mut().resource_mut::<SceneState>();
-        scene.snapshot.entities.push(ent(2, 3.0, 0.0));
-        scene.snapshot.entities.push(ent(3, 4.0, 0.0));
+        for (id, x) in [(2, 3.0), (3, 4.0)] {
+            let mut mob = ent(id, x, 0.0);
+            mob.char_flags.monster = true;
+            scene.snapshot.entities.push(mob);
+        }
         (app, rx)
     }
 
@@ -3557,6 +3594,18 @@ mod tests {
         set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
         push_retarget(&mut app, 2);
         assert_eq!(app.world().resource::<Target>().id, Some(2));
+        assert_eq!(locked(&app), None);
+    }
+
+    #[test]
+    fn a_retarget_with_auto_target_off_ends_a_held_lock() {
+        let (mut app, _rx) = server_engage_app();
+        set_server_status(&mut app, ffxi_proto::decode::animation::ATTACK);
+        push_retarget(&mut app, 2);
+        assert_eq!(locked(&app), Some(2));
+        app.world_mut().resource_mut::<AutoAttack>().enabled = false;
+        push_retarget(&mut app, 3);
+        assert_eq!(app.world().resource::<Target>().id, Some(3));
         assert_eq!(locked(&app), None);
     }
 
