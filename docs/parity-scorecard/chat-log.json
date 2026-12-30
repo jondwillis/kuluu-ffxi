@@ -43,6 +43,15 @@
    "bead": "kuluu-next-zdd.151",
    "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/chatlog/",
    "identity": "d433-w241-1507a25b5"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Chat log idle shrink with the mouse pointer over the log, at rest and moving",
+   "status": "matched",
+   "reason": "Twelve /echo lines, then 70 s of samples with a pointer that moves on the log and rests between the moves: both logs drop the same lines at the same samples and are gone by 60 s, as with the pointer away. Kuluu is under half a row ahead at most samples. In the separate resting run Kuluu's frames show no pointer, so that run proves only the reference.",
+   "bead": "kuluu-next-zdd.151",
+   "evidence": "artifacts/implement-2d89/s73/log-pointer/moving15_ref.png; artifacts/implement-2d89/s73/log-pointer/moving15_kuluu.png; artifacts/implement-2d89/s73/log-pointer/moving40_ref.png; artifacts/implement-2d89/s73/log-pointer/moving40_kuluu.png; artifacts/implement-2d89/s73/log-pointer/moving60_ref.png; artifacts/implement-2d89/s73/log-pointer/moving60_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   }
  ]
 }

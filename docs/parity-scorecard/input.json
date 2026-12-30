@@ -1207,6 +1207,16 @@
    "bead": "kuluu-next-f6s0.139",
    "evidence": "artifacts/implement-2d89/s56/checks/costume/result.txt; artifacts/implement-2d89/s56/checks/healsit/result.txt",
    "identity": "implement-2d89-bfff9102d"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer arrow: shape, trailing square and moving highlight over the world and the log",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a shaded arrowhead that points up-left with a small square behind it; light moves over both. Kuluu draws one flat brown right triangle.",
+   "bead": "kuluu-next-lg9.24",
+   "evidence": "artifacts/implement-2d89/s73/pointer/zoom.png; artifacts/implement-2d89/s73/pointer/rest20_ref.png; artifacts/implement-2d89/s73/pointer/moving40_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   }
  ]
 }
