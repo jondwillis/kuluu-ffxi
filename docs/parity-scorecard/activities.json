@@ -1208,12 +1208,11 @@
   {
    "family": "activities",
    "scenario": "Mog House Gardening pot view with the own character in the room: body and name not drawn",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 79: both clients hide the own body. Kuluu still draws the own name over the pot; the reference draws none.",
+   "status": "matched",
+   "reason": "Stage 80, both clients, one Brass Flowerpot at the same place: with the character at the entry place and between the eye and the pot, the pot view shows the pot, room and menu, and no body or name. No pixel share of the view changes between the two places in either client.",
    "bead": "kuluu-next-f6s0.147",
-   "evidence": "artifacts/implement-2d89/s79/potview/entry-pot_kuluu.png; artifacts/implement-2d89/s79/potview/entry-pot_ref.png",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/potview/sheet.png",
+   "identity": "implement-2d89-b26ee4180"
   }
  ]
 }

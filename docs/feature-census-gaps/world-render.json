@@ -6211,7 +6211,7 @@
    "family": "world-render",
    "scenario": "Mog House pot view with the own character between the fixed camera and the pot",
    "feature_id": "world-render.mog-house-pot-view-with-the-own-characte-aa23d5",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.147",
    "basis": "Kuluu frames r2-pot, artifacts/implement-2d89/s60/c114_garden; reference not observed",
@@ -6222,7 +6222,10 @@
     "Whether the shadow goes away too",
     "What mode 2 is"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Mog House Gardening pot view with the own character in the room: body and name not drawn"
+   ]
   },
   {
    "family": "world-render",
