@@ -1421,6 +1421,15 @@
    "bead": "kuluu-next-dwfc.9.5",
    "evidence": "artifacts/implement-2d89/s72/fishing/result.txt; artifacts/implement-2d89/s72/fishing/line_no_rod_ref.png; artifacts/implement-2d89/s72/fishing/line_no_rod_kuluu.png",
    "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish in zone 211 is refused with the location line and sends nothing, facing water",
+   "status": "matched",
+   "reason": "With rod and bait, standing in the pool and facing across it: one mode 123 'You cannot fish here.' and no c2s 0x01A action 0x0E in each client. Control in zone 160 with the same gear in shallow water: both send the action.",
+   "bead": "kuluu-next-dwfc.9.7",
+   "evidence": "artifacts/implement-2d89/s72/fishing211/result.txt; artifacts/implement-2d89/s72/fishing211/water.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }

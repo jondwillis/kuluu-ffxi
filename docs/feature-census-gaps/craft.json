@@ -1326,7 +1326,7 @@
    "family": "craft",
    "scenario": "/fish in zone 211 is refused with the location line before anything is sent",
    "feature_id": "craft.fish-in-zone-211-is-refused-with-the-loc-7f04a3",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.9.7",
    "basis": "Static read, docs/fishing-gap-research-20261202.md item 2",
@@ -1337,7 +1337,10 @@
     "No trial ran /fish in zone 211",
     "Whether the water test alone would pass there"
    ],
-   "chart_kuluu": "missing"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "craft: Fishing: /fish in zone 211 is refused with the location line and sends nothing, facing water"
+   ]
   }
  ]
 }
