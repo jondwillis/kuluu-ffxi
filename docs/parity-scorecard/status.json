@@ -926,12 +926,11 @@
   {
    "family": "status",
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.20",
-   "evidence": "artifacts/implement-084c-w620/fence_widths.json | artifacts/implement-084c-w620/fence_red_stage21.png | artifacts/implement-084c-w620/fence_camera_circle_stage21.png",
-   "identity": "084c-w620-716b61d65",
-   "reason": "Stage 21 (716b61d65): eight pillars follow the camera, only the current colour runs, and removal leaves nothing. Half-brightness width is within 1 px of the reference on four pillars. The core is 1 to 3 px wider, which is as much as the reference core itself measures.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s70/area-fence/sheet_pillars.png; artifacts/implement-2d89/s70/area-fence/result.txt; artifacts/implement-2d89/s70/area-fence/profile-and-haze.md",
+   "identity": "implement-2d89-46c81e015",
+   "reason": "Paired 2026-12-29: eight pillars on the same places at two cameras in blue and red, none after the clear, no haze between them (within 0.4 levels of the reference). The light across a pillar agrees within 6 levels except the centre pixel (24 to 30 levels brighter in Kuluu); the total differs by 2 percent."
   },
   {
    "family": "status",
@@ -1291,12 +1290,11 @@
   {
    "family": "status",
    "scenario": "Objective area fence: the outer glow of the light pillars pulses",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 21 pulses at about 1.0 s on the series pillar, but its 20% width is 32 px (25 to 36) against 27.25 px (22 to 28.5). Its dips are irregular. Measured under load at 15 fps.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 at 28 fps: 20% width median 28 px in both, minimum 24 and 23, maximum 30 and 29, half width 11 in both, period 1.066 s in the reference and 1.054 s in Kuluu.",
    "bead": "kuluu-next-f6s0.27.23.20",
-   "evidence": "artifacts/implement-084c-w620/fence_widths.json",
-   "identity": "084c-w620-716b61d65"
+   "evidence": "artifacts/implement-2d89/s70/area-fence/sheet_pillars.png; artifacts/implement-2d89/s70/area-fence/result.txt; artifacts/implement-2d89/s70/area-fence/profile-and-haze.md",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "status",
@@ -1515,12 +1513,11 @@
   {
    "family": "status",
    "scenario": "Status icon timer digits: dark outline on every side, fill brightness, and icon row step",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: outline on all sides, fill peak 237, rows 26 px apart. Kuluu: shadow at the lower right only, fill 208, rows 28 px apart; the digits fade into a bright sky.",
+   "status": "matched",
+   "reason": "Stage 71: smooth digits with a dark edge on every side, drawn over the icons of the next row, and a 26 px row step, in both. In the timed part the reference held two of the three effects; the digits of those two agree.",
    "bead": "kuluu-next-f6s0.151",
-   "evidence": "artifacts/implement-2d89/s68/status-timer-outline/zoom.png; artifacts/implement-2d89/s68/status-timer-outline/timed_ref.png; artifacts/implement-2d89/s68/status-timer-outline/timed_kuluu.png; artifacts/implement-2d89/s68/status-timer-outline/many_ref.png; artifacts/implement-2d89/s68/status-timer-outline/many_kuluu.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s71/status-timer/zoom-ref-left-kuluu-right.png; artifacts/implement-2d89/s71/status-timer/many.png; artifacts/implement-2d89/s71/status-timer/timed.png",
+   "identity": "implement-2d89-d605fe833"
   }
  ]
 }

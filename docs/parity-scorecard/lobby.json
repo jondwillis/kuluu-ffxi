@@ -1259,12 +1259,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle exit: own model keeps the previewed appearance briefly after the fade in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Two paired runs: the reference draws the previewed model until the next own 0x00D, about 15.6 s after Exit and about 4 to 5 s after the fade in; Kuluu draws the worn model at once.",
+   "status": "matched",
+   "reason": "Exit with no edits: both fade in on the previewed Tarutaru and draw the worn model again at 14.9 to 15.7 s (Kuluu) and 15.6 to 16.3 s (reference) after Exit, 0.7 s frame step, inside the 10 percent limit.",
    "bead": "kuluu-next-w97nj",
-   "evidence": "docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/packet-times.json",
-   "identity": "084c-w765-ec451ea9d"
+   "evidence": "artifacts/implement-2d89/s72/moogle/ref_model.png; artifacts/implement-2d89/s72/moogle/kuluu_model.png; artifacts/implement-2d89/s72/moogle/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "lobby",
@@ -1312,22 +1311,20 @@
   {
    "family": "lobby",
    "scenario": "Delete Character: list state after a deletion (empty slot, cursor, info block, backdrop behind the notice)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the list behind the notice and leaves the slot empty under the cursor; Kuluu shows a title-scene backdrop, compacts the list and selects the first character.",
+   "status": "matched",
+   "reason": "Kuluu keeps the list behind the notice, leaves Walnut's slot empty in its place, keeps Pumpkin and Mandarin where they were, and puts the cursor on the empty slot with no info block, as the stored reference pictures show.",
    "bead": "kuluu-next-f6s0.32.1.21",
-   "evidence": "artifacts/survey-b64a-w112/case1/z2-ref-left-kuluu-right.png",
-   "identity": "b64a-w112-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s75/lobbydel/notice_kuluu.png; artifacts/implement-2d89/s75/lobbydel/list_after_kuluu.png; artifacts/survey-b64a-w112/case1/z2-ref-left-kuluu-right.png",
+   "identity": "implement-2d89-aa778cf09"
   },
   {
    "family": "lobby",
    "scenario": "Delete Character: Yes/No box highlight and chrome",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After Left the reference highlights Yes; Kuluu keeps No filled blue and outlines Yes. Kuluu's delete boxes lack the warning icon and the lobby confirm chrome.",
+   "status": "matched",
+   "reason": "The highlight follows Left and Right, and the box and the warning sign match. The second warning has the reference's four lines, and its box has the reference's width (512 of 1280).",
    "bead": "kuluu-next-f6s0.32.1.22",
-   "evidence": "artifacts/survey-b64a-w112/case1/u-ref-left-kuluu-right.png",
-   "identity": "b64a-w112-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s76/lobbydel/gate_pair.png; artifacts/implement-2d89/s76/lobbydel/gate_ref.png; artifacts/implement-2d89/s76/lobbydel/gate_kuluu.png; artifacts/implement-2d89/s76/lobbydel/ask_left_ref.png; artifacts/implement-2d89/s76/lobbydel/ask_left_kuluu.png; artifacts/implement-2d89/s76/lobbydel/result.txt",
+   "identity": "implement-2d89-0e013d3ca"
   },
   {
    "family": "lobby",

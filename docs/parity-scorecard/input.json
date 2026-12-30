@@ -1123,12 +1123,11 @@
   {
    "family": "input",
    "scenario": "Mouse Control Type 2 with Keyboard Size Compact 2: a left drag measures the camera drag from the window centre",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "A still left press 96 px right of centre turns the reference camera about 103 degrees in 2.5 s; Kuluu does not turn.",
+   "status": "matched",
+   "reason": "A still left press a tenth of the window width right of centre turns Kuluu's camera 108.8 degrees in 2.62 s (103.8 in 2.5 s) with no walk; the stored reference turns 102.9 degrees in 2.5 s. The clients report yaw with opposite signs, so the direction is the same.",
    "bead": "kuluu-next-znnrh",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/drags/result.txt; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "input",
@@ -1144,12 +1143,11 @@
   {
    "family": "input",
    "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "NPC trade opened with Enter with the pointer resting on the third cell of row two: the reference keeps the first cell, Kuluu focuses the rested cell.",
+   "status": "matched",
+   "reason": "NPC trade opened with Enter with the pointer resting on the third cell of row two: Kuluu keeps the first cell, as the stored reference frame does. A move of 1 px then gives the focus to the cell under the pointer, and the focus follows the pointer after that.",
    "bead": "kuluu-next-zqlo.31.182",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/tradefocus/result.txt; artifacts/implement-2d89/s73/tradefocus/sheet.png; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "input",
@@ -1207,6 +1205,24 @@
    "bead": "kuluu-next-f6s0.139",
    "evidence": "artifacts/implement-2d89/s56/checks/costume/result.txt; artifacts/implement-2d89/s56/checks/healsit/result.txt",
    "identity": "implement-2d89-bfff9102d"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer arrow: shape, trailing square and moving highlight over the world and the log",
+   "status": "matched",
+   "reason": "Same shaded arrowhead with a square behind it and the light moving over both. The cycle takes 0.234 s in Kuluu and 0.240 s in the reference.",
+   "bead": "kuluu-next-lg9.24",
+   "evidence": "artifacts/implement-2d89/s75/pointer/arrow_steps.png; artifacts/implement-2d89/s75/pointer/result.txt",
+   "identity": "implement-2d89-aa778cf09"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer ring over an actor or a menu row: broken arcs, centre dot and pulse",
+   "status": "matched",
+   "reason": "Same broken arcs, centre dot and sizes; the largest ring holds for two frames in both. The cycle takes 0.234 s in Kuluu and 0.240 s in the reference.",
+   "bead": "kuluu-next-lg9.25",
+   "evidence": "artifacts/implement-2d89/s75/pointer/ring_steps.png; artifacts/implement-2d89/s75/pointer/result.txt",
+   "identity": "implement-2d89-aa778cf09"
   }
  ]
 }

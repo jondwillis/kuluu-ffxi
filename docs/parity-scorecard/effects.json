@@ -164,12 +164,11 @@
   {
    "family": "effects",
    "scenario": "Blade: Ten linked generators g009 and g00z",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference runs g009 (5 elements) and g00z; Kuluu has neither.",
+   "status": "matched",
+   "reason": "Elvaan female NIN with a Shinobi-gatana. Both draw g009 with 5 elements in colour 80444444 beside g008, and every other drawn generator of the skill has the same largest element count in both. The pulse g00z lives 90 frames in the reference; Kuluu arms it with 1.5 s, near 1, far 10, between g000 and g00b. The motor request was not read (the test pad had closed); the Fast Blade vibration row covers it. The scale of g009 was read at different ages and is not compared.",
    "bead": "kuluu-next-dwfc.4.47",
-   "evidence": "docs/particle-death-burst-child-paired-survey-b64a-w121-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/bladeten/result.txt; artifacts/implement-2d89/s73/bladeten/kuluu-1081-stages.txt; artifacts/implement-2d89/s73/bladeten/ws8_ref.png; artifacts/implement-2d89/s73/bladeten/ws8_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "effects",

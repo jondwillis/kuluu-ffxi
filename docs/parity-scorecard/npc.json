@@ -4593,12 +4593,11 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 30 FPS run on 98e6f88a3 (stored reference half from w35): 17846785 keeps run0 alone through its 169.66 s placement (no idl0 or wlk0 layer until the walk end, run0 frames continuous, no phase jump), then one wlk0 fade and one idl0 fade; .86.11 fixed. Remaining: the 199.77/426.10 s restarts were motion_trace read-boundary artifacts (w38, .86.12 closed); the 0x6B idle restart on already-idle 785 at 296.87 s is inside tolerance; Kuluu event timing drifts (aak0 landmark aligned; placement 0.11 s early) and the event-walk gait speed decays faster than the reference rate, so wlk0 starts 0.07 s early relative to the placement; 780 plays abf0 while hidden (.67.120 residue).",
+   "status": "matched",
+   "reason": "Stage 69, two paired runs whose late offsets agree within 0.1 s. Second run: Kuluu plays 210 of the reference's 213 clips in the same order over 497 s; all 171 paired starts before 392 s are within 0.33 s, and 189 of 210 in all. Later starts are 0.4 to 1.0 s early: the reference lags about 1 percent in stretches without a key press, and at 471 s it loads models behind a fade (1.4 s). Not in Kuluu: a run0 of 0.24 s (781 at 494.5 s) and a gait restart after a placement (786 at 408.2 s); one extra wlk0 at 169 s in one run.",
    "bead": "kuluu-next-f6s0.67.133",
-   "evidence": "docs/landed-checks-implement-5f9d-w36-20261228.json; artifacts/implement-5f9d-w36/compare.txt",
-   "identity": "implement-5f9d-w36-98e6f88a3",
+   "evidence": "artifacts/implement-2d89/s69/ceizak-event36-repeat/result.txt; artifacts/implement-2d89/s69/ceizak-event36-repeat/segments.json",
+   "identity": "implement-2d89-d0c9c82d4",
    "needs": [
     "kuluu-next-f6s0.67.86.12",
     "kuluu-next-f6s0.67.86.13"
@@ -5254,12 +5253,11 @@
   {
    "family": "npc",
    "scenario": "Chat log rows in a long NPC menu event: older lines leave under a waited message (event 347, Namonutice, Ramua recipe lines)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db held every event line. Commit 275028e62 lets older lines leave about every 5 s under a waited message, which fits the stored frames; confirm-to-capture times are not recorded. Needs a timed paired reading.",
+   "status": "matched",
+   "reason": "Kuluu 8f3f1c2ec and the reference in the same run, event 347 with older lines, one waited message for 40 s: in both the older lines leave one about every 5 s and the message stays (reference 10 rows to 2, Kuluu 10 to 3 with one line more at the start).",
    "bead": "kuluu-next-f6s0.27.102",
-   "evidence": "artifacts/survey-b64a-w15/z236-*; artifacts/survey-b64a-w11/fame/line2_*, craft/recipe2_*; docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s72/fellow/greeting-0-5-15-40s.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "npc",
@@ -5460,12 +5458,11 @@
   {
    "family": "npc",
    "scenario": "Event NPC talk motion through a multi-line talk and query (zone 230 event 4001, Mystrix)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Motion trace: reference tlk0 0.7-6.5 and 17.5-28.7 s with idl0 between and after; Kuluu tlk0 0.65-40.9 s for the whole event.",
+   "status": "matched",
+   "reason": "Paired motion traces on stage 69 with one key schedule, seconds from the first talk clip: reference tlk0 0, idl0 5.88, tlk0 12.47, idl0 19.68; Kuluu 0, 5.64, 12.40, 19.43.",
    "bead": "kuluu-next-f6s0.67.131",
-   "evidence": "artifacts/survey-b64a-w124/f6s0.18.4.5-4001-transitions.json",
-   "identity": "b64a-w124-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s69/mystrix-talk/sheet.png; artifacts/implement-2d89/s69/mystrix-talk/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "npc",
@@ -5479,12 +5476,11 @@
   {
    "family": "npc",
    "scenario": "Event 225 (zone 102): picture close, black hold, chat box return and scene fade-in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu releases the fade at black: the picture shows again for a frame and the scene returns 3.2 s after the fade start, against 4.6 s in the reference.",
+   "status": "matched",
+   "reason": "Paired on stage 69 at 25 fps or more. Seconds from the start of the fade, reference and Kuluu: black 0.98 and 0.86, chat box 2.28 and 2.16, scene fade-in 3.71 and 3.68. No picture frame after the black in either. Both also agreed on an earlier reference run (2.24 and 3.63), so the older stored 2.8 and 4.6 s are not the reference's normal timing.",
    "bead": "kuluu-next-dwfc.3.21",
-   "evidence": "docs/event-picture-exit-paired-implement-2d89-20261228.json",
-   "identity": "implement-2d89-1674b0b21"
+   "evidence": "artifacts/implement-2d89/s69/event225-exit/sheet.png; artifacts/implement-2d89/s69/event225-exit/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "npc",
@@ -5512,6 +5508,42 @@
    "bead": "kuluu-next-f6s0.27.14.2",
    "evidence": "artifacts/implement-2d89/s60/f6s0.27.14.2/result.txt; artifacts/implement-2d89/s60/f6s0.27.14.2/sheet.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event map close: length of the fade and the wait before the script goes on",
+   "status": "matched",
+   "reason": "Event 503 in zone 230, one paired film on stage 71. From the start of the fade the sheet is gone after 0.45 to 0.5 s in the reference and 0.5 to 0.55 s in Kuluu; the event cuts to its next shot after 0.95 s and 1.03 s. Event 225 in zone 102 waits 1.07 s and 1.12 s.",
+   "bead": "kuluu-next-dwfc.3.24",
+   "evidence": "artifacts/implement-2d89/s71/event-map-close/fade.png; artifacts/implement-2d89/s71/event-map-close/result.txt",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event map close: marker list, title and help bar during and after the fade",
+   "status": "matched",
+   "reason": "Stage 72, event 503 in zone 230, one paired film. In both clients the title, grid label and marks go at the start of the fade and the list frame shrinks during it; Kuluu starts about 0.1 s later. The empty help bar holds through the cut and is gone 3.1 s after that start in the reference and 3.2 to 3.3 s in Kuluu.",
+   "bead": "kuluu-next-dwfc.3.25",
+   "evidence": "artifacts/implement-2d89/s72/event-map-close/top-of-screen.png; artifacts/implement-2d89/s72/event-map-close/fade.png",
+   "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event gestures with a timer (0x5F cases 5 to 7): the speaker's gesture and the wait after it",
+   "status": "matched",
+   "reason": "Stage 72, zone 291 event 9, line 'I feared you had fallen in battle!': Iroha plays aa30 and then holds aa40 in both clients, 1.34 s apart in the reference and 1.32 s in Kuluu, with the same pose in the picture. The start is 0.4 s later in Kuluu, as the whole event is.",
+   "bead": "kuluu-next-dwfc.3.26",
+   "evidence": "artifacts/implement-2d89/s72/event-gesture-timer/gesture.png; artifacts/implement-2d89/s72/event-gesture-timer/motion_iroha_ref.json; artifacts/implement-2d89/s72/event-gesture-timer/motion_iroha_kuluu.json",
+   "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "npc",
+   "scenario": "Iroha's orange outline glow in zone 291 event 9: colour, width and position",
+   "status": "matched",
+   "reason": "Stages 71 and 72, five shots at 1280x720. Both clients draw an orange glow 2 to 3 px wide around the body in the same colour. The reference glow stands about 1 px further right, so its left edge is mostly hidden behind the body; Kuluu's is even on both sides. Within tolerance.",
+   "bead": "kuluu-next-dwfc.3.26",
+   "evidence": "artifacts/implement-2d89/s72/event-gesture-timer/glow-far.png; artifacts/implement-2d89/s72/event-gesture-timer/glow-close.png; artifacts/implement-2d89/s72/event-gesture-timer/gesture.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }

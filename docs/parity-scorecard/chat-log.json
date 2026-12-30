@@ -19,22 +19,20 @@
   {
    "family": "chat-log",
    "scenario": "Log window reopened by a message during a long NPC menu event shows the same lines (zone 236 fellow menu) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference showed only the new message; Kuluu showed all earlier event lines. Zone 238 agreed. Trigger open.",
+   "status": "matched",
+   "reason": "Event 347 in zone 236, battle > Combat styles > Shield style > appearances > Headwear > Fashionable: at the 'What equipment looks best?' query both windows hold the same seven rows and keep them for 30 s. Under the waited 'Give me a style' message older rows leave in the same order at the same samples.",
    "bead": "kuluu-next-f6s0.27.102",
-   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s72/fellow/fashion_query_00_ref.png; artifacts/implement-2d89/s72/fellow/fashion_query_00_kuluu.png; artifacts/implement-2d89/s72/fellow/fashion_query_06_ref.png; artifacts/implement-2d89/s72/fellow/fashion_query_06_kuluu.png; artifacts/implement-2d89/s72/fellow/style_msg_04_ref.png; artifacts/implement-2d89/s72/fellow/style_msg_04_kuluu.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "chat-log",
    "scenario": "Chat log idle shrink continues after a zone change",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference log hid 2 minutes after zone-in; the Kuluu log stayed open over 8 minutes.",
+   "status": "matched",
+   "reason": "The log that stayed open had the mouse pointer over it, which Kuluu took as a hold; the reference has no such hold. Now, after a zone change with the pointer placed on the log, Kuluu drops one row each 5 s and the log is gone, as in the reference frame at the end of the run.",
    "bead": "kuluu-next-zdd.151",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s73/log-zone/after_zone_ref.png; artifacts/implement-2d89/s73/log-zone/after_zone_kuluu.png; artifacts/implement-2d89/s73/log-zone/log_hold.txt",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "chat-log",
@@ -44,6 +42,15 @@
    "bead": "kuluu-next-zdd.151",
    "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/chatlog/",
    "identity": "d433-w241-1507a25b5"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Chat log idle shrink with the mouse pointer over the log, at rest and moving",
+   "status": "matched",
+   "reason": "Twelve /echo lines, then 70 s of samples with a pointer that moves on the log and rests between the moves: both logs drop the same lines at the same samples and are gone by 60 s, as with the pointer away. Kuluu is under half a row ahead at most samples. In the separate resting run Kuluu's frames show no pointer, so that run proves only the reference.",
+   "bead": "kuluu-next-zdd.151",
+   "evidence": "artifacts/implement-2d89/s73/log-pointer/moving15_ref.png; artifacts/implement-2d89/s73/log-pointer/moving15_kuluu.png; artifacts/implement-2d89/s73/log-pointer/moving40_ref.png; artifacts/implement-2d89/s73/log-pointer/moving40_kuluu.png; artifacts/implement-2d89/s73/log-pointer/moving60_ref.png; artifacts/implement-2d89/s73/log-pointer/moving60_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
   }
  ]
 }

@@ -71,6 +71,24 @@
    "bead": "kuluu-next-f6s0.18.114",
    "evidence": "artifacts/implement-5f9d-w26/ref-soa, artifacts/implement-5f9d-w26/run4-soa",
    "identity": "implement-5f9d-w26-3a7d14d3a"
+  },
+  {
+   "family": "events",
+   "scenario": "Closing credits (zone 291 event 9): size of the story pictures and the names beside them",
+   "status": "matched",
+   "reason": "The 256-texel pictures stand at the same place and size (about 20 to 590 of 1280), the names start at the same column with the same line pitch, and the last picture slides to the centre after the last name has left. The reference's roll is 3 percent slower on this host. Kuluu's letters stand closer together, as in all its text.",
+   "bead": "kuluu-next-dwfc.3.23",
+   "evidence": "artifacts/implement-2d89/s73/credits/at480_ref.png; artifacts/implement-2d89/s73/credits/at480_kuluu.png; artifacts/implement-2d89/s73/credits/at600_ref.png; artifacts/implement-2d89/s73/credits/at600_kuluu.png; artifacts/implement-2d89/s73/credits/at720_ref.png; artifacts/implement-2d89/s73/credits/at720_kuluu.png; artifacts/implement-2d89/s73/credits/at792_ref.png; artifacts/implement-2d89/s73/credits/at786_kuluu.png",
+   "identity": "implement-2d89-847b7bcac"
+  },
+  {
+   "family": "events",
+   "scenario": "Closing scene of zone 291 event 9 after the credits: crystal passage, shots and nameplate",
+   "status": "matched",
+   "reason": "Stage 74 pictures 1.5 s apart: crystal passage, the curled figure, the face, the arms, the pull back from below and its lens agree; no own nameplate. Kuluu runs about 13 s ahead, the credits roll gap that the credits row records. The reference pictures stop 13 s before its end, so its last white frames are not compared.",
+   "bead": "kuluu-next-dwfc.3.28",
+   "evidence": "artifacts/implement-2d89/s74/crystal/closing_ref.png; artifacts/implement-2d89/s74/crystal/closing_kuluu.png; artifacts/implement-2d89/s74/crystal/result.txt",
+   "identity": "implement-2d89-16d1a2dbf"
   }
  ]
 }

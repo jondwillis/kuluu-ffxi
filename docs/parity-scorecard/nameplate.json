@@ -682,12 +682,11 @@
   {
    "family": "nameplate",
    "scenario": "Overhead name: colour of the outline around the letters",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "White name on pale ground: the reference outline is dark grey (38,38,38), Kuluu's is black.",
+   "status": "matched",
+   "reason": "Stage 72, own name on the same pale ground: the band under the letters is (41,40,41) in the reference and (38,38,38) in Kuluu, and 1.47 px against 1.43 px wide. The pictures show the same dark grey outline.",
    "bead": "kuluu-next-vca1u",
-   "evidence": "artifacts/implement-2d89/s60/outline/enlarged.png",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s72/name-outline/sheet.png; artifacts/implement-2d89/s72/name-outline/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "nameplate",
@@ -701,12 +700,11 @@
   {
    "family": "nameplate",
    "scenario": "Sub-target candidate name: size while the cursor's arrow is in range",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "With the sub-target cursor on an in-range candidate at 20.2 to 21.2 yalms the reference draws the name at full size (231 px); Kuluu keeps the distance size (58 px). Out of range and with no cursor both draw it small.",
+   "status": "matched",
+   "reason": "Stage 69, Cure <st> and <stpt> at 20.2 yalms: the name grows to full size in both (reach 124 and 137 px, 0.91) and pulses only with <st>. At 21.6 yalms, with no cursor and with Target Expressions OFF both keep the distance size (31 to 34 px against 36 to 38).",
    "bead": "kuluu-next-fk50.263",
-   "evidence": "artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_kuluu.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.2_base_ref.png; artifacts/implement-2d89/s62/audit196/subtarget_st_21.6_ref.png",
-   "identity": "implement-2d89-58080cd07"
+   "evidence": "artifacts/implement-2d89/s69/candidate-name-size/sheet.png; artifacts/implement-2d89/s69/candidate-name-size/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "nameplate",
@@ -716,6 +714,15 @@
    "bead": "kuluu-next-fk50.91",
    "evidence": "artifacts/implement-2d89/s64/fk50.91/sheet.png",
    "identity": "implement-2d89-7ee8670a5"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Area spell cursor (Curaga <stpc>): name size of a party member inside the circle, Area Display ON and OFF",
+   "status": "matched",
+   "reason": "Stage 69, member at 7.8 yalms: with the cursor up the name takes full size in both (its ? icon grows from 16 to 25 px in the reference and from 15 to 25 px in Kuluu); with Area Display OFF both keep the distance size.",
+   "bead": "kuluu-next-fk50.263",
+   "evidence": "artifacts/implement-2d89/s69/area-member-name/sheet.png; artifacts/implement-2d89/s69/area-member-name/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }

@@ -1355,12 +1355,29 @@
   {
    "family": "targeting",
    "scenario": "F1 while a spell's target cursor is up (engaged, Magic > Cure, Tab to another player): the cursor returns to the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: F1 and F7 move the cursor to the own character, F2 and F9 to the party member, F8 and F10 to the monster. Kuluu: no function key moves the cursor.",
+   "status": "matched",
+   "reason": "Engaged, party of two, Magic > Cure with the cursor up, stage 69: F1 puts the cursor on the own character five times of five, after F2, F7, F8 and F10 in both clients. F2, F7, F8 and F10 also pick the same target as the reference.",
    "bead": "kuluu-next-ptu4.47",
-   "evidence": "artifacts/implement-2d89/s68/f1-spell-cursor/sheet.png; artifacts/implement-2d89/s68/f1-spell-cursor/result.txt; artifacts/implement-2d89/s68/f1-spell-cursor/reference-f-keys.png; artifacts/implement-2d89/s68/f1-spell-cursor/f-keys-result.txt",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/sub-target-keys/target-windows.png; artifacts/implement-2d89/s69/sub-target-keys/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Typed /ma with <stnpc> for a spell the player does not know or the job cannot use: cursor and command error",
+   "status": "matched",
+   "reason": "Paired 2026-12-29, WHM 75 and WAR 75: unknown spell, wrong job, unknown name and /ja for an ability the job lacks all open the target cursor first; Enter prints '...A command error occurred.', Escape prints nothing. With <me> the error prints at once. Both clients agree in all ten steps.",
+   "bead": "kuluu-next-ptu4.49",
+   "evidence": "artifacts/implement-2d89/s70/unusable-typed-spell/sheet.png; artifacts/implement-2d89/s70/unusable-typed-spell/result.txt",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Server retarget (0x058) and /assist while another monster is locked: target and lock, Auto-target ON and OFF",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 on stage 71 (d605fe833), zone 100, lock on monster A: an injected 0x058 naming B and /assist on a player who fights B both end on B in both clients, locked with Auto-target ON and unlocked with OFF. Tab pressed within 0.15 s of a 0x058 ended on B in 5 of 5 tries in both. The order of the two target sounds was not read.",
+   "bead": "kuluu-next-7m8.46",
+   "evidence": "artifacts/implement-2d89/s71/retarget/result-on.txt; artifacts/implement-2d89/s71/retarget/result-off.txt; artifacts/implement-2d89/s71/retarget/injected_OFF_ref.png; artifacts/implement-2d89/s71/retarget/injected_OFF_kuluu.png",
+   "identity": "implement-2d89-d605fe833"
   }
  ]
 }

@@ -2768,12 +2768,11 @@
   {
    "family": "combat",
    "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
-   "status": "different",
-   "reason": "One film of both clients, numbers named by the packets. Counter: reference 1.12, 1.20, 1.12 s after its 0x028, Kuluu 1.31, 1.34, 1.34 s after its own. Retaliation: reference 1.21, 1.12 s, Kuluu 1.31, 1.22 s. The number stands over the struck attacker in both; Kuluu is 0.14 to 0.22 s late for a counter and 0.10 s for a retaliation (limit 0.1).",
+   "status": "matched",
+   "reason": "Paired film of three counters and two retaliations: the number appears over the struck monster 1.130, 1.166, 1.183, 1.159 and 1.134 s after the packet in Kuluu against 1.102, 1.166, 1.176, 1.195 and 1.079 s in the reference.",
    "bead": "kuluu-next-haqjw",
-   "evidence": "artifacts/implement-2d89/s68/counter-number/result.txt; artifacts/implement-2d89/s68/counter-number/counter0.png; artifacts/implement-2d89/s68/counter-number/counter2.png; artifacts/implement-2d89/s68/counter-number/retaliation0.png; artifacts/implement-2d89/s68/counter-number/retaliation1.png",
-   "identity": "implement-2d89-5d144e247",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s69/counter-number/times.txt; artifacts/implement-2d89/s69/counter-number/counter0.png; artifacts/implement-2d89/s69/counter-number/retaliation0.png; artifacts/implement-2d89/s69/counter-number/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
@@ -2824,12 +2823,11 @@
   {
    "family": "combat",
    "scenario": "Recovery number echo over a very dark background (below 40 per channel)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "survey-b64a-w68 2026-12-27: over a near-black ceiling the reference echo is (38,50,145) over (22,22,24); Kuluu fec83f0f7 draws (52,105,209) over (14,14,18). Green and blue differ by more than 30.",
+   "status": "matched",
+   "reason": "Stage 69, Cure on self: over the dark ceiling both clients follow one fade curve (peak 237 blue in Kuluu, 198 to 215 in the reference; about 0.16 s after the start 147 and near 141). Over grass Kuluu adds (26,50,199) and the reference (21,51,189). All within 30 per channel at equal ages, without the pixels under a Cure sparkle.",
    "bead": "kuluu-next-2j8rv",
-   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s69/recovery-echo/dark.png; artifacts/implement-2d89/s69/recovery-echo/grass.png; artifacts/implement-2d89/s69/recovery-echo/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
@@ -2897,12 +2895,11 @@
   {
    "family": "combat",
    "scenario": "Knockback from a skill with no main-routine knockback stage (Powder Keg at level 1): the player is shoved",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Synthetic provider level 1. Reference moves 1.40 y away in 0.82 to 0.89 s; Kuluu does not move.",
+   "status": "matched",
+   "reason": "Synthetic provider, level 1 on skill 2893, not LSB-produced behaviour. When the skill hit, the reference moved 1.402 yalm in 0.72 s, 4.1 s after the command; Kuluu 1.404 yalm in 0.67 and 0.66 s, 3.8 and 3.6 s after it; both straight away from the mob. When it did no damage neither client moved (reference 2 of 3 runs, Kuluu 1 of 3). The start includes the time of the chat command.",
    "bead": "kuluu-next-dwfc.7.15",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/kb/",
-   "identity": "b64a-w109-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/knockback/result.txt; artifacts/implement-2d89/s73/knockback/ref0.json; artifacts/implement-2d89/s73/knockback/kuluu0.json; artifacts/implement-2d89/s73/knockback/kuluu2.json; docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "combat",
@@ -2952,12 +2949,11 @@
   {
    "family": "combat",
    "scenario": "Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: the reference draws sho1 gs10-gs12 and plays se006095-006102 at bow and gun shots; Kuluu draws no shot generator and requests none of these sounds. Chakram not run.",
+   "status": "matched",
+   "reason": "Paired film of three gun and three chakram shots: both clients start gs10 and gs11 at the shot and draw the same flash, burst and fade at the same time after it. A paired stage 64 run found the same weapon sounds for longbow, gun and chakram.",
    "bead": "kuluu-next-f6s0.22.22",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
-   "identity": "b64a-w114-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s68/ranged-weapon/result.txt; artifacts/implement-2d89/s68/ranged-weapon/sheet_gun.png; artifacts/implement-2d89/s68/ranged-weapon/sheet_chakram.png",
+   "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
@@ -2999,12 +2995,11 @@
   {
    "family": "combat",
    "scenario": "Area weapon skill: damage numbers release one per target in turn, the skillchain number after its effect",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Three runs with both clients filmed: the first damage number and the chain flash agree within 0.1 s. The skillchain number shows 0.36 to 0.41 s after the flash in the reference and in the flash's own frame in Kuluu.",
+   "status": "matched",
+   "reason": "Three runs with both clients filmed on stage 69: the skillchain number follows the chain flash by 0.36, 0.39 and 0.39 s in the reference and by 0.45, 0.38 and 0.39 s in Kuluu. The first damage number agreed within 0.1 s on stage 68. The one-frame turn between the two targets is not visible in Kuluu's films, because a pillar covers them; it is under one film frame.",
    "bead": "kuluu-next-u1a63",
-   "evidence": "artifacts/implement-2d89/s68/skillchain-number/result.txt; artifacts/implement-2d89/s68/skillchain-number/chain0.png; artifacts/implement-2d89/s68/skillchain-number/ref-run1.png; artifacts/implement-2d89/s68/skillchain-number/runs1-2.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/skillchain-number/run1-flash-and-number.png; artifacts/implement-2d89/s69/skillchain-number/run2-flash-and-number.png; artifacts/implement-2d89/s69/skillchain-number/chain0.png; artifacts/implement-2d89/s69/skillchain-number/result.txt; artifacts/implement-2d89/s68/skillchain-number/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
@@ -3019,18 +3014,19 @@
    "family": "combat",
    "scenario": "Rest kneel after /heal typed once a killing swing lands: waits for the sheathe, own and observed PC",
    "status": "matched",
-   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s71/kill-swing/result.txt; artifacts/implement-2d89/s71/kill-swing/kill0.json; artifacts/implement-2d89/s71/kill-swing/kill1.json; docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "implement-2d89-d605fe833",
+   "reason": "Stage 71, swing at10 in both: the sheathe clip starts 1.05 and 1.06 s into the swing (reference 1.06) and the kneel 2.25 and 2.26 s (reference 2.36).",
+   "bead": "kuluu-next-f6s0.134"
   },
   {
    "family": "combat",
    "scenario": "Rest kneel after /heal typed once a self-target Cure finishes, own and observed PC",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference kneels about 2.0-2.2 s after the finish; Kuluu about 5.2-5.6 s.",
+   "status": "matched",
+   "reason": "Stage 69 against the stored reference half (1.95 to 2.2 s after the finish): own 2.02 and 1.94 s, observed 1.97 and 1.99 s.",
    "bead": "kuluu-next-f6s0.134",
-   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s69/cure-rest-sit-engage/result.txt; docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
@@ -3044,22 +3040,20 @@
   {
    "family": "combat",
    "scenario": "Ranged attack hit: add-effect spark, damage splash and critical effect on the target, own and observed PC",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Forced critical gun shot on synmob 268, own and observed: the add-effect spark (g030 to g033) and the critical generators g140 to g143 now run in Kuluu in the update of the damage line. Still missing in Kuluu: the generators dam0 and dam1 of the damage splash and g144 of the critical, which the reference starts with the others.",
+   "status": "matched",
+   "reason": "Forced critical shots, own and observed: the add-effect spark g030 to g033 and the critical generators g140 to g143 start in both clients at the damage line. The damage number rises and fades alike in the paired film. dam0 and dam1 are the reference's generators of that number, and g144 only vibrates the controller.",
    "bead": "kuluu-next-f6s0.22.22",
-   "evidence": "artifacts/implement-2d89/s68/ranged-hit/result.txt",
+   "evidence": "artifacts/implement-2d89/s68/ranged-hit/result.txt; artifacts/implement-2d89/s68/ranged-weapon/sheet_gun.png",
    "identity": "implement-2d89-5d144e247"
   },
   {
    "family": "combat",
    "scenario": "Sit and engage typed once a self-target Cure finishes: start of the new pose, own and observed PC",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference starts the pose 2.0-2.2 s after the finish; Kuluu at 5.2-5.7 s, own and observing another PC.",
+   "status": "matched",
+   "reason": "Stage 69 against the stored reference half (1.96 to 2.16 s after the finish): sit 1.96, 1.96 own and 1.96, 1.99 observed; engage 1.96, 1.99 own and 1.98, 1.93 observed.",
    "bead": "kuluu-next-f6s0.134",
-   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
-   "identity": "b64a-w147-c2bbe071a"
+   "evidence": "artifacts/implement-2d89/s69/cure-rest-sit-engage/result.txt; docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
@@ -3118,32 +3112,65 @@
   {
    "family": "combat",
    "scenario": "Fight that the server starts (GM player:engage, no /attack): target lock and camera swing",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference locks the target and swings the camera to it. Kuluu shows the target with no Locked tag and keeps the camera.",
+   "status": "matched",
+   "reason": "Stage 70: after the server engage both clients show the Locked tag, the red target window, the Commands list and the same camera behind the character; Kuluu's lock names the monster.",
    "bead": "kuluu-next-f6s0.150",
-   "evidence": "artifacts/implement-2d89/s65/server-engage-lock/engaged_ref.png; artifacts/implement-2d89/s65/server-engage-lock/engaged_kuluu.png",
-   "identity": "implement-2d89-23a9fc28e"
+   "evidence": "artifacts/implement-2d89/s70/server-engage-lock/sheet.png; artifacts/implement-2d89/s70/server-engage-lock/result.txt",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "combat",
    "scenario": "Sword swing during Light Shot while engaged: the main and sub weapons are visible from the start of the swing",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: both blades are back from the first frame of the swing and stay. Kuluu: both stay hidden until about 0.6 s after the gun vanishes. The gun at the feet during the swing is the same in both.",
+   "status": "matched",
+   "reason": "Stage 69, own character and another player filmed by both clients: both blades are in the hands from the first frame of a swing during or just after Light Shot, and stay. A swing that starts early leaves the gun at the feet until the aim pose, and a later swing hides it, in both clients.",
    "bead": "kuluu-next-dwfc.4.50",
-   "evidence": "artifacts/implement-2d89/s68/lightshot-swing/swing-and-return.png; artifacts/implement-2d89/s68/lightshot-swing/sheet0.png; artifacts/implement-2d89/s68/lightshot-swing/result.txt",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/light-shot-swing/after-the-shot.png; artifacts/implement-2d89/s69/light-shot-swing/early-swing-gun-at-feet.png; artifacts/implement-2d89/s69/light-shot-swing/other-player.png; artifacts/implement-2d89/s69/light-shot-swing/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "combat",
    "scenario": "Area spell cursor (Banishga <stnpc>): strength and spread of the blue ground disc",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Blue added to the plain frame, maximum over 34 frames in 7 s: near the feet reference 9, Kuluu 22; left ground 3 against 26; far ground 17 against 20; the character's shins 10 against 35. The reference's disc is clear in the middle; Kuluu's is even and covers the legs.",
+   "status": "matched",
+   "reason": "Stage 69 draws the effect of DAT file 52743. Curaga <stpc> in both clients at one camera: blue added to the ground agrees within 0.5 levels in four ground boxes. Banishga <stnpc> beside the monster agrees with the stored reference series within 1.3 levels (near feet 9.3/8.7, left 2.6/2.8, far 17.1/16.5, shins 8.4/9.6). When the reference draws the hostile ring at all is a separate row.",
    "bead": "kuluu-next-vxne.23.4",
-   "evidence": "artifacts/implement-2d89/s68/area-disc/tint.txt; artifacts/implement-2d89/s68/area-disc/sheet.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/area-disc/result.txt; artifacts/implement-2d89/s69/area-disc/area-display-on.png; artifacts/implement-2d89/s68/area-disc/tint.txt",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee hit spark: start time after the swing on a counter, a retaliation and a player's own hit",
+   "status": "matched",
+   "reason": "Paired 2026-12-29. Film: first spark frame 0.031 to 0.061 s after the reference in five counter and retaliation rounds. Routine records: the spark routine chit of a player's own hit starts 0.038 and 0.057 s after the reference's (limit 0.07 s); 56 routines of the melee chain agree within 0.06 s.",
+   "bead": "kuluu-next-dwfc.28",
+   "evidence": "artifacts/implement-2d89/s70/hit-spark-start/counter-and-retaliation.md; artifacts/implement-2d89/s70/hit-spark-start/counter1-retaliation012.png; artifacts/implement-2d89/s70/hit-spark-start/counter0.png; artifacts/implement-2d89/s70/hit-spark-start/melee-chain.txt",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target window under a sub-target cursor on the locked monster (engaged, Cure, F8): lock frame and Locked label",
+   "status": "matched",
+   "reason": "Stage 71: under Cure and F8 both draw the plain window with no lock frame, side points, label or red edge; Dia keeps the lock frame, and it returns after the cursor closes, in both.",
+   "bead": "kuluu-next-ptu4.48",
+   "evidence": "artifacts/implement-2d89/s71/lock-sub-target/before-cure-f8-ref-above-kuluu-below.png; artifacts/implement-2d89/s71/lock-sub-target/sheet.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest kneel after /heal typed once a Cure on another player finishes: caster hold",
+   "status": "matched",
+   "reason": "Stage 69, Cure <p1>, 3 tries each: from the finish clip (mw10) to the kneel (rx00) 1.06 to 1.10 s in the reference and 0.99 to 1.03 s in Kuluu, the same clips in the same order. A Cure on self holds about 2 s.",
+   "bead": "kuluu-next-f6s0.134",
+   "evidence": "artifacts/implement-2d89/s69/cure-other-hold/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged self gauge TP pulse period, and the pulse after a disengage and second engage",
+   "status": "matched",
+   "reason": "Paired on stage 70 at TP 2073 and 3000 and after a second engage: the pulse cycle is 0.136 to 0.137 s in the reference and 0.141 to 0.143 s in Kuluu, one step for each drawn frame in both. The gauge leaves after the disengage in both.",
+   "bead": "kuluu-next-ptu4.46",
+   "evidence": "artifacts/implement-2d89/s70/tp-gauge-pulse/pulse.md; artifacts/implement-2d89/s70/tp-gauge-pulse/disengaged.png",
+   "identity": "implement-2d89-46c81e015"
   }
  ]
 }

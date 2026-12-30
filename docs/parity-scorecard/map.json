@@ -1054,12 +1054,74 @@
   {
    "family": "map",
    "scenario": "Campaign Region Info: beastman stronghold emblem colours and area question-mark marker shape",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-29 implement-2d89-w201, stored pair at f8d468baf: the reference draws strongholds as a red emblem on blue-grey and area markers as round discs; Kuluu draws a white square with a black ring, and square '?' markers.",
+   "status": "matched",
+   "reason": "Stage 69: red emblem on blue-grey with a dark rim and a round area marker with a white question mark in both clients. Ground colour (90,101,115) and (110,116,130); emblem 24 px and 22 px; marker 16 px and 15 px. Kuluu's emblem is its own simpler drawing.",
    "bead": "kuluu-next-rvly.68",
-   "evidence": "artifacts/implement-2d89-w201/campaign_emblem_kuluu.png",
-   "identity": "implement-2d89-f8d468baf"
+   "evidence": "artifacts/implement-2d89/s69/campaign-map/emblem_pair.png; artifacts/implement-2d89/s69/campaign-map/sheet.png",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan index rules: name by the low ten bits of ActIndex, 0x900 limit, repeated ActIndex, ascending order",
+   "status": "matched",
+   "reason": "Stage 70, nine injected entries: the same five rows in the same order; 1793 takes row 769, 0x400 takes the row 'none', the later of two equal indexes stays, 0x900 gives no row; five dots at the same places.",
+   "bead": "kuluu-next-rvly.69",
+   "evidence": "artifacts/implement-2d89/s70/wide-scan/lists.png; artifacts/implement-2d89/s70/wide-scan/result.txt",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan entry the reference cannot name (no zone-table row, or CHAR with empty sName)",
+   "status": "matched",
+   "reason": "Stage 70: the nameless CHAR and NPC 900, which has no table row, give no list row and no dot in both clients.",
+   "bead": "kuluu-next-dwfc.9.4",
+   "evidence": "artifacts/implement-2d89/s70/wide-scan/lists.png; artifacts/implement-2d89/s70/wide-scan/sheet.png",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan map: colour of a player's dot",
+   "status": "matched",
+   "reason": "Stage 71: two player hits draw the same blue dot with a brighter spot in both clients.",
+   "bead": "kuluu-next-rvly.70",
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/dots.png; artifacts/implement-2d89/s71/wide-scan/sheet.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list with few entries or none: window height and empty state",
+   "status": "matched",
+   "reason": "Stage 71: five entries and no entries both keep the full-page window, and the empty list shows only the cursor row, as in the reference.",
+   "bead": "kuluu-next-rvly.70",
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/lists.png; artifacts/implement-2d89/s71/wide-scan/sheet.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: mark of the target tracked by Wide Scan",
+   "status": "matched",
+   "reason": "Stage 71: the scan dot under the orange crosshair, also behind the question, in both. Kuluu's dot is 4 px against about 7 px.",
+   "bead": "kuluu-next-rvly.71",
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/tracked.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan stop-tracking question: help bar title",
+   "status": "matched",
+   "reason": "Stage 71: the title cell is empty and the area name stays, in both.",
+   "bead": "kuluu-next-rvly.71",
+   "evidence": "artifacts/implement-2d89/s71/wide-scan/tracked.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan stop-tracking question: direction keys",
+   "status": "matched",
+   "reason": "Stage 70: Up and Down leave the choice, Left moves it to Yes and Right back to No, in both clients.",
+   "bead": "kuluu-next-f6s0.149",
+   "evidence": "artifacts/implement-2d89/s70/wide-scan/stop-question-keys.png; artifacts/implement-2d89/s70/wide-scan/stop-question-keys.txt",
+   "identity": "implement-2d89-46c81e015"
   }
  ]
 }

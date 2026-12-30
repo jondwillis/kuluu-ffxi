@@ -1436,22 +1436,20 @@
   {
    "family": "movement",
    "scenario": "Self placement in a town or dungeon with floors at several heights: which floor the character stands on",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Zone 230 at 108 4 56, beside the end of a floor: Kuluu lifts the character onto the beam at -2.8, the reference keeps it at about 4 on the floor edge. Zone 18 at 234 17 -104 has no collision floor; the height agrees there, but the Kuluu camera sits about 0.64 yalms too low.",
+   "status": "matched",
+   "reason": "Stage 69: in zone 230 at 108 4 56 Kuluu stands at height 4.0 as the reference does and no longer rises to the beam at -2.8. In zone 18 at 234 17 -104 the height reads 17.0, and head, feet and background lie at the same pixels as in the stored reference frame.",
    "bead": "kuluu-next-wws.41",
-   "evidence": "artifacts/implement-2d89/s65/placement-height/pose0_kuluu.png; artifacts/implement-2d89/s65/placement-height/zone18_ref.png; artifacts/implement-2d89/s65/placement-height/zone230.txt; artifacts/implement-2d89/s65/placement-height/log.txt",
-   "identity": "implement-2d89-23a9fc28e"
+   "evidence": "artifacts/implement-2d89/s69/placement-height/zone18-ref-left-kuluu-right.png; artifacts/implement-2d89/s69/placement-height/zone18.txt; artifacts/implement-2d89/s69/placement-height/zone230.txt; artifacts/implement-2d89/s65/placement-height/zone18_ref.png",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "movement",
    "scenario": "Placement at a point inside a solid stone pillar (zone 230, !pos -40 0 0): the character is pushed out beside it",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference stands at x -39.64, z -0.71 on the grass beside the pillar; Kuluu stays at the requested point inside the stone and looks out through it.",
+   "status": "matched",
+   "reason": "Five starts at and within 0.01 yalm of the pillar corner: both clients settle on the same point, 0.000 yalm apart, at the same height.",
    "bead": "kuluu-next-wws.42",
-   "evidence": "artifacts/implement-2d89/s68/placement-in-pillar/result.txt; artifacts/implement-2d89/s68/placement-in-pillar/sheet.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/wws.42/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }

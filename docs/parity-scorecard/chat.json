@@ -1739,12 +1739,11 @@
   {
    "family": "chat",
    "scenario": "Chocobo race commentary: Sakura's katakana lines in the chat log (event 427)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints empty boxes for the kana the reference draws.",
+   "status": "matched",
+   "reason": "Kuluu 8f3f1c2ec prints Sakura's line of event 427 as katakana glyphs, as the stored reference frame does; no empty box in four frames.",
    "bead": "kuluu-next-03q",
-   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json; artifacts/survey-b64a-w92/race/kana-ref-kuluu.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s72/kana/sheet.png; artifacts/survey-b64a-w92/race/kana-ref-kuluu.jpg",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "chat",
@@ -1784,12 +1783,83 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: panel opacity and the mark of the current line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 64: the reference panel lets 0 to 9 percent of the world through and marks the line with the hand pointer; Kuluu lets 22 to 37 percent through and fills the row orange.",
+   "status": "matched",
+   "reason": "Stage 69, one spot at night in zone 230: the panel keeps 0.12 of the world in the reference and 0.17 in Kuluu near its top, and 0.02 and 0.00 below, with the same fade from top to bottom. The hand at the left margin marks the current line in both, moves 48 px up for three Up presses and returns. No row fill in either.",
    "bead": "kuluu-next-zqlo.31.197",
-   "evidence": "artifacts/implement-2d89/s64/fulllog/sheet_fulllog.png",
-   "identity": "implement-2d89-7ee8670a5"
+   "evidence": "artifacts/implement-2d89/s69/full-log-panel/result.txt; artifacts/implement-2d89/s69/full-log-panel/fulllog_ref.jpg; artifacts/implement-2d89/s69/full-log-panel/fulllog_kuluu.jpg",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "chat",
+   "scenario": "Link menu over the full-screen log: help bar title and row text",
+   "status": "matched",
+   "reason": "Paired 2026-12-29: both show the title 'Link' and 'Chat with selected character privately using \"Tell.\"' on the first row.",
+   "bead": "kuluu-next-zqlo.31.198",
+   "evidence": "artifacts/implement-2d89/s70/full-log-link-menu/log_pairs.png; artifacts/implement-2d89/s70/full-log-link-menu/link_ref.png; artifacts/implement-2d89/s70/full-log-link-menu/link_kuluu.png",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: the empty help bar and the Network frame fade after opening",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 on one 30 fps recording, three cases: from the opening of the log the fade starts after 3.09 to 3.10 s in the reference and 3.24 s in Kuluu (limit 0.2 s), and lasts 0.25 to 0.3 s in both. The bar stays gone until the log closes, and a cursor move does not start the fade.",
+   "bead": "kuluu-next-zqlo.31.197",
+   "evidence": "artifacts/implement-2d89/s70/full-log-bar-fade/from-opening.md; artifacts/implement-2d89/s70/full-log-bar-fade/result.txt; artifacts/implement-2d89/s70/full-log-bar-fade/bars.png",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: scroll bar on the right edge",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 with 102 new lines in both logs: light track on the panel's right edge from top to bottom (y 46 to 699 and 45 to 702) and a pink thumb at its bottom on the newest page. The thumb is longer in Kuluu only because it keeps fewer lines (row 'number of lines kept for scroll-back').",
+   "bead": "kuluu-next-zqlo.31.199",
+   "evidence": "artifacts/implement-2d89/s70/full-log-scroll-bar/scroll.png; artifacts/implement-2d89/s70/full-log-scroll-bar/edge.png; artifacts/implement-2d89/s70/full-log-scroll-bar/thumb.md",
+   "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: the panel loses its focus fill while the Link menu is open",
+   "status": "matched",
+   "reason": "Stage 71: the upper panel lightens in both when the Link menu opens (mean 36/31/65 to 58/52/74 in the reference, 39/32/66 to 63/55/85 in Kuluu) and the lower part changes alike.",
+   "bead": "kuluu-next-zqlo.31.200",
+   "evidence": "artifacts/implement-2d89/s71/full-log-fill/link_ref.png; artifacts/implement-2d89/s71/full-log-fill/link_kuluu.png; artifacts/implement-2d89/s71/full-log-fill/open_ref.png; artifacts/implement-2d89/s71/full-log-fill/open_kuluu.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: number of lines kept for scroll-back",
+   "status": "matched",
+   "reason": "Stage 71, both logs filled with 1,250 lines: the thumb is 26 to 27 px of 653 in the reference (about 1,000 rows) and 21 px of 643 in Kuluu (about 1,230 rows, because it keeps 1,050 messages and long ones wrap). Before, Kuluu kept 256.",
+   "bead": "kuluu-next-zqlo.31.201",
+   "evidence": "artifacts/implement-2d89/s71/log-length/thumb.md; artifacts/implement-2d89/s71/log-length/window1_ref.png; artifacts/implement-2d89/s71/log-length/window1_kuluu.png",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: the empty help bar after the Link menu closes",
+   "status": "matched",
+   "reason": "Paired 2026-12-29 on stage 71 (d605fe833), one 30 fps recording of both windows: with the Link menu closed about 1.5 s and about 5 s after the log opened, the bar is half faded 2.19 and 2.21 s after its text goes in the reference and 2.27 s in Kuluu both times, then gone within 0.2 s.",
+   "bead": "kuluu-next-zqlo.31.202",
+   "evidence": "artifacts/implement-2d89/s71/help-bar/bars.png; artifacts/implement-2d89/s71/help-bar/result.txt",
+   "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "chat",
+   "scenario": "Help bar and Network frame after Escape from the main menu or the Log Window cursor to the world",
+   "status": "matched",
+   "reason": "Stage 72, one paired film. After Escape the help text goes and the empty bar with the Network frame stays, then fades. From the end of the text to half fade: 3.23 s in the reference and 3.27 s in Kuluu for the Log Window cursor; 3.23 s and about 3.3 s for the main menu.",
+   "bead": "kuluu-next-zqlo.31.203",
+   "evidence": "artifacts/implement-2d89/s72/help-bar/bars.png; artifacts/implement-2d89/s72/help-bar/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: how far back a channel tab reaches",
+   "status": "matched",
+   "reason": "Stage 72: with more than 130 Say lines in the log, the Say tab opens on its newest 50 rows in both clients (scroll bar thumb 0.80 of the bar), and Up goes no further back.",
+   "bead": "kuluu-next-zqlo.31.204",
+   "evidence": "artifacts/implement-2d89/s72/log-tab/firstline.png; artifacts/implement-2d89/s72/log-tab/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   }
  ]
 }

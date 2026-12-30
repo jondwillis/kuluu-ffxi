@@ -3277,12 +3277,12 @@
   },
   {
    "family": "config",
-   "identity": "november",
-   "bead": "kuluu-next-vxne.23.2",
+   "identity": "implement-2d89-46c81e015",
+   "bead": "kuluu-next-vxne.23.5",
    "status": "matched",
-   "evidence": "docs/area-cursor-paired-observations-20261222.json; artifacts/implement-1462-w40/j_on1",
+   "evidence": "artifacts/implement-2d89/s70/area-pulse/pulse.md; artifacts/implement-2d89/s70/area-pulse/sheet.png",
    "scenario": "Config > Misc. 3: Target Expressions ON pulses a monster inside the hostile area cursor radius (Banishga <stnpc>); OFF leaves it unchanged",
-   "reason": "Hare pixel brightness swing is 1.86-2.15 in the reference and 1.85 in Kuluu with ON, flat with OFF."
+   "reason": "Paired on stage 70: one pulse at the same pace in both; the monster falls back to its unlit level between peaks (0.99 of it in the reference, 1.03 in Kuluu) and peaks at 2.23 and 1.95 of it. OFF is flat in both."
   },
   {
    "family": "config",
@@ -3595,12 +3595,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 visible pointer position after a right-drag release",
-   "status": "different",
-   "reason": "Kuluu 6ce364a52, 3 synthetic drags in the shape macOS sends for a locked pointer (fixed location, deltas only): after release the OS arrow reappears at the press point and the sprite stays at the drag end, two pointers 100 px apart. The reference shows both at the drag end.",
+   "status": "matched",
+   "reason": "Three drags of 100 px from the window centre: after release the OS pointer is at the drag end with no error, and Kuluu's pointer is drawn at x 740, y 360, the same point. The reference shows both at the drag end. A drag past the window edge ends at the edge. The drags were made through key-drive, which exercises the warp at the release and not the OS event path.",
    "bead": "kuluu-next-jupb6",
-   "evidence": "docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json; artifacts/survey-1bba-w9/jupb6/held-vs-after.png",
-   "identity": "survey-1bba-w9-6ce364a52",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s73/ospointer/result.txt; artifacts/implement-2d89/s73/ospointer/drag0_kuluu.png; artifacts/implement-2d89/s73/ospointer/drag1_kuluu.png; docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "config",
@@ -3714,12 +3713,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 right-drag in first person",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "A still right press 96 px right of centre turns the reference view 53 degrees; Kuluu does not turn, because it measures from the press point. A drag from a centre press matches (yaw 53 and 54, pitch 60 and 61 degrees).",
+   "status": "matched",
+   "reason": "A still right press a tenth of the window width right of centre turns Kuluu's view 53.8 degrees and holds it, and the view returns on release; the stored reference turns 53.3 degrees and returns. A drag from a centre press matched before (yaw 53 and 54, pitch 60 and 61 degrees).",
    "bead": "kuluu-next-znnrh",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s73/drags/result.txt; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "config",
@@ -3728,6 +3726,15 @@
    "bead": "kuluu-next-agai.1",
    "evidence": "artifacts/implement-d433-w325/shadow/high_crops.png",
    "identity": "implement-d433-w325-cbccdf364"
+  },
+  {
+   "family": "config",
+   "scenario": "Area spell cursor on a monster (Banishga <stnpc>): when the ring and disc are drawn",
+   "status": "matched",
+   "reason": "Both clients draw the ring for a spell that the character knows and its job can use, also with no MP or on recast, and draw none for an unknown spell or a wrong job (six cases, stage 69; the tint agrees within 6 levels). The earlier difference was the fixture: the reference's character did not know Banishga.",
+   "bead": "kuluu-next-vxne.23.5",
+   "evidence": "artifacts/implement-2d89/s69/area-ring-castable/sheet.png; artifacts/implement-2d89/s69/area-ring-castable/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   }
  ]
 }

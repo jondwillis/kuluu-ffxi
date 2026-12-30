@@ -4292,6 +4292,105 @@
    "server": "private local slot 0, lazy",
    "host": "mini, one pair, builds running beside it",
    "date": "2026-12-29"
+  },
+  "implement-2d89-d0c9c82d4": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "d0c9c82d4",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage69",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-29"
+  },
+  "implement-2d89-46c81e015": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "46c81e015",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage70",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-29"
+  },
+  "implement-2d89-d605fe833": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "d605fe833",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage71",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-29"
+  },
+  "implement-2d89-8f3f1c2ec": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "8f3f1c2ec",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage72",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-29"
+  },
+  "implement-2d89-847b7bcac": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "847b7bcac",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage73",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-30"
+  },
+  "implement-2d89-16d1a2dbf": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "16d1a2dbf",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage74",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-30"
+  },
+  "implement-2d89-aa778cf09": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "aa778cf09",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage75",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-30"
+  },
+  "implement-2d89-0e013d3ca": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "0e013d3ca",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage76",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-30"
+  },
+  "implement-2d89-6a87a47bb": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "6a87a47bb",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage77",
+   "server": "private local slot 0, full",
+   "host": "mini, one pair, no builds",
+   "date": "2026-12-30"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

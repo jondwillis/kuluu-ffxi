@@ -654,7 +654,7 @@
    "family": "input",
    "scenario": "Wide Scan stop-tracking and Level Sync questions: Left and Right toggle the button, Up and Down do nothing",
    "feature_id": "input.wide-scan-stop-tracking-and-level-sync-q-7a35f7",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-29 (stage 71)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.149",
    "basis": "Static read of layout comyn, survey-2c21-w4",
@@ -665,7 +665,8 @@
     "The text of the Level Sync questions",
     "The drawn label of each button"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "matches",
+   "existing_row": "party: Level Sync question: direction keys"
   }
  ]
 }

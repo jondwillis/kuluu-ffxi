@@ -12686,12 +12686,11 @@
    "needs": [
     "kuluu-next-w7r7.175"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Ready, leap, dust ring and damage line agree. Both draw the closing column dark and translucent. Kuluu's flat panels are the rock box st01, 1.0 to 1.3 yalms too high because a sec2 0x3C link did not copy its parent's birth position into its height track. Corrected in source; not checked on screen.",
+   "status": "matched",
+   "reason": "Ready, leap, dust ring and damage line agree. The rock box st01 now stands at the feet with st00's turn: height 0.55 and 0.67 at ages 22 and 34 against 0.50 and 0.61 in the stored reference census, and between 1.17 (age 4) and 0.78 (age 8) around the reference's 0.90 at age 6. The chest-high dark panels are gone and the smoke is the same mid grey as in the stored reference frames.",
    "bead": "kuluu-next-w7r7.175",
-   "evidence": "docs/linked-generator-anchor-static-read-implement-2d89-w37-20261228.json | docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/seismo-column.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s73/seismostomp/sheet.png; artifacts/implement-2d89/s73/seismostomp/census.json; artifacts/implement-d433-w295/seismo-age-matched.jpg; docs/linked-generator-anchor-static-read-implement-2d89-w37-20261228.json",
+   "identity": "implement-2d89-847b7bcac"
   },
   {
    "family": "world-render",
@@ -12787,12 +12786,11 @@
    "needs": [
     "kuluu-next-w7r7.174"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu runs the action's main routine (gold rings uta0 on the mob, tgt0 bubbles on the target). The reference runs no routine of that file; its bubbles are routine hen0 on the charmed player. Two casts.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29: ready clip, bubble cloud on the charmed player, no gold rings, combat lines, and the mob's skill clip wz00 from the finish, looping four times to the end of the record in both (every 1.72 s in the reference, 1.77 s in Kuluu). The costume appears 0.8 s sooner in Kuluu because its model loads faster.",
    "bead": "kuluu-next-w7r7.174",
-   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/frog-pair-sheet-run2.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s70/frog-song/finish-ref-left-kuluu-right.png; artifacts/implement-2d89/s70/frog-song/skill_clips.json; artifacts/implement-2d89/s70/frog-song/skill_clips_ref.json; artifacts/implement-2d89/s70/frog-song/result.txt",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "world-render",
@@ -12827,12 +12825,11 @@
    "needs": [
     "kuluu-next-w7r7.173"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Lines, cloud shape, counts, alpha, colour and world sizes agree. The 4 to 7 times brightness is not reproduced (mean added RGB in cloud 1.1 to 1.6 times). In own-target views Kuluu cover is about half and pink-core pixels 1.5 times; cause not identified.",
+   "status": "matched",
+   "reason": "Both clients filmed two casts at one camera on stage 69: cloud cover 0.190 ref / 0.204 Kuluu, mean added RGB 23,1,55 / 28,0,61, same shapes and times; an earlier census shows the same ten generators. Kuluu's cloud is 3 to 8 percent brighter, so its core over a fixed threshold is larger (equal at 0.94 brightness).",
    "bead": "kuluu-next-w7r7.173",
-   "evidence": "docs/effect-brightness-paired-implement-d433-w331-20261228.json",
-   "identity": "implement-d433-w331-a428e09cc"
+   "evidence": "artifacts/implement-2d89/s69/breath/result.txt; artifacts/implement-2d89/s69/breath/sheet.png; artifacts/implement-2d89/s69/breath/brightest-frames.png",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
@@ -12855,12 +12852,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family tonb (model 1177): model routine long (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Body motion and flash burst play in both. The reference flash is right of the mob's head on screen and in front of it; Kuluu draws it up-left and partly behind the head, in two runs.",
+   "status": "matched",
+   "reason": "Kuluu 8f3f1c2ec and the reference, seven injects at one mob pose: gs10 is born at the same height (0.595 yalm) and depth (0.34) in all, and at the same point (0.0 yalm apart) with another actor as target. With the mob as its own target, attach points 16 and 18 are exactly equally far, and float rounding picks the left or right one; the reference picked both sides at heading 128 in two runs. Motion and burst as before.",
    "bead": "kuluu-next-w7r7.178",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/32_zoom.jpg artifacts/survey-b64a-w104/32_strip.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s72/tonberry-flash/reads.json; artifacts/implement-2d89/s72/tonberry-flash/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",
@@ -13433,12 +13429,11 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: white core of the light beam at 'It... It cannot be!'",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stage 57 draws the core pure white, as the reference, but its saturated part is 91 px wide against 39 px and lacks the darker stripes.",
+   "status": "matched",
+   "reason": "Paired 2026-12-29, 30 frames each: mean core width 32.3 and 34.2 px in the reference, 31.4 and 33.2 px in Kuluu (standard error 1). The band right of the core is (180,190,223) and (181,193,221). Core white and stripe levels agree.",
    "bead": "kuluu-next-fk50.255",
-   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-beamc.png; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_census_hukt.json",
-   "identity": "implement-2d89-bfff9102d"
+   "evidence": "artifacts/implement-2d89/s70/fulcrum-beam/sheet-stripes.png; artifacts/implement-2d89/s70/fulcrum-beam/sheet.png; artifacts/implement-2d89/s70/fulcrum-beam/result.txt",
+   "identity": "implement-2d89-46c81e015"
   },
   {
    "family": "world-render",
@@ -13452,12 +13447,11 @@
   {
    "family": "world-render",
    "scenario": "Weather change: fade of a zone light that belongs to one weather set (zone 153 ki03, sunny to clouds and back)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference ramps the light in a straight line to 0 in about 39 s and back to 400 in about 41 s. Kuluu switches it at once.",
+   "status": "matched",
+   "reason": "Stage 72, both clients on the same weather packets. Sunny to clouds: 400 to 0 in a straight line in about 17.5 s in the reference and 16.5 s in Kuluu. Back: 0 to 400 in about 22 s and 21 s. The largest gap at one moment is 20 of 400. For sunny to fine, where both sets own the lamp, the lowest value is 31 and 39.",
    "bead": "kuluu-next-fk50.258",
-   "evidence": "artifacts/implement-2d89/s56/checks/weather3/",
-   "identity": "implement-2d89-bfff9102d"
+   "evidence": "artifacts/implement-2d89/s72/weather-lamp-fade/result.txt; artifacts/implement-2d89/s72/weather-lamp-fade/sheet-to-clouds.png; artifacts/implement-2d89/s72/weather-lamp-fade/sheet-to-suny.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",
@@ -13489,12 +13483,11 @@
   {
    "family": "world-render",
    "scenario": "San d'Oria opening (zone 230 event 503): sky and clouds in the first castle shot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Seen in a Kuluu process that had logged out once: the logout removed the sky dome, so the sky showed one flat pale yellow behind faint clouds; the reference shows contrasted clouds with dark blue gaps. A fresh launch is not yet compared.",
+   "status": "matched",
+   "reason": "Fresh launch: cloud shot median (118,117,115) against (121,120,115) and p10 (93,94,105) against (95,96,105). After a logout and a login in one process the zone 230 noon sky is drawn again: (73,73,95) against (80,80,99) in the reference. The event itself was not played after the second login.",
    "bead": "kuluu-next-fk50.261",
-   "evidence": "artifacts/implement-2d89/s60/opening503/sky.png",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s72/fk50.261-fresh/sheet-sky.png; artifacts/implement-2d89/s72/fk50.261-fresh/sheet.png; artifacts/implement-2d89/s72/relog/sheet.png; artifacts/implement-2d89/s72/relog/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",
@@ -13528,32 +13521,29 @@
   {
    "family": "world-render",
    "scenario": "Screen distortion at a standing character's feet in the Selbina surf: place and extent of the displaced patch",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference displaces the boots and about 25 px below them; Kuluu displaces a smaller patch on the shins and nothing below the boots",
+   "status": "matched",
+   "reason": "Stage 69, four paired frames at one camera: the displaced patch covers the boots and the water below them in both clients; the mean patch box agrees within 5 px on each side. Live elements 6.7 in the reference, 9.1 in Kuluu, with the same look.",
    "bead": "kuluu-next-fk50.265",
-   "evidence": "artifacts/implement-2d89-w204/wading/",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s69/selbina-surf/sheet.png; artifacts/implement-2d89/s69/selbina-surf/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
    "scenario": "Distant tree canopy coverage and colour (Reisenjima 291, Vana 16:00, matched camera)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Mountain shows through 31% of a canopy box in Kuluu against 22% in the reference; leaf pixels 7 to 9 levels brighter; mountain itself equal",
+   "status": "matched",
+   "reason": "Stage 69, one camera: the mountain shows through 12.5% and 8.5% of the two canopy boxes in Kuluu, 12.5% and 8.3% in the reference; leaf colour within 2.4 levels, the control box within 1.",
    "bead": "kuluu-next-fk50.266",
-   "evidence": "artifacts/implement-2d89-w204/foliage/",
-   "identity": "implement-2d89-7ee8670a5"
+   "evidence": "artifacts/implement-2d89/s69/reisenjima-foliage/sheet.png; artifacts/implement-2d89/s69/reisenjima-foliage/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
    "scenario": "Sakura petal alpha track (sakura suk1 s1ta, flags 0x300) repeats every Vana hour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Static read (pin 4cb22de1, game 30261102_0): the sec2 0x63 flags word 0x300 of generator /saku:01/ef_s:01/suk1:05 (ROM/97/12.DAT) sets the 0x3F repeat count to (0x300>>5)&0x1ff = 24, so the s1ta alpha track samples at fmod(day_fraction*24,1) and repeats once per Vana hour. Kuluu parses only flags&0xf as the curve and samples tod_color tracks at day_fraction, playing the curve once per Vana day. Live paired check not yet run.",
+   "status": "matched",
+   "reason": "Zone 270, tree model 390, matched cameras, 160 s. The alpha factor of the 23 petals follows the s1ta keys with a 144 s period (one Vana hour) in both clients: pulses of 14 s and 19 s, almost nothing between. Phases are 0.75 s apart. Below 0.01 the reference skips the draw and writes the factor back to 1, so a read of 1 there is no drawn petal.",
    "bead": "kuluu-next-dwfc.8.14",
-   "evidence": "artifacts/implement-5f9d-w60/tod-flags-census.json | artifacts/implement-5f9d-w60/s1ta-track.json | docs/environment-audit-day-fraction-units-implement-5f9d-w60-20261228.json",
-   "identity": "implement-5f9d-w60-7f4741ea2"
+   "evidence": "artifacts/implement-2d89/s72/petals/view/petals.json; artifacts/implement-2d89/s72/petals/view/pulse1_ref.png; artifacts/implement-2d89/s72/petals/view/pulse1_kuluu.png; artifacts/implement-2d89/s72/petals/view/pulse3_ref.png; artifacts/implement-2d89/s72/petals/view/pulse3_kuluu.png",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",
@@ -13567,22 +13557,20 @@
   {
    "family": "world-render",
    "scenario": "Inside of the Southern San d'Oria gate arch seen from the lawn (zone 230, look to -z from -37 2 -5, 12:44, clear): darkness and haze",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Equal cameras: the inside of the arch reads (31,30,31) in the reference and (46,47,50) in Kuluu; the walls around it agree within 1 level.",
+   "status": "matched",
+   "reason": "Equal cameras: the arch interior is (29.8,29.1,30.2) deep and (30.6,29.8,30.5) mid in Kuluu against (29.4,29.0,30.1) and (30.0,29.5,30.4) in the reference; the wall beside it agrees within 1 level.",
    "bead": "kuluu-next-fk50.271",
-   "evidence": "artifacts/implement-2d89/s68/sandoria-equal-camera/view1_ref.png; artifacts/implement-2d89/s68/sandoria-equal-camera/view1_kuluu.png; artifacts/implement-2d89/s68/sandoria-equal-camera/zoom.png; artifacts/implement-2d89/s68/sandoria-equal-camera/result.txt",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/fk50.271/boxes.txt; artifacts/implement-2d89/s69/fk50.271/arch.png; artifacts/implement-2d89/s69/fk50.271/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
    "scenario": "Character ground shadow just after noon (zone 230, 12:40 to 12:51, clear): direction",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Both characters stand in zone 230 at -37 2 -5 while noon passes. The reference's shadow vector stays at (0.010, -1.000, 0) at each sample from 12:04 to 12:51. Kuluu's shadow holds at 12:38 and follows the sun by 12:42, because it eases by each frame's own time. After a load at 12:40 or 15:00 the two shadows agree.",
+   "status": "matched",
+   "reason": "Both characters stood at one point of zone 230 while noon passed, stage 69: at 12:50 both shadows still lie under the feet in the same place, and the reference's vector reads 0.010, -1.000, 0. Four frames that average 50 ms or more end the hold in the reference's rule, so a slow spell in either client can end it sooner; this run had none in Kuluu.",
    "bead": "kuluu-next-fk50.272",
-   "evidence": "artifacts/implement-2d89/s68/noon-shadow/noonpass-result.txt; artifacts/implement-2d89/s68/noon-shadow/noonpass.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/noon-shadow/at-1250.png; artifacts/implement-2d89/s69/noon-shadow/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
   },
   {
    "family": "world-render",
@@ -13596,12 +13584,38 @@
   {
    "family": "world-render",
    "scenario": "Selbina pier lamp flare: angle of the four long rays on each lamp",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Equal cameras at two distances: the reference turns the rays of each lamp to another angle (vertical, about 20 and 45 degrees); Kuluu draws them at 45 degrees on all five lamps.",
+   "status": "matched",
+   "reason": "Same camera at two distances on stage 69, Selbina at dusk: on all six visible lamps the long rays point the same way in both clients, with a different angle on each lamp.",
    "bead": "kuluu-next-fk50.274",
-   "evidence": "artifacts/implement-2d89/s68/fk50.240/lamps-first-distance.png; artifacts/implement-2d89/s68/fk50.240/lamps-second-distance.png; artifacts/survey-b64a-w127/halo_half.png",
-   "identity": "implement-2d89-5d144e247"
+   "evidence": "artifacts/implement-2d89/s69/lamp-rays/lamps-enlarged.png; artifacts/implement-2d89/s69/lamp-rays/scenes.png; artifacts/implement-2d89/s69/lamp-rays/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm sun-glow sheets (lf02) in the dusk sky, 16:51, 17:54 and 18:15 Vana, weather 1, matched camera",
+   "status": "matched",
+   "reason": "Stage 69: largest mean-colour gap of 32 sky tiles 5.9, 7.3 and 7.0 levels; sky level against 16:51 is 0.95 and 0.95 in the reference, 0.95 and 0.98 in Kuluu.",
+   "bead": "kuluu-next-fk50.267",
+   "evidence": "artifacts/implement-2d89/s69/zhayolm-sun-glow/sheet-sun.png; artifacts/implement-2d89/s69/zhayolm-sun-glow/result.txt",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster that stops fighting while another player's swing lands on it: the idle clip waits for the hit's hold",
+   "status": "matched",
+   "reason": "Stage 69, bee (model 272) disengaged by the server 0.2 s after a swing resolves, three tries: idl0 starts 0.65, 0.72 and 0.72 s after the swing clip in the reference and 0.60, 0.67 and 0.66 s in Kuluu, after dfi0 in both. The status arrives sooner, so both clients hold it.",
+   "bead": "kuluu-next-fk50.269",
+   "evidence": "artifacts/implement-2d89/s69/monster-status-hold/result.txt; artifacts/implement-2d89/s69/monster-status-hold/sheet-bee.png",
+   "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ceizak event 36 at 396 to 405 s by day: no dark patch over the palm and the sky",
+   "status": "matched",
+   "reason": "The patch over the palm and the sky is gone (stage 75, by day). The strip of ground at the eye has the reference's brightness: 17,13,13 in both at 405 s on stage 76, at dusk, with Kuluu's shadows Normal. The black edge was the ground shadow of the actor that carries the camera.",
+   "bead": "kuluu-next-f6s0.67.134",
+   "evidence": "artifacts/implement-2d89/s76/ev36strip/pair.png; artifacts/implement-2d89/s76/ev36strip/at405_ref.png; artifacts/implement-2d89/s76/ev36strip/at405_kuluu.png; artifacts/implement-2d89/s76/ev36strip/result.txt; artifacts/implement-2d89/s75/ev36patch/at399_kuluu.png; artifacts/implement-2d89/s75/ev36patch/at399_ref.png",
+   "identity": "implement-2d89-0e013d3ca"
   }
  ]
 }

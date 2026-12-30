@@ -575,7 +575,7 @@
    "family": "targeting",
    "scenario": "a server retarget (0x058) and the player's own target selection arriving in the same frame",
    "feature_id": "targeting.a-server-retarget-0x058-and-the-player-s-d985bd",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-29 (stage 71)",
    "priority": 3,
    "owner_bead": "kuluu-next-7m8.46",
    "basis": "Kuluu applies the server retarget first, so the player's selection wins (schedule order). No recorded reference observation decides it.",
@@ -589,7 +589,8 @@
     "Whether both target sounds are heard.",
     "The names of the actor type bytes and of flag bit 13, which decide refusal and lock-on."
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "matches",
+   "existing_row": "targeting: Server retarget (0x058) and /assist while another monster is locked: target and lock, Auto-target ON and OFF"
   },
   {
    "family": "targeting",
