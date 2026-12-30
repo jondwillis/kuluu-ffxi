@@ -13484,12 +13484,11 @@
   {
    "family": "world-render",
    "scenario": "San d'Oria opening (zone 230 event 503): sky and clouds in the first castle shot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Seen in a Kuluu process that had logged out once: the logout removed the sky dome, so the sky showed one flat pale yellow behind faint clouds; the reference shows contrasted clouds with dark blue gaps. A fresh launch is not yet compared.",
+   "status": "matched",
+   "reason": "Fresh launch: cloud shot median (118,117,115) against (121,120,115) and p10 (93,94,105) against (95,96,105). After a logout and a login in one process the zone 230 noon sky is drawn again: (73,73,95) against (80,80,99) in the reference. The event itself was not played after the second login.",
    "bead": "kuluu-next-fk50.261",
-   "evidence": "artifacts/implement-2d89/s60/opening503/sky.png",
-   "identity": "implement-2d89-84192ebdf"
+   "evidence": "artifacts/implement-2d89/s72/fk50.261-fresh/sheet-sky.png; artifacts/implement-2d89/s72/fk50.261-fresh/sheet.png; artifacts/implement-2d89/s72/relog/sheet.png; artifacts/implement-2d89/s72/relog/result.txt",
+   "identity": "implement-2d89-8f3f1c2ec"
   },
   {
    "family": "world-render",
