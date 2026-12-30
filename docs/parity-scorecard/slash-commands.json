@@ -3034,12 +3034,11 @@
   {
    "family": "slash-commands",
    "scenario": "/ws with a name that has a colon ('Blade: Ten') in battle: accepted as a weapon skill",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference takes the name and answers 'does not have enough TP.' at 149 TP. Kuluu prints its command error and sends nothing, because its name table has 'Blade Ten'.",
+   "status": "matched",
+   "reason": "Same answer in both clients on stage 74: \"Blade: Ten\", \"blade: ten\" and \"Blade: To\" are accepted (TP refusal), \"Blade Ten\" gives the command error",
    "bead": "kuluu-next-dwfc.30",
-   "evidence": "artifacts/implement-2d89/s73/wsname/ws24_ref.png; artifacts/implement-2d89/s73/wsname/ws24_kuluu.png",
-   "identity": "implement-2d89-847b7bcac"
+   "evidence": "artifacts/implement-2d89/s74/wsname/result.txt; artifacts/implement-2d89/s74/wsname/lines_ref.png; artifacts/implement-2d89/s74/wsname/lines_kuluu.png",
+   "identity": "implement-2d89-16d1a2dbf"
   }
  ]
 }
