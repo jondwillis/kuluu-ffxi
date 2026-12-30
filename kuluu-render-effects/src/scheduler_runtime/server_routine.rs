@@ -784,13 +784,9 @@ mod server_routine_tests {
             app.update();
         }
         assert!(started(&app), "kan1 did not start on the geyser NPC");
-        let assets = app
-            .world()
-            .get::<ActionAssets>(npc)
-            .expect("the zone DAT assets attach to the NPC");
         assert!(
-            assets.zone_space_unattached,
-            "zone DAT generators place in zone coordinates"
+            app.world().get::<ActionAssets>(npc).is_some(),
+            "the zone DAT assets attach to the NPC"
         );
     }
 

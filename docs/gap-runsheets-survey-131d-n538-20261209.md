@@ -135,7 +135,7 @@ Score each of the three live rows separately: NPC, pet of another player, pet of
 | --- | --- |
 | Server | Ephemeral local slot. Synthetic provider door actor: render `promyvion-door-0g1-0x00e-open-8` with the DoorId bytes of the target door (read: layout in the registry fixture: UniqueNo at offset 4, ActIndex at 8, position floats at 12, 16, 20, animation byte at 31, look.size 2 at 48, DoorId at 52). Label rows synthetic provider |
 | Step 0, static | Run `cargo run -p ffxi-dat --example zone-scheduler-stages -- ZONE` through `python3 scripts/cargo.py` for zones 9, 54, 79, 267. Run `zone-generators ZONE`. Record the exact door directory FourCC and routine path, and generator positions. The FourCC of the door directory is the DoorId (as `_1b0` is for `into`) |
-| Position | Stand at the generator position of the routine. Routines are in zone space (`zone_space_unattached`), so the effect plays at the DAT position, not at the door actor |
+| Position | Stand at the generator position of the routine. Their unattached generators are in zone space, so the effect plays at the DAT position, not at the door actor |
 | Zone 267 | Kamihr Drifts: `!pos -352 -1 285 267` is inside Icy Palisade and Territorial Lucerewe aggro range. Run `!immortal` on both characters first. A K.O. reference ignores typed GM lines (w124) |
 | Zones 9, 54, 79 | Accept natural danger. `!immortal` on both |
 | Door actors | Per zone, spawn one synthetic door actor per target FourCC. Use a distinct UniqueNo and ActIndex. Spawn it inside view at the generator position |

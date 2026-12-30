@@ -760,9 +760,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, key: u32) -> ParsedActi
     };
     if ffxi_dat::zone_dat::is_zone_model_file(file_id) {
         // A zone routine (s2c 0x038, the MAPSCHEDULOR cue) reads the zone's model DAT, which
-        // the zone load already read. Its unattached generators sit at their zone position,
-        // as the zone-DAT door directories' do.
-        assets.zone_space_unattached = true;
+        // the zone load already read.
         assets.apply_d3m_load_context(EffectFileLoad::ZoneLoad);
     } else {
         // An action requests its effect DAT on demand, after the zone load has finished.

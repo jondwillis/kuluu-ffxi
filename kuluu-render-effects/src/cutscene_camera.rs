@@ -574,10 +574,17 @@ const ACTOR_CAMERA_FULL_FOCAL_LENGTH: f32 = 200.0;
 
 /// The view a camera actor asks for. The eye and the look-at point are attachment points of the
 /// model. The heading of the lens joint's X axis scales the roll, and the lift of its Y axis
-/// scales the focal length. The reference drops a look-at point that coincides with the eye, so
-/// the view then keeps turning toward `last_look_at`.
+/// scales the focal length. The axes keep the joint's scale, because the camera clips animate the
+/// roll and the zoom as the X and Y scale of that joint
+/// (docs/actor-camera-lens-scale-static-read-implement-2d89-w266-20261230.json). The reference
+/// drops a look-at point that coincides with the eye, so the view then keeps turning toward
+/// `last_look_at`.
 ///
-/// None when the model has no such attachment points.
+/// None when the model has no such attachment points, or when its lens gives no focal length to
+/// project with.
+///
+/// Unverified: what the reference draws for a lens with a Y scale of 0. Only clip `i010` of file
+/// 69783 has one. Check: capture routine `i001` of that file on a camera actor.
 fn actor_camera_frame(
     actor: &Transform,
     render: &kuluu_render_actors::ffxi_actor_render::FfxiRenderActor,
@@ -595,8 +602,9 @@ fn actor_camera_frame(
     let lens = render.world_pose().get(lens.index)?;
     let basis = ffxi_to_bevy_basis();
     let to_dat_world = basis.inverse() * actor.rotation * basis;
-    let axis = |column: Vec4| to_dat_world * column.truncate().normalize_or_zero();
-    Some(CameraFrame {
+    let axis = |column: Vec4| to_dat_world * column.truncate();
+    let focal_length = ACTOR_CAMERA_FULL_FOCAL_LENGTH * axis(lens.y_axis).y;
+    (focal_length > 0.0).then(|| CameraFrame {
         eye,
         target: if look_at == eye {
             last_look_at
@@ -604,7 +612,7 @@ fn actor_camera_frame(
             look_at
         },
         roll: ACTOR_CAMERA_FULL_ROLL_DEGREES.to_radians() * axis(lens.x_axis).z,
-        focal_length: ACTOR_CAMERA_FULL_FOCAL_LENGTH * axis(lens.y_axis).y,
+        focal_length,
     })
 }
 
@@ -2377,6 +2385,86 @@ mod tests {
             (camera(&mut app).translation - last.translation).length() < 1e-4,
             "a released actor moved the camera"
         );
+    }
+
+    /// The camera model 524 at the start of clip `i0a0`, which closes zone 291 event 9: joints 2, 3
+    /// and 4 are the eye, the look-at point and the lens, and the lens scale holds the roll and
+    /// the zoom.
+    #[test]
+    fn a_camera_clip_sets_the_roll_and_the_zoom_through_the_lens_scale() {
+        const EYE: [f32; 3] = [-0.23, -1.545, -1.691];
+        const LOOK_AT: [f32; 3] = [-0.23, -2.316, 0.03];
+        const LENS_SCALE: [f32; 3] = [-0.039, 4.432, 1.0];
+        const REFERENCES: usize = 29;
+        const NO_TURN: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
+        let joint = |rotation, parent| ffxi_dat::skel::Joint {
+            rotation,
+            translation: [0.0; 3],
+            parent,
+        };
+        let quarter_turn = [
+            0.0,
+            std::f32::consts::FRAC_1_SQRT_2,
+            0.0,
+            -std::f32::consts::FRAC_1_SQRT_2,
+        ];
+        let reference = |index| ffxi_dat::skel::JointReference {
+            index,
+            rotation: [0.0; 3],
+            position_offset: [0.0; 3],
+        };
+        let mut references = vec![reference(0); REFERENCES];
+        references[ACTOR_CAMERA_EYE] = reference(2);
+        references[ACTOR_CAMERA_LOOK_AT] = reference(3);
+        references[ACTOR_CAMERA_LENS] = reference(4);
+        let skeleton = ffxi_dat::skel::Skeleton {
+            id: ffxi_dat::datid::DatId::from_str("acti"),
+            joints: vec![
+                joint(quarter_turn, None),
+                joint(NO_TURN, Some(0)),
+                joint(NO_TURN, Some(1)),
+                joint(NO_TURN, Some(1)),
+                joint(NO_TURN, Some(1)),
+            ],
+            references,
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let frame = |lens_scale: [f32; 3]| {
+            let pose = ffxi_actor::skeleton_instance::pose_world(
+                &skeleton,
+                |index| {
+                    let (translation, scale) = match index {
+                        2 => (EYE, [1.0; 3]),
+                        3 => (LOOK_AT, [1.0; 3]),
+                        4 => ([0.0; 3], lens_scale),
+                        _ => return None,
+                    };
+                    Some(ffxi_dat::skel_anim::KeyFrameTransform {
+                        rotation: NO_TURN,
+                        translation,
+                        scale,
+                    })
+                },
+                ffxi_actor::skeleton_instance::RootTransform::identity(),
+                &[],
+            );
+            let render = kuluu_render_actors::ffxi_actor_render::render_actor_for_test(
+                skeleton.clone(),
+                pose,
+            );
+            actor_camera_frame(&Transform::from_xyz(780.0, 0.0, -20.0), &render, Vec3::ZERO)
+        };
+
+        let drawn = frame(LENS_SCALE).expect("the model has camera attachment points");
+        assert!((drawn.focal_length - 886.4).abs() < 0.05, "{drawn:?}");
+        let roll = LENS_SCALE[0] * ACTOR_CAMERA_FULL_ROLL_DEGREES.to_radians();
+        assert!((drawn.roll - roll).abs() < 1e-4, "{drawn:?}");
+        assert!((drawn.eye.y - 1.545).abs() < 1e-3, "{drawn:?}");
+        let sight = Vec3::from_array(LOOK_AT).distance(Vec3::from_array(EYE));
+        assert!((drawn.target.distance(drawn.eye) - sight).abs() < 1e-3);
+
+        assert!(frame([0.0, 0.0, 1.0]).is_none(), "a lens with no zoom");
     }
 
     /// The pose rules of a camera actor end with its camera: on the event end, on a zone change,

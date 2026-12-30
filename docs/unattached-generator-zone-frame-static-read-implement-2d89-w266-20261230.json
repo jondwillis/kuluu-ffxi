@@ -1,0 +1,57 @@
+{
+ "title": "An unattached generator has no attach frame, so its position is its zone position",
+ "date": "2026-12-30",
+ "actor": "implement-2d89-w266",
+ "beads": [
+  "kuluu-next-dwfc.3.28"
+ ],
+ "reference_pin": "4cb22de1",
+ "game_build": "2026-11-02",
+ "method": "Static read of the pinned translation, and a data census of the installed DATs. No client was launched.",
+ "frame": "The attach frame builder (0x10053E60) returns before it builds anything when the attach mode is 0. The frame store of the generator (+0xA4) is allocated only by its getter (0x10053E00), which the builder calls after that test, and a cloned generator starts with an empty store (0x10053450). An element that asks for its generator's frame (0x100473F0) then gets none, so its own position is a zone position.",
+ "routine_start": "The particle stage of a routine (0x100575A0) adds no actor position for attach mode 0. The file of the routine makes no difference.",
+ "example": {
+  "script": "Zone 291 event 9 at 0x2BF2 starts routine kyu0 on actor 0x1123301.",
+  "file": "70861 = ROM/348/120.DAT",
+  "generators": [
+   "kyu2",
+   "bara",
+   "kyu1",
+   "kau1",
+   "kun1",
+   "ktb1",
+   "kyu0"
+  ],
+  "attach_mode": 0,
+  "authored_position": [
+   780.0,
+   0.0,
+   20.0
+  ],
+  "player_position_from_script": [
+   780.0,
+   0.0,
+   20.0
+  ]
+ },
+ "census": {
+  "scope": "Attach mode 0 generators that a routine starts, in files that are not zone model files. The axis of the authored position with the largest value decides the class.",
+  "over_12_yalms": {
+   "static_mesh": 1095,
+   "sheet": 120,
+   "sound": 890
+  },
+  "up_to_12_yalms_not_camera_space": {
+   "static_mesh": 59,
+   "sheet": 16,
+   "sound": 86
+  },
+  "camera_space_with_element_projection": 1971,
+  "camera_space_without_bit_0x1": 81
+ },
+ "not_covered": [
+  "Sound generators: Kuluu still plays an unattached one at the target or the caster. The frame that the reference's sound element reads was not checked.",
+  "Rumble generators in camera space: Kuluu still measures them from the caster.",
+  "Camera-space generators whose billboard word has 0xC but not 0x1."
+ ]
+}

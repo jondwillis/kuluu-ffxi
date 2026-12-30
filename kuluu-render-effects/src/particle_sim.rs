@@ -2304,20 +2304,19 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 // reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
 // never loses its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
-/// The frame a generator from `assets` spawns in. An unattached generator of a set flagged
-/// [`ActionAssets::zone_space_unattached`] spawns at the zone origin, so its authored
-/// position is its zone position. Every other generator uses [`attach_frame`], or `fallback`
-/// when the owner has no actor.
+/// The frame a generator spawns in. An unattached generator has no attach frame, so its authored
+/// position is its zone position, whichever file it is from and wherever the actor of its routine
+/// stands (docs/unattached-generator-zone-frame-static-read-implement-2d89-w266-20261230.json).
+/// Every other generator uses [`attach_frame`], or `fallback` when the owner has no actor. So does
+/// an unattached camera-space one, which has no zone position.
 fn generator_frame(
-    assets: &ActionAssets,
     def: &ParticleGeneratorDef,
     owner: Entity,
     target: AttachTarget,
     q: &AttachQueries<'_, '_>,
     fallback: Vec3,
 ) -> AttachFrame {
-    if assets.zone_space_unattached
-        && def.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED
+    if def.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED && !def.element_projection
     {
         return AttachFrame::at(Vec3::ZERO);
     }
@@ -2944,7 +2943,6 @@ pub fn spawn_particle_generators(
                     // A world-space haze emits elements like a particle generator, and each
                     // element draws its own fan over its own scene copy.
                     let frame = generator_frame(
-                        dist_assets,
                         &dist.generator_view,
                         ev.actor,
                         target,
@@ -3066,14 +3064,7 @@ pub fn spawn_particle_generators(
             ) else {
                 continue;
             };
-            let frame = generator_frame(
-                assets,
-                &def,
-                ev.actor,
-                target,
-                &attach,
-                actor_xf.translation,
-            );
+            let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
             let origin = frame.point(Vec3::from_array(def.base_position));
             arm_rumble_effect(
                 envelope.clone(),
@@ -3123,14 +3114,7 @@ pub fn spawn_particle_generators(
             }
             continue;
         };
-        let frame = generator_frame(
-            assets,
-            &def,
-            ev.actor,
-            target,
-            &attach,
-            actor_xf.translation,
-        );
+        let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
         let origin = frame.translation;
         let specular = specular_layer(
             &def,
@@ -8326,6 +8310,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod unattached_frame;
     mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;

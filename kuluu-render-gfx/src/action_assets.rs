@@ -168,11 +168,6 @@ pub struct ActionAssets {
     /// The routines of the directory tree this set was read from, for stage 0x73's
     /// nearest-first lookup. Empty for sets whose routines resolve by name alone.
     pub routine_tree: RoutineTree,
-    /// The set's unattached generators state their position in zone coordinates, not as an
-    /// offset from the routine's actor. Set for zone-DAT door directories: a street lamp's
-    /// generators sit at the lantern's zone position
-    /// (docs/door-type-lamp-light-routines-static-research-20261205.md, Generator parameters).
-    pub zone_space_unattached: bool,
 }
 
 /// When the client reads the resource file an asset set came from. This decides the scale of
