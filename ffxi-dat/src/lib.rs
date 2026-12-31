@@ -23,6 +23,7 @@ pub mod creation_movie;
 pub mod d3m;
 pub mod datid;
 pub mod dmsg;
+pub mod emote_list;
 pub mod escutcheon_text;
 pub mod event_dat;
 pub mod event_locate;

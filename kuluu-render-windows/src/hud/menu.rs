@@ -1763,9 +1763,10 @@ pub fn key_item_rows(
         .collect()
 }
 
-/// One row per emote of the catalogue, in the window's order. HELM-only ids
-/// are server-initiated and skipped; the Job row appears only when the 0x11A
-/// bitfield unlocks the current main job's gesture (bit = job id - 1).
+/// One row per entry of the open list, in the window's order. HELM-only ids
+/// are server-initiated and skipped. Without the installed row table the Job
+/// row opens no list, and appears only when the 0x11A bitfield unlocks the
+/// current main job's gesture (bit = job id - 1).
 pub fn emote_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     emotes: &super::emote_list::EmoteListState,
@@ -1773,11 +1774,11 @@ pub fn emote_rows(
     use ffxi_proto::map::emote;
     let main_job = kuluu_render_core::snapshot::self_jobs(snap).map_or(0, |jobs| jobs.main);
     emotes
-        .ordered()
-        .into_iter()
+        .open_entries()
         .filter(|entry| !emote::HELM_ONLY.contains(&entry.emote_id))
         .filter(|entry| {
             entry.emote_id != emote::JOB
+                || entry.opens
                 || snap
                     .emote_jobs
                     .is_some_and(|bits| ffxi_proto::decode::EmoteList::job_bit_set(bits, main_job))

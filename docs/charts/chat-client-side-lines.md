@@ -155,8 +155,19 @@ Bead: `kuluu-next-dwfc.6.16`. A row of either list is tested before its target c
 - The mount wait is the u32 at 0xF8 of s2c 0x119 (writer `0x10099430`, refusal `0x10228390`).
 - 183 is not built. The client starts a 60 s timer only when the u32 at body offset 0x18 of s2c 0x044 (blue magic) changes.
   LSB sends zeros there, so the line cannot print on an LSB server.
-- Left: the ability type 20 TP check (`0x1022627E`). The reference also dims a refused ability row (`0x10226090`); Kuluu does
-  not. Typed `/mount` has no wait check. 77 needs status 6, which LSB does not send.
+- Every refusal of `0x10226180` also dims its row: the row draw (`0x10226090`) asks the same function. Two lines print
+  without a dim row: 94 on the trait list, and 93, which is tested after the refusal. Mount rows follow the same rule
+  (`0x10227CF0`, `0x10228390`). Built: `refusals::by_ability_row` answers both the row colour and Enter.
+- A refused group row prints its line and does not open its list. The group rows of Quick Draw, Stratagems and Ready have
+  recast ids of their own (199, 233, 255), so a spent charge refuses only the members. Built.
+- Blood Pacts (types 6 and 10) have an MP test and no recast test. Built.
+- Type 20 is the monster skill list of Monstrosity. A skill needs the TP at +0x0C of its command record, else error 95.
+  Status 376 does not waive it. Built, with the same cost in the TP box. A skill above the monster level is dim and
+  prints nothing (byte +0x0F); Kuluu does not list such a skill.
+- Typed `/mount` (`0x1007BB90`) has no wait check, so error 76 belongs to the mount list alone. With a name it tests, in
+  order: resting 81, seated 160, mounted 75, status 6 77, synthesis 78, costume 177, Mog House 68. Kuluu tests 81, 160,
+  75 and 177. Without a name it is a command error.
+- 77 needs status 6, which LSB does not send.
 
 ## Auction House result lines
 
@@ -178,8 +189,12 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 - A result other than 1 at command 2 opens no menu. Command 2 with 0xFF prints notice 62 twice.
 - The bid handler is `0x101D8FB0` (result table `0x101D906C`, jump table `0x101D905C`).
 - A bid with 0xF5 or 0xFF also prints "unable to buy" in Kuluu. The reference result table gives the same; not compared.
-- Not built: the reference closes the window on 0xFF. Command 10 (place a sale) with result 2 prints nothing in the
+- Not built: the reference closes the window on 0xFF. What closes it is not read. Command 10 (place a sale) with result 2 prints nothing in the
   reference, and Kuluu prints "Failed to place merchandise".
+
+Error 176 comes on Enter on a Sell row (`0x101DAE20`, `0x100FECD0`), before the partial stack note and before error 109.
+The item record must have charges (+0x2D), extdata byte 0 must be 1, and byte 3 must have bit 0x10 or 0x20. LSB sets 0x10
+below the maximum and 0x20 at zero, so Kuluu compares the charge count with the maximum. Nothing opens.
 
 ## Refusals of other menus
 
@@ -193,13 +208,19 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 | 108 | A bid with no free row among eight sale rows (`0x101DAB80`) | Not built: LSB holds at most seven sales, so it cannot print |
 | 110 | A bid confirm while the flag of an earlier bid is set (`0x101D9B50`). The s2c bid result clears it | Not built: Kuluu takes no input while a request is open. Check whether the reference lets a second confirm through |
 | 128 | The shop buy window with no free slot in the inventory (`0x10211290`) | Not built: a matched row of `vendor.json` records no line for this case |
-| 194 | No direct errors print and none of the three tables holds this id | Counted as no gap. `/sitchair` (`0x1007C390`) prints nothing |
-| Notice 15 | A synthesis send with more than eight units in the ten slots (`0x101E1D40`) | Not built: the Kuluu count control stops at eight units. Check the reference control |
-| Notice 296 | Layout, a furnishing with flag 0x40 at byte +0x11 while `0x101D75B0` is false (`0x101DE220`, `0x101F4370`) | Not built: Kuluu lists only the furnishings of its floor |
+| 194 | Emote List: Enter on a chair row whose bit in s2c 0x11A is clear (`0x10227280`, `0x10227550`). `/sitchair` prints nothing | Built, with the three deeper lists of the window |
+| Notice 15 | A synthesis send with more than eight units in the ten slots (`0x101E1D40`). It comes before errors 99, 140, 81 and 100 | Not built: the Kuluu count control stops at eight units, so the state cannot occur. The reference control is not read |
+| Notice 296 | Storage window of a safe: Enter on a furnishing that stands on the other floor (`0x101DE220`, `0x101F4370`). Its row is dim red, 0x80602020, against dim grey for one of this floor (`0x101DC7F0`, `0x101DD380`). The Layout list leaves these rows out (`0x101F5840`) | Built in the storage window. `0x101D75B0` must also be false; Kuluu takes that as inside the Mog House |
 
 - The recorded eighth Auction House listing prints notice 55, so LSB does not send 0xF3 there.
 - `0x101FCFD0` prints error 138 on a timer, not 128.
 - Not read: the two client-side sale steps that also print 109, and "an item in a trade slot".
+
+Emote List rows (file 96, `ROM/327/122.DAT`; texts in file 55676): 32-byte records with the row id, two text entries, the
+id of the row that opens its list, the command word and its argument. `/bell`, `/jobemote` and `/sitchair` have no word
+and open a list of 25, 22 and 13 rows. Escape returns to the row that opened the list. A row whose 0x11A bit is clear is
+dim. Enter on such a job emote sends it at once, without the target cursor, and with the error sound. Errors 176 and 194
+also play the error sound.
 
 ## Confirm boxes
 
@@ -284,12 +305,12 @@ The count leaves out the five shared printers and the log's own line wrapper (`0
 | `0x100A0200`, `0x100A02D0`, `0x100A03C0` | An event starts during an event | Notice 129 | 191 | Same text in the source; trigger not compared |
 | `0x10077E30` | A command that the client refuses | Error text of the command | 157 | Same |
 | `0x100D9B20`, `0x100D9E50` | Battle and basic messages of the server | Server text tables | By message | Same |
-| `0x101DE220`, `0x101F4370` | Layout: a furnishing of the other floor | Notice 296 | 121 | Missing: `kuluu-next-dwfc.6.16` |
-| `0x10227550` | A chair that the player does not have | Error 194 | 123 | Missing: `kuluu-next-dwfc.6.16` |
+| `0x101DE220`, `0x101F4370` | Storage: a furnishing of the other floor | Notice 296 | 121 | Built; not compared |
+| `0x10227550` | A chair that the player does not have | Error 194 | 123 | Built; not compared |
 | `0x101F4690` | Drop of a protected item | Format 48 | Message box | [Different; built](#second-drop-question) |
 | `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Help line | Missing; built, see [below](#bazaar-tax-note) |
 | `0x10207960` | Window of a pending invitation | Formats 0, 1 | Help line | Missing; built, see [below](#invitation-window) |
-| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Formats 28 and 29: same text. Format 27 had a fixed 12; it now has the stack size of the item. Error 176, a charged item that is not full: not compared, `kuluu-next-dwfc.6.16` |
+| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Formats 28 and 29: same text. Format 27 had a fixed 12; it now has the stack size of the item. Error 176, a charged item that is not full: built, not compared |
 | `0x100024F0` | A debug switch: model position and icon number | Formats in the program | 121 | Not reachable |
 | `0x101DA5D0`, `0x100A9700`, `0x100CEE00` | No caller found | - | - | Not reachable |
 | `0x10098610` | s2c 0x0B7: list of user names and numbers | Formats in the program | Log | Not reachable: a service list |

@@ -1056,6 +1056,9 @@ pub mod theme {
     /// readings, so the two are separate (same record).
     pub const DISABLED_LIST_TEXT: Color = Color::srgb_u8(154, 153, 195);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
+    /// A storage row whose furnishing stands on the other floor of the Mog
+    /// House: the white of a list row under the reference's dim red.
+    pub const OTHER_FLOOR_TEXT: Color = Color::srgb_u8(191, 64, 64);
     /// Neutral grey of the reference status EXP and NEXT Level lines, about (111, 111, 115).
     pub const NEUTRAL_GREY: Color = Color::srgb_u8(111, 111, 115);
     /// The reference's blue for a highlighted line of a status panel, such as

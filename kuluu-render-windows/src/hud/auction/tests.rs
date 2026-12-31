@@ -1305,6 +1305,7 @@ fn the_sell_list_card_stands_above_the_chat_and_prompts_move_it() {
             item_no: 4148,
             quantity: 1,
             sellable: true,
+            depleted: false,
         }],
     };
     let sell = SellPick {
@@ -1403,6 +1404,7 @@ fn a_long_list_reports_its_page_to_the_scroll_bar() {
                 item_no: 4148,
                 quantity: 1,
                 sellable: true,
+                depleted: false,
             })
             .collect(),
     };
