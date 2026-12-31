@@ -1,7 +1,7 @@
 //! The equipment set packets: c2s 0x051 wears a whole set, and c2s 0x052 with
 //! its answer s2c 0x116 checks a piece chosen in the set editor.
 
-use super::codec::{build_subpacket_clistatus, build_subpacket_header};
+use super::codec::build_subpacket_header;
 use kuluu_snapshot::{EquipSetPiece, EQUIP_SET_SLOTS};
 
 /// Entries one `GP_CLI_COMMAND_EQUIPSET_SET` holds, one per equipment slot.
@@ -30,16 +30,6 @@ pub(crate) fn build_subpacket_equipset(
         slot[2] = entry.container;
     }
     buf
-}
-
-/// The set request with a stats query after it, as a single equip change sends.
-pub(crate) fn build_equipset_and_status_request(
-    sync: u16,
-    entries: &[crate::state::EquipSetEntry],
-) -> (Vec<u8>, u16) {
-    let mut payload = build_subpacket_equipset(sync, entries);
-    payload.extend(build_subpacket_clistatus(sync.wrapping_add(1)));
-    (payload, sync.wrapping_add(2))
 }
 
 /// Bits 0 and 1 of the first byte of a checked piece; the container takes the

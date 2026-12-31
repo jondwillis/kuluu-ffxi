@@ -1,10 +1,11 @@
 # Equipment status snapshots
 
-`EquipmentStatusPlugin` requests authoritative character status once per Equipment session.
+`EquipmentStatusPlugin` requests authoritative character status when Equipment or Status opens, once per session of the window.
+Equipment sends two requests and Status one. See [the status query](charts/packet-request-bytes.md#status-query).
 Candidate lists and storage drill-downs remain within that session.
 Closing Equipment, zoning, or disconnecting resets its request lifecycle.
 
-The session's Equip command sends an ordered equip request followed by a character-status request.
+A change made in the Equipment window is followed by a character-status request. `/equip` and an equipment set send none.
 Equipment presentation uses the resulting snapshot without local combat-stat formulas.
 `EquipmentUiPlugin` owns the displayed Attack, Defense, and eight signed elemental values.
 
@@ -43,14 +44,13 @@ Original Main slots remained unchanged: Readability had an Onion Sword, while Cl
 Their Attack values remained 14 and 16 respectively; this trial does not compare Attack formulas.
 The native typeface remains an intentional presentation difference.
 
-## Query-cadence uncertainty
+## Query cadence
 
 Four quiet reference entries each emitted two `0x061` requests.
 Their separations were 48, 43, 42, and 36 observed frames.
 No gear change or pointer input occurred between each pair.
-The executable cause, timing rule, and retail applicability remain unproven.
-These observations do not establish a fixed retry interval or require a speculative native timer.
-Native retains its single entry request; exact entry-query cadence parity remains unverified.
+The cause was read from the executable on 2026-12-30: two owners ask, and the 1 s send interval delays the second.
+[The status query](charts/packet-request-bytes.md#status-query) gives the rule. Kuluu follows it; the timing has no paired trial.
 
 ## Restoration
 

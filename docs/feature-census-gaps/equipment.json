@@ -128,6 +128,34 @@
    "chart_game": "30261102_0",
    "chart_unknowns": [],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor: the piece-first order and the refusal sound",
+   "feature_id": "equipment.equipment-set-editor-the-piece-first-ord-4dd24e",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.25",
+   "confidence": "exists",
+   "basis": "Static read of the set editor (kuluu-next-dwfc.6.12).",
+   "reachability": "Shared server; the switch key is unknown.",
+   "chart": "docs/charts/ui-menus-equipment-set-editor.md#choosing-a-piece",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "missing"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Status queries (c2s 0x061) when Equipment or Status opens, after a change and after /equip",
+   "feature_id": "equipment.status-queries-c2s-0x061-when-equipment-6aa071",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static read of the 0x061 senders.",
+   "reachability": "Shared server, outbound tap; check g452.",
+   "chart": "docs/charts/packet-request-bytes.md#status-query",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

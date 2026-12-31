@@ -433,6 +433,21 @@ pub fn build_subpacket_motion(
     buf
 }
 
+/// The 0x05D of an emote at `target`, the id and index of another actor. The client names
+/// nobody for its own character, and writes the Param some emote ids fix
+/// (docs/charts/packet-request-bytes.md).
+pub(crate) fn build_emote(
+    sync: u16,
+    target: Option<(u32, u16)>,
+    emote_id: u8,
+    mode: u8,
+    param: u16,
+) -> Vec<u8> {
+    let (unique_no, act_index) = target.unwrap_or_default();
+    let param = ffxi_proto::map::emote::fixed_param(emote_id).unwrap_or(param);
+    build_subpacket_motion(sync, unique_no, act_index, emote_id, mode, param)
+}
+
 // c2s 0x119 GP_CLI_COMMAND_EMOTE_LIST — header only
 // (vendor/server/src/map/packets/c2s/0x119_emote_list.h declares no payload).
 pub fn build_subpacket_emote_list_req(sync: u16) -> Vec<u8> {
@@ -1112,18 +1127,6 @@ pub fn build_subpacket_equip_set(
     buf
 }
 
-/// Query stats after applying the gear action in the same ordered datagram.
-pub(crate) fn build_equip_and_status_request(
-    sync: u16,
-    container_index: u8,
-    equip_slot: u8,
-    container: u8,
-) -> (Vec<u8>, u16) {
-    let mut payload = build_subpacket_equip_set(sync, container_index, equip_slot, container);
-    payload.extend(build_subpacket_clistatus(sync.wrapping_add(1)));
-    (payload, sync.wrapping_add(2))
-}
-
 /// GP_CLI_COMMAND_ITEM_STACK, vendor/server/src/map/packets/c2s/0x03a_item_stack.h:
 /// `uint32_t Category` (container id) after the 4-byte subpacket header, so 8 bytes
 /// total (size_words = 2). The server consolidates same-id partial stacks.
@@ -1510,23 +1513,6 @@ pub(crate) fn build_subpacket_gameok(sync: u16) -> Vec<u8> {
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::GAMEOK,
         3,
-        sync,
-    ));
-    buf
-}
-
-// c2s 0x061 GP_CLI_COMMAND_CLISTATUS: unknown00 u8 @4 (validated 0..=1), padded
-// to a word. The server answers with SendLocalPlayerPackets — GROUP_ATTR for
-// self, CLISTATUS, ... (vendor/server/src/map/packets/c2s/0x061_clistatus.cpp).
-// Wire size is header(4) + body(4) = 8 bytes per the C++ struct
-// (0x061_clistatus.h: unknown00 u8, padding00 u8, padding01 u16), so
-// size_words must be 2 — declaring 1 makes LSB reject the packet at
-// validation before dispatch.
-pub(crate) fn build_subpacket_clistatus(sync: u16) -> Vec<u8> {
-    let mut buf = vec![0u8; 8];
-    buf[0..4].copy_from_slice(&build_subpacket_header(
-        ffxi_proto::map::c2s::CLISTATUS,
-        2,
         sync,
     ));
     buf
@@ -1927,24 +1913,6 @@ pub(crate) fn build_subpacket_group_checkid(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::GROUP_CHECKID, 1, sync).to_vec()
 }
 
-/// Pad `body` after the 4-byte header to a multiple of 4 bytes, keeping at
-/// least one NUL after the text.
-fn build_poll_packet(opcode: u16, sync: u16, first: u8, text: &[u8]) -> Vec<u8> {
-    let len = (5 + text.len() + 1).div_ceil(4) * 4;
-    let mut buf = vec![0u8; len];
-    buf[0..4].copy_from_slice(&build_subpacket_header(opcode, (len / 4) as u16, sync));
-    buf[4] = first;
-    buf[5..5 + text.len()].copy_from_slice(text);
-    buf
-}
-
-/// c2s 0x0A0 for `/nominate` and `/propose`: kind byte 5, then the argument
-/// text unparsed. Bare, it is 8 bytes (reference capture, kuluu-next-1yjl.12).
-pub(crate) fn build_subpacket_poll_propose(sync: u16, text: &str) -> Vec<u8> {
-    let bytes = ffxi_proto::text::encode_within(text, 400).0;
-    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, &bytes)
-}
-
 /// c2s 0x0D2, asking for member positions in `zone` for the Full Map.
 pub(crate) fn build_subpacket_map_group(sync: u16, zone: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
@@ -1955,17 +1923,6 @@ pub(crate) fn build_subpacket_map_group(sync: u16, zone: u16) -> Vec<u8> {
     ));
     buf[4..8].copy_from_slice(&u32::from(zone).to_le_bytes());
     buf
-}
-
-/// c2s 0x0A1 for `/vote`: the choice byte, then the remembered proposer name.
-/// With no name it is 8 bytes (reference capture, kuluu-next-1yjl.12).
-pub(crate) fn build_subpacket_poll_vote(sync: u16, choice: u8, proposer: &str) -> Vec<u8> {
-    build_poll_packet(
-        ffxi_proto::map::c2s::POLL_VOTE,
-        sync,
-        choice,
-        &ffxi_proto::text::encode(proposer),
-    )
 }
 
 pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
@@ -2574,21 +2531,20 @@ mod tests {
     }
 
     #[test]
-    fn equipment_batch_orders_status_after_equip_and_advances_both_sequences() {
-        for (sequence, index, slot, container) in [(12, 5, 0, 0), (u16::MAX, 0, 5, 0)] {
-            let (payload, next) = build_equip_and_status_request(sequence, index, slot, container);
-            let packets: Vec<_> = ffxi_proto::framing::walk_sub_packets(&payload)
-                .collect::<Result<_, _>>()
-                .unwrap();
-            assert_eq!(packets.len(), 2);
-            assert_eq!(packets[0].opcode, ffxi_proto::map::c2s::EQUIP_SET);
-            assert_eq!(packets[0].sequence, sequence);
-            assert_eq!(packets[0].data, &[index, slot, container, 0]);
-            assert_eq!(packets[1].opcode, ffxi_proto::map::c2s::CLISTATUS);
-            assert_eq!(packets[1].sequence, sequence.wrapping_add(1));
-            assert_eq!(packets[1].data, &[0, 0, 0, 0]);
-            assert_eq!(next, sequence.wrapping_add(2));
+    fn an_emote_writes_the_param_its_id_fixes() {
+        let bytes = |target, id, param| build_emote(0, target, id, 0, param);
+        assert_eq!(
+            bytes(Some((0x0100_0007, 0x401)), 8, 0)[..],
+            [0x5d, 8, 0, 0, 7, 0, 0, 1, 1, 4, 8, 0, 0, 0, 0, 0]
+        );
+        assert_eq!(
+            bytes(None, 65, 0)[..],
+            [0x5d, 8, 0, 0, 0, 0, 0, 0, 0, 0, 65, 0, 2, 0, 0, 0]
+        );
+        for (id, param) in [(43, 1), (66, 3), (67, 4), (68, 5), (96, 0x35)] {
+            assert_eq!(bytes(None, id, 0)[12], param, "emote {id}");
         }
+        assert_eq!(bytes(None, 73, 13)[12], 13, "a bell keeps its note");
     }
 
     /// Body bytes after the 4-byte header, from the reference capture.
@@ -2953,28 +2909,6 @@ mod tests {
             build_subpacket_map_group(0x00f6, 230),
             [0xd2, 0x04, 0xf6, 0x00, 0xe6, 0x00, 0x00, 0x00]
         );
-    }
-
-    #[test]
-    fn poll_requests_match_the_reference_capture() {
-        assert_eq!(
-            build_subpacket_poll_propose(0x00f2, ""),
-            [0xa0, 0x04, 0xf2, 0x00, 5, 0, 0, 0]
-        );
-        let text = "\"Pick one\" Red Blue Green";
-        let request = build_subpacket_poll_propose(0x012e, text);
-        assert_eq!(request.len(), 32);
-        assert_eq!(request[..2], [0xa0, 0x10]);
-        assert_eq!(request[4], 5);
-        assert_eq!(&request[5..5 + text.len()], text.as_bytes());
-        assert_eq!(
-            build_subpacket_poll_vote(0x00f2, 0, ""),
-            [0xa1, 0x04, 0xf2, 0x00, 0, 0, 0, 0]
-        );
-        let vote = build_subpacket_poll_vote(0x012e, 1, "Shadecheck");
-        assert_eq!(vote.len(), 16);
-        assert_eq!(vote[..5], [0xa1, 0x08, 0x2e, 0x01, 1]);
-        assert_eq!(&vote[5..15], b"Shadecheck");
     }
 
     #[test]

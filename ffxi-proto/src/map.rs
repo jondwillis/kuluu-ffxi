@@ -844,6 +844,15 @@ pub mod style_lock {
     }
 }
 
+/// Who a c2s 0x0A0 proposal addresses (docs/charts/packet-request-bytes.md).
+pub mod poll_audience {
+    pub const PARTY: u8 = 1;
+    pub const LINKSHELL: u8 = 2;
+    pub const LINKSHELL2: u8 = 3;
+    pub const SAY: u8 = 5;
+    pub const SHOUT: u8 = 6;
+}
+
 /// Emote wire vocabulary shared by c2s 0x05D MOTION and s2c 0x05A MOTIONMES.
 pub mod emote {
     // EmoteMode, vendor/server/src/map/enums/emote.h.
@@ -859,6 +868,17 @@ pub mod emote {
     // guards these against it.
     pub const BELL: u8 = 73;
     pub const JOB: u8 = 74;
+    /// The Param the client writes for an emote whose id fixes it. `/bell` and
+    /// `/jobemote` take theirs from the argument, and every other emote sends 0
+    /// (docs/charts/packet-request-bytes.md).
+    pub const fn fixed_param(id: u8) -> Option<u16> {
+        match id {
+            43 => Some(1),
+            65..=68 => Some(id as u16 - 63),
+            96 => Some(0x35),
+            _ => None,
+        }
+    }
     /// Server-initiated only ("Only used for HELM", emote.h) — no retail slash
     /// command, so keep them out of slash aliases and the emote-list menu.
     pub const HELM_ONLY: [u8; 3] = [40, 41, 42];

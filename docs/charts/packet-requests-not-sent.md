@@ -107,7 +107,7 @@ Kuluu knows names in the zone only. It sends nothing for another name, as for `a
 
 ## Unknowns
 
-- These ids go out from Kuluu, but their kinds were not all compared: `0x028` from the linkshell menu, `0x04E` kinds 1 and `0x0F`, `0x053`, `0x05D`, `0x05E`, the triggers of `0x061`, `0x078` kind 5, `0x0A0`, `0x0A1`, `0x0C4`, `0x0E7`, `0x0E8`, `0x0EA`, `0x0F2`, `0x0F4` to `0x0F6`, `0x100`, `0x102`, `0x119`, and the kind `0x18` of `0x0B5` and `0x27` of `0x0B7`.
+- The ids that both clients send are compared in `packet-request-bytes.md`.
 - The caller that sends `0x112` with kind 1 was not found.
 - Whether `/lsmes set` takes one word or the rest of the line was not decided. The command reads one argument, but how the line is split was not read.
 - What the reference prints for the result form of s2c `0x0CC` was not read.

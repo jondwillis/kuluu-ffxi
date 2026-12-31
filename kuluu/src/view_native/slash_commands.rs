@@ -426,18 +426,14 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["nominate", "propose"],
         set: CommandSet::Retail,
-        usage: "[question and choices]",
+        usage: "[channel] [question and choices]",
         summary: "open a poll, or close the active one",
-        handler: |c| {
-            SlashOutcome::Command(AgentCommand::PartyPollPropose {
-                text: c.rest.trim().to_owned(),
-            })
-        },
+        handler: parse_propose_command,
     },
     Command {
         names: &["vote"],
         set: CommandSet::Retail,
-        usage: "<choice>",
+        usage: "[name] [choice]",
         summary: "vote in the active poll",
         handler: parse_vote_command,
     },
@@ -647,19 +643,75 @@ fn party_request_refusal(c: &SlashCtx, name: &str) -> Option<u16> {
         .then_some(error_message::CANNOT_REQUEST_THAT_PARTY)
 }
 
-/// `/vote` sends one request with the choice (0 when bare); the server
-/// answers. A literal `?` or a number outside 1 to 8 is a local command
-/// error on the reference, which sends nothing.
+/// `/nominate` and `/propose` take a channel word ahead of the question, and
+/// without one the default chat mode chooses the audience. A channel that
+/// holds no polls is refused (docs/charts/packet-request-bytes.md).
+fn parse_propose_command(c: &SlashCtx) -> SlashOutcome {
+    use ffxi_proto::map::poll_audience::{LINKSHELL, LINKSHELL2, PARTY, SAY, SHOUT};
+    let rest = c.rest.trim();
+    let (word, after) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    let named = match word {
+        "say" | "s" => Some(SAY),
+        "shout" | "sh" => Some(SHOUT),
+        "party" | "p" => Some(PARTY),
+        "linkshell" | "l" => Some(LINKSHELL),
+        "linkshell2" | "l2" => Some(LINKSHELL2),
+        "tell" | "t" | "unity" | "assistj" | "aj" | "assiste" | "ae" | "emote" | "em" => {
+            return no_poll_in_this_chat_mode();
+        }
+        _ => None,
+    };
+    let (audience, text) = match (named, c.facts.chat_mode_prefix.map(str::trim)) {
+        (Some(audience), _) => (audience, after.trim_start()),
+        (None, Some("/tell")) => return no_poll_in_this_chat_mode(),
+        (None, Some("/shout")) => (SHOUT, rest),
+        (None, Some("/party")) => (PARTY, rest),
+        (None, Some("/linkshell")) => (LINKSHELL, rest),
+        (None, Some("/linkshell2")) => (LINKSHELL2, rest),
+        (None, _) => (SAY, rest),
+    };
+    SlashOutcome::Command(AgentCommand::PartyPollPropose {
+        text: text.to_owned(),
+        audience,
+    })
+}
+
+fn no_poll_in_this_chat_mode() -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::System,
+        system_message::NOT_IN_CHAT_MODE,
+    ))
+}
+
+/// `/vote [name] [n]` sends one request with the choice (0 when absent); the
+/// server answers. A number outside 1 to 8, or a name that does not start with
+/// a letter or is over 15 characters, is the command error and sends nothing.
 fn parse_vote_command(c: &SlashCtx) -> SlashOutcome {
-    match c.rest.trim() {
-        "" => SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 }),
-        "?" => command_error(c),
-        word => match word.parse::<u8>() {
-            Ok(choice @ 1..=8) => SlashOutcome::Command(AgentCommand::PartyPollVote { choice }),
-            _ if word.bytes().all(|b| b.is_ascii_digit()) => command_error(c),
-            _ => unsupported(c),
+    let choice_of = |word: &str| {
+        let digits = word.bytes().take_while(u8::is_ascii_digit).count();
+        word[..digits]
+            .parse::<u8>()
+            .ok()
+            .filter(|choice| (1..=8).contains(choice))
+    };
+    let is_name = |word: &str| {
+        word.len() <= 15 && word.starts_with(|first: char| first.is_ascii_alphabetic())
+    };
+    let words: Vec<&str> = c.rest.split_whitespace().collect();
+    let (choice, proposer) = match words[..] {
+        [] => (0, None),
+        [word] => match choice_of(word) {
+            Some(choice) => (choice, None),
+            None if is_name(word) => (0, Some(word.to_owned())),
+            None => return command_error(c),
         },
-    }
+        [name, word] if is_name(name) => match choice_of(word) {
+            Some(choice) => (choice, Some(name.to_owned())),
+            None => return command_error(c),
+        },
+        _ => return command_error(c),
+    };
+    SlashOutcome::Command(AgentCommand::PartyPollVote { choice, proposer })
 }
 
 /// The first word after the command is the whole argument; the reference
@@ -3307,19 +3359,19 @@ fn canned_emote(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Option<
 
 pub use kuluu_render::snapshot::system_chat_line;
 
+/// The player states a c2s 0x0E7 leaves in: standing, 7 and resting
+/// (docs/charts/packet-request-bytes.md).
+const LOGOUT_STATUSES: [u8; 3] = [0, 7, 0x21];
+
+/// `/logout` and `/shutdown`. Any word but `on` or `off` counts as no word.
 fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
-    let label = if shutdown { "/shutdown" } else { "/logout" };
-    let arg = c.rest.trim().to_ascii_lowercase();
-    let kind = match (arg.as_str(), shutdown) {
-        ("", false) => ReqLogoutKind::LogoutToggle,
-        ("on", false) => ReqLogoutKind::LogoutOn,
-        ("off", false) => ReqLogoutKind::LogoutOff,
-        ("", true) => ReqLogoutKind::ShutdownToggle,
-        ("on", true) => ReqLogoutKind::ShutdownOn,
-        ("off", true) => ReqLogoutKind::ShutdownOff,
-        (other, _) => {
-            return extension_text(format!("{label}: usage `{label} [on|off]` (got `{other}`)"));
-        }
+    let kind = match (c.rest.split_whitespace().next(), shutdown) {
+        (Some("on"), false) => ReqLogoutKind::LogoutOn,
+        (Some("off"), false) => ReqLogoutKind::LogoutOff,
+        (_, false) => ReqLogoutKind::LogoutToggle,
+        (Some("on"), true) => ReqLogoutKind::ShutdownOn,
+        (Some("off"), true) => ReqLogoutKind::ShutdownOff,
+        (_, true) => ReqLogoutKind::ShutdownToggle,
     };
     let arms = matches!(
         kind,
@@ -3338,10 +3390,8 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
     if arms && (c.facts.in_event || c.facts.fishing) {
         return not_at_this_time();
     }
-    // The reference's /logout handler sends its request only for a resting
-    // player; typed while engaged it prints nothing and starts nothing. The
-    // same refusal for /shutdown was not observed (kuluu-next-vtci).
-    if arms && !shutdown && c.facts.attack_stance {
+    // Typed while engaged, the reference prints nothing and sends nothing.
+    if c.facts.attack_stance || !LOGOUT_STATUSES.contains(&c.facts.own_status) {
         return SILENT;
     }
     if arms {
@@ -6295,7 +6345,7 @@ pub(crate) mod tests {
         }
         assert!(matches!(
             parse_slash_t("/vote 8", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 8 })
+            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 8, .. })
         ));
     }
 
@@ -6422,26 +6472,104 @@ pub(crate) mod tests {
         for input in ["/nominate", "/propose"] {
             assert!(matches!(
                 parse_slash_t(input, &[], origin(), None, None),
-                SlashOutcome::Command(AgentCommand::PartyPollPropose { text }) if text.is_empty()
+                SlashOutcome::Command(AgentCommand::PartyPollPropose { text, audience: 5 }) if text.is_empty()
             ));
         }
         assert!(matches!(
             parse_slash_t("/nominate \"Pick one\" Red Blue", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollPropose { text })
+            SlashOutcome::Command(AgentCommand::PartyPollPropose { text, .. })
                 if text == "\"Pick one\" Red Blue"
         ));
         assert!(matches!(
             parse_slash_t("/vote", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 })
+            SlashOutcome::Command(AgentCommand::PartyPollVote {
+                choice: 0,
+                proposer: None
+            })
         ));
         assert!(matches!(
             parse_slash_t("/vote 2", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 2 })
+            SlashOutcome::Command(AgentCommand::PartyPollVote {
+                choice: 2,
+                proposer: None
+            })
         ));
         assert!(matches!(
             parse_slash_t("/vote ?", &[], origin(), None, None),
             SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == "/vote ?"
         ));
+    }
+
+    fn parse_in_mode(line: &str, chat_mode_prefix: Option<&str>) -> SlashOutcome {
+        let facts = SlashFacts {
+            chat_mode_prefix,
+            ..SlashFacts::default()
+        };
+        parse_with_facts(line, &[], facts)
+    }
+
+    #[test]
+    fn a_proposal_takes_its_audience_from_the_word_or_the_chat_mode() {
+        for (line, mode, audience, text) in [
+            ("/propose party Go? Yes No", "/say ", 1, "Go? Yes No"),
+            ("/propose sh", "/say ", 6, ""),
+            ("/nominate l2 Go?", "/shout ", 3, "Go?"),
+            ("/propose Go? Yes", "/party ", 1, "Go? Yes"),
+            ("/propose Go?", "/linkshell ", 2, "Go?"),
+            ("/propose Go?", "/linkshell2 ", 3, "Go?"),
+            ("/propose Go?", "/unity ", 5, "Go?"),
+            ("/propose s Go?", "/tell ", 5, "Go?"),
+        ] {
+            let outcome = parse_in_mode(line, Some(mode));
+            assert!(
+                matches!(&outcome, SlashOutcome::Command(AgentCommand::PartyPollPropose { text: sent, audience: to })
+                    if sent == text && *to == audience),
+                "{line} in {mode}"
+            );
+        }
+        for (line, mode) in [("/propose t Go?", "/say "), ("/propose Go?", "/tell ")] {
+            assert!(
+                matches!(
+                    parse_in_mode(line, Some(mode)),
+                    SlashOutcome::Feedback(feedback) if feedback == CommandFeedback::game_message(
+                        MessageResource::System,
+                        system_message::NOT_IN_CHAT_MODE,
+                    )
+                ),
+                "{line} in {mode}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_vote_can_name_the_proposer() {
+        for (line, choice, name) in [
+            ("/vote Shadecheck", 0, "Shadecheck"),
+            ("/vote Shadecheck 3", 3, "Shadecheck"),
+        ] {
+            assert!(
+                matches!(
+                    parse_in_mode(line, None),
+                    SlashOutcome::Command(AgentCommand::PartyPollVote { choice: sent, proposer: Some(to) })
+                        if sent == choice && to == name
+                ),
+                "{line}"
+            );
+        }
+        for line in [
+            "/vote Shadecheck 9",
+            "/vote Abcdefghijklmnop",
+            "/vote 2 3",
+            "/vote A 1 2",
+        ] {
+            assert!(
+                matches!(
+                    parse_in_mode(line, None),
+                    SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == line
+                ),
+                "{line}"
+            );
+        }
     }
 
     #[test]
@@ -7223,8 +7351,6 @@ pub(crate) mod tests {
         }
     }
 
-    /// Typed while engaged, `/logout` prints and sends nothing in the
-    /// reference. Its `/shutdown` refusal was not observed, so that arms.
     /// Under Costume the reference refuses `/equip` and `/item` with one mode-123 line
     /// and sends nothing (kuluu-next-m6m8).
     #[test]
@@ -7272,8 +7398,8 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn logout_is_silent_while_engaged_but_shutdown_still_arms() {
-        let parse = |line: &str| {
+    fn logout_and_shutdown_leave_only_from_the_states_that_send_them() {
+        let parse = |line: &str, attack_stance: bool, own_status: u8| {
             parse_slash_with(
                 line,
                 &all_plugin_commands(),
@@ -7288,21 +7414,19 @@ pub(crate) mod tests {
                 None,
                 None,
                 SlashFacts {
-                    attack_stance: true,
+                    attack_stance,
+                    own_status,
                     ..Default::default()
                 },
             )
         };
-        for line in ["/logout", "/logout on"] {
-            assert!(is_silent(&parse(line)), "{line}");
+        for line in ["/logout", "/logout off", "/shutdown", "/shutdown on"] {
+            assert!(is_silent(&parse(line, true, 0)), "{line} engaged");
+            assert!(is_silent(&parse(line, false, 0x2F)), "{line} seated");
+            for status in LOGOUT_STATUSES {
+                assert!(!is_silent(&parse(line, false, status)), "{line} {status}");
+            }
         }
-        assert!(matches!(parse("/shutdown"), SlashOutcome::Commands(_)));
-        assert!(matches!(
-            parse("/logout off"),
-            SlashOutcome::Command(AgentCommand::ReqLogout {
-                kind: ReqLogoutKind::LogoutOff
-            })
-        ));
     }
 
     /// The arming forms are refused while an event frame is up and send
@@ -7552,15 +7676,18 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn logout_rejects_unknown_arg() {
-        for s in ["/logout please", "/logout 1", "/shutdown maybe"] {
-            assert!(
-                matches!(
-                    parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
-                ),
-                "expected SystemMessage for {s}"
-            );
+    fn a_word_that_is_neither_on_nor_off_toggles_the_countdown() {
+        for (line, kind) in [
+            ("/logout please", ReqLogoutKind::LogoutToggle),
+            ("/logout ON", ReqLogoutKind::LogoutToggle),
+            ("/shutdown maybe", ReqLogoutKind::ShutdownToggle),
+        ] {
+            let SlashOutcome::Commands(sent) =
+                parse_slash_t(line, &empty_entities(), origin(), None, None)
+            else {
+                panic!("{line}");
+            };
+            assert_eq!(sent[0], AgentCommand::ReqLogout { kind }, "{line}");
         }
     }
 

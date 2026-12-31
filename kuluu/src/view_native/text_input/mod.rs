@@ -3138,6 +3138,7 @@ fn dispatch_dynamic_menu_action(
             }
         }
     };
+    let equips = matches!(cmd, AgentCommand::Equip { .. });
     if let Err(e) = super::slash_commands::submit_action(
         item_boundary,
         cmd_tx,
@@ -3147,8 +3148,19 @@ fn dispatch_dynamic_menu_action(
         push_system_chat_line(scene_state, format!("[menu] {kind_name} dropped: {e}"));
         DynamicActionSubmission::NotSubmitted
     } else {
+        if equips {
+            ask_status_after_equip(cmd_tx);
+        }
         DynamicActionSubmission::Submitted
     }
+}
+
+/// The status pane beside the Equipment list asks again after a change made in the window.
+/// `/equip` and an equipment set ask for nothing (docs/charts/packet-request-bytes.md).
+fn ask_status_after_equip(cmd_tx: &Sender<AgentCommand>) {
+    let _ = cmd_tx.try_send(AgentCommand::RequestCharacterStatus {
+        equipment_opened: false,
+    });
 }
 
 /// Sends the choice to the session. Returns true for the Mog Menu's Storage
@@ -4647,6 +4659,12 @@ mod equipment_identity_tests {
                 if (container,container_index)==expected),
                 "{command:?}"
             );
+            assert!(matches!(
+                rx.try_recv().unwrap(),
+                AgentCommand::RequestCharacterStatus {
+                    equipment_opened: false
+                }
+            ));
             assert!(rx.try_recv().is_err());
         }
         scene.snapshot.equipped_refs = [None; 16];

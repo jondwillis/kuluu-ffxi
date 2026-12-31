@@ -597,6 +597,8 @@ pub mod system_message {
     /// "There are no party members." The reference adds it to a party chat
     /// line sent outside a party (docs/command-sweep-20261111-b.json).
     pub const NO_PARTY_MEMBERS: u16 = 36;
+    /// "You cannot use that command in the specified chat mode."
+    pub const NOT_IN_CHAT_MODE: u16 = 105;
     /// "Your Friend List online status has been changed to "Online.""
     pub const FRIEND_LIST_ONLINE: u16 = 118;
     /// The same line for "Away."
