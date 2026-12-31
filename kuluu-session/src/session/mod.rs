@@ -48,6 +48,7 @@ use context::MapConnectionContext;
 use keepalive::keepalive_loop;
 mod combat_popups;
 mod guild_shop;
+mod job_choice;
 mod job_lock_off;
 mod key_items;
 pub(crate) mod level_up_hold;

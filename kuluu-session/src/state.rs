@@ -4023,7 +4023,7 @@ pub enum AgentEvent {
         routine: [u8; 4],
     },
 
-    /// A job pick in the Mog House job grid starts the job-change effect on the local
+    /// A job pick in the job grid of a Moogle starts the job-change effect on the local
     /// player. The session sends it with the c2s 0x100 request, not on the server reply.
     JobChangeEffectStart {
         player_id: u32,

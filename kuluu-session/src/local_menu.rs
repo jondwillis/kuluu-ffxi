@@ -11,6 +11,7 @@ use ffxi_proto::map::pbx;
 
 mod exits;
 mod gardening;
+mod job_grid;
 mod job_lock;
 mod layout;
 mod mannequin;
@@ -187,7 +188,7 @@ pub const CHANGE_JOBS_MOOGLE_LINE: &str = "Moogle : Chaaange...job! Kupopopooo!"
 /// The job grid is two cells wide and draws a cell for each selectable job.
 const JOB_GRID_COLS: u8 = 2;
 /// Cell text of a job the character has not unlocked.
-const LOCKED_JOB_CELL: &str = "???";
+pub const LOCKED_JOB_CELL: &str = "???";
 
 pub const MAIN_JOB_ROW: &str = "Main Job";
 pub const SUPPORT_JOB_ROW: &str = "Support Job";
@@ -380,6 +381,11 @@ pub enum Advance {
     /// list and its storage windows, and reopens the Mog Menu when the list
     /// closes (docs/moogle-storage-observations.md).
     OpenStorageList,
+    /// The job grid refused the present main or support job: the session reports it and keeps
+    /// `frame`, the grid.
+    JobRefused {
+        frame: DialogState,
+    },
     /// Print the errors entry `entry` and keep `frame` open.
     Refused {
         entry: usize,
@@ -1117,19 +1123,7 @@ impl LocalMenuSession {
                     frame: frame(self.levels.last().expect("menu still active")),
                 },
             },
-            // The reference returns to the chooser, and the menu stays open
-            // while the server answers.
-            Action::PickJob { support, job } => {
-                self.levels.pop();
-                let mut frame = frame(self.levels.last().expect("the chooser is below the grid"));
-                // The depth `push` gave the chooser, so its cursor row is restored.
-                frame.query_serial = self.levels.len() as u32 - 1;
-                Advance::ChangeJob {
-                    main_job: (!support).then_some(job),
-                    sub_job: support.then_some(job),
-                    frame,
-                }
-            }
+            Action::PickJob { support, job } => self.pick_job(support, job),
             Action::OpenStorageList => {
                 self.clear();
                 Advance::OpenStorageList
@@ -1199,7 +1193,7 @@ impl LocalMenuSession {
                 notice,
                 frame: frame(self.levels.last().expect("menu still active")),
             },
-            Action::Inert => Advance::Frame(frame(self.levels.last().expect("menu still active"))),
+            Action::Inert => Advance::Frame(self.dim_row_frame()),
             Action::Refused(entry) => Advance::Refused {
                 entry,
                 frame: frame(self.levels.last().expect("menu still active")),
@@ -2749,10 +2743,10 @@ mod tests {
             Advance::Frame(f) => f,
             other => panic!("{other:?}"),
         };
-        match pick(&mut s, &f, "White Mage") {
+        match pick(&mut s, &f, "Black Mage") {
             Advance::ChangeJob {
                 main_job, sub_job, ..
-            } => assert_eq!((main_job, sub_job), (None, Some(3))),
+            } => assert_eq!((main_job, sub_job), (None, Some(4))),
             other => panic!("support pick must yield ChangeJob: {other:?}"),
         }
     }

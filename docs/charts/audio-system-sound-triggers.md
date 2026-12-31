@@ -80,6 +80,7 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Shop, Auction and Bazaar lists and boxes | 2 | 4; an empty list is silent | 4 | 14 and 3 at the edges, drawn boxes 2 | Same |
 | Check | 2 | 4 for View Wares with no wares | - | 14 and 3 at the edges | Same |
 | Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Not changed |
+| Change Jobs chooser and job grid | 2 | 4 | The present main or support job: 2 and then 4 | The chooser 2, also on a dim row; the grid silent | Same. A move plays 1 and Escape 3 |
 | Automaton and Trust lists | 2 | - | 4 | Refusals only, for some | Not changed |
 | Blue magic, monster, macro, synthesis and mannequin grids, own bazaar prices | Not read | Not read | Not read | Mostly silent | Not changed |
 

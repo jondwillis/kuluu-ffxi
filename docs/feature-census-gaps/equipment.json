@@ -176,7 +176,7 @@
    "state": "charted 2026-12-30",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.29",
-   "basis": "Static read of the job change senders (0x101D4890, 0x101D68A0) and the second try (0x10146640, 0x10146A80). Built, uncompiled (kuluu-session/src/session/job_lock_off.rs).",
+   "basis": "Static read of the job change senders (0x101D4890, 0x101D68A0) and the second try from the open Moogle menu (0x10146640, 0x10146A80). Built, uncompiled (kuluu-session/src/session/job_lock_off.rs, local_menu/job_lock.rs).",
    "reachability": "Mog House, style lock on, then a job change; outbound tap.",
    "chart": "docs/charts/packet-request-bytes.md#style-lock-off-at-a-job-change",
    "chart_game": "30261102_0"

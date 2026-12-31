@@ -415,7 +415,7 @@ pub(crate) fn dialog_input_system(
             continue;
         }
         let row_before = cursor.cursor;
-        let list = choice_list(scene_state.snapshot.dialog.as_ref()).cloned();
+        let list = sounding_rows(scene_state.snapshot.dialog.as_ref()).cloned();
         let answer = event_answer_cue(
             scene_state.snapshot.dialog.as_ref(),
             bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
@@ -606,10 +606,10 @@ impl DialogCues<'_> {
 
     /// The row `choice` of `dialog` was confirmed.
     fn confirmed(&mut self, dialog: Option<&kuluu_snapshot::DialogState>, choice: u32) {
-        if choice_list(dialog).is_none() {
+        let Some(rows) = sounding_rows(dialog) else {
             return;
-        }
-        self.play(|t| t.ui_menu_confirm);
+        };
+        self.play(row_confirm_cue(rows, choice));
         if dialog.is_some_and(|d| leaves_through_mog_house_door(d, choice)) {
             if let Some(exits) = self.exits.as_deref_mut() {
                 exits.write(MogHouseExitChosen);
@@ -631,7 +631,8 @@ fn event_answer_cue(
     confirm: bool,
     cancel: bool,
 ) -> Option<CuePick> {
-    let dialog = dialog.filter(|d| !d.text_entry && !d.concierge_list && d.grid.is_none())?;
+    let dialog = dialog
+        .filter(|d| !d.text_entry && !d.concierge_list && (d.grid.is_none() || is_job_grid(d)))?;
     let rows = !dialog.choices.is_empty();
     if confirm {
         let waits =
@@ -691,6 +692,41 @@ fn choice_list(
 ) -> Option<&kuluu_snapshot::DialogState> {
     dialog
         .filter(|d| !d.text_entry && !d.concierge_list && d.grid.is_none() && !d.choices.is_empty())
+}
+
+/// `dialog` when its rows play the menu cues: a choice list or the job grid. The other grids are
+/// silent.
+fn sounding_rows(
+    dialog: Option<&kuluu_snapshot::DialogState>,
+) -> Option<&kuluu_snapshot::DialogState> {
+    choice_list(dialog).or_else(|| dialog.filter(|d| is_job_grid(d)))
+}
+
+fn is_job_grid(dialog: &kuluu_snapshot::DialogState) -> bool {
+    dialog.mog_house_menu_level() == Some(kuluu_snapshot::MogHouseMenuLevel::JobGrid)
+}
+
+/// The cue of a confirm on row `choice`. Of the dim rows, only those of the job menus play the
+/// error cue: a job that is not unlocked and the locked Support Job.
+fn row_confirm_cue(dialog: &kuluu_snapshot::DialogState, choice: u32) -> CuePick {
+    use kuluu_snapshot::{MogHouseMenuLevel, JOB_RUN_DIM};
+    let row = choice as usize;
+    let dim = match dialog.mog_house_menu_level() {
+        Some(MogHouseMenuLevel::JobGrid) => dialog
+            .choices
+            .get(row)
+            .is_some_and(|cell| cell == kuluu_session::local_menu::LOCKED_JOB_CELL),
+        Some(MogHouseMenuLevel::JobType) => dialog
+            .choice_colors
+            .get(row)
+            .is_some_and(|runs| runs.iter().any(|run| run.code == JOB_RUN_DIM)),
+        _ => false,
+    };
+    if dim {
+        |table| table.ui_menu_error
+    } else {
+        |table| table.ui_menu_confirm
+    }
 }
 
 /// Whether `choice` leaves through the Mog House door to the entry town or to
@@ -1755,6 +1791,37 @@ mod plugin_tests {
         );
         assert_eq!(cue(&armed(&rows, true), false), Some(3));
         assert_eq!(cue(&armed(&rows, false), false), Some(4));
+    }
+
+    #[test]
+    fn job_menu_rows_cue_the_confirm_and_a_dim_row_the_error() {
+        use kuluu_snapshot::{ChoiceColorRun, MogHouseMenuLevel, JOB_RUN_DIM, MOG_MENU_NPC_ID};
+        let table = SystemSfxTable::reference_baseline();
+        let menu = |level: MogHouseMenuLevel, rows: [&str; 2]| DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(level.prompt().into()),
+            choices: rows.map(String::from).into(),
+            cancel_armed: true,
+            ..Default::default()
+        };
+        let mut grid = menu(MogHouseMenuLevel::JobGrid, ["Warrior L.75", "???"]);
+        grid.grid = Some(Default::default());
+        let mut chooser = menu(MogHouseMenuLevel::JobType, ["Main Job", "Support Job"]);
+        chooser.choice_colors = vec![
+            Vec::new(),
+            vec![ChoiceColorRun {
+                start: 0,
+                end: 11,
+                code: JOB_RUN_DIM,
+            }],
+        ];
+        for dialog in [grid, chooser] {
+            assert!(sounding_rows(Some(&dialog)).is_some());
+            let cues = [0, 1].map(|row| row_confirm_cue(&dialog, row)(&table));
+            assert_eq!(cues, [Some(2), Some(4)]);
+            let cancel = event_answer_cue(Some(&dialog), false, true);
+            assert_eq!(cancel.and_then(|pick| pick(&table)), Some(3));
+        }
     }
 
     #[test]
