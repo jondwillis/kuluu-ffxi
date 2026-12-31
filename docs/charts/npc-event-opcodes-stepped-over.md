@@ -162,6 +162,27 @@ Each of these cases asks for the same model update as case 0. The operand is a m
   The event's model thus stays until the server names another word or the actor goes.
 - All 76 uses are furnishing props: zone 245 event 20089 (64, with the shared resets to 0) and the Mog Garden pots of zone 280 (12).
   In zone 280 event 1000 parameter 0 gives a pot its state (bits 0 and 1) and its model (bits 2 to 17).
+- The prop must come from the server. Its row has look size 4 and animation 55, and most rows are hidden outside events.
+  The local server keeps these rows in its zone data files, not in its SQL table. No event opcode makes a prop.
+  In zone 245 the server ids are one higher than the event blocks: 17781030 is a dressed NPC there, so case 0x11 skips it.
+
+### Where an event stands a furnishing prop
+
+All of this is a static read, except the height rule, which event 20089 also shows in pictures.
+
+- Opcode 0x37 (0x100b5dd0) writes the event position (+0x140) and the y angle (+0x154) of an actor of any class.
+  It then puts the height on the floor below. Bits 20 and 21 of +0x120 and bit 14 of +0x128 each stop that step.
+  In event 20089 the props without a stop bit stand on the floor, and the latched wall pictures keep their authored height.
+- Opcode 0xD8 (0x100bc060) writes the x, y and z angles of the same event rotation (+0x150). Its sub 2 replaces the heading.
+  A later 0x37 replaces the y angle again and keeps the x and z angles.
+- While the actor takes part in the event, 0x1008f740 copies the event position and all three angles to the drawn actor.
+- The furnishing draw (0x100c4b50) turns the model about z, then y, then x, and then moves it. Its scale is 1.
+- The model bind (0x100c4410) starts the auto-run generators of the model file, as for a Mog House furnishing.
+- 0x4E shows a prop. At the event end, a prop that the server hides goes away again.
+- A scan of the zone event files, without overlays, finds 21 event entries that place such a prop. The largest is zone 245 event 20089.
+  The others are in zones 13, 79, 105, 111, 112, 172, 173, 208, 233, 239, 243, 274, 280 and 291.
+- Open: whether the drawn position eases to the event position (0x100c47f0 can step 1/8 per tick) for a visible prop.
+
 - Cases 0x12 and 0x13 clear and set bit 4 of +0x128 of the event actor. Cases 0x14 and 0x15 do so for a named actor.
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
   0x10159330 skips an actor with the bit when it looks for an actor by its owner word.

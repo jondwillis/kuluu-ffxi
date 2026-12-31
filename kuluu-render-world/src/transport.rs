@@ -713,7 +713,7 @@ fn pose_voyage(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use ffxi_dat::scheduler::{FollowPoints, SchedulerStage, StageKind, TimedStage};
     use kuluu_render_actors::routine_timeline::ActiveScheduler;
@@ -807,10 +807,10 @@ mod tests {
 
     /// A DAT root with one empty file entry. No model file resolves, so each
     /// loader claims and finishes without reading model data.
-    struct EmptyRoot(std::path::PathBuf);
+    pub(crate) struct EmptyRoot(std::path::PathBuf);
 
     impl EmptyRoot {
-        fn new(label: &str) -> Self {
+        pub(crate) fn new(label: &str) -> Self {
             let path = std::env::temp_dir().join(format!(
                 "kuluu-size4-{label}-{}-{}",
                 std::process::id(),
@@ -838,9 +838,9 @@ mod tests {
         }
     }
 
-    const SIZE4_ID: u32 = 0x0100_0001;
+    pub(crate) const SIZE4_ID: u32 = 0x0100_0001;
 
-    fn size4_entity(animation: u8, status: u8) -> kuluu_snapshot::Entity {
+    pub(crate) fn size4_entity(animation: u8, status: u8) -> kuluu_snapshot::Entity {
         kuluu_snapshot::Entity {
             id: SIZE4_ID,
             act_index: 1,
@@ -879,7 +879,12 @@ mod tests {
 
     /// An app with the transport loader and, optionally, the static look
     /// model loader, holding one look size 4 entity.
-    fn size4_app(root: &EmptyRoot, with_static: bool, animation: u8, status: u8) -> (App, Entity) {
+    pub(crate) fn size4_app(
+        root: &EmptyRoot,
+        with_static: bool,
+        animation: u8,
+        status: u8,
+    ) -> (App, Entity) {
         AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
@@ -921,7 +926,7 @@ mod tests {
     }
 
     /// Updates until `done` holds, so the async load task can finish.
-    fn update_until(app: &mut App, done: impl Fn(&World) -> bool) {
+    pub(crate) fn update_until(app: &mut App, done: impl Fn(&World) -> bool) {
         for _ in 0..1000 {
             app.update();
             if done(app.world()) {

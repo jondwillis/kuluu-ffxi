@@ -162,12 +162,12 @@ impl LoadingFurnitureModel {
 }
 
 /// What the background read takes from a furnishing model file.
-struct FurnitureModelRead {
-    chunks: Vec<usize>,
-    effects: Option<Arc<ActionAssets>>,
+pub(crate) struct FurnitureModelRead {
+    pub(crate) chunks: Vec<usize>,
+    pub(crate) effects: Option<Arc<ActionAssets>>,
 }
 
-fn read_furniture_model(root: &ffxi_dat::DatRoot, file_id: u32) -> FurnitureModelRead {
+pub(crate) fn read_furniture_model(root: &ffxi_dat::DatRoot, file_id: u32) -> FurnitureModelRead {
     let effects = root
         .resolve(file_id)
         .ok()
