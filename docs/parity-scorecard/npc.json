@@ -5572,6 +5572,15 @@
    "bead": "kuluu-next-dwfc.6.21",
    "evidence": "docs/charts/npc-event-scene-map-at-end.md; artifacts/implement-2d89/s81/cancelplace/sheet.png; artifacts/implement-2d89/s81/cancelplace/result.txt",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that moves the scene into a building: the interior in the first visible frame of the fade-in (zone 230 !cs 75)",
+   "status": "matched",
+   "reason": "One recorder at 30 fps on both windows. From the last dark frame on, every frame shows the interior in both clients. The start of the fade was not compared, because the two commands were sent one after the other. !cs 523 has no dark span in either client, so it does not test the fade.",
+   "bead": "kuluu-next-dwfc.3.39",
+   "evidence": "artifacts/implement-2d89/s81/interior/result.txt; artifacts/implement-2d89/s81/interior/75_ref_0.png; artifacts/implement-2d89/s81/interior/75_kul_0.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
