@@ -559,6 +559,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(target_strobe::SubTargetPulsePlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins)
             .add_group(actor_arrival::ActorArrivalPlugins)
+            .add(kuluu_render_actors::body_scene_shift::BodySceneShiftPlugin)
             .add(outline_pass::OutlinePassPlugin)
             .add(actor_outline::ActorOutlinePlugin);
         #[cfg(not(target_arch = "wasm32"))]

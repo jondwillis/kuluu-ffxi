@@ -3,6 +3,8 @@
 
 use super::{SchedulerStage, StageKind};
 
+const SCENE_SHIFT_SOURCE_OPCODE: u8 = 0x48;
+const SCENE_SHIFT_TARGET_OPCODE: u8 = 0x49;
 const BODY_SIZE_OPCODE: u8 = 0x99;
 const AUTO_RUN_STARTS_OPCODE: u8 = 0x9A;
 const MARKER_REFERENCE_OPCODE: u8 = 0x9E;
@@ -28,6 +30,11 @@ impl StageFloat {
 /// One value that a routine sets on its actor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BodyStage {
+    /// 0x48 and 0x49 - over `duration_frames`, moves the shift of the scene picture that a fading
+    /// body shows to `end`. The picture lies twice that value, in yalms, to the right and down.
+    /// It acts on the target of the routine for `target`, and on its actor otherwise. An end of 0
+    /// turns the picture off.
+    SceneShift { target: bool, end: StageFloat },
     /// 0x9A - while `off`, a model load and a return from hiding start no auto-run generator.
     /// Generators that run already go on.
     AutoRunStarts { off: bool },
@@ -74,6 +81,10 @@ impl BodyStage {
         let value = record.get(VALUE_OFFSET..VALUE_OFFSET + 4)?;
         let value = u32::from_le_bytes(value.try_into().ok()?);
         match opcode {
+            SCENE_SHIFT_SOURCE_OPCODE | SCENE_SHIFT_TARGET_OPCODE => Some(Self::SceneShift {
+                target: opcode == SCENE_SHIFT_TARGET_OPCODE,
+                end: StageFloat(value),
+            }),
             AUTO_RUN_STARTS_OPCODE => Some(Self::AutoRunStarts {
                 off: value & 1 != 0,
             }),
@@ -126,6 +137,23 @@ mod tests {
             assert_eq!(
                 kind(AUTO_RUN_STARTS_OPCODE, 3, value),
                 StageKind::Body(BodyStage::AutoRunStarts { off })
+            );
+        }
+    }
+
+    #[test]
+    fn the_scene_shift_stages_read_their_end_value_and_their_actor() {
+        let end: f32 = 0.1;
+        for (opcode, target) in [
+            (SCENE_SHIFT_SOURCE_OPCODE, false),
+            (SCENE_SHIFT_TARGET_OPCODE, true),
+        ] {
+            assert_eq!(
+                kind(opcode, 3, end.to_bits()),
+                StageKind::Body(BodyStage::SceneShift {
+                    target,
+                    end: StageFloat(end.to_bits()),
+                })
             );
         }
     }

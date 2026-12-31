@@ -7,12 +7,22 @@ use kuluu_snapshot::{
 };
 
 use super::{
-    mannequin, mog_level, Action, Advance, LocalMenuSession, Menu, BACK_ROW, CONFIRM_NO_ROW,
-    CONFIRM_YES_ROW, DIALOG_COLOR_UNAVAILABLE, EQUIP_ROW, LAYOUT_ROW, REARRANGE_ROW,
-    REMOVE_ALL_ROW, REMOVE_ROW,
+    frame, mannequin, mog_level, Action, Advance, LocalMenuSession, Menu, MoogleLine, BACK_ROW,
+    CONFIRM_NO_ROW, CONFIRM_YES_ROW, DIALOG_COLOR_UNAVAILABLE, EQUIP_ROW, LAYOUT_ROW,
+    REARRANGE_ROW, REMOVE_ALL_ROW, REMOVE_ROW,
 };
 use crate::delivery_box::item_name;
 use crate::furnishing::LayoutPlacement;
+
+/// Printed when a flowerpot is chosen in the Layout list at [`PLACED_POT_LIMIT`]
+/// (docs/charts/mog-house-moogle-lines.md, "Limits of the Layout list").
+const POT_LIMIT_LINE: MoogleLine = MoogleLine::Entry(98);
+/// Printed when a mannequin is chosen in the Layout list at [`PLACED_MANNEQUIN_LIMIT`].
+const MANNEQUIN_LIMIT_LINE: MoogleLine = MoogleLine::Entry(99);
+/// The placed flowerpots of both safes at which the Moogle refuses another.
+const PLACED_POT_LIMIT: usize = 10;
+/// The placed mannequins of both safes at which the Moogle refuses another.
+const PLACED_MANNEQUIN_LIMIT: usize = 8;
 
 pub(super) fn layout_menu(storage_holds_items: bool) -> Menu {
     let mut menu = mog_level(
@@ -92,7 +102,7 @@ pub(super) fn layout_list_menu(container: u8, rows: &[(u8, u16)]) -> Menu {
 
 /// The placement grid, with no menu. The viewer moves the cell and answers
 /// with [`LocalMenuSession::place`].
-pub(super) fn placing_menu(edit: LayoutEdit) -> Menu {
+fn placing_menu(edit: LayoutEdit) -> Menu {
     let mut menu = mog_level(MogHouseMenuLevel::LayoutPlacing, Vec::new());
     menu.view.nums = edit.to_nums();
     menu
@@ -183,6 +193,35 @@ fn question(level: MogHouseMenuLevel, yes: Action) -> Menu {
 }
 
 impl LocalMenuSession {
+    /// Picks up the furnishing `edit` of row `choice`, or prints the line of
+    /// the Moogle and keeps the Layout list open on that row.
+    pub(super) fn start_placing(&mut self, mut edit: LayoutEdit, choice: Option<u32>) -> Advance {
+        if let Some(line) = self.limit_line(&edit) {
+            let mut list = frame(self.levels.last().expect("menu still active"));
+            list.default_choice = choice;
+            return Advance::LayoutRefused { line, frame: list };
+        }
+        edit.mannequin = self.furniture.mannequin(edit.container, edit.slot);
+        Advance::Frame(self.push(placing_menu(edit)))
+    }
+
+    /// The line that refuses the furnishing `edit` of the Layout list, or
+    /// `None` when the player can pick it up. A placed furnishing of the list
+    /// is refused too. Rearrange, which has a start cell, has no limit.
+    fn limit_line(&self, edit: &LayoutEdit) -> Option<MoogleLine> {
+        if edit.from.is_some() {
+            return None;
+        }
+        let (pots, mannequins) = self.furniture.placed_pots_and_mannequins();
+        if self.furniture.is_flowerpot(edit.item) {
+            (pots >= PLACED_POT_LIMIT).then_some(POT_LIMIT_LINE)
+        } else if ffxi_dat::furnishing::is_mannequin(edit.item) {
+            (mannequins >= PLACED_MANNEQUIN_LIMIT).then_some(MANNEQUIN_LIMIT_LINE)
+        } else {
+            None
+        }
+    }
+
     /// Yes to Remove All: the second question while a plant is growing, else
     /// the removal.
     pub(super) fn confirm_remove_all(&mut self) -> Advance {
@@ -255,9 +294,10 @@ mod tests {
 
     use super::super::tests::{layout_safe_chooser, pick};
     use super::super::{
-        Advance, Back, LocalMenuSession, CONFIRM_NO_ROW, CONFIRM_YES_ROW, REARRANGE_ROW,
-        REMOVE_ALL_ROW, REMOVE_ROW,
+        Advance, Back, LocalMenuSession, CONFIRM_NO_ROW, CONFIRM_YES_ROW, MOG_SAFE_ROW,
+        REARRANGE_ROW, REMOVE_ALL_ROW, REMOVE_ROW,
     };
+    use super::{MANNEQUIN_LIMIT_LINE, POT_LIMIT_LINE};
     use crate::furnishing::tests::{attr, BED};
     use crate::state::DialogState;
 
@@ -354,6 +394,53 @@ mod tests {
                 dim,
                 "column {column}, level {level}"
             );
+        }
+    }
+
+    /// The count takes both safes, and the refused list keeps its row.
+    #[test]
+    fn the_moogle_refuses_a_furnishing_over_its_limit_and_the_list_stays_open() {
+        const FLOWERPOT: u16 = 217;
+        const MANNEQUIN: u16 = 0x100;
+        const PLACED_FLAG_AT: usize = 1;
+        for (item, limit, line) in [
+            (FLOWERPOT, 10, POT_LIMIT_LINE),
+            (MANNEQUIN, 8, MANNEQUIN_LIMIT_LINE),
+        ] {
+            for placed in [limit - 1, limit] {
+                let (mut s, chooser) = layout_safe_chooser();
+                let safe = s.furnishings_mut();
+                let mut stored = BED.to_vec();
+                stored[PLACED_FLAG_AT] = 0;
+                safe.apply_attr(&attr(1, 1, item, &stored));
+                safe.apply_attr(&attr(1, 2, 2, &stored));
+                for slot in 0..placed {
+                    let container = if slot % 2 == 0 { 1 } else { 9 };
+                    safe.apply_attr(&attr(container, 10 + slot, item, BED));
+                }
+                safe.classify(|item| Some(if item == FLOWERPOT { 12 } else { 10 }));
+                let list = match pick(&mut s, &chooser, MOG_SAFE_ROW) {
+                    Advance::Frame(frame) => frame,
+                    other => panic!("{other:?}"),
+                };
+                match s.advance(Some(0)) {
+                    Advance::LayoutRefused { line: said, frame } if placed == limit => {
+                        assert_eq!(said, line);
+                        assert_eq!(frame.nums, list.nums, "the same list");
+                        assert_eq!(frame.default_choice, Some(0));
+                    }
+                    Advance::Frame(grid) if placed < limit => {
+                        assert_eq!(level(&grid), Some(MogHouseMenuLevel::LayoutPlacing));
+                        continue;
+                    }
+                    other => panic!("item {item}, {placed} placed: {other:?}"),
+                }
+                // Another kind of furnishing has no limit.
+                assert!(matches!(
+                    s.advance(Some(1)),
+                    Advance::Frame(grid) if level(&grid) == Some(MogHouseMenuLevel::LayoutPlacing)
+                ));
+            }
         }
     }
 

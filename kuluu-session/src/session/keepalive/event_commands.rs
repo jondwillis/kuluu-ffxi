@@ -477,6 +477,12 @@ impl Keepalive<'_> {
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
+            crate::local_menu::Advance::LayoutRefused { line, frame } => {
+                self.print_moogle_line(line);
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
             crate::local_menu::Advance::LayoutLeft { frame } => {
                 let payload = build_subpacket_layout_end(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

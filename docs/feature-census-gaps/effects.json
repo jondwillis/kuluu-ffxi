@@ -615,12 +615,17 @@
    "state": "charted 2026-12-30",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.4.74",
-   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "basis": "Static read of the reference handlers, the body draw and the scene copy, and a scan of the installed DATs. Kuluu follows the read rule (not compiled yet). No client ran.",
    "chart": "docs/charts/effects-stages-and-commands-ignored.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "Routine pop1 of file 0, from s2c 0x05B with position mode 6. It shows only while the body alpha is below 0x80."
+   "reachability": "Routine pop1 of file 0, from s2c 0x05B with position mode 6. It shows only while the body alpha is above 0 and below 0x80.",
+   "chart_unknowns": [
+    "Which actors start with the draw on",
+    "The strength while the glow of stage 0x46 also runs",
+    "The scene alpha under water and sky"
+   ]
   },
   {
    "family": "effects",

@@ -8,6 +8,7 @@
 pub mod action_assets;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_reflection;
+pub mod body_scene_copy;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod byte_space_target;
 #[cfg(not(target_arch = "wasm32"))]
