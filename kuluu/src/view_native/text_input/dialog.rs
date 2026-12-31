@@ -372,11 +372,7 @@ pub(crate) fn dialog_input_system(
         }
         let on_item_row = choice_list(scene_state.snapshot.dialog.as_ref())
             .is_some_and(|dialog| row_item(dialog, cursor.cursor as usize).is_some());
-        if on_item_row
-            && !ev.repeat
-            && !ctrl_or_alt_held(events.held.as_deref())
-            && is_card_page_key(ev, &bindings)
-        {
+        if on_item_row && is_card_page_key(ev, events.held.as_deref(), &bindings) {
             if let Some(page) = help_page.as_deref_mut() {
                 page.request_turn();
             }

@@ -547,6 +547,19 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "items",
+   "scenario": "The page key of the item card is every Open Main Menu key: Ctrl or Alt with -, bare - at the Compact sizes, a reassigned key",
+   "feature_id": "items.the-page-key-of-the-item-card-is-every-o-96e9b6",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0; no client ran. Kuluu took Numpad - alone, so the Compact sizes had no page key; the fix is uncompiled and unseen",
+   "reachability": "!zone 230 then !cs 3530 100 12448 5000 4 538379010 4608 0, or a two-page item in the Items list. Check: build/implement-2d89/checks/g379_pagekey.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

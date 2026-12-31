@@ -117,10 +117,15 @@ enum PagedCard {
     Equipment,
 }
 
-/// Whether `ev` is the key that turns the page of an item description card.
-pub(super) fn is_card_page_key(ev: &KeyboardInput, bindings: &Bindings) -> bool {
-    ev.key_code == KeyCode::NumpadSubtract
-        && bindings.matches_keycode(Action::OpenMenu, ev.key_code)
+/// Whether `ev` turns the page of an item description card. The page key has no setting of its
+/// own: it is every key of [`Action::OpenMenu`], and a held key turns one page
+/// (docs/charts/npc-event-opcodes-stepped-over.md, "The page key of the item card").
+pub(super) fn is_card_page_key(
+    ev: &KeyboardInput,
+    held: Option<&ButtonInput<KeyCode>>,
+    bindings: &Bindings,
+) -> bool {
+    !ev.repeat && bindings.matches_press(Action::OpenMenu, ev.key_code, held)
 }
 
 fn paged_card(kind: MenuKind) -> Option<PagedCard> {
@@ -157,7 +162,7 @@ fn inventory_menu_input_system(
         let Some(card) = stack.current().and_then(|level| paged_card(level.kind)) else {
             continue;
         };
-        if !is_card_page_key(ev, &writers.bindings) {
+        if !is_card_page_key(ev, events.held.as_deref(), &writers.bindings) {
             continue;
         }
         match card {
@@ -588,6 +593,40 @@ mod tests {
         }
         assert_eq!(paged_card(MenuKind::EquipmentStorage), None);
         assert_eq!(paged_card(MenuKind::UsableItems), None);
+    }
+
+    #[test]
+    fn the_page_key_is_every_menu_key_of_the_keyboard_size() {
+        use kuluu_render::keybinds::Preset;
+        let turns = |preset: Preset, key_code, modifier: Option<KeyCode>, repeat| {
+            let mut held = ButtonInput::default();
+            for key in modifier.into_iter().chain([key_code]) {
+                held.press(key);
+            }
+            let press = KeyboardInput {
+                key_code,
+                logical_key: Key::Character("-".into()),
+                state: ButtonState::Pressed,
+                text: None,
+                repeat,
+                window: Entity::PLACEHOLDER,
+            };
+            is_card_page_key(&press, Some(&held), &preset.bindings())
+        };
+        let ctrl = Some(KeyCode::ControlLeft);
+        let alt = Some(KeyCode::AltLeft);
+        let (full, compact) = (Preset::Standard, Preset::Compact2);
+        let (dash, numpad) = (KeyCode::Minus, KeyCode::NumpadSubtract);
+
+        assert!(turns(full, numpad, None, false));
+        assert!(!turns(full, numpad, ctrl, false));
+        assert!(!turns(full, numpad, None, true), "a held key");
+        assert!(!turns(full, dash, None, false));
+        assert!(turns(compact, dash, None, false));
+        for preset in [full, compact] {
+            assert!(turns(preset, dash, ctrl, false));
+            assert!(turns(preset, dash, alt, false));
+        }
     }
 
     #[test]

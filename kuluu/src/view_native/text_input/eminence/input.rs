@@ -21,8 +21,8 @@
 //! the prompt as on the first; the reference was not observed there.
 //! The Vana'Bout detail follows the same levels (`vanabout_removal`).
 //!
-//! Numpad minus turns a detail with a second description page, with the prompt
-//! open or closed
+//! The page key of the item card turns a detail with a second description page, with the
+//! prompt open or closed
 //! (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
 
 use bevy::input::keyboard::KeyboardInput;
@@ -30,7 +30,7 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute, MenuRowId};
 use kuluu_render::hud::vanabout_detail::DetailQuestion;
-use kuluu_render::keybinds::{Action, Bindings};
+use kuluu_render::keybinds::Bindings;
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
 
@@ -40,6 +40,7 @@ use super::model::{
 };
 use super::publish::EminencePages;
 use crate::view_native::input::CommandTx;
+use crate::view_native::text_input::inventory_menu::is_card_page_key;
 use crate::view_native::text_input::provider_menu::ProviderMenuAction;
 use crate::view_native::text_input::quests_menu::RoeObjectives;
 use crate::view_native::text_input::{KeyEventStreams, WorldKeyClaims};
@@ -248,9 +249,7 @@ pub(super) fn turn_detail_page(
         .chain(pad.iter())
         .filter(|event| {
             event.state == ButtonState::Pressed
-                && !event.repeat
-                && event.key_code == KeyCode::NumpadSubtract
-                && bindings.matches_keycode(Action::OpenMenu, event.key_code)
+                && is_card_page_key(event, events.held.as_deref(), &bindings)
         })
         .collect();
     let Some(target) = open.target.as_mut() else {

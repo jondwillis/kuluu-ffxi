@@ -125,7 +125,7 @@ No trial has checked this reading. Kuluu draws footmarks for players only, so an
 - Case 5 gives the card the value 2, and case 4 gives 0. The value selects the first page that shows.
   With 2, the card opens once at its page of augment lines, if it has one (0x1013ded0, 0x1013de90). With 0 it opens at page 1.
 - The page key of the held-item card turns this card too, while the query has the keys (0x1013dfa0, action 0x18).
-  Its keys are Numpad - without Ctrl or Alt, and - with Ctrl or Alt. Only a new press turns the page. Kuluu takes Numpad - only.
+  "The page key of the item card" below gives its keys.
 - The card opens anew for another item or for other item data (0x1013fad0). Each row holds its own data.
   Two rows with one item and no data thus keep the page. A row without an item, an answer and a cancel reset it (0x100b2940).
 - Example: zone 230 `!cs 3530` with parameter 3 = 4. Parameter 1 is the item and parameters 4 to 6 are the data (offset 17803).
@@ -213,6 +213,14 @@ Every other mode jumps. The compare stops at the first zero byte.
 | 0x59 case 6 | 29 | Ends the update when the actor model reports a running motion, then steps past in any case | 0x100b6a60 |
 | 0x9E | 4 | Writes a word that no reached code reads | 0x100ba8a0 |
 | 0x04, 0x6D | 1, 0 | None | 0x100b0120, 0x100b7850 |
+
+### The page key of the item card
+
+- The held-item card and the Records of Eminence detail read action 0x18 as a new press (0x1013dfa0, 0x10233cc0). A held key turns one page.
+- Action 0x18 is the row `Open Main Menu` of Key Assignment (table 0x1037b358, read at 0x1019e570). So a new menu key is a new page key too.
+- The table 0x1036e6e8 gives it `-` with Ctrl or Alt, and Numpad - without both. A pad button turns the page as well.
+- Trials of the main menu show bare `-` at the Compact sizes and no bare `-` at Full (docs/key-assignment-commands-chords-observations-20261223.json).
+- Kuluu took Numpad - alone, and at the Compact sizes it had no page key. Now the card takes every key of the menu action, uncompiled.
 
 ### 0x2F: script pause
 
