@@ -126,7 +126,13 @@ pub(super) fn storage_cue(
         return pressed.on_value();
     }
     let cursor = |view: &StorageView| (view.options, view.storage_cursor, view.inventory_cursor);
-    // The change of pane and the window key have the switch sound, not the move.
+    let turned = |after: &StorageView| {
+        before.options.is_some() == after.options.is_some() && before.focused != after.focused
+    };
+    if pressed == WindowKey::Other && after.is_some_and(turned) {
+        return Some(MenuCue::Switch);
+    }
+    // The window key has the switch sound, not the move.
     let moved = after.is_some_and(|after| {
         before.options.is_some() == after.options.is_some() && cursor(before) != cursor(after)
     });
@@ -134,17 +140,23 @@ pub(super) fn storage_cue(
 }
 
 /// One key on an Options box of the macro windows. `copied` is whether Paste has something to
-/// write. The window key that leaves the box has the switch sound.
+/// write. A cancel gives the keys back to the grid or the lines, so it has the switch sound too.
+/// The window key that leaves the box has only the switch sound, from its own owner.
 pub(super) fn macro_option_cue(
     key: &Key,
     bindings: &Bindings,
     before: Option<usize>,
     after: Option<usize>,
     copied: bool,
-) -> Option<MenuCue> {
-    let row = CursorRowState::of(copied || before? != macro_editor::OPTION_PASTE);
-    let moved = after.is_some() && before != after;
-    WindowKey::of(key, bindings).on_rows(Some(row), moved)
+) -> Vec<MenuCue> {
+    let Some(before) = before else {
+        return Vec::new();
+    };
+    let row = CursorRowState::of(copied || before != macro_editor::OPTION_PASTE);
+    let moved = after.is_some_and(|after| after != before);
+    let cue = WindowKey::of(key, bindings).on_rows(Some(row), moved);
+    let switch = (cue == Some(MenuCue::Cancel)).then_some(MenuCue::Switch);
+    cue.into_iter().chain(switch).collect()
 }
 
 /// One key on the price control of the own bazaar, or on its Sell box.
@@ -430,7 +442,7 @@ pub(super) fn plain_row(
     stack: &MenuStack,
     dynamic: &kuluu_render::hud::menu::DynamicMenu,
     snapshot: &SceneSnapshot,
-    item_races: &dyn Fn(u16) -> Option<u16>,
+    item_needs: &dyn Fn(u16) -> Option<kuluu_render::hud::item_name_tone::EquipNeeds>,
 ) -> Option<CursorRowState> {
     use kuluu_render::hud::{item_meta, item_ui, menu};
     let level = stack.current()?;
@@ -457,7 +469,7 @@ pub(super) fn plain_row(
                     )
                     .is_some()
                 });
-            let open = menu::equipment_item_open(snapshot, reference, item_no, item_races(item_no));
+            let open = menu::equipment_item_open(snapshot, reference, item_no, item_needs(item_no));
             Some(CursorRowState::of(open && !sub_refused))
         }
         MenuKind::Items | MenuKind::UsableItems | MenuKind::TreasurePool => {
@@ -479,7 +491,7 @@ mod tests {
     use super::*;
     use kuluu_render::hud::delivery::InvRow;
     use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState};
-    use MenuCue::{Cancel, Confirm, Move, Refuse};
+    use MenuCue::{Cancel, Confirm, Move, Refuse, Switch};
 
     fn trade_row(selectable: bool) -> TradeItemRow {
         TradeItemRow {
@@ -501,13 +513,14 @@ mod tests {
         let heard = |key: Key, before, after, copied| {
             macro_option_cue(&key, &Bindings::default(), Some(before), after, copied)
         };
-        assert_eq!(heard(Key::Enter, OPTION_PASTE, None, false), Some(Refuse));
-        assert_eq!(heard(Key::Enter, OPTION_PASTE, None, true), Some(Confirm));
-        assert_eq!(heard(Key::Enter, OPTION_COPY, None, false), Some(Confirm));
+        assert_eq!(heard(Key::Enter, OPTION_PASTE, None, false), [Refuse]);
+        assert_eq!(heard(Key::Enter, OPTION_PASTE, None, true), [Confirm]);
+        assert_eq!(heard(Key::Enter, OPTION_COPY, None, false), [Confirm]);
         let down = heard(Key::ArrowDown, OPTION_COPY, Some(OPTION_PASTE), false);
-        assert_eq!(down, Some(Move));
-        assert_eq!(heard(Key::Escape, OPTION_COPY, None, false), Some(Cancel));
-        assert_eq!(heard(Key::F12, OPTION_COPY, None, false), None);
+        assert_eq!(down, [Move]);
+        let escape = heard(Key::Escape, OPTION_COPY, None, false);
+        assert_eq!(escape, [Cancel, Switch], "the keys go back to the grid");
+        assert_eq!(heard(Key::F12, OPTION_COPY, None, false), []);
     }
 
     #[test]

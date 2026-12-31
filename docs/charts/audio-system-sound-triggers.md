@@ -23,7 +23,7 @@ The client loads each system sound by a four-digit name. `0002` is the file `se0
 | 9 | The first target, and a confirm on a target | Same (`docs/world-target-sounds-paired-implement-084c-w18-20261223.json`) |
 | 10 | The target changed to another one | Same |
 | 11 | The Commands window opened from the field | Same |
-| 13 | The focus went to another pane, or the active-window key stepped the log focus | Same for the item lists, storage, macro editor, Emote List, magic and ability lists, Trust Ascension and the log. Other windows with a second pane do not take the key in Kuluu |
+| 13 | The focus went to another pane, or the active-window key stepped the log focus | Same for the item lists, the Equipment window, storage, macro editor, Emote List, magic and ability lists, Trust Ascension and the log. Other windows with a second pane do not take the key in Kuluu |
 | 14 | The main menu opened. Also the key that switches between first person and the chase camera | Same |
 | 15 | A confirm turned an event message page that waits for a key. Also a rune rotation in the Maze Tabula | Same. The rune rotation was heard in `docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json` |
 | 16 | The screenshot key, in the game with the windows hidden | Same |
@@ -66,7 +66,7 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Items and usable items | 2 | 4; an empty list is silent | 4 alone | Silent when the list stayed | Same, and a dim row opens nothing |
 | Treasure Pool | 2 | 4 | 4 for a slot already passed | 2 from the new level | Open rows the same. A passed slot is not dim in Kuluu |
 | Equipment grid | 2 | 2; an empty slot also opens its list | 2 and then 4 for a locked slot, or when a held item does not fit | 2 from the new level | The same |
-| Equipment item list | 2 | 4 | 4 alone | Refusals silent | Same from a slot and from a list opened first. The superior level is not tested |
+| Equipment item list | 2 | 4 | 4 alone | Refusals silent | Same from a slot and from a list opened first. The window key plays 13 ([Equipment window](ui-menus-equipment-window.md#the-two-orders)) |
 | Trade pane, NPC | 2 | No dim entry | OK on an empty offer: 2 and then 4 | 14 at the opening, 3 at any close, else silent | Same. Escape 3 moves to Cancel |
 | Trade pane, player | 2 | No dim entry | None | As above | Same, but a locked pane does not move from OK to Cancel |
 | Trade item list | 2 | 4; an empty list is silent | 4 | Silent | Same |
@@ -79,13 +79,13 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Delivery, Receive grid and its actions | 2, also on an empty slot | Dim Return: 4 | A server refusal: 4 | Only the server refusal | Same |
 | Shop, Auction and Bazaar lists and boxes | 2 | 4; an empty list is silent | 4 | 14 and 3 at the edges, drawn boxes 2 | Same |
 | Check | 2 | 4 for View Wares with no wares | - | 14 and 3 at the edges | Same |
-| Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Same, but Left and Right between the panes are silent. The reference plays 13 there |
+| Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Same. Left or Right to the other pane plays 13 |
 | Change Jobs chooser and job grid | 2 | 4 | The present main or support job: 2 and then 4 | The chooser 2, also on a dim row; the grid silent | Same. A move plays 1 and Escape 3 |
 | Automaton and Trust lists | 2 | - | 4 | Refusals only, for some | Not changed |
-| Blue magic set editor | 2 | 4 | 4 for a spell that cannot be set | Silent | Same. With nothing set, the reference opens the Remove All question with 2. Kuluu plays 2 and opens nothing |
-| Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same. The reference also plays 4 for the species already worn and keeps the list. Kuluu does not |
+| Blue magic set editor | 2 | 4 | 4 for a spell that cannot be set | Silent | Same. The window key between the lists is not built |
+| Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same |
 | Macro edit window | 2 | - | 2 and then 4 for Prev on the first button and Next on the last | Silent | Same. The keys inside a text field were not read |
-| Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. The reference adds 13 to the 3 of a cancel. Kuluu does not |
+| Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. A cancel plays 3 and 13 |
 | Mannequin grid and list | 2 | - | 4 for an item that does not fit or is refused | Silent | Not changed |
 | Own bazaar price control and Sell box | Not read | - | - | Silent | The generic rule: 2, 3, and 1 between the answers. A changed value is silent |
 | Synthesis grid | Not read | Not read | Not read | Mostly silent | Not changed |
@@ -108,8 +108,29 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
 ### Equipment
 
 - A list row is bright for a worn item. Another item needs a fitting race, main job, level and superior level,
-  and none of its slots locked by the server (s2c 0x01B).
+  and none of its slots locked by the server (s2c 0x01B). See [Rows that are open](ui-menus-equipment-window.md#rows-that-are-open).
 - The grid opens no list for a locked slot. A refused held item is dropped, and the keys return to the list.
+
+### Storage panes
+
+- Left or Right that gives the keys to the other pane plays 13. Toward the pane that has the keys, it is silent.
+
+### Blue magic set spells
+
+- Enter on Remove All always opens the question, with sound 2. The number of set spells plays no part.
+- Yes sends the c2s 0x102 with the present set, also when that set is empty.
+- The window key in the slot list gives the keys to the spell list, with 13, and gives them back. While a slot waits for its spell it plays 4.
+
+### Monster species and instincts
+
+- The species worn now plays 4 and the list stays. The worn species is the one that the server last sent.
+- Another species of its family is taken at once, with 2. A species of another family opens a question, with 2.
+- Each row plays 4 outside the Feretory.
+
+### Macro Options boxes
+
+- A cancel and the window key both give the keys back to the grid or to the lines, and that plays 13.
+- The generic window rule adds 3 for the cancel. So a cancel plays 3 and 13, and the window key plays 13 alone.
 
 ## Where it was read
 
@@ -122,7 +143,7 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
 - 0x101f8280 is the generic scrolled list. 0x101f4180 and 0x101de150 are the item lists, and 0x101f1fe0 is the Items list.
 - 0x101f1cb0 is the row colour of the Items list and 0x101f1de0 that of the usable items. 0x10131940 is that of the equipment list,
   0x10133450 its test and 0x100fd4a0 the locked slots.
-- 0x101e1020 and 0x101e1910 are the blue magic lists. 0x10143f80, 0x101445b0, 0x10144990 and 0x101450d0 are the monster windows.
+- 0x101e1020 and 0x101e1910 are the blue magic lists, and 0x101e1b30 answers the question. 0x10143f80, 0x10143270, 0x101445b0, 0x10144990 and 0x101450d0 are the monster windows.
 - 0x101a6c60, 0x101a7750, 0x101a7920 and 0x101a65e0 are the macro windows. 0x10135650 and 0x10132240 are the mannequin windows.
 - 0x101dcc60 and 0x101dbc00 are the storage list and its Options box.
 - 0x101336b0 and 0x10131af0 are the equipment grid and its list. 0x1013ae40 is the NPC trade and 0x10152bb0 the player trade.
@@ -158,7 +179,7 @@ These rules were read from the client. No trial covers them.
 
 - The bit of the player's own record that dims every row of the Items list (0x101cd9b0): its meaning is unknown.
 - The handlers of the Synthesis grid and of the own bazaar price control were not found.
-- Whether the superior level of an item dims a row in play. Kuluu does not test it in the Equipment lists.
+- The order in which the 3 and the 13 of a cancelled macro Options box are heard.
 - Whether a key can turn a page that also turns by itself. Kuluu keeps such a page silent.
 - The event list's filter box: its key handler was not found, so its sounds are unknown. Kuluu plays none for it.
 - Whether an empty slot of the Receive window has another sound than 2. No dim state was found there.

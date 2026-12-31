@@ -17,7 +17,7 @@ pub use view::{EquipSetViewPlugin, PIECE_ROWS};
 
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
-use super::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
+use super::equipment_screen::{fitting_slots, EquipmentItemOrder};
 use super::list_view::ListViewport;
 pub use kuluu_render_ui::menu_nav::EquipSetAsk;
 pub use kuluu_snapshot::EquipSetPiece as SetPiece;
@@ -145,15 +145,7 @@ pub fn waiting_slots(set: &EquipSet, piece: SetPiece) -> Option<Vec<u8>> {
     if let Some(held) = set.pieces.iter().position(|p| *p == piece) {
         return Some(vec![held as u8]);
     }
-    let info = ffxi_vocab::equip_info::lookup(item_no)?;
-    Some(
-        EQUIP_GRID
-            .iter()
-            .flatten()
-            .map(|slot| *slot as u8)
-            .filter(|&slot| ffxi_vocab::equip_info::fits_slot(&info, slot))
-            .collect(),
-    )
+    fitting_slots(item_no)
 }
 
 /// The character's sets, the copied set, the inline name edit and the Edit

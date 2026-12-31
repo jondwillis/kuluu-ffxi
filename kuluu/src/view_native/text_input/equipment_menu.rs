@@ -5,17 +5,19 @@ use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 use kuluu_render::audio_state::MenuCue;
 use kuluu_render::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use kuluu_render::hud::item_name_tone::EquipNeeds;
 use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 
 pub(super) const SUB_SLOT: u8 = 1;
 const EQUIP_SLOT_INDEX_MAX: u8 = (kuluu_render::equip_slot::EquipmentIndex::ALL.len() - 1) as u8;
 
 /// Owns confirm on the Equipment grid, the storage picker and the two item
-/// lists (inventory-first and slot-first), by key and by row click. One
-/// owner submits each Equip command. The shared menu keeps grid and list
+/// lists (inventory-first and slot-first), by key and by row click, and the
+/// window key between the grid and the inventory-first list. One owner
+/// submits each Equip command. The shared menu keeps grid and list
 /// movement and the Escape that unwinds the flow; `EquipmentUiPlugin` draws
 /// the screen and `EquipmentStatusPlugin` requests the stats. Without this
-/// plugin the Equipment rows confirm nothing.
+/// plugin the Equipment rows confirm nothing and the window key does nothing.
 pub struct EquipmentMenuPlugin;
 
 impl Plugin for EquipmentMenuPlugin {
@@ -60,13 +62,17 @@ fn equipment_menu_input_system(
     mut cues: LevelCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
-    let confirms: Vec<Key> = events
+    let keys: Vec<Key> = events
         .keyboard
         .read()
         .chain(pad_synth.iter())
         .filter(|ev| ev.state == ButtonState::Pressed)
         .map(|ev| ev.logical_key.clone())
-        .filter(|key| bindings.matches_logical(Action::NavConfirm, key))
+        .filter(|key| {
+            [Action::NavConfirm, Action::SelectActiveWindow]
+                .into_iter()
+                .any(|action| bindings.matches_logical(action, key))
+        })
         .collect();
     let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
     let InputMode::Menu(stack) = &mut *mode else {
@@ -75,11 +81,9 @@ fn equipment_menu_input_system(
     let table = icon_cache
         .zip(dat_root)
         .and_then(|(mut cache, root)| cache.table(&root));
-    let item_races = |item_no: u16| {
-        table
-            .as_ref()
-            .and_then(|table| table.lookup(item_no))
-            .map(|item| item.races_mask)
+    let item_needs = |item_no: u16| {
+        let item = table.as_ref().and_then(|table| table.lookup(item_no))?;
+        Some(EquipNeeds::from_dat(&item))
     };
     let mut submit = EquipmentSubmit {
         dynamic: &dynamic,
@@ -87,12 +91,21 @@ fn equipment_menu_input_system(
         cmd_tx: &cmd_tx.0,
         target_id: target.id,
         item_boundary: item_boundary.as_deref(),
-        item_races: &item_races,
+        item_needs: &item_needs,
         refusal: None,
         slot_refused: false,
     };
-    for key in confirms {
-        if confirm_equipment(stack, &mut submit) {
+    for key in keys {
+        let handled = if bindings.matches_logical(Action::NavConfirm, &key) {
+            confirm_equipment(stack, &mut submit)
+        } else {
+            let switched = switch_equipment_pane(stack);
+            if switched {
+                cues.report([MenuCue::Switch]);
+            }
+            switched
+        };
+        if handled {
             claims.claim(&key);
         }
     }
@@ -114,6 +127,21 @@ fn equipment_menu_input_system(
     }
 }
 
+/// The window key: the keys go between the grid and the inventory-first list. A held item and an
+/// open slot list keep them (docs/charts/ui-menus-equipment-window.md, "The two orders").
+/// Returns whether the keys moved.
+fn switch_equipment_pane(stack: &mut MenuStack) -> bool {
+    match stack.current().map(|level| level.kind) {
+        _ if stack.log_focus.is_some() => false,
+        Some(MenuKind::Equipment) if stack.equipment_pending_item.is_none() => {
+            stack.push(MenuKind::EquipInventory);
+            true
+        }
+        Some(MenuKind::EquipInventory) => stack.pop(),
+        _ => false,
+    }
+}
+
 /// What an Equipment confirm reads and writes.
 pub(super) struct EquipmentSubmit<'a> {
     pub dynamic: &'a DynamicMenu,
@@ -121,8 +149,8 @@ pub(super) struct EquipmentSubmit<'a> {
     pub cmd_tx: &'a Sender<AgentCommand>,
     pub target_id: Option<u32>,
     pub item_boundary: Option<&'a super::super::slash_commands::ItemSubmissionBoundary>,
-    /// An item's race mask from the install, or `None` without its item table.
-    pub item_races: &'a dyn Fn(u16) -> Option<u16>,
+    /// An item's record from the install, or `None` without its item table.
+    pub item_needs: &'a dyn Fn(u16) -> Option<EquipNeeds>,
     /// The error line of a refused confirm, for the caller to print.
     pub refusal: Option<u16>,
     /// The grid refused the slot. The grid sounds the confirm first and the refusal after it.
@@ -163,7 +191,7 @@ impl EquipmentSubmit<'_> {
             &self.scene_state.snapshot,
             reference,
             item_no,
-            (self.item_races)(item_no),
+            (self.item_needs)(item_no),
         )
     }
 
@@ -342,7 +370,7 @@ mod tests {
             cmd_tx: &cmd_tx,
             target_id: None,
             item_boundary: None,
-            item_races: &|_| None,
+            item_needs: &|_| None,
             refusal: None,
             slot_refused: false,
         };
@@ -398,7 +426,12 @@ mod tests {
                 cmd_tx: &cmd_tx,
                 target_id: None,
                 item_boundary: None,
-                item_races: &|_| Some(1 << ELVAAN_MALE),
+                item_needs: &|_| {
+                    Some(EquipNeeds {
+                        races_mask: 1 << ELVAAN_MALE,
+                        ..Default::default()
+                    })
+                },
                 refusal: None,
                 slot_refused: false,
             };
@@ -411,6 +444,89 @@ mod tests {
                 "race {wearer}"
             );
         }
+    }
+
+    #[test]
+    fn confirm_on_a_row_above_the_superior_level_keeps_the_list() {
+        const BODY: u8 = 5;
+        const ELVAAN_JERKIN: u16 = 12633;
+        for (own, sends) in [(1, false), (2, true)] {
+            let mut scene_state = SceneState::default();
+            scene_state.snapshot.stats = Some(kuluu_snapshot::CharStats {
+                su_level: own,
+                ..Default::default()
+            });
+            let mut dynamic = DynamicMenu::default();
+            dynamic.rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+                label: "Elvaan Jerkin".to_string(),
+                action: DynamicMenuAction::EquipItem {
+                    container: 0,
+                    container_index: 1,
+                    equip_slot: BODY,
+                    item_no: ELVAAN_JERKIN,
+                },
+            }];
+            let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel(4);
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::EquipSlot(BODY));
+            stack.current_mut().unwrap().cursor = 1;
+            let mut submit = EquipmentSubmit {
+                dynamic: &dynamic,
+                scene_state: &mut scene_state,
+                cmd_tx: &cmd_tx,
+                target_id: None,
+                item_boundary: None,
+                item_needs: &|_| {
+                    Some(EquipNeeds {
+                        superior_level: 2,
+                        ..Default::default()
+                    })
+                },
+                refusal: None,
+                slot_refused: false,
+            };
+
+            assert!(confirm_equipment(&mut stack, &mut submit));
+            assert_eq!(cmd_rx.try_recv().is_ok(), sends, "superior level {own}");
+        }
+    }
+
+    #[test]
+    fn the_window_key_goes_between_the_grid_and_the_item_list_and_keeps_both_cursors() {
+        const HANDS: usize = 6;
+        const ROW: usize = 3;
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.current_mut().unwrap().cursor = HANDS;
+        assert!(switch_equipment_pane(&mut stack));
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+        stack.current_mut().unwrap().cursor = ROW;
+        assert!(switch_equipment_pane(&mut stack));
+        let grid = stack.current().unwrap();
+        assert_eq!((grid.kind, grid.cursor), (MenuKind::Equipment, HANDS));
+        assert!(switch_equipment_pane(&mut stack));
+        assert_eq!(stack.current().unwrap().cursor, ROW);
+    }
+
+    #[test]
+    fn the_window_key_leaves_a_slot_list_and_a_held_item() {
+        let mut stack = MenuStack::root();
+        assert!(!switch_equipment_pane(&mut stack));
+        stack.push(MenuKind::Equipment);
+        stack.push(MenuKind::EquipSlot(0));
+        assert!(!switch_equipment_pane(&mut stack));
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSlot(0));
+        stack.pop();
+        stack.equipment_pending_item = Some(kuluu_render::input_mode::EquipmentItemChoice {
+            reference: kuluu_snapshot::EquippedRef {
+                container: 0,
+                container_index: 1,
+            },
+            item_no: 16448,
+        });
+        assert!(!switch_equipment_pane(&mut stack));
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Equipment);
+        assert!(stack.equipment_pending_item.is_some());
     }
 
     /// The grid refuses a slot that the server locked, with a held item and without one, and the
@@ -442,7 +558,7 @@ mod tests {
                 cmd_tx: &cmd_tx,
                 target_id: None,
                 item_boundary: None,
-                item_races: &|_| None,
+                item_needs: &|_| None,
                 refusal: None,
                 slot_refused: false,
             };
@@ -495,7 +611,7 @@ mod tests {
             cmd_tx: &cmd_tx,
             target_id: None,
             item_boundary: None,
-            item_races: &|_| None,
+            item_needs: &|_| None,
             refusal: None,
             slot_refused: false,
         };

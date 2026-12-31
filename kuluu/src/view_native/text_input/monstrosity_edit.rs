@@ -286,6 +286,11 @@ pub(super) fn apply_choices(
         };
         let value = u16::try_from(action.action.0).ok();
         match projection.page {
+            // The species worn now keeps the list
+            // (docs/charts/audio-system-sound-triggers.md, "Monster species and instincts").
+            SPECIES_PAGE if value == Some(roster.species) => {
+                cues.report([MenuCue::Refuse]);
+            }
             SPECIES_PAGE => {
                 edit.species = value;
                 pops = 1;

@@ -1265,12 +1265,14 @@ impl SlashWriters<'_, '_> {
                     (Some(icons), Some(root)) if equips => icons.table(root),
                     _ => None,
                 };
-                let races = |item_no: u16| {
-                    let item = items.as_ref().and_then(|items| items.lookup(item_no));
-                    item.map(|item| item.races_mask)
+                let needs = |item_no: u16| {
+                    let item = items.as_ref().and_then(|items| items.lookup(item_no))?;
+                    Some(kuluu_render::hud::item_name_tone::EquipNeeds::from_dat(
+                        &item,
+                    ))
                 };
                 provided_row(stack, dynamic)
-                    .or_else(|| window_cues::plain_row(stack, dynamic, snapshot, &races))
+                    .or_else(|| window_cues::plain_row(stack, dynamic, snapshot, &needs))
             }
             _ => return,
         };

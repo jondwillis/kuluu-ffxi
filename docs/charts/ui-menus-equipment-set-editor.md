@@ -98,6 +98,8 @@ Rules:
 - The key does not move the list. The list keeps the row and the page on which it last stood, from either order, until the
   editor closes. The first time that row is Storage Options.
 - Enter on a slot in the slot-first order puts the list's page at the top and keeps the line of the cursor in the window.
+  A shorter list takes the cursor to its last row.
+- That list opens on the container of the piece that the set holds in the slot. For Keep and Remove it opens on Inventory.
 - Enter on a list row makes that piece wait, with the confirm sound (2). The grid takes the keys.
 - A waiting item limits the grid cursor to the slots that take it. The cursor goes to the first one in reading order.
   Right goes to the next one and Left to the one before. Up and Down do nothing.
@@ -115,13 +117,13 @@ Read from:
 - List Enter `0x10136590`, Remove `0x10136950`, Keep `0x101369D0`; grid Enter `0x10136EB0`; cancels `0x10136630`, `0x10136FA0`.
 - List row `0x101F8710`: the window line plus the first row of the page. Focus change `0x1015F150`, `0x1015FE20`,
   `0x1011A690`: none of them writes the line or the page.
+- Page and container at Enter on a slot `0x10136EB0`, `0x10136AC0`; last row of a shorter list `0x101F8280`.
 - Slot mask and first slot `0x10132AA0`; grid movement `0x10137040`, `0x10132C40`; cell order `0x1037077C`; slot cells `0x1037076C`.
 
-Kuluu: `EditList::piece_first` and `list_row`, `waiting_slots`, and the keys in `kuluu/src/view_native/text_input/equip_sets.rs`.
+Kuluu: `EditList::piece_first` and `list_row`, `waiting_slots`, and the keys and `open_slot_list` in `kuluu/src/view_native/text_input/equip_sets.rs`.
 
 Unknowns:
 
 - Whether the player's key settings (`0x10124B10`, `0x10124B40`) always change rows `0x11` and `0x78` together. Kuluu has one action for both.
-- Whether another step moves the line when Enter on a slot opens the list again. Kuluu opens each slot list on Storage
-  Options, and a slot list that opens also resets the row of the piece-first order.
+- Whether the list keeps its cursor line in play when it opens a second time. No step that moves the line was found.
 - Whether Enter on the grid that succeeds, and Cancel that gives up a piece, have a sound of the window system. The routines above play none.

@@ -451,11 +451,7 @@ fn step_piece_first(
     let slot = u8::try_from(level.cursor).unwrap_or(0);
     level.cursor = usize::from(match slots {
         None => kuluu_render::hud::equipment_screen::grid_move(slot, dx, dy),
-        Some(slots) if dx != 0 && !slots.is_empty() => {
-            let at = slots.iter().position(|&s| s == slot).unwrap_or(0);
-            slots[(at + slots.len()).saturating_add_signed(dx as isize) % slots.len()]
-        }
-        Some(_) => slot,
+        Some(slots) => kuluu_render::hud::equipment_screen::step_among(&slots, slot, dx),
     });
 }
 
@@ -512,6 +508,39 @@ fn choose(sets: &mut EquipmentSets, send: &Wear, set: u8, slot: u8, piece: SetPi
             });
             Handled::Claimed
         }
+    }
+}
+
+/// Opens the list of a slot on the container of the piece that the slot holds, or on Inventory.
+/// The page starts at the top and the cursor keeps its line in the window
+/// (docs/charts/ui-menus-equipment-set-editor.md, The two orders).
+fn open_slot_list(
+    stack: &mut MenuStack,
+    sets: &mut EquipmentSets,
+    scene_state: &SceneState,
+    order: &EquipmentItemOrder,
+    (set, slot): (u8, u8),
+) {
+    let held = sets
+        .get(set)
+        .and_then(|value| value.pieces.get(usize::from(slot)).copied());
+    let container = match held {
+        Some(SetPiece::Item { container, .. }) => container,
+        _ => 0,
+    };
+    let last_row = piece_rows(&scene_state.snapshot, slot, container, order).len();
+    let line = sets.editor.list_row.saturating_sub(sets.piece_view.start);
+    let cursor = line.min(last_row);
+    sets.piece_view = Default::default();
+    sets.editor = EditList {
+        container,
+        sorted: true,
+        list_row: cursor,
+        ..Default::default()
+    };
+    stack.push(MenuKind::EquipSetPiece { set, slot });
+    if let Some(level) = stack.current_mut() {
+        level.cursor = cursor;
     }
 }
 
@@ -619,25 +648,21 @@ fn confirm(
                 let at = (set, slot);
                 return confirm_piece_first(stack, sets, scene_state, send, order, at, chosen);
             }
-            // Each slot list opens on Inventory.
-            sets.piece_view = Default::default();
-            sets.editor = EditList {
-                sorted: true,
-                ..Default::default()
-            };
-            stack.push(MenuKind::EquipSetPiece { set, slot });
+            open_slot_list(stack, sets, scene_state, order, (set, slot));
         }
-        MenuKind::EquipSetPiece { set, slot } => match piece_row_index(cursor) {
-            None => open_storage(stack, sets, set, slot),
-            Some(index) => {
-                let container = sets.editor.container;
-                let rows = piece_rows(&scene_state.snapshot, slot, container, order);
-                stack.pop();
-                if let Some(row) = rows.get(index) {
-                    return choose(sets, send, set, slot, row.piece);
-                }
+        MenuKind::EquipSetPiece { set, slot } => {
+            sets.editor.list_row = cursor;
+            let Some(index) = piece_row_index(cursor) else {
+                open_storage(stack, sets, set, slot);
+                return Handled::Claimed;
+            };
+            let container = sets.editor.container;
+            let rows = piece_rows(&scene_state.snapshot, slot, container, order);
+            stack.pop();
+            if let Some(row) = rows.get(index) {
+                return choose(sets, send, set, slot, row.piece);
             }
-        },
+        }
         MenuKind::EquipSetStorage { .. } => {
             if let Some(&container) = STORAGE_CHOICES.get(cursor) {
                 sets.editor.container = container;
@@ -1551,6 +1576,42 @@ mod tests {
         assert_eq!((top(&app).1, sets(&app).piece_view.start), (9, 1));
         tap(&mut app, Key::Escape);
         main_piece_list(&mut app);
-        assert_eq!(sets(&app).piece_view.start, 0, "a list opens at its top");
+        assert_eq!(
+            (top(&app).1, sets(&app).piece_view.start),
+            (8, 0),
+            "a list opens at its top, with the cursor on the line it had"
+        );
+        assert_eq!(sets(&app).editor.list_row, 8);
+    }
+
+    #[test]
+    fn a_shorter_slot_list_takes_the_cursor_to_its_last_row() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold(&mut app, 0, 1, BRONZE_DAGGER);
+        main_piece_list(&mut app);
+        downs(&mut app, 3);
+        tap(&mut app, Key::Escape);
+        tap(&mut app, Key::ArrowDown);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).1, 2, "no dagger fits this slot");
+    }
+
+    #[test]
+    fn a_slot_list_opens_on_the_container_of_the_piece_in_the_slot() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        let held = SetPiece::Item {
+            item_no: BRASS_DAGGER,
+            container: MOG_WARDROBE,
+            index: 2,
+        };
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .set_piece(2, 0, held);
+        main_piece_list(&mut app);
+        assert_eq!(sets(&app).editor.container, MOG_WARDROBE);
+        tap(&mut app, Key::Escape);
+        tap(&mut app, Key::ArrowRight);
+        tap(&mut app, Key::Enter);
+        assert_eq!(sets(&app).editor.container, 0, "Keep opens Inventory");
     }
 }

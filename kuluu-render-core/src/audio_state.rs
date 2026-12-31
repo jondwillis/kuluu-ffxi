@@ -204,6 +204,8 @@ pub enum MenuCue {
     Confirm,
     Refuse,
     Cancel,
+    /// The focus went to another pane of the window.
+    Switch,
 }
 
 impl MenuCue {
@@ -221,6 +223,7 @@ impl MenuCue {
             Self::Confirm => table.ui_menu_confirm,
             Self::Refuse => table.ui_menu_error,
             Self::Cancel => table.ui_menu_cancel,
+            Self::Switch => table.ui_window_switch,
         }
     }
 }
