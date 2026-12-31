@@ -5591,6 +5591,62 @@
    "bead": "kuluu-next-dwfc.6.21",
    "evidence": "artifacts/implement-2d89/s81/eventcamera/release/result.txt; artifacts/implement-2d89/s81/eventcamera/release/sheet.png; artifacts/implement-2d89/s81/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Nashmau cs 300: Halshaob's head opens at the script's head rate (0x59 case 3 at 200 percent)",
+   "status": "matched",
+   "reason": "From the Enter that dismisses message 11240: 10 percent after 0.88 s in Kuluu and 0.81 s in the reference; 10 to 90 percent takes 0.34 s in both, half of a 100 percent opening. The window frames show the same poses to +2.0 s. The body rate (case 1) changes nothing in Kuluu here, because it sets the player turn of an event at once; no scene that shows it was played.",
+   "bead": "kuluu-next-dwfc.3.31",
+   "evidence": "artifacts/implement-2d89/s82/headrate/result.txt; artifacts/implement-2d89/s82/headrate/head.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Southern San d'Oria cs 3530 and Northern event 440: an event menu row with item data opens the item card with its augments",
+   "status": "matched",
+   "reason": "Zone 230 cs 3530 (case 5, Bronze cap): both open the row with data on STR+3 Accuracy+5 with the Aug and Ex marks, and the row without data on the plain card. Zone 246 cs 440 (case 4, Lizard cesti): both open on the item page with the Aug mark. A row without an item closes the card in both.",
+   "bead": "kuluu-next-dwfc.3.38",
+   "evidence": "artifacts/implement-2d89/s82/itemcard/sheet-case4.png; artifacts/implement-2d89/s82/itemcard/sheet-case5.png; artifacts/implement-2d89/s82/itemcard/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 246 cs 440: the page key turns the item card of an event menu row and a cursor move returns it",
+   "status": "matched",
+   "reason": "Four presses of the page key alternate the item page and the augment page (STR+3 Accuracy+5) in both clients, the card shrinks and grows with the text in both, and moving to the next row and back shows the item page again.",
+   "bead": "kuluu-next-dwfc.3.41",
+   "evidence": "artifacts/implement-2d89/s82/itemcard/sheet-case4.png; artifacts/implement-2d89/s82/itemcard/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chamber of Oracles cs 5: the warp routine shows the player that the script hid",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 168 event 5: the reference draws the player on the warp circle from about 12 s. Kuluu draws only the name until about 29 s, because it multiplies the script fade of 0x6C with the routine colour.",
+   "bead": "kuluu-next-dwfc.3.60",
+   "evidence": "artifacts/implement-2d89/s82/fullalpha/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst Waters cs 884: the cast routine of an event draws the light around the caster",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Before the Tarutaru warps out, both play the casting pose. The reference draws light pillars and purple sparks around the caster; Kuluu draws none, because its lookup of an owned event routine leaves out the shared effect file.",
+   "bead": "kuluu-next-dwfc.3.61",
+   "evidence": "artifacts/implement-2d89/s82/fullalpha/cast.png; artifacts/implement-2d89/s82/fullalpha/sheet-884-03.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst Waters cs 884: actors with 0xA4 stay drawn while the script holds their fade at 0",
+   "status": "matched",
+   "reason": "The script fades Shikaree Y and Ronta-Onta to 0 at the start and brings Shikaree Y back only after the tenth line. Both clients draw both actors at full strength through all of it.",
+   "bead": "kuluu-next-dwfc.3.29",
+   "evidence": "artifacts/implement-2d89/s82/fullalpha/sheet-884-01.png; artifacts/implement-2d89/s82/fullalpha/sheet-884-02.png; artifacts/implement-2d89/s82/fullalpha/result.txt",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

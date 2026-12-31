@@ -1463,12 +1463,11 @@
   {
    "family": "movement",
    "scenario": "Another player seen moving at half the base speed or less: walk clip rate, and the change between walk and run at half speed",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At !speed 25 the reference changes between walk and run about every 0.2 s, because its value follows the pulse of the drawn speed between two reports. Kuluu only walks. At !speed 15 both walk, at 11.2 keys a second in Kuluu and 13.2 in the reference. Cause: Kuluu holds the value of a watched player at packet speed over base speed. The ceiling was made for monster forms but applied to every player.",
+   "status": "matched",
+   "reason": "Stage 82, zone 100, each client watches the other's character for 8 s. At !speed 25 both change between walk and run (walk share 0.48 in Kuluu, 0.53 in the reference). At !speed 15 both walk. The clip rate against the measured pace value of the chart gives the same constant in both: 14.9 and 15.5 keys a second per unit at 15, 15.1 and 15.0 at 75. The plain averages (12.6 and 13.6 at 15) follow the uneven position feed.",
    "bead": "kuluu-next-fk50.226",
-   "evidence": "artifacts/implement-2d89/s81/gait2/result.txt; artifacts/implement-2d89/s81/gait2/kuluu_25_kuluu.json; artifacts/implement-2d89/s81/gait2/ref_25_ref.json",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s82/gait/result.txt; artifacts/implement-2d89/s82/gait/fit.txt",
+   "identity": "implement-2d89-9c89204d5"
   },
   {
    "family": "movement",
