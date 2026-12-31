@@ -1,3 +1,4 @@
+use super::window_cues::{shop_cue, WindowCues};
 use super::*;
 
 use tokio::sync::mpsc::error::TrySendError;
@@ -50,7 +51,7 @@ fn shop_input_system(
     bindings: Res<Bindings>,
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
-    mut screen: ResMut<ShopScreenState>,
+    (mut screen, mut cues): (ResMut<ShopScreenState>, WindowCues),
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -64,13 +65,24 @@ fn shop_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        if let Some(next) = handle_shop_key(
+        let before = screen.clone();
+        let rows = shop::screen_rows(&before, &scene_state.snapshot);
+        let next = handle_shop_key(
             &ev.logical_key,
             &bindings,
             &mut screen,
             &mut scene_state,
             &cmd_tx.0,
-        ) {
+        );
+        cues.report(shop_cue(
+            &ev.logical_key,
+            &bindings,
+            &before,
+            &screen,
+            &rows,
+            &scene_state.snapshot,
+        ));
+        if let Some(next) = next {
             *mode = next;
         }
     }

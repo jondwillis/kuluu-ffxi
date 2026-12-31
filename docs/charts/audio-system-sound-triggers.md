@@ -16,9 +16,9 @@ The client loads each system sound by a four-digit name. `0002` is the file `se0
 | Sound | What plays it | Kuluu |
 | --- | --- | --- |
 | 1 | The cursor moved to another row | Same |
-| 2 | A confirm on a normal row. Also Enter on a chat line with text, whatever its command does, and the Heal key with nothing to lock on | Same. A row in a grid or an item list, which has no shared row model, is silent when the confirm keeps the level |
+| 2 | A confirm on a normal row. Also Enter on a chat line with text, whatever its command does, and the Heal key with nothing to lock on | Same for the shared lists and for the windows in "Windows without the shared rows" |
 | 3 | A cancel. Also Escape in the chat line, both to empty and to close it | Same |
-| 4 | A confirm on a dim row, and a row that a window refuses. A refused typed command is silent | Plays it for five windows, for a failed screenshot, for a refused furnishing place, and for a cancel that a choice list refuses. A dim row of a shared menu list or of a provided page also plays it. A dim row of a grid or an item list is silent. |
+| 4 | A confirm on a dim row, and a row that a window refuses. A refused typed command is silent | Plays it for five windows, for a failed screenshot, for a refused furnishing place, and for a cancel that a choice list refuses. A dim row of a shared menu list or of a provided page also plays it, and so does a refused row in "Windows without the shared rows". |
 | 5, 6 | Nothing. The two functions have no caller | None needed |
 | 9 | The first target, and a confirm on a target | Same (`docs/world-target-sounds-paired-implement-084c-w18-20261223.json`) |
 | 10 | The target changed to another one | Same |
@@ -55,6 +55,40 @@ Each window has three switches, for the cursor sound, the confirm sound and the 
 
 Sound 16 plays when the key is accepted, before the file is written. A save that fails plays 4.
 
+## Windows without the shared rows
+
+These windows read their own keys in Kuluu. The rules were read from the client, and no trial covers them.
+In each window a move to another entry plays 1, a move at an edge is silent, and a cancel plays 3, unless the row says otherwise.
+Only the main menu and the second Commands page play 14 when they open. Trade, Shop, Auction, Bazaar and Check open silently.
+
+| Window | Confirm on a normal entry | Dim or empty entry | Refused action | Before | Now |
+| --- | --- | --- | --- | --- | --- |
+| Items and usable items | 2 | 4; an empty list is silent | 4 alone | Silent when the list stayed | Same, but a dim row of Items opens its actions with 2 |
+| Treasure Pool | 2 | 4 | 4 for a slot already passed | 2 from the new level | Open rows the same. A passed slot is not dim in Kuluu |
+| Equipment grid | 2 | 2; an empty slot also opens its list | 2 and then 4 for a locked slot, or when a held item does not fit | 2 from the new level | The same. The second sound, 4, is missing |
+| Equipment item list | 2 | 4 | 4 alone | Refusals silent | Same from a slot. A list opened first accepts an item of another job with 2 |
+| Trade pane, NPC | 2 | No dim entry | OK on an empty offer: 2 and then 4 | 14 at the opening, 3 at any close, else silent | Same. Escape 3 moves to Cancel |
+| Trade pane, player | 2 | No dim entry | None | As above | Same, but a locked pane does not move from OK to Cancel |
+| Trade item list | 2 | 4; an empty list is silent | 4 | Silent | Same |
+| Count and gil controls | 2 | - | - | Silent | Same. A changed value is silent in both |
+| Delivery, Send grid with a recipient | 2 | - | Gil with no free slot: 4 | Silent | Same. Cancel sounds, but its action is not built |
+| Delivery, Send grid with no recipient | 2 on a filled slot | 4 on an empty slot | OK and gil: 4 | Silent | Same |
+| Delivery, Recipient pane | 2 | - | OK with an empty or invalid name: 2 and then 4 | 4 for an invalid name | Same. Up from the name to the grid is silent |
+| Delivery, name entry | Enter 2 | - | - | Silent | Same. Escape 3 |
+| Delivery, item list | 2 | 4; an empty list is silent | 4 | Silent | Same |
+| Delivery, Receive grid and its actions | 2, also on an empty slot | Dim Return: 4 | A server refusal: 4 | Only the server refusal | Same |
+| Shop, Auction and Bazaar lists and boxes | 2 | 4; an empty list is silent | 4 | 14 and 3 at the edges, drawn boxes 2 | Same |
+| Check | 2 | 4 for View Wares with no wares | - | 14 and 3 at the edges | Same |
+| Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Not changed |
+| Automaton and Trust lists | 2 | - | 4 | Refusals only, for some | Not changed |
+| Blue magic, monster, macro, synthesis and mannequin grids, own bazaar prices | Not read | Not read | Not read | Mostly silent | Not changed |
+
+Shop, Auction, Bazaar and Check were read through the generic window rule and the item list rule, not from their own handlers.
+
+In Kuluu, such a window reports `MenuCue`s to the menu cue observer and plays nothing itself. A frame with a report
+plays only the report: no opening, closing, level or row sound comes on top. The equipment and item lists report their row to
+the confirm rule of the shared lists instead.
+
 ## Where it was read
 
 - One function for each sound: 0x10037b30 (1), 0x10037b90 (2), 0x10037bf0 (3), 0x10037c50 (4), 0x10037d10 (5), 0x10037cb0 (6), 0x10037d70 (9), 0x10037dd0 (10), 0x10037e30 (11), 0x10037e90 (13), 0x10037ef0 (14), 0x10037f50 (15), 0x10037fb0 (16), 0x10038010 (39).
@@ -63,6 +97,11 @@ Sound 16 plays when the key is accepted, before the file is written. A save that
 - 0x101d6c70 plays 8058, 8059 and 8060 for 0x101cf930, the Layout placement.
 - 0x101196f0 is the generic window rule. 0x1014f9e0 is the choice list and 0x10138030 is the message page.
 - 0x101b1680 is the chat line. 0x10159570 is the Heal and lock key. 0x101593f0 is the active-window key.
+- 0x101f8280 is the generic scrolled list. 0x101f4180 and 0x101de150 are the item lists, and 0x101f1fe0 is the Items list.
+- 0x101336b0 and 0x10131af0 are the equipment grid and its list. 0x1013ae40 is the NPC trade and 0x10152bb0 the player trade.
+- 0x1013bac0 and 0x10141fc0 are the count and gil controls. 0x101300e0 is the Send grid, 0x10150a30 the Recipient pane
+  and 0x1014e370 the Receive grid. 0x1013fc80 is the Treasure Pool.
+- 0x1014fd80 is the second Commands page. 0x1009cee0 stores the flag that opens the player's house to visitors.
 - 0x10159bc0 and 0x1015a380 open the Commands window. 0x101d2240 is the screenshot key.
 
 ## Refusals
@@ -77,14 +116,21 @@ These rules were read from the client. No trial covers them.
   The caller plays 4. Of 128 functions that print such a line, 16 also have a call for 4.
 - Error line 178, "outside your Mog House", is printed by five windows, and each plays 4. Kuluu plays 4 with that line.
 - Error line 188, "another character's Mog House", plays 4 from a menu row and nothing at the six other places that print it.
-- Two typed commands, 0x1007e630 and 0x1007e7a0, play 4 in one branch that prints no line. The first opens the Layout, so it is probably `/layout`.
-  Kuluu does not play it.
+- Two typed commands play 4 and print no line: `/layout` (0x1007e630) and `/remodel` (0x1007e7a0). Both do so while the player's own
+  Mog House is open to visitors, or while a request to open it waits for its answer. The typed line also plays its own 2.
+  In another character's house they print error line 188 and add no sound. Outside the home nation they print a notice and add none.
+  Kuluu does not play this 4: its session drops the command, and no snapshot field says that the house is open.
+- The menu row that plays 4 with error line 188 is the storage row of the second Commands page. In another character's Mog House
+  it prints 188 and plays 4 and then 2 in one key. While the house data has not arrived it plays 4 and then 2 with no line.
+  Kuluu does not play that 4.
 - An event with no message window: 0x10096640 plays 3 when the event takes the cancel key. It is silent while the event refuses it.
 - The Layout view with no menu: 0x101d6360 plays 1 for each arrow, 2 for a confirm and 3 for a cancel.
 
 ## Unknowns
 
 - Whether a key can turn a page that also turns by itself. Kuluu keeps such a page silent.
-- What condition makes the typed commands 0x1007e630 and 0x1007e7a0 play 4. Both test one player state that no trial names.
+- The event list's filter box: its key handler was not found, so its sounds are unknown. Kuluu plays none for it.
+- Whether an empty slot of the Receive window has another sound than 2. No dim state was found there.
+- The order in which 2 and 4 are heard when one key starts both.
 - The option and the count behind sound 39. The PlayOnline meaning is inferred from the two readers.
 - A sub-target line that opens the sub-target cursor now plays 2 before 9 and 10 in Kuluu. An earlier trial listed 2 for a sent chat command, and 9 and 10 for the cursor, but not all three in one key.

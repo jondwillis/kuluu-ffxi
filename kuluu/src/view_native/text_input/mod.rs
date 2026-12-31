@@ -175,6 +175,7 @@ pub use slash_apply::CoreOutcome;
 pub use slash_apply::FeatureOutcomes;
 
 mod trade;
+mod window_cues;
 pub use trade::TradeUiPlugin;
 
 pub(super) mod chat_availability;
@@ -620,7 +621,7 @@ pub(crate) fn text_input_system(
         if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
             continue;
         }
-        slash_writers.note_menu_confirm(ev, &bindings, &mode, &dynamic_menu);
+        slash_writers.note_menu_confirm(ev, &bindings, &mode, &dynamic_menu, &scene_state.snapshot);
         match &mut *mode {
             InputMode::World => {
                 // A modal world owner (DeathUiPlugin) already acted on this key.
@@ -1209,21 +1210,35 @@ fn provided_row(
 
 impl SlashWriters<'_, '_> {
     /// Tells the menu cues that a confirm key reached a menu, on the cursor row of the drawn
-    /// list or, when no list draws one, of the provided page. The log over a menu
-    /// has its own keys.
+    /// list or, when no list draws one, of the provided page, the grid or the item list. The
+    /// log over a menu and the windows with a [`window_cues::WindowCues`] have their own keys.
     fn note_menu_confirm(
         &mut self,
         ev: &KeyboardInput,
         bindings: &Bindings,
         mode: &InputMode,
         dynamic: &kuluu_render::hud::menu::DynamicMenu,
+        snapshot: &kuluu_snapshot::SceneSnapshot,
     ) {
         if !bindings.matches_logical(Action::NavConfirm, &ev.logical_key) {
             return;
         }
         let provided = match mode {
-            InputMode::Menu(stack) if stack.log_focus.is_none() => provided_row(stack, dynamic),
-            InputMode::Check | InputMode::Bazaar | InputMode::Shop | InputMode::Auction => None,
+            InputMode::Menu(stack) if stack.log_focus.is_none() => {
+                let equips = stack
+                    .current()
+                    .is_some_and(|level| level.kind.is_equipment_items());
+                let items = match (self.item_icons.as_mut(), self.item_root.as_ref()) {
+                    (Some(icons), Some(root)) if equips => icons.table(root),
+                    _ => None,
+                };
+                let races = |item_no: u16| {
+                    let item = items.as_ref().and_then(|items| items.lookup(item_no));
+                    item.map(|item| item.races_mask)
+                };
+                provided_row(stack, dynamic)
+                    .or_else(|| window_cues::plain_row(stack, dynamic, snapshot, &races))
+            }
             _ => return,
         };
         let drawn = self.menu_cursor_row.as_deref().and_then(|drawn| drawn.0);

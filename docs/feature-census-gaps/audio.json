@@ -1070,6 +1070,24 @@
    ],
    "chart_kuluu": "same",
    "evidence": "docs/charts/audio-system-sound-triggers.md"
+  },
+  {
+   "family": "audio",
+   "scenario": "Error sound of /layout and /remodel while the Mog House is open, and of the second Commands page storage row",
+   "feature_id": "audio.error-sound-of-layout-and-remodel-while-b590b9",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.27",
+   "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Refusals): the two commands add 4 while the player's house is open to visitors. The storage row plays 4 and then 2 in another character's house. Kuluu plays neither. No client ran."
+  },
+  {
+   "family": "audio",
+   "scenario": "Second sound of a refused Equipment grid confirm, and sounds of the grids that report no row",
+   "feature_id": "audio.second-sound-of-a-refused-equipment-grid-c62269",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.27",
+   "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Windows without the shared rows): a locked slot or a held item that does not fit plays 2 and then 4. A dim Items row plays 4 and opens nothing. Kuluu plays 2 for each. Storage, blue magic, monster, macro, synthesis, mannequin and own bazaar grids and the event filter box are not covered."
   }
  ]
 }

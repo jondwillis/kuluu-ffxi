@@ -1,3 +1,4 @@
+use super::window_cues::{delivery_cues, WindowCues};
 use super::*;
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 
@@ -154,8 +155,7 @@ fn delivery_input_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
     inv: Res<kuluu_render::hud::delivery::DeliveryInventory>,
-    sounds: Option<Res<SystemSfxTable>>,
-    mut sfx: MessageWriter<SfxEvent>,
+    mut cues: WindowCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -168,6 +168,8 @@ fn delivery_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
+        let before = screen.clone();
+        let parcels = scene_state.snapshot.delivery_box.clone();
         let answer = handle_delivery_key(
             &ev.logical_key,
             &bindings,
@@ -176,8 +178,16 @@ fn delivery_input_system(
             &inv,
             &cmd_tx.0,
         );
-        if answer == DeliveryKeyAnswer::Refused {
-            play_error_sound(sounds.as_deref(), &mut sfx);
+        if let Some(parcels) = parcels {
+            cues.report(delivery_cues(
+                &ev.logical_key,
+                &bindings,
+                &before,
+                &screen,
+                &parcels,
+                &inv,
+                answer == DeliveryKeyAnswer::Refused,
+            ));
         }
     }
 }
@@ -218,7 +228,7 @@ fn play_error_sound(table: Option<&SystemSfxTable>, sfx: &mut MessageWriter<SfxE
     }
 }
 
-/// Whether the delivery screen took a key or refused it with the error sound.
+/// Whether the delivery screen took a key or refused the name it was asked to check.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum DeliveryKeyAnswer {
     Handled,
