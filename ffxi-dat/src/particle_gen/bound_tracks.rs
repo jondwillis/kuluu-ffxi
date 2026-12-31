@@ -1,13 +1,14 @@
 //! Keyframe tracks that a generator binds with one command and applies with another
 //! (docs/charts/effects-stages-and-commands-ignored.md, "Life tracks").
 
-use super::{track_id, u32_le, KeyFrameCurve};
+use super::{u32_le, DatId, KeyFrameCurve};
 
 /// The words of a binding record that this reader needs: the header, a runtime slot, the track
 /// name and the curve word. Installed records carry one more float, which the reference ignores.
 pub(super) const BINDING_MIN_WORDS: usize = 4;
 
-/// A keyframe track by name, with the interpolation its binding record selects.
+/// A keyframe track by name, with the interpolation its binding record selects. The reference
+/// links the first track of its search to a name of zero.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TrackRef {
     pub name: [u8; 4],
@@ -16,11 +17,11 @@ pub struct TrackRef {
 
 impl TrackRef {
     /// Reads the binding record at `payload`, which holds at least [`BINDING_MIN_WORDS`].
-    pub(super) fn read(body: &[u8], payload: usize) -> Option<Self> {
-        track_id(body, payload + 4).map(|name| TrackRef {
-            name,
+    pub(super) fn read(body: &[u8], payload: usize) -> Self {
+        TrackRef {
+            name: DatId::from(body, payload + 4).0,
             curve: KeyFrameCurve::from_flags(u32_le(body, payload + 8)),
-        })
+        }
     }
 }
 
@@ -44,7 +45,7 @@ impl<const N: usize> ArmedTracks<N> {
     }
 
     pub(super) fn bind(&mut self, opcode: u8, body: &[u8], payload: usize) {
-        self.bound[usize::from(opcode - self.first_creation)] = TrackRef::read(body, payload);
+        self.bound[usize::from(opcode - self.first_creation)] = Some(TrackRef::read(body, payload));
     }
 
     pub(super) fn arm(&mut self, opcode: u8) {
@@ -82,6 +83,13 @@ impl From<ArmedRateTracks> for RateTracks {
         }
     }
 }
+
+/// The creation command and the update command of the track that replaces the x velocity. The y
+/// and z velocity follow.
+pub(super) const SEC2_OPCODE_VELOCITY_TRACK_X: u8 = 0x50;
+pub(super) const SEC2_OPCODE_VELOCITY_TRACK_Z: u8 = 0x52;
+pub(super) const SEC3_OPCODE_VELOCITY_TRACK_X: u8 = 0x30;
+pub(super) const SEC3_OPCODE_VELOCITY_TRACK_Z: u8 = 0x32;
 
 /// The tracks that turn an element by the fraction of the Vana'diel day, in half turns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -290,6 +298,36 @@ mod tests {
             parse(&creation, &[]).day_turn_tracks,
             DayTurnTracks::default()
         );
+    }
+
+    #[test]
+    fn a_velocity_track_needs_its_update_command_and_the_position_step() {
+        const POSITION_STEP: u8 = 0x02;
+        let creation = [
+            binding(0x50, b"xxxx", EASED),
+            binding(0x51, b"yyyy", 0),
+            binding(0x52, b"zzzz", 0),
+        ];
+        let tracks = |updates: &[u8]| parse(&creation, updates).velocity_tracks;
+        let names = |updates: &[u8]| tracks(updates).map(|t| t.map(|t| t.name));
+        assert_eq!(
+            names(&[POSITION_STEP, 0x30, 0x31, 0x32]),
+            [Some(*b"xxxx"), Some(*b"yyyy"), Some(*b"zzzz")]
+        );
+        assert_eq!(names(&[POSITION_STEP, 0x31]), [None, Some(*b"yyyy"), None]);
+        assert_eq!(tracks(&[0x30, 0x31, 0x32]), [None; 3]);
+        let eased = tracks(&[POSITION_STEP, 0x30])[0].unwrap();
+        assert_eq!(eased.curve, KeyFrameCurve::Eased);
+    }
+
+    #[test]
+    fn a_binding_without_a_name_stays_bound() {
+        let track = |creation: &[Vec<u8>]| parse(creation, &[0x24]).haze_offset_track;
+        assert_eq!(
+            track(&[binding(0x39, &[0; 4], 0)]).map(|t| t.name),
+            Some([0; 4])
+        );
+        assert_eq!(track(&[]), None);
     }
 
     #[test]

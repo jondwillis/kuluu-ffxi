@@ -20,6 +20,8 @@ pub use routine_tree::RoutineTree;
 mod texture_links;
 #[cfg(not(target_arch = "wasm32"))]
 pub use texture_links::{TextureLink, TextureLinks};
+pub mod unnamed;
+pub use unnamed::{UnnamedResources, NO_NAME};
 
 // research/xim poc/MainTool.kt resourceDependenciesLoaded systemEffects — ROM/0/0.DAT is loaded as XIM's `GlobalDirectory`, the
 // system-effect resource dir every routine falls back to (the cast aura `ner1` and its `stbk`
@@ -161,6 +163,8 @@ pub struct ActionAssets {
     /// directory name, not the node: ROM/0/0.DAT has seven directories named `hit2`, but no two
     /// of them share a track name.
     pub keyframes_by_dir: HashMap<([u8; 4], [u8; 4]), ffxi_dat::particle_gen::KeyFrameTrack>,
+    /// What a command takes when its name field is [`NO_NAME`].
+    pub unnamed: UnnamedResources,
     /// The Sph rail chunk names (kind 0x4A) — a sound generator's sec2 0x6B path reference
     /// resolves against these. Only the names are kept: the zone sounds read the bodies
     /// (`zone_sfx`), and no other installed file has such a sound.
@@ -245,6 +249,7 @@ impl ActionAssets {
         merge_map!(point_sets_by_name);
         merge_map!(keyframes);
         merge_map!(keyframes_by_dir);
+        self.unnamed.extend_missing_from(&lower.unnamed);
         self.sph_names.extend(lower.sph_names.iter().copied());
         self.weapon_traces
             .extend(lower.weapon_traces.iter().cloned());
@@ -318,11 +323,15 @@ impl ActionAssets {
     /// generator's directory in file order and then each enclosing directory. The file-wide
     /// fallback here keeps the last copy instead of the first copy of the nearest enclosing
     /// directory. Every ROM/0/0.DAT generator that names a repeated track has its own copy.
+    /// [`NO_NAME`] takes the first track of the search, whatever its name is.
     pub fn keyframe(
         &self,
         local_dir: [u8; 4],
         id: &[u8; 4],
     ) -> Option<&ffxi_dat::particle_gen::KeyFrameTrack> {
+        if *id == NO_NAME {
+            return self.unnamed.keyframes.get(local_dir);
+        }
         self.keyframes_by_dir
             .get(&(local_dir, *id))
             .or_else(|| self.keyframes.get(id))
@@ -735,6 +744,7 @@ pub fn parse_action_tree_reporting(
             ChunkKind::PointList => {
                 if let Some(list) = ffxi_dat::vehicle::PointList::parse(c.data) {
                     let points: Arc<[[f32; 3]]> = list.0.as_slice().into();
+                    assets.unnamed.point_sets.note(dir, &points);
                     assets
                         .point_sets
                         .entry((dir, c.name))
@@ -760,6 +770,7 @@ pub fn parse_action_tree_reporting(
             }
             ChunkKind::KeyFrame => {
                 let track = ffxi_dat::particle_gen::KeyFrameTrack::parse(c.data);
+                assets.unnamed.keyframes.note(dir, &track);
                 assets
                     .keyframes_by_dir
                     .entry((dir, c.name))

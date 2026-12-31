@@ -353,6 +353,7 @@ fn real_apparatus_monitor_children_draw_their_mmb_meshes() {
                 directory: APPARATUS_MONITOR,
                 name,
             },
+            None,
             &mut images,
             &mut mats,
             &mut std::collections::HashSet::new(),

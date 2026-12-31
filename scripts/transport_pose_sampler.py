@@ -22,7 +22,7 @@ show the spline pose. `hook` adds a read-only `frame` listener that records, eve
 entity position and the actor words that the point-list motion task writes (PINS below). The guest
 offsets live only in PINS, keyed by reference commit and game build, and code signatures guard them.
 Kuluu: the key-drive `transport_pose` query (rendered pose of each kind 0x3E entity: id,
-act_index, name, pos, yaw in radians, host_s) is sent at --hz on one TCP connection. Rows use the
+act_index, name, pos, yaw and pitch in radians, host_s) is sent at --hz on one TCP connection. Rows use the
 reference shape (index, id, name, x, y, z, yaw) and `pair` joins both files by nearest t_mono.
 `--query entities` polls the wire position instead. With no match the output holds only a
 `no_ship` row.
@@ -352,6 +352,7 @@ def kuluu_rows(reply, wanted, rx):
                    "x": pos.get("x"), "y": pos.get("y"), "z": pos.get("z"),
                    "yaw": ent.get("yaw") if posed else None}
             if posed:
+                row["pitch"] = ent.get("pitch")
                 row["host_s"] = ent.get("host_s")
             if "heading" in ent:
                 row["heading"] = ent["heading"]

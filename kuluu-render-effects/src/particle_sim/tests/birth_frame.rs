@@ -86,6 +86,33 @@ fn a_celestial_element_follows_the_live_origin_with_its_birth_rotation() {
 }
 
 #[test]
+fn the_header_flag_lets_the_kept_frame_follow_by_the_follow_word() {
+    let moved = AttachFrame {
+        translation: Vec3::new(20.0, 0.0, 5.0),
+        ..AttachFrame::at(Vec3::ZERO)
+    };
+    let origin = |elements_follow: bool, follow_position: bool, blend: f32| {
+        let mut g = framed(ParticleGeneratorDef {
+            birth_frame: true,
+            elements_follow,
+            ..Default::default()
+        });
+        emit(&mut g, 30.0);
+        let follow = ffxi_dat::particle_gen::AssociationFollow {
+            follow_position,
+            follow_facing: false,
+            factor: ffxi_dat::particle_gen::ASSOCIATION_FOLLOW_RATE_SNAP,
+        };
+        element_follow::apply(&mut g, follow, &moved, blend);
+        g.particles[0].birth.unwrap().origin
+    };
+    assert_eq!(origin(false, true, 1.0), Vec3::ZERO);
+    assert_eq!(origin(true, false, 1.0), Vec3::ZERO);
+    assert_eq!(origin(true, true, 1.0), moved.translation);
+    assert_eq!(origin(true, true, 0.5), moved.translation * 0.5);
+}
+
+#[test]
 fn an_element_without_the_flag_follows_the_live_frame() {
     let def = ParticleGeneratorDef {
         base_position: [1.0, 0.0, 0.0],

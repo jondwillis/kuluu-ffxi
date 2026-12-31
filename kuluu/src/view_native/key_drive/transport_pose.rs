@@ -2,7 +2,7 @@
 //!
 //! Each row is the pose `pose_transports` applied last frame: the authored path sample, or the
 //! wire position when no path applies. It is not the server position. `pos` uses the wire frame
-//! and `yaw` is the applied model yaw in radians. `host_s` is the host monotonic clock that
+//! and `yaw` and `pitch` are the applied model turn in radians. `host_s` is the host monotonic clock that
 //! `motion_trace` also uses, so a poller can align rows with its own samples.
 
 use bevy::prelude::*;
@@ -42,6 +42,7 @@ pub(super) fn response(
                 "name": pose.name,
                 "pos": {"x": pose.pos.x, "y": pose.pos.y, "z": pose.pos.z},
                 "yaw": pose.yaw,
+                "pitch": pose.pitch,
                 "host_s": host_s,
             }))
             .collect::<Vec<_>>(),
@@ -79,6 +80,7 @@ mod tests {
             name: Some("Ship".into()),
             pos: Vec3 { x, y: 2.0, z: 3.0 },
             yaw: 1.5,
+            pitch: -0.25,
         };
         let reply = response(&[(9, 4, pose(5.0)), (3, 7, pose(6.0))], 12.5, Some(88));
         assert_eq!(reply["status"], "ok");
@@ -91,6 +93,7 @@ mod tests {
         assert_eq!(rows[0]["name"], "Ship");
         assert_eq!(rows[0]["pos"]["x"], 6.0);
         assert_eq!(rows[0]["yaw"], 1.5);
+        assert_eq!(rows[0]["pitch"], -0.25);
         assert_eq!(rows[1]["id"], 9);
         assert_eq!(unavailable()["status"], "unavailable");
     }

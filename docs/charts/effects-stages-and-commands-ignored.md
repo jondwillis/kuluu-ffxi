@@ -72,9 +72,9 @@ An update command and its creation command are one row. The creation command is 
 | 8 | other 8 | stage `0xB4` | Raises the name and the target arrow for the duration. See "Body stages". | `0x1005C81D` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
 | 7 | monster or model 7 | stage `0x99` | Sets one size factor for all three axes of the body (1.25 or 1.5). See "Body stages". | `0x1005C46B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
 | 7 | monster or model 7 | stage `0xBC` | Makes a step of each landing foot for the duration, also on a dead actor. See "Body stages". | `0x1005C601` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.70 |
-| 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. | `0x1004FED3` | no arm | kuluu-next-dwfc.4.71 |
-| 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). | `0x1004C392` | parsed, no consumer | kuluu-next-dwfc.4.71 |
-| 6 | other 6 | creation `0x89` | Takes the point list of another resource. | `0x1004EA4D` | no arm | kuluu-next-dwfc.4.71 |
+| 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. No parent in the 7 files has one, so nothing changes. See [the list](#shared-point-lists-creation-0x94-and-0x89). | `0x1004FED3` | not needed; the empty list name is applied since 2026-12-30 | kuluu-next-dwfc.4.71 |
+| 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). Only 1 file has the position step it needs. See [velocity tracks](#velocity-tracks-creation-0x50-to-0x52-update-0x30-to-0x32). | `0x1004C392` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.71 |
+| 6 | other 6 | creation `0x89` | Would take the point list of another resource. Its generators never start. See [the list](#shared-point-lists-creation-0x94-and-0x89). | `0x1004EA4D` | not needed | kuluu-next-dwfc.4.71 |
 | 5 | other 5 | stage `0xB6` | Shows the hand weapons of an actor that is not engaged at its next idle, walk or run motion. See "Body stages". | `0x1005BF36` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.77 |
 
 - Creation `0x72` scales its order offset by the size of the target: see [the order offset](#order-offset-on-a-large-target-creation-0x72).
@@ -227,8 +227,122 @@ Read from: `0x10051D23`, actor size `0x100D0A80` (slot `+0xA0`), class test agai
   The others with the command have a value 2 of 0, so they scale fully too.
 - An effect with offset -1 on a target of size 3 sorts 3 yalms nearer to the camera, not 1. So it stays in front of a large body.
 - Kuluu scales the offset once, when a routine starts the generator. The reference does it for each element.
-  Auto-run generators of a model and child generators keep value 1. Their target was not read.
-- Not built: creation `0x50` and `0x51` (velocity tracks), `0x94` and `0x89` (shared point lists).
+- The target is that of the generator itself (`0x1003B700`), so the way a generator starts decides:
+
+| Start | Target | Order offset |
+| --- | --- | --- |
+| A routine stage | the target of the routine | scaled |
+| A model that starts its generators by itself (`0x10085060`) | none; the actor is the source | value 1 |
+| A child that a parent element clones (creation `0x44`, `0x53`, `0x6A`; `0x1004EE4A`) | that of the parent | scaled |
+| A linked (creation `0x3C`) or expiry child, which runs in place, with creation `0x45` | copied from the parent (`0x1004F8E5`) | scaled |
+| The same without creation `0x45` (10 links and 8 expiry children with `0x72`) | none | value 1 |
+
+- Not read: the footstep generators and the generator `i900` of an actor (`0x100D63F0`, `0x100D64D0`), whose target is the actor itself.
+
+## Velocity tracks (creation `0x50` to `0x52`, update `0x30` to `0x32`)
+
+Read from: creation `0x1004E986`, `0x1004E9C7`, `0x1004EA09`; update `0x1004C31C`, `0x1004C392`, `0x1004C406`.
+
+- Each update replaces one axis of the element velocity with the sample at the life progress. The first key reads as 0.
+- The velocity belongs to update `0x02`, the position step. Without that command, the track does nothing.
+- 3 files have both: 56593 (y), 70757 and 83915 (x). Files 222, 60905, 60906, 67419, 70881 and 83926 have a track and no position step.
+- Every installed generator puts the position step before the track, so the first step takes the birth velocity.
+- The element keeps no birth velocity or acceleration on a tracked axis.
+- Creation `0x50` and `0x51` also copy the x or y birth velocity to z, which looks like a mistake in the client.
+  The largest copied value is 0.0001 yalms a frame (file 56593). Kuluu does not copy it.
+- Assumed: the third word of the track state, which no command writes, is 0. The update adds it to the sample.
+
+## Shared point lists (creation `0x94` and `0x89`)
+
+Read from: `0x1004FED3`, `0x1004EA4D`, update `0x65`, resource search `0x10048220`.
+
+- `0x94` copies the list of creation `0x4E` from the generator of the parent element, when both have a `0x4E`.
+  In the 7 files no parent has one, and in files 56597 and 56600 the generator has no parent. So the command changes nothing.
+- `0x89` hands a list to the next `0x4E` or `0x4F`. Its generators (`br00`, `br01`, `g000`) are named only by an update `0x65`,
+  and that update does nothing. So they never start, and the command has no effect.
+- What the 7 files with `0x94` do show is their `0x4E` without a list name. See the next section.
+
+## A command without a name
+
+Read from: resource search `0x100722C0`, resolver `0x10048220`.
+
+- The generator loader looks for the resource of each binding command by kind and name. It starts in the directory of the generator
+  and then takes each enclosing directory.
+- A name of zero matches every resource of the kind. So the command takes the first one of the directory in file order.
+- Only a command that the loader resolves without a test follows this rule. Creation `0x54` and `0x55` skip a zero name.
+
+| Files | Command | Effect |
+| ---: | --- | --- |
+| 25 | creation `0x2D` | alpha track. Files 190, 209, 3178 to 3187, 5021, 5024, 5038 and others |
+| 9 | creation `0x2C` | blue track. Files 5078, 33237 and its races, 50288 |
+| 7 | creation `0x4E` | point list: the elements start on the points. Files 4644, 4748, 56597, 56600, 86948, 87269, 87270 |
+| 6 | creation `0x27` | x scale track. Files 3234 to 3238, 49572 |
+| 3 | creation `0x63` | alpha by the time of day. Files 104, 144, 83920 |
+| 1 | creation `0x2A` | red track. File 644 |
+
+- Files 4644, 4748 and 86948 hold the list `3poi`. The other four hold none, so the search goes on outside the file.
+  Kuluu then takes the first list of ROM/0/0.DAT, `sann`. Unknown: whether another loaded file comes first in the reference.
+- Kuluu treated these commands as absent before 2026-12-30. The counts are in `artifacts/implement-2d89-w293/nameless-commands.txt`.
+
+## Cases inside the stages that Kuluu handles
+
+Counted with `scripts/effect_command_scan.py` (`case:` and `follow:` keys), in `artifacts/implement-2d89-w293/effect-case-counts.json`.
+
+| Stage | Case | Files | What it does | Kuluu | Bead |
+| --- | --- | ---: | --- | --- | --- |
+| `0x27`, `0x1005C954` | flag 1 | 21 | the path gives the position; without it the path would add to the position | flag 1 is in every record | - |
+| | flag 8 | 18 | forward; without it the path runs from its end | same | - |
+| | flag 2 | 19 | the ship turns and tilts along the path | the tilt was missing, applied since 2026-12-30; no trial | kuluu-next-dwfc.4.79 |
+| | flag 4, flags `0xF0` | 0 | flag 4 stops the tilt; `0xF0` is not used | not needed | - |
+| | easing 0, 1, 2, 4 | 21 | linear, sine, 1 - cosine, cosine blend; easing 3 and a track name do not occur | same | - |
+| `0x5E` and `0xBF`, `0x1005AB63` | authored 0 | 443 | speed, damper and timer of the level table | same | - |
+| | authored 1 | 6 | speed, damper and timer of the record | same | - |
+| | reversed | 16 | pulls, and swaps the front and rear clips | same | - |
+| | all | 443 | the shove timer sets the length of the knock-down | uses the speed word: 12 frames | kuluu-next-dwfc.4.80 |
+| `0x73`, `0x1005946D` | named | 1284 | no case word; the last word is 0 in all 2235 records | same | - |
+| `0x9F`, `0x1005C739` | 9 reference points | 30 | the reference point of the name | same for each number | - |
+| `0xA9`, `0x1005B392` | mode 0 | 1 | turns the actor to three angles | same; no other mode occurs | - |
+| header `0x200`, `0x10044AE0` | own frame | 327 | the elements follow the actor | was missing, applied since 2026-12-30; no trial | kuluu-next-dwfc.4.78 |
+| | shared frame | 409 | the elements blend the frame of the generator again | see the section below | - |
+
+The authored and level cases of `0x5E` overlap in no file. The file counts of one stage can add up to more than its files.
+
+## Elements that follow the actor (generator header bit `0x200`)
+
+Read from: `0x10044AE0`, `0x100473F0`, `0x10053DD0`, `0x10053C80`, and creation `0x01` at `0x100511C6`.
+
+- With bit `0x800000` of creation `0x01`, each element copies the frame of its generator at birth. Other elements share the frame of the generator.
+- Life command `0x11` moves the frame of the generator to the attach point: bit 0 the position, bit 1 the rotation, the next 8 bits the rate.
+- With header bit `0x200`, each update of each element runs the same command on the frame of that element.
+- So an element with its own frame follows the actor with the bit, and stays where it was born without it.
+- The word is `0x3FD` in most files: the position follows at once and the rotation of the birth stays.
+- Player effects with it: Boost, Warcry, Blood Weapon, Mighty Strikes, the spike and bar spells, and many hit effects.
+- A shared frame moves once more for each element. At rate 255 this changes nothing.
+  8 files or fewer have a lower rate (`0x181`, `0x1F5`, `0x1F7`, `0x203`), so their frame closes in faster with more elements. Not built.
+- Sun and moon elements already keep their birth rotation and follow the position. Unknown: the turn of those with word `0x3FF`.
+
+## Slope of a ship on its path (stage `0x27`, flag 2)
+
+Read from: `0x1005E890`, `0x1005E9C0`, `0x1005EEF0`, model rotation `0x100C47F0`, model matrix `0x100C4B50`.
+
+- The stage takes the step from the last point of the path to this one.
+- The yaw is the authored angle less the bearing of the step. The tilt is the slope of the step. The roll is 0.
+- A step of less than 0.1 yalms on the ground changes neither, except the first.
+- The model tilts about its own z axis first and then turns. An angle of pi in the record also turns the tilt around.
+- The drawn rotation closes 1/8 of the rest in each frame. Kuluu takes the angles at once, for the yaw too.
+- The paths of files 31004 to 31006, 31009 to 31016 and 31022 climb or fall. The steepest parts are 6 to 16 degrees, and 26 in file 31022.
+- Unknown: whether the model tick keeps the written rotation of a ship (`0x100A57F0` copies the older one without a status bit).
+  The yaw takes the same way, and a paired trial saw it follow the path (`docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json`).
+
+## Length of a knock-down (stage `0x5E`)
+
+Read from: `0x1005AB63`, `0x100AA940`, `0x100AAB70`, `0x100CA8C0`, level table `0x1035CC60`.
+
+- The stage starts clip `bf0?` or `bb0?` with a blend of 12 frames in and out.
+- The stand-up clip is the same name with `1` as its third letter. It starts in the update in which the shove timer passes 0, and plays once with a blend of 12 in and 24 out.
+- The timer is 5, 5, 10, 18, 30, 35 and 45 frames for levels 1 to 7, or the last value of an authored record (0 counts as 1).
+- The victim still slides then, because the ease-out comes after the timer.
+- Kuluu takes the length of the knock-down from the speed word, so it stands up after 12 frames at every level (5 or 20 in 7 files).
 
 ## Hidden share of a glow (update `0x53`)
 
@@ -491,8 +605,6 @@ These stages set one value of the routine's actor. The value stays until another
 - The point that the target arrow takes before an actor runs stage `0x9E`. Kuluu keeps the above-head point.
 - Whether a cast that ends early also ends the `0xB4` lift. Kuluu ends it with the routine.
 - Whether the name of a rider stays raised while it dismounts from a mount other than a chocobo. Kuluu keeps it raised until its `coff` ends.
-- Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.
-- The case words inside the stages that Kuluu handles (`0x27`, `0x5E`, `0x73`, `0x9F`, `0xA9`) were not compared.
 - The scan gives one length for each stage except `0x39` and `0x6B` (3 or 4 words). No length selects a different handler.
 
 ## Not read: fewer than 5 files
