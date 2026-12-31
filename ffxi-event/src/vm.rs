@@ -2295,7 +2295,7 @@ impl EventVm {
         }
         let full_stack_yield = self.last_waiting
             && !self.finished
-            && self.actor_state.lock().unwrap().jump_index == JUMP_STACK_LEN
+            && self.return_stack().lock().unwrap().jump_index == JUMP_STACK_LEN
             && self.at_call();
         if self.parked_on_request && !self.owns_scheduler() {
             return Park::RequestWait;
@@ -2770,7 +2770,7 @@ impl EventVm {
     /// step 0x1A and 0x9D case 7 share. A full stack leaves the exec pointer
     /// on the call and returns `false`, so the caller yields and retries.
     fn push_call(&mut self, target: usize, ret: usize) -> bool {
-        let mut actor = self.actor_state.lock().unwrap();
+        let mut actor = self.return_stack().lock().unwrap();
         if actor.jump_index == JUMP_STACK_LEN {
             return false;
         }
@@ -3148,6 +3148,7 @@ impl EventVm {
     /// Supply host elapsed time; WAIT/SLEEP consume it during interpreter dispatch.
     /// Player movement and external action holds retain their separate host-clock policy.
     pub fn tick(&mut self, dt_secs: f32) {
+        self.follow_acting_actor();
         let regrounded = self.ground_event_actors();
         let selected = self.interpreter_clock_selected();
         if selected {
@@ -3623,6 +3624,7 @@ impl EventVm {
 
     /// The yield loop [`step`](Self::step) runs.
     fn step_inner(&mut self) -> StepResult {
+        self.follow_acting_actor();
         self.update_yielded = false;
         self.run_elapsed = self.step_elapsed.unwrap_or_default();
         if self.event_signals.lock().unwrap().completion.ready() {
@@ -4034,7 +4036,7 @@ impl EventVm {
                 }
                 OP_RETURN => {
                     let target = {
-                        let mut actor = self.actor_state.lock().unwrap();
+                        let mut actor = self.return_stack().lock().unwrap();
                         if actor.jump_index == 0 {
                             None
                         } else {
