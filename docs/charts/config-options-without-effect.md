@@ -14,11 +14,11 @@ The option numbers are in `docs/config-option-ids-static-research-20261204.md`.
 
 | Option | Values | Kuluu reader | Reference reader | Row | State | Bead |
 |---|---|---|---|---|---|---|
-| Log and Font Colors, Chat: NPC conversations | Window 1 and 2 ON/OFF; colour | None: the row lists no log mode | `f_1012b040` (window), `f_1012b190` (colour) | None | No effect | kuluu-next-dwfc.35 |
-| Log and Font Colors, Chat: Messages | Same | None: the row lists no log mode | Same | None | No effect | kuluu-next-dwfc.35 |
-| Log and Font Colors, Chat: Party, for trust speech | Same | Party chat only; mode 210 is left out | Same | None for mode 210 | Partial effect | kuluu-next-dwfc.35 |
-| `/layoutctrl` | `type1`, `type2` | None: the word is not read | `f_1007ea40` (command), `f_101ce630` (arrows) | Bare command and type 1 arrows only | Type 2 missing | kuluu-next-dwfc.36 |
-| PC Armor Display, `/localsettings hidearmor` | Normal, Static | Page and command only | `f_1009afe0` | Was matched; the stored frames contradict it | No effect | kuluu-next-dwfc.37 |
+| Log and Font Colors, Chat: NPC conversations | Window 1 and 2 ON/OFF; colour | `rows.rs` mode table | `f_1012b040` (window), `f_1012b190` (colour) | None | Implemented, not compiled, not compared | kuluu-next-dwfc.35 |
+| Log and Font Colors, Chat: Messages | Same | None: no line of modes 17 and 18 is known | Same | None | No effect; left out | kuluu-next-dwfc.35 |
+| Log and Font Colors, Chat: Party, for trust speech | Same | `rows.rs` mode table | Same | None for mode 210 | Implemented, not compiled, not compared | kuluu-next-dwfc.35 |
+| `/layoutctrl` | `type1`, `type2` | `client_options.rs`, furnishing move | `f_1007ea40` (command), `f_101ce630` (arrows) | Bare command and type 1 arrows only | Implemented, not compiled, not compared | kuluu-next-dwfc.36 |
+| PC Armor Display, `/localsettings hidearmor` | Normal, Static | `static_armor.rs` | `f_1009afe0` | Was matched; the stored frames contradict it | Implemented, not compiled, not compared | kuluu-next-dwfc.37 |
 | `/emotetrust` | Linked, unlinked | Command reply only | `f_100a06e0` | Reply only | No effect; LSB never triggers it | kuluu-next-dwfc.38 |
 
 ## Chat rows that no line uses
@@ -35,15 +35,17 @@ Each log mode has one row in the reference. The row decides the window and the c
 - By default every Chat row is OFF for Window 1 and ON for Window 2. NPC talk is therefore a Window 2 line.
 - A colour change of the row changes lines of those modes.
 - Mode 150 has a row but shows in neither window; the npc family has its own row for that.
-- Kuluu sends all these lines to Window 1 with a fixed colour. This includes shop greetings (142), event talk (152),
-  narration (190) and trust speech (210).
-- Kuluu sends modes 205 and 217 (linkshell rows) and 208 (Emotes row) to the right window, but their row's colour
-  does not reach them.
+- Before kuluu-next-dwfc.35 Kuluu sent all these lines to Window 1 with a fixed colour. This included shop greetings (142),
+  event talk (152), narration (190) and trust speech (210).
+- Mode 208 went to the right window, but the colour of the Emotes row did not reach it. Modes 205 and 217 already had both.
+- Modes 13, 14, 15, 151 and 214 occur in zone text (`docs/charts/chat-text-control-codes-dropped.md`, kuluu-next-dwfc.3.44).
+- Modes 124 to 126 have no row: Window 1, in the colour of mode 123.
+- The Emotes chat filter does not act on mode 15. The reference tests it where it prints an emote (0x100a0ad6).
 
 To see it: set Multi-window to Vertical, talk to a shop NPC and an event NPC, then switch NPC conversations OFF
 for Window 2 and talk again. Then give the row another font colour and talk again.
 
-Unknown: what prints modes 17 and 18.
+Unknown: what prints modes 17 and 18. No installed text has them, so Kuluu leaves them out.
 
 ## Layout control type 2
 
@@ -51,7 +53,7 @@ Unknown: what prints modes 17 and 18.
 - Any other form prints the current type with notice 307 or 308. The first type is the default.
 - The arrows that move a carried furnishing read the type. Type 1 turns them round while the eye is north of the target.
   Type 2 never turns them, so they keep the directions of the room.
-- Kuluu always prints notice 307 and always moves by type 1.
+- Before kuluu-next-dwfc.36 Kuluu always printed notice 307 and always moved by type 1.
 
 To see it: in your own Mog House send `/layoutctrl type2`, carry a furnishing in Layout, press V until the view
 is from the north, and press an arrow.
@@ -73,7 +75,7 @@ The older trial said that the option has no visible difference. Its frames show 
 - The tunic's own model is 8, so the body alone looked right.
 
 `artifacts/implement-2d89-w283/armor-static-peer-strip.png` shows the crops side by side.
-Kuluu draws the server's armour always. The row is set back to different, `needs-fix`.
+Before kuluu-next-dwfc.37 Kuluu always drew the server's armour. The row is set back to different, `needs-fix`.
 
 To see it: a peer in armour of other models changes one piece while the viewer is on Static.
 
