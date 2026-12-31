@@ -3048,6 +3048,15 @@
    "bead": "kuluu-next-1yjl.143",
    "evidence": "artifacts/implement-2d89/s75/recast/result.txt",
    "identity": "implement-2d89-aa778cf09"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jump typed in an event: refusal line and no own motion",
+   "status": "matched",
+   "reason": "Nashmau event 300: both clients print 'You cannot use that command at this time.' and start no jump clip. Idle, the same line starts the clips jmp0 and jmp1 in both.",
+   "bead": "kuluu-next-1yjl.131.1",
+   "evidence": "artifacts/implement-2d89/s81/jumpevent/result.txt; artifacts/implement-2d89/s81/jumpevent/event_ref.png; artifacts/implement-2d89/s81/jumpevent/event_kuluu.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
