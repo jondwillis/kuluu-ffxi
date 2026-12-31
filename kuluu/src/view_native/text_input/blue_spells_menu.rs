@@ -1,5 +1,6 @@
 use super::catalogue_menu::{active_action, magic_sort_page, MagicSortPage, MagicState};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::window_cues::{blue_editor_cue, LevelCues};
 use super::*;
 
 use ffxi_dat::blue_magic_set_costs::{
@@ -383,6 +384,7 @@ pub(super) fn editor_system(
     mut data: EditorData,
     mut mode: ResMut<InputMode>,
     mut claims: ResMut<WorldKeyClaims>,
+    mut cues: LevelCues,
 ) {
     let EditorData {
         state,
@@ -433,7 +435,15 @@ pub(super) fn editor_system(
     state.cursor.shown_rows = page.as_deref().map(|page| page.0);
     state.cursor.clamp(data.slots, data.rows().len());
     for key in keys {
+        let before = state.cursor.clone();
         let result = editor_key(&key, &bindings, &mut state.cursor, &data);
+        cues.report(blue_editor_cue(
+            &key,
+            &bindings,
+            &before,
+            &state.cursor,
+            &data,
+        ));
         let command = result
             .edit
             .and_then(|edit| edit_command(&data, source_id, table, prefix, edit));
@@ -746,6 +756,29 @@ mod tests {
         let result = press(&mut cursor, &data, Key::Enter);
         assert!(result.used && result.edit.is_none());
         assert_eq!(cursor.focus, Focus::Choices);
+    }
+
+    #[test]
+    fn each_key_of_the_editor_reports_one_cue() {
+        use kuluu_render::audio_state::MenuCue::{Cancel, Confirm, Move, Refuse};
+        const TOO_HIGH: u16 = 513;
+        let mut data = data(&[]);
+        for choice in &mut data.learned {
+            choice.above_level = choice.id == TOO_HIGH;
+        }
+        let row_of = |id| data.rows().iter().position(|row| *row == Row::Spell(id));
+        let mut cursor = Cursor::default();
+        let heard = |cursor: &mut Cursor, key: Key| {
+            let before = cursor.clone();
+            press(cursor, &data, key.clone());
+            blue_editor_cue(&key, &Bindings::default(), &before, cursor, &data)
+        };
+        assert_eq!(heard(&mut cursor, Key::ArrowDown), Some(Move));
+        assert_eq!(heard(&mut cursor, Key::Escape), None);
+        assert_eq!(heard(&mut cursor, Key::Enter), Some(Confirm));
+        cursor.row = row_of(TOO_HIGH).unwrap();
+        assert_eq!(heard(&mut cursor, Key::Enter), Some(Refuse));
+        assert_eq!(heard(&mut cursor, Key::Escape), Some(Cancel));
     }
 
     #[test]

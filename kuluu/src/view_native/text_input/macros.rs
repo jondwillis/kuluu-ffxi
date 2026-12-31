@@ -1,4 +1,5 @@
 use super::phrase_picker::PhrasePicker;
+use super::window_cues::{macro_option_cue, LevelCues};
 use super::*;
 use crate::view_native::gamepad_input::NavDir;
 use kuluu_render::hud::software_keyboard::TextEntryAction;
@@ -6,6 +7,7 @@ use kuluu_render::hud::software_keyboard::TextEntryAction;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
+use kuluu_render::audio_state::MenuCue;
 use kuluu_render::hud::macro_bar::{
     Macro, MacroBarState, MacroLibrary, MacroRow, BOOK_NAME_MAX, MACROS_PER_SET,
 };
@@ -687,6 +689,7 @@ fn macro_edit_input_system(
     mut clipboard: ResMut<MacroClipboard>,
     mut text_actions: MessageReader<TextEntryAction>,
     mut picker: Option<ResMut<PhrasePicker>>,
+    mut cues: LevelCues,
 ) {
     for action in text_actions.read() {
         let Some((_, _, _, field)) = edit_window_on_top(&mode) else {
@@ -722,9 +725,21 @@ fn macro_edit_input_system(
         }
         if focus.line.is_some() {
             let focus = &mut *focus;
-            if let Some(option) = option_key(&key, &bindings, &mut focus.line, &mut focus.line_last)
-            {
-                run_line_option(option, field, &mut draft, &mut clipboard);
+            let before = focus.line;
+            let option = option_key(&key, &bindings, &mut focus.line, &mut focus.line_last);
+            let cue = macro_option_cue(
+                &key,
+                &bindings,
+                before,
+                focus.line,
+                clipboard.line.is_some(),
+            );
+            cues.report(cue);
+            match option {
+                // A dim Paste keeps the box.
+                Some(_) if cue == Some(MenuCue::Refuse) => focus.line = before,
+                Some(option) => run_line_option(option, field, &mut draft, &mut clipboard),
+                None => {}
             }
             continue;
         }
@@ -766,7 +781,13 @@ fn macro_edit_input_system(
         } else if bindings.matches_logical(Action::NavConfirm, &key) {
             if field < FIELD_NAME {
                 step_edit_slot(&mut mode, &mut library, &draft, field);
+                // The window sounds the confirm first. Prev on the first button and Next on the
+                // last one refuse after it.
+                let stayed = edit_window_on_top(&mode).is_some_and(|window| window.2 == slot);
+                cues.report([MenuCue::Confirm]);
+                cues.report(stayed.then_some(MenuCue::Refuse));
             } else {
+                cues.report([MenuCue::Confirm]);
                 let text = draft.field_text(field).to_string();
                 draft.editing = Some(kuluu_render::input_mode::ChatBuffer::with_prefix(&text));
             }
@@ -883,6 +904,7 @@ fn macro_grid_options_system(
     mut clipboard: ResMut<MacroClipboard>,
     mut library: ResMut<MacroLibrary>,
     mut claims: ResMut<WorldKeyClaims>,
+    mut cues: LevelCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -915,13 +937,25 @@ fn macro_grid_options_system(
         }
         claims.claim(&key);
         let focus = &mut *focus;
-        if let Some(option) = option_key(&key, &bindings, &mut focus.button, &mut focus.button_last)
-        {
-            if focus.whole_set {
+        let before = focus.button;
+        let option = option_key(&key, &bindings, &mut focus.button, &mut focus.button_last);
+        let copied = if focus.whole_set {
+            library.set_clipboard.is_some()
+        } else {
+            clipboard.button.is_some()
+        };
+        let cue = macro_option_cue(&key, &bindings, before, focus.button, copied);
+        cues.report(cue);
+        match option {
+            // A dim Paste keeps the box.
+            Some(_) if cue == Some(MenuCue::Refuse) => focus.button = before,
+            Some(option) if focus.whole_set => {
                 run_set_option(option, book, set, &mut mode, &mut library);
-            } else {
+            }
+            Some(option) => {
                 run_button_option(option, book, set, cursor, &mut library, &mut clipboard);
             }
+            None => {}
         }
     }
 }

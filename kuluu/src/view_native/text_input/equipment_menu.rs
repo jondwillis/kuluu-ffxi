@@ -1,7 +1,9 @@
+use super::window_cues::LevelCues;
 use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+use kuluu_render::audio_state::MenuCue;
 use kuluu_render::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 
@@ -55,6 +57,7 @@ fn equipment_menu_input_system(
     mut scene_state: ResMut<SceneState>,
     mut claims: ResMut<WorldKeyClaims>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut cues: LevelCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let confirms: Vec<Key> = events
@@ -86,6 +89,7 @@ fn equipment_menu_input_system(
         item_boundary: item_boundary.as_deref(),
         item_races: &item_races,
         refusal: None,
+        slot_refused: false,
     };
     for key in confirms {
         if confirm_equipment(stack, &mut submit) {
@@ -98,6 +102,9 @@ fn equipment_menu_input_system(
         };
         level.cursor = slot;
         confirm_equipment(stack, &mut submit);
+    }
+    if submit.slot_refused {
+        cues.report([MenuCue::Confirm, MenuCue::Refuse]);
     }
     if let Some(entry) = submit.refusal {
         feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
@@ -118,6 +125,8 @@ pub(super) struct EquipmentSubmit<'a> {
     pub item_races: &'a dyn Fn(u16) -> Option<u16>,
     /// The error line of a refused confirm, for the caller to print.
     pub refusal: Option<u16>,
+    /// The grid refused the slot. The grid sounds the confirm first and the refusal after it.
+    pub slot_refused: bool,
 }
 
 impl EquipmentSubmit<'_> {
@@ -137,6 +146,25 @@ impl EquipmentSubmit<'_> {
             )
         });
         self.refusal.is_some()
+    }
+
+    /// Whether the server locked the slot, which then takes no item.
+    fn slot_locked(&self, slot: u8) -> bool {
+        self.scene_state.snapshot.equip_lock_slots & (1 << slot) != 0
+    }
+
+    /// Whether the list draws the item bright.
+    fn item_open(&self, container: u8, container_index: u8, item_no: u16) -> bool {
+        let reference = kuluu_snapshot::EquippedRef {
+            container,
+            container_index,
+        };
+        kuluu_render::hud::menu::equipment_item_open(
+            &self.scene_state.snapshot,
+            reference,
+            item_no,
+            (self.item_races)(item_no),
+        )
     }
 
     fn equip(&mut self, action: DynamicMenuAction) {
@@ -196,6 +224,7 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
             if choice.is_current(&submit.scene_state.snapshot)
                 && ffxi_vocab::equip_info::lookup(choice.item_no)
                     .is_some_and(|info| ffxi_vocab::equip_info::fits_slot(&info, slot))
+                && !submit.slot_locked(slot)
                 && !submit.refuses_sub_weapon(choice.item_no, slot)
             {
                 submit.equip(DynamicMenuAction::EquipItem {
@@ -204,7 +233,13 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
                     equip_slot: slot,
                     item_no: choice.item_no,
                 });
+            } else {
+                submit.slot_refused = true;
             }
+            return true;
+        }
+        if submit.slot_locked(slot) {
+            submit.slot_refused = true;
             return true;
         }
         // Slot-first: the list opens on the bag that holds the equipped item.
@@ -215,6 +250,20 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
         return true;
     }
     match kuluu_render::hud::menu::entry_action(kind, cursor, submit.dynamic) {
+        // A dim row keeps the list and submits nothing (kuluu-next-da43, kuluu-next-1yjl.118).
+        Some(
+            DynamicMenuAction::SelectEquipmentItem {
+                container,
+                container_index,
+                item_no,
+            }
+            | DynamicMenuAction::EquipItem {
+                container,
+                container_index,
+                item_no,
+                ..
+            },
+        ) if !submit.item_open(container, container_index, item_no) => {}
         Some(DynamicMenuAction::SelectEquipmentItem {
             container,
             container_index,
@@ -237,18 +286,6 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
         }
         // Slot-first confirmations return to the grid on submission,
         // including rejected attempts.
-        // A row the job or level cannot equip, or the race cannot wear, keeps
-        // the list and submits nothing (kuluu-next-da43,
-        // kuluu-next-1yjl.118).
-        Some(DynamicMenuAction::EquipItem { item_no, .. })
-            if ffxi_vocab::equip_info::lookup(item_no).is_some_and(|info| {
-                !kuluu_render::hud::menu::equipment_job_fits(&submit.scene_state.snapshot, &info)
-            }) || (submit.item_races)(item_no).is_some_and(|races_mask| {
-                !kuluu_render::hud::menu::equipment_race_fits(
-                    &submit.scene_state.snapshot,
-                    races_mask,
-                )
-            }) => {}
         Some(
             action @ DynamicMenuAction::EquipItem {
                 equip_slot,
@@ -307,6 +344,7 @@ mod tests {
             item_boundary: None,
             item_races: &|_| None,
             refusal: None,
+            slot_refused: false,
         };
 
         assert!(confirm_equipment(&mut stack, &mut submit));
@@ -362,6 +400,7 @@ mod tests {
                 item_boundary: None,
                 item_races: &|_| Some(1 << ELVAAN_MALE),
                 refusal: None,
+                slot_refused: false,
             };
 
             assert!(confirm_equipment(&mut stack, &mut submit));
@@ -372,6 +411,63 @@ mod tests {
                 "race {wearer}"
             );
         }
+    }
+
+    /// The grid refuses a slot that the server locked, with a held item and without one, and the
+    /// lists refuse an item that needs the slot.
+    #[test]
+    fn a_locked_slot_opens_no_list_and_takes_no_held_item() {
+        const BRONZE_KNIFE: u16 = 16448;
+        const MAIN: u8 = 0;
+        let reference = kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index: 1,
+        };
+        let mut scene_state = SceneState::default();
+        scene_state.snapshot.equip_lock_slots = 1 << MAIN;
+        let mut dynamic = DynamicMenu::default();
+        dynamic.rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+            label: "Bronze Knife".to_string(),
+            action: DynamicMenuAction::SelectEquipmentItem {
+                container: reference.container,
+                container_index: reference.container_index,
+                item_no: BRONZE_KNIFE,
+            },
+        }];
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel(4);
+        let mut confirm = |stack: &mut MenuStack| {
+            let mut submit = EquipmentSubmit {
+                dynamic: &dynamic,
+                scene_state: &mut scene_state,
+                cmd_tx: &cmd_tx,
+                target_id: None,
+                item_boundary: None,
+                item_races: &|_| None,
+                refusal: None,
+                slot_refused: false,
+            };
+            assert!(confirm_equipment(stack, &mut submit));
+            submit.slot_refused
+        };
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        assert!(confirm(&mut stack));
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Equipment);
+
+        stack.equipment_pending_item = Some(kuluu_render::input_mode::EquipmentItemChoice {
+            reference,
+            item_no: BRONZE_KNIFE,
+        });
+        assert!(confirm(&mut stack));
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+        assert!(stack.equipment_pending_item.is_none());
+
+        stack.current_mut().unwrap().cursor = 1;
+        assert!(!confirm(&mut stack), "a dim list row sounds from its row");
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+        assert!(stack.equipment_pending_item.is_none());
+        assert!(cmd_rx.try_recv().is_err());
     }
 
     #[test]
@@ -401,6 +497,7 @@ mod tests {
             item_boundary: None,
             item_races: &|_| None,
             refusal: None,
+            slot_refused: false,
         };
 
         assert!(confirm_equipment(&mut stack, &mut submit));

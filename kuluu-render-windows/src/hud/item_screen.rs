@@ -1445,15 +1445,10 @@ pub(crate) fn update_item_screen(
             })
         })
         .collect();
-    // Spent or busy items and the equipped Linkshell draw dim.
+    let items_window = screen_mode == ItemScreenMode::Inventory;
     let dim: Vec<bool> = slots
         .iter()
-        .map(|slot| {
-            slot.is_some_and(|it| {
-                crate::hud::item_meta::item_unusable(it, now_vana)
-                    || item_ui::is_equipped_linkshell(it, snap)
-            })
-        })
+        .map(|slot| slot.is_some_and(|it| item_ui::item_row_dim(items_window, it, snap, now_vana)))
         .collect();
     let equipped: Vec<bool> = slots
         .iter()

@@ -723,6 +723,14 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
             index,
             item_no,
         } => {
+            use kuluu_render::hud::{item_meta, item_ui};
+            let snap = &t.scene_state.snapshot;
+            let dim = item_meta::find_slot(snap, container, index).is_some_and(|slot| {
+                item_ui::item_row_dim(true, slot, snap, item_meta::now_vana_ts())
+            });
+            if dim {
+                return None;
+            }
             stack.push(MenuKind::ItemAction {
                 container,
                 index,

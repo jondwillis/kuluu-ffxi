@@ -573,6 +573,24 @@ mod tests {
         );
     }
 
+    /// The sounds can run between the window's report and the key's press.
+    #[test]
+    fn a_window_report_silences_the_row_of_its_key() {
+        let dim = Some(CursorRowState::Dim);
+        for sounds_between in [false, true] {
+            let mut recent = MenuConfirmRecent::default();
+            recent.answer_from_window();
+            if sounds_between {
+                recent.step();
+            }
+            recent.press(dim);
+            let rows = [(); 3].map(|()| recent.step().unanswered);
+            assert_eq!(rows, [None; 3], "sounds between {sounds_between}");
+            recent.press(dim);
+            assert_eq!([(); 2].map(|()| recent.step().unanswered), [None, dim]);
+        }
+    }
+
     /// Confirms `row` in a menu of `kind`, runs `answer` in the same frame, and returns the
     /// sounds of that frame and the three after it.
     fn confirm_heard(
