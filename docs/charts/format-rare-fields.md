@@ -22,3 +22,10 @@ The count word of a piece holds flags in its high bits.
 - Kuluu: agrees. The rule was measured in `docs/celestial-modulate-observations-implement-084c-w30-20261224.json`.
   The rows `Moon disc tint at Selbina` for the weekdays are matched.
 - Where: update commands `0x4E` at `0x1004DDB6` and `0x4F` at `0x1004DBEB`, both in `f_1004a980`.
+
+## Generator header +0x60
+
+- The field is a float: the time window of the generator. A scheduled stage writes its own duration over it.
+- All 335703 installed generators store 0.
+- Kuluu: unused. It reads the low half as an integer, which gives the same 0.
+- Where: generator object `+0xD0`, for example `0x10049713`. Evidence: `artifacts/implement-2d89-w328/format/gen60.out`.
