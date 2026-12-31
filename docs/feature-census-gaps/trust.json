@@ -226,6 +226,19 @@
    "scorecard_rows": [
     "trust: /hidetrust on while an effect runs on the other player's alter ego: the effect ends with the body"
    ]
+  },
+  {
+   "family": "trust",
+   "scenario": "The line for a learned Trust names the Trust",
+   "feature_id": "trust.the-line-for-a-learned-trust-names-the-t-b84318",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.3.46",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 1 or any zone with entry 7030: !exec player:messageSpecial(7030, 0, 896). A Trust cipher trade prints the line in play",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

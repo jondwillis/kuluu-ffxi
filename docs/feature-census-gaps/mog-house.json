@@ -590,6 +590,19 @@
     "mog-house: Mog House Remove All with no planted pot: one question, furnishings removed, view from above the room centre"
    ],
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "The Moogle plays its motion with a Mog House line",
+   "feature_id": "mog-house.the-moogle-plays-its-motion-with-a-mog-h-f75220",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.55",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "In the Mog House: open Storage (message 46), Delivery Box (47 to 49), Layout (54)",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

@@ -3358,6 +3358,32 @@
    "reachability": "Local overlay hold, zones 288, 289, 291: start the Affi, Dremi or Shiftrix event with parameters that select menu 7560; compare rows and lines in both clients.",
    "confidence": "exists",
    "evidence": "docs/geas-fete-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Pankration lines print the monster name, family and feral skill",
+   "feature_id": "content.pankration-lines-print-the-monster-name-01d34e",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.50",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 71: !cs 101 (entry 11550, name and family), !cs 105 (11561, feral skill), !cs 112 (11627 to 11632)",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "content",
+   "scenario": "The registration number of zone 267 prints with four digits",
+   "feature_id": "content.the-registration-number-of-zone-267-prin-2fd70b",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.53",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 267 !cs 71 (entries 8799, 8800, 8803); !exec player:messageSpecial(8808, 7)",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

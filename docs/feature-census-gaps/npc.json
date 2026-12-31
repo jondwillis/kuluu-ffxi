@@ -2246,6 +2246,32 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "A line that names a party member by number (synergy furnace in use) prints the name",
+   "feature_id": "npc.a-line-that-names-a-party-member-by-numb-1756c1",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.47",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Party of two: !exec player:messageSpecial(22) and (23), each on both characters. Event: zone 233 !cs 66",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "The mentor help lines show the three mentor marker flags",
+   "feature_id": "npc.the-mentor-help-lines-show-the-three-men-a90c08",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.49",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 230 !cs 3617 or 3619",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }
