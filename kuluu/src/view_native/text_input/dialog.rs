@@ -1874,6 +1874,7 @@ mod plugin_tests {
             .add_message::<SfxEvent>();
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(dialog);
         app.update();
+        app.update();
         let mut heard = app.world().resource::<Messages<SfxEvent>>().get_cursor();
         let mut sounds = Vec::new();
         for key in keys {
@@ -1890,8 +1891,8 @@ mod plugin_tests {
         cursor: u32,
     ) -> DialogState {
         use kuluu_snapshot::{
-            DialogGrid, MannequinFrame, MannequinRow, MannequinRowState, MogHouseMenuLevel,
-            MANNEQUIN_CELLS, MOG_MENU_NPC_ID,
+            DialogGrid, DialogGridCell, MannequinFrame, MannequinRow, MannequinRowState,
+            MogHouseMenuLevel, MANNEQUIN_CELLS, MOG_MENU_NPC_ID,
         };
         let grid = level == MogHouseMenuLevel::MannequinEquip;
         let mut worn = [None; 8];
@@ -1912,7 +1913,14 @@ mod plugin_tests {
             grid: grid.then(|| DialogGrid {
                 cols: 4,
                 rows: 4,
-                cells: Vec::new(),
+                cells: (0..16)
+                    .map(|cell| DialogGridCell {
+                        choice: Some(cell),
+                        item_no: None,
+                        quantity: 0,
+                        sent: false,
+                    })
+                    .collect(),
             }),
             nums: MannequinFrame {
                 container: 1,
@@ -1937,7 +1945,7 @@ mod plugin_tests {
         let confirm = |dialog| cues_of(dialog, &[Key::Enter]);
         assert_eq!(confirm(mannequin_dialog(MannequinEquip, None, 0)), [2]);
         assert_eq!(
-            confirm(mannequin_dialog(MannequinEquip, None, 2)),
+            confirm(mannequin_dialog(MannequinEquip, None, 3)),
             [4],
             "a cell that is no mannequin slot"
         );
