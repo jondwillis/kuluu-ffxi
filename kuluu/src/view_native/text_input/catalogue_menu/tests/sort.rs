@@ -571,6 +571,12 @@ pub(super) fn ability_sort_pages_map_to_the_job_list_and_leave_other_lists_alone
         None
     );
     assert!(sort_available(MenuRoute::Abilities, job));
+    let mount = AbilityCategory::Mount.page();
+    assert!(sort_available(MenuRoute::Abilities, mount));
+    assert_eq!(
+        ability_sort(sort_page_of(mount, MagicSortPage::Source)),
+        Some((mount, MagicSortPage::Source))
+    );
     for other in [
         AbilityCategory::Weapon,
         AbilityCategory::Pet,
@@ -845,6 +851,7 @@ pub(super) fn canonical_sort_pointer_pickup_cancel_stale_request_and_source_loss
         .write(CatalogueSortRequested {
             projection: origin,
             cancel: false,
+            window: false,
         });
     app.update();
     let manual = {
@@ -911,6 +918,7 @@ pub(super) fn canonical_sort_pointer_pickup_cancel_stale_request_and_source_loss
         .write(CatalogueSortRequested {
             projection: origin,
             cancel: false,
+            window: false,
         });
     app.update();
     assert_eq!(
@@ -1278,6 +1286,24 @@ pub(super) fn canonical_catalogues_project_real_rows_refuse_mp_and_preserve_targ
         "You must specify a valid target."
     );
     assert!(rx.try_recv().is_err());
+}
+
+#[test]
+fn the_window_key_goes_to_the_mount_and_ability_options_and_back() {
+    for list in [AbilityCategory::Job.page(), AbilityCategory::Mount.page()] {
+        let options = sort_page_of(list, MagicSortPage::Options);
+        let source = sort_page_of(list, MagicSortPage::Source);
+        let window = |page, rows| sort_box_key(MenuRoute::Abilities, page, false, true, rows);
+        assert_eq!(window(list, 2), Some(SortBoxKey::Open));
+        assert_eq!(window(list, 0), Some(SortBoxKey::Ignored));
+        assert_eq!(window(options, 1), Some(SortBoxKey::Cancel));
+        assert_ne!(window(source, 2), Some(SortBoxKey::Cancel));
+    }
+    let weapon = AbilityCategory::Weapon.page();
+    assert_eq!(
+        sort_box_key(MenuRoute::Abilities, weapon, false, true, 2),
+        None
+    );
 }
 
 #[test]

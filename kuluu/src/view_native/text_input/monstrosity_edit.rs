@@ -17,6 +17,7 @@ use super::monstrosity_menu::{
     level_cursor, COST_FILTER_ACTION, DESCRIPTOR_PAGES, FACULTIES_GRID_PAGE, FACULTIES_PAGE,
     REMOVE_ALL_PAGE, SPECIES_CONFIRM_PAGE, SPECIES_PAGE, TYPE_FILTER_ACTION,
 };
+use super::monstrosity_order::{hold, InstinctOrder};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::window_cues::LevelCues;
 use crate::view_native::input::CommandTx;
@@ -60,6 +61,7 @@ impl Plugin for MonstrosityEditPlugin {
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), reset);
+        super::monstrosity_order::build(app);
     }
 }
 
@@ -256,12 +258,13 @@ fn reset(mut edit: ResMut<MonsterEdit>, mut filter: ResMut<InstinctFilter>) {
 pub(super) fn apply_choices(
     scene: Option<Res<SceneState>>,
     data: Res<InstinctData>,
-    mode: Option<ResMut<InputMode>>,
+    mut mode: Option<ResMut<InputMode>>,
     providers: Option<Res<MenuProviders>>,
     command: Option<Res<CommandTx>>,
     mut actions: MessageReader<ProviderMenuAction>,
     mut edit: ResMut<MonsterEdit>,
     mut filter: ResMut<InstinctFilter>,
+    mut order: Option<ResMut<InstinctOrder>>,
     mut cues: LevelCues,
 ) {
     let Some(scene) = scene else {
@@ -307,6 +310,16 @@ pub(super) fn apply_choices(
                 else {
                     continue;
                 };
+                if let (Some(mode), Some(order)) = (
+                    mode.as_deref_mut(),
+                    order.as_deref_mut().filter(|order| order.instinct_first),
+                ) {
+                    // A dim row waits too; the slot it is put in refuses it.
+                    let effective = edit.effective(&roster.instincts);
+                    hold(mode, order, record.value, &effective);
+                    cues.report([MenuCue::Confirm]);
+                    continue;
+                }
                 let slot = mode.as_deref().and_then(grid_slot);
                 let taken = edit.choose_instinct(
                     record.value,

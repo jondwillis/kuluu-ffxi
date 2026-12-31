@@ -221,6 +221,8 @@ pub struct CatalogueSortView {
 pub struct CatalogueSortRequested {
     pub projection: super::menu_navigation::MenuProjectionKey,
     pub cancel: bool,
+    /// The window key asked, and not the cancel key or the pointer.
+    pub window: bool,
 }
 /// Feature projections and painting data share their source lifetime; existing asset providers retain ownership.
 #[derive(Resource, Default)]
@@ -1401,6 +1403,7 @@ fn pointer_intents(
                 sort.write(CatalogueSortRequested {
                     projection: row.selection.projection,
                     cancel: false,
+                    window: false,
                 });
                 continue;
             }

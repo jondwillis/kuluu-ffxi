@@ -241,8 +241,8 @@ pub(super) fn publish_abilities(
     let now = kuluu_snapshot::recast_now_unix();
     let consulted = abilities_consulted(mode.as_deref());
     let mut pages = Vec::new();
-    // The lists that take Manual sort: Job Abil. and the lists its groups open.
-    let mut sort_lists = vec![ABILITY_SORT_LIST.page()];
+    // The lists that take Manual sort: Job Abil., Mount and the lists the groups open.
+    let mut sort_lists = vec![AbilityCategory::Job.page(), AbilityCategory::Mount.page()];
     for category in AbilityCategory::ALL {
         if !categories.contains(&category) {
             providers.clear_page(MenuRoute::Abilities, category.page());
@@ -337,7 +337,7 @@ pub(super) fn publish_abilities(
         };
         for (ability, members) in groups {
             let child = group_page(ability);
-            if category == ABILITY_SORT_LIST {
+            if category == AbilityCategory::Job {
                 sort_lists.push(child);
             }
             let cursor = selected_cursor(mode.as_deref(), MenuRoute::Abilities, child);
@@ -539,8 +539,13 @@ pub(super) fn publish_ability_sort_pages(
             model.manual_picked = state
                 .picked
                 .filter(|_| kind == MagicSortPage::Destination)
-                .and_then(|id| command_row_namespaces(ABILITY_SORT_LIST, id))
-                .map(|namespaces| MenuRowId(u64::from(namespaces.text.0)));
+                .and_then(|id| match manual_category(list)? {
+                    // A mount row has the mount number as its id.
+                    AbilityCategory::Mount => Some(u64::from(id)),
+                    category => command_row_namespaces(category, id)
+                        .map(|namespaces| u64::from(namespaces.text.0)),
+                })
+                .map(MenuRowId);
             if kind == MagicSortPage::Options {
                 model.sort = Some(CatalogueSortView {
                     list_rows: base_rows.clone(),

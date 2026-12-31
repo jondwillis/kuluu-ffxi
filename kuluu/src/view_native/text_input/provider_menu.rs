@@ -910,6 +910,7 @@ impl ProviderMenuBridge<'_> {
                         events.write(kuluu_render::hud::catalogue_menu::CatalogueSortRequested {
                             projection: projection.key,
                             cancel,
+                            window: bindings.matches_logical(Action::SelectActiveWindow, key),
                         });
                     }
                     return Some(None);
@@ -1282,6 +1283,7 @@ pub(super) fn apply_sort_navigation(
     mut mode: ResMut<InputMode>,
     providers: Res<MenuProviders>,
     available: Option<Res<ProviderMenuInputAvailable>>,
+    mut cues: super::window_cues::LevelCues,
 ) {
     for request in requests.read() {
         let InputMode::Menu(stack) = &mut *mode else {
@@ -1367,6 +1369,9 @@ pub(super) fn apply_sort_navigation(
             })
         {
             continue;
+        }
+        if request.window {
+            cues.report([kuluu_render::audio_state::MenuCue::Switch]);
         }
         if request.sync_list {
             for level in &mut stack.levels {
@@ -1690,6 +1695,7 @@ pub(super) mod tests {
                 cursor: 0,
                 sync_list: true,
                 list_cursor: 0,
+                window: false,
             };
             let mut stack = MenuStack::root();
             stack.current_mut().unwrap().cursor = 12;

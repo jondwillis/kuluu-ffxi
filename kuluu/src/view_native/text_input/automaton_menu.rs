@@ -1,13 +1,15 @@
+use super::window_cues::{automaton_cue, LevelCues};
 use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use bevy::picking::events::PointerPress;
 use bevy::picking::pointer::PointerButton;
+use kuluu_render::audio_state::CursorRowState;
 use kuluu_render::hud::automaton_equipment::{
-    confirm_item, is_puppetmaster, list_rows, remove_all, AutomatonCatalog, AutomatonCell,
-    AutomatonListRow, AutomatonPickerRow, AutomatonScreen, Cursor, Focus, ListRow, PuppetCatalog,
-    SetEdit, CHOICE_ROWS,
+    confirm_item, holdable, is_puppetmaster, list_rows, place, remove_all, slot_holding,
+    AutomatonCatalog, AutomatonCell, AutomatonListRow, AutomatonPickerRow, AutomatonScreen, Cursor,
+    Focus, Held, ListRow, PuppetCatalog, SetEdit, CHOICE_ROWS,
 };
 use kuluu_render::hud::menu::MenuRowActivated;
 
@@ -107,6 +109,7 @@ fn automaton_menu_input_system(
     mut mode: ResMut<InputMode>,
     mut claims: ResMut<WorldKeyClaims>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut cues: LevelCues,
 ) {
     let mut refused = false;
     let ScreenData {
@@ -134,15 +137,21 @@ fn automaton_menu_input_system(
             Some(MenuKind::EquipmentChoice) => {
                 bindings.matches_logical(Action::NavConfirm, &key) && choose(stack)
             }
-            Some(MenuKind::Automaton) => automaton_key(
-                &key,
-                &bindings,
-                &state.snapshot,
-                &catalog,
-                &mut screen.0,
-                &cmd_tx.0,
-                &mut refused,
-            ),
+            Some(MenuKind::Automaton) => {
+                let row = confirm_row(&state.snapshot, &catalog, &screen.0);
+                let before = screen.0.clone();
+                let used = automaton_key(
+                    &key,
+                    &bindings,
+                    &state.snapshot,
+                    &catalog,
+                    &mut screen.0,
+                    &cmd_tx.0,
+                    &mut refused,
+                );
+                cues.report(automaton_cue(&key, &bindings, &before, &screen.0, row));
+                used
+            }
             _ => false,
         };
         if used {
@@ -233,9 +242,82 @@ fn automaton_out(
     })
 }
 
+/// What the confirm key finds under the cursor; `None` in an empty list.
+fn confirm_row(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    catalog: &PuppetCatalog,
+    screen: &Cursor,
+) -> Option<CursorRowState> {
+    let automaton = snapshot.self_automaton.as_ref()?;
+    if screen.prompt.is_some() || screen.picker.is_some() {
+        return Some(CursorRowState::Open);
+    }
+    let out = automaton_out(snapshot, automaton);
+    let open = match (screen.focus, screen.held) {
+        (Focus::Slots, None) => true,
+        (Focus::Slots, Some(held)) => place(automaton, screen.slot, held.id).is_some(),
+        (Focus::List, _) => {
+            let rows = list_rows(
+                catalog,
+                automaton,
+                screen.slot,
+                screen.slot_chosen(),
+                screen.filter,
+            );
+            match *rows.get(screen.row)? {
+                ListRow::Filter | ListRow::RemoveAll => true,
+                ListRow::Item(id) if screen.part_first => !out && holdable(catalog, automaton, id),
+                ListRow::Item(id) => {
+                    !out && confirm_item(catalog, automaton, screen.slot, id).is_some()
+                }
+            }
+        }
+    };
+    Some(CursorRowState::of(open))
+}
+
+/// Makes a part of the whole list wait for its slot, unless its row is dim. Returns whether it
+/// was refused because the automaton is out.
+fn hold_part(
+    catalog: &PuppetCatalog,
+    automaton: &kuluu_snapshot::SelfAutomaton,
+    screen: &mut Cursor,
+    id: u16,
+    out: bool,
+) -> bool {
+    let Some(entry) = catalog.get(id).filter(|_| holdable(catalog, automaton, id)) else {
+        return false;
+    };
+    if out {
+        return true;
+    }
+    let held = Held {
+        id,
+        family: entry.slot_family(),
+    };
+    screen.hold(held, slot_holding(automaton, id));
+    false
+}
+
+/// Puts the held part in the slot under the cursor and gives the keys back to the list. False
+/// when no part waits.
+fn place_held(
+    automaton: &kuluu_snapshot::SelfAutomaton,
+    screen: &mut Cursor,
+    cmd_tx: &Sender<AgentCommand>,
+) -> bool {
+    let Some(id) = screen.drop_held() else {
+        return false;
+    };
+    if let Some(edit) = place(automaton, screen.slot, id) {
+        send_edit(cmd_tx, automaton, edit);
+    }
+    true
+}
+
 /// Confirms the list row under the cursor: Filter opens the picker, Remove All asks,
-/// and an item sends its set request and returns to the slots. Returns whether a
-/// change was refused because the automaton is out.
+/// and an item sends its set request and returns to the slots. In the part-first order an item
+/// waits for its slot. Returns whether a change was refused because the automaton is out.
 fn activate_list_row(
     catalog: &PuppetCatalog,
     automaton: &kuluu_snapshot::SelfAutomaton,
@@ -247,12 +329,18 @@ fn activate_list_row(
     match row {
         ListRow::Filter => screen.open_picker(),
         ListRow::RemoveAll => screen.prompt = Some(false),
+        ListRow::Item(id) if screen.part_first => {
+            return hold_part(catalog, automaton, screen, id, out);
+        }
         ListRow::Item(id) => {
             if let Some(edit) = confirm_item(catalog, automaton, screen.slot, id) {
                 if out {
                     return true;
                 }
                 send_edit(cmd_tx, automaton, edit);
+                screen.close_list();
+            } else if automaton.item_in_slot(screen.slot) == Some(id) {
+                // The head or frame that is on already.
                 screen.close_list();
             }
         }
@@ -299,7 +387,7 @@ fn automaton_key(
         catalog,
         automaton,
         screen.slot,
-        screen.focus == Focus::List,
+        screen.slot_chosen(),
         screen.filter,
     );
     let pressed = |action| bindings.matches_logical(action, key);
@@ -312,11 +400,20 @@ fn automaton_key(
             screen.prompt = None;
             return true;
         }
-        if screen.focus == Focus::List {
+        if screen.drop_held().is_some() {
+            return true;
+        }
+        if screen.slot_chosen() {
             screen.close_list();
             return true;
         }
         return false;
+    }
+    if pressed(Action::SelectActiveWindow) {
+        if screen.picker.is_none() && screen.prompt.is_none() {
+            screen.switch_pane();
+        }
+        return true;
     }
     let (dx, dy) = if pressed(Action::NavUp) {
         (0, -1)
@@ -355,7 +452,11 @@ fn automaton_key(
         return true;
     }
     match screen.focus {
-        Focus::Slots => open_slot_list(catalog, automaton, screen, screen.slot),
+        Focus::Slots => {
+            if !place_held(automaton, screen, cmd_tx) {
+                open_slot_list(catalog, automaton, screen, screen.slot);
+            }
+        }
         Focus::List => match (screen.prompt, rows.get(screen.row).copied()) {
             // Yes removes every attachment; No keeps the list open.
             (Some(yes), _) => {
@@ -458,7 +559,12 @@ fn automaton_pointer_system(
                 if screen.0.picker.is_some() || screen.0.prompt.is_some() {
                     continue;
                 }
-                open_slot_list(&catalog, automaton, &mut screen.0, slot);
+                if screen.0.held.is_none() {
+                    screen.0.part_first = false;
+                    open_slot_list(&catalog, automaton, &mut screen.0, slot);
+                } else if screen.0.point_slot(slot) {
+                    place_held(automaton, &mut screen.0, &cmd_tx.0);
+                }
             }
             AutomatonHit::ListRow(index) => {
                 if screen.0.picker.is_some() || screen.0.prompt.is_some() {
@@ -467,7 +573,13 @@ fn automaton_pointer_system(
                 if screen.0.focus != Focus::List {
                     continue;
                 }
-                let rows = list_rows(&catalog, automaton, screen.0.slot, true, screen.0.filter);
+                let rows = list_rows(
+                    &catalog,
+                    automaton,
+                    screen.0.slot,
+                    screen.0.slot_chosen(),
+                    screen.0.filter,
+                );
                 let Some(row) = rows.get(index).copied() else {
                     continue;
                 };
@@ -712,6 +824,91 @@ mod tests {
         assert_eq!(screen.focus, Focus::Slots);
         // An unused cancel at the slots leaves the screen to the shared menu.
         assert!(!press(Key::Escape, &mut screen));
+    }
+
+    #[test]
+    fn the_head_that_is_on_gives_the_keys_back_and_sends_nothing() {
+        let (snapshot, catalog) = fixture();
+        let (tx, mut rx) = mpsc::channel(4);
+        let mut screen = Cursor::default();
+        for (key, focus) in [(Key::Enter, Focus::List), (Key::Enter, Focus::Slots)] {
+            automaton_key(
+                &key,
+                &Bindings::default(),
+                &snapshot,
+                &catalog,
+                &mut screen,
+                &tx,
+                &mut false,
+            );
+            assert_eq!(screen.focus, focus);
+        }
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn the_part_first_order_holds_a_part_and_places_it() {
+        use kuluu_render::audio_state::MenuCue;
+        let (mut snapshot, catalog) = fixture();
+        snapshot.self_automaton.as_mut().unwrap().set[3] = 1;
+        let (tx, mut rx) = mpsc::channel(4);
+        let bindings = Bindings::from_pairs([
+            (Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF)),
+            (Action::NavConfirm, KeyBind::new(KeyCode::Enter)),
+            (Action::NavCancel, KeyBind::new(KeyCode::Escape)),
+            (Action::NavDown, KeyBind::new(KeyCode::ArrowDown)),
+        ]);
+        let press = |key: Key, screen: &mut Cursor| {
+            let row = confirm_row(&snapshot, &catalog, screen);
+            let before = screen.clone();
+            let used = automaton_key(
+                &key, &bindings, &snapshot, &catalog, screen, &tx, &mut false,
+            );
+            (used, automaton_cue(&key, &bindings, &before, screen, row))
+        };
+        let window = || Key::Character("f".into());
+        let mut screen = Cursor::default();
+        assert_eq!(press(window(), &mut screen), (true, Some(MenuCue::Switch)));
+        // Two heads, a frame, then the attachment that slot 3 holds.
+        for _ in 0..3 {
+            press(Key::ArrowDown, &mut screen);
+        }
+        assert_eq!(
+            press(Key::Enter, &mut screen),
+            (true, Some(MenuCue::Confirm))
+        );
+        assert_eq!((screen.focus, screen.slot), (Focus::Slots, 3));
+        assert_eq!(press(window(), &mut screen), (true, Some(MenuCue::Refuse)));
+        assert_eq!(
+            press(Key::Escape, &mut screen),
+            (true, Some(MenuCue::Cancel))
+        );
+        assert_eq!((screen.focus, screen.row), (Focus::List, 3));
+        press(Key::ArrowDown, &mut screen);
+        press(Key::Enter, &mut screen);
+        assert!(rx.try_recv().is_err());
+        assert_eq!(
+            press(Key::Enter, &mut screen),
+            (true, Some(MenuCue::Confirm))
+        );
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::EditAutomatonSet {
+                slot: 3,
+                value: 2,
+                previous: 1,
+                ..
+            }
+        ));
+        assert_eq!((screen.focus, screen.held), (Focus::List, None));
+        // The shared menu closes the screen from the whole list, and sounds it.
+        assert_eq!(press(Key::Escape, &mut screen), (false, None));
+        assert_eq!(press(window(), &mut screen), (true, Some(MenuCue::Switch)));
+        assert_eq!((screen.focus, screen.part_first), (Focus::Slots, false));
+        // While a slot waits for its part, the key does nothing.
+        press(Key::Enter, &mut screen);
+        assert_eq!(press(window(), &mut screen), (true, None));
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]

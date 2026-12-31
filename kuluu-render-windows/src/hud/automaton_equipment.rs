@@ -258,7 +258,7 @@ fn draw(
             &catalog_arc,
             a,
             cursor.slot,
-            cursor.focus == Focus::List,
+            cursor.slot_chosen(),
             cursor.filter,
         );
         (cursor.focus == Focus::List)
@@ -669,12 +669,13 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
     };
     let cursor = &view.cursor;
     let active = cursor.focus == Focus::List;
-    let rows = list_rows(catalog, a, cursor.slot, active, cursor.filter);
+    let rows = list_rows(catalog, a, cursor.slot, cursor.slot_chosen(), cursor.filter);
     let equipped: Vec<u16> = (0..SLOT_COUNT).filter_map(|s| a.item_in_slot(s)).collect();
     for (index, row) in rows.iter().enumerate().skip(cursor.offset).take(LIST_ROWS) {
-        let selected = active && index == cursor.row;
+        // The row of a part that waits for its slot stays lit.
+        let selected = (active || cursor.held.is_some()) && index == cursor.row;
         let (state, mut node, fill, edge) =
-            menu_field::cursor_row(selected, selected && takes_pointer(cursor));
+            menu_field::cursor_row(selected, selected && active && takes_pointer(cursor));
         if matches!(*row, ListRow::Filter) {
             node.justify_content = JustifyContent::FlexEnd;
         }
@@ -710,9 +711,10 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
                     let name = catalog.get(id).map_or_else(String::new, |e| e.name.clone());
                     let color = if equipped.contains(&id) {
                         EQUIPPED
-                    } else if active
-                        && slot_family(cursor.slot) == SlotFamily::Attachment
-                        && !attachment_fits(catalog, a, cursor.slot, id)
+                    } else if (cursor.part_first && !holdable(catalog, a, id))
+                        || (cursor.slot_chosen()
+                            && slot_family(cursor.slot) == SlotFamily::Attachment
+                            && !attachment_fits(catalog, a, cursor.slot, id))
                     {
                         theme::FAINT
                     } else {
@@ -737,7 +739,9 @@ fn detail_box(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog
         return;
     }
     let focused = if cursor.focus == Focus::List {
-        match list_rows(catalog, a, cursor.slot, true, cursor.filter).get(cursor.row) {
+        match list_rows(catalog, a, cursor.slot, cursor.slot_chosen(), cursor.filter)
+            .get(cursor.row)
+        {
             Some(ListRow::Item(id)) => Some(*id),
             _ => None,
         }

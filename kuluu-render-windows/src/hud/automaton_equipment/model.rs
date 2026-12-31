@@ -85,6 +85,15 @@ impl PuppetCatalog {
 }
 
 impl PuppetEntry {
+    /// The kind of slot that takes the part.
+    pub fn slot_family(&self) -> SlotFamily {
+        match self.family {
+            0 => SlotFamily::Head,
+            1 => SlotFamily::Frame,
+            _ => SlotFamily::Attachment,
+        }
+    }
+
     fn new(id: u16, puppet: PuppetItem, item: ffxi_dat::item_dat::ItemStatic) -> Self {
         Self {
             id,
@@ -255,6 +264,43 @@ pub fn confirm_item(
     })
 }
 
+/// The slot that holds the part, if any.
+pub fn slot_holding(automaton: &SelfAutomaton, id: u16) -> Option<usize> {
+    (0..SLOT_COUNT).find(|&slot| automaton.item_in_slot(slot) == Some(id))
+}
+
+/// Whether the part-first order takes `id` before a slot is chosen. An attachment that no slot
+/// holds needs room in the capacity that is left; every other part is taken.
+pub fn holdable(catalog: &PuppetCatalog, automaton: &SelfAutomaton, id: u16) -> bool {
+    let Some(entry) = catalog.get(id) else {
+        return false;
+    };
+    if entry.slot_family() != SlotFamily::Attachment || slot_holding(automaton, id).is_some() {
+        return true;
+    }
+    let cap = capacity(catalog, automaton);
+    let base = used(catalog, automaton, None);
+    (0..8).all(|e| base[e].saturating_add(entry.elements[e]) <= cap[e])
+}
+
+/// The edit that puts the held part `id` in `slot`. The attachment slot that holds it already is
+/// emptied; the head or frame that is on already makes no edit. No capacity is tested here; the
+/// server answers.
+pub fn place(automaton: &SelfAutomaton, slot: usize, id: u16) -> Option<SetEdit> {
+    let previous = *automaton.set.get(slot)?;
+    let held = automaton.item_in_slot(slot) == Some(id);
+    let value = match slot_family(slot) {
+        SlotFamily::Attachment if held => 0,
+        _ if held => return None,
+        _ => set_byte(slot, id),
+    };
+    Some(SetEdit {
+        slot: u8::try_from(slot).ok()?,
+        value,
+        previous,
+    })
+}
+
 /// The single Remove All request: every attachment slot's current value, in slot order.
 /// The head and frame keep their values and are not part of the array.
 pub fn remove_all(automaton: &SelfAutomaton) -> Option<[u8; ATTACHMENT_COUNT]> {
@@ -298,9 +344,73 @@ pub struct Cursor {
     pub filter: Option<usize>,
     /// The highlighted row while the Element picker is open.
     pub picker: Option<usize>,
+    /// The window key gave the keys to the list of every part: the part is picked first and its
+    /// slot after it.
+    pub part_first: bool,
+    /// The part that waits for its slot in the part-first order.
+    pub held: Option<Held>,
+}
+
+/// A part that waits for its slot, with the slots that take it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Held {
+    pub id: u16,
+    pub family: SlotFamily,
 }
 
 impl Cursor {
+    /// Whether the list shows the parts of the chosen slot, and not every part.
+    pub fn slot_chosen(&self) -> bool {
+        self.focus == Focus::List && !self.part_first
+    }
+
+    /// The window key: it gives the keys to the other pane and moves neither cursor. Nothing
+    /// happens while a slot or a part waits for its partner.
+    pub fn switch_pane(&mut self) {
+        match self.focus {
+            Focus::Slots if self.held.is_none() => {
+                self.focus = Focus::List;
+                self.part_first = true;
+            }
+            Focus::List if self.part_first => {
+                self.focus = Focus::Slots;
+                self.part_first = false;
+            }
+            _ => {}
+        }
+    }
+
+    /// Makes a part wait for its slot; the slots take the keys. A head or a frame fixes the slot.
+    /// An attachment goes to the slot `holder` that has it, and never to the head row.
+    pub fn hold(&mut self, held: Held, holder: Option<usize>) {
+        self.held = Some(held);
+        self.focus = Focus::Slots;
+        self.slot = match held.family {
+            SlotFamily::Head => SLOT_HEAD,
+            SlotFamily::Frame => SLOT_FRAME,
+            SlotFamily::Attachment => holder.unwrap_or(self.slot).max(SLOT_FRAME + 1),
+        };
+    }
+
+    /// Puts the cursor on `slot` for the held part. False when the slot does not take it.
+    pub fn point_slot(&mut self, slot: usize) -> bool {
+        let takes = slot < SLOT_COUNT
+            && self
+                .held
+                .is_some_and(|held| held.family == slot_family(slot));
+        if takes {
+            self.slot = slot;
+        }
+        takes
+    }
+
+    /// Ends the wait of the held part; the list takes the keys back.
+    pub fn drop_held(&mut self) -> Option<u16> {
+        let held = self.held.take()?;
+        self.focus = Focus::List;
+        Some(held.id)
+    }
+
     pub fn slot_position(slot: usize) -> (usize, usize) {
         match slot {
             SLOT_HEAD | SLOT_FRAME => (0, slot),
@@ -318,15 +428,21 @@ impl Cursor {
         }
     }
 
-    /// Moves the slot cursor; the head row holds two cells and the grid four columns.
+    /// Moves the slot cursor; the head row holds two cells and the grid four columns. A held head
+    /// or frame keeps the cursor on its slot, and a held attachment keeps it off the head row.
     pub fn move_slot(&mut self, dx: i32, dy: i32) {
+        let held = self.held.map(|held| held.family);
+        if matches!(held, Some(SlotFamily::Head | SlotFamily::Frame)) {
+            return;
+        }
         let (mut row, mut column) = Self::slot_position(self.slot);
         let rows = 4i32;
         if dy != 0 {
             let mut next = row as i32;
             for _ in 0..rows {
                 next = (next + dy).rem_euclid(rows);
-                if Self::slot_at(next as usize, column).is_some() {
+                let head_row = next == 0;
+                if !(head_row && held.is_some()) && Self::slot_at(next as usize, column).is_some() {
                     row = next as usize;
                     break;
                 }
@@ -582,6 +698,89 @@ mod tests {
             remove_all(&automaton),
             Some([1, 0x22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
         );
+    }
+
+    #[test]
+    fn a_part_can_wait_when_it_is_set_or_fits() {
+        let (catalog, mut automaton) = (catalog(), automaton());
+        let holdable = |automaton: &SelfAutomaton, id| holdable(&catalog, automaton, id);
+        for id in [0x2001, 0x2002, 0x2020, 0x2101] {
+            assert!(holdable(&automaton, id), "{id:x}");
+        }
+        assert!(!holdable(&automaton, 0x2102));
+        assert!(!holdable(&automaton, 0x2103), "no record");
+        automaton.set[5] = 0x02;
+        assert!(holdable(&automaton, 0x2102), "a slot holds it");
+    }
+
+    #[test]
+    fn a_held_part_is_placed_without_a_limit_and_empties_its_own_slot() {
+        let mut automaton = automaton();
+        automaton.set[3] = 0x02;
+        let edit = |slot, id| place(&automaton, slot, id).map(|edit| (edit.slot, edit.value));
+        assert_eq!(edit(2, 0x2102), Some((2, 2)));
+        assert_eq!(edit(3, 0x2102), Some((3, 0)));
+        assert_eq!(edit(SLOT_HEAD, 0x2002), Some((0, 2)));
+        assert_eq!(edit(SLOT_HEAD, 0x2001), None);
+        assert_eq!(edit(SLOT_FRAME, 0x2020), None);
+    }
+
+    #[test]
+    fn the_window_key_switches_panes_unless_one_waits() {
+        let mut cursor = Cursor {
+            slot: 4,
+            row: 3,
+            ..Cursor::default()
+        };
+        cursor.switch_pane();
+        assert_eq!((cursor.focus, cursor.slot_chosen()), (Focus::List, false));
+        cursor.switch_pane();
+        assert_eq!(
+            cursor,
+            Cursor {
+                slot: 4,
+                row: 3,
+                ..Cursor::default()
+            }
+        );
+        cursor.open_list(&[ListRow::Filter], None);
+        let waiting = cursor.clone();
+        cursor.switch_pane();
+        assert_eq!(cursor, waiting, "a slot waits");
+        cursor.close_list();
+        cursor.switch_pane();
+        let held = Held {
+            id: 0x2101,
+            family: SlotFamily::Attachment,
+        };
+        cursor.hold(held, None);
+        let waiting = cursor.clone();
+        cursor.switch_pane();
+        assert_eq!(cursor, waiting, "a part waits");
+        assert_eq!(cursor.drop_held(), Some(0x2101));
+        assert_eq!((cursor.focus, cursor.part_first), (Focus::List, true));
+    }
+
+    #[test]
+    fn a_held_part_keeps_the_slot_cursor_on_the_slots_that_take_it() {
+        let held = |family| Held { id: 0x2101, family };
+        let mut cursor = Cursor {
+            slot: 7,
+            ..Cursor::default()
+        };
+        cursor.hold(held(SlotFamily::Frame), None);
+        assert_eq!(cursor.slot, SLOT_FRAME);
+        cursor.move_slot(1, 0);
+        cursor.move_slot(0, 1);
+        assert_eq!(cursor.slot, SLOT_FRAME);
+        cursor.hold(held(SlotFamily::Attachment), None);
+        assert_eq!(cursor.slot, 2, "off the head row");
+        cursor.move_slot(0, -1);
+        assert_eq!(cursor.slot, 10, "past the head row");
+        cursor.move_slot(0, 1);
+        assert_eq!(cursor.slot, 2);
+        cursor.hold(held(SlotFamily::Attachment), Some(9));
+        assert_eq!(cursor.slot, 9, "the slot that holds it");
     }
 
     #[test]

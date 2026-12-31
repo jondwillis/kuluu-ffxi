@@ -83,6 +83,7 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Change Jobs chooser and job grid | 2 | 4 | The present main or support job: 2 and then 4 | The chooser 2, also on a dim row; the grid silent | Same. A move plays 1 and Escape 3 |
 | Automaton and Trust lists | 2 | - | 4 | Refusals only, for some | Not changed |
 | Blue magic set editor | 2 | 4 | 4 for a spell that cannot be set | Silent | Same. The window key plays 13, or 4 while a spell waits for its slot |
+| Automaton equipment | 2 | 4 | 4 for an attachment that does not fit | Silent | Same. The window key plays 13, or 4 while a part waits for its slot ([rule](ui-menus-window-key-panes.md#automaton-equipment)) |
 | Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same |
 | Macro edit window | 2 | - | 2 and then 4 for Prev on the first button and Next on the last | Silent | Same. The keys inside a text field were not read |
 | Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. A cancel plays 3 and 13 |

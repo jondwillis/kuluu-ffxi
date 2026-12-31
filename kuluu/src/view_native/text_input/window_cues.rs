@@ -8,6 +8,7 @@ use kuluu_render::audio_state::{CursorRowState, MenuCue};
 use kuluu_render::hud::auction::{
     self, AhScreen, AuctionScreenState, AuctionSellInventory, CatalogOverlay, YesNo,
 };
+use kuluu_render::hud::automaton_equipment;
 use kuluu_render::hud::bazaar_view::BazaarScreenState;
 use kuluu_render::hud::blue_spell_editor;
 use kuluu_render::hud::check_view::{self, CheckTarget};
@@ -119,6 +120,31 @@ pub(super) fn blue_editor_cue(
             Row::RemoveAll | Row::Type => CursorRowState::Open,
         }),
     };
+    pressed.on_rows(row, before != after)
+}
+
+/// One key on the automaton screen. `row` is what the confirm key found. The shared menu sounds
+/// the cancel that leaves the screen.
+pub(super) fn automaton_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: &automaton_equipment::Cursor,
+    after: &automaton_equipment::Cursor,
+    row: Option<CursorRowState>,
+) -> Option<MenuCue> {
+    let box_open = before.picker.is_some() || before.prompt.is_some();
+    if bindings.matches_logical(Action::SelectActiveWindow, key) {
+        return if before.focus != after.focus {
+            Some(MenuCue::Switch)
+        } else {
+            (before.held.is_some() && !box_open).then_some(MenuCue::Refuse)
+        };
+    }
+    let pressed = WindowKey::of(key, bindings);
+    let leaves = !box_open && before.held.is_none() && !before.slot_chosen();
+    if pressed == WindowKey::Cancel && leaves {
+        return None;
+    }
     pressed.on_rows(row, before != after)
 }
 

@@ -152,6 +152,7 @@ pub mod mission_journal;
 pub mod monstrosity_edit;
 pub mod monstrosity_filter;
 pub mod monstrosity_menu;
+mod monstrosity_order;
 pub mod progression;
 pub mod provider_menu;
 pub mod quest_journal;

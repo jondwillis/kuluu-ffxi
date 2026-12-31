@@ -2,7 +2,7 @@ use super::*;
 use crate::view_native::command_surface::error_message;
 use refusals::AbilityRefusalRow;
 
-/// Manual sort of the Job Abil. list and its group lists. The Option box
+/// Manual sort of the Job Abil. list, its group lists and the Mount list. The Option box
 /// offers Manual only. A group list moves its members within the Job Abil.
 /// order; whether the reference keeps that order is unverified.
 pub(super) fn ability_sort_actions(
@@ -14,6 +14,7 @@ pub(super) fn ability_sort_actions(
     mut navigation: MessageWriter<CatalogueSortNavigation>,
 ) {
     let starts: Vec<_> = starts.read().copied().collect();
+    let window = starts.iter().any(|request| request.window);
     let actions: Vec<_> = actions.read().copied().collect();
     let AbilitySortContext {
         scene,
@@ -79,6 +80,7 @@ pub(super) fn ability_sort_actions(
             cursor,
             sync_list,
             list_cursor,
+            window,
         });
         Some(())
     };
@@ -143,7 +145,10 @@ pub(super) fn ability_sort_actions(
                     continue;
                 };
                 let ids: Vec<u16> = base.rows.iter().filter_map(row_ability).collect();
-                let Some(order) = state.order.get_mut(&ABILITY_SORT_LIST.page()) else {
+                let Some(category) = manual_category(list) else {
+                    continue;
+                };
+                let Some(order) = state.order.get_mut(&category.page()) else {
                     continue;
                 };
                 if !insert_magic_category(order, &ids, picked, request.action.0 as u16) {
@@ -253,6 +258,7 @@ pub(super) fn magic_sort_actions(
     art: CatalogueArtAccess,
 ) {
     let starts: Vec<_> = starts.read().copied().collect();
+    let window = starts.iter().any(|request| request.window);
     let actions: Vec<_> = actions.read().copied().collect();
     let (Some(scene), Some(catalog), Some(text), Some(InputMode::Menu(stack))) = (
         scene.as_deref(),
@@ -341,6 +347,7 @@ pub(super) fn magic_sort_actions(
             cursor,
             sync_list,
             list_cursor,
+            window,
         });
     }
     for request in actions {
@@ -441,6 +448,7 @@ pub(super) fn magic_sort_actions(
             } else {
                 list_cursor
             },
+            window: false,
         });
     }
 }
