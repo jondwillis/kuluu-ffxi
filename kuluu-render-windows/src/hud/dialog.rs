@@ -789,6 +789,7 @@ mod tests {
             default_choice: None,
             map_rows: Vec::new(),
             item_rows: Vec::new(),
+            item_row_data: Vec::new(),
             item_card: None,
             choice_item_tags: Vec::new(),
             prompt_item_tag: None,
