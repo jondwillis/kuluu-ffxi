@@ -4,8 +4,8 @@
 
 use super::*;
 
-/// The TP box of the reference reads "0 / 1000" under a monster skill.
-const SKILL_TP_COST: u32 = 1000;
+/// The TP that a monster skill needs when its command record cannot be read.
+const DEFAULT_SKILL_TP_COST: u16 = 1000;
 /// Command ordinals from here hold traits, then monster skills by skill id.
 const COMMAND_ORDINAL_BASE: u16 = 1536;
 
@@ -40,15 +40,22 @@ pub(super) fn help(category: AbilityCategory, monster: bool) -> CatalogueCategor
     }
 }
 
-/// The TP box of the skill list.
-pub(super) fn tp_counter(monster: bool, tp: u32) -> CatalogueCounter {
-    if monster {
-        CatalogueCounter::TpOfCost {
+/// The TP that the command record of monster skill `id` asks for.
+pub(super) fn skill_tp_cost(art: &CatalogueArtAccess, id: u16) -> u16 {
+    COMMAND_ORDINAL_BASE
+        .checked_add(id)
+        .and_then(|ordinal| art.command_costs(CatalogueCommandMetadataId(ordinal)))
+        .map_or(DEFAULT_SKILL_TP_COST, |(_, tp)| tp)
+}
+
+/// The TP box of the skill list, over the cost of the row under the cursor.
+pub(super) fn tp_counter(cost: Option<u16>, tp: u32) -> CatalogueCounter {
+    match cost {
+        Some(cost) => CatalogueCounter::TpOfCost {
             tp,
-            cost: SKILL_TP_COST,
-        }
-    } else {
-        CatalogueCounter::Tp(tp)
+            cost: u32::from(cost),
+        },
+        None => CatalogueCounter::Tp(tp),
     }
 }
 

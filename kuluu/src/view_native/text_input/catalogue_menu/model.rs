@@ -1149,7 +1149,7 @@ pub(super) fn group_child_page(
         .collect();
     let rows: Vec<MenuProviderRow> = built.into_iter().map(|(entry_row, _)| entry_row).collect();
     let model = CataloguePage {
-        dim: recast_dim(snapshot, &rows, AbilityCategory::Job, now),
+        dim: refusals::dim_ability_rows(snapshot, &rows, AbilityCategory::Job, false, art, now),
         icons: Some(icons),
         counters: recast_counters(snapshot, rows.get(cursor), now),
         ..parent.clone()

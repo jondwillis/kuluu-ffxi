@@ -675,6 +675,8 @@ pub mod error_message {
     pub const NO_ABILITY_TARGET: u16 = 93;
     /// "Not enough TP."
     pub const NOT_ENOUGH_TP: u16 = 95;
+    /// "You must wait longer to use that ability."
+    pub const ABILITY_ON_RECAST: u16 = 92;
     /// "You are unable to use Trust magic at this time."
     pub const TRUST_NOT_NOW: u16 = 191;
     /// "You cannot perform that action on the selected sub-target."
