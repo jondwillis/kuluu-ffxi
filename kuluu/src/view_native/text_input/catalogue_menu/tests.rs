@@ -114,14 +114,17 @@ fn magic_lists_hold_no_spell_until_the_list_arrives() {
 /// and keep an Auto sort.
 #[test]
 fn spell_order_loads_appends_and_keeps_an_auto_sort() {
+    use crate::deferred_write::DeferredWrite;
     use crate::spell_order_store::SpellOrderStoreRes;
     let path = order_file("relog");
     let mut first = SpellOrderStoreRes::new(Some(path.clone()));
     let mut order = first.load(7);
     reconcile_order(&mut order, &[895, 473, 551]);
     first.save_if_changed(7, &order);
+    first.write_pending();
     reconcile_order(&mut order, &[473, 551, 577, 895]);
     first.save_if_changed(7, &order);
+    first.write_pending();
     assert_eq!(order, [473, 551, 895, 577]);
 
     let mut relog = SpellOrderStoreRes::new(Some(path.clone()));
@@ -134,6 +137,7 @@ fn spell_order_loads_appends_and_keeps_an_auto_sort() {
         &[(473, 2), (895, 3), (577, 1)]
     ));
     relog.save_if_changed(7, &order);
+    relog.write_pending();
     assert_eq!(
         SpellOrderStoreRes::new(Some(path.clone())).load(7),
         [577, 473, 895]
@@ -146,6 +150,7 @@ fn spell_order_loads_appends_and_keeps_an_auto_sort() {
 
 #[test]
 fn a_failed_spell_order_load_never_overwrites_the_file() {
+    use crate::deferred_write::DeferredWrite;
     use crate::spell_order_store::SpellOrderStoreRes;
     let path = order_file("damaged");
     std::fs::write(&path, b"damaged").unwrap();
@@ -154,6 +159,7 @@ fn a_failed_spell_order_load_never_overwrites_the_file() {
     reconcile_order(&mut order, &[895, 473]);
     assert_eq!(order, [473, 895]);
     store.save_if_changed(7, &order);
+    store.write_pending();
     assert_eq!(std::fs::read(&path).unwrap(), b"damaged");
     std::fs::remove_file(path).ok();
 }

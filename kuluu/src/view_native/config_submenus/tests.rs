@@ -31,6 +31,9 @@ fn list_app(list: ConfigListId, store: Option<ConfigStore>) -> App {
         .init_resource::<kuluu_render::audio::AudioMuteState>()
         .init_resource::<SceneState>()
         .insert_resource(ConfigStoreRes::new(store))
+        .add_plugins(crate::deferred_write::StorePersistencePlugin::<
+            ConfigStoreRes,
+        >::default())
         .add_systems(
             Update,
             (

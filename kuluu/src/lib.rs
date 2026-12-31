@@ -17,6 +17,8 @@ pub mod audio_store;
 #[cfg(feature = "native-window")]
 pub mod config_store;
 #[cfg(feature = "native-window")]
+pub mod deferred_write;
+#[cfg(feature = "native-window")]
 pub mod emote_order_store;
 #[cfg(feature = "native-window")]
 pub mod equip_set_store;

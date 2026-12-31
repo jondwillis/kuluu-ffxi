@@ -100,6 +100,8 @@ pub struct MacroLibrary {
     pub naming: Option<(u8, String)>,
     /// Whether the book names changed since the host last saved them.
     pub book_names_dirty: bool,
+    /// The host keeps edits for the session only and writes no macro file.
+    pub read_only: bool,
 }
 
 impl MacroLibrary {

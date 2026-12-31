@@ -285,7 +285,8 @@ fn read_into_library(
                 library.sets.insert(0, MacroLibrary::default_set());
             } else {
                 library.sets.remove(&index);
-                if let Err(e) = write_set_file(dir, index, &[]) {
+                let reset = (!library.read_only).then(|| write_set_file(dir, index, &[]));
+                if let Some(Err(e)) = reset {
                     tracing::warn!(
                         path = %dir.join(set_file_name(index)).display(),
                         error = %e,
@@ -357,7 +358,8 @@ fn read_active_index(dir: &Path) -> Option<u16> {
 }
 
 /// Switch the active book and/or set, saving the current set to its file
-/// first, then reading the target file (survey-485f-h23 f_101a2890).
+/// first unless the library is read-only, then reading the target file
+/// (survey-485f-h23 f_101a2890).
 pub fn switch_macro_set(
     dir: &Path,
     root: Option<&DatRoot>,
@@ -368,7 +370,8 @@ pub fn switch_macro_set(
 ) {
     let current = MacroLibrary::set_index(library.book, library.set);
     let macros = library.sets.get(&current).cloned().unwrap_or_default();
-    if let Err(e) = write_set_file(dir, current, &macros) {
+    let saved = (!library.read_only).then(|| write_set_file(dir, current, &macros));
+    if let Some(Err(e)) = saved {
         tracing::warn!(
             path = %dir.join(set_file_name(current)).display(),
             error = %e,
@@ -391,8 +394,10 @@ fn load_at_login(
     root: Option<&DatRoot>,
     char_id: u32,
     scene_state: &mut SceneState,
+    read_only: bool,
 ) -> MacroLibrary {
     let mut loaded = load_library(dir, char_id);
+    loaded.read_only = read_only;
     if let Some(index) = read_active_index(dir) {
         loaded.book = (index / u16::from(SETS_PER_BOOK)) as u8;
         loaded.set = (index % u16::from(SETS_PER_BOOK)) as u8;
@@ -407,7 +412,12 @@ pub fn sync_macro_library(
     mut scene_state: ResMut<SceneState>,
     dat_root: Res<ItemDatRoot>,
     mut library: ResMut<MacroLibrary>,
+    writes: Option<Res<MacroWrites>>,
 ) {
+    let read_only = writes.is_none();
+    if library.read_only != read_only {
+        library.read_only = read_only;
+    }
     let Some(id) = scene_state.snapshot.self_char_id else {
         return;
     };
@@ -417,12 +427,13 @@ pub fn sync_macro_library(
     let Some(root) = dat_root.0.as_deref() else {
         *library = MacroLibrary {
             char_id: Some(id),
+            read_only,
             ..Default::default()
         };
         return;
     };
     let dir = user_dir(root.root(), id);
-    *library = load_at_login(&dir, Some(root), id, &mut scene_state);
+    *library = load_at_login(&dir, Some(root), id, &mut scene_state, read_only);
 }
 
 fn save_book_names(dir: &Path, names: &[String]) -> std::io::Result<()> {
@@ -531,24 +542,41 @@ fn save_active_on_app_exit(
     }
 }
 
+/// Present when the composition writes macro files.
+#[derive(Resource)]
+pub struct MacroWrites;
+
 /// Host storage for the macro palette: the retail files in the install's
-/// USER folder, shared with the reference as retail shares them.
+/// USER folder, shared with the reference as retail shares them. This member
+/// loads them; [`MacroPersistencePlugin`] writes them. Without that member the
+/// library is read-only.
 pub struct MacroStorePlugin;
 
 impl Plugin for MacroStorePlugin {
     fn build(&self, app: &mut App) {
+        app.init_resource::<MacroLibrary>()
+            .add_systems(Update, sync_macro_library.run_if(has_dat_root));
+    }
+}
+
+/// The writer of the macro files: edited sets and book names, and the active set.
+/// The set that [`switch_macro_set`] leaves is written there, when this member is
+/// composed.
+pub struct MacroPersistencePlugin;
+
+impl Plugin for MacroPersistencePlugin {
+    fn build(&self, app: &mut App) {
         // Save before a character switch reloads the library, so edits made
         // in the frame of the switch land in the previous character's folder.
-        app.init_resource::<MacroLibrary>()
+        app.insert_resource(MacroWrites)
+            .init_resource::<MacroLibrary>()
             .init_resource::<ArrivedZone>()
             .add_systems(
                 Update,
                 (
-                    save_dirty_sets,
-                    sync_macro_library,
-                    save_active_on_zone_change,
+                    save_dirty_sets.before(sync_macro_library),
+                    save_active_on_zone_change.after(sync_macro_library),
                 )
-                    .chain()
                     .run_if(has_dat_root),
             )
             .add_systems(
@@ -752,7 +780,7 @@ mod tests {
         let dir = temp_dir("no-mcr");
         std::fs::write(dir.join("mcr.ttl"), encode_book_names(&[])).unwrap();
         let mut scene = SceneState::default();
-        let library = load_at_login(&dir, None, 6, &mut scene);
+        let library = load_at_login(&dir, None, 6, &mut scene, false);
         assert_eq!(library.char_id, Some(6));
         assert_eq!((library.book, library.set), (0, 0));
         assert_eq!(library.sets.get(&0), Some(&MacroLibrary::default_set()));
@@ -779,7 +807,7 @@ mod tests {
         sys[HEADER_LEN] = 4;
         std::fs::write(dir.join("mcr.sys"), &sys).unwrap();
         let mut scene = SceneState::default();
-        let library = load_at_login(&dir, None, 6, &mut scene);
+        let library = load_at_login(&dir, None, 6, &mut scene, false);
         assert_eq!((library.book, library.set), (0, 2));
         assert!(!library.sets.contains_key(&2));
         assert!(!library.sets.contains_key(&0));

@@ -37,6 +37,9 @@ fn app_on(page: ConfigPageId) -> App {
         .init_resource::<kuluu_render::hud::config_page::KeyAssignView>()
         .init_resource::<kuluu_render::hud::config_page::KeyAssignTables>()
         .insert_resource(ConfigStoreRes::new(None))
+        .add_plugins(crate::deferred_write::StorePersistencePlugin::<
+            ConfigStoreRes,
+        >::default())
         .add_systems(
             Update,
             (
@@ -1470,7 +1473,10 @@ fn persisted_app(dir: &std::path::Path) -> App {
         OptionCommandsPlugin,
         term_filter::TermFilterPlugin::at_path(lists.join("prohibited.txt")),
     ))
-    .add_systems(Update, sync_client_options.after(OptionCommandSet));
+    .add_systems(Update, sync_client_options.after(OptionCommandSet))
+    .add_plugins(crate::deferred_write::StorePersistencePlugin::<
+        OptionStoreRes,
+    >::default());
     app.world_mut()
         .resource_mut::<SceneState>()
         .snapshot
@@ -1569,4 +1575,30 @@ fn an_edit_of_each_field_changes_no_other_persisted_setting() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     // The Key Assignment row holds buttons, which open a window and edit nothing.
     assert_eq!(without_value, [KEY_ASSIGNMENT]);
+}
+
+#[test]
+fn only_the_persistence_member_writes_the_config_values() {
+    for persists in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("client-config.json");
+        let mut scene = SceneState::default();
+        scene.snapshot.self_char_id = Some(7);
+        let inherited = [(crate::config_store::MAP_ZOOM, 1750)].into();
+        let mut app = App::new();
+        app.insert_resource(scene)
+            .insert_resource(
+                ConfigStoreRes::new(Some(ConfigStore::new(&path))).inheriting(inherited),
+            )
+            .add_systems(Update, sync_config_store);
+        if persists {
+            app.add_plugins(crate::deferred_write::StorePersistencePlugin::<
+                ConfigStoreRes,
+            >::default());
+        }
+        // The load frame records nothing; the next frame records the inherited value.
+        app.update();
+        app.update();
+        assert_eq!(path.exists(), persists);
+    }
 }

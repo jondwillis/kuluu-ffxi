@@ -165,11 +165,24 @@ pub fn sync_equipment_sets(
     if sets.char_id == Some(id) {
         return;
     }
-    save_dirty(&dat_root, &mut sets);
     *sets = match dat_root.0.as_deref() {
         Some(root) => load_sets(&crate::macro_store::user_dir(root.root(), id), id),
         None => EquipmentSets::for_char(id),
     };
+}
+
+/// Writes the unsaved pages of the character before [`sync_equipment_sets`] replaces them.
+fn save_before_switch(
+    scene_state: Res<SceneState>,
+    dat_root: Res<ItemDatRoot>,
+    mut sets: ResMut<EquipmentSets>,
+) {
+    let Some(id) = scene_state.snapshot.self_char_id else {
+        return;
+    };
+    if sets.char_id != Some(id) {
+        save_dirty(&dat_root, &mut sets);
+    }
 }
 
 /// The set list page last seen open, and the zone it was seen in.
@@ -288,17 +301,29 @@ fn has_dat_root(root: Option<Res<ItemDatRoot>>) -> bool {
 }
 
 /// Host storage for equipment sets: the retail page files in the install's
-/// USER folder, which the reference reads for the same character.
+/// USER folder, which the reference reads for the same character. This member
+/// loads them; [`EquipmentSetPersistencePlugin`] writes them.
 pub struct EquipmentSetStorePlugin;
 
 impl Plugin for EquipmentSetStorePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<EquipmentSets>()
+            .add_systems(Update, sync_equipment_sets.run_if(has_dat_root));
+    }
+}
+
+/// The one writer of the equipment set page files.
+pub struct EquipmentSetPersistencePlugin;
+
+impl Plugin for EquipmentSetPersistencePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<EquipmentSets>()
             .init_resource::<SetListWatch>()
             .add_systems(
                 Update,
-                (save_left_pages, sync_equipment_sets)
+                (save_left_pages, save_before_switch)
                     .chain()
+                    .before(sync_equipment_sets)
                     .run_if(has_dat_root),
             )
             .add_systems(OnExit(AppPhase::InGame), save_on_leave.run_if(has_dat_root))
