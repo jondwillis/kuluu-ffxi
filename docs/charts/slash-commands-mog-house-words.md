@@ -1,0 +1,72 @@
+# /layout, /remodel and /garden: tests, lines and sounds
+
+Read from the reference executable (game build 30261102_0). No client ran for this chart.
+
+## Rule
+
+### How a refusal prints
+
+The command table (`0x10080DC0`) runs the handler. A handler that reports a failure gets the command error after its own line, if it printed one.
+The command error is the echo of the typed line and then "...A command error occurred.". A line from a macro or a menu row has no echo.
+
+### Order of the tests
+
+The first test that fails gives the answer. A dash means that the word does not have the test.
+
+| Test | `/layout` | `/remodel` | `/garden` |
+| --- | --- | --- | --- |
+| Not in a Mog House | Command error | Command error | Command error |
+| The own house record has not arrived, in a starting city (zones 230 to 241) | Command error | Command error | Command error |
+| Another character's house | Errors 188, then command error | Same | Same |
+| During synthesis | Errors 78 | Errors 78 | Errors 78 |
+| Under a costume | Errors 177 | Errors 177 | Errors 177 |
+| The hold after a job choice ([packet-request-bytes.md](packet-request-bytes.md)) | Command error | Command error | Command error |
+| An event or another menu has the input | Command error | Command error | Command error |
+| A storage window is open | Command error | - | - |
+| A city outside the home nation | Errors 71 | Errors 71 | - |
+| The second floor is locked | - | Command error | - |
+| The house is open to visitors | Sound 4, then command error | Sound 4, then command error | - |
+| The Moogle is away | Errors 72 | - | Errors 72 |
+
+A cell with only an Errors entry prints that line alone. It has no command error and no sound.
+The handlers do not read an argument.
+
+### The open house
+
+- The byte at body offset `0x20` of the own s2c `0x067` type 2 record tells whether the player's house is open.
+- The word at `0x1C` is the id of the house owner. It is zero in the player's own house. The client tests all four bytes.
+- Bit 0 of the byte at `0x23` tells whether the second floor is unlocked.
+- Open Mog sets a wait mark in the Mog Menu until the menu is built again. The two commands refuse during that wait as if the house were open.
+  Close Mog sets no mark, so the house stays open for them until the server's record arrives.
+- LSB sends the record to the owner when the house opens or closes (`CCharSyncPacket`).
+
+### What an allowed word does
+
+- `/layout` prints the Moogle's line and opens Layout. The Mog Menu is open beneath it.
+- `/garden` opens the Gardening chooser.
+- `/remodel` opens the style list by itself. No Mog Menu is beneath it.
+  No changes and cancel close the list with sound 3, and the player is in the field again.
+  A style asks its question with sound 2. No returns to the list. Yes sends c2s `0x0CB`, plays 2 and closes the list.
+  The Mog Patio row without its plan plays 4 and the list stays.
+
+## Where it was read
+
+- Handlers `0x1007E630` (`/layout`), `0x1007E7A0` (`/remodel`), `0x1007E8D0` (`/garden`).
+- State tests: `0x101CD6A0` (state mask), `0x101D75B0` (home nation), `0x100F9820` (open house), `0x100F98E0` (second floor), `0x10097B40` (Moogle).
+- Record handler `0x1009CEE0`. Mog Menu `0x10146860`. Style list `0x101D7E60`, `0x101D80E0`, `0x101D80A0`.
+- The texts are entries of the Errors table of that build.
+
+## Kuluu
+
+- Built, not compiled: the place, the other house, the costume, the home nation, the second floor, the open house and the list of `/remodel`.
+- Kuluu takes the open byte from the record. After its own Open Mog or Close Mog request it changes the state at once.
+  So a Close Mog lets the two commands through a little before the reference does.
+- Kuluu counts an unknown owner as the player.
+- Not built: the synthesis line, the storage window test of `/layout`, the Moogle that is away, and the record that has not arrived.
+- Not built: sound 3 of No changes. Kuluu plays 2 for it, as for every other row.
+- A word with an argument does nothing in Kuluu.
+
+## Unknowns
+
+- Whether the row of No changes also plays 2 before the 3.
+- Whether 2 of the typed line or 4 of the refusal is heard first.

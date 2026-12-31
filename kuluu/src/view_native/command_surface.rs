@@ -708,6 +708,10 @@ pub mod error_message {
     /// spell, from the list and from `/ma`, inside the own Mog House
     /// (docs/spell-admission-action-state-restriction-observations.md).
     pub const CANNOT_USE_HERE: u16 = 68;
+    /// "You cannot use that command here." `/layout` and `/remodel` print it in
+    /// a house away from the home nation
+    /// (docs/charts/slash-commands-mog-house-words.md).
+    pub const MOG_HOUSE_AWAY_FROM_HOME: u16 = 71;
     /// "You cannot use that command while changing the layout of your room."
     /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
     pub const WHILE_CHANGING_LAYOUT: u16 = 80;
@@ -806,6 +810,12 @@ pub enum CommandFeedback {
     /// its cause. The reference printed the cause line in the command error's
     /// chat mode.
     CommandErrorWithCause { cause: u16, echo: String },
+    /// One [`MessageResource::Errors`] entry and then the command error. `echo`
+    /// is `None` for a line that a key or a menu ran.
+    ErrorLineAndCommandError { index: u16, echo: Option<String> },
+    /// The command error with the error sound of a refused menu row. `echo` is
+    /// `None` for a line that a key or a menu ran.
+    SoundedCommandError { echo: Option<String> },
     /// One entry of an install message table.
     GameMessage {
         resource: MessageResource,

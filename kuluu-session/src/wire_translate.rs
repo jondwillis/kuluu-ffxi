@@ -255,6 +255,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         mh_2f_unlocked: s.mh_2f_unlocked,
         mh_guest: s.mh_guest,
+        mh_open: s.mh_open,
 
         emote_jobs: s.emote_jobs,
         emote_chairs: s.emote_chairs,

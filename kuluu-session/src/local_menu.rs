@@ -392,11 +392,11 @@ pub enum Advance {
     },
     /// Open Mog or Close Mog picked: the session tells the server and shows
     /// `frame`, the menu with the other label.
-    /// Remodel was confirmed: the session sends the style, and the menu is
-    /// the Mog Menu again.
+    /// Remodel was confirmed: the session sends the style. `frame` is the Mog
+    /// Menu again, or `None` when `/remodel` opened the list without it.
     Remodel {
         style: u16,
-        frame: DialogState,
+        frame: Option<DialogState>,
     },
     HouseOpen {
         open: bool,
@@ -614,19 +614,6 @@ impl LocalMenuSession {
             self.house_open,
             self.second_floor,
         )
-    }
-
-    /// Back to the Mog Menu with the Remodel row selected.
-    fn return_to_remodel_row(&mut self) -> DialogState {
-        self.levels.truncate(1);
-        let root = self.levels.last().expect("menu still active");
-        let mut dialog = frame(root);
-        dialog.default_choice = root
-            .rows
-            .iter()
-            .position(|(label, _)| label == REMODEL_ROW)
-            .map(|row| row as u32);
-        dialog
     }
 
     /// The items of the Layout safes, which the session loop keeps current.
@@ -858,6 +845,7 @@ impl LocalMenuSession {
         let wanted = match row {
             MogMenuRow::Layout => LAYOUT_ROW,
             MogMenuRow::Gardening => GARDENING_ROW,
+            MogMenuRow::Remodel => REMODEL_ROW,
         };
         let choice = self
             .levels
@@ -867,7 +855,11 @@ impl LocalMenuSession {
             .position(|(label, action)| {
                 label == wanted && !matches!(action, Action::Inert | Action::Refused(_))
             })?;
-        Some(self.advance(Some(choice as u32)))
+        let advance = self.advance(Some(choice as u32));
+        if row == MogMenuRow::Remodel {
+            self.drop_menu_under_remodel();
+        }
+        Some(advance)
     }
 
     /// Takes the newest job data the server sent, so the grid shows a change
@@ -1266,7 +1258,9 @@ impl LocalMenuSession {
                 list.default_choice = Some(0);
                 Advance::Frame(list)
             }
-            Action::CloseRemodel => Advance::Frame(self.return_to_remodel_row()),
+            Action::CloseRemodel => self
+                .return_to_remodel_row()
+                .map_or(Advance::Close, Advance::Frame),
             Action::AskRemodel(style) => {
                 Advance::Frame(self.push(remodel_confirm_menu(style, self.patio_plan)))
             }
@@ -1274,9 +1268,10 @@ impl LocalMenuSession {
                 style,
                 frame: self.return_to_remodel_row(),
             },
-            Action::KeepStyle => {
-                Advance::Frame(self.pop().unwrap_or_else(|| self.return_to_remodel_row()))
-            }
+            Action::KeepStyle => self
+                .pop()
+                .or_else(|| self.return_to_remodel_row())
+                .map_or(Advance::Close, Advance::Frame),
             Action::ToggleHouse => {
                 self.house_open = !self.house_open;
                 let menu = self.root_menu();
@@ -1418,12 +1413,7 @@ fn mog_menu(nomad: bool, home_house: bool, house_open: bool, second_floor: bool)
     ]);
     let colors = rows
         .iter()
-        .map(|(label, action)| {
-            unavailable_colour(
-                label,
-                label == REMODEL_ROW && matches!(action, Action::Inert),
-            )
-        })
+        .map(|(label, action)| unavailable_colour(label, matches!(action, Action::Inert)))
         .collect();
     let mut menu = mog_level(MogHouseMenuLevel::Root, rows);
     menu.view.colors = colors;

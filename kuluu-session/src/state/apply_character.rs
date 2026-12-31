@@ -361,15 +361,12 @@ impl SessionState {
                 changed
             }
             AgentEvent::MogHouse2fUnlockUpdated { unlocked } => {
-                let changed = self.mh_2f_unlocked != Some(*unlocked);
-                self.mh_2f_unlocked = Some(*unlocked);
-                changed
+                self.mh_2f_unlocked.replace(*unlocked) != Some(*unlocked)
             }
             AgentEvent::MogHouseGuestUpdated { guest } => {
-                let changed = self.mh_guest != Some(*guest);
-                self.mh_guest = Some(*guest);
-                changed
+                self.mh_guest.replace(*guest) != Some(*guest)
             }
+            AgentEvent::MogHouseOpenUpdated { open } => self.mh_open.replace(*open) != Some(*open),
             AgentEvent::StorageAccessUpdated { facts } => {
                 let changed = self.storage_access.as_ref() != Some(facts);
                 self.storage_access = Some(facts.clone());

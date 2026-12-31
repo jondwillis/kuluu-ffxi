@@ -530,12 +530,16 @@ fn storage_access_is_acquired_separately_and_invalidated_without_erasing_invento
     }));
     state.apply_event(&AgentEvent::MogHouse2fUnlockUpdated { unlocked: false });
     assert!(initial.mh_guest.is_none());
+    assert!(initial.mh_open.is_none());
     assert!(state.apply_event(&AgentEvent::MogHouseGuestUpdated { guest: true }));
     assert!(!state.apply_event(&AgentEvent::MogHouseGuestUpdated { guest: true }));
+    assert!(state.apply_event(&AgentEvent::MogHouseOpenUpdated { open: true }));
+    assert!(!state.apply_event(&AgentEvent::MogHouseOpenUpdated { open: true }));
     let acquired = state_to_snapshot(&state);
     assert_eq!(acquired.storage_access, Some(facts.clone()));
     assert_eq!(acquired.mh_2f_unlocked, Some(false));
     assert_eq!(acquired.mh_guest, Some(true));
+    assert_eq!(acquired.mh_open, Some(true));
     assert_eq!(acquired.container(4).unwrap().capacity, 0);
     state.apply_event(&AgentEvent::ZoneChanged {
         from: Some(230),
@@ -547,6 +551,7 @@ fn storage_access_is_acquired_separately_and_invalidated_without_erasing_invento
     assert!(zoned.storage_access.is_none());
     assert!(zoned.mh_2f_unlocked.is_none());
     assert!(zoned.mh_guest.is_none());
+    assert!(zoned.mh_open.is_none());
     assert!(zoned.inventory_initial_load_complete);
     assert_eq!(zoned.containers, acquired.containers);
     state.apply_event(&AgentEvent::StorageAccessUpdated {
@@ -554,6 +559,7 @@ fn storage_access_is_acquired_separately_and_invalidated_without_erasing_invento
     });
     state.apply_event(&AgentEvent::MogHouse2fUnlockUpdated { unlocked: true });
     state.apply_event(&AgentEvent::MogHouseGuestUpdated { guest: false });
+    state.apply_event(&AgentEvent::MogHouseOpenUpdated { open: false });
     assert_eq!(state_to_snapshot(&state).storage_access, Some(facts));
     state.apply_event(&AgentEvent::Disconnected {
         reason: "storage acquisition test".into(),
@@ -562,6 +568,7 @@ fn storage_access_is_acquired_separately_and_invalidated_without_erasing_invento
     assert!(disconnected.storage_access.is_none());
     assert!(disconnected.mh_2f_unlocked.is_none());
     assert!(disconnected.mh_guest.is_none());
+    assert!(disconnected.mh_open.is_none());
     assert!(disconnected.inventory_initial_load_complete);
     assert_eq!(disconnected.containers, acquired.containers);
     assert!(!state.apply_event(&AgentEvent::Disconnected {

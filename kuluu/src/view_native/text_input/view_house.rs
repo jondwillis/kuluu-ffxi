@@ -4,7 +4,8 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use ffxi_dat::DatRoot;
-use kuluu_render::audio_state::CursorRowState;
+use kuluu_render::audio::AudioSet;
+use kuluu_render::audio_state::{CursorRowState, MenuCue};
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType, ItemSortValues, SortOptions};
 use kuluu_render::hud::item_ui;
@@ -297,6 +298,9 @@ impl Plugin for ViewHouseMenuPlugin {
             (prepare_selector, open_container, publish)
                 .chain()
                 .in_set(NativeProviderMenuSet::Effects)
+                // A refused list closes in the frame that opened it, before the
+                // menu cues hear a level that opens.
+                .before(AudioSet::Produce)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), reset);
@@ -826,6 +830,7 @@ fn prepare_selector(
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
     providers: Res<MenuProviders>,
     mut runtime: ResMut<ViewHouseRuntime>,
+    mut cues: LevelCues,
 ) {
     let active = runtime.available && !runtime.suppress_keys && owns_mode(&mode);
     let opening = active && !runtime.selector_open;
@@ -839,6 +844,9 @@ fn prepare_selector(
     // Direct container commands have no parent. They use their own access rules.
     if scene.snapshot.self_in_another_mog_house() && stack.pop() {
         feedback.write(CommandFeedbackEmitted(another_mog_house_refusal()));
+        // The row plays the error sound and then its own confirm
+        // (docs/charts/audio-system-sound-triggers.md, "Refusals").
+        cues.report([MenuCue::Refuse, MenuCue::Confirm]);
         runtime.selector_open = false;
         return;
     }
@@ -2277,7 +2285,8 @@ mod tests {
         let mut data = snapshot(true, true);
         data.mh_guest = Some(true);
         let (mut app, path) = command_app(data);
-        app.add_systems(Update, prepare_selector.after(MenuNavigationSet::Providers));
+        app.add_systems(Update, prepare_selector.after(MenuNavigationSet::Providers))
+            .add_message::<MenuCue>();
         app.insert_resource(mode());
         for attempt in 0..2 {
             if attempt > 0 {
@@ -2297,6 +2306,12 @@ mod tests {
                 .map(|message| message.0)
                 .collect();
             assert_eq!(messages, [another_mog_house_refusal()]);
+            let cues: Vec<_> = app
+                .world_mut()
+                .resource_mut::<Messages<MenuCue>>()
+                .drain()
+                .collect();
+            assert_eq!(cues, [MenuCue::Refuse, MenuCue::Confirm]);
         }
 
         app.insert_resource(InputMode::World);

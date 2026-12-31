@@ -85,9 +85,9 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same. The reference also plays 4 for the species already worn and keeps the list. Kuluu does not |
 | Macro edit window | 2 | - | 2 and then 4 for Prev on the first button and Next on the last | Silent | Same. The keys inside a text field were not read |
 | Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. The reference adds 13 to the 3 of a cancel. Kuluu does not |
-| Mannequin grid and list | 2 | - | 4 for an item that does not fit or is refused | Silent | Not changed |
+| Mannequin grid and list | 2 | 4 for a cell that is no slot, Unequip All with nothing worn, and a dim item | 4 after the 2 for a held item that the slot refuses | Silent | Same for the dim rows. Kuluu cannot hold an item first ([mog-house-mannequin-equip.md](mog-house-mannequin-equip.md)) |
 | Own bazaar price control and Sell box | Not read | - | - | Silent | The generic rule: 2, 3, and 1 between the answers. A changed value is silent |
-| Synthesis grid | Not read | Not read | Not read | Mostly silent | Not changed |
+| Synthesis grid | 2 | 4 | 4 for an OK that is refused | Not read | Not changed |
 
 Shop, Auction, Bazaar and Check were read through the generic window rule and the item list rule, not from their own handlers.
 
@@ -127,6 +127,8 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
 - 0x101336b0 and 0x10131af0 are the equipment grid and its list. 0x1013ae40 is the NPC trade and 0x10152bb0 the player trade.
 - 0x1013bac0 and 0x10141fc0 are the count and gil controls. 0x101300e0 is the Send grid, 0x10150a30 the Recipient pane
   and 0x1014e370 the Receive grid. 0x1013fc80 is the Treasure Pool.
+- 0x101e2b00 is the Synthesis window and 0x101e1eb0 its OK. A refused OK plays 4: a state that forbids synthesis, no ingredient,
+  more than eight ingredients, a full bag (Errors 140), healing (Errors 81), or a repeat that comes too soon (Errors 100). The window has the generic rule for its rows.
 - 0x1014fd80 is the second Commands page. 0x1009cee0 stores the flag that opens the player's house to visitors.
 - 0x10159bc0 and 0x1015a380 open the Commands window. 0x101d2240 is the screenshot key.
 
@@ -142,24 +144,24 @@ These rules were read from the client. No trial covers them.
   The caller plays 4. Of 128 functions that print such a line, 16 also have a call for 4.
 - Error line 178, "outside your Mog House", is printed by five windows, and each plays 4. Kuluu plays 4 with that line.
 - Error line 188, "another character's Mog House", plays 4 from a menu row and nothing at the six other places that print it.
-- Two typed commands play 4 and print no line: `/layout` (0x1007e630) and `/remodel` (0x1007e7a0). Both do so while the player's own
-  Mog House is open to visitors, or while a request to open it waits for its answer. The typed line also plays its own 2.
-  In another character's house they print error line 188 and add no sound. Outside the home nation they print a notice and add none.
-  The flag is the byte at body offset 0x20 of the own s2c 0x067 type 2 record, which LSB fills (`CCharSyncPacket`).
-  Kuluu receives that byte and does not decode it, its session drops `/layout`, and it has no `/remodel`. So it does not play this 4.
+- Two typed commands play 4: `/layout` (0x1007e630) and `/remodel` (0x1007e7a0). Both do so while the player's own
+  Mog House is open to visitors, or while a request to open it waits for its answer. The command error follows, as after each failed
+  handler (0x10080dc0). The typed line also plays its own 2. Their other refusals add no sound.
+  All the tests, in order, are in [slash-commands-mog-house-words.md](slash-commands-mog-house-words.md). Kuluu plays this 4.
 - The menu row that plays 4 with error line 188 is the storage row of the second Commands page. In another character's Mog House
   it prints 188 and plays 4 and then 2 in one key. While the house data has not arrived it plays 4 and then 2 with no line.
-  Kuluu does not play that 4.
+  Kuluu plays 4 and then 2 in another character's house. It does not know that the data is late, so it opens the list then.
 - An event with no message window: 0x10096640 plays 3 when the event takes the cancel key. It is silent while the event refuses it.
 - The Layout view with no menu: 0x101d6360 plays 1 for each arrow, 2 for a confirm and 3 for a cancel.
 
 ## Unknowns
 
 - The bit of the player's own record that dims every row of the Items list (0x101cd9b0): its meaning is unknown.
-- The handlers of the Synthesis grid and of the own bazaar price control were not found.
+- The handler of the own bazaar price control was not found.
 - Whether the superior level of an item dims a row in play. Kuluu does not test it in the Equipment lists.
 - Whether a key can turn a page that also turns by itself. Kuluu keeps such a page silent.
 - The event list's filter box: its key handler was not found, so its sounds are unknown. Kuluu plays none for it.
+  A search of the menu names in the image for a filter found only the two filter pages of Config (`cfilter`, `fxfilter`).
 - Whether an empty slot of the Receive window has another sound than 2. No dim state was found there.
 - The order in which 2 and 4 are heard when one key starts both.
 - The option and the count behind sound 39. The PlayOnline meaning is inferred from the two readers.

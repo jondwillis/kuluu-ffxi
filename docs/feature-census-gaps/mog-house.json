@@ -660,6 +660,42 @@
    "chart_game": "30261102_0",
    "basis": "Static read of the job grid (0x10146E90). Kuluu sends c2s 0x100 for it. Not built.",
    "reachability": "Own Mog House or a Nomad Moogle; outbound tap and the error sound."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin Equip grid and item list: dim cells, Unequip All with nothing worn, dim items, and the sound of each confirm",
+   "feature_id": "mog-house.mannequin-equip-grid-and-item-list-dim-c-cef066",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/mog-house-mannequin-equip.md#dim-rows-and-refused-confirms",
+   "chart_game": "30261102_0",
+   "basis": "Static read, and recorded reference frames of the dim Unequip All. Built, uncompiled: dim rows play 4 and open nothing, other rows play 2, the cursor 1 and cancel 3.",
+   "reachability": "Own Mog House with a placed mannequin and gear in Storage. Frames and sound log."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin Equip: the item taken from the list first and then its slot",
+   "feature_id": "mog-house.mannequin-equip-the-item-taken-from-the-a5177a",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/mog-house-mannequin-equip.md#dim-rows-and-refused-confirms",
+   "chart_game": "30261102_0",
+   "basis": "Static read. The active-window key moves to the list with 13. A slot that refuses the held item plays 2 and then 4. Kuluu has no such order. Not built.",
+   "reachability": "Own Mog House with a placed mannequin and gear in Storage."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Remodel style list: sound of No changes",
+   "feature_id": "mog-house.remodel-style-list-sound-of-no-changes-db65f9",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/slash-commands-mog-house-words.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read. No changes closes the list with sound 3. Whether 2 comes first is unknown. Kuluu plays 2 only. Not built.",
+   "reachability": "Own Mog House with the second floor; sound log."
   }
  ]
 }

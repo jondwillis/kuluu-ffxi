@@ -134,7 +134,7 @@ fn spawn_grid(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
         }
         grid.spawn((
             UnequipAll,
-            unequip_all_button(false),
+            unequip_all_button(false, true),
             Node {
                 margin: UiRect::top(pt(4.0)),
                 flex_direction: FlexDirection::Column,
@@ -145,8 +145,14 @@ fn spawn_grid(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
     });
 }
 
-fn unequip_all_button(focused: bool) -> MenuList {
-    menu_list::centered_pill_button("Unequip All", focused)
+/// The button is dim, also under the cursor, while the mannequin is `bare`
+/// (docs/charts/mog-house-mannequin-equip.md).
+fn unequip_all_button(focused: bool, bare: bool) -> MenuList {
+    let mut button = menu_list::centered_pill_button("Unequip All", focused);
+    for row in &mut button.rows {
+        row.enabled = !bare;
+    }
+    button
 }
 
 /// The share of the dimming fill that leaves the bevel of an unusable cell visible, as
@@ -267,6 +273,8 @@ struct View {
     /// The grid cell drawn focused.
     cell: Option<usize>,
     unequip_all: bool,
+    /// The mannequin wears nothing.
+    bare: bool,
     worn: [Option<u16>; 8],
     rows: Vec<MannequinRow>,
     /// The list row under the cursor, on the list level.
@@ -298,6 +306,7 @@ fn view(level: MogHouseMenuLevel, frame: MannequinFrame, cursor: usize) -> View 
     View {
         cell,
         unequip_all,
+        bare: frame.wears_nothing(),
         worn: frame.worn,
         rows: frame.rows,
         row,
@@ -390,7 +399,7 @@ pub(super) fn update_mannequin_window(
         visibility.set_if_neq(veil(*cell, shown.cell == Some(*cell)));
     }
     for mut list in &mut nodes.p2() {
-        list.set_if_neq(unequip_all_button(shown.unequip_all));
+        list.set_if_neq(unequip_all_button(shown.unequip_all, shown.bare));
     }
     for (ListBar(slot), mut visibility) in &mut nodes.p3() {
         let want = if shown.row == Some(*top + *slot) && listed(*slot).is_some() {
@@ -540,7 +549,22 @@ mod tests {
             .query_filtered::<&MenuList, With<UnequipAll>>()
             .single(world)
             .unwrap();
-        assert_eq!(*button, unequip_all_button(false));
+        assert_eq!(*button, unequip_all_button(false, true));
+    }
+
+    #[test]
+    fn unequip_all_is_dim_until_the_mannequin_wears_something() {
+        let dressed = view(MogHouseMenuLevel::MannequinEquip, frame(None), 16);
+        assert!(!dressed.bare);
+        let bare = MannequinFrame {
+            worn: [None; 8],
+            ..frame(None)
+        };
+        let bare = view(MogHouseMenuLevel::MannequinEquip, bare, 16);
+        assert!(bare.bare && bare.unequip_all, "dim under the cursor too");
+        let enabled =
+            |shown: &View| unequip_all_button(shown.unequip_all, shown.bare).rows[0].enabled;
+        assert!(enabled(&dressed) && !enabled(&bare));
     }
 
     #[test]

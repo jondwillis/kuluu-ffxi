@@ -116,14 +116,7 @@ pub(super) fn handle(
                             let _ = event_tx
                                 .send(AgentEvent::SelfChocoboPropertiesReceived { properties });
                         }
-                        if let Some(unlocked) = sync.mh_2f_unlocked {
-                            mog.mh_2f_unlocked = Some(unlocked);
-                            let _ = event_tx.send(AgentEvent::MogHouse2fUnlockUpdated { unlocked });
-                        }
-                        if let Some(guest) = sync.mog_house_guest {
-                            mog.mh_guest = Some(guest);
-                            let _ = event_tx.send(AgentEvent::MogHouseGuestUpdated { guest });
-                        }
+                        apply_own_mog_house(event_tx, mog, &sync);
                     }
                 }
             }
@@ -423,6 +416,22 @@ fn publish_motion_message(
 fn send_team_word(event_tx: &EventSender, sync: &decode::CharSync) {
     if let Some(team_word) = sync.team_word {
         send_actor_team_word(event_tx, sync.id, team_word);
+    }
+}
+
+/// Stores and publishes what the own type-2 record says of the Mog House.
+fn apply_own_mog_house(event_tx: &EventSender, mog: &mut SelfMogState, sync: &decode::CharSync) {
+    if let Some(unlocked) = sync.mh_2f_unlocked {
+        mog.mh_2f_unlocked = Some(unlocked);
+        let _ = event_tx.send(AgentEvent::MogHouse2fUnlockUpdated { unlocked });
+    }
+    if let Some(guest) = sync.mog_house_guest {
+        mog.mh_guest = Some(guest);
+        let _ = event_tx.send(AgentEvent::MogHouseGuestUpdated { guest });
+    }
+    if let Some(open) = sync.mog_house_open {
+        mog.house_open = open;
+        let _ = event_tx.send(AgentEvent::MogHouseOpenUpdated { open });
     }
 }
 

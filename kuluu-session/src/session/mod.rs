@@ -255,12 +255,13 @@ struct SelfMogState {
     /// the zoneline seed repair, but the area line names the zone, not a floor.
     in_myroom: bool,
     mh_2f_unlocked: Option<bool>,
-    /// The 0x067 self-sync guest byte: true in another character's house.
+    /// The 0x067 self-sync names an owner: true in another character's house.
     mh_guest: Option<bool>,
     job_info: Option<crate::state::JobInfoState>,
     /// Home nation from the last s2c 0x061.
     nation: Option<u8>,
-    /// The player opened the house to visitors in this zone visit.
+    /// The player's own house is open to visitors: the 0x067 self-sync byte, or
+    /// the request sent since.
     house_open: bool,
     /// The item number in each occupied slot, by (container, slot), from
     /// s2c 0x01F and 0x020. The item search answer reads it.

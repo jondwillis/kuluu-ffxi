@@ -129,8 +129,7 @@ impl SessionState {
                     temporary.slots.clear();
                 }
                 self.storage_access = None;
-                self.mh_2f_unlocked = None;
-                self.mh_guest = None;
+                self.clear_mog_house_facts();
                 self.sub_area = None;
                 self.voyage = None;
                 self.arrival_entities_awaited = 0;
@@ -231,8 +230,7 @@ impl SessionState {
                     || self.delivery_box != DeliveryBoxState::default()
                     || self.party_invite.is_some()
                     || self.storage_access.is_some()
-                    || self.mh_2f_unlocked.is_some()
-                    || self.mh_guest.is_some()
+                    || self.knows_mog_house()
                     || self.cs_mount_armed
                     || region_cleared
                     || self.synthesis_result.is_some()
@@ -263,8 +261,7 @@ impl SessionState {
                 self.storage_access = None;
                 self.myroom = None;
                 self.mog_zone_flag = false;
-                self.mh_2f_unlocked = None;
-                self.mh_guest = None;
+                self.clear_mog_house_facts();
                 self.party_invite = None;
                 self.delivery_box = DeliveryBoxState::default();
                 self.stage = Stage::Disconnected;
@@ -531,6 +528,17 @@ impl SessionState {
             | AgentEvent::MoogleJobMenuOpened => false,
             _ => unreachable!("apply_base_event routes no other event here"),
         }
+    }
+
+    /// Whether a self CharSync has described the Mog House in this zone.
+    fn knows_mog_house(&self) -> bool {
+        self.mh_2f_unlocked.is_some() || self.mh_guest.is_some() || self.mh_open.is_some()
+    }
+
+    fn clear_mog_house_facts(&mut self) {
+        self.mh_2f_unlocked = None;
+        self.mh_guest = None;
+        self.mh_open = None;
     }
 
     /// The target of a Talk that nothing has answered yet left view.

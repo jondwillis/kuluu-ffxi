@@ -1075,10 +1075,13 @@
    "family": "audio",
    "scenario": "Error sound of /layout and /remodel while the Mog House is open, and of the second Commands page storage row",
    "feature_id": "audio.error-sound-of-layout-and-remodel-while-b590b9",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.30",
-   "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Refusals): the two commands add 4 while the player's house is open to visitors. The storage row plays 4 and then 2 in another character's house. Kuluu plays neither. No client ran."
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "basis": "Static read. The two commands add 4 and the command error while the player's house is open to visitors. The storage row plays 4 and then 2 in another character's house. Built, uncompiled and untried. The storage row with a late house record is not built.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#refusals",
+   "chart_game": "30261102_0",
+   "reachability": "Own Mog House with Open Mog, and a second account as visitor. Sound log and chat."
   },
   {
    "family": "audio",
@@ -1088,6 +1091,18 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.30",
    "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Windows without the shared rows). Kuluu now follows it for the Equipment grid and lists, dim Items rows, storage, blue magic, monster instincts and macro windows, uncompiled and untried. The own bazaar price control follows the generic rule. The mannequin and synthesis grids and the event filter box are not covered."
+  },
+  {
+   "family": "audio",
+   "scenario": "Synthesis window: sounds of the grid and of a refused OK, and the filter box of an event list",
+   "feature_id": "audio.synthesis-window-sounds-of-the-grid-and-eaaa22",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/audio-system-sound-triggers.md#windows-without-the-shared-rows",
+   "chart_game": "30261102_0",
+   "basis": "The Synthesis handler was found: generic rows, and 4 for a refused OK. Kuluu does not play it yet. The key handler of the filter box was not found by its window name.",
+   "reachability": "Synthesis with too few materials; the linkshell concierge list. Sound log."
   }
  ]
 }

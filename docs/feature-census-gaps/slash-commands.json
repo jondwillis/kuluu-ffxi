@@ -509,6 +509,30 @@
    "chart_game": "30261102_0",
    "basis": "Static read of the command (0x1007F020, 0x101DF150; words 0x10380118). Built, uncompiled. The Japanese genre words are not built.",
    "reachability": "Shared server; typed lines and an outbound tap."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout, /remodel and /garden in a Mog House: order of the refusals, their lines, and the style list that /remodel opens",
+   "feature_id": "slash-commands.layout-remodel-and-garden-in-a-mog-house-ac8835",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/slash-commands-mog-house-words.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the three handlers. Built, uncompiled: another house (Errors 188 and the command error), costume (177), away from home (71), second floor, open house, and /remodel, whose list closes to the field.",
+   "reachability": "Own Mog House with and without the second floor, an away city, a costume, and a second account as visitor."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout, /remodel and /garden: synthesis line, open storage window, absent Moogle, late house record, and words with an argument",
+   "feature_id": "slash-commands.layout-remodel-and-garden-synthesis-line-27e47c",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/slash-commands-mog-house-words.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the three handlers. Kuluu has none of these tests, and it does nothing for a word with an argument, which the reference ignores. Not built.",
+   "reachability": "Own Mog House; the late record needs a delayed s2c 0x067."
   }
  ]
 }

@@ -1182,6 +1182,11 @@ pub struct SessionState {
     #[serde(default)]
     pub mh_guest: Option<bool>,
 
+    /// Whether the player's own Mog House is open to visitors; `None` until a
+    /// self 0x067 CharSync lands in the zone.
+    #[serde(default)]
+    pub mh_open: Option<bool>,
+
     #[serde(default)]
     pub storage_access: Option<kuluu_snapshot::StorageAccessFacts>,
 
@@ -3322,6 +3327,7 @@ impl SessionState {
             | AgentEvent::SelfAutomatonUpdated { .. }
             | AgentEvent::MogHouse2fUnlockUpdated { .. }
             | AgentEvent::MogHouseGuestUpdated { .. }
+            | AgentEvent::MogHouseOpenUpdated { .. }
             | AgentEvent::StorageAccessUpdated { .. }
             | AgentEvent::MountsKnownUpdated { .. }
             | AgentEvent::SpellsKnownUpdated { .. }
@@ -3975,6 +3981,11 @@ pub enum AgentEvent {
     /// The self CharSync said whether the Mog House is another character's.
     MogHouseGuestUpdated {
         guest: bool,
+    },
+    /// The self CharSync said whether the player's own Mog House is open to
+    /// visitors, or the session sent the request that changes it.
+    MogHouseOpenUpdated {
+        open: bool,
     },
     StorageAccessUpdated {
         facts: kuluu_snapshot::StorageAccessFacts,
@@ -5111,6 +5122,7 @@ fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_inde
 pub enum MogMenuRow {
     Layout,
     Gardening,
+    Remodel,
 }
 
 /// One slot of an equipment set request: the item instance to wear, or index 0

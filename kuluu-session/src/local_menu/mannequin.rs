@@ -6,7 +6,9 @@
 //! every Storage item that some mannequin slot takes beside the grid, and the
 //! items of one slot after Enter on that slot. It drew an item that another
 //! mannequin wears, or that this race cannot wear, dim. Enter on the worn item
-//! takes it off.
+//! takes it off. A cell that is no mannequin slot refuses the confirm, and so
+//! does Unequip All while nothing is worn
+//! (docs/charts/mog-house-mannequin-equip.md).
 //!
 //! The worn marks and the item card show the server's item state, never the
 //! request just sent: a request the server ignores leaves them unchanged
@@ -258,10 +260,12 @@ impl LocalMenuSession {
                 (label.to_string(), action)
             })
             .collect();
-        rows.push((
-            UNEQUIP_ALL_ROW.to_string(),
-            Action::Mannequin(MannequinAction::AskUnequipAll(doll)),
-        ));
+        let unequip_all = if worn.iter().any(Option::is_some) {
+            Action::Mannequin(MannequinAction::AskUnequipAll(doll))
+        } else {
+            Action::Inert
+        };
+        rows.push((UNEQUIP_ALL_ROW.to_string(), unequip_all));
         let mut menu = mog_level(MogHouseMenuLevel::MannequinEquip, rows);
         menu.view.grid = Some(DialogGrid {
             cols: GRID_COLUMNS,
@@ -632,9 +636,33 @@ mod tests {
     }
 
     #[test]
-    fn unequip_all_asks_and_escape_steps_back() {
+    fn a_bare_mannequin_refuses_unequip_all_and_every_grid_refuses_the_other_cells() {
         let mut s = session();
         let grid = grid(&mut s);
+        let same = drawn(pick(&mut s, &grid, UNEQUIP_ALL_ROW));
+        assert_eq!(level(&same), Some(MogHouseMenuLevel::MannequinEquip));
+        assert!(same.refuses_choice(UNEQUIP_ALL_CHOICE as usize));
+        for (cell, (label, slot)) in CELLS.iter().enumerate() {
+            assert_eq!(grid.refuses_choice(cell), slot.is_none(), "{label}");
+            if slot.is_none() {
+                let same = drawn(s.advance(Some(cell as u32)));
+                assert_eq!(level(&same), Some(MogHouseMenuLevel::MannequinEquip));
+            }
+        }
+        let list = drawn(pick(&mut s, &grid, "Main"));
+        assert!(list.refuses_choice(0), "another mannequin wears the sword");
+        assert!(!list.refuses_choice(1));
+        s.back();
+
+        let dressed = server_wears(&mut s, 0, 2).expect("the club shows as worn");
+        assert!(!dressed.refuses_choice(UNEQUIP_ALL_CHOICE as usize));
+    }
+
+    #[test]
+    fn unequip_all_asks_and_escape_steps_back() {
+        let mut s = session();
+        grid(&mut s);
+        let grid = server_wears(&mut s, 0, 2).expect("the club shows as worn");
         let ask = drawn(pick(&mut s, &grid, UNEQUIP_ALL_ROW));
         assert_eq!(level(&ask), Some(MogHouseMenuLevel::MannequinUnequipAll));
         assert_eq!(ask.default_choice, Some(1));

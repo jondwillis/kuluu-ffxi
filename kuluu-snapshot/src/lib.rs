@@ -2130,6 +2130,11 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub mh_guest: Option<bool>,
 
+    /// Whether the player's own Mog House is open to visitors, from the self
+    /// CharSync. Unknown after context loss until a fresh local actor update.
+    #[serde(default)]
+    pub mh_open: Option<bool>,
+
     /// `SubMapNumber` from 0x00A LOGIN (`PChar->loc.boundary`): the sub-area
     /// interior the server has the character standing in at zone-in, which the
     /// renderer's sub-area latch seeds from. `None` until a login lands. An
@@ -3195,6 +3200,17 @@ impl SceneSnapshot {
     pub fn mog_house_in_home_nation(&self) -> bool {
         self.self_in_mog_house()
             && mog_house_is_home(self.zone_id, self.stats.as_ref().map(|stats| stats.nation))
+    }
+
+    /// The Mog House has its second floor: the unlock bit is set, or the
+    /// player stands there.
+    pub fn mog_house_has_second_floor(&self) -> bool {
+        const SECOND_FLOOR: u8 = 2;
+        self.mh_2f_unlocked == Some(true)
+            || self
+                .myroom
+                .as_ref()
+                .is_some_and(|room| room.sub_map == SECOND_FLOOR)
     }
 
     /// Inside a Mog House that belongs to another character. An unknown
@@ -4511,6 +4527,10 @@ pub enum MannequinRowState {
 impl MannequinFrame {
     const NO_FOCUS: i32 = -1;
 
+    pub fn wears_nothing(&self) -> bool {
+        self.worn.iter().all(Option::is_none)
+    }
+
     pub fn to_nums(&self) -> Vec<i32> {
         let mut nums = vec![
             i32::from(self.container),
@@ -4614,6 +4634,35 @@ impl DialogState {
         self.choice_colors
             .get(choice)
             .is_some_and(|runs| runs.iter().any(|run| run.code == CHOICE_RUN_UNAVAILABLE))
+    }
+
+    /// Whether a confirm on row `choice` of a Mog House menu opens nothing and
+    /// plays the error sound: a dim row, a mannequin cell without a slot,
+    /// Unequip All on a bare mannequin, or an item the mannequin cannot take.
+    pub fn refuses_choice(&self, choice: usize) -> bool {
+        let Some(level) = self.mog_house_menu_level() else {
+            return false;
+        };
+        if self.choice_unavailable(choice) {
+            return true;
+        }
+        let mannequin = || MannequinFrame::from_nums(&self.nums);
+        match level {
+            MogHouseMenuLevel::MannequinPick => mannequin().is_some_and(|frame| {
+                frame
+                    .rows
+                    .get(choice)
+                    .is_some_and(|row| row.state == MannequinRowState::Unavailable)
+            }),
+            MogHouseMenuLevel::MannequinEquip => match MANNEQUIN_CELLS.get(choice) {
+                Some((_, slot)) => slot.is_none(),
+                None => {
+                    choice == MANNEQUIN_UNEQUIP_ALL as usize
+                        && mannequin().is_some_and(|frame| frame.wears_nothing())
+                }
+            },
+            _ => false,
+        }
     }
 
     /// Whether this frame is the client-local Delivery Box chooser.
@@ -6843,6 +6892,7 @@ mod tests {
             }],
             mh_2f_unlocked: None,
             mh_guest: None,
+            mh_open: None,
             sub_area: None,
             voyage: None,
             emote_jobs: None,
@@ -7690,6 +7740,7 @@ mod tests {
             "fish_ranking",
             "mh_2f_unlocked",
             "mh_guest",
+            "mh_open",
             "sub_area",
             "voyage",
             "emote_jobs",
@@ -7915,7 +7966,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
