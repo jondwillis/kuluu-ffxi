@@ -106,6 +106,8 @@ Beyond the base state, three scene sections have one schema on both sides (`scri
 
 `player.status` is the reference client's own status copy, but the last received server status on Kuluu.
 During an event the reference copy can return to 0; compare `player.status_server=player.status` for the server status on both sides.
+A plain `state` call to the reference holds no `status_server`; only `pair_drive.py` adds it.
+In a script, `pair_drive._with_status_server(ref.state(), ref.call)` gives it. The value stays 4 until the event ends.
 
 `i` is an index, `-1` for the last item, or `FIELD=VALUE`. Examples: `entities[name=Funguar].anim`, `chat[mode=20].text`, `chat[-1].text`.
 A scene section is read only when a path names it. `state --scene` prints all three. `--tol N` (or `"tol"` in a step) lets numbers such as `pos` differ by N; a golden keeps its recorded tolerance.
@@ -197,6 +199,10 @@ python3 scripts/vana_step.py --status --ref-port P                              
 
 ## GM lines and chat
 
+- The reference chat log can return one line up to three times. Drop repeats before you count lines or press a key for each line.
+- After a plain `!zone`, both characters stand on one point, so each is a target candidate for the other.
+- `scripts/vana_time.py now` ignores an `!addtime` offset. Read the hour from the client, for example from the key-drive `sun_screen` query.
+- A merit ability such as Saber Dance needs a `char_merit` row and then a zone change.
 - Send GM `!` commands to Kuluu with the agent `chat` action. Typed `!` text acts as hotkeys and can toggle `/heal`.
 - The survey harness `type` action (`both.py --type`) works only for text that opens the chat line itself, such as `/` commands.
   For `!` text the letters are dropped. The trailing Enter then acts on the world: it acquires a target, opens the action menu, or starts a tell.
@@ -266,6 +272,9 @@ python3 scripts/vana_step.py --status --ref-port P                              
 ### What each audio claim needs
 
 The sound event log records what a client asked its audio system to play. It does not record what a speaker plays.
+
+The reference log writes `open se*.spw` only at the first load of that sound in a session. A later play has a hash only.
+Map each hash to the id of the open before its first play. A count of `open` lines misses each repeated sound.
 
 The log is enough for these claims:
 

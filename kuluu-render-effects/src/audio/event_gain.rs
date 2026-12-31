@@ -15,8 +15,8 @@ use super::se_mixer;
 /// The frame rate the event cues count their ramp times in.
 const RAMP_FPS: f32 = 60.0;
 
-/// How long the event's end takes to bring the groups back. The reference's event teardown
-/// ramps the zone and effect groups to unity over 30 frames; Kuluu restores every group, so a
+/// How long the event's end takes to bring the groups back. The 30 frames are Kuluu's choice:
+/// no observation records the reference's event-end ramp. Kuluu restores every group, so a
 /// skipped or cancelled event never leaves one low.
 const RESTORE_FRAMES: u16 = 30;
 

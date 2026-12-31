@@ -15,8 +15,8 @@ pub const S2C_RESULT: u16 = 0x042;
 pub const NAME_LEN: usize = 16;
 /// Entry slots in one s2c list packet. A longer list arrives in several.
 pub const LIST_SLOTS: usize = 12;
-/// Entries the client's list holds; it drops any beyond them (static read of
-/// 0x100e0740 in the pinned client).
+/// Entries the client's list holds; it drops any beyond them (a static read of the
+/// pinned client that no observation file records yet).
 pub const LIST_CAPACITY: usize = 300;
 const LIST_ENTRY_LEN: usize = 4 + NAME_LEN;
 const LIST_STAT_OFFSET: usize = LIST_SLOTS * LIST_ENTRY_LEN;
