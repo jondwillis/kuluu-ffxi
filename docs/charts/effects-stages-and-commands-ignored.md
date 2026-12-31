@@ -60,7 +60,7 @@ An update command and its creation command are one row. The creation command is 
 | 24 | monster or model 14, other 7, monster skill 3 | generator life `0x0D` | The base position z follows a track. | `0x1004A052` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 24 | zone 24 | update `0x67` | The y rotation follows the time of day (creation `0x8C`). | `0x1004CDE4` | applied since 2026-12-30; no trial. See [the turn](#turn-by-the-time-of-day-updates-0x61-and-0x66-to-0x68) | kuluu-next-dwfc.4.63 |
 | 24 | other 13, event scene 8, monster skill 3 | stage `0x8A` | Plays a sound effect and holds its voice in one of eight slots: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B8A0` | plays the sound since 2026-12-30; no trial | kuluu-next-dwfc.4.66 |
-| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Changes how strongly the body of the source actor bends the picture behind it. See "Body stages". | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.74 |
+| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Draws the scene behind the body of the source actor on that body, shifted, while the body is transparent. See "Body stages". | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.74 |
 | 19 | event scene 19 | creation `0x8A` | A sound beyond its far distance stays at the lowest level and does not end: [chart](effects-sound-rail-and-height.md). | `0x10050274` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 16 | weapon skill 7, other 6, monster or model 3 | update `0x39` | The highlight green follows a track (creation `0x5D`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 14 | monster or model 14 | stage `0xAD` | Selects the body point that a lock on the actor aims at. See "Body stages". | `0x1005C769` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.76 |
@@ -374,10 +374,21 @@ These stages set one value of the routine's actor. The value stays until another
 
 ### Bent picture (stages `0x48` and `0x49`, not applied)
 
-- The older reading as a tilt was wrong. The value (`+0x744`, 0.1 at first) is the strength of a lens.
-- The stage turns on a draw pass of the body that bends the picture behind it (`0x100D6D30`, `0x1002B6E0`).
-- The strength moves to the end value over the duration. An end value of 0 turns the pass off.
-- `0x48` acts on the source actor and `0x49` on the target. `pop1` of file 0 uses 0.1 for 180 frames.
+- `0x48` acts on the source actor and `0x49` on the target (`0x1005B447`). The value (`+0x744`, 0.1 at first) is a shift in yalms.
+- The stage turns on a second draw of each body part, after its normal draw (`0x100D6D30`, `0x1002B6E0`, `0x1002DC10`).
+- The second draw puts the picture of the scene on the body. Each body point takes the pixel of the point that lies
+  the shift to the right and the shift up from it in camera space (`0x10025330`, `0x10025870`). A far body thus bends the picture less.
+- The strength of the second draw is the opposite of the body alpha: 0x80 less the alpha of the body colour.
+  - At body alpha 0x80 the second draw adds nothing. The stage alone shows nothing on a normal body.
+  - At body alpha 0 the second draw is opaque. The body then looks like glass.
+  - Between the two, the shifted picture is added to the body, scaled by its strength.
+- The shift moves in a straight line from its value to the end value over the duration (`0x100612B0`).
+  At the end, a value of 0 turns the draw off. Another value leaves it on, so a later fade of the same actor also shows it (`0x100611E0`).
+- The files pair it with a colour fade. `pop1` of file 0 holds the shift at 0.1 for 180 frames while the body fades from alpha 0 to normal.
+  A server sends `pop1` with position mode 6 (s2c `0x05B`).
+- Kuluu: `distortion_pass.rs` draws only the fan and the ring of an effect. It has no draw for a skinned body, so this needs a new one.
+  The design is in kuluu-next-dwfc.4.74.
+- Not read: when the scene copy that the second draw samples is made, and if it holds the bodies drawn before.
 
 ### Push (stage `0x6E`)
 
