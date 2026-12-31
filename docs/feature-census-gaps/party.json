@@ -457,7 +457,7 @@
    "owner_bead": "kuluu-next-zdd.6.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "lsb"
@@ -469,7 +469,10 @@
     "row labels and greying for a non-alliance-leader",
     "lines from other packet handlers after the server answer"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "party: Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')"
+   ]
   },
   {
    "family": "party",
