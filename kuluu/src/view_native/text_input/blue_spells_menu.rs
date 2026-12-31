@@ -768,7 +768,7 @@ mod tests {
         }
         let row_of = |id| data.rows().iter().position(|row| *row == Row::Spell(id));
         let mut cursor = Cursor::default();
-        let mut heard = |cursor: &mut Cursor, key: Key| {
+        let heard = |cursor: &mut Cursor, key: Key| {
             let before = cursor.clone();
             press(cursor, &data, key.clone());
             blue_editor_cue(&key, &Bindings::default(), &before, cursor, &data)
