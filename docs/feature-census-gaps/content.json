@@ -3028,7 +3028,7 @@
    "owner_bead": "kuluu-next-f6s0.27.69.8",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
@@ -3044,7 +3044,10 @@
     "second draw at 0x100127a7",
     "total black hold of the event steps"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "content: Einherjar event 4: length of the black screen and the first half second of the fade-in"
+   ]
   },
   {
    "family": "content",

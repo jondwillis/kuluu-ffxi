@@ -763,7 +763,7 @@
    "family": "movement",
    "scenario": "Mount clip playback rate on mounts whose Info byte 0x0F is not the default",
    "feature_id": "movement.mount-clip-playback-rate-on-mounts-whose-48fd31",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "4",
    "owner_bead": "kuluu-next-f6s0.136",
    "basis": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json: static read, percent rate for the mount's clips; not run.",
@@ -780,7 +780,10 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "movement: Mount clip playback rate while standing: raptor (100), moogle (50) and dhalmel (150)"
+   ]
   },
   {
    "family": "movement",
