@@ -1536,6 +1536,14 @@
    "bead": "kuluu-next-3boga",
    "evidence": "artifacts/implement-2d89/s81/pulse/sheet.png; artifacts/implement-2d89/s81/pulse/result.txt",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points as a monipulator outside the Mog House: dim rows, no question, and the Mog House refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.70.8",
+   "evidence": "artifacts/implement-2d89/s81/aepmon/sheet.png; artifacts/implement-2d89/s81/aepmon/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
