@@ -5832,6 +5832,10 @@ mod tests {
         assert_eq!(seed_floor_on_deck(&lifts, on_deck, -25.8), -28.0);
         let outside = Vec3::new(30.0, 0.0, -28.0);
         assert_eq!(seed_floor_on_deck(&lifts, outside, -25.8), -25.8);
+        let above = Vec3::new(0.0, 0.0, -40.0);
+        assert_eq!(seed_floor_on_deck(&lifts, above, -25.8), -28.0);
+        let under = Vec3::new(0.0, 0.0, -20.0);
+        assert_eq!(seed_floor_on_deck(&lifts, under, -8.0), -8.0);
     }
 
     #[test]
