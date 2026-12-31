@@ -13725,6 +13725,16 @@
    "bead": "kuluu-next-fk50.13",
    "evidence": "artifacts/implement-2d89/s82/bee/result.txt; artifacts/implement-2d89/s82/bee/sheet.png",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Hood of the event NPC Kipopo (zone 94 event 174): side hair under the hood",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the hood with its ear flaps and no side hair. Kuluu draws two blonde locks over the flaps.",
+   "bead": "kuluu-next-fk50.276",
+   "evidence": "artifacts/implement-2d89/s82/turnrate/hood_hair.png",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

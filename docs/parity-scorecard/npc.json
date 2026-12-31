@@ -5693,6 +5693,15 @@
    "bead": "kuluu-next-dwfc.3.40",
    "evidence": "artifacts/implement-2d89/s82/furnishshow",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event turn at 5 percent of the usual body rate (zone 94 event 174, opcodes 0x59 and 0x4B)",
+   "status": "matched",
+   "reason": "Eight pairs of pictures from 1.9 to 10.6 s after the last message show both actors at the same angle through the slow turn. The Kuluu yaw trace of the first run leaves 0.156 of the angle after 5 s; the rule gives 0.152. The reference field that the script reads holds the target heading, so the script's own verdict does not count.",
+   "bead": "kuluu-next-dwfc.3.31",
+   "evidence": "artifacts/implement-2d89/s82/turnrate/turn.png; artifacts/implement-2d89/s82/turnrate/result.txt",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }
