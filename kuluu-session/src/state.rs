@@ -5874,6 +5874,9 @@ pub enum AgentCommand {
 
     /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
     RequestAlterEgoPoints,
+    /// Ask for the player's abilities again (c2s 0x01C); the answer is s2c 0x0AC. The
+    /// session drops a request that follows another within one second.
+    RequestAbilityList,
     /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
     RequestCelestite,
     /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.

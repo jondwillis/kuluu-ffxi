@@ -30,6 +30,7 @@ use kuluu_render::hud::world_commands::WorldCommandsSurface;
 use kuluu_render::spell_catalog::OriginalSpellCatalog;
 use kuluu_snapshot::{SceneSnapshot, Stage, MONSTROSITY_JOB};
 
+mod ability_list_request;
 mod input;
 mod model;
 mod monster;
@@ -37,6 +38,7 @@ mod plugin;
 mod publish_ability;
 mod publish_magic;
 
+pub(super) use ability_list_request::typed_line_asks;
 pub(super) use input::*;
 pub(super) use model::*;
 pub(super) use monster::learned_skills as learned_monster_skills;

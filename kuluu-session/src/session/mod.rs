@@ -20,6 +20,8 @@ use crate::state::{
 };
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
+mod ability_list;
+mod actor_sync;
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
@@ -900,6 +902,7 @@ async fn run_map_session(
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
         pending_actor_requests: Default::default(),
+        actor_sync: Default::default(),
         cutscene,
         self_act_index,
         name_cache,

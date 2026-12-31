@@ -890,6 +890,19 @@ impl Keepalive<'_> {
                 self.send_or_report(&payload, "alter ego points request")
                     .await;
             }
+            AgentCommand::RequestAbilityList => {
+                let Some(own) = self.ctx.self_act_index else {
+                    return Ok(Flow::Next);
+                };
+                if self.rest_send_gate.admit(
+                    ffxi_proto::map::c2s::ABILITY_LIST_REQUEST,
+                    std::time::Instant::now(),
+                ) {
+                    let payload =
+                        ability_list::build_subpacket_ability_list_request(self.sub_seq, own);
+                    self.send_or_report(&payload, "ability list request").await;
+                }
+            }
             AgentCommand::RequestCelestite => {
                 let payload = build_subpacket_celestite_request(self.sub_seq);
                 self.send_or_report(&payload, "Celestite request").await;

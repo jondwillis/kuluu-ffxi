@@ -4348,6 +4348,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::AhCancelSale { .. } => (),
         AgentCommand::RequestAlterEgoPoints => (),
         AgentCommand::RequestCelestite => (),
+        AgentCommand::RequestAbilityList => (),
         AgentCommand::RegisterCelestite { .. } => (),
         AgentCommand::SpendAlterEgoPoint { .. } => (),
     }

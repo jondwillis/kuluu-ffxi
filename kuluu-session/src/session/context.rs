@@ -80,6 +80,7 @@ pub(super) struct MapConnectionContext {
     /// Indices of actors a partial s2c 0x00E named that the table does not hold. Each gets one
     /// c2s 0x016 on the next periodic datagram.
     pub(super) pending_actor_requests: std::collections::BTreeSet<u16>,
+    pub(super) actor_sync: super::actor_sync::ActorSync,
     pub(super) cutscene: crate::event_dialog::CutsceneScope,
     pub(super) self_act_index: Option<u16>,
     pub(super) name_cache: std::collections::HashMap<u32, String>,
@@ -200,6 +201,7 @@ impl MapConnectionContext {
             pending_event_end: Vec::new(),
             pending_linkshell_requests: Vec::new(),
             pending_actor_requests: Default::default(),
+            actor_sync: Default::default(),
             cutscene: Default::default(),
             self_act_index: None,
             name_cache: Default::default(),

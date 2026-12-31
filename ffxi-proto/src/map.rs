@@ -17,6 +17,10 @@ pub mod c2s {
     pub const LINKSHELL_SLOT_REQUEST: u16 = 0x0E1;
     /// Stores the shell message; the server answers with s2c 0x0CC.
     pub const LINKSHELL_SET_MESSAGE: u16 = 0x0E2;
+    /// Asks for an actor that the client holds only in part; the server sends the actor again.
+    pub const ACTOR_RESEND_REQUEST: u16 = 0x017;
+    /// Asks for the player's abilities; the server answers with s2c 0x0AC.
+    pub const ABILITY_LIST_REQUEST: u16 = 0x01C;
     /// Asks who may write the shell message.
     pub const LINKSHELL_MESSAGE_LEVEL_REQUEST: u16 = 0x0E4;
 

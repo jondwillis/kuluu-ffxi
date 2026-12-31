@@ -29,8 +29,8 @@ Status `built` means built with this chart, with unit tests and no client trial.
 | `0x0F0` | 0 | Help Desk: the leaf that names the rescue action | kuluu-next-dwfc.6.9 | A stuck character is not moved |
 | `0x116` | 0, 1 | Status > Unity > Ranking Info opens, for each kind marked stale | kuluu-next-dwfc.6.10 | The window shows the values of the last zone-in |
 | `0x117` | 0 | Quests or Records of Eminence opens, once per arrived s2c `0x110` | kuluu-next-dwfc.6.10 | The same |
-| `0x01C` | 1 | The Weapon Skills list opens with no entry; `/weaponskill` finds none | kuluu-next-dwfc.6.11 | A lost list stays empty until the next zone |
-| `0x017` | - | An actor index takes another unique id before its earlier updates completed | kuluu-next-dwfc.6.11 | The actor can stay without data |
+| `0x01C` | 1 | A pet is out, and Pet Command is empty or a command names an ability | built | A lost list stays empty until the next zone |
+| `0x017` | - | An update leaves an actor incomplete, or names a new id at a used index | built | The actor can stay without data |
 | `0x052` | - | The equipment set editor: an item is chosen | kuluu-next-dwfc.6.12 | The server does not check the set |
 | `0x00D` | - | The answer to s2c `0x00B` on zone change and logout | kuluu-next-dwfc.6.13 | None on LSB |
 | `0x00F` | - | After the search comment `0x0E0` | kuluu-next-dwfc.6.13 | None on LSB |
@@ -95,6 +95,41 @@ The index is 0 for a player outside the zone. The client prints no line.
 For an alter ego it prints error line `0xC4` and sends nothing. Kuluu does not have that line here.
 Kuluu knows names in the zone only. It sends nothing for another name, as for `add`.
 
+## Ability list again
+
+c2s `0x01C`, 12 bytes: the own actor index at 4 and the number 1 at 8, 32 bits. The server answers with s2c `0x0AC`.
+The first version of this chart named the Weapon Skills list. That was wrong: weapon skills never send this request.
+Without a pet the client sends nothing. With a pet out it sends one request when:
+
+1. The Pet Command list opens, or is built again because the abilities changed, and it has no row.
+2. `/jobability`, `/pet`, `/bstpet` with a name, or `/recast` looks up the name of an ability. `/recast` looks up a spell first.
+   A name of kind 2, 6, 10 or 18 (pet commands, blood pacts, ready moves) sends only while the player holds no ability at all.
+   Any other ability sends each time, held or not.
+
+The only throttle is the general one: a packet id sent less than 1000 ms ago is dropped, not queued.
+
+## Incomplete actor
+
+c2s `0x017`, 20 bytes. The server sends the actor again and logs a warning for each request.
+
+| Offset | Value |
+| --- | --- |
+| 4 | actor index, 16 bits |
+| 8 | the id in the update |
+| `0x0C` | the id held for the index: 0 at first, `0xFFFFFFFF` after a despawn |
+| `0x10` | the information blocks held, 16 bits |
+| `0x12` | the information blocks of the update, 16 bits |
+
+The client holds, for each index below `0x900`, the last id and all SendFlg bits received for it.
+A complete player (s2c `0x00D`) has bits `0x1F`. Another actor (s2c `0x00E`) has 7, or `0x17` when its look kind (byte `0x30`, low 3 bits) is 1 or 7.
+
+- Incomplete: the held bits and the update both lack a needed bit, and the update is not `0x20`.
+- Replaced: the update names another id, the held id is neither 0 nor `0xFFFFFFFF`, and the update is not complete.
+- A player update with the held id sends when incomplete. With another id it sends when replaced.
+- An `0x00E` update sends when incomplete or replaced. So the first partial update of an actor sends.
+
+A despawn empties the entry. The same 1000 ms rule drops a request that follows another.
+
 ## Read at
 
 - Queue `0x100FC510`; submit `0x100FC620`.
@@ -103,10 +138,13 @@ Kuluu knows names in the zone only. It sends nothing for another name, as for `a
 - `/random` `0x100799D0`; number parser `0x10079A00`; make commands `0x1007D110` and `0x1007D1D0`.
 - Help Desk: `0x0D4` `0x101133A0`, called when the page is built (`0x10219050`); `0x0D5` `0x101153D0`; `0x0F0` `0x100FC900`, called from `0x1021AE00`.
 - `0x116` `0x100996A0`, called from `0x1014D830`; `0x117` `0x100871A0`, called from `0x10233CB0`.
-- `0x01C` `0x100FCB10`; `0x017` `0x100FC980`; `0x059` `0x1009F4C0`; `0x063` `0x10088270`, called from `0x1008E740`.
+- `0x01C` `0x100FCB10`; its callers `0x102254D0` (Pet Command list) and `0x10224430` (name lookup); own pet `0x101CDAE0`; minimum interval `0x100F9A80`.
+- `0x017` `0x100FC980`; `0x059` `0x1009F4C0`; `0x063` `0x10088270`, called from `0x1008E740`.
 
 ## Unknowns
 
+- One more caller of the ability name lookup, a text path at `0x10076FF0`, was not read to its end. Kuluu does not send `0x01C` there.
+- Whether the actor table of `0x017` is emptied at a zone change was not found. Kuluu starts it empty with each map connection.
 - These ids go out from Kuluu, but their kinds were not all compared: `0x028` from the linkshell menu, `0x04E` kinds 1 and `0x0F`, `0x053`, `0x05D`, `0x05E`, the triggers of `0x061`, `0x078` kind 5, `0x0A0`, `0x0A1`, `0x0C4`, `0x0E7`, `0x0E8`, `0x0EA`, `0x0F2`, `0x0F4` to `0x0F6`, `0x100`, `0x102`, `0x119`, and the kind `0x18` of `0x0B5` and `0x27` of `0x0B7`.
 - The caller that sends `0x112` with kind 1 was not found.
 - Whether `/lsmes set` takes one word or the rest of the line was not decided. The command reads one argument, but how the line is split was not read.
