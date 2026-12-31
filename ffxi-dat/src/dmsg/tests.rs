@@ -487,6 +487,16 @@ fn a_spell_name_code_reads_its_parameter() {
     assert_eq!(dat.prompt_segments(0).unwrap().len(), 1);
 }
 
+/// The operand is a member number, not a message parameter.
+#[test]
+fn a_member_number_code_reads_no_parameter() {
+    let entry = [b'(', CC_MEMBER_NUMBER, 3, b')', CC_AUTO, 0x31, 0];
+    let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+    assert!(dat.text(0).unwrap().starts_with("({NumberedMemberName:3})"));
+    assert_eq!(dat.param_slots(0), Some(0));
+    assert_eq!(dat.prompt_segments(0).unwrap().len(), 1);
+}
+
 #[test]
 fn param_slots_ignores_markers_that_do_not_read_the_num_bank() {
     let entry = [

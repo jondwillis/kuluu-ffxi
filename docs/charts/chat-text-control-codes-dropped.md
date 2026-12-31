@@ -52,7 +52,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The prompt walk stops at the 00, so the line closes on its own | kuluu-next-dwfc.3.54 |
 | Tag 82 | 22 (23) | Two-part monster name | 0x100bdd33 | Blank | kuluu-next-dwfc.3.50 |
 | Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" until kuluu-next-dwfc.3.51; now the article | kuluu-next-dwfc.3.51 |
-| 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank | kuluu-next-dwfc.3.47 |
+| 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank until kuluu-next-dwfc.3.47; now the name | kuluu-next-dwfc.3.47 |
 | 7F B5 n | 15 (15) | Feral skill name of file 55689 | 0x100c211a | Blank, also in a menu | kuluu-next-dwfc.3.50 |
 | 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion | kuluu-next-dwfc.3.55 |
 | Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank | kuluu-next-dwfc.3.50 |
@@ -93,7 +93,7 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
   The player's own bit also comes from the zone-in block and from 0x037; LSB sends 0 there. Kuluu does not read those two.
   Without the installed table Kuluu prints the singular wording.
 - 11 n: the low 16 bits of event parameter n are the spell id. The pending case code changes the name.
-- 18 n compares n with the member number of each record. 19 n takes record n of the same list of 20 records.
+- 18 n compares n with the member number of each record (0x0DD byte 0x1A) and takes the first match. 0 is the player. No match prints nothing. 19 n takes record n of the same list of 20 records.
 - 17 n: the motion names at 0x1035e518 are, by number, 0 exp0, 1 exp1, 2 gak0, 3 gak1, 4 job0, 6 hap0, 8 new0, 10 tlk0.
 - 17 n also has a decoder defect: `sysmes.rs` does not step over the operand. Lines 55 to 57 of the system messages
   would print a 0 and lose their first letter. Kuluu does not print these three lines today.

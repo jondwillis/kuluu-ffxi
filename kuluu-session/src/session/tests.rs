@@ -2444,6 +2444,24 @@ fn zone_name_placeholders_out_of_range_or_unfilled_print_nothing() {
     );
 }
 
+#[test]
+fn a_zone_line_names_a_party_member_by_number() {
+    let msg = tnw(23 | decode::MESNUM_HIDE_NAME_FLAG, [0; 4], "");
+    let player = crate::event_dialog::DialogPlayer {
+        numbered_names: vec![(1, "Volker".into())],
+        ..crate::event_dialog::DialogPlayer::named("Zeid")
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        &msg.nums,
+        Some("{NumberedMemberName:0} meets {NumberedMemberName:1}.".to_string()),
+        ChatChannel::System,
+        &player,
+        &crate::event_dialog::ItemWording::default(),
+    );
+    assert_eq!(line.text, "Zeid meets Volker.");
+}
+
 /// The learned-Trust line. Bits above the low 16 do not belong to the spell id.
 #[test]
 fn a_zone_line_names_the_spell_of_its_parameter() {

@@ -459,6 +459,7 @@ impl DialogSession {
                 name: player_name,
                 race: None,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             },
             member_details: Default::default(),
             player_id: 0,
@@ -1951,6 +1952,7 @@ impl DialogSession {
 
     fn publish_group(&mut self) {
         self.player.member_names = self.member_details.names(&self.group);
+        self.player.numbered_names = self.member_details.numbered_names(&self.group);
         if let Some(runner) = &mut self.runner {
             runner.set_group_roster(self.group.clone());
             runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
@@ -4141,6 +4143,7 @@ fn frame_to_dialog(
         let text = substitute_entity_names(text, &params, items);
         let text = substitute_spell_names(text, &params, items);
         let text = substitute_member_names(text, &player.member_names);
+        let text = substitute_numbered_names(text, player);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
         let text = substitute_concierge_names(text, &params, concierge);
@@ -4367,6 +4370,8 @@ pub struct DialogPlayer {
     pub race: Option<u8>,
     /// Group member names by alliance display slot; slot 0, the player, is empty.
     pub member_names: Vec<String>,
+    /// Group member numbers and names, in display order.
+    pub numbered_names: Vec<(u8, String)>,
 }
 
 impl DialogPlayer {
@@ -4376,6 +4381,7 @@ impl DialogPlayer {
             name: name.to_string(),
             race: None,
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         }
     }
 
@@ -5272,6 +5278,22 @@ pub fn substitute_spell_names(text: String, params: &[i32], wording: &ItemWordin
 fn substitute_member_names(text: String, names: &[String]) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_MEMBER_NAME, &|slot| {
         Some(names.get(slot).cloned().unwrap_or_default())
+    })
+}
+
+/// Resolve `{NumberedMemberName:N}`: the player for 0, else the first member with
+/// member number N. A number with no member prints nothing.
+pub fn substitute_numbered_names(text: String, player: &DialogPlayer) -> String {
+    let marker = ffxi_dat::dmsg::MARKER_NUMBERED_MEMBER_NAME;
+    substitute_param_marker(text, marker, &|number| {
+        if number == 0 {
+            return Some(player.name.clone());
+        }
+        let member = player
+            .numbered_names
+            .iter()
+            .find(|(member, _)| usize::from(*member) == number);
+        Some(member.map(|(_, name)| name.clone()).unwrap_or_default())
     })
 }
 
@@ -10686,6 +10708,18 @@ pub(crate) mod tests {
         );
     }
 
+    #[test]
+    fn a_numbered_member_name_follows_the_member_number() {
+        let player = DialogPlayer {
+            numbered_names: vec![(2, "Zeid".into()), (1, "Volker".into())],
+            ..DialogPlayer::named("Daisy")
+        };
+        let line = |text: &str| substitute_numbered_names(text.to_string(), &player);
+        assert_eq!(line("{NumberedMemberName:0} waits."), "Daisy waits.");
+        assert_eq!(line("{NumberedMemberName:1} waits."), "Volker waits.");
+        assert_eq!(line("{NumberedMemberName:3} waits."), " waits.");
+    }
+
     /// Without the item table no article is known, so the count stays a digit.
     #[test]
     fn an_item_count_prints_its_number_without_an_article() {
@@ -12747,6 +12781,7 @@ pub(crate) mod tests {
                 name: "Zeid".into(),
                 race,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             };
             substitute_names(ffxi_event::clean_display(&text, &[]), &player, None)
         };
@@ -12792,6 +12827,7 @@ pub(crate) mod tests {
                 name: String::new(),
                 race,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             }
             .is_female()
         };
@@ -12815,11 +12851,13 @@ pub(crate) mod tests {
             name: "Surveysevr".to_string(),
             race: Some(1),
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         };
         let female = DialogPlayer {
             name: "Surveysevr".to_string(),
             race: Some(2),
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         };
         assert_eq!(
             substitute_names(line(), &male, None),

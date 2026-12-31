@@ -2577,6 +2577,7 @@ fn zone_message_chat_line(
         items,
     );
     let substituted = crate::event_dialog::substitute_spell_names(substituted, nums, items);
+    let substituted = crate::event_dialog::substitute_numbered_names(substituted, player);
     let spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, nums, items)
             .into_iter()
