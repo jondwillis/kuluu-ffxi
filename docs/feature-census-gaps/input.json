@@ -927,9 +927,10 @@
    "state": "charted",
    "priority": 2,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. The right shoulder closes the Linkshell name, map marker name, party password, search name and macro set name as Enter does; in the search comment it goes to the next line, up to the third. Kuluu sends nothing for the right shoulder, Start and Y, and its software keyboard opens only for chat and the macro line.",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. The right shoulder closes the Linkshell name, map marker name, party password, search name and macro set name as Enter does; in the search comment it goes to the next line, up to the third. Kuluu sends nothing for the right shoulder, Start and Y, and its software keyboard opens only for chat and the macro line. Branch implement-2d89-w345 does the three, uncompiled and without a trial; the window of the message line is not identified in Kuluu, and g601_field_pad.py does not drive A, the name fields or the software keyboard.",
    "chart": "docs/charts/input-window-gamepad.md#text-fields",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "check": "build/implement-2d89/checks/g601_field_pad.py"
   }
  ]
 }

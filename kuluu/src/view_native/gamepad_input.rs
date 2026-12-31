@@ -10,18 +10,17 @@ use bevy::window::PrimaryWindow;
 use bevy::input::gamepad::GamepadButton;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::death_prompt::is_dead;
-use kuluu_render::hud::delivery::DeliveryScreenState;
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
-use kuluu_render::hud::macro_editor::MacroEditDraft;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
 use kuluu_render::hud::software_keyboard::{
-    KeyboardDirection, SoftwareKeyboardPress, SoftwareKeyboardState,
+    KeyboardDirection, KeyboardOwner, SoftwareKeyboardPress, SoftwareKeyboardState,
 };
 use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::keybinds::pad::{apply_axial_stick_deadzone, apply_stick_deadzone};
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings, SceneState};
 
 use super::held_repeat::{FrameClock, Repeat};
+use super::text_input::software_keyboard::TextFields;
 use super::text_input::window_card_page::shows_card;
 
 /// Owns gamepad device selection, stick and button reading, launcher
@@ -775,6 +774,16 @@ pub(super) fn emit_pad_key(
     // A key outside the navigable set, such as the menu key, still routes by its code.
     let logical_key = kuluu_render::keybinds::logical_key_for(key_code)
         .unwrap_or(Key::Unidentified(NativeKey::Unidentified));
+    emit_key(writer, window, key_code, logical_key);
+}
+
+/// Sends one key press on the pad's channel.
+pub(super) fn emit_key(
+    writer: &mut MessageWriter<PadKeyEvent>,
+    window: Entity,
+    key_code: KeyCode,
+    logical_key: Key,
+) {
     writer.write(PadKeyEvent(KeyboardInput {
         key_code,
         logical_key,
@@ -792,14 +801,14 @@ pub(super) struct KeyboardSeam<'w> {
     open: MessageWriter<'w, OpenSoftwareKeyboard>,
     state: Option<Res<'w, SoftwareKeyboardState>>,
     presses: Option<ResMut<'w, Messages<SoftwareKeyboardPress>>>,
-    draft: Option<Res<'w, MacroEditDraft>>,
-    delivery: Option<Res<'w, DeliveryScreenState>>,
+    fields: TextFields<'w>,
 }
 
 impl KeyboardSeam<'_> {
     /// Whether a recipient name takes the keys of the delivery box.
     fn types_recipient(&self) -> bool {
-        self.delivery
+        self.fields
+            .delivery
             .as_ref()
             .is_some_and(|screen| screen.recipient_buf.is_some())
     }
@@ -812,6 +821,28 @@ impl KeyboardSeam<'_> {
         if let Some(presses) = self.presses.as_mut() {
             presses.write(press);
         }
+    }
+}
+
+/// What a pad function does in place of its own part while a typed field has the keys.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FieldEffect {
+    OpenSoftwareKeyboard,
+    /// Ends the field, or goes to the next line of the search comment.
+    Accept,
+    /// Opens the auto-translate or completion list.
+    Tab,
+}
+
+/// The buttons of a typed field (docs/charts/input-window-gamepad.md#text-fields). Y and Start act
+/// as Tab, so no letter bound to the window key goes into the text. The right shoulder accepts in
+/// a field other than the chat line and a macro line, where function 12 keeps its own rule.
+fn field_effect(action: PadAction, field: KeyboardOwner, keyboard_on: bool) -> Option<FieldEffect> {
+    match action {
+        PadAction::Confirm if keyboard_on => Some(FieldEffect::OpenSoftwareKeyboard),
+        PadAction::ActiveWindow | PadAction::Logout => Some(FieldEffect::Tab),
+        PadAction::Screenshot if field == KeyboardOwner::Field => Some(FieldEffect::Accept),
+        _ => None,
     }
 }
 
@@ -949,9 +980,33 @@ pub(super) fn gamepad_action_system(
     let second = palette.time.elapsed().as_secs();
     pad_pressed.macro_toggle = palette.pulls.update(down, palette_allowed, open, second);
     pad_pressed.triggers = down;
+    let hidden = hud_hidden.as_ref().is_some_and(|h| h.manual);
+    let keyboard_on = config
+        .as_ref()
+        .is_some_and(|c| c.get_or(SOFTWARE_KEYBOARD, 0) != 0);
+    let field = keyboard
+        .fields
+        .under_edit(&mode)
+        .filter(|_| !trading && !hidden);
 
     for (pad_action, button) in pad_bindings.iter() {
         if !gamepad.just_pressed(button) {
+            continue;
+        }
+        // The auto-translate list takes Confirm before its field does.
+        let field_takes = field
+            .filter(|_| pad_action != PadAction::Confirm || !keyboard.fields.picker_open())
+            .and_then(|field| field_effect(pad_action, field, keyboard_on));
+        if let Some(effect) = field_takes {
+            match effect {
+                FieldEffect::OpenSoftwareKeyboard => {
+                    keyboard.open.write(OpenSoftwareKeyboard);
+                }
+                FieldEffect::Accept => {
+                    emit_key(&mut pad_key_writer, window, KeyCode::Enter, Key::Enter)
+                }
+                FieldEffect::Tab => emit_key(&mut pad_key_writer, window, KeyCode::Tab, Key::Tab),
+            }
             continue;
         }
         pad_pressed.cancel |= pad_action == PadAction::Cancel;
@@ -966,14 +1021,12 @@ pub(super) fn gamepad_action_system(
         }
         if pad_action == PadAction::Screenshot {
             let macro_line = line_edit_opens(&mode)
-                && keyboard.draft.as_ref().is_some_and(|d| d.editing.is_some());
-            match function_12(
-                hud_hidden.as_ref().is_some_and(|h| h.manual),
-                at_base || macro_line,
-                config
+                && keyboard
+                    .fields
+                    .draft
                     .as_ref()
-                    .is_some_and(|c| c.get_or(SOFTWARE_KEYBOARD, 0) != 0),
-            ) {
+                    .is_some_and(|d| d.editing.is_some());
+            match function_12(hidden, at_base || macro_line, keyboard_on) {
                 Function12::Screenshot => {
                     pad_pressed.fired.insert(Action::Screenshot);
                 }
@@ -1082,6 +1135,7 @@ pub(super) fn drain_pad_state(mut intent: ResMut<PadStickIntent>, mut pressed: R
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::hud::delivery::DeliveryScreenState;
     use kuluu_render::keybinds::pad::STICK_DEADZONE_DEFAULT;
 
     fn full_up() -> Vec2 {
@@ -1375,7 +1429,10 @@ mod tests {
                 let key =
                     bound_key(app.world().resource::<Bindings>(), action).filter(|_| !text_entry);
                 let button = button_of(&app, function);
-                let sent: Vec<KeyCode> = key.into_iter().collect();
+                // The window button is Tab while the dialog takes text.
+                let tab =
+                    (text_entry && function == PadAction::ActiveWindow).then_some(KeyCode::Tab);
+                let sent: Vec<KeyCode> = key.into_iter().chain(tab).collect();
                 assert_eq!(
                     tap(&mut app, pad, button),
                     sent,
@@ -1395,7 +1452,7 @@ mod tests {
         app.world_mut()
             .resource_mut::<DeliveryScreenState>()
             .recipient_buf = Some(String::new());
-        assert!(tap(&mut app, pad, button).is_empty());
+        assert_eq!(tap(&mut app, pad, button), [KeyCode::Tab]);
     }
 
     #[test]
@@ -1894,6 +1951,33 @@ mod tests {
             .resource_mut::<Messages<LauncherNav>>()
             .drain()
             .collect()
+    }
+
+    #[test]
+    fn a_typed_field_has_its_own_buttons() {
+        use FieldEffect::{Accept, OpenSoftwareKeyboard, Tab};
+        let fields = [
+            KeyboardOwner::Chat,
+            KeyboardOwner::MacroLine,
+            KeyboardOwner::Field,
+        ];
+        for field in fields {
+            assert_eq!(
+                field_effect(PadAction::ActiveWindow, field, false),
+                Some(Tab)
+            );
+            assert_eq!(field_effect(PadAction::Logout, field, false), Some(Tab));
+            assert_eq!(field_effect(PadAction::Confirm, field, false), None);
+            assert_eq!(
+                field_effect(PadAction::Confirm, field, true),
+                Some(OpenSoftwareKeyboard)
+            );
+            assert_eq!(field_effect(PadAction::Cancel, field, true), None);
+            assert_eq!(
+                field_effect(PadAction::Screenshot, field, true),
+                (field == KeyboardOwner::Field).then_some(Accept)
+            );
+        }
     }
 
     #[test]

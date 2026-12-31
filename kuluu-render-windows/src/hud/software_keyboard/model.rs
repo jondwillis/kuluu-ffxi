@@ -204,6 +204,8 @@ pub struct SoftwareKeyboardLayout(pub Option<KeyboardLayout>);
 pub enum KeyboardOwner {
     Chat,
     MacroLine,
+    /// Any other typed field. It takes the keyboard's actions as key presses.
+    Field,
 }
 
 #[derive(Resource, Debug, Default, Clone, PartialEq, Eq)]

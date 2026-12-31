@@ -1,13 +1,22 @@
 //! The host half of the software keyboard pad function 12 asks for: the
 //! layout load, the open and close rules, and the pad presses that become
-//! [`TextEntryAction`]s for the chat line or the macro line editor.
+//! [`TextEntryAction`]s for the chat line or the macro line editor, and key
+//! presses for every other typed field ([`TextFields`]).
 //! Observations: docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json,
 //! docs/macro-picker-gamepad-survey-131d-w532-20261209.json.
 
+use bevy::ecs::system::SystemParam;
+use bevy::input::keyboard::{Key, NativeKeyCode};
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 use ffxi_dat::menu_layout::find_menu_layout;
 use ffxi_dat::ui_element::UI_SHEET_FILE_ID;
+use kuluu_render::hud::delivery::DeliveryScreenState;
+use kuluu_render::hud::equip_set::EquipmentSets;
+use kuluu_render::hud::linkshell::LinkshellNamingForm;
+use kuluu_render::hud::macro_bar::MacroBarState;
 use kuluu_render::hud::macro_editor::MacroEditDraft;
+use kuluu_render::hud::map_screen::MapScreenState;
 use kuluu_render::hud::phrase_picker::PhrasePickerView;
 use kuluu_render::hud::software_keyboard::{
     KeyboardLayout, KeyboardOwner, SoftwareKeyboardLayout, SoftwareKeyboardPress,
@@ -16,7 +25,8 @@ use kuluu_render::hud::software_keyboard::{
 };
 use kuluu_render::{ChatBuffer, InputMode, MenuKind, SceneState};
 
-use crate::view_native::gamepad_input::OpenSoftwareKeyboard;
+use crate::view_native::gamepad_input::{emit_key, OpenSoftwareKeyboard, PadKeyEvent};
+use crate::view_native::input::MenuTextFocus;
 use crate::view_native::DatRootRes;
 
 /// Where the keyboard sends its actions. Line editors run after it.
@@ -34,6 +44,7 @@ impl Plugin for SoftwareKeyboardPlugin {
             app.add_plugins(SoftwareKeyboardViewPlugin);
         }
         app.add_message::<OpenSoftwareKeyboard>()
+            .add_message::<PadKeyEvent>()
             .configure_sets(
                 Update,
                 SoftwareKeyboardViewSet.after(SoftwareKeyboardInputSet),
@@ -70,6 +81,90 @@ fn line_under_edit(mode: &InputMode, draft: Option<&MacroEditDraft>) -> Option<K
     }
 }
 
+/// The typed fields, as the pad buttons and the software keyboard see them
+/// (docs/charts/input-window-gamepad.md#text-fields). Each part is absent without its owner.
+#[derive(SystemParam)]
+pub(crate) struct TextFields<'w> {
+    pub(crate) draft: Option<Res<'w, MacroEditDraft>>,
+    pub(crate) delivery: Option<Res<'w, DeliveryScreenState>>,
+    macro_sets: Option<Res<'w, MacroBarState>>,
+    equipment_sets: Option<Res<'w, EquipmentSets>>,
+    linkshell: Option<Res<'w, LinkshellNamingForm>>,
+    map: Option<Res<'w, MapScreenState>>,
+    focus: Option<Res<'w, MenuTextFocus>>,
+    scene: Option<Res<'w, SceneState>>,
+    picker: Option<Res<'w, PhrasePickerView>>,
+}
+
+impl TextFields<'_> {
+    /// The field that takes typed text now.
+    pub(crate) fn under_edit(&self, mode: &InputMode) -> Option<KeyboardOwner> {
+        line_under_edit(mode, self.draft.as_deref())
+            .or_else(|| self.other_field(mode).then_some(KeyboardOwner::Field))
+    }
+
+    /// Whether the auto-translate list is above the field.
+    pub(crate) fn picker_open(&self) -> bool {
+        self.picker.as_ref().is_some_and(|p| p.position.is_some())
+    }
+
+    fn other_field(&self, mode: &InputMode) -> bool {
+        // A name left in a closed window types nothing.
+        let in_menu = matches!(mode, InputMode::Menu(_));
+        let named = in_menu
+            && (self.macro_sets.as_ref().is_some_and(|m| m.naming.is_some())
+                || self
+                    .equipment_sets
+                    .as_ref()
+                    .is_some_and(|sets| sets.naming.is_some())
+                || self.linkshell.as_ref().is_some_and(|form| form.editing));
+        let searched = matches!(mode, InputMode::Menu(stack)
+            if stack.search_criteria.as_ref().is_some_and(|window| window.name_editing));
+        let recipient = matches!(mode, InputMode::DeliveryBox)
+            && self
+                .delivery
+                .as_ref()
+                .is_some_and(|screen| screen.recipient_buf.is_some());
+        let asked = matches!(mode, InputMode::Dialog(_))
+            && self.scene.as_ref().is_some_and(|scene| {
+                let dialog = scene.snapshot.dialog.as_ref();
+                dialog.is_some_and(|dialog| dialog.text_entry)
+            });
+        named
+            || searched
+            || recipient
+            || asked
+            || self
+                .map
+                .as_ref()
+                .is_some_and(|map| map.marker_entry.is_some())
+            || self.focus.as_ref().is_some_and(|focus| focus.0)
+    }
+}
+
+/// The key presses that do in a typed field what `action` asks.
+fn field_keys(action: &TextEntryAction) -> Vec<(KeyCode, Key)> {
+    let one = |code, key| vec![(code, key)];
+    match action {
+        TextEntryAction::Insert(text) => text
+            .chars()
+            .map(|letter| match letter {
+                ' ' => (KeyCode::Space, Key::Space),
+                _ => (
+                    KeyCode::Unidentified(NativeKeyCode::Unidentified),
+                    Key::Character(letter.to_string().into()),
+                ),
+            })
+            .collect(),
+        TextEntryAction::Backspace => one(KeyCode::Backspace, Key::Backspace),
+        TextEntryAction::CursorLeft => one(KeyCode::ArrowLeft, Key::ArrowLeft),
+        TextEntryAction::CursorRight => one(KeyCode::ArrowRight, Key::ArrowRight),
+        TextEntryAction::AutoTranslate => one(KeyCode::Tab, Key::Tab),
+        TextEntryAction::Commit => one(KeyCode::Enter, Key::Enter),
+        TextEntryAction::Cancel => one(KeyCode::Escape, Key::Escape),
+    }
+}
+
 fn load_layout(root: Option<Res<DatRootRes>>, mut layout: ResMut<SoftwareKeyboardLayout>) {
     let Some(root) = root.filter(|root| root.is_changed()) else {
         return;
@@ -84,22 +179,22 @@ fn load_layout(root: Option<Res<DatRootRes>>, mut layout: ResMut<SoftwareKeyboar
     }
 }
 
-/// From the field the keyboard opens with the chat line; in the macro editor it
-/// takes the line under edit.
+/// From the world the keyboard opens with the chat line; in a typed field it
+/// takes that field.
 fn open_keyboard(
     mut requests: MessageReader<OpenSoftwareKeyboard>,
     mut mode: ResMut<InputMode>,
-    draft: Option<Res<MacroEditDraft>>,
+    fields: TextFields,
     layout: Res<SoftwareKeyboardLayout>,
     mut state: ResMut<SoftwareKeyboardState>,
 ) {
     if requests.read().count() == 0 || state.owner().is_some() || layout.0.is_none() {
         return;
     }
-    if mode.at_base() {
+    if mode.at_base() && fields.under_edit(&mode).is_none() {
         *mode = InputMode::Chat(ChatBuffer::from_world());
     }
-    if let Some(owner) = line_under_edit(&mode, draft.as_deref()) {
+    if let Some(owner) = fields.under_edit(&mode) {
         state.open(owner);
     }
 }
@@ -109,13 +204,27 @@ fn apply_presses(
     layout: Res<SoftwareKeyboardLayout>,
     mut state: ResMut<SoftwareKeyboardState>,
     mut actions: MessageWriter<TextEntryAction>,
+    mut keys: MessageWriter<PadKeyEvent>,
+    windows: Query<Entity, With<PrimaryWindow>>,
 ) {
     for &press in presses.read() {
-        let Some(layout) = layout.0.as_ref().filter(|_| state.owner().is_some()) else {
+        let Some(layout) = layout.0.as_ref() else {
             continue;
         };
-        if let Some(action) = state.press(press, layout) {
+        // Commit and Cancel close the keyboard in the press, so the owner is read first.
+        let Some(owner) = state.owner() else {
+            continue;
+        };
+        let Some(action) = state.press(press, layout) else {
+            continue;
+        };
+        if owner != KeyboardOwner::Field {
             actions.write(action);
+            continue;
+        }
+        let window = windows.single().unwrap_or(Entity::PLACEHOLDER);
+        for (code, key) in field_keys(&action) {
+            emit_key(&mut keys, window, code, key);
         }
     }
 }
@@ -124,9 +233,8 @@ fn apply_presses(
 /// the pad to the auto-translate list above it.
 fn settle(
     mode: Res<InputMode>,
-    draft: Option<Res<MacroEditDraft>>,
+    fields: TextFields,
     scene: Res<SceneState>,
-    picker: Option<Res<PhrasePickerView>>,
     mut state: ResMut<SoftwareKeyboardState>,
     mut zone: Local<Option<u64>>,
 ) {
@@ -137,11 +245,11 @@ fn settle(
     let Some(owner) = state.owner() else {
         return;
     };
-    if zoned || line_under_edit(&mode, draft.as_deref()) != Some(owner) {
+    if zoned || fields.under_edit(&mode) != Some(owner) {
         state.close();
         return;
     }
-    let captures = picker.is_none_or(|p| p.position.is_none());
+    let captures = !fields.picker_open();
     if state.captures_pad != captures {
         state.captures_pad = captures;
     }
@@ -226,6 +334,28 @@ mod tests {
         app.world_mut().write_message(SoftwareKeyboardPress::Cancel);
         app.update();
         assert_eq!(sent(&mut app), [TextEntryAction::Cancel]);
+        assert_eq!(owner(&app), None);
+    }
+
+    #[test]
+    fn a_typed_field_takes_the_keyboard_as_key_presses() {
+        let mut app = app();
+        app.insert_resource(InputMode::Menu(MenuStack::root()))
+            .insert_resource(MenuTextFocus(true));
+        open(&mut app);
+        assert_eq!(owner(&app), Some(KeyboardOwner::Field));
+        app.world_mut().write_message(SoftwareKeyboardPress::Select);
+        app.update();
+        assert_eq!(sent(&mut app), []);
+        let keys: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<PadKeyEvent>>()
+            .drain()
+            .map(|event| event.0.logical_key)
+            .collect();
+        assert_eq!(keys, [Key::Character("1".into())]);
+        app.world_mut().resource_mut::<MenuTextFocus>().0 = false;
+        app.update();
         assert_eq!(owner(&app), None);
     }
 

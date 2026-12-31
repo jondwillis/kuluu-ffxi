@@ -112,7 +112,11 @@ Rule (`0x101b3de0` and the handler of each field):
 | RB in the search comment (`0x101df430`) | The next of the three lines; on the third line, nothing |
 | RB in the message line (`0x102009f0`) | Ends the message |
 
-Kuluu state: gap. The software keyboard opens for chat and for the macro line only, and RB, Start and Y do nothing in a text field.
+Kuluu state: A opens the software keyboard in a typed field when Misc. 4 allows it, and Start and Y send Tab. RB accepts in every
+typed field but the chat line and a macro line, where function 12 keeps its observed rule. Outside chat and the macro line the
+keyboard types as key presses, and it takes the chat line's place on screen. The window of the message line is not identified in
+Kuluu, and no party password field was found beyond the server's text question. Uncompiled and without a trial.
+Check: `g601_field_pad.py`, for the search comment and the chat line. A, the name fields and the software keyboard are not driven.
 
 ## Windows without a rule of their own
 
