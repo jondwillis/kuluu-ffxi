@@ -579,11 +579,12 @@
   {
    "family": "config",
    "scenario": "PC Armor Display Normal/Static on a remote player's gear change",
-   "status": "matched",
-   "bead": "kuluu-next-vxne.6.2",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case pc-armor-display; artifacts/survey-8409-k/cases/armor-static-equip3b, armor-normal-equip, karmor-static-requip2; fresh Kuluu 2026-12-13 impl-cc-w-m: viewer Static, second PC unequipped Hume Tunic via its Equipment menu, viewer look body 8->0 at once and frame shows tunic gone (cap a_static_before/after)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.37",
+   "evidence": "artifacts/survey-8409-k/cases/armor-static-equip3b, armor-normal-equip, karmor-static-before; artifacts/implement-2d89-w283/armor-static-peer-strip.png; docs/charts/config-options-without-effect.md",
    "identity": "november",
-   "reason": "No visible Normal/Static difference in either client; remote equipment changes show at once."
+   "reason": "The reference draws another player in a fixed armour set (body, hands, legs and feet model 8, head 0) at the next look under Static. The stored frames show gloves, trousers and boots on a peer who equipped only a tunic. Kuluu draws the server's armour.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "config",
