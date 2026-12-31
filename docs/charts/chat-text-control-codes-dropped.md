@@ -50,12 +50,12 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 7F 84 n | 106 (115) | Result words of file 7023: Cover!, Resist!, Magic Burst!, Immunobreak!, Critical Hit! | 0x100c18e4 | No text until kuluu-next-dwfc.3.43; now the same words | kuluu-next-dwfc.3.43 |
 | Lead byte 88 | 75 (124) | Accented Latin letters | 0x1011ddd0 | Replacement character until kuluu-next-dwfc.3.48; now the letter | kuluu-next-dwfc.3.48 |
 | Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The line closed on its own until kuluu-next-dwfc.3.54; now it waits | kuluu-next-dwfc.3.54 |
-| Tag 82 | 22 (23) | Two-part monster name | 0x100bdd33 | Blank | kuluu-next-dwfc.3.50 |
+| Tag 82 | 22 (23) | Two-part monster name | 0x100bdd33 | Blank until kuluu-next-dwfc.3.50; now the two words | kuluu-next-dwfc.3.50 |
 | Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" until kuluu-next-dwfc.3.51; now the article | kuluu-next-dwfc.3.51 |
 | 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank until kuluu-next-dwfc.3.47; now the name | kuluu-next-dwfc.3.47 |
-| 7F B5 n | 15 (15) | Feral skill name of file 55689 | 0x100c211a | Blank, also in a menu | kuluu-next-dwfc.3.50 |
+| 7F B5 n | 15 (15) | Feral skill name of file 55689 | 0x100c211a | Blank until kuluu-next-dwfc.3.50; now the name, also in a menu | kuluu-next-dwfc.3.50 |
 | 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion until kuluu-next-dwfc.3.55; now the motion of each line that Kuluu prints (46, 50, 54) | kuluu-next-dwfc.3.55 |
-| Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank | kuluu-next-dwfc.3.50 |
+| Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank until kuluu-next-dwfc.3.50; now the singular name | kuluu-next-dwfc.3.50 |
 | 1E 02 | 7 (7) | Item colour in raw text | 0x100c27ec | Plain colour until kuluu-next-dwfc.3.56; now the item colour | kuluu-next-dwfc.3.56 |
 | 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text until kuluu-next-dwfc.3.53; now the digits | kuluu-next-dwfc.3.53 |
 | Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | No line until kuluu-next-dwfc.3.52; now 706, 758, 759 and 782 print. Kuluu reads 711 from the same table. 744 stays blank | kuluu-next-dwfc.3.52 |
@@ -87,6 +87,8 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
   The pairs are 8869 (56 strings), 8871 (14), 8867 (2), 8860, 8864 and 8868 (1 each).
 - Tag 03: it prints event parameter n, and tag 04 prints battle parameter n by the same rule. For exactly 1 the article of the next item takes the place of the number.
   All 19 strings have the form tag 03, space, tag 29, and both tags name the same count. Code 0A always prints digits.
+- Tag 82 prints two rows of file 55473 with a space between: rows 0 to 63 are first words, rows 64 to 127 second words. Each operand is an event parameter.
+  Tag 15 is the singular name of a row of file 55690. Tags 82, 15 and code 7F B5 use the low 16 bits of the parameter. A missing row prints no line.
 - Tag 88 is a row of the trust speech table (file 55693) and tag 8A a row of the augment text table (file 55692), both by a battle parameter.
   Rows 1944 and up of file 55692 are synthesis conditions, such as 1974 "Craft on Darksday". A missing row prints no line.
 - Tag 89 reads event parameter 0, and a value from 1 to 11 prints a Unity leader (menu label row 418 plus the value) in braces.

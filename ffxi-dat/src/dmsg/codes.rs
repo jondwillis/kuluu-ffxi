@@ -18,6 +18,8 @@ const CC_DURATION: u8 = 0x14;
 pub(crate) const AUTO_PADDED_NUM3: u8 = 0x98;
 pub(crate) const AUTO_PADDED_NUM4: u8 = 0x99;
 pub(crate) const AUTO_PADDED_NUM5: u8 = 0x9a;
+/// `0x7F 0xB5 <n>`: the feral skill whose id is in event parameter `n`.
+const AUTO_FERAL_SKILL: u8 = 0xb5;
 /// `0x17 <n>`: a motion of the Mog House Moogle.
 pub(crate) const CC_MOOGLE_MOTION: u8 = 0x17;
 
@@ -87,6 +89,7 @@ pub(super) fn auto_param_marker(kind: u8) -> Option<&'static str> {
         AUTO_PADDED_NUM3 => MARKER_PADDED_NUM3,
         AUTO_PADDED_NUM4 => MARKER_PADDED_NUM4,
         AUTO_PADDED_NUM5 => MARKER_PADDED_NUM5,
+        AUTO_FERAL_SKILL => MARKER_FERAL_SKILL,
         AUTO_PLURAL => MARKER_PLURAL,
         AUTO_GIL => MARKER_GIL,
         _ => AUTO_DATE_FIELDS.iter().find(|(k, _)| *k == kind)?.1,

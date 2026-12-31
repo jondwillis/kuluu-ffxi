@@ -172,6 +172,11 @@ pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
 /// holds. Basic-message entry 704 ("You have undertaken ...") uses it
 /// (docs/roe-data-sources-20261215.md section 3).
 pub(crate) const INLINE_KIND_ROE_OBJECTIVE: u8 = 0x41;
+/// Monster family name of the family id the parameter holds.
+pub(crate) const INLINE_KIND_MONSTER_FAMILY: u8 = 0x15;
+/// Pankration monster name: two word operands, each a parameter that holds a
+/// row of the name words.
+pub(crate) const INLINE_KIND_MONSTER_NAME: u8 = 0x82;
 /// Key item name of the id in a battle parameter. Basic message 759 ("You
 /// already have key item: ...") uses it.
 pub(crate) const INLINE_KIND_BATTLE_KEY_ITEM: u8 = 0x42;
@@ -253,6 +258,7 @@ const ARTICLE_SLOT_LEN: usize = 3;
 /// Bytes of an inline tag before its length byte counts: `01 <len>`.
 const INLINE_TAG_HEADER_LEN: usize = 2;
 const MISSION_NAME_TAG_LEN: u8 = 8;
+const MONSTER_NAME_TAG_LEN: u8 = 9;
 const TAG_OPERAND_BYTE: u8 = 0x81;
 const TAG_OPERAND_WORD: u8 = 0x82;
 
@@ -330,6 +336,13 @@ pub const MARKER_MISSION_NAME: &str = "MissionName";
 /// `{QuestName:N:A}`: the title of the quest whose id is in parameter `N`,
 /// from quest area `A` (see [`crate::journal_metadata`]).
 pub const MARKER_QUEST_NAME: &str = "QuestName";
+/// `{MonsterNameWord:N}`: the word of a Pankration monster's name whose row is
+/// in parameter `N`. A name is two of them with a space between.
+pub const MARKER_MONSTER_NAME_WORD: &str = "MonsterNameWord";
+/// `{MonsterFamily:N}`: the singular name of the monster family in parameter `N`.
+pub const MARKER_MONSTER_FAMILY: &str = "MonsterFamily";
+/// `{FeralSkill:N}`: the name of the feral skill in parameter `N`.
+pub const MARKER_FERAL_SKILL: &str = "FeralSkill";
 /// `{NamingWord:N}`: the chocobo naming word whose table index is in
 /// parameter `N`.
 pub const MARKER_NAMING_WORD: &str = "NamingWord";
@@ -626,7 +639,10 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 39] = [
+const NUM_PARAM_MARKERS: [&str; 42] = [
+    MARKER_MONSTER_NAME_WORD,
+    MARKER_MONSTER_FAMILY,
+    MARKER_FERAL_SKILL,
     MARKER_ITEM_COUNT,
     MARKER_SPELL_NAME,
     MARKER_CONCIERGE_NAME,
@@ -1225,6 +1241,9 @@ fn push_inline_tag(out: &mut String, bytes: &[u8], at: usize) -> Option<usize> {
         push_param(out, MARKER_ITEM_ARTICLE, Some(param));
     } else if let Some(tag) = mission_name_tag(bytes, at) {
         out.push_str(&format!("{{{}:{}:{}}}", tag.marker, tag.param, tag.group));
+    } else if let Some(([first, second], _)) = monster_name_tag(bytes, at) {
+        let marker = MARKER_MONSTER_NAME_WORD;
+        out.push_str(&format!("{{{marker}:{first}}} {{{marker}:{second}}}"));
     } else if let Some((zone, _)) = zone_name_tag(bytes, at) {
         out.push_str(&format!("{{{MARKER_ZONE_NAME}:{zone}}}"));
     } else if let Some((marker, value, _)) = word_marker_tag(bytes, at) {
@@ -1266,12 +1285,14 @@ fn article_slot_kind(bytes: &[u8], at: usize) -> Option<u8> {
 }
 
 /// The marker, operand value and byte count of the tag at `at`, for the kinds
-/// whose one operand is a literal id or the parameter index of a status.
+/// whose one operand is a literal id or the parameter index of a status or a
+/// monster family.
 fn word_marker_tag(bytes: &[u8], at: usize) -> Option<(&'static str, u16, usize)> {
     let tag = parse_inline_tag(bytes, at)?;
     let marker = match tag.kind {
         INLINE_KIND_STATUS => MARKER_STATUS_NOUN,
         INLINE_KIND_STATUS_ADJECTIVE => MARKER_STATUS_ADJECTIVE,
+        INLINE_KIND_MONSTER_FAMILY => MARKER_MONSTER_FAMILY,
         INLINE_KIND_LITERAL_ITEM | INLINE_KIND_LITERAL_ITEM_ARTICLED => MARKER_LITERAL_ITEM,
         INLINE_KIND_LITERAL_ITEM_PLURAL => MARKER_LITERAL_ITEM_PLURAL,
         INLINE_KIND_LITERAL_KEY_ITEM | INLINE_KIND_LITERAL_KEY_ITEM_ARTICLED => {
@@ -1285,8 +1306,7 @@ fn word_marker_tag(bytes: &[u8], at: usize) -> Option<(&'static str, u16, usize)
     else {
         return None;
     };
-    let value = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
-    Some((marker, value, tag.len))
+    Some((marker, word_operand([n0, n1, n2]), tag.len))
 }
 
 /// An article slot, one space, then a singular literal item tag: the marker,
@@ -1332,13 +1352,30 @@ fn mission_name_tag(bytes: &[u8], at: usize) -> Option<MissionNameTag> {
         _ => return None,
     };
     let group = (g0 & 0x7f) | ((g1 & 1) << 7);
-    let param = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
     Some(MissionNameTag {
         marker,
-        param,
+        param: word_operand([n0, n1, n2]),
         group,
         len: tag.len(),
     })
+}
+
+/// The value of a word operand, seven bits a byte from the lowest.
+fn word_operand([n0, n1, n2]: [u8; 3]) -> u16 {
+    u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14)
+}
+
+/// The parameter indexes of the two name words and the byte count of the
+/// [`INLINE_KIND_MONSTER_NAME`] tag at `at`.
+fn monster_name_tag(bytes: &[u8], at: usize) -> Option<([u16; 2], usize)> {
+    let tag = bytes.get(at..at + INLINE_TAG_HEADER_LEN + usize::from(MONSTER_NAME_TAG_LEN))?;
+    let &[CC_INLINE_TAG, MONSTER_NAME_TAG_LEN, INLINE_KIND_MONSTER_NAME, TAG_OPERAND_WORD, a0, a1, a2, TAG_OPERAND_WORD, b0, b1, b2] =
+        tag
+    else {
+        return None;
+    };
+    let words = [[a0, a1, a2], [b0, b1, b2]].map(word_operand);
+    Some((words, tag.len()))
 }
 
 /// The zone id and byte count of the [`INLINE_KIND_ZONE`] tag at `at`.
@@ -1378,6 +1415,7 @@ fn is_word_operand_kind(kind: u8) -> bool {
         kind,
         INLINE_KIND_STATUS
             | INLINE_KIND_STATUS_ADJECTIVE
+            | INLINE_KIND_MONSTER_FAMILY
             | INLINE_KIND_LITERAL_ITEM
             | INLINE_KIND_LITERAL_ITEM_ARTICLED
             | INLINE_KIND_LITERAL_ITEM_PLURAL
@@ -1497,6 +1535,9 @@ fn push_param(out: &mut String, name: &str, param: Option<u8>) {
 fn inline_tag_len(bytes: &[u8], at: usize) -> usize {
     if let Some(tag) = mission_name_tag(bytes, at) {
         return tag.len;
+    }
+    if let Some((_, len)) = monster_name_tag(bytes, at) {
+        return len;
     }
     // A slot, `01 01 <kind>`: an article or an entity name.
     if bytes.get(at + 1) == Some(&1) && at + ARTICLE_SLOT_LEN <= bytes.len() {

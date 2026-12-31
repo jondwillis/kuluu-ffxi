@@ -1278,6 +1278,21 @@ fn installed_lines_keep_the_text_after_the_string_code_and_name_each_date_width(
 
 /// A mission-name tag with another operand form prints nothing, as before
 /// the tag was known. A truncated tag emits no mission marker.
+/// Zone 71 entries 11569 and 11561 of game 30261102_0.
+#[test]
+fn pankration_tags_name_their_parameters() {
+    assert_eq!(
+        decode_dialog_text(
+            b"Name: \x01\x09\x82\x82\x80\x80\x80\x82\x81\x80\x80\x07Family: \x7f\x80\x01\x01\x05\x15\x82\x82\x80\x80\x07Level: \x0a\x03"
+        ),
+        "Name: {MonsterNameWord:0} {MonsterNameWord:1}\nFamily: {Capitalize}{MonsterFamily:2}\nLevel: {Num:3}"
+    );
+    assert_eq!(
+        decode_dialog_text(b"The feral skill \x7f\xb5\x03 is"),
+        "The feral skill {FeralSkill:3} is"
+    );
+}
+
 #[test]
 fn a_malformed_mission_name_tag_prints_no_name() {
     let register_operand = [

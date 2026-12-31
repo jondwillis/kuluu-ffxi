@@ -2436,6 +2436,7 @@ impl DialogSession {
         let nums = &self.zone_print_nums(nums);
         let text = substitute_weather_names(text, nums, &self.item_wording);
         let text = substitute_event_names(text, nums, &self.item_wording);
+        let text = monster_names::substitute(text, nums, &self.item_wording);
         let text = substitute_mission_names(text, nums, &self.item_wording);
         let text = substitute_area_names(text, nums, &self.item_wording);
         Some((text, dat.log_mode(index)))
@@ -3316,6 +3317,7 @@ mod event_actors;
 pub(crate) mod group_roster;
 #[cfg(test)]
 mod model_load_tests;
+mod monster_names;
 
 impl CutsceneScope {
     pub(crate) fn prepare_actors(&mut self, mode: u16, dialog: &mut DialogSession) {
@@ -4150,6 +4152,7 @@ fn frame_to_dialog(
         let text = substitute_title_names(text, &params, items);
         let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
+        let text = monster_names::substitute(text, &params, items);
         let text = substitute_event_names(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
@@ -4636,6 +4639,7 @@ pub struct ItemWording {
     titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     event_names: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     naming_words: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
+    monster_names: std::sync::OnceLock<monster_names::MonsterNames>,
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
@@ -4672,6 +4676,7 @@ impl ItemWording {
             titles: std::sync::OnceLock::new(),
             event_names: std::sync::OnceLock::new(),
             naming_words: std::sync::OnceLock::new(),
+            monster_names: std::sync::OnceLock::new(),
             missions: std::sync::OnceLock::new(),
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
