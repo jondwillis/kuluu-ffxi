@@ -6,8 +6,9 @@ use ffxi_dat::scheduler::{BodyStage, StageKind};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::nameplate_locator::{AnchorLift, MarkerPoint};
+use kuluu_snapshot::EntityLook;
 
-use super::{ActiveSchedulers, SchedulerStageEvent};
+use super::{skeleton_race_byte, ActiveSchedulers, SchedulerStageEvent};
 
 /// Marks a tracked actor whose model load and return from hiding start no auto-run generator.
 /// Its routines still start them. It stays over a model change and goes with the actor.
@@ -38,6 +39,19 @@ pub fn end_forced_steps(
         if forced.frames_left <= 0.0 || !runs {
             commands.entity(entity).try_remove::<ForcedSteps>();
         }
+    }
+}
+
+/// The race that a routine gave to a tracked actor whose look is a model id.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BodyRace(pub u8);
+
+/// The race byte that keys the action files of an actor. The race of a routine replaces the one
+/// of a model look, and server updates do not reset it. An equipped look keeps its own race.
+pub(super) fn action_race(look: &EntityLook, race: Option<&BodyRace>) -> Option<u8> {
+    match (look, race) {
+        (EntityLook::Standard { .. }, Some(race)) => Some(race.0),
+        _ => skeleton_race_byte(look),
     }
 }
 
@@ -89,6 +103,12 @@ pub fn apply_body_stages(
                     frames_left: ev.stage.stage.duration_u32() as f32,
                     routine: ev.identity.routine_instance,
                 });
+            }
+            BodyStage::Race(0) => {
+                actor.try_remove::<BodyRace>();
+            }
+            BodyStage::Race(race) => {
+                actor.try_insert(BodyRace(race));
             }
             // The model load reads the size from `init`, the only routine that sets it.
             BodyStage::Size(_) => {}
@@ -172,5 +192,21 @@ mod tests {
         assert!(app.world().get::<ForcedSteps>(actor).is_none());
         fire(&mut app, actor, DEATH_ROUTINE, 0, 0);
         assert!(app.world().get::<SecondDeathRoutine>(actor).is_none());
+    }
+
+    #[test]
+    fn a_trusts_own_race_keys_its_actions_and_an_equipped_look_keeps_its_race() {
+        const BODY_RACE: u8 = 0xB7;
+        let (mut app, actor) = app();
+        fire(&mut app, actor, BODY_RACE, 0, 7);
+        let race = app.world().get::<BodyRace>(actor).copied();
+        assert_eq!(race, Some(BodyRace(7)));
+        let trust = EntityLook::Standard { modelid: 3007 };
+        assert_eq!(action_race(&trust, race.as_ref()), Some(7));
+        assert_eq!(action_race(&trust, None), Some(0));
+        let variant = EntityLook::Appearance { modelid: 1 };
+        assert_eq!(action_race(&variant, race.as_ref()), None);
+        fire(&mut app, actor, BODY_RACE, 0, 0);
+        assert!(app.world().get::<BodyRace>(actor).is_none());
     }
 }

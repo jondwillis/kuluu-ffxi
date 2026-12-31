@@ -3506,7 +3506,10 @@ fn look_race(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
 pub fn dispatch_action_started(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
-    q_look: Query<&kuluu_render_core::components::LookComp>,
+    q_look: Query<(
+        &kuluu_render_core::components::LookComp,
+        Option<&body_stage::BodyRace>,
+    )>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
@@ -3583,7 +3586,7 @@ pub fn dispatch_action_started(
         let race = q_look
             .get(actor_entity)
             .ok()
-            .and_then(|l| skeleton_race_byte(&l.0));
+            .and_then(|(look, race)| body_stage::action_race(&look.0, race));
         let executor = CompletionExecutor::for_action(action_kind, animation);
         let action_result = ActionResultFields {
             info: outcome.map(|(info, _, _)| u32::from(info)),

@@ -44,13 +44,13 @@ An update command and its creation command are one row. The creation command is 
 | 92 | other 52, monster skill 15, weapon skill 11, ability 7, zone 2, pet skill 2, spell 1, item 1, monster or model 1 | generator life `0x0C` | The base position y follows a track. | `0x10049FEE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | no arm | kuluu-next-dwfc.4.62 |
 | 78 | zone 25, other 24, event scene 14, monster skill 7, monster or model 6, item 1, weapon skill 1 | creation `0x92` | A sound counts the height difference once. Without it an attached sound counts it three times: [chart](effects-sound-rail-and-height.md). | `0x10050291` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
-| 76 | monster or model 76 | stage `0xB7` | Sets the animation sub value of a trust and marks it as set by the model. | `0x1005C1FB` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
+| 76 | monster or model 76 | stage `0xB7` | Sets the race (1 to 8) of a trust and keeps it over server updates. See "Body stages". | `0x1005C1FB` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.69 |
 | 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part turns with its direction of travel (creation `0x87`). | `0x1004B249` | no arm | kuluu-next-dwfc.4.60 |
 | 52 | other 26, monster skill 14, weapon skill 10, spell 1, pet skill 1 | generator life `0x0B` | The base position x follows a track. | `0x10049F8A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 44 | weapon skill 17, other 13, monster or model 8, monster skill 4, pet skill 1, item 1 | generator life `0x06` | The random part of the spawn radius follows a track. | `0x10049C20` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 43 | monster or model 43 | stage `0x6E` | Moves the body forward along its heading at 8 to 12 yalms per second. See "Body stages". | `0x1005AEE0` | Mount departure of a chocobo only | kuluu-next-dwfc.4.70 |
 | 42 | weapon skill 21, monster skill 11, spell 4, other 3, zone 1, pet skill 1, item 1 | update `0x24` | The strength of a distortion follows a life track (creation `0x39`). | `0x1004C705` | distortion: parsed, no consumer; other kinds: no arm | kuluu-next-dwfc.4.64 |
-| 42 | monster or model 42 | stage `0xB8` | Sets the actor flag that opens the weapon branch at `0x100CD9AB`. | `0x1005C49B` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
+| 42 | monster or model 42 | stage `0xB8` | Lets the actor take a motion from the file of the running routine first (`0x100CD9AB`). See "Body stages". | `0x1005C49B` | No difference: Kuluu does this for every actor | kuluu-next-dwfc.4.69 |
 | 39 | monster or model 39 | stage `0x9E` | Selects the body point that the target arrow points at. See "Body stages". | `0x1005C709` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
 | 34 | weapon skill 16, other 11, monster skill 7 | generator life `0x09` | The y rotation of the spawn ring follows a track. | `0x10049DA5` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 26 | zone 23, other 3 | update `0x68` | The z rotation follows the time of day (creation `0x8D`). | `0x1004CE53` | no arm | kuluu-next-dwfc.4.63 |
@@ -243,6 +243,21 @@ These stages set one value of the routine's actor. The value stays until another
 
 - A positive value moves the actor forward along its heading for the duration, in yalms per second (`0x100AAD40`, `0x100AADF0`).
 - Only 43 mount files hold it, in `cdam` and `coff`. Kuluu applies it to the `coff` of a chocobo (`mount_departure.rs`).
+
+### Trust race (stage `0xB7`)
+
+- The older reading as an animation sub value was wrong. The byte (`+0xEF`) is the race that an equipped look carries, 1 to 8.
+- The race selects the race row of the weapon-skill files and of the server-routine files (`0x10084420` and its callers).
+- A server update sets the race of a model look to 0, or to 3 for models `0x213` to `0x228` (`0x1009C9D0`). It skips an actor whose routine set a race.
+- A value of 0, or an update to look size 5, 6 or 7, gives the race back to the server.
+- All 76 files set it in `init`.
+
+### Motion from the routine's file (stage `0xB8`)
+
+- With the flag, a Motion stage plays the clip that the file of its routine holds. The own motions of the actor come second.
+- Without the flag, only the look sizes 6 and 7 do that, and only for an id that ends in `?`.
+- Kuluu takes the clip of the routine's file first for every actor, so a trust with the flag already matches.
+- Not settled: which clip an actor without the flag plays when both hold the id.
 
 ### Camera height point (stage `0xAD`, not applied)
 

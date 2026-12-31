@@ -8,6 +8,7 @@ const AUTO_RUN_STARTS_OPCODE: u8 = 0x9A;
 const MARKER_REFERENCE_OPCODE: u8 = 0x9E;
 const DEATH_ROUTINE_OPCODE: u8 = 0xAC;
 const ANCHOR_LIFT_OPCODE: u8 = 0xB4;
+const BODY_RACE_OPCODE: u8 = 0xB7;
 const FORCED_STEPS_OPCODE: u8 = 0xBC;
 const VALUE_OFFSET: usize = 8;
 
@@ -38,6 +39,9 @@ pub enum BodyStage {
     DeathRoutine { second: bool },
     /// 0xBC - for `duration_frames`, each landing foot makes a step, whatever the actor does.
     ForcedSteps,
+    /// 0xB7 - the race of an actor whose look is a model id. 0 leaves the race to the server's
+    /// look again.
+    Race(u8),
 }
 
 /// The body size that a routine leaves on its actor.
@@ -69,6 +73,7 @@ impl BodyStage {
             DEATH_ROUTINE_OPCODE => Some(Self::DeathRoutine {
                 second: value & 1 != 0,
             }),
+            BODY_RACE_OPCODE => Some(Self::Race(value as u8)),
             _ => None,
         }
     }
@@ -154,6 +159,16 @@ mod tests {
             assert_eq!(
                 kind(FORCED_STEPS_OPCODE, words, 0),
                 StageKind::Body(BodyStage::ForcedSteps)
+            );
+        }
+    }
+
+    #[test]
+    fn stage_0xb7_reads_the_race_byte() {
+        for race in [0, 7] {
+            assert_eq!(
+                kind(BODY_RACE_OPCODE, 3, u32::from(race)),
+                StageKind::Body(BodyStage::Race(race))
             );
         }
     }
