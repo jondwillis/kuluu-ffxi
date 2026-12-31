@@ -36,6 +36,7 @@ mod monster;
 mod plugin;
 mod publish_ability;
 mod publish_magic;
+mod refusals;
 
 pub(super) use input::*;
 pub(super) use model::*;

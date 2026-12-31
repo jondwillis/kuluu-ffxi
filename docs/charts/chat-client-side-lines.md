@@ -126,27 +126,51 @@ windows, Config, Search and its results, the party menus, the map, quests, missi
 
 Kuluu opens a typed line over Items, Status, Equipment and the Link menu only. Over the other windows a macro line is the way to these refusals.
 
-## Refusals of menus and actions
+## Refusals of the magic and ability lists
 
-Owner: `kuluu-next-dwfc.6.16`. Kuluu has no id for these.
+Bead: `kuluu-next-dwfc.6.16`. A row of either list is tested before its target cursor opens. The first test that applies prints.
 
-| Id | Trigger |
-| ---: | --- |
-| 76, 89, 95, 181, 183, 189, 191 | Spell and ability refusal rows, by number |
-| 90, 93 | A spell or an ability without a valid target |
-| 87 | Automaton and blue magic sets: job or level |
-| 108 to 112, 186; notice 62 | Auction: bid limit, seven sales, pending bid, full bag, closed |
-| 128 | Shop purchase with a full bag |
-| 152, 153 | The Equipment menu. `/equip` has them |
-| 184 | Automaton equipment while the automaton is active |
-| 187 | A menu action under a level restriction |
-| 190 | Mog Garden without its requirements |
-| 194 | A chair that the player does not have |
-| Notice 15 | Too many synthesis materials |
-| Notice 128 | An item that is in a trade slot already |
-| Notice 296 | Layout: a furnishing of the other floor |
+| Magic (`0x1022E540`) | Id | Ability (`0x10226180`) | Id |
+| --- | ---: | --- | ---: |
+| Status byte exactly 6 | 77 | Status byte exactly 6 | 77 |
+| Mounted | 75 | Mounted | 75 |
+| Resting | 81 | Resting | 81 |
+| Seated, chairs included | 160 | Seated, chairs included | 160 |
+| Inside a Mog House | 68 | Inside a Mog House | 68 |
+| Recast left: a Trust spell 191, another spell | 89 | Status 410 or 411 for one ability type each | 189 |
+| Job, level or a missing record | 87 | Weapon skill outside battle | 82 |
+| MP below the cost | 88 | Weapon skill below 1000 TP, or a TP cost not held | 95 |
+| Blue magic: sets just changed 183, spell not set | 181 | Recast left | 92 |
+| Two status rules for ids 0x2E0 to 0x2FF | 87 | MP cost not held | 88 |
+| Nobody for the cursor to start on | 90 | Trait row | 94 |
+| | | Nobody for the cursor to start on | 93 |
 
-The tables that map a spell or ability refusal number to its row were found (`0x103871EC`, `0x10387268`, `0x103879C8`) and not decoded.
+- Tables: spells `0x103879C8`, abilities `0x103871EC`, mounts `0x10387268`. Number 1 of the mount table is 76, the wait before a mount.
+- Kuluu had 68 and 88 for spells, and 82, 92 and 94 for abilities. It now has 75, 81, 160, 68, 87, 89, 90, 191, 93 and 95 (weapon skills).
+- Left: 181 and 183 (the set list and the timer after a change), 189, the TP cost of dances and the MP cost of wards, and 76.
+  Kuluu prints the server's lines there. 77 needs status 6, which LSB does not send.
+
+## Refusals of other menus
+
+No row here is built. The next work is in the last column.
+
+| Id | Trigger | Next |
+| ---: | --- | --- |
+| 186 | s2c 0x04C, any command, result 0xF5 | `auction_packet` in `kuluu-session`; find which results LSB sends |
+| Notice 62 | s2c 0x04C, any command, result 0xFF, or command 2 with a result other than 1 and 0xF6 | Same |
+| Notice 45 | s2c 0x04C, command 2 or 5, result 0xF6 | Same. The id was not in the list |
+| 109 | s2c 0x04C, command 4, result 0xF3. Also two sale steps from the client's own list | Same. The recorded eighth listing prints notice 55, so LSB does not send it there |
+| 111 | s2c 0x04C, command 12, result 0xE4 or 0xE5 | Same |
+| 112 | A bid result that the client holds until its wait ends | Read the writer of the byte `0x10664605` |
+| 108 | A bid with no free row in the sales list | Kuluu has the sales rows; confirm the row that the bid uses |
+| 110 | A bid while an earlier bid waits for its result | The paused-server row of `auction.json` is the place to check |
+| 128 | A shop purchase that the server does not answer in time | Two sites, `0x101FCFD0` and `0x10211290`; the wait is not read |
+| 152, 153 | The Equipment menu asks the same test as `/equip` (`0x10133BD0`) | Move `main_weapon_refuses_sub` out of `slash_commands/combat.rs` |
+| 184 | A change in the automaton screen while an own pet with the automaton's name is out | Both writers of the automaton screen: `0x10209490`, `0x1020A610` |
+| 187 | Row 2 of a Mog House menu under status 143, 257 or 269 | Name the row in `0x1014ACD0` |
+| 190 | The Mog Garden row of the Mog House exit list without its flag | `0x101D7B10`; the flag is set when the list opens |
+| 194 | No direct errors print and none of the three tables holds this id | Counted as no gap. `/sitchair` (`0x1007C390`) prints nothing |
+| Notice 15, 128, 296 | Synthesis materials, an item in a trade slot, a furnishing of the other floor | Not read |
 
 ## Confirm boxes
 

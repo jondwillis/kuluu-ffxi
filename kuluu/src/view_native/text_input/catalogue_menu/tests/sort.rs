@@ -83,7 +83,7 @@ pub(super) fn install_canonical_fixture_sources(app: &mut App, text: bool, comma
             name: Some("Self".into()),
             hp: 12,
             mp: 12,
-            tp: 0,
+            tp: 1000,
             hp_pct: 100,
             mp_pct: 100,
             zone_no: 231,

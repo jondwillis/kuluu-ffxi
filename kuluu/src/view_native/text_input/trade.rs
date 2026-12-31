@@ -599,17 +599,14 @@ fn release_trade(mut trade: ResMut<TradeState>) {
 /// then prints a line of its own and leaves the menu open. An offer that waits for
 /// an answer comes first.
 fn nobody_to_trade_with(scene_state: &SceneState) -> bool {
-    use kuluu_render::sub_target;
-    let flags = sub_target::action_flags(kuluu_render::input_mode::SubTargetAction::Trade {
+    let trade = kuluu_render::input_mode::SubTargetAction::Trade {
         return_root_cursor: 0,
-    });
+    };
     pending_requester(&scene_state.snapshot).is_none()
-        && sub_target::initial_candidate(
-            flags,
+        && crate::view_native::target_selection::sub_target::starting_candidate(
+            trade,
             None,
-            &crate::view_native::target_selection::sub_target::gather_sub_target_entities(
-                scene_state,
-            ),
+            scene_state,
         )
         .is_none()
 }
