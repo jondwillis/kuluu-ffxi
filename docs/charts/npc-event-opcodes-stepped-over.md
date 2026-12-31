@@ -96,7 +96,7 @@ Movement type 3 and two other counters lift it too.
 
 Zone 26 event 569 clears bit 0 on actor 0x101A00D before it walks.
 Zone 235 event 434 sets bit 1 on actor 0x10EB097, which then plays one scheduled motion three times while it stands.
-No trial has checked this reading. Kuluu draws footmarks for players only, so an event NPC shows the sound part alone.
+No trial has checked this reading. An event NPC leaves footmarks as a player does (effects-footmark-lifetime.md).
 
 ### The borrowed actor of 0x7A cases 2 and 3
 

@@ -84,8 +84,45 @@ eye distance, actor scale, and frame time.
 - The fade, colour, size and rotation of a footmark over its life. The other `fmrk` opcodes and the keyframe were not read.
 - Whether the actor scale reaches the element's drawn size.
 - Whether an element pool limit can refuse or remove a footmark.
-- Whether any actor model holds its own `fmrk` generator, with another life.
 - Steps per second of the run clip for each race, and so the live count of a running character.
 - Which frame time advances the run clip, and so the steps in one second of real time under load.
 - Actor word `+0xB2` and flags `0x300000` at `+0x840`, which can suppress one step.
-- Actor kinds that reach the footstep handler.
+
+## Footmarks of NPCs and monsters
+
+Scenario: `Footstep Effects: footmarks and ground dust of walking NPCs and monsters`.
+
+### Question
+
+Does the footstep handler run for actors that are not players?
+
+### Rule
+
+- The handler tests no actor kind. A player, an NPC, a monster and a pet leave footmarks by the same rule.
+- The actor status admits the call: 0, 1, 4, 0x1C, 0x1F, 5 and 0x55. The last two belong to riders.
+- So a standing or walking NPC, a fighting monster and an event actor all qualify.
+- The model decides the rest. It needs a footstep group above 0 and a movement type other than 3.
+- The ground effect of the step (`0` or `w`, the material digit, `00`) has no actor test either. It needs only a loaded model.
+- Four model files hold their own `fmrk`: files 39275, 39276, 55295 and 55296. Two of them have the root name `ride`.
+  Their life is also 180 with a random span of 0. No NPC or monster file outside these holds one.
+
+### Evidence
+
+- A trial in shallow water saw 31 live footmarks with one runner and roaming monsters, and 14 with two runners
+  (`docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json`). One runner alone keeps at most 9.
+
+### Kuluu
+
+- Kuluu took the landing of a player only, and gave other actors the step sound alone.
+- Now each landing that passes the handler tests leaves its marks and ground effect. The change is uncompiled.
+
+### Where it was read
+
+- Call `0x100C7671` in the actor frame `0x100C63D0`, after the status tests from `0x100C7638` (5 at `0x10095680`, 0x55 at `0x100956A0`).
+- Handler `0x100D4BC0`: footmark block `0x100D51AB`, ground effect call `0x100D5368` to `0x100D63F0`, model test `0x100D12D0`.
+
+### Unknowns
+
+- Actor byte `+0x8AC` bit 0 ends the handler at its start. Its two writers have no direct call, so its cause is not known.
+- What the own `fmrk` of the four files looks like. Kuluu uses the system one for them.
+- No paired frame shows a monster's footmark in Kuluu.

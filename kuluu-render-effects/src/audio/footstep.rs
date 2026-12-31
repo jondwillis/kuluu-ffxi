@@ -420,7 +420,6 @@ pub fn emit_motion_footsteps(
         let Some(terrain) = geometry.terrain_nearest(position.xz(), position.y) else {
             continue;
         };
-        let player = is_self || entity.kind == kuluu_snapshot::EntityKind::Pc;
         let running = actor.inputs.moving && !actor.inputs.walking;
         let info = actor_foot_info(
             look,
@@ -435,7 +434,7 @@ pub fn emit_motion_footsteps(
             directory_loaded: tables.file_id.is_some(),
             flying: actor.movement_type() == MovementType::Flying,
         };
-        if crate::footmark::landing_is_drawn(player, step) {
+        if step.pass() {
             landings.write(crate::footmark::FootLanded {
                 position,
                 terrain,
@@ -997,6 +996,25 @@ mod tests {
             }
             let stepped = self.app.world().resource::<Stepped>();
             (stepped.sounds > 0, stepped.landings > 0)
+        }
+    }
+
+    #[test]
+    fn every_kind_of_actor_leaves_footmarks() {
+        use kuluu_snapshot::{EntityKind, EventActorFlags};
+        let mut rig = StepRig::new();
+        for kind in [EntityKind::Pc, EntityKind::Npc, EntityKind::Mob] {
+            rig.app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot
+                .entities[0]
+                .kind = kind;
+            let flags = EventActorFlags {
+                id: StepRig::PLAYER,
+                ..default()
+            };
+            assert_eq!(rig.lands(true, flags), (true, true), "{kind:?}");
         }
     }
 

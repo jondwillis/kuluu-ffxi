@@ -6430,6 +6430,19 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks and ground dust of walking NPCs and monsters",
+   "feature_id": "world-render.footstep-effects-footmarks-and-ground-du-562280",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0: the footstep handler tests no actor kind. survey-b64a-w106 saw extra reference footmarks from roaming monsters. Kuluu drew them for players only; the fix is uncompiled and unseen",
+   "reachability": "!pos 250 4 -158 103 and stand still while monsters roam. Check: build/implement-2d89/checks/g379_npcmarks.py",
+   "chart": "docs/charts/effects-footmark-lifetime.md#footmarks-of-npcs-and-monsters",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }
