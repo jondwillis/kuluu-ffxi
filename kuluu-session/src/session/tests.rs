@@ -15145,6 +15145,64 @@ fn a_zone_line_draws_its_colour_five_run_highlighted() {
     );
 }
 
+/// Zone 246 entry 9441 of game 30261102_0 sets the catalyst name in colour 2.
+#[test]
+fn a_zone_line_draws_its_colour_two_run_as_an_item() {
+    use crate::state::ChatSpanKind;
+    let msg = ZoneMessage {
+        message_index: 9441,
+        speaker: None,
+        actor: None,
+        nums: Vec::new(),
+        chat_mode: 146,
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        &msg.nums,
+        Some("The {SetColor:2}MC-I-SR01{SetColor:1} will be used.".into()),
+        ChatChannel::GameMessage {
+            log_mode: Some(146),
+        },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &crate::event_dialog::ItemWording::default(),
+    );
+    let spans: Vec<_> = line
+        .spans
+        .iter()
+        .map(|span| (span.text.as_str(), span.kind))
+        .collect();
+    assert_eq!(
+        spans,
+        [
+            ("The ", ChatSpanKind::Text),
+            ("MC-I-SR01", ChatSpanKind::Item),
+            (" will be used.", ChatSpanKind::Text)
+        ]
+    );
+}
+
+#[test]
+fn event_speech_draws_its_colour_two_and_three_runs_as_names() {
+    use crate::state::ChatSpanKind;
+    let run = |start, end, code| kuluu_snapshot::ChoiceColorRun { start, end, code };
+    let spans = event_speech_spans(
+        "a red b blue",
+        &[],
+        &crate::event_dialog::ItemWording::default(),
+        &[run(2, 5, 2), run(8, 12, 3)],
+    );
+    let kinds: Vec<_> = spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
+    assert_eq!(
+        kinds,
+        [
+            ("a ", ChatSpanKind::Text),
+            ("red", ChatSpanKind::Item),
+            (" b ", ChatSpanKind::Text),
+            ("blue", ChatSpanKind::KeyItem),
+        ]
+    );
+}
+
 #[test]
 fn zone_text_stays_behind_chat_and_ahead_of_battle_and_system_messages() {
     use ffxi_proto::map::s2c;

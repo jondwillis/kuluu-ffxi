@@ -56,7 +56,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 7F B5 n | 15 (15) | Feral skill name of file 55689 | 0x100c211a | Blank, also in a menu | kuluu-next-dwfc.3.50 |
 | 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion until kuluu-next-dwfc.3.55; now the motion of each line that Kuluu prints (46, 50, 54) | kuluu-next-dwfc.3.55 |
 | Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank | kuluu-next-dwfc.3.50 |
-| 1E 02 | 7 (7) | Item colour in raw text | 0x100c27ec | Plain colour | kuluu-next-dwfc.3.56 |
+| 1E 02 | 7 (7) | Item colour in raw text | 0x100c27ec | Plain colour until kuluu-next-dwfc.3.56; now the item colour | kuluu-next-dwfc.3.56 |
 | 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text until kuluu-next-dwfc.3.53; now the digits | kuluu-next-dwfc.3.53 |
 | Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | The line is refused; the fallback wording prints | kuluu-next-dwfc.3.52 |
 | EF2F, EF39, EF43 | 3 (30) | Three mentor marker flags | Font page, not read | Replacement character until kuluu-next-dwfc.3.49; now the rank flag of the Assist lines | kuluu-next-dwfc.3.49 |
@@ -90,6 +90,7 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
 - Tag 82 and kinds 88, 89, 8A read tables that this chart did not identify.
 - EF2F to EF4C: the trail byte is the rank icon index of an Assist line (docs/assist-channel-research-20261202.md, Finding 3).
   EF2F, EF39 and EF43 are mentor ranks 1, 2 and 3 with mastery rank 1.
+- 1E 02 and 1E 03 set the colours that the item and key item tags use for their names.
 - 7F 87: operand 0 asks the actor and any other operand the target. The answer is one bit for each entity index (table 0x1047e858).
   The 0x00D and 0x00E handlers set it from the part that also carries the HP. It is not the name, the count or the party state.
   The player's own bit also comes from the zone-in block and from 0x037; LSB sends 0 there. Kuluu does not read those two.
