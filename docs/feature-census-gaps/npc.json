@@ -2420,6 +2420,19 @@
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "An event places and turns a ship that has a route (opcodes 0x37 and 0xD8)",
+   "feature_id": "npc.an-event-places-and-turns-a-ship-that-ha-1bdc88",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "reachability": "!zone 32 then !cs 0 (ship 16908447); also zone 246 events 10010 to 10013",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w344 of game 30261102_0 and a static event scan; no client ran. Rule: a running path stage keeps the ship; after it, the ship stands at the event place and angles, and it eases its turn by 1/8 per frame. Check: g620_shipevent.py compares the drawn ship place in both clients",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.62"
   }
  ]
 }
