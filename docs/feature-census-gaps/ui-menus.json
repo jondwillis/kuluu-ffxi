@@ -254,7 +254,7 @@
    "feature_id": "ui-menus.search-monstrosity-the-list-draws-the-zo-ad9ab3",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.41",
+   "owner_bead": "kuluu-next-dwfc.6.44",
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
    "chart_game": "30261102_0",
    "basis": "Static read (0x10210200, 0x10210040, 0x1020FD60); docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json saw a zone row (Uleguerand Range). Kuluu draws the three scope rows only.",
@@ -266,7 +266,7 @@
    "feature_id": "ui-menus.zone-list-of-an-event-move-confirm-and-c-8da196",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.41",
+   "owner_bead": "kuluu-next-dwfc.6.44",
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
    "chart_game": "30261102_0",
    "basis": "Static read (0x10210510 plays the confirm sound; the window framework plays move and cancel, 0x101196F0). The Kuluu dialog handler returns before its cue code for this window; no sound log taken.",
@@ -290,7 +290,7 @@
    "feature_id": "ui-menus.player-trade-the-pointer-over-the-own-of-c2369f",
    "state": "open",
    "priority": "4",
-   "owner_bead": "kuluu-next-dwfc.6.42",
+   "owner_bead": "kuluu-next-dwfc.6.45",
    "basis": "Kuluu ignores the pointer on a locked offer, Cancel included. The reference draw keeps the cursor on OK or Cancel (0x10152E80); its pointer rule there was not read.",
    "reachability": "Two characters on the shared server."
   }

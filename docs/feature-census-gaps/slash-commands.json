@@ -565,7 +565,7 @@
    "feature_id": "slash-commands.mailbox-deliverybox-and-sendpost-before-ab549b",
    "state": "open",
    "priority": "4",
-   "owner_bead": "kuluu-next-dwfc.6.42",
+   "owner_bead": "kuluu-next-dwfc.6.45",
    "basis": "Static read: 0x1007E490 and 0x1007E560 use the house record test 0x100F97C0, as do 0x1014FD80, 0x101CD670 and 0x101DC3E0 (not traced). Kuluu has no such test there.",
    "reachability": "Own Mog House in a starting city with a delayed s2c 0x067."
   }
