@@ -1685,6 +1685,45 @@
     "How often an engaged player has no valid target; there the reference selects and Kuluu refuses"
    ],
    "chart_kuluu": "same"
+  },
+  {
+   "family": "combat",
+   "scenario": "The result word before a battle result (\"Resist!\", \"Immunobreak!\", \"Cover!\") prints from the action result bits",
+   "feature_id": "combat.the-result-word-before-a-battle-result-r-750f4c",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.3.43",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Cast an enfeebling spell that a resist trait stops: LSB sets RESIST in globals/spells/enfeebling_spell.lua and enfeebling_song.lua; Immunobreak in the same file. Basic messages 2, 82, 83, 85 carry the code",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "combat",
+   "scenario": "A battle line about a monster with a plural name takes the plural verb",
+   "feature_id": "combat.a-battle-line-about-a-monster-with-a-plu-894a70",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.45",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Attack Archaic Gears (mob pool 219, name_prefix 64), or spawn any monster with byte 0x27 bit 6 set",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "combat",
+   "scenario": "Basic messages with a key item, special reward or bonus condition tag print the installed text",
+   "feature_id": "combat.basic-messages-with-a-key-item-special-r-11522c",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.52",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "!exec player:messageBasic(759, 1) and messageBasic(706, 1)",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

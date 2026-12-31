@@ -534,6 +534,19 @@
     "items: Item detail card: order of augment summary, signature and item level, and the page arrow on a usage-line card",
     "items: Item detail card: pages for an augmented item whose description overflows"
    ]
+  },
+  {
+   "family": "items",
+   "scenario": "An event or obtain line with a count of one prints the article, not the digit 1",
+   "feature_id": "items.an-event-or-obtain-line-with-a-count-of-64579e",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.51",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 1: !exec player:messageSpecial(6401, 605, 1); zone 230 !cs 37 or 90",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

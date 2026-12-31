@@ -37,6 +37,19 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.9.6",
    "basis": "Reference observed 2026-12-29 (zone 104 event 901); Kuluu read from code only"
+  },
+  {
+   "family": "events",
+   "scenario": "An event line whose code has a zero operand still waits for the confirm key",
+   "feature_id": "events.an-event-line-whose-code-has-a-zero-oper-296436",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.54",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 71 !cs 112 (entries 11627 to 11630, code 7F B5 00); zone 233 !cs 66 (entry 8136, code 18 00)",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

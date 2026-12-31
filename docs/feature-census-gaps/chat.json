@@ -1220,6 +1220,45 @@
    "scorecard_rows": [
     "chat: Delivery box: chat lines when Take is refused and when ten parcels wait"
    ]
+  },
+  {
+   "family": "chat",
+   "scenario": "Log lines of mode 15 (event narration of an act) and modes 13, 14, 124, 151 and 214 draw in their row colour",
+   "feature_id": "chat.log-lines-of-mode-15-event-narration-of-a42b5b",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.3.44",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 230: !exec player:messageSpecial(10376) (mode 15); zone 246: messageSpecial(9187) (mode 124); events: zone 50 !cs 859, 5050 or 9",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "chat",
+   "scenario": "Accented letters of installed dialogue (e acute, n tilde, c cedilla) draw as letters",
+   "feature_id": "chat.accented-letters-of-installed-dialogue-e-d9d4a1",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.48",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 230 !cs 1009 (entry 7323); zone 238 !cs 249 (entry 7881, n tilde); zone 45 !cs 323",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "chat",
+   "scenario": "The catalyst name in the zone 246 synthesis lines has the item colour",
+   "feature_id": "chat.the-catalyst-name-in-the-zone-246-synthe-e24463",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.56",
+   "basis": "Static read by implement-2d89-w282 of game 30261102_0 and a scan of its English tables; no client ran",
+   "reachability": "Zone 246 !cs 416 (entries 9405 to 9410) and !cs 426 (9431, 9441, 9442)",
+   "chart": "docs/charts/chat-text-control-codes-dropped.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }
