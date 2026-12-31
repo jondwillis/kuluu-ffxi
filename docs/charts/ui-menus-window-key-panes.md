@@ -265,8 +265,11 @@ Rule:
 - A move between two cells of the partner plays 1. A cell with an item shows the card of that item.
 - Enter in the partner's offer plays 2 and does nothing.
 - Cancel in the partner's offer plays 3. It gives the keys back and puts the cursor of the own offer on Cancel.
+- The pointer over a locked offer: it takes the cursor to Cancel or to OK. Over any other cell of the offer the cursor
+  goes to OK, because the drawing of the window moves it back. A press on Cancel still cancels the trade. A press on OK does nothing.
 
-Read from: own offer `0x10152BB0`, partner's offer `0x1013A650`, the card of a partner's item `0x1013A540`. `0x1013AE40` is the trade with
+Read from: own offer `0x10152BB0`, partner's offer `0x1013A650`, the card of a partner's item `0x1013A540`, the pointer
+`0x1011A140` and `0x101267F0`. `0x1013AE40` is the trade with
 an NPC. It has no case for the key.
 The lock: `0x101528E0` sets it, and the drawing of the own offer (`0x10152E80`) keeps the cursor on OK or Cancel and turns
 off the arrow links. The menus `trade` (own offer, 11 elements) and `gift` (partner's offer, 8 elements) are in
@@ -274,7 +277,7 @@ off the arrow links. The menus `trade` (own offer, 11 elements) and `gift` (part
 
 Unknowns:
 
-- What the pointer does over the own offer while it is locked was not read. Kuluu ignores it then.
+- The pointer rule was read from the hit test, the focus move and the drawing. No trial drew it.
 - No paired frame shows the cursor in the partner's offer.
 
 ## Treasure Pool
@@ -322,19 +325,25 @@ Rule:
 - Both lists of an event keep the zones of the passage table that are large enough for the size operand. 0xFF asks for no size.
   The Belligerency list also needs a Belligerency cap.
 - The Monstrosity list draws the scope rows, under the Current Region rule, and then its zones.
+  Its zones are the visited, named zones of the passage table that have a Belligerency cap, in the order of the regions.
+  A zone row searches that zone with the Monstrosity condition, as Current Area does for the own zone. The list stays open.
+- A zone row of an event reads `Lv%2d~` with the zone's level. A row of the Belligerency list and of the
+  Monstrosity list reads `~Lv%2d` with the cap.
 
 Read from: handler `0x10210510`, rebuild `0x10210200`, scope rows `0x1020FB80`, region rows `0x1020FEA0`, zone rows `0x10210040`,
 zone filter `0x10107240`, open `0x102103F0`, close `0x10210410`, option table `0x101951C0`. The other uses open from `0x102107E0`,
 `0x10210820` and `0x102109B0`. Region of a zone `0x1020BC90`, its zone count `0x1020FD60`, the event opcode `0x100B9D90`,
-passage table `0x1020FDA0`.
+passage table `0x1020FDA0`. The row notes `0x1020FE30`.
 
 Kuluu: `AreaListView` and `area_rows` in `kuluu-render-windows/src/hud/player_search.rs`, the key in `search_key` of
 `text_input/player_search.rs`, and the stored state in `sync_config_store` of `config_pages.rs`, for each character.
 The zone list of an event is `event_area_rows`, with `hud/event_area_picker.rs` and `text_input/dialog/area_picker.rs`.
+Its sounds are in [audio-system-sound-triggers.md](audio-system-sound-triggers.md#event-windows).
+The Monstrosity list is `monstrosity_rows`, drawn by `hud/search_criteria.rs` with its keys in `text_input/search_criteria.rs`.
 
 Unknowns:
 
-- The Monstrosity list of Kuluu draws only its scope rows, and always all three.
+- No trial drew the zone rows of the Monstrosity list in Kuluu.
 - No trial drew a zone list of an event with the window key, or a Search list without Current Region.
 - The list of 12 rows was taken for Unity from its callers. No trial named it.
 - That option `0x45` is kept for each character was taken from the other options of the same table.

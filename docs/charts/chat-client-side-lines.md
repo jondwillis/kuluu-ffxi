@@ -201,8 +201,12 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 - The player can close the window during the hold. Only the line (`0x101D9090`) and one window handler that sets the
   state of an element (`0x101DA8A0`) read the hold mark, so no key test refuses the cancel. The bid send also sets a
   mark that the line clears (`0x101DAB80`). What that mark draws was not read.
+- A bid confirm before the result of an earlier bid prints error 110 and sends nothing (`0x101D9B50`). The send sets
+  the flag (`0x101DAB80`), and the result clears it (`0x101D8FB0`), as does `0x101DB8B0`. The bid question then stays
+  open. The flag is clear during the hold, so a bid confirmed there is sent.
 - Built, not compiled: Kuluu prints a held line when the player closes the Auction House, and a later answer at once.
-  While a bid waits, Kuluu takes only the cancel key. The reference also takes other keys then; not built.
+  While a bid waits, the keys work, and the session refuses a second bid before the result (`second_bid_refusal`).
+  Kuluu closes the bid question on that refusal.
 
 Error 176 comes on Enter on a Sell row (`0x101DAE20`, `0x100FECD0`), before the partial stack note and before error 109.
 The item record must have charges (+0x2D), extdata byte 0 must be 1, and byte 3 must have bit 0x10 or 0x20. LSB sets 0x10
@@ -218,7 +222,7 @@ below the maximum and 0x20 at zero, so Kuluu compares the charge count with the 
 | 187 | Row 2 (Mode Switch) of the Merit Points menu under status 143, 257 or 269 (`0x1014ACD0`) | Built |
 | 190 | The Mog Garden row of the exit list without its flag, which also dims the row (`0x101D7B10`) | Built. Kuluu always dims the row |
 | 108 | A bid with no free row among eight sale rows (`0x101DAB80`) | Not built: LSB holds at most seven sales, so it cannot print |
-| 110 | A bid confirm while the flag of an earlier bid is set (`0x101D9B50`). The s2c bid result clears it | Not built: Kuluu takes no input while a request is open. Check whether the reference lets a second confirm through |
+| 110 | A bid confirm while the flag of an earlier bid is set (`0x101D9B50`). The s2c bid result clears it | Built. The bid question closes, which it does not in the reference |
 | 128 | The shop buy window with no free slot in the inventory (`0x10211290`) | Not built: a matched row of `vendor.json` records no line for this case |
 | 194 | Emote List: Enter on a chair row whose bit in s2c 0x11A is clear (`0x10227280`, `0x10227550`). `/sitchair` prints nothing | Built, with the three deeper lists of the window |
 | Notice 15 | A synthesis send with more than eight units in the ten slots (`0x101E1D40`). It comes before errors 99, 140, 81 and 100 | Not built: the Kuluu count control stops at eight units, so the state cannot occur. The reference control is not read |

@@ -454,7 +454,12 @@ impl SearchPickNav {
 
     /// One Down or Up press.
     pub fn step(&mut self, down: bool) {
-        self.focus = self.focus.step(down, self.kind.rows());
+        self.step_of(down, self.kind.rows());
+    }
+
+    /// One Down or Up press in a list of `rows` rows.
+    pub fn step_of(&mut self, down: bool, rows: usize) {
+        self.focus = self.focus.step(down, rows);
     }
 }
 

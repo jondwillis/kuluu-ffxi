@@ -877,12 +877,13 @@ fn search_command(
             conditions: set.clone(),
         },
         SearchList::Criterion(SearchCriterion::Monstrosity)
-            if submit.scope != PlayerSearchScope::CurrentArea =>
+            if submit.scope != PlayerSearchScope::CurrentArea || submit.zone.is_some() =>
         {
             AgentCommand::PlayerMonstrositySearch {
                 revision,
                 scope: submit.scope,
-                zones,
+                // A zone row asks about its own zone.
+                zones: submit.zone.map_or(zones, |zone| vec![zone]),
             }
         }
         &SearchList::Criterion(criterion) => AgentCommand::PlayerCriterionSearch {

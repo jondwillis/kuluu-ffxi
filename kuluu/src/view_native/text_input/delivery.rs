@@ -72,6 +72,9 @@ fn mailbox_answer(
     let error = CommandFeedback::CommandError {
         echo: line.to_owned(),
     };
+    if snapshot.self_house_record_pending() {
+        return MailboxAnswer::Refuse(vec![error]);
+    }
     if snapshot.self_in_another_mog_house() {
         return MailboxAnswer::Refuse(vec![
             CommandFeedback::game_message(
@@ -1677,6 +1680,24 @@ mod mailbox_tests {
             panic!("outdoors refuses");
         };
         assert_eq!(outdoors.len(), 1);
+    }
+
+    #[test]
+    fn a_gated_city_house_refuses_until_its_record_arrives() {
+        let mut waiting = snapshot(true, None);
+        waiting.zone_id = Some(230);
+        let MailboxAnswer::Refuse(lines) = mailbox_answer(&waiting, true, "/mailbox") else {
+            panic!("no record yet");
+        };
+        assert!(matches!(
+            lines.as_slice(),
+            [CommandFeedback::CommandError { echo }] if echo == "/mailbox"
+        ));
+        waiting.mh_guest = Some(false);
+        assert_eq!(
+            mailbox_answer(&waiting, true, "/mailbox"),
+            MailboxAnswer::Open
+        );
     }
 
     #[test]

@@ -15,7 +15,9 @@ use super::*;
 
 use ffxi_proto::map::search_comment::Genre;
 use ffxi_proto::search::SearchCriterion;
-use kuluu_render::hud::player_search::ListFocus;
+use kuluu_render::hud::player_search::{
+    monstrosity_rows, AreaRow, ListFocus, PassageTable, SearchArea, SearchAreaTable,
+};
 use kuluu_render::hud::search_criteria::{
     self as view, CriteriaKey, CriteriaKind, CriteriaOutcome, NameFocus, RangeField,
     SearchCriteriaNav, SearchPickKind, SearchPickNav, MASTER_LEVEL_MAX, MASTER_LEVEL_MIN,
@@ -297,14 +299,16 @@ fn row_start(label: &str, shells: [Option<u32>; 2]) -> RowStart {
     }
 }
 
-/// The search a picked list row sends, how far it asks, and whether the list
-/// stays open.
-/// `own_unity` is the player's Unity leader id, zero for none.
+/// The search a picked list row sends, how far it asks, the zone a zone row names, and whether
+/// the list stays open.
+/// `own_unity` is the player's Unity leader id, zero for none. `areas` are the rows of the
+/// Monstrosity list.
 fn pick_confirm(
     kind: SearchPickKind,
     cursor: usize,
     own_unity: Option<u8>,
-) -> Option<(SearchCriterion, PlayerSearchScope, bool)> {
+    areas: &[AreaRow],
+) -> Option<(SearchCriterion, PlayerSearchScope, Option<u16>, bool)> {
     match kind {
         SearchPickKind::Unity => {
             let leader = match cursor {
@@ -314,21 +318,23 @@ fn pick_confirm(
             Some((
                 SearchCriterion::Unity(leader),
                 PlayerSearchScope::CurrentArea,
+                None,
                 false,
             ))
         }
         SearchPickKind::Monstrosity => {
-            let scope = match cursor {
-                0 => PlayerSearchScope::CurrentArea,
-                1 => PlayerSearchScope::Region,
-                2 => PlayerSearchScope::AllAreas,
-                _ => return None,
+            let (scope, zone) = match *areas.get(cursor)? {
+                AreaRow::Scope(SearchArea::CurrentArea) => (PlayerSearchScope::CurrentArea, None),
+                AreaRow::Scope(SearchArea::CurrentRegion) => (PlayerSearchScope::Region, None),
+                AreaRow::Scope(SearchArea::AllAreas) => (PlayerSearchScope::AllAreas, None),
+                AreaRow::Zone(zone) => (PlayerSearchScope::CurrentArea, Some(zone)),
+                AreaRow::Region { .. } => return None,
             };
-            Some((SearchCriterion::Monstrosity, scope, true))
+            Some((SearchCriterion::Monstrosity, scope, zone, true))
         }
         SearchPickKind::Comment => {
             let criterion = SearchCriterion::Comment(Genre::from_index(cursor)?);
-            Some((criterion, PlayerSearchScope::CurrentArea, false))
+            Some((criterion, PlayerSearchScope::CurrentArea, None, false))
         }
     }
 }
@@ -370,6 +376,8 @@ fn search_criteria_input_system(
     mut memory: ResMut<SearchCriteriaMemory>,
     availability: Option<Res<SelfChatAvailability>>,
     queries: Option<Res<PlayerSearchQueries>>,
+    table: Option<Res<SearchAreaTable>>,
+    passage: Option<Res<PassageTable>>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -464,6 +472,20 @@ fn search_criteria_input_system(
     let kept = queries.as_deref().and_then(PlayerSearchQueries::conditions);
 
     if let Some(mut nav) = stack.search_pick {
+        let areas = match nav.kind {
+            SearchPickKind::Monstrosity => monstrosity_rows(
+                table.as_deref().and_then(|table| table.0.as_ref()),
+                passage
+                    .as_deref()
+                    .map_or(&[][..], |passage| passage.0.as_slice()),
+                &scene.snapshot,
+            ),
+            _ => Vec::new(),
+        };
+        let rows = match nav.kind {
+            SearchPickKind::Monstrosity => areas.len(),
+            kind => kind.rows(),
+        };
         let mut open = true;
         for key in keys {
             claims.claim(&key);
@@ -471,17 +493,18 @@ fn search_criteria_input_system(
                 open = false;
                 break;
             } else if matches_action(bindings, Action::NavDown, &key) {
-                nav.step(true);
+                nav.step_of(true, rows);
             } else if matches_action(bindings, Action::NavUp, &key) {
-                nav.step(false);
+                nav.step_of(false, rows);
             } else if matches_action(bindings, Action::NavConfirm, &key) {
-                if let Some((criterion, scope, stays)) =
-                    pick_confirm(nav.kind, nav.focus.cursor, own_unity)
+                if let Some((criterion, scope, zone, stays)) =
+                    pick_confirm(nav.kind, nav.focus.cursor, own_unity, &areas)
                 {
                     memory.remember_pick(&nav);
                     let choice = PlayerSearchSubmit {
                         origin,
                         scope,
+                        zone,
                         ..criterion_submit(criterion)
                     };
                     let refining = stack.search_refine.take().is_some();
@@ -764,26 +787,44 @@ mod tests {
     #[test]
     fn a_picked_list_row_sends_its_criterion() {
         use PlayerSearchScope::{AllAreas, CurrentArea, Region};
-        let unity = |cursor, own| pick_confirm(SearchPickKind::Unity, cursor, own);
-        let leader = |id| Some((SearchCriterion::Unity(id), CurrentArea, false));
+        let unity = |cursor, own| pick_confirm(SearchPickKind::Unity, cursor, own, &[]);
+        let leader = |id| Some((SearchCriterion::Unity(id), CurrentArea, None, false));
         assert_eq!(unity(0, Some(1)), leader(1));
         assert_eq!(unity(2, Some(1)), leader(2));
         assert_eq!(unity(11, None), leader(11));
         assert_eq!(unity(0, Some(0)), None);
         assert_eq!(unity(0, None), None);
-        let monstrosity = |cursor| pick_confirm(SearchPickKind::Monstrosity, cursor, None);
-        for (cursor, scope) in [(0, CurrentArea), (1, Region), (2, AllAreas)] {
+        let areas = [
+            AreaRow::Scope(SearchArea::CurrentArea),
+            AreaRow::Scope(SearchArea::AllAreas),
+            AreaRow::Zone(5),
+        ];
+        let monstrosity = |cursor| pick_confirm(SearchPickKind::Monstrosity, cursor, None, &areas);
+        for (cursor, scope, zone) in [
+            (0, CurrentArea, None),
+            (1, AllAreas, None),
+            (2, CurrentArea, Some(5)),
+        ] {
             assert_eq!(
                 monstrosity(cursor),
-                Some((SearchCriterion::Monstrosity, scope, true)),
+                Some((SearchCriterion::Monstrosity, scope, zone, true)),
                 "the list stays open"
             );
         }
         assert_eq!(monstrosity(3), None);
+        assert_eq!(
+            pick_confirm(
+                SearchPickKind::Monstrosity,
+                0,
+                None,
+                &[AreaRow::Scope(SearchArea::CurrentRegion)]
+            ),
+            Some((SearchCriterion::Monstrosity, Region, None, true))
+        );
         for (cursor, genre) in Genre::ALL.into_iter().enumerate() {
             assert_eq!(
-                pick_confirm(SearchPickKind::Comment, cursor, None),
-                Some((SearchCriterion::Comment(genre), CurrentArea, false))
+                pick_confirm(SearchPickKind::Comment, cursor, None, &[]),
+                Some((SearchCriterion::Comment(genre), CurrentArea, None, false))
             );
         }
     }

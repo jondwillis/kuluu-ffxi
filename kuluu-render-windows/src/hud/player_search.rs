@@ -34,6 +34,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use ffxi_dat::main_dll::PassageZone;
 use ffxi_dat::search_regions::SearchAreas;
 use kuluu_render_ui::list_cursor::ListViewport;
 use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, RowBudget, UncutCard};
@@ -270,6 +271,22 @@ impl SearchArea {
 #[derive(Resource, Default)]
 pub struct SearchAreaTable(pub Option<SearchAreas>);
 
+/// The install's Odyssean Passage zone table, which the Monstrosity list of Search filters by.
+/// Empty without an install.
+#[derive(Resource, Default)]
+pub struct PassageTable(pub Vec<PassageZone>);
+
+/// A zone's Belligerency cap, or `None` for a zone without one.
+pub fn belligerency_cap(passage: &[PassageZone], zone: u16) -> Option<u8> {
+    let row = passage.iter().find(|row| row.zone == zone)?;
+    (row.belligerency_cap > 0).then_some(row.belligerency_cap)
+}
+
+/// The note of a zone row that shows the Belligerency cap.
+pub fn cap_note(cap: u8) -> String {
+    format!("~Lv{cap:>2}")
+}
+
 /// A row of the Search > Area list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AreaRow {
@@ -362,6 +379,26 @@ fn region_or_zone_rows(
     }
 }
 
+/// The rows of Search > Monstrosity: the scope rows, then each visited zone with a Belligerency
+/// cap, in region order. The window key does not change them
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+pub fn monstrosity_rows(
+    table: Option<&SearchAreas>,
+    passage: &[PassageZone],
+    snapshot: &SceneSnapshot,
+) -> Vec<AreaRow> {
+    let mut rows: Vec<AreaRow> = scope_rows(table, snapshot.zone_id)
+        .into_iter()
+        .map(AreaRow::Scope)
+        .collect();
+    if let Some(table) = table {
+        rows.extend(region_or_zone_rows(table, AreaListView::Zones, |zone| {
+            snapshot.zone_visited(zone) && belligerency_cap(passage, zone).is_some()
+        }));
+    }
+    rows
+}
+
 /// The rows of an event's zone window: those of the area list without its scope rows, over the
 /// zones the event offers. `opened` is the region whose zones it shows
 /// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
@@ -411,15 +448,6 @@ pub fn holds_results_level(stack: &kuluu_render_ui::input_mode::MenuStack) -> bo
 /// True while the Search level is on top with its area list open.
 pub fn area_list_open(mode: &InputMode) -> bool {
     search_stack(mode).is_some_and(|stack| stack.search_area.is_some())
-}
-
-/// The help line of row `cursor` in a list that opens with the scope rows
-/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json
-/// `monstrosity_rows`).
-pub fn scope_help(cursor: usize) -> &'static str {
-    SearchArea::ROWS
-        .get(cursor)
-        .map_or(AREA_HELP, |area| area.help())
 }
 
 /// The help line while the area list is open: the cursor row's, and a zone list's own.
@@ -2006,6 +2034,33 @@ mod tests {
             area_rows(None, &snapshot, AreaListView::Regions).len(),
             3,
             "no install, no regions"
+        );
+    }
+
+    #[test]
+    fn the_monstrosity_list_adds_each_visited_zone_with_a_cap_to_the_scope_rows() {
+        let passage = |zone, belligerency_cap| PassageZone {
+            zone,
+            size: 2,
+            level: 1,
+            belligerency_cap,
+        };
+        let zones = [passage(230, 30), passage(231, 0), passage(232, 40)];
+        let rows = monstrosity_rows(Some(&table()), &zones, &snapshot_with(&[230, 231, 107]));
+        assert_eq!(
+            rows,
+            [
+                AreaRow::Scope(SearchArea::CurrentArea),
+                AreaRow::Scope(SearchArea::CurrentRegion),
+                AreaRow::Scope(SearchArea::AllAreas),
+                AreaRow::Zone(230),
+            ]
+        );
+        assert_eq!(cap_note(9), "~Lv 9");
+        assert_eq!(
+            monstrosity_rows(None, &zones, &snapshot_with(&[230])).len(),
+            3,
+            "no install, no zones"
         );
     }
 

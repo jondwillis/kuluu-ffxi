@@ -24,6 +24,12 @@ pub(super) enum AreaKey {
     Used,
     /// The first page changed between regions and zones.
     Switched,
+    /// The cursor went to another row.
+    Moved,
+    /// A region opened its zones, or a zone answered the window.
+    Confirmed,
+    /// The opened region closed, or cancel answered the window.
+    Cancelled,
 }
 
 /// Handles one key while the frame is a zone window. Cancel answers the window,
@@ -73,6 +79,7 @@ pub(super) fn area_picker_key(
     let rows = event_area_rows(table, offered, shown, region, |zone| {
         snapshot.zone_visited(zone)
     });
+    let before = focus.cursor;
     if bindings.matches_logical(Action::NavUp, key) {
         *focus = focus.step(false, rows.len());
     } else if bindings.matches_logical(Action::NavDown, key) {
@@ -86,13 +93,21 @@ pub(super) fn area_picker_key(
                 answer(u32::from(*zone));
                 *area = AreaPickCursor::default();
             }
-            _ => {}
+            _ => return AreaKey::Used,
         }
-    } else if bindings.matches_logical(Action::NavCancel, key) && area.open.take().is_none() {
-        answer(0);
-        *area = AreaPickCursor::default();
+        return AreaKey::Confirmed;
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        if area.open.take().is_none() {
+            answer(0);
+            *area = AreaPickCursor::default();
+        }
+        return AreaKey::Cancelled;
     }
-    AreaKey::Used
+    if focus.cursor == before {
+        AreaKey::Used
+    } else {
+        AreaKey::Moved
+    }
 }
 
 #[cfg(test)]
@@ -141,7 +156,10 @@ mod tests {
             table: None,
             view: None,
         };
-        for (key_code, key) in [(KeyCode::Enter, Key::Enter), (KeyCode::Escape, Key::Escape)] {
+        for (key_code, key, want) in [
+            (KeyCode::Enter, Key::Enter, AreaKey::Used),
+            (KeyCode::Escape, Key::Escape, AreaKey::Cancelled),
+        ] {
             let ev = pressed(key_code, key);
             assert_eq!(
                 area_picker_key(
@@ -153,7 +171,7 @@ mod tests {
                     &mut window,
                     &tx
                 ),
-                AreaKey::Used
+                want
             );
         }
         assert!(matches!(
@@ -166,6 +184,58 @@ mod tests {
             })
         ));
         assert!(rx.try_recv().is_err());
+    }
+
+    /// docs/charts/audio-system-sound-triggers.md, the zone window of an event.
+    #[test]
+    fn a_move_a_region_and_the_way_back_report_their_keys() {
+        let bindings = Bindings::default();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut zones = snapshot(false);
+        if let Some(list) = zones.dialog.as_mut().and_then(|d| d.area_picker.as_mut()) {
+            list.zones = [100, 101]
+                .map(|zone| kuluu_snapshot::AreaPickZone { zone, level: 1 })
+                .to_vec();
+        }
+        // Zones 100 and 101, one bit per zone id.
+        zones.zones_visited = vec![0; 13];
+        zones.zones_visited[12] = 0b0011_0000;
+        let mut rows = vec![Vec::new(); 49];
+        rows[4] = vec![100, 101];
+        let mut world = World::new();
+        world.insert_resource(SearchAreaTable(Some(
+            ffxi_dat::search_regions::SearchAreas::from_rows(rows, |zone| {
+                Some(ffxi_dat::search_regions::ZoneLabel {
+                    name: zone.to_string(),
+                    short: zone.to_string(),
+                })
+            }),
+        )));
+        let mut state = SystemState::<AreaWindow>::new(&mut world);
+        let mut cursor = DialogCursor::default();
+        let mut window = state.get_mut(&mut world).expect("window params");
+        for (key_code, key, want) in [
+            (KeyCode::Enter, Key::Enter, AreaKey::Confirmed),
+            (KeyCode::ArrowDown, Key::ArrowDown, AreaKey::Moved),
+            (KeyCode::Escape, Key::Escape, AreaKey::Cancelled),
+            (KeyCode::Enter, Key::Enter, AreaKey::Confirmed),
+            (KeyCode::Enter, Key::Enter, AreaKey::Confirmed),
+        ] {
+            let did = area_picker_key(
+                &pressed(key_code, key),
+                None,
+                &bindings,
+                &mut cursor,
+                &zones,
+                &mut window,
+                &tx,
+            );
+            assert_eq!(did, want);
+        }
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::EndEventChoice { choice: 100, .. })
+        ));
     }
 
     #[test]

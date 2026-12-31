@@ -4845,7 +4845,8 @@ impl AreaPickList {
     }
 }
 
-/// One zone of an [`AreaPickList`]: its id and the level its row shows.
+/// One zone of an [`AreaPickList`]: its id and the level its row shows, which is the
+/// Belligerency cap in the Belligerency list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AreaPickZone {
     pub zone: u16,

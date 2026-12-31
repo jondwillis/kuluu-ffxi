@@ -430,6 +430,18 @@ pub(crate) fn dialog_input_system(
                 cues.play(|t| t.ui_window_switch);
                 continue;
             }
+            area_picker::AreaKey::Moved => {
+                cues.play(|t| t.ui_menu_move);
+                continue;
+            }
+            area_picker::AreaKey::Confirmed => {
+                cues.play(|t| t.ui_menu_confirm);
+                continue;
+            }
+            area_picker::AreaKey::Cancelled => {
+                cues.play(|t| t.ui_menu_cancel);
+                continue;
+            }
         }
         let row_before = cursor.cursor;
         let list = sounding_rows(scene_state.snapshot.dialog.as_ref()).cloned();

@@ -24,6 +24,7 @@ const UNAVAILABLE_ERROR: usize = 186;
 const TRY_LATER_NOTICE: usize = 45;
 const REFUSED_NOTICE: usize = 62;
 const BID_NO_ROOM_ERROR: usize = 112;
+const BID_UNANSWERED_ERROR: usize = 110;
 
 /// The errors entry that takes the place of the bid line once the hold is over.
 pub fn bid_refusal_entry(result: u8) -> Option<usize> {
@@ -146,6 +147,8 @@ pub struct AuctionFlow {
     /// The player closed the Auction House since the last Open push. No bid
     /// line is held then (docs/charts/chat-client-side-lines.md).
     window_closed: bool,
+    /// A bid went out and its result has not arrived.
+    bid_unanswered: bool,
     intent: Option<SellIntent>,
     sales_filled: [bool; AUCTION_SLOTS],
 }
@@ -221,6 +224,18 @@ impl AuctionFlow {
         Ok((sell, self.first_free_slot()))
     }
 
+    /// The errors entry that answers a bid confirm in place of the send, while the result of
+    /// an earlier bid is still to come. The hold before the line does not count
+    /// (docs/charts/chat-client-side-lines.md#auction-house-result-lines).
+    pub fn second_bid_refusal(&self) -> Option<usize> {
+        self.bid_unanswered.then_some(BID_UNANSWERED_ERROR)
+    }
+
+    /// A bid went out.
+    pub fn bid_sent(&mut self) {
+        self.bid_unanswered = true;
+    }
+
     /// Holds a bid result until its line is due; gives every other event back.
     pub fn hold_bid_result(&mut self, event: AgentEvent, now: Instant) -> Option<AgentEvent> {
         let AgentEvent::AuctionBidResult { ok, .. } = event else {
@@ -274,6 +289,7 @@ impl AuctionFlow {
                 // A new AH session starts with no sell in progress.
                 self.intent = None;
                 self.window_closed = false;
+                self.bid_unanswered = false;
                 out.events.push(AgentEvent::AuctionMenuOpened);
                 out.send_work_check = true;
             }
@@ -335,6 +351,7 @@ impl AuctionFlow {
             },
             AuctionCommand::LotCheck => self.sales_row(a, &mut out),
             AuctionCommand::Bid => {
+                self.bid_unanswered = false;
                 let (price, item_no, quantity) = match a.param {
                     AuctionParam::Bid(b) => (b.bid_price, b.item_no, b.item_stacks),
                     _ => (0, 0, 0),
@@ -461,6 +478,27 @@ mod tests {
         }
         let other = AgentEvent::AuctionMenuOpened;
         assert!(flow.hold_bid_result(other, now).is_some());
+    }
+
+    #[test]
+    fn a_second_bid_is_refused_until_the_result_of_the_first_arrives() {
+        let mut flow = AuctionFlow::default();
+        assert_eq!(flow.second_bid_refusal(), None);
+        flow.bid_sent();
+        assert_eq!(flow.second_bid_refusal(), Some(BID_UNANSWERED_ERROR));
+        flow.on_packet(&push(
+            AuctionCommand::Bid,
+            AUCTION_WORK_INDEX_NONE,
+            AUCTION_RESULT_OPEN,
+        ));
+        assert_eq!(flow.second_bid_refusal(), None);
+        flow.bid_sent();
+        flow.on_packet(&push(
+            AuctionCommand::Open,
+            AUCTION_WORK_INDEX_NONE,
+            AUCTION_RESULT_OPEN,
+        ));
+        assert_eq!(flow.second_bid_refusal(), None, "a new window");
     }
 
     #[test]

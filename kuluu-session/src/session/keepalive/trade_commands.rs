@@ -334,6 +334,13 @@ impl Keepalive<'_> {
                 if !auc_price_valid(price, &self.event_tx) {
                     return Ok(Flow::Continue);
                 }
+                if let Some(entry) = self.auction.second_bid_refusal() {
+                    let table = crate::delivery_box::RefusalTable::Errors;
+                    if let Some(line) = self.ctx.sysmes_resolver.table_line(table, entry) {
+                        let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+                    }
+                    return Ok(Flow::Continue);
+                }
                 let payload = build_subpacket_auc_bid(
                     self.sub_seq,
                     price,
@@ -352,6 +359,7 @@ impl Keepalive<'_> {
                     .await
                 {
                     Ok(()) => {
+                        self.auction.bid_sent();
                         let _ = self.event_tx.send(AgentEvent::AuctionOpStarted {
                             op: crate::state::AuctionBusy::PlacingBid,
                         });

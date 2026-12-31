@@ -50,6 +50,10 @@ Each window has three switches, for the cursor sound, the confirm sound and the 
 - A choice list plays 3 for a cancel that the event allows, and 4 for a cancel that it refuses.
 - A message page plays 3 for a cancel that the event allows, and nothing for one that it refuses.
 - An event that runs with no message window plays 3 for a cancel that it allows.
+- The zone window of an event: a move to another row plays 1. Enter on a region or a zone plays 2.
+  Cancel plays 3, from an opened region and from the first page. The window key is in
+  [ui-menus-window-key-panes.md](ui-menus-window-key-panes.md#search-area-list).
+  Read from the handler `0x10210510`, which plays 2 and 13, and the generic window rule `0x101196F0`.
 
 ### The screenshot key
 

@@ -1740,16 +1740,21 @@ impl Keepalive<'_> {
         scope: kuluu_snapshot::PlayerSearchScope,
         zones: Vec<u16>,
     ) {
-        use ffxi_proto::search::PlayerSearchRequest;
+        use ffxi_proto::search::{PlayerSearchRequest, SearchCriterion};
         let _ = self
             .event_tx
             .send(AgentEvent::PlayerSearchRequested { revision, scope });
-        let request = if scope == kuluu_snapshot::PlayerSearchScope::Region {
-            PlayerSearchRequest::MonstrosityRegion(zones)
-        } else {
-            PlayerSearchRequest::MonstrosityAllAreas
+        let request = match (scope, zones.first()) {
+            // A zone row of the list asks as Current Area does, about its own zone.
+            (kuluu_snapshot::PlayerSearchScope::CurrentArea, Some(zone)) => {
+                PlayerSearchRequest::criterion(*zone, SearchCriterion::Monstrosity)
+            }
+            (kuluu_snapshot::PlayerSearchScope::Region, _) => {
+                Some(PlayerSearchRequest::MonstrosityRegion(zones))
+            }
+            _ => Some(PlayerSearchRequest::MonstrosityAllAreas),
         };
-        if request.fits_frame() {
+        if let Some(request) = request.filter(PlayerSearchRequest::fits_frame) {
             self.spawn_search_request(revision, scope, request);
         } else {
             tracing::warn!("monstrosity search: more zones than the observed frame holds");
