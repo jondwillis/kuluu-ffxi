@@ -971,6 +971,7 @@ fn apply_cue(
         CutsceneCue::ScreenColourHold => fade.hold_black_after_end(),
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),
         CutsceneCue::KeyItemView { id } => mode.key_item_view = id,
+        CutsceneCue::TargetGauge { gauge } => mode.target_gauge = gauge,
         CutsceneCue::Scheduler {
             dat_id,
             tag,
@@ -1235,6 +1236,25 @@ mod tests {
                 &mut fade,
             );
             assert_eq!(mode.key_item_view, id);
+        }
+    }
+
+    #[test]
+    fn a_target_gauge_cue_replaces_and_closes_the_shown_gauge() {
+        let (mut mode, mut fade) = (CutsceneMode::default(), ScreenFade::default());
+        let programs = synthetic_programs();
+        let gauge = |percent| kuluu_snapshot::EventTargetGauge {
+            name: *b"Boko\0\0\0\0\0\0\0\0\0\0\0\0",
+            percent,
+        };
+        for gauge in [Some(gauge(100)), Some(gauge(40)), None] {
+            apply_cue(
+                &CutsceneCue::TargetGauge { gauge },
+                &programs,
+                &mut mode,
+                &mut fade,
+            );
+            assert_eq!(mode.target_gauge, gauge);
         }
     }
 

@@ -3,6 +3,7 @@
 //! (docs/charts/world-render-actor-light-and-shadow.md, "Rule: actor draw").
 
 use bevy::prelude::*;
+use kuluu_render_core::components::EventActorFields;
 use kuluu_render_gfx::dat_mzb::GroundLighting;
 use kuluu_render_gfx::skinned_ffxi_material::FfxiLightingUniform;
 
@@ -54,6 +55,7 @@ impl EasedAreaLight {
 pub(super) struct LastGround {
     zone_file: Option<u32>,
     lighting: Option<GroundLighting>,
+    light_area: Option<u32>,
 }
 
 impl LastGround {
@@ -68,10 +70,29 @@ impl LastGround {
             *self = Self {
                 zone_file,
                 lighting: None,
+                light_area: None,
             };
         }
         self.lighting = found.or(self.lighting);
         self.lighting
+    }
+
+    /// The area whose light the actor takes on `ground`. A running event can name another area,
+    /// or keep the area that the actor has while it moves over other floors
+    /// (docs/charts/npc-event-opcodes-stepped-over.md, "The light area of an actor").
+    pub(super) fn light_area(
+        &mut self,
+        ground: Option<GroundLighting>,
+        event: Option<&EventActorFields>,
+    ) -> Option<u32> {
+        let held = event.is_some_and(|fields| fields.light_area_held);
+        if !held || self.light_area.is_none() {
+            let named = event
+                .map(|fields| fields.word_20c)
+                .filter(|&area| area != 0);
+            self.light_area = ground.map(|ground| named.unwrap_or(ground.area));
+        }
+        self.light_area
     }
 }
 
@@ -193,6 +214,37 @@ mod tests {
         assert_eq!(last.resolve(ZONE, None), Some(street));
         assert_eq!(last.resolve(ZONE, Some(porch)), Some(porch));
         assert_eq!(last.resolve(ZONE, None), Some(porch));
+    }
+
+    #[test]
+    fn an_event_holds_or_names_the_light_area_of_an_actor() {
+        let (street, porch) = (ground(1, b"lt01"), ground(2, b"lt02"));
+        let held = EventActorFields {
+            light_area_held: true,
+            ..Default::default()
+        };
+        let named = EventActorFields {
+            word_20c: 7,
+            ..Default::default()
+        };
+        let mut last = LastGround::default();
+        last.resolve(Some(331), Some(street));
+        assert_eq!(last.light_area(Some(street), None), Some(1));
+        assert_eq!(last.light_area(Some(porch), Some(&held)), Some(1), "held");
+        assert_eq!(last.light_area(Some(porch), None), Some(2), "freed");
+        assert_eq!(last.light_area(Some(porch), Some(&named)), Some(7));
+        assert_eq!(last.light_area(None, None), None, "no floor yet");
+        assert_eq!(
+            last.light_area(Some(street), Some(&held)),
+            Some(1),
+            "a hold with no area to keep takes the floor area"
+        );
+        last.resolve(Some(332), Some(porch));
+        assert_eq!(
+            last.light_area(Some(porch), Some(&held)),
+            Some(2),
+            "new zone"
+        );
     }
 
     #[test]

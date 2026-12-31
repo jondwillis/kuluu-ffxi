@@ -1057,6 +1057,13 @@ const WEATHER_FACTOR_HOLD: u8 = 0x09;
 const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
 /// 0xAB sub that releases the actor models at the event end. The value of its operand is not used.
 const ACTOR_MODELS_RELEASE: u8 = 0x11;
+/// 0xAB subs that hold and free the light area of an actor
+/// ([`ActorFieldChange::LightAreaHeld`]): the event entity, then the actor at +2.
+const LIGHT_AREA_HOLD: u8 = 0x19;
+const LIGHT_AREA_FREE: u8 = 0x1A;
+const LIGHT_AREA_HOLD_NAMED: u8 = 0x1B;
+const LIGHT_AREA_FREE_NAMED: u8 = 0x1C;
+const LIGHT_AREA_ACTOR_OFS: usize = 2;
 /// 0xAB subs that clear and set the event actor's idle-step flag
 /// ([`EventActorFlag::IdleSteps`]).
 const IDLE_STEPS_CLEAR: u8 = 0x07;
@@ -1160,7 +1167,10 @@ const TEXT_STRING_READ: u8 = 0x31;
 const TEXT_STRING_OPEN_TYPED_LIMITED: u8 = 0x32;
 /// 0x9D case 2 `<code offset u16> <t>` registers string table t; case 4
 /// `<t> <ws> <i>` copies its 16-byte entry i into work string ws.
+/// Case 0x0C adds a bound operand: a table index at or over a bound that is not 0
+/// registers table 0.
 const STRING_TABLE_REGISTER: u8 = 0x02;
+const STRING_TABLE_REGISTER_BOUNDED: u8 = 0x0C;
 const STRING_TABLE_READ: u8 = 0x04;
 /// 0x9D case 3 `<t> <w> <i>` reads entry i of table t as an operand word into
 /// work w. Case 0x0D adds a bound operand.
@@ -1172,6 +1182,11 @@ const STRING_TABLE_ENTRY_LEN: usize = 16;
 /// [`OP_WINDOW`] case 4 `<ws> <n>` writes work string ws to event string
 /// slot n; an n outside the slots writes slot 0.
 const EVENT_STRING_WRITE: u8 = 0x04;
+/// [`OP_WINDOW`] case 2 `<ws> <n>` shows work string ws and a gauge of n percent in the
+/// target window, and case 3 closes that window. An n outside 0 to 100 changes nothing.
+const TARGET_GAUGE_OPEN: u8 = 0x02;
+const TARGET_GAUGE_CLOSE: u8 = 0x03;
+const TARGET_GAUGE_PERCENT: std::ops::RangeInclusive<i16> = 0..=100;
 const EVENT_STRING_SLOTS: usize = 4;
 
 /// C `atoi` over a NUL-padded reply: leading white space, an optional sign,
@@ -5831,6 +5846,17 @@ impl EventVm {
                         (OP_RENDERFLAG, ACTOR_MODELS_RELEASE) => {
                             self.cues.push(EventCue::ActorModelsReleased)
                         }
+                        (OP_RENDERFLAG, sub @ LIGHT_AREA_HOLD..=LIGHT_AREA_FREE_NAMED) => {
+                            let actor = match sub {
+                                LIGHT_AREA_HOLD | LIGHT_AREA_FREE => ActorLookup::EVENT_ENTITY,
+                                _ => ActorLookup(self.eventgetcode2(LIGHT_AREA_ACTOR_OFS)),
+                            };
+                            let held = matches!(sub, LIGHT_AREA_HOLD | LIGHT_AREA_HOLD_NAMED);
+                            self.cues.push(EventCue::ActorEventField {
+                                actor,
+                                change: ActorFieldChange::LightAreaHeld(held),
+                            });
+                        }
                         (OP_RENDERFLAG, sub @ (IDLE_STEPS_CLEAR | IDLE_STEPS_SET)) => {
                             self.cues.push(EventCue::ActorFlag {
                                 target: ActorLookup::EVENT_ENTITY,
@@ -5844,6 +5870,19 @@ impl EventVm {
                                 Some(1) => self.cues.push(EventCue::AutoConfirm { on: false }),
                                 _ => {}
                             }
+                        }
+                        (OP_WINDOW, TARGET_GAUGE_OPEN) => {
+                            let percent = self.getworkofs(4, 0) as i16;
+                            if TARGET_GAUGE_PERCENT.contains(&percent) {
+                                let mut name = self.getworkstr(2);
+                                name[15] = 0;
+                                self.cues.push(EventCue::TargetGauge {
+                                    gauge: Some((name, percent as u8)),
+                                });
+                            }
+                        }
+                        (OP_WINDOW, TARGET_GAUGE_CLOSE) => {
+                            self.cues.push(EventCue::TargetGauge { gauge: None });
                         }
                         (OP_WINDOW, EVENT_STRING_WRITE) => {
                             let slot = usize::try_from(self.getworkofs(4, 0))
@@ -5866,9 +5905,16 @@ impl EventVm {
                         ) => self.step_chocobet_window(sub),
                         // A table index outside the 64 registers nothing;
                         // the reference's result there is not observed.
-                        (OP_STRINGOPS, STRING_TABLE_REGISTER) => {
+                        (OP_STRINGOPS, STRING_TABLE_REGISTER | STRING_TABLE_REGISTER_BOUNDED) => {
                             let offset = usize::from(self.eventgetcode(2));
-                            let table = usize::try_from(self.getworkofs(4, 0)).ok();
+                            let mut table = self.getworkofs(4, 0);
+                            if sub == STRING_TABLE_REGISTER_BOUNDED {
+                                let bound = self.getworkofs(6, 0);
+                                if bound != 0 && table >= bound {
+                                    table = 0;
+                                }
+                            }
+                            let table = usize::try_from(table).ok();
                             if let Some(table) = table.filter(|&t| t < STRING_TABLE_COUNT) {
                                 let registered = RegisteredTable {
                                     data: self.event_data.get(offset..).unwrap_or(&[]).into(),
@@ -12696,6 +12742,25 @@ mod tests {
         assert_eq!(e.work_zone(6), 88);
     }
 
+    /// Case 0x0C is the only registration in four events, such as zone 230 event 3610, whose
+    /// menu rows then come from the table.
+    #[test]
+    fn a_bounded_table_registration_falls_back_to_table_zero() {
+        const TABLE: u8 = 17;
+        for (index, bound, read) in [(0, 0, 77), (0, 2, 77), (2, 2, 77), (1, 2, 42), (1, 0, 42)] {
+            let mut data = vec![OP_STRINGOPS, STRING_TABLE_REGISTER_BOUNDED, TABLE, 0];
+            data.extend_from_slice(&[0x01, 0x80, 0x02, 0x80]);
+            data.extend_from_slice(&[OP_STRINGOPS, TABLE_OPERAND_READ, 0x00, 0x80, 0x05, 0x10]);
+            data.extend_from_slice(&[0x00, 0x80, OP_END]);
+            assert_eq!(data.len(), usize::from(TABLE));
+            data.extend_from_slice(&[0x03, 0x80]);
+            let mut e = vm(data, vec![0, index, bound, 77]);
+            e.work_zone.lock().unwrap()[5] = 42;
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.work_zone(5), read, "index {index} bound {bound}");
+        }
+    }
+
     /// Case 3 on a table nobody registered leaves its destination as it was.
     #[test]
     fn an_unregistered_operand_table_writes_nothing() {
@@ -13084,6 +13149,58 @@ mod tests {
                 }]
             );
         }
+    }
+
+    /// Zone 72 event 124 holds the light area of seven named actors and frees them again.
+    #[test]
+    fn render_flag_subs_25_to_28_hold_and_free_the_light_area() {
+        const NAMED: u32 = 0x0104_80F7;
+        for (sub, actor, held) in [
+            (LIGHT_AREA_HOLD, ActorLookup::EVENT_ENTITY, true),
+            (LIGHT_AREA_FREE, ActorLookup::EVENT_ENTITY, false),
+            (LIGHT_AREA_HOLD_NAMED, ActorLookup(NAMED), true),
+            (LIGHT_AREA_FREE_NAMED, ActorLookup(NAMED), false),
+        ] {
+            let mut operands = vec![sub];
+            if actor.0 == NAMED {
+                operands.extend_from_slice(&NAMED.to_le_bytes());
+            }
+            assert_eq!(
+                cues_of(OP_RENDERFLAG, &operands, vec![]),
+                [EventCue::ActorEventField {
+                    actor,
+                    change: ActorFieldChange::LightAreaHeld(held),
+                }],
+                "sub {sub:#04x}"
+            );
+        }
+    }
+
+    /// Zone 230 event 823 shows the name and the energy of the chocobo while its care menu is open.
+    #[test]
+    fn window_subs_2_and_3_show_and_close_the_target_gauge() {
+        let open = |percent: u32| {
+            let mut data = vec![OP_WINDOW, TARGET_GAUGE_OPEN, 0x03, 0x00, 0x00, 0x80];
+            data.push(OP_END);
+            let mut e = vm(data, vec![percent]);
+            set_work_str(&e, 3, *b"Boko\0\0\0\0\0\0\0\0\0\0\0\0");
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            e.take_cues()
+        };
+        for percent in [0, 63, 100] {
+            assert_eq!(
+                open(percent),
+                [EventCue::TargetGauge {
+                    gauge: Some((*b"Boko\0\0\0\0\0\0\0\0\0\0\0\0", percent as u8)),
+                }]
+            );
+        }
+        assert!(open(101).is_empty(), "out of range");
+        assert!(open(0xFFFF).is_empty(), "negative");
+        assert_eq!(
+            cues_of(OP_WINDOW, &[TARGET_GAUGE_CLOSE], vec![]),
+            [EventCue::TargetGauge { gauge: None }]
+        );
     }
 
     #[test]

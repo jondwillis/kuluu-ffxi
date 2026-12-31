@@ -41,6 +41,12 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
 | 0xCC case 0x20 | 15 | Shows the page of a key item in the Key Items window, or closes it (zero) | 0x100b9d90, 0x1022bc50 | Fixed, uncompiled | kuluu-next-dwfc.3.34 |
 | 0x9D case 8 | 10 | Compares a work string with 16 inline bytes and branches | 0x100ba190 | Fixed, uncompiled | kuluu-next-dwfc.3.36 |
+| 0x9D case 0x0C | 4 | Registers an operand table, with a bound for the table index | 0x100ba190 | Fixed, uncompiled | kuluu-next-dwfc.3.27 |
+| 0xB4 cases 2, 3 | 3 | Shows a name and a gauge in the target window, or closes it | 0x100b0a00, 0x10151770 | Fixed, uncompiled | kuluu-next-dwfc.3.27 |
+| 0xAB cases 0x1B, 0x1C | 3, 1 | Holds or frees the light area of a named actor (bit 19 of +0x13C) | 0x100bac90, 0x100a4ed0 | Fixed, uncompiled | kuluu-next-dwfc.3.27 |
+| 0xAE case 7, case 8 | 1, 1 | Names the light area of an actor, or gives the floor area back (+0x20C) | 0x100bb620, 0x100a4ed0 | Fixed, uncompiled | kuluu-next-dwfc.3.27 |
+| 0xAB case 0x12 | 9 | Lets the fishing sequence of the own player run in the event (bit 24 of +0x128) | 0x100bac90, 0x100883e0 | Steps over | kuluu-next-dwfc.3.27 |
+| 0xB7 case 2 | 1 | Gives a script the server id of an actor, or 0 | 0x100afee0 | Steps over | kuluu-next-dwfc.3.27 |
 
 ### The key item page of 0xCC case 0x20
 
@@ -193,6 +199,48 @@ Opcode 0x4E writes bit 17 of +0x120 of a named actor (0x100b3580, 0x1008e4b0). T
 - The scripts read it before a case 0, and run case 0 only on 0: zone 6 event 32000, zone 182 event 1600, zone 222 event 0.
   Case 0 also seats the camera behind the player, so a wrong 0 moves a camera that the player had turned.
 
+### The target window of 0xB4 cases 2 and 3
+
+- Case 2 takes a work string and a percent. The window is `targetwi`, the target window. A percent outside 0 to 100 changes nothing.
+- The window then draws the string in white and the gauge at that percent (0x10151770). It draws nothing of the selected target:
+  no icon, no lock mark, no second name. A second case 2 replaces both values in the open window.
+- While the event owns the window, a new selection does not change it (0x1015a690). Case 3 closes it.
+- The three events are the chocobo raising trainers: zone 230 event 823, zone 234 event 509 and zone 241 event 742.
+  The script opens the window before the menu "What will you do?". The menu lists the care actions, and they use the energy of the chocobo.
+  The percent is work word 0x1003, and the name is string slot 0.
+- Kuluu showed no window. Not read: whether the window stays while 0x67 hides the HUD. In Kuluu it hides with the HUD.
+
+### The operand tables of 0x9D case 0x0C
+
+- Case 0x0C is case 2 with a bound at +6. A table index at or over the bound becomes 0. A bound of 0 sets no limit.
+- Zone 230 event 3610, zone 235 event 669 and zone 241 event 976 are the Deeds of Heroism exchange. Zone 249 event 390 is the fourth.
+- They register their tables with case 0x0C, and read them with case 0x0D. Kuluu stepped over the registration, so each read left its word as it was.
+
+### The light area of an actor
+
+- An actor takes the light of the area of its floor: the id at model +0x5E4, which the floor step 0x100a4ed0 writes.
+  The draw step looks up the weather records of that id (0x1018cf70).
+- 0xAE case 7 names another id at +0x20C. The floor step then writes that id. Case 8 clears it.
+- Bit 19 of +0x13C stops the write, so the actor keeps the id that it has on any floor.
+  0xAB case 0x19 sets the bit and case 0x1A clears it for the event actor. No event uses those two. Cases 0x1B and 0x1C do so for a named actor.
+- The event end clears the bit and the named id (0x100ae3f0).
+- Zone 72 event 124 holds seven actors, the player among them, just before it places them. Zone 36 events 14 and 17 hold three each.
+  Zone 290 event 100 is the only user of 0xAE cases 7 and 8.
+- Difference left: a standing actor of the reference takes a named area at its next floor step, up to 120 frames later. Kuluu takes it at once.
+
+### The fishing sequence of 0xAB case 0x12
+
+- The step 0x100883e0 moves the own player through cast, wait and reel, and starts the fishing motions `fsh0` to `fsh9`.
+  It runs only for a player with fishing state from the server, or with bit 24 of +0x128. The end of the sequence clears the bit.
+- Zone 48 events 5 to 13 set the bit. Event 5 does so in its first instructions.
+- Kuluu steps over the case. What the player sees there was not observed, so nothing is built.
+
+### The server id of 0xB7 case 2
+
+- The case writes the server id of the actor at +4 to the work word at +2, or 0 when the actor is not loaded.
+- Overlay 1003 event 10 reads the ids of party members 1 and 2 this way. It compares each one with a list and keeps a bit for each match.
+- Kuluu leaves the word as it was. Its event VM holds no ids of party members.
+
 ### The string compare of 0x9D case 8
 
 The low four bits of the mode byte select the test. Mode 0 runs on when the strings are equal, mode 1 when they differ.
@@ -212,6 +260,13 @@ Every other mode jumps. The compare stops at the first zero byte.
 | 0x84 | 84 | Asks for a model rebuild; its flag row is matched | 0x100b9100 |
 | 0x59 case 6 | 29 | Ends the update when the actor model reports a running motion, then steps past in any case | 0x100b6a60 |
 | 0x9E | 4 | Writes a word that no reached code reads | 0x100ba8a0 |
+| 0x74 | 2 | Refuses or allows two-actor routines (packet handler 0x1009d9d0) that the server starts on the event actor (bit 31 of +0x124) | 0x100b7490 |
+| 0xB4 case 0x0D, case 0x0E | 2, 2 | Stops or frees the motion of a voyage scene (0x1047ce3c). Other zones have no route | 0x100b0a00, 0x1017a100 |
+| 0xAB case 1, case 2 | 3, 3 | Stops or allows status writes from entity updates to the event actor (bit 1 of +0x120) | 0x100bac90, 0x10099ae0, 0x1009b550, 0x1009d0f0 |
+| 0xAB case 5, case 6 | 9, 9 | Stops or allows the motion of a new status (bit 3 of +0x120) | 0x100bac90, 0x1008c6c0 |
+| 0xAB case 0x0F, case 0x10 | 7, 9 | On, an actor outside the event takes a server position without the floor search (0x1048aab0) | 0x100bac90, 0x10099ae0 |
+| 0xAB case 0x0D | 2 | Stops the self-starting generators of the event actor's model (bit 1 of +0x130) | 0x100bac90, 0x10085060 |
+| 0x59 case 8 | 1 | Gives a named actor its usual light set again (model +0xA8) after a routine changed it | 0x100b6a60, 0x10082370, 0x1018a270 |
 | 0x04, 0x6D | 1, 0 | None | 0x100b0120, 0x100b7850 |
 
 ### The page key of the item card
@@ -292,8 +347,10 @@ Every other mode jumps. The compare stops at the first zero byte.
 - 0xAB case 0x11: whether every model builds in the one frame when its files are not resident.
 - 0x75 case 1: the interior load time in Kuluu.
 - 0xB6 case 0x10 (8) yields until the player actor is ready.
-- 0xAB cases 5 and 6 (9 and 9) write bit 3 of +0x120, which stops the status motion change at 0x1008c6c0.
-- 0xAB cases 0x0F and 0x10 (7 and 9), 0x12 (9), 0x1B and 0x1C (3 and 1), 1 and 2 (3 and 3), 0x0D (2): written state is known, effect is not.
-- 0xB4 cases 2, 3, 0x0D and 0x0E (3, 3, 2 and 2),
-  0x9D case 0x0C (4), 0xB7 case 2 (2), 0x74 (2) and 0x59 case 8 (1): Kuluu steps over them and their handlers were not read to the end.
+- 0x74, 0xAB cases 1, 2, 5, 6, 0x0D, 0x0F and 0x10: the rule is read, but no event was checked for a visible result.
+  Kuluu keeps none of these bits. 0x74 and 0xAB cases 1, 2, 0x0F and 0x10 show only with a server packet during the event.
+- 0xAB case 0x0D: whether the models of zone 70 actor 0x1046032 and zone 280 actor 0x111807F have such generators.
+- 0xB4 cases 0x0D and 0x0E: whether zone 51 event 11 or zone 80 event 650 loads a voyage scene.
+- 0x59 case 8: which routine command sets the light set, and whether Kuluu runs it.
+- 0xAB case 0x12: the picture of zone 48 event 5.
 - What sets model byte +0x8AC bit 0 and +0x130 bit 18, and what the +0x1D0 flags name.

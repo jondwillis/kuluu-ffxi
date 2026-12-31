@@ -275,8 +275,10 @@ pub(super) fn update_target_lock_art_system(
         (Entity, &mut Node, Has<TargetLockArtLoaded>),
         (With<TargetLockArt>, Without<TargetLockRow>),
     >,
+    cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
 ) {
-    let actor = shown_target(Some(&mode), target.id);
+    let actor =
+        shown_target(Some(&mode), target.id).filter(|_| event_gauge(cutscene.as_deref()).is_none());
     let locked = state.snapshot.stage == kuluu_snapshot::Stage::InZone
         && actor.is_some_and(|id| {
             lock_on.held_target() == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
@@ -458,8 +460,11 @@ pub fn update_target_marker_system(
     dat_root: Res<kuluu_render_ui::ui_element_atlas::UiElementDatRoot>,
     mut images: ResMut<Assets<Image>>,
     mut icons: Query<(Entity, Option<&TargetMarkerGlyph>, &mut Visibility), With<TargetMarkerIcon>>,
+    cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
 ) {
-    let wanted = shown_target(mode.as_deref(), target.id).and_then(|id| {
+    let selected = shown_target(mode.as_deref(), target.id)
+        .filter(|_| event_gauge(cutscene.as_deref()).is_none());
+    let wanted = selected.and_then(|id| {
         state
             .snapshot
             .entities
@@ -719,6 +724,14 @@ impl TargetGauge<'_, '_> {
     }
 }
 
+/// The name and gauge that the running event puts in the target window (opcode 0xB4 case 2).
+/// The window then shows nothing of the selected target.
+fn event_gauge(
+    cutscene: Option<&kuluu_render_core::cutscene_mode::CutsceneMode>,
+) -> Option<kuluu_snapshot::EventTargetGauge> {
+    cutscene?.target_gauge
+}
+
 /// While the sub-target picker is up the frame tracks the live cursor
 /// candidate, so the swap shows before the commit.
 pub fn update_target_panel_system(
@@ -757,6 +770,26 @@ pub fn update_target_panel_system(
     let Ok(mut panel_node) = panel_q.single_mut() else {
         return;
     };
+
+    if let Some(shown) = event_gauge(cutscene.as_deref()) {
+        if panel_node.display != Display::Flex {
+            panel_node.display = Display::Flex;
+        }
+        if let Ok(mut lock) = lock_q.single_mut() {
+            if !lock.is_empty() {
+                lock.clear();
+            }
+        }
+        if let Ok((mut text, mut color)) = header_q.single_mut() {
+            color.set_if_neq(TextColor(Color::WHITE));
+            let want = shown.text();
+            if **text != want {
+                **text = want;
+            }
+        }
+        gauge.apply(true, shown.percent);
+        return;
+    }
 
     let target_id = match &*mode {
         kuluu_render_ui::input_mode::InputMode::SubTarget(_) => {
@@ -1256,9 +1289,48 @@ mod tests {
         *app.world_mut().resource_mut::<CutsceneMode>() = CutsceneMode::active_locked();
         app.update();
         assert_eq!(panel_display(&mut app), Display::None);
+
+        let gauge_text = |app: &mut App, gauge| {
+            app.world_mut().resource_mut::<CutsceneMode>().target_gauge = gauge;
+            app.update();
+            let world = app.world_mut();
+            let text = world
+                .query_filtered::<&Text, With<TargetHeader>>()
+                .single(world)
+                .unwrap()
+                .0
+                .clone();
+            let fill = world
+                .query_filtered::<&Node, With<TargetHpFill>>()
+                .single(world)
+                .unwrap()
+                .width;
+            (text, fill)
+        };
+        let gauge = kuluu_snapshot::EventTargetGauge {
+            name: *b"Boko\0\0\0\0\0\0\0\0\0\0\0\0",
+            percent: 63,
+        };
+        assert_eq!(
+            gauge_text(&mut app, Some(gauge)),
+            ("Boko".to_string(), Val::Percent(63.0)),
+            "opcode 0xB4 case 2 opens the window with its own name and gauge"
+        );
+        assert_eq!(panel_display(&mut app), Display::Flex);
+        gauge_text(&mut app, None);
+        assert_eq!(panel_display(&mut app), Display::None);
+
         *app.world_mut().resource_mut::<CutsceneMode>() = CutsceneMode::default();
         app.update();
         assert_eq!(panel_display(&mut app), Display::Flex);
+        let world = app.world_mut();
+        let header = world
+            .query_filtered::<&Text, With<TargetHeader>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone();
+        assert_eq!(header, "Fixture");
     }
 
     #[test]
