@@ -419,9 +419,13 @@ pub enum EventActorFlag {
     /// 0x2F: a render bit whose effect is not observed.
     Op2f,
     /// 0x61: writes +0x128 bit 0x1 from the sub byte. Reference actor init
-    /// sets that bit and event end sets it again. Its visible effect is not
-    /// established.
+    /// sets that bit and event end sets it again. A clear stops the actor's
+    /// footstep routine: its step sounds, footmarks, ground effects and water
+    /// rings.
     Op61,
+    /// 0xAB case 8 sets and case 7 clears +0x128 bit 0x2: while it is set, the
+    /// actor's feet also step while it plays its idle motion.
+    IdleSteps,
     /// 0x7C: writes +0x128 bit 0x20000 from the sub byte. Reference actor init
     /// sets that bit and event end sets it again. While it is set, a per-frame
     /// countdown on the actor runs a model routine; a clear stops the

@@ -1628,7 +1628,7 @@ mod tests {
     const MATE_ID: u32 = 0x0100_0002;
     const STRANGER_ID: u32 = 0x0100_0003;
 
-    fn mob_at(claim_id: u32, distance: f32) -> kuluu_snapshot::Entity {
+    pub(super) fn mob_at(claim_id: u32, distance: f32) -> kuluu_snapshot::Entity {
         use kuluu_snapshot::{CharFlags, Entity, EntityKind, Vec3};
         Entity {
             id: 0x0200_0001,

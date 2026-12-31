@@ -5142,6 +5142,34 @@ fn op_61_clear_lasts_until_event_end() {
     assert_eq!(s.event_actor_flags[&NPC].word_128(), 0x2_0001);
 }
 
+/// 0xAB case 8 sets +0x128 bit 0x2. Event end keeps it, and case 7 or a zone change clears it.
+#[test]
+fn the_idle_step_flag_outlasts_event_end() {
+    const NPC: u32 = 0x010E_B097;
+    let cue = |set| AgentEvent::CutsceneCue {
+        cue: CutsceneCue::ActorFlag {
+            target: CutsceneActor::Entity { server_id: NPC },
+            flag: kuluu_snapshot::EventActorFlag::IdleSteps,
+            set,
+        },
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&cue(true)));
+    assert_eq!(s.event_actor_flags[&NPC].word_128(), 0x2_0003);
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(s.event_actor_flags[&NPC].word_128(), 0x2_0003);
+    assert!(s.apply_event(&cue(false)));
+    assert_eq!(s.event_actor_flags[&NPC].word_128(), 0x2_0001);
+    s.apply_event(&cue(true));
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(235),
+        to: 236,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(s.event_actor_flags.is_empty());
+}
+
 /// 0x7C sub 0 clears +0x128 bit 0x20000 on the named actor (zone 50 event
 /// 3036: 0xa0020001 to 0xa0000001). Event end sets it again and clears the
 /// 0x86, 0xA4 and 0xA5 bits.

@@ -3311,6 +3311,8 @@ pub enum EventActorFlag {
     TalkStopped,
     /// 0x7A case 4 stored a deferred task on the actor. The mark holds until event end.
     DeferredTask,
+    /// 0xAB case 8 sets and case 7 clears +0x128 bit 0x2. Event end leaves it.
+    IdleSteps,
 }
 
 /// The event flag bits of one actor, by server id. Most bits last until a zone
@@ -3322,7 +3324,8 @@ pub struct EventActorFlags {
     pub extra_a: bool,
     pub extra_b: bool,
     pub op_2f: bool,
-    /// 0x61 with sub byte bit 0 clear cleared reference +0x128 bit 0x1. The
+    /// 0x61 with sub byte bit 0 clear cleared reference +0x128 bit 0x1, which stops
+    /// the actor's step sounds, footmarks, ground effects and water rings. The
     /// reference actor init sets that bit, so it reads 1 while this is false.
     #[serde(default)]
     pub op_61_cleared: bool,
@@ -3372,6 +3375,9 @@ pub struct EventActorFlags {
     /// [`Entity::look`]. The overhead name rule reads this look's model class.
     #[serde(default)]
     pub server_look: Option<EntityLook>,
+    /// 0xAB case 8: the feet also step while the actor plays its idle motion.
+    #[serde(default)]
+    pub idle_steps: bool,
 }
 
 impl EventActorFlags {
@@ -3425,7 +3431,9 @@ impl EventActorFlags {
     /// actor no event touched reads bits 0x1 and 0x20000 set, as reference
     /// actor init leaves them.
     pub fn word_128(&self) -> u32 {
-        u32::from(!self.op_61_cleared) | u32::from(!self.op_7c_cleared) << 17
+        u32::from(!self.op_61_cleared)
+            | u32::from(self.idle_steps) << 1
+            | u32::from(!self.op_7c_cleared) << 17
     }
 
     /// The bits this state owns in the reference actor word at +0x12C.
@@ -3473,6 +3481,7 @@ impl EventActorFlags {
             }
             EventActorFlag::BlinkHeld => self.blink_held = set,
             EventActorFlag::DeferredTask => self.deferred_task = set,
+            EventActorFlag::IdleSteps => self.idle_steps = set,
             EventActorFlag::Talk { word, listener } if set => {
                 self.talking = true;
                 self.looking_at_point = false;
@@ -3509,7 +3518,7 @@ impl EventActorFlags {
     /// reading (docs/event-vm-0x7c-and-event-end-pass-spec-impl-131d-i16-20261209.json).
     /// Paired readings confirm the 0x7C restore (zone 50 event 3036) and the
     /// 0x86 clear (zone 245 event 10013); the 0xA4 and 0xA5 clears are not
-    /// paired yet. The pass leaves 0xC0's bit 0x1000 in place.
+    /// paired yet. The pass leaves 0xC0's bit 0x1000 and 0xAB's +0x128 bit 0x2 in place.
     pub fn end_event(&mut self) {
         self.release_talk();
         self.op_61_cleared = false;
@@ -6146,6 +6155,7 @@ mod tests {
         let cases = [
             (EventActorFlag::Op2f, 120, 0x8_0000),
             (EventActorFlag::Op61, 128, 0x1),
+            (EventActorFlag::IdleSteps, 128, 0x2),
             (EventActorFlag::Op7c, 128, 0x2_0000),
             (EventActorFlag::Op86, 12, 0x8),
             (EventActorFlag::OpA4, 12, 0x400_0000),
