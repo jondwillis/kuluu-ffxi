@@ -460,6 +460,11 @@ pub enum EventActorFlag {
     TalkStopped,
     /// 0x7A case 4 stored a deferred task on the actor. Event end clears the mark.
     DeferredTask,
+    /// 0x59 cases 0 and 1: the percent of the usual rate at which the actor's body turns.
+    TurnRate { percent: i32 },
+    /// 0x59 cases 2 and 3: the percent of the usual rate at which the actor's head look opens
+    /// and closes.
+    HeadLookRate { percent: i32 },
 }
 
 /// Whether the selection window confirms the row under its cursor by itself

@@ -840,10 +840,16 @@ const ACTOR_FLAG_WORK_OFS: usize = 1;
 // 0x97: the wind base is work operand +1 and the wind width work operand +3.
 const WIND_BASE_OFS: usize = 1;
 const WIND_WIDTH_OFS: usize = 3;
-// 0x0059 case 4: the actor at +2 and its event speed, a value operand at +6
+// 0x0059 cases 1, 3 and 4: the actor at +2 and its rate or event speed, a value operand at +6
 // (docs/cs955-amaura-speed-source-20261221.json).
 const ACTOR_SPEED_TARGET_OFS: usize = 2;
 const ACTOR_SPEED_VALUE_OFS: usize = 6;
+// 0x0059 cases 0 to 3: an even case acts on the event entity and takes its value operand at +2.
+const TURN_RATE_OWN: u8 = 0;
+const TURN_RATE_NAMED: u8 = 1;
+const HEAD_LOOK_RATE_OWN: u8 = 2;
+const HEAD_LOOK_RATE_NAMED: u8 = 3;
+const OWN_RATE_VALUE_OFS: usize = 2;
 const SNAP_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
 const SNAP_HOLD_VALUE_OFS: usize = 6;
 const MUSICVOLUME_LEVEL_OFS: usize = 1; // 0x005D
@@ -5839,6 +5845,27 @@ impl EventVm {
                                 goal,
                                 speed: self.movement_speed(),
                                 spatial: false,
+                            });
+                        }
+                        (OP_ENTITYSPEED, TURN_RATE_OWN..=HEAD_LOOK_RATE_NAMED) => {
+                            let (target, value_ofs) = match sub {
+                                TURN_RATE_NAMED | HEAD_LOOK_RATE_NAMED => (
+                                    ActorLookup(self.eventgetcode2(ACTOR_SPEED_TARGET_OFS)),
+                                    ACTOR_SPEED_VALUE_OFS,
+                                ),
+                                _ => (ActorLookup::EVENT_ENTITY, OWN_RATE_VALUE_OFS),
+                            };
+                            let percent = self.getworkofs(value_ofs, 0);
+                            let flag = match sub {
+                                TURN_RATE_OWN | TURN_RATE_NAMED => {
+                                    EventActorFlag::TurnRate { percent }
+                                }
+                                _ => EventActorFlag::HeadLookRate { percent },
+                            };
+                            self.cues.push(EventCue::ActorFlag {
+                                target,
+                                flag,
+                                set: true,
                             });
                         }
                         // 0x59 case 4 sets the event speed of the actor at +2, in the units
@@ -11492,6 +11519,39 @@ mod tests {
                     target: ActorLookup(NPC_SERVER_ID),
                     hide,
                 }]
+            );
+        }
+    }
+
+    /// 0x59 cases 0 and 1 set the turn rate, and cases 2 and 3 the head look rate. The even case
+    /// acts on the event entity and the odd case on the actor at +2.
+    #[test]
+    fn actor_rate_cases_name_their_actor_and_rate() {
+        const PERCENT: i32 = 5;
+        for (case, named, flag) in [
+            (0u8, false, EventActorFlag::TurnRate { percent: PERCENT }),
+            (1, true, EventActorFlag::TurnRate { percent: PERCENT }),
+            (2, false, EventActorFlag::HeadLookRate { percent: PERCENT }),
+            (3, true, EventActorFlag::HeadLookRate { percent: PERCENT }),
+        ] {
+            let mut operands = vec![case];
+            if named {
+                operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            }
+            operands.extend_from_slice(&[0, 0x80]);
+            let target = if named {
+                ActorLookup(NPC_SERVER_ID)
+            } else {
+                ActorLookup::EVENT_ENTITY
+            };
+            assert_eq!(
+                cues_of(OP_ENTITYSPEED, &operands, vec![PERCENT as u32]),
+                [EventCue::ActorFlag {
+                    target,
+                    flag,
+                    set: true,
+                }],
+                "case {case}"
             );
         }
     }

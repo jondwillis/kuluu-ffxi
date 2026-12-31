@@ -6384,6 +6384,8 @@ fn snapshot_actor_flag(
         Vm::BlinkHeld => Snap::BlinkHeld,
         Vm::TalkStopped => Snap::TalkStopped,
         Vm::DeferredTask => Snap::DeferredTask,
+        Vm::TurnRate { percent } => Snap::TurnRate { percent },
+        Vm::HeadLookRate { percent } => Snap::HeadLookRate { percent },
         Vm::Talk { word, listener } => Snap::Talk {
             word,
             listener: server_id(listener),
@@ -9586,6 +9588,36 @@ pub(crate) mod tests {
             event_looks_of_script(look(0, 0), script, vec![0x1F, 0x13D]),
             [Some(look(0x13D, 0x1F)), None]
         );
+    }
+
+    /// The 0x59 rates reach the state that the renderer reads, and the event end drops them.
+    #[test]
+    fn actor_rate_opcodes_hold_their_percent_until_the_event_ends() {
+        use crate::test_support::NPC;
+        let (mut session, trigger) =
+            script_session(7, vec![0x59, 0x00, 0, 0x80, 0x59, 0x02, 1, 0x80, 0x26]);
+        Arc::get_mut(session.event_dat.as_mut().unwrap())
+            .unwrap()
+            .blocks[0]
+            .references = vec![5, 200];
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
+        let mut state = crate::state::SessionState::default();
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        for cue in take_scene_cues(&mut session) {
+            scope.push(cue, &tx);
+        }
+        let mut rates = |state: &mut crate::state::SessionState| {
+            for event in drain(&mut rx) {
+                state.apply_event(&event);
+            }
+            let flags = crate::wire_translate::state_to_snapshot(state).event_actor_flags_of(NPC);
+            (flags.turn_rate_percent, flags.head_look_rate_percent)
+        };
+        assert_eq!(rates(&mut state), (5, 200));
+        scope.end(EventSessionExit::ScriptEnded, &tx);
+        assert_eq!(rates(&mut state), (0, 0));
     }
 
     /// An actor drawn with an NPC model has no equipment words to replace.

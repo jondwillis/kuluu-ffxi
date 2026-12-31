@@ -26,9 +26,9 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0x61 | 187 | Operand 0 stops the footmark and ripple routine of the event actor (bit 0 of +0x128, read at 0x100d4bc0) | 0x100b74e0 | Stores the bit; no renderer reads it | kuluu-next-dwfc.3.30 |
 | 0xB6 case 0x0A | 130 | Writes the ranged look word of the event actor | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0x46 case 2 | 104 | Gives the script 1 or 0 from the camera state byte 0x10352220; the script can branch on it | 0x100b6440 | Operand not written | kuluu-next-dwfc.3.33 |
-| 0x59 case 1, case 0 | 102, 10 | Percentage at +0xDC, normally 100, scales a per-frame step in 0x100c63d0 | 0x100b6a60 | Stepped over | kuluu-next-dwfc.3.31 |
+| 0x59 case 1, case 0 | 102, 10 | Percent of the usual body turn rate, at +0xDC, read at 0x100c63d0 | 0x100b6a60 | Fixed, uncompiled | kuluu-next-dwfc.3.31 |
 | 0xAB case 8, case 7 | 65, 58 | Sets or clears bit 1 of +0x128, which forces the footmark routine past a model condition | 0x100bac90 | Stepped over | kuluu-next-dwfc.3.30 |
-| 0x59 case 3, case 2 | 53, 8 | Percentage at +0xE0, normally 100, scales a step in 0x100d5b10 | 0x100b6a60 | Stepped over | kuluu-next-dwfc.3.31 |
+| 0x59 case 3, case 2 | 53, 8 | Percent of the usual head look rate, at +0xE0, read at 0x100d5b10 | 0x100b6a60 | Fixed, uncompiled | kuluu-next-dwfc.3.31 |
 | 0xB6 case 0x0E | 47 | The chocobo look of case 0x0D, with a legs word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 cases 8, 9, 3, 5, 7 | 22, 10, 8, 1, 1 | Main, sub, head, hands and feet word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 case 0x0C | 2 | Sets look kind 7, clears the model word and writes a tenth word at +0x10E | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
@@ -51,6 +51,15 @@ Each of these cases asks for the same model update as case 0. The operand is a m
 - Cases 0x12 and 0x13 clear and set bit 4 of +0x128 of the event actor. Cases 0x14 and 0x15 do so for a named actor.
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
   0x10159330 skips an actor with the bit when it looks for an actor by its owner word.
+
+### The two rates of 0x59
+
+- Cases 0 and 1 set the body turn rate. In each 1/60 s step the drawn body closes a share of the angle to its heading.
+  The share is 1/8, or percent / 800 while an event runs. It applies to a standing turn and to the turn to the walk direction.
+- Cases 2 and 3 set the head look rate. The look-at blend opens and closes by 0.04 for each pose update, times percent / 100.
+- Cases 0 and 2 act on the event actor, and cases 1 and 3 on a named actor.
+- Both are 100 at spawn and at the event end. A value of 0 keeps the usual rate.
+- Kuluu faces the walk direction and turns the player in an event at once, so the body rate changes nothing there.
 
 ### The string compare of 0x9D case 8
 
@@ -84,4 +93,4 @@ Every other mode jumps. The compare stops at the first zero byte.
 - 0xAB cases 0x0F and 0x10 (7 and 9), 0x12 (9), 0x1B and 0x1C (3 and 1), 1 and 2 (3 and 3), 0x0D (2): written state is known, effect is not.
 - 0x7A cases 2, 3 and 5 (50, 5 and 13), 0xD4 cases 4 and 5 (13 and 13), 0xB4 cases 2, 3, 0x0D and 0x0E (3, 3, 2 and 2),
   0x9D case 0x0C (4), 0xB7 case 2 (2), 0x74 (2) and 0x59 case 8 (1): Kuluu steps over them and their handlers were not read to the end.
-- Which steps the two percentages of 0x59 drive, and what the draw fade factor depends on.
+- What the draw fade factor depends on.

@@ -3262,6 +3262,16 @@ pub enum ActorFieldChange {
     ResetRotation,
 }
 
+/// The share that a 0x59 rate percent names. The reference keeps its usual rate at 0
+/// (docs/charts/npc-event-opcodes-stepped-over.md).
+fn rate_of_percent(percent: i32) -> f32 {
+    if percent == 0 {
+        1.0
+    } else {
+        percent as f32 / 100.0
+    }
+}
+
 /// One per-actor event flag bit that the actor flag opcodes write.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EventActorFlag {
@@ -3311,6 +3321,10 @@ pub enum EventActorFlag {
     TalkStopped,
     /// 0x7A case 4 stored a deferred task on the actor. The mark holds until event end.
     DeferredTask,
+    /// 0x59 cases 0 and 1 scale the rate of the actor's body turns. `set` false restores it.
+    TurnRate { percent: i32 },
+    /// 0x59 cases 2 and 3 scale the rate of the actor's head look. `set` false restores it.
+    HeadLookRate { percent: i32 },
 }
 
 /// The event flag bits of one actor, by server id. Most bits last until a zone
@@ -3368,6 +3382,14 @@ pub struct EventActorFlags {
     /// line to event end.
     #[serde(default)]
     pub deferred_task: bool,
+    /// The percent of the usual body turn rate that 0x59 cases 0 and 1 set. 0 is the usual
+    /// rate, as in the reference, and event end restores it.
+    #[serde(default)]
+    pub turn_rate_percent: i32,
+    /// The percent of the usual head look rate that 0x59 cases 2 and 3 set, with the rules of
+    /// [`Self::turn_rate_percent`].
+    #[serde(default)]
+    pub head_look_rate_percent: i32,
     /// The look the server last sent, while an event look (0xB6) replaces it in
     /// [`Entity::look`]. The overhead name rule reads this look's model class.
     #[serde(default)]
@@ -3473,6 +3495,12 @@ impl EventActorFlags {
             }
             EventActorFlag::BlinkHeld => self.blink_held = set,
             EventActorFlag::DeferredTask => self.deferred_task = set,
+            EventActorFlag::TurnRate { percent } => {
+                self.turn_rate_percent = if set { percent } else { 0 };
+            }
+            EventActorFlag::HeadLookRate { percent } => {
+                self.head_look_rate_percent = if set { percent } else { 0 };
+            }
             EventActorFlag::Talk { word, listener } if set => {
                 self.talking = true;
                 self.looking_at_point = false;
@@ -3521,6 +3549,18 @@ impl EventActorFlags {
         self.extra_a = false;
         self.floor_snap_hold = false;
         self.deferred_task = false;
+        self.turn_rate_percent = 0;
+        self.head_look_rate_percent = 0;
+    }
+
+    /// The body turn rate as a share of the usual rate.
+    pub fn turn_rate(&self) -> f32 {
+        rate_of_percent(self.turn_rate_percent)
+    }
+
+    /// The head look rate as a share of the usual rate.
+    pub fn head_look_rate(&self) -> f32 {
+        rate_of_percent(self.head_look_rate_percent)
     }
 
     /// The height a placement opcode leaves the actor at: the height it set
@@ -6227,6 +6267,20 @@ mod tests {
         assert_eq!(flags.word_12c(), 0x28_0000);
         flags.assign(EventActorFlag::ModelMode, false);
         assert_eq!(flags.word_12c(), 0x20_0000);
+    }
+
+    #[test]
+    fn actor_rates_scale_until_event_end() {
+        let mut flags = EventActorFlags::default();
+        assert_eq!((flags.turn_rate(), flags.head_look_rate()), (1.0, 1.0));
+        flags.assign(EventActorFlag::TurnRate { percent: 5 }, true);
+        flags.assign(EventActorFlag::HeadLookRate { percent: 200 }, true);
+        assert_eq!((flags.turn_rate(), flags.head_look_rate()), (0.05, 2.0));
+        flags.assign(EventActorFlag::TurnRate { percent: 0 }, true);
+        assert_eq!(flags.turn_rate(), 1.0);
+        flags.assign(EventActorFlag::TurnRate { percent: 5 }, true);
+        flags.end_event();
+        assert_eq!(flags, EventActorFlags::default());
     }
 
     #[test]

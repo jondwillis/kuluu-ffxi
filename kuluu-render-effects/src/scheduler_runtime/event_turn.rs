@@ -23,6 +23,9 @@
 //! So the turn back of an actor that 0x96 rebuilds at the event end has no step: zone 252 event
 //! 189 (docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json).
 //!
+//! Opcode 0x59 cases 0 and 1 scale the share of the angle that a tick closes, until the event end.
+//! The turn back runs at the usual rate (docs/charts/npc-event-opcodes-stepped-over.md).
+//!
 //! The event script waits at 0x70 or 0x76 for a turn. Each turn cue gets one report, when the drawn
 //! heading is within [`TURN_DONE_ANGLE`] of the event heading or nothing eases it.
 
@@ -30,8 +33,8 @@ use super::*;
 use kuluu_render_actors::combat_stance::{heading_to_rad, EntityPrediction, TurnDirection};
 use std::f32::consts::{FRAC_PI_4, PI, TAU};
 
-/// The share of the remaining angle that one 1/60 s tick leaves.
-const TURN_LEFT_PER_TICK: f32 = 0.875;
+/// The share of the remaining angle that one 1/60 s tick closes at the usual rate.
+const TURN_CLOSED_PER_TICK: f32 = 0.125;
 
 /// The largest turn that plays no step: 32 heading steps.
 const STEPLESS_TURN: f32 = FRAC_PI_4;
@@ -244,7 +247,15 @@ pub fn drive_event_actor_turns(
     // (docs/charts/combat-low-frame-rate-clocks.md).
     let ticks = routine_delta_secs(&time, routine_clock.as_deref())
         * kuluu_render_core::frame_clock::ROUTINE_FPS;
-    let share_left = TURN_LEFT_PER_TICK.powf(ticks);
+    let share_left = |id: u32| {
+        let rate = cutscene
+            .as_ref()
+            .and_then(|cutscene| cutscene.event_flags_of(id))
+            .map_or(1.0, |flags| flags.turn_rate());
+        (1.0 - TURN_CLOSED_PER_TICK * rate)
+            .clamp(0.0, 1.0)
+            .powf(ticks)
+    };
     let mut steps = Vec::new();
     turns.by_id.retain(|&id, turn| {
         let Some(&entity) = tracked.by_id.get(&id) else {
@@ -267,7 +278,7 @@ pub fn drive_event_actor_turns(
             steps.push((id, entity, step));
         }
         if turn.drawn != turn.target {
-            let left = short_turn(turn.drawn, turn.target) * share_left;
+            let left = short_turn(turn.drawn, turn.target) * share_left(id);
             turn.drawn = if left.abs() < SETTLED_ANGLE {
                 turn.target
             } else {
