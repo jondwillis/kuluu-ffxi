@@ -29,3 +29,12 @@ The count word of a piece holds flags in its high bits.
 - All 335703 installed generators store 0.
 - Kuluu: unused. It reads the low half as an integer, which gives the same 0.
 - Where: generator object `+0xD0`, for example `0x10049713`. Evidence: `artifacts/implement-2d89-w328/format/gen60.out`.
+
+## Sound element +0x1B0 and +0x1B4
+
+- `+0x1B0` is the near distance and `+0x1B4` the far distance, in yalms from the camera eye.
+- The sound is full up to near, falls in a straight line to 0 at far, and is silent beyond it.
+- A stored 0 takes a default: 3 for near and 30 for far.
+- Creation command `0x4C` writes far from its first word and near from its second. The third word is not read.
+- Kuluu: agrees, defaults included (`sfx_attenuation_calc3d`). Height and rail rules are in [Sound elements](effects-sound-rail-and-height.md).
+- Where: command `0x100502D1`, update `f_100364e0`, distance `f_10036c70`, defaults `0x103526EC` (near) and `0x103526E8` (far).
