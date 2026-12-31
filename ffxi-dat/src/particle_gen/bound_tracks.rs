@@ -83,6 +83,75 @@ impl From<ArmedRateTracks> for RateTracks {
     }
 }
 
+/// A value for each generator property that a track of the generator's own life can drive. The
+/// tracks write the creation values, so only later elements take them; the frame turn also moves
+/// the live elements that follow the generator.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GeneratorChannels<T> {
+    /// The speed away from the ring centre (creation command 0x08).
+    pub speed: Option<T>,
+    /// The random part of the ring radius, then its fixed part (creation command 0x1F).
+    pub ring_radius_variance: Option<T>,
+    pub ring_radius: Option<T>,
+    /// The turn of the ring about z and y, in half turns (creation command 0x1F).
+    pub ring_rotation_z: Option<T>,
+    pub ring_rotation_y: Option<T>,
+    /// The authored position (creation command 0x01).
+    pub base_position: [Option<T>; 3],
+    /// The turn of the attach frame about the x, y and z axes of the world, in half turns.
+    pub frame_turn: [Option<T>; 3],
+    /// The birth velocity (creation command 0x02).
+    pub velocity: [Option<T>; 3],
+}
+
+// A derived impl would ask for `T: Default`.
+impl<T> Default for GeneratorChannels<T> {
+    fn default() -> Self {
+        GeneratorChannels {
+            speed: None,
+            ring_radius_variance: None,
+            ring_radius: None,
+            ring_rotation_z: None,
+            ring_rotation_y: None,
+            base_position: [None, None, None],
+            frame_turn: [None, None, None],
+            velocity: [None, None, None],
+        }
+    }
+}
+
+impl<T> GeneratorChannels<T> {
+    pub fn map<U>(&self, value: impl Fn(&T) -> U) -> GeneratorChannels<U> {
+        let one = |channel: &Option<T>| channel.as_ref().map(&value);
+        let three = |[x, y, z]: &[Option<T>; 3]| [one(x), one(y), one(z)];
+        GeneratorChannels {
+            speed: one(&self.speed),
+            ring_radius_variance: one(&self.ring_radius_variance),
+            ring_radius: one(&self.ring_radius),
+            ring_rotation_z: one(&self.ring_rotation_z),
+            ring_rotation_y: one(&self.ring_rotation_y),
+            base_position: three(&self.base_position),
+            frame_turn: three(&self.frame_turn),
+            velocity: three(&self.velocity),
+        }
+    }
+
+    /// The channel that a section 1 command binds.
+    pub(super) fn slot(&mut self, opcode: u8) -> Option<&mut Option<T>> {
+        Some(match opcode {
+            0x05 => &mut self.speed,
+            0x06 => &mut self.ring_radius_variance,
+            0x07 => &mut self.ring_radius,
+            0x08 => &mut self.ring_rotation_z,
+            0x09 => &mut self.ring_rotation_y,
+            0x0B..=0x0D => &mut self.base_position[usize::from(opcode - 0x0B)],
+            0x0E..=0x10 => &mut self.frame_turn[usize::from(opcode - 0x0E)],
+            0x12..=0x14 => &mut self.velocity[usize::from(opcode - 0x12)],
+            _ => return None,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::test_support::*;
@@ -141,6 +210,38 @@ mod tests {
         assert_eq!(some.uv, [None, all.uv[1]]);
         assert_eq!(some.rotation, [None, all.rotation[1], None]);
         assert_eq!(parse(&creation, &[]).rate_tracks, RateTracks::default());
+    }
+
+    #[test]
+    fn each_generator_command_binds_its_own_channel() {
+        let commands: Vec<u8> = (0x05..=0x09)
+            .chain(0x0B..=0x10)
+            .chain(0x12..=0x14)
+            .collect();
+        let mut body = build(&setup_with_link(LinkedDataKind::STATIC_MESH), 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec1 = body.len();
+        body[0x70..0x74].copy_from_slice(&((sec1 + 0x10) as u32).to_le_bytes());
+        for command in &commands {
+            body.extend(binding(*command, &[b'a' + command; 4], EASED));
+        }
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        let commands_of = def.generator_tracks.map(|track| {
+            assert_eq!(track.curve, KeyFrameCurve::Eased);
+            track.name[0] - b'a'
+        });
+        let expected = GeneratorChannels {
+            speed: Some(0x05),
+            ring_radius_variance: Some(0x06),
+            ring_radius: Some(0x07),
+            ring_rotation_z: Some(0x08),
+            ring_rotation_y: Some(0x09),
+            base_position: [Some(0x0B), Some(0x0C), Some(0x0D)],
+            frame_turn: [Some(0x0E), Some(0x0F), Some(0x10)],
+            velocity: [Some(0x12), Some(0x13), Some(0x14)],
+        };
+        assert_eq!(commands_of, expected);
     }
 
     #[test]

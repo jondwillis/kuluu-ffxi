@@ -9,6 +9,7 @@ mod distortion_mesh;
 mod draw_runs;
 mod element_draws;
 mod emit_gate;
+mod generator_tracks;
 mod ground_snap;
 mod mesh_parts;
 pub mod position_proxy;
@@ -23,7 +24,6 @@ mod ring;
 pub mod rumble_source;
 mod screen_flash;
 mod specular;
-mod velocity_tracks;
 mod voyage;
 mod weighted;
 
@@ -889,8 +889,9 @@ struct GeneratorTracks {
     emission_rate: Option<KeyFrameTrack>,
     // The section-1 0x17 emission-rate curve, sampled at the Vana'diel day fraction.
     clock_emission_rate: Option<KeyFrameTrack>,
-    // The section-1 0x12..0x14 birth-velocity curves, sampled at the generator's life progress.
-    velocity: [Option<KeyFrameTrack>; 3],
+    // The section-1 curves of the generator's own life. A named track that does not resolve is
+    // empty, so it writes 0.
+    generator: ffxi_dat::particle_gen::GeneratorChannels<KeyFrameTrack>,
 }
 
 impl GeneratorTracks {
@@ -968,8 +969,11 @@ impl GeneratorTracks {
                 def.clock_emission_rate_track,
                 def.clock_emission_rate_curve,
             ),
-            velocity: std::array::from_fn(|axis| {
-                resolve_curve(def.velocity_tracks[axis], def.velocity_track_curves[axis])
+            generator: def.generator_tracks.map(|track| {
+                resolve_ref(Some(*track)).unwrap_or(KeyFrameTrack {
+                    points: Vec::new(),
+                    curve: track.curve,
+                })
             }),
         }
     }
@@ -2492,10 +2496,12 @@ fn actor_auto_run_frame(
     def: &ParticleGeneratorDef,
     owner: Entity,
     q: &AttachQueries<'_, '_>,
+    turn: Option<Quat>,
 ) -> Option<(AttachFrame, bool)> {
     let (actor, _) = render_holder(owner, q)?;
     let root = attach_pose(owner, q)?.root;
     let world = attach_frame(def, owner, AttachTarget::default(), q)?;
+    let world = turn.map_or(world, |turn| generator_tracks::turned(turn, world));
     Some((
         actor_root_frame(world, root),
         actor.current_clip_id().is_some(),
@@ -2516,14 +2522,15 @@ fn place_actor_auto_run(
         .def
         .association
         .filter(|a| a.follow_position || a.follow_facing);
-    if placement.posed && follow.is_none() {
+    let turn = generator_tracks::frame_turn(g);
+    if placement.posed && follow.is_none() && turn.is_none() {
         return;
     }
-    let Some((frame, posed)) = actor_auto_run_frame(&g.def, placement.owner, q) else {
+    let Some((frame, posed)) = actor_auto_run_frame(&g.def, placement.owner, q, turn) else {
         return;
     };
     let (blend, position, facing) = match follow {
-        Some(f) if placement.posed => (
+        Some(f) if placement.posed && turn.is_none() => (
             follow_blend(f.rate(), frames),
             f.follow_position,
             f.follow_facing,
@@ -4470,13 +4477,14 @@ pub fn track_attached_origins(
         let Some(origin_routine) = g.origin_routine else {
             continue;
         };
-        let Some(follow) = g
+        let turn = generator_tracks::frame_turn(g);
+        let follow = g
             .def
             .association
-            .filter(|a| a.follow_position || a.follow_facing)
-        else {
+            .filter(|a| a.follow_position || a.follow_facing);
+        if follow.is_none() && turn.is_none() {
             continue;
-        };
+        }
         // xim's AttachType.None branch updates nothing; Sun/Moon ride
         // `set_celestial_origins` instead.
         match g.def.attach_type {
@@ -4490,6 +4498,13 @@ pub fn track_attached_origins(
             scope: g.scope,
         };
         let Some(frame) = attach_frame(&g.def, origin_routine.owner, target, &attach) else {
+            continue;
+        };
+        if let Some(turn) = turn {
+            g.place_in(&generator_tracks::turned(turn, frame));
+            continue;
+        }
+        let Some(follow) = follow else {
             continue;
         };
         let blend = follow_blend(follow.rate(), frames);
@@ -5780,7 +5795,7 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
 
-    velocity_tracks::apply(g, pre_age);
+    generator_tracks::apply(g, pre_age);
 
     // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
     if matches!(g.emission, EmissionClock::Legacy) {
@@ -7266,6 +7281,9 @@ struct ParticleKey {
     factor_rgb: [i32; 3],
     factor_alpha: i32,
     rotation: [i32; 3],
+    // The turn of the frame that places the element: it moves an element at the frame's centre
+    // that `world` does not.
+    frame: [i32; 4],
     // A movement billboard's direction: an element that stops turns without moving.
     heading: Option<[i32; 3]>,
     // A batched element's age: its sub-particles move with it while the element stays put.
@@ -7379,6 +7397,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     factor_rgb: draw.factor_rgb.to_array().map(color),
                     factor_alpha: color(drawn_alpha(&draw, m)),
                     rotation: p.rotation.to_array().map(spatial),
+                    frame: particle_frame(g, p).rotation.to_array().map(spatial),
                     heading: p
                         .motion
                         .map(|m| m.normalize_or_zero().to_array().map(spatial)),
@@ -8430,6 +8449,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod expiry_cleanup;
     mod generator_hand_off;
+    mod generator_tracks;
     #[cfg(not(target_arch = "wasm32"))]
     mod ground_snap;
     #[cfg(not(target_arch = "wasm32"))]
@@ -8466,7 +8486,6 @@ mod tests {
     mod surf_draw_order;
     #[cfg(not(target_arch = "wasm32"))]
     mod unattached_frame;
-    mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
@@ -8611,8 +8630,7 @@ mod tests {
             emission_rate_track: None,
             clock_emission_rate_track: None,
             clock_emission_rate_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
-            velocity_tracks: [None; 3],
-            velocity_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
+            generator_tracks: Default::default(),
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,

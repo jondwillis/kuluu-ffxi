@@ -3,7 +3,7 @@ use crate::{DatError, Result};
 
 mod bound_tracks;
 use bound_tracks::*;
-pub use bound_tracks::{RateTracks, TrackRef};
+pub use bound_tracks::{GeneratorChannels, RateTracks, TrackRef};
 
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
 //
@@ -1199,12 +1199,10 @@ pub struct ParticleGeneratorDef {
     pub clock_emission_rate_track: Option<[u8; 4]>,
     pub clock_emission_rate_curve: KeyFrameCurve,
 
-    /// Section 1 generator-level updaters 0x12..0x14: per axis, the keyframe track that replaces
-    /// that component of `init_velocity`, sampled at the generator's life progress. Only elements
-    /// born after the update take the new velocity
-    /// (docs/generator-velocity-tracks-static-read-implement-d433-w308-20261227.json).
-    pub velocity_tracks: [Option<[u8; 4]>; 3],
-    pub velocity_track_curves: [KeyFrameCurve; 3],
+    /// Section 1 generator-level updaters 0x05..0x09, 0x0B..0x10 and 0x12..0x14: the keyframe
+    /// tracks that follow the generator's own life
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Life tracks").
+    pub generator_tracks: GeneratorChannels<TrackRef>,
 
     // sec2 0x8E FootMarkEffectSetup (research/xim ParticleInitializers.kt): a no-payload marker.
     // The particle snaps to the actor's position + joint and facing on the spawn frame, then
@@ -1745,10 +1743,6 @@ const EMISSION_RATE_MIN_WORDS: usize = 3;
 const SEC1_OPCODE_CLOCK_EMISSION_RATE: u8 = 0x17;
 /// The opcode word, the leading zero, the keyframe id and the curve selector.
 const CLOCK_EMISSION_RATE_MIN_WORDS: usize = 4;
-const SEC1_OPCODE_VELOCITY_X_TRACK: u8 = 0x12;
-const SEC1_OPCODE_VELOCITY_Z_TRACK: u8 = 0x14;
-/// The opcode word, the track slot, the keyframe id and the curve selector.
-const VELOCITY_TRACK_MIN_WORDS: usize = 4;
 // docs/item-use-rate-track-observations.json rate_record: the full 0x04 record is 20 bytes, with
 // a track-slot word, the track name, a selector byte and an authored initial value.
 const SEC1_RATE_TRACK_RECORD_LEN: usize = 20;
@@ -2026,8 +2020,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) emission_rate_track: Option<[u8; 4]>,
     pub(crate) clock_emission_rate_track: Option<[u8; 4]>,
     pub(crate) clock_emission_rate_curve: KeyFrameCurve,
-    pub(crate) velocity_tracks: [Option<[u8; 4]>; 3],
-    pub(crate) velocity_track_curves: [KeyFrameCurve; 3],
+    pub(crate) generator_tracks: GeneratorChannels<TrackRef>,
     pub(crate) foot_mark: bool,
     pub(crate) oscillation: bool,
     pub(crate) parent_position_copy: bool,
@@ -2322,8 +2315,7 @@ impl ParticleGeneratorDef {
             emission_rate_track: s.emission_rate_track,
             clock_emission_rate_track: s.clock_emission_rate_track,
             clock_emission_rate_curve: s.clock_emission_rate_curve,
-            velocity_tracks: s.velocity_tracks,
-            velocity_track_curves: s.velocity_track_curves,
+            generator_tracks: s.generator_tracks,
             foot_mark: s.foot_mark,
             oscillation: s.oscillation,
             parent_position_copy: s.parent_position_copy,
@@ -3614,8 +3606,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut emission_rate_track = None;
     let mut clock_emission_rate_track = None;
     let mut clock_emission_rate_curve = KeyFrameCurve::Linear;
-    let mut velocity_tracks = [None; 3];
-    let mut velocity_track_curves = [KeyFrameCurve::Linear; 3];
+    let mut generator_tracks = GeneratorChannels::default();
     let mut rate_track: Option<ParticleRateTrack> = None;
     let mut rate_records = 0usize;
     let mut sec1_terminated = false;
@@ -3676,14 +3667,6 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     clock_emission_rate_curve =
                         KeyFrameCurve::from_flags(u32_le(body, payload + 8));
                 }
-                SEC1_OPCODE_VELOCITY_X_TRACK..=SEC1_OPCODE_VELOCITY_Z_TRACK
-                    if size_words >= VELOCITY_TRACK_MIN_WORDS =>
-                {
-                    let axis = usize::from(opcode - SEC1_OPCODE_VELOCITY_X_TRACK);
-                    velocity_tracks[axis] = track_id(body, payload + 4);
-                    velocity_track_curves[axis] =
-                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
-                }
                 SEC1_OPCODE_ASSOCIATION if payload + 4 <= body.len() => {
                     let cfg = u32_le(body, payload);
                     association = Some(AssociationFollow {
@@ -3693,7 +3676,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                             & ASSOCIATION_FOLLOW_RATE_SNAP,
                     });
                 }
-                _ => decoded = false,
+                _ => match generator_tracks.slot(opcode) {
+                    Some(track) if size_words >= BINDING_MIN_WORDS => {
+                        *track = TrackRef::read(body, payload);
+                    }
+                    _ => decoded = false,
+                },
             }
             blocks.push((
                 GeneratorSection::Setup,
@@ -3882,8 +3870,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             emission_rate_track,
             clock_emission_rate_track,
             clock_emission_rate_curve,
-            velocity_tracks,
-            velocity_track_curves,
+            generator_tracks,
             foot_mark,
             oscillation,
             parent_position_copy,
@@ -8839,20 +8826,21 @@ mod tests {
                 .unwrap()
                 .unwrap()
         };
-        let mut sec1 = record(SEC1_OPCODE_VELOCITY_X_TRACK, b"psx0", 0);
-        sec1.extend(record(SEC1_OPCODE_VELOCITY_Z_TRACK, b"fpz0", 1));
+        let mut sec1 = record(0x12, b"psx0", 0);
+        sec1.extend(record(0x14, b"fpz0", 1));
         sec1.extend(op(OPCODE_END, 0, &[]));
         let def = parse(&sec1);
-        assert_eq!(def.velocity_tracks, [Some(*b"psx0"), None, Some(*b"fpz0")]);
+        let track = |name: &[u8; 4], curve| Some(TrackRef { name: *name, curve });
         assert_eq!(
-            def.velocity_track_curves,
+            def.generator_tracks.velocity,
             [
-                KeyFrameCurve::Linear,
-                KeyFrameCurve::Linear,
-                KeyFrameCurve::Eased
+                track(b"psx0", KeyFrameCurve::Linear),
+                None,
+                track(b"fpz0", KeyFrameCurve::Eased)
             ]
         );
-        assert_eq!(parse(&op(OPCODE_END, 0, &[])).velocity_tracks, [None; 3]);
+        let untracked = parse(&op(OPCODE_END, 0, &[]));
+        assert_eq!(untracked.generator_tracks, GeneratorChannels::default());
     }
 
     #[test]
