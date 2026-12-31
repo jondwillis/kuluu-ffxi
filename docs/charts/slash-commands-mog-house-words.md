@@ -22,14 +22,18 @@ The first test that fails gives the answer. A dash means that the word does not 
 | Under a costume | Errors 177 | Errors 177 | Errors 177 |
 | The hold after a job choice ([packet-request-bytes.md](packet-request-bytes.md)) | Command error | Command error | Command error |
 | An event or another menu has the input | Command error | Command error | Command error |
-| A storage window is open | Command error | - | - |
+| The Emote List or the Mount list is open | Command error | - | - |
 | A city outside the home nation | Errors 71 | Errors 71 | - |
 | The second floor is locked | - | Command error | - |
 | The house is open to visitors | Sound 4, then command error | Sound 4, then command error | - |
-| The Moogle is away | Errors 72 | - | Errors 72 |
+| The zone has no Mog House of its own | Errors 72 | - | Errors 72 |
 
 A cell with only an Errors entry prints that line alone. It has no command error and no sound.
-The handlers do not read an argument.
+The handlers do not read an argument, so a word with one acts as the word alone.
+The echo of a command error shows the line as it was typed.
+
+The zone test compares the player's zone with a list of the zones that have a Mog House.
+It fails only while the zone data has not arrived, so Errors 72 has no case in play.
 
 ### The open house
 
@@ -53,7 +57,9 @@ The handlers do not read an argument.
 ## Where it was read
 
 - Handlers `0x1007E630` (`/layout`), `0x1007E7A0` (`/remodel`), `0x1007E8D0` (`/garden`).
-- State tests: `0x101CD6A0` (state mask), `0x101D75B0` (home nation), `0x100F9820` (open house), `0x100F98E0` (second floor), `0x10097B40` (Moogle).
+- State tests: `0x101CD6A0` (state mask), `0x101D75B0` (home nation), `0x100F9820` (open house), `0x100F98E0` (second floor), `0x10097B40` with `0x10097B50` (zones, list at `0x1035C680`).
+- The two windows of the `/layout` test are the objects at `0x1066831C` (menu name `emote`) and `0x10668328` (menu name `mount`).
+  An earlier version of this chart named them a storage window. That was wrong.
 - Record handler `0x1009CEE0`. Mog Menu `0x10146860`. Style list `0x101D7E60`, `0x101D80E0`, `0x101D80A0`, its rows `0x101D80F0`.
 - The style list takes the opening rule of the scrolled lists (`0x101F7EC0`), which turns off the generic confirm sound (`0x101196F0`).
   So the 2, 3 and 4 of its rows come only from its own handler.
@@ -65,9 +71,11 @@ The handlers do not read an argument.
 - Kuluu takes the open byte from the record. After its own Open Mog or Close Mog request it changes the state at once.
   So a Close Mog lets the two commands through a little before the reference does.
 - Kuluu counts an unknown owner as the player.
-- Not built: the storage window test of `/layout`, the Moogle that is away, and the record that has not arrived.
+- Built, not compiled: the Emote List and Mount list test of `/layout`, for a macro line over the list (`emote_or_mount_list_open` in `text_input/mod.rs`).
+  In Kuluu the chat line does not open over these lists, so only a macro reaches the test.
+- Not built: the record that has not arrived.
 - Built, not compiled: sound 3 of No changes, in `row_confirm_cue` of `dialog.rs`.
-- A word with an argument does nothing in Kuluu.
+- Built, not compiled: a word with an argument acts as the word alone.
 
 ## Unknowns
 

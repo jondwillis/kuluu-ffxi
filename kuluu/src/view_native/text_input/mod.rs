@@ -1451,6 +1451,23 @@ fn refusal_by_screen(mode: &InputMode) -> Option<u16> {
     window_open.then_some(error_message::CLOSE_OPEN_WINDOW)
 }
 
+/// Whether the Emote List or the Mount list is on screen under a line. `/layout` is refused then
+/// (docs/charts/slash-commands-mog-house-words.md).
+fn emote_or_mount_list_open(mode: &InputMode) -> bool {
+    use kuluu_render::menu_nav::{AbilityCategory, MenuRoute};
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
+        return false;
+    };
+    stack.levels.iter().any(|level| match level.kind {
+        MenuKind::EmoteList => true,
+        MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page,
+        } => page == AbilityCategory::Mount.page(),
+        _ => false,
+    })
+}
+
 /// A command whose class needs no window answers with the line of the screen that
 /// is open, typed or from a macro line, and changes nothing. `/equip` and
 /// `/equipset` do so without the install's classes too
@@ -1870,11 +1887,13 @@ fn info_facts<'a>(
 
 /// The information facts plus the player's own state that gates commands.
 fn self_state_facts<'a>(
+    mode: &InputMode,
     scene_state: &'a SceneState,
     slash_writers: &'a SlashWriters,
 ) -> crate::view_native::slash_commands::SlashFacts<'a> {
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
+        emote_or_mount_list_open: emote_or_mount_list_open(mode),
         sub_target_open: scene_state.sub_target_open,
         delivery_box: snapshot.delivery_box.as_ref().map(|open| open.box_no),
         trading: snapshot.player_trade.partner.is_some(),
@@ -2091,7 +2110,7 @@ fn apply_chat_action_in(
                             scene_state,
                             slash_writers,
                         ),
-                        ..self_state_facts(scene_state, slash_writers)
+                        ..self_state_facts(mode, scene_state, slash_writers)
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
@@ -6922,6 +6941,31 @@ mod open_window_class_tests {
             (InputMode::Shop, window),
         ] {
             assert_eq!(refusal_by_screen(&mode), line, "{mode:?}");
+        }
+    }
+
+    #[test]
+    fn the_emote_and_mount_lists_are_known_under_a_macro_line() {
+        use kuluu_render::input_mode::ChatBuffer;
+        use kuluu_render::menu_nav::{AbilityCategory, MenuRoute};
+        let abilities = |category: AbilityCategory| {
+            InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::Abilities,
+                page: category.page(),
+            }))
+        };
+        let emotes = InputMode::Menu(MenuStack::direct(MenuKind::EmoteList));
+        let mut line = ChatBuffer::with_prefix("/layout");
+        line.under_menu = Some(Box::new(emotes.clone()));
+        for (mode, open) in [
+            (emotes, true),
+            (InputMode::Chat(line), true),
+            (abilities(AbilityCategory::Mount), true),
+            (abilities(AbilityCategory::Job), false),
+            (InputMode::Chat(ChatBuffer::empty()), false),
+            (InputMode::World, false),
+        ] {
+            assert_eq!(emote_or_mount_list_open(&mode), open, "{mode:?}");
         }
     }
 }

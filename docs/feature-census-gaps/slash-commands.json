@@ -536,15 +536,28 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/layout, /remodel and /garden: open storage window, absent Moogle, late house record, and words with an argument",
+   "scenario": "/layout over the Emote List or the Mount list, and /layout, /remodel and /garden with an argument",
    "feature_id": "slash-commands.layout-remodel-and-garden-synthesis-line-27e47c",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "chart": "docs/charts/slash-commands-mog-house-words.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the three handlers (0x1007E630, 0x1007E7A0, 0x1007E8D0). The window test is the Emote List and the Mount list, not a storage window. Built in Kuluu, uncompiled. No trial.",
+   "reachability": "Own Mog House; a macro with /layout pressed over the Emote List, and typed lines with an argument.",
+   "chart_kuluu": "missing"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout, /remodel and /garden before the own house record arrives",
+   "feature_id": "slash-commands.layout-remodel-and-garden-before-the-own-975813",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.37",
    "chart": "docs/charts/slash-commands-mog-house-words.md",
    "chart_game": "30261102_0",
-   "basis": "Static read of the three handlers. Kuluu has none of these tests, and it does nothing for a word with an argument, which the reference ignores. Not built.",
-   "reachability": "Own Mog House; the late record needs a delayed s2c 0x067."
+   "basis": "Static read. In a starting city the three words give the command error until the own s2c 0x067 type 2 record arrives. Kuluu has no such test. Not built.",
+   "reachability": "Own Mog House with a delayed s2c 0x067."
   }
  ]
 }
