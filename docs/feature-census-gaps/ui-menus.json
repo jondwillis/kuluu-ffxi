@@ -252,24 +252,24 @@
    "family": "ui-menus",
    "scenario": "Search, Monstrosity: the list draws the zones under the scope rows, and Current Region only for a region of more than one zone",
    "feature_id": "ui-menus.search-monstrosity-the-list-draws-the-zo-ad9ab3",
-   "state": "open",
+   "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.44",
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
    "chart_game": "30261102_0",
-   "basis": "Static read (0x10210200, 0x10210040, 0x1020FD60); docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json saw a zone row (Uleguerand Range). Kuluu draws the three scope rows only.",
+   "basis": "Built, not compiled. Static read (0x10210200, 0x10210040, 0x1020FD60, 0x1020FE30): scope rows, then visited passage-table zones with a Belligerency cap, noted ~Lv cap. No trial drew the Kuluu rows.",
    "reachability": "Shared server; Search, Monstrosity on a character that visited a zone with a Belligerency cap."
   },
   {
    "family": "ui-menus",
    "scenario": "Zone list of an event: move, confirm and cancel sounds",
    "feature_id": "ui-menus.zone-list-of-an-event-move-confirm-and-c-8da196",
-   "state": "open",
+   "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.44",
-   "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
+   "chart": "docs/charts/audio-system-sound-triggers.md#event-windows",
    "chart_game": "30261102_0",
-   "basis": "Static read (0x10210510 plays the confirm sound; the window framework plays move and cancel, 0x101196F0). The Kuluu dialog handler returns before its cue code for this window; no sound log taken.",
+   "basis": "Built, not compiled. Static read (0x10210510 plays the confirm; 0x101196F0 plays move and cancel). No sound log taken.",
    "reachability": "Feretory Odyssean Passage, with a sound log."
   },
   {
@@ -288,11 +288,13 @@
    "family": "ui-menus",
    "scenario": "Player trade: the pointer over the own offer after OK",
    "feature_id": "ui-menus.player-trade-the-pointer-over-the-own-of-c2369f",
-   "state": "open",
+   "state": "charted",
    "priority": "4",
    "owner_bead": "kuluu-next-dwfc.6.45",
-   "basis": "Kuluu ignores the pointer on a locked offer, Cancel included. The reference draw keeps the cursor on OK or Cancel (0x10152E80); its pointer rule there was not read.",
-   "reachability": "Two characters on the shared server."
+   "basis": "Built, not compiled. Static read (0x1011A140, 0x101267F0, 0x10152E80, 0x10152BB0): a pointer on a locked cell leaves the cursor on OK or Cancel, and Cancel stays pressable. No trial.",
+   "reachability": "Two characters on the shared server.",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#trade-with-a-player",
+   "chart_game": "30261102_0"
   }
  ]
 }

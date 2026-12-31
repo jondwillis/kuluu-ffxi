@@ -12,7 +12,7 @@ use kuluu_snapshot::{AreaPickList, SceneSnapshot};
 
 use super::layout::{HudPlace, HudRegion};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, LIST_PADDING, ROW_HEIGHT};
-use super::player_search::{event_area_rows, AreaListView, AreaRow, SearchAreaTable};
+use super::player_search::{cap_note, event_area_rows, AreaListView, AreaRow, SearchAreaTable};
 use super::style::{self, space};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
@@ -72,7 +72,7 @@ fn picker_row(table: &SearchAreas, offered: &AreaPickList, row: AreaRow) -> Opti
         ),
         AreaRow::Zone(zone) => (
             table.label(zone)?.name.clone(),
-            format!("Lv {}~", offered.level(zone)?),
+            level_note(offered, offered.level(zone)?),
         ),
         AreaRow::Scope(_) => return None,
     };
@@ -80,6 +80,15 @@ fn picker_row(table: &SearchAreas, offered: &AreaPickList, row: AreaRow) -> Opti
         note: Some(note),
         ..MenuListRow::new(label)
     })
+}
+
+/// The note of a zone row: the zone's level, or the cap in the Belligerency list.
+fn level_note(offered: &AreaPickList, level: u8) -> String {
+    if offered.belligerency {
+        cap_note(level)
+    } else {
+        format!("Lv{level:>2}~")
+    }
 }
 
 /// The list the open page draws, or `None` without a window.

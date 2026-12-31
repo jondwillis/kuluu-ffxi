@@ -975,6 +975,13 @@ pub fn update_menu_help_bar(
                 hint: crate::hud::search_criteria::pick_help(
                     pick,
                     sources.search_comment.as_deref(),
+                    &crate::hud::player_search::scope_rows(
+                        sources
+                            .search_areas
+                            .as_deref()
+                            .and_then(|table| table.0.as_ref()),
+                        scene.snapshot.zone_id,
+                    ),
                 ),
             }),
             false,

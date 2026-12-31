@@ -450,6 +450,34 @@
     "which menus besides the Search Results download raise the busy animation"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "hud",
+   "scenario": "Empty help bar: 3.0 s hold, 0.33 s fade out, and a 0.33 s fade in when a help line returns",
+   "feature_id": "hud.empty-help-bar-3-0-s-hold-0-33-s-fade-ou-bfd671",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#empty-help-bar",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu held 3.05 s, faded in 0.3 s and came back at once; fixed, uncompiled.",
+   "reachability": "Close a menu to the world, wait 4 s, open a menu; film the help bar.",
+   "confidence": "likely"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass hide and show: 0.4 s scale, opacity and half-turn transition",
+   "feature_id": "hud.compass-hide-and-show-0-4-s-scale-opacit-6b2c85",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#compass-hide-and-show",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "basis": "Static reading by implement-2d89-w335. Kuluu shows and hides the cluster in one frame; it needs one owner for the hide.",
+   "reachability": "Open and close the Map or an item list; film the compass.",
+   "confidence": "likely"
   }
  ]
 }

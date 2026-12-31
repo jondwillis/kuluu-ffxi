@@ -40,11 +40,22 @@ pub fn countdown_tone(remaining_secs: u64, warn_secs: u32) -> CountdownTone {
     }
 }
 
-/// Lowest alpha of the warning pulse, reached just before the next second.
-const PULSE_FLOOR: f32 = 0.3;
+/// The warning pulse, in reference alpha steps, where [`PULSE_OPAQUE`] and more draw solid
+/// (docs/charts/hud-animation-timing.md#time-limit-warning).
+const PULSE_START: f32 = 255.0;
+const PULSE_END: f32 = 32.0;
+const PULSE_OPAQUE: f32 = 128.0;
+const PULSE_STEPS_PER_SEC: f32 = 360.0;
 
-/// The text colour at `now_unix_ms`. The warning alpha starts full when the
-/// shown second changes and fades until the next one.
+/// Opacity of the warning `secs` after the shown second changed. It holds solid, fades to a
+/// quarter, then starts again.
+fn warning_alpha(secs: f32) -> f32 {
+    let fallen = (secs * PULSE_STEPS_PER_SEC).rem_euclid(PULSE_START - PULSE_END);
+    ((PULSE_START - fallen) / PULSE_OPAQUE).min(1.0)
+}
+
+/// The text colour at `now_unix_ms`. The warning pulse restarts when the
+/// shown second changes.
 pub fn countdown_color(countdown: &ObjectiveCountdown, now_unix_ms: u64) -> Color {
     let remaining = countdown.remaining_secs(now_unix_ms);
     match countdown_tone(remaining, countdown.warn_secs) {
@@ -52,9 +63,8 @@ pub fn countdown_color(countdown: &ObjectiveCountdown, now_unix_ms: u64) -> Colo
         CountdownTone::Warning => {
             // The shown second covers remaining milliseconds (n - 1000, n].
             let left = (countdown.ends_unix_ms.saturating_sub(now_unix_ms) + 999) % 1000;
-            let elapsed = 1.0 - left as f32 / 999.0;
-            let alpha = 1.0 - (1.0 - PULSE_FLOOR) * elapsed;
-            theme::OBJECTIVE_WARNING.with_alpha(alpha)
+            let elapsed = (999 - left) as f32 / 1000.0;
+            theme::OBJECTIVE_WARNING.with_alpha(warning_alpha(elapsed))
         }
         CountdownTone::Normal => Color::WHITE,
     }
@@ -97,7 +107,15 @@ mod tests {
         };
         let alpha = |now| countdown_color(&countdown, now).alpha();
         assert_eq!(alpha(60_000), 1.0);
-        assert!(alpha(60_900) < 0.4);
+        assert_eq!(alpha(60_350), 1.0, "solid for the first third");
+        assert!(alpha(60_480) < 0.7);
+        assert!(alpha(60_610) < 0.3);
+        assert_eq!(
+            alpha(60_640),
+            1.0,
+            "the fade starts again inside the second"
+        );
+        assert_eq!(alpha(60_900), 1.0);
         assert_eq!(alpha(61_000), 1.0);
         assert_eq!(countdown_color(&countdown, 100_500).alpha(), 1.0);
     }

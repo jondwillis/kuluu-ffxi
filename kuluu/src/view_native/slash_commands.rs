@@ -3361,7 +3361,10 @@ fn retail_miss(surface: &CommandSurface, ctx: &SlashCtx) -> SlashOutcome {
         if refused_during_event(word, ctx) {
             return not_at_this_time();
         }
-        return if ctx.rest.is_empty() && BARE_COMMAND_ERRORS.contains(&word) {
+        // `/sendpost` refuses before the own house record, with or without an argument
+        // (docs/charts/slash-commands-mog-house-words.md).
+        let awaits_record = word == "sendpost" && ctx.facts.house_record_pending;
+        return if awaits_record || (ctx.rest.is_empty() && BARE_COMMAND_ERRORS.contains(&word)) {
             command_error(ctx)
         } else {
             unsupported(ctx)
@@ -4152,6 +4155,7 @@ pub(crate) mod tests {
             (&["fish"], 0x0036),
             (&["dig"], 0x0037),
             (&["help", "h"], 0x0021),
+            (&["sendpost"], 0x007d),
             (&["check", "c"], 0x0045),
             (&["checkname", "cn"], 0x0046),
             (&["checkparam"], 0x0047),
@@ -8334,6 +8338,16 @@ pub(crate) mod tests {
             let got = parse_with_facts(line, &empty_entities(), facts);
             assert!(is_command_error(&got, line), "{line}: {got:?}");
         }
+    }
+
+    #[test]
+    fn sendpost_gives_the_command_error_before_the_house_record() {
+        let facts = SlashFacts {
+            house_record_pending: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/sendpost Name", &empty_entities(), facts);
+        assert!(is_command_error(&got, "/sendpost Name"), "{got:?}");
     }
 
     #[test]

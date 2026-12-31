@@ -563,10 +563,24 @@
    "family": "slash-commands",
    "scenario": "/mailbox, /deliverybox and /sendpost before the own house record arrives",
    "feature_id": "slash-commands.mailbox-deliverybox-and-sendpost-before-ab549b",
-   "state": "open",
+   "state": "charted",
    "priority": "4",
    "owner_bead": "kuluu-next-dwfc.6.45",
-   "basis": "Static read: 0x1007E490 and 0x1007E560 use the house record test 0x100F97C0, as do 0x1014FD80, 0x101CD670 and 0x101DC3E0 (not traced). Kuluu has no such test there.",
+   "basis": "Built, not compiled. Static read (0x1007E490, 0x1007E560, 0x100F97C0): command error before the record. No trial.",
+   "reachability": "Own Mog House in a starting city with a delayed s2c 0x067.",
+   "chart": "docs/charts/slash-commands-mog-house-words.md#order-of-the-tests",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank, /bank2, /storage and /locker before the own house record arrives",
+   "feature_id": "slash-commands.bank-bank2-storage-and-locker-before-the-851ad7",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.6.45",
+   "chart": "docs/charts/slash-commands-mog-house-words.md#order-of-the-tests",
+   "chart_game": "30261102_0",
+   "basis": "Static read: 0x101DC3E0 runs the house record test 0x100F97C0 before it opens the container. The Kuluu owner (text_input/view_house.rs) has no such test.",
    "reachability": "Own Mog House in a starting city with a delayed s2c 0x067."
   }
  ]

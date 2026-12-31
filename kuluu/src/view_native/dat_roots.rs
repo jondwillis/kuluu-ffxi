@@ -21,6 +21,13 @@ pub(super) fn insert_dat_roots(
             .as_deref()
             .and_then(|root| ffxi_dat::search_regions::SearchAreas::read(root.root())),
     ));
+    world.insert_resource(kuluu_render::hud::player_search::PassageTable(
+        dat_root
+            .as_deref()
+            .and_then(|root| ffxi_dat::main_dll::MainDll::load(root.root()).ok())
+            .map(|dll| dll.passage_zones())
+            .unwrap_or_default(),
+    ));
     world.insert_resource(kuluu_render::ui_element_atlas::UiElementDatRoot(
         dat_root.clone(),
     ));

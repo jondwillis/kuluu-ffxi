@@ -31,7 +31,9 @@ The first test that fails gives the answer. A dash means that the word does not 
 The record test reads a mark that the handler of the own s2c `0x067` type 2 record sets. The mark is cleared at each
 zone connection. The test names zones 230 to 241 but passes zones 233 (Chateau d'Oraguille) and 237 (Metalworks), so
 these are the zones that wait for the record: 230, 231, 232, 234, 235, 236, 238, 239, 240 and 241.
-Other commands use the same test, among them `/mailbox`, `/deliverybox` and `/sendpost`.
+Other commands use the same test, among them `/mailbox`, `/deliverybox` and `/sendpost`. Before the record, each of
+the three gives the command error alone, ahead of the test for another character's house (`0x1007E490`, `0x1007E560`).
+The storage words read the test too (`0x101DC3E0`).
 
 A cell with only an Errors entry prints that line alone. It has no command error and no sound.
 The handlers do not read an argument, so a word with one acts as the word alone.
@@ -74,6 +76,8 @@ It fails only while the zone data has not arrived, so Errors 72 has no case in p
 ## Kuluu
 
 - Built, not compiled: the place, the other house, the synthesis, the costume, the job choice hold, the home nation, the second floor, the open house and the list of `/remodel`.
+- Built, not compiled: `/mailbox` and `/deliverybox` before the record (`mailbox_answer`), and `/sendpost` before the
+  record, which gives the command error. Kuluu has no other `/sendpost`.
 - Kuluu takes the open byte from the record. After its own Open Mog or Close Mog request it changes the state at once.
   So a Close Mog lets the two commands through a little before the reference does.
 - Kuluu counts an unknown owner as the player.

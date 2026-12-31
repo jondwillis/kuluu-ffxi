@@ -109,7 +109,7 @@ fn auction_input_system(
             continue;
         }
         let before = screen.clone();
-        let ignored = busy_ignores(&scene_state.snapshot, &ev.logical_key, &bindings);
+        let ignored = busy_ignores(&scene_state.snapshot);
         let next = handle_auction_key(
             &ev.logical_key,
             &bindings,
@@ -340,18 +340,12 @@ fn browse(
     );
 }
 
-/// Whether the open request takes this key away. A bid that waits for its line leaves Cancel
-/// working, so the player can close the Auction House and get the line at once
-/// (docs/charts/chat-client-side-lines.md). A download takes every key; the reference behaviour
-/// there is unverified.
-fn busy_ignores(snap: &kuluu_snapshot::SceneSnapshot, key: &Key, bindings: &Bindings) -> bool {
-    match snap.auction.busy {
-        None => false,
-        Some(kuluu_snapshot::AuctionBusy::PlacingBid) => {
-            !bindings.matches_logical(Action::NavCancel, key)
-        }
-        Some(kuluu_snapshot::AuctionBusy::Downloading) => true,
-    }
+/// Whether the open request takes the keys away. A bid that waits for its line takes none: the
+/// session refuses a second bid before its result
+/// (docs/charts/chat-client-side-lines.md#auction-house-result-lines). A download takes every
+/// key; the reference behaviour there is unverified.
+fn busy_ignores(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snap.auction.busy == Some(kuluu_snapshot::AuctionBusy::Downloading)
 }
 
 /// Keyboard handling for the AH screens. Mode transitions in/out of
@@ -368,7 +362,7 @@ fn handle_auction_key(
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    if busy_ignores(&scene_state.snapshot, key, bindings) {
+    if busy_ignores(&scene_state.snapshot) {
         return None;
     }
 
@@ -1080,7 +1074,7 @@ fn auction_click(
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    if scene_state.snapshot.auction.busy.is_some() {
+    if busy_ignores(&scene_state.snapshot) {
         return None;
     }
     auction::apply_hover(screen, &scene_state.snapshot, inv.rows.len(), region, slot);
@@ -2254,7 +2248,7 @@ mod plugin_tests {
     }
 
     #[test]
-    fn cancel_still_closes_while_a_bid_waits_for_its_line() {
+    fn the_keys_work_while_a_bid_waits_for_its_line() {
         let (mut app, _rx) = app(true);
         server_open(&mut app, 1);
         app.world_mut()
@@ -2265,8 +2259,9 @@ mod plugin_tests {
         press(&mut app, Key::Enter);
         assert!(matches!(
             app.world().resource::<AuctionScreenState>().screen,
-            AhScreen::Root { cursor: 0 }
+            AhScreen::Category { .. }
         ));
+        press(&mut app, Key::Escape);
         press(&mut app, Key::Escape);
         assert!(matches!(mode(&app), InputMode::World));
     }

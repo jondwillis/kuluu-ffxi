@@ -831,7 +831,9 @@ fn confirm_cancel(
 /// pointer leaves; a cell under a resting pointer takes nothing. A
 /// primary release on Cancel confirms it like Enter (reference A-02..A-14).
 /// A press alone does nothing. OK release was not observed, so OK has no
-/// pointer activation.
+/// pointer activation. A locked offer keeps its cursor to OK and Cancel: a
+/// pointer on another of its cells puts it on OK
+/// (docs/charts/ui-menus-window-key-panes.md#trade-with-a-player).
 pub(super) fn trade_pointer_system(
     cells: Query<(Entity, &TradeCell, &Hovered)>,
     mut hover: ListHover,
@@ -856,13 +858,16 @@ pub(super) fn trade_pointer_system(
     if !matches!(*mode, InputMode::Trade) || !trade.open {
         return;
     }
-    // A spinner, quantity or list owns the keys. The pointer is ignored once the offer is locked.
-    let modal = trade.selector.is_some() || trade.quantity.is_some() || trade.picker.is_some();
-    if modal || trade.offer_locked() {
+    // A spinner, quantity or list owns the keys.
+    if trade.selector.is_some() || trade.quantity.is_some() || trade.picker.is_some() {
         return;
     }
     if let Some((_, cell, _)) = pointed.and_then(|entity| cells.get(entity).ok()) {
-        trade.focus = cell.focus;
+        trade.focus = match cell.focus {
+            TradeFocus::Cancel => TradeFocus::Cancel,
+            _ if trade.offer_locked() => TradeFocus::Ok,
+            focus => focus,
+        };
         trade.in_partner = false;
     }
     if released.contains(&TradeFocus::Cancel) {
@@ -1749,6 +1754,35 @@ mod tests {
         assert_eq!(
             app.world().resource::<TradeState>().focus,
             TradeFocus::Slot(3)
+        );
+    }
+
+    /// After OK the pointer on a locked cell puts the cursor on OK, and a release on Cancel
+    /// still cancels.
+    #[test]
+    fn the_pointer_on_a_locked_offer_keeps_to_ok_and_cancel() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        open_player_pane(&mut app);
+        app.insert_resource(InputMode::Trade);
+        app.world_mut().resource_mut::<TradeState>().self_locked = true;
+        let slot = spawn_cell(&mut app, TradeFocus::Slot(3));
+        let cancel = spawn_cell(&mut app, TradeFocus::Cancel);
+        dialog_esc_gate_tests::drain(&mut cmd_rx);
+        hover(&mut app, cancel, true);
+        assert_eq!(
+            app.world().resource::<TradeState>().focus,
+            TradeFocus::Cancel
+        );
+        hover(&mut app, cancel, false);
+        hover(&mut app, slot, true);
+        assert_eq!(app.world().resource::<TradeState>().focus, TradeFocus::Ok);
+        pointer_release(&mut app, cancel, PointerButton::Primary);
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Cancel
+            }]
         );
     }
 

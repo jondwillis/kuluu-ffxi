@@ -3397,6 +3397,20 @@
    "chart_kuluu": "same",
    "basis": "Static read of the species confirm (0x10143F80, 0x10143270). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
    "reachability": "Local server with a monipulator in the Feretory (zone 285)."
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield time-limit box: shape of the warning pulse inside one second",
+   "feature_id": "content.battlefield-time-limit-box-shape-of-the-44b86d",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#time-limit-warning",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu fell through the whole second; fixed, uncompiled.",
+   "reachability": "Injected s2c 0x075 with less than 60 s left; g568_hud_timing.py part A.",
+   "confidence": "likely"
   }
  ]
 }

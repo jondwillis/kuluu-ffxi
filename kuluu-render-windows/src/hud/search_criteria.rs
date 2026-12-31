@@ -20,7 +20,10 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu_cell_art::MenuCellArtPlugin;
 use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_HEIGHT};
-use super::player_search::{scope_help, SearchArea, AREA_VISIBLE_ROWS, SEARCH_BY_AREA_TITLE};
+use super::player_search::{
+    belligerency_cap, cap_note, monstrosity_rows, AreaRow, PassageTable, SearchArea,
+    SearchAreaTable, AREA_HELP, AREA_VISIBLE_ROWS, SEARCH_BY_AREA_TITLE,
+};
 use super::search_comment::{self, SearchCommentText};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::MenuLabelFace;
@@ -360,11 +363,21 @@ pub fn pick_title(pick: SearchPickNav, sent: bool) -> Option<&'static str> {
     }
 }
 
-/// The help line of a pick list's cursor row.
-pub fn pick_help(pick: SearchPickNav, comment: Option<&SearchCommentText>) -> String {
+/// The help line of a pick list's cursor row. `scope` are the scope rows the Monstrosity list
+/// opens with; its zone rows take the line of an area
+/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json
+/// `monstrosity_rows`).
+pub fn pick_help(
+    pick: SearchPickNav,
+    comment: Option<&SearchCommentText>,
+    scope: &[SearchArea],
+) -> String {
     match pick.kind {
         SearchPickKind::Unity => UNITY_HELP.to_string(),
-        SearchPickKind::Monstrosity => scope_help(pick.focus.cursor).to_string(),
+        SearchPickKind::Monstrosity => scope
+            .get(pick.focus.cursor)
+            .map_or(AREA_HELP, |area| area.help())
+            .to_string(),
         SearchPickKind::Comment => {
             let genre = Genre::from_index(pick.focus.cursor).unwrap_or_default();
             let fallback = SearchCommentText::default();
@@ -374,7 +387,13 @@ pub fn pick_help(pick: SearchPickNav, comment: Option<&SearchCommentText>) -> St
 }
 
 /// The rows the list over the chat log draws for a Unity or Monstrosity pick.
-fn chat_pick_list(mode: &InputMode, text: Option<&SearchCriteriaText>) -> Option<MenuList> {
+fn chat_pick_list(
+    mode: &InputMode,
+    text: Option<&SearchCriteriaText>,
+    table: Option<&ffxi_dat::search_regions::SearchAreas>,
+    passage: &[ffxi_dat::main_dll::PassageZone],
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<MenuList> {
     let pick = pick_open(mode)?;
     let row = |label: &str, note: String| MenuListRow {
         note: Some(note),
@@ -393,9 +412,16 @@ fn chat_pick_list(mode: &InputMode, text: Option<&SearchCriteriaText>) -> Option
                 row(label, format!("({})", UNITY_SHORT_NAMES[index]))
             })
             .collect(),
-        SearchPickKind::Monstrosity => SearchArea::ROWS
-            .iter()
-            .map(|area| row(area.label(), area.tag().to_string()))
+        SearchPickKind::Monstrosity => monstrosity_rows(table, passage, snapshot)
+            .into_iter()
+            .filter_map(|entry| match entry {
+                AreaRow::Scope(area) => Some(row(area.label(), area.tag().to_string())),
+                AreaRow::Zone(zone) => Some(row(
+                    &table?.label(zone)?.name,
+                    cap_note(belligerency_cap(passage, zone)?),
+                )),
+                AreaRow::Region { .. } => None,
+            })
             .collect(),
         SearchPickKind::Comment => return None,
     };
@@ -653,14 +679,25 @@ fn spawn_pick_list(mut commands: Commands) {
 fn update_pick_list(
     mode: Option<Res<InputMode>>,
     text: Option<Res<SearchCriteriaText>>,
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    table: Option<Res<SearchAreaTable>>,
+    passage: Option<Res<PassageTable>>,
     mut lists: Query<(&mut Node, &mut MenuList), With<CriteriaPickList>>,
 ) {
     let Ok((mut node, mut list)) = lists.single_mut() else {
         return;
     };
-    let want = mode
-        .as_deref()
-        .and_then(|mode| chat_pick_list(mode, text.as_deref()));
+    let want = mode.as_deref().zip(scene).and_then(|(mode, scene)| {
+        chat_pick_list(
+            mode,
+            text.as_deref(),
+            table.as_deref().and_then(|table| table.0.as_ref()),
+            passage
+                .as_deref()
+                .map_or(&[][..], |passage| passage.0.as_slice()),
+            &scene.snapshot,
+        )
+    });
     menu_list::present_with_min_width(
         &mut node,
         &mut list,
@@ -1107,7 +1144,7 @@ mod tests {
         let mut pick = SearchPickNav::new(SearchPickKind::Monstrosity);
         let mut lines = Vec::new();
         for _ in 0..SearchPickKind::Monstrosity.rows() {
-            lines.push(pick_help(pick, None));
+            lines.push(pick_help(pick, None, &SearchArea::ROWS));
             pick.step(true);
         }
         assert_eq!(
