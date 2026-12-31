@@ -26,6 +26,7 @@ use ffxi_event::{
 use ffxi_proto::linkshell_concierge::{ConciergeEntry, ConciergePacket};
 
 use crate::state::{AgentEvent, CutsceneActor, CutsceneCue, DialogState};
+use hide_targets::retain_participant_hides;
 
 struct ActiveEvent {
     /// The zone the event runs in. A redirected event loads its tables from another id.
@@ -829,10 +830,11 @@ impl DialogSession {
             &mut self.pending_motion_holds,
         );
         track_actor_positions(&raw_cues, &mut self.entity_positions, unique_no);
-        let cues = raw_cues
+        let mut cues = raw_cues
             .into_iter()
             .map(|c| resolve_cue(c, unique_no, event_zone, self.player_id))
             .collect();
+        retain_participant_hides(&mut cues, self.event_dat.as_deref(), event_id, unique_no);
         let cues = self.defer_cold_emotes(cues);
         self.cues.extend(cues);
         let active = ActiveEvent {
@@ -1660,10 +1662,16 @@ impl DialogSession {
             &mut self.pending_motion_holds,
         );
         track_actor_positions(&raw_cues, &mut self.entity_positions, event_entity);
-        let cues: Vec<ResolvedCue> = raw_cues
+        let mut cues: Vec<ResolvedCue> = raw_cues
             .into_iter()
             .map(|c| resolve_cue(c, event_entity, zone, self.player_id))
             .collect();
+        retain_participant_hides(
+            &mut cues,
+            self.event_dat.as_deref(),
+            active.event_id,
+            event_entity,
+        );
         let clock_frame = match &outcome {
             DialogStep::Frame(frame) => Some((**frame).clone()),
             _ => None,
@@ -3316,6 +3324,7 @@ pub struct CutsceneScope {
 mod area_picker;
 mod event_actors;
 pub(crate) mod group_roster;
+mod hide_targets;
 #[cfg(test)]
 mod model_load_tests;
 mod monster_names;

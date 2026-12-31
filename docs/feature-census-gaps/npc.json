@@ -2290,6 +2290,19 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x4E on an actor that takes no part in the event: it hides and shows nothing",
+   "feature_id": "npc.event-opcode-0x4e-on-an-actor-that-takes-d8fb6b",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and a static event scan; no client ran. Kuluu hid Kiwawa in zone 242 event 257; the fix is uncompiled and unseen",
+   "reachability": "!zone 242 then !cs 257 (Kiwawa, offsets 0xE91 to 0xFBC); !zone 238 then !cs 849 (Carbuncle). Check: build/implement-2d89/checks/g377_hidetarget.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

@@ -159,6 +159,22 @@ Each of these cases asks for the same model update as case 0. The operand is a m
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
   0x10159330 skips an actor with the bit when it looks for an actor by its owner word.
 
+### Which actors 0x4E hides
+
+Opcode 0x4E writes bit 17 of +0x120 of a named actor (0x100b3580, 0x1008e4b0). The visibility step 0x1008e4d0 reads it.
+
+- The step reads the bit only for an actor that takes part in the running event (bit 7 of +0x120).
+  For any other actor 0x4E changes nothing. Such an actor follows the server's hide bits (14, 15, 18) and the mode word alone.
+- An actor takes part when its block in the event file lists the event id or 65534 (0x100bd130, 0x100bd1a0).
+- 0xAC case 2 (bit 31 of +0x138) also exempts an actor from the server's hide bit 18 and from the mode word.
+  Only zone 280 uses it, and every actor that it names there takes part. It needs no code.
+- 139 events name an actor that takes no part, with 0x4E or 0x94. In all but 27 of them mode bit 0x10 hides that actor in any case.
+- Five of the 27 hide such an actor: zone 234 event 63, zone 238 event 849, zone 240 event 305, zone 242 events 257 and 362.
+  Kuluu hid it. Now the session drops the cue (`kuluu-session/src/event_dialog/hide_targets.rs`), uncompiled.
+- The other 22 only show such an actor. Kuluu then drew it although the server keeps it hidden.
+- Actor 0x102407A of zone 36 event 14 is Altana. Her block has the id 65534, so she takes part in each event of the zone.
+  Kuluu reads that id too, so 0x4E and the mode word act on her as in the reference. No difference was found.
+
 ### The two rates of 0x59
 
 - Cases 0 and 1 set the body turn rate. In each 1/60 s step the drawn body closes a share of the angle to its heading.
