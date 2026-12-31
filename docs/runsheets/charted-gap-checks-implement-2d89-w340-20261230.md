@@ -17,14 +17,14 @@ New scripts, in `r37_new.txt`, first stage 87: g594 (snd launch), g595 (inject s
 | communication | /lsmes date line hour while the current date is in daylight time | 1yjl.83 | - | - | no script possible: reference host has one UTC offset |
 | session | A server sub-packet numbered at or below the last accepted datagram | 23ikd | - | - | no script possible: server never repeats a sub-packet number |
 | chat | Japanese IME composed text in the chat line: sent bytes and logs | 7m8.45 | - | - | no script possible: reference host stubs the IME calls |
-| delivery | Delivery recipient lookup with two quick entries and with a missing reply: request order, text shown and timeout | 8k3 | g270_refusedname.py | none (own launch or old list) | covered |
+| delivery | Delivery recipient lookup with two quick entries and with a missing reply: request order, text shown and timeout | 8k3 | b87_delivery.py slow | r38_leftover | covered: steps by hand; never ran. g270 pairs only refused names |
 | session | Map login against a server with no pending session yet: 0x00A send count, interval and the screen shown | b6ax | g388_maplogin.sh | none (own launch or old list) | covered |
 | effects | Routine colour stage 0xA1 (file 61548 clor): the target's first black dip and the jump to the final colour when the fade is cut | dwfc.15.2 | b87_clor.py | none (own launch or old list) | covered: needs an Elvaan male reference character |
 | npc | Event opcode 0xB4 cases 2 and 3 show a name and a gauge in the target window | dwfc.3.27 | g392_targetgauge.py | r34_live | covered |
 | npc | Event opcode 0x9D case 0x0C registers an operand table with a bound | dwfc.3.27 | g393_boundtable.py | r34_live | covered |
 | npc | Event opcodes 0xAB cases 0x19 to 0x1C and 0xAE cases 7 and 8 hold or name the light area of an actor | dwfc.3.27 | g394_lightarea.py | r34_live | covered |
-| npc | Event opcode 0xAB case 0x12 runs the fishing sequence of the own player in an event | dwfc.3.27 | - | - | open: needs a witness event for 0xAB case 0x12 |
-| npc | Event opcode 0xB7 case 2 gives a script the server ids of party members | dwfc.3.27 | - | - | open: needs a witness event for 0xB7 case 2 |
+| npc | Event opcode 0xAB case 0x12 runs the fishing sequence of the own player in an event | dwfc.3.27 | g599_eventfish.py | r37_new | new: zone 48 event 5 |
+| npc | Event opcode 0xB7 case 2 gives a script the server ids of party members | dwfc.3.27 | - | - | open: the only witness is overlay file 1003 (events 10, 11) |
 | npc | Event opcodes 0x61 and 0xAB cases 7 and 8 control the footstep effects of an event actor | dwfc.3.30 | g339_eventsteps.py | r31_step | covered |
 | npc | Event opcode 0xB6 single look words change one equipment slot of an event actor | dwfc.3.32 | g330_lookword.py, g593_lookevent.py | r31_live | covered |
 | npc | Event opcode 0xCC case 0x20 opens a window during an event | dwfc.3.34 | g353_modelstages.py | r33_live, r36_regress | covered |
@@ -50,14 +50,14 @@ New scripts, in `r37_new.txt`, first stage 87: g594 (snd launch), g595 (inject s
 | npc | Event opcode 0x4E on an actor that takes no part in the event: it hides and shows nothing | dwfc.3.58 | g377_hidetarget.py | r34_live | covered |
 | npc | Event actor or door far from the player: the draw range counts from the view camera, and only opcode 0x94 lifts it | dwfc.3.58 | g378_farpart.py | r34_live | covered |
 | npc | Actors fade in again when an event ends with opcode 0xAB case 0x11 (the models are rebuilt) | dwfc.3.58 | g379_release.py | r34_live | covered |
-| npc | Event opcode 0xB6 cases 0x14 and 0x15: the Mog Garden Flotsam can be selected only while its marker effect plays | dwfc.3.58 | g377_hidetarget.py | r34_live | covered: header does not name the Flotsam case |
+| npc | Event opcode 0xB6 cases 0x14 and 0x15: the Mog Garden Flotsam can be selected only while its marker effect plays | dwfc.3.58 | g598_flotsam.py | r37_new | new: g377 covers opcode 0x4E only |
 | npc | Event opcode 0xB6 case 0x0C gives an actor a model with an init routine | dwfc.3.58 | g379_release.py | r34_live | covered |
 | world-render | Footstep Effects: footmarks and ground dust of walking NPCs and monsters | dwfc.3.58 | g379_npcmarks.py | r34_live | covered |
 | mog-house | Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin | dwfc.3.59 | g391_layoutlimit.py | r34_live, r36_regress | covered |
 | audio | Zone-in music override to track 70 and the zone 724 track selector | dwfc.33.3 | g575_monstrosity_music.py | r36_snd | covered |
 | audio | Orchestrion and Spinet playback of a track the install lacks: what plays and what is logged | dwfc.33.3 | g576_missing_track.py | r36_snd | covered |
 | effects | Routine colour stage clor on a monster caster under strong scene ambient (outdoor day): body colour during the 0.8 s stage | dwfc.33.3 | g577_clor_outdoor.py | r36_live | covered |
-| world-render | one caster casts the same effect on two targets while the first still runs (0x1E/0x2D stage selection) | dwfc.33.3 | - | - | open: needs a one-caster two-target driver |
+| world-render | one caster casts the same effect on two targets while the first still runs (0x1E/0x2D stage selection) | dwfc.33.3 | g597_twotargets.py | r37_new | new: mob skill animation 1486, generator ln00, ends 1.93 s after it starts |
 | config | Config > Log and Font Colors > Chat: NPC conversations, Messages and trust speech lines follow their row's window and colour | dwfc.35 | g344_logrows.py | r32_live | covered |
 | config | /layoutctrl type1 and type2: reply line and the arrows of a carried furnishing | dwfc.36 | g345_layoutctrl.py | r32_live | covered |
 | config | PC Armor Display Static draws another player in the fixed armour set at the next look | dwfc.37 | g343_armorstatic.py | r32_live | covered |
@@ -215,7 +215,7 @@ New scripts, in `r37_new.txt`, first stage 87: g594 (snd launch), g595 (inject s
 | mog-house | Mature flowerpot glow generator count per zone-in at two Vana hours, over repeated zone-ins | f6s0.24.31 | potreturn.py | none (own launch or old list) | covered |
 | instances | Ballista: /quarry in a match sends c2s 0x01A action 0x15 | f6s0.27.2.40 | - | - | peer: chart by survey-2c21; Bead unassigned |
 | content | A.M.A.N. Trove: retail size-specific chest-open cue selection | f6s0.27.22.10.2 | g534_chestcue.py | r40_snd | covered |
-| status | Alter Ego Points: Enter on a category before any s2c 0x08E has arrived | f6s0.27.70.8 | g321_aepmon.py | none (own launch or old list) | covered |
+| status | Alter Ego Points: Enter on a category before any s2c 0x08E has arrived | f6s0.27.70.8 | - | - | open: needs a server image that omits the 0x08E push; g321 covers the monipulator gap |
 | activities | Chocobo race desk keep-polling entry wait: poll interval and total wait time (synPoll 3) | f6s0.27.8.5 | - | - | open: needs a quiet-host synPoll 3 timer |
 | lobby | Rename-required name entry submit: invalid name, taken name (313) refusal, accepted name and the roster and login that follow | f6s0.32.6 | g387_rename.sh | none (own launch or old list) | covered |
 | lobby | Lobby server failure during the rename step (code 305): refusal box, any FFXI-3115 follow-up box and the screen after OK | f6s0.32.6 | g387_rename.sh | none (own launch or old list) | covered |
@@ -232,8 +232,24 @@ New scripts, in `r37_new.txt`, first stage 87: g594 (snd launch), g595 (inject s
 | movement | /follow on a marker-class NPC (Home Point, Auction Counter, house door model) is refused, and a running follow ends when the target turns hidden | rvly.66 | status7.py | r40_plain | covered |
 | npc | A status 7 NPC whose model is not marker-class (battlefield and event NPCs) is not drawn, targetable or on the Compass outside an event that shows it | rvly.66 | status7.py | r40_plain | covered |
 | npc | An NPC with server status 4 or 5 is not drawn outside an event, and a status 5 NPC has no Compass dot | rvly.66 | status7.py | r40_plain | covered |
-| hud | Help caption under a busy animation: hint hidden and its wait held; a focus change to the same hint restarts the wait | sfv4.3 | g315_caption.py | none (own launch or old list) | covered |
+| hud | Help caption under a busy animation: hint hidden and its wait held; a focus change to the same hint restarts the wait | sfv4.3 | g315_caption.py | - | ran without result: Kuluu shows no busy bar; needs a search reply held back by fault_proxy.py |
 | movement | Patrolling NPC motion: completed walk loops per yalm over a steady 10 yalm walk on an unloaded host | wws.16.3.1.1.1 | npcgait.py | r40_plain | covered |
 | movement | Patrolling NPC motion: hand-back of an event actor at event end, blend or cut into idle or walk | wws.16.3.1.1.1.5 | - | - | no script possible: reference event-end branch not read: chart first |
 | jobs | Blue Magic Set Spells with no server reply to c2s 0x102: re-send cadence, give-up time and editor state | xfr0.9 | g530_blue-up.sh, b87_blue_noreply.py | r36_regress_other, r40_live, r40_proxy | covered |
 | audio | Event music opcodes 0xB0/0xB1 (zone 232 event 832) and the music level after an event ends | zm81.27.2 | snd_zm81.27.2.py | none (own launch or old list) | covered: zone 182 events, not event 832 |
+
+
+## The 16 scripts that no pending list ran (implement-2d89-w341, 2026-12-31)
+
+Scripts that must run are in `build/implement-2d89-w231/r38_leftover.txt`. Dates are the result file dates.
+
+| Script | State | Verdict or cause |
+|---|---|---|
+| g270_refusedname.py | decided | matched by picture, 2026-12-30, stage 73, `artifacts/implement-2d89/s73/refused-name/` (refused names only) |
+| g321_aepmon.py | decided | `matched`, 2026-12-30 18:49, `artifacts/implement-2d89/s81/aepmon/` (monipulator gap) |
+| q_engaged_target_keys.py | decided | `matched`, 2026-12-29 02:13, `artifacts/implement-2d89/s60/q-engaged-target-keys/` |
+| fk50.13.py | partly decided | Q2 and Q4 `matched`, 2026-12-29, `artifacts/implement-2d89/s60/fk50.13/`. Q3 matched on a layer 0 re-read of the stored traces. Q1 open: the Kuluu trace was too slow. Script corrected |
+| fk50.78.py | ran, no result | 2026-12-29: no thunder weather (server not acquired with `--why weather`) |
+| g315_caption.py | ran, no result | 2026-12-30: its `matched` line is not valid; script now says INVALID for that case |
+| g241_lightshot.py | ran, not for this gap | 2026-12-29: shooter engaged, about 4 frames a second; no verdict |
+| g194_lowrate.py, 16kj.sh, b87_clor.py, g205_geyser.py, gardenpair.py, potreturn.py, g388_maplogin.sh, g387_rename.sh, snd_zm81.27.2.py | never ran | no result directory |
