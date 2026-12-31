@@ -21,6 +21,7 @@ Which directional lights, lamps and ambient does each class of draw take?
 
 - A door or lift is a placed piece whose link id starts with `_` or `@`. A second pass draws these pieces.
 - Each piece takes the light, ambient and fog of its own area. A piece without an area takes those of the zone.
+- The area `subl` also takes the light of an indoor zone. See [The area that the zone's light also reaches](world-render-zone-lit-area.md).
 - A lift (`@`) never has an area. The loader clears the area of every linked piece outside the `_` family.
 - A lit effect of an actor takes the area of that actor. Another lit effect takes the zone set.
 
