@@ -33,6 +33,14 @@ const INVERTED_QUESTION: (u8, char) = (0x80, '\u{BF}');
 /// Trail 0x9F..=0xDE holds U+00C0..=U+00FF.
 const HIGH_TRAIL_OFFSET: u8 = 0x21;
 
+/// A second row for U+00C0..=U+00FF that some game strings use. The reference draws it with the
+/// cells of the [`LATIN_LEAD`] row (docs/charts/chat-text-control-codes-dropped.md) and never
+/// writes it. The kanji of this lead start at trail 0x9F.
+const LATIN_LETTER_LEAD: u8 = 0x88;
+const LATIN_LETTER_FIRST_TRAIL: u8 = 0x40;
+/// The trail behind the skipped 0x7F.
+const LATIN_LETTER_LAST: (u8, char) = (0x80, '\u{FF}');
+
 /// The character the reference sends and stores for input it cannot code.
 const UNCODED: u8 = b'?';
 
@@ -64,6 +72,16 @@ fn windows_1252_symbol(byte: u8) -> Option<char> {
     text.chars().next().filter(|c| !c.is_control())
 }
 
+fn latin_letter(trail: u8) -> Option<char> {
+    match trail {
+        LATIN_LETTER_FIRST_TRAIL..=0x7E => {
+            Some(char::from(trail - LATIN_LETTER_FIRST_TRAIL + 0xC0))
+        }
+        t if t == LATIN_LETTER_LAST.0 => Some(LATIN_LETTER_LAST.1),
+        _ => None,
+    }
+}
+
 /// The trail byte the reference writes for a typed character: Latin-1 only.
 fn latin_trail(c: char) -> Option<u8> {
     let code = u8::try_from(c).ok()?;
@@ -76,11 +94,12 @@ fn latin_trail(c: char) -> Option<u8> {
 }
 
 /// The game's own drawing for a double-byte code outside the standard: the
-/// accented Latin row, the element icons, the ON and OFF marks and the curved
+/// accented Latin rows, the element icons, the ON and OFF marks and the curved
 /// double quotation marks around names.
 fn game_symbol(pair: [u8; 2]) -> Option<char> {
     match pair {
         [LATIN_LEAD, trail] => latin_char(trail),
+        [LATIN_LETTER_LEAD, trail] => latin_letter(trail),
         [NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL] => Some('\u{201C}'),
         [NAME_QUOTE_LEAD, NAME_QUOTE_CLOSE_TRAIL] => Some('\u{201D}'),
         [ELEMENT_ICON_LEAD, STATE_MARK_ON_TRAIL] => Some(STATE_MARK_ON),
@@ -384,6 +403,18 @@ mod tests {
     fn accented_latin_uses_the_0x85_row_in_both_directions() {
         assert_eq!(decode(b"caf\x85\xC8"), "caf\u{e9}");
         assert_eq!(encode("caf\u{e9}"), b"caf\x85\xC8");
+    }
+
+    #[test]
+    fn the_second_letter_row_decodes_to_the_same_letters() {
+        assert_eq!(decode(b"jalape\x88\x71os"), "jalape\u{f1}os");
+        assert_eq!(
+            decode(b"\x88\x60\x88\x64\x88\x67\x88\x68\x88\x69"),
+            "\u{e0}\u{e4}\u{e7}\u{e8}\u{e9}"
+        );
+        assert_eq!(decode(b"\x88\x40\x88\x7E\x88\x80"), "\u{c0}\u{fe}\u{ff}");
+        assert_eq!(decode(b"\x88\x81"), "\u{fffd}");
+        assert_eq!(decode(b"\x88\x9F"), "\u{4e9c}");
     }
 
     #[test]
