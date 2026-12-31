@@ -31,7 +31,9 @@ impl SoundRail {
     pub fn parse(body: &[u8]) -> Result<Self> {
         need(body, HEADER_LEN)?;
         let points: Vec<RailPoint> = table(body, u32_le(body, POINTS_OFFSET), POINT_LEN)?
-            .chunks_exact(POINT_LEN)
+            .as_chunks::<POINT_LEN>()
+            .0
+            .iter()
             .map(|point| RailPoint {
                 position: [f32_le(point, 0), f32_le(point, 4), f32_le(point, 8)],
                 radius: f32_le(point, 12),
@@ -42,7 +44,9 @@ impl SoundRail {
             points.get(index).copied()
         };
         let segments = table(body, u32_le(body, SEGMENTS_OFFSET), SEGMENT_LEN)?
-            .chunks_exact(SEGMENT_LEN)
+            .as_chunks::<SEGMENT_LEN>()
+            .0
+            .iter()
             .filter_map(|segment| Some([point(segment, 0)?, point(segment, 4)?]))
             .collect();
         Ok(Self { segments })
