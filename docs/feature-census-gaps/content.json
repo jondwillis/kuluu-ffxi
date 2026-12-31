@@ -3339,13 +3339,16 @@
    "family": "content",
    "scenario": "Escha Nazar grisly trinket exchange: event menu and result lines (messages 7634-7641)",
    "feature_id": "content.escha-nazar-grisly-trinket-exchange-even-5acb0e",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "basis": "Static only (docs/geas-fete-research-20261202.md). Neither client observed. No other row or gap names it (checked 2026-12-29).",
    "reachability": "Local overlay hold in zone 288: find the event and NPC that print 7634-7641 in the zone DAT event block, start it with synthetic parameters, compare lines in both clients.",
    "confidence": "exists",
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/geas-fete-research-20261202.md",
+   "scorecard_rows": [
+    "content: Escha Zi'Tah grisly trinket lines 7634 to 7641 as zone messages: text and colour mode (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
