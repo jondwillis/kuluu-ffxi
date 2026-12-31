@@ -1032,9 +1032,9 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#generic-window-rule",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Which Kuluu routes already sound for a confirm that keeps the level"
+    "Which dim rows the reference refuses with its own sound"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "evidence": "docs/charts/audio-system-sound-triggers.md"
   },
   {

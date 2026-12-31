@@ -16,9 +16,9 @@ The client loads each system sound by a four-digit name. `0002` is the file `se0
 | Sound | What plays it | Kuluu |
 | --- | --- | --- |
 | 1 | The cursor moved to another row | Same |
-| 2 | A confirm on a normal row. Also an accepted chat line, and the Heal key with nothing to lock on | Plays it for a confirm that opens or closes a level, for the chat line, and for the Heal key. Silent for a confirm that keeps the level: kuluu-next-dwfc.6.18 |
+| 2 | A confirm on a normal row. Also an accepted chat line, and the Heal key with nothing to lock on | Same. A row in a grid or an item list, which has no shared row model, is silent when the confirm keeps the level |
 | 3 | A cancel. Also Escape in the chat line, both to empty and to close it | Same for a menu, an event and the chat line. An event with no message window, and the Layout view: kuluu-next-dwfc.6.20 |
-| 4 | A confirm on a dim row, and each refusal | Plays it for five windows, for a failed screenshot, for a refused furnishing place, and for a cancel that a choice list refuses. Other dim rows: kuluu-next-dwfc.6.18. A refused chat line: kuluu-next-dwfc.6.20 |
+| 4 | A confirm on a dim row, and each refusal | Plays it for five windows, for a failed screenshot, for a refused furnishing place, and for a cancel that a choice list refuses. A dim row of a shared menu list or of a provided page also plays it. A dim row of a grid or an item list is silent. A refused chat line: kuluu-next-dwfc.6.20 |
 | 5, 6 | Nothing. The two functions have no caller | None needed |
 | 9 | The first target, and a confirm on a target | Same (`docs/world-target-sounds-paired-implement-084c-w18-20261223.json`) |
 | 10 | The target changed to another one | Same |

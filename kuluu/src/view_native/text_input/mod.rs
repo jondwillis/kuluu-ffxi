@@ -274,6 +274,7 @@ pub struct SlashWriters<'w, 's> {
     /// Absent without the system sound plugin; confirms are then silent.
     pub sfx_table: Option<Res<'w, kuluu_render::audio::SystemSfxTable>>,
     pub menu_confirm: Option<ResMut<'w, kuluu_render::audio_state::MenuConfirmRecent>>,
+    pub menu_cursor_row: Option<Res<'w, kuluu_render::audio_state::MenuCursorRow>>,
 
     pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
 
@@ -616,6 +617,7 @@ pub(crate) fn text_input_system(
         if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
             continue;
         }
+        slash_writers.note_menu_confirm(ev, &bindings, &mode, &dynamic_menu);
         match &mut *mode {
             InputMode::World => {
                 // A modal world owner (DeathUiPlugin) already acted on this key.
@@ -675,7 +677,6 @@ pub(crate) fn text_input_system(
                     }
                     continue;
                 }
-                slash_writers.note_menu_confirm(&ev.logical_key, &bindings);
                 // MacroEditingPlugin's edit window owns these keys.
                 if claimed.contains(&ev.logical_key)
                     || stack
@@ -1190,14 +1191,41 @@ fn nearest_of(
     )
 }
 
+/// The cursor row of a provided page, which can draw without a shared list.
+fn provided_row(
+    stack: &MenuStack,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+) -> Option<kuluu_render::audio_state::CursorRowState> {
+    let level = stack.current()?;
+    let row = dynamic
+        .provider_projection(level.kind)?
+        .rows
+        .get(level.cursor)?;
+    Some(kuluu_render::audio_state::CursorRowState::of(row.enabled))
+}
+
 impl SlashWriters<'_, '_> {
-    /// Tells the menu cues that a confirm key can close the open level.
-    fn note_menu_confirm(&mut self, key: &Key, bindings: &Bindings) {
-        if !bindings.matches_logical(Action::NavConfirm, key) {
+    /// Tells the menu cues that a confirm key reached a menu, on the cursor row of the drawn
+    /// list or, when no list draws one, of the provided page. The log over a menu
+    /// has its own keys.
+    fn note_menu_confirm(
+        &mut self,
+        ev: &KeyboardInput,
+        bindings: &Bindings,
+        mode: &InputMode,
+        dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    ) {
+        if !bindings.matches_logical(Action::NavConfirm, &ev.logical_key) {
             return;
         }
+        let provided = match mode {
+            InputMode::Menu(stack) if stack.log_focus.is_none() => provided_row(stack, dynamic),
+            InputMode::Check | InputMode::Bazaar | InputMode::Shop | InputMode::Auction => None,
+            _ => return,
+        };
+        let drawn = self.menu_cursor_row.as_deref().and_then(|drawn| drawn.0);
         if let Some(recent) = self.menu_confirm.as_deref_mut() {
-            recent.0 = kuluu_render::audio_state::MenuConfirmRecent::FRAMES;
+            recent.press(drawn.or(provided));
         }
     }
 
@@ -5552,6 +5580,8 @@ mod auto_enter_tests {
     }
 }
 
+#[cfg(test)]
+mod menu_confirm_cue_tests;
 #[cfg(test)]
 mod party_cursor_tests;
 
