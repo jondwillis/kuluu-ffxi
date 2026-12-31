@@ -4661,10 +4661,16 @@ fn a_roe_start_message_names_the_objective_on_mode_121() {
 /// One Records of Eminence BATTLE_MESSAGE2 body: `message` with `record` in
 /// the first parameter word.
 fn roe_message_lines(tables: &MesBasicTables, message: u16, record: u32) -> Vec<ChatLine> {
+    basic_message_lines(tables, message, [record, 0])
+}
+
+/// The lines of one BATTLE_MESSAGE body with both parameter words given.
+fn basic_message_lines(tables: &MesBasicTables, message: u16, words: [u32; 2]) -> Vec<ChatLine> {
     let mut data = vec![0u8; 24];
     data[0..4].copy_from_slice(&23u32.to_le_bytes());
     data[4..8].copy_from_slice(&23u32.to_le_bytes());
-    data[8..12].copy_from_slice(&record.to_le_bytes());
+    data[8..12].copy_from_slice(&words[0].to_le_bytes());
+    data[12..16].copy_from_slice(&words[1].to_le_bytes());
     data[20..22].copy_from_slice(&message.to_le_bytes());
     super::decode_battle_message(
         &data,
@@ -4675,6 +4681,46 @@ fn roe_message_lines(tables: &MesBasicTables, message: u16, record: u32) -> Vec<
         23,
         &super::PartyRoster::default(),
     )
+}
+
+/// Messages 706, 758 and 759 name key item 1 (the Zeruhn report) from their own
+/// parameter, and 782 names row 1974 of the augment text. Self-skips without
+/// game files.
+#[test]
+fn reward_and_condition_messages_print_their_names() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let text = |message, words| -> Vec<String> {
+        basic_message_lines(&tables, message, words)
+            .into_iter()
+            .map(|line| line.text)
+            .collect()
+    };
+    assert_eq!(
+        text(706, [1, 0]),
+        ["You have obtained the Zeruhn report as a special reward!"]
+    );
+    assert_eq!(
+        text(758, [4112, 1])[1],
+        "\u{2192}Obtained key item: Zeruhn report."
+    );
+    let lines = basic_message_lines(&tables, 759, [0, 1]);
+    assert_eq!(lines[0].text, "You already have key item: Zeruhn report.");
+    assert!(lines[0]
+        .spans
+        .iter()
+        .any(|span| span.text == "Zeruhn report" && span.kind == ChatSpanKind::KeyItem));
+    assert_eq!(
+        text(782, [1974, 0]),
+        ["The bonus condition for increasing the Craftsmanship has changed to Craft on Darksday!"]
+    );
+    assert!(text(782, [60000, 0]).is_empty(), "a row past the table");
 }
 
 /// Messages 690 (record 1 and timed record 4017), 697 and 698 name the record
@@ -13121,8 +13167,9 @@ fn weapon_skill_names_come_from_the_install_command_table() {
         return;
     };
     assert_eq!(
-        super::mes_basic_resource_name(&table, sysmes::MesBasicResource::WeaponSkill, 147),
-        "Tachi: Kagero"
+        super::mes_basic_resource_name(&table, sysmes::MesBasicResource::WeaponSkill, 147)
+            .as_deref(),
+        Some("Tachi: Kagero")
     );
 }
 

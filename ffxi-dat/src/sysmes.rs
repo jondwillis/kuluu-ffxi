@@ -21,6 +21,7 @@ use crate::dmsg::codes::{
 use crate::dmsg::{
     self, apply_case_mode, format_binary, format_hex, parse_inline_tag, select_alternative,
     split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
+    INLINE_KIND_AUGMENT_TEXT, INLINE_KIND_BATTLE_KEY_ITEM, INLINE_KIND_BATTLE_KEY_ITEM_ARTICLED,
     INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL, INLINE_KIND_NUM2, INLINE_KIND_ROE_OBJECTIVE,
     INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM, MARKER_KEY_ITEM, PRINTABLE,
 };
@@ -312,6 +313,12 @@ pub enum MesBasicResource {
     StatusAdjective,
     /// A Records of Eminence objective's name, by objective id.
     RoeObjective,
+    /// A key item's in-text name.
+    KeyItem,
+    /// A key item's in-text name after its article.
+    KeyItemArticled,
+    /// A row of the augment text table ([`crate::augment_text`]).
+    AugmentText,
 }
 
 /// The English status-effect name table, `ROM/180/102.DAT` on the
@@ -1086,19 +1093,10 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                         let n = params.b_numbers.get(slot).copied().unwrap_or(0);
                         c.push_text(&n.to_string());
                     }
-                    None if tag.kind == INLINE_KIND_STATUS => {
-                        c.push_resource(MesBasicResource::StatusEffect, slot, params)
-                    }
-                    None if tag.kind == INLINE_KIND_STATUS_ADJECTIVE => {
-                        c.push_resource(MesBasicResource::StatusAdjective, slot, params)
-                    }
-                    None if tag.kind == INLINE_KIND_ROE_OBJECTIVE => c.push_resource_span(
-                        MesBasicResource::RoeObjective,
-                        slot,
-                        params,
-                        SpanKind::Objective,
-                    ),
-                    None => c.fully_rendered = false,
+                    None => match resource_tag(tag.kind) {
+                        Some((kind, span)) => c.push_resource_span(kind, slot, params, span),
+                        None => c.fully_rendered = false,
+                    },
                 }
                 i += tag.len;
                 continue;
@@ -1242,6 +1240,21 @@ fn format_duration(seconds: i64) -> String {
         seconds / 60 % 60,
         seconds % 60
     )
+}
+
+/// The resource that an inline tag of `kind` names, and the colour of the name.
+fn resource_tag(kind: u8) -> Option<(MesBasicResource, SpanKind)> {
+    Some(match kind {
+        INLINE_KIND_STATUS => (MesBasicResource::StatusEffect, SpanKind::Text),
+        INLINE_KIND_STATUS_ADJECTIVE => (MesBasicResource::StatusAdjective, SpanKind::Text),
+        INLINE_KIND_ROE_OBJECTIVE => (MesBasicResource::RoeObjective, SpanKind::Objective),
+        INLINE_KIND_BATTLE_KEY_ITEM => (MesBasicResource::KeyItem, SpanKind::KeyItem),
+        INLINE_KIND_BATTLE_KEY_ITEM_ARTICLED => {
+            (MesBasicResource::KeyItemArticled, SpanKind::KeyItem)
+        }
+        INLINE_KIND_AUGMENT_TEXT => (MesBasicResource::AugmentText, SpanKind::Text),
+        _ => return None,
+    })
 }
 
 fn resource_code(b: u8) -> Option<MesBasicResource> {
@@ -1458,6 +1471,41 @@ mod tests {
             );
         }
         assert_eq!(compose(b"Next: \x0a\x01", &p).line.to_plain(), "Next: 0");
+    }
+
+    /// Entries 706, 758 and 782 as the install holds them. A name that the
+    /// caller does not supply keeps the line back.
+    #[test]
+    fn reward_and_condition_tags_name_their_resource() {
+        let line = |entry: &[u8], names: &[Option<&'static str>]| {
+            let mut p = SysMesParams::default();
+            p.names[..names.len()].copy_from_slice(names);
+            let composed = compose(entry, &p);
+            composed.fully_rendered.then(|| composed.line)
+        };
+        let reward = b"\x1fyYou have obtained \x01\x05E\x82\x80\x80\x80 as a special reward!";
+        let composed = line(reward, &[Some("a moghancement: fire")]).expect("rendered");
+        assert_eq!(
+            composed.to_plain(),
+            "You have obtained a moghancement: fire as a special reward!"
+        );
+        assert_eq!(composed.lines[0][1].kind, SpanKind::KeyItem);
+        assert_eq!(line(reward, &[]), None);
+
+        let obtained = b"Obtained key item: \x01\x05B\x82\x81\x80\x80.";
+        assert_eq!(
+            line(obtained, &[None, Some("Zeruhn report")])
+                .expect("rendered")
+                .to_plain(),
+            "Obtained key item: Zeruhn report."
+        );
+        let condition = b"It has changed to \x01\x05\x8a\x82\x80\x80\x80!";
+        assert_eq!(
+            line(condition, &[Some("Craft on Darksday")])
+                .expect("rendered")
+                .to_plain(),
+            "It has changed to Craft on Darksday!"
+        );
     }
 
     /// Entry 704 as the install holds it: text, quote pair around a kind 0x41

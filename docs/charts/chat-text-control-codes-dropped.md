@@ -58,7 +58,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank | kuluu-next-dwfc.3.50 |
 | 1E 02 | 7 (7) | Item colour in raw text | 0x100c27ec | Plain colour until kuluu-next-dwfc.3.56; now the item colour | kuluu-next-dwfc.3.56 |
 | 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text until kuluu-next-dwfc.3.53; now the digits | kuluu-next-dwfc.3.53 |
-| Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | The line is refused; the fallback wording prints | kuluu-next-dwfc.3.52 |
+| Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | No line until kuluu-next-dwfc.3.52; now 706, 758, 759 and 782 print. Kuluu reads 711 from the same table. 744 stays blank | kuluu-next-dwfc.3.52 |
 | EF2F, EF39, EF43 | 3 (30) | Three mentor marker flags | Font page, not read | Replacement character until kuluu-next-dwfc.3.49; now the rank flag of the Assist lines | kuluu-next-dwfc.3.49 |
 | 11 n | 1 (328) | Spell name: the learned Trust | 0x100c2652, 0x100bd990 | Blank until kuluu-next-dwfc.3.46; now the spell name | kuluu-next-dwfc.3.46 |
 
@@ -87,7 +87,11 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
   The pairs are 8869 (56 strings), 8871 (14), 8867 (2), 8860, 8864 and 8868 (1 each).
 - Tag 03: it prints event parameter n, and tag 04 prints battle parameter n by the same rule. For exactly 1 the article of the next item takes the place of the number.
   All 19 strings have the form tag 03, space, tag 29, and both tags name the same count. Code 0A always prints digits.
-- Tag 82 and kinds 88, 89, 8A read tables that this chart did not identify.
+- Tag 88 is a row of the trust speech table (file 55693) and tag 8A a row of the augment text table (file 55692), both by a battle parameter.
+  Rows 1944 and up of file 55692 are synthesis conditions, such as 1974 "Craft on Darksday". A missing row prints no line.
+- Tag 89 reads event parameter 0, and a value from 1 to 11 prints a Unity leader (menu label row 418 plus the value) in braces.
+  Basic message 744 has no other text. A battle message packet fills only the battle parameters, so the value is left over from an earlier event.
+  A value of 0 prints nothing, and Kuluu prints nothing.
 - EF2F to EF4C: the trail byte is the rank icon index of an Assist line (docs/assist-channel-research-20261202.md, Finding 3).
   EF2F, EF39 and EF43 are mentor ranks 1, 2 and 3 with mastery rank 1.
 - 1E 02 and 1E 03 set the colours that the item and key item tags use for their names.

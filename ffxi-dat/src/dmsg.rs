@@ -172,6 +172,14 @@ pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
 /// holds. Basic-message entry 704 ("You have undertaken ...") uses it
 /// (docs/roe-data-sources-20261215.md section 3).
 pub(crate) const INLINE_KIND_ROE_OBJECTIVE: u8 = 0x41;
+/// Key item name of the id in a battle parameter. Basic message 759 ("You
+/// already have key item: ...") uses it.
+pub(crate) const INLINE_KIND_BATTLE_KEY_ITEM: u8 = 0x42;
+/// The same name with its article. Basic message 706 uses it.
+pub(crate) const INLINE_KIND_BATTLE_KEY_ITEM_ARTICLED: u8 = 0x45;
+/// Row of the augment text table that a battle parameter names. Basic message
+/// 782 uses it for a synthesis condition.
+pub(crate) const INLINE_KIND_AUGMENT_TEXT: u8 = 0x8a;
 /// Records of Eminence objective name in event text, by the message
 /// parameter that holds the objective id. Zone 230 entry 16179 (game
 /// 30261102_0, Unity join dialogue, event 3526) uses it: "Why, sweetie--is
