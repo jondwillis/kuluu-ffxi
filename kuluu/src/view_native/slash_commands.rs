@@ -1070,7 +1070,8 @@ pub(crate) const FRIEND_LIST_COMMANDS: &[Command] = &[Command {
 /// than two words every other form opens the window. With two or more, a
 /// first word other than `add` and `delete` does nothing
 /// (docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json;
-/// the two-word case is a static read of 0x1007c6c0 in the pinned client).
+/// the two-word case is a static read of the pinned client that no observation file records
+/// yet).
 pub(crate) const BLACKLIST_COMMANDS: &[Command] = &[Command {
     names: &["blacklist", "blist"],
     set: CommandSet::Retail,

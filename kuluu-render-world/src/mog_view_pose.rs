@@ -91,9 +91,8 @@ impl ShownViewPose {
 /// system shows it again on the first frame without one.
 ///
 /// A static reading of `FFXiMain.dll` 30261102_0: the per-frame view update
-/// (VA 0x101D6360) sets the hide bit of the player's own actor for every open
-/// view mode (the Layout, the flowerpot view and the dress view) and clears it
-/// on leaving. The bit does not depend on the eye's distance. The paired
+/// sets the hide bit of the player's own actor for every open view mode (the
+/// Layout, the flowerpot view and the dress view) and clears it on leaving. The bit does not depend on the eye's distance. The paired
 /// record docs/mog-house-services-observations.json saw it in the Layout; the
 /// two close views were not observed with the player in front of the eye.
 fn hide_self_in_mog_views(
