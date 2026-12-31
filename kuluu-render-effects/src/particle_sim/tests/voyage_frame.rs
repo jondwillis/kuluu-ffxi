@@ -98,3 +98,19 @@ fn the_simulator_step_places_voyage_generators() {
     let at = particle_world(g, &g.particles[0]);
     assert!(at.distance(on_the_scenery(frame)) < 1e-3, "{at}");
 }
+
+#[test]
+fn a_voyage_turn_generator_turns_with_the_scenery_at_its_own_place() {
+    let mut d = scenery_def(true);
+    d.attach_mode = attach_mode::VOYAGE_TURN;
+    let mut g = scenery(d);
+    voyage::place(&mut g, voyage_at(0.3, 100.0), 1.0);
+    emit(&mut g, 600.0);
+    voyage::place(&mut g, voyage_at(0.9, 160.0), 1.0);
+    let at = particle_world(&g, &g.particles[0]);
+    let authored = Vec3::from_array(AUTHORED) * WORLD_PARTICLE_VEL_BASIS;
+    assert!(
+        at.distance(Quat::from_rotation_y(0.9) * authored) < 1e-3,
+        "{at}"
+    );
+}

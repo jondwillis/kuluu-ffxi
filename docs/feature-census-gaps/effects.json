@@ -589,6 +589,23 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Attach frames of modes 11, 12, 16, 19, 21 and 26 (joint bearing, tail line, damage digits, ship sky, look target)",
+   "feature_id": "effects.attach-frames-of-modes-11-12-16-19-21-an-017e89",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.73",
+   "basis": "Static read of the reference frame builder and a scan of the installed DATs. No client ran.",
+   "reachability": "A steam door of Oldton Movalpolos (zone 11) for mode 12; weapon skill file 3455 for mode 11; !costume 3500 for mode 26.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The place where a player meets the picture models 3500 to 3563"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md"
   }
  ]
 }

@@ -9,8 +9,8 @@ pub(super) fn offset(actor: &AttachActor<'_>, vector: [f32; 3]) -> Vec3 {
     actor.yaw * (Vec3::from_array(vector) * WORLD_PARTICLE_VEL_BASIS)
 }
 
-/// The place, the turn and, for a stretched beam, the length of the frame between the point on
-/// the source actor and the one on the target actor.
+/// The place, the turn and, for a stretched beam, the length of the frame between the source point
+/// and the target point.
 pub(super) fn place(
     def: &ParticleGeneratorDef,
     source: Vec3,
@@ -27,7 +27,7 @@ pub(super) fn place(
     };
     let stretched = matches!(
         def.attach_mode,
-        mode::SOURCE_TO_TARGET | mode::TARGET_TO_SOURCE
+        mode::SOURCE_TO_TARGET | mode::TARGET_TO_SOURCE | mode::SOURCE_TO_SOURCE
     );
     let span = end - start;
     (start, rotation(span), stretched.then_some(span.length()))

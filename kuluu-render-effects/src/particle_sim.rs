@@ -12,6 +12,7 @@ mod element_draws;
 mod emit_gate;
 mod generator_tracks;
 mod ground_snap;
+mod look_target;
 mod mesh_parts;
 mod occlusion;
 pub use occlusion::{apply_visible_shares, request_visible_shares};
@@ -23,6 +24,7 @@ pub(crate) mod draw_filter;
 mod haze;
 mod projected;
 mod rate_tracks;
+mod reference_bearing;
 mod ring;
 pub mod rumble_source;
 mod screen_flash;
@@ -1965,6 +1967,7 @@ pub struct AttachQueries<'w, 's> {
     gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
     draw: Option<Res<'w, kuluu_render_gfx::dat_mzb::DrawDistance>>,
     proxies: Option<Res<'w, PositionProxies>>,
+    look: look_target::LookTargets<'w, 's>,
 }
 
 impl AttachQueries<'_, '_> {
@@ -2261,7 +2264,7 @@ fn fit_vector(nibble: u8, caster: &AttachActor<'_>, target: &AttachActor<'_>) ->
 }
 
 // The placement the legacy attach type gave the modes whose frame the record leaves open
-// (11, 12, 16, 17 and 19-31): the caster's source reference, or for a target-side type the
+// (7, 8, 17, 22-25 and 27-31): the caster's source reference, or for a target-side type the
 // target's ring entry nearest the caster unless the source reference is itself a selector; the
 // celestial and unattached types sit at the caster's feet.
 fn legacy_attach_point(
@@ -2355,8 +2358,8 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 
 // Attach frame:
 // modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
-// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3, 6, 13 and 18 span the two points
-// (`two_point_frame`). 9 and 10 take the full matrix of the caster's source
+// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3, 6, 13, 16, 18 and 26 span two points
+// (`two_point_frame`). 11, 12 and 19 stand upright at one point (`reference_bearing`). 9 and 10 take the full matrix of the caster's source
 // reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
 // never loses its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
@@ -2421,7 +2424,10 @@ fn attach_frame(
         });
     }
     let caster = q.attach_caster(owner, target.scope)?;
-    let target = q.attach_target(target, owner, caster);
+    let target = (def.attach_mode == mode::SOURCE_TO_LOOK_TARGET_UNSCALED)
+        .then(|| attach_actor(q.look.of(owner)?, q))
+        .flatten()
+        .unwrap_or_else(|| q.attach_target(target, owner, caster));
     let source_point = || reference_point(&caster, def.attach_eid, Some(target.world), camera_eye);
     let target_point = || {
         reference_point(
@@ -2439,10 +2445,34 @@ fn attach_frame(
         mode::SOURCE_TO_TARGET
         | mode::TARGET_TO_SOURCE
         | mode::SOURCE_TO_TARGET_UNSCALED
+        | mode::SOURCE_TO_LOOK_TARGET_UNSCALED
         | mode::TARGET_TO_SOURCE_UNSCALED => two_point_frame::place(
             def,
             source_point() + two_point_frame::offset(&caster, def.attach_offsets.source),
             target_point() + two_point_frame::offset(&target, def.attach_offsets.target),
+        ),
+        mode::SOURCE_TO_SOURCE => {
+            let point = |eid| reference_point(&caster, eid, Some(caster.world), camera_eye);
+            two_point_frame::place(
+                def,
+                point(def.attach_eid),
+                point(def.attach_target_reference),
+            )
+        }
+        mode::SOURCE_REFERENCE_BEARING => (
+            source_point(),
+            reference_bearing::turn(&caster, def.attach_eid),
+            None,
+        ),
+        mode::TARGET_REFERENCE_BEARING => (
+            target_point(),
+            reference_bearing::turn(&target, def.attach_target_reference),
+            None,
+        ),
+        mode::TARGET_NAMEPLATE => (
+            reference_bearing::under_nameplate(&target),
+            Quat::IDENTITY,
+            None,
         ),
         mode::TARGET_REFERENCE_MATRIX => {
             let (point, turn) = reference_matrix_frame(Some(&target), def.attach_target_reference);
@@ -8483,6 +8513,8 @@ mod tests {
     use std::time::Duration;
 
     mod actor_light;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod attach_frames;
     mod attach_light;
     mod batched_orientation;
     mod birth_frame;

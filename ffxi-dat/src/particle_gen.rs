@@ -338,13 +338,29 @@ pub mod attach_mode {
     /// target reference
     /// (docs/attach-mode-10-target-matrix-static-read-implement-d433-w308-20261227.json).
     pub const TARGET_REFERENCE_MATRIX: u8 = 10;
+    /// Source reference on the caster, with X along the horizontal bearing of that reference's Z
+    /// axis. So the frame turns with the joint but stays upright
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Attach frames of the rare modes").
+    pub const SOURCE_REFERENCE_BEARING: u8 = 11;
+    /// [`SOURCE_REFERENCE_BEARING`] for the target reference on the target.
+    pub const TARGET_REFERENCE_BEARING: u8 = 12;
     /// [`SOURCE_TO_TARGET`] without the stretch to the distance.
     pub const SOURCE_TO_TARGET_UNSCALED: u8 = 13;
+    /// Two-point basis between two points of the caster: its source reference and its target
+    /// reference.
+    pub const SOURCE_TO_SOURCE: u8 = 16;
     /// [`TARGET_TO_SOURCE`] without the stretch to the distance.
     pub const TARGET_TO_SOURCE_UNSCALED: u8 = 18;
+    /// Just under the nameplate of the target, unturned.
+    pub const TARGET_NAMEPLATE: u8 = 19;
     /// The voyage frame of a ship zone: the scenery's matrix, which passes a ship that stays
     /// at the origin (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).
     pub const VOYAGE_FRAME: u8 = 20;
+    /// The turn of [`VOYAGE_FRAME`] without its place.
+    pub const VOYAGE_TURN: u8 = 21;
+    /// [`SOURCE_TO_TARGET_UNSCALED`] to the actor that the caster looks at, or to the target of the
+    /// routine when it looks at none.
+    pub const SOURCE_TO_LOOK_TARGET_UNSCALED: u8 = 26;
 }
 
 // research/xim ParticleInitializers.kt — the StandardParticleSetup renderStateFlags u16

@@ -235,7 +235,36 @@ Read from: attach refresh `0x10053E60`, frame `0x1003BE10` (table `0x1003C650`),
   Now they have the frame of the table, also without `0x7B` (131 and 849 uses).
 - Body references 49, 50 and 51 select the nearest ring point. The reference adds the vector before it compares the distances. Kuluu adds it after.
 - Without a target the reference makes an identity frame. Kuluu uses the caster as the target, as it did before.
-- Not built: modes 16, 17, 19 and 21 to 27, which also join two points. No generator with `0x7B` uses them.
+- Modes 16 and 26 also join two points: see [attach frames](#attach-frames-of-the-rare-modes). No generator with `0x7B` uses them.
+
+## Attach frames of the rare modes
+
+Read from: frame `0x1003BE10`, table `0x1003C650`, body point `0x1003BA20`, reference matrix `0x1003BD90`, two-point basis `0x1003B980`,
+look target `0x100845E0` to `0x10098360`. A door has its own point and matrix functions (`0x100ACAB0`, `0x100ACB50`).
+"Source" is the actor of the routine. Each frame is identity when its actor is missing.
+
+| Mode | Uses | Place | Turn | Kuluu before |
+| ---: | ---: | --- | --- | --- |
+| 11 | 26 | source reference of the source | X along the horizontal bearing of the Z axis of that reference | no turn |
+| 12 | 95 | target reference of the target | the same, for the target reference | target ring point, no turn |
+| 16 | 4 | source reference of the source | X toward the target reference of the same actor; the distance replaces the X position scale | no turn, no stretch |
+| 19 | 9 | point 2 (nameplate) of the target, 0.18 yalms lower | none | source feet or point |
+| 21 | 15 | world origin | the turn of the voyage matrix of a ship zone | no turn |
+| 26 | 192 | source reference of the source | X toward the target reference of the actor that the source looks at | no turn |
+
+- Modes 11 and 12 follow the turn of a joint but stay upright. Modes 9 and 10 take the whole matrix.
+- All uses of mode 12 are on doors: steam doors of Oldton and Newton Movalpolos, and the memory streams of Promyvion and Apollyon (`snwg`).
+  Reference 0 of a door is its root part, so the frame turns with the door. Without the turn, a door that faces east has its steam to the side.
+- Mode 11 is in weapon skill file 3455, monster and pet skills (49489, 50227, 87034, 87064, 87068 and 87070) and one smoke of file 111.
+- Mode 16 is a line along the tail of a monster: `po10` and `po11` in file 51015 and two parts of file 60797.
+- Mode 19 is only in `damv` of file 27, the damage digits. Kuluu draws the digits with other code; the frame now agrees with the reference.
+- Mode 21 is the sky of zone 1 (file 101). The sky turns with the ship, and update `0x50` moves it with the camera.
+- Mode 26 is on models 3500 to 3563, each a flat picture of a place that turns to the player it looks at.
+  The look target is the actor of the face target index of the position update. Without one, the target of the routine is used.
+  Kuluu uses the cursor target for the own character, as the head turn does.
+- Modes 22 to 25 and 27 are modes 3 to 6 and 18 with the look target. No installed file uses them, or mode 17 (mode 16 on the target).
+- Modes 7 (4 uses) and 8 (1 use) take the camera turn at a body point. Kuluu still places them without a turn.
+- Not known: where a player meets the picture models.
 
 ## Light at the attached actor (creation `0x8F`)
 
