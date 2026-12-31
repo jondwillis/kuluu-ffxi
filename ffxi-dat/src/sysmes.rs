@@ -15,7 +15,9 @@
 //! [pair of bounding boots] on Leaping Lizzy." renders the bracketed item green
 //! against white. Unverified: read the colours of a loot line in the reference.
 
-use crate::dmsg::codes::{code_len, CC_MOOGLE_MOTION};
+use crate::dmsg::codes::{
+    code_len, AUTO_PADDED_NUM3, AUTO_PADDED_NUM4, AUTO_PADDED_NUM5, CC_MOOGLE_MOTION,
+};
 use crate::dmsg::{
     self, apply_case_mode, format_binary, format_hex, parse_inline_tag, select_alternative,
     split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
@@ -127,10 +129,6 @@ const AUTO_HEX_E: u8 = 0x95;
 const AUTO_BINARY_E: u8 = 0x96;
 /// `B[p]` as `$` plus hexadecimal.
 const AUTO_HEX_B: u8 = 0x97;
-/// `E[p]` as `%03d`, `%04d` and `%05d`.
-const AUTO_PADDED_NUM3: u8 = 0x98;
-const AUTO_PADDED_NUM4: u8 = 0x99;
-const AUTO_PADDED_NUM5: u8 = 0x9a;
 /// `[his/her]` for the target. Two bytes, not three — the gender comes from the
 /// entity, not from a parameter ([`crate::dmsg::AUTO_EMOTE_GENDER`] is the
 /// actor's, shared with the emote table).

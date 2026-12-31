@@ -283,6 +283,10 @@ pub const MARKER_NUM: &str = "Num";
 pub const MARKER_ITEM_COUNT: &str = "ItemCount";
 /// A numeric parameter the game prints with at least two digits.
 pub const MARKER_PADDED_NUM: &str = "PaddedNum";
+/// The same with at least three, four and five digits.
+pub const MARKER_PADDED_NUM3: &str = "PaddedNum3";
+pub const MARKER_PADDED_NUM4: &str = "PaddedNum4";
+pub const MARKER_PADDED_NUM5: &str = "PaddedNum5";
 /// A numeric parameter the game prints as a grouped gil amount (`7F B4`).
 pub const MARKER_GIL: &str = "Gil";
 pub const MARKER_CHOICE: &str = "Choice";
@@ -614,7 +618,7 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 36] = [
+const NUM_PARAM_MARKERS: [&str; 39] = [
     MARKER_ITEM_COUNT,
     MARKER_SPELL_NAME,
     MARKER_CONCIERGE_NAME,
@@ -643,6 +647,9 @@ const NUM_PARAM_MARKERS: [&str; 36] = [
     MARKER_VANA_TIME,
     MARKER_NUM,
     MARKER_PADDED_NUM,
+    MARKER_PADDED_NUM3,
+    MARKER_PADDED_NUM4,
+    MARKER_PADDED_NUM5,
     MARKER_GIL,
     MARKER_CHOICE,
     MARKER_ITEM,

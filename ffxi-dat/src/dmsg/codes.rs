@@ -14,6 +14,10 @@ const CC_WEAPON_SKILL: u8 = 0x16;
 /// `0x12 <n>` and `0x14 <n>`: a battle parameter as a number and as a duration.
 const CC_BATTLE_NUM: u8 = 0x12;
 const CC_DURATION: u8 = 0x14;
+/// `0x7F <kind> <n>`: event parameter `n` with at least three, four and five digits.
+pub(crate) const AUTO_PADDED_NUM3: u8 = 0x98;
+pub(crate) const AUTO_PADDED_NUM4: u8 = 0x99;
+pub(crate) const AUTO_PADDED_NUM5: u8 = 0x9a;
 /// `0x17 <n>`: a motion of the Mog House Moogle.
 pub(crate) const CC_MOOGLE_MOTION: u8 = 0x17;
 
@@ -80,6 +84,9 @@ pub(super) fn auto_param_marker(kind: u8) -> Option<&'static str> {
         AUTO_BINARY_E => MARKER_BINARY_E,
         AUTO_HEX_B => MARKER_HEX_B,
         AUTO_PADDED_NUM => MARKER_PADDED_NUM,
+        AUTO_PADDED_NUM3 => MARKER_PADDED_NUM3,
+        AUTO_PADDED_NUM4 => MARKER_PADDED_NUM4,
+        AUTO_PADDED_NUM5 => MARKER_PADDED_NUM5,
         AUTO_PLURAL => MARKER_PLURAL,
         AUTO_GIL => MARKER_GIL,
         _ => AUTO_DATE_FIELDS.iter().find(|(k, _)| *k == kind)?.1,

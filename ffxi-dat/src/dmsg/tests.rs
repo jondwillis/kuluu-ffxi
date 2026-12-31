@@ -45,6 +45,11 @@ fn game_symbols_and_the_log_mode_decode() {
         decode_dialog_text(&[0xEF, 0x20, CC_AUTO, AUTO_PADDED_NUM, 0x01, b' ']),
         "\u{E001}{PaddedNum:1} "
     );
+    // Zone 267 entry 8808 holds the four-digit code.
+    assert_eq!(
+        decode_dialog_text(b"\x7F\x98\x02 \x7F\x99\x00 \x7F\x9A\x01"),
+        "{PaddedNum3:2} {PaddedNum4:0} {PaddedNum5:1}"
+    );
 }
 
 /// A log-mode operand in the double-byte lead range (here 0x92) is consumed

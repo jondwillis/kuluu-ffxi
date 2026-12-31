@@ -57,7 +57,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion until kuluu-next-dwfc.3.55; now the motion of each line that Kuluu prints (46, 50, 54) | kuluu-next-dwfc.3.55 |
 | Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank | kuluu-next-dwfc.3.50 |
 | 1E 02 | 7 (7) | Item colour in raw text | 0x100c27ec | Plain colour | kuluu-next-dwfc.3.56 |
-| 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text | kuluu-next-dwfc.3.53 |
+| 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text until kuluu-next-dwfc.3.53; now the digits | kuluu-next-dwfc.3.53 |
 | Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | The line is refused; the fallback wording prints | kuluu-next-dwfc.3.52 |
 | EF2F, EF39, EF43 | 3 (30) | Three mentor marker flags | Font page, not read | Replacement character until kuluu-next-dwfc.3.49; now the rank flag of the Assist lines | kuluu-next-dwfc.3.49 |
 | 11 n | 1 (328) | Spell name: the learned Trust | 0x100c2652, 0x100bd990 | Blank until kuluu-next-dwfc.3.46; now the spell name | kuluu-next-dwfc.3.46 |
