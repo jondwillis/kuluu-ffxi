@@ -22,6 +22,7 @@ impl Plugin for DeliveryUiPlugin {
                         .after(crate::view_native::input::handle_input_system)
                         .before(super::text_input_system),
                     follow_recipient_check_system.after(delivery_input_system),
+                    sound_refusals_system,
                     publish_parcel_question.after(delivery_input_system),
                 )
                     .run_if(in_state(AppPhase::InGame)),
@@ -184,17 +185,31 @@ fn delivery_input_system(
 fn follow_recipient_check_system(
     state: Res<SceneState>,
     mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
-    sounds: Option<Res<SystemSfxTable>>,
-    mut sfx: MessageWriter<SfxEvent>,
 ) {
     if screen.recipient_check.is_none() {
         return;
     }
     if let Some(d) = state.snapshot.delivery_box.as_ref() {
-        if screen.follow_recipient_check(d) {
-            play_error_sound(sounds.as_deref(), &mut sfx);
-        }
+        screen.follow_recipient_check(d);
     }
+}
+
+/// Plays the menu error sound for each new refusal from the server.
+fn sound_refusals_system(
+    state: Res<SceneState>,
+    sounds: Option<Res<SystemSfxTable>>,
+    mut heard: Local<u32>,
+    mut sfx: MessageWriter<SfxEvent>,
+) {
+    let sent = state
+        .snapshot
+        .delivery_box
+        .as_ref()
+        .map_or(0, |d| d.audible_refusals);
+    if sent > *heard {
+        play_error_sound(sounds.as_deref(), &mut sfx);
+    }
+    *heard = sent;
 }
 
 fn play_error_sound(table: Option<&SystemSfxTable>, sfx: &mut MessageWriter<SfxEvent>) {
@@ -934,6 +949,36 @@ mod plugin_tests {
             3,
         );
         assert_eq!(focus(&app), DeliveryFocus::Slot(0));
+    }
+
+    #[test]
+    fn each_new_refusal_plays_the_menu_error_sound_once() {
+        let (mut app, _rx) = app(true);
+        app.insert_resource(SystemSfxTable {
+            ui_menu_error: Some(4),
+            ..Default::default()
+        });
+        open_outgoing_box(&mut app);
+        let refuse = |app: &mut App, count| {
+            app.world_mut().resource_mut::<Messages<SfxEvent>>().clear();
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene
+                .snapshot
+                .delivery_box
+                .as_mut()
+                .unwrap()
+                .audible_refusals = count;
+            app.update();
+            app.update();
+            app.world().resource::<Messages<SfxEvent>>().len()
+        };
+        assert_eq!(refuse(&mut app, 0), 0);
+        assert_eq!(refuse(&mut app, 1), 1);
+        assert_eq!(refuse(&mut app, 1), 0, "an old refusal is silent");
+        assert_eq!(refuse(&mut app, 2), 1);
+        // The next box counts from zero.
+        open_outgoing_box(&mut app);
+        assert_eq!(refuse(&mut app, 1), 1);
     }
 
     /// A name the reference would not send goes nowhere, and while a check

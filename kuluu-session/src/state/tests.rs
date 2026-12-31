@@ -5782,6 +5782,31 @@ fn own_pet_synced_json_keeps_targid_beside_pet() {
     assert_eq!(s.own_pet, None);
 }
 
+#[test]
+fn only_refusals_the_reference_sounds_are_counted() {
+    use ffxi_proto::map::pbx::{command, result};
+    let count = |box_no, commands: &[u8]| {
+        let mut state = SessionState::default();
+        state.apply_event(&AgentEvent::DeliveryBoxUpdated {
+            box_no,
+            update: DeliveryBoxUpdate::Opened,
+        });
+        for &command in commands {
+            state.apply_event(&AgentEvent::DeliveryBoxUpdated {
+                box_no,
+                update: DeliveryBoxUpdate::Failed {
+                    command,
+                    result: result::TAKE_FAILED,
+                },
+            });
+        }
+        state.delivery_box.audible_refusals
+    };
+    let commands = [command::GET, command::REJECT];
+    assert_eq!(count(DeliveryBoxNo::Incoming, &commands), 1);
+    assert_eq!(count(DeliveryBoxNo::Outgoing, &commands), 2);
+}
+
 /// An open delivery box, its parcels, and the recipient belong to one map
 /// connection. Zoning or disconnecting must not hand them to the next one.
 #[test]

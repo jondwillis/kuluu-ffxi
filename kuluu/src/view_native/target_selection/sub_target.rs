@@ -303,8 +303,7 @@ pub(crate) struct CursorPickSources<'a> {
 /// flag; with no such actor the cursor stays. In the reference both rules are in
 /// the key dispatcher (`FFXiMain.dll` 30261102_0 VA 0x10159DC0) and its search
 /// (VA 0x10083F20), whose first F8 pass uses a fixed mask instead; that pass is
-/// not copied. The `<stpt>` and `<stal>` row cursor and the Trade pick are not
-/// surveyed, so these keys do not reach them.
+/// not copied. The `<stpt>` and `<stal>` row cursor ignores these keys.
 pub(crate) fn target_key_over_cursor(
     state: &mut kuluu_render::input_mode::SubTargetState,
     key_code: KeyCode,
@@ -313,10 +312,9 @@ pub(crate) fn target_key_over_cursor(
     sources: &CursorPickSources,
 ) -> bool {
     use ffxi_vocab::valid_target::TargetFlags;
-    use kuluu_render::input_mode::SubTargetAction;
     use kuluu_render::sub_target;
 
-    if state.party.is_some() || matches!(state.action, SubTargetAction::Trade { .. }) {
+    if state.party.is_some() {
         return false;
     }
     let Some(pick) = TARGET_KEYS

@@ -93,11 +93,11 @@ fn drag_bid_grip(
         return;
     }
     let total = catalog_rows(&screen, &state.snapshot).len();
-    let top = screen.catalog_top(cursor, total);
+    let top = screen.item_top(cursor, total);
     let Some((start, row)) = drag.page_for(thumb, top, cursor, total, screen.rows()) else {
         return;
     };
-    screen.catalog_view.start = start;
+    screen.item_view.start = start;
     if let AhScreen::Catalog { cursor, .. } = &mut screen.screen {
         *cursor = row;
     }

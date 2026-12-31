@@ -27,7 +27,7 @@ use kuluu_render_core::element_sort::{
 };
 use kuluu_render_gfx::dat_d3m::D3mBlendMode;
 use kuluu_render_gfx::ffxi_zone_material::ZoneGlobalLighting;
-use kuluu_render_gfx::weather::ZONE_WIDE_AREA;
+use kuluu_render_gfx::weather::{ZoneWeather, ZONE_WIDE_AREA};
 
 // `ffxi_particle.wesl`'s `PREMULTIPLY_*`: which premultiply the blend state this alpha mode
 // resolves to expects. Bevy applies these inside `pbr_functions::premultiply_alpha`, which
@@ -744,18 +744,35 @@ fn update_lamp_glow_blending(
 /// player's area, which can be another one: the light beam of a Stellar Fulcrum cutscene has no
 /// area, while the player stands in a hall with black fog
 /// (docs/charts/world-render-element-area-fog.md).
+///
+/// An element in the player's own area keeps the view's fog, which is the same fog. A material
+/// uploads again after each step of its own fog, so most elements then follow the weather clock
+/// without an upload.
 fn update_area_fog(
     lighting: Option<Res<ZoneGlobalLighting>>,
+    weather: Option<Res<ZoneWeather>>,
     mut materials: ResMut<Assets<FfxiParticleMaterial>>,
 ) {
     let Some(lighting) = lighting else {
         return;
     };
+    let environment = |area| {
+        if lighting.1.contains_key(&area) {
+            area
+        } else {
+            ZONE_WIDE_AREA
+        }
+    };
+    let view = weather.map(|weather| environment(weather.area));
     let changes: Vec<_> = materials
         .iter()
         .filter(|(_, material)| material.data.params.y != FOG_OFF)
         .filter_map(|(id, material)| {
-            let fog = AreaFog::of(material.area, &lighting);
+            let fog = if view == Some(environment(material.area)) {
+                AreaFog::default()
+            } else {
+                AreaFog::of(material.area, &lighting)
+            };
             (material.data.area_fog != fog).then_some((id, fog))
         })
         .collect();
@@ -988,6 +1005,53 @@ mod tests {
                 AreaFog::default(),
             ]
         );
+    }
+
+    #[test]
+    fn a_fog_step_changes_only_the_elements_outside_the_players_area() {
+        const EV01: AreaResourceId = u32::from_le_bytes(*b"ev01");
+        const UNKNOWN: AreaResourceId = u32::from_le_bytes(*b"ev09");
+        let step = |app: &mut App, end: f32| {
+            let mut lighting = app.world_mut().resource_mut::<ZoneGlobalLighting>();
+            lighting.0.fog_range = Vec4::new(0.0, end, 0.0, 0.0);
+            let mut hall = lighting.0.clone();
+            hall.fog_range.y += 1.0;
+            lighting.1.insert(EV01, hall);
+            app.update();
+        };
+        let mut app = App::new();
+        app.init_resource::<ZoneGlobalLighting>()
+            .init_resource::<ZoneWeather>()
+            .init_resource::<Assets<FfxiParticleMaterial>>()
+            .add_systems(Update, update_area_fog);
+        let handles = [ZONE_WIDE_AREA, EV01, UNKNOWN].map(|area| {
+            let def = ParticleGeneratorDef {
+                area,
+                fog_enabled: true,
+                ..Default::default()
+            };
+            app.world_mut()
+                .resource_mut::<Assets<FfxiParticleMaterial>>()
+                .add(FfxiParticleMaterial::for_def(
+                    &def,
+                    None,
+                    0,
+                    D3mDrawPath::Mmb,
+                ))
+        });
+        let ends = |app: &App| {
+            let materials = app.world().resource::<Assets<FfxiParticleMaterial>>();
+            handles
+                .each_ref()
+                .map(|handle| materials.get(handle).unwrap().data.area_fog.range.y)
+        };
+        step(&mut app, 100.0);
+        assert_eq!(ends(&app), [0.0, 101.0, 0.0]);
+        step(&mut app, 120.0);
+        assert_eq!(ends(&app), [0.0, 121.0, 0.0]);
+        app.world_mut().resource_mut::<ZoneWeather>().area = EV01;
+        step(&mut app, 120.0);
+        assert_eq!(ends(&app), [120.0, 0.0, 120.0]);
     }
 
     // The San d'Oria gate lamp halos carry op 0x30 -0.4.

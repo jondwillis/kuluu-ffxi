@@ -2457,6 +2457,9 @@ pub struct DeliveryBoxState {
     /// box opened. A reader tells a new answer from the previous one by it;
     /// the server can answer within one snapshot of the request.
     pub recipient_checks: u32,
+    /// Refusals with the menu error sound since the box opened
+    /// ([`crate::delivery_box::refusal_is_audible`]).
+    pub audible_refusals: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

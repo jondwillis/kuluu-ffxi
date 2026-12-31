@@ -76,6 +76,11 @@ impl ShownViewPose {
         self.pose.unwrap_or_else(|| taken_over_pose(camera, player))
     }
 
+    /// Whether a view draws. It stays true for the frame after the last one.
+    pub(crate) fn drawing(&self) -> bool {
+        self.pose.is_some()
+    }
+
     pub(crate) fn show(&mut self, pose: ViewPose) {
         self.pose = Some(pose);
         self.written = true;

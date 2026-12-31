@@ -1362,17 +1362,12 @@ fn idles_on_chocobo_clip(mounted: bool, chocobo_race: Option<u8>) -> bool {
     mounted || chocobo_race.is_some()
 }
 
-/// Whether a mounted actor takes the mount clips yet. Another player's rider of a mount other than
-/// a chocobo keeps its on-foot clip until the mount's seat names its pose: the reference blends it
-/// from `idl` to `5hi0` or `6hi0` with no `chi0` between. The own view does play `chi0` there, and
-/// stays as it is. `mount_is_chocobo` is `None` for an actor that has no mount actor.
-fn takes_mount_clip(
-    mounted: bool,
-    own: bool,
-    mount_is_chocobo: Option<bool>,
-    seated: bool,
-) -> bool {
-    mounted && (own || seated || mount_is_chocobo != Some(false))
+/// Whether a mounted actor takes the mount clips yet. A rider of a mount other than a chocobo keeps
+/// its on-foot clip until the mount's seat names its pose: the reference blends it from `idl` to
+/// `5hi0` or `6hi0` with no `chi0` between, in the own view and seen by another player.
+/// `mount_is_chocobo` is `None` for an actor that has no mount actor.
+fn takes_mount_clip(mounted: bool, mount_is_chocobo: Option<bool>, seated: bool) -> bool {
+    mounted && (seated || mount_is_chocobo != Some(false))
 }
 
 /// Whether the mount that `world_id` rides is a chocobo, `None` when it rides none. A mount actor
@@ -10858,7 +10853,6 @@ pub fn tick_live_ffxi_actors(
                 mount_or_chocobo: idles_on_chocobo_clip(
                     takes_mount_clip(
                         snap.is_some_and(|s| s.mount_or_chocobo),
-                        is_self,
                         ridden_mount_is_chocobo(&index.by_id, world_id),
                         mount_attach_by_rider.contains_key(&world_id),
                     ),
@@ -23115,13 +23109,12 @@ mod look_key_tests {
     }
 
     #[test]
-    fn another_players_rider_waits_for_the_seat_of_a_mount_that_is_no_chocobo() {
-        assert!(!takes_mount_clip(true, false, Some(false), false));
-        assert!(takes_mount_clip(true, false, Some(false), true));
-        assert!(takes_mount_clip(true, true, Some(false), false));
-        assert!(takes_mount_clip(true, false, Some(true), false));
-        assert!(takes_mount_clip(true, false, None, false));
-        assert!(!takes_mount_clip(false, false, Some(false), true));
+    fn a_rider_waits_for_the_seat_of_a_mount_that_is_no_chocobo() {
+        assert!(!takes_mount_clip(true, Some(false), false));
+        assert!(takes_mount_clip(true, Some(false), true));
+        assert!(takes_mount_clip(true, Some(true), false));
+        assert!(takes_mount_clip(true, None, false));
+        assert!(!takes_mount_clip(false, Some(false), true));
     }
 
     #[test]
@@ -23136,8 +23129,7 @@ mod look_key_tests {
                     ..SnapshotActorState::fishing_rod(None)
                 },
             )]);
-            let takes =
-                |id| takes_mount_clip(true, false, ridden_mount_is_chocobo(&by_id, id), false);
+            let takes = |id| takes_mount_clip(true, ridden_mount_is_chocobo(&by_id, id), false);
             assert!(takes(mount), "the mount is posed, chocobo {chocobo}");
             assert_eq!(takes(RIDER), chocobo);
         }

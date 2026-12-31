@@ -123,6 +123,13 @@ const BACKLOGGED_ENTRY: usize = 134;
 const INVENTORY_FULL_ENTRY: usize = 136;
 const RARE_HELD_ENTRY: usize = 137;
 
+/// Whether the reference plays the menu error sound when `command` is refused while
+/// the `window` box is open: for each command of the Send window (0x1012FC80), and for
+/// a Get only of the Receive window (0x1014EBB0).
+pub(crate) fn refusal_is_audible(window: DeliveryBoxNo, command: u8) -> bool {
+    window == DeliveryBoxNo::Outgoing || command == pbx::command::GET
+}
+
 /// The line the reference logs when `command` is refused while the `window` box
 /// is open, or `None` where it logs none.
 fn refusal_for(window: DeliveryBoxNo, command: u8, result: u8) -> Option<DeliveryRefusal> {

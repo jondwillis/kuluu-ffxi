@@ -152,7 +152,7 @@ fn reset_auction_screen(
         *mode = InputMode::World;
     }
     screen.close();
-    screen.category_rows.clear();
+    screen.forget_menu_rows();
     cursor.seen_generation = 0;
     cursor.anchor = None;
 }
@@ -385,7 +385,7 @@ fn keep_item_menu_cursor(screen: &mut AuctionScreenState, snap: &kuluu_snapshot:
     }
 }
 
-/// Up/Down: wrap top↔bottom in menus and lists; step the active digit in a
+/// Up/Down: wrap top↔bottom in menus; stop at both ends of an item list; step the active digit in a
 /// price spinner.
 fn nav_vertical(
     screen: &mut AuctionScreenState,
@@ -423,7 +423,7 @@ fn nav_vertical(
             overlay: Some(CatalogOverlay::Sort { cursor }),
             ..
         } => *cursor = wrap(*cursor, sort_len),
-        AhScreen::Catalog { overlay: None, .. } => screen.step_catalog(catalog_len, !up),
+        AhScreen::Catalog { overlay: None, .. } => screen.step_items(catalog_len, !up),
         AhScreen::History { .. } => {}
         AhScreen::BidPrice { spinner, .. } | AhScreen::SellPrice { spinner, .. } => {
             if up {
@@ -432,7 +432,7 @@ fn nav_vertical(
                 spinner.down();
             }
         }
-        AhScreen::SellList { cursor } => *cursor = wrap(*cursor, inv.rows.len()),
+        AhScreen::SellList { .. } => screen.step_items(inv.rows.len(), !up),
         AhScreen::FeeConfirm { .. }
         | AhScreen::BidConfirm { .. }
         | AhScreen::SellConfirm { .. }
@@ -445,25 +445,21 @@ fn nav_vertical(
 }
 
 /// Left/Right: page in item lists (Left = page up, Right = page down, no
-/// wrap), the Bid list keeping the cursor's row on the page; move the digit column in a price spinner; move a side-by-side Yes/No.
+/// wrap), keeping the cursor's row on the page; move the digit column in a price spinner; move a side-by-side Yes/No.
 fn nav_horizontal(
     screen: &mut AuctionScreenState,
     scene_state: &SceneState,
     inv: &AuctionSellInventory,
     forward: bool,
 ) {
-    use kuluu_render::hud::menu::page_cursor;
     if step_confirm(&mut screen.screen, false, forward) {
         return;
     }
     let snap = &scene_state.snapshot;
     let catalog_len = auction::catalog_rows(screen, snap).len();
-    let rows = screen.rows();
     match &mut screen.screen {
-        AhScreen::Catalog { overlay: None, .. } => screen.page_catalog(catalog_len, forward),
-        AhScreen::SellList { cursor } => {
-            *cursor = page_cursor(*cursor, inv.rows.len(), rows, forward)
-        }
+        AhScreen::Catalog { overlay: None, .. } => screen.page_items(catalog_len, forward),
+        AhScreen::SellList { .. } => screen.page_items(inv.rows.len(), forward),
         AhScreen::BidPrice { spinner, .. } | AhScreen::SellPrice { spinner, .. } => {
             if forward {
                 spinner.right();
@@ -497,7 +493,7 @@ fn step_confirm(screen: &mut AhScreen, vertical: bool, forward: bool) -> bool {
 /// whole UI from the root menu.
 /// The retail style is unverified.
 fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option<InputMode> {
-    screen.remember_category_row();
+    screen.remember_menu_row();
     match &screen.screen {
         AhScreen::Root { .. } => {
             screen.close();
@@ -621,12 +617,13 @@ pub(super) fn auction_confirm(
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    screen.remember_category_row();
+    screen.remember_menu_row();
     let catalog = auction::catalog_rows(screen, &scene_state.snapshot);
     match screen.screen.clone() {
         AhScreen::Root { cursor } => match cursor {
             0 => screen.screen = screen.category_menu(Vec::new()),
             1 => {
+                screen.item_view = Default::default();
                 screen.screen = AhScreen::SellList { cursor: 0 };
             }
             // The reference prints no listing count here.
@@ -650,7 +647,7 @@ pub(super) fn auction_confirm(
                     screen.race_filter = false;
                     let category = l.id;
                     screen.sorts = screen.sort_memory.request(category);
-                    screen.catalog_view = Default::default();
+                    screen.item_view = Default::default();
                     screen.browse_path = path.clone();
                     screen.browse_leaf = cursor;
                     browse(screen, scene_state, cmd_tx, category);
@@ -1601,6 +1598,43 @@ mod tests {
         ));
         assert!(rx.try_recv().is_err());
         assert!(screen.awaiting_quote);
+    }
+
+    /// The Sell list stops at both ends, and a page keeps the cursor's row
+    /// (rows read in the reference: 18 items, 10 drawn).
+    #[test]
+    fn the_sell_list_stops_at_its_ends_and_pages_by_view_row() {
+        let (mut screen, scene, _, _, _rx) = fixture();
+        let inv = AuctionSellInventory {
+            rows: (0..18)
+                .map(|inv_slot| SellRow {
+                    inv_slot,
+                    item_no: 4570,
+                    quantity: 1,
+                    sellable: true,
+                })
+                .collect(),
+        };
+        screen.page_rows = Some(10);
+        screen.screen = AhScreen::SellList { cursor: 0 };
+        let mut press = |vertical: bool, forward: bool| {
+            if vertical {
+                nav_vertical(&mut screen, &scene, &inv, !forward);
+            } else {
+                nav_horizontal(&mut screen, &scene, &inv, forward);
+            }
+            let AhScreen::SellList { cursor } = screen.screen else {
+                panic!("the list stays open");
+            };
+            cursor
+        };
+        assert_eq!(press(true, false), 0);
+        assert_eq!(press(false, true), 8);
+        assert_eq!(press(true, true), 9);
+        assert_eq!(press(false, true), 17);
+        assert_eq!(press(true, true), 17);
+        assert_eq!(press(false, false), 9);
+        assert_eq!(press(false, false), 0);
     }
 
     /// Enter on a price of 0 returns to the item list on the picked row and
@@ -2582,7 +2616,7 @@ mod plugin_tests {
 
     fn cursor_and_top(app: &App, total: usize) -> (usize, usize) {
         let cursor = list_cursor(app);
-        (cursor, screen(app).catalog_top(cursor, total))
+        (cursor, screen(app).item_top(cursor, total))
     }
 
     #[test]
@@ -2655,6 +2689,37 @@ mod plugin_tests {
                 other => panic!("expected a search, got {other:?}"),
             }
         }
+    }
+
+    #[test]
+    fn the_root_menu_reopens_on_its_last_row_until_logout() {
+        let (mut app, _rx) = app(true);
+        let row = |app: &App| match screen(app).screen {
+            AhScreen::Root { cursor } => cursor,
+            ref other => panic!("expected the root menu, got {other:?}"),
+        };
+        server_open(&mut app, 1);
+        assert_eq!(row(&app), 0);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Escape);
+        assert!(!screen(&app).active);
+        server_open(&mut app, 2);
+        assert_eq!(row(&app), 2);
+
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Escape);
+        press(&mut app, Key::Escape);
+        assert!(!screen(&app).active);
+        server_open(&mut app, 3);
+        assert_eq!(row(&app), 1);
+
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert_eq!(row(&app), 0);
     }
 
     #[test]

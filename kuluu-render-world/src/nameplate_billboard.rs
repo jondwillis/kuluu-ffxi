@@ -427,6 +427,8 @@ pub struct RasterInputs<'w> {
         Option<Res<'w, kuluu_render_core::graphics_settings::EnhancedGraphicsOwners>>,
     pub hud: Res<'w, kuluu_render_core::hud_settings::HudSettings>,
     pub live_dead: Option<Res<'w, kuluu_render_core::live_dead::LiveDead>>,
+    /// The Mog House views hide the player's plate with the body.
+    mog_view: Option<Res<'w, crate::mog_view_pose::ShownViewPose>>,
     /// Set between an event's scene-map load and its next camera move.
     pub scene_load: Option<Res<'w, kuluu_render_core::view_camera::SceneLoadEye>>,
 }
@@ -576,6 +578,7 @@ impl Plugin for NameplateBillboardPlugin {
             .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Attachments)
             .after(crate::nameplate::update_nameplates_system)
             .after(crate::actor_marks::ActorMarksSet)
+            .after(kuluu_render_core::schedule_sets::MogLayoutCameraSet)
             .after(kuluu_render_actors::scene::sync_entities_system)
             .after(kuluu_render_actors::scene::apply_invis_flag_system)
             .after(kuluu_render_actors::despawn_sequence::DespawnSequenceSystems)
@@ -842,13 +845,10 @@ pub fn update_nameplate_billboards_system(
         .iter()
         .filter_map(|flags| Some((flags.id, flags.server_look?)))
         .collect();
-    // The Mog House Layout view hides the player and the player's plate.
-    let layout_view = state
-        .snapshot
-        .dialog
-        .as_ref()
-        .and_then(|dialog| dialog.mog_house_menu_level())
-        .is_some_and(|level| level.is_layout_view());
+    let mog_view = raster
+        .mog_view
+        .as_deref()
+        .is_some_and(crate::mog_view_pose::ShownViewPose::drawing);
     for (ui_entity, mut np, mut aspect, mut transform, mut vis, mat) in &mut billboards {
         total += 1;
         if !names_shown {
@@ -864,8 +864,7 @@ pub fn update_nameplate_billboards_system(
                     arrival.withholds_others()
                 }
             });
-        if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) || arrival_withheld
-        {
+        if self_plate_hidden(is_self, *camera_mode) || (is_self && mog_view) || arrival_withheld {
             hide_self += 1;
             vis.set_if_neq(Visibility::Hidden);
             continue;
@@ -3962,11 +3961,28 @@ mod tests {
         let line = 2.0 * depth * half_fov_tan * NAME_LINE_SCREEN_FRACTION;
         let ramp = scale_for_view_depth(depth).unwrap();
         assert!(ramp < 1.0);
-        let own = app.world().get::<Transform>(own).unwrap().scale;
-        assert!((own.y - line * ramp * 100.0 / 32.0).abs() < 1e-5, "{own:?}");
-        assert!((own.x / own.y - 4.0 * 16.0 / 9.0).abs() < 1e-4, "{own:?}");
-        let other = app.world().get::<Transform>(other).unwrap().scale;
-        assert!((other.y - own.y).abs() < 1e-5, "{other:?}");
-        assert!((other.x / other.y - own.x / own.y).abs() < 1e-4);
+        let own_scale = app.world().get::<Transform>(own).unwrap().scale;
+        assert!(
+            (own_scale.y - line * ramp * 100.0 / 32.0).abs() < 1e-5,
+            "{own_scale:?}"
+        );
+        assert!(
+            (own_scale.x / own_scale.y - 4.0 * 16.0 / 9.0).abs() < 1e-4,
+            "{own_scale:?}"
+        );
+        let other_scale = app.world().get::<Transform>(other).unwrap().scale;
+        assert!(
+            (other_scale.y - own_scale.y).abs() < 1e-5,
+            "{other_scale:?}"
+        );
+        assert!((other_scale.x / other_scale.y - own_scale.x / own_scale.y).abs() < 1e-4);
+
+        let mut view = crate::mog_view_pose::ShownViewPose::default();
+        view.show(crate::mog_view_pose::ViewPose::default());
+        app.insert_resource(view);
+        app.update();
+        let shown = |plate| *app.world().get::<Visibility>(plate).unwrap();
+        assert_eq!(shown(own), Visibility::Hidden);
+        assert_ne!(shown(other), Visibility::Hidden);
     }
 }
