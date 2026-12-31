@@ -57,6 +57,11 @@ fn bound_tracks<'a>(
     }
     out.push((def.emission_rate_track, &tracks.emission_rate));
     out.push((def.clock_emission_rate_track, &tracks.clock_emission_rate));
+    let (names, curves) = (&def.specular_tracks, &tracks.specular);
+    let angles = names.rotation.iter().zip(&curves.rotation);
+    for (track, curve) in angles.chain(names.color.iter().zip(&curves.color)) {
+        out.push((track.map(|t| t.name), curve));
+    }
     let (names, curves) = (&def.generator_tracks, &tracks.generator);
     for (name, curve) in [
         (names.speed, &curves.speed),

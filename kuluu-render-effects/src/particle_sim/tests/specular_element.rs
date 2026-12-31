@@ -87,6 +87,42 @@ fn a_specular_element_keeps_unit_normals_at_a_small_scale() {
     assert_eq!(normals[2], [1.0, 0.0, 0.0]);
 }
 
+// Each element of one generator draws its highlight at its own life progress.
+#[test]
+fn a_tracked_highlight_turns_with_the_age_of_each_element() {
+    use crate::ffxi_particle_material::{ATTRIBUTE_SPECULAR_TINT, ATTRIBUTE_SPECULAR_TURN};
+    let mut g = lit_triangle(specular_def());
+    let plain = rebuilt(&g);
+    assert!(plain.attribute(ATTRIBUTE_SPECULAR_TURN).is_none());
+
+    g.tracks.specular.rotation[1] = Some(KeyFrameTrack {
+        points: vec![(0.0, 0.0), (1.0, 1.0)],
+        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+    });
+    g.particles[0].life_frames = 100.0;
+    g.particles[0].age_frames = 0.0;
+    emit(&mut g, 100.0);
+    g.particles[1].age_frames = 50.0;
+    let mesh = rebuilt(&g);
+    let Some(Float32x4(turns)) = mesh.attribute(ATTRIBUTE_SPECULAR_TURN) else {
+        panic!("a tracked element carries its rotation");
+    };
+    let Some(Float32x3(tints)) = mesh.attribute(ATTRIBUTE_SPECULAR_TINT) else {
+        panic!("a tracked element carries its colour");
+    };
+    assert_eq!((turns.len(), tints.len()), (6, 6));
+    let mut angles: Vec<f32> = [turns[0], turns[3]]
+        .map(|turn| Quat::from_array(turn).angle_between(Quat::IDENTITY))
+        .to_vec();
+    angles.sort_by(f32::total_cmp);
+    // The class adds a quarter turn, and half of the life adds another.
+    assert!((angles[0] - std::f32::consts::FRAC_PI_2).abs() < 5e-3);
+    assert!((angles[1] - std::f32::consts::PI).abs() < 5e-3);
+    assert!(tints
+        .iter()
+        .all(|tint| (tint[0] - 128.0 / 255.0).abs() < 1e-6));
+}
+
 // Every other element keeps its mesh layout and its lighting.
 #[test]
 fn a_plain_lit_element_carries_no_normals() {

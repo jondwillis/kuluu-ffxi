@@ -83,6 +83,34 @@ impl From<ArmedRateTracks> for RateTracks {
     }
 }
 
+/// The tracks of the environment highlight. Each replaces one angle of the 0x55 vector, in half
+/// turns, or one 0x55 colour channel, as a fraction of a whole byte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SpecularTracks {
+    pub rotation: [Option<TrackRef>; 3],
+    pub color: [Option<TrackRef>; 3],
+}
+
+/// The creation command and the update command of the first highlight channel, the x angle. The
+/// y and z angles, then red, green, blue and alpha follow.
+pub(super) const SEC2_OPCODE_SPECULAR_TRACK_FIRST: u8 = 0x59;
+pub(super) const SEC2_OPCODE_SPECULAR_TRACK_LAST: u8 = 0x5F;
+pub(super) const SEC3_OPCODE_SPECULAR_TRACK_FIRST: u8 = 0x35;
+pub(super) const SEC3_OPCODE_SPECULAR_TRACK_LAST: u8 = 0x3B;
+
+pub(super) type ArmedSpecularTracks = ArmedTracks<7>;
+
+impl From<ArmedSpecularTracks> for SpecularTracks {
+    fn from(tracks: ArmedSpecularTracks) -> Self {
+        // No draw stage reads the alpha of the highlight texture, so its track has no effect.
+        let [x, y, z, red, green, blue, _] = tracks.applied();
+        SpecularTracks {
+            rotation: [x, y, z],
+            color: [red, green, blue],
+        }
+    }
+}
+
 /// A value for each generator property that a track of the generator's own life can drive. The
 /// tracks write the creation values, so only later elements take them; the frame turn also moves
 /// the live elements that follow the generator.
@@ -210,6 +238,22 @@ mod tests {
         assert_eq!(some.uv, [None, all.uv[1]]);
         assert_eq!(some.rotation, [None, all.rotation[1], None]);
         assert_eq!(parse(&creation, &[]).rate_tracks, RateTracks::default());
+    }
+
+    #[test]
+    fn highlight_tracks_bind_each_channel_that_its_update_command_applies() {
+        let commands: Vec<u8> = (0x59..=0x5F).collect();
+        let creation: Vec<_> = commands
+            .iter()
+            .map(|command| binding(*command, &[*command; 4], 0))
+            .collect();
+        let names = |tracks: [Option<TrackRef>; 3]| tracks.map(|t| t.map(|t| t.name[0]));
+        let all = parse(&creation, &[0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B]).specular_tracks;
+        assert_eq!(names(all.rotation), [Some(0x59), Some(0x5A), Some(0x5B)]);
+        assert_eq!(names(all.color), [Some(0x5C), Some(0x5D), Some(0x5E)]);
+        let some = parse(&creation, &[0x36, 0x3A]).specular_tracks;
+        assert_eq!(names(some.rotation), [None, Some(0x5A), None]);
+        assert_eq!(names(some.color), [None, None, Some(0x5E)]);
     }
 
     #[test]

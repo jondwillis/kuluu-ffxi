@@ -4,14 +4,14 @@ use std::collections::{BTreeSet, HashMap};
 
 use bevy::asset::embedded_asset;
 use bevy::core_pipeline::core_3d::{Transparent3d, TransparentSortingInfo3d};
-use bevy::mesh::MeshVertexBufferLayoutRef;
+use bevy::mesh::{MeshVertexAttribute, MeshVertexBufferLayoutRef};
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_phase::{sort_phase_system, ViewSortedRenderPhases};
 use bevy::render::render_resource::{
     AsBindGroup, BlendComponent, BlendFactor, BlendOperation, BlendState, CompareFunction,
     DepthBiasState, DepthStencilState, RenderPipelineDescriptor, ShaderType,
-    SpecializedMeshPipelineError, StencilFaceState, StencilState, TextureFormat,
+    SpecializedMeshPipelineError, StencilFaceState, StencilState, TextureFormat, VertexFormat,
 };
 use bevy::render::sync_world::MainEntity;
 use bevy::render::view::ExtractedView;
@@ -232,6 +232,20 @@ impl AreaFog {
         }
     }
 }
+
+/// The rotation of a tracked highlight, as a quaternion, and its 0x55 colour. An element whose
+/// highlight follows a life track carries both on each vertex, in place of
+/// [`ParticleSpecular::rotation`] and [`ParticleSpecular::tint`].
+pub(crate) const ATTRIBUTE_SPECULAR_TURN: MeshVertexAttribute = MeshVertexAttribute::new(
+    "Particle_Specular_Turn",
+    0x5350_5455,
+    VertexFormat::Float32x4,
+);
+pub(crate) const ATTRIBUTE_SPECULAR_TINT: MeshVertexAttribute = MeshVertexAttribute::new(
+    "Particle_Specular_Tint",
+    0x5350_5449,
+    VertexFormat::Float32x3,
+);
 
 /// The specular-element layer (`particle_sim::specular`). `params.x` is zero on every other
 /// element, and the shader then skips the layer.
@@ -627,12 +641,22 @@ impl Material for FfxiParticleMaterial {
     fn specialize(
         _pipeline: &MaterialPipeline,
         descriptor: &mut RenderPipelineDescriptor,
-        _layout: &MeshVertexBufferLayoutRef,
+        layout: &MeshVertexBufferLayoutRef,
         key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
         // CMoElem::PrepDX sets D3DRS_CULLMODE to D3DCULL_NONE for every particle element
         // (research/XIClient/src/XIClient/source/World/Generator/Effects/CMoElem.cpp CMoElem::PrepDX).
         descriptor.primitive.cull_mode = None;
+        if layout.0.contains(ATTRIBUTE_SPECULAR_TURN) {
+            let tracked = layout.0.get_layout(&[
+                ATTRIBUTE_SPECULAR_TURN.at_shader_location(8),
+                ATTRIBUTE_SPECULAR_TINT.at_shader_location(9),
+            ])?;
+            if let Some(vertices) = descriptor.vertex.buffers.first_mut() {
+                vertices.attributes.extend(tracked.attributes);
+            }
+            descriptor.vertex.shader_defs.push("SPECULAR_TRACKS".into());
+        }
         if key.bind_group_data.sky_layer {
             if let Some(fragment) = descriptor.fragment.as_mut() {
                 fragment.shader_defs.push("SKY_LAYER_ADD".into());

@@ -876,6 +876,7 @@ struct GeneratorTracks {
     // arms (`ParticleGeneratorDef::uv_tracks`).
     uv: [Option<KeyFrameTrack>; 2],
     rate: rate_tracks::RateCurves,
+    specular: specular::SpecularCurves,
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
     color: [Option<KeyFrameTrack>; 3],
@@ -913,6 +914,12 @@ impl GeneratorTracks {
         };
         let resolve_ref = |track: Option<ffxi_dat::particle_gen::TrackRef>| {
             track.and_then(|t| resolve_curve(Some(t.name), t.curve))
+        };
+        let resolve_or_empty = |track: ffxi_dat::particle_gen::TrackRef| {
+            resolve_ref(Some(track)).unwrap_or(KeyFrameTrack {
+                points: Vec::new(),
+                curve: track.curve,
+            })
         };
         GeneratorTracks {
             spawn_points: None,
@@ -969,12 +976,8 @@ impl GeneratorTracks {
                 def.clock_emission_rate_track,
                 def.clock_emission_rate_curve,
             ),
-            generator: def.generator_tracks.map(|track| {
-                resolve_ref(Some(*track)).unwrap_or(KeyFrameTrack {
-                    points: Vec::new(),
-                    curve: track.curve,
-                })
-            }),
+            specular: specular::SpecularCurves::resolve(&def.specular_tracks, resolve_or_empty),
+            generator: def.generator_tracks.map(|track| resolve_or_empty(*track)),
         }
     }
 
@@ -7291,6 +7294,8 @@ struct ParticleKey {
     // The element's own UV-translate: it scrolls per element, so it keys per element.
     uv: [i32; 2],
     weights: Option<[i32; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS]>,
+    // The highlight angles and colour that a life track gives the element.
+    specular: Option<([i32; 3], [u8; 4])>,
     // The lights an attach frame turned: they move with the camera and with that frame.
     attach_light: Option<[i32; 15]>,
 }
@@ -7403,6 +7408,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                         .map(|m| m.normalize_or_zero().to_array().map(spatial)),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                     uv: p.uv.to_array().map(spatial),
+                    specular: specular::key(g, p),
                     attach_light: attach_light::turned(g, p, &clock.element_light)
                         .map(|light| light.key()),
                 }
@@ -7813,6 +7819,7 @@ fn rebuild_mesh_shifted(
         .map(|_| Vec::with_capacity(n * verts_per));
     // The specular layer reads the vertex normal in the element's mesh frame.
     let mut normals = is_specular_element(&g.def).then(|| Vec::with_capacity(n * verts_per));
+    let mut highlights = specular::TrackedVertices::default();
     let axial = is_axial_camera_billboard(g);
     // A local-frame generator aims at the eye seen from that frame.
     let eye = if g.actor_local {
@@ -7931,6 +7938,7 @@ fn rebuild_mesh_shifted(
                 }
             }
         }
+        highlights.fill(g, p, positions.len());
     }
 
     if positions.is_empty() {
@@ -7950,6 +7958,7 @@ fn rebuild_mesh_shifted(
         squares.resize(positions.len(), [0.0; 2]);
         mesh.insert_attribute(Mesh::ATTRIBUTE_UV_1, squares);
     }
+    highlights.insert(mesh, positions.len());
 
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
@@ -8661,7 +8670,7 @@ mod tests {
             ground_blend_word: None,
             fixed_blend_alpha: None,
             chunk_rank: 0,
-            specular_rot_y_track: None,
+            specular_tracks: Default::default(),
             rumble_track: None,
             rumble_scale: None,
             rumble_falloff: None,
@@ -8705,8 +8714,6 @@ mod tests {
             child_emit_basic: false,
             child_emit_full: false,
             child_emit_billboard: false,
-            specular_rot_z_track: None,
-            specular_color_a_track: None,
             parent_rotate_add: false,
             parent_scale_add: false,
             parent_life: false,
@@ -8716,8 +8723,6 @@ mod tests {
             point_list_position: None,
             point_list_updater: false,
             velocity_y_track: None,
-            specular_rot_x_track: None,
-            specular_color_g_track: None,
         }
     }
 
