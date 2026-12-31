@@ -81,6 +81,7 @@ pub(super) struct MapConnectionContext {
     /// c2s 0x016 on the next periodic datagram.
     pub(super) pending_actor_requests: std::collections::BTreeSet<u16>,
     pub(super) actor_sync: super::actor_sync::ActorSync,
+    pub(super) unity_requests: super::unity_requests::UnityRequests,
     pub(super) cutscene: crate::event_dialog::CutsceneScope,
     pub(super) self_act_index: Option<u16>,
     pub(super) name_cache: std::collections::HashMap<u32, String>,
@@ -202,6 +203,7 @@ impl MapConnectionContext {
             pending_linkshell_requests: Vec::new(),
             pending_actor_requests: Default::default(),
             actor_sync: Default::default(),
+            unity_requests: Default::default(),
             cutscene: Default::default(),
             self_act_index: None,
             name_cache: Default::default(),

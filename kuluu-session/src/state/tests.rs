@@ -4349,6 +4349,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestAlterEgoPoints => (),
         AgentCommand::RequestCelestite => (),
         AgentCommand::RequestAbilityList => (),
+        AgentCommand::RequestUnityRankings => (),
+        AgentCommand::RequestRoeTotals => (),
         AgentCommand::RegisterCelestite { .. } => (),
         AgentCommand::SpendAlterEgoPoint { .. } => (),
     }

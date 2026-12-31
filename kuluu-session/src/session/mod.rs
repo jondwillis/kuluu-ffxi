@@ -58,6 +58,7 @@ mod spell_recasts;
 mod synthesis;
 mod trailing_request;
 mod treasure;
+mod unity_requests;
 use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
 pub(crate) use codec::*;
@@ -903,6 +904,7 @@ async fn run_map_session(
         pending_linkshell_requests: Vec::new(),
         pending_actor_requests: Default::default(),
         actor_sync: Default::default(),
+        unity_requests: Default::default(),
         cutscene,
         self_act_index,
         name_cache,

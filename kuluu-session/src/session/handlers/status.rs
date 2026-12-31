@@ -38,6 +38,7 @@ pub(super) fn handle(
         mog,
         vana_clock,
         main_job,
+        unity_requests,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -141,6 +142,7 @@ pub(super) fn handle(
             }
         }
         s2c::ROE_UNITY => {
+            unity_requests.observe_records();
             if let Ok(c) = decode::RoeCurrencies::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
@@ -218,6 +220,7 @@ pub(super) fn handle(
             }
         }
         s2c::MISCDATA => {
+            unity_requests.observe_misc(sub.data);
             if let Ok(Some(record)) = ffxi_proto::unity_info::RankingRecord::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::UnityRankingReceived { record });
             }

@@ -21,6 +21,11 @@ pub mod c2s {
     pub const ACTOR_RESEND_REQUEST: u16 = 0x017;
     /// Asks for the player's abilities; the server answers with s2c 0x0AC.
     pub const ABILITY_LIST_REQUEST: u16 = 0x01C;
+    /// Asks for the Unity rankings of one period; the server answers with s2c 0x110 and the
+    /// s2c 0x063 type 7 blocks.
+    pub const UNITY_RANKING_REQUEST: u16 = 0x116;
+    /// Asks for the Records of Eminence totals; the server answers in the same way.
+    pub const ROE_TOTALS_REQUEST: u16 = 0x117;
     /// Asks who may write the shell message.
     pub const LINKSHELL_MESSAGE_LEVEL_REQUEST: u16 = 0x0E4;
 

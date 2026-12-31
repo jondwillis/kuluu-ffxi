@@ -615,6 +615,44 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    /// The requests that a window sends as it opens.
+    async fn window_request(&mut self, cmd: AgentCommand) {
+        use ffxi_proto::map::c2s;
+        let now = std::time::Instant::now();
+        match cmd {
+            AgentCommand::RequestAbilityList => {
+                let Some(own) = self.ctx.self_act_index else {
+                    return;
+                };
+                if self.rest_send_gate.admit(c2s::ABILITY_LIST_REQUEST, now) {
+                    let payload =
+                        ability_list::build_subpacket_ability_list_request(self.sub_seq, own);
+                    self.send_or_report(&payload, "ability list request").await;
+                }
+            }
+            AgentCommand::RequestUnityRankings => {
+                for kind in self.ctx.unity_requests.take_rankings(now) {
+                    let payload = unity_requests::build_subpacket_unity_request(
+                        c2s::UNITY_RANKING_REQUEST,
+                        self.sub_seq,
+                        kind,
+                    );
+                    self.send_or_report(&payload, "Unity ranking request").await;
+                }
+            }
+            AgentCommand::RequestRoeTotals if self.ctx.unity_requests.take_records(now) => {
+                let payload = unity_requests::build_subpacket_unity_request(
+                    c2s::ROE_TOTALS_REQUEST,
+                    self.sub_seq,
+                    0,
+                );
+                self.send_or_report(&payload, "Records of Eminence request")
+                    .await;
+            }
+            _ => {}
+        }
+    }
+
     async fn send_linkshell_level(
         &mut self,
         index: u8,
@@ -890,19 +928,9 @@ impl Keepalive<'_> {
                 self.send_or_report(&payload, "alter ego points request")
                     .await;
             }
-            AgentCommand::RequestAbilityList => {
-                let Some(own) = self.ctx.self_act_index else {
-                    return Ok(Flow::Next);
-                };
-                if self.rest_send_gate.admit(
-                    ffxi_proto::map::c2s::ABILITY_LIST_REQUEST,
-                    std::time::Instant::now(),
-                ) {
-                    let payload =
-                        ability_list::build_subpacket_ability_list_request(self.sub_seq, own);
-                    self.send_or_report(&payload, "ability list request").await;
-                }
-            }
+            AgentCommand::RequestAbilityList
+            | AgentCommand::RequestUnityRankings
+            | AgentCommand::RequestRoeTotals => self.window_request(cmd).await,
             AgentCommand::RequestCelestite => {
                 let payload = build_subpacket_celestite_request(self.sub_seq);
                 self.send_or_report(&payload, "Celestite request").await;

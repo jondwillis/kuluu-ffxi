@@ -27,8 +27,8 @@ Status `built` means built with this chart, with unit tests and no client trial.
 | `0x0D4` | count | Help Desk opens | kuluu-next-dwfc.6.9 | The server sends no call state |
 | `0x0D5` | 0 | Help Desk: first row of the GM answer list | kuluu-next-dwfc.6.9 | The GM answer stays unread |
 | `0x0F0` | 0 | Help Desk: the leaf that names the rescue action | kuluu-next-dwfc.6.9 | A stuck character is not moved |
-| `0x116` | 0, 1 | Status > Unity > Ranking Info opens, for each kind marked stale | kuluu-next-dwfc.6.10 | The window shows the values of the last zone-in |
-| `0x117` | 0 | Quests or Records of Eminence opens, once per arrived s2c `0x110` | kuluu-next-dwfc.6.10 | The same |
+| `0x116` | 0, 1 | Status > Unity opens, for each period that arrived since the last request | built | The window shows the values of the last zone-in |
+| `0x117` | 0 | Quests opens, once per arrived s2c `0x110` | built | The same |
 | `0x01C` | 1 | A pet is out, and Pet Command is empty or a command names an ability | built | A lost list stays empty until the next zone |
 | `0x017` | - | An update leaves an actor incomplete, or names a new id at a used index | built | The actor can stay without data |
 | `0x052` | - | The equipment set editor: an item is chosen | kuluu-next-dwfc.6.12 | The server does not check the set |
@@ -130,6 +130,19 @@ A complete player (s2c `0x00D`) has bits `0x1F`. Another actor (s2c `0x00E`) has
 
 A despawn empties the entry. The same 1000 ms rule drops a request that follows another.
 
+## Unity and Records
+
+Both packets have 8 bytes with a 32-bit kind at 4. The server answers each with s2c `0x110` and all 64 blocks of s2c `0x063` type 7.
+
+- `0x116`: the menu Status > Unity sends it when it opens or comes back to the front. Kind 0 is the previous period, kind 1 the current one. Kind 0 goes first.
+  A kind is due after the last block of its period arrived: byte 8 is the period (0 previous), and byte 9 is the block number `0x1F`.
+  A request clears the mark. The 1000 ms rule applies to kind 0; a refused kind 0 stays due. Kind 1 passes the rule.
+- `0x117`: the Quests window sends kind 0 when it opens. Each s2c `0x110` makes it due once. The 1000 ms rule applies, and a refused request stays due.
+
+The answer arms both again, so each opening sends one set.
+Until the last block arrives, the reference's Unity Information shows "Preparing data. Please wait a moment."
+Kuluu shows this only before the first ranking of a session. After that it keeps the old values until the answer arrives.
+
 ## Read at
 
 - Queue `0x100FC510`; submit `0x100FC620`.
@@ -137,7 +150,7 @@ A despawn empties the entry. The same 1000 ms rule drops a request that follows 
 - `/pcmd` and `/acmd` `0x1007D3E0`; `/lsmes` `0x100805F0`; `/partyrequestcmd` `0x1007D9C0`.
 - `/random` `0x100799D0`; number parser `0x10079A00`; make commands `0x1007D110` and `0x1007D1D0`.
 - Help Desk: `0x0D4` `0x101133A0`, called when the page is built (`0x10219050`); `0x0D5` `0x101153D0`; `0x0F0` `0x100FC900`, called from `0x1021AE00`.
-- `0x116` `0x100996A0`, called from `0x1014D830`; `0x117` `0x100871A0`, called from `0x10233CB0`.
+- `0x116` `0x100996A0`, called from `0x1014D830`; both marks cleared at zone-in `0x10093720`; `0x117` `0x100871A0`, called from `0x10233CB0`.
 - `0x01C` `0x100FCB10`; its callers `0x102254D0` (Pet Command list) and `0x10224430` (name lookup); own pet `0x101CDAE0`; minimum interval `0x100F9A80`.
 - `0x017` `0x100FC980`; `0x059` `0x1009F4C0`; `0x063` `0x10088270`, called from `0x1008E740`.
 

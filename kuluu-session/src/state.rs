@@ -5877,6 +5877,12 @@ pub enum AgentCommand {
     /// Ask for the player's abilities again (c2s 0x01C); the answer is s2c 0x0AC. The
     /// session drops a request that follows another within one second.
     RequestAbilityList,
+    /// The Unity menu opened: ask for the rankings that arrived since the last request
+    /// (c2s 0x116).
+    RequestUnityRankings,
+    /// The Quests window opened: ask for the Records of Eminence totals if they arrived since
+    /// the last request (c2s 0x117).
+    RequestRoeTotals,
     /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
     RequestCelestite,
     /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.
