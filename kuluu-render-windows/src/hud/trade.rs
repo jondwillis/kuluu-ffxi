@@ -8,6 +8,7 @@ pub use cursor::{
 use crate::hud::chrome::PanelChrome;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
+use crate::hud::window_pane::WindowPane;
 use amount_marks::spawn_amount_marks;
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
@@ -766,39 +767,49 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             exchange_panes::spawn_upper(
                 root,
                 |left| {
-                    left.spawn((TradeGridPane, exchange_panes::pane(menu_frame())))
-                        .with_children(|grid| {
-                            // The own name sits left of the gil field in the
-                            // player pane; the NPC pane has none.
-                            exchange_panes::spawn_gil_row(
-                                grid,
-                                |name| spawn_name(name, TradeRole::OwnName),
-                                |gil| spawn_cell(gil, TradeFocus::Gil, None),
-                            );
-                            exchange_panes::spawn_grid(
-                                grid,
-                                |slots| {
-                                    for slot in 0..TRADE_SLOTS {
-                                        spawn_cell(
-                                            slots,
-                                            TradeFocus::Slot(slot),
-                                            Some(placeholder.clone()),
-                                        );
-                                    }
-                                },
-                                |buttons| {
-                                    spawn_cell(buttons, TradeFocus::Ok, None);
-                                    spawn_cell(buttons, TradeFocus::Cancel, None);
-                                },
-                            );
-                        });
+                    left.spawn((
+                        TradeGridPane,
+                        WindowPane::TradeOffer,
+                        exchange_panes::pane(menu_frame()),
+                    ))
+                    .with_children(|grid| {
+                        // The own name sits left of the gil field in the
+                        // player pane; the NPC pane has none.
+                        exchange_panes::spawn_gil_row(
+                            grid,
+                            |name| spawn_name(name, TradeRole::OwnName),
+                            |gil| spawn_cell(gil, TradeFocus::Gil, None),
+                        );
+                        exchange_panes::spawn_grid(
+                            grid,
+                            |slots| {
+                                for slot in 0..TRADE_SLOTS {
+                                    spawn_cell(
+                                        slots,
+                                        TradeFocus::Slot(slot),
+                                        Some(placeholder.clone()),
+                                    );
+                                }
+                            },
+                            |buttons| {
+                                spawn_cell(buttons, TradeFocus::Ok, None);
+                                spawn_cell(buttons, TradeFocus::Cancel, None);
+                            },
+                        );
+                    });
                     // The reference draws the partner box as an unfocused
                     // window. It stays hidden in an NPC trade.
                     let (mut node, fill, border) =
                         exchange_panes::lower_pane(unfocused_menu_frame());
                     node.display = Display::None;
-                    left.spawn((TradePartnerBox, node, fill, border))
-                        .with_children(|lower| spawn_partner_box(lower, &placeholder));
+                    left.spawn((
+                        TradePartnerBox,
+                        WindowPane::TradePartner,
+                        node,
+                        fill,
+                        border,
+                    ))
+                    .with_children(|lower| spawn_partner_box(lower, &placeholder));
                 },
                 |list| {
                     let pane = list.target_entity();

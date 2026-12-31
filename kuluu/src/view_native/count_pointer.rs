@@ -6,10 +6,15 @@ use bevy::picking::PickingSystems;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use kuluu_render::hud::stack_count::CountButton;
-use kuluu_render::{Action, Bindings, MousePointer};
+use kuluu_render::hud::shop::ShopScreenState;
+use kuluu_render::hud::stack_count::{CountButton, CountHold, HeldStep, StackCount};
+use kuluu_render::hud::synthesis::SynthesisScreen;
+use kuluu_render::hud::trade::TradeState;
+use kuluu_render::hud::view_house::ViewHouseScreen;
+use kuluu_render::{Action, Bindings, InputMode, MenuKind, MousePointer};
 
 use super::gamepad_input::{emit_pad_key, PadKeyEvent};
+use super::held_repeat::FrameClock;
 
 /// The clock of a held button counts 1/60 s ticks. A step repeats on each frame of the 30 FPS
 /// reference after the delay.
@@ -21,9 +26,10 @@ pub struct CountPointerPlugin;
 
 impl Plugin for CountPointerPlugin {
     fn build(&self, app: &mut App) {
+        app.init_resource::<RetrieveHold>();
         app.add_message::<PadKeyEvent>().add_systems(
             PreUpdate,
-            count_button_system
+            (count_button_system, hold_open_counts)
                 .after(PickingSystems::Last)
                 .after(kuluu_render::mouse::collect_mouse_system),
         );
@@ -37,6 +43,98 @@ fn key_of(button: CountButton) -> Action {
         CountButton::Fewer => Action::NavDown,
         CountButton::Left => Action::NavLeft,
         CountButton::Right => Action::NavRight,
+    }
+}
+
+/// The held step of the Recycle Bin's amount selector, whose value is its menu cursor.
+#[derive(Resource, Default)]
+pub(super) struct RetrieveHold(pub HeldStep);
+
+fn held_input(
+    bindings: &Bindings,
+    keys: Option<&ButtonInput<KeyCode>>,
+    pads: &Query<&Gamepad>,
+    left_button: bool,
+) -> Option<CountHold> {
+    let held = |action, button| {
+        keys.is_some_and(|keys| bindings.pressed(action, keys))
+            || pads.iter().any(|pad| pad.pressed(button))
+    };
+    if held(Action::NavUp, GamepadButton::DPadUp) {
+        Some(CountHold::Up)
+    } else if held(Action::NavDown, GamepadButton::DPadDown) {
+        Some(CountHold::Down)
+    } else {
+        left_button.then_some(CountHold::Button)
+    }
+}
+
+/// Counts the frame for the count of one window. The window is changed only when its value is.
+fn hold_count<R: Resource<Mutability = bevy::ecs::component::Mutable>>(
+    owner: Option<ResMut<R>>,
+    count: impl FnOnce(&mut R) -> Option<&mut StackCount>,
+    hold: Option<CountHold>,
+    ticks: u32,
+) {
+    let Some(mut owner) = owner else {
+        return;
+    };
+    if count(owner.bypass_change_detection()).is_some_and(|count| count.hold(hold, ticks)) {
+        owner.set_changed();
+    }
+}
+
+/// Grows the step of the open count under a held key or button. The steps come in as keys.
+fn hold_open_counts(
+    pointer: Res<MousePointer>,
+    keys: Option<Res<ButtonInput<KeyCode>>>,
+    pads: Query<&Gamepad>,
+    bindings: Res<Bindings>,
+    clock: FrameClock,
+    mut carry: Local<f32>,
+    trade: Option<ResMut<TradeState>>,
+    shop: Option<ResMut<ShopScreenState>>,
+    storage: Option<ResMut<ViewHouseScreen>>,
+    synthesis: Option<ResMut<SynthesisScreen>>,
+    mode: Option<ResMut<InputMode>>,
+    mut retrieve: ResMut<RetrieveHold>,
+) {
+    let ticks = clock.ticks(&mut carry);
+    let hold = held_input(&bindings, keys.as_deref(), &pads, pointer.left);
+    hold_count(trade, |trade| trade.quantity.as_mut(), hold, ticks);
+    hold_count(shop, |shop| shop.quantity.as_mut(), hold, ticks);
+    hold_count(
+        storage,
+        |storage| storage.active.as_mut()?.quantity.as_mut(),
+        hold,
+        ticks,
+    );
+    hold_count(
+        synthesis,
+        |synthesis| synthesis.grid.as_mut()?.quantity.as_mut(),
+        hold,
+        ticks,
+    );
+    let Some(mut mode) = mode else {
+        return;
+    };
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    let MenuKind::ItemRetrieve { quantity, .. } = level.kind else {
+        return;
+    };
+    let mut count = StackCount::new(quantity);
+    count.value = (level.cursor as u32 + 1).min(count.max);
+    count.held = retrieve.0;
+    let changed = count.hold(hold, ticks);
+    retrieve.0 = count.held;
+    if changed {
+        level.cursor = count.value as usize - 1;
+        mode.set_changed();
     }
 }
 
@@ -139,6 +237,35 @@ mod tests {
         }
         let first = keys[0];
         assert!(keys[1..].iter().all(|key| *key != first));
+    }
+
+    #[test]
+    fn a_held_key_grows_the_step_of_the_open_count() {
+        let mut app = App::new();
+        app.init_resource::<MousePointer>()
+            .init_resource::<Bindings>()
+            .init_resource::<Time<Real>>()
+            .init_resource::<RetrieveHold>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .insert_resource(ShopScreenState {
+                quantity: Some(StackCount::new(99)),
+                ..default()
+            })
+            .add_systems(Update, hold_open_counts);
+        app.world_mut().resource_mut::<MousePointer>().left = true;
+        let mut value = |ticks: u32| {
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .advance_by(Duration::from_secs(1) * ticks / 60);
+            app.world_mut().run_schedule(Update);
+            let mut shop = app.world_mut().resource_mut::<ShopScreenState>();
+            let count = shop.quantity.as_mut().unwrap();
+            count.up();
+            count.value
+        };
+        assert_eq!([value(2), value(58)], [2, 3]);
+        // The clock passes 60 ticks: the 3 drops to 1 and the step is 10.
+        assert_eq!(value(4), 11);
     }
 
     #[test]

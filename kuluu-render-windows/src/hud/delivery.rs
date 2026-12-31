@@ -670,9 +670,7 @@ fn item_count(spinner: &DigitSpinner) -> StackCount {
         value: spinner.value,
         max: spinner.cap,
         min: spinner.min,
-        gil: false,
-        digitwise: false,
-        cursor: 0,
+        ..StackCount::new(spinner.cap)
     }
 }
 

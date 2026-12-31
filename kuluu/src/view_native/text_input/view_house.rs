@@ -666,6 +666,7 @@ fn reconcile(
                 let max = rows.get(cursor)?.quantity;
                 (bank && max > 1).then(|| StackCount {
                     value: count.value.min(max),
+                    held: count.held,
                     ..StackCount::new(max)
                 })
             });

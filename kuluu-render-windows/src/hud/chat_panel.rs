@@ -168,6 +168,7 @@ impl Plugin for ChatPanelPlugin {
                     trace_log_holds.after(update_chat_panel),
                     point_at_log_cursor_row.after(update_chat_panel),
                     draw_full_log_bar.after(update_chat_panel),
+                    point_at_hovered_log_line.before(update_chat_panel),
                     fade_log_frames
                         .after(update_chat_panel)
                         .after(apply_panel_chrome)
@@ -2884,6 +2885,65 @@ fn point_at_log_cursor_row(
         } else {
             MenuCellCursor::Hidden
         });
+    }
+}
+
+/// The line cursor of the full-screen log goes to the line that a moving pointer is on, with no
+/// sound (docs/charts/input-window-pointer.md#windows-with-panes).
+fn point_at_hovered_log_line(
+    pointer: Option<Res<MousePointer>>,
+    mut mode: ResMut<InputMode>,
+    rows: Query<(
+        &ChatRow,
+        &LogCursorRow,
+        &ChildOf,
+        &ComputedNode,
+        &bevy::ui::UiGlobalTransform,
+        &InheritedVisibility,
+        &Children,
+    )>,
+    bodies: Query<&Text, With<ChatRowBody>>,
+    mut last_place: Local<Option<Vec2>>,
+) {
+    let place = pointer.and_then(|pointer| pointer.cursor_pos);
+    if std::mem::replace(&mut *last_place, place) == place {
+        return;
+    }
+    let Some(at) = place else {
+        return;
+    };
+    let full = |state: &PassiveCursorState| state.chat_expanded && state.link_menu.is_none();
+    if !mode.passive_cursor().is_some_and(full) {
+        return;
+    }
+    let Some((current, panel)) = rows
+        .iter()
+        .find(|row| row.1 .0)
+        .map(|(row, _, panel, ..)| (row.slot, panel.parent()))
+    else {
+        return;
+    };
+    let pointed = rows
+        .iter()
+        .find(|(_, _, parent, node, origin, visible, children)| {
+            parent.parent() == panel
+                && super::window_pane::pane_holds(at, node, origin, visible)
+                && children
+                    .iter()
+                    .any(|child| bodies.get(child).is_ok_and(|text| !text.0.is_empty()))
+        })
+        .map(|(row, ..)| row.slot);
+    let Some(slot) = pointed.filter(|slot| *slot != current) else {
+        return;
+    };
+    // Slots count up toward the newest line, and the cursor counts back from it.
+    let state = match &mut *mode {
+        InputMode::PassiveCursor(state) => Some(state),
+        InputMode::Menu(stack) => stack.log_focus.as_deref_mut(),
+        _ => None,
+    };
+    if let Some(state) = state {
+        state.full_log_cursor = (state.full_log_cursor + current).saturating_sub(slot);
     }
 }
 

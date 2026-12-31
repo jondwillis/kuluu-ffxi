@@ -261,8 +261,9 @@ impl PageInput<'_> {
 }
 
 /// Applies the pointer to the open field page through the same cursor and
-/// keys as the keyboard: a clicked choice applies, and a pressed slider track
-/// grabs the slider without moving its level.
+/// keys as the keyboard: a release on a choice applies it, and one on a slider track grabs
+/// the slider without moving its level. While a slider is grabbed, any release lets it go
+/// (docs/charts/input-window-pointer.md#config-sliders-and-macro-windows).
 fn config_page_pointer_system(
     mut pointers: MessageReader<ConfigPagePointer>,
     mut page: PageInput,
@@ -276,6 +277,10 @@ fn config_page_pointer_system(
             continue;
         }
         let cursor = page.cursors.get_mut(open);
+        if cursor.grabbed {
+            page.press(PageKey::Confirm, &mut edits);
+            continue;
+        }
         match *pointer {
             ConfigPagePointer::Choose { field, option } => {
                 (cursor.field, cursor.option, cursor.grabbed) = (field, option, false);
