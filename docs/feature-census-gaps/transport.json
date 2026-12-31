@@ -871,7 +871,7 @@
    "owner_bead": "kuluu-next-f6s0.30.22",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "reachable"
@@ -885,7 +885,10 @@
     "Whether the ship is present on the first shot frame",
     "What the client draws while no zone is loaded"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "transport: Manaclipper Dhalmel Rock arrival: black load time from the ride exit to the first ship shot frame"
+   ]
   },
   {
    "family": "transport",

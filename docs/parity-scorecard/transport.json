@@ -1747,6 +1747,15 @@
    "bead": "kuluu-next-f6s0.30.27",
    "evidence": "artifacts/implement-2d89/s78/mount-rider/sheet-hf.png; artifacts/implement-2d89/s78/mount-rider/sheet-hm.png",
    "identity": "implement-2d89-3860614c2"
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper Dhalmel Rock arrival: black load time from the ride exit to the first ship shot frame",
+   "status": "matched",
+   "reason": "Stage 81, local server with ships, both clients aboard the same two rides: black 17.0 and 19.2 s in Kuluu (mean 18.1), 18.3 and 19.7 s in the reference (mean 19.0). The first lit frame is the ship shot in both, and it rises from black to 90 percent in 1.4 s.",
+   "bead": "kuluu-next-f6s0.30.22",
+   "evidence": "artifacts/implement-2d89/s81/ferry/reveal.png; artifacts/implement-2d89/s81/ferry/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
