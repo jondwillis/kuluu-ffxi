@@ -3950,8 +3950,8 @@ class CrowdPackets(unittest.TestCase):
         self.assertEqual(int.from_bytes(packet[4:8], 'little'), 900003)
         self.assertEqual(int.from_bytes(packet[8:10], 'little'), 0x603)
         self.assertEqual(packet[10], 0x1F)
-        x, z, y = struct.unpack_from('<fff', packet, 12)
-        self.assertEqual(y, 2.0)  # the wire stores x, z, y
+        x, y, z = struct.unpack_from('<fff', packet, 12)
+        self.assertEqual(y, 2.0)  # the height
         self.assertAlmostEqual(math.hypot(x - 10.0, z + 20.0), 1.5 * math.sqrt(4), places=3)
         self.assertEqual(packet[30], 100)
         self.assertEqual(packet[90:106], b'Crowd004'.ljust(16, b'\0'))
