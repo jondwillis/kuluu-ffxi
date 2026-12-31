@@ -144,6 +144,7 @@ pub mod bazaar;
 pub mod eminence;
 pub mod help_desk;
 pub mod help_desk_pages;
+pub mod help_desk_support;
 pub mod linkshell;
 pub mod mission_journal;
 pub mod monstrosity_edit;

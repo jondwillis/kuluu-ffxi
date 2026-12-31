@@ -6,7 +6,7 @@
 //! (`ffxi_dat::support_desk`) and the notice table's `Go back.`, `Return.`,
 //! Config rows and mentor notices. Without that data the root rows stay
 //! inert, as before. The pages are the observed ones: the six topics, a
-//! topic's entries, the four support requests, the first question and the
+//! topic's entries, the support requests with their questions, and the
 //! Config menu. Enter on an entry with pages opens its illustrated page in the viewer
 //! (`kuluu_render::hud::help_desk_page::PrimerPageView`); the pages are the install's `cg_e` page
 //! images (see `ffxi_dat::primer`). While a page is open the held movement keys or left pad stick pan it,
@@ -45,6 +45,7 @@ use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 use kuluu_snapshot::PlayerSearchScope;
 
 use super::confirm_box::ConfirmShape;
+use super::help_desk_support::{answer_page, question_pages, HelpDeskSupport};
 use super::player_search::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 
@@ -65,10 +66,12 @@ const PRIMER_ZOOM_SPEED: f32 = 1.0;
 /// moves at full deflection; nothing between was read.
 const PRIMER_STICK_HELD: f32 = 0.5;
 
-/// Notice table entries `Go back.` and `Return.` (ROM/165/72.DAT, game
-/// 30261102_0).
+/// Notice table entries `Go back.`, `Return.`, `Delete this message.` and
+/// `Execute.` (ROM/165/72.DAT, game 30261102_0).
 const NOTICE_GO_BACK: u16 = 121;
 const NOTICE_RETURN: u16 = 122;
+const NOTICE_DELETE_MESSAGE: u16 = 123;
+const NOTICE_EXECUTE: u16 = 125;
 
 /// Notice table entries of the Config title, its rows, the mentor terms and
 /// the Cancel New Adventurer question (ROM/165/72.DAT, game 30261102_0).
@@ -98,7 +101,7 @@ const CONFIG_DISABLE_ACTION: u64 = 0x202;
 const CONFIG_CANCEL_ACTION: u64 = 0x203;
 
 const TOPIC_PAGE_BASE: u64 = 0x100;
-const SUPPORT_NODE_PAGE_BASE: u64 = 0x1000;
+pub(super) const SUPPORT_NODE_PAGE_BASE: u64 = 0x1000;
 
 /// The page of the topic at `index`, in the topic table's order.
 pub fn topic_page(index: usize) -> MenuPageId {
@@ -112,7 +115,7 @@ pub fn topic_index(page: MenuPageId) -> Option<usize> {
         .then(|| (page.0 - TOPIC_PAGE_BASE) as usize)
 }
 
-fn support_page(node: u32) -> MenuPageId {
+pub(super) fn support_page(node: u32) -> MenuPageId {
     MenuPageId(SUPPORT_NODE_PAGE_BASE + u64::from(node))
 }
 
@@ -121,14 +124,16 @@ fn support_page(node: u32) -> MenuPageId {
 pub struct HelpDeskData {
     pub primer: Option<PrimerTables>,
     pub support: Option<SupportTree>,
-    go_back: Option<String>,
-    return_: Option<String>,
-    config_title: Option<String>,
-    enable_label: Option<String>,
-    disable_label: Option<String>,
-    cancel_label: Option<String>,
-    mentor_notice: Option<String>,
-    cancel_question: Option<String>,
+    pub(super) go_back: Option<String>,
+    pub(super) return_: Option<String>,
+    pub(super) execute: Option<String>,
+    pub(super) delete_message: Option<String>,
+    pub(super) config_title: Option<String>,
+    pub(super) enable_label: Option<String>,
+    pub(super) disable_label: Option<String>,
+    pub(super) cancel_label: Option<String>,
+    pub(super) mentor_notice: Option<String>,
+    pub(super) cancel_question: Option<String>,
 }
 
 impl HelpDeskData {
@@ -160,6 +165,8 @@ impl HelpDeskData {
             support: SupportTree::open(root),
             go_back: text(NOTICE_GO_BACK),
             return_: text(NOTICE_RETURN),
+            execute: text(NOTICE_EXECUTE),
+            delete_message: text(NOTICE_DELETE_MESSAGE),
             config_title: text(NOTICE_CONFIG_TITLE),
             enable_label: text(NOTICE_ENABLE_MENTOR),
             disable_label: text(NOTICE_DISABLE_MENTOR),
@@ -241,10 +248,6 @@ impl Plugin for HelpDeskPagesPlugin {
                     .in_set(NativeProviderMenuSet::Effects)
                     .run_if(in_state(AppPhase::InGame)),
             )
-            .add_systems(
-                Update,
-                report_support_open.run_if(in_state(AppPhase::InGame)),
-            )
             .add_systems(Update, pan_primer_page.run_if(in_state(AppPhase::InGame)))
             .add_systems(OnExit(AppPhase::InGame), reset);
         app.world_mut()
@@ -275,7 +278,7 @@ fn reload_data(root: Option<Res<DatRootRes>>, mut data: ResMut<HelpDeskData>) {
         .unwrap_or_default();
 }
 
-fn row(id: usize, label: &str, action: MenuRowAction) -> MenuProviderRow {
+pub(super) fn row(id: usize, label: &str, action: MenuRowAction) -> MenuProviderRow {
     row_with(id, label, String::new(), true, action)
 }
 
@@ -296,7 +299,7 @@ fn row_with(
     }
 }
 
-fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
+pub(super) fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
     MenuPageContent {
         title: "Help Desk".into(),
         rows,
@@ -315,10 +318,10 @@ fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
 }
 
 /// One page of the route with its drawing.
-struct Page {
-    id: MenuPageId,
-    content: MenuPageContent,
-    drawing: HelpDeskListPage,
+pub(super) struct Page {
+    pub(super) id: MenuPageId,
+    pub(super) content: MenuPageContent,
+    pub(super) drawing: HelpDeskListPage,
 }
 
 fn primer_pages(primer: &PrimerTables) -> Vec<Page> {
@@ -394,7 +397,9 @@ fn support_pages(tree: &SupportTree, go_back: &str, return_: &str) -> Vec<Page> 
             .enumerate()
             .map(|(index, slot)| {
                 // What Confirm on a row without a child node does is unobserved.
-                let action = match slot.target.filter(|target| tree.node(*target).is_some()) {
+                let action = match slot.target.filter(|&target| {
+                    tree.node(target).is_some() || tree.question(target).is_some()
+                }) {
                     Some(target) => {
                         if seen.insert(target) {
                             queue.push(target);
@@ -618,34 +623,7 @@ fn pan_primer_page(
     }
 }
 
-/// Whether the front page belongs to the support request window. The reference
-/// draws the list and every question in one window.
-fn support_window_open(mode: &InputMode) -> bool {
-    matches!(
-        mode,
-        InputMode::Menu(stack) if stack.current().is_some_and(|level| matches!(
-            level.kind,
-            MenuKind::Provided { route: MenuRoute::HelpDesk, page }
-                if page == SUPPORT_LIST || page.0 >= SUPPORT_NODE_PAGE_BASE
-        ))
-    )
-}
-
-/// Reports each opening of the support request window once
-/// (docs/charts/packet-requests-not-sent.md#help-desk).
-fn report_support_open(
-    mode: Option<Res<InputMode>>,
-    cmd_tx: Option<Res<CommandTx>>,
-    mut open: Local<bool>,
-) {
-    let now = mode.as_deref().is_some_and(support_window_open);
-    if now && !*open {
-        send(cmd_tx.as_deref(), AgentCommand::ReportSupportOpened);
-    }
-    *open = now;
-}
-
-fn send(cmd_tx: Option<&CommandTx>, command: AgentCommand) -> bool {
+pub(super) fn send(cmd_tx: Option<&CommandTx>, command: AgentCommand) -> bool {
     cmd_tx.is_some_and(|tx| tx.0.try_send(command).is_ok())
 }
 
@@ -755,6 +733,7 @@ fn publish_pages(
     mut config: ResMut<HelpDeskConfig>,
     mut providers: ResMut<MenuProviders>,
     mut drawings: ResMut<HelpDeskListPages>,
+    support: Option<Res<HelpDeskSupport>>,
 ) {
     if providers
         .projection(MenuRoute::HelpDesk, MenuPageId::ROOT)
@@ -797,6 +776,11 @@ fn publish_pages(
     {
         pages.extend(support_pages(tree, go_back, return_));
     }
+    pages.extend(question_pages(&data, support.as_deref()));
+    if let Some(answer) = answer_page(&data, support.as_deref()) {
+        pages.retain(|page| page.id != answer.id);
+        pages.push(answer);
+    }
     if data.has_config() {
         if let Some(page) = config_page(&data, config.word.unwrap_or(0)) {
             pages.push(page);
@@ -815,7 +799,6 @@ mod tests {
     use super::*;
     use ffxi_dat::primer::{PrimerEntry, PrimerTopic};
     use kuluu_render::hud::menu_navigation::MenuRowSelection;
-    use kuluu_render::input_mode::MenuStack;
     use tokio::sync::mpsc;
 
     const TREE: &str = "DEF DATASET 1\n  DEF SELECTNODE 0\n    HEADER \"\" \"\" \"\" \"\"\n    SLOT 1 \"j\" \"First request.\" \"d\" \"f\"\n    SLOT 2 \"j\" \"Second request.\" \"d\" \"f\"\n  END NODE\n  DEF SELECTNODE 1\n    HEADER \"j\" \"Have you read it?\" \"d\" \"f\"\n    SLOT 1 \"j\" \"Yes.\" \"d\" \"f\"\n  END NODE\n  DEF LINK 1\n    UP 1 0 1\n  END LINK\n  DEF LINK 2\n    UP 2 0 1\n  END LINK\n  DEF LINK 3\n    UP 1 1 9\n  END LINK\nEND DATASET\n";
@@ -852,33 +835,6 @@ mod tests {
 
     fn labels(page: &Page) -> Vec<&str> {
         page.content.rows.iter().map(|r| r.label.as_str()).collect()
-    }
-
-    #[test]
-    fn the_support_window_reports_one_opening_across_its_questions() {
-        let at = |page| {
-            InputMode::Menu(MenuStack::direct(MenuKind::Provided {
-                route: MenuRoute::HelpDesk,
-                page,
-            }))
-        };
-        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
-        let mut app = App::new();
-        app.insert_resource(at(MenuPageId::ROOT))
-            .insert_resource(CommandTx(tx))
-            .add_systems(Update, report_support_open);
-        let mut count = |page: MenuPageId| {
-            app.insert_resource(at(page));
-            app.update();
-            std::iter::from_fn(|| rx.try_recv().ok()).count()
-        };
-        assert_eq!(count(MenuPageId::ROOT), 0);
-        assert_eq!(count(PRIMER_TOPICS), 0);
-        assert_eq!(count(SUPPORT_LIST), 1);
-        assert_eq!(count(support_page(1)), 0);
-        assert_eq!(count(SUPPORT_LIST), 0);
-        assert_eq!(count(MenuPageId::ROOT), 0);
-        assert_eq!(count(SUPPORT_LIST), 1);
     }
 
     #[test]

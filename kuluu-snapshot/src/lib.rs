@@ -5966,6 +5966,11 @@ pub enum ViewerEvent {
     ActorNameRewritten {
         id: u32,
     },
+    /// A GM's answer to the player's call (s2c 0x0B6). The server sends it again at each
+    /// zone-in until the player deletes it.
+    GmAnswer {
+        text: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

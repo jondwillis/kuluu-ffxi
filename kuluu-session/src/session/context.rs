@@ -148,6 +148,9 @@ pub(super) struct MapConnectionContext {
     pub(super) linkshell_level_asks: u16,
     /// Openings of the support request window reported on this connection.
     pub(super) support_openings: u16,
+    /// Support reports sent on this connection.
+    pub(super) support_calls: u8,
+    pub(super) gm_answer: super::help_desk::GmAnswerParts,
     /// Chain lines that wait for the viewer to report their effect.
     pub(super) chain_lines: super::chain_lines::ChainLines,
 }
@@ -252,6 +255,8 @@ impl MapConnectionContext {
             party_loot: Default::default(),
             linkshell_level_asks: 0,
             support_openings: 0,
+            support_calls: 0,
+            gm_answer: Default::default(),
             chain_lines: Default::default(),
             event_tx,
         }

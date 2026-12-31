@@ -23,6 +23,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::DUNGEON,
     s2c::CHOCOBO_TOTEBOARD,
     s2c::CHOCOBO_LIST,
+    s2c::GM_ANSWER,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -39,6 +40,7 @@ pub(super) fn handle(
         vana_clock,
         main_job,
         unity_requests,
+        gm_answer,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -56,6 +58,11 @@ pub(super) fn handle(
                         z: member.z,
                     },
                 });
+            }
+        }
+        s2c::GM_ANSWER => {
+            if let Some((id, text)) = gm_answer.take(sub.data) {
+                let _ = event_tx.send(AgentEvent::GmAnswerReceived { id, text });
             }
         }
         s2c::FISH => {

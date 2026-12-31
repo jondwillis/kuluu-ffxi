@@ -4352,6 +4352,9 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestUnityRankings => (),
         AgentCommand::RequestRoeTotals => (),
         AgentCommand::ReportSupportOpened => (),
+        AgentCommand::ReportSupport { .. } => (),
+        AgentCommand::DeleteGmAnswer => (),
+        AgentCommand::RequestRescue => (),
         AgentCommand::RegisterCelestite { .. } => (),
         AgentCommand::SpendAlterEgoPoint { .. } => (),
     }
@@ -4651,6 +4654,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::CheckEquipReceived { .. } => (),
         AgentEvent::ChatFilterWordsReceived { .. } => (),
         AgentEvent::ConfigWordReceived { .. } => (),
+        AgentEvent::GmAnswerReceived { .. } => (),
         AgentEvent::PartyLanguagesReceived { .. } => (),
         AgentEvent::SearchCommentUpdated { .. } => (),
         AgentEvent::CheckGeneralReceived { .. } => (),

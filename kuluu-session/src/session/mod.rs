@@ -948,6 +948,8 @@ async fn run_map_session(
         party_loot: Default::default(),
         linkshell_level_asks: 0,
         support_openings: 0,
+        support_calls: 0,
+        gm_answer: Default::default(),
         chain_lines: Default::default(),
     };
     let self_login_received = drain_zone_flood(

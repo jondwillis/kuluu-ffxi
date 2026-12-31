@@ -81,6 +81,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(kuluu_render::hud::help_desk_list::HelpDeskListPlugin)
             .add(kuluu_render::hud::help_desk_page::PrimerPagePresentationPlugin)
             .add(super::help_desk_pages::HelpDeskPagesPlugin)
+            .add(super::help_desk_support::HelpDeskSupportPlugin)
             .add(kuluu_render::hud::linkshell::LinkshellPresentationPlugin)
             .add(super::linkshell::LinkshellMenuPlugin)
             .add(kuluu_render::hud::unity_info::UnityInfoPresentationPlugin)

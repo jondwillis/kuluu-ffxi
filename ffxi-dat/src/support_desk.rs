@@ -3,7 +3,8 @@
 //! Provenance (kuluu-next-p67v): FTABLE file id 5813 is `ROM/19/62.DAT` on
 //! game 30261102_0, a text file that opens `DEF DATASET`. It holds nodes and
 //! links. A node is `DEF SELECTNODE n` or `DEF QUESTIONNODE n` with a
-//! `HEADER`, a `HELP` and numbered `SLOT` rows. `HEADER` and each `SLOT`
+//! `HEADER`, a `HELP` and numbered `SLOT` rows. A question node also has
+//! `EVAL` keys and one text `SLOT`. `HEADER` and each `SLOT`
 //! carry the text in four languages: Japanese, English, German and French.
 //! A link is `DEF LINK n` with one `UP slot node target` line: choosing
 //! `slot` of `node` leads to `target`. The reference lists the four root
@@ -42,6 +43,11 @@ fn displayed(line: &str) -> bool {
 /// Position of the English text among the four languages.
 const ENGLISH: usize = 1;
 
+/// The `SLOT` key of a question node's text row, and the position of its
+/// English prompt among the quoted fields.
+const INPUT_KEY: &str = "GMCALL.INPUT";
+const ENGLISH_PROMPT: usize = 3;
+
 /// One row of a node.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SupportSlot {
@@ -59,9 +65,23 @@ pub struct SupportNode {
     pub slots: Vec<SupportSlot>,
 }
 
+/// A `QUESTIONNODE`: the page that takes the typed text of a support request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SupportQuestion {
+    pub id: u32,
+    /// The notice above the rows.
+    pub header: String,
+    /// The prompt of the text row; empty when the node takes no text.
+    pub prompt: String,
+    /// The `EVAL` keys, as `GROUP.KEY`.
+    pub evals: Vec<String>,
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct SupportTree {
+    data_set: u32,
     nodes: BTreeMap<u32, SupportNode>,
+    questions: BTreeMap<u32, SupportQuestion>,
 }
 
 /// The quoted fields of one line. A quote inside a field is written `\"`.
@@ -101,9 +121,14 @@ impl SupportTree {
     pub fn parse(bytes: &[u8]) -> Option<Self> {
         // The text is Shift-JIS and Latin; only the English field is read.
         let text: String = bytes.iter().map(|&b| char::from(b)).collect();
-        if !text.starts_with("DEF DATASET") {
-            return None;
-        }
+        let data_set = text
+            .strip_prefix("DEF DATASET")?
+            .split_whitespace()
+            .next()?
+            .parse()
+            .ok()?;
+        let mut questions = BTreeMap::new();
+        let mut question: Option<SupportQuestion> = None;
         let mut nodes = BTreeMap::new();
         let mut links = Vec::new();
         let mut current: Option<SupportNode> = None;
@@ -114,16 +139,39 @@ impl SupportTree {
                     header: String::new(),
                     slots: Vec::new(),
                 });
-            } else if line.starts_with("DEF QUESTIONNODE ") || line == "END NODE" {
+            } else if let Some(rest) = line.strip_prefix("DEF QUESTIONNODE ") {
+                question = rest.trim().parse().ok().map(|id| SupportQuestion {
+                    id,
+                    header: String::new(),
+                    prompt: String::new(),
+                    evals: Vec::new(),
+                });
+            } else if line == "END NODE" {
                 if let Some(node) = current.take() {
                     nodes.insert(node.id, node);
                 }
+                if let Some(question) = question.take() {
+                    questions.insert(question.id, question);
+                }
             } else if let Some(rest) = line.strip_prefix("HEADER ") {
+                let header = english(rest).unwrap_or_default();
                 if let Some(node) = current.as_mut() {
-                    node.header = english(rest).unwrap_or_default();
+                    node.header = header;
+                } else if let Some(question) = question.as_mut() {
+                    question.header = header;
+                }
+            } else if let Some(rest) = line.strip_prefix("EVAL ") {
+                if let Some(question) = question.as_mut() {
+                    question.evals.extend(quoted(rest).into_iter().next());
                 }
             } else if let Some(rest) = line.strip_prefix("SLOT ") {
-                if let (Some(node), Some(&slot)) = (current.as_mut(), numbers(rest).first()) {
+                if let Some(question) = question.as_mut() {
+                    let fields = quoted(rest);
+                    if fields.get(1).is_some_and(|key| key == INPUT_KEY) {
+                        question.prompt = fields.get(ENGLISH_PROMPT).cloned().unwrap_or_default();
+                    }
+                } else if let (Some(node), Some(&slot)) = (current.as_mut(), numbers(rest).first())
+                {
                     if let Some(text) = english(rest) {
                         node.slots.push(SupportSlot {
                             slot,
@@ -155,7 +203,11 @@ impl SupportTree {
         for node in nodes.values_mut() {
             node.slots.retain(|row| row.target.is_some());
         }
-        nodes.contains_key(&ROOT_NODE).then_some(Self { nodes })
+        nodes.contains_key(&ROOT_NODE).then_some(Self {
+            data_set,
+            nodes,
+            questions,
+        })
     }
 
     /// `None` for an unsupported build or a file that does not parse.
@@ -169,6 +221,20 @@ impl SupportTree {
 
     pub fn node(&self, id: u32) -> Option<&SupportNode> {
         self.nodes.get(&id)
+    }
+
+    pub fn question(&self, id: u32) -> Option<&SupportQuestion> {
+        self.questions.get(&id)
+    }
+
+    /// Every question node, in id order.
+    pub fn questions(&self) -> impl Iterator<Item = &SupportQuestion> {
+        self.questions.values()
+    }
+
+    /// The number after `DEF DATASET`.
+    pub fn data_set(&self) -> u32 {
+        self.data_set
     }
 }
 
@@ -200,6 +266,41 @@ mod tests {
             .map(|slot| slot.text.as_str())
             .collect();
         assert_eq!(rows, ["Windows."]);
+    }
+
+    #[test]
+    fn a_question_node_keeps_its_keys_prompt_and_the_data_set() {
+        let text = "DEF DATASET 2003022101\n  DEF SELECTNODE 0\n    SLOT 1 \"j\" \"Stuck.\"\n  END NODE\n  DEF QUESTIONNODE 4\n    HEADER \"j\" \"A GM will be called.\\n\"\n    EVAL \"GMREPORT.GMCALL\"\n    EVAL \"EXEC.RESCUE\"\n    SLOT 1 \"Input:REQUIRE\" \"GMCALL.INPUT\" \"j\" \"Please describe your problem.\"\n  END NODE\n  DEF LINK 1\n    UP 1 0 4\n  END LINK\nEND DATASET\n";
+        let tree = SupportTree::parse(text.as_bytes()).unwrap();
+        assert_eq!(tree.data_set(), 2003022101);
+        assert_eq!(tree.node(ROOT_NODE).unwrap().slots[0].target, Some(4));
+        let question = tree.question(4).unwrap();
+        assert_eq!(question.header, "A GM will be called.");
+        assert_eq!(question.prompt, "Please describe your problem.");
+        assert_eq!(question.evals, ["GMREPORT.GMCALL", "EXEC.RESCUE"]);
+        assert!(tree.node(4).is_none());
+    }
+
+    #[test]
+    fn installed_rescue_question_is_node_four() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(tree) = SupportTree::open(&root) else {
+            return;
+        };
+        assert_eq!(tree.data_set(), 2003022101);
+        let rescue: Vec<u32> = (0..64)
+            .filter(|id| {
+                tree.question(*id)
+                    .is_some_and(|q| q.evals.iter().any(|key| key == "EXEC.RESCUE"))
+            })
+            .collect();
+        assert_eq!(rescue, [4]);
+        assert_eq!(
+            tree.question(4).unwrap().prompt,
+            "Please describe your problem."
+        );
     }
 
     #[test]

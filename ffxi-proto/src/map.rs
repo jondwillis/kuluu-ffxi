@@ -28,6 +28,12 @@ pub mod c2s {
     pub const ROE_TOTALS_REQUEST: u16 = 0x117;
     /// Reports that the Help Desk's support request window opened.
     pub const SUPPORT_OPENED: u16 = 0x0D4;
+    /// The report of the visited support questions, which is also the GM call.
+    pub const GM_CALL: u16 = 0x0D3;
+    /// The player deletes the shown GM answer.
+    pub const GM_ANSWER_DELETE: u16 = 0x0D5;
+    /// Asks the server to move a stuck character.
+    pub const RESCUE: u16 = 0x0F0;
     /// Asks who may write the shell message.
     pub const LINKSHELL_MESSAGE_LEVEL_REQUEST: u16 = 0x0E4;
 
@@ -980,7 +986,17 @@ pub mod chat_kind {
     pub const ASSIST_E: u8 = 35;
 }
 
+/// The report types of [`c2s::GM_CALL`].
+pub mod support_report {
+    /// The questions read, without a call.
+    pub const VISIT: u8 = 1;
+    pub const CALL: u8 = 2;
+    pub const NOTICE: u8 = 3;
+}
+
 pub mod s2c {
+    /// One part of a GM's answer to a call.
+    pub const GM_ANSWER: u16 = 0x0B6;
     pub const CONQUEST: u16 = 0x05E;
     // GP_SERV_COMMAND_DUNGEON, vendor/server/src/map/packets/s2c/0x0ad_dungeon.h:
     // the Maze voucher and rune unlock sets.

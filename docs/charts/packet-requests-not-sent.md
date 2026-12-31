@@ -23,10 +23,10 @@ Status `built` means built with this chart, with unit tests and no client trial.
 | `0x11C` | 1 | `/partyrequestcmd remove <name>` | built | The command did nothing; the menu row worked |
 | `0x0A2` | number | `/random <number>` | built | None on LSB, which ignores the number |
 | `0x0C3` | number | `/makelinkshell <number>`, `/makelinkshell2 <number>` | built | Kuluu made a pearl; LSB refuses a number other than 0 |
-| `0x0D3` | 1, 2, 3 | Help Desk: GM call leaves | kuluu-next-dwfc.6.9 | No GM call |
+| `0x0D3` | 1, 2, 3 | Help Desk: GM call leaves | built | No GM call |
 | `0x0D4` | count | Help Desk > support requests opens | built | The server sends no call state |
-| `0x0D5` | 0 | Help Desk: first row of the GM answer list | kuluu-next-dwfc.6.9 | The GM answer stays unread |
-| `0x0F0` | 0 | Help Desk: the leaf that names the rescue action | kuluu-next-dwfc.6.9 | A stuck character is not moved |
+| `0x0D5` | 0 | Help Desk: first row of the GM answer list | built | The GM answer stays unread |
+| `0x0F0` | 0 | Help Desk: the leaf that names the rescue action | built | A stuck character is not moved |
 | `0x116` | 0, 1 | Status > Unity opens, for each period that arrived since the last request | built | The window shows the values of the last zone-in |
 | `0x117` | 0 | Quests opens, once per arrived s2c `0x110` | built | The same |
 | `0x01C` | 1 | A pet is out, and Pet Command is empty or a command names an ability | built | A lost list stays empty until the next zone |
@@ -201,7 +201,16 @@ The server stores the text and refuses a second call within 10 seconds.
 The GM's answer is s2c `0x0B6`: message id at 4, sequence at 8, packets left at 10, then the text. When one waits, the support window opens on it.
 Its first row is "Delete this message." (notice 123). Enter sends `0x0D5`, then `0x0D3` type 1, and closes the window.
 
-Kuluu sends `0x0D4` only. Its tree parser drops question nodes, so those rows open nothing. It does not decode s2c `0x0B6`.
+Kuluu sends all four, with unit tests and no client trial. It builds these points without evidence, so a paired tap has to decide them:
+
+- The packet number of `0x0D3` starts at 0.
+- The visited nodes are the path from the root to the open page. A node left by Go back is not reported. An answer window reports none.
+- The server position of block 0 is the last position Kuluu sent.
+- Of the properties, Kuluu sends the page keys, `GAME.INFIELD:on`, `GENERIC.PLATFORM:win` and `GMCALL.INPUT`. It omits the other five, whose values were not recorded.
+- A property is zero filled to the next multiple of 4, with no terminator when it already is one.
+- The typed text stops at 235 bytes, which one block holds. Execute does nothing while the text is empty.
+- The answer page shows the message, then "Delete this message." and "Return.".
+- `EXEC.LOGOUT` and `EXEC.POLEXIT` run no command; no page of this install has them.
 
 ## Read at
 

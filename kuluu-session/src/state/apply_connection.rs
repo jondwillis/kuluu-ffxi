@@ -409,7 +409,8 @@ impl SessionState {
             | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(_)
             | AgentEvent::CombatPopups { .. }
-            | AgentEvent::VanaTimeSynced { .. } => false,
+            | AgentEvent::VanaTimeSynced { .. }
+            | AgentEvent::GmAnswerReceived { .. } => false,
             AgentEvent::ChatFilterWordsReceived { words } => {
                 self.chat_filter_words.replace(*words) != Some(*words)
             }
