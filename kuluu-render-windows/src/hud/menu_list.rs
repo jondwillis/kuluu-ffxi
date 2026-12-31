@@ -352,12 +352,15 @@ impl MenuListRow {
         }
     }
 
-    /// A row for text from the game, whose element icons keep their element
-    /// colours.
+    /// A row for text from the game, whose element icons and rank flags keep
+    /// their colours.
     pub fn game_text(raw: &str) -> Self {
         let mut row = Self::new(drawable_text(raw));
         let runs = tint_runs(raw);
-        if runs.iter().any(|run| matches!(run, TextRun::Element(_))) {
+        if runs
+            .iter()
+            .any(|run| matches!(run, TextRun::Element(_) | TextRun::Rank(_)))
+        {
             row.spans = runs
                 .iter()
                 .map(|run| LabelSpan {

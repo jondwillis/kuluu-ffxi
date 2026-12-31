@@ -112,7 +112,7 @@ pub fn sync_tinted_text(
         let root = match runs.first() {
             Some(TextRun::Text(_)) => match runs.remove(0) {
                 TextRun::Text(text) => text,
-                TextRun::Element(_) | TextRun::Mark(_) => String::new(),
+                _ => String::new(),
             },
             _ => String::new(),
         };
@@ -127,6 +127,7 @@ pub fn sync_tinted_text(
                 TextRun::Text(text) => LineRun::Text(text, base),
                 TextRun::Element(icon) => LineRun::Icon(icon),
                 TextRun::Mark(mark) => LineRun::Mark(mark),
+                TextRun::Rank(rank) => LineRun::Rank(rank),
             })
             .collect();
         let style = RunStyle {

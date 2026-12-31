@@ -11142,7 +11142,7 @@ pub(crate) mod tests {
         let frame = ffxi_event::DialogFrame {
             placement: None,
             speaker_index: Some(4),
-            text: "the all \u{e105}new\u{e101}, completely \u{e105}original\u{e101} game"
+            text: "the all \u{e305}new\u{e301}, completely \u{e305}original\u{e301} game"
                 .to_string(),
             choices: Vec::new(),
             params: Vec::new(),

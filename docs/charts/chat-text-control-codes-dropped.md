@@ -59,7 +59,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 1E 02 | 7 (7) | Item colour in raw text | 0x100c27ec | Plain colour | kuluu-next-dwfc.3.56 |
 | 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text | kuluu-next-dwfc.3.53 |
 | Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | The line is refused; the fallback wording prints | kuluu-next-dwfc.3.52 |
-| EF2F, EF39, EF43 | 3 (30) | Three mentor marker flags | Font page, not read | Replacement character | kuluu-next-dwfc.3.49 |
+| EF2F, EF39, EF43 | 3 (30) | Three mentor marker flags | Font page, not read | Replacement character until kuluu-next-dwfc.3.49; now the rank flag of the Assist lines | kuluu-next-dwfc.3.49 |
 | 11 n | 1 (328) | Spell name: the learned Trust | 0x100c2652, 0x100bd990 | Blank until kuluu-next-dwfc.3.46; now the spell name | kuluu-next-dwfc.3.46 |
 
 The last two rows have fewer than 5 distinct strings, but each occurs in 30 entries or more.
@@ -88,6 +88,8 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
 - Tag 03: it prints event parameter n, and tag 04 prints battle parameter n by the same rule. For exactly 1 the article of the next item takes the place of the number.
   All 19 strings have the form tag 03, space, tag 29, and both tags name the same count. Code 0A always prints digits.
 - Tag 82 and kinds 88, 89, 8A read tables that this chart did not identify.
+- EF2F to EF4C: the trail byte is the rank icon index of an Assist line (docs/assist-channel-research-20261202.md, Finding 3).
+  EF2F, EF39 and EF43 are mentor ranks 1, 2 and 3 with mastery rank 1.
 - 7F 87: operand 0 asks the actor and any other operand the target. The answer is one bit for each entity index (table 0x1047e858).
   The 0x00D and 0x00E handlers set it from the part that also carries the HP. It is not the name, the count or the party state.
   The player's own bit also comes from the zone-in block and from 0x037; LSB sends 0 there. Kuluu does not read those two.
