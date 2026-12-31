@@ -35,8 +35,8 @@
    "feature_id": "events.event-map-open-while-the-event-hides-the-a347f6",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.9.6",
-   "basis": "Reference observed 2026-12-29 (zone 104 event 901); Kuluu read from code only"
+   "owner_bead": "kuluu-next-dwfc.9",
+   "basis": "Reference observed 2026-12-29 (zone 104 event 901, hide bytes set by hand). Kuluu: unit test only, f70a4e35b. No shipped event is known that hides the HUD over a map; a paired frame needs a way to set the hide in both clients"
   }
  ]
 }
