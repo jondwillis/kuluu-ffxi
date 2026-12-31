@@ -40,6 +40,7 @@ pub mod skybox;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod sub_area_activation;
 pub mod sun_moon;
+pub mod visible_share;
 pub mod weather;
 pub mod weather_fx;
 pub mod weather_transition;

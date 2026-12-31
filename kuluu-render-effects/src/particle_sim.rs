@@ -13,6 +13,8 @@ mod emit_gate;
 mod generator_tracks;
 mod ground_snap;
 mod mesh_parts;
+mod occlusion;
+pub use occlusion::{apply_visible_shares, request_visible_shares};
 pub mod position_proxy;
 pub use element_draws::attach_particle_element_draws;
 pub(crate) use element_draws::SortPoint;
@@ -1144,6 +1146,8 @@ struct LiveGenerator {
     environment_light: Option<Vec3>,
     /// The light of the area under the attached actor, for new `actor_lit` elements.
     actor_light: Option<Vec3>,
+    // The latest measured share of an element of an `occlusion_box` generator.
+    last_share: Option<f32>,
     /// The generator started at the feet of its actor, which it does not name otherwise.
     at_actor_feet: bool,
     // The zone collision, set by `take_ground` for a def that reads it.
@@ -1588,6 +1592,7 @@ impl LiveGenerator {
             awaits_camera_test: false,
             environment_light: None,
             actor_light: None,
+            last_share: None,
             at_actor_feet: false,
             ground: None,
             day_fraction: 0.0,
@@ -1792,6 +1797,8 @@ struct Particle {
     // Movement billboards only: the displacement of the last update, in the mesh frame.
     motion: Option<Vec3>,
     bank: turn_bank::Bank,
+    // The sec3 0x53 factor (`occlusion`). `None` while nothing measures the visible share.
+    occlusion_alpha: Option<f32>,
     // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
     // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
     // sec3 0x0B applier. None while the generator carries no setup.
@@ -6509,6 +6516,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         rel_vel: rel_vel * g.vel_basis,
         motion: None,
         bank: Default::default(),
+        occlusion_alpha: None,
         osc,
         id,
         child_gens: Vec::new(),
@@ -6933,6 +6941,8 @@ struct ParticleDraw {
     factor_alpha: f32,
     // The time-of-day alpha sample times the weather weight. See `drawn_alpha`.
     fade: f32,
+    // What the hidden share of the element leaves of its alpha.
+    unhidden: f32,
     world: Vec3,
     // The actor fit of the particle's attach frame, which multiplies the drawn mesh.
     model_fit: Vec3,
@@ -7111,6 +7121,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         factor_rgb: rgb,
         factor_alpha,
         fade: tod_alpha * g.alpha_scale,
+        unhidden: p.occlusion_alpha.unwrap_or(1.0),
         world,
     }
 }
@@ -7324,7 +7335,8 @@ fn quantized(v: f32, quantum: f32) -> i32 {
 // sec3 0x2E DrawDistanceUpdater's per-frame alpha multiplier from camera-to-particle distance;
 // 1.0 for a generator that carries no updater (research/xim ParticleUpdaters.kt
 // DrawDistanceUpdater — the multiplier lands on the element's colour alpha).
-/// The sec3 0x2E and 0x48 fades of one element at `world_pos`. The reference distance is the
+/// The sec3 0x2E and 0x48 fades of one element at `world_pos`, times its sec3 0x53 factor. The
+/// reference distance is the
 /// camera distance plus the linked resource's bounding radius after the element's drawn scale
 /// (docs/port-water-draw-observations-20261129.json, observations.distance_fade;
 /// docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json).
@@ -7341,10 +7353,11 @@ fn draw_distance_alpha(
         }
         _ => 1.0,
     };
-    fade * g
-        .def
-        .draw_distance_band
-        .map_or(1.0, |band| band.alpha(distance))
+    draw.unhidden
+        * fade
+        * g.def
+            .draw_distance_band
+            .map_or(1.0, |band| band.alpha(distance))
 }
 
 /// The sec3 0x2E kill flag: each element beyond `far` has its life run out, so the next update
@@ -8484,6 +8497,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod keyframe_scope;
     mod mesh_entries;
+    mod occlusion;
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
@@ -8654,6 +8668,7 @@ mod tests {
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
             rate_tracks: Default::default(),
             turn_bank: None,
+            occlusion_box: None,
             attach_offsets: Default::default(),
             accel: None,
             rotation_accel: None,
@@ -8923,6 +8938,7 @@ mod tests {
             awaits_camera_test: false,
             environment_light: None,
             actor_light: None,
+            last_share: None,
             at_actor_feet: false,
             ground: None,
             day_fraction: 0.0,
@@ -11027,6 +11043,7 @@ mod tests {
                 rel_vel: Vec3::ZERO,
                 motion: None,
                 bank: Default::default(),
+                occlusion_alpha: None,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -12325,6 +12342,7 @@ mod tests {
             rel_vel: Vec3::ZERO,
             motion: None,
             bank: Default::default(),
+            occlusion_alpha: None,
             color_transform: None,
             unlit_rgb: None,
             copied_alpha: None,
@@ -12496,6 +12514,7 @@ mod tests {
                 rel_vel: Vec3::ZERO,
                 motion: None,
                 bank: Default::default(),
+                occlusion_alpha: None,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -13789,6 +13808,7 @@ mod tests {
             rel_vel: Vec3::ZERO,
             motion: None,
             bank: Default::default(),
+            occlusion_alpha: None,
             osc: None,
             id: 0,
             child_gens: Vec::new(),
@@ -16005,6 +16025,7 @@ mod tests {
             rel_vel: Vec3::ZERO,
             motion: None,
             bank: Default::default(),
+            occlusion_alpha: None,
             osc: None,
             id: 0,
             child_gens: Vec::new(),

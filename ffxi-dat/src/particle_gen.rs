@@ -5,8 +5,8 @@ mod bound_tracks;
 mod element_commands;
 use bound_tracks::*;
 pub use bound_tracks::{GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
-pub use element_commands::AttachOffsets;
 use element_commands::*;
+pub use element_commands::{AttachOffsets, OcclusionBox};
 
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
 //
@@ -1186,6 +1186,8 @@ pub struct ParticleGeneratorDef {
     /// element by its factor times the change of the direction of travel since the update before.
     /// A factor of 0 leaves that angle alone.
     pub turn_bank: Option<[f32; 3]>,
+    /// sec3 0x53: the alpha follows the visible share of a box around the element.
+    pub occlusion_box: Option<OcclusionBox>,
     pub accel: Option<[f32; 3]>,
     pub rotation_accel: Option<[f32; 3]>,
     pub scale_accel: Option<[f32; 3]>,
@@ -1992,6 +1994,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
     pub(crate) rate_tracks: RateTracks,
     pub(crate) turn_bank: Option<[f32; 3]>,
+    pub(crate) occlusion_box: Option<OcclusionBox>,
     pub(crate) attach_offsets: AttachOffsets,
     pub(crate) accel: Option<[f32; 3]>,
     pub(crate) rotation_accel: Option<[f32; 3]>,
@@ -2286,6 +2289,7 @@ impl ParticleGeneratorDef {
             uv_track_curves: s.uv_track_curves,
             rate_tracks: s.rate_tracks,
             turn_bank: s.turn_bank,
+            occlusion_box: s.occlusion_box,
             attach_offsets: s.attach_offsets,
             accel: s.accel,
             rotation_accel: s.rotation_accel,
@@ -2549,6 +2553,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut environment_lit = false;
     let mut actor_lit = false;
     let mut turn_bank_stored = false;
+    let mut occlusion_box = None;
     let mut attach_offsets = AttachOffsets::default();
     let mut turn_bank = None;
     let mut saved_color_slot = None;
@@ -3384,6 +3389,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_DRAW_DISTANCE_BAND if payload + 16 <= body.len() => {
                     draw_distance_band = Some(DrawDistanceBand::read(body, payload));
                 }
+                SEC3_OPCODE_OCCLUSION_BOX if payload + OcclusionBox::LEN <= body.len() => {
+                    occlusion_box = Some(OcclusionBox::read(body, payload));
+                }
                 SEC3_OPCODE_TURN_BANK if payload + 12 <= body.len() => {
                     turn_bank = Some(vec3_le(body, payload));
                 }
@@ -3827,6 +3835,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_track_curves,
             rate_tracks: rate_tracks.into(),
             turn_bank: turn_bank.filter(|_| turn_bank_stored),
+            occlusion_box,
             attach_offsets,
             accel,
             rotation_accel,

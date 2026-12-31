@@ -199,6 +199,7 @@
   "self_facing": "actors",
   "scene_copy": "core",
   "outline_pass": "gfx",
+  "visible_share": "gfx",
   "scene_gamma": "gfx",
   "scene_map_camera": "world",
   "schedule_sets": "core",

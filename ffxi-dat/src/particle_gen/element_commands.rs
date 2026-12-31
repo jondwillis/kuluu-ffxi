@@ -12,6 +12,8 @@ pub(super) const SEC2_OPCODE_ACTOR_LIGHT: u8 = 0x8F;
 pub(super) const SEC2_OPCODE_TURN_BANK_STORE: u8 = 0x87;
 pub(super) const SEC3_OPCODE_TURN_BANK: u8 = 0x64;
 
+pub(super) const SEC3_OPCODE_OCCLUSION_BOX: u8 = 0x53;
+
 /// Reads three consecutive floats at `at`.
 pub(super) fn vec3_le(body: &[u8], at: usize) -> [f32; 3] {
     std::array::from_fn(|axis| f32_le(body, at + axis * size_of::<f32>()))
@@ -37,11 +39,42 @@ impl AttachOffsets {
     }
 }
 
+/// A cube around the centre of the element, with its faces parallel to the axes of the camera.
+/// Its visible share sets the alpha of the element.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OcclusionBox {
+    pub half_size: f32,
+    /// 0 keeps the full alpha while any part of the cube is visible.
+    pub gain: f32,
+}
+
+impl OcclusionBox {
+    pub(super) const LEN: usize = 2 * size_of::<f32>();
+
+    pub(super) fn read(body: &[u8], at: usize) -> Self {
+        OcclusionBox {
+            half_size: f32_le(body, at),
+            gain: f32_le(body, at + size_of::<f32>()),
+        }
+    }
+
+    /// The factor on the alpha of the element for a visible share of 0 to 1.
+    pub fn alpha(&self, share: f32) -> f32 {
+        if self.gain != 0.0 {
+            share * self.gain
+        } else if share > 0.0 {
+            1.0
+        } else {
+            0.0
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::test_support::*;
     use super::super::{LinkedDataKind, ParticleGeneratorDef};
-    use super::AttachOffsets;
+    use super::{AttachOffsets, OcclusionBox};
 
     fn floats(values: &[f32]) -> Vec<u8> {
         values.iter().flat_map(|v| v.to_le_bytes()).collect()
@@ -76,6 +109,36 @@ mod tests {
             }
         );
         assert_eq!(parse(&[], &[]).attach_offsets, AttachOffsets::default());
+    }
+
+    #[test]
+    fn update_0x53_holds_the_half_size_before_the_gain() {
+        let glow = parse(&[], &[op(0x53, 3, &floats(&[0.3, 1.5]))]).occlusion_box;
+        let expected = OcclusionBox {
+            half_size: 0.3,
+            gain: 1.5,
+        };
+        assert_eq!(glow, Some(expected));
+        assert_eq!(parse(&[], &[]).occlusion_box, None);
+    }
+
+    #[test]
+    fn a_gain_of_zero_switches_and_any_other_gain_scales() {
+        let alpha = |gain, share| {
+            OcclusionBox {
+                half_size: 0.2,
+                gain,
+            }
+            .alpha(share)
+        };
+        assert_eq!(
+            [0.0, 0.25, 1.0].map(|share| alpha(0.0, share)),
+            [0.0, 1.0, 1.0]
+        );
+        assert_eq!(
+            [0.0, 0.25, 1.0].map(|share| alpha(2.0, share)),
+            [0.0, 0.5, 2.0]
+        );
     }
 
     #[test]

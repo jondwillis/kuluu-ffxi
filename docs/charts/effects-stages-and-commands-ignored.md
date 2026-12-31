@@ -31,7 +31,7 @@ An update command and its creation command are one row. The creation command is 
 | 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. | `0x1005C58B` | Unknown stage, skipped | kuluu-next-dwfc.4.67 |
 | 398 | other 220, monster skill 89, weapon skill 53, monster or model 16, spell 10, item 4, pet skill 3, zone 2, ability 1 | generator life `0x07` | The base radius of the spawn ring follows a track. | `0x10049C86` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 344 | zone 223, monster or model 70, other 43, weapon skill 7, item 1 | update `0x53` | A glow dims with the hidden share of its centre, or goes out. | `0x1004AFB4` | no arm | kuluu-next-dwfc.4.58 |
+| 344 | zone 223, monster or model 70, other 43, weapon skill 7, item 1 | update `0x53` | A glow dims with the hidden share of its centre, or goes out. | `0x1004AFB4` | applied since 2026-12-30; no trial. See [the hidden share](#hidden-share-of-a-glow-update-0x53) | kuluu-next-dwfc.4.58 |
 | 326 | other 179, monster skill 76, weapon skill 44, ability 14, spell 6, pet skill 4, item 3 | generator life `0x0F` | The attach frame turns about y, so the spawn point circles the actor. | `0x1004A236` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 275 | ability 147, other 41, weapon skill 36, zone 22, monster skill 19, monster or model 6, spell 3, pet skill 1 | update `0x55` | The V scroll rate of the texture follows a life track (creation `0x75`). | `0x1004C9DD` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 249 | weapon skill 98, other 67, monster or model 42, monster skill 37, ability 2, zone 1, spell 1, pet skill 1 | update `0x56` | The x spin rate follows a life track (creation `0x76`). | `0x1004CA6B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
@@ -190,6 +190,28 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
   Without the bit, the highlight has a fixed angle, and the element colour over 128 scales the highlight colour.
 - About half of the generators have more than one live element, so Kuluu gives each element its own angle and colour.
 - The test at `0x10041521` does not select a second vector. It selects the alpha operation of the texture stage.
+
+## Hidden share of a glow (update `0x53`)
+
+Read from: handler `0x1004AFB4`, box and rule `0x1004A870`, depth query `0x1006C280`, `0x1006C300`, `0x1006C530` and `0x1006C8B0`.
+
+- The payload is the half size of a cube and a gain. The cube is around the element, with its faces parallel to the axes of the camera.
+- The eight corners are projected. The test area is the rectangle of whole pixels around them, cut off 256 pixels beyond the screen.
+  The test depth is the depth of the nearest corner.
+- The query compares 64 points in the rectangle with the scene depth, as the sun flare does. The share is the visible count divided by 64.
+  A point off the screen counts as hidden. An empty rectangle has the share 0.
+- With a gain other than 0, the alpha is multiplied by share x gain. It is 0 when the nearest corner is before the near plane.
+- With a gain of 0, the alpha stays while at least one point is visible, and becomes 0 otherwise. All corners must lie between the near and the far plane.
+- The factor starts at 1 in each update. There is no smoothing. An element with alpha 0 does not draw, but it still ages.
+- The depth is that of the present frame: the zone and the actors draw before the elements, and the query waits for its result.
+- 3999 generators have the command. Most have a half size of 0.05 to 0.7 and a gain of 1. 192 have a gain of 0.
+
+Kuluu measures the boxes of all such elements in one draw after the opaque pass (`kuluu-render-gfx/src/visible_share.rs`). Differences:
+
+- The counts come back 1 to 3 frames later. Until then an element takes the last share of its generator, and a new generator draws nothing.
+- One frame measures at most 1023 boxes.
+- Kuluu has no far plane, so the far test for a gain of 0 is absent.
+- The wasm viewer cannot read the depth, so it draws these elements without the factor. The same occurs when no answer comes for 60 frames.
 
 ## Beam end points (creation `0x7B`)
 
