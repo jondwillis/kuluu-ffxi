@@ -589,6 +589,20 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Body that bends the picture behind it (routine stages 0x48 and 0x49)",
+   "feature_id": "effects.body-that-bends-the-picture-behind-it-ro-b40107",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.74",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Routine pop1 of file 0."
   }
  ]
 }

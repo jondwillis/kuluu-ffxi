@@ -905,6 +905,20 @@
     "transport: Chocobo stable debug menu header for a named chocobo: event string slots 0 and 1 fill {ChocoboName:0} and {ChocoboName:1}"
    ],
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json chocobo-name-header"
+  },
+  {
+   "family": "transport",
+   "scenario": "Departure push of a mount other than a chocobo, and of cdam (routine stage 0x6E)",
+   "feature_id": "transport.departure-push-of-a-mount-other-than-a-c-6fc8f4",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.75",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Ride a mount of model file 39275 with !mount, then dismount."
   }
  ]
 }

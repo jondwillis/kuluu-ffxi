@@ -81,6 +81,20 @@
     "How the live chase camera takes over after the substituted frame"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera height point of a body that its init routine sets (routine stage 0xAD)",
+   "feature_id": "camera.camera-height-point-of-a-body-that-its-i-f6f0fe",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "The own character in a costume of model file 2372."
   }
  ]
 }
