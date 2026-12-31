@@ -28,6 +28,11 @@ The first test that fails gives the answer. A dash means that the word does not 
 | The house is open to visitors | Sound 4, then command error | Sound 4, then command error | - |
 | The zone has no Mog House of its own | Errors 72 | - | Errors 72 |
 
+The record test reads a mark that the handler of the own s2c `0x067` type 2 record sets. The mark is cleared at each
+zone connection. The test names zones 230 to 241 but passes zones 233 (Chateau d'Oraguille) and 237 (Metalworks), so
+these are the zones that wait for the record: 230, 231, 232, 234, 235, 236, 238, 239, 240 and 241.
+Other commands use the same test, among them `/mailbox`, `/deliverybox` and `/sendpost`.
+
 A cell with only an Errors entry prints that line alone. It has no command error and no sound.
 The handlers do not read an argument, so a word with one acts as the word alone.
 The echo of a command error shows the line as it was typed.
@@ -57,6 +62,7 @@ It fails only while the zone data has not arrived, so Errors 72 has no case in p
 ## Where it was read
 
 - Handlers `0x1007E630` (`/layout`), `0x1007E7A0` (`/remodel`), `0x1007E8D0` (`/garden`).
+- The record test: `0x100F97C0` (table `0x100F9810`), its mark set by `0x100F9760`, cleared by `0x100F9A80`.
 - State tests: `0x101CD6A0` (state mask), `0x101D75B0` (home nation), `0x100F9820` (open house), `0x100F98E0` (second floor), `0x10097B40` with `0x10097B50` (zones, list at `0x1035C680`).
 - The two windows of the `/layout` test are the objects at `0x1066831C` (menu name `emote`) and `0x10668328` (menu name `mount`).
   An earlier version of this chart named them a storage window. That was wrong.
@@ -73,7 +79,7 @@ It fails only while the zone data has not arrived, so Errors 72 has no case in p
 - Kuluu counts an unknown owner as the player.
 - Built, not compiled: the Emote List and Mount list test of `/layout`, for a macro line over the list (`emote_or_mount_list_open` in `text_input/mod.rs`).
   In Kuluu the chat line does not open over these lists, so only a macro reaches the test.
-- Not built: the record that has not arrived.
+- Built, not compiled: the record that has not arrived (`SceneSnapshot::self_house_record_pending`).
 - Built, not compiled: sound 3 of No changes, in `row_confirm_cue` of `dialog.rs`.
 - Built, not compiled: a word with an argument acts as the word alone.
 

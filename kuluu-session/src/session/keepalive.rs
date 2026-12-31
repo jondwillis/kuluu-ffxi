@@ -718,6 +718,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::AhSell { .. }
             | AgentCommand::AhSellConfirm
             | AgentCommand::AhSalesStatus
+            | AgentCommand::AhWindowClosed
             | AgentCommand::AhCancelSale { .. } => self.auction_command(cmd).await,
             AgentCommand::NpcTrade { .. }
             | AgentCommand::TradeRequest { .. }

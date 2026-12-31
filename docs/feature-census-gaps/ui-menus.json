@@ -271,6 +271,28 @@
    "chart_game": "30261102_0",
    "basis": "Static read (0x10210510 plays the confirm sound; the window framework plays move and cancel, 0x101196F0). The Kuluu dialog handler returns before its cue code for this window; no sound log taken.",
    "reachability": "Feretory Odyssean Passage, with a sound log."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Player trade: arrows in the own offer after OK",
+   "feature_id": "ui-menus.player-trade-arrows-in-the-own-offer-aft-9fc162",
+   "state": "charted 2026-12-30",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.6.42",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#trade-with-a-player",
+   "chart_game": "30261102_0",
+   "basis": "Static read of 0x10152BB0, 0x10152E80, 0x1013A650 and the menus trade and gift. Down on OK and Up on Cancel move; other arrows do nothing; Up from the partner's cells goes to OK; the partner's gil field takes no cursor. Built, not compiled.",
+   "reachability": "Two characters on the shared server; offer an item, press OK."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Player trade: the pointer over the own offer after OK",
+   "feature_id": "ui-menus.player-trade-the-pointer-over-the-own-of-c2369f",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.6.42",
+   "basis": "Kuluu ignores the pointer on a locked offer, Cancel included. The reference draw keeps the cursor on OK or Cancel (0x10152E80); its pointer rule there was not read.",
+   "reachability": "Two characters on the shared server."
   }
  ]
 }

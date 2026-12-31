@@ -4347,6 +4347,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::AhSell { .. } => (),
         AgentCommand::AhSellConfirm { .. } => (),
         AgentCommand::AhSalesStatus { .. } => (),
+        AgentCommand::AhWindowClosed => (),
         AgentCommand::AhCancelSale { .. } => (),
         AgentCommand::RequestAlterEgoPoints => (),
         AgentCommand::RequestCelestite => (),

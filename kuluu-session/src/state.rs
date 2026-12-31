@@ -6114,6 +6114,8 @@ pub enum AgentCommand {
 
     /// Open Sales Status (c2s 0x04E Info; the server re-streams the 7 slots).
     AhSalesStatus,
+    /// The player closed the Auction House. Nothing goes to the server.
+    AhWindowClosed,
 
     /// Cancel the sale in sales-status `slot` (c2s 0x04E LotCancel).
     AhCancelSale {

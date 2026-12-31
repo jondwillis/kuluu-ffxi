@@ -458,6 +458,9 @@ impl Keepalive<'_> {
                     });
                 }
             },
+            AgentCommand::AhWindowClosed => {
+                self.auction.close_window(std::time::Instant::now());
+            }
             AgentCommand::AhSalesStatus => {
                 let payload = build_subpacket_auc_info(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

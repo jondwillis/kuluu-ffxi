@@ -3224,6 +3224,18 @@ impl SceneSnapshot {
         self.self_in_mog_house() && self.mh_guest == Some(true)
     }
 
+    /// Inside a Mog House of a gated starting city before the own s2c 0x067
+    /// type-2 record of this zone arrived. The reference refuses the house
+    /// words then; its test leaves out zones 233 and 237
+    /// (docs/charts/slash-commands-mog-house-words.md).
+    pub fn self_house_record_pending(&self) -> bool {
+        self.self_in_mog_house()
+            && self.mh_guest.is_none()
+            && self
+                .zone_id
+                .is_some_and(|zone| matches!(zone, 230..=232 | 234..=236 | 238..=241))
+    }
+
     /// The server id of the Moogle of the Mog House, if one is present.
     pub fn house_moogle_id(&self) -> Option<u32> {
         self.entities
@@ -7252,6 +7264,24 @@ mod tests {
                 assert_eq!(bytes, TRANSPORT_POSTCARD);
             }
         }
+    }
+
+    #[test]
+    fn the_house_record_is_awaited_in_the_gated_cities_only() {
+        let mut snap = sample_snapshot();
+        snap.mh_guest = None;
+        for zone in 229..=243 {
+            snap.zone_id = Some(zone);
+            let gated = matches!(zone, 230..=232 | 234..=236 | 238..=241);
+            assert_eq!(snap.self_house_record_pending(), gated, "zone {zone}");
+        }
+        snap.zone_id = Some(230);
+        snap.mh_guest = Some(false);
+        assert!(!snap.self_house_record_pending(), "the record arrived");
+        snap.mh_guest = None;
+        snap.myroom = None;
+        snap.party.clear();
+        assert!(!snap.self_house_record_pending(), "not in a Mog House");
     }
 
     #[test]

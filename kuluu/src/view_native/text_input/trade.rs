@@ -856,9 +856,9 @@ pub(super) fn trade_pointer_system(
     if !matches!(*mode, InputMode::Trade) || !trade.open {
         return;
     }
-    // A spinner, quantity or list owns the keys; OK holds the cursor once locked.
+    // A spinner, quantity or list owns the keys. The pointer is ignored once the offer is locked.
     let modal = trade.selector.is_some() || trade.quantity.is_some() || trade.picker.is_some();
-    if modal || (trade.player && trade.self_locked) {
+    if modal || trade.offer_locked() {
         return;
     }
     if let Some((_, cell, _)) = pointed.and_then(|entity| cells.get(entity).ok()) {
@@ -983,19 +983,6 @@ pub(super) fn handle_trade_key(
         return None;
     }
 
-    // OK holds the cursor until a slot change unlocks it.
-    let locked = trade_state.player && trade_state.self_locked;
-    let moving = [
-        Action::NavUp,
-        Action::NavDown,
-        Action::NavLeft,
-        Action::NavRight,
-    ]
-    .into_iter()
-    .any(|action| bindings.matches_logical(action, key));
-    if locked && moving {
-        return None;
-    }
     if bindings.matches_logical(Action::NavUp, key) {
         trade::focus_up(trade_state);
         return None;

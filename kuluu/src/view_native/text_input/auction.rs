@@ -53,6 +53,8 @@ pub struct AuctionSyncCursor {
     /// Where the player stood when the screen opened; the range check
     /// measures from here, not from the counter.
     anchor: Option<kuluu_snapshot::Vec3>,
+    /// The screen was open at the last sync, so its close is reported once.
+    was_open: bool,
 }
 
 /// How far the player may walk from where the auction screen opened before
@@ -107,7 +109,7 @@ fn auction_input_system(
             continue;
         }
         let before = screen.clone();
-        let busy = scene_state.snapshot.auction.busy.is_some();
+        let ignored = busy_ignores(&scene_state.snapshot, &ev.logical_key, &bindings);
         let next = handle_auction_key(
             &ev.logical_key,
             &bindings,
@@ -116,7 +118,7 @@ fn auction_input_system(
             &inv,
             &cmd_tx.0,
         );
-        if !busy {
+        if !ignored {
             cues.report(auction_cue(
                 &ev.logical_key,
                 &bindings,
@@ -170,6 +172,7 @@ fn reset_auction_screen(
     screen.forget_menu_rows();
     cursor.seen_generation = 0;
     cursor.anchor = None;
+    cursor.was_open = false;
 }
 
 /// Drive `InputMode` in lock-step with the AH counter:
@@ -178,6 +181,7 @@ fn reset_auction_screen(
 ///   only visible on the event stream);
 /// - zone change resets the session's auction state, closing the UI;
 /// - walking out of range closes the UI;
+/// - any close is reported to the session, which then prints a held bid line;
 /// - while the screen is open, a return to the world (chat closing) returns
 ///   to the screen instead;
 /// - a landed fee quote promotes Price Set to the fee confirm dialog.
@@ -188,6 +192,7 @@ pub fn auction_mode_sync_system(
     mut sync: ResMut<AuctionSyncCursor>,
     mut mode: ResMut<InputMode>,
     mut screen: ResMut<kuluu_render::hud::auction::AuctionScreenState>,
+    cmd_tx: Option<Res<CommandTx>>,
 ) {
     let total = events.pushed_total;
     let len = events.recent.len() as u64;
@@ -245,6 +250,12 @@ pub fn auction_mode_sync_system(
     } else if matches!(*mode, InputMode::World) {
         *mode = InputMode::Auction;
     }
+    if sync.was_open && !screen.active {
+        if let Some(cmd_tx) = cmd_tx.as_deref() {
+            send(&cmd_tx.0, &mut state, AgentCommand::AhWindowClosed);
+        }
+    }
+    sync.was_open = screen.active;
 
     let quote = state.snapshot.auction.fee_quote;
     if let Some(line) = promote_awaited_quote(&mut screen, quote.as_ref()) {
@@ -329,6 +340,20 @@ fn browse(
     );
 }
 
+/// Whether the open request takes this key away. A bid that waits for its line leaves Cancel
+/// working, so the player can close the Auction House and get the line at once
+/// (docs/charts/chat-client-side-lines.md). A download takes every key; the reference behaviour
+/// there is unverified.
+fn busy_ignores(snap: &kuluu_snapshot::SceneSnapshot, key: &Key, bindings: &Bindings) -> bool {
+    match snap.auction.busy {
+        None => false,
+        Some(kuluu_snapshot::AuctionBusy::PlacingBid) => {
+            !bindings.matches_logical(Action::NavCancel, key)
+        }
+        Some(kuluu_snapshot::AuctionBusy::Downloading) => true,
+    }
+}
+
 /// Keyboard handling for the AH screens. Mode transitions in/out of
 /// `InputMode::Auction` are owned by [`auction_mode_sync_system`]; Esc at the
 /// root closes the UI client-side (retail keeps no server-side "closed"
@@ -343,10 +368,7 @@ fn handle_auction_key(
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    // Async op in flight: retail closes the panes and ignores input while the
-    // dot spinner runs.
-    // The retail behaviour is unverified here.
-    if scene_state.snapshot.auction.busy.is_some() {
+    if busy_ignores(&scene_state.snapshot, key, bindings) {
         return None;
     }
 
@@ -2222,7 +2244,31 @@ mod plugin_tests {
         press(&mut app, Key::Escape);
         assert!(matches!(mode(&app), InputMode::World));
         assert!(!app.world().resource::<AuctionScreenState>().active);
-        assert!(std::iter::from_fn(|| rx.try_recv().ok()).next().is_none());
+        app.update();
+        app.update();
+        let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+        assert!(
+            matches!(sent[..], [AgentCommand::AhWindowClosed]),
+            "{sent:?}"
+        );
+    }
+
+    #[test]
+    fn cancel_still_closes_while_a_bid_waits_for_its_line() {
+        let (mut app, _rx) = app(true);
+        server_open(&mut app, 1);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction
+            .busy = Some(kuluu_snapshot::AuctionBusy::PlacingBid);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<AuctionScreenState>().screen,
+            AhScreen::Root { cursor: 0 }
+        ));
+        press(&mut app, Key::Escape);
+        assert!(matches!(mode(&app), InputMode::World));
     }
 
     /// The next session's first open activates the screen even when its

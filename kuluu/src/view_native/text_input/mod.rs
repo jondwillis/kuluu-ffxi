@@ -1911,6 +1911,7 @@ fn self_state_facts<'a>(
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
         own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
+        house_record_pending: snapshot.self_house_record_pending(),
         moogle_menu_held: snapshot.moogle_menu_held,
         mog_house_away: !snapshot.mog_house_in_home_nation(),
         mog_house_open: snapshot.mh_open == Some(true),
