@@ -824,7 +824,9 @@ const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
 const DEFCAMERA_CASE_LOCK: u8 = 1;
+const DEFCAMERA_CASE_QUERY: u8 = 2;
 const DEFCAMERA_CASE_OFFSET: u8 = 3;
+const DEFCAMERA_QUERY_DEST_OFS: usize = 2;
 const EVENTHIDE_FLAG_OFS: usize = 1; // 0x004E
 const EVENTHIDE_FLAG_MASK: u8 = 1;
 const EVENTHIDE_TARGET_OFS: usize = 2;
@@ -1531,6 +1533,10 @@ pub struct NameSlot {
 
 struct EventSignals {
     completion: EventCompletion,
+    /// The camera follows the player. 0x46 case 1 clears it, cases 0 and 3 set it, and case 2
+    /// reads it. The host gives the camera back at event end, so each event starts with it set
+    /// (docs/charts/npc-event-opcodes-stepped-over.md).
+    camera_follows: bool,
     /// The integer delivery clock one update published; every task reads the same value.
     delivery_clock: DeliveryClockTicks,
     /// When the open countdown window reaches zero.
@@ -1645,6 +1651,7 @@ impl Default for EventSignals {
     fn default() -> Self {
         Self {
             completion: EventCompletion::default(),
+            camera_follows: true,
             delivery_clock: DeliveryClockTicks::default(),
             timer_ends: None,
             delivery_readiness: DeliveryReadiness::default(),
@@ -4733,23 +4740,11 @@ impl EventVm {
                     self.cues.push(EventCue::ActorPlace { actor, position });
                     self.advance(op);
                 }
-                // Case 2 queries the camera state into a work slot rather than
-                // changing it, and every other case is retail's no-op
-                // fall-through (research/XiEvents/OpCodes/0x0046.md).
+                // Case 2 writes 1 to its work operand while the camera follows the
+                // player, else 0. Every case above 3 only advances.
                 // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_DEFCAMERA => {
-                    match self.byte_at(DEFCAMERA_CASE_OFS) {
-                        DEFCAMERA_CASE_LOCK => self.cues.push(EventCue::CameraLock { lock: true }),
-                        DEFCAMERA_CASE_UNLOCK => {
-                            self.cues.push(EventCue::CameraLock { lock: false })
-                        }
-                        DEFCAMERA_CASE_OFFSET => self.cues.push(EventCue::CameraOffset {
-                            x_milli: self.getworkofs(2, 0),
-                            y_milli: self.getworkofs(4, 0),
-                            z_milli: self.getworkofs(6, 0),
-                        }),
-                        _ => {}
-                    }
+                    self.define_camera();
                     self.advance(op);
                 }
                 // 0x20 writes retail's CliEventUcFlag; while it holds, the
@@ -6409,6 +6404,31 @@ impl EventVm {
     fn script_word_index(val: u32) -> Option<usize> {
         let offset = val.checked_sub(SCRIPT_WORD_BASE)? as usize;
         (offset < SCRIPT_WORD_LEN).then_some(SCRIPT_WORD_STORE + offset)
+    }
+
+    /// 0x46: takes the camera, gives it back, or reports which of the two holds.
+    fn define_camera(&mut self) {
+        let case = self.byte_at(DEFCAMERA_CASE_OFS);
+        match case {
+            DEFCAMERA_CASE_LOCK | DEFCAMERA_CASE_UNLOCK => {
+                let lock = case == DEFCAMERA_CASE_LOCK;
+                self.event_signals.lock().unwrap().camera_follows = !lock;
+                self.cues.push(EventCue::CameraLock { lock });
+            }
+            DEFCAMERA_CASE_QUERY => {
+                let follows = self.event_signals.lock().unwrap().camera_follows;
+                self.setworkofs(DEFCAMERA_QUERY_DEST_OFS, i32::from(follows), 0);
+            }
+            DEFCAMERA_CASE_OFFSET => {
+                self.event_signals.lock().unwrap().camera_follows = true;
+                self.cues.push(EventCue::CameraOffset {
+                    x_milli: self.getworkofs(2, 0),
+                    y_milli: self.getworkofs(4, 0),
+                    z_milli: self.getworkofs(6, 0),
+                });
+            }
+            _ => {}
+        }
     }
 
     /// `XiEvent::setworkofs`: write `value` to the store the bytecode value at
@@ -13117,6 +13137,43 @@ mod tests {
                 fade_frames: 120
             }]
         );
+    }
+
+    /// 0x46 case 2 followed by the branch of zone 6 event 32000: the script gives the camera back
+    /// with case 0 only when the query stored 0.
+    #[test]
+    fn camera_query_steers_the_script_past_a_needless_give_back() {
+        const QUERY: [u8; 4] = [OP_DEFCAMERA, DEFCAMERA_CASE_QUERY, 0x0A, 0x00];
+        let give_backs = |before: &[u8]| {
+            let mut data = before.to_vec();
+            data.extend_from_slice(&QUERY);
+            let past_give_back = (data.len() + 10) as u16;
+            data.extend_from_slice(&[0x02, 0x0A, 0x00, 0x00, 0x80, 0x00]);
+            data.extend_from_slice(&past_give_back.to_le_bytes());
+            data.extend_from_slice(&[OP_DEFCAMERA, DEFCAMERA_CASE_UNLOCK, OP_END]);
+            let mut e = vm(data, vec![0]);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            e.take_cues()
+                .into_iter()
+                .filter(|cue| *cue == EventCue::CameraLock { lock: false })
+                .count()
+        };
+        const LOCK: [u8; 2] = [OP_DEFCAMERA, DEFCAMERA_CASE_LOCK];
+        const UNLOCK: [u8; 2] = [OP_DEFCAMERA, DEFCAMERA_CASE_UNLOCK];
+        const OFFSET: [u8; 8] = [
+            OP_DEFCAMERA,
+            DEFCAMERA_CASE_OFFSET,
+            0,
+            0x80,
+            0,
+            0x80,
+            0,
+            0x80,
+        ];
+        assert_eq!(give_backs(&[]), 0, "the camera follows at event start");
+        assert_eq!(give_backs(&LOCK), 1);
+        assert_eq!(give_backs(&[LOCK, UNLOCK].concat()), 1, "only the first");
+        assert_eq!(give_backs(&[&LOCK[..], &OFFSET].concat()), 0);
     }
 
     /// `OP_DEFCAMERA` case 1 takes the camera, case 0 gives it back; case 2

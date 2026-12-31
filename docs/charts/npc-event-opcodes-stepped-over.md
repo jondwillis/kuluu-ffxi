@@ -25,7 +25,7 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0xA4 | 389 | Holds the draw fade factor of the event actor at 1.0 (bit 26 of +0x12C, read at 0x100c63d0) | 0x100ba8d0 | Stores the bit; no renderer reads it | kuluu-next-dwfc.3.29 |
 | 0x61 | 187 | Operand 0 stops the footmark and ripple routine of the event actor (bit 0 of +0x128, read at 0x100d4bc0) | 0x100b74e0 | Stores the bit; no renderer reads it | kuluu-next-dwfc.3.30 |
 | 0xB6 case 0x0A | 130 | Writes the ranged look word of the event actor | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
-| 0x46 case 2 | 104 | Gives the script 1 or 0 from the camera state byte 0x10352220; the script can branch on it | 0x100b6440 | Operand not written | kuluu-next-dwfc.3.33 |
+| 0x46 case 2 | 104 | Gives the script 1 while the camera follows the player, else 0 (byte 0x10352220) | 0x100b6440 | Fixed, uncompiled | kuluu-next-dwfc.3.33 |
 | 0x59 case 1, case 0 | 102, 10 | Percent of the usual body turn rate, at +0xDC, read at 0x100c63d0 | 0x100b6a60 | Fixed, uncompiled | kuluu-next-dwfc.3.31 |
 | 0xAB case 8, case 7 | 65, 58 | Sets or clears bit 1 of +0x128, which forces the footmark routine past a model condition | 0x100bac90 | Stepped over | kuluu-next-dwfc.3.30 |
 | 0x59 case 3, case 2 | 53, 8 | Percent of the usual head look rate, at +0xE0, read at 0x100d5b10 | 0x100b6a60 | Fixed, uncompiled | kuluu-next-dwfc.3.31 |
@@ -60,6 +60,14 @@ Each of these cases asks for the same model update as case 0. The operand is a m
 - Cases 0 and 2 act on the event actor, and cases 1 and 3 on a named actor.
 - Both are 100 at spawn and at the event end. A value of 0 keeps the usual rate.
 - Kuluu faces the walk direction and turns the player in an event at once, so the body rate changes nothing there.
+
+### The camera state of 0x46
+
+- The byte 0x10352220 is 1 in the image. Cases 0 and 3 set it, as the zone entry 0x10094190 does. Case 1 clears it.
+  0x1019da10 also clears it, and 0x101d6360 writes both values. No event-end pass was found that writes it.
+- Case 2 only reads it. All cases need the player actor.
+- The scripts read it before a case 0, and run case 0 only on 0: zone 6 event 32000, zone 182 event 1600, zone 222 event 0.
+  Case 0 also seats the camera behind the player, so a wrong 0 moves a camera that the player had turned.
 
 ### The string compare of 0x9D case 8
 
