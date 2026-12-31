@@ -288,7 +288,7 @@ The count leaves out the five shared printers and the log's own line wrapper (`0
 | `0x101DE220`, `0x101F4370` | Layout: a furnishing of the other floor | Notice 296 | 121 | Missing: `kuluu-next-dwfc.6.16` |
 | `0x10227550` | A chair that the player does not have | Error 194 | 123 | Missing: `kuluu-next-dwfc.6.16` |
 | `0x101F4690` | Drop of a protected item | Format 48 | Message box | Missing: `kuluu-next-dwfc.6.22` |
-| `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Window text | Missing: `kuluu-next-dwfc.6.23` |
+| `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Help line | Missing; built, see [below](#bazaar-tax-note) |
 | `0x10207960` | Window of a pending invitation | Formats 0, 1 | Window text | Missing: `kuluu-next-dwfc.6.23` |
 | `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Not compared: `kuluu-next-dwfc.6.16` has the auction |
 | `0x100024F0` | A debug switch: model position and icon number | Formats in the program | 121 | Not reachable |
@@ -337,6 +337,16 @@ Form 6 answers as form 3, but status 3 gives error 156 there. No server source u
 
 Kuluu: ignored form 3 and read no status. It now follows this table. A form 1 or 2 with status 0 needs bit 0x40 of byte 0
 in the reference. Kuluu does not test that bit.
+
+### Bazaar tax note
+
+The help line over another player's wares is entry 47 of 55651 ("Purchase merchandise."). With a tax it is format 19:
+
+- The rate is the tax word of the last s2c 0x105 record with a price above 0 (`0x100E0370`, read by `0x100E0350`), in hundredths of a percent.
+- The note shows the whole percent, cut down: 550 gives 5. A rate below 100 keeps the plain line.
+
+Kuluu: always showed the plain line. It now follows this rule with the rate of the last listed ware. No zone of the local server
+data sets a tax, so a comparison needs an injected record.
 
 ## Not read
 

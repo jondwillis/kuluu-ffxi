@@ -80,12 +80,12 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.17",
    "confidence": "exists",
-   "basis": "Static read of game 30261102_0 (implement-2d89-w302): the ids have no text and no id in Kuluu source; not confirmed by a run.",
+   "basis": "Static read of game 30261102_0 (implement-2d89-w302, w311). Macro set rows and boxes 237, 238 are built and not compared; check g471_macro_set_options.",
    "reachability": "Put both clients in the named screen or state, give the same input and compare the new chat lines.",
-   "chart": "docs/charts/chat-client-side-lines.md#confirm-boxes",
+   "chart": "docs/charts/chat-client-side-lines.md#macro-sets",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "menu route to the macro set options"
+    "help line under an open set question"
    ],
    "chart_kuluu": "differs"
   }
