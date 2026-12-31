@@ -10,9 +10,11 @@ use bevy::text::LineHeight;
 use bevy::ui::UiGlobalTransform;
 use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
+use kuluu_render_ui::hud_hide::{CompassHides, HudHidden};
 use kuluu_render_ui::row_budget::{cap_card, fit_rows, top_of, FLOOR_GAP_PT};
 
 use crate::hud::chrome::{self, menu_frame};
+use crate::hud::compass::presence::{self, CompassPresence};
 use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
@@ -463,14 +465,30 @@ struct ItemDetailContinue;
 #[derive(Component)]
 pub struct CoversCompassClock;
 
-/// Removes the compass and clock from the layout while a
-/// [`CoversCompassClock`] surface or the map is displayed, or while the server
-/// locks the player. It must run after the systems that show those surfaces.
+/// Shows and hides the compass and clock: the one place that combines every
+/// reason. The cluster leaves the layout while a [`CoversCompassClock`] surface
+/// or the map is displayed, or while the server locks the player; a
+/// [`CompassHides`] reason keeps its place. It must run after the systems that
+/// show those surfaces.
+///
+/// With a [`CompassPresence`] the cluster stays drawn until the transition ends,
+/// out of the flow, so the window that takes its place stands there at once. A
+/// zone change cuts it, and it opens again on arrival.
 pub(crate) fn yield_compass_and_clock(
     mode: Option<Res<InputMode>>,
     scene: Option<Res<SceneState>>,
     covers: Query<&Node, (With<CoversCompassClock>, Without<CompassClockCluster>)>,
-    mut cluster: Query<&mut Node, With<CompassClockCluster>>,
+    hidden: Option<Res<HudHidden>>,
+    time: Option<Res<Time>>,
+    mut cluster: Query<
+        (
+            &mut Node,
+            &mut Visibility,
+            &CompassHides,
+            Option<&mut CompassPresence>,
+        ),
+        With<CompassClockCluster>,
+    >,
 ) {
     // The reference map screen draws no compass or clock.
     #[cfg(not(target_arch = "wasm32"))]
@@ -485,8 +503,25 @@ pub(crate) fn yield_compass_and_clock(
     };
     let locked = scene.is_some_and(|scene| scene.snapshot.self_server_locked());
     let covered = map_open || locked || covers.iter().any(|node| node.display != Display::None);
-    for mut node in &mut cluster {
-        set_display(&mut node, !covered);
+    let zone_change =
+        hidden.is_some_and(|hidden| hidden.zoning || hidden.mog_house_exit || hidden.zone_load);
+    let dt = time.map_or(0.0, |time| time.delta_secs());
+    for (mut node, mut visibility, hides, transition) in &mut cluster {
+        let away = covered || hides.any();
+        let gone = match transition {
+            Some(mut transition) => {
+                let mut next = *transition;
+                if zone_change {
+                    next.cut();
+                } else {
+                    next.step(away, dt);
+                }
+                transition.set_if_neq(next);
+                next.hidden()
+            }
+            None => away,
+        };
+        presence::place(&mut node, &mut visibility, covered, gone);
     }
 }
 

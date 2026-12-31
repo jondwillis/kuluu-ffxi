@@ -666,8 +666,20 @@ fn build_shape(parent: &mut ChildSpawnerCommands, shape: &[(u8, u8)]) {
         });
 }
 
+/// The held rune's opacity `secs` into its pulse: an alpha byte that goes evenly from 0x58 to
+/// 0xA8 and back in 20 frames at 30 a second, where 0x80 and above draw at full strength
+/// (docs/charts/hud-animation-timing.md#maze-monger-held-rune).
+fn held_pulse(secs: f32) -> f32 {
+    const PERIOD_SECS: f32 = 20.0 / 30.0;
+    const LOW: f32 = 88.0 / 128.0;
+    const HIGH: f32 = 168.0 / 128.0;
+    let phase = secs.rem_euclid(PERIOD_SECS) / PERIOD_SECS;
+    let rise = 1.0 - (2.0 * phase - 1.0).abs();
+    (LOW + (HIGH - LOW) * rise).min(1.0)
+}
+
 fn pulse(time: Res<Time>, mut held: Query<(&HeldCell, &mut BackgroundColor)>) {
-    let alpha = 0.55 + 0.45 * (time.elapsed_secs() * std::f32::consts::TAU).cos().abs();
+    let alpha = held_pulse(time.elapsed_secs());
     for (cell, mut background) in &mut held {
         background.0 = cell.0.with_alpha(alpha);
     }
@@ -676,6 +688,15 @@ fn pulse(time: Res<Time>, mut held: Query<(&HeldCell, &mut BackgroundColor)>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_held_rune_pulses_between_its_low_and_full_strength() {
+        let period = 20.0 / 30.0;
+        assert_eq!(held_pulse(0.0), 0.6875);
+        assert!((held_pulse(period / 8.0) - 0.84375).abs() < 1e-4);
+        assert_eq!(held_pulse(period / 2.0), 1.0);
+        assert!((held_pulse(period * 1.125) - held_pulse(period / 8.0)).abs() < 1e-4);
+    }
 
     #[test]
     fn an_element_icon_in_a_detail_line_draws_as_an_icon_cell() {

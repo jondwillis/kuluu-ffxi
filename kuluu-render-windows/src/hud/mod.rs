@@ -338,12 +338,17 @@ pub fn spawn_bottom_left_stack(
                 // clock and weather icon.
                 col.spawn((
                     item_screen::CompassClockCluster,
+                    // The insets place the cluster while it leaves out of the flow.
                     Node {
                         flex_direction: FlexDirection::Column,
                         align_items: AlignItems::FlexStart,
                         row_gap: pt(4.0),
+                        left: pt(0.0),
+                        bottom: pt(0.0),
                         ..default()
                     },
+                    // A window that takes the place draws over the leaving compass.
+                    ZIndex(-1),
                 ));
             });
         });

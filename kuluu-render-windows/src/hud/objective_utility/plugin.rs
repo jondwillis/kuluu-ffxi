@@ -91,6 +91,12 @@ impl Plugin for ObjectiveHelpPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<help::ObjectiveHelpText>()
             .init_resource::<help::ObjectiveHelpTable>()
-            .add_systems(Update, help::update_help.before(MenuHelpContentSet));
+            .init_resource::<help::ObjectiveHelpReturn>()
+            .add_systems(
+                Update,
+                (help::update_help, help::wait_for_the_strip)
+                    .chain()
+                    .before(MenuHelpContentSet),
+            );
     }
 }

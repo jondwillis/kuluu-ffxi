@@ -6,7 +6,25 @@ use crate::ui_layout::{HudLayoutNode, HudPlace};
 
 /// The compass and clock wrapper above the chat log.
 #[derive(Component)]
+#[require(CompassHides)]
 pub struct CompassClockCluster;
+
+/// Reasons to hide the compass and clock that leave their place in the layout empty. Each owner
+/// writes its own field. The Items window's compass yield combines them with the windows that
+/// take the place, and it alone shows and hides the cluster.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CompassHides {
+    /// An event runs.
+    pub event: bool,
+    /// The log fills the screen.
+    pub full_log: bool,
+}
+
+impl CompassHides {
+    pub fn any(self) -> bool {
+        self.event || self.full_log
+    }
+}
 
 /// The status-effect icon strip at the top left.
 #[derive(Component)]

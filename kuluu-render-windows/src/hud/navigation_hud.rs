@@ -2,15 +2,18 @@
 //!
 //! The bottom-left stack places an empty [`CompassClockCluster`]; this plugin
 //! fills it and keeps the three readouts current. Windows that cover the
-//! cluster still hide it through the Items window's compass yield.
+//! cluster, a full-screen log and an event hide it through the Items window's
+//! compass yield.
 
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
-use crate::hud::item_screen::CompassClockCluster;
+use crate::hud::compass::presence::CompassPresence;
+use crate::hud::item_screen::{yield_compass_and_clock, CompassClockCluster};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::hud::widescan_tracking;
 use crate::hud::{compass, vana_clock, weather_icon};
+use kuluu_render_ui::hud_hide::CompassHides;
 
 /// Ordering label for the compass, clock and weather updates.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -47,13 +50,16 @@ impl Plugin for NavigationHudPlugin {
             .add_systems(
                 Update,
                 (
-                    compass::update_compass,
-                    compass::update_compass_dots,
-                    compass::paint_compass_face,
+                    compass::update_compass.after(yield_compass_and_clock),
+                    compass::update_compass_dots.after(yield_compass_and_clock),
+                    (compass::paint_compass_face, compass::presence::fade_compass)
+                        .chain()
+                        .after(yield_compass_and_clock),
                     #[cfg(not(target_arch = "wasm32"))]
                     compass::assign_track_pointer_art,
                     #[cfg(not(target_arch = "wasm32"))]
                     compass::update_compass_track_pointer
+                        .after(yield_compass_and_clock)
                         .after(widescan_tracking::WideScanTrackingSet),
                     #[cfg(not(target_arch = "wasm32"))]
                     vana_clock::update_vana_clock
@@ -76,22 +82,19 @@ impl Plugin for NavigationHudPlugin {
     }
 }
 
-/// Hides the readouts where the reference draws none. The full-screen log
-/// covers the compass and the clock. The zone streaming banner and a route
-/// chart zone ([`crate::minimap::retail::ZoneMapKind::RouteChart`]) hide only
-/// the compass. The clock keeps its place under the empty compass slot.
+/// Hides the readouts where the reference draws none. The full-screen log is a
+/// reason to hide the whole cluster, so the compass leaves with its transition.
+/// The zone streaming banner and a route chart zone
+/// ([`crate::minimap::retail::ZoneMapKind::RouteChart`]) cut only the compass,
+/// and it opens when the streaming ends.
+/// The clock keeps its place under the empty compass slot.
 /// Unverified here against the reference.
 pub(crate) fn hide_compass_and_clock(
     view: Option<Res<crate::hud::log_view::LogViewMode>>,
     arrival: Option<Res<kuluu_render_core::zone_arrival::ZoneArrivalState>>,
     #[cfg(not(target_arch = "wasm32"))] map: Option<Res<crate::minimap::retail::CurrentMapCell>>,
-    mut panels: Query<
-        (&mut Visibility, Has<compass::CompassPanel>),
-        Or<(
-            With<compass::CompassPanel>,
-            With<vana_clock::VanaClockPanel>,
-        )>,
-    >,
+    mut clusters: Query<(&mut CompassHides, Option<&mut CompassPresence>)>,
+    mut panels: Query<&mut Visibility, With<compass::CompassPanel>>,
 ) {
     let full = view.is_some_and(|view| *view == crate::hud::log_view::LogViewMode::FullScreen);
     let streaming = arrival.is_some_and(|state| state.is_streaming());
@@ -99,8 +102,16 @@ pub(crate) fn hide_compass_and_clock(
     let route_chart = map.is_some_and(|cell| cell.route_chart());
     #[cfg(target_arch = "wasm32")]
     let route_chart = false;
-    for (mut visibility, is_compass) in &mut panels {
-        let want = if full || (is_compass && (streaming || route_chart)) {
+    for (mut hides, presence) in &mut clusters {
+        if hides.full_log != full {
+            hides.full_log = full;
+        }
+        if let Some(mut presence) = presence.filter(|_| streaming) {
+            presence.wait_to_open();
+        }
+    }
+    for mut visibility in &mut panels {
+        let want = if streaming || route_chart {
             Visibility::Hidden
         } else {
             Visibility::Inherited
@@ -115,7 +126,9 @@ pub(crate) fn fill_compass_clock_cluster(
     clusters: Query<Entity, Added<CompassClockCluster>>,
 ) {
     for cluster in &clusters {
-        commands.entity(cluster).with_children(|cluster| {
+        let mut cluster = commands.entity(cluster);
+        cluster.insert(CompassPresence::default());
+        cluster.with_children(|cluster| {
             compass::spawn_compass_as_child(cluster);
             cluster
                 .spawn(Node {
@@ -184,8 +197,8 @@ mod tests {
         assert_eq!(count::<weather_icon::WeatherIconPanel>(&mut app), 1);
     }
 
-    /// The full-screen log hides both readouts; a route chart zone hides
-    /// only the compass, so the clock keeps its place.
+    /// The full-screen log is a reason to hide the cluster; a route chart zone
+    /// cuts only the compass, so the clock keeps its place.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn the_log_hides_both_readouts_and_a_route_chart_only_the_compass() {
@@ -197,13 +210,13 @@ mod tests {
             .world_mut()
             .spawn((compass::CompassPanel, Visibility::Inherited))
             .id();
-        let clock = app
-            .world_mut()
-            .spawn((vana_clock::VanaClockPanel, Visibility::Inherited))
-            .id();
+        let cluster = app.world_mut().spawn(CompassClockCluster).id();
         let shown = |app: &App| {
             let world = app.world();
-            [compass, clock].map(|e| world.get::<Visibility>(e) == Some(&Visibility::Inherited))
+            [
+                world.get::<Visibility>(compass) == Some(&Visibility::Inherited),
+                !world.get::<CompassHides>(cluster).unwrap().any(),
+            ]
         };
         app.update();
         assert_eq!(shown(&app), [true, true], "no providers hide nothing");

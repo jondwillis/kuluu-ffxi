@@ -670,6 +670,20 @@
    ],
    "chart_kuluu": "matches",
    "existing_row": "party: Level Sync question: direction keys"
+  },
+  {
+   "family": "input",
+   "scenario": "Menu row under a resting pointer: input code 0x1D after 0.5 s",
+   "feature_id": "input.menu-row-under-a-resting-pointer-input-c-8d2f14",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#resting-pointer-code",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "basis": "Static reading by implement-2d89-w335. Kuluu has no timed action for a resting pointer; the effect in each window is not read.",
+   "reachability": "Rest the mouse on rows of each menu for 1 s in both clients and compare.",
+   "confidence": "likely"
   }
  ]
 }

@@ -474,9 +474,23 @@
    "owner_bead": "kuluu-next-dwfc.6.47",
    "chart": "docs/charts/hud-animation-timing.md#compass-hide-and-show",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
-   "basis": "Static reading by implement-2d89-w335. Kuluu shows and hides the cluster in one frame; it needs one owner for the hide.",
-   "reachability": "Open and close the Map or an item list; film the compass.",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu cut the cluster in one frame; one owner now drives the transition, uncompiled.",
+   "reachability": "Open and close /sack; film the compass; g569_compass_presence.py.",
+   "confidence": "likely"
+  },
+  {
+   "family": "hud",
+   "scenario": "Objective line in the help bar: returns 4.5 s after another line has left the bar",
+   "feature_id": "hud.objective-line-in-the-help-bar-returns-4-3dd297",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#objective-line-return",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu showed the line again at once; fixed, uncompiled.",
+   "reachability": "Injected s2c 0x075 with help ids; open and close a menu; film the help bar.",
    "confidence": "likely"
   }
  ]

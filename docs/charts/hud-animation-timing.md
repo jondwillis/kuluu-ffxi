@@ -24,21 +24,26 @@ Where does Kuluu differ by more than 10 percent, or lack the animation?
 | List hand and side pointer | next picture each 4 units (15 a second) | 1/15 s, same | `0x1011B3B0` |
 | Target window pointer | next picture each 4 units | 1/15 s for the party pointer, same | `0x10151660` |
 | Long help caption | wait 60 units, then 60 px a second | same | [caption chart](hud-help-caption-scroll.md) |
-| Idle server message in the help bar | next line each 90 units (1.5 s) | not compared | `0x1013B430` |
+| Objective line in the help bar, after another line | 90 units free, then 90 frames: 4.5 s at 30 FPS | was at once; now the rule | [below](#objective-line-return) |
 | Empty help bar and the frames that follow it | 180 units, then a 20 unit linear fade; 20 units back in | was 3.05 s and 0.3 s, no fade in; now the rule | [below](#empty-help-bar) |
 | Chat log row | 20 units for one line | same | [scroll step](combat-level-up-line-spacing.md#the-scroll-step) |
 | Chat log frame at zero rows | 20 unit linear fade out, 20 units back in | was a cut; now the rule | [below](#chat-log-frame) |
 | Time-limit warning text | solid 0.35 s, falls to 0.25 at 0.62 s, solid again; restarts each second | was one linear fall to 0.3 in 1 s; now the rule | [below](#time-limit-warning) |
-| Compass and clock, hide and show | 24 units (0.4 s): scale, opacity and a half turn | a cut; open gap | [below](#compass-hide-and-show) |
+| Compass and clock, hide and show | 24 units (0.4 s): scale, opacity and a half turn | was a cut; now the rule | [below](#compass-hide-and-show) |
 | Casting Time gauge | linear, total time in units | same clock | `0x1012D4F0`, row |
 | Engaged gauge TP pulse | 7 or 9 frames, geometric | same | [TP chart](combat-self-gauge-tp-pulse.md), row |
 | Target name pulse | 22.5 frames, sine | same | [name chart](nameplate-target-pulse.md), row |
 | Map marker without registration | rises 22 units, falls 86 units: 1.8 s | 1.85 s, rise 0.37 s, same | `0x101F0560`, row |
-| Fast map marker blink | rises 22 units, falls 22 units: 0.73 s, linear | own marker 0.75 s, held solid for 60 percent | `0x101F0560`; which marker uses it is unknown |
+| Fast map marker blink | rises 22 units, falls 22 units: 0.73 s, linear | own marker 0.75 s, held solid for 60 percent; same period, row | [below](#map-marker-blinks) |
 | Network arrows | one step each 1 to 11 calls | 30 a second, same | row "Network indicator: arrow animation step rate" |
 | Status icon before expiry | recorded 0.72 s sine | same | row; the code was not found |
 | Downloading data dots | recorded 0.69 s | same | row; the code was not found |
-| Hover help on a resting pointer | 30 units | not compared | `0x1015F360` |
+| Pointer that rests on a menu row | input code `0x1D` after 30 units | none; open gap | [below](#resting-pointer-code) |
+| Game pointer ring and arrow | recorded 0.240 s | 0.233 s, same | row; the code was not found |
+| Synthesis result card | closes 300 units (5 s) after it opens | 5.3 s after the packet, same | [below](#synthesis-result-card), row |
+| Maze Monger rune in hand | opacity 0.69 to full and back in 20 frames (0.67 s) | was 0.55 to 1 in 0.5 s; now the rule | [below](#maze-monger-held-rune) |
+| Maze Monger rune on its own element | growing copy in 16 of each 40 frames (1.33 s) | white edge, no motion; open gap | [below](#maze-monger-matched-rune) |
+| Zone name banner | none | 1.5 s and a 1 s fade, enhanced profile only | row "Zone arrival: centred area-name banner" |
 
 - HP, MP and target gauges: no frame-time user was found that eases a bar or rolls a number after a change.
 
@@ -77,16 +82,75 @@ Scenario: `Compass hide and show: 0.4 s scale, opacity and half-turn transition`
 
 - A hide and a show each last 24 units. A share `r` moves linearly from 1 to 0, or from 0 to 1.
 - The rose size is `r` times its full size. Its opacity is `r`. Its heading has an added turn of `(1 - r)` half turns.
+- The added turn is clockwise on the screen. The letters and the dots move with the rose: same turn, same scale.
+  Their pictures keep their size. The letters and the dots take the opacity; the tracking arrow does not.
+- The clock keeps its size and full opacity. It is drawn from the first frame of a show to the last frame of a hide.
 - States at `+0xD`: 1 set up, 2 showing, 3 shown, 4 hiding, 0 hidden.
+- One test in each frame combines all reasons (`0x101616DA`): an event runs, the server locks the player, or an open
+  window has the flag that hides the compass. No reason has a cut of its own.
+- The test starts a show only from hidden and a hide only from shown. So a transition always ends before the next one.
+- Outside the normal zone state the compass is not drawn at all. So a zone change is a cut, and the arrival is a show.
+- In a zone with a route chart only the clock is drawn, without a transition.
 - Read in `0x10220850`, total at `0x10386F94`, draw `0x102219C0`.
-- Kuluu removes the cluster from the layout in one frame. Three systems hide it, and other windows take its place.
-  A hide animation needs one owner that keeps the cluster drawn but out of the layout. That is a new design.
+- Kuluu: `yield_compass_and_clock` combines the reasons. A window that takes the place of the compass has the layout at
+  once; the compass leaves in a node outside the flow. The choice of the terrain map over the compass is a cut.
+
+## Objective line return
+
+Scenario: `Objective line in the help bar: returns 4.5 s after another line has left the bar`.
+
+- The bar holds one server line (s2c 0x075). There is no rotation between lines.
+- A new line shows at once when the bar and its title are free and no event runs.
+- When something else takes the bar, the line leaves. It then needs 90 units (1.5 s) with a free bar.
+- After that it counts 90 calls, one for each frame, and shows. That is 3 s at 30 FPS.
+- While it shows, the client sets the same line again each 300 calls.
+- Read in `0x1013B410`, `0x1013B430`, `0x1013B470`, `0x1013B4D0`, `0x1013B500` and `0x1013B5A0`.
+- Not read: that the call runs exactly once for each frame. It is in the window's update slot.
+
+## Map marker blinks
+
+- The opacity byte moves between 0 and 128. Both blinks rise in 22 units.
+- The player's own marker falls in 22 units (`0x101FA4B0` sets its flags to `0x9F`). An unregistered marker falls in 86.
+- The tracked target's marker has the flags `0x99`: it does not blink.
+- Kuluu's own marker holds solid longer. A vertex alpha that saturates would give that shape; it was not read.
+
+## Synthesis result card
+
+- The window that opens with the result sets a count of 300 units and opens the item card (`0x101E2D40`).
+- Each update takes the frame time from the count. Below zero the card closes (`0x101E2E20`).
+- The cancel code 6 closes it earlier (`0x101E2F70`).
+- It does not open while another item card is open.
+
+## Maze Monger held rune
+
+Scenario: `Maze Monger board: pulse of the rune in hand`.
+
+- An opacity byte moves by 8 in each frame, up past `0xA0` and down past `0x60`: `0x58` to `0xA8`, 20 frames for a cycle.
+- `0x80` is full strength, so the rune is solid for almost half of the cycle.
+- Read in `0x101FF6C0` and `0x101FF2D0`.
+
+## Maze Monger matched rune
+
+Scenario: `Maze Monger board: growing copy over a rune on its own element`.
+
+- A count goes from `0x30` to `0x80` by 2 in each frame: 40 frames for a cycle.
+- From `0x60` on, copies of the rune are drawn that move outward and fade. Read in `0x101FF2D0`, kind 4.
+- Kuluu marks the match with a white edge and a lighter fill.
+
+## Resting pointer code
+
+Scenario: `Menu row under a resting pointer: input code 0x1D after 0.5 s`.
+
+- A pointer that moves to another row moves the cursor there and plays the cursor sound.
+- When it stays on that row for 30 units, the active window gets the input code `0x1D` in each frame (`0x1015F360`).
+- The code goes to the window's own handler (`0x101196F0`). What each window does with it was not read.
+- A press on the row, or a release, starts the count again (`0x1015F420`).
 
 ## Unknowns
 
 - Whether the text caret of an input line blinks. No frame-time user was found for it, and Kuluu's caret is steady.
-- Whether the letters and dots of the compass take the half turn.
-- The game pointer ring, the synthesis card time, the Maze Monger cell pulse and Kuluu's zone name banner were not traced.
-- Which marker uses the fast blink. The own marker in Kuluu has the same period with a different shape.
+- Which windows use the input code `0x1D`, and for what.
+- Whether a window that takes the compass's place draws over the leaving compass. In Kuluu it does.
 - The visible opacity of the frames; the texel alpha was not read.
-- Nothing here was run in either client after the changes. `g568_hud_timing.py` checks the log frame and the warning pulse.
+- Nothing here was run in either client after the changes. `g568_hud_timing.py` checks the log frame and the warning
+  pulse; `g569_compass_presence.py` checks the compass.

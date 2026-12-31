@@ -3411,6 +3411,34 @@
    "basis": "Static reading by implement-2d89-w335. Kuluu fell through the whole second; fixed, uncompiled.",
    "reachability": "Injected s2c 0x075 with less than 60 s left; g568_hud_timing.py part A.",
    "confidence": "likely"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Monger board: pulse of the rune in hand",
+   "feature_id": "content.maze-monger-board-pulse-of-the-rune-in-h-0a1d8e",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#maze-monger-held-rune",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu pulsed to 0.55 in 0.5 s; fixed, uncompiled.",
+   "reachability": "Maze Mongers Shopfront order (event 20001); hold a rune over the board; film it.",
+   "confidence": "likely"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Monger board: growing copy over a rune on its own element",
+   "feature_id": "content.maze-monger-board-growing-copy-over-a-ru-4b4ffb",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#maze-monger-matched-rune",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "basis": "Static reading by implement-2d89-w335. Kuluu has a white edge and no motion.",
+   "reachability": "Same scene; place a rune on a cell of its element.",
+   "confidence": "likely"
   }
  ]
 }
