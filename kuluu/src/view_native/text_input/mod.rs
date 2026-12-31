@@ -618,10 +618,7 @@ pub(crate) fn text_input_system(
         match &mut *mode {
             InputMode::World => {
                 // A modal world owner (DeathUiPlugin) already acted on this key.
-                if claimed.contains(&ev.logical_key) {
-                    continue;
-                }
-                if cutscene_mode.holds_player() {
+                if claimed.contains(&ev.logical_key) || cutscene_mode.holds_player() {
                     continue;
                 }
                 if is_window_key(&bindings, ev, events.held.as_deref()) {
