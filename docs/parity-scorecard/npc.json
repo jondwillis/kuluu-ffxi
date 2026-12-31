@@ -5581,6 +5581,16 @@
    "bead": "kuluu-next-dwfc.3.39",
    "evidence": "artifacts/implement-2d89/s81/interior/result.txt; artifacts/implement-2d89/s81/interior/75_ref_0.png; artifacts/implement-2d89/s81/interior/75_kul_0.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event cancelled by the server while the script holds the camera: the camera when the player walks afterwards",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Western Adoulin event 185, cancelled by s2c 0x052 case 2, then four walk steps. Reference: the player walks in the event room and the camera stays where the event left it. Kuluu: the camera follows the player. Rule: docs/charts/npc-event-scene-map-at-end.md.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "artifacts/implement-2d89/s81/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
