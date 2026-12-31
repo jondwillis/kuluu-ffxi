@@ -75,7 +75,7 @@ An update command and its creation command are one row. The creation command is 
 | 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. | `0x1004FED3` | no arm | kuluu-next-dwfc.4.71 |
 | 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). | `0x1004C392` | parsed, no consumer | kuluu-next-dwfc.4.71 |
 | 6 | other 6 | creation `0x89` | Takes the point list of another resource. | `0x1004EA4D` | no arm | kuluu-next-dwfc.4.71 |
-| 5 | other 5 | stage `0xB6` | Keeps the resting step of the weapon parts (`wep0` to `wep2`) running in a motion. See "Body stages". | `0x1005BF36` | Unknown stage, skipped | kuluu-next-dwfc.4.77 |
+| 5 | other 5 | stage `0xB6` | Shows the hand weapons of an actor that is not engaged at its next idle, walk or run motion. See "Body stages". | `0x1005BF36` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.77 |
 
 - Creation `0x72` scales its order offset by the size of the target: see [the order offset](#order-offset-on-a-large-target-creation-0x72).
 - Stage `0x7C` and `0x7D` (7 files) start a weather and set the clock (`0x1005801E`, `0x10058005`).
@@ -402,10 +402,27 @@ These stages set one value of the routine's actor. The value stays until another
 
 ### Motion from the routine's file (stage `0xB8`)
 
-- With the flag, a Motion stage plays the clip that the file of its routine holds. The own motions of the actor come second.
-- Without the flag, only the look sizes 6 and 7 do that, and only for an id that ends in `?`.
-- Kuluu takes the clip of the routine's file first for every actor, so a trust with the flag already matches.
-- Not settled: which clip an actor without the flag plays when both hold the id.
+- The flag matters only for a Motion stage whose id ends in `?`. An id that ends in a digit (`wz20`) always takes the clip of the
+  routine's file first, then the own clip (`0x1005CD7B`).
+- With the flag, an id with `?` plays the clip that the file of its routine holds. Look sizes 6 and 7 do that without the flag.
+- Without the flag, an id with `?` takes each layer from the first of these sources that holds it (`0x100CD920`):
+  1. The motion files that the actor has loaded (`+0x7E4`), the newest first: idle, battle, weapon, ability, emote, event, rider and fishing files.
+  2. The file of its look (`+0x864`), then its base model (`+0xB4`).
+- The file of the routine is thus used only when it is one of the loaded motion files. The play rate still comes from its clip.
+- Kuluu takes the clip of the routine's file first for every actor. A scan listed the files with no skeleton that hold a `?` id and its clip.
+  By file id, the large groups are battle, ability, emote and event motion files, which the actor loads. The clip is then the same, so no code changed.
+  About 20 smaller files outside those groups (2060, 2305 to 2308, 52179 to 52971) were not traced to their loader.
+- Not checked: an event that runs a routine of such a file on an actor that did not load it. The reference then plays the own clip or none.
+
+### Weapons at rest (stage `0xB6`)
+
+- The low bit of the value at `+8` sets a flag on the actor (`0x1005BF36`, bit 22 of `+0x840`). The flag stays until another stage clears it.
+- Only the start of an idle, walk or run motion reads it (`0x100C87AF`). An actor with the flag then shows weapon parts 0 and 1,
+  the two hands, and hides part 2, the ranged weapon. The reference does the same for an engaged actor without the flag.
+- An actor that is not engaged and has no flag keeps what the last `0x75` stage set.
+- The motions `grd0`, `air0` and `hai0` set the flag. `ket0`, `tyk0`, `abi0`, `jmp0` and `dmg2` clear it. All are in files 62786, 69517 to 69519 and 69526.
+- The stage draws nothing itself. The two part functions (`0x100D5F10`, `0x100D60E0`) also start the glow routines `!w01` and `!w02`.
+- Applied since 2026-12-30 (`RestingWeapons` in `model_slot_visibility.rs`).
 
 ### Lock-on point (stage `0xAD`)
 
@@ -462,7 +479,6 @@ These stages set one value of the routine's actor. The value stays until another
 - The lock-on height for a rider as the target. Kuluu keeps its fixed height in first person.
 - The point that the target arrow takes before an actor runs stage `0x9E`. Kuluu keeps the above-head point.
 - Whether a cast that ends early also ends the `0xB4` lift. Kuluu ends it with the routine.
-- What the resting step of the weapon parts draws while stage `0xB6` keeps it (`0x100D5FE0`, `0x100D6180`).
 - Whether the name of a rider stays raised while it dismounts from a mount other than a chocobo. Kuluu keeps it raised until its `coff` ends.
 - Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.
 - The case words inside the stages that Kuluu handles (`0x27`, `0x5E`, `0x73`, `0x9F`, `0xA9`) were not compared.

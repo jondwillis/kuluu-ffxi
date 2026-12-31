@@ -9,6 +9,7 @@ const MARKER_REFERENCE_OPCODE: u8 = 0x9E;
 const DEATH_ROUTINE_OPCODE: u8 = 0xAC;
 const LOCK_POINT_OPCODE: u8 = 0xAD;
 const ANCHOR_LIFT_OPCODE: u8 = 0xB4;
+const RESTING_WEAPONS_OPCODE: u8 = 0xB6;
 const BODY_RACE_OPCODE: u8 = 0xB7;
 const FORCED_STEPS_OPCODE: u8 = 0xBC;
 const CAMERA_POINT_OPCODE: u8 = 0xBD;
@@ -45,6 +46,9 @@ pub enum BodyStage {
     DeathRoutine { second: bool },
     /// 0xBC - for `duration_frames`, each landing foot makes a step, whatever the actor does.
     ForcedSteps,
+    /// 0xB6 - while `shown`, each idle, walk or run motion that starts shows the hand weapons of
+    /// the actor and hides the ranged one, although the actor is not engaged.
+    RestingWeapons { shown: bool },
     /// 0xB7 - the race of an actor whose look is a model id. 0 leaves the race to the server's
     /// look again.
     Race(u8),
@@ -80,6 +84,9 @@ impl BodyStage {
             BODY_SIZE_OPCODE => Some(Self::Size(StageFloat(value))),
             DEATH_ROUTINE_OPCODE => Some(Self::DeathRoutine {
                 second: value & 1 != 0,
+            }),
+            RESTING_WEAPONS_OPCODE => Some(Self::RestingWeapons {
+                shown: value & 1 != 0,
             }),
             BODY_RACE_OPCODE => Some(Self::Race(value as u8)),
             _ => None,
@@ -119,6 +126,16 @@ mod tests {
             assert_eq!(
                 kind(AUTO_RUN_STARTS_OPCODE, 3, value),
                 StageKind::Body(BodyStage::AutoRunStarts { off })
+            );
+        }
+    }
+
+    #[test]
+    fn stage_0xb6_reads_the_low_bit_of_its_value() {
+        for (value, shown) in [(0, false), (1, true), (2, false)] {
+            assert_eq!(
+                kind(RESTING_WEAPONS_OPCODE, 3, value),
+                StageKind::Body(BodyStage::RestingWeapons { shown })
             );
         }
     }
