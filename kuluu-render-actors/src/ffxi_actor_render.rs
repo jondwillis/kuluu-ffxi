@@ -7590,6 +7590,28 @@ mod cutscene_transpar_tests {
         );
     }
 
+    /// A routine that hid the actor leaves its alpha to a later event fade, and keeps its tint.
+    #[test]
+    fn an_event_fade_takes_over_the_alpha_of_a_routine_colour() {
+        use crate::routine_colour::RoutineActorColour;
+        let mut app = transpar_app();
+        let hidden = [64, 128, 128, 0];
+        let wire = app
+            .world_mut()
+            .spawn((
+                RoutineActorColour::starting(hidden.map(f32::from), hidden, 0, false),
+                CutsceneTranspar::new(1.0, 1.0),
+            ))
+            .id();
+
+        advance(&mut app, 0.5);
+        assert!((opacity(&app, wire) - 0.5).abs() < 1e-5);
+        advance(&mut app, 0.5);
+        assert_eq!(opacity(&app, wire), 1.0);
+        let colour = app.world().get::<RoutineActorColour>(wire).unwrap();
+        assert_eq!(colour.current(), [64.0, 128.0, 128.0, 128.0]);
+    }
+
     /// A second fade starts from the opacity the first one left, so the
     /// Ancestry Moogle "Display edits" row fades a translucent actor back up.
     #[test]
@@ -8822,8 +8844,9 @@ impl CutsceneOpacity {
 }
 
 /// A 0x6C TRANSPAR fade running on a wire entity: drives its
-/// [`CutsceneOpacity`] to `end` over `total_secs`. The fade starts from the
-/// entity's current event opacity, or opaque when it has none. Removed on completion.
+/// [`CutsceneOpacity`] to `end` over `total_secs`. The fade starts from the entity's current
+/// event opacity, or from the alpha that a routine colour stage left, and takes that alpha over.
+/// Removed on completion.
 #[derive(Component)]
 pub struct CutsceneTranspar {
     pub end: f32,
@@ -8848,12 +8871,18 @@ impl CutsceneTranspar {
 pub fn tick_cutscene_transpar(
     time: Res<Time>,
     mut commands: Commands,
-    mut q_fade: Query<(Entity, &mut CutsceneTranspar, Option<&CutsceneOpacity>)>,
+    mut q_fade: Query<(
+        Entity,
+        &mut CutsceneTranspar,
+        Option<&CutsceneOpacity>,
+        Option<&mut crate::routine_colour::RoutineActorColour>,
+    )>,
 ) {
-    for (wire_entity, mut fade, current) in &mut q_fade {
-        let start = *fade
-            .start
-            .get_or_insert(current.map_or(1.0, |opacity| opacity.0));
+    for (wire_entity, mut fade, current, routine) in &mut q_fade {
+        let start = *fade.start.get_or_insert_with(|| {
+            let routine_alpha = routine.map_or(1.0, |mut colour| colour.hand_over_alpha());
+            current.map_or(routine_alpha, |opacity| opacity.0)
+        });
         fade.elapsed += time.delta_secs();
         let progress = (fade.elapsed / fade.total_secs).clamp(0.0, 1.0);
         let opacity = start + (fade.end - start) * progress;
