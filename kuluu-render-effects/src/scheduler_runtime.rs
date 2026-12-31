@@ -3772,6 +3772,19 @@ fn cutscene_motion_lookup<'a>(
     lookup
 }
 
+/// The routine an actor owns under the `key` of a LOADEXTSCHEDULER cue. Its sub-routines may come
+/// from the global tree: the cast routine `cabk` of a race holds the pose, and the global tree
+/// holds the light around the caster (zone 238 event 884).
+#[cfg(not(target_arch = "wasm32"))]
+fn owned_ext_routine(
+    own: &HashMap<ffxi_dat::datid::DatId, Scheduler>,
+    global: Option<&[Scheduler]>,
+    key: &[u8; 4],
+) -> Option<ActiveScheduler> {
+    cutscene_motion_lookup(Some(own), None).get(key)?;
+    ActiveScheduler::from_routine(&cutscene_motion_lookup(Some(own), global), key)
+}
+
 // Cutscene motion cues (research/XiEvents/OpCodes/0x002C.md, 0x0045.md, 0x005B.md):
 // the event script's actor choreography. 0x2C names a routine in the actor's own model DAT,
 // so it plays straight off the render component; 0x45 (non-fade) and 0x5B/0x66 name a
@@ -3815,6 +3828,17 @@ pub fn dispatch_cutscene_motion(
         let resolve = |a: kuluu_snapshot::CutsceneActor| -> Option<u32> {
             cutscene_actor_server_id(self_id, a)
         };
+        let searches_global = |actor_id: u32| {
+            let record = table.get(actor_id);
+            actor_searches_global(
+                record.and_then(|r| r.entity.look.as_ref()),
+                record.is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc),
+            )
+        };
+        let global_for = |actor_id: u32| {
+            let global = global.as_deref().map(|g| g.schedulers.as_slice());
+            global.filter(|_| searches_global(actor_id))
+        };
         match cue {
             // The SCHEDULOR cue (ffxi-event/src/cue.rs): the routine is in the actor's own
             // model DAT, then in the global Scheduler tree when the actor's model class
@@ -3842,21 +3866,11 @@ pub fn dispatch_cutscene_motion(
                     continue;
                 };
                 let own = actor_render_routines(actor_entity, &q_children, &q_render);
-                let record = table.get(actor_id);
-                let searches_global = actor_searches_global(
-                    record.and_then(|r| r.entity.look.as_ref()),
-                    record.is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc),
-                );
-                if own.is_none() && !searches_global {
+                if own.is_none() && !searches_global(actor_id) {
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 }
-                let lookup = cutscene_motion_lookup(
-                    own,
-                    searches_global
-                        .then(|| global.as_deref().map(|g| g.schedulers.as_slice()))
-                        .flatten(),
-                );
+                let lookup = cutscene_motion_lookup(own, global_for(actor_id));
                 let Some(mut active) = ActiveScheduler::from_routine(&lookup, &key) else {
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
@@ -3943,12 +3957,7 @@ pub fn dispatch_cutscene_motion(
                 let owned = ext_scheduler_tries_owned_first(motion)
                     .then(|| actor_render_routines(actor_entity, &q_children, &q_render))
                     .flatten()
-                    .and_then(|routines| {
-                        ActiveScheduler::from_routine(
-                            &RoutineLookup::new().with_actor(routines),
-                            &key,
-                        )
-                    });
+                    .and_then(|own| owned_ext_routine(own, global_for(actor_id), &key));
                 match (owned, motion) {
                     (Some(mut active), _) => {
                         tracing::debug!(
@@ -8904,6 +8913,25 @@ mod tests {
         );
         let bare = cutscene_motion_lookup(None, Some(&global));
         assert!(bare.get(b"wash").is_some());
+    }
+
+    #[test]
+    fn an_owned_event_routine_takes_its_sub_routines_from_the_global_tree() {
+        let pose = make_scheduler(
+            *b"cabk",
+            vec![stage(0, StageKind::SubRoutine, 0x57, *b"aura")],
+        );
+        let own = HashMap::from([(ffxi_dat::datid::DatId::from_name(b"cabk"), pose)]);
+        let light =
+            |name| make_scheduler(name, vec![stage(0, StageKind::Particle, 0x02, *b"bk00")]);
+        let global = [light(*b"aura"), light(*b"wash")];
+        let has_light = |routine: Option<ActiveScheduler>| {
+            let stages = routine.expect("the actor owns the key").stages;
+            stages.iter().any(|t| t.stage.kind == StageKind::Particle)
+        };
+        assert!(has_light(owned_ext_routine(&own, Some(&global), b"cabk")));
+        assert!(!has_light(owned_ext_routine(&own, None, b"cabk")));
+        assert!(owned_ext_routine(&own, Some(&global), b"wash").is_none());
     }
 
     // The model class picks the routine start: standard and equipped models (look types 0 and 1,

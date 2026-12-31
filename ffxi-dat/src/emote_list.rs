@@ -35,7 +35,9 @@ pub fn parse_emote_rows(bytes: &[u8]) -> Vec<EmoteListRow> {
     };
     let count = u32::from_le_bytes([count[0], count[1], count[2], count[3]]) as usize;
     records
-        .chunks_exact(RECORD_LEN)
+        .as_chunks::<RECORD_LEN>()
+        .0
+        .iter()
         .take(count)
         .filter_map(|record| {
             let half = |at: usize| u16::from_le_bytes([record[at], record[at + 1]]);
