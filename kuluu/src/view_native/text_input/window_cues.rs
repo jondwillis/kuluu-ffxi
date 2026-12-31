@@ -15,6 +15,7 @@ use kuluu_render::hud::delivery::{self, DeliveryFocus, DeliveryInventory, Delive
 use kuluu_render::hud::macro_editor;
 use kuluu_render::hud::own_bazaar::PriceEntry;
 use kuluu_render::hud::shop::{self, ShopFocus, ShopMode, ShopRow, ShopScreenState};
+use kuluu_render::hud::synthesis::{BagRow, GridFocus, SynthesisGrid};
 use kuluu_render::hud::trade::{TradeFocus, TradeItemRow, TradeState};
 use kuluu_render::hud::view_house::StorageView;
 use kuluu_snapshot::{RecipientStatus, SceneSnapshot};
@@ -213,6 +214,34 @@ pub(super) fn trade_cues(
     {
         cues.push(MenuCue::Refuse);
     }
+    cues
+}
+
+/// One key on the Synthesis window. `after` is `None` when the key closed it.
+/// `refused` tells that the key was a confirm on OK and that no request was sent.
+pub(super) fn synthesis_cues(
+    key: &Key,
+    bindings: &Bindings,
+    before: &SynthesisGrid,
+    after: Option<&SynthesisGrid>,
+    rows: &[BagRow],
+    refused: bool,
+) -> Vec<MenuCue> {
+    let pressed = WindowKey::of(key, bindings);
+    if before.quantity.is_some() {
+        return pressed.on_value().into_iter().collect();
+    }
+    if let Some(cursor) = before.picker {
+        let row = rows
+            .get(cursor)
+            .map(|row| CursorRowState::of(before.selectable(row)));
+        let moved = after.is_some_and(|after| after.picker != before.picker);
+        return pressed.on_rows(row, moved).into_iter().collect();
+    }
+    let moved = after.is_some_and(|after| after.focus != before.focus);
+    let mut cues: Vec<MenuCue> = pressed.on_rows(OPEN, moved).into_iter().collect();
+    // The window sounds the confirm first, and the refused request sounds after it.
+    cues.extend(refused.then_some(MenuCue::Refuse));
     cues
 }
 
@@ -589,6 +618,56 @@ mod tests {
         };
         assert_eq!(enter(&filled), [Confirm]);
         assert_eq!(trade_answer(Key::Escape, &filled, &filled), [Cancel]);
+    }
+
+    #[test]
+    fn the_synthesis_window_sounds_each_part_by_its_own_rule() {
+        let row = |index, locked| BagRow {
+            index,
+            item_no: 688,
+            quantity: 1,
+            locked,
+        };
+        let rows = [row(7, false), row(8, false), row(9, true)];
+        let grid = SynthesisGrid::open(rows[0]);
+        let on = |focus| SynthesisGrid {
+            focus,
+            ..grid.clone()
+        };
+        let list = |cursor| SynthesisGrid {
+            picker: Some(cursor),
+            ..grid.clone()
+        };
+        let cues = |key, before: &SynthesisGrid, after: Option<&SynthesisGrid>, refused| {
+            synthesis_cues(&key, &Bindings::default(), before, after, &rows, refused)
+        };
+        let (ok, cancel) = (on(GridFocus::Ok), on(GridFocus::Cancel));
+
+        assert_eq!(cues(Key::ArrowUp, &grid, Some(&grid), false), []);
+        assert_eq!(
+            cues(Key::ArrowRight, &grid, Some(&on(GridFocus::Slot(1))), false),
+            [Move]
+        );
+        assert_eq!(cues(Key::Enter, &grid, Some(&list(0)), false), [Confirm]);
+        assert_eq!(cues(Key::Escape, &grid, Some(&cancel), false), [Cancel]);
+        assert_eq!(cues(Key::Escape, &cancel, Some(&cancel), false), [Cancel]);
+        assert_eq!(cues(Key::Enter, &cancel, None, false), [Confirm]);
+        assert_eq!(cues(Key::Enter, &ok, None, false), [Confirm]);
+        assert_eq!(cues(Key::Enter, &ok, Some(&ok), true), [Confirm, Refuse]);
+
+        assert_eq!(
+            cues(Key::ArrowDown, &list(0), Some(&list(1)), false),
+            [Move]
+        );
+        assert_eq!(cues(Key::Escape, &list(1), Some(&grid), false), [Cancel]);
+        assert_eq!(cues(Key::Enter, &list(1), Some(&grid), false), [Confirm]);
+        assert_eq!(
+            cues(Key::Enter, &list(0), Some(&list(0)), false),
+            [Refuse],
+            "the chosen crystal is dim"
+        );
+        assert_eq!(cues(Key::Enter, &list(2), Some(&list(2)), false), [Refuse]);
+        assert_eq!(cues(Key::Enter, &list(3), Some(&list(3)), false), []);
     }
 
     fn send_box(recipient_ok: bool) -> DeliveryBoxState {

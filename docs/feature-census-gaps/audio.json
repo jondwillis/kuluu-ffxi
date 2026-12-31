@@ -1094,15 +1094,26 @@
   },
   {
    "family": "audio",
-   "scenario": "Synthesis window: sounds of the grid and of a refused OK, and the filter box of an event list",
+   "scenario": "Synthesis window: sounds of the grid, the material list, the count control and a refused OK",
    "feature_id": "audio.synthesis-window-sounds-of-the-grid-and-eaaa22",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "chart": "docs/charts/audio-system-sound-triggers.md#synthesis-window",
+   "chart_game": "30261102_0",
+   "basis": "Static read of 0x101E2B00, 0x101E1EB0 and 0x101E4090. Built in Kuluu, uncompiled. No trial.",
+   "reachability": "Synthesis with a crystal and no material, then OK. Sound log.",
+   "chart_kuluu": "missing"
+  },
+  {
+   "family": "audio",
+   "scenario": "Filter box of an event list and the Synthesis History window: move, confirm and cancel sounds",
+   "feature_id": "audio.filter-box-of-an-event-list-and-the-synt-38aea3",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.37",
-   "chart": "docs/charts/audio-system-sound-triggers.md#windows-without-the-shared-rows",
-   "chart_game": "30261102_0",
-   "basis": "The Synthesis handler was found: generic rows, and 4 for a refused OK. Kuluu does not play it yet. The key handler of the filter box was not found by its window name.",
-   "reachability": "Synthesis with too few materials; the linkshell concierge list. Sound log."
+   "basis": "The key handler of the filter box was not found by its window name. Its window key plays 13 (docs/charts/ui-menus-window-key-panes.md). The History window of Synthesis was not read for its sounds, and Kuluu reports none there. A Synthesis OK while a request waits prints no line in Kuluu; the reference prints Errors 100.",
+   "reachability": "The linkshell concierge list; Synthesis, History with one recipe. Sound log."
   }
  ]
 }
