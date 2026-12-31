@@ -6377,6 +6377,56 @@
    "scorecard_rows": [
     "world-render: Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lamp and fire glow dims when scenery or a body covers its centre (particle update 0x53)",
+   "feature_id": "world-render.lamp-and-fire-glow-dims-when-scenery-or-d38fc3",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.4.58",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Zone 11 (Oldton Movalpolos) torches fire/et32 or Flarelet item (file 56606) on open ground with the camera behind the body.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Frame delay of the visible share",
+    "The box size rule at the screen edge"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Birds and rolling parts turn with their movement (creation 0x87, update 0x64)",
+   "feature_id": "world-render.birds-and-rolling-parts-turn-with-their-52a9b6",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.60",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Zone 3 (Manaclipper) in sunny weather, birds kamo; zone 81 (East Ronfaure [S]), birds hato.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Exact meaning of the four factors",
+    "Result for a movement of zero"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Comet and cloud parts turn with the Vana'diel time of day (creation 0x8B to 0x8D and 0x83)",
+   "feature_id": "world-render.comet-and-cloud-parts-turn-with-the-vana-2cf13d",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.63",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Zone 80 (Southern San d'Oria [S]) at night in fine weather, comet com1; zone 29 clouds cld4.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
   }
  ]
 }

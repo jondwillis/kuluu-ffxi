@@ -402,6 +402,181 @@
     "No trial ran a door or transport actor with a global-only routine"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "effects",
+   "scenario": "Weapon trace: a weapon skill or dance draws a coloured streak behind the blade (routine stage 0x2C)",
+   "feature_id": "effects.weapon-trace-a-weapon-skill-or-dance-dra-9526e1",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.4.54",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "WAR 99 on a held monster: Fast Blade (weapon skill 1, file 33228 for Hume male). A monster needs no level.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Meaning of each fade and scale word of the stage",
+    "Texture and blend of the ribbon",
+    "Resource bytes +0x02 to +0x0F"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Particle spin and texture scroll whose rate follows a life track (creation 0x74 to 0x78, updates 0x54 to 0x58)",
+   "feature_id": "effects.particle-spin-and-texture-scroll-whose-r-6f2f74",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.4.55",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "COR 99 on itself: Ninja Roll (file 4522, z spin) and Tactician's Roll (file 4534, V scroll). DNC 99: Saber Dance (file 4619, U and V scroll).",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Order against the constant spin and scroll commands in one element"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect mesh highlight that rolls over the surface with a life track (creation 0x59 to 0x5F, updates 0x35 to 0x3B)",
+   "feature_id": "effects.effect-mesh-highlight-that-rolls-over-th-d2969a",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.4.56",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "PLD 99 on itself: Sentinel (file 4423) or Holy Circle (file 4441). WAR 99: Defender (file 4413).",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The 0x10041521 test that picks one of two specular vectors",
+    "What the specular alpha scales"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Spawn ring that grows, moves or circles during the generator life (generator section 1, commands 0x05 to 0x10)",
+   "feature_id": "effects.spawn-ring-that-grows-moves-or-circles-d-c361d7",
+   "state": "charted 2026-12-30",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.4.57",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "PLD 99 on itself: Sentinel (file 4423, 0x0F). COR 99: Fighter's Roll (file 4510, 0x0C). Goshikitenge item (file 56590, 0x07).",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Generator progress of a generator without a fixed life"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Dust, foot marks and splash parts take the light of the area where their actor stands (creation 0x8F)",
+   "feature_id": "effects.dust-foot-marks-and-splash-parts-take-th-fdb001",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.59",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Walk on sand at night (global file 0, foot mark fmrk), or Trick Attack (file 4494).",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Light values when the actor is in another sub-area"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Beam or chain between two actors starts and ends at offset points (creation 0x7B)",
+   "feature_id": "effects.beam-or-chain-between-two-actors-starts-3644c5",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.62",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "DRK 99 on a held monster: Entropy (file 3474). WAR 99: Upheaval (file 3504).",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which vector belongs to which end",
+    "Frame in which each vector is measured"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Screen distortion whose strength follows a life track (creation 0x39, update 0x24)",
+   "feature_id": "effects.screen-distortion-whose-strength-follows-340f0b",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.64",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Spell file 2970 (aqua/ds00) or 3017 (grag/dp00) on a held monster.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the class function does for a billboard (kind 0x0B)"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Monster body effects stay off when a routine turns auto-run off (routine stage 0x9A)",
+   "feature_id": "effects.monster-body-effects-stay-off-when-a-rou-c1ce44",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.67",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "A Bomb of model file 1582 or a monster of file 2406 (utur), spawned with !spawnmob or a fixture.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Order of init and the first auto-run start on the first load"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Body pitch, mount hit push and other rare actor stages of a routine (stages 0x48, 0x49, 0x6E, 0x7F, 0xBC, 0xB6, 0xAC)",
+   "feature_id": "effects.body-pitch-mount-hit-push-and-other-rare-817cd1",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.70",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Global routine pop1 (file 0) for 0x48; a mount of model file 39275 that plays cdam or coff for 0x6E.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The reader of the 0x7F value",
+    "Sign of the 0x6E push"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Particle draw order by actor size, velocity tracks and shared point lists (creation 0x72 factor, 0x50, 0x51, 0x94, 0x89)",
+   "feature_id": "effects.particle-draw-order-by-actor-size-veloci-478082",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.71",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "A hit effect on a large monster (0x72). Item file 56597 (mogh) or Slime Rocket (file 56600) for 0x94.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Files with a non-zero second value of 0x72 were not counted"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
   }
  ]
 }

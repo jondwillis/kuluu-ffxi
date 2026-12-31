@@ -2228,6 +2228,24 @@
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Trust with a body mode set by its own init routine (routine stages 0xB7 and 0xB8)",
+   "feature_id": "npc.trust-with-a-body-mode-set-by-its-own-in-688d98",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.69",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Trust models of files 99907 to 99917; cast the trust spell in the open.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Rule between the server sub value and the model value",
+    "What the 0xB8 branch at 0x100CD9AB draws"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
   }
  ]
 }
