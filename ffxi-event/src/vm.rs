@@ -820,6 +820,7 @@ const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
 /// The race word of a yellow chocobo. 0xB6 cases 0x0D and 0x0E add the colour to it.
 const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
+const LOOKSET_FURNISHING: u8 = 0x11;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
@@ -5439,6 +5440,13 @@ impl EventVm {
                                 model: self.getworkofs(2, 0) as u16,
                             });
                             self.request_look_model();
+                        }
+                        // The model changes in place, with no model update request.
+                        (OP_LOOKSET, LOOKSET_FURNISHING) => {
+                            self.cues.push(EventCue::ActorFurnishing {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                model: self.getworkofs(2, 0) as u16,
+                            });
                         }
                         // One word of the look the event entity has. Each case asks for
                         // the same model update as case 0.
@@ -14746,6 +14754,23 @@ mod tests {
                 race: 33,
                 face: 0,
                 equipment: [6, 5, 8, 0, 7, 0, 0, 0],
+            }]
+        );
+    }
+
+    /// 0xB6 case 0x11 names a furnishing model. The Mog Garden plant pots of zone 280 event 1000
+    /// take it from a local work value.
+    #[test]
+    fn lookset_case_seventeen_sets_the_furnishing_of_the_event_entity() {
+        let data = vec![OP_LOOKSET, LOOKSET_FURNISHING, 0, 0x80, OP_END];
+        let mut e = vm(data, vec![0x5A]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorFurnishing {
+                actor: ActorLookup::EVENT_ENTITY,
+                model: 0x5A,
             }]
         );
     }

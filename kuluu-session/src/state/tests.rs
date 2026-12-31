@@ -4682,6 +4682,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EventTextRollChanged { .. } => (),
         AgentEvent::MapClosed
         | AgentEvent::EventActorPlaced { .. }
+        | AgentEvent::EventActorFurnishing { .. }
         | AgentEvent::EventActorModel { .. }
         | AgentEvent::SelfConflictUpdated { .. }
         | AgentEvent::BallistaGaugesReceived { .. }

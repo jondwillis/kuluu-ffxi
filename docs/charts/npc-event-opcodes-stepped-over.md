@@ -34,7 +34,7 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0xB6 case 0x0E | 47 | The chocobo look of case 0x0D, with a legs word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 cases 8, 9, 3, 5, 7 | 22, 10, 8, 1, 1 | Main, sub, head, hands and feet word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 case 0x0C | 2 | Sets look kind 7, clears the model word and writes a tenth word at +0x10E | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
-| 0xB6 case 0x11 | 76 | Gives a ship or lift actor another model | 0x100b1150, 0x100c4380 | Stepped over | kuluu-next-dwfc.3.40 |
+| 0xB6 case 0x11 | 76 | Gives a furnishing prop another model | 0x100b1150, 0x100c4380 | Fixed, uncompiled | kuluu-next-dwfc.3.40 |
 | 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Stepped over | kuluu-next-dwfc.3.37 |
 | 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Row kept, no card | kuluu-next-dwfc.3.38 |
 | 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
@@ -119,8 +119,15 @@ Each of these cases asks for the same model update as case 0. The operand is a m
 - An actor drawn with an NPC model shows only the model word, so an equipment word changes nothing there.
 - The ranged model stays hidden until a ranged or instrument routine shows it. Case 0x0A is thus a weak visual witness.
 - Case 0x0E takes, from +2: a variant, the colour, then body, head, feet, hands and legs. Case 0x0D is the same without legs.
-- Case 0x11 acts only when the actor has the model class at 0x10331684. The class starts the routine `fune`.
-  The case releases the drawn model, resolves its operand to a model file and builds the model again.
+- Case 0x11 acts only when the actor has the model class at 0x10331684. Its type name is `XiFurnitureActor`.
+  An actor of kind 5 (look size 4 on the wire) gets this class at 0x1008f740. Lifts (kind 4) and doors (kind 3) do not.
+  Animation 55 selects the furnishing files, and any other animation selects a ship file from base 31004.
+- The operand is a furnishing model number, through the same file map (0x101ce3d0) as the server's word with animation 55.
+  The case releases the drawn model and builds the new one in place. It does not change the server's word at +0xF8.
+- No event-end write was found. A look packet (0x1009b550) asks for a rebuild only when its word differs from +0xF8.
+  The event's model thus stays until the server names another word or the actor goes.
+- All 76 uses are furnishing props: zone 245 event 20089 (64, with the shared resets to 0) and the Mog Garden pots of zone 280 (12).
+  In zone 280 event 1000 parameter 0 gives a pot its state (bits 0 and 1) and its model (bits 2 to 17).
 - Cases 0x12 and 0x13 clear and set bit 4 of +0x128 of the event actor. Cases 0x14 and 0x15 do so for a named actor.
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
   0x10159330 skips an actor with the bit when it looks for an actor by its owner word.
