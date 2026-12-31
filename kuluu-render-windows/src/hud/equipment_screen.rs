@@ -8,6 +8,7 @@ pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
 use crate::hud::style::{self, pt};
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
+use crate::hud::window_pane::WindowPane;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -409,6 +410,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         upper
                             .spawn((
                                 EquipGridBox,
+                                WindowPane::EquipmentGrid,
                                 equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT)),
                             ))
                             .with_children(|middle| {
@@ -450,7 +452,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                 });
                             });
                         upper
-                            .spawn((EquipStorageBox, {
+                            .spawn((EquipStorageBox, WindowPane::EquipmentItems, {
                                 let (mut node, background, border) =
                                     equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT));
                                 node.flex_shrink = 1.0;

@@ -117,6 +117,7 @@ impl Harness {
                     maze_request: None,
                     synthesis_request: None,
                     drop_data: &Default::default(),
+                    retrieve_held: Default::default(),
                 },
             )
         {
@@ -1923,6 +1924,7 @@ fn item_use_on_a_tabula_opens_the_maze_picker() {
                 maze_request: installed.then_some(&mut request),
                 synthesis_request: None,
                 drop_data: &Default::default(),
+                retrieve_held: Default::default(),
             },
         );
         let opened = stack

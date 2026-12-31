@@ -10,7 +10,7 @@
 //! right; the edit window has "+ : Line Edit". While Ctrl or Alt stays down, the
 //! grid's Options act on the whole set, and its Paste and Delete ask first.
 use crate::hud::chat_panel::segment_chat_line;
-use crate::hud::window_pane::WindowPane;
+use crate::hud::window_pane::{MacroControl, WindowPane};
 use bevy::prelude::*;
 
 use crate::hud::chrome::{clear_title, spawn_title_row_at, TitlePlace};
@@ -586,6 +586,7 @@ pub(crate) fn spawn_macro_grid(mut commands: Commands) {
         BUTTON_OPTIONS_DROP,
         BUTTON_EDIT_LABEL,
         BUTTON_EDIT_OPTIONS.len(),
+        MacroControl::ButtonOption,
     );
 }
 
@@ -629,7 +630,14 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
     node.align_items = AlignItems::Stretch;
     node.justify_content = JustifyContent::SpaceBetween;
     cells
-        .spawn((GridCell(slot), state, node, fill, border))
+        .spawn((
+            GridCell(slot),
+            MacroControl::Button(slot),
+            state,
+            node,
+            fill,
+            border,
+        ))
         .with_children(|cell| {
             // The name clips itself: a clipping plate would cut its pointer.
             // Letters that do not fit wrap onto a hidden line, so the name is
@@ -682,6 +690,7 @@ fn spawn_options_window(
     drop: Length,
     subtitle: &'static str,
     rows: usize,
+    control: fn(usize) -> MacroControl,
 ) {
     let (list, mut node, fill, border) = menu_list::frame();
     node.margin = UiRect::top(drop.val());
@@ -701,7 +710,9 @@ fn spawn_options_window(
         ))
         .with_children(|pane| {
             menu_list::spawn_heading(pane, "Options", Some(subtitle));
-            menu_list::spawn_slots(pane, rows, |_, _| {});
+            menu_list::spawn_slots(pane, rows, |row, slot| {
+                row.insert(control(slot));
+            });
         });
 }
 
@@ -847,6 +858,7 @@ fn spawn_edit_window(mut commands: Commands) {
         Length::points(0.0),
         LINE_EDIT_LABEL,
         LINE_EDIT_OPTIONS.len(),
+        MacroControl::LineOption,
     );
 }
 
@@ -863,7 +875,8 @@ fn spawn_header_label(row: &mut ChildSpawnerCommands, field: usize, label: &str,
             theme::DANGER,
         );
     };
-    row.spawn((EditField(field), state, node, fill, border))
+    let field_mark = (EditField(field), MacroControl::Field(field));
+    row.spawn((field_mark, state, node, fill, border))
         .with_children(|head| {
             if leads {
                 arrow(head);
@@ -889,8 +902,9 @@ fn spawn_text_field(parent: &mut ChildSpawnerCommands, field: usize, width: Val)
     node.width = width;
     node.height = menu_field::FIELD_HEIGHT.val();
     node.padding = UiRect::horizontal(menu_field::FIELD_INSET.val());
+    let field_mark = (EditField(field), MacroControl::Field(field));
     parent
-        .spawn((EditField(field), state, node, fill, border))
+        .spawn((field_mark, state, node, fill, border))
         .with_children(|f| {
             f.spawn((
                 EditFieldText(field),

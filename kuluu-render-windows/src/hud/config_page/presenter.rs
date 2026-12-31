@@ -7,7 +7,7 @@
 //! level. The page body is rebuilt only when another page opens; cursor,
 //! values and grab state restyle the existing nodes.
 
-use bevy::picking::events::{PointerClick, PointerPress};
+use bevy::picking::events::PointerRelease;
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 use ffxi_dat::MenuTextTable;
@@ -135,8 +135,7 @@ impl Plugin for ConfigPagePresenterPlugin {
                 ConfigPagePresenterSet.before(crate::hud::menu_help_bar::MenuHelpContentSet),
             )
             .add_message::<ConfigPagePointer>()
-            .add_message::<PointerPress>()
-            .add_message::<PointerClick>()
+            .add_message::<PointerRelease>()
             .add_systems(Update, report_config_pointer.in_set(ConfigPagePointerSet))
             .add_plugins(super::ListPagePresenterPlugin::new(self.spawn_schedule))
             .add_systems(self.spawn_schedule, spawn_config_page)
@@ -175,10 +174,9 @@ pub struct ConfigSliderTrack {
 /// cursor, as it does a key.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConfigPagePointer {
-    /// A completed click on a choice pill.
+    /// A release on a choice pill.
     Choose { field: usize, option: usize },
-    /// A press on a slider track. The reference grabs the slider and keeps
-    /// its level.
+    /// A release on a slider track. It does not move the level.
     Grab { field: usize },
 }
 
@@ -192,12 +190,12 @@ fn report_config_pointer(
     choices: Query<&ConfigOptionCell>,
     tracks: Query<&ConfigSliderTrack>,
     parents: Query<&ChildOf>,
-    mut presses: MessageReader<PointerPress>,
-    mut clicks: MessageReader<PointerClick>,
+    mut releases: MessageReader<PointerRelease>,
+    mut choice_releases: MessageReader<PointerRelease>,
     mut out: MessageWriter<ConfigPagePointer>,
 ) {
-    let grabbed = crate::hud::primary_pressed_rows(&mut presses, &tracks, &parents);
-    let chosen = crate::hud::primary_clicked_rows(&mut clicks, &choices, &parents);
+    let grabbed = crate::hud::primary_released_rows(&mut releases, &tracks, &parents);
+    let chosen = crate::hud::primary_released_rows(&mut choice_releases, &choices, &parents);
     if open_field_page(&mode).is_none() {
         return;
     }

@@ -6,6 +6,7 @@
 //! and draws the pages. The observed reference flow and its open questions
 //! are in docs/synthesis-observations.md.
 
+use crate::hud::window_pane::WindowPane;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
@@ -858,11 +859,17 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
             list.flex_direction = FlexDirection::Column;
             list.padding = list_padding();
             list.row_gap = Val::ZERO;
-            root.spawn((list, fill, border, BudgetFrame))
-                .with_children(|rows| {
-                    spawn_rows(rows, placeholder);
-                    spawn_list_scrollbar(rows);
-                });
+            root.spawn((
+                WindowPane::SynthesisHistory,
+                list,
+                fill,
+                border,
+                BudgetFrame,
+            ))
+            .with_children(|rows| {
+                spawn_rows(rows, placeholder);
+                spawn_list_scrollbar(rows);
+            });
         });
     // The card stands apart from the list; `place_crystal_card` moves it.
     commands
@@ -1094,6 +1101,7 @@ fn spawn_options_box(commands: &mut Commands) {
         .spawn((
             WindowSurface,
             OptionsBox,
+            WindowPane::SynthesisOptions,
             HudPlace::at(HudRegion::RightMenus),
             options,
             fill,

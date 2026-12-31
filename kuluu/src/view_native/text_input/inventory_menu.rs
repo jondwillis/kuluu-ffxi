@@ -1,6 +1,7 @@
 use super::window_cues::{pool_box_cues, LevelCues};
 use super::*;
-use kuluu_render::hud::stack_count::StackCount;
+use crate::view_native::count_pointer::RetrieveHold;
+use kuluu_render::hud::stack_count::{HeldStep, StackCount};
 
 use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
@@ -237,6 +238,7 @@ struct InventoryWriters<'w> {
     maze_request: Option<ResMut<'w, super::maze_monger::MazePickerRequest>>,
     synthesis_request: Option<ResMut<'w, super::synthesis::SynthesisOpenRequest>>,
     drop_data: Res<'w, DropData>,
+    retrieve_hold: Option<Res<'w, RetrieveHold>>,
 }
 
 impl InventoryWriters<'_> {
@@ -256,6 +258,11 @@ impl InventoryWriters<'_> {
             maze_request: self.maze_request.as_deref_mut(),
             synthesis_request: self.synthesis_request.as_deref_mut(),
             drop_data: &self.drop_data,
+            retrieve_held: self
+                .retrieve_hold
+                .as_deref()
+                .map(|hold| hold.0)
+                .unwrap_or_default(),
         }
     }
 }
@@ -278,6 +285,8 @@ pub(super) struct InventoryTargets<'a> {
     /// Present when the Synthesis window is installed.
     pub synthesis_request: Option<&'a mut super::synthesis::SynthesisOpenRequest>,
     pub drop_data: &'a DropData,
+    /// The held step of the Recycle Bin's amount selector.
+    pub retrieve_held: HeldStep,
 }
 
 /// What a key did on an Items level.
@@ -636,6 +645,7 @@ fn retrieve_key(
 ) -> InventoryKey {
     let mut count = StackCount::new(quantity);
     count.value = (cursor as u32 + 1).min(count.max);
+    count.held = t.retrieve_held;
     if t.bindings.matches_logical(Action::NavConfirm, key) {
         take_from_bin(t, index, count.value);
         stack.pop();
@@ -983,6 +993,7 @@ mod tests {
             maze_request: None,
             synthesis_request: None,
             drop_data: &Default::default(),
+            retrieve_held: Default::default(),
         };
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Items);
@@ -1095,6 +1106,7 @@ mod tests {
             maze_request: None,
             synthesis_request: None,
             drop_data: data,
+            retrieve_held: Default::default(),
         };
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Items);

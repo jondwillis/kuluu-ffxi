@@ -37,7 +37,7 @@ unless a section below says so. The pointer over another window does nothing, ex
 
 | Difference | State |
 | --- | --- |
-| Rows of most windows confirmed at the press. Only the Items list waited for the release | Fixed: the release confirms, wherever the press was. The Items list, the Linkshell window and the Config choices still need press and release on one row |
+| Rows of most windows confirmed at the press. Only the Items list waited for the release | Fixed: the release confirms, wherever the press was. The Items list and the Linkshell window still need press and release on one row |
 | Right release cancelled only menu levels, not Trade, Shop, Auction, Bazaar, Check, Delivery, GM tell and event windows | Fixed |
 | A release on no control was silent | Fixed in each window. Silent in the world, the log, a message page, the Map screen and after a press on a bar. A window whose rows take no pointer yet sounds 4 on each row |
 | The auction counter was silent for the pointer | Fixed: 1 for a move, and 2 or 4 for a click |
@@ -104,14 +104,47 @@ Rule: while a pane has the keys, it tests each frame whether the pointer is insi
 No press is needed, and any place in the window counts. The sound is that of the window key, 13 (4 where the window key plays 4).
 An event that locks the player turns this off, and so does a held grip or a middle scroll.
 
-The test is in 24 pane updates: Trust Ascension, equipment, the full log, the player trade, the treasure pool, macros, storage, blue magic,
+The test is in 24 updates: Trust Ascension, equipment, the full log, the player trade, the treasure pool, macros, storage, blue magic,
 the synthesis history, items, automaton equipment, the magic, ability and mount lists, emotes, the character selection, and three windows
 that were not named (0x102055f0). The event list filter and the equipment set pieces do not have it: only the window key moves their keys.
 
+The full log uses the test for its lines, not for a pane: a moving pointer puts the line cursor on the line under it, with no sound.
+The right 16 px, the place of the bar, do not count. In the character selection only the characters have the test: the pointer
+gives the keys to the Settings Management box, and it does not take them back.
+
 Kuluu: one system sends the window key when the pointer moves into the pane without the keys. It serves items, storage, both macro windows,
-emotes, the lists with an Options box, Trust Ascension, blue magic and automaton equipment.
+emotes, the lists with an Options box, Trust Ascension, blue magic, automaton equipment, the equipment window, the player trade,
+the treasure pool and the synthesis history. The full log and the character selection have their own system for the rule above.
 It asks once for each entry and only when the pointer moves. The reference moves its pointer to the focused control after a switch, and Kuluu does not.
-Open: the equipment window, the full log, the player trade, the treasure pool, the synthesis history and the character selection.
+
+## Config sliders and macro windows
+
+Question: what do the pointer messages do in the slider pages of Config and in the macro windows?
+
+Rule:
+
+- A release on a slider is Enter: it grabs the slider and keeps its level. The pointer never sets a level.
+- While a slider is grabbed, Left and Right change it by 1, and Up and Down do nothing. Enter and Cancel both let it go and keep the level.
+  So the next left release on the focused control, or a right release, lets it go. The wheel does nothing.
+- Macro grid and line editor: they follow [every window](#every-window). The pointer takes the cursor, and a release is Enter.
+  The Options box of each has the test of [windows with panes](#windows-with-panes).
+
+Kuluu: a slider answered the press and stayed grabbed at a second click. Both are fixed. While it is grabbed, a release on any choice lets it go.
+The macro buttons, the lines and the two Options boxes took no pointer, and now do.
+
+## Help Desk page
+
+Question: what is the largest custom window (`0x1021b850`), and what does the pointer do there?
+
+Rule: it is the page of the Help Desk, a text with links and answers. `0x10218BD0` makes it, and its leaf `0x1021AE00` sends the rescue request.
+
+- The page scrolls by pixels: 15 for a wheel notch, 150 for a page step on the bar, and any place for the grip.
+- Left and Right scroll it by 150 too, in opposite directions.
+- Up and Down go to the link before or after, and around at the ends.
+- Sound 1 plays for a scroll only when the page moved. A move of the link always plays it.
+- While an answer is awaited, only Cancel works.
+
+Kuluu: the wrapped Help Desk page follows the cursor row and has a bar without the pointer. It has no pixel scroll by key, wheel or bar.
 
 ## Count windows
 
@@ -127,7 +160,8 @@ Rule: the window has five controls: the number, more, fewer, all and one.
 - When no key or button is held, the cursor goes back to the number.
 
 Kuluu: fixed in the count and gil controls of the shop, trade, synthesis, delivery, storage, retrieve, own bazaar and auction price.
-Each part sends the key that does the same. The held step stays 1 for the pointer and for the keys.
+Each part sends the key that does the same. The held step grows as above for the keys and for the pointer.
+The item count of the delivery box is a digit control in Kuluu, and its step does not grow.
 In a gil control, Left and Right move the digit cursor as the keys do. The reference gil window was not compared for this.
 
 ## Where it was read
@@ -142,13 +176,15 @@ In a gil control, Left and Right move the digit cursor as the keys do. The refer
 - 0x101380d0 is the message page update. 0x10137e70, 0x10137eb0, 0x101fa130 and 0x101fa1a0 set and clear the flag that silences sound 4.
 - 0x10127770 is the test of the pane windows, for example in 0x10225c50 (magic and ability lists).
 - 0x1013b9b0 and 0x1013bac0 are the count window, and 0x10141f90 and 0x10141fc0 the gil window.
+- 0x10198a40 is the sound page of Config, for the sliders. 0x101a5f20 and 0x101a65e0 are the macro grid, and 0x101a6c60 the line editor.
+- 0x10139070 is the full log, 0x10242e30 the character selection and 0x102196c0 the scroll of the Help Desk page.
 - 0x100016c0 and 0x10001d90 read the wheel, 120 units for a notch.
 
 ## Unknowns
 
 - A held press asks for sound 1 twice in one frame for a new row. Whether that is louder than one was not heard.
 - Which of the more, fewer, all and one controls has which drawn picture.
-- The handlers of the Config sliders and the macro windows were not read for the pointer.
-- The largest custom window (0x1021b850) was read only in part. It is next to the Help Desk code and has its own confirm and cancel. Its name is not settled.
+- Whether a pointer over another control moves the focus while a slider is grabbed.
+- Which of Left and Right scrolls the Help Desk page down.
 - The generic window rule ignores the middle release. The windows with their own handler were not each checked for it.
 - That a held mouse button repeats on the clock of a held key follows from the shared state table. It was not timed.

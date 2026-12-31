@@ -183,7 +183,7 @@ pub(super) struct BoxPress {
     had_keys: bool,
     /// The held press came while it did not, so its click opens nothing.
     first: bool,
-    /// The roster has still to act on that press.
+    /// The roster has still to act on that press, or on a pointer that moved into the box.
     pending: bool,
 }
 
@@ -207,6 +207,36 @@ fn note_box_keys(
     press.pending = false;
     if !pills.iter().any(|(_, held)| held) {
         press.first = false;
+    }
+}
+
+/// A pointer that moves into the box while the characters have the keys acts as the window key,
+/// once for each entry (docs/charts/input-window-pointer.md#windows-with-panes).
+fn enter_box_by_pointer(
+    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
+    boxes: Query<
+        (
+            &ComputedNode,
+            &bevy::ui::UiGlobalTransform,
+            &InheritedVisibility,
+        ),
+        With<RosterOptions>,
+    >,
+    mut last_place: Local<Option<Vec2>>,
+    mut inside: Local<bool>,
+    mut press: ResMut<BoxPress>,
+) {
+    let place = windows.single().ok().and_then(Window::cursor_position);
+    let moved = std::mem::replace(&mut *last_place, place) != place;
+    let holds = place.is_some_and(|at| {
+        boxes.iter().any(|(node, origin, visible)| {
+            kuluu_render::hud::window_pane::pane_holds(at, node, origin, visible)
+        })
+    });
+    if !holds || press.had_keys {
+        *inside = holds;
+    } else if moved && !std::mem::replace(&mut *inside, true) {
+        press.pending = true;
     }
 }
 
@@ -308,7 +338,9 @@ impl Plugin for SettingsManagementPlugin {
             .init_resource::<BoxPress>()
             .add_systems(
                 First,
-                note_box_keys.run_if(in_state(LauncherState::CharList)),
+                (note_box_keys, enter_box_by_pointer)
+                    .chain()
+                    .run_if(in_state(LauncherState::CharList)),
             )
             .add_systems(
                 OnEnter(LauncherState::SettingsSlots),

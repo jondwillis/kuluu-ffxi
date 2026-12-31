@@ -18,8 +18,25 @@ pub enum WindowPane {
     MacroLineOptions,
     EmoteList,
     EmoteOptions,
+    EquipmentGrid,
+    EquipmentItems,
+    TradeOffer,
+    TradePartner,
+    SynthesisHistory,
+    SynthesisOptions,
     /// A pane without the keys, in a window that is drawn anew when the keys move.
     Waiting,
+}
+
+/// A control of a macro window, with its place in the pane. The pointer on it takes the pane's
+/// cursor, and a release on it is Enter.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+#[require(bevy::picking::hover::Hovered)]
+pub enum MacroControl {
+    Button(usize),
+    ButtonOption(usize),
+    Field(usize),
+    LineOption(usize),
 }
 
 /// Whether the drawn pane holds `at`, in logical points.
