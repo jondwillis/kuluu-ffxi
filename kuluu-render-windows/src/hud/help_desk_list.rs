@@ -4,14 +4,14 @@
 //! The Help Desk owner publishes each page through the shared provider
 //! projection and describes its drawing in [`HelpDeskListPages`]. This plugin
 //! draws the framed list that replaces the Commands window, compass and clock
-//! while a page is open, and turns pointer presses into row activation. Rows
+//! while a page is open, and turns pointer releases into row activation. Rows
 //! keep their provider identity, so a stale projection cannot activate.
 
 use crate::hud::list_hover::ListHover;
 use std::collections::BTreeMap;
 
 use bevy::ecs::system::SystemParam;
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui::{ComputedNode, ScrollPosition, UiGlobalTransform, UiSystems};
 use bevy::ui_widgets::Button;
@@ -239,7 +239,7 @@ impl Plugin for HelpDeskListPlugin {
         app.init_resource::<HelpDeskListPages>()
             .init_resource::<ListWindow>()
             .init_resource::<HelpDeskArt>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
@@ -788,7 +788,7 @@ fn animate_hand(time: Option<Res<Time>>, mut frames: Query<(&HandFrame, &mut Vis
 }
 
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     list: OpenList,
     rows: Query<&Row>,
     mut pointing: ListHover,
@@ -798,7 +798,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     if list.current().is_none() {
         return;
     }

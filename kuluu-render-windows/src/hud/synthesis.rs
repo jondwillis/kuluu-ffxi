@@ -636,6 +636,7 @@ impl Plugin for SynthesisPresentationPlugin {
             app.add_plugins(MenuListPlugin);
         }
         add_detail_icon_plates(app);
+        list_view::add_scroll_grip(app);
         app.insert_resource(SynthesisPresentationReady)
             .init_resource::<SynthesisScreen>()
             .init_resource::<CrystalViewport>()
@@ -646,6 +647,7 @@ impl Plugin for SynthesisPresentationPlugin {
                     place_crystal_card,
                     (
                         fit_material_page,
+                        drag_list_grip,
                         update_crystal_list,
                         update_window,
                         update_pane_input,
@@ -1515,6 +1517,62 @@ fn fit_material_page(
         } else {
             // A taller page while the picker is closed keeps the list's last row at the bottom.
             grid.viewport.start = grid.viewport.start.min(total.saturating_sub(rows));
+        }
+    }
+}
+
+/// Scrolls the list that has the keys by the pointer: the crystals, the materials or History.
+fn drag_list_grip(
+    mut mode: Option<ResMut<InputMode>>,
+    mut screen: ResMut<SynthesisScreen>,
+    mut viewport: ResMut<CrystalViewport>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    budgets: Query<&RowBudget, Or<(With<CrystalSurface>, With<WindowSurface>)>>,
+    thumbs: Query<Entity, With<SynthScrollThumb>>,
+) {
+    let Some((page, cursor)) = SynthesisPage::current(mode.as_deref()) else {
+        return;
+    };
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    let rows = budgets.single().map_or(LIST_ROWS, RowBudget::visible);
+    let total = match page {
+        SynthesisPage::Crystals => screen.crystals().len(),
+        SynthesisPage::History
+            if screen.history_options.is_none() && screen.history_focus.is_none() =>
+        {
+            screen.history.len()
+        }
+        SynthesisPage::Grid => {
+            let total = screen.rows.len();
+            let Some((start, cursor)) = screen
+                .grid
+                .as_ref()
+                .filter(|grid| grid.quantity.is_none())
+                .and_then(|grid| Some((grid.viewport.start, grid.picker?)))
+            else {
+                return;
+            };
+            let next = drag.page_for_own_cursor(thumb, start, cursor, total, rows);
+            if let Some((start, cursor)) = next {
+                if let Some(grid) = screen.grid.as_mut() {
+                    grid.viewport.start = start;
+                    grid.picker = Some(cursor);
+                    grid.picker_memory = cursor;
+                }
+            }
+            return;
+        }
+        _ => return,
+    };
+    let Some((start, cursor)) = drag.page_for(thumb, viewport.0.start, cursor, total, rows) else {
+        return;
+    };
+    viewport.0.start = start;
+    if let Some(InputMode::Menu(stack)) = mode.as_deref_mut() {
+        if let Some(level) = stack.current_mut() {
+            level.cursor = cursor;
         }
     }
 }

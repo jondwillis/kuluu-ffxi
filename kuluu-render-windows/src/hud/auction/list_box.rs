@@ -3,7 +3,6 @@
 
 use super::*;
 use crate::hud::list_view::ScrollGripDrag;
-use kuluu_render_core::pointer_state::MousePointer;
 use kuluu_render_ui::row_budget::BudgetSlot;
 
 #[derive(Component)]
@@ -68,15 +67,10 @@ pub(super) fn update_scrollbar(
 
 pub(super) fn add_grip(app: &mut App) {
     list_view::add_scroll_grip(app);
-    app.add_systems(
-        Update,
-        drag_bid_grip
-            .run_if(|pointer: Option<Res<MousePointer>>| pointer.is_some_and(|p| p.left))
-            .before(update_auction_screen),
-    );
+    app.add_systems(Update, drag_bid_grip.before(update_auction_screen));
 }
 
-/// Pages the Bid list while its scroll grip is held.
+/// Scrolls the Bid list by the pointer.
 fn drag_bid_grip(
     state: Res<SceneState>,
     mut screen: ResMut<AuctionScreenState>,

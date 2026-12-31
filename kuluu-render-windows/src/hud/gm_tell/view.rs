@@ -157,10 +157,10 @@ pub(super) fn gm_tell_pointer_system(
     hovered: Query<(Entity, &Hovered, &GmTellRow)>,
     rows: Query<&GmTellRow>,
     parents: Query<&ChildOf>,
-    mut presses: MessageReader<bevy::picking::events::PointerPress>,
+    mut releases: MessageReader<bevy::picking::events::PointerRelease>,
     mut activated: MessageWriter<GmTellChoiceActivated>,
 ) {
-    let pressed = crate::hud::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = crate::hud::primary_released_rows(&mut releases, &rows, &parents);
     let pointed = hover.take(hovered.iter().map(|(row, over, _)| (row, over.0)));
     let InputMode::GmTell(cursor) = *mode else {
         return;

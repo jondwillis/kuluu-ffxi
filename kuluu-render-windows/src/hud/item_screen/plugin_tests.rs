@@ -10,7 +10,7 @@ fn window_app() -> App {
     let mut app = App::new();
     app.add_plugins(bevy::asset::AssetPlugin::default());
     app.init_asset::<Image>();
-    app.add_message::<PointerPress>()
+    app.add_message::<PointerRelease>()
         .add_message::<PointerClick>()
         .add_message::<PointerInput>()
         .init_resource::<kuluu_render_ui::keybinds::Bindings>()

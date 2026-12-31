@@ -140,6 +140,7 @@ pub fn spawn_price_set<M: bevy::prelude::Component>(
     parent: &mut bevy::prelude::ChildSpawnerCommands,
     mark: impl Fn(SpinnerSlot) -> M,
 ) {
+    use crate::hud::stack_count::CountButton;
     use bevy::prelude::*;
     let text = |slot: SpinnerSlot, size: f32| {
         (
@@ -164,18 +165,22 @@ pub fn spawn_price_set<M: bevy::prelude::Component>(
                     ..default()
                 })
                 .with_children(|row| {
-                    row.spawn(text(SpinnerSlot::All, SPINNER_TEXT_PX));
-                    row.spawn(text(SpinnerSlot::Less, SPINNER_TEXT_PX));
+                    row.spawn((CountButton::Left, text(SpinnerSlot::All, SPINNER_TEXT_PX)));
+                    row.spawn((CountButton::Left, text(SpinnerSlot::Less, SPINNER_TEXT_PX)));
                     row.spawn(Node {
                         flex_direction: FlexDirection::Column,
                         align_items: AlignItems::Center,
                         ..default()
                     })
                     .with_children(|column| {
-                        column.spawn(text(SpinnerSlot::Plus, SPINNER_SMALL_TEXT_PX));
+                        column.spawn((
+                            CountButton::More,
+                            text(SpinnerSlot::Plus, SPINNER_SMALL_TEXT_PX),
+                        ));
                         column
                             .spawn((
                                 mark(SpinnerSlot::Field),
+                                CountButton::Number,
                                 Node {
                                     flex_direction: FlexDirection::Row,
                                     align_items: AlignItems::Center,
@@ -188,10 +193,19 @@ pub fn spawn_price_set<M: bevy::prelude::Component>(
                                     field.spawn(text(cell, SPINNER_TEXT_PX));
                                 }
                             });
-                        column.spawn(text(SpinnerSlot::Minus, SPINNER_SMALL_TEXT_PX));
+                        column.spawn((
+                            CountButton::Fewer,
+                            text(SpinnerSlot::Minus, SPINNER_SMALL_TEXT_PX),
+                        ));
                     });
-                    row.spawn(text(SpinnerSlot::Suffix, SPINNER_TEXT_PX));
-                    row.spawn(text(SpinnerSlot::Floor, SPINNER_TEXT_PX));
+                    row.spawn((
+                        CountButton::Right,
+                        text(SpinnerSlot::Suffix, SPINNER_TEXT_PX),
+                    ));
+                    row.spawn((
+                        CountButton::Right,
+                        text(SpinnerSlot::Floor, SPINNER_TEXT_PX),
+                    ));
                 });
             control.spawn(text(SpinnerSlot::Cap, SPINNER_SMALL_TEXT_PX));
         });

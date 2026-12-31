@@ -31,7 +31,7 @@
 //! and clears them; this module only draws.
 
 use bevy::ecs::system::SystemParam;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_dat::main_dll::PassageZone;
@@ -761,8 +761,10 @@ impl Plugin for PlayerSearchPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        super::list_view::add_scroll_grip(app);
         app.init_resource::<MuteRemoveGate>()
-            .add_message::<PointerPress>()
+            .init_resource::<ResultsList>()
+            .add_message::<PointerRelease>()
             .add_message::<AreaRowPressed>()
             .init_resource::<AreaListView>()
             .add_systems(Update, (area_list_hover, area_list_press))
@@ -774,7 +776,9 @@ impl Plugin for PlayerSearchPresentationPlugin {
                 Update,
                 (
                     update_area_list.before(MenuListSet),
-                    update_results_window.before(super::item_screen::yield_compass_and_clock),
+                    (drag_results_grip, update_results_window)
+                        .chain()
+                        .before(super::item_screen::yield_compass_and_clock),
                     update_remove_option.before(MenuListSet),
                     update_remove_question.before(MenuListSet),
                 ),
@@ -973,11 +977,11 @@ fn area_list_press(
     table: Option<Res<SearchAreaTable>>,
     view: Option<Res<AreaListView>>,
     rows: Query<&AreaListSlot>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
     mut pressed: MessageWriter<AreaRowPressed>,
 ) {
-    let slots = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let slots = super::primary_released_rows(&mut releases, &rows, &parents);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
     let view = view.as_deref().copied().unwrap_or_default();
     let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot, view) else {
@@ -1186,10 +1190,48 @@ fn results_min_height(rows: usize) -> Val {
         .val()
 }
 
+/// The page of the results window. The pointer scrolls it.
+#[derive(Resource, Debug, Default)]
+struct ResultsList {
+    viewport: ListViewport,
+    total: usize,
+    visible: usize,
+}
+
+/// Scrolls the results by the pointer.
+fn drag_results_grip(
+    mut mode: ResMut<InputMode>,
+    mut list: ResMut<ResultsList>,
+    mut drag: ResMut<super::list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<ResultsThumb>>,
+) {
+    let focus = search_stack(&mode).and_then(|stack| stack.search_results);
+    let Some(focus) = focus.filter(|focus| focus.awaiting.is_none() && focus.removal.is_none())
+    else {
+        return;
+    };
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    // The cursor counts the title row, and the page does not.
+    let row = focus.cursor.saturating_sub(1);
+    let start = list.viewport.start;
+    let next = drag.page_for_own_cursor(thumb, start, row, list.total, list.visible);
+    let Some((start, row)) = next else {
+        return;
+    };
+    list.viewport.start = start;
+    if let InputMode::Menu(stack) = &mut *mode {
+        if let Some(focus) = stack.search_results.as_mut() {
+            focus.cursor = row + 1;
+        }
+    }
+}
+
 /// The first drawn result row and the bar over it.
 #[derive(SystemParam)]
 struct ResultsPage<'w, 's> {
-    viewport: Local<'s, ListViewport>,
+    list: ResMut<'w, ResultsList>,
     budgets: Query<'w, 's, &'static RowBudget, With<ResultsWindow>>,
     tracks: Query<
         'w,
@@ -1387,7 +1429,7 @@ fn update_results_window(
         window.display = want;
     }
     let Some(focus_state) = focus_state else {
-        *page.viewport = ListViewport::default();
+        *page.list = ResultsList::default();
         return;
     };
     let visible = page.budgets.single().map_or(MAX_ROWS, RowBudget::visible);
@@ -1396,9 +1438,12 @@ fn update_results_window(
         window.min_height = min_height;
     }
     let total = view.as_ref().map_or(0, |view| view.rows.len());
-    page.viewport
+    page.list.total = total;
+    page.list.visible = visible;
+    page.list
+        .viewport
         .follow_rows(focus_state.cursor.saturating_sub(1), total, visible);
-    let start = page.viewport.start;
+    let start = page.list.viewport.start;
     if let (Ok(mut track), Ok(mut thumb)) = (page.tracks.single_mut(), page.thumbs.single_mut()) {
         super::list_view::apply_scrollbar_page(&mut track, &mut thumb, start, total, visible);
     }
@@ -2220,6 +2265,7 @@ mod tests {
     fn the_window_draws_title_and_rows_while_open() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         scene.snapshot.zone_id = Some(107);
@@ -2294,6 +2340,7 @@ mod tests {
     fn the_window_shortens_only_a_name_too_wide_for_its_column() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         scene.snapshot.player_search = answer(
@@ -2329,6 +2376,7 @@ mod tests {
     fn a_waiting_window_is_an_empty_frame_until_its_answer() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         // The rows of an older query must not show under the new one.
@@ -2397,6 +2445,7 @@ mod tests {
         let count = rows.len();
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         scene.snapshot.player_search = answer(rows, count as u16);
@@ -2473,7 +2522,7 @@ mod tests {
         stack.search_area = Some(ListFocus { cursor: 1, top: 1 });
         let mut app = App::new();
         app.add_message::<PointerInput>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<AreaRowPressed>()
             .insert_resource(InputMode::Menu(stack))
             .init_resource::<SceneState>()
@@ -2494,7 +2543,7 @@ mod tests {
             panic!("menu");
         };
         assert_eq!(stack.search_area, Some(ListFocus { cursor: 2, top: 1 }));
-        app.world_mut().write_message(PointerPress {
+        app.world_mut().write_message(PointerRelease {
             entity: row,
             pointer: Pointer::new(
                 PointerId::Mouse,
@@ -2508,7 +2557,6 @@ mod tests {
             ),
             button: PointerButton::Primary,
             hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-            count: 1,
         });
         app.update();
         let pressed: Vec<AreaRowPressed> = app
@@ -2533,6 +2581,7 @@ mod tests {
             };
             laid.insert_resource(scene)
                 .add_systems(Startup, spawn_results_window)
+                .init_resource::<ResultsList>()
                 .add_systems(Update, update_results_window);
             for cursor in [1, MAX_ROWS, 1] {
                 let mut stack = MenuStack::root();

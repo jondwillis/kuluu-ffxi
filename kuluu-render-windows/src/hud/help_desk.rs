@@ -4,7 +4,7 @@ use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use std::sync::Arc;
 
-use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
+use bevy::picking::{events::PointerRelease, hover::Hovered, Pickable};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 use ffxi_dat::DatRoot;
@@ -118,7 +118,7 @@ impl Plugin for HelpDeskPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HelpDeskPresentationReady>()
             .init_resource::<HelpDeskArt>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
             .add_systems(Update, load_art.before(MenuNavigationSet::Providers))
@@ -472,7 +472,7 @@ fn update_surface(
 }
 
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     rows: Query<&Row>,
@@ -483,7 +483,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     let active = mode.as_deref().is_some_and(|mode| {
         let InputMode::Menu(stack) = mode else {
             return false;

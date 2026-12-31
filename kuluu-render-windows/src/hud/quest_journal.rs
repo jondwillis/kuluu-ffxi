@@ -15,7 +15,7 @@
 //! (docs/mission-journal-observations-20261222.json).
 
 use crate::hud::list_hover::ListHover;
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 use bevy::ui_widgets::Button;
@@ -263,7 +263,7 @@ impl Plugin for QuestJournalPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(QuestJournalPresentationAvailable)
             .init_resource::<QuestJournalView>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
@@ -825,7 +825,7 @@ fn spawn_row(
 }
 
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     view: Res<QuestJournalView>,
@@ -837,7 +837,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     if open_page(mode.as_deref(), dynamic.as_deref(), &view).is_none() {
         return;
     }

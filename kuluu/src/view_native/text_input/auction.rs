@@ -1,4 +1,4 @@
-use super::window_cues::{auction_cue, WindowCues};
+use super::window_cues::{auction_click_cue, auction_cue, WindowCues};
 use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
@@ -158,6 +158,13 @@ fn auction_mouse_system(
 ) {
     for ev in activated.read() {
         if matches!(*mode, InputMode::Auction) {
+            let snapshot = &scene_state.snapshot;
+            if !busy_ignores(snapshot) {
+                auction::apply_hover(&mut screen, snapshot, inv.rows.len(), ev.region, ev.slot);
+                if !refused_for_unanswered_bid(&screen, snapshot) {
+                    cues.report(auction_click_cue(&screen, &inv, snapshot));
+                }
+            }
             match auction_click(
                 ev.region,
                 ev.slot,

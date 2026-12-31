@@ -23,7 +23,7 @@ use crate::hud::style::pt;
 use crate::hud::window_effect::WindowIdentity;
 use bevy::ecs::change_detection::Tick;
 use bevy::ecs::system::{SystemChangeTick, SystemParam};
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
@@ -307,7 +307,7 @@ impl Plugin for CataloguePresentationCorePlugin {
             .init_resource::<CataloguePresentationAvailable>()
             .init_resource::<CursorArt>()
             .init_resource::<CatalogueCursorReady>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuProviderHovered>()
             .add_message::<MenuRowActivated>()
             .add_message::<CatalogueSortRequested>()
@@ -1366,7 +1366,7 @@ fn paint(
     }
 }
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mode: Option<Res<InputMode>>,
     rows: Query<&Row>,
     mut pointing: ListHover,
@@ -1397,7 +1397,7 @@ fn pointer_intents(
             hover.write(MenuProviderHovered(row.selection));
         }
     }
-    for row in super::primary_pressed_rows(&mut presses, &rows, &parents) {
+    for row in super::primary_released_rows(&mut releases, &rows, &parents) {
         if valid(row) {
             if row.sort {
                 sort.write(CatalogueSortRequested {

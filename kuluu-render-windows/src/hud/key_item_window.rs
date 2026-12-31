@@ -580,11 +580,11 @@ fn key_item_window_click(
     texts: Option<Res<KeyItemDescriptions>>,
     viewport: Res<KeyItemViewport>,
     rows: Query<&KeyItemWindowRow>,
-    mut presses: MessageReader<bevy::picking::events::PointerPress>,
+    mut releases: MessageReader<bevy::picking::events::PointerRelease>,
     parents: Query<&ChildOf>,
     mut out: MessageWriter<MenuRowActivated>,
 ) {
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     let InputMode::Menu(stack) = &*mode else {
         return;
     };

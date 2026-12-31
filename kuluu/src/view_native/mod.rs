@@ -26,6 +26,7 @@ pub mod config_submenus;
 pub mod connection_lost;
 pub mod conquest;
 pub mod conquest_area_notice;
+mod count_pointer;
 pub mod currencies;
 pub mod cutscene_session;
 mod dat_roots;
@@ -853,7 +854,10 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         kuluu_render::hud::casting_time::CastingTimePlugins,
         HudPlugins,
         MousePlugin,
-        menu_right_click::MenuRightClickCancelPlugin,
+        (
+            menu_right_click::MenuRightClickCancelPlugin,
+            count_pointer::CountPointerPlugin,
+        ),
         chord_nav::ChordNavPlugin,
         launcher_backdrop::LauncherBackdropPlugin,
         kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin,

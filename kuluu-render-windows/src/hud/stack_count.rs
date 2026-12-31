@@ -20,6 +20,21 @@ use crate::hud::pixel_shape::{self, Span};
 use crate::hud::style::{self, space, text_size};
 use crate::hud::typography::MenuLabelFace;
 
+/// The parts of a count or gil control that take the pointer. Each one does what its key does
+/// (docs/charts/input-window-pointer.md#count-windows).
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+#[require(bevy::picking::hover::Hovered)]
+pub enum CountButton {
+    /// The number, which accepts the count.
+    Number,
+    More,
+    Fewer,
+    /// The arrow and the word at the left of the number.
+    Left,
+    /// The arrow and the number at the right of it.
+    Right,
+}
+
 /// The count a player sets before a purchase or a sale of a stack, or the
 /// unit price of a bazaar item.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -185,18 +200,32 @@ const COUNT_FIELD_HEIGHT: f32 = space::MARGIN.pt();
 
 fn spawn_side_arrow(parent: &mut ChildSpawnerCommands, points_left: bool) {
     let (width, rows) = SIDE_ARROW;
-    pixel_shape::spawn_shape(
-        parent,
-        width,
-        f32::from(rows),
-        &pixel_shape::side_triangle(width, rows, points_left),
-        ARROW,
-    );
+    let button = if points_left {
+        CountButton::Left
+    } else {
+        CountButton::Right
+    };
+    parent
+        .spawn((button, Node::default()))
+        .with_children(|arrow| {
+            pixel_shape::spawn_shape(
+                arrow,
+                width,
+                f32::from(rows),
+                &pixel_shape::side_triangle(width, rows, points_left),
+                ARROW,
+            );
+        });
 }
 
 /// The up or down arrow with its plus or minus mark. The mark hangs off the arrow's right
 /// side, so the arrow stays centred on the number.
 fn spawn_step_arrow(parent: &mut ChildSpawnerCommands, up: bool) {
+    let button = if up {
+        CountButton::More
+    } else {
+        CountButton::Fewer
+    };
     let (width, rows) = STEP_ARROW;
     let height = f32::from(rows);
     let ((mark_width, mark_height), mark_top, spans): (_, _, Vec<Span>) = if up {
@@ -211,12 +240,15 @@ fn spawn_step_arrow(parent: &mut ChildSpawnerCommands, up: bool) {
         (MINUS_SIZE, height - h, vec![[0.0, 0.0, w, h]])
     };
     parent
-        .spawn(Node {
-            width: style::pt(width),
-            height: style::pt(height),
-            flex_shrink: 0.0,
-            ..default()
-        })
+        .spawn((
+            button,
+            Node {
+                width: style::pt(width),
+                height: style::pt(height),
+                flex_shrink: 0.0,
+                ..default()
+            },
+        ))
         .with_children(|arrow| {
             pixel_shape::spawn_shape(
                 arrow,
@@ -300,6 +332,7 @@ fn spawn_with<M: Component>(
                     };
                     number
                         .spawn((
+                            CountButton::Number,
                             Node {
                                 width: style::pt(width),
                                 min_height: height,
@@ -350,10 +383,13 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|label| {
-                    label.spawn(caption(
-                        StackCountPart::All,
-                        text_size::RULE_TITLE,
-                        text_size::RULE_TITLE_TRACKING_PX,
+                    label.spawn((
+                        CountButton::Left,
+                        caption(
+                            StackCountPart::All,
+                            text_size::RULE_TITLE,
+                            text_size::RULE_TITLE_TRACKING_PX,
+                        ),
                     ));
                 });
                 row.spawn(Node {
@@ -383,7 +419,10 @@ fn spawn_with<M: Component>(
                         })
                         .with_children(|line| {
                             spawn_side_arrow(line, false);
-                            line.spawn(caption(StackCountPart::One, text_size::TITLE, 0.0));
+                            line.spawn((
+                                CountButton::Right,
+                                caption(StackCountPart::One, text_size::TITLE, 0.0),
+                            ));
                         });
                     right.spawn(caption(StackCountPart::Max, text_size::TITLE, 0.0));
                 });
@@ -406,16 +445,22 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|row| {
-                    row.spawn(caption(
-                        StackCountPart::All,
-                        text_size::RULE_TITLE,
-                        text_size::RULE_TITLE_TRACKING_PX,
+                    row.spawn((
+                        CountButton::Left,
+                        caption(
+                            StackCountPart::All,
+                            text_size::RULE_TITLE,
+                            text_size::RULE_TITLE_TRACKING_PX,
+                        ),
                     ));
                     spawn_side_arrow(row, true);
                     value_column(row, false);
                     row.spawn(caption(StackCountPart::Max, text_size::TITLE, 0.0));
                     spawn_side_arrow(row, false);
-                    row.spawn(caption(StackCountPart::One, text_size::TITLE, 0.0));
+                    row.spawn((
+                        CountButton::Right,
+                        caption(StackCountPart::One, text_size::TITLE, 0.0),
+                    ));
                 });
         });
 }

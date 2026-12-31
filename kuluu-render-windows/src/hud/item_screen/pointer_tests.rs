@@ -2,7 +2,7 @@ use super::*;
 use bevy::camera::NormalizedRenderTarget;
 use bevy::picking::{
     backend::HitData,
-    events::Pointer,
+    events::{Pointer, PointerPress},
     pointer::{Location, PointerAction, PointerButton, PointerId, PointerInput},
 };
 
@@ -27,6 +27,7 @@ fn motion(app: &mut App, pointer_id: PointerId, delta: Vec2) {
 fn setup(movement_provider: bool) -> (App, Entity, Entity) {
     let mut app = App::new();
     app.add_message::<PointerPress>()
+        .add_message::<PointerRelease>()
         .add_message::<PointerClick>()
         .add_message::<MenuRowActivated>()
         .add_message::<item_detail::InventorySortRequested>()
@@ -179,6 +180,15 @@ fn press(app: &mut App, entity: Entity) {
     });
 }
 
+fn release(app: &mut App, entity: Entity) {
+    app.world_mut().write_message(PointerRelease {
+        entity,
+        pointer: Pointer::new(PointerId::Mouse, location()),
+        button: PointerButton::Primary,
+        hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+    });
+}
+
 fn click(app: &mut App, entity: Entity) {
     app.world_mut().write_message(PointerClick {
         entity,
@@ -227,7 +237,7 @@ fn missing_motion_provider_keeps_keyboard_focus_and_click_confirmation_remains_i
         .collect();
     assert_eq!(activations.len(), 1);
     assert_eq!(activations[0].slot, 1);
-    press(&mut app, option);
+    release(&mut app, option);
     app.update();
     assert_eq!(
         *app.world().resource::<ItemMenuFocus>(),
@@ -238,7 +248,7 @@ fn missing_motion_provider_keeps_keyboard_focus_and_click_confirmation_remains_i
         .resource::<Messages<item_detail::InventorySortRequested>>()
         .is_empty());
     let confirm = app.world_mut().spawn(ItemOptionsAction::Confirm(0)).id();
-    press(&mut app, confirm);
+    release(&mut app, confirm);
     app.update();
     assert_eq!(
         app.world_mut()

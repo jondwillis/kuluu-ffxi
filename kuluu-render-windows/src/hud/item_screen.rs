@@ -2,7 +2,7 @@ use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines, FitDetail
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::picking::events::{PointerClick, PointerPress};
+use bevy::picking::events::{PointerClick, PointerRelease};
 use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
@@ -22,6 +22,7 @@ use crate::hud::menu::{self, DynamicMenuRow, MenuRowActivated};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
+use kuluu_render_core::audio_state::MenuCue;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_hints::InputHints;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
@@ -1993,6 +1994,7 @@ pub(crate) fn item_row_mouse_hover_system(
     mut focus: ResMut<ItemMenuFocus>,
     mut hover: ListHover,
     rows: Query<(Entity, &Hovered, &ItemListRow)>,
+    cues: Option<ResMut<Messages<MenuCue>>>,
 ) {
     let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
     let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) else {
@@ -2016,6 +2018,7 @@ pub(crate) fn item_row_mouse_hover_system(
     if list_idx < total {
         if focus.beside_list() {
             focus.exit_sort();
+            sound_pane_switch(cues);
         }
         if level.cursor != list_idx {
             level.cursor = list_idx;
@@ -2061,6 +2064,14 @@ pub(crate) fn item_row_mouse_click_system(
     }
 }
 
+/// The pointer moves the keys to another pane with the sound of the window key
+/// (docs/charts/input-window-pointer.md#windows-with-panes).
+fn sound_pane_switch(cues: Option<ResMut<Messages<MenuCue>>>) {
+    if let Some(mut cues) = cues {
+        cues.write(MenuCue::Switch);
+    }
+}
+
 pub(crate) fn sort_option_mouse_system(
     mut mode: ResMut<InputMode>,
     state: Res<SceneState>,
@@ -2071,11 +2082,12 @@ pub(crate) fn sort_option_mouse_system(
     mut hover: ListHover,
     rows: Query<(Entity, &Hovered, &ItemOptionsAction)>,
     targets: Query<&ItemOptionsAction>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
+    cues: Option<ResMut<Messages<MenuCue>>>,
 ) {
     let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &targets, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &targets, &parents);
     if !matches!(*mode, InputMode::Menu(_)) {
         return;
     }
@@ -2087,8 +2099,12 @@ pub(crate) fn sort_option_mouse_system(
     let prompt_open = matches!(*focus, ItemMenuFocus::SortConfirm { .. });
     if let Some((_, _, ItemOptionsAction::Sort(id))) = pointed.and_then(|row| rows.get(row).ok()) {
         if !prompt_open {
+            let from_list = !focus.beside_list();
             sort.cursor = *id;
             focus.enter_sort(*id);
+            if from_list {
+                sound_pane_switch(cues);
+            }
         }
     }
     for action in pressed_rows {

@@ -3,7 +3,7 @@ use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::pointer::PointerButton;
 use kuluu_render::audio_state::CursorRowState;
 use kuluu_render::hud::automaton_equipment::{
@@ -27,7 +27,7 @@ impl Plugin for AutomatonEquipmentMenuPlugin {
             .init_resource::<AutomatonScreen>()
             .init_resource::<AutomatonCatalog>()
             .add_message::<MenuRowActivated>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
@@ -507,10 +507,10 @@ fn resolve_automaton_hit(
         })
 }
 
-/// Primary presses on the screen: a grid cell chooses its slot and opens its list, a list
+/// Primary releases on the screen: a grid cell chooses its slot and opens its list, a list
 /// row activates like Enter, and a picker row applies its element.
 fn automaton_pointer_system(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
     cells: Query<&AutomatonCell>,
     rows_q: Query<&AutomatonListRow>,
@@ -538,7 +538,7 @@ fn automaton_pointer_system(
     let Some(automaton) = state.snapshot.self_automaton.as_ref() else {
         return;
     };
-    for press in presses.read() {
+    for press in releases.read() {
         if press.button != PointerButton::Primary {
             continue;
         }

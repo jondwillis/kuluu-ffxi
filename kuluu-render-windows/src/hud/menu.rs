@@ -1,6 +1,6 @@
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
@@ -2804,10 +2804,10 @@ pub fn menu_mouse_click_system(
     dynamic: Res<DynamicMenu>,
     rows: Query<&ProviderMenuRow>,
     mut out: MessageWriter<MenuRowActivated>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
 ) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &rows, &parents);
     let InputMode::Menu(stack) = &*mode else {
         return;
     };
@@ -3332,7 +3332,7 @@ mod tests {
         use crate::hud::chat_panel::{ChatPanel, ChatPanelPlugin};
         use crate::hud::equipment_screen::EquipScreenRoot;
         use bevy::input::mouse::MouseWheel;
-        use bevy::picking::events::PointerPress;
+        use bevy::picking::events::PointerRelease;
         use kuluu_render_core::pointer_state::MousePointer;
 
         let mut app = root_menu_app(0);
@@ -3341,7 +3341,7 @@ mod tests {
             .init_resource::<UiScale>()
             .init_resource::<MousePointer>()
             .add_message::<MouseWheel>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_systems(PreStartup, crate::hud::spawn_bottom_left_stack)
             .add_plugins(ChatPanelPlugin::new(PreStartup));
         app.world_mut().run_schedule(PreStartup);
@@ -3640,7 +3640,7 @@ mod tests {
         app.add_message::<MenuProviderHovered>()
             .add_message::<bevy::picking::pointer::PointerInput>()
             .add_message::<MenuRowActivated>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_systems(
                 Update,
                 (menu_mouse_hover_system, menu_mouse_click_system).after(update_main_menu),
@@ -3657,8 +3657,8 @@ mod tests {
         crate::hud::list_hover::test_pointer::move_mouse(&mut app);
         let world = app.world_mut();
         world
-            .resource_mut::<Messages<PointerPress>>()
-            .write(PointerPress {
+            .resource_mut::<Messages<PointerRelease>>()
+            .write(PointerRelease {
                 entity,
                 pointer: Pointer::new(
                     PointerId::Mouse,
@@ -3672,7 +3672,6 @@ mod tests {
                 ),
                 button: PointerButton::Primary,
                 hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-                count: 1,
             });
         // Keep the press buffered across both updates so message expiry cannot hide replay.
         app.world_mut().run_schedule(Update);
@@ -3690,7 +3689,10 @@ mod tests {
         assert_eq!(stack.current().unwrap().kind, kind);
         assert_eq!(stack.current().unwrap().cursor, 0);
         assert_eq!(stack.levels[0].cursor, 19);
-        assert!(!app.world().resource::<Messages<PointerPress>>().is_empty());
+        assert!(!app
+            .world()
+            .resource::<Messages<PointerRelease>>()
+            .is_empty());
         {
             let mut mode = app.world_mut().resource_mut::<InputMode>();
             let InputMode::Menu(stack) = &mut *mode else {

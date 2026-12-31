@@ -3,7 +3,7 @@
 //! panel stands below it in the same column.
 
 use crate::hud::list_hover::ListHover;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
@@ -110,10 +110,10 @@ fn click_item_drop_confirm(
     mode: Res<InputMode>,
     rows: Query<&ItemDropConfirmRow>,
     parents: Query<&ChildOf>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mut out: MessageWriter<MenuRowActivated>,
 ) {
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     if confirm_level(&mode).is_none() {
         return;
     }

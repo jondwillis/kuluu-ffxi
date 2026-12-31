@@ -3,7 +3,7 @@
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use bevy::ecs::schedule::InternedScheduleLabel;
-use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
+use bevy::picking::{events::PointerRelease, hover::Hovered, Pickable};
 use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
@@ -241,13 +241,14 @@ impl Plugin for ViewHousePresentationPlugin {
         }
         add_tinted_text(app);
         crate::hud::item_screen::add_detail_icon_plates(app);
+        list_view::add_scroll_grip(app);
         app.insert_resource(ViewHousePresentationAvailable)
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
             .add_message::<ViewHouseRowHovered>()
             .add_message::<ViewHouseRowPressed>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuProviderHovered>()
             .add_message::<MenuRowActivated>()
             .configure_sets(
@@ -260,6 +261,11 @@ impl Plugin for ViewHousePresentationPlugin {
                 Update,
                 (
                     update_surface.before(MenuListSet),
+                    drag_pane_grip
+                        .after(fit_storage_rows)
+                        .before(update_rows)
+                        .before(update_scrollbars)
+                        .before(update_detail),
                     fit_storage_rows
                         .before(update_rows)
                         .before(update_scrollbars)
@@ -1068,6 +1074,41 @@ fn fit_storage_rows(
     }
 }
 
+/// Scrolls the pane that has the keys by the pointer.
+fn drag_pane_grip(
+    mut screen: ResMut<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<(Entity, &PaneScrollThumb)>,
+    budgets: Query<&RowBudget, With<Surface>>,
+) {
+    if owned_projection(mode.as_deref(), dynamic.as_deref()).is_none() {
+        return;
+    }
+    let Some(view) = screen.active.as_ref().filter(|view| view.options.is_none()) else {
+        return;
+    };
+    let pane = view.focused;
+    let Some((thumb, _)) = thumbs.iter().find(|(_, thumb)| thumb.0 == pane) else {
+        return;
+    };
+    let (rows, cursor, start) = view.rows(pane);
+    let total = rows.len();
+    let Some((start, cursor)) =
+        drag.page_for_own_cursor(thumb, start, cursor, total, pane_rows(&budgets))
+    else {
+        return;
+    };
+    let Some(view) = screen.active.as_mut() else {
+        return;
+    };
+    match pane {
+        StoragePane::Storage => (view.storage_start, view.storage_cursor) = (start, cursor),
+        StoragePane::Inventory => (view.inventory_start, view.inventory_cursor) = (start, cursor),
+    }
+}
+
 /// Each pane's scrollbar reports its page; a pane that fits draws none.
 fn update_scrollbars(
     screen: Res<ViewHouseScreen>,
@@ -1260,7 +1301,7 @@ fn pointer_intents(
     mut pointing: ListHover,
     hovered_containers: Query<(Entity, &ContainerRow, &Hovered)>,
     hovered_storage: Query<(Entity, &StorageRow, &Hovered)>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
     mut container_hover: MessageWriter<MenuProviderHovered>,
     mut container_press: MessageWriter<MenuRowActivated>,
@@ -1268,7 +1309,7 @@ fn pointer_intents(
     mut row_press: MessageWriter<ViewHouseRowPressed>,
 ) {
     // Drain every frame so a modal transition cannot replay an earlier press.
-    let pressed: Vec<_> = presses.read().cloned().collect();
+    let pressed: Vec<_> = releases.read().cloned().collect();
     let pointed = pointing.take(
         hovered_containers
             .iter()
@@ -1886,12 +1927,12 @@ mod tests {
         );
     }
 
-    fn press(entity: Entity) -> PointerPress {
+    fn press(entity: Entity) -> PointerRelease {
         use bevy::camera::NormalizedRenderTarget;
         use bevy::picking::backend::HitData;
         use bevy::picking::events::Pointer;
         use bevy::picking::pointer::{Location, PointerButton, PointerId};
-        PointerPress {
+        PointerRelease {
             entity,
             pointer: Pointer::new(
                 PointerId::Mouse,
@@ -1905,7 +1946,6 @@ mod tests {
             ),
             button: PointerButton::Primary,
             hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-            count: 1,
         }
     }
 
