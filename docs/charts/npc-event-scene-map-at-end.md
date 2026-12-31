@@ -31,6 +31,16 @@ A second run walked after the cancel. The reference player went 3.4, 0.2, 7.8 an
 The reference camera did not move. In Kuluu the player walked the street and the camera followed.
 Evidence: `artifacts/implement-2d89/s81/cancelwalk/`.
 
+Three server events were released while the script held the camera: zone 230 events 75 and 523, and zone 246 event 10010.
+The reference player then walked 17.5, 17.5 and 20.3 yalms, and the camera moved 0.0 yalms each time.
+In Kuluu the camera followed by 13.1, 11.4 and 5.8 yalms. The HUD is drawn in both.
+After event 75 the reference draws the street around the player, not the shop: the camera went to the player once and stayed there.
+That is the seat of an event whose mode word returns the player.
+Evidence: `artifacts/implement-2d89/s81/eventcamera/release/`.
+
+Three events that ended by their own script gave the camera back in both clients: 234/61, 236/70 and 246/10010.
+Evidence: `artifacts/implement-2d89/s81/eventcamera/`.
+
 Of 5889 events that take the camera in the event DATs, 110 have no case 0 or 3 of their own.
 
 ## Where it was read
@@ -42,7 +52,7 @@ Of 5889 events that take the camera in the event DATs, 110 have no case 0 or 3 o
 
 ## Unknowns
 
-- Whether the camera also stays after a normal end or an Escape without a case 0. `g440_eventcamera.py` compares it.
+- Whether the camera stays after an Escape that the script allows. Escape did not end event 75 in either client.
 - Whether the zone's own NPCs that the script hid come back in the scene map. The event's NPC and one other player were drawn.
 - Whether a normal end differs in a picture. Only the cancel was compared; the normal end is read from the code.
 - Calls through a pointer would not show in the caller lists.
