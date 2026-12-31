@@ -1,6 +1,10 @@
 use super::window_cues::{auction_cue, WindowCues};
 use super::*;
 
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use kuluu_render::audio_state::MenuCue;
+
 use kuluu_render::hud::auction::sort_memory::SortKey;
 use kuluu_render::hud::auction::{
     self, AhNode, AhRegion, AhScreen, AuctionScreenState, AuctionSellInventory, CatalogOverlay,
@@ -22,6 +26,7 @@ impl Plugin for AuctionUiPlugin {
             .init_resource::<AuctionSellInventory>()
             .init_resource::<AuctionSyncCursor>()
             .add_message::<auction::AuctionRowActivated>()
+            .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
                 (
@@ -95,6 +100,7 @@ fn auction_input_system(
     mut screen: ResMut<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
     mut cues: WindowCues,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -106,6 +112,12 @@ fn auction_input_system(
             return;
         }
         if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        if bindings.matches_logical(Action::NavConfirm, &ev.logical_key)
+            && refused_for_unanswered_bid(&screen, &scene_state.snapshot)
+        {
+            refuse_row(&mut feedback, &mut cues);
             continue;
         }
         let before = screen.clone();
@@ -142,10 +154,11 @@ fn auction_mouse_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
+    (mut cues, mut feedback): (WindowCues, MessageWriter<CommandFeedbackEmitted>),
 ) {
     for ev in activated.read() {
         if matches!(*mode, InputMode::Auction) {
-            if let Some(next) = auction_click(
+            match auction_click(
                 ev.region,
                 ev.slot,
                 &mut screen,
@@ -153,11 +166,43 @@ fn auction_mouse_system(
                 &inv,
                 &cmd_tx.0,
             ) {
-                *mode = next;
+                Ok(Some(next)) => *mode = next,
+                Ok(None) => {}
+                Err(BidUnanswered) => refuse_row(&mut feedback, &mut cues),
             }
         }
     }
 }
+
+/// Whether Enter on the row under the cursor is refused because an own bid has
+/// no result yet: a row of the bid list or of Sales Status
+/// (docs/charts/chat-client-side-lines.md#auction-house-result-lines).
+fn refused_for_unanswered_bid(
+    screen: &AuctionScreenState,
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> bool {
+    snap.auction.bid_unanswered
+        && match screen.screen {
+            AhScreen::Catalog {
+                cursor,
+                overlay: None,
+            } => auction::catalog_rows(screen, snap).get(cursor).is_some(),
+            AhScreen::SalesStatus { .. } => true,
+            _ => false,
+        }
+}
+
+fn refuse_row(feedback: &mut MessageWriter<CommandFeedbackEmitted>, cues: &mut WindowCues) {
+    feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+        MessageResource::Errors,
+        error_message::BID_UNANSWERED,
+    )));
+    cues.report([MenuCue::Refuse]);
+}
+
+/// A click that [`refused_for_unanswered_bid`] turned away.
+#[derive(Debug)]
+struct BidUnanswered;
 
 /// A screen left open across logout does not carry into the next session.
 fn reset_auction_screen(
@@ -1073,12 +1118,15 @@ fn auction_click(
     scene_state: &mut SceneState,
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
-) -> Option<InputMode> {
+) -> Result<Option<InputMode>, BidUnanswered> {
     if busy_ignores(&scene_state.snapshot) {
-        return None;
+        return Ok(None);
     }
     auction::apply_hover(screen, &scene_state.snapshot, inv.rows.len(), region, slot);
-    auction_confirm(screen, scene_state, inv, cmd_tx)
+    if refused_for_unanswered_bid(screen, &scene_state.snapshot) {
+        return Err(BidUnanswered);
+    }
+    Ok(auction_confirm(screen, scene_state, inv, cmd_tx))
 }
 
 #[cfg(test)]
@@ -2264,6 +2312,45 @@ mod plugin_tests {
         press(&mut app, Key::Escape);
         press(&mut app, Key::Escape);
         assert!(matches!(mode(&app), InputMode::World));
+    }
+
+    #[test]
+    fn an_unanswered_bid_refuses_a_listing_row_with_error_110() {
+        let (mut app, mut rx) = app(true);
+        app.add_message::<MenuCue>();
+        server_open(&mut app, 1);
+        app.world_mut().resource_mut::<AuctionScreenState>().screen =
+            AhScreen::SalesStatus { cursor: 0 };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction
+            .bid_unanswered = true;
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<AuctionScreenState>().screen,
+            AhScreen::SalesStatus { cursor: 0 }
+        ));
+        let lines: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .map(|emitted| emitted.0)
+            .collect();
+        assert_eq!(
+            lines,
+            [CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::BID_UNANSWERED
+            )]
+        );
+        let cues: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<MenuCue>>()
+            .drain()
+            .collect();
+        assert_eq!(cues, [MenuCue::Refuse]);
+        assert!(rx.try_recv().is_err());
     }
 
     /// The next session's first open activates the screen even when its

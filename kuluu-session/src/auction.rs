@@ -352,6 +352,7 @@ impl AuctionFlow {
             AuctionCommand::LotCheck => self.sales_row(a, &mut out),
             AuctionCommand::Bid => {
                 self.bid_unanswered = false;
+                out.events.push(AgentEvent::AuctionBidAnswered);
                 let (price, item_no, quantity) = match a.param {
                     AuctionParam::Bid(b) => (b.bid_price, b.item_no, b.item_stacks),
                     _ => (0, 0, 0),
@@ -486,10 +487,17 @@ mod tests {
         assert_eq!(flow.second_bid_refusal(), None);
         flow.bid_sent();
         assert_eq!(flow.second_bid_refusal(), Some(BID_UNANSWERED_ERROR));
-        flow.on_packet(&push(
+        let answer = flow.on_packet(&push(
             AuctionCommand::Bid,
             AUCTION_WORK_INDEX_NONE,
             AUCTION_RESULT_OPEN,
+        ));
+        assert!(matches!(
+            answer.events[..],
+            [
+                AgentEvent::AuctionBidAnswered,
+                AgentEvent::AuctionBidResult { .. }
+            ]
         ));
         assert_eq!(flow.second_bid_refusal(), None);
         flow.bid_sent();

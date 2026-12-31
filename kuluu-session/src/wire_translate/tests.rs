@@ -897,11 +897,13 @@ fn auction_state_crosses_the_wire_boundary() {
             asking_price: 1_180,
         }),
         busy: Some(AuctionBusy::PlacingBid),
+        bid_unanswered: true,
     };
 
     let a = state_to_snapshot(&s).auction;
     assert!(a.open);
     assert_eq!(a.busy, Some(wire::AuctionBusy::PlacingBid));
+    assert!(a.bid_unanswered);
 
     let b = a.browse.expect("catalog on the wire");
     assert_eq!((b.category, b.total), (7, 2));

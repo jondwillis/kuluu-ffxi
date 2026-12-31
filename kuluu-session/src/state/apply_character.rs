@@ -1623,13 +1623,18 @@ impl SessionState {
                 self.auction.open = true;
                 self.auction.open_generation = self.auction.open_generation.wrapping_add(1);
                 self.auction.busy = None;
+                self.auction.bid_unanswered = false;
                 true
             }
             AgentEvent::AuctionOpStarted { op } => {
-                let changed = self.auction.busy != Some(*op);
+                let bid = *op == crate::state::AuctionBusy::PlacingBid;
+                let changed =
+                    self.auction.busy != Some(*op) || (bid && !self.auction.bid_unanswered);
                 self.auction.busy = Some(*op);
+                self.auction.bid_unanswered |= bid;
                 changed
             }
+            AgentEvent::AuctionBidAnswered => std::mem::take(&mut self.auction.bid_unanswered),
             AgentEvent::AuctionBrowseResults {
                 category,
                 total,

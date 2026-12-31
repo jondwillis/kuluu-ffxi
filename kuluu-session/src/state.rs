@@ -1313,6 +1313,10 @@ pub struct AuctionState {
     /// Last AskCommit fee quote; consumed by `AgentCommand::AhSellConfirm`.
     pub fee_quote: Option<AhFeeQuote>,
     pub busy: Option<AuctionBusy>,
+    /// A bid went out and its result has not arrived. A result held for its
+    /// line counts as arrived.
+    #[serde(default)]
+    pub bid_unanswered: bool,
 }
 
 /// Price-history lookup state for the item being priced. The search server
@@ -3437,6 +3441,7 @@ impl SessionState {
             | AgentEvent::AuctionSellQuote { .. }
             | AgentEvent::AuctionSellRequested
             | AgentEvent::AuctionSellResult { .. }
+            | AgentEvent::AuctionBidAnswered
             | AgentEvent::AuctionBidResult { .. }
             | AgentEvent::AuctionSalesStatusReset { .. }
             | AgentEvent::AuctionSalesSlot { .. }
@@ -4933,6 +4938,10 @@ pub enum AgentEvent {
         ok: bool,
         result: u8,
     },
+
+    /// The s2c result of an own bid arrived. [`Self::AuctionBidResult`] follows
+    /// when its line is due.
+    AuctionBidAnswered,
 
     /// s2c Bid echo. `ok` on Result 1; 0xC5 = outbid/none cheap enough ("You
     /// were unable to buy the X for N gil."), 0xE5 = no space / Rare dupe
