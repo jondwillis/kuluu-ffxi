@@ -11,6 +11,7 @@ mod distortion_mesh;
 mod distortion_strength;
 mod draw_runs;
 mod element_draws;
+mod element_follow;
 mod emit_gate;
 mod generator_tracks;
 mod ground_snap;
@@ -1850,10 +1851,11 @@ struct Particle {
     // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
     cloud: Vec<SubParticle>,
     // The generator frame this element captured at emission (`ParticleGeneratorDef::birth_frame`).
+    // `element_follow` moves it.
     birth: Option<BirthFrame>,
 }
 
-// The generator frame an element keeps for its whole life: world = rotation * (local * fit) +
+// The generator frame of one element: world = rotation * (local * fit) +
 // origin, with the size fit scaling its quad.
 #[derive(Clone, Copy)]
 struct BirthFrame {
@@ -2603,6 +2605,9 @@ fn place_actor_auto_run(
     }
     if facing {
         g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
+    }
+    if let Some(follow) = follow {
+        element_follow::apply(g, follow, &frame, blend);
     }
     g.position_fit = frame.position_fit;
     g.model_fit = frame.model_fit;
@@ -4578,13 +4583,18 @@ pub fn track_attached_origins(
             continue;
         };
         if let Some(turn) = turn {
-            g.place_in(&generator_tracks::turned(turn, frame));
+            let frame = generator_tracks::turned(turn, frame);
+            g.place_in(&frame);
+            if let Some(follow) = follow {
+                element_follow::apply(g, follow, &frame, follow_blend(follow.rate(), frames));
+            }
             continue;
         }
         let Some(follow) = follow else {
             continue;
         };
         let blend = follow_blend(follow.rate(), frames);
+        element_follow::apply(g, follow, &frame, blend);
         if follow.follow_position {
             g.origin = g.origin.lerp(frame.translation, blend);
         }
@@ -8695,6 +8705,7 @@ mod tests {
             continuous: false,
             auto_run: false,
             batched: false,
+            elements_follow: false,
             attach_type: ffxi_dat::particle_gen::AttachType::SourceActor,
             tod_color_tracks: [None; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],

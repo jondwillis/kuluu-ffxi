@@ -284,6 +284,66 @@ Read from: resource search `0x100722C0`, resolver `0x10048220`.
   Kuluu then takes the first list of ROM/0/0.DAT, `sann`. Unknown: whether another loaded file comes first in the reference.
 - Kuluu treated these commands as absent before 2026-12-30. The counts are in `artifacts/implement-2d89-w293/nameless-commands.txt`.
 
+## Cases inside the stages that Kuluu handles
+
+Counted with `scripts/effect_command_scan.py` (`case:` and `follow:` keys), in `artifacts/implement-2d89-w293/effect-case-counts.json`.
+
+| Stage | Case | Files | What it does | Kuluu | Bead |
+| --- | --- | ---: | --- | --- | --- |
+| `0x27`, `0x1005C954` | flag 1 | 21 | the path gives the position; without it the path would add to the position | flag 1 is in every record | - |
+| | flag 8 | 18 | forward; without it the path runs from its end | same | - |
+| | flag 2 | 19 | the ship turns and tilts along the path | the tilt was missing, applied since 2026-12-30; no trial | kuluu-next-dwfc.4.79 |
+| | flag 4, flags `0xF0` | 0 | flag 4 stops the tilt; `0xF0` is not used | not needed | - |
+| | easing 0, 1, 2, 4 | 21 | linear, sine, 1 - cosine, cosine blend; easing 3 and a track name do not occur | same | - |
+| `0x5E` and `0xBF`, `0x1005AB63` | authored 0 | 443 | speed, damper and timer of the level table | same | - |
+| | authored 1 | 6 | speed, damper and timer of the record | same | - |
+| | reversed | 16 | pulls, and swaps the front and rear clips | same | - |
+| | all | 443 | the shove timer sets the length of the knock-down | uses the speed word: 12 frames | kuluu-next-dwfc.4.80 |
+| `0x73`, `0x1005946D` | named | 1284 | no case word; the last word is 0 in all 2235 records | same | - |
+| `0x9F`, `0x1005C739` | 9 reference points | 30 | the reference point of the name | same for each number | - |
+| `0xA9`, `0x1005B392` | mode 0 | 1 | turns the actor to three angles | same; no other mode occurs | - |
+| header `0x200`, `0x10044AE0` | own frame | 327 | the elements follow the actor | was missing, applied since 2026-12-30; no trial | kuluu-next-dwfc.4.78 |
+| | shared frame | 409 | the elements blend the frame of the generator again | see the section below | - |
+
+The authored and level cases of `0x5E` overlap in no file. The file counts of one stage can add up to more than its files.
+
+## Elements that follow the actor (generator header bit `0x200`)
+
+Read from: `0x10044AE0`, `0x100473F0`, `0x10053DD0`, `0x10053C80`, and creation `0x01` at `0x100511C6`.
+
+- With bit `0x800000` of creation `0x01`, each element copies the frame of its generator at birth. Other elements share the frame of the generator.
+- Life command `0x11` moves the frame of the generator to the attach point: bit 0 the position, bit 1 the rotation, the next 8 bits the rate.
+- With header bit `0x200`, each update of each element runs the same command on the frame of that element.
+- So an element with its own frame follows the actor with the bit, and stays where it was born without it.
+- The word is `0x3FD` in most files: the position follows at once and the rotation of the birth stays.
+- Player effects with it: Boost, Warcry, Blood Weapon, Mighty Strikes, the spike and bar spells, and many hit effects.
+- A shared frame moves once more for each element. At rate 255 this changes nothing.
+  8 files or fewer have a lower rate (`0x181`, `0x1F5`, `0x1F7`, `0x203`), so their frame closes in faster with more elements. Not built.
+- Sun and moon elements already keep their birth rotation and follow the position. Unknown: the turn of those with word `0x3FF`.
+
+## Slope of a ship on its path (stage `0x27`, flag 2)
+
+Read from: `0x1005E890`, `0x1005E9C0`, `0x1005EEF0`, model rotation `0x100C47F0`, model matrix `0x100C4B50`.
+
+- The stage takes the step from the last point of the path to this one.
+- The yaw is the authored angle less the bearing of the step. The tilt is the slope of the step. The roll is 0.
+- A step of less than 0.1 yalms on the ground changes neither, except the first.
+- The model tilts about its own z axis first and then turns. An angle of pi in the record also turns the tilt around.
+- The drawn rotation closes 1/8 of the rest in each frame. Kuluu takes the angles at once, for the yaw too.
+- The paths of files 31004 to 31006, 31009 to 31016 and 31022 climb or fall. The steepest parts are 6 to 16 degrees, and 26 in file 31022.
+- Unknown: whether the model tick keeps the written rotation of a ship (`0x100A57F0` copies the older one without a status bit).
+  The yaw takes the same way, and a paired trial saw it follow the path (`docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json`).
+
+## Length of a knock-down (stage `0x5E`)
+
+Read from: `0x1005AB63`, `0x100AA940`, `0x100AAB70`, `0x100CA8C0`, level table `0x1035CC60`.
+
+- The stage starts clip `bf0?` or `bb0?` with a blend of 12 frames in and out.
+- The stand-up clip is the same name with `1` as its third letter. It starts in the update in which the shove timer passes 0, and plays once with a blend of 12 in and 24 out.
+- The timer is 5, 5, 10, 18, 30, 35 and 45 frames for levels 1 to 7, or the last value of an authored record (0 counts as 1).
+- The victim still slides then, because the ease-out comes after the timer.
+- Kuluu takes the length of the knock-down from the speed word, so it stands up after 12 frames at every level (5 or 20 in 7 files).
+
 ## Hidden share of a glow (update `0x53`)
 
 Read from: handler `0x1004AFB4`, box and rule `0x1004A870`, depth query `0x1006C280`, `0x1006C300`, `0x1006C530` and `0x1006C8B0`.
@@ -419,8 +479,6 @@ look target `0x100845E0` to `0x10098360`. A door has its own point and matrix fu
 
 - The code that draws at the `0x9E` anchor, and the camera modes that read the `0xAD` height.
 - The reader of the `0x7F` actor value.
-- Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.
-- The case words inside the stages that Kuluu handles (`0x27`, `0x5E`, `0x73`, `0x9F`, `0xA9`) were not compared.
 - The scan gives one length for each stage except `0x39` and `0x6B` (3 or 4 words). No length selects a different handler.
 
 ## Not read: fewer than 5 files

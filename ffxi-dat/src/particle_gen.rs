@@ -713,6 +713,8 @@ const SOURCE_COUNTDOWN_OFFSET: usize = 0x5C;
 const SOURCE_WINDOW_OFFSET: usize = 0x60;
 // CYyGenerator.cpp CYyGenerator::Idle v161 `(double)(this->flags & 0x1FF)` — the count is 9 bits, not 8.
 const PARTICLE_COUNT_MASK: u32 = 0x1FF;
+// docs/charts/effects-stages-and-commands-ignored.md, "Elements that follow the actor".
+const GEN_FLAG_ELEMENTS_FOLLOW: u32 = 0x0200;
 pub(crate) const GEN_FLAG_CONTINUOUS: u32 = 0x0400;
 // The bit retail's WeatherTransition.cpp ActivateWeatherGenerators tests to decide whether a weat/<tag> generator
 // activates, and the same bit XIM calls genFlags 0x10.
@@ -936,6 +938,9 @@ pub struct ParticleGeneratorDef {
     pub continuous: bool,
     pub auto_run: bool,
     pub batched: bool,
+    /// Header flag 0x200: the section 1 0x11 follow ([`Self::association`]) also moves the
+    /// frame that each element keeps with [`Self::birth_frame`].
+    pub elements_follow: bool,
 
     /// The low nibble of `attach_mode`, which is all the placement code reads for the modes
     /// whose frame it does not build.
@@ -1345,7 +1350,7 @@ pub struct ParticleGeneratorDef {
     /// which reads the sec2 0x55 record in [`Self::specular`].
     pub specular_element: bool,
     /// The setup dword's 0x00800000: every element captures the generator frame at emission and
-    /// draws with it for its whole life.
+    /// draws with it for its whole life. [`Self::elements_follow`] lets that frame move.
     pub birth_frame: bool,
     pub specular: Option<SpecularParams>,
     /// A mesh, weighted-mesh or ring element whose setup selects the distortion-model element
@@ -1932,6 +1937,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) continuous: bool,
     pub(crate) auto_run: bool,
     pub(crate) batched: bool,
+    pub(crate) elements_follow: bool,
     pub(crate) attach_type: AttachType,
     pub(crate) attach_mode: u8,
     pub(crate) attach_eid: u8,
@@ -2234,6 +2240,7 @@ impl ParticleGeneratorDef {
             continuous: s.continuous,
             auto_run: s.auto_run,
             batched: s.batched,
+            elements_follow: s.elements_follow,
             attach_type: s.attach_type,
             attach_mode: s.attach_mode,
             attach_eid: s.attach_eid,
@@ -2458,6 +2465,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let continuous = flags & GEN_FLAG_CONTINUOUS != 0;
     let auto_run = flags & GEN_FLAG_AUTO_RUN != 0;
     let batched = flags & GEN_FLAG_BATCHED != 0;
+    let elements_follow = flags & GEN_FLAG_ELEMENTS_FOLLOW != 0;
 
     // Section 2 = particle initializers.
     let sec2_raw = u32_le(body, 0x74) as usize;
@@ -3814,6 +3822,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             continuous,
             auto_run,
             batched,
+            elements_follow,
             attach_type,
             attach_mode,
             attach_eid,
@@ -5201,6 +5210,12 @@ mod tests {
         assert_eq!(def.particles_per_emission, 299);
         assert!(def.auto_run);
         assert!(def.batched, "0x2000_0000 is CheckFlag29");
+        assert!(!def.elements_follow);
+
+        let body = build(&setup, 1, GEN_FLAG_ELEMENTS_FOLLOW | 1);
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert!(def.elements_follow && !def.batched);
+        assert_eq!(def.particles_per_emission, 1);
         assert!(!def.continuous);
     }
 

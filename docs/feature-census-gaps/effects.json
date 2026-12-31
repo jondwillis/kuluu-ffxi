@@ -607,6 +607,40 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md"
+  },
+  {
+   "family": "effects",
+   "scenario": "Elements with their own frame follow a moving actor (generator header bit 0x200)",
+   "feature_id": "effects.elements-with-their-own-frame-follow-a-m-99928d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.78",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Warcry or Boost on a character that runs on after the use.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The turn of sun and moon elements with follow word 0x3FF"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Tilt of an airship along a climbing or falling path (stage 0x27 flag 2)",
+   "feature_id": "effects.tilt-of-an-airship-along-a-climbing-or-f-0f5b8d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.79",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Airship arrival or departure at Port San d'Oria, seen from the dock.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the model tick keeps the written rotation of a ship"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
   }
  ]
 }
