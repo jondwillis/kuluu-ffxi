@@ -48,7 +48,7 @@ use crate::cue::{
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
     OP_MENU, OP_MOGHOUSE_VISIT, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET,
-    OP_STRINGOPS, OP_SUBSCHED, OP_WINDOW,
+    OP_STRINGOPS, OP_SUB60, OP_SUBSCHED, OP_WINDOW,
 };
 use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
@@ -1037,6 +1037,16 @@ const QUERY_ROW_SLOTS: u32 = 32;
 /// data. The bounded forms carry a bound operand and are two bytes longer.
 const INDEXED_GET: u8 = 0x00;
 const INLINE_STRING_READ: u8 = 0x01;
+/// 0x9D case that compares a work string with the 16 bytes in the instruction. The low
+/// four bits of the mode byte choose the answer that runs on: 0 equal, 1 different.
+/// Every other answer or mode takes the jump.
+const STRING_COMPARE: u8 = 0x08;
+const STRING_COMPARE_MODE_OFS: usize = 4;
+const STRING_COMPARE_TEXT_OFS: usize = 5;
+const STRING_COMPARE_JUMP_OFS: usize = 21;
+const STRING_COMPARE_SIZE: usize = 23;
+/// 0x60 case that starts a zone routine by its key alone.
+const SUB60_ZONE_ROUTINE: u8 = 0x02;
 const INDEXED_SET: u8 = 0x05;
 const INDEXED_GET_BOUNDED: u8 = 0x0A;
 const INDEXED_SET_BOUNDED: u8 = 0x0F;
@@ -5229,6 +5239,25 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
+                // No actor belongs to this routine in the reference. The event entity
+                // stands in, because the cue names two.
+                OP_SUB60 if self.byte_at(1) == SUB60_ZONE_ROUTINE => {
+                    let key = self.fourcc_at(2);
+                    self.pending_action_starts.push((ActorLookup::ZONE, key));
+                    self.cues.push(EventCue::ZoneScheduler {
+                        key,
+                        actor1: ActorLookup::EVENT_ENTITY,
+                        actor2: ActorLookup::EVENT_ENTITY,
+                    });
+                    self.advance(op);
+                }
+                OP_STRINGOPS if self.byte_at(1) == STRING_COMPARE => {
+                    self.exec_pointer = if self.string_compare_passes() {
+                        self.exec_pointer + STRING_COMPARE_SIZE
+                    } else {
+                        usize::from(self.eventgetcode(STRING_COMPARE_JUMP_OFS))
+                    };
+                }
                 // 0x7E CHOCOBO: puts an actor on or off a mount mid-cutscene
                 // (docs/reference-citation-events-vm3-contracts.json). Its width
                 // is its case byte's. The reference sets the yield flag when
@@ -6468,6 +6497,20 @@ impl EventVm {
             .zip(src.as_chunks::<4>().0)
         {
             *word = u32::from_le_bytes(*chunk);
+        }
+    }
+
+    fn string_compare_passes(&self) -> bool {
+        let text =
+            |bytes: &[u8]| -> Vec<u8> { bytes.iter().copied().take_while(|&b| b != 0).collect() };
+        let inline: Vec<u8> = (0..STRING_TABLE_ENTRY_LEN)
+            .map(|i| self.byte_at(STRING_COMPARE_TEXT_OFS + i))
+            .collect();
+        let equal = text(&self.getworkstr(2)) == text(&inline);
+        match self.byte_at(STRING_COMPARE_MODE_OFS) & 0x0F {
+            0 => equal,
+            1 => !equal,
+            _ => false,
         }
     }
 
@@ -8563,6 +8606,53 @@ mod tests {
     /// out of the current zone's own model DAT); the key sits at @9 like the
     /// WAIT family's, and both actors ride along for the host
     /// (research/XiEvents/OpCodes/0x002D.md).
+    #[test]
+    fn opcode_60_case_2_starts_the_zone_routine() {
+        let key: [u8; 4] = *b"abcd";
+        let mut data = vec![OP_SUB60, SUB60_ZONE_ROUTINE];
+        data.extend_from_slice(&key);
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ZoneScheduler {
+                key,
+                actor1: ActorLookup::EVENT_ENTITY,
+                actor2: ActorLookup::EVENT_ENTITY,
+            }]
+        );
+    }
+
+    /// The work string is empty at the start of an event.
+    #[test]
+    fn string_compare_runs_on_or_jumps_by_its_mode() {
+        const JUMP: u16 = 24;
+        for (mode, text, runs_on) in [
+            (0, "", true),
+            (0, "open", false),
+            (1, "", false),
+            (1, "open", true),
+            (2, "", false),
+        ] {
+            let mut data = vec![OP_STRINGOPS, STRING_COMPARE, 0, 0, mode];
+            let mut inline = [0u8; 16];
+            inline[..text.len()].copy_from_slice(text.as_bytes());
+            data.extend_from_slice(&inline);
+            data.extend_from_slice(&JUMP.to_le_bytes());
+            data.extend_from_slice(&[OP_END, OP_END]);
+            let mut e = vm(data, vec![]);
+            assert_eq!(e.step(), StepResult::Done);
+            let end = if runs_on {
+                STRING_COMPARE_SIZE
+            } else {
+                JUMP.into()
+            };
+            assert_eq!(e.exec_pointer(), end, "mode {mode}, text {text:?}");
+        }
+    }
+
     #[test]
     fn mapschedulor_emits_the_zone_routine_cue() {
         /// A literal server id with no References entry: it resolves to itself.

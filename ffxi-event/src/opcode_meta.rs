@@ -1672,8 +1672,8 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         // 0x009D.md: the string/indirect-work family. Case 0x0A + n is case n
         // with a bound operand, 2 bytes wider. The reference advances 0x0D and
         // 0x0E only 8 when their string-table slot is empty; these are the
-        // populated-slot widths. The string-compare cases (0x08, 0x09) take
-        // their fall-through, because this VM models no work strings. Case 0x07
+        // populated-slot widths. The VM dispatches the string compare 0x08; the
+        // compare of two work strings, 0x09, takes its fall-through. Case 0x07
         // is an indexed call: 6 is the width of its operands and of the return
         // address it pushes, but the VM must dispatch it. Any sub above 0x10
         // leaves `ExecPointer` unchanged in the reference.
@@ -1735,7 +1735,7 @@ pub(crate) const OP_SUBSCHED: u8 = 0x5F;
 pub(crate) const OP_STRINGOPS: u8 = 0x9D;
 /// Reads one value of the chocobo race data into a work variable.
 pub(crate) const OP_CHOCOBO_RACE_DATA: u8 = 0xBF;
-const OP_SUB60: u8 = 0x60;
+pub(crate) const OP_SUB60: u8 = 0x60;
 const OP_MAGIC_TWIN: u8 = 0xC4;
 const OP_AE: u8 = 0xAE;
 pub(crate) const OP_B7: u8 = 0xB7;
