@@ -13,14 +13,24 @@
 //! - The 0x55 colour scales the texture before the draw: `2 * colour / 255` per channel.
 //!   With bit 0 clear, each channel is first scaled by the element colour over 128.
 //! - A texture whose name starts `!sp` clamps; any other texture wraps.
+//!
+//! Life tracks can replace the vector and the colour of each element
+//! (docs/charts/effects-stages-and-commands-ignored.md, "Highlight tracks").
 
 use bevy::image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::prelude::*;
 
-use ffxi_dat::particle_gen::{ParticleGeneratorDef, SpecularParams};
+use ffxi_dat::particle_gen::{
+    KeyFrameTrack, ParticleGeneratorDef, SpecularParams, SpecularTracks, TrackRef,
+};
 
-use super::D3mDrawPath;
-use crate::ffxi_particle_material::ParticleSpecular;
+use super::{
+    particle_progress, quantized, rotation_track_angle, D3mDrawPath, LiveGenerator, Particle,
+    MESH_KEY_SPATIAL_QUANTUM,
+};
+use crate::ffxi_particle_material::{
+    ParticleSpecular, ATTRIBUTE_SPECULAR_TINT, ATTRIBUTE_SPECULAR_TURN,
+};
 use crate::scheduler_runtime::ActionAssets;
 
 /// 0x55 flags bit 0: rotate by the record's vector, and use the 0x55 colour unscaled.
@@ -66,6 +76,97 @@ pub(crate) fn specular_uniform(params: &SpecularParams) -> ParticleSpecular {
             f32::from(params.flags & FLAG_VECTOR_ROTATION == 0),
             0.0,
         ),
+    }
+}
+
+/// The curves of [`SpecularTracks`]. A named track that does not resolve is empty, so it writes 0.
+#[derive(Clone, Default)]
+pub(super) struct SpecularCurves {
+    pub(super) rotation: [Option<KeyFrameTrack>; 3],
+    pub(super) color: [Option<KeyFrameTrack>; 3],
+}
+
+impl SpecularCurves {
+    pub(super) fn resolve(
+        tracks: &SpecularTracks,
+        curve: impl Fn(TrackRef) -> KeyFrameTrack,
+    ) -> Self {
+        SpecularCurves {
+            rotation: tracks.rotation.map(|track| track.map(&curve)),
+            color: tracks.color.map(|track| track.map(&curve)),
+        }
+    }
+
+    /// The 0x55 record of `p` with its tracked words at the element's life progress. The authored
+    /// word replaces key 0 of its track.
+    fn at(&self, authored: &SpecularParams, progress: f32) -> SpecularParams {
+        let mut params = *authored;
+        for (angle, track) in params.vector.iter_mut().zip(&self.rotation) {
+            if let Some(track) = track {
+                *angle = rotation_track_angle(track, progress, *angle);
+            }
+        }
+        for (byte, track) in params.color_rgba.iter_mut().zip(&self.color) {
+            if let Some(track) = track {
+                let white = f32::from(u8::MAX);
+                let value = track.sample_from(progress, Some(f32::from(*byte) / white));
+                *byte = (value * white).max(0.0) as u32 as u8;
+            }
+        }
+        params
+    }
+}
+
+/// The 0x55 record that `p` draws with, for a specular element that a life track changes.
+fn tracked_params(g: &LiveGenerator, p: &Particle) -> Option<SpecularParams> {
+    let curves = &g.tracks.specular;
+    let tracked = curves
+        .rotation
+        .iter()
+        .chain(&curves.color)
+        .any(Option::is_some);
+    let authored = g.def.specular.as_ref()?;
+    (tracked && is_specular_element(&g.def)).then(|| curves.at(authored, particle_progress(p)))
+}
+
+/// The tracked words of an element as its mesh key holds them.
+pub(super) fn key(g: &LiveGenerator, p: &Particle) -> Option<([i32; 3], [u8; 4])> {
+    tracked_params(g, p).map(|params| {
+        let angle = |v: f32| quantized(v, MESH_KEY_SPATIAL_QUANTUM);
+        (params.vector.map(angle), params.color_rgba)
+    })
+}
+
+/// The per-vertex rotation and colour of tracked highlights.
+#[derive(Default)]
+pub(super) struct TrackedVertices {
+    turns: Vec<[f32; 4]>,
+    tints: Vec<[f32; 3]>,
+}
+
+impl TrackedVertices {
+    /// Gives the state of `p` to each vertex up to `end` that has none yet.
+    pub(super) fn fill(&mut self, g: &LiveGenerator, p: &Particle, end: usize) {
+        if let Some(params) = tracked_params(g, p) {
+            let uniform = specular_uniform(&params);
+            let turn = Quat::from_mat3(&uniform.rotation).to_array();
+            self.turns.resize(end, turn);
+            self.tints.resize(end, uniform.tint.truncate().to_array());
+        }
+    }
+
+    /// Adds the attributes to a mesh of `count` vertices. Its layout stays without them for a
+    /// generator that no track changes.
+    pub(super) fn insert(mut self, mesh: &mut Mesh, count: usize) {
+        if self.turns.is_empty() {
+            mesh.remove_attribute(ATTRIBUTE_SPECULAR_TURN);
+            mesh.remove_attribute(ATTRIBUTE_SPECULAR_TINT);
+            return;
+        }
+        self.turns.resize(count, Quat::IDENTITY.to_array());
+        self.tints.resize(count, [0.0; 3]);
+        mesh.insert_attribute(ATTRIBUTE_SPECULAR_TURN, self.turns);
+        mesh.insert_attribute(ATTRIBUTE_SPECULAR_TINT, self.tints);
     }
 }
 
@@ -168,6 +269,39 @@ mod tests {
         assert_eq!(u.params, Vec4::new(1.0, 0.0, 1.0, 0.0));
         assert!((u.tint.x - 10.0 / 255.0).abs() < 1e-6);
         assert!((u.tint.z - 30.0 / 255.0).abs() < 1e-6);
+    }
+
+    fn track(points: &[(f32, f32)]) -> Option<KeyFrameTrack> {
+        Some(KeyFrameTrack {
+            points: points.to_vec(),
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+        })
+    }
+
+    #[test]
+    fn a_rotation_track_replaces_one_angle_and_starts_from_the_record() {
+        use std::f32::consts::PI;
+        let authored = params([0.1, 0.25 * PI, 0.2], FLAG_VECTOR_ROTATION);
+        let mut curves = SpecularCurves::default();
+        curves.rotation[1] = track(&[(0.0, 0.9), (0.5, -0.25), (1.0, -1.25)]);
+        for (progress, half_turns) in [(0.0, 0.25), (0.25, 0.0), (0.5, -0.25), (1.0, 0.75)] {
+            let [x, y, z] = curves.at(&authored, progress).vector;
+            assert_eq!((x, z), (0.1, 0.2));
+            assert!((y - half_turns * PI).abs() < 1e-5, "{progress}: {y}");
+        }
+    }
+
+    #[test]
+    fn a_colour_track_writes_whole_bytes_and_stops_at_zero() {
+        let authored = params([0.0; 3], 0);
+        let mut curves = SpecularCurves::default();
+        curves.color[0] = track(&[(0.0, 0.0), (0.5, 0.501), (1.0, -0.5)]);
+        curves.color[2] = track(&[]);
+        let color = |progress| curves.at(&authored, progress).color_rgba;
+        // 0.501 x 255 is 127.755, and a track without keys writes 0.
+        assert_eq!(color(0.5), [127, 128, 0, 255]);
+        assert_eq!(color(1.0), [0, 128, 0, 255]);
+        assert_eq!(color(0.0), [128, 128, 0, 255]);
     }
 
     #[test]

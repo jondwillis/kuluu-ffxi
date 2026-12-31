@@ -1,6 +1,10 @@
 use crate::mzb::AreaResourceId;
 use crate::{DatError, Result};
 
+mod bound_tracks;
+use bound_tracks::*;
+pub use bound_tracks::{GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
+
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
 //
 // A 0x05 Generator chunk whose StandardParticleSetup (sec2 op 0x01) links data-type 0x0B is a
@@ -1166,6 +1170,9 @@ pub struct ParticleGeneratorDef {
     /// Spec: docs/particle-uv-offset-track-20261214.json.
     pub uv_tracks: [Option<[u8; 4]>; 2],
     pub uv_track_curves: [KeyFrameCurve; 2],
+    /// sec2 0x74..0x78 keyframe tracks that add to the texture offset and the rotation in each
+    /// update, kept only for the channels whose sec3 0x54..0x58 updater is present.
+    pub rate_tracks: RateTracks,
     pub accel: Option<[f32; 3]>,
     pub rotation_accel: Option<[f32; 3]>,
     pub scale_accel: Option<[f32; 3]>,
@@ -1192,12 +1199,10 @@ pub struct ParticleGeneratorDef {
     pub clock_emission_rate_track: Option<[u8; 4]>,
     pub clock_emission_rate_curve: KeyFrameCurve,
 
-    /// Section 1 generator-level updaters 0x12..0x14: per axis, the keyframe track that replaces
-    /// that component of `init_velocity`, sampled at the generator's life progress. Only elements
-    /// born after the update take the new velocity
-    /// (docs/generator-velocity-tracks-static-read-implement-d433-w308-20261227.json).
-    pub velocity_tracks: [Option<[u8; 4]>; 3],
-    pub velocity_track_curves: [KeyFrameCurve; 3],
+    /// Section 1 generator-level updaters 0x05..0x09, 0x0B..0x10 and 0x12..0x14: the keyframe
+    /// tracks that follow the generator's own life
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Life tracks").
+    pub generator_tracks: GeneratorChannels<TrackRef>,
 
     // sec2 0x8E FootMarkEffectSetup (research/xim ParticleInitializers.kt): a no-payload marker.
     // The particle snaps to the actor's position + joint and facing on the spawn frame, then
@@ -1333,13 +1338,10 @@ pub struct ParticleGeneratorDef {
     pub fixed_blend_alpha: Option<u8>,
     /// The position of the chunk among the generators of its file. The asset loader sets it.
     pub chunk_rank: u32,
-    // sec2 0x5A KeyFrameValueSetup (specular rotation.y): a keyframe track on the specular
-    // element's rotation y (research/xim ParticleGeneratorParser.kt — 0x59/0x5A/0x5B are the
-    // Specular Rotation x/y/z KeyFrameValueSetup; retail's keyframe pre-load pass references
-    // the same blocks as Keyframe resources). Parsed but not applied: the engine does not
-    // model the specular element's rotation (the 0x55 record is kept for reconstruction
-    // inputs only).
-    pub specular_rot_y_track: Option<[u8; 4]>,
+    /// sec2 0x59..0x5E keyframe tracks that replace the vector and the colour of
+    /// [`Self::specular`] in each update, kept only for the channels whose sec3 0x35..0x3A
+    /// updater is present.
+    pub specular_tracks: SpecularTracks,
     // sec2 0x82 CameraShakeSetup: [track slot, keyframe track id, sampler mode u32, other
     // scale f32, relation flags u32] — the keyframe DAT id the section-3 0x5F updater samples
     // at the particle's progress (research/xim ParticleInitializers.kt CameraShakeSetup). The
@@ -1456,19 +1458,6 @@ pub struct ParticleGeneratorDef {
     // sec2Handler); a second slot so a generator carrying both keeps both ids.
     pub child_generator_2: Option<[u8; 4]>,
 
-    // sec2 0x5B KeyFrameValueSetup (specular rotation.z): the 0x27/0x28/0x29 track shape
-    // bound to the specular element's rotation z (research/xim ParticleGeneratorParser.kt
-    // — 0x59/0x5A/0x5B are the Specular Rotation x/y/z KeyFrameValueSetup). Parsed but
-    // not applied: the engine does not model the specular element's rotation.
-    pub specular_rot_z_track: Option<[u8; 4]>,
-
-    // sec2 0x5F KeyFrameValueSetup (specular color.a): the 0x27/0x28/0x29 track shape
-    // bound to the specular element's color alpha (research/xim
-    // ParticleGeneratorParser.kt — 0x5C..0x5F are the Specular Color r/g/b/a
-    // KeyFrameValueSetup). Parsed but not applied: the engine does not model the
-    // specular element's color.
-    pub specular_color_a_track: Option<[u8; 4]>,
-
     // sec2 0x79: a no-payload marker — the child element adds its parent's rotation to its own
     // (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops").
     pub parent_rotate_add: bool,
@@ -1508,19 +1497,6 @@ pub struct ParticleGeneratorDef {
     // 0x50/0x51/0x52 are the Velocity x/y/z KeyFrameValueSetup). Parsed but not applied:
     // the engine does not model a per-frame velocity track.
     pub velocity_y_track: Option<[u8; 4]>,
-
-    // sec2 0x59 KeyFrameValueSetup (specular rot.x): the 0x27/0x28/0x29 track shape bound
-    // to the specular element's rotation x (research/xim ParticleGeneratorParser.kt —
-    // 0x59/0x5A/0x5B are the Specular Rotation x/y/z KeyFrameValueSetup). Parsed but not
-    // applied: the engine does not model the specular element's rotation.
-    pub specular_rot_x_track: Option<[u8; 4]>,
-
-    // sec2 0x5D KeyFrameValueSetup (specular color.g): the 0x27/0x28/0x29 track shape
-    // bound to the specular element's color green (research/xim
-    // ParticleGeneratorParser.kt — 0x5C..0x5F are the Specular Color r/g/b/a
-    // KeyFrameValueSetup). Parsed but not applied: the engine does not model the
-    // specular element's color.
-    pub specular_color_g_track: Option<[u8; 4]>,
 }
 
 // sec2 0x55 SpecularParams (research/xim ParticleInitializers.kt SpecularParamsInitializer): a
@@ -1738,10 +1714,6 @@ const EMISSION_RATE_MIN_WORDS: usize = 3;
 const SEC1_OPCODE_CLOCK_EMISSION_RATE: u8 = 0x17;
 /// The opcode word, the leading zero, the keyframe id and the curve selector.
 const CLOCK_EMISSION_RATE_MIN_WORDS: usize = 4;
-const SEC1_OPCODE_VELOCITY_X_TRACK: u8 = 0x12;
-const SEC1_OPCODE_VELOCITY_Z_TRACK: u8 = 0x14;
-/// The opcode word, the track slot, the keyframe id and the curve selector.
-const VELOCITY_TRACK_MIN_WORDS: usize = 4;
 // docs/item-use-rate-track-observations.json rate_record: the full 0x04 record is 20 bytes, with
 // a track-slot word, the track name, a selector byte and an authored initial value.
 const SEC1_RATE_TRACK_RECORD_LEN: usize = 20;
@@ -1813,11 +1785,6 @@ const SEC2_OPCODE_VELOCITY_Y_TRACK: u8 = 0x51;
 const SEC2_OPCODE_CHILD_GENERATOR_2: u8 = 0x53;
 const SEC2_OPCODE_POINT_LIST_POSITION: u8 = 0x54;
 const SEC2_OPCODE_BATCHING_SETUP: u8 = 0x56;
-const SEC2_OPCODE_SPECULAR_ROT_X_TRACK: u8 = 0x59;
-const SEC2_OPCODE_SPECULAR_ROT_Y_TRACK: u8 = 0x5A;
-const SEC2_OPCODE_SPECULAR_ROT_Z_TRACK: u8 = 0x5B;
-const SEC2_OPCODE_SPECULAR_COLOR_G_TRACK: u8 = 0x5D;
-const SEC2_OPCODE_SPECULAR_COLOR_A_TRACK: u8 = 0x5F;
 const SEC2_OPCODE_REVERSE_DISPLACEMENT: u8 = 0x67;
 const SEC2_OPCODE_VELOCITY_DAMPENER_TRACK: u8 = 0x69;
 const SEC2_OPCODE_CHILD_GENERATOR_3: u8 = 0x6A;
@@ -1877,8 +1844,6 @@ const SEC3_OPCODE_VELOCITY_ROTATION_UPDATER: u8 = 0x2F;
 pub(crate) const SEC3_OPCODE_WEATHER_WEIGHT: u8 = 0x50;
 const SEC3_OPCODE_CHILD_GENERATOR: u8 = 0x33;
 const SEC3_OPCODE_POINT_LIST_POSITION: u8 = 0x34;
-const SEC3_OPCODE_SPECULAR_ROT_Y_PROGRESS: u8 = 0x36;
-const SEC3_OPCODE_SPECULAR_ROT_Z_PROGRESS: u8 = 0x37;
 // research/xim ParticleGeneratorParser.kt sec2Handler ("ToD Volume") + sec3Handler
 // ClockValueUpdater — the time-of-day volume track on sound generators.
 pub const SEC2_OPCODE_TOD_VOLUME_TRACK: u8 = 0x68;
@@ -1888,7 +1853,6 @@ const SEC2_OPCODE_TOD_SCALE_X_TRACK: u8 = 0x64;
 const SEC2_OPCODE_TOD_SCALE_Z_TRACK: u8 = 0x66;
 const SEC3_OPCODE_TOD_SCALE_X_APPLIER: u8 = 0x40;
 const SEC3_OPCODE_TOD_SCALE_Z_APPLIER: u8 = 0x42;
-const SEC3_OPCODE_SPECULAR_COLOR_A_PROGRESS: u8 = 0x3B;
 const SEC3_OPCODE_DAMPENING_FACTOR: u8 = 0x44;
 // research/xim ParticleUpdaters.kt ChildGeneratorUpdater — the sec3 child-emission updater with
 // BillBoardType.XYZ (SEC3_OPCODE_CHILD_GENERATOR is the same updater at BillBoardType.None).
@@ -2009,6 +1973,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_scroll: [f32; 2],
     pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
+    pub(crate) rate_tracks: RateTracks,
     pub(crate) accel: Option<[f32; 3]>,
     pub(crate) rotation_accel: Option<[f32; 3]>,
     pub(crate) scale_accel: Option<[f32; 3]>,
@@ -2018,8 +1983,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) emission_rate_track: Option<[u8; 4]>,
     pub(crate) clock_emission_rate_track: Option<[u8; 4]>,
     pub(crate) clock_emission_rate_curve: KeyFrameCurve,
-    pub(crate) velocity_tracks: [Option<[u8; 4]>; 3],
-    pub(crate) velocity_track_curves: [KeyFrameCurve; 3],
+    pub(crate) generator_tracks: GeneratorChannels<TrackRef>,
     pub(crate) foot_mark: bool,
     pub(crate) oscillation: bool,
     pub(crate) parent_position_copy: bool,
@@ -2052,7 +2016,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) ground_snap: bool,
     pub(crate) ground_blend_word: Option<u16>,
     pub(crate) fixed_blend_alpha: Option<u8>,
-    pub(crate) specular_rot_y_track: Option<[u8; 4]>,
+    pub(crate) specular_tracks: SpecularTracks,
     pub(crate) rumble_track: Option<[u8; 4]>,
     pub(crate) rumble_scale: Option<RumbleScale>,
     pub(crate) rumble_falloff: Option<[f32; 3]>,
@@ -2082,8 +2046,6 @@ pub(crate) struct GeneratorSections {
     pub(crate) random_velocity: Option<RandomVelocity>,
     pub(crate) point_spawn: Option<PointSpawn>,
     pub(crate) child_generator_2: Option<[u8; 4]>,
-    pub(crate) specular_rot_z_track: Option<[u8; 4]>,
-    pub(crate) specular_color_a_track: Option<[u8; 4]>,
     pub(crate) parent_rotate_add: bool,
     pub(crate) parent_scale_add: bool,
     pub(crate) parent_life: bool,
@@ -2093,8 +2055,6 @@ pub(crate) struct GeneratorSections {
     pub(crate) point_list_updater: bool,
     pub(crate) point_list_position: Option<([u8; 4], [u8; 4])>,
     pub(crate) velocity_y_track: Option<[u8; 4]>,
-    pub(crate) specular_rot_x_track: Option<[u8; 4]>,
-    pub(crate) specular_color_g_track: Option<[u8; 4]>,
     /// The raw StandardParticleSetup kind byte — which def parser claims this chunk.
     pub(crate) kind_byte: u8,
     #[allow(dead_code)]
@@ -2304,6 +2264,7 @@ impl ParticleGeneratorDef {
             uv_scroll: s.uv_scroll,
             uv_tracks: s.uv_tracks,
             uv_track_curves: s.uv_track_curves,
+            rate_tracks: s.rate_tracks,
             accel: s.accel,
             rotation_accel: s.rotation_accel,
             scale_accel: s.scale_accel,
@@ -2313,8 +2274,7 @@ impl ParticleGeneratorDef {
             emission_rate_track: s.emission_rate_track,
             clock_emission_rate_track: s.clock_emission_rate_track,
             clock_emission_rate_curve: s.clock_emission_rate_curve,
-            velocity_tracks: s.velocity_tracks,
-            velocity_track_curves: s.velocity_track_curves,
+            generator_tracks: s.generator_tracks,
             foot_mark: s.foot_mark,
             oscillation: s.oscillation,
             parent_position_copy: s.parent_position_copy,
@@ -2349,7 +2309,7 @@ impl ParticleGeneratorDef {
             ground_blend_word: s.ground_blend_word,
             fixed_blend_alpha: s.fixed_blend_alpha,
             chunk_rank: 0,
-            specular_rot_y_track: s.specular_rot_y_track,
+            specular_tracks: s.specular_tracks,
             rumble_track: s.rumble_track,
             rumble_scale: s.rumble_scale,
             rumble_falloff: s.rumble_falloff,
@@ -2379,8 +2339,6 @@ impl ParticleGeneratorDef {
             random_velocity: s.random_velocity,
             point_spawn: s.point_spawn,
             child_generator_2: s.child_generator_2,
-            specular_rot_z_track: s.specular_rot_z_track,
-            specular_color_a_track: s.specular_color_a_track,
             parent_rotate_add: s.parent_rotate_add,
             parent_scale_add: s.parent_scale_add,
             parent_life: s.parent_life,
@@ -2390,8 +2348,6 @@ impl ParticleGeneratorDef {
             point_list_updater: s.point_list_updater,
             point_list_position: s.point_list_position,
             velocity_y_track: s.velocity_y_track,
-            specular_rot_x_track: s.specular_rot_x_track,
-            specular_color_g_track: s.specular_color_g_track,
         }
     }
 
@@ -2510,6 +2466,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut position_track_day = [false; 3];
     let mut uv_track_ids: [Option<[u8; 4]>; 2] = [None; 2];
     let mut uv_track_curves = [KeyFrameCurve::Linear; 2];
+    let mut rate_tracks =
+        ArmedRateTracks::new(SEC2_OPCODE_RATE_TRACK_FIRST, SEC3_OPCODE_RATE_TRACK_FIRST);
     let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
     let mut weight_updaters = [false; WEIGHTED_MESH_WEIGHTS];
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
@@ -2557,9 +2515,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut ground_snap = false;
     let mut ground_blend_word = None;
     let mut fixed_alpha = None;
-    let mut specular_rot_y_track = None;
-    let mut specular_rot_z_track = None;
-    let mut specular_color_a_track = None;
+    let mut specular_tracks = ArmedSpecularTracks::new(
+        SEC2_OPCODE_SPECULAR_TRACK_FIRST,
+        SEC3_OPCODE_SPECULAR_TRACK_FIRST,
+    );
     let mut rumble_track = None;
     let mut rumble_scale = None;
     let mut haze_offset = None;
@@ -2575,8 +2534,6 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut parent_tex_coord = false;
     let mut point_list_position = None;
     let mut velocity_y_track = None;
-    let mut specular_rot_x_track = None;
-    let mut specular_color_g_track = None;
     let mut parent_color = false;
     let mut parent_scale = false;
     let mut velocity_dampener_track = None;
@@ -2834,20 +2791,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     flags: u32_le(body, payload + 32),
                 });
             }
-            // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe
-            // track bound to the specular element's rotation y.
-            SEC2_OPCODE_SPECULAR_ROT_Y_TRACK if payload + 8 <= body.len() => {
-                specular_rot_y_track = track_id(body, payload + 4);
-            }
-            // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe
-            // track bound to the specular element's rotation z.
-            SEC2_OPCODE_SPECULAR_ROT_Z_TRACK if payload + 8 <= body.len() => {
-                specular_rot_z_track = track_id(body, payload + 4);
-            }
-            // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe
-            // track bound to the specular element's color alpha.
-            SEC2_OPCODE_SPECULAR_COLOR_A_TRACK if payload + 8 <= body.len() => {
-                specular_color_a_track = track_id(body, payload + 4);
+            SEC2_OPCODE_SPECULAR_TRACK_FIRST..=SEC2_OPCODE_SPECULAR_TRACK_LAST
+                if size_words >= BINDING_MIN_WORDS =>
+            {
+                specular_tracks.bind(opcode, body, payload);
             }
             // research/xim ParticleInitializers.kt CameraShakeSetup: the DAT id of
             // the keyframe track SEC3_OPCODE_CAMERA_SHAKE_UPDATER samples at the
@@ -3011,6 +2958,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     uv_track_curves[channel] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
                 }
             }
+            SEC2_OPCODE_RATE_TRACK_FIRST..=SEC2_OPCODE_RATE_TRACK_LAST
+                if size_words >= BINDING_MIN_WORDS =>
+            {
+                rate_tracks.bind(opcode, body, payload);
+            }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's red channel.
             SEC2_OPCODE_COLOR_R_TRACK if payload + 8 <= body.len() => {
@@ -3141,16 +3093,6 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // bound to the element's velocity y.
             SEC2_OPCODE_VELOCITY_Y_TRACK if payload + 8 <= body.len() => {
                 velocity_y_track = track_id(body, payload + 4);
-            }
-            // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
-            // bound to the specular element's rotation x.
-            SEC2_OPCODE_SPECULAR_ROT_X_TRACK if payload + 8 <= body.len() => {
-                specular_rot_x_track = track_id(body, payload + 4);
-            }
-            // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
-            // bound to the specular element's color green.
-            SEC2_OPCODE_SPECULAR_COLOR_G_TRACK if payload + 8 <= body.len() => {
-                specular_color_g_track = track_id(body, payload + 4);
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's velocity dampener.
@@ -3449,13 +3391,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // life progress, which the render path does from def.color_r/g/b_track, so
                 // the blocks arm nothing and only consume.
                 SEC3_OPCODE_COLOR_RGB_PROGRESS_FIRST..=SEC3_OPCODE_COLOR_RGB_PROGRESS_LAST => {}
-                // research/xim ParticleGeneratorParser.kt sec3Handler: the specular
-                // rotation.y/z and color.a ProgressValueUpdaters: no payload, they sample
-                // the sec2 specular tracks. The engine does not model the specular
-                // element, so the blocks arm nothing and only consume.
-                SEC3_OPCODE_SPECULAR_ROT_Y_PROGRESS
-                | SEC3_OPCODE_SPECULAR_ROT_Z_PROGRESS
-                | SEC3_OPCODE_SPECULAR_COLOR_A_PROGRESS => {}
+                SEC3_OPCODE_SPECULAR_TRACK_FIRST..=SEC3_OPCODE_SPECULAR_TRACK_LAST => {
+                    specular_tracks.arm(opcode);
+                }
                 // research/xim ParticleUpdaters.kt ColorTransformApplier: no payload —
                 // color += (transform shr 7) * (0.5 * dt) per frame (particle_sim.rs).
                 SEC3_OPCODE_COLOR_TRANSFORM_APPLIER => {
@@ -3524,6 +3462,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_ALPHA_UPDATER => {}
                 SEC3_OPCODE_UV_U_PROGRESS | SEC3_OPCODE_UV_V_PROGRESS => {
                     uv_track_applied[usize::from(opcode - SEC3_OPCODE_UV_U_PROGRESS)] = true;
+                }
+                SEC3_OPCODE_RATE_TRACK_FIRST..=SEC3_OPCODE_RATE_TRACK_LAST => {
+                    rate_tracks.arm(opcode);
                 }
                 SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {
                     weight_updaters[(opcode - SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
@@ -3595,8 +3536,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut emission_rate_track = None;
     let mut clock_emission_rate_track = None;
     let mut clock_emission_rate_curve = KeyFrameCurve::Linear;
-    let mut velocity_tracks = [None; 3];
-    let mut velocity_track_curves = [KeyFrameCurve::Linear; 3];
+    let mut generator_tracks = GeneratorChannels::default();
     let mut rate_track: Option<ParticleRateTrack> = None;
     let mut rate_records = 0usize;
     let mut sec1_terminated = false;
@@ -3657,14 +3597,6 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     clock_emission_rate_curve =
                         KeyFrameCurve::from_flags(u32_le(body, payload + 8));
                 }
-                SEC1_OPCODE_VELOCITY_X_TRACK..=SEC1_OPCODE_VELOCITY_Z_TRACK
-                    if size_words >= VELOCITY_TRACK_MIN_WORDS =>
-                {
-                    let axis = usize::from(opcode - SEC1_OPCODE_VELOCITY_X_TRACK);
-                    velocity_tracks[axis] = track_id(body, payload + 4);
-                    velocity_track_curves[axis] =
-                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
-                }
                 SEC1_OPCODE_ASSOCIATION if payload + 4 <= body.len() => {
                     let cfg = u32_le(body, payload);
                     association = Some(AssociationFollow {
@@ -3674,7 +3606,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                             & ASSOCIATION_FOLLOW_RATE_SNAP,
                     });
                 }
-                _ => decoded = false,
+                _ => match generator_tracks.slot(opcode) {
+                    Some(track) if size_words >= BINDING_MIN_WORDS => {
+                        *track = TrackRef::read(body, payload);
+                    }
+                    _ => decoded = false,
+                },
             }
             blocks.push((
                 GeneratorSection::Setup,
@@ -3853,6 +3790,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_scroll,
             uv_tracks,
             uv_track_curves,
+            rate_tracks: rate_tracks.into(),
             accel,
             rotation_accel,
             scale_accel,
@@ -3862,8 +3800,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             emission_rate_track,
             clock_emission_rate_track,
             clock_emission_rate_curve,
-            velocity_tracks,
-            velocity_track_curves,
+            generator_tracks,
             foot_mark,
             oscillation,
             parent_position_copy,
@@ -3905,7 +3842,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             ground_snap,
             ground_blend_word,
             fixed_blend_alpha: fixed_alpha,
-            specular_rot_y_track,
+            specular_tracks: specular_tracks.into(),
             rumble_track,
             rumble_scale,
             rumble_falloff,
@@ -3935,8 +3872,6 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             random_velocity,
             point_spawn,
             child_generator_2,
-            specular_rot_z_track,
-            specular_color_a_track,
             parent_rotate_add,
             parent_scale_add,
             parent_life,
@@ -3946,8 +3881,6 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             point_list_updater,
             point_list_position,
             velocity_y_track,
-            specular_rot_x_track,
-            specular_color_g_track,
             kind_byte,
             emit_child_ids,
             sound_far,
@@ -5696,24 +5629,6 @@ mod tests {
         assert_eq!(plain.scale_z_track, None);
     }
 
-    // 0x5A KeyFrameValueSetup (specular rotation.y): the 0x27/0x28/0x29 track shape bound to
-    // the specular element's rotation y (research/xim ParticleGeneratorParser.kt), behind
-    // a 0x55 SpecularParams record in the same generator.
-    #[test]
-    fn specular_rot_y_track_reads_the_keyframe_id() {
-        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-        let mut sec2 = setup.clone();
-        sec2.extend(op(0x5A, 4, &[0, 0, 0, 0, b'n', b'0', b'r', b'y']));
-        sec2.extend(op(OPCODE_END, 0, &[]));
-        let body = build(&sec2, 1, 1);
-        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.specular_rot_y_track, Some(*b"n0ry"));
-        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
-            .unwrap()
-            .unwrap();
-        assert_eq!(plain.specular_rot_y_track, None);
-    }
-
     // 0x82 CameraShakeSetup: [expectZero32, keyframe track id, unk0 u32, unk1 f32, unk2
     // u32] (research/xim ParticleInitializers.kt CameraShakeSetup); the generator also
     // carries the section-3 0x5F CameraShakeUpdater.
@@ -6559,48 +6474,6 @@ mod tests {
         assert_eq!(plain.velocity_y_track, None);
     }
 
-    // 0x59 KeyFrameValueSetup (specular rot.x): the 0x27/0x28/0x29 track shape (research/xim
-    // ParticleGeneratorParser.kt sec2Handler).
-    #[test]
-    fn specular_rot_x_track_reads_the_keyframe_id() {
-        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-        let mut sec2 = setup.clone();
-        sec2.extend(op(
-            0x59,
-            4,
-            &[0, 0, 0, 0, b's', b'r', b'x', b'0', 0, 0, 0, 0],
-        ));
-        sec2.extend(op(OPCODE_END, 0, &[]));
-        let body = build(&sec2, 1, 1);
-        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.specular_rot_x_track, Some(*b"srx0"));
-        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
-            .unwrap()
-            .unwrap();
-        assert_eq!(plain.specular_rot_x_track, None);
-    }
-
-    // 0x5D KeyFrameValueSetup (specular color.g): the 0x27/0x28/0x29 track shape
-    // (research/xim ParticleGeneratorParser.kt sec2Handler).
-    #[test]
-    fn specular_color_g_track_reads_the_keyframe_id() {
-        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-        let mut sec2 = setup.clone();
-        sec2.extend(op(
-            0x5D,
-            4,
-            &[0, 0, 0, 0, b's', b'c', b'g', b'0', 0, 0, 0, 0],
-        ));
-        sec2.extend(op(OPCODE_END, 0, &[]));
-        let body = build(&sec2, 1, 1);
-        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.specular_color_g_track, Some(*b"scg0"));
-        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
-            .unwrap()
-            .unwrap();
-        assert_eq!(plain.specular_color_g_track, None);
-    }
-
     // 0x48 ParentColorConfig: a no-payload marker (research/xim
     // ParticleInitializers.kt ParentColorConfig).
     #[test]
@@ -7179,40 +7052,6 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(plain.child_generator_2, None);
-    }
-
-    // 0x5B KeyFrameValueSetup (specular rotation.z): the 0x5A shape bound to the specular
-    // element's rotation z (research/xim ParticleGeneratorParser.kt).
-    #[test]
-    fn specular_rot_z_track_reads_the_keyframe_id() {
-        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-        let mut sec2 = setup.clone();
-        sec2.extend(op(0x5B, 4, &[0, 0, 0, 0, b'n', b'0', b'r', b'z']));
-        sec2.extend(op(OPCODE_END, 0, &[]));
-        let body = build(&sec2, 1, 1);
-        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.specular_rot_z_track, Some(*b"n0rz"));
-        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
-            .unwrap()
-            .unwrap();
-        assert_eq!(plain.specular_rot_z_track, None);
-    }
-
-    // 0x5F KeyFrameValueSetup (specular color.a): the 0x5A shape bound to the specular
-    // element's color alpha (research/xim ParticleGeneratorParser.kt).
-    #[test]
-    fn specular_color_a_track_reads_the_keyframe_id() {
-        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
-        let mut sec2 = setup.clone();
-        sec2.extend(op(0x5F, 4, &[0, 0, 0, 0, b's', b'p', b'a', b'0']));
-        sec2.extend(op(OPCODE_END, 0, &[]));
-        let body = build(&sec2, 1, 1);
-        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.specular_color_a_track, Some(*b"spa0"));
-        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
-            .unwrap()
-            .unwrap();
-        assert_eq!(plain.specular_color_a_track, None);
     }
 
     #[test]
@@ -8819,20 +8658,21 @@ mod tests {
                 .unwrap()
                 .unwrap()
         };
-        let mut sec1 = record(SEC1_OPCODE_VELOCITY_X_TRACK, b"psx0", 0);
-        sec1.extend(record(SEC1_OPCODE_VELOCITY_Z_TRACK, b"fpz0", 1));
+        let mut sec1 = record(0x12, b"psx0", 0);
+        sec1.extend(record(0x14, b"fpz0", 1));
         sec1.extend(op(OPCODE_END, 0, &[]));
         let def = parse(&sec1);
-        assert_eq!(def.velocity_tracks, [Some(*b"psx0"), None, Some(*b"fpz0")]);
+        let track = |name: &[u8; 4], curve| Some(TrackRef { name: *name, curve });
         assert_eq!(
-            def.velocity_track_curves,
+            def.generator_tracks.velocity,
             [
-                KeyFrameCurve::Linear,
-                KeyFrameCurve::Linear,
-                KeyFrameCurve::Eased
+                track(b"psx0", KeyFrameCurve::Linear),
+                None,
+                track(b"fpz0", KeyFrameCurve::Eased)
             ]
         );
-        assert_eq!(parse(&op(OPCODE_END, 0, &[])).velocity_tracks, [None; 3]);
+        let untracked = parse(&op(OPCODE_END, 0, &[]));
+        assert_eq!(untracked.generator_tracks, GeneratorChannels::default());
     }
 
     #[test]
