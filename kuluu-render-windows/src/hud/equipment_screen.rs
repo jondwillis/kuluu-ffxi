@@ -1446,20 +1446,19 @@ fn equipment_storage_rows(
                 .container(container)
                 .and_then(|bag| bag.items.iter().find(|it| it.index == container_index))
                 .and_then(|it| super::item_screen::stack_count_label(item_no, it.quantity));
-            let equippable = ffxi_vocab::equip_info::lookup(item_no)
-                .is_none_or(|info| super::menu::equipment_job_fits(snap, &info))
-                && table
-                    .and_then(|table| table.lookup(item_no))
-                    .is_none_or(|item| super::menu::equipment_race_fits(snap, item.races_mask));
+            let reference = kuluu_snapshot::EquippedRef {
+                container,
+                container_index,
+            };
+            let races_mask = table
+                .and_then(|table| table.lookup(item_no))
+                .map(|item| item.races_mask);
             Some(StorageItem {
                 count,
                 label: super::item_meta::ItemDisplayName::list(table, item_no),
                 item_no,
-                reference: kuluu_snapshot::EquippedRef {
-                    container,
-                    container_index,
-                },
-                equippable,
+                reference,
+                equippable: super::menu::equipment_item_open(snap, reference, item_no, races_mask),
             })
         })
         .collect()

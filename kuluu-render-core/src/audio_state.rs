@@ -235,6 +235,8 @@ pub struct MenuConfirmRecent {
     frames: u8,
     /// The row the key confirmed, until something has sounded for it.
     row: Option<CursorRowState>,
+    /// Frames left in which a window's own report stands for the key.
+    window_answered: u8,
 }
 
 /// What [`MenuConfirmRecent`] says about the current frame.
@@ -250,10 +252,15 @@ impl MenuConfirmRecent {
     const FRAMES: u8 = 2;
 
     pub fn press(&mut self, row: Option<CursorRowState>) {
-        *self = Self {
-            frames: Self::FRAMES,
-            row,
-        };
+        self.frames = Self::FRAMES;
+        self.row = row.filter(|_| self.window_answered == 0);
+    }
+
+    /// A window inside a menu reported its own cues for the key. It runs before the menu keys, so
+    /// [`Self::press`] can follow in the same frame, before or after the sounds.
+    pub fn answer_from_window(&mut self) {
+        self.window_answered = Self::FRAMES;
+        self.row = None;
     }
 
     /// Something sounded for the confirm.
@@ -262,6 +269,7 @@ impl MenuConfirmRecent {
     }
 
     pub fn step(&mut self) -> MenuConfirmFrame {
+        self.window_answered = self.window_answered.saturating_sub(1);
         if self.frames == 0 {
             return MenuConfirmFrame::default();
         }

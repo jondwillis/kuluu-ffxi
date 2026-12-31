@@ -18,8 +18,10 @@ use super::monstrosity_menu::{
     REMOVE_ALL_PAGE, SPECIES_CONFIRM_PAGE, SPECIES_PAGE, TYPE_FILTER_ACTION,
 };
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::window_cues::LevelCues;
 use crate::view_native::input::CommandTx;
 use crate::view_native::{AppPhase, DatRootRes};
+use kuluu_render::audio_state::{CursorRowState, MenuCue};
 
 /// The "Yes" of the Remove All question. Instinct rows use their value as the
 /// action, so this is above every value.
@@ -260,6 +262,7 @@ pub(super) fn apply_choices(
     mut actions: MessageReader<ProviderMenuAction>,
     mut edit: ResMut<MonsterEdit>,
     mut filter: ResMut<InstinctFilter>,
+    mut cues: LevelCues,
 ) {
     let Some(scene) = scene else {
         actions.clear();
@@ -300,13 +303,14 @@ pub(super) fn apply_choices(
                     continue;
                 };
                 let slot = mode.as_deref().and_then(grid_slot);
-                edit.choose_instinct(
+                let taken = edit.choose_instinct(
                     record.value,
                     slot,
                     &roster.instincts,
                     cost_limit(level, roster.tier),
                     |value| data.cost(value),
                 );
+                cues.report([MenuCue::of_row(CursorRowState::of(taken))]);
                 // Back to the grid the list was opened from, a refused pick
                 // too.
                 pops += usize::from(slot.is_some());

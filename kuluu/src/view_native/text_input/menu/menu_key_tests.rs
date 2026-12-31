@@ -692,6 +692,54 @@ fn items_manual_move_picks_and_inserts_at_the_cursor_row() {
     );
 }
 
+/// Enter on a dim Items row opens nothing. The worn item beside it opens its menu.
+#[test]
+fn a_dim_items_row_opens_no_item_menu() {
+    const NO_DROP: u8 = ffxi_proto::decode::lock_flg::NO_DROP;
+    const NO_SELECT: u8 = ffxi_proto::decode::lock_flg::NO_SELECT;
+    for (lock_flg, opens) in [(NO_DROP, true), (NO_SELECT, false)] {
+        let mut harness = Harness::new();
+        let snap = &mut harness.scene_state.snapshot;
+        snap.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: vec![kuluu_snapshot::InventoryItem {
+                container: 0,
+                index: 5,
+                item_no: 14117,
+                quantity: 1,
+                locked: true,
+                unselectable: false,
+                lock_flg,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            }],
+        }];
+        harness.dynamic.rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+            label: "row".to_string(),
+            action: kuluu_render::hud::menu::DynamicMenuAction::OpenItemAction {
+                container: 0,
+                index: 5,
+                item_no: 14117,
+            },
+        }];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        let mut world = marker_world();
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        let level = stack.current().unwrap().kind;
+        assert_eq!(level != MenuKind::Items, opens, "lock flag {lock_flg}");
+    }
+}
+
 /// Items > an equipped item > Drop opens no confirm and sends nothing
 /// (docs/equipped-item-drop-paired-observations-implement-084c-w53-20261224.json);
 /// an unlocked slot opens the confirm with the cursor on No.

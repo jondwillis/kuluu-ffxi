@@ -28,6 +28,7 @@ use kuluu_snapshot::{SceneSnapshot, Stage};
 
 use super::confirm_box::ConfirmShape;
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::window_cues::{own_price_cue, LevelCues};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::gamepad_input::PadKeyEvent;
 use crate::view_native::input::{handle_input_system, CommandTx, MenuTextFocus};
@@ -405,6 +406,7 @@ fn price_keys(
     mut claims: ResMut<WorldKeyClaims>,
     mut screen: Option<ResMut<OwnBazaarScreen>>,
     mut viewport: Option<ResMut<PricesViewport>>,
+    mut cues: LevelCues,
 ) {
     let keys = pressed_keys(&mut events);
     let Some(screen) = screen.as_deref_mut() else {
@@ -435,7 +437,12 @@ fn price_keys(
         let Some(nav) = nav else {
             continue;
         };
-        if let (Some(request), Some(command)) = (press_price(&mut screen.entry, nav), &command) {
+        let before = screen.entry;
+        let request = press_price(&mut screen.entry, nav);
+        if let (Some(before), Some(bindings)) = (before, bindings.as_deref()) {
+            cues.report(own_price_cue(&key, bindings, before, screen.entry));
+        }
+        if let (Some(request), Some(command)) = (request, &command) {
             let _ = command.0.try_send(request);
         }
     }

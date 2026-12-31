@@ -63,10 +63,10 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 
 | Window | Confirm on a normal entry | Dim or empty entry | Refused action | Before | Now |
 | --- | --- | --- | --- | --- | --- |
-| Items and usable items | 2 | 4; an empty list is silent | 4 alone | Silent when the list stayed | Same, but a dim row of Items opens its actions with 2 |
+| Items and usable items | 2 | 4; an empty list is silent | 4 alone | Silent when the list stayed | Same, and a dim row opens nothing |
 | Treasure Pool | 2 | 4 | 4 for a slot already passed | 2 from the new level | Open rows the same. A passed slot is not dim in Kuluu |
-| Equipment grid | 2 | 2; an empty slot also opens its list | 2 and then 4 for a locked slot, or when a held item does not fit | 2 from the new level | The same. The second sound, 4, is missing |
-| Equipment item list | 2 | 4 | 4 alone | Refusals silent | Same from a slot. A list opened first accepts an item of another job with 2 |
+| Equipment grid | 2 | 2; an empty slot also opens its list | 2 and then 4 for a locked slot, or when a held item does not fit | 2 from the new level | The same |
+| Equipment item list | 2 | 4 | 4 alone | Refusals silent | Same from a slot and from a list opened first. The superior level is not tested |
 | Trade pane, NPC | 2 | No dim entry | OK on an empty offer: 2 and then 4 | 14 at the opening, 3 at any close, else silent | Same. Escape 3 moves to Cancel |
 | Trade pane, player | 2 | No dim entry | None | As above | Same, but a locked pane does not move from OK to Cancel |
 | Trade item list | 2 | 4; an empty list is silent | 4 | Silent | Same |
@@ -79,15 +79,36 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Delivery, Receive grid and its actions | 2, also on an empty slot | Dim Return: 4 | A server refusal: 4 | Only the server refusal | Same |
 | Shop, Auction and Bazaar lists and boxes | 2 | 4; an empty list is silent | 4 | 14 and 3 at the edges, drawn boxes 2 | Same |
 | Check | 2 | 4 for View Wares with no wares | - | 14 and 3 at the edges | Same |
-| Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Not changed |
+| Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Same, but Left and Right between the panes are silent. The reference plays 13 there |
 | Automaton and Trust lists | 2 | - | 4 | Refusals only, for some | Not changed |
-| Blue magic, monster, macro, synthesis and mannequin grids, own bazaar prices | Not read | Not read | Not read | Mostly silent | Not changed |
+| Blue magic set editor | 2 | 4 | 4 for a spell that cannot be set | Silent | Same. With nothing set, the reference opens the Remove All question with 2. Kuluu plays 2 and opens nothing |
+| Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same. The reference also plays 4 for the species already worn and keeps the list. Kuluu does not |
+| Macro edit window | 2 | - | 2 and then 4 for Prev on the first button and Next on the last | Silent | Same. The keys inside a text field were not read |
+| Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. The reference adds 13 to the 3 of a cancel. Kuluu does not |
+| Mannequin grid and list | 2 | - | 4 for an item that does not fit or is refused | Silent | Not changed |
+| Own bazaar price control and Sell box | Not read | - | - | Silent | The generic rule: 2, 3, and 1 between the answers. A changed value is silent |
+| Synthesis grid | Not read | Not read | Not read | Mostly silent | Not changed |
 
 Shop, Auction, Bazaar and Check were read through the generic window rule and the item list rule, not from their own handlers.
 
 In Kuluu, such a window reports `MenuCue`s to the menu cue observer and plays nothing itself. A frame with a report
 plays only the report: no opening, closing, level or row sound comes on top. The equipment and item lists report their row to
 the confirm rule of the shared lists instead.
+
+### Dim item rows
+
+Read from the item list callback, its colour rule and the scrolled list. No trial covers the confirm.
+
+- A row is dim when the lock flag of its slot is anything but 0, 5 (worn) or 27 (on a mannequin).
+  So an item in use (15), a worn linkshell or a placed furnishing (19) and an item on sale (25) are dim.
+- A confirm on a dim row plays 4 and opens nothing. A worn item is bright and opens its actions.
+- A spent or recharging item is not dim in the Items window. In the usable items list, a worn one that is not ready is dim.
+
+### Equipment
+
+- A list row is bright for a worn item. Another item needs a fitting race, main job, level and superior level,
+  and none of its slots locked by the server (s2c 0x01B).
+- The grid opens no list for a locked slot. A refused held item is dropped, and the keys return to the list.
 
 ## Where it was read
 
@@ -98,6 +119,11 @@ the confirm rule of the shared lists instead.
 - 0x101196f0 is the generic window rule. 0x1014f9e0 is the choice list and 0x10138030 is the message page.
 - 0x101b1680 is the chat line. 0x10159570 is the Heal and lock key. 0x101593f0 is the active-window key.
 - 0x101f8280 is the generic scrolled list. 0x101f4180 and 0x101de150 are the item lists, and 0x101f1fe0 is the Items list.
+- 0x101f1cb0 is the row colour of the Items list and 0x101f1de0 that of the usable items. 0x10131940 is that of the equipment list,
+  0x10133450 its test and 0x100fd4a0 the locked slots.
+- 0x101e1020 and 0x101e1910 are the blue magic lists. 0x10143f80, 0x101445b0, 0x10144990 and 0x101450d0 are the monster windows.
+- 0x101a6c60, 0x101a7750, 0x101a7920 and 0x101a65e0 are the macro windows. 0x10135650 and 0x10132240 are the mannequin windows.
+- 0x101dcc60 and 0x101dbc00 are the storage list and its Options box.
 - 0x101336b0 and 0x10131af0 are the equipment grid and its list. 0x1013ae40 is the NPC trade and 0x10152bb0 the player trade.
 - 0x1013bac0 and 0x10141fc0 are the count and gil controls. 0x101300e0 is the Send grid, 0x10150a30 the Recipient pane
   and 0x1014e370 the Receive grid. 0x1013fc80 is the Treasure Pool.
@@ -119,7 +145,8 @@ These rules were read from the client. No trial covers them.
 - Two typed commands play 4 and print no line: `/layout` (0x1007e630) and `/remodel` (0x1007e7a0). Both do so while the player's own
   Mog House is open to visitors, or while a request to open it waits for its answer. The typed line also plays its own 2.
   In another character's house they print error line 188 and add no sound. Outside the home nation they print a notice and add none.
-  Kuluu does not play this 4: its session drops the command, and no snapshot field says that the house is open.
+  The flag is the byte at body offset 0x20 of the own s2c 0x067 type 2 record, which LSB fills (`CCharSyncPacket`).
+  Kuluu receives that byte and does not decode it, its session drops `/layout`, and it has no `/remodel`. So it does not play this 4.
 - The menu row that plays 4 with error line 188 is the storage row of the second Commands page. In another character's Mog House
   it prints 188 and plays 4 and then 2 in one key. While the house data has not arrived it plays 4 and then 2 with no line.
   Kuluu does not play that 4.
@@ -128,6 +155,9 @@ These rules were read from the client. No trial covers them.
 
 ## Unknowns
 
+- The bit of the player's own record that dims every row of the Items list (0x101cd9b0): its meaning is unknown.
+- The handlers of the Synthesis grid and of the own bazaar price control were not found.
+- Whether the superior level of an item dims a row in play. Kuluu does not test it in the Equipment lists.
 - Whether a key can turn a page that also turns by itself. Kuluu keeps such a page silent.
 - The event list's filter box: its key handler was not found, so its sounds are unknown. Kuluu plays none for it.
 - Whether an empty slot of the Receive window has another sound than 2. No dim state was found there.

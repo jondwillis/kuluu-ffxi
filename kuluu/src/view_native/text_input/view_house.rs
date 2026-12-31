@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use ffxi_dat::DatRoot;
+use kuluu_render::audio_state::CursorRowState;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType, ItemSortValues, SortOptions};
 use kuluu_render::hud::item_ui;
@@ -27,6 +28,7 @@ use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction, ProviderMenuBridge};
+use super::window_cues::{storage_cue, LevelCues};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::item_order_store::StorageOrders;
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
@@ -1385,6 +1387,25 @@ fn navigate_options(
     }
 }
 
+/// The row that a key finds in a storage window. A row is dim when Enter does nothing on it.
+fn row_under_cursor(view: &StorageView, snapshot: &SceneSnapshot) -> Option<CursorRowState> {
+    let open = match view.options {
+        Some(StorageOptionsFocus::Switch(row)) => view.switch_rows.get(row)?.enabled,
+        Some(_) => true,
+        None => {
+            let (rows, cursor, _) = view.rows(view.focused);
+            let item = rows.get(cursor)?;
+            match view.manual {
+                Some(StorageMove { picked: None }) => true,
+                Some(_) => !dim_destination(item, view.focused, snapshot),
+                None if view.composition == StorageComposition::Bank => moved_item(view).is_some(),
+                None => return None,
+            }
+        }
+    };
+    Some(CursorRowState::of(open))
+}
+
 /// Manual's move mode takes the focused pane's cursor, on its first row.
 fn enter_manual(view: &mut StorageView) {
     view.options = None;
@@ -1533,6 +1554,7 @@ fn storage_keys(
     mut orders: Option<ResMut<StorageOrders>>,
     sort_values: Option<Res<ItemSortValues>>,
     auto_sort: Option<Res<ItemAutoSort>>,
+    mut cues: LevelCues,
 ) {
     let keys: Vec<_> = events
         .keyboard
@@ -1571,6 +1593,7 @@ fn storage_keys(
         claims.claim(&key);
         if let Some(view) = screen.active.as_mut().filter(|_| active) {
             let before = view.clone();
+            let row = row_under_cursor(view, &scene.snapshot);
             if view.options.is_some() {
                 let choice = navigate_options(view, &key, &bindings, &mut runtime);
                 let origin = view.origin;
@@ -1641,6 +1664,8 @@ fn storage_keys(
             } else if screen.active.as_ref() != Some(&before) {
                 bump(&mut screen);
             }
+            let after = screen.active.as_ref();
+            cues.report(storage_cue(&key, &bindings, &before, after, row));
         }
     }
 }
@@ -2290,6 +2315,29 @@ mod tests {
             StorageComposition::Bank
         );
         std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn a_storage_row_that_enter_cannot_move_refuses() {
+        use kuluu_render::audio_state::MenuCue::{Cancel, Confirm, Refuse};
+        let data = snapshot(true, true);
+        let mut view = storage_view(&data, CONTAINERS[0], &[]).unwrap();
+        view.composition = StorageComposition::Bank;
+        view.focused = StoragePane::Storage;
+        let bindings = Bindings::default();
+        let heard = |view: &StorageView, key: Key| {
+            let row = row_under_cursor(view, &data);
+            storage_cue(&key, &bindings, view, Some(view), row)
+        };
+        assert_eq!(heard(&view, Key::Enter), None, "an empty pane");
+        view.storage = vec![item(1, 4112)];
+        assert_eq!(heard(&view, Key::Enter), Some(Confirm));
+        assert_eq!(heard(&view, Key::Escape), Some(Cancel));
+        view.storage[0].locked = true;
+        assert_eq!(heard(&view, Key::Enter), Some(Refuse));
+        view.storage[0].locked = false;
+        view.inventory_capacity = 0;
+        assert_eq!(heard(&view, Key::Enter), Some(Refuse), "a full inventory");
     }
 
     #[test]

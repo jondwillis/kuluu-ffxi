@@ -9,10 +9,14 @@ use kuluu_render::hud::auction::{
     self, AhScreen, AuctionScreenState, AuctionSellInventory, CatalogOverlay, YesNo,
 };
 use kuluu_render::hud::bazaar_view::BazaarScreenState;
+use kuluu_render::hud::blue_spell_editor;
 use kuluu_render::hud::check_view::{self, CheckTarget};
 use kuluu_render::hud::delivery::{self, DeliveryFocus, DeliveryInventory, DeliveryScreenState};
+use kuluu_render::hud::macro_editor;
+use kuluu_render::hud::own_bazaar::PriceEntry;
 use kuluu_render::hud::shop::{self, ShopFocus, ShopMode, ShopRow, ShopScreenState};
 use kuluu_render::hud::trade::{TradeFocus, TradeItemRow, TradeState};
+use kuluu_render::hud::view_house::StorageView;
 use kuluu_snapshot::{RecipientStatus, SceneSnapshot};
 
 /// The way a window reports its cues. Absent without the system sounds, and then it drops them.
@@ -26,6 +30,27 @@ impl WindowCues<'_> {
         if let Some(messages) = self.cues.as_deref_mut() {
             messages.write_batch(cues);
         }
+    }
+}
+
+/// [`WindowCues`] for a window that is a menu level or a page over one. Its report stands for the
+/// row that the confirm key would sound by itself.
+#[derive(SystemParam)]
+pub(super) struct LevelCues<'w> {
+    window: WindowCues<'w>,
+    recent: Option<ResMut<'w, kuluu_render::audio_state::MenuConfirmRecent>>,
+}
+
+impl LevelCues<'_> {
+    pub(super) fn report(&mut self, cues: impl IntoIterator<Item = MenuCue>) {
+        let mut cues = cues.into_iter().peekable();
+        if cues.peek().is_none() {
+            return;
+        }
+        if let Some(recent) = self.recent.as_deref_mut() {
+            recent.answer_from_window();
+        }
+        self.window.report(cues);
     }
 }
 
@@ -63,6 +88,75 @@ impl WindowKey {
 }
 
 const OPEN: Option<CursorRowState> = Some(CursorRowState::Open);
+
+/// One key on the Blue Magic Set Spells editor. The shared menu sounds the cancel that leaves it.
+pub(super) fn blue_editor_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: &blue_spell_editor::Cursor,
+    after: &blue_spell_editor::Cursor,
+    data: &blue_spell_editor::Data,
+) -> Option<MenuCue> {
+    use blue_spell_editor::{Focus, Row};
+    let pressed = WindowKey::of(key, bindings);
+    let box_open = before.families.is_some() || before.prompt.is_some();
+    let row = match before.focus {
+        _ if box_open => OPEN,
+        Focus::Slots if pressed == WindowKey::Cancel => return None,
+        Focus::Slots => OPEN.filter(|_| data.slots > 0),
+        Focus::Choices => data.rows().get(before.row).map(|row| match row {
+            Row::Spell(id) => CursorRowState::of(data.confirm(before.slot, *id).is_some()),
+            Row::RemoveAll | Row::Type => CursorRowState::Open,
+        }),
+    };
+    pressed.on_rows(row, before != after)
+}
+
+/// One key on a storage window. `after` is `None` when the key closed the window or put another
+/// container in its place. `row` is the state of the row that the key found.
+pub(super) fn storage_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: &StorageView,
+    after: Option<&StorageView>,
+    row: Option<CursorRowState>,
+) -> Option<MenuCue> {
+    let pressed = WindowKey::of(key, bindings);
+    if before.quantity.is_some() {
+        return pressed.on_value();
+    }
+    let cursor = |view: &StorageView| (view.options, view.storage_cursor, view.inventory_cursor);
+    // The change of pane and the window key have the switch sound, not the move.
+    let moved = after.is_some_and(|after| {
+        before.options.is_some() == after.options.is_some() && cursor(before) != cursor(after)
+    });
+    pressed.on_rows(row, moved)
+}
+
+/// One key on an Options box of the macro windows. `copied` is whether Paste has something to
+/// write. The window key that leaves the box has the switch sound.
+pub(super) fn macro_option_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: Option<usize>,
+    after: Option<usize>,
+    copied: bool,
+) -> Option<MenuCue> {
+    let row = CursorRowState::of(copied || before? != macro_editor::OPTION_PASTE);
+    let moved = after.is_some() && before != after;
+    WindowKey::of(key, bindings).on_rows(Some(row), moved)
+}
+
+/// One key on the price control of the own bazaar, or on its Sell box.
+pub(super) fn own_price_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: PriceEntry,
+    after: Option<PriceEntry>,
+) -> Option<MenuCue> {
+    let moved = before.answer.is_some() && after.is_some_and(|to| to.answer != before.answer);
+    WindowKey::of(key, bindings).on_rows(OPEN, moved)
+}
 
 /// One key on the Trade pane. `rows` is its item list.
 pub(super) fn trade_cues(
@@ -335,35 +429,43 @@ pub(super) fn plain_row(
     snapshot: &SceneSnapshot,
     item_races: &dyn Fn(u16) -> Option<u16>,
 ) -> Option<CursorRowState> {
-    use kuluu_render::hud::{item_meta, menu};
+    use kuluu_render::hud::{item_meta, item_ui, menu};
     let level = stack.current()?;
     let action = || menu::entry_action(level.kind, level.cursor, dynamic);
     match level.kind {
         MenuKind::Equipment | MenuKind::EquipmentStorage => OPEN,
         kind if kind.is_equipment_items() && level.cursor == 0 => OPEN,
         kind if kind.is_equipment_items() => {
-            let item_no = action()?.item_no()?;
+            let action = action()?;
+            let item_no = action.item_no()?;
+            let (container, container_index) = action.item_slot()?;
+            let reference = kuluu_snapshot::EquippedRef {
+                container,
+                container_index,
+            };
             let sub_slot = kind == MenuKind::EquipSlot(equipment_menu::SUB_SLOT);
-            let equips = ffxi_vocab::equip_info::lookup(item_no).is_none_or(|info| {
-                menu::equipment_job_fits(snapshot, &info)
-                    && !(sub_slot
-                        && crate::view_native::slash_commands::sub_weapon_refusal(
-                            &info,
-                            snapshot.job_traits_known.as_deref(),
-                            &snapshot.equipped_refs,
-                            snapshot.inventory_main(),
-                        )
-                        .is_some())
-            }) && item_races(item_no)
-                .is_none_or(|races| menu::equipment_race_fits(snapshot, races));
-            Some(CursorRowState::of(equips))
+            let sub_refused = sub_slot
+                && ffxi_vocab::equip_info::lookup(item_no).is_some_and(|info| {
+                    crate::view_native::slash_commands::sub_weapon_refusal(
+                        &info,
+                        snapshot.job_traits_known.as_deref(),
+                        &snapshot.equipped_refs,
+                        snapshot.inventory_main(),
+                    )
+                    .is_some()
+                });
+            let open = menu::equipment_item_open(snapshot, reference, item_no, item_races(item_no));
+            Some(CursorRowState::of(open && !sub_refused))
         }
         MenuKind::Items | MenuKind::UsableItems | MenuKind::TreasurePool => {
-            let unusable = action()?
+            let dim = action()?
                 .item_slot()
                 .and_then(|(container, index)| item_meta::find_slot(snapshot, container, index))
-                .is_some_and(|slot| item_meta::item_unusable(slot, item_meta::now_vana_ts()));
-            Some(CursorRowState::of(!unusable))
+                .is_some_and(|slot| {
+                    let items_window = level.kind == MenuKind::Items;
+                    item_ui::item_row_dim(items_window, slot, snapshot, item_meta::now_vana_ts())
+                });
+            Some(CursorRowState::of(!dim))
         }
         _ => None,
     }
@@ -388,6 +490,43 @@ mod tests {
     fn trade_answer(key: Key, before: &TradeState, after: &TradeState) -> Vec<MenuCue> {
         let rows = [trade_row(true), trade_row(false)];
         trade_cues(&key, &Bindings::default(), before, after, &rows)
+    }
+
+    #[test]
+    fn paste_refuses_until_something_is_copied() {
+        use macro_editor::{OPTION_COPY, OPTION_PASTE};
+        let heard = |key: Key, before, after, copied| {
+            macro_option_cue(&key, &Bindings::default(), Some(before), after, copied)
+        };
+        assert_eq!(heard(Key::Enter, OPTION_PASTE, None, false), Some(Refuse));
+        assert_eq!(heard(Key::Enter, OPTION_PASTE, None, true), Some(Confirm));
+        assert_eq!(heard(Key::Enter, OPTION_COPY, None, false), Some(Confirm));
+        let down = heard(Key::ArrowDown, OPTION_COPY, Some(OPTION_PASTE), false);
+        assert_eq!(down, Some(Move));
+        assert_eq!(heard(Key::Escape, OPTION_COPY, None, false), Some(Cancel));
+        assert_eq!(heard(Key::F12, OPTION_COPY, None, false), None);
+    }
+
+    #[test]
+    fn a_price_is_silent_and_its_sell_box_sounds_each_key() {
+        use kuluu_render::hud::own_bazaar::PriceAnswer;
+        use kuluu_render::hud::stack_count::StackCount;
+        let entry = |answer| PriceEntry {
+            index: 1,
+            item_no: 4112,
+            price: StackCount::price(5, 9),
+            answer,
+        };
+        let heard = |key: Key, before, after| {
+            own_price_cue(&key, &Bindings::default(), entry(before), after.map(entry))
+        };
+        let (cancel, sell) = (Some(PriceAnswer::Cancel), Some(PriceAnswer::Sell));
+        assert_eq!(heard(Key::ArrowUp, None, Some(None)), None);
+        assert_eq!(heard(Key::Enter, None, Some(cancel)), Some(Confirm));
+        assert_eq!(heard(Key::ArrowUp, cancel, Some(sell)), Some(Move));
+        assert_eq!(heard(Key::ArrowUp, sell, Some(sell)), None);
+        assert_eq!(heard(Key::Enter, sell, None), Some(Confirm));
+        assert_eq!(heard(Key::Escape, cancel, None), Some(Cancel));
     }
 
     #[test]

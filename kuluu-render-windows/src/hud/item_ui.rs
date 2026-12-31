@@ -386,9 +386,55 @@ pub fn is_equipped_linkshell(
         })
 }
 
+/// Whether an item list draws the item dim and opens nothing on it
+/// (docs/charts/audio-system-sound-triggers.md, "Dim item rows"). `items_window` is the Items
+/// window, which keeps a spent or recharging item bright. The other lists draw it dim.
+pub fn item_row_dim(
+    items_window: bool,
+    item: &kuluu_snapshot::InventoryItem,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    now_vana: u32,
+) -> bool {
+    use ffxi_proto::decode::lock_flg;
+    let held = item.unselectable
+        || !matches!(item.lock_flg, 0 | lock_flg::NO_DROP | lock_flg::MANNEQUIN)
+        || is_equipped_linkshell(item, snap);
+    held || (!items_window && crate::hud::item_meta::item_unusable(item, now_vana))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reserved_item_is_dim_and_a_spent_one_only_where_items_are_used() {
+        let snap = kuluu_snapshot::SceneSnapshot::default();
+        let dim =
+            |window, item: &kuluu_snapshot::InventoryItem| item_row_dim(window, item, &snap, 100);
+        // Worn and mannequin items stay open. An item in use, a worn linkshell or a placed
+        // furnishing, and an item on sale do not.
+        for (lock_flg, want) in [
+            (0, false),
+            (0x05, false),
+            (0x1B, false),
+            (0x0F, true),
+            (0x13, true),
+            (0x19, true),
+        ] {
+            let held = kuluu_snapshot::InventoryItem {
+                lock_flg,
+                ..item(4112, lock_flg != 0)
+            };
+            assert_eq!(dim(true, &held), want, "lock flag {lock_flg}");
+            assert_eq!(dim(false, &held), want, "lock flag {lock_flg}");
+        }
+        let spent = kuluu_snapshot::InventoryItem {
+            charges_remaining: Some(0),
+            ..item(4112, false)
+        };
+        assert!(!dim(true, &spent));
+        assert!(dim(false, &spent));
+    }
 
     fn item(item_no: u16, locked: bool) -> kuluu_snapshot::InventoryItem {
         kuluu_snapshot::InventoryItem {

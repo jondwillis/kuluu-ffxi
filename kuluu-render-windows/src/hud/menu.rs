@@ -1376,10 +1376,25 @@ pub fn equipment_race_fits(snap: &kuluu_snapshot::SceneSnapshot, races_mask: u16
     })
 }
 
+/// Whether the Equipment lists draw the item bright and let a confirm choose it. A worn item is
+/// always open. Another needs a fitting job, level and race, and no locked slot among its slots
+/// (docs/charts/audio-system-sound-triggers.md, "Equipment"). The superior level is not tested.
+pub fn equipment_item_open(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    reference: kuluu_snapshot::EquippedRef,
+    item_no: u16,
+    races_mask: Option<u16>,
+) -> bool {
+    snap.equipped_refs.contains(&Some(reference))
+        || (ffxi_vocab::equip_info::lookup(item_no).is_none_or(|info| {
+            equipment_job_fits(snap, &info) && info.slot_mask & snap.equip_lock_slots == 0
+        }) && races_mask.is_none_or(|races| equipment_race_fits(snap, races)))
+}
+
 /// Build the shared Equipment membership, exact-instance actions, and display order.
 /// With a slot, the rows keep every item that fits the slot, including items the
-/// job cannot equip or the race cannot wear; callers read `equipment_job_fits`
-/// and `equipment_race_fits` to dim those rows.
+/// job cannot equip or the race cannot wear; callers read `equipment_item_open` to dim those
+/// rows.
 pub fn equipment_item_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     container: u8,
