@@ -103,6 +103,9 @@ pub struct StorageView {
     pub focused: StoragePane,
     pub storage: Vec<InventoryItem>,
     pub storage_capacity: u16,
+    /// The container of the right pane ([`StoragePane::Inventory`]), which the
+    /// `inventory*` fields show. A window opens with the inventory there.
+    pub right_container: u8,
     pub inventory: Vec<InventoryItem>,
     pub inventory_capacity: u16,
     pub storage_cursor: usize,
@@ -168,6 +171,20 @@ impl StorageView {
     fn accepts(&self, slot_mask: Option<u16>) -> bool {
         self.accepts_items()
             && (!is_wardrobe(self.container) || slot_mask.is_none_or(|mask| mask != 0))
+    }
+
+    pub fn container_of(&self, pane: StoragePane) -> u8 {
+        match pane {
+            StoragePane::Storage => self.container,
+            StoragePane::Inventory => self.right_container,
+        }
+    }
+
+    pub fn capacity_of(&self, pane: StoragePane) -> u16 {
+        match pane {
+            StoragePane::Storage => self.storage_capacity,
+            StoragePane::Inventory => self.inventory_capacity,
+        }
     }
 
     pub fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
@@ -1651,6 +1668,7 @@ mod tests {
                 focused: StoragePane::Storage,
                 storage: vec![item()],
                 storage_capacity: 50,
+                right_container: 0,
                 inventory: Vec::new(),
                 inventory_capacity: 30,
                 storage_cursor: 0,
