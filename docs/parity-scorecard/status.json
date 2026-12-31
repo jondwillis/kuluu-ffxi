@@ -1531,12 +1531,11 @@
   {
    "family": "status",
    "scenario": "Status icon pulse when the effect expiry is behind the client clock",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 80, 16 frames in 3.5 s: icons that expired 30 s, 1 h and 100 h ago pulse in the reference (icon 3 mean brightness 94 to 166) and hold steady in Kuluu (163). The reference pulses at 15 s or less, also below zero.",
+   "status": "matched",
+   "reason": "Stage 81, one injected 0x063 in both clients, 16 samples in 3.2 s: the three icons that expired 30 s, 1 h and 100 h ago pulse together without a label, with 5 rises in about 2.9 s in each client (period about 0.7 s). Mean brightness of icon 3 runs 80 to 144 in the reference and 57 to 150 in Kuluu. Icons 1, 2 and 6 hold steady in both.",
    "bead": "kuluu-next-3boga",
-   "evidence": "artifacts/implement-2d89/s80/expired/sheet.png; artifacts/implement-2d89/s80/expired/result.txt",
-   "identity": "implement-2d89-b26ee4180"
+   "evidence": "artifacts/implement-2d89/s81/pulse/sheet.png; artifacts/implement-2d89/s81/pulse/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

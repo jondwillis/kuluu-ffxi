@@ -1391,12 +1391,11 @@
   {
    "family": "targeting",
    "scenario": "F1 to F11 over the target pick of the Trade row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 80, party of two, Pourette 5 yalms ahead and the partner 1.9 yalms ahead: the pick opens on the partner in both. F8 and F10 move it to Pourette in the reference and leave it in Kuluu; F9 keeps the partner in both. In Kuluu the trade owner takes every key of its pick, so the targeting keys did not reach the cursor. Stage 79 showed F1, F2, F3 and F11 leave the pick on the partner in both.",
+   "status": "matched",
+   "reason": "In a party of two beside Pourette, the pick starts on the partner in both clients. F8 and F10 move it to Pourette, F9 returns it to the partner. The Target box shows the red question mark on the player only, and the party arrow follows the pick. The pick stays open.",
    "bead": "kuluu-next-ptu4.47",
-   "evidence": "artifacts/implement-2d89/s80/tradekeys/trade.png; artifacts/implement-2d89/s80/tradekeys/result.txt",
-   "identity": "implement-2d89-b26ee4180"
+   "evidence": "artifacts/implement-2d89/s81/tradekeys/trade.png; artifacts/implement-2d89/s81/tradekeys/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
