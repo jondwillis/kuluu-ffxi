@@ -991,8 +991,8 @@ fn spawn_name(p: &mut ChildSpawnerCommands, role: TradeRole) {
     ));
 }
 
-/// The partner section: name and gil, then the partner's 2x4 cells. It has the own grid's arrangement without the gil
-/// field art and the buttons.
+/// The partner section: name and gil, then the partner's 2x4 cells. It has the own grid's
+/// arrangement without the gil field art and the buttons.
 fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
     exchange_panes::spawn_gil_row(
         b,

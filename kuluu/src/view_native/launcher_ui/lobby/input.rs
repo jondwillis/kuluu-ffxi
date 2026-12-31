@@ -68,6 +68,37 @@ pub(super) fn read(
         .collect()
 }
 
+/// A key of a lobby list that has a second box, which the window key goes to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ListKey {
+    Menu(LobbyKey),
+    Window,
+}
+
+/// [`read`] with the window key: Numpad + and the pad's second button.
+pub(super) fn read_list(
+    keys: &mut MessageReader<KeyboardInput>,
+    pad: &mut MessageReader<LauncherNav>,
+) -> Vec<ListKey> {
+    let keyboard = |ev: &KeyboardInput| {
+        let window =
+            ev.state == ButtonState::Pressed && !ev.repeat && ev.key_code == KeyCode::NumpadAdd;
+        if window {
+            Some(ListKey::Window)
+        } else {
+            from_keyboard(ev).map(ListKey::Menu)
+        }
+    };
+    let pad_key = |nav: &LauncherNav| match nav {
+        LauncherNav::Secondary => Some(ListKey::Window),
+        nav => from_pad(nav).map(ListKey::Menu),
+    };
+    keys.read()
+        .filter_map(keyboard)
+        .chain(pad.read().filter_map(pad_key))
+        .collect()
+}
+
 /// Pad presses as the running lobby sees them, for screen tests.
 #[cfg(test)]
 pub(super) mod pad_press {

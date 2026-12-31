@@ -268,23 +268,52 @@ pub enum AreaRow {
         region: usize,
         count: usize,
     },
+    Zone(u16),
+}
+
+/// What the area list shows under its scope rows: regions, or the zones of every region.
+/// The window key changes it, and it stays for the next time the list opens
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum AreaListView {
+    #[default]
+    Regions,
+    Zones,
+}
+
+impl AreaListView {
+    pub fn other(self) -> Self {
+        match self {
+            Self::Regions => Self::Zones,
+            Self::Zones => Self::Regions,
+        }
+    }
 }
 
 /// The rows of the area list: the scope rows, then every region with a
-/// visited zone in the reference's order.
-pub fn area_rows(table: Option<&SearchAreas>, snapshot: &SceneSnapshot) -> Vec<AreaRow> {
+/// visited zone in the reference's order, or the zones of those regions.
+pub fn area_rows(
+    table: Option<&SearchAreas>,
+    snapshot: &SceneSnapshot,
+    view: AreaListView,
+) -> Vec<AreaRow> {
     let mut rows: Vec<AreaRow> = SearchArea::ROWS
         .iter()
         .copied()
         .map(AreaRow::Scope)
         .collect();
     if let Some(table) = table {
-        rows.extend(
-            table
-                .listed_regions(|zone| snapshot.zone_visited(zone))
-                .into_iter()
-                .map(|(region, count)| AreaRow::Region { region, count }),
-        );
+        let regions = table.listed_regions(|zone| snapshot.zone_visited(zone));
+        for (region, count) in regions {
+            match view {
+                AreaListView::Regions => rows.push(AreaRow::Region { region, count }),
+                AreaListView::Zones => rows.extend(
+                    zone_rows(table, region, snapshot)
+                        .into_iter()
+                        .map(AreaRow::Zone),
+                ),
+            }
+        }
     }
     rows
 }
@@ -640,6 +669,7 @@ impl Plugin for PlayerSearchPresentationPlugin {
         app.init_resource::<MuteRemoveGate>()
             .add_message::<PointerPress>()
             .add_message::<AreaRowPressed>()
+            .init_resource::<AreaListView>()
             .add_systems(Update, (area_list_hover, area_list_press))
             .add_systems(
                 self.spawn_schedule,
@@ -788,6 +818,7 @@ fn pointed_list(
     mode: &InputMode,
     table: Option<&SearchAreas>,
     snapshot: &SceneSnapshot,
+    view: AreaListView,
 ) -> Option<(usize, usize)> {
     let stack = search_stack(mode)?;
     if !holds_results_level(stack)
@@ -803,7 +834,7 @@ fn pointed_list(
             zones.list.top,
             zone_rows(table, zones.region, snapshot).len(),
         ),
-        _ => (focus.top, area_rows(table, snapshot).len()),
+        _ => (focus.top, area_rows(table, snapshot, view).len()),
     })
 }
 
@@ -811,6 +842,7 @@ fn area_list_hover(
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
+    view: Option<Res<AreaListView>>,
     mut hover: ListHover,
     rows: Query<(Entity, &Hovered, &AreaListSlot)>,
 ) {
@@ -819,7 +851,8 @@ fn area_list_hover(
         return;
     };
     let table = table.as_deref().and_then(|table| table.0.as_ref());
-    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+    let view = view.as_deref().copied().unwrap_or_default();
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot, view) else {
         return;
     };
     let cursor = top + slot.0;
@@ -843,6 +876,7 @@ fn area_list_press(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
+    view: Option<Res<AreaListView>>,
     rows: Query<&AreaListSlot>,
     mut presses: MessageReader<PointerPress>,
     parents: Query<&ChildOf>,
@@ -850,7 +884,8 @@ fn area_list_press(
 ) {
     let slots = super::primary_pressed_rows(&mut presses, &rows, &parents);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
-    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+    let view = view.as_deref().copied().unwrap_or_default();
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot, view) else {
         return;
     };
     for slot in slots {
@@ -872,11 +907,22 @@ fn visible_window(rows: Vec<MenuListRow>, focus: ListFocus) -> (Vec<MenuListRow>
     (shown, focus.cursor - focus.top)
 }
 
+/// A zone's row, or `None` for a zone without a name.
+fn zone_row(table: &SearchAreas, zone: u16) -> Option<MenuListRow> {
+    let label = table.label(zone)?;
+    Some(area_row(
+        &label.name,
+        format!("({})", label.short),
+        AREA_TAG_COLUMN,
+    ))
+}
+
 /// The list the area or zone rows draw, or `None` while both are closed.
 fn area_list(
     mode: &InputMode,
     table: Option<&SearchAreas>,
     snapshot: &SceneSnapshot,
+    view: AreaListView,
 ) -> Option<MenuList> {
     let stack = search_stack(mode)?;
     let focus = stack.search_area?;
@@ -884,23 +930,23 @@ fn area_list(
         (Some(zones), Some(table)) => {
             let rows = zone_rows(table, zones.region, snapshot)
                 .into_iter()
-                .filter_map(|zone| table.label(zone))
-                .map(|label| area_row(&label.name, format!("({})", label.short), AREA_TAG_COLUMN))
+                .filter_map(|zone| zone_row(table, zone))
                 .collect();
             (rows, zones.list)
         }
         _ => {
-            let rows = area_rows(table, snapshot)
+            let rows = area_rows(table, snapshot, view)
                 .into_iter()
-                .map(|row| match row {
+                .filter_map(|row| match row {
                     AreaRow::Scope(area) => {
-                        area_row(area.label(), area.tag().into(), AREA_TAG_COLUMN)
+                        Some(area_row(area.label(), area.tag().into(), AREA_TAG_COLUMN))
                     }
-                    AreaRow::Region { region, count } => area_row(
+                    AreaRow::Region { region, count } => Some(area_row(
                         table.map_or("", |t| t.regions()[region].name),
                         format!("[{count}]"),
                         AREA_COUNT_COLUMN,
-                    ),
+                    )),
+                    AreaRow::Zone(zone) => zone_row(table?, zone),
                 })
                 .collect();
             (rows, focus)
@@ -919,6 +965,7 @@ pub(super) fn update_area_list(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
+    view: Option<Res<AreaListView>>,
     mut lists: Query<(&mut Node, &mut MenuList), With<AreaList>>,
 ) {
     let Ok((mut node, mut list)) = lists.single_mut() else {
@@ -928,6 +975,7 @@ pub(super) fn update_area_list(
         &mode,
         table.as_deref().and_then(|table| table.0.as_ref()),
         &scene.snapshot,
+        view.as_deref().copied().unwrap_or_default(),
     );
     menu_list::present_with_min_width(
         &mut node,
@@ -1791,9 +1839,21 @@ mod tests {
         let snapshot = SceneSnapshot::default();
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Search);
-        assert!(area_list(&InputMode::Menu(stack.clone()), None, &snapshot).is_none());
+        assert!(area_list(
+            &InputMode::Menu(stack.clone()),
+            None,
+            &snapshot,
+            AreaListView::Regions
+        )
+        .is_none());
         stack.search_area = Some(ListFocus { cursor: 1, top: 0 });
-        let list = area_list(&InputMode::Menu(stack), None, &snapshot).expect("open");
+        let list = area_list(
+            &InputMode::Menu(stack),
+            None,
+            &snapshot,
+            AreaListView::Regions,
+        )
+        .expect("open");
         assert_eq!(list.cursor, Some(1));
         assert_eq!(list.rows[1].note.as_deref(), Some("(Region)"));
     }
@@ -1856,7 +1916,7 @@ mod tests {
     fn regions_follow_the_scope_rows_with_their_visited_counts() {
         let table = table();
         let snapshot = snapshot_with(&[230, 232, 107]);
-        let rows = area_rows(Some(&table), &snapshot);
+        let rows = area_rows(Some(&table), &snapshot, AreaListView::Regions);
         assert_eq!(
             rows,
             [
@@ -1875,9 +1935,34 @@ mod tests {
         );
         assert_eq!(zone_rows(&table, 0, &snapshot), [230, 232]);
         assert_eq!(
-            area_rows(None, &snapshot).len(),
+            area_rows(None, &snapshot, AreaListView::Regions).len(),
             3,
             "no install, no regions"
+        );
+    }
+
+    #[test]
+    fn the_flat_area_list_holds_the_zones_of_every_region_and_no_region_row() {
+        let table = table();
+        let snapshot = snapshot_with(&[230, 232, 107]);
+        let rows = area_rows(Some(&table), &snapshot, AreaListView::Zones);
+        assert_eq!(
+            rows[SearchArea::ROWS.len()..],
+            [AreaRow::Zone(230), AreaRow::Zone(232), AreaRow::Zone(107)]
+        );
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        stack.search_area = Some(ListFocus { cursor: 5, top: 1 });
+        let mode = InputMode::Menu(stack);
+        let list = area_list(&mode, Some(&table), &snapshot, AreaListView::Zones).unwrap();
+        let last = list.rows.last().unwrap();
+        assert_eq!(
+            (last.label.as_str(), last.note.as_deref()),
+            ("Zone 107", Some("(Z107)"))
+        );
+        assert_eq!(
+            pointed_list(&mode, Some(&table), &snapshot, AreaListView::Zones),
+            Some((1, 6))
         );
     }
 
@@ -1889,7 +1974,7 @@ mod tests {
         stack.push(MenuKind::Search);
         stack.search_area = Some(ListFocus { cursor: 3, top: 0 });
         let mode = InputMode::Menu(stack.clone());
-        let regions = area_list(&mode, Some(&table), &snapshot).unwrap();
+        let regions = area_list(&mode, Some(&table), &snapshot, AreaListView::Regions).unwrap();
         assert_eq!(regions.rows.len(), AREA_VISIBLE_ROWS);
         assert_eq!(regions.rows[3].label, "San d'Oria");
         assert_eq!(regions.rows[3].note.as_deref(), Some("[2]"));
@@ -1897,7 +1982,13 @@ mod tests {
             region: 0,
             list: ListFocus { cursor: 1, top: 0 },
         });
-        let zones = area_list(&InputMode::Menu(stack), Some(&table), &snapshot).unwrap();
+        let zones = area_list(
+            &InputMode::Menu(stack),
+            Some(&table),
+            &snapshot,
+            AreaListView::Regions,
+        )
+        .unwrap();
         let rows: Vec<_> = zones
             .rows
             .iter()

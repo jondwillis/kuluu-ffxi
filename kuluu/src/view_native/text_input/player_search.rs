@@ -10,7 +10,8 @@
 //! zone list, send an area query; Current Region sends the zones of the
 //! player's region in one query; All Areas sends the bare world query that
 //! `/sea all` differs from by its end tag. A region row opens its zone list.
-//! A pointer press on a row acts as Enter on it.
+//! A pointer press on a row acts as Enter on it. The window key swaps the
+//! region rows for the zones of every region and back.
 //! A zone change, a disconnect or leaving the game drops the pending query
 //! and closes the window.
 
@@ -20,10 +21,11 @@ use super::*;
 use ffxi_dat::search_regions::SearchAreas;
 use ffxi_proto::search::{SearchConditionSet, SearchCriterion, SearchReach};
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
+use kuluu_render::audio_state::MenuCue;
 use kuluu_render::hud::menu_navigation::MenuRoute;
 use kuluu_render::hud::player_search::{
-    self as view, AreaRow, AreaRowPressed, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea,
-    SearchAreaTable, SearchResultsFocus, ZoneListFocus,
+    self as view, AreaListView, AreaRow, AreaRowPressed, ListFocus, MuteRemoval, MuteRemoveGate,
+    SearchArea, SearchAreaTable, SearchResultsFocus, ZoneListFocus,
 };
 use kuluu_render::hud::row_options::{
     self, BoxKey, OptionsAbout, RowAction, RowOption, RowOptions,
@@ -320,6 +322,8 @@ pub(super) fn player_search_input_system(
     mut removals: MessageWriter<MuteRemovalRequest>,
     queries: Option<Res<PlayerSearchQueries>>,
     mut pressed: MessageReader<AreaRowPressed>,
+    mut area_view: Option<ResMut<AreaListView>>,
+    mut cues: super::window_cues::LevelCues,
 ) {
     let may_remove = gate.is_some_and(|gate| gate.0);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
@@ -355,6 +359,7 @@ pub(super) fn player_search_input_system(
             let waiting = stack
                 .search_results
                 .is_some_and(|focus| focus.awaiting.is_some());
+            let shown = area_view.as_deref().copied().unwrap_or_default();
             let outcome = match &input {
                 ListInput::Key(key) => search_key(
                     key,
@@ -363,13 +368,23 @@ pub(super) fn player_search_input_system(
                     if waiting { 0 } else { answered_rows },
                     table,
                     &scene.snapshot,
+                    shown,
                     may_remove,
                 ),
-                ListInput::Row(index) => press_area_row(stack, *index, table, &scene.snapshot),
+                ListInput::Row(index) => {
+                    press_area_row(stack, *index, table, &scene.snapshot, shown)
+                }
             };
             match outcome {
                 KeyOutcome::Unused => {}
                 KeyOutcome::Used => claim(),
+                KeyOutcome::Switched => {
+                    claim();
+                    if let Some(area_view) = area_view.as_deref_mut() {
+                        *area_view = shown.other();
+                    }
+                    cues.report([MenuCue::Switch]);
+                }
                 KeyOutcome::Submit(scope, zone) => {
                     claim();
                     let choice = PlayerSearchSubmit {
@@ -459,6 +474,7 @@ fn press_area_row(
     index: usize,
     table: Option<&SearchAreas>,
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    shown: AreaListView,
 ) -> KeyOutcome {
     if let (Some(zones), Some(table)) = (stack.search_zones, table) {
         let Some(zone) = view::zone_rows(table, zones.region, snapshot)
@@ -479,7 +495,7 @@ fn press_area_row(
         cursor: index,
         ..focus
     });
-    let row = view::area_rows(table, snapshot).get(index).copied();
+    let row = view::area_rows(table, snapshot, shown).get(index).copied();
     confirm_area_row(stack, row, table, snapshot)
 }
 
@@ -487,6 +503,8 @@ fn press_area_row(
 enum KeyOutcome {
     Unused,
     Used,
+    /// The area list changed to its other view.
+    Switched,
     /// Send a search, for the zone row's zone when there is one.
     Submit(PlayerSearchScope, Option<u16>),
     /// Remove the player of this row and close the Mute List.
@@ -509,6 +527,7 @@ fn search_key(
     rows: usize,
     table: Option<&SearchAreas>,
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    shown: AreaListView,
     may_remove: bool,
 ) -> KeyOutcome {
     if !view::holds_results_level(stack) {
@@ -520,13 +539,18 @@ fn search_key(
     {
         return KeyOutcome::Unused;
     }
+    if stack.search_area.is_some() && bindings.matches_logical(Action::SelectActiveWindow, key) {
+        stack.search_zones = None;
+        stack.search_area = Some(ListFocus::default());
+        return KeyOutcome::Switched;
+    }
     if let (Some(zones), Some(table)) = (stack.search_zones, table) {
         let listed = view::zone_rows(table, zones.region, snapshot);
         if bindings.matches_logical(Action::NavCancel, key) {
             stack.search_zones = None;
             // The reference draws the area list again with the region row
             // on its first line.
-            let region_rows = view::area_rows(Some(table), snapshot).len();
+            let region_rows = view::area_rows(Some(table), snapshot, shown).len();
             stack.search_area = stack.search_area.map(|focus| ListFocus {
                 top: focus
                     .cursor
@@ -549,7 +573,7 @@ fn search_key(
     // Without the tables a zone list cannot draw; drop it.
     stack.search_zones = None;
     if let Some(focus) = stack.search_area {
-        let rows = view::area_rows(table, snapshot);
+        let rows = view::area_rows(table, snapshot, shown);
         if bindings.matches_logical(Action::NavCancel, key) {
             stack.search_area = None;
         } else if bindings.matches_logical(Action::NavDown, key) {
@@ -729,6 +753,10 @@ fn confirm_area_row(
                 list: ListFocus::default(),
             });
             KeyOutcome::Used
+        }
+        Some(AreaRow::Zone(zone)) => {
+            stack.search_area = None;
+            KeyOutcome::Submit(PlayerSearchScope::CurrentArea, Some(zone))
         }
         None => KeyOutcome::Used,
     }
@@ -1129,6 +1157,16 @@ mod tests {
         table: &SearchAreas,
         snapshot: &SceneSnapshot,
     ) -> KeyOutcome {
+        press_in(AreaListView::Regions, key, stack, table, snapshot)
+    }
+
+    fn press_in(
+        shown: AreaListView,
+        key: Key,
+        stack: &mut MenuStack,
+        table: &SearchAreas,
+        snapshot: &SceneSnapshot,
+    ) -> KeyOutcome {
         search_key(
             &key,
             &Bindings::default(),
@@ -1136,6 +1174,7 @@ mod tests {
             0,
             Some(table),
             snapshot,
+            shown,
             false,
         )
     }
@@ -1261,10 +1300,83 @@ mod tests {
     }
 
     #[test]
-    fn a_press_on_a_region_row_and_then_a_zone_row_sends_that_zone() {
+    fn a_zone_row_of_the_flat_area_list_sends_that_zone() {
         let (table, snapshot) = areas();
         let mut stack = search_stack();
-        stack.search_area = Some(ListFocus::default());
+        stack.search_area = Some(ListFocus { cursor: 3, top: 0 });
+        let flat = AreaListView::Zones;
+        press_in(flat, Key::ArrowDown, &mut stack, &table, &snapshot);
+        press_in(flat, Key::ArrowDown, &mut stack, &table, &snapshot);
+        press_in(flat, Key::ArrowDown, &mut stack, &table, &snapshot);
+        assert_eq!(
+            stack.search_area.unwrap().cursor,
+            5,
+            "stops on the last zone"
+        );
+        assert_eq!(
+            press_in(flat, Key::Enter, &mut stack, &table, &snapshot),
+            KeyOutcome::Submit(PlayerSearchScope::CurrentArea, Some(107))
+        );
+        assert_eq!((stack.search_zones, stack.search_area), (None, None));
+    }
+
+    #[test]
+    fn the_window_key_swaps_the_area_rows_and_goes_to_the_first() {
+        let (table, snapshot) = areas();
+        let mut stack = search_stack();
+        stack.search_area = Some(ListFocus { cursor: 3, top: 0 });
+        stack.search_zones = Some(ZoneListFocus {
+            region: 0,
+            list: ListFocus { cursor: 1, top: 0 },
+        });
+        let mut app = area_app(table, snapshot, stack);
+        for shown in [AreaListView::Zones, AreaListView::Regions] {
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::KeyF,
+                logical_key: Key::Character("f".into()),
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+            assert_eq!(*app.world().resource::<AreaListView>(), shown);
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                panic!("menu");
+            };
+            assert_eq!(stack.search_zones, None);
+            assert_eq!(stack.search_area, Some(ListFocus::default()));
+            let cues: Vec<MenuCue> = app
+                .world_mut()
+                .resource_mut::<Messages<MenuCue>>()
+                .drain()
+                .collect();
+            assert_eq!(cues, [MenuCue::Switch]);
+            app.insert_resource(WorldKeyClaims::default());
+        }
+    }
+
+    #[test]
+    fn the_window_key_is_free_over_the_search_rows() {
+        let (table, snapshot) = areas();
+        let bindings = Bindings::from_pairs([(
+            Action::SelectActiveWindow,
+            kuluu_render::KeyBind::new(KeyCode::KeyF),
+        )]);
+        let outcome = search_key(
+            &Key::Character("f".into()),
+            &bindings,
+            &mut search_stack(),
+            0,
+            Some(&table),
+            &snapshot,
+            AreaListView::Regions,
+            false,
+        );
+        assert_eq!(outcome, KeyOutcome::Unused);
+    }
+
+    fn area_app(table: SearchAreas, snapshot: SceneSnapshot, stack: MenuStack) -> App {
         let mut app = App::new();
         app.add_message::<KeyboardInput>()
             .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
@@ -1272,7 +1384,12 @@ mod tests {
             .add_message::<PlayerSearchSubmit>()
             .add_message::<MuteRemovalRequest>()
             .add_message::<AreaRowPressed>()
-            .init_resource::<Bindings>()
+            .add_message::<MenuCue>()
+            .init_resource::<AreaListView>()
+            .insert_resource(Bindings::from_pairs([(
+                Action::SelectActiveWindow,
+                kuluu_render::KeyBind::new(KeyCode::KeyF),
+            )]))
             .init_resource::<WorldKeyClaims>()
             .insert_resource(SceneState {
                 snapshot,
@@ -1281,6 +1398,15 @@ mod tests {
             .insert_resource(SearchAreaTable(Some(table)))
             .insert_resource(InputMode::Menu(stack))
             .add_systems(Update, player_search_input_system);
+        app
+    }
+
+    #[test]
+    fn a_press_on_a_region_row_and_then_a_zone_row_sends_that_zone() {
+        let (table, snapshot) = areas();
+        let mut stack = search_stack();
+        stack.search_area = Some(ListFocus::default());
+        let mut app = area_app(table, snapshot, stack);
         app.world_mut().write_message(AreaRowPressed { index: 3 });
         app.update();
         let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
@@ -1365,6 +1491,7 @@ mod tests {
                 2,
                 None,
                 &SceneSnapshot::default(),
+                AreaListView::Regions,
                 false,
             ),
             KeyOutcome::Used
@@ -1386,6 +1513,7 @@ mod tests {
                 2,
                 None,
                 &SceneSnapshot::default(),
+                AreaListView::Regions,
                 false,
             ),
             KeyOutcome::CloseToWorld
@@ -1406,6 +1534,7 @@ mod tests {
                 2,
                 None,
                 &SceneSnapshot::default(),
+                AreaListView::Regions,
                 false,
             ),
             KeyOutcome::Used
@@ -1428,6 +1557,7 @@ mod tests {
                 2,
                 None,
                 &SceneSnapshot::default(),
+                AreaListView::Regions,
                 false,
             );
         }
@@ -1440,6 +1570,7 @@ mod tests {
                 2,
                 None,
                 &SceneSnapshot::default(),
+                AreaListView::Regions,
                 false,
             ),
             KeyOutcome::Used
@@ -1466,6 +1597,7 @@ mod tests {
             2,
             None,
             &SceneSnapshot::default(),
+            AreaListView::Regions,
             may_remove,
         )
     }
@@ -1874,6 +2006,7 @@ mod tests {
                 1,
                 Some(&table),
                 &snapshot,
+                AreaListView::Regions,
                 false,
             )
         };

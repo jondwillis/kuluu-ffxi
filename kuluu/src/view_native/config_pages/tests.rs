@@ -318,6 +318,32 @@ fn a_new_or_reset_character_does_not_take_the_old_volumes() {
 }
 
 #[test]
+fn the_search_area_view_is_kept_for_each_character() {
+    use crate::config_store::SEARCH_AREA_ZONES;
+    use kuluu_render::hud::player_search::AreaListView;
+
+    let dir = tempfile::tempdir().unwrap();
+    let store = ConfigStore::new(dir.path().join("client-config.json"));
+    let mut app = app();
+    app.init_resource::<AreaListView>()
+        .insert_resource(ConfigStoreRes::new(Some(store.clone())));
+    let log_in = |app: &mut App, id| {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(id);
+        app.update();
+        *app.world().resource::<AreaListView>()
+    };
+    assert_eq!(log_in(&mut app, 17), AreaListView::Regions);
+    app.insert_resource(AreaListView::Zones);
+    app.update();
+    assert_eq!(store.load_for(17).unwrap()[&SEARCH_AREA_ZONES], 1);
+    assert_eq!(log_in(&mut app, 18), AreaListView::Regions);
+    assert_eq!(log_in(&mut app, 17), AreaListView::Zones);
+}
+
+#[test]
 fn ordinary_map_zoom_survives_a_character_switch_and_ignores_event_views() {
     use crate::config_store::MAP_ZOOM;
     use kuluu_render::hud::map_screen::{MapScreenState, MapZoom};

@@ -11,6 +11,7 @@
 //! host; a load fails the same way, which the reference was not seen doing.
 //! Shift+Alt+Ctrl+D on a character asks to reset its settings.
 
+use bevy::ecs::system::SystemParam;
 use bevy::feathers::controls::FeathersButton;
 use bevy::feathers::font_styles::InheritableFont;
 use bevy::feathers::theme::ThemedText;
@@ -27,7 +28,8 @@ use kuluu_render::hud::typography::MenuLabelFace;
 use kuluu_session::lobby_client::CharSlot;
 
 use super::char_list::CharCursor;
-use super::common::{hint, row, DefaultFocusTarget, PadDirectionOwner};
+use super::common::{hint, row, DefaultFocusTarget};
+use super::lobby::cues::{Cue, LobbyCues};
 use super::lobby::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::lobby::help_bar::{self, LobbyHelpText};
 use super::lobby::question_box;
@@ -38,7 +40,7 @@ use super::lobby_dialog::{
 };
 use super::{CharListData, DefaultCharName, LauncherState};
 use crate::settings_backup::{self, SettingsPaths, Slot};
-use crate::view_native::gamepad_input::{LauncherNav, NavDir};
+use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::DatRootRes;
 
 /// Lobby text entries for Settings Management on game 30261102_0.
@@ -167,7 +169,70 @@ fn return_to_options_system(
 
 /// A list button that opens the File Slot picker.
 #[derive(Component, Debug, Clone, Copy)]
-pub(super) struct ListButton(SettingsMode);
+pub(super) struct ListButton(pub(super) SettingsMode);
+
+/// The Load and Save pills as the two rows of the roster's Options box. The
+/// box has the keys while one of them has the focus.
+#[derive(SystemParam)]
+pub(super) struct OptionsRows<'w, 's> {
+    pills: Query<'w, 's, (Entity, &'static ListButton)>,
+    focus: ResMut<'w, InputFocus>,
+    visible: Option<ResMut<'w, InputFocusVisible>>,
+    /// The row the box was left on. A new roster has new pills, so it starts on Load.
+    kept: Local<'s, Option<Entity>>,
+}
+
+impl OptionsRows<'_, '_> {
+    /// Whether the roster has the box. The Delete Character list has none.
+    pub(super) fn exist(&self) -> bool {
+        !self.pills.is_empty()
+    }
+
+    pub(super) fn have_keys(&mut self) -> bool {
+        let held = self.focus.get().filter(|e| self.pills.contains(*e));
+        if held.is_some() {
+            *self.kept = held;
+        }
+        held.is_some()
+    }
+
+    pub(super) fn take_keys(&mut self) {
+        let kept = self.kept.filter(|e| self.pills.contains(*e));
+        if let Some(row) = kept.or_else(|| self.pill(|mode| mode == SettingsMode::Load)) {
+            self.point_at(row);
+        }
+    }
+
+    pub(super) fn give_keys_back(&mut self) {
+        self.focus.clear();
+    }
+
+    /// Up and Down each go to the other row.
+    pub(super) fn step(&mut self) {
+        let from = self
+            .focus
+            .get()
+            .and_then(|e| self.pills.get(e).ok())
+            .map(|(_, pill)| pill.0);
+        if let Some(row) = self.pill(|mode| Some(mode) != from) {
+            self.point_at(row);
+        }
+    }
+
+    fn pill(&self, is: impl Fn(SettingsMode) -> bool) -> Option<Entity> {
+        self.pills
+            .iter()
+            .find_map(|(e, pill)| is(pill.0).then_some(e))
+    }
+
+    fn point_at(&mut self, row: Entity) {
+        self.focus.set(row, FocusCause::Navigated);
+        if let Some(visible) = self.visible.as_deref_mut() {
+            visible.0 = true;
+        }
+        *self.kept = Some(row);
+    }
+}
 
 #[derive(Component)]
 struct SettingsRoot;
@@ -397,8 +462,8 @@ fn gate_list_buttons(
 }
 
 /// Starts `mode` for the highlighted character. The New character row has
-/// no character, so nothing happens there, and neither does a click on a
-/// button under a prompt.
+/// no character, so it only sounds the refusal there. A click on a button
+/// under a prompt does nothing.
 fn start(
     In(mode): In<SettingsMode>,
     mut commands: Commands,
@@ -408,13 +473,21 @@ fn start(
     cursor: Option<Res<CharCursor>>,
     mut default_name: ResMut<DefaultCharName>,
     mut next: ResMut<NextState<LauncherState>>,
+    mut cues: LobbyCues,
 ) {
     if !list_has_the_input(state.get(), prompt.as_deref()) {
         return;
     }
+    let pressed_row = mode != SettingsMode::Reset;
     let Some(character) = cursor.and_then(|c| chars.0.get(c.0).cloned()) else {
+        if pressed_row {
+            cues.play(Cue::Refuse);
+        }
         return;
     };
+    if pressed_row {
+        cues.play(Cue::Confirm);
+    }
     default_name.0 = Some(character.name.clone());
     commands.insert_resource(SettingsTask::new(mode, character));
     next.set(match mode {
@@ -423,10 +496,10 @@ fn start(
     });
 }
 
-/// Numpad + moves focus to Load, and Left and Right move within the pair.
-/// While the roster owns the pad directions, the pad does the same two things
-/// with its North button and d-pad. Shift+Alt+Ctrl+D asks to reset the highlighted character's settings. A
-/// prompt over the roster takes these keys, and its name entry uses Numpad +.
+/// Numpad + moves focus to Load, and Left and Right move within the pair. The
+/// roster reads those keys itself, for its Options box. Shift+Alt+Ctrl+D asks
+/// to reset the highlighted character's settings. A prompt over the roster
+/// takes these keys, and its name entry uses Numpad +.
 fn list_keys_system(
     mut events: MessageReader<KeyboardInput>,
     prompt: Option<Res<LobbyPromptOpen>>,
@@ -435,30 +508,13 @@ fn list_keys_system(
     mut focus: ResMut<InputFocus>,
     mut visible: ResMut<InputFocusVisible>,
     mut commands: Commands,
-    mut pad: MessageReader<LauncherNav>,
-    directions: PadDirectionOwner,
+    roster: Query<(), With<RosterOptions>>,
 ) {
     if prompt.is_some_and(|prompt| prompt.0) {
         events.clear();
-        pad.clear();
         return;
     }
-    for nav in pad.read() {
-        if !directions.claimed() {
-            continue;
-        }
-        let on_pair = focus.get().is_some_and(|e| buttons.contains(e));
-        let want = match nav {
-            LauncherNav::Secondary => SettingsMode::Load,
-            LauncherNav::Move(NavDir::Left) if on_pair => SettingsMode::Load,
-            LauncherNav::Move(NavDir::Right) if on_pair => SettingsMode::Save,
-            _ => continue,
-        };
-        if let Some((e, _)) = buttons.iter().find(|(_, b)| b.0 == want) {
-            focus.set(e, FocusCause::Navigated);
-            visible.0 = true;
-        }
-    }
+    let in_a_row = roster.is_empty();
     let held = |a: KeyCode, b: KeyCode| keys.pressed(a) || keys.pressed(b);
     for ev in events.read() {
         if ev.state != ButtonState::Pressed || ev.repeat {
@@ -466,7 +522,7 @@ fn list_keys_system(
         }
         match ev.key_code {
             KeyCode::ArrowLeft | KeyCode::ArrowRight
-                if focus.get().is_some_and(|e| buttons.contains(e)) =>
+                if in_a_row && focus.get().is_some_and(|e| buttons.contains(e)) =>
             {
                 let want = if ev.key_code == KeyCode::ArrowLeft {
                     SettingsMode::Load
@@ -478,7 +534,7 @@ fn list_keys_system(
                     visible.0 = true;
                 }
             }
-            KeyCode::NumpadAdd => {
+            KeyCode::NumpadAdd if in_a_row => {
                 if let Some((e, _)) = buttons.iter().find(|(_, b)| b.0 == SettingsMode::Load) {
                     focus.set(e, FocusCause::Navigated);
                     visible.0 = true;
@@ -1048,7 +1104,6 @@ mod tests {
                 .init_resource::<InputFocus>()
                 .init_resource::<InputFocusVisible>()
                 .insert_resource(LobbyPromptOpen(prompt_open))
-                .add_message::<LauncherNav>()
                 .add_systems(Update, list_keys_system);
             let load = app.world_mut().spawn(ListButton(SettingsMode::Load)).id();
             app.world_mut().write_message(KeyboardInput {
@@ -1065,30 +1120,24 @@ mod tests {
         }
     }
 
+    /// The chosen row sounds, whether a key or the pointer chose it.
     #[test]
-    fn the_pad_reaches_the_roster_pills_as_the_keyboard_does() {
-        let mut app = App::new();
-        app.add_plugins(bevy::state::app::StatesPlugin)
-            .insert_state(LauncherState::CharList)
-            .add_message::<KeyboardInput>()
-            .add_message::<LauncherNav>()
-            .init_resource::<ButtonInput<KeyCode>>()
-            .init_resource::<InputFocus>()
-            .init_resource::<InputFocusVisible>()
-            .add_systems(Update, list_keys_system);
-        app.world_mut()
-            .spawn(super::super::common::OwnsPadDirections);
-        let load = app.world_mut().spawn(ListButton(SettingsMode::Load)).id();
-        let save = app.world_mut().spawn(ListButton(SettingsMode::Save)).id();
-        for (nav, focused) in [
-            (LauncherNav::Move(NavDir::Right), None),
-            (LauncherNav::Secondary, Some(load)),
-            (LauncherNav::Move(NavDir::Right), Some(save)),
-            (LauncherNav::Move(NavDir::Left), Some(load)),
-        ] {
-            app.world_mut().write_message(nav);
-            app.update();
-            assert_eq!(app.world().resource::<InputFocus>().get(), focused);
+    fn a_chosen_row_sounds_the_confirm_or_on_an_empty_place_the_refusal() {
+        use super::super::lobby::cues;
+        for (cursor, sound) in [(0, 2), (1, 4)] {
+            let mut app = App::new();
+            app.add_plugins(bevy::state::app::StatesPlugin)
+                .insert_state(LauncherState::CharList)
+                .init_resource::<DefaultCharName>()
+                .insert_resource(CharListData(vec![CharSlot::default()]))
+                .insert_resource(CharCursor(cursor));
+            cues::capture(&mut app);
+            app.world_mut()
+                .run_system_cached_with(start, SettingsMode::Save)
+                .unwrap();
+            app.world_mut().flush();
+            assert_eq!(cues::played(&mut app), [sound]);
+            assert_eq!(app.world().contains_resource::<SettingsTask>(), cursor == 0);
         }
     }
 

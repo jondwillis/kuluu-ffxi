@@ -11,8 +11,8 @@ const MASK_THRESHOLD_U8: u8 = 128;
 const ZONE_MASK_THRESHOLD_U8: u8 = MASK_THRESHOLD_U8 / 2;
 
 /// True when the texture carries cutout transparency: some texel is stored nearly
-/// transparent. Foliage/leaf textures are DXT1 punchthrough cutouts whose "transparent" texels are authored as black RGB;
-/// such submeshes must alpha-test (Mask) or that black renders opaque.
+/// transparent. Foliage/leaf textures are DXT1 punchthrough cutouts whose "transparent"
+/// texels are authored as black RGB; such submeshes must alpha-test (Mask) or that black renders opaque.
 pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
     t.stored_alphas().any(|alpha| alpha < CUTOUT_ALPHA_RAW)
 }

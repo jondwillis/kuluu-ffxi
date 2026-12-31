@@ -16,6 +16,9 @@ pub const CONFIG_FILE_VERSION: u32 = 1;
 /// The Map owns this setting. It shares the character's configuration file.
 pub(crate) const MAP_ZOOM: ConfigKey = ConfigKey::new("map_zoom");
 
+/// The Search area list owns this setting: 1 lists the zones, 0 the regions.
+pub(crate) const SEARCH_AREA_ZONES: ConfigKey = ConfigKey::new("search_area_zones");
+
 /// Stored Config fields per character id, by [`ConfigKey::name`].
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct ConfigFile {
@@ -82,6 +85,9 @@ impl ConfigStore {
                 if name == MAP_ZOOM.name() {
                     let zoom = kuluu_render::hud::map_screen::MapZoom::from_thousandths(value);
                     return Some((MAP_ZOOM, zoom.thousandths()));
+                }
+                if name == SEARCH_AREA_ZONES.name() {
+                    return Some((SEARCH_AREA_ZONES, value.min(1)));
                 }
                 let key = ConfigKey::from_name(&name)?;
                 Some((key, key.admit(value)?))
