@@ -1478,6 +1478,16 @@
    "bead": "kuluu-next-rvly.60",
    "evidence": "artifacts/implement-2d89/s81/liftmap/sheet.png; artifacts/implement-2d89/s81/liftmap/result.txt",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Placement above a moving lift deck: standing height and chase camera (Metalworks)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference player stands on the deck and rides it with the eye 6.34 yalms above the feet. Kuluu falls past the deck to the pit floor and keeps the eye 15.7 yalms or more above the feet.",
+   "bead": "kuluu-next-dwfc.4.81",
+   "evidence": "artifacts/implement-2d89/s81/dropcamera/result.txt; artifacts/implement-2d89/s81/dropcamera/sheet.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
