@@ -13,13 +13,6 @@ use super::*;
 pub(super) const MENU_ANSWER_DELAY: std::time::Duration =
     std::time::Duration::from_micros(3 * 1_000_000 / 30);
 
-/// Whether a job pick starts the job-change effect with its request. The
-/// reference was observed only on a Main Job pick in the player's own Mog
-/// House, so a Nomad Moogle pick and a Support Job pick play none.
-fn plays_job_change_effect(in_own_mog_house: bool, main_job: Option<u8>) -> bool {
-    in_own_mog_house && main_job.is_some()
-}
-
 /// A menu choice held until [`MENU_ANSWER_DELAY`] has run.
 pub(super) struct DeferredChoice {
     due: std::time::Instant,
@@ -585,12 +578,20 @@ impl Keepalive<'_> {
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
-                if plays_job_change_effect(self.ctx.mog.myroom.is_some(), main_job) {
-                    let _ = self.event_tx.send(AgentEvent::JobChangeEffectStart {
-                        player_id: self.self_char_id,
-                    });
+                if !self.last_job_choice.admit(main_job, sub_job) {
+                    self.show_refusal(ffxi_proto::map::c2s::MYROOM_JOB);
+                    return;
                 }
+                let _ = self.event_tx.send(AgentEvent::JobChangeEffectStart {
+                    player_id: self.self_char_id,
+                });
                 self.change_job(main_job, sub_job).await;
+            }
+            crate::local_menu::Advance::JobRefused { frame } => {
+                self.show_refusal(ffxi_proto::map::c2s::MYROOM_JOB);
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
             }
             // Storage bags are browsed client-side (the server
             // already streamed every container); the native
@@ -718,18 +719,6 @@ fn layout_place_bundle(sync: u16, edits: &[crate::furnishing::LayoutPlacement]) 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const PICKED_JOB: u8 = 1;
-
-    #[test]
-    fn only_a_main_job_pick_at_home_plays_the_job_change_effect() {
-        assert!(plays_job_change_effect(true, Some(PICKED_JOB)));
-        assert!(!plays_job_change_effect(true, None), "a Support Job pick");
-        assert!(
-            !plays_job_change_effect(false, Some(PICKED_JOB)),
-            "a Nomad Moogle pick"
-        );
-    }
 
     /// A desk carried with a pitcher and a bowl on it left the reference as
     /// one bundle, the two riders first.

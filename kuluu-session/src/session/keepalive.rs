@@ -274,6 +274,7 @@ struct Keepalive<'a> {
     rest_send_gate: rest_send_gate::RestSendGate,
     status_query: status_query::StatusQuery,
     job_lock_off: job_lock_off::JobLockOff,
+    last_job_choice: job_choice::LastJobChoice,
     search_comment: [String; 3],
     /// The last sent comment and its type.
     search_comment_sent: Option<([String; 3], u32)>,
@@ -589,6 +590,7 @@ impl<'a> Keepalive<'a> {
             rest_send_gate: Default::default(),
             status_query: Default::default(),
             job_lock_off: Default::default(),
+            last_job_choice: Default::default(),
             search_comment,
             search_comment_sent,
             inbound_injection,
@@ -1413,8 +1415,8 @@ impl<'a> Keepalive<'a> {
         build_subpacket_style_lock(self.sub_seq, mode, false, &[])
     }
 
-    /// Takes the style lock off, then sends the job change. The reference sends the job change
-    /// after its animation (docs/charts/packet-request-bytes.md).
+    /// Takes the style lock off, then sends the job change. Neither waits for the effect
+    /// (docs/charts/packet-request-bytes.md, Job change request).
     async fn change_job(&mut self, main_job: Option<u8>, sub_job: Option<u8>) {
         let now = std::time::Instant::now();
         if self.job_lock_off.job_chosen(now, &mut self.rest_send_gate) {

@@ -5775,7 +5775,7 @@ pub enum ViewerEvent {
         zone_id: u16,
     },
 
-    /// A job pick in the Mog House job grid: the client starts the job-change effect on
+    /// A job pick in the job grid of a Moogle: the client starts the job-change effect on
     /// `player_id` when it sends the request, before the server answers
     /// (docs/mog-house-job-change-effect-observations-20261214.json).
     JobChangeEffectStarted {

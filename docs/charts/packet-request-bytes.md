@@ -26,7 +26,7 @@ Read by `implement-2d89-w312` on the same build. No client ran.
 | `0x053` typed | `0x1007F820`, `0x1007F8B0`: command error, and the lock state stays | Same |
 | `0x053` from a window | Config `0x1019CF90`: nothing, and the option keeps its new value. Set menu `0x101A9760`: nothing | Same |
 | `0x053` at zone entry | `0x101A96A0`: nothing | Sent without the test, and it starts no interval |
-| `0x053` lock off at a job change | `0x101D4890`, `0x101D68A0` keep the request due; an open job menu sends it. See [Style lock off at a job change](#style-lock-off-at-a-job-change) | Same |
+| `0x053` lock off at a job change | `0x101D4890`, `0x101D68A0` keep the request due; the open Moogle menu sends it. See [Style lock off at a job change](#style-lock-off-at-a-job-change) | Same |
 | `0x05D` | `0x1007FCC0`: command error. From the Emote List (`0x102271A0`) the error shows without the echo | Same |
 | `0x05E` | `0x1008ABE0`: nothing. The request stays due and is tried at each update. See [Zone line request](#zone-line-request) | No interval; see the same section |
 | `0x0A0` | `0x10079420`: nothing | Same |
@@ -43,8 +43,8 @@ Read by `implement-2d89-w312` on the same build. No client ran.
 
 - A typed line or a macro prints `>> <line>` and then the error (`0x10080DC0`). Other sources print the error alone.
 - `/shutdown on` has no interval in Kuluu, because `/exit` and a closed window send it and then disconnect. A refusal would leave the character in the world.
-- `0x100` has no interval in Kuluu. The reference sends it after the job change animation, and a second choice before that gets the error sound (`0x101D4890`).
-  So the reference cannot reach the refusal. Kuluu sends at the confirm, where the test could lose a real change.
+- `0x100` has no interval in Kuluu. The reference loses a second, different job choice inside 1000 ms, but plays its effect.
+  Kuluu sends it. See [Job change request](#job-change-request).
 - Every `0x053` change, but not a status query, first passes a 9000 ms wait (`0x101A92D0`) with its own line. So the queue mostly refuses a query, or a change just after one.
   See [Style lock wait](#style-lock-wait).
 - A step while resting uses the interval, as `/heal` does. `0x10098140`, the sender without the interval, has no caller and no pointer to it.
@@ -74,14 +74,74 @@ The player confirms a job in an own Mog House (`0x101D4890`) or at a Nomad Moogl
 1. The client sends `0x053` with count 0, mode 0 and menu flag 0 at the confirm. It sends it with the lock on or off.
 2. The request does not ask the 9 s wait and does not start it. The 1000 ms interval still applies.
 3. The client's own lock state goes off only when the request leaves.
-4. When the interval refuses it, a flag stays set. Two windows try again at each update: the Change Jobs chooser of an own Mog House (`0x10146640`) and the menu of a Nomad Moogle (`0x10146A80`).
-   The chooser is still open under the job grid, so the request leaves within about 1 s.
+4. When the interval refuses it, a flag stays set. Two windows try again at each update: the Mog House menu (`0x10146640`) and the menu of a Nomad Moogle (`0x10146A80`).
+   Each stays open under the chooser and the job grid, so the request leaves within about 1 s.
+   An earlier version of this chart took `0x10146640` for the chooser. Its rows 5 to 7 are Layout, Open Mog and Remodel.
+   That the menu stays open is inferred: the menu of a Nomad Moogle closes the chooser from its own update.
 5. A later job change that sends at once does not clear an older flag.
 
 - LSB answers mode 0 with the "Style lock mode disabled" message when the lock was on, and with nothing when it was off. This is a fixture fact, not a reference rule.
 - Kuluu sent no such request. LSB took the lock off at `0x100`, but Kuluu kept its own state on and locked again at the next zone entry.
 - The reference keeps the flag through a zone change. In Kuluu it ends with the map session.
-- In the reference, a choice of the present main or support job plays the error sound and sends nothing (`0x10146E90`). Kuluu sends it; not built.
+
+### Job change request
+
+Read by `implement-2d89-w317` on the same build. No client ran for this section. Built, not compiled.
+
+**The job grid** (`0x10146C50`, `0x10146E90`)
+
+1. A job that is not unlocked is a dim cell. A confirm there plays sound 4 and does nothing.
+2. Every unlocked job is a normal cell, also the present main and support job. Only the colour of their level differs.
+3. A confirm on a normal cell plays sound 2. Then the grid tests the job.
+4. The present main job and the present support job are refused in both lists. The client plays sound 4, sends nothing, and the grid stays open.
+   So the two jobs cannot be exchanged in one step.
+5. Any other job closes the grid and returns to the chooser. The choice is the pair (job, 0) for the main list and (0, job) for the support list.
+
+**The choice** (`0x101D4890` in an own Mog House, `0x101D68A0` at a Nomad Moogle)
+
+1. A pair equal to the last pair of this stay in the zone plays sound 4 and does nothing else. The server's answer does not matter.
+   A choice that still waits for its send has the same answer, but that wait is one update.
+2. Otherwise the client starts the job change effect, sends `0x053` (the section above) and marks `0x100` as due.
+3. The next update sends `0x100`. It does not wait for the effect.
+
+**Why `0x100` does not wait**
+
+- The updates (`0x101D5FF0`, `0x101D6940`) do ask whether the effect still runs, through `0x10062ED0`. That test compares the caster and the target.
+- The start names the player as the caster and the Moogle as the target. The test names them the other way round, so it never finds the effect.
+  The other callers of the pair of functions (`0x1009F4C0`, `0x101437A0`, `0x101D6BA0`) use one actor for both, where the order has no effect.
+- A recorded packet trace agrees. The effect started at 427.03 s, and `0x053` and `0x100` left in one datagram at 427.22 s. The effect ended about 6 s later
+  (`docs/mog-house-job-change-effect-observations-20261214.json`). In the paired runs of 2026-12-26 the answer came 0.35 s, 0.52 s and 1.64 s after Enter
+  (`docs/job-change-fade-in-trigger-paired-implement-084c-w697-20261226.json`).
+- An earlier version of this chart said that `0x100` leaves after the effect. That was wrong.
+
+**A lost request**
+
+- The send does not read the result of the 1000 ms interval. A second, different job inside 1 s of the first send is lost.
+  The player sees the effect, and the job does not change. The same job is then refused as the last pair until another job is chosen.
+- The steps from one grid to the next take about that long, so a fast player can reach it. Kuluu does not copy this.
+
+**The effect**
+
+- It is routine `main` of file `0x13AE` (5038, ROM/16/100.DAT, directory `jobc`). It takes about 313 ticks, or 252 when the look changes.
+- It plays for a main and for a support job, in an own Mog House and at a Nomad Moogle. It needs a Moogle:
+  the NPC that the player last talked to, else the first one, with model `0x52`, `0x3D5`, `0x58A` or `0x939` (`0x100A0080`, `0x100A0010`).
+- No packet starts it, so other players do not see it. They see only the new look that the server sends.
+- Nothing in the job menu stops it. The routine ends by itself or with the old model. A closed menu changes neither the effect nor the request.
+- A zone change removes the due request with the zone (`0x10093B70`). As the wait is one update, that is not reachable in practice.
+- Kuluu already played the effect, but only for a main job in an own Mog House. It now plays it for each choice that is sent.
+  Kuluu takes the nearest Moogle, not the last one that the player talked to.
+
+**After a choice**
+
+- For 3 s by whole seconds, so 3 s to 4 s, the rows of the Mog House menu (`0x10146860`) and of the menu of a Nomad Moogle (`0x10146B60`)
+  play sound 4 after their sound 2 and do nothing. The Change Jobs chooser below them is not held.
+- The typed commands of the house (`0x1007E490`, `0x1007E560`, `0x1007E630`, `0x1007E7A0`, `0x1007E8D0`) and the storage windows
+  (`0x101DC3E0`, `0x101DC540`) read the same time. A choice that rule 1 refuses starts it too; a present job does not. Kuluu does not hold them; not built.
+
+**Third sender**
+
+- `0x1024E4F0` answers a yes or no question of a party window with job levels (`joblevel`, `partywin`). It sends `0x100` with both jobs.
+- Its owner loop is `0x1024E110`, which has no caller and no pointer to it. So only the two Moogle menus can send `0x100` in this build.
 
 ### Zone line request
 
@@ -120,7 +180,7 @@ Codec is `kuluu-session/src/session/codec.rs`.
 | `0x0F4` | `0x100F94A0`, interval | Wide Scan opens its list | 8 bytes: u32 1 at 4 | codec `build_subpacket_tracking_list` | Same, except [one case](#wide-scan) | Static |
 | `0x0F5` | `0x100F9500`, interval | Track is chosen on a list row | 8 bytes: index u32 4 | codec `build_subpacket_tracking_start` | Same | Static |
 | `0x0F6` | `0x100F9570`, interval | Yes in the stop question | 8 bytes: u32 0 at 4 | codec `build_subpacket_tracking_end` | Same | Static |
-| `0x100` | `0x100F1070`, interval | The job change animation ends, or the change needs none | 6 bytes, sent as 8: main 4, support 5 | codec `build_subpacket_myroom_job` | Same bytes; the moment is unknown | Static |
+| `0x100` | `0x100F1070`, interval | The update after a job is chosen at a Moogle | 6 bytes, sent as 8: main 4, support 5 | codec `build_subpacket_myroom_job` | Same bytes and moment; refusals different, fixed | [Job change request](#job-change-request); a recorded packet trace |
 | `0x102` | `0x100FD200`, interval | Blue magic, automaton and Monstrosity changes | 164 bytes: kind 4, zero 5, 156 bytes from 8 | codec | Same | `jobs.json`, packet rows of the set changes |
 | `0x119` | `0x100FD6D0`, interval | The emote list opens | 4 bytes: header only | codec `build_subpacket_emote_list_req` | Same | Static |
 | `0x0B5` kind `0x18` | `0x100E3400`, interval | A linkshell line in a Ballista zone | Kind 4, zero 5, text from 6, a zero | codec `build_subpacket_chat` | Same bytes; the limit differs | [Chat text](#chat-text) |
