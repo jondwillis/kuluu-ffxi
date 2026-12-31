@@ -476,6 +476,17 @@ fn case_modes_emit_their_markers() {
     }
 }
 
+/// The operand 7 must not start a new row, and the parameter counts as read.
+#[test]
+fn a_spell_name_code_reads_its_parameter() {
+    let mut entry = b"Learned ".to_vec();
+    entry.extend([CC_SPELL_NAME, 7, b'!', CC_AUTO, 0x31, 0]);
+    let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+    assert_eq!(dat.param_slots(0), Some(1 << 7));
+    assert!(dat.text(0).unwrap().starts_with("Learned {SpellName:7}!"));
+    assert_eq!(dat.prompt_segments(0).unwrap().len(), 1);
+}
+
 #[test]
 fn param_slots_ignores_markers_that_do_not_read_the_num_bank() {
     let entry = [

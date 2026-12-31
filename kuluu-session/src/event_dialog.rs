@@ -4139,6 +4139,7 @@ fn frame_to_dialog(
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
+        let text = substitute_spell_names(text, &params, items);
         let text = substitute_member_names(text, &player.member_names);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
@@ -4624,6 +4625,7 @@ pub struct ItemWording {
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
     statuses: std::sync::OnceLock<Option<ffxi_dat::sysmes::StatusNameDat>>,
+    spells: std::sync::OnceLock<Option<std::collections::HashMap<u16, String>>>,
     /// Items a message named since the last take.
     pub(crate) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
@@ -4659,6 +4661,7 @@ impl ItemWording {
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
             statuses: std::sync::OnceLock::new(),
+            spells: std::sync::OnceLock::new(),
             item_lookups: Default::default(),
         }
     }
@@ -4670,6 +4673,18 @@ impl ItemWording {
         let wording = Self::default();
         let _ = wording.roe_objectives.set(table);
         wording
+    }
+
+    /// The install's name for a spell id, or the built-in name without an
+    /// install.
+    fn spell_name(&self, id: u16) -> Option<String> {
+        let install = self
+            .spells
+            .get_or_init(|| crate::session::install_spell_names(self.root.as_deref()?));
+        match install {
+            Some(names) => names.get(&id).cloned(),
+            None => ffxi_vocab::spell_names::lookup(id).map(str::to_string),
+        }
     }
 
     /// The install's name for a Records of Eminence objective id.
@@ -5189,6 +5204,15 @@ fn substitute_literal_names(text: String, items: &ItemWording) -> String {
                 None => name,
             })
         })
+    })
+}
+
+/// Resolve `{SpellName:N}`: the low 16 bits of `params[N]` are the spell id. An
+/// id with no name prints nothing.
+pub fn substitute_spell_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_SPELL_NAME, &|index| {
+        let id = params.get(index).copied().unwrap_or(0) as u16;
+        Some(wording.spell_name(id).unwrap_or_default())
     })
 }
 

@@ -60,7 +60,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text | kuluu-next-dwfc.3.53 |
 | Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | The line is refused; the fallback wording prints | kuluu-next-dwfc.3.52 |
 | EF2F, EF39, EF43 | 3 (30) | Three mentor marker flags | Font page, not read | Replacement character | kuluu-next-dwfc.3.49 |
-| 11 n | 1 (328) | Spell name: the learned Trust | 0x100c2652 | Blank | kuluu-next-dwfc.3.46 |
+| 11 n | 1 (328) | Spell name: the learned Trust | 0x100c2652, 0x100bd990 | Blank until kuluu-next-dwfc.3.46; now the spell name | kuluu-next-dwfc.3.46 |
 
 The last two rows have fewer than 5 distinct strings, but each occurs in 30 entries or more.
 
@@ -84,6 +84,7 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
 - Lead 88: the trail is 60 plus the distance from a grave in Latin-1. This rule is inferred from the words.
   The pairs are 8869 (56 strings), 8871 (14), 8867 (2), 8860, 8864 and 8868 (1 each).
 - Tag 82 and kinds 88, 89, 8A read tables that this chart did not identify.
+- 11 n: the low 16 bits of event parameter n are the spell id. The pending case code changes the name.
 - 18 n compares n with the member number of each record. 19 n takes record n of the same list of 20 records.
 - 17 n: the motion names at 0x1035e518 are, by number, 0 exp0, 1 exp1, 2 gak0, 3 gak1, 4 job0, 6 hap0, 8 new0, 10 tlk0.
 - 17 n also has a decoder defect: `sysmes.rs` does not step over the operand. Lines 55 to 57 of the system messages

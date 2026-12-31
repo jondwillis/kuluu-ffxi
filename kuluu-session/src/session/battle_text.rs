@@ -1296,7 +1296,7 @@ impl MesBasicTables {
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
-pub(super) fn install_spell_names(
+pub(crate) fn install_spell_names(
     root: &ffxi_dat::DatRoot,
 ) -> Option<std::collections::HashMap<u16, String>> {
     use ffxi_dat::spell_catalog::{OriginalSpellCatalog, SpellId, SPELL_TEXT_SLOT_COUNT};

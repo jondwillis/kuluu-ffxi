@@ -2444,6 +2444,28 @@ fn zone_name_placeholders_out_of_range_or_unfilled_print_nothing() {
     );
 }
 
+/// The learned-Trust line. Bits above the low 16 do not belong to the spell id.
+#[test]
+fn a_zone_line_names_the_spell_of_its_parameter() {
+    let line = |spell: i32| {
+        let msg = tnw(7030 | decode::MESNUM_HIDE_NAME_FLAG, [spell, 0, 0, 0], "");
+        zone_message_chat_line(
+            &msg,
+            &msg.nums,
+            Some("You learned Trust: {SpellName:0}!".to_string()),
+            ChatChannel::System,
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        )
+        .text
+    };
+    let trust = ffxi_vocab::spell_names::lookup(896).expect("a built-in Trust name");
+    let expected = format!("You learned Trust: {trust}!");
+    assert_eq!(line(896), expected);
+    assert_eq!(line(0x1_0000 + 896), expected);
+    assert_eq!(line(0xffff), "You learned Trust: !");
+}
+
 #[test]
 fn talknumwork_resolves_key_item_marker_from_zone_text() {
     // Key item 1 = Zeruhn Report (vendor/server/data/enums/key_item.yaml).

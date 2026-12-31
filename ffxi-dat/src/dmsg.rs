@@ -47,6 +47,8 @@ const CC_CHOICE: u8 = 0x0c;
 /// a double-byte lead or a control code (Upper Jeuno 244 #13806 has `0E 1E`),
 /// so the code consumes it. See [`MARKER_MESSAGE_CUE`].
 const CC_MESSAGE_CUE: u8 = 0x0e;
+/// `0x11 <n>`: the name of the spell whose id message parameter `n` holds.
+const CC_SPELL_NAME: u8 = 0x11;
 const CC_ITEM: u8 = 0x19;
 const CC_KEY_ITEM: u8 = 0x1a;
 const CC_CHOCOBO_NAME: u8 = 0x1c;
@@ -277,6 +279,8 @@ pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 pub const MARKER_GIL: &str = "Gil";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
+/// `{SpellName:N}`: the name of the spell whose id message parameter `N` holds.
+pub const MARKER_SPELL_NAME: &str = "SpellName";
 /// The name of the alliance member in display slot N: code `0x19 N` in a member list, see
 /// [`name_member_rows`].
 pub const MARKER_MEMBER_NAME: &str = "MemberName";
@@ -599,7 +603,8 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 34] = [
+const NUM_PARAM_MARKERS: [&str; 35] = [
+    MARKER_SPELL_NAME,
     MARKER_CONCIERGE_NAME,
     MARKER_SLOT_NAME,
     MARKER_SLOT_CHOICE,
@@ -1031,7 +1036,8 @@ impl StringDat {
                 }
                 CC_SET_X | CC_SET_Y => i += 3,
                 CC_MESSAGE_CUE => i += 2,
-                CC_NUM | CC_CHOICE | CC_ITEM | CC_KEY_ITEM | CC_CHOCOBO_NAME | CC_SET_COLOR => {
+                CC_NUM | CC_CHOICE | CC_SPELL_NAME | CC_ITEM | CC_KEY_ITEM | CC_CHOCOBO_NAME
+                | CC_SET_COLOR => {
                     i += 2;
                 }
                 CC_AUTO => {
@@ -1216,6 +1222,7 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
             CC_NUM => push_param(&mut out, bytes, &mut i, MARKER_NUM),
             CC_CHOICE => push_param(&mut out, bytes, &mut i, MARKER_CHOICE),
             CC_MESSAGE_CUE => push_param(&mut out, bytes, &mut i, MARKER_MESSAGE_CUE),
+            CC_SPELL_NAME => push_param(&mut out, bytes, &mut i, MARKER_SPELL_NAME),
             CC_ITEM => push_param(&mut out, bytes, &mut i, MARKER_ITEM),
             CC_KEY_ITEM => push_param(&mut out, bytes, &mut i, MARKER_KEY_ITEM),
             CC_CHOCOBO_NAME => push_param(&mut out, bytes, &mut i, MARKER_CHOCOBO_NAME),
