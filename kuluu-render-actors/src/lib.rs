@@ -53,6 +53,8 @@ pub mod fishing_nudge;
 pub mod fishing_rod;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod held_look_change;
+#[cfg(not(target_arch = "wasm32"))]
+mod hidden_parts;
 pub mod item_use_presentation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod jump;

@@ -61,6 +61,7 @@ use kuluu_render_gfx::outline_pass::blur_effect_on;
 use crate::combat_stance;
 pub use crate::combat_stance::{infers_walk_gait, WALK_RUN_BOUNDARY};
 use crate::dat_vos2::skeleton_file_id_for_race;
+use crate::hidden_parts::HiddenParts;
 use crate::knockback_shove::{self, KnockbackShove};
 use crate::scene::BakedActor;
 use crate::skeleton_authority::{Composition, Correction, Look, LookSplit, SkeletonAuthority};
@@ -847,8 +848,7 @@ fn prepare_actor_parts(
     facing_dir: f32,
     scale: f32,
 ) -> PreparedParts {
-    let occlusion: std::collections::HashSet<u8> =
-        loaded.skel_meshes.iter().map(|m| m.occlude_type).collect();
+    let hidden = HiddenParts::of(&loaded.skel_meshes);
     let joint_count = loaded.skeleton.joints.len();
     let evev_texture = loaded.textures.iter().position(|t| t.is_evev);
 
@@ -867,7 +867,7 @@ fn prepare_actor_parts(
     let mut skel_built = Vec::new();
     for (mesh_index, skel_mesh) in loaded.skel_meshes.iter().enumerate() {
         for buffer in &skel_mesh.meshes {
-            if buffer.vertices.is_empty() || is_occluded(buffer, &occlusion) {
+            if buffer.vertices.is_empty() || hidden.hides(buffer) {
                 continue;
             }
             let reflection = block_reflection(&buffer.render_properties, evev_texture.is_some());
@@ -2203,27 +2203,6 @@ pub fn load_pc_with_motion_family(
         loaded.server_search = loaded.server_search.with_npc_motion(&skeleton, &dirs);
     }
     Ok(loaded)
-}
-
-fn is_occluded(buffer: &MeshBuffer, occlusion: &std::collections::HashSet<u8>) -> bool {
-    let has = |v: u8| occlusion.contains(&v);
-    match buffer.render_properties.display_type_flag {
-        0 => false,
-
-        1 => has(0x02) || has(0x03) || has(0x04) || has(0x05) || has(0x06),
-
-        2 | 3 => has(0x04) || has(0x05) || has(0x06),
-
-        4 => has(0x05),
-
-        5 => has(0x12),
-
-        6 => has(0x32),
-
-        7 => has(0x22),
-
-        _ => false,
-    }
 }
 
 struct BuiltGroup {
@@ -4899,14 +4878,13 @@ impl LoadedActor {
         );
         let basis = ffxi_to_bevy_basis();
         let joint_count = self.skeleton.joints.len();
-        let occlusion: std::collections::HashSet<u8> =
-            self.skel_meshes.iter().map(|m| m.occlude_type).collect();
+        let hidden = HiddenParts::of(&self.skel_meshes);
 
         let (mut lo, mut hi) = (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY));
         let mut any = false;
         for skel_mesh in &self.skel_meshes {
             for buffer in &skel_mesh.meshes {
-                if buffer.vertices.is_empty() || is_occluded(buffer, &occlusion) {
+                if buffer.vertices.is_empty() || hidden.hides(buffer) {
                     continue;
                 }
                 for v in &buffer.vertices {
@@ -13953,12 +13931,11 @@ mod pose_resolution_tests {
     fn skinned_y_range(loaded: &LoadedActor, pose: &[Mat4]) -> (f32, f32) {
         let basis = ffxi_to_bevy_basis();
         let joint_count = loaded.skeleton.joints.len();
-        let occlusion: std::collections::HashSet<u8> =
-            loaded.skel_meshes.iter().map(|m| m.occlude_type).collect();
+        let hidden = HiddenParts::of(&loaded.skel_meshes);
         let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
         for skel_mesh in &loaded.skel_meshes {
             for buffer in &skel_mesh.meshes {
-                if is_occluded(buffer, &occlusion) {
+                if hidden.hides(buffer) {
                     continue;
                 }
                 for v in &buffer.vertices {
