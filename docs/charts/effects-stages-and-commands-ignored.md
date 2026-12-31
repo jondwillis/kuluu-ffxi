@@ -53,12 +53,12 @@ An update command and its creation command are one row. The creation command is 
 | 42 | monster or model 42 | stage `0xB8` | Sets the actor flag that opens the weapon branch at `0x100CD9AB`. | `0x1005C49B` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
 | 39 | monster or model 39 | stage `0x9E` | Selects the body point of the marker anchor. | `0x1005C709` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
 | 34 | weapon skill 16, other 11, monster skill 7 | generator life `0x09` | The y rotation of the spawn ring follows a track. | `0x10049DA5` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 26 | zone 23, other 3 | update `0x68` | The z rotation follows the time of day (creation `0x8D`). | `0x1004CE53` | no arm | kuluu-next-dwfc.4.63 |
+| 26 | zone 23, other 3 | update `0x68` | The z rotation follows the time of day (creation `0x8D`). | `0x1004CE53` | applied since 2026-12-30; no trial. See [the turn](#turn-by-the-time-of-day-updates-0x61-and-0x66-to-0x68) | kuluu-next-dwfc.4.63 |
 | 25 | other 21, zone 3, monster or model 1 | creation `0x9E` | A sound ignores the height difference: [chart](effects-sound-rail-and-height.md). | `0x100502B1` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 25 | other 15, event scene 7, monster skill 3 | stage `0x8B` | Stops the sound effect of one of eight slots, at once: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B97E` | stops the sound since 2026-12-30; no trial | kuluu-next-dwfc.4.66 |
 | 25 | monster skill 8, monster or model 8, other 6, weapon skill 1, item 1, zone 1 | generator life `0x05` | The speed relative to the ring follows a track. | `0x10049BBA` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 24 | monster or model 14, other 7, monster skill 3 | generator life `0x0D` | The base position z follows a track. | `0x1004A052` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 24 | zone 24 | update `0x67` | The y rotation follows the time of day (creation `0x8C`). | `0x1004CDE4` | no arm | kuluu-next-dwfc.4.63 |
+| 24 | zone 24 | update `0x67` | The y rotation follows the time of day (creation `0x8C`). | `0x1004CDE4` | applied since 2026-12-30; no trial. See [the turn](#turn-by-the-time-of-day-updates-0x61-and-0x66-to-0x68) | kuluu-next-dwfc.4.63 |
 | 24 | other 13, event scene 8, monster skill 3 | stage `0x8A` | Plays a sound effect and holds its voice in one of eight slots: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B8A0` | plays the sound since 2026-12-30; no trial | kuluu-next-dwfc.4.66 |
 | 19 | other 16, monster skill 2, global 1 | stage `0x48` | Tilts the source actor about x to a value over the duration. | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
 | 19 | event scene 19 | creation `0x8A` | A sound beyond its far distance stays at the lowest level and does not end: [chart](effects-sound-rail-and-height.md). | `0x10050274` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
@@ -190,6 +190,19 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
   Without the bit, the highlight has a fixed angle, and the element colour over 128 scales the highlight colour.
 - About half of the generators have more than one live element, so Kuluu gives each element its own angle and colour.
 - The test at `0x10041521` does not select a second vector. It selects the alpha operation of the texture stage.
+
+## Turn by the time of day (updates `0x61` and `0x66` to `0x68`)
+
+Read from: handlers `0x1004CC12`, `0x1004CD74`, `0x1004CDE4` and `0x1004CE53`, track `0x1003DF10`, day fraction `0x1065DCCC`.
+
+- Creation `0x8B`, `0x8C` and `0x8D` bind a track for the x, y and z angle, and updates `0x66`, `0x67` and `0x68` write it.
+  The angle is the sample at the fraction of the Vana'diel day, in half turns. It replaces the angle in each update.
+- Creation `0x83` with update `0x61` adds the same kind of sample to the x angle, multiplied by the frame step, as `0x56` does with a life track.
+- The day counts once. This function does not read the repeat count of the record. A track that is not found gives 0.
+- All elements of one generator have the same angle at one hour, whatever their age.
+- Users: `0x66` 34 generators of Newton Movalpolos and zone 13 (wheels, `d_go/effe/whee`, eased), `0x67` the clouds `cld3` and `cld4` of zone 29 and others,
+  `0x68` 297 generators, mostly the comet `com1` to `com5` (zone 80), `0x61` the cycle lights `cly1` and `cly2` of file 344.
+- Kuluu applies them in `particle_sim/day_turn.rs`. A new element has its authored angle until its first update.
 
 ## Hidden share of a glow (update `0x53`)
 

@@ -83,6 +83,33 @@ impl From<ArmedRateTracks> for RateTracks {
     }
 }
 
+/// The tracks that turn an element by the fraction of the Vana'diel day, in half turns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct DayTurnTracks {
+    /// The angle about x, y and z.
+    pub rotation: [Option<TrackRef>; 3],
+    /// The change of the x angle per frame at 60 Hz.
+    pub rate_x: Option<TrackRef>,
+}
+
+/// The creation command and the update command of the first [`DayTurnTracks::rotation`] axis.
+pub(super) const SEC2_OPCODE_DAY_ROTATION_FIRST: u8 = 0x8B;
+pub(super) const SEC2_OPCODE_DAY_ROTATION_LAST: u8 = 0x8D;
+pub(super) const SEC3_OPCODE_DAY_ROTATION_FIRST: u8 = 0x66;
+pub(super) const SEC3_OPCODE_DAY_ROTATION_LAST: u8 = 0x68;
+
+/// The creation command and the update command of [`DayTurnTracks::rate_x`].
+pub(super) const SEC2_OPCODE_DAY_RATE_X: u8 = 0x83;
+pub(super) const SEC3_OPCODE_DAY_RATE_X: u8 = 0x61;
+
+pub(super) fn day_turn_tracks(rotation: &ArmedTracks<3>, rate_x: &ArmedTracks<1>) -> DayTurnTracks {
+    let [rate_x] = rate_x.applied();
+    DayTurnTracks {
+        rotation: rotation.applied(),
+        rate_x,
+    }
+}
+
 /// The tracks of the environment highlight. Each replaces one angle of the 0x55 vector, in half
 /// turns, or one 0x55 colour channel, as a fraction of a whole byte.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -238,6 +265,27 @@ mod tests {
         assert_eq!(some.uv, [None, all.uv[1]]);
         assert_eq!(some.rotation, [None, all.rotation[1], None]);
         assert_eq!(parse(&creation, &[]).rate_tracks, RateTracks::default());
+    }
+
+    #[test]
+    fn day_tracks_bind_the_angles_and_the_x_rate() {
+        let creation = [
+            binding(0x83, b"rate", 0),
+            binding(0x8B, b"xxxx", EASED),
+            binding(0x8D, b"zzzz", 0),
+        ];
+        let tracks = parse(&creation, &[0x61, 0x66, 0x67, 0x68]).day_turn_tracks;
+        let id = |track: Option<TrackRef>| track.map(|t| t.name);
+        assert_eq!(
+            tracks.rotation.map(id),
+            [Some(*b"xxxx"), None, Some(*b"zzzz")]
+        );
+        assert_eq!(id(tracks.rate_x), Some(*b"rate"));
+        assert_eq!(tracks.rotation[0].unwrap().curve, KeyFrameCurve::Eased);
+        assert_eq!(
+            parse(&creation, &[]).day_turn_tracks,
+            DayTurnTracks::default()
+        );
     }
 
     #[test]

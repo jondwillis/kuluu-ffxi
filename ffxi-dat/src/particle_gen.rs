@@ -4,7 +4,7 @@ use crate::{DatError, Result};
 mod bound_tracks;
 mod element_commands;
 use bound_tracks::*;
-pub use bound_tracks::{GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
+pub use bound_tracks::{DayTurnTracks, GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
 use element_commands::*;
 pub use element_commands::{AttachOffsets, OcclusionBox};
 
@@ -1198,6 +1198,8 @@ pub struct ParticleGeneratorDef {
     /// sec2 0x74..0x78 keyframe tracks that add to the texture offset and the rotation in each
     /// update, kept only for the channels whose sec3 0x54..0x58 updater is present.
     pub rate_tracks: RateTracks,
+    /// The sec2 0x83 and 0x8B..0x8D tracks whose sec3 updater (0x61, 0x66..0x68) is present.
+    pub day_turn_tracks: DayTurnTracks,
     /// sec3 0x64 with the position that sec2 0x87 saves: each update replaces an angle of the
     /// element by its factor times the change of the direction of travel since the update before.
     /// A factor of 0 leaves that angle alone.
@@ -2009,6 +2011,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
     pub(crate) rate_tracks: RateTracks,
+    pub(crate) day_turn_tracks: DayTurnTracks,
     pub(crate) turn_bank: Option<[f32; 3]>,
     pub(crate) occlusion_box: Option<OcclusionBox>,
     pub(crate) attach_offsets: AttachOffsets,
@@ -2308,6 +2311,7 @@ impl ParticleGeneratorDef {
             uv_tracks: s.uv_tracks,
             uv_track_curves: s.uv_track_curves,
             rate_tracks: s.rate_tracks,
+            day_turn_tracks: s.day_turn_tracks,
             turn_bank: s.turn_bank,
             occlusion_box: s.occlusion_box,
             attach_offsets: s.attach_offsets,
@@ -2517,6 +2521,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut uv_track_curves = [KeyFrameCurve::Linear; 2];
     let mut rate_tracks =
         ArmedRateTracks::new(SEC2_OPCODE_RATE_TRACK_FIRST, SEC3_OPCODE_RATE_TRACK_FIRST);
+    let mut day_rotation = ArmedTracks::new(
+        SEC2_OPCODE_DAY_ROTATION_FIRST,
+        SEC3_OPCODE_DAY_ROTATION_FIRST,
+    );
+    let mut day_rate_x = ArmedTracks::new(SEC2_OPCODE_DAY_RATE_X, SEC3_OPCODE_DAY_RATE_X);
     let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
     let mut weight_updaters = [false; WEIGHTED_MESH_WEIGHTS];
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
@@ -3017,6 +3026,14 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 if size_words >= BINDING_MIN_WORDS =>
             {
                 rate_tracks.bind(opcode, body, payload);
+            }
+            SEC2_OPCODE_DAY_ROTATION_FIRST..=SEC2_OPCODE_DAY_ROTATION_LAST
+                if size_words >= BINDING_MIN_WORDS =>
+            {
+                day_rotation.bind(opcode, body, payload);
+            }
+            SEC2_OPCODE_DAY_RATE_X if size_words >= BINDING_MIN_WORDS => {
+                day_rate_x.bind(opcode, body, payload);
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's red channel.
@@ -3534,6 +3551,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_RATE_TRACK_FIRST..=SEC3_OPCODE_RATE_TRACK_LAST => {
                     rate_tracks.arm(opcode);
                 }
+                SEC3_OPCODE_DAY_ROTATION_FIRST..=SEC3_OPCODE_DAY_ROTATION_LAST => {
+                    day_rotation.arm(opcode);
+                }
+                SEC3_OPCODE_DAY_RATE_X => day_rate_x.arm(opcode),
                 SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {
                     weight_updaters[(opcode - SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
                         true;
@@ -3859,6 +3880,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_tracks,
             uv_track_curves,
             rate_tracks: rate_tracks.into(),
+            day_turn_tracks: day_turn_tracks(&day_rotation, &day_rate_x),
             turn_bank: turn_bank.filter(|_| turn_bank_stored),
             occlusion_box,
             attach_offsets,

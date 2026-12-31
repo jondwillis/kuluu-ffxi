@@ -6,6 +6,7 @@ mod child_links;
 use child_frame::{
     rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
 };
+mod day_turn;
 mod distortion_mesh;
 mod draw_runs;
 mod element_draws;
@@ -884,6 +885,7 @@ struct GeneratorTracks {
     // arms (`ParticleGeneratorDef::uv_tracks`).
     uv: [Option<KeyFrameTrack>; 2],
     rate: rate_tracks::RateCurves,
+    day_turn: day_turn::DayTurnCurves,
     specular: specular::SpecularCurves,
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
@@ -965,6 +967,7 @@ impl GeneratorTracks {
             alpha: resolve_curve(def.alpha_track, def.alpha_track_curve),
             uv: std::array::from_fn(|i| resolve_curve(def.uv_tracks[i], def.uv_track_curves[i])),
             rate: rate_tracks::RateCurves::resolve(&def.rate_tracks, resolve_ref),
+            day_turn: day_turn::DayTurnCurves::resolve(&def.day_turn_tracks, resolve_ref),
             color: std::array::from_fn(|i| {
                 let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
                 resolve_curve(id, def.color_track_curves[i])
@@ -5706,6 +5709,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         p.scale_z += p.scale_z_vel * frames;
         p.rotation += p.spin * frames;
         g.tracks.rate.advance(p, frames);
+        g.tracks.day_turn.advance(p, g.day_fraction, frames);
         let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
         for (axis, track) in g.tracks.rotation.iter().enumerate() {
             if let Some(track) = track {
@@ -8525,6 +8529,7 @@ mod tests {
     mod child_links;
     mod cleanup_capture;
     mod clock_emission_rate;
+    mod day_turn;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
     mod element_draw_order;
@@ -8709,6 +8714,7 @@ mod tests {
             uv_tracks: [None; 2],
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
             rate_tracks: Default::default(),
+            day_turn_tracks: Default::default(),
             turn_bank: None,
             occlusion_box: None,
             attach_offsets: Default::default(),
