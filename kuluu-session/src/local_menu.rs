@@ -9,10 +9,14 @@
 use ffxi_proto::decode::ServerLoginMyroom;
 use ffxi_proto::map::pbx;
 
+mod exits;
 mod gardening;
 mod layout;
 mod mannequin;
 mod remodel;
+use exits::areas_menu;
+#[cfg(test)]
+use exits::NOT_READY_FOR_MOG_GARDENS;
 pub use gardening::{
     examine_line, GardeningRequest, GardeningStep, MoogleLine, PotMenu, SeedStack,
     CRYSTAL_SAFE_LINE, DRY_FLOWERS_ROW, DRY_LINES, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_ROW,
@@ -286,6 +290,8 @@ enum Action {
     Stub(&'static str),
     /// A row the reference draws dim: the menu stays as it is.
     Inert,
+    /// A dim row whose Enter prints this errors entry; the menu stays.
+    Refused(usize),
     /// Open Mog or Close Mog: open or close the house to visitors.
     ToggleHouse,
     OpenRemodel,
@@ -373,6 +379,11 @@ pub enum Advance {
     /// list and its storage windows, and reopens the Mog Menu when the list
     /// closes (docs/moogle-storage-observations.md).
     OpenStorageList,
+    /// Print the errors entry `entry` and keep `frame` open.
+    Refused {
+        entry: usize,
+        frame: DialogState,
+    },
     /// No local action is emitted; keep `frame` open and carry `notice` for diagnostics.
     Stub {
         notice: &'static str,
@@ -852,7 +863,9 @@ impl LocalMenuSession {
             .last()?
             .rows
             .iter()
-            .position(|(label, action)| label == wanted && !matches!(action, Action::Inert))?;
+            .position(|(label, action)| {
+                label == wanted && !matches!(action, Action::Inert | Action::Refused(_))
+            })?;
         Some(self.advance(Some(choice as u32)))
     }
 
@@ -1186,6 +1199,10 @@ impl LocalMenuSession {
                 frame: frame(self.levels.last().expect("menu still active")),
             },
             Action::Inert => Advance::Frame(frame(self.levels.last().expect("menu still active"))),
+            Action::Refused(entry) => Advance::Refused {
+                entry,
+                frame: frame(self.levels.last().expect("menu still active")),
+            },
             Action::OpenSafeChooser(level) => Advance::Frame(self.push(safe_chooser_menu(level))),
             Action::EnterLayout => {
                 // With furnishings on the floor the reference opens the view
@@ -1348,40 +1365,6 @@ fn frame(menu: &Menu) -> DialogState {
         prompt_colors: Vec::new(),
         log_mode: None,
         query_serial: 0,
-    }
-}
-
-/// The second destination list. The reference keeps the first list's prompt
-/// and help bar, lists the districts and ends on a dim Mog Garden row; it has
-/// no Cancel row, so Escape goes back (docs/mog-house-exit-destinations-
-/// observations-20261215.json).
-fn areas_menu(exit_bit: u8) -> Menu {
-    let mut rows: Vec<(String, Action)> = district_rows(exit_bit)
-        .iter()
-        .map(|&(label, slot)| {
-            (
-                label.to_string(),
-                Action::Exit(MogHouseExit::from_bit_slot(exit_bit, slot)),
-            )
-        })
-        .collect();
-    rows.push((MOG_GARDEN_ROW.to_string(), Action::Inert));
-    let mut colors = vec![Vec::new(); rows.len() - 1];
-    colors.push(vec![ChoiceColorRun {
-        start: 0,
-        end: MOG_GARDEN_ROW.len() as u32,
-        code: DIALOG_COLOR_UNAVAILABLE,
-    }]);
-    Menu {
-        view: MenuView {
-            colors,
-            ..MenuView::default()
-        },
-        level: None,
-        npc_id: MH_DOOR_ENTITY_ID,
-        npc_name: MH_DOOR_NAME,
-        prompt: WHERE_TO_PROMPT.to_string(),
-        rows,
     }
 }
 
@@ -2511,8 +2494,14 @@ mod tests {
         assert_eq!(colour_code(&f, 4), Some(DIALOG_COLOR_UNAVAILABLE));
         assert!(colour_code(&f, 0).is_none());
         assert!(
-            matches!(pick(&mut s, &f, MOG_GARDEN_ROW), Advance::Frame(_)),
-            "the dim row only redraws"
+            matches!(
+                pick(&mut s, &f, MOG_GARDEN_ROW),
+                Advance::Refused {
+                    entry: NOT_READY_FOR_MOG_GARDENS,
+                    ..
+                }
+            ),
+            "the dim row names why and stays"
         );
         match pick(&mut s, &f, "Windurst Walls") {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (3, 2)),
