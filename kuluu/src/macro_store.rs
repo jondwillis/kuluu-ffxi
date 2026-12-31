@@ -544,7 +544,7 @@ fn save_active_on_app_exit(
 
 /// Present when the composition writes macro files.
 #[derive(Resource)]
-struct MacroWrites;
+pub struct MacroWrites;
 
 /// Host storage for the macro palette: the retail files in the install's
 /// USER folder, shared with the reference as retail shares them. This member
