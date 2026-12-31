@@ -645,6 +645,8 @@ pub mod error_message {
     pub const NOT_ENOUGH_MP: u16 = 88;
     /// A Blue Magic spell that is not set.
     pub const BLUE_SPELL_NOT_SET: u16 = 181;
+    /// A change to the automaton's set while the automaton is out.
+    pub const AUTOMATON_IS_OUT: u16 = 184;
     /// A dance group that the other stance shuts off.
     pub const STANCE_SHUTS_OFF_DANCE: u16 = 189;
     /// "Cannot attack target." The answer to `/attack` with a target argument;

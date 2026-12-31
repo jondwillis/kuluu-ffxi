@@ -815,7 +815,7 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
         });
     }
     if weapon_in_sub {
-        if let Some(entry) = main_weapon_refuses_sub(&gear) {
+        if let Some(entry) = main_weapon_refuses_sub(gear.equipped, gear.inventory) {
             return SlashOutcome::Feedback(CommandFeedback::GameMessages {
                 resource: MessageResource::Errors,
                 indices: vec![entry, ERROR_EQUIPMENT_UNCHANGED],
@@ -835,16 +835,36 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
 /// The line that refuses a second weapon for the worn main weapon, after the Dual
 /// Wield test: no main weapon, or one that takes both hands. Without the worn
 /// record the server decides (docs/charts/chat-client-side-lines.md).
-fn main_weapon_refuses_sub(gear: &GearFacts) -> Option<u16> {
-    let Some(worn) = *gear.equipped.first()? else {
+pub(crate) fn main_weapon_refuses_sub(
+    equipped: &[Option<kuluu_snapshot::EquippedRef>],
+    inventory: &[kuluu_snapshot::InventoryItem],
+) -> Option<u16> {
+    let Some(worn) = *equipped.first()? else {
         return Some(error_message::SUB_WEAPON_NEEDS_MAIN);
     };
-    let main = gear
-        .inventory
+    let main = inventory
         .iter()
         .find(|item| item.container == worn.container && item.index == worn.container_index)?;
     ffxi_vocab::weapon_skill::takes_both_hands(main.item_no)
         .then_some(error_message::SUB_WEAPON_NEEDS_ONE_HANDED_MAIN)
+}
+
+/// The line that refuses `info` in the Sub slot: a second weapon without Dual
+/// Wield, or with a main weapon that admits none. Unknown traits refuse nothing
+/// for the first test.
+pub(crate) fn sub_weapon_refusal(
+    info: &ffxi_vocab::equip_info::EquipInfo,
+    traits: Option<&[u16]>,
+    equipped: &[Option<kuluu_snapshot::EquippedRef>],
+    inventory: &[kuluu_snapshot::InventoryItem],
+) -> Option<u16> {
+    if !ffxi_vocab::equip_info::fits_slot(info, 0) {
+        return None;
+    }
+    if traits.is_some_and(|traits| !traits.contains(&TRAIT_DUAL_WIELD)) {
+        return Some(error_message::SUB_WEAPON_NEEDS_DUAL_WIELD);
+    }
+    main_weapon_refuses_sub(equipped, inventory)
 }
 
 /// Whether the item's race mask leaves out the player's race. The refusal is

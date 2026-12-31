@@ -46,10 +46,10 @@ mod movement;
 use movement::*;
 pub use movement::{MovementCommandsPlugin, MovementOutcome, MovementOutcomePlugin};
 mod combat;
-pub(crate) use combat::self_in_battle;
 pub use combat::CombatCommandsPlugin;
 #[cfg(test)]
 use combat::*;
+pub(crate) use combat::{self_in_battle, sub_weapon_refusal};
 mod status_menus;
 #[cfg(test)]
 use status_menus::*;

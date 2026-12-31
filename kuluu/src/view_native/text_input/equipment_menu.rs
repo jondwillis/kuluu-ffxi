@@ -1,8 +1,11 @@
 use super::*;
 
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 use kuluu_render::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 
+const SUB_SLOT: u8 = 1;
 const EQUIP_SLOT_INDEX_MAX: u8 = (kuluu_render::equip_slot::EquipmentIndex::ALL.len() - 1) as u8;
 
 /// Owns confirm on the Equipment grid, the storage picker and the two item
@@ -18,6 +21,7 @@ impl Plugin for EquipmentMenuPlugin {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MenuConfirmOwners>()
             .add_message::<MenuRowActivated>()
+            .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
                 equipment_menu_input_system
@@ -50,6 +54,7 @@ fn equipment_menu_input_system(
     mut mode: ResMut<InputMode>,
     mut scene_state: ResMut<SceneState>,
     mut claims: ResMut<WorldKeyClaims>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let confirms: Vec<Key> = events
@@ -80,6 +85,7 @@ fn equipment_menu_input_system(
         target_id: target.id,
         item_boundary: item_boundary.as_deref(),
         item_races: &item_races,
+        refusal: None,
     };
     for key in confirms {
         if confirm_equipment(stack, &mut submit) {
@@ -93,6 +99,12 @@ fn equipment_menu_input_system(
         level.cursor = slot;
         confirm_equipment(stack, &mut submit);
     }
+    if let Some(entry) = submit.refusal {
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+            MessageResource::Errors,
+            entry,
+        )));
+    }
 }
 
 /// What an Equipment confirm reads and writes.
@@ -104,9 +116,29 @@ pub(super) struct EquipmentSubmit<'a> {
     pub item_boundary: Option<&'a super::super::slash_commands::ItemSubmissionBoundary>,
     /// An item's race mask from the install, or `None` without its item table.
     pub item_races: &'a dyn Fn(u16) -> Option<u16>,
+    /// The error line of a refused confirm, for the caller to print.
+    pub refusal: Option<u16>,
 }
 
 impl EquipmentSubmit<'_> {
+    /// Refuses a second weapon that the Sub slot cannot take now, as
+    /// `/equip sub` does, and records its line.
+    fn refuses_sub_weapon(&mut self, item_no: u16, slot: u8) -> bool {
+        if slot != SUB_SLOT {
+            return false;
+        }
+        let snapshot = &self.scene_state.snapshot;
+        self.refusal = ffxi_vocab::equip_info::lookup(item_no).and_then(|info| {
+            crate::view_native::slash_commands::sub_weapon_refusal(
+                &info,
+                snapshot.job_traits_known.as_deref(),
+                &snapshot.equipped_refs,
+                snapshot.inventory_main(),
+            )
+        });
+        self.refusal.is_some()
+    }
+
     fn equip(&mut self, action: DynamicMenuAction) {
         let entities = self.scene_state.snapshot.entities.clone();
         dispatch_dynamic_menu_action(
@@ -164,6 +196,7 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
             if choice.is_current(&submit.scene_state.snapshot)
                 && ffxi_vocab::equip_info::lookup(choice.item_no)
                     .is_some_and(|info| ffxi_vocab::equip_info::fits_slot(&info, slot))
+                && !submit.refuses_sub_weapon(choice.item_no, slot)
             {
                 submit.equip(DynamicMenuAction::EquipItem {
                     container: choice.reference.container,
@@ -216,11 +249,17 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
                     races_mask,
                 )
             }) => {}
-        Some(action @ DynamicMenuAction::EquipItem { equip_slot, .. })
-            if kind == MenuKind::EquipSlot(equip_slot) =>
-        {
-            submit.equip(action);
-            stack.pop();
+        Some(
+            action @ DynamicMenuAction::EquipItem {
+                equip_slot,
+                item_no,
+                ..
+            },
+        ) if kind == MenuKind::EquipSlot(equip_slot) => {
+            if !submit.refuses_sub_weapon(item_no, equip_slot) {
+                submit.equip(action);
+                stack.pop();
+            }
         }
         Some(_) => {}
         None => {
@@ -267,6 +306,7 @@ mod tests {
             target_id: None,
             item_boundary: None,
             item_races: &|_| None,
+            refusal: None,
         };
 
         assert!(confirm_equipment(&mut stack, &mut submit));
@@ -321,6 +361,7 @@ mod tests {
                 target_id: None,
                 item_boundary: None,
                 item_races: &|_| Some(1 << ELVAAN_MALE),
+                refusal: None,
             };
 
             assert!(confirm_equipment(&mut stack, &mut submit));
@@ -331,5 +372,43 @@ mod tests {
                 "race {wearer}"
             );
         }
+    }
+
+    #[test]
+    fn a_second_weapon_without_a_main_weapon_keeps_the_list_and_names_the_line() {
+        const BRONZE_KNIFE: u16 = 16448;
+        let mut scene_state = SceneState::default();
+        scene_state.snapshot.equipped_refs[0] = None;
+        let mut dynamic = DynamicMenu::default();
+        dynamic.rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+            label: "Bronze Knife".to_string(),
+            action: DynamicMenuAction::EquipItem {
+                container: 0,
+                container_index: 1,
+                equip_slot: SUB_SLOT,
+                item_no: BRONZE_KNIFE,
+            },
+        }];
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel(4);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::EquipSlot(SUB_SLOT));
+        stack.current_mut().unwrap().cursor = 1;
+        let mut submit = EquipmentSubmit {
+            dynamic: &dynamic,
+            scene_state: &mut scene_state,
+            cmd_tx: &cmd_tx,
+            target_id: None,
+            item_boundary: None,
+            item_races: &|_| None,
+            refusal: None,
+        };
+
+        assert!(confirm_equipment(&mut stack, &mut submit));
+        assert_eq!(
+            submit.refusal,
+            Some(crate::view_native::command_surface::error_message::SUB_WEAPON_NEEDS_MAIN)
+        );
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSlot(SUB_SLOT));
+        assert!(cmd_rx.try_recv().is_err());
     }
 }
