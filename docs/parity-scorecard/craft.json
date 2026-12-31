@@ -1429,6 +1429,15 @@
    "bead": "kuluu-next-dwfc.9.7",
    "evidence": "artifacts/implement-2d89/s72/fishing211/result.txt; artifacts/implement-2d89/s72/fishing211/water.png",
    "identity": "implement-2d89-8f3f1c2ec"
+  },
+  {
+   "family": "craft",
+   "scenario": "Harvesting, mining and excavation with a full inventory: result line and tool",
+   "status": "matched",
+   "reason": "One sickle or pickaxe traded to a Harvesting Point (zone 115), a Mining Point (zone 172) and an Excavation Point (zone 117) with every bag slot in use. Both clients print only 'You cannot carry any more items. Your inventory is full.' No item is gained and the tool count stays. The reference reader lists an event line up to three times; the line count comes from the earlier picture of the same line.",
+   "bead": "kuluu-next-f6s0.141",
+   "evidence": "artifacts/implement-2d89/s81/gather/result.txt; artifacts/implement-2d89/s81/gather/sheet.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

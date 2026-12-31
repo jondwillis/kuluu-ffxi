@@ -1307,7 +1307,7 @@
    "family": "craft",
    "scenario": "Harvesting, mining and excavation with a full inventory: result line",
    "feature_id": "craft.harvesting-mining-and-excavation-with-a-7452bc",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.141",
    "residual_of": "craft: Gathering with a full inventory: result line and lost item",
@@ -1320,7 +1320,10 @@
     "Zones outside the chart table were not read",
     "What a retail server sends for a broken tool on a full bag"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "craft: Harvesting, mining and excavation with a full inventory: result line and tool"
+   ]
   },
   {
    "family": "craft",
