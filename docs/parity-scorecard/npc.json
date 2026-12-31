@@ -5674,6 +5674,25 @@
    "bead": "kuluu-next-dwfc.3.36",
    "evidence": "artifacts/implement-2d89/s82/strcompare/result.txt; artifacts/implement-2d89/s82/strcompare/sheet.png",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event in which a helper actor walks the player: path, resting places and walk times (zone 51 !cs 16)",
+   "status": "matched",
+   "reason": "Both walks of the player follow the same path. The resting places differ by 0.03 yalm. The first walk takes 1.6 s in Kuluu and 1.7 s in the reference, the second 2.6 s and 2.4 s. The facing of the player in the reference cannot be read during the walk, so it is not part of this row. Kuluu's player faces along the path.",
+   "bead": "kuluu-next-dwfc.3.37",
+   "evidence": "artifacts/implement-2d89/s82/borrow/result2.txt; artifacts/implement-2d89/s82/borrow/paths2.json; artifacts/implement-2d89/s82/borrow/sheet2.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event furnishing props (opcode 0xB6 case 0x11): zone 245 event 20089 furnishes the room of the scene",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Local server, zone 245, !cs 20089 in both clients. The reference draws a harp, a piano, a wardrobe, a crate, plants, baskets and other furnishings in the room. Kuluu draws only the actors and the zone model. The server sends none of the 32 props; both clients know them from the NPC list of the game.",
+   "bead": "kuluu-next-dwfc.3.40",
+   "evidence": "artifacts/implement-2d89/s82/furnishshow",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

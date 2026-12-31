@@ -2209,14 +2209,17 @@
    "family": "npc",
    "scenario": "Event opcode 0x7A cases 2 and 3: a helper actor takes over the player and walks the player",
    "feature_id": "npc.event-opcode-0x7a-cases-2-and-3-a-helper-d62cc4",
-   "state": "charted 2026-12-30",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "2",
    "owner_bead": "kuluu-next-dwfc.3.37",
    "basis": "Static read by implement-2d89-w279 of game 30261102_0 and a static event scan; no client ran",
    "reachability": "!zone 51 then !cs 16: the player walks about 2.3 yalms into the scene at the first fade-in (offset 604); also !zone 50 then !cs 3110 (offset 10800)",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event in which a helper actor walks the player: path, resting places and walk times (zone 51 !cs 16)"
+   ]
   },
   {
    "family": "npc",
@@ -2298,10 +2301,13 @@
    "family": "npc",
    "scenario": "event opcode 0xB6 case 0x11 gives a furnishing prop another model",
    "feature_id": "npc.event-opcode-0xb6-case-0x11-gives-a-ship-1ed4a1",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.40",
-   "basis": "Static audit 2026-12-30: 76 installed events run it and Kuluu steps over it. Reference rule in docs/charts/npc-event-opcodes-stepped-over.md. No trial."
+   "basis": "Static audit 2026-12-30: 76 installed events run it and Kuluu steps over it. Reference rule in docs/charts/npc-event-opcodes-stepped-over.md. No trial.",
+   "scorecard_rows": [
+    "npc: Event furnishing props (opcode 0xB6 case 0x11): zone 245 event 20089 furnishes the room of the scene"
+   ]
   },
   {
    "family": "npc",
