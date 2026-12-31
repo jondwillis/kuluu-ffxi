@@ -3351,13 +3351,19 @@
    "family": "content",
    "scenario": "Escha Affi/Dremi/Shiftrix alternate menu 7560 with Elvorseal teleport and area blessing rows",
    "feature_id": "content.escha-affi-dremi-shiftrix-alternate-menu-a047fd",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
-   "basis": "Static only (docs/geas-fete-research-20261202.md). Neither client observed (checked 2026-12-29).",
+   "basis": "Static only (docs/geas-fete-research-20261202.md). Neither client observed (checked 2026-12-29). Read 2026-12-30: 7560 is the main menu of events 9700 and 9701, not an alternate one; these rows match.",
    "reachability": "Local overlay hold, zones 288, 289, 291: start the Affi, Dremi or Shiftrix event with parameters that select menu 7560; compare rows and lines in both clients.",
    "confidence": "exists",
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/geas-fete-research-20261202.md",
+   "scorecard_rows": [
+    "content: Domain Invasion: Affi main menu with DI active shows nine rows and no Receive elvorseal (synthetic provider)",
+    "content: Domain Invasion: Affi seal-held main menu has eleven rows with default cursor on Return elvorseal (synthetic provider)",
+    "content: Domain Invasion: Affi Receive elvorseal answer lines and Teleport to the target query default cursor (synthetic provider)",
+    "content: Domain Invasion: Dremi main menu with seal held shows Return elvorseal and Teleport to the target monster (synthetic provider)"
+   ]
   }
  ]
 }
