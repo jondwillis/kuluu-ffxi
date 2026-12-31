@@ -1,8 +1,8 @@
 //! What the mouse buttons and the wheel send to the open window as keys
 //! (docs/charts/input-window-pointer.md).
 //!
-//! Right click cancels one menu level or window, like the cancel key. In the world it opens nothing; with a
-//! target the release only drops it (`right_release_clears_target_system`).
+//! Right click cancels one menu level or window, like the cancel key. In the world it opens nothing;
+//! with a target the release only drops it (`right_release_clears_target_system`).
 //!
 //! A middle release opens the main menu where the middle button does not walk.
 //!
@@ -15,8 +15,13 @@
 
 use bevy::ecs::message::MessageCursor;
 use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
+use bevy::picking::hover::Hovered;
+use bevy::picking::PickingSystems;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
+use kuluu_render::audio_state::MenuCue;
+use kuluu_render::hud::list_view::ScrollGripDrag;
+use kuluu_render::input_mode::MenuKind;
 use kuluu_render::mouse::MouseButtonRoles;
 use kuluu_render::{Action, Bindings, InputMode, MousePointer, SceneState};
 
@@ -37,6 +42,12 @@ impl Plugin for MenuRightClickCancelPlugin {
                 )
                     .after(kuluu_render::mouse::collect_mouse_system)
                     .after(gamepad_action_system),
+            )
+            .add_systems(
+                PreUpdate,
+                refuse_empty_release_system
+                    .after(kuluu_render::mouse::collect_mouse_system)
+                    .after(PickingSystems::Last),
             );
     }
 }
@@ -93,6 +104,45 @@ impl EventWindow {
         } else {
             Self::Choices
         })
+    }
+}
+
+/// Whether a left release on no control of the window with the keys is refused. The world has no
+/// such window, and the reference turns the sound off for the full log, a message page and the
+/// map.
+fn refuses_empty_release(mode: &InputMode, scene: Option<&SceneState>) -> bool {
+    match mode {
+        InputMode::Dialog(_) => scene
+            .and_then(|scene| EventWindow::of(mode, scene))
+            .is_some_and(|window| window == EventWindow::Choices),
+        InputMode::Menu(stack) => {
+            stack.log_focus.is_none()
+                && !stack
+                    .current()
+                    .is_some_and(|level| matches!(level.kind, MenuKind::Map))
+        }
+        mode => window_has_keys(mode),
+    }
+}
+
+/// Sounds a left release that no control takes.
+fn refuse_empty_release_system(
+    (pointer, mode, scene): (Res<MousePointer>, Res<InputMode>, Option<Res<SceneState>>),
+    bars: Option<Res<ScrollGripDrag>>,
+    controls: Query<&Hovered>,
+    mut was_down: Local<bool>,
+    cues: Option<ResMut<Messages<MenuCue>>>,
+) {
+    let released = std::mem::replace(&mut *was_down, pointer.left) && !pointer.left;
+    if !released
+        || !refuses_empty_release(&mode, scene.as_deref())
+        || bars.is_some_and(|bars| bars.bar_has_press())
+        || controls.iter().any(|hovered| hovered.0)
+    {
+        return;
+    }
+    if let Some(mut cues) = cues {
+        cues.write(MenuCue::Refuse);
     }
 }
 
@@ -161,7 +211,8 @@ fn menu_right_click_cancel_system(
     mut had_window: Local<bool>,
 ) {
     let has_window = window_has_keys(&mode);
-    let opened_now = has_window && !std::mem::replace(&mut *had_window, has_window);
+    let had_window = std::mem::replace(&mut *had_window, has_window);
+    let opened_now = has_window && !had_window;
     if !pointer.right_clicked {
         return;
     }
@@ -292,6 +343,30 @@ mod tests {
     }
 
     #[test]
+    fn a_left_release_on_no_control_is_refused_only_in_a_window() {
+        let refused = |mode: InputMode, choices: &[&str], hovered: bool| {
+            let mut app = app(true);
+            app.add_message::<MenuCue>();
+            if matches!(mode, InputMode::Dialog(_)) {
+                open_event(&mut app, choices);
+            } else {
+                *app.world_mut().resource_mut::<InputMode>() = mode;
+            }
+            app.world_mut().spawn(Hovered(hovered));
+            left(&mut app, ButtonState::Pressed);
+            left(&mut app, ButtonState::Released);
+            let mut cues = app.world_mut().resource_mut::<Messages<MenuCue>>();
+            cues.drain().filter(|cue| *cue == MenuCue::Refuse).count()
+        };
+        let event = || InputMode::Dialog(Default::default());
+        assert_eq!(refused(InputMode::Shop, &[], false), 1);
+        assert_eq!(refused(event(), &["Yes", "No"], false), 1);
+        assert_eq!(refused(InputMode::Shop, &[], true), 0);
+        assert_eq!(refused(event(), &[], false), 0);
+        assert_eq!(refused(InputMode::World, &[], false), 0);
+    }
+
+    #[test]
     fn the_wheel_steps_an_event_choice_list_by_a_row_for_each_notch() {
         let mut app = app(true);
         turn_wheel(&mut app, -1.0);
@@ -325,6 +400,21 @@ mod tests {
             app.update();
             assert_eq!(cancels(&mut app), 1);
         }
+    }
+
+    #[test]
+    fn a_right_release_on_the_frame_a_window_opens_again_cancels_nothing() {
+        let mut app = app(true);
+        for mode in [InputMode::Shop, InputMode::World] {
+            *app.world_mut().resource_mut::<InputMode>() = mode;
+            app.update();
+        }
+        button(&mut app, ButtonState::Pressed);
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        button(&mut app, ButtonState::Released);
+        app.update();
+        assert_eq!(cancels(&mut app), 0);
     }
 
     #[test]

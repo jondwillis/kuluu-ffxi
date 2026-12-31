@@ -104,7 +104,7 @@ struct MiddleScroll {
 }
 
 #[derive(Resource, Debug, Default)]
-pub(crate) struct ScrollGripDrag {
+pub struct ScrollGripDrag {
     held: Option<GripHold>,
     step: Option<(StepTarget, ScrollStep)>,
     middle: Option<MiddleScroll>,
@@ -117,6 +117,8 @@ pub(crate) struct ScrollGripDrag {
     bar_release_frames: u8,
     /// A list took a new page or cursor this frame.
     scrolled: bool,
+    /// The list that scrolled keeps its cursor outside the menu level.
+    own_cursor: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -131,6 +133,35 @@ struct GripHold {
 }
 
 impl ScrollGripDrag {
+    /// The state of a frame in which the wheel turned by `rows` toward the player.
+    #[cfg(test)]
+    pub(crate) fn wheel_turned(rows: isize) -> Self {
+        Self {
+            step: Some((StepTarget::ListWithKeys, ScrollStep::Rows(rows))),
+            ..default()
+        }
+    }
+
+    /// Whether a left press that began on a scroll bar is down or came up this frame.
+    pub fn bar_has_press(&self) -> bool {
+        self.bar_press || self.bar_release_frames > 0
+    }
+
+    /// [`Self::page_for`] for a list in a menu whose cursor is not the cursor of its menu level,
+    /// so the menu cues do not see it move.
+    pub(crate) fn page_for_own_cursor(
+        &mut self,
+        id: impl Into<GripId>,
+        start: usize,
+        cursor: usize,
+        total: usize,
+        page: usize,
+    ) -> Option<(usize, usize)> {
+        let next = self.page_for(id, start, cursor, total, page);
+        self.own_cursor |= next.is_some();
+        next
+    }
+
     /// The first row and cursor the pointer asks of the list of grip `id`, when they differ from
     /// `start` and `cursor`. Call it only while the list has the keys.
     pub(crate) fn page_for(
@@ -491,7 +522,8 @@ fn report_scrolled_rows(
         return;
     }
     drag.scrolled = false;
-    if mode.is_some_and(|mode| matches!(*mode, InputMode::Menu(_))) {
+    let own_cursor = std::mem::take(&mut drag.own_cursor);
+    if !own_cursor && mode.is_some_and(|mode| matches!(*mode, InputMode::Menu(_))) {
         return;
     }
     if let Some(mut cues) = cues {

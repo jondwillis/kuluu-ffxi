@@ -166,6 +166,7 @@ pub struct ConfigPageWindow;
 
 /// A slider's knobs and track, the part a pointer grabs.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+#[require(bevy::picking::hover::Hovered)]
 pub struct ConfigSliderTrack {
     pub field: usize,
 }
@@ -220,6 +221,7 @@ struct ConfigPageTitle;
 
 /// A choice pill.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+#[require(bevy::picking::hover::Hovered)]
 pub struct ConfigOptionCell {
     pub field: usize,
     pub option: usize,

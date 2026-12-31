@@ -478,6 +478,15 @@ pub(super) fn check_cue(
     WindowKey::of(key, bindings).on_rows(Some(row), moved)
 }
 
+/// What a click on the row under the auction cursor sounds. `None` where Enter is silent too.
+pub(super) fn auction_click_cue(
+    at: &AuctionScreenState,
+    inv: &AuctionSellInventory,
+    snapshot: &SceneSnapshot,
+) -> Option<MenuCue> {
+    auction_row(at, inv, snapshot).map(MenuCue::of_row)
+}
+
 /// One key on the auction counter. The caller asks only while no request is in flight.
 pub(super) fn auction_cue(
     key: &Key,

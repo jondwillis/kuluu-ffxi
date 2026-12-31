@@ -1,4 +1,4 @@
-use super::window_cues::{auction_cue, WindowCues};
+use super::window_cues::{auction_click_cue, auction_cue, WindowCues};
 use super::*;
 
 use kuluu_render::hud::auction::sort_memory::SortKey;
@@ -142,9 +142,15 @@ fn auction_mouse_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
+    mut cues: WindowCues,
 ) {
     for ev in activated.read() {
         if matches!(*mode, InputMode::Auction) {
+            if !busy_ignores(&scene_state.snapshot) {
+                let snapshot = &scene_state.snapshot;
+                auction::apply_hover(&mut screen, snapshot, inv.rows.len(), ev.region, ev.slot);
+                cues.report(auction_click_cue(&screen, &inv, snapshot));
+            }
             if let Some(next) = auction_click(
                 ev.region,
                 ev.slot,

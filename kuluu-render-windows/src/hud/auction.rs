@@ -6,11 +6,8 @@
 //! client's text input layer drives focus and
 //! emits the `Ah*` `AgentCommand`s.
 
-use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::picking::events::PointerRelease;
-use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 pub use depleted::CHAT_DEPLETED_ITEM;
 use ffxi_proto::decode::{
@@ -45,6 +42,7 @@ mod list_box;
 #[path = "auction/market.rs"]
 pub mod market;
 mod menu_memory;
+mod pointer;
 pub mod sort_memory;
 pub use market::{
     sale_menu_help, same_market, zone_market, SaleMenuRows, ITEM_MENU_STOP_SALE, SALE_MENU_LEN,
@@ -800,8 +798,8 @@ impl Plugin for AuctionPresentationPlugin {
                         .before(MenuListSet),
                     size_history_lines,
                     auction_chat_echo_system,
-                    auction_mouse_hover_system,
-                    auction_mouse_click_system,
+                    pointer::auction_mouse_hover_system,
+                    pointer::auction_mouse_click_system,
                 ),
             );
     }
@@ -2866,29 +2864,6 @@ fn text_value(
 // Mouse
 // ---------------------------------------------------------------------------
 
-/// Hover moves the cursor of whichever region the row belongs to.
-pub fn auction_mouse_hover_system(
-    mut screen: ResMut<AuctionScreenState>,
-    inv: Res<AuctionSellInventory>,
-    state: Res<SceneState>,
-    mut hover: ListHover,
-    rows: Query<(Entity, &Hovered, &AhHotRow)>,
-) {
-    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
-    if !screen.active {
-        return;
-    }
-    if let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) {
-        apply_hover(
-            &mut screen,
-            &state.snapshot,
-            inv.rows.len(),
-            row.region,
-            row.slot,
-        );
-    }
-}
-
 /// Drop the cursor on `(region, slot)` — shared by mouse hover and the
 /// click-to-activate path (a click selects the row it lands on, then confirms).
 pub fn apply_hover(
@@ -2967,28 +2942,6 @@ pub fn apply_hover(
             *cursor = if row.slot == 0 { YesNo::Yes } else { YesNo::No };
         }
         _ => {}
-    }
-}
-
-/// Click activates a row (the client confirms it exactly like Enter).
-pub fn auction_mouse_click_system(
-    screen: Res<AuctionScreenState>,
-    rows: Query<&AhHotRow>,
-    mut out: MessageWriter<AuctionRowActivated>,
-    mut releases: MessageReader<PointerRelease>,
-    parents: Query<&ChildOf>,
-) {
-    let pressed_rows = super::primary_released_rows(&mut releases, &rows, &parents);
-    if !screen.active {
-        return;
-    }
-    for row in pressed_rows {
-        {
-            out.write(AuctionRowActivated {
-                region: row.region,
-                slot: row.slot,
-            });
-        }
     }
 }
 

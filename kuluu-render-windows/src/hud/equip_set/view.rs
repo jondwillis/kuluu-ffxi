@@ -68,6 +68,7 @@ impl Plugin for EquipSetViewPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
         add_detail_icon_plates(app);
+        list_view::add_scroll_grip(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
@@ -81,7 +82,7 @@ impl Plugin for EquipSetViewPlugin {
                     present_options,
                     present_grid,
                     present_grid_pieces,
-                    present_piece_list,
+                    (drag_piece_grip, present_piece_list).chain(),
                     present_piece_detail,
                     present_storage,
                     publish_question,
@@ -651,6 +652,53 @@ fn present_piece_list(
         want.map(|page| page.list),
         style::pt(PANE_WIDTH_PX),
     );
+}
+
+/// Scrolls the piece list by the pointer. Its first row is the heading.
+fn drag_piece_grip(
+    mut mode: ResMut<InputMode>,
+    mut sets: ResMut<EquipmentSets>,
+    scene: Res<SceneState>,
+    order: Res<EquipmentItemOrder>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<PieceThumb>>,
+) {
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    let (Some(top), Ok(thumb)) = (stack.current(), thumbs.single()) else {
+        return;
+    };
+    let start = sets.piece_view.start;
+    let page = PIECE_ROWS + 1;
+    match top.kind {
+        MenuKind::EquipSetPiece { slot, .. } => {
+            let rows = piece_rows(&scene.snapshot, slot, sets.editor.container, &order);
+            let next = drag.page_for(thumb, start, top.cursor, rows.len() + 1, page);
+            let Some((start, cursor)) = next else {
+                return;
+            };
+            sets.piece_view.start = start;
+            sets.editor.list_row = cursor;
+            if let InputMode::Menu(stack) = &mut *mode {
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = cursor;
+                }
+            }
+        }
+        MenuKind::EquipSetEdit { .. } => {
+            let Some(first) = sets.editor.piece_first.filter(|p| p.waiting.is_none()) else {
+                return;
+            };
+            let total = grid_rows(&scene.snapshot, sets.editor, &order).len() + 1;
+            let next = drag.page_for_own_cursor(thumb, start, first.cursor, total, page);
+            if let Some((start, cursor)) = next {
+                sets.piece_view.start = start;
+                sets.editor.piece_first = Some(super::PieceFirst { cursor, ..first });
+            }
+        }
+        _ => {}
+    }
 }
 
 type PieceThumbOnly = (With<PieceThumb>, Without<PieceTrack>, Without<PieceWindow>);

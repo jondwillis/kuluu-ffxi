@@ -128,12 +128,17 @@ impl Plugin for CurrencyPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        list_view::add_scroll_grip(app);
         app.init_resource::<CurrencyText>()
             .init_resource::<CurrencyViewport>()
             .add_systems(self.spawn_schedule, spawn_currency_panel)
             .add_systems(
                 Update,
-                (update_currency_panel, update_currency_scrollbar)
+                (
+                    drag_currency_grip,
+                    update_currency_panel,
+                    update_currency_scrollbar,
+                )
                     .chain()
                     .before(MenuListSet),
             );
@@ -206,6 +211,29 @@ fn open_page(mode: &InputMode) -> Option<(u8, usize, ListViewport)> {
             _ => None,
         }),
         _ => None,
+    }
+}
+
+/// Scrolls the open list by the pointer.
+fn drag_currency_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<CurrencyScrollThumb>>,
+) {
+    let (Some((page, cursor, viewport)), Ok(thumb)) = (open_page(&mode), thumbs.single()) else {
+        return;
+    };
+    let total = currency_rows(page).len();
+    let Some((start, cursor)) =
+        drag.page_for(thumb, viewport.start, cursor, total, CURRENCY_VISIBLE_ROWS)
+    else {
+        return;
+    };
+    if let InputMode::Menu(stack) = &mut *mode {
+        stack.currency_viewport.start = start;
+        if let Some(level) = stack.current_mut() {
+            level.cursor = cursor;
+        }
     }
 }
 
@@ -495,6 +523,20 @@ mod tests {
         crate::hud::item_screen::assert_covers_compass_clock::<super::CurrencyPanel, _>(
             super::spawn_currency_panel,
         );
+    }
+
+    #[test]
+    fn the_wheel_scrolls_the_list_and_keeps_the_drawn_row() {
+        let mut stack = MenuStack::direct(MenuKind::Currencies { page: 1 });
+        stack.step_currency_list(CURRENCIES_1_ROWS.len(), CURRENCY_VISIBLE_ROWS, true);
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(list_view::ScrollGripDrag::wheel_turned(2))
+            .add_systems(Update, drag_currency_grip);
+        app.world_mut().spawn(CurrencyScrollThumb);
+        app.update();
+        let (_, cursor, viewport) = open_page(app.world().resource::<InputMode>()).unwrap();
+        assert_eq!((viewport.start, cursor), (2, 3));
     }
 
     /// Reference frames c000-c105, d000-d100: 99 and 97 rows.

@@ -752,10 +752,10 @@
    "family": "input",
    "scenario": "Left release on no control while a window has the keys plays sound 4",
    "feature_id": "input.left-release-on-no-control-while-a-windo-4358f8",
-   "state": "open",
+   "state": "charted",
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.6.46",
-   "basis": "Static reading, chart input-window-pointer.md. No paired run. Rule: silent on the full log, a message page and the map marker screen. Kuluu is silent everywhere; needs every row to take the pointer first.",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Rule: silent in the world, on the full log, a message page and the map marker screen. Fixed uncompiled by implement-2d89-w333. Check g564_window_pointer.py.",
    "chart": "docs/charts/input-window-pointer.md#every-window",
    "chart_game": "30261102_0"
   },
@@ -766,7 +766,7 @@
    "state": "open",
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.6.46",
-   "basis": "Static reading, chart input-window-pointer.md. No paired run. Rule: no press needed, any place in the pane counts. Kuluu: Items Options rows switch silently, most panes take no pointer.",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Rule: no press needed, any place in the pane counts. Done uncompiled for the Items list and its Options rows. Left: an empty place in that box, storage, macros, emotes, equipment set pieces, event list filter, magic and ability Options.",
    "chart": "docs/charts/input-window-pointer.md#windows-with-panes",
    "chart_game": "30261102_0"
   },
@@ -774,10 +774,10 @@
    "family": "input",
    "scenario": "Count and gil windows: pointer on the number, more, fewer, all and one, with repeat while held",
    "feature_id": "input.count-and-gil-windows-pointer-on-the-num-ef185e",
-   "state": "open",
+   "state": "charted",
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.6.46",
-   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu count windows take no pointer.",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Each part sends its key; fixed uncompiled by implement-2d89-w333. Left: the held step does not grow to 10, and the gil window parts were not compared. Unit tests only.",
    "chart": "docs/charts/input-window-pointer.md#count-windows",
    "chart_game": "30261102_0"
   },
@@ -785,11 +785,33 @@
    "family": "input",
    "scenario": "Lists whose scroll bar does not take the pointer: currencies, storage, delivery, synthesis, event query, Config pages, search results, equipment sets, party members, monster lists, quest journal, Trust Ascension",
    "feature_id": "input.lists-whose-scroll-bar-does-not-take-the-f153b4",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Joined to the shared grip, uncompiled, by implement-2d89-w333: storage, delivery, equipment sets, synthesis, search results, currencies. The other lists have their own gap.",
+   "chart": "docs/charts/input-window-pointer.md#scrolled-lists",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Lists whose scroll bar still does not take the pointer: quest journal, Config pages, party members, monster lists, event query, Trust Ascension, automaton equipment, blue magic spells",
+   "feature_id": "input.lists-whose-scroll-bar-still-does-not-ta-f71ede",
    "state": "open",
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.6.46",
    "basis": "Static reading, chart input-window-pointer.md. No paired run. Each needs a ScrollGripDrag::page_for call on its own page state. Event query moves its cursor by one row or three instead.",
    "chart": "docs/charts/input-window-pointer.md#scrolled-lists",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Auction counter: sounds of a pointer move and of a click on a row",
+   "feature_id": "input.auction-counter-sounds-of-a-pointer-move-0b020d",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu was silent for the pointer; fixed uncompiled by implement-2d89-w333: 1 for a move, 2 or 4 for a click.",
+   "chart": "docs/charts/input-window-pointer.md#every-window",
    "chart_game": "30261102_0"
   }
  ]

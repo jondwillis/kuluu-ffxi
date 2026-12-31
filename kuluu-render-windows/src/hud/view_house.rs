@@ -241,6 +241,7 @@ impl Plugin for ViewHousePresentationPlugin {
         }
         add_tinted_text(app);
         crate::hud::item_screen::add_detail_icon_plates(app);
+        list_view::add_scroll_grip(app);
         app.insert_resource(ViewHousePresentationAvailable)
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ItemDatRoot>()
@@ -260,6 +261,11 @@ impl Plugin for ViewHousePresentationPlugin {
                 Update,
                 (
                     update_surface.before(MenuListSet),
+                    drag_pane_grip
+                        .after(fit_storage_rows)
+                        .before(update_rows)
+                        .before(update_scrollbars)
+                        .before(update_detail),
                     fit_storage_rows
                         .before(update_rows)
                         .before(update_scrollbars)
@@ -1065,6 +1071,41 @@ fn fit_storage_rows(
     if let Some(view) = screen.active.as_mut() {
         view.storage_start = storage;
         view.inventory_start = inventory;
+    }
+}
+
+/// Scrolls the pane that has the keys by the pointer.
+fn drag_pane_grip(
+    mut screen: ResMut<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<(Entity, &PaneScrollThumb)>,
+    budgets: Query<&RowBudget, With<Surface>>,
+) {
+    if owned_projection(mode.as_deref(), dynamic.as_deref()).is_none() {
+        return;
+    }
+    let Some(view) = screen.active.as_ref().filter(|view| view.options.is_none()) else {
+        return;
+    };
+    let pane = view.focused;
+    let Some((thumb, _)) = thumbs.iter().find(|(_, thumb)| thumb.0 == pane) else {
+        return;
+    };
+    let (rows, cursor, start) = view.rows(pane);
+    let total = rows.len();
+    let Some((start, cursor)) =
+        drag.page_for_own_cursor(thumb, start, cursor, total, pane_rows(&budgets))
+    else {
+        return;
+    };
+    let Some(view) = screen.active.as_mut() else {
+        return;
+    };
+    match pane {
+        StoragePane::Storage => (view.storage_start, view.storage_cursor) = (start, cursor),
+        StoragePane::Inventory => (view.inventory_start, view.inventory_cursor) = (start, cursor),
     }
 }
 

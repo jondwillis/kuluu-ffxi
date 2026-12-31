@@ -16,6 +16,7 @@ unless a section below says so. The pointer over another window does nothing, ex
 | --- | --- | --- |
 | Pointer moves onto another control | The control takes the focus | 1 |
 | Left press | The control under the pointer takes the focus. Nothing is confirmed | 1 when the focus moves |
+| Left press held while the pointer slides over rows | Each row takes the focus in turn | 1 for each row |
 | Left press held for more than 30 units on the control with the focus | A repeat message each frame. Only the [count windows](#count-windows) use it | None |
 | Left release on the control with the focus | Confirm, as Enter. The place of the press plays no part | 2, or 4 when the control is dim |
 | Left release on no control | Nothing | 4 |
@@ -23,11 +24,12 @@ unless a section below says so. The pointer over another window does nothing, ex
 | Right press | Nothing | None |
 | Right release | Cancel, as Escape. A right drag that turned the camera cancels nothing | 3 |
 | Middle press inside a window with a scrolled list | Starts the [middle scroll](#scrolled-lists) | None |
-| Middle release | The menu key, with keyboard sizes 0 and 1 | That of the key |
+| Middle release | Opens the main menu from the world, with keyboard sizes 0 and 1. No generic window closes | That of the menu |
 | Wheel | One scroll message for each notch, wherever the pointer is. Only the lists below use it | 1 for each step |
 | Drag on a window or its frame | Nothing. No window can be moved | None |
 
 - The unit is the client's frame time, 1/60 s.
+- The plain world has no window with the keys, so a release there is silent.
 - The full log, an event message page and the map marker screen turn off the sound 4 of a release on no control.
 - A release on a control that does not have the focus does nothing and is silent. The focus normally follows the pointer first.
 
@@ -37,7 +39,8 @@ unless a section below says so. The pointer over another window does nothing, ex
 | --- | --- |
 | Rows of most windows confirmed at the press. Only the Items list waited for the release | Fixed: the release confirms, wherever the press was. The Items list, the Linkshell window and the Config choices still need press and release on one row |
 | Right release cancelled only menu levels, not Trade, Shop, Auction, Bazaar, Check, Delivery, GM tell and event windows | Fixed |
-| A release on no control is silent | Open. A window whose rows take no pointer yet would sound 4 on each of its rows |
+| A release on no control was silent | Fixed in each window. Silent in the world, the log, a message page, the Map screen and after a press on a bar. A window whose rows take no pointer yet sounds 4 on each row |
+| The auction counter was silent for the pointer | Fixed: 1 for a move, and 2 or 4 for a click |
 | Chat tabs, party rows and the minimap button act at the press | Kept. They are no menu windows |
 
 ## Scrolled lists
@@ -71,10 +74,11 @@ The full log scrolls by one message row for each wheel notch and each step. Its 
 
 - Added for each list that already followed its grip: the wheel, the press on the bar with its repeat, and the middle scroll.
   These are the item, key item, equipment, trade, bazaar, auction, emote, map, magic, ability, Help Desk, region information and progression lists.
+- Also joined: the storage panes, the delivery item list, the equipment set pieces, the synthesis lists, the search results and the currencies.
 - The shop list now follows its grip and uses the same rule. Before, eight notches moved its cursor by one row, and only with the pointer on the list.
 - The thumb comes before the 4 px end where both are at one place, because Kuluu's bar has no caps.
-- Open: these lists draw a bar that does not take the pointer yet: currencies, storage panes, delivery, synthesis, event query,
-  Config pages, search results, equipment sets, party members, monster lists, the quest journal and Trust Ascension.
+- Open: these lists draw a bar that does not take the pointer yet: the quest journal, Config pages, party members, monster lists,
+  event query, Trust Ascension, automaton equipment and blue magic spells.
 
 ## Event windows
 
@@ -100,8 +104,8 @@ An event that locks the player turns this off.
 
 The windows are those of [the window key](ui-menus-window-key-panes.md#every-window). The test is in 24 pane updates.
 
-Kuluu: open. A pointer on an Options row of the Items window moves the keys there with no sound 13, and an empty place in the box does nothing.
-Most other panes do not take the pointer.
+Kuluu: the Items list and its Options rows are fixed, with sound 13 both ways. An empty place in the Options box still does nothing.
+Open: storage, macros, emotes, equipment set pieces, event list filter, and the magic and ability Options.
 
 ## Count windows
 
@@ -114,7 +118,9 @@ Rule: the window has five controls: the number, more, fewer, all and one.
 - The step of a held button grows to 10 as that of a held key does.
 - When no key or button is held, the cursor goes back to the number.
 
-Kuluu: open. Its count windows take no pointer.
+Kuluu: fixed in the count and gil controls of the shop, trade, synthesis, delivery, storage, retrieve, own bazaar and auction price.
+Each part sends the key that does the same. The held step stays 1, and does not grow to 10.
+In a gil control, Left and Right move the digit cursor as the keys do. The reference gil window was not compared for this.
 
 ## Where it was read
 
@@ -132,8 +138,8 @@ Kuluu: open. Its count windows take no pointer.
 
 ## Unknowns
 
-- Whether a held press that slides over rows plays 1 twice in one frame: two paths send the focus message.
+- A held press asks for sound 1 twice in one frame for a new row. Whether that is louder than one was not heard.
 - Which of the more, fewer, all and one controls has which drawn picture.
 - The handlers of the Config sliders, the macro windows and the largest custom window (0x1021b850) were not read for the pointer.
-- Whether the middle release closes a window, as the menu key does. The generic rule does nothing with it.
+- The generic window rule ignores the middle release. The windows with their own handler were not each checked for it.
 - That a held mouse button repeats on the clock of a held key follows from the shared state table. It was not timed.
