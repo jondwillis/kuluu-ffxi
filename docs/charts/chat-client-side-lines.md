@@ -197,7 +197,12 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
   `0x1015FEE0`). With no such window open it only prints. The close handler of that window (`0x101DB940`) closes every
   other Auction House window. Not built: LSB sends results 0, 1, 0xC5, 0xE5 and 0xF6, never 0xFF.
 - The same close handler prints a held bid line at once (`0x101D9090`). A bid answer that comes after the close also
-  prints at once (`0x101D8FB0`). Kuluu keeps the full hold in both cases.
+  prints at once (`0x101D8FB0`).
+- The player can close the window during the hold. Only the line (`0x101D9090`) and one window handler that sets the
+  state of an element (`0x101DA8A0`) read the hold mark, so no key test refuses the cancel. The bid send also sets a
+  mark that the line clears (`0x101DAB80`). What that mark draws was not read.
+- Built, not compiled: Kuluu prints a held line when the player closes the Auction House, and a later answer at once.
+  While a bid waits, Kuluu takes only the cancel key. The reference also takes other keys then; not built.
 
 Error 176 comes on Enter on a Sell row (`0x101DAE20`, `0x100FECD0`), before the partial stack note and before error 109.
 The item record must have charges (+0x2D), extdata byte 0 must be 1, and byte 3 must have bit 0x10 or 0x20. LSB sets 0x10

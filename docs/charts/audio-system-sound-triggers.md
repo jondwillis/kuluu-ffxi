@@ -68,7 +68,7 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Equipment grid | 2 | 2; an empty slot also opens its list | 2 and then 4 for a locked slot, or when a held item does not fit | 2 from the new level | The same |
 | Equipment item list | 2 | 4 | 4 alone | Refusals silent | Same from a slot and from a list opened first. The window key plays 13 ([Equipment window](ui-menus-equipment-window.md#the-two-orders)) |
 | Trade pane, NPC | 2 | No dim entry | OK on an empty offer: 2 and then 4 | 14 at the opening, 3 at any close, else silent | Same. Escape 3 moves to Cancel |
-| Trade pane, player | 2 | No dim entry | None | As above | Same, but a locked pane does not move from OK to Cancel. The partner's cells are in [their rule](ui-menus-window-key-panes.md#trade-with-a-player) |
+| Trade pane, player | 2 | No dim entry | None | As above | Same. The partner's cells are in [their rule](ui-menus-window-key-panes.md#trade-with-a-player) |
 | Trade item list | 2 | 4; an empty list is silent | 4 | Silent | Same |
 | Count and gil controls | 2 | - | - | Silent | Same. A changed value is silent in both |
 | Delivery, Send grid with a recipient | 2 | - | Gil with no free slot: 4 | Silent | Same. Cancel sounds, but its action is not built |

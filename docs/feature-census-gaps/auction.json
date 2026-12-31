@@ -256,12 +256,22 @@
    "feature_id": "auction.auction-house-closed-while-a-bid-line-is-0790c5",
    "state": "charted 2026-12-30",
    "priority": 4,
-   "basis": "Static read of the close handler and the bid line (0x101DB940, 0x101D9090, 0x101D8FB0). Kuluu keeps the full hold. Not built: whether the player can close the window during the hold is not read.",
+   "basis": "Static read of 0x101DB940, 0x101D9090, 0x101D8FB0 and 0x101DA8A0. No key test reads the hold mark, so the player can close during the hold. The line prints then, and a later answer at once. Built, not compiled: AhWindowClosed, and the cancel key works while a bid waits.",
    "reachability": "Shared server; bid, then Escape at once.",
    "chart": "docs/charts/chat-client-side-lines.md#auction-house-result-lines",
    "chart_kuluu": "differs",
-   "owner_bead": "kuluu-next-dwfc.6.32",
+   "owner_bead": "kuluu-next-dwfc.6.42",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "auction",
+   "scenario": "Keys in the Auction House windows while a bid waits for its line",
+   "feature_id": "auction.keys-in-the-auction-house-windows-while-145f62",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.6.42",
+   "basis": "The reference keeps taking keys from the bid send until the line (0x101D9B50 prints error 110 for a second confirm before the answer). Kuluu takes only the cancel key.",
+   "reachability": "Shared server; bid, then move at once."
   }
  ]
 }

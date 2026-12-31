@@ -551,13 +551,23 @@
    "family": "slash-commands",
    "scenario": "/layout, /remodel and /garden before the own house record arrives",
    "feature_id": "slash-commands.layout-remodel-and-garden-before-the-own-975813",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.37",
+   "owner_bead": "kuluu-next-dwfc.6.42",
    "chart": "docs/charts/slash-commands-mog-house-words.md",
    "chart_game": "30261102_0",
-   "basis": "Static read. In a starting city the three words give the command error until the own s2c 0x067 type 2 record arrives. Kuluu has no such test. Not built.",
+   "basis": "Static read of 0x100F97C0 and 0x100F9760. In zones 230-232, 234-236 and 238-241 the three words give the command error until the own s2c 0x067 type 2 record of the zone arrives. Built, not compiled: SceneSnapshot::self_house_record_pending.",
    "reachability": "Own Mog House with a delayed s2c 0x067."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/mailbox, /deliverybox and /sendpost before the own house record arrives",
+   "feature_id": "slash-commands.mailbox-deliverybox-and-sendpost-before-ab549b",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.6.42",
+   "basis": "Static read: 0x1007E490 and 0x1007E560 use the house record test 0x100F97C0, as do 0x1014FD80, 0x101CD670 and 0x101DC3E0 (not traced). Kuluu has no such test there.",
+   "reachability": "Own Mog House in a starting city with a delayed s2c 0x067."
   }
  ]
 }

@@ -1,4 +1,9 @@
 mod amount_marks;
+mod cursor;
+pub use cursor::{
+    focus_down, focus_left, focus_right, focus_up, partner_down, partner_left, partner_right,
+    partner_up, switch_offer,
+};
 
 use crate::hud::chrome::PanelChrome;
 use crate::hud::style::pt;
@@ -107,7 +112,7 @@ pub struct TradeState {
     pub partner_cell: usize,
 
     /// This player pressed OK since the last slot change; the name shows orange
-    /// and the cursor stays on OK.
+    /// and the own cursor keeps to OK and Cancel.
     pub self_locked: bool,
 }
 
@@ -172,6 +177,11 @@ impl TradeState {
 
     pub fn first_free_slot(&self) -> Option<usize> {
         self.slots.iter().position(|s| s.is_none())
+    }
+
+    /// The player's own offer is locked after OK.
+    pub fn offer_locked(&self) -> bool {
+        self.player && self.self_locked
     }
 
     /// No item and no gil offered; the reference ignores OK on such an offer.
@@ -271,87 +281,6 @@ impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<
                     .chain(),
             )
             .add_systems(self.spawn_schedule.clone(), spawn_trade_window);
-    }
-}
-
-pub fn focus_up(state: &mut TradeState) {
-    state.focus = match state.focus {
-        TradeFocus::Gil => TradeFocus::Gil,
-        TradeFocus::Slot(i) if i < TRADE_COLS => TradeFocus::Gil,
-        TradeFocus::Slot(i) => TradeFocus::Slot(i - TRADE_COLS),
-        // OK Up reaches the gil field, as the `menu    trade` nav table says.
-        TradeFocus::Ok => TradeFocus::Gil,
-        TradeFocus::Cancel => TradeFocus::Ok,
-    };
-}
-
-/// Down on the lower row of a player's offer reaches the partner's cell under it.
-pub fn focus_down(state: &mut TradeState) {
-    if let (true, TradeFocus::Slot(i)) = (state.player, state.focus) {
-        if i + TRADE_COLS >= TRADE_SLOTS {
-            state.in_partner = true;
-            state.partner_cell = i % TRADE_COLS;
-            return;
-        }
-    }
-    state.focus = match state.focus {
-        TradeFocus::Gil => TradeFocus::Ok,
-        TradeFocus::Slot(i) if i + TRADE_COLS < TRADE_SLOTS => TradeFocus::Slot(i + TRADE_COLS),
-        TradeFocus::Slot(i) => TradeFocus::Slot(i),
-        TradeFocus::Ok => TradeFocus::Cancel,
-        TradeFocus::Cancel => TradeFocus::Cancel,
-    };
-}
-
-pub fn focus_left(state: &mut TradeState) {
-    state.focus = match state.focus {
-        TradeFocus::Slot(i) if i % TRADE_COLS > 0 => TradeFocus::Slot(i - 1),
-        TradeFocus::Ok => TradeFocus::Slot(TRADE_COLS - 1),
-        TradeFocus::Cancel => TradeFocus::Slot(TRADE_SLOTS - 1),
-        other => other,
-    };
-}
-
-pub fn focus_right(state: &mut TradeState) {
-    state.focus = match state.focus {
-        TradeFocus::Slot(i) if i % TRADE_COLS < TRADE_COLS - 1 => TradeFocus::Slot(i + 1),
-        TradeFocus::Slot(i) if i < TRADE_COLS => TradeFocus::Ok,
-        TradeFocus::Slot(_) => TradeFocus::Cancel,
-        other => other,
-    };
-}
-
-/// The window key in a player trade: the keys go to the other offer, and no cursor moves.
-pub fn switch_offer(state: &mut TradeState) {
-    state.in_partner = state.player && !state.in_partner;
-}
-
-/// Up on the upper row of the partner's cells reaches the own cell over it, unless OK holds the
-/// own cursor.
-pub fn partner_up(state: &mut TradeState) {
-    if state.partner_cell >= TRADE_COLS {
-        state.partner_cell -= TRADE_COLS;
-    } else if !state.self_locked {
-        state.in_partner = false;
-        state.focus = TradeFocus::Slot(TRADE_SLOTS - TRADE_COLS + state.partner_cell);
-    }
-}
-
-pub fn partner_down(state: &mut TradeState) {
-    if state.partner_cell + TRADE_COLS < TRADE_SLOTS {
-        state.partner_cell += TRADE_COLS;
-    }
-}
-
-pub fn partner_left(state: &mut TradeState) {
-    if state.partner_cell % TRADE_COLS > 0 {
-        state.partner_cell -= 1;
-    }
-}
-
-pub fn partner_right(state: &mut TradeState) {
-    if state.partner_cell % TRADE_COLS < TRADE_COLS - 1 {
-        state.partner_cell += 1;
     }
 }
 
@@ -2917,6 +2846,25 @@ mod tests {
     }
 
     #[test]
+    fn a_locked_offer_moves_between_ok_and_cancel_only() {
+        let mut s = TradeState::open_player(1, PlayerTradeOrigin::World);
+        s.self_locked = true;
+        s.focus = TradeFocus::Ok;
+        for step in [focus_up, focus_left, focus_right] {
+            step(&mut s);
+            assert_eq!((s.in_partner, s.focus), (false, TradeFocus::Ok));
+        }
+        focus_down(&mut s);
+        assert_eq!(s.focus, TradeFocus::Cancel);
+        for step in [focus_down, focus_left, focus_right] {
+            step(&mut s);
+            assert_eq!((s.in_partner, s.focus), (false, TradeFocus::Cancel));
+        }
+        focus_up(&mut s);
+        assert_eq!(s.focus, TradeFocus::Ok);
+    }
+
+    #[test]
     fn the_cursor_crosses_between_the_two_offers_of_a_player_trade() {
         let mut s = TradeState::open_player(1, PlayerTradeOrigin::World);
         s.focus = TradeFocus::Slot(6);
@@ -2936,7 +2884,8 @@ mod tests {
         s.self_locked = true;
         switch_offer(&mut s);
         partner_up(&mut s);
-        assert!(s.in_partner, "OK holds the own cursor");
+        assert_eq!((s.in_partner, s.focus), (false, TradeFocus::Ok));
+        switch_offer(&mut s);
         cancel_focus(&mut s);
         assert_eq!((s.in_partner, s.focus), (false, TradeFocus::Cancel));
 

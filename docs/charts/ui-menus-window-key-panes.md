@@ -215,19 +215,25 @@ Rule:
 
 - The key in the own offer gives the keys to the partner's offer, with 13. The key there gives them back, with 13. Neither cursor moves.
   The key also works after OK, while the own offer is locked.
+- With the own offer locked, its cursor keeps to OK and Cancel. Down on OK goes to Cancel with 1, and Up on Cancel goes
+  to OK with 1. Every other arrow does nothing, so Down does not reach the partner's cells. The key does.
 - Down on the lower row of the own item cells goes to the upper row of the partner's cells, in the same column, with 13.
 - Up on the upper row of the partner's cells goes to the lower row of the own cells, in the same column, with 13.
+  With the own offer locked, it goes to OK, with 13.
+- The partner's gil field takes no cursor. The menu of the partner's offer has the eight cells only.
 - A move between two cells of the partner plays 1. A cell with an item shows the card of that item.
 - Enter in the partner's offer plays 2 and does nothing.
 - Cancel in the partner's offer plays 3. It gives the keys back and puts the cursor of the own offer on Cancel.
 
 Read from: own offer `0x10152BB0`, partner's offer `0x1013A650`, the card of a partner's item `0x1013A540`. `0x1013AE40` is the trade with
 an NPC. It has no case for the key.
+The lock: `0x101528E0` sets it, and the drawing of the own offer (`0x10152E80`) keeps the cursor on OK or Cancel and turns
+off the arrow links. The menus `trade` (own offer, 11 elements) and `gift` (partner's offer, 8 elements) are in
+`ROM/119/51.DAT`.
 
 Unknowns:
 
-- The partner's gil field and the left and right edges were not read. In Kuluu the cursor stays on the eight item cells.
-- Kuluu keeps the cursor on OK while the own offer is locked, so Down does not reach the partner's cells then. The key does.
+- What the pointer does over the own offer while it is locked was not read. Kuluu ignores it then.
 - No paired frame shows the cursor in the partner's offer.
 
 ## Treasure Pool

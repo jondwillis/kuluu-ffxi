@@ -216,6 +216,8 @@ pub struct SlashFacts<'a> {
     pub dig: Option<super::dig_gate::DigFacts>,
     /// The player stands in their own Mog House.
     pub own_mog_house: bool,
+    /// A starting city's Mog House whose own house record has not arrived.
+    pub house_record_pending: bool,
     /// The player chose a job at a Moogle a moment ago.
     pub moogle_menu_held: bool,
     /// The Mog House is in a city outside the player's home nation.
@@ -1497,6 +1499,9 @@ fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
             index,
         ))
     };
+    if c.facts.house_record_pending {
+        return command_error(c);
+    }
     if !c.facts.own_mog_house {
         return if c.facts.in_mog_house {
             SlashOutcome::Feedback(CommandFeedback::ErrorLineAndCommandError {
@@ -8313,6 +8318,22 @@ pub(crate) mod tests {
             }),
             "no sound without the second floor"
         );
+    }
+
+    #[test]
+    fn the_mog_house_words_give_the_command_error_before_the_house_record() {
+        for line in ["/layout", "/remodel", "/garden"] {
+            let facts = SlashFacts {
+                own_mog_house: true,
+                in_mog_house: true,
+                house_record_pending: true,
+                second_floor: true,
+                costume: true,
+                ..Default::default()
+            };
+            let got = parse_with_facts(line, &empty_entities(), facts);
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
     }
 
     #[test]

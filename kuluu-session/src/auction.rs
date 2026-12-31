@@ -143,6 +143,9 @@ pub struct AuctionFlow {
     /// The bid result waiting out its hold. The flow dies with the zone's map
     /// connection, which drops the line.
     held_bid: Option<(Instant, AgentEvent)>,
+    /// The player closed the Auction House since the last Open push. No bid
+    /// line is held then (docs/charts/chat-client-side-lines.md).
+    window_closed: bool,
     intent: Option<SellIntent>,
     sales_filled: [bool; AUCTION_SLOTS],
 }
@@ -223,13 +226,24 @@ impl AuctionFlow {
         let AgentEvent::AuctionBidResult { ok, .. } = event else {
             return Some(event);
         };
-        let hold = if ok {
+        let hold = if self.window_closed {
+            Duration::ZERO
+        } else if ok {
             BID_BOUGHT_HOLD
         } else {
             BID_REFUSED_HOLD
         };
         self.held_bid = Some((now + hold, event));
         None
+    }
+
+    /// The player closed the Auction House: a held bid line is due now, and so
+    /// is one whose answer comes later.
+    pub fn close_window(&mut self, now: Instant) {
+        self.window_closed = true;
+        if let Some((due, _)) = self.held_bid.as_mut() {
+            *due = now;
+        }
     }
 
     /// The held bid result, once its hold is over.
@@ -259,6 +273,7 @@ impl AuctionFlow {
                 }
                 // A new AH session starts with no sell in progress.
                 self.intent = None;
+                self.window_closed = false;
                 out.events.push(AgentEvent::AuctionMenuOpened);
                 out.send_work_check = true;
             }
@@ -446,6 +461,32 @@ mod tests {
         }
         let other = AgentEvent::AuctionMenuOpened;
         assert!(flow.hold_bid_result(other, now).is_some());
+    }
+
+    #[test]
+    fn closing_the_window_makes_a_bid_line_due() {
+        let mut flow = AuctionFlow::default();
+        let now = Instant::now();
+        let event = AgentEvent::AuctionBidResult {
+            ok: true,
+            item_no: 2952,
+            price: 100,
+            quantity: 1,
+            result: AUCTION_RESULT_OPEN,
+        };
+        assert!(flow.hold_bid_result(event.clone(), now).is_none());
+        flow.close_window(now);
+        assert!(flow.release_bid_result(now).is_some(), "the held line");
+        assert!(flow.hold_bid_result(event.clone(), now).is_none());
+        assert!(flow.release_bid_result(now).is_some(), "a later answer");
+
+        flow.on_packet(&push(
+            AuctionCommand::Open,
+            AUCTION_WORK_INDEX_NONE,
+            AUCTION_RESULT_OPEN,
+        ));
+        assert!(flow.hold_bid_result(event, now).is_none());
+        assert!(flow.release_bid_result(now).is_none(), "held again");
     }
 
     fn push(command: AuctionCommand, work_index: i8, result: u8) -> Auction {
