@@ -631,8 +631,7 @@ fn event_answer_cue(
     confirm: bool,
     cancel: bool,
 ) -> Option<CuePick> {
-    let dialog = dialog
-        .filter(|d| !d.text_entry && !d.concierge_list && (d.grid.is_none() || is_job_grid(d)))?;
+    let dialog = dialog.filter(|d| !d.text_entry && !d.concierge_list && !silent_grid(d))?;
     let rows = !dialog.choices.is_empty();
     if confirm {
         let waits =
@@ -685,6 +684,17 @@ fn layout_cue(scene_state: &SceneState, moved: bool, confirm: bool, fits: bool) 
     moved.then_some(|table| table.layout_step)
 }
 
+/// Whether `dialog` draws a grid that cues none of its keys. The job grid and
+/// the mannequin's slot grid cue them as a row list does.
+fn silent_grid(dialog: &kuluu_snapshot::DialogState) -> bool {
+    use kuluu_snapshot::MogHouseMenuLevel::{JobGrid, MannequinEquip};
+    dialog.grid.is_some()
+        && !matches!(
+            dialog.mog_house_menu_level(),
+            Some(JobGrid | MannequinEquip)
+        )
+}
+
 /// `dialog` when it draws a list of choice rows. The grid, text entry and
 /// concierge windows are other widgets.
 fn choice_list(
@@ -694,20 +704,15 @@ fn choice_list(
         .filter(|d| !d.text_entry && !d.concierge_list && d.grid.is_none() && !d.choices.is_empty())
 }
 
-/// `dialog` when its rows play the menu cues: a choice list or the job grid. The other grids are
-/// silent.
+/// `dialog` when its rows play the menu cues: a choice list, or a grid that is not [`silent_grid`].
 fn sounding_rows(
     dialog: Option<&kuluu_snapshot::DialogState>,
 ) -> Option<&kuluu_snapshot::DialogState> {
-    choice_list(dialog).or_else(|| dialog.filter(|d| is_job_grid(d)))
+    choice_list(dialog).or_else(|| dialog.filter(|d| d.grid.is_some() && !silent_grid(d)))
 }
 
-fn is_job_grid(dialog: &kuluu_snapshot::DialogState) -> bool {
-    dialog.mog_house_menu_level() == Some(kuluu_snapshot::MogHouseMenuLevel::JobGrid)
-}
-
-/// The cue of a confirm on row `choice`. Of the dim rows, only those of the job menus play the
-/// error cue: a job that is not unlocked and the locked Support Job.
+/// The cue of a confirm on row `choice`. A dim row of a Mog House menu plays the error cue. The
+/// job menus have a dim mark of their own: a job that is not unlocked and the locked Support Job.
 fn row_confirm_cue(dialog: &kuluu_snapshot::DialogState, choice: u32) -> CuePick {
     use kuluu_snapshot::{MogHouseMenuLevel, JOB_RUN_DIM};
     let row = choice as usize;
@@ -720,7 +725,7 @@ fn row_confirm_cue(dialog: &kuluu_snapshot::DialogState, choice: u32) -> CuePick
             .choice_colors
             .get(row)
             .is_some_and(|runs| runs.iter().any(|run| run.code == JOB_RUN_DIM)),
-        _ => false,
+        _ => dialog.refuses_choice(row),
     };
     if dim {
         |table| table.ui_menu_error
@@ -1860,6 +1865,108 @@ mod plugin_tests {
         entry.text_entry = true;
         assert!(choice_list(Some(&entry)).is_none());
         assert!(choice_list(None).is_none());
+    }
+
+    /// The sounds of `keys` on `dialog`, in order.
+    fn cues_of(dialog: DialogState, keys: &[Key]) -> Vec<u32> {
+        let (mut app, _rx) = app(true);
+        app.insert_resource(SystemSfxTable::reference_baseline())
+            .add_message::<SfxEvent>();
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(dialog);
+        app.update();
+        app.update();
+        let mut heard = app.world().resource::<Messages<SfxEvent>>().get_cursor();
+        let mut sounds = Vec::new();
+        for key in keys {
+            press(&mut app, key.clone());
+            let messages = app.world().resource::<Messages<SfxEvent>>();
+            sounds.extend(heard.read(messages).map(|event| event.se_id));
+        }
+        sounds
+    }
+
+    fn mannequin_dialog(
+        level: kuluu_snapshot::MogHouseMenuLevel,
+        worn_main: Option<u16>,
+        cursor: u32,
+    ) -> DialogState {
+        use kuluu_snapshot::{
+            DialogGrid, DialogGridCell, MannequinFrame, MannequinRow, MannequinRowState,
+            MogHouseMenuLevel, MANNEQUIN_CELLS, MOG_MENU_NPC_ID,
+        };
+        let grid = level == MogHouseMenuLevel::MannequinEquip;
+        let mut worn = [None; 8];
+        worn[0] = worn_main;
+        let rows = [
+            (16806, MannequinRowState::Unavailable),
+            (17024, MannequinRowState::Free),
+        ];
+        let cells = MANNEQUIN_CELLS.iter().map(|(label, _)| label.to_string());
+        DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(level.prompt().into()),
+            choices: if grid {
+                cells.chain(["Unequip All".to_string()]).collect()
+            } else {
+                vec!["Bronze Sword".into(), "Ash Club".into()]
+            },
+            grid: grid.then(|| DialogGrid {
+                cols: 4,
+                rows: 4,
+                cells: (0..16)
+                    .map(|cell| DialogGridCell {
+                        choice: Some(cell),
+                        item_no: None,
+                        quantity: 0,
+                        sent: false,
+                    })
+                    .collect(),
+            }),
+            nums: MannequinFrame {
+                container: 1,
+                slot: 11,
+                item: 256,
+                focus: (!grid).then_some(0),
+                worn,
+                rows: rows
+                    .map(|(item, state)| MannequinRow { item, state })
+                    .to_vec(),
+            }
+            .to_nums(),
+            default_choice: Some(cursor),
+            cancel_armed: true,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn mannequin_confirms_sound_and_the_dim_rows_play_the_error_sound() {
+        use kuluu_snapshot::MogHouseMenuLevel::{MannequinEquip, MannequinPick};
+        let confirm = |dialog| cues_of(dialog, &[Key::Enter]);
+        assert_eq!(confirm(mannequin_dialog(MannequinEquip, None, 0)), [2]);
+        assert_eq!(
+            confirm(mannequin_dialog(MannequinEquip, None, 3)),
+            [4],
+            "a cell that is no mannequin slot"
+        );
+        assert_eq!(
+            confirm(mannequin_dialog(MannequinEquip, None, 16)),
+            [4],
+            "Unequip All with nothing worn"
+        );
+        assert_eq!(
+            confirm(mannequin_dialog(MannequinEquip, Some(17024), 16)),
+            [2]
+        );
+        assert_eq!(confirm(mannequin_dialog(MannequinPick, None, 0)), [4]);
+        assert_eq!(confirm(mannequin_dialog(MannequinPick, None, 1)), [2]);
+        assert_eq!(
+            cues_of(
+                mannequin_dialog(MannequinEquip, None, 0),
+                &[Key::ArrowRight, Key::Escape]
+            ),
+            [1, 3]
+        );
     }
 
     #[test]

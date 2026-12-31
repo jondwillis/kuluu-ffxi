@@ -218,6 +218,12 @@ pub struct SlashFacts<'a> {
     pub own_mog_house: bool,
     /// The player chose a job at a Moogle a moment ago.
     pub moogle_menu_held: bool,
+    /// The Mog House is in a city outside the player's home nation.
+    pub mog_house_away: bool,
+    /// The player's own Mog House is open to visitors.
+    pub mog_house_open: bool,
+    /// The Mog House has its second floor.
+    pub second_floor: bool,
     /// No Gardening plugin is composed, so `/garden` does nothing.
     pub gardening_omitted: bool,
     /// The room layout is being changed: a Mog House Layout level is up.
@@ -1461,10 +1467,14 @@ pub(crate) const MOG_HOUSE_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "grow plants in your flowerpots",
-        handler: |c| {
-            refused_after_job_choice(c)
-                .unwrap_or_else(|| mog_menu_row_command(c, MogMenuRow::Gardening))
-        },
+        handler: |c| mog_menu_row_command(c, MogMenuRow::Gardening),
+    },
+    Command {
+        names: &["remodel"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "change the style of the second floor of your Mog House",
+        handler: |c| mog_menu_row_command(c, MogMenuRow::Remodel),
     },
 ];
 
@@ -1475,18 +1485,55 @@ fn refused_after_job_choice(c: &SlashCtx) -> Option<SlashOutcome> {
     c.facts.moogle_menu_held.then(|| command_error(c))
 }
 
-/// Both words with an argument are unobserved.
+/// The refusals come in the reference's order
+/// (docs/charts/slash-commands-mog-house-words.md). The words with an argument
+/// are unobserved.
 fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
     if !c.rest.is_empty() {
-        unsupported(c)
-    } else if c.facts.own_mog_house {
-        if row == MogMenuRow::Gardening && c.facts.gardening_omitted {
+        return unsupported(c);
+    }
+    let echo = || Some(c.line.to_owned());
+    let errors_line = |index| {
+        SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            index,
+        ))
+    };
+    if !c.facts.own_mog_house {
+        return if c.facts.in_mog_house {
+            SlashOutcome::Feedback(CommandFeedback::ErrorLineAndCommandError {
+                index: error_message::ANOTHER_MOG_HOUSE,
+                echo: echo(),
+            })
+        } else {
+            command_error(c)
+        };
+    }
+    if c.facts.own_status == ffxi_proto::decode::animation::SYNTH {
+        return errors_line(error_message::DURING_SYNTHESIS);
+    }
+    if c.facts.costume {
+        return errors_line(error_message::WHILE_IN_COSTUME);
+    }
+    if let Some(refusal) = refused_after_job_choice(c) {
+        return refusal;
+    }
+    if row == MogMenuRow::Gardening {
+        if c.facts.gardening_omitted {
             return SILENT;
         }
-        SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
     } else {
-        command_error(c)
+        if c.facts.mog_house_away {
+            return errors_line(error_message::MOG_HOUSE_AWAY_FROM_HOME);
+        }
+        if row == MogMenuRow::Remodel && !c.facts.second_floor {
+            return command_error(c);
+        }
+        if c.facts.mog_house_open {
+            return SlashOutcome::Feedback(CommandFeedback::SoundedCommandError { echo: echo() });
+        }
     }
+    SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
 }
 
 /// The answer the reference gives a typed word while the room layout is being
@@ -3296,14 +3343,7 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 /// Retail commands without a handler that the reference refuses when typed
 /// with no argument (docs/command-sweep-20261111.json). Remove a name when its
 /// command gains a handler.
-const BARE_COMMAND_ERRORS: &[&str] = &[
-    "befriend",
-    "mailbox",
-    "remodel",
-    "seacom",
-    "deliverybox",
-    "sendpost",
-];
+const BARE_COMMAND_ERRORS: &[&str] = &["befriend", "mailbox", "seacom", "deliverybox", "sendpost"];
 
 /// A `/word` no handler claimed. The reference prints nothing for a word it
 /// does not know (docs/command-feedback-observations.json). Kuluu adds two
@@ -8129,13 +8169,16 @@ pub(crate) mod tests {
     /// the own Mog House and refuses them elsewhere
     /// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
     #[test]
-    fn layout_and_garden_open_their_mog_menu_rows_in_the_own_house_only() {
+    fn the_mog_house_words_open_their_menu_rows_in_the_own_house_only() {
         for (line, row) in [
             ("/layout", MogMenuRow::Layout),
             ("/garden", MogMenuRow::Gardening),
+            ("/remodel", MogMenuRow::Remodel),
         ] {
             let inside = SlashFacts {
                 own_mog_house: true,
+                in_mog_house: true,
+                second_floor: true,
                 ..Default::default()
             };
             let got = parse_with_facts(line, &empty_entities(), inside);
@@ -8160,6 +8203,115 @@ pub(crate) mod tests {
         };
         let got = parse_with_facts("/garden", &empty_entities(), facts);
         assert!(is_command_error(&got, "/garden"), "{got:?}");
+    }
+
+    #[test]
+    fn the_mog_house_words_refuse_in_the_reference_order() {
+        let own = || SlashFacts {
+            own_mog_house: true,
+            in_mog_house: true,
+            second_floor: true,
+            ..Default::default()
+        };
+        let parse = |line: &str, facts| match parse_with_facts(line, &empty_entities(), facts) {
+            SlashOutcome::Feedback(feedback) => Some(feedback),
+            SlashOutcome::Command(AgentCommand::OpenMogMenuRow { .. }) => None,
+            other => panic!("{line}: {other:?}"),
+        };
+        let errors = |index| {
+            Some(CommandFeedback::game_message(
+                MessageResource::Errors,
+                index,
+            ))
+        };
+
+        for line in ["/layout", "/remodel", "/garden"] {
+            let echo = Some(line.to_string());
+            let guest = SlashFacts {
+                own_mog_house: false,
+                costume: true,
+                mog_house_open: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, guest),
+                Some(CommandFeedback::ErrorLineAndCommandError {
+                    index: error_message::ANOTHER_MOG_HOUSE,
+                    echo: echo.clone(),
+                }),
+                "{line}"
+            );
+            let costume = SlashFacts {
+                costume: true,
+                mog_house_away: true,
+                mog_house_open: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, costume),
+                errors(error_message::WHILE_IN_COSTUME),
+                "{line}"
+            );
+            let synthesis = SlashFacts {
+                own_status: ffxi_proto::decode::animation::SYNTH,
+                costume: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, synthesis),
+                errors(error_message::DURING_SYNTHESIS),
+                "{line}"
+            );
+            let held = SlashFacts {
+                moogle_menu_held: true,
+                mog_house_away: true,
+                mog_house_open: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, held),
+                Some(CommandFeedback::CommandError { echo: line.into() }),
+                "{line}"
+            );
+            let away = SlashFacts {
+                mog_house_away: true,
+                mog_house_open: true,
+                second_floor: false,
+                ..own()
+            };
+            let open = SlashFacts {
+                mog_house_open: true,
+                ..own()
+            };
+            if line == "/garden" {
+                assert_eq!(parse(line, away), None);
+                assert_eq!(parse(line, open), None);
+            } else {
+                assert_eq!(
+                    parse(line, away),
+                    errors(error_message::MOG_HOUSE_AWAY_FROM_HOME),
+                    "{line}"
+                );
+                assert_eq!(
+                    parse(line, open),
+                    Some(CommandFeedback::SoundedCommandError { echo }),
+                    "{line}"
+                );
+            }
+        }
+
+        let one_floor = SlashFacts {
+            second_floor: false,
+            mog_house_open: true,
+            ..own()
+        };
+        assert_eq!(
+            parse("/remodel", one_floor),
+            Some(CommandFeedback::CommandError {
+                echo: "/remodel".into()
+            }),
+            "no sound without the second floor"
+        );
     }
 
     #[test]

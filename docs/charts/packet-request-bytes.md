@@ -160,7 +160,7 @@ Read by `implement-2d89-w317` on the same build. No client ran. Built, not compi
 | Every row of the menu of a Nomad Moogle | `0x10146B60` | Same | Built |
 | `/mailbox`, `/deliverybox` | `0x1007E490` | Command error | Built |
 | `/garden` | `0x1007E8D0` | Command error | Built |
-| `/layout`, `/remodel` | `0x1007E630`, `0x1007E7A0` | Command error | Not built. `refused_after_job_choice` in `slash_commands.rs` is the test |
+| `/layout`, `/remodel` | `0x1007E630`, `0x1007E7A0` | Command error | Built |
 | `/sendpost` | `0x1007E560` | Command error | Kuluu has no such command |
 | `/bank`, `/bank2`, `/storage`, `/locker` | `0x101DC3E0` | Command error | Built |
 | `/satchel`, `/sack`, `/case`, `/wardrobe` to `/wardrobe8` | `0x101DC540` | Command error, also in the field | Built |

@@ -1220,12 +1220,17 @@ impl SlashWriters<'_, '_> {
     /// The command error of a menu's line shows without the line.
     fn drop_menu_error_echo(&self, outcome: &mut SlashOutcome) {
         use crate::view_native::command_surface::CommandFeedback;
-        let error = matches!(
-            outcome,
-            SlashOutcome::Feedback(CommandFeedback::CommandError { .. })
-        );
-        if error && self.sends_menu_line() {
-            *outcome = SlashOutcome::Feedback(CommandFeedback::KeyCommandError);
+        let SlashOutcome::Feedback(feedback) = outcome else {
+            return;
+        };
+        if !self.sends_menu_line() {
+            return;
+        }
+        match feedback {
+            CommandFeedback::CommandError { .. } => *feedback = CommandFeedback::KeyCommandError,
+            CommandFeedback::ErrorLineAndCommandError { echo, .. }
+            | CommandFeedback::SoundedCommandError { echo } => *echo = None,
+            _ => {}
         }
     }
 
@@ -1885,6 +1890,9 @@ fn self_state_facts<'a>(
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
         own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
         moogle_menu_held: snapshot.moogle_menu_held,
+        mog_house_away: !snapshot.mog_house_in_home_nation(),
+        mog_house_open: snapshot.mh_open == Some(true),
+        second_floor: snapshot.mog_house_has_second_floor(),
         gardening_omitted: !scene_state.gardening_menu,
         mog_house_layout: snapshot
             .dialog

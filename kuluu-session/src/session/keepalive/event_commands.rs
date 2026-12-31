@@ -445,9 +445,10 @@ impl Keepalive<'_> {
                 {
                     tracing::warn!(error = %e, style, "remodel send failed");
                 }
-                let _ = self
-                    .event_tx
-                    .send(AgentEvent::EventDialog { dialog: frame });
+                let _ = self.event_tx.send(match frame {
+                    Some(dialog) => AgentEvent::EventDialog { dialog },
+                    None => AgentEvent::EventEnded,
+                });
             }
             crate::local_menu::Advance::HouseOpen { open, frame } => {
                 let payload = build_subpacket_house_open(self.sub_seq, open);
@@ -464,6 +465,7 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, open, "house open send failed");
                 } else {
                     self.ctx.mog.house_open = open;
+                    let _ = self.event_tx.send(AgentEvent::MogHouseOpenUpdated { open });
                 }
                 let _ = self
                     .event_tx

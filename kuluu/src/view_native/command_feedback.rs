@@ -290,10 +290,25 @@ pub fn chat_lines(
             Vec::new()
         }
         CommandFeedback::CommandError { echo } => command_error_lines(&echo),
-        CommandFeedback::KeyCommandError => vec![mode_line(
-            Some(COMMAND_ERROR_CHAT_MODE),
-            COMMAND_ERROR_TEXT.into(),
-        )],
+        CommandFeedback::KeyCommandError | CommandFeedback::SoundedCommandError { echo: None } => {
+            vec![mode_line(
+                Some(COMMAND_ERROR_CHAT_MODE),
+                COMMAND_ERROR_TEXT.into(),
+            )]
+        }
+        CommandFeedback::SoundedCommandError { echo: Some(echo) } => command_error_lines(&echo),
+        CommandFeedback::ErrorLineAndCommandError { index, echo } => {
+            let error = echo.map_or(CommandFeedback::KeyCommandError, |echo| {
+                CommandFeedback::CommandError { echo }
+            });
+            [
+                CommandFeedback::game_message(MessageResource::Errors, index),
+                error,
+            ]
+            .into_iter()
+            .flat_map(|part| chat_lines(part, tables, root))
+            .collect()
+        }
         CommandFeedback::CommandErrorWithCause { cause, echo } => {
             let line = root.and_then(|root| {
                 tables.compose(
@@ -392,7 +407,8 @@ const OUTSIDE_MOG_HOUSE: u16 = 178;
 ///
 /// The reference prints a line without a sound. Only the window that refuses a row plays the
 /// error sound, so a refusal of a typed command is silent. All the windows that print
-/// [`OUTSIDE_MOG_HOUSE`] play it (docs/charts/audio-system-sound-triggers.md).
+/// [`OUTSIDE_MOG_HOUSE`] play it, and so do `/layout` and `/remodel` while the house is open
+/// (docs/charts/audio-system-sound-triggers.md).
 fn sounds_as_an_error(feedback: &CommandFeedback) -> bool {
     matches!(
         feedback,
@@ -400,7 +416,7 @@ fn sounds_as_an_error(feedback: &CommandFeedback) -> bool {
             resource: MessageResource::Errors,
             index: OUTSIDE_MOG_HOUSE,
             ..
-        }
+        } | CommandFeedback::SoundedCommandError { .. }
     )
 }
 
@@ -697,6 +713,33 @@ mod tests {
     }
 
     #[test]
+    fn the_sounded_command_error_prints_the_lines_of_the_silent_one() {
+        let print = |feedback| {
+            chat_lines(feedback, &mut FeedbackTables::default(), None)
+                .into_iter()
+                .map(|line| line.text)
+                .collect::<Vec<_>>()
+        };
+        let echo = || "/layout".to_string();
+        let typed = print(CommandFeedback::CommandError { echo: echo() });
+        assert_eq!(typed, [">> /layout", "...A command error occurred."]);
+        assert_eq!(
+            print(CommandFeedback::SoundedCommandError { echo: Some(echo()) }),
+            typed
+        );
+        assert_eq!(
+            print(CommandFeedback::SoundedCommandError { echo: None }),
+            typed[1..]
+        );
+        let after_line = |echo| CommandFeedback::ErrorLineAndCommandError {
+            index: error_message::ANOTHER_MOG_HOUSE,
+            echo,
+        };
+        assert!(print(after_line(Some(echo()))).ends_with(&typed));
+        assert!(print(after_line(None)).ends_with(&typed[1..]));
+    }
+
+    #[test]
     fn a_refused_row_plays_the_error_sound_once_and_a_refused_command_none() {
         let error_line = |index| CommandFeedback::game_message(MessageResource::Errors, index);
         let mut app = App::new();
@@ -719,11 +762,21 @@ mod tests {
         assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), None), [4]);
         assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), Some(4)), [4]);
         assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), Some(1)), [1, 4]);
+        for echo in [Some("/layout".to_string()), None] {
+            assert_eq!(
+                play(CommandFeedback::SoundedCommandError { echo }, None),
+                [4]
+            );
+        }
         for typed in [
             error_line(error_message::CLOSE_OPEN_WINDOW),
             error_line(error_message::ANOTHER_MOG_HOUSE),
             CommandFeedback::CommandError {
                 echo: "/tell".into(),
+            },
+            CommandFeedback::ErrorLineAndCommandError {
+                index: error_message::ANOTHER_MOG_HOUSE,
+                echo: Some("/layout".into()),
             },
             CommandFeedback::Silent,
         ] {

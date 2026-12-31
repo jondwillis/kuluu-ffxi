@@ -521,6 +521,30 @@
    "chart": "docs/charts/chat-client-side-lines.md#refusals-of-the-magic-and-ability-lists",
    "owner_bead": "kuluu-next-dwfc.6.32",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout, /remodel and /garden in a Mog House: order of the refusals, their lines, and the style list that /remodel opens",
+   "feature_id": "slash-commands.layout-remodel-and-garden-in-a-mog-house-ac8835",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/slash-commands-mog-house-words.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the three handlers. Built, uncompiled: another house (Errors 188 and the command error), synthesis (78), costume (177), the hold after a job choice, away from home (71), second floor, open house, and /remodel, whose list closes to the field.",
+   "reachability": "Own Mog House with and without the second floor, an away city, a costume, and a second account as visitor."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout, /remodel and /garden: open storage window, absent Moogle, late house record, and words with an argument",
+   "feature_id": "slash-commands.layout-remodel-and-garden-synthesis-line-27e47c",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/slash-commands-mog-house-words.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the three handlers. Kuluu has none of these tests, and it does nothing for a word with an argument, which the reference ignores. Not built.",
+   "reachability": "Own Mog House; the late record needs a delayed s2c 0x067."
   }
  ]
 }
