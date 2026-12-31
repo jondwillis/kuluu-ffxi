@@ -2105,6 +2105,8 @@ pub enum CutsceneCue {
     KeyItemView {
         id: Option<u16>,
     },
+    /// 0xAB case 0x11: the event end rebuilds every actor model but the own player's.
+    ActorModelsReleased,
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name

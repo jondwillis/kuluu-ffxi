@@ -3335,6 +3335,10 @@ pub enum EventActorFlag {
     TurnRate { percent: i32 },
     /// 0x59 cases 2 and 3 scale the rate of the actor's head look. `set` false restores it.
     HeadLookRate { percent: i32 },
+    /// 0xB6 case 0x15 sets and case 0x14 clears +0x128 bit 0x10, which is
+    /// [`CharFlags::untargetable`]. Event end leaves it, and the next server update of the
+    /// actor writes it again.
+    TargetRefused,
 }
 
 /// The event flag bits of one actor, by server id. Most bits last until a zone
@@ -3512,6 +3516,8 @@ impl EventActorFlags {
             EventActorFlag::BlinkHeld => self.blink_held = set,
             EventActorFlag::DeferredTask => self.deferred_task = set,
             EventActorFlag::IdleSteps => self.idle_steps = set,
+            // The server writes the same bit, so the actor record holds it.
+            EventActorFlag::TargetRefused => {}
             EventActorFlag::TurnRate { percent } => {
                 self.turn_rate_percent = if set { percent } else { 0 };
             }
@@ -5454,6 +5460,9 @@ pub enum CutsceneCue {
     /// Opcode 0xCC case 0x20: show the examine page of key item `id`, or close it with `None`.
     /// [`ViewerEvent::CutsceneEnded`] closes it too.
     KeyItemView { id: Option<u16> },
+    /// Opcode 0xAB case 0x11: every actor but the own player fades in again from
+    /// [`ViewerEvent::CutsceneEnded`].
+    ActorModelsReleased,
 }
 
 /// The text one 0x028 result shows over its target.

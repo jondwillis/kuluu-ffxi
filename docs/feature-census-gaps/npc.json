@@ -2316,6 +2316,45 @@
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Actors fade in again when an event ends with opcode 0xAB case 0x11 (the models are rebuilt)",
+   "feature_id": "npc.actors-fade-in-again-when-an-event-ends-148415",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and an event scan (1118 events); no client ran. Kuluu kept the models at full opacity; the fix is uncompiled and unseen",
+   "reachability": "!zone 230 then !cs 983, a short scene without messages. Watch the NPCs in the half second after the end. Check: build/implement-2d89/checks/g379_release.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB6 cases 0x14 and 0x15: the Mog Garden Flotsam can be selected only while its marker effect plays",
+   "feature_id": "npc.event-opcode-0xb6-cases-0x14-and-0x15-th-4cb765",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and an event scan (18 and 20 events, all zone 280); no client ran. Kuluu stepped over both cases; the fix is uncompiled and unseen",
+   "reachability": "Zone 280 with a Mog Garden provider: events 1066 to 1071 set the state from their parameters. LSB lists the Flotsam 17924150 hidden",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB6 case 0x0C gives an actor a model with an init routine",
+   "feature_id": "npc.event-opcode-0xb6-case-0x0c-gives-an-act-58604d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0; no client ran. Kuluu stepped over the case, so the actor kept its spawn model; the fix is uncompiled and unseen",
+   "reachability": "!zone 112 then !cs 68: actor 0x10701B8 gets model 1710. Zone 235 event 441 takes its model from a server parameter. Check: build/implement-2d89/checks/g379_release.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

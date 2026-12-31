@@ -835,6 +835,7 @@ const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_WORD_FIRST: u8 = 0x01;
 const LOOKSET_WORD_LAST: u8 = 0x0A;
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
+const LOOKSET_ACTOR_INITIALIZED_MODEL: u8 = 0x0C;
 const LOOKSET_ACTOR_CHOCOBO_LOOK: u8 = 0x0D;
 /// Case 0x0D with a legs word after its last operand.
 const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
@@ -842,6 +843,10 @@ const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
 const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
 const LOOKSET_FURNISHING: u8 = 0x11;
+/// 0xB6 subs that accept and refuse the named actor as a target
+/// ([`EventActorFlag::TargetRefused`]).
+const LOOKSET_TARGET_ACCEPT: u8 = 0x14;
+const LOOKSET_TARGET_REFUSE: u8 = 0x15;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
@@ -1050,6 +1055,8 @@ const AUTO_CONFIRM: u8 = 0x05;
 /// (static reading of the 30261102_0 handler).
 const WEATHER_FACTOR_HOLD: u8 = 0x09;
 const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
+/// 0xAB sub that releases the actor models at the event end. The value of its operand is not used.
+const ACTOR_MODELS_RELEASE: u8 = 0x11;
 /// 0xAB subs that clear and set the event actor's idle-step flag
 /// ([`EventActorFlag::IdleSteps`]).
 const IDLE_STEPS_CLEAR: u8 = 0x07;
@@ -5479,12 +5486,26 @@ impl EventVm {
                             });
                             self.request_look_model();
                         }
+                        (OP_LOOKSET, LOOKSET_ACTOR_INITIALIZED_MODEL) => {
+                            self.cues.push(EventCue::ActorInitializedModel {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                model: self.getworkofs(2, 0) as u16,
+                            });
+                            self.request_look_model();
+                        }
                         // The model changes in place, with no model update request.
                         (OP_LOOKSET, LOOKSET_FURNISHING) => {
                             self.cues.push(EventCue::ActorFurnishing {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
                             });
+                        }
+                        (OP_LOOKSET, sub @ (LOOKSET_TARGET_ACCEPT | LOOKSET_TARGET_REFUSE)) => {
+                            self.cues.push(EventCue::ActorFlag {
+                                target: ActorLookup(self.eventgetcode2(2)),
+                                flag: EventActorFlag::TargetRefused,
+                                set: sub == LOOKSET_TARGET_REFUSE,
+                            })
                         }
                         // One word of the look the event entity has. Each case asks for
                         // the same model update as case 0.
@@ -5806,6 +5827,9 @@ impl EventVm {
                         }
                         (OP_RENDERFLAG, WEATHER_FACTOR_RELEASE) => {
                             self.cues.push(EventCue::WeatherFactorHold { hold: false })
+                        }
+                        (OP_RENDERFLAG, ACTOR_MODELS_RELEASE) => {
+                            self.cues.push(EventCue::ActorModelsReleased)
                         }
                         (OP_RENDERFLAG, sub @ (IDLE_STEPS_CLEAR | IDLE_STEPS_SET)) => {
                             self.cues.push(EventCue::ActorFlag {
@@ -13044,6 +13068,32 @@ mod tests {
         }
     }
 
+    /// The Mog Garden scripts refuse the Flotsam (0x01118036) once its marker effect is off.
+    #[test]
+    fn look_set_subs_20_and_21_accept_and_refuse_an_actor_as_a_target() {
+        for (sub, set) in [
+            (LOOKSET_TARGET_ACCEPT, false),
+            (LOOKSET_TARGET_REFUSE, true),
+        ] {
+            assert_eq!(
+                cues_of(OP_LOOKSET, &[sub, 0x36, 0x80, 0x11, 0x01], vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup(0x0111_8036),
+                    flag: EventActorFlag::TargetRefused,
+                    set,
+                }]
+            );
+        }
+    }
+
+    #[test]
+    fn render_flag_sub_17_releases_the_actor_models() {
+        assert_eq!(
+            cues_of(OP_RENDERFLAG, &[ACTOR_MODELS_RELEASE, 0x00, 0x80], vec![0]),
+            [EventCue::ActorModelsReleased]
+        );
+    }
+
     /// 0xAB subs 8 and 7 set and clear the idle-step flag of the event actor.
     #[test]
     fn render_flag_subs_set_and_clear_the_idle_step_flag() {
@@ -14907,6 +14957,22 @@ mod tests {
                 race: 33,
                 face: 0,
                 equipment: [6, 5, 8, 4, 7, 0, 0, 0],
+            }]
+        );
+    }
+
+    /// Zone 112 event 68 gives actor 0x10701B8 model 1710 through entry 2.
+    #[test]
+    fn lookset_case_twelve_names_an_initialized_model() {
+        assert_eq!(
+            cues_of(
+                OP_LOOKSET,
+                &[LOOKSET_ACTOR_INITIALIZED_MODEL, 0x00, 0x80],
+                vec![1710]
+            ),
+            [EventCue::ActorInitializedModel {
+                actor: ActorLookup::EVENT_ENTITY,
+                model: 1710,
             }]
         );
     }

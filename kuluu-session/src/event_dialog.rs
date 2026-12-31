@@ -2902,6 +2902,10 @@ fn look_cue(cue: &EventCue, resolve: impl Fn(ActorLookup) -> CutsceneActor) -> O
             actor: resolve(actor),
             look: equipped_look(race, face, equipment),
         },
+        EventCue::ActorInitializedModel { actor, model } => ResolvedCue::ActorLook {
+            actor: resolve(actor),
+            look: ffxi_proto::decode::LookData::InitializedAppearance { modelid: model },
+        },
         EventCue::ActorFurnishing { actor, model } => ResolvedCue::ActorFurnishing {
             actor: resolve(actor),
             model,
@@ -3035,6 +3039,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         EventCue::KeyItemView { id } => CutsceneCue::KeyItemView { id },
+        EventCue::ActorModelsReleased => CutsceneCue::ActorModelsReleased,
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
         EventCue::SceneMapLoad { map } if ffxi_dat::zone_dat::scene_map_is_zone(map, zone) => {
@@ -3158,6 +3163,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             key,
         },
         EventCue::ActorModel { .. }
+        | EventCue::ActorInitializedModel { .. }
         | EventCue::ActorLook { .. }
         | EventCue::ActorLookWord { .. }
         | EventCue::ActorFurnishing { .. }
@@ -6538,6 +6544,7 @@ fn snapshot_actor_flag(
         Vm::Op2f => Snap::Op2f,
         Vm::Op61 => Snap::Op61,
         Vm::IdleSteps => Snap::IdleSteps,
+        Vm::TargetRefused => Snap::TargetRefused,
         Vm::Op7c => Snap::Op7c,
         Vm::ModelRebuild => Snap::ModelRebuild,
         Vm::Op86 => Snap::Op86,

@@ -67,6 +67,7 @@ pub use kuluu_render_actors::defeat_latch;
 pub use kuluu_render_actors::despawn_sequence;
 pub use kuluu_render_actors::drawn_targets;
 pub use kuluu_render_actors::event_full_alpha;
+pub use kuluu_render_actors::event_model_release;
 pub use kuluu_render_actors::event_other_pcs;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::ffxi_actor_render;
@@ -467,6 +468,7 @@ impl PluginGroup for WorldPresentationPlugins {
             .add(camera::ReferenceProjectionAspectPlugin)
             .add(near_camera_fade::NearCameraFadePlugin)
             .add(event_full_alpha::EventFullAlphaPlugin)
+            .add(event_model_release::EventModelReleasePlugin)
             .add(actor_marks::ActorMarksPlugin)
             .add_group(NameplatePlugins)
             .add(target_cursor::TargetCursorPlugin)

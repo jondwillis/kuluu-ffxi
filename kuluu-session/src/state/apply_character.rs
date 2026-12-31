@@ -1221,6 +1221,37 @@ impl SessionState {
         true
     }
 
+    /// An event and the server's entity update write the same untargetable bit, so the later
+    /// write holds.
+    fn apply_event_actor_flag(
+        &mut self,
+        target: CutsceneActor,
+        flag: kuluu_snapshot::EventActorFlag,
+        set: bool,
+    ) -> bool {
+        let Some(id) = self.event_actor_id(target) else {
+            return false;
+        };
+        if flag == kuluu_snapshot::EventActorFlag::TargetRefused {
+            let index = self.entity_index.get(&id).copied();
+            return index
+                .and_then(|index| self.entities.get_mut(index))
+                .is_some_and(|entity| {
+                    std::mem::replace(&mut entity.char_flags.untargetable, set) != set
+                });
+        }
+        let flags =
+            self.event_actor_flags
+                .entry(id)
+                .or_insert_with(|| kuluu_snapshot::EventActorFlags {
+                    id,
+                    ..Default::default()
+                });
+        let before = *flags;
+        flags.assign(flag, set);
+        *flags != before
+    }
+
     /// Event, cutscene actor and event dialog facts.
     pub(super) fn apply_event_scene_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -1320,18 +1351,7 @@ impl SessionState {
                 }
                 CutsceneCue::WeatherRestore => self.event_weather.take().is_some(),
                 CutsceneCue::ActorFlag { target, flag, set } => {
-                    let Some(id) = self.event_actor_id(*target) else {
-                        return false;
-                    };
-                    let flags = self.event_actor_flags.entry(id).or_insert_with(|| {
-                        kuluu_snapshot::EventActorFlags {
-                            id,
-                            ..Default::default()
-                        }
-                    });
-                    let before = *flags;
-                    flags.assign(*flag, *set);
-                    *flags != before
+                    self.apply_event_actor_flag(*target, *flag, *set)
                 }
                 // A later 0x00E that carries an animation replaces this value.
                 CutsceneCue::DoorStatusKept { actor, status } => {

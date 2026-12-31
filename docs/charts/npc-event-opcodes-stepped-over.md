@@ -33,7 +33,8 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0x59 case 3, case 2 | 53, 8 | Percent of the usual head look rate, at +0xE0, read at 0x100d5b10 | 0x100b6a60 | Fixed, uncompiled | kuluu-next-dwfc.3.31 |
 | 0xB6 case 0x0E | 47 | The chocobo look of case 0x0D, with a legs word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 cases 8, 9, 3, 5, 7 | 22, 10, 8, 1, 1 | Main, sub, head, hands and feet word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
-| 0xB6 case 0x0C | 2 | Sets look kind 7, clears the model word and writes a tenth word at +0x10E | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
+| 0xB6 case 0x0C | 2 | Gives the event actor the look that a spawn with model kind 6 carries | 0x100b1150, 0x1009cda2 | Fixed, uncompiled | kuluu-next-dwfc.3.58 |
+| 0xB6 cases 0x14 and 0x15 | 18, 20 | Accepts or refuses a named actor as a target | 0x100b1150, 0x10083430 | Fixed, uncompiled | kuluu-next-dwfc.3.58 |
 | 0xB6 case 0x11 | 76 | Gives a furnishing prop another model | 0x100b1150, 0x100c4380 | Fixed, uncompiled | kuluu-next-dwfc.3.40 |
 | 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Fixed, uncompiled | kuluu-next-dwfc.3.37 |
 | 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Fixed, uncompiled | kuluu-next-dwfc.3.38 |
@@ -203,7 +204,7 @@ Every other mode jumps. The compare stops at the first zero byte.
 |---|---|---|---|
 | 0x2F | 4975 | Pauses the event script of a named actor (bit 19 of +0x120) | 0x100b35e0, 0x1008e9a0 |
 | 0x94 | 4029 | Exempts a named actor from the visibility tests (bit 17 of +0x12C) | 0x100b9cb0, 0x100c63d0, 0x100ac5a0, 0x100cbde0 |
-| 0xAB case 0x11 | 1118 | Deletes every actor model but the player's on the first frame after the event; the normal actor pass builds them again | 0x100bac90, 0x10095900, 0x10092900 |
+| 0xAB case 0x11 | 1118 | Rebuilds every actor model but the player's on the first frame after the event, so each one fades in. Fixed, uncompiled | 0x100bac90, 0x10095900, 0x10092900 |
 | 0x5F case 1, case 0 | 18, 15 | Refuses or allows routines that the server starts on the event actor (bit 29 of +0x124) | 0x100b72c0, 0x1009dee0 |
 | 0x7A case 5 | 13 | Drops the pending request that case 4 stored on a named actor | 0x100b3a50, 0x100b3820 |
 | 0xAB case 3, case 4 | 310, 291 | Sets or clears the bit that blocks later status writes; excluded earlier on kuluu-next-dwfc.8.5 | 0x100bac90 |
@@ -247,9 +248,27 @@ Every other mode jumps. The compare stops at the first zero byte.
 ### 0xAB case 0x11: model release
 
 - The operand is 0 in all 1104 places. The value is not used; any value but -1 is a request.
-- One model class can be exempt through a flag at +0x778. The class was not identified.
-- The same pass starts to build the models again, with a limit per frame. So the idle motion of each actor starts again at the event end.
-- Kuluu keeps the models. If an actor is missing for some frames in the reference, that is a visible difference.
+- The first frame without an event deletes the models. Furnishing and ship models keep theirs: only their constructor 0x100c4410 sets +0x778.
+- The same pass builds the models again, up to 50 in a frame. The limit is a table value (0x1035bf30), or 130 in one mode.
+- A new model starts its opacity ramp (+0x59C) at 0 and adds 1/16 for each frame at 30 FPS. So each actor fades in over about half a second.
+  A paired job change trial measured the same ramp (docs/job-change-fade-in-trigger-paired-implement-084c-w697-20261226.json).
+- In 945 of 1092 events the last screen effect before the end is a fade in (`fdi`) that starts one tick earlier. Then the actors fade in after the scene.
+- In 121 events no fade in was found after the request. Some of them end in a black screen, such as one path of zone 51 event 11.
+- Kuluu kept the models at full opacity. Now it restarts the arrival fade of every actor but the player at the event end (`event_model_release.rs`), uncompiled.
+- Difference left: the idle motion starts again from its first frame in the reference, and it runs on in Kuluu.
+
+### 0xB6 cases 0x0C, 0x12 to 0x15
+
+- Case 0x0C writes look kind 7 and one model word. The server's model kind 6 arrives at the same two fields (0x1009cda2).
+  Kuluu decodes that kind as `InitializedAppearance`, so the event look uses the same form.
+- No event lists the two scripts. Requests reach them: zone 112 event 68 gives actor 0x10701B8 model 1710, and later model 52.
+  Zone 235 event 441 gives actor 0x10EB09C the model in work word 0x1002, which the server sends.
+- Cases 0x14 and 0x15 clear and set bit 4 of +0x128 on the actor that the operand names. Cases 0x12 and 0x13 do so on the event actor. No event uses those two.
+- That bit is the untargetable flag of the server's entity update. While it is set, target selection skips the actor (0x10083430), and so does the owner search 0x10159330.
+  The draw routine reads it only together with bit 27 of +0x12C. No writer of that bit was found, so no change of the picture is known.
+- All uses are in zone 280 and name the Flotsam. Each script starts the marker effect `efon` with case 0x14, and `efof` with case 0x15.
+  So a player can select the Flotsam only while it has something to give.
+- Event end leaves the bit. The next server update of the actor writes it again.
 
 ### 0x5F cases 0 and 1 and 0x7A case 5
 
@@ -262,10 +281,9 @@ Every other mode jumps. The compare stops at the first zero byte.
 
 ## Unknowns
 
-- 0xAB case 0x11: whether actors are missing for some frames after the event end. A frame capture of the reference at the event end can show it.
+- 0xAB case 0x11: whether every model builds in the one frame when its files are not resident.
 - 0x75 case 1: the interior load time in Kuluu.
-- 0xB6 cases 0x14 (18 events) and 0x15 (20) write bit 4 of +0x128. Its readers are named above; what the player sees is not established.
-  Case 0x10 (8) yields until the player actor is ready. Which model kind 7 of case 0x0C draws is not established.
+- 0xB6 case 0x10 (8) yields until the player actor is ready.
 - 0xAB cases 5 and 6 (9 and 9) write bit 3 of +0x120, which stops the status motion change at 0x1008c6c0.
 - 0xAB cases 0x0F and 0x10 (7 and 9), 0x12 (9), 0x1B and 0x1C (3 and 1), 1 and 2 (3 and 3), 0x0D (2): written state is known, effect is not.
 - 0xB4 cases 2, 3, 0x0D and 0x0E (3, 3, 2 and 2),

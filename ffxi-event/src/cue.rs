@@ -426,6 +426,9 @@ pub enum EventActorFlag {
     /// 0xAB case 8 sets and case 7 clears +0x128 bit 0x2: while it is set, the
     /// actor's feet also step while it plays its idle motion.
     IdleSteps,
+    /// 0xB6 case 0x15 sets and case 0x14 clears +0x128 bit 0x10: while it is set, the player
+    /// cannot select the actor as a target.
+    TargetRefused,
     /// 0x7C: writes +0x128 bit 0x20000 from the sub byte. Reference actor init
     /// sets that bit and event end sets it again. While it is set, a per-frame
     /// countdown on the actor runs a model routine; a clear stops the
@@ -599,6 +602,9 @@ pub enum EventCue {
     /// 0xAB subs 9 and 10: while held, the Weather Effects factor reads full
     /// whatever Config says.
     WeatherFactorHold { hold: bool },
+    /// 0xAB sub 0x11: the event end deletes every actor model but the own player's, and the
+    /// models build again.
+    ActorModelsReleased,
     /// 0x97: set the scene wind pair from the two work operands. The first
     /// write of an event saves the zone pair; the host restores it when the
     /// event ends (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json,
@@ -766,6 +772,9 @@ pub enum EventCue {
     /// event actor the server published with a placeholder model gets its real
     /// one this way. Pilgrim Moogle (Rabao, event 2001) goes from 52 to 82.
     ActorModel { actor: ActorLookup, model: u16 },
+    /// 0xB6 case 0x0C: give the event actor the model that a spawn with model kind 6 names,
+    /// whose init routine chooses its parts.
+    ActorInitializedModel { actor: ActorLookup, model: u16 },
     /// 0xB6 cases 0x0B, 0x0D, 0x0E and 0x16: give the actor a whole look. `face` is the
     /// face word, face * 2 + hair. `equipment` is head, body, hands, legs,
     /// feet, main, sub and ranged. Case 0x16 sets the local player's look and
@@ -1033,6 +1042,10 @@ impl EventCue {
                 name,
             },
             Self::ActorModel { actor, model } => Self::ActorModel {
+                actor: resolve(actor),
+                model,
+            },
+            Self::ActorInitializedModel { actor, model } => Self::ActorInitializedModel {
                 actor: resolve(actor),
                 model,
             },

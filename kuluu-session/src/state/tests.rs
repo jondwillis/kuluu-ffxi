@@ -5467,6 +5467,29 @@ fn a_new_event_look_takes_over_a_held_preview() {
     assert!(holds_preview(&s), "the running event owns its look");
 }
 
+/// 0xB6 cases 0x15 and 0x14 write the target bit of the actor record. Event end leaves it.
+#[test]
+fn an_event_refuses_and_accepts_an_actor_as_a_target() {
+    const FLOTSAM: u32 = 0x0111_8036;
+    let mut s = SessionState::default();
+    s.entity_index.insert(FLOTSAM, 0);
+    s.entities
+        .push(make_test_entity(FLOTSAM, None, EntityKind::Npc));
+    let cue = |set| AgentEvent::CutsceneCue {
+        cue: CutsceneCue::ActorFlag {
+            target: CutsceneActor::Entity { server_id: FLOTSAM },
+            flag: kuluu_snapshot::EventActorFlag::TargetRefused,
+            set,
+        },
+    };
+    let refused = |s: &SessionState| s.entities[0].char_flags.untargetable;
+    assert!(s.apply_event(&cue(true)));
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert!(refused(&s));
+    assert!(s.apply_event(&cue(false)));
+    assert!(!refused(&s) && !s.event_actor_flags.contains_key(&FLOTSAM));
+}
+
 /// Riders of an event that the server never mounts. A status write that
 /// dismounts an actor on foot changes nothing.
 #[test]
