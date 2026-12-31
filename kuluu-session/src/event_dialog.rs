@@ -1612,6 +1612,10 @@ impl DialogSession {
         let previous_policy = runner.cancel_armed();
         runner.set_model_residency(self.model_loader.residency());
         let outcome = step(runner, strings);
+        if runner.take_cancel_input_taken() {
+            self.cues
+                .push(ResolvedCue::MessageSound(EVENT_CANCEL_SOUND));
+        }
         self.motion_loader.request(runner.take_motion_requests());
         self.model_loader.request(runner.take_model_requests());
         if !runner.frame_displayed()
@@ -2646,6 +2650,10 @@ fn note_local_mode(flags: &mut u32, cues: &[EventCue]) {
 pub fn agent_event_id(unique_no: u32, event_id: u16) -> u32 {
     ((unique_no as u64) << 16 | event_id as u64) as u32
 }
+
+/// The system sound of an event that a cancel input press ends with no message window open
+/// (docs/charts/audio-system-sound-triggers.md).
+const EVENT_CANCEL_SOUND: u32 = 3;
 
 /// The sound requests of message segments, in text order.
 fn segment_sounds<'a>(segments: impl IntoIterator<Item = &'a FrameSegment>) -> Vec<ResolvedCue> {
@@ -9946,7 +9954,9 @@ pub(crate) mod tests {
         assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
         assert!(session.press_cancel_input());
         assert!(session.active_end().is_some(), "the press does not close");
+        assert!(message_sounds(&session).is_empty());
         assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert_eq!(message_sounds(&session), [EVENT_CANCEL_SOUND]);
         let Advance::Ended {
             end_para, error, ..
         } = session.tick(0.0)
@@ -9967,6 +9977,19 @@ pub(crate) mod tests {
             assert!(matches!(session.tick(0.0), Advance::Waiting));
         }
         assert!(session.active_end().is_some());
+        assert!(message_sounds(&session).is_empty());
+    }
+
+    /// The sounds that the session holds for the viewer.
+    fn message_sounds(session: &DialogSession) -> Vec<u32> {
+        session
+            .cues
+            .iter()
+            .filter_map(|cue| match cue {
+                ResolvedCue::MessageSound(se_id) => Some(*se_id),
+                _ => None,
+            })
+            .collect()
     }
 
     /// A 0x26 yield-forever parks the VM with nothing that can move it: past

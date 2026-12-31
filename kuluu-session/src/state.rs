@@ -3439,7 +3439,8 @@ pub enum MissionLogUpdate {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
-    /// A sound effect that a shown message's `0x0E` cue requests.
+    /// A sound effect that a shown message's `0x0E` cue requests, or the cancel of an event
+    /// with no message window.
     MessageSound {
         se_id: u32,
     },

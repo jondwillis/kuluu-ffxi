@@ -1,6 +1,7 @@
 //! Drives an [`EventVm`] against a zone's dialog strings to produce renderable
 //! dialog frames — the bridge the session holds across player interactions.
 
+mod cancel_input;
 mod providers;
 
 use std::time::Duration;
@@ -847,12 +848,6 @@ impl DialogRunner {
 
     pub fn server_cancel_pending(&self) -> bool {
         self.vm.server_cancel_pending()
-    }
-
-    /// A fresh press of the event cancel input; see [`EventVm::press_cancel_input`](crate::vm::EventVm::press_cancel_input).
-    /// The next [`Self::tick`] reads it after the actor pass.
-    pub fn press_cancel_input(&mut self) {
-        self.vm.press_cancel_input();
     }
 
     /// Force-cancel the event from the host side (the liveness stall): the

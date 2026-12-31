@@ -1056,7 +1056,7 @@
   },
   {
    "family": "audio",
-   "scenario": "Refused chat line plays 4, cancel in an event with no message window plays 3, and the Layout view plays 1, 2 and 3",
+   "scenario": "Refused chat command plays 2, refused point row plays 4, cancel in an event with no message window plays 3, and the Layout view plays 1, 2 and 3",
    "feature_id": "audio.refused-chat-line-plays-4-cancel-in-an-e-c84c7e",
    "state": "charted 2026-12-30",
    "priority": 3,
@@ -1066,9 +1066,9 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#rule",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Which chat lines the client counts as refused"
+    "What condition makes the typed commands 0x1007e630 and 0x1007e7a0 play 4"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "evidence": "docs/charts/audio-system-sound-triggers.md"
   }
  ]

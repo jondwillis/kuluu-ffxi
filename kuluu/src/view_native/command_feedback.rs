@@ -6,10 +6,12 @@
 //! wording and modes: docs/command-sweep-20261111.json and
 //! docs/command-feedback-observations.json.
 
+use bevy::ecs::message::{MessageCursor, Messages};
 use bevy::prelude::*;
 use ffxi_dat::menu_text::{ERROR_MESSAGE_FILE_ID, NOTICE_MESSAGE_FILE_ID};
 use ffxi_dat::sysmes::{MesBasicDat, SpanKind, SysMesDat, SysMesLine, SysMesParams};
 use ffxi_dat::{DatRoot, MenuTextTable};
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::{EventLog, SceneState};
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind, ViewerEvent};
 
@@ -382,6 +384,52 @@ pub fn chat_lines(
     }
 }
 
+/// "That command cannot be used outside of your Mog House." A point window prints it for a row
+/// that spends points.
+const OUTSIDE_MOG_HOUSE: u16 = 178;
+
+/// Whether the reference plays the error sound with this line.
+///
+/// The reference prints a line without a sound. Only the window that refuses a row plays the
+/// error sound, so a refusal of a typed command is silent. All the windows that print
+/// [`OUTSIDE_MOG_HOUSE`] play it (docs/charts/audio-system-sound-triggers.md).
+fn sounds_as_an_error(feedback: &CommandFeedback) -> bool {
+    matches!(
+        feedback,
+        CommandFeedback::GameMessage {
+            resource: MessageResource::Errors,
+            index: OUTSIDE_MOG_HOUSE,
+            ..
+        }
+    )
+}
+
+/// Plays the error sound with a line that has one, unless the window that refused already did.
+fn sound_refused_rows(
+    mut emitted: MessageReader<CommandFeedbackEmitted>,
+    table: Option<Res<SystemSfxTable>>,
+    sfx: Option<ResMut<Messages<SfxEvent>>>,
+    mut heard: Local<MessageCursor<SfxEvent>>,
+) {
+    let refused = emitted
+        .read()
+        .filter(|CommandFeedbackEmitted(feedback)| sounds_as_an_error(feedback))
+        .count()
+        > 0;
+    let (Some(mut sfx), Some(error)) = (sfx, table.and_then(|table| table.ui_menu_error)) else {
+        return;
+    };
+    let sounded = heard
+        .read(&sfx)
+        .filter(|event| event.se_id == error)
+        .count()
+        > 0;
+    if refused && !sounded {
+        sfx.write(SfxEvent::new(error));
+        heard.clear(&sfx);
+    }
+}
+
 fn present_command_feedback(
     mut emitted: MessageReader<CommandFeedbackEmitted>,
     mut tables: ResMut<FeedbackTables>,
@@ -421,9 +469,11 @@ impl Plugin for CommandFeedbackPlugin {
         .init_resource::<FeedbackTables>()
         .add_systems(
             Update,
-            present_command_feedback
-                .in_set(CommandFeedbackSet)
-                .run_if(resource_exists::<SceneState>),
+            (
+                present_command_feedback.run_if(resource_exists::<SceneState>),
+                sound_refused_rows,
+            )
+                .in_set(CommandFeedbackSet),
         );
     }
 }
@@ -644,6 +694,41 @@ mod tests {
         let scene = app.world().resource::<SceneState>();
         let got: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
         assert_eq!(got, [">> /tell", "...A command error occurred."]);
+    }
+
+    #[test]
+    fn a_refused_row_plays_the_error_sound_once_and_a_refused_command_none() {
+        let error_line = |index| CommandFeedback::game_message(MessageResource::Errors, index);
+        let mut app = App::new();
+        app.insert_resource(SystemSfxTable::reference_baseline())
+            .add_message::<SfxEvent>()
+            .add_plugins(CommandFeedbackPlugin);
+        let mut play = |feedback: CommandFeedback, own_sound: Option<u32>| -> Vec<u32> {
+            app.world_mut()
+                .write_message(CommandFeedbackEmitted(feedback));
+            if let Some(se_id) = own_sound {
+                app.world_mut().write_message(SfxEvent::new(se_id));
+            }
+            app.update();
+            app.world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .map(|event| event.se_id)
+                .collect()
+        };
+        assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), None), [4]);
+        assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), Some(4)), [4]);
+        assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), Some(1)), [1, 4]);
+        for typed in [
+            error_line(error_message::CLOSE_OPEN_WINDOW),
+            error_line(error_message::ANOTHER_MOG_HOUSE),
+            CommandFeedback::CommandError {
+                echo: "/tell".into(),
+            },
+            CommandFeedback::Silent,
+        ] {
+            assert!(play(typed.clone(), None).is_empty(), "{typed:?}");
+        }
     }
 
     #[test]

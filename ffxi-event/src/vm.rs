@@ -1427,6 +1427,8 @@ pub struct EventVm {
     /// A fresh press of the event cancel input that the next owner
     /// [`step`](Self::step) reads after its actor pass, then drops.
     cancel_input: bool,
+    /// The event took a cancel input press; see [`Self::take_cancel_input_taken`].
+    cancel_input_taken: bool,
     /// Diagnostics: execution ran off the end of the bytecode without an
     /// END/EXECEND opcode. Kuluu ends the event here as a safety policy; it
     /// usually signals a decode or entry-point bug — see [`Self::ran_past_end`].
@@ -2037,6 +2039,7 @@ impl EventVm {
             last_waiting: false,
             force_cancelled: false,
             cancel_input: false,
+            cancel_input_taken: false,
             ran_past_end: false,
             wait: None,
             initial_tag: 0,
@@ -3578,6 +3581,12 @@ impl EventVm {
         self.cancel_input
     }
 
+    /// Whether a cancel input press cancelled the event since the last call. A press that the
+    /// event dropped does not count.
+    pub fn take_cancel_input_taken(&mut self) -> bool {
+        std::mem::take(&mut self.cancel_input_taken)
+    }
+
     /// The late input branch after the actor pass.
     /// It reads the input only for an active event with cancellation enabled,
     /// bootstrap ready, no message open and no pending server tag. A press
@@ -3611,6 +3620,7 @@ impl EventVm {
             signals.completion.request(true);
             signals.completion.phase = CompletionPhase::Reset;
             signals.server_cancel.clear();
+            self.cancel_input_taken = true;
         }
     }
 

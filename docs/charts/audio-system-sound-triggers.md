@@ -16,9 +16,9 @@ The client loads each system sound by a four-digit name. `0002` is the file `se0
 | Sound | What plays it | Kuluu |
 | --- | --- | --- |
 | 1 | The cursor moved to another row | Same |
-| 2 | A confirm on a normal row. Also an accepted chat line, and the Heal key with nothing to lock on | Same. A row in a grid or an item list, which has no shared row model, is silent when the confirm keeps the level |
-| 3 | A cancel. Also Escape in the chat line, both to empty and to close it | Same for a menu, an event and the chat line. An event with no message window, and the Layout view: kuluu-next-dwfc.6.20 |
-| 4 | A confirm on a dim row, and each refusal | Plays it for five windows, for a failed screenshot, for a refused furnishing place, and for a cancel that a choice list refuses. A dim row of a shared menu list or of a provided page also plays it. A dim row of a grid or an item list is silent. A refused chat line: kuluu-next-dwfc.6.20 |
+| 2 | A confirm on a normal row. Also Enter on a chat line with text, whatever its command does, and the Heal key with nothing to lock on | Same. A row in a grid or an item list, which has no shared row model, is silent when the confirm keeps the level |
+| 3 | A cancel. Also Escape in the chat line, both to empty and to close it | Same |
+| 4 | A confirm on a dim row, and a row that a window refuses. A refused typed command is silent | Plays it for five windows, for a failed screenshot, for a refused furnishing place, and for a cancel that a choice list refuses. A dim row of a shared menu list or of a provided page also plays it. A dim row of a grid or an item list is silent. |
 | 5, 6 | Nothing. The two functions have no caller | None needed |
 | 9 | The first target, and a confirm on a target | Same (`docs/world-target-sounds-paired-implement-084c-w18-20261223.json`) |
 | 10 | The target changed to another one | Same |
@@ -65,10 +65,26 @@ Sound 16 plays when the key is accepted, before the file is written. A save that
 - 0x101b1680 is the chat line. 0x10159570 is the Heal and lock key. 0x101593f0 is the active-window key.
 - 0x10159bc0 and 0x1015a380 open the Commands window. 0x101d2240 is the screenshot key.
 
+## Refusals
+
+These rules were read from the client. No trial covers them.
+
+- A typed line: 0x101b72e0 handles Enter. A line with text runs its command and returns 1, and 0x101b1680 then plays 2.
+  The command's own result is dropped, so an unknown or a refused command also plays 2 and never 4.
+- An empty line returns a negative value. The chat line plays nothing for it in normal entry.
+- The chat line plays 4 only while the phrase list is up, or when the line takes no more text.
+- A printed refusal: 0x1012b2c0, 0x1012b270 and 0x1012b220 print an error line and play nothing.
+  The caller plays 4. Of 128 functions that print such a line, 16 also have a call for 4.
+- Error line 178, "outside your Mog House", is printed by five windows, and each plays 4. Kuluu plays 4 with that line.
+- Error line 188, "another character's Mog House", plays 4 from a menu row and nothing at the six other places that print it.
+- Two typed commands, 0x1007e630 and 0x1007e7a0, play 4 in one branch that prints no line. The first opens the Layout, so it is probably `/layout`.
+  Kuluu does not play it.
+- An event with no message window: 0x10096640 plays 3 when the event takes the cancel key. It is silent while the event refuses it.
+- The Layout view with no menu: 0x101d6360 plays 1 for each arrow, 2 for a confirm and 3 for a cancel.
+
 ## Unknowns
 
 - Whether a key can turn a page that also turns by itself. Kuluu keeps such a page silent.
-- Whether Enter on an empty chat line sounds. Kuluu keeps it silent.
-- Which chat lines the client counts as refused.
+- What condition makes the typed commands 0x1007e630 and 0x1007e7a0 play 4. Both test one player state that no trial names.
 - The option and the count behind sound 39. The PlayOnline meaning is inferred from the two readers.
 - A sub-target line that opens the sub-target cursor now plays 2 before 9 and 10 in Kuluu. An earlier trial listed 2 for a sent chat command, and 9 and 10 for the cursor, but not all three in one key.
