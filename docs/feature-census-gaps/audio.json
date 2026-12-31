@@ -994,21 +994,20 @@
   },
   {
    "family": "audio",
-   "scenario": "Cutscene routine stops a playing effect sound (routine stage 0xB0)",
+   "scenario": "Cutscene routine ends a camera route by name (routine stage 0xB0)",
    "feature_id": "audio.cutscene-routine-stops-a-playing-effect-c7ef3e",
    "state": "charted 2026-12-30",
    "priority": 2,
    "owner_bead": "kuluu-next-dwfc.4.65",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
    "reachability": "Any event of file 30998 or 56978 (!cs in its zone). The Bead worker picks one with event_dat_opcode_scan.py.",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart": "docs/charts/effects-routine-camera-end-and-scene-sounds.md#stage-0xb0-end-a-camera-route-by-its-name",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Fade at the stop",
     "Which zone events load the 114 files"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json"
   },
   {
    "family": "audio",

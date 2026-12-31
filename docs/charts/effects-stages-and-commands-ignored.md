@@ -40,7 +40,7 @@ An update command and its creation command are one row. The creation command is 
 | 163 | spell 40, monster skill 38, weapon skill 36, other 24, zone 15, monster or model 4, ability 3, pet skill 2, global 1 | update `0x37` | The highlight turns about z (creation `0x5B`). | `0x1004BDDF` | parsed, no consumer | kuluu-next-dwfc.4.56 |
 | 154 | weapon skill 45, monster skill 38, monster or model 33, other 23, spell 5, event scene 5, item 3, zone 1, ability 1 | update `0x57` | The y spin rate follows a life track (creation `0x77`). | `0x1004CAF8` | no arm | kuluu-next-dwfc.4.55 |
 | 123 | zone 123 | creation `0x6B` | The sound comes from the point of a rail that is nearest to the listener. | `0x100364E0` | parsed as `path_ref`, no consumer | kuluu-next-dwfc.4.61 |
-| 114 | other 113, event scene 1 | stage `0xB0` | Stops each playing sound of the named resource. | `0x1005A12C` | Unknown stage, skipped | kuluu-next-dwfc.4.65 |
+| 114 | other 113, event scene 1 | stage `0xB0` | Ends the camera route of the named resource. It stops no sound: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005A12C` | ends the route (uncompiled) | kuluu-next-dwfc.4.65 |
 | 92 | other 52, monster skill 15, weapon skill 11, ability 7, zone 2, pet skill 2, spell 1, item 1, monster or model 1 | generator life `0x0C` | The base position y follows a track. | `0x10049FEE` | no arm | kuluu-next-dwfc.4.57 |
 | 91 | weapon skill 43, other 23, monster skill 9, zone 8, pet skill 3, monster or model 2, ability 2, global 1 | update `0x3B` | The highlight alpha follows a track (creation `0x5F`). | `0x1004BEE7` | parsed, no consumer | kuluu-next-dwfc.4.56 |
 | 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | no arm | kuluu-next-dwfc.4.62 |
@@ -56,11 +56,11 @@ An update command and its creation command are one row. The creation command is 
 | 34 | weapon skill 16, other 11, monster skill 7 | generator life `0x09` | The y rotation of the spawn ring follows a track. | `0x10049DA5` | no arm | kuluu-next-dwfc.4.57 |
 | 26 | zone 23, other 3 | update `0x68` | The z rotation follows the time of day (creation `0x8D`). | `0x1004CE53` | no arm | kuluu-next-dwfc.4.63 |
 | 25 | other 21, zone 3, monster or model 1 | creation `0x9E` | A sound ignores the height difference. | `0x100502B1` | no arm | kuluu-next-dwfc.4.61 |
-| 25 | other 15, event scene 7, monster skill 3 | stage `0x8B` | Fades out the stream music of one of eight slots. | `0x1005B97E` | Unknown stage, skipped | kuluu-next-dwfc.4.66 |
+| 25 | other 15, event scene 7, monster skill 3 | stage `0x8B` | Stops the sound effect of one of eight slots, at once: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B97E` | stops the sound (uncompiled) | kuluu-next-dwfc.4.66 |
 | 25 | monster skill 8, monster or model 8, other 6, weapon skill 1, item 1, zone 1 | generator life `0x05` | The speed relative to the ring follows a track. | `0x10049BBA` | no arm | kuluu-next-dwfc.4.57 |
 | 24 | monster or model 14, other 7, monster skill 3 | generator life `0x0D` | The base position z follows a track. | `0x1004A052` | no arm | kuluu-next-dwfc.4.57 |
 | 24 | zone 24 | update `0x67` | The y rotation follows the time of day (creation `0x8C`). | `0x1004CDE4` | no arm | kuluu-next-dwfc.4.63 |
-| 24 | other 13, event scene 8, monster skill 3 | stage `0x8A` | Plays a sound resource as stream music in one of eight slots. | `0x1005B8A0` | Unknown stage, skipped | kuluu-next-dwfc.4.66 |
+| 24 | other 13, event scene 8, monster skill 3 | stage `0x8A` | Plays a sound effect and holds its voice in one of eight slots: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B8A0` | plays the sound (uncompiled) | kuluu-next-dwfc.4.66 |
 | 19 | other 16, monster skill 2, global 1 | stage `0x48` | Tilts the source actor about x to a value over the duration. | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
 | 19 | event scene 19 | creation `0x8A` | A sound beyond its far distance stays at the lowest level and does not end. | `0x10050274` | no arm | kuluu-next-dwfc.4.61 |
 | 16 | weapon skill 7, other 6, monster or model 3 | update `0x39` | The highlight green follows a track (creation `0x5D`). | `0x1004BE00` | parsed, no consumer | kuluu-next-dwfc.4.56 |

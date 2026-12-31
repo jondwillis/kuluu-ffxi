@@ -1327,8 +1327,18 @@ fn start_cutscene_camera_tasks(
     for stage in active
         .stages
         .iter()
-        .filter(|t| t.stage.kind == StageKind::CameraRoute)
+        .filter(|t| t.stage.kind.is_camera_route())
     {
+        let wait_secs = stage.frame as f32 * ratio / ROUTINE_FPS;
+        if stage.stage.kind == StageKind::CameraRouteEnd {
+            let id = stage.stage.id;
+            if wait_secs > 0.0 {
+                tasks.queue_end(crate::cutscene_camera::QueuedRouteEnd { wait_secs, id });
+            } else {
+                tasks.end_route(id);
+            }
+            continue;
+        }
         let Some(cam) = parsed.cameras.get(&stage.stage.id) else {
             tracing::debug!(
                 target: "kuluu_render::scheduler_runtime",
@@ -1339,7 +1349,7 @@ fn start_cutscene_camera_tasks(
             continue;
         };
         let route = crate::cutscene_camera::QueuedCameraRoute {
-            wait_secs: stage.frame as f32 * ratio / ROUTINE_FPS,
+            wait_secs,
             routine: active.name(),
             id: stage.stage.id,
             camera: cam.clone(),
@@ -1536,7 +1546,7 @@ fn start_camera_route(
         attached = attach.is_some(),
         "cutscene camera route started"
     );
-    tasks.start(task);
+    tasks.start_route(route.id, task);
 }
 
 /// Starts each queued camera route stage when its fire frame comes, on the routine clock that
@@ -1568,12 +1578,13 @@ pub fn fire_queued_camera_routes(
         return;
     }
     let dt = routine_delta_secs(&time, routine_clock.as_deref());
+    let mut ends = tasks.take_due_ends(dt).into_iter().peekable();
     let due = tasks.take_due(dt);
-    if due.is_empty() {
-        return;
-    }
     let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.drawn_self_pos());
     for route in &due {
+        while let Some(end) = ends.next_if(|end| end.wait_secs <= route.wait_secs) {
+            tasks.end_route(end.id);
+        }
         start_camera_route(
             route,
             &q_cam,
@@ -1585,6 +1596,9 @@ pub fn fire_queued_camera_routes(
             &q_children,
             &q_actors,
         );
+    }
+    for end in ends {
+        tasks.end_route(end.id);
     }
 }
 
@@ -1897,9 +1911,7 @@ pub fn poll_action_dat_tasks(
                         &q_children,
                         &q_actors,
                     );
-                    active
-                        .stages
-                        .retain(|t| t.stage.kind != StageKind::CameraRoute);
+                    active.stages.retain(|t| !t.stage.kind.is_camera_route());
                 }
                 scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
@@ -2018,9 +2030,7 @@ pub fn poll_action_dat_tasks(
                         &q_children,
                         &q_actors,
                     );
-                    active
-                        .stages
-                        .retain(|t| t.stage.kind != StageKind::CameraRoute);
+                    active.stages.retain(|t| !t.stage.kind.is_camera_route());
                 }
                 active.cutscene_motion_actor = cutscene_actor;
                 if !flinch {
@@ -2066,7 +2076,7 @@ fn drop_camera_stages(active: &mut ActiveScheduler) {
         let guard = guards.next();
         let keep = !matches!(
             t.stage.kind,
-            StageKind::CameraRoute | StageKind::ActorCamera
+            StageKind::CameraRoute | StageKind::CameraRouteEnd | StageKind::ActorCamera
         );
         if keep {
             kept_guards.extend(guard);

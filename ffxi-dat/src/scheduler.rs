@@ -1626,6 +1626,11 @@ pub enum StageKind {
     /// resource up by the tag's four-char name and calls CameraResource::CreateCameraTask).
     CameraRoute,
 
+    /// 0xB0 - end the camera route named by `id` before its scaled duration is over. A route of
+    /// another name keeps the camera
+    /// (docs/charts/effects-routine-camera-end-and-scene-sounds.md).
+    CameraRouteEnd,
+
     /// 0x1D - a lift platform's travel between the two floor heights its zone-DAT
     /// RID entry states, over `duration_frames`. The `@`-group routines
     /// research/xim/src/jsMain/kotlin/xim/poc/Actor.kt updateElevatorDisplay names
@@ -1702,6 +1707,9 @@ pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
 /// The whole-frame screen colour stage; see [`StageKind::FrameColorDrive`].
 pub const FRAME_COLOR_OPCODE: u8 = 0x51;
 
+/// The stage that ends a camera route; see [`StageKind::CameraRouteEnd`].
+pub const CAMERA_ROUTE_END_OPCODE: u8 = 0xB0;
+
 impl StageKind {
     /// Whether the stage's id dword is a [`ScreenColor`].
     pub const fn stages_screen_color(self) -> bool {
@@ -1721,6 +1729,7 @@ impl StageKind {
             // research/XIClient Game/Scheduler/Tags/0x04.cpp HandleTag0x04 - the camera route
             // stage; `id` is the kind 0x06 chunk name in the same file.
             0x04 => Self::CameraRoute,
+            CAMERA_ROUTE_END_OPCODE => Self::CameraRouteEnd,
             0x05 => Self::Motion,
             BEARING_SWING_OPCODE => Self::BearingSwing,
             // research/xim EffectRoutineParser.kt parseSection2.
@@ -1943,6 +1952,11 @@ impl StageKind {
             },
             kind => kind,
         }
+    }
+
+    /// Whether the camera tasks run the stage instead of the routine's own consumers.
+    pub const fn is_camera_route(self) -> bool {
+        matches!(self, Self::CameraRoute | Self::CameraRouteEnd)
     }
 
     pub fn is_model_transform(self) -> bool {
@@ -2878,6 +2892,32 @@ mod tests {
         assert_eq!(snd.len(), 1);
         assert!(snd[0].on_caster);
         assert_eq!(snd[0].frame, 30);
+    }
+
+    #[test]
+    fn a_camera_route_end_names_the_route_it_ends() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        for (op, delay) in [(0x04u8, 40u16), (CAMERA_ROUTE_END_OPCODE, 0)] {
+            body.extend_from_slice(&[op, 0x06, 0, 0]);
+            body.extend_from_slice(&delay.to_le_bytes());
+            body.extend_from_slice(&0u16.to_le_bytes());
+            body.extend_from_slice(b"rm00");
+            body.extend_from_slice(&[0; 12]);
+        }
+        let s = Scheduler::parse(*b"kc00", &body).unwrap();
+        let read: Vec<_> = s
+            .stages
+            .iter()
+            .map(|t| (t.stage.kind, t.stage.id, t.frame))
+            .collect();
+        assert_eq!(
+            read,
+            [
+                (StageKind::CameraRoute, *b"rm00", 0),
+                (StageKind::CameraRouteEnd, *b"rm00", 40),
+            ]
+        );
+        assert!(s.stages.iter().all(|t| t.stage.kind.is_camera_route()));
     }
 
     #[test]
