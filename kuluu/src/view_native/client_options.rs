@@ -20,6 +20,7 @@ use kuluu_render::hud::config_page::{
 use kuluu_render::hud::party_frame::PartyFrameSettings;
 use kuluu_render::hud::selected_party_icons::PartyIconDisplay;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
+use kuluu_render::mog_layout_view::LayoutControl;
 use kuluu_render::nameplate_billboard::OverheadNames;
 use kuluu_render::scheduler_runtime::BellSounds;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -276,8 +277,12 @@ const SUBTARGET_STEP_RANGE: std::ops::RangeInclusive<u32> = 1..=100;
 const SUBTARGET_STEP_SET: u16 = 318;
 /// "Current subtarget movement increment: %d."
 const SUBTARGET_STEP_REPORT: u16 = 319;
-/// "Layout control style is currently set to type 1."
-const LAYOUT_CONTROL_TYPE_1: u16 = 307;
+/// The lines of `/layoutctrl type1` and `type2`.
+const LAYOUT_CONTROL_SET: [u16; 2] = [305, 306];
+/// "Layout control style is currently set to type 1." and "... type 2."
+const LAYOUT_CONTROL_REPORT: [u16; 2] = [307, 308];
+/// The type number of [`LayoutControl::Room`].
+const LAYOUT_CONTROL_ROOM_TYPE: u8 = 2;
 /// "Character armor display has been disabled." and "... enabled."
 const ARMOR_DISPLAY_DISABLED: u16 = 255;
 const ARMOR_DISPLAY_ENABLED: u16 = 256;
@@ -295,6 +300,7 @@ pub struct ClientOptions {
     switches: [bool; Switch::ALL.len()],
     timestamp: ChatTimestamp,
     subtarget_step: u32,
+    layout_control: LayoutControl,
 }
 
 impl Default for ClientOptions {
@@ -303,6 +309,7 @@ impl Default for ClientOptions {
             switches: Switch::ALL.map(Switch::initial),
             timestamp: ChatTimestamp::Off,
             subtarget_step: 10,
+            layout_control: LayoutControl::default(),
         }
     }
 }
@@ -314,6 +321,10 @@ impl ClientOptions {
 
     pub fn subtarget_step(&self) -> u32 {
         self.subtarget_step
+    }
+
+    pub fn layout_control(&self) -> LayoutControl {
+        self.layout_control
     }
 
     #[cfg(test)]
@@ -336,6 +347,8 @@ pub struct SavedOptions {
     pub switches: BTreeMap<String, bool>,
     pub timestamp: ChatTimestamp,
     pub subtarget_step: Option<u32>,
+    /// The type `/layoutctrl` names, 1 or 2.
+    pub layout_control: Option<u8>,
 }
 
 impl SavedOptions {
@@ -353,6 +366,7 @@ pub struct KeptOptions {
     switches: [bool; Switch::ALL.len()],
     timestamp: ChatTimestamp,
     subtarget_step: u32,
+    layout_control: LayoutControl,
 }
 
 impl KeptOptions {
@@ -367,6 +381,10 @@ impl KeptOptions {
                 .collect(),
             timestamp: self.timestamp,
             subtarget_step: Some(self.subtarget_step),
+            layout_control: Some(match self.layout_control {
+                LayoutControl::Screen => 1,
+                LayoutControl::Room => LAYOUT_CONTROL_ROOM_TYPE,
+            }),
         }
     }
 }
@@ -550,6 +568,7 @@ impl OptionConsumers<'_> {
                 .map(|switch| switch.saved_key().is_some() && self.read(options, switch)),
             timestamp: self.timestamp(options),
             subtarget_step: options.subtarget_step,
+            layout_control: options.layout_control,
         }
     }
 
@@ -569,6 +588,10 @@ impl OptionConsumers<'_> {
             .map_or(ClientOptions::default().subtarget_step, |step| {
                 step.clamp(*SUBTARGET_STEP_RANGE.start(), *SUBTARGET_STEP_RANGE.end())
             });
+        options.layout_control = match saved.layout_control {
+            Some(LAYOUT_CONTROL_ROOM_TYPE) => LayoutControl::Room,
+            _ => LayoutControl::default(),
+        };
     }
 
     fn timestamp(&self, options: &ClientOptions) -> ChatTimestamp {
@@ -703,6 +726,24 @@ fn answer_subtarget_step(current: u32, word: Option<&str>) -> (u32, CommandFeedb
     )
 }
 
+/// `type1` and `type2` set the style, in this spelling only. Every other form
+/// reports it.
+fn answer_layout_control(
+    current: LayoutControl,
+    word: Option<&str>,
+) -> (LayoutControl, CommandFeedback) {
+    let (next, lines) = match word {
+        Some("type1") => (LayoutControl::Screen, LAYOUT_CONTROL_SET),
+        Some("type2") => (LayoutControl::Room, LAYOUT_CONTROL_SET),
+        _ => (current, LAYOUT_CONTROL_REPORT),
+    };
+    let index = lines[usize::from(next == LayoutControl::Room)];
+    (
+        next,
+        CommandFeedback::game_message(MessageResource::Notices, index),
+    )
+}
+
 /// A filter switch changed its Chat Filters row. The reference sent the
 /// chat filter words at once with only the row's bit changed
 /// (kuluu-next-1yjl.20.1). The chat filter sender owns the words.
@@ -789,10 +830,11 @@ fn answer_option_commands(
                 options.subtarget_step = next;
                 line
             }
-            // Every form reported type 1 outside the Mog House; the forms
-            // that select a type there are unobserved.
             OptionCommand::LayoutControl => {
-                CommandFeedback::game_message(MessageResource::Notices, LAYOUT_CONTROL_TYPE_1)
+                let (next, line) =
+                    answer_layout_control(options.layout_control, request.word.as_deref());
+                options.layout_control = next;
+                line
             }
             OptionCommand::PartyInfo => {
                 if let Some(next) =
@@ -1224,6 +1266,56 @@ mod tests {
                 want,
                 "{line}"
             );
+        }
+    }
+
+    #[test]
+    fn layout_control_sets_by_its_two_words_and_reports_otherwise() {
+        let mut app = app();
+        for (line, want, style) in [
+            ("/layoutctrl", 307, LayoutControl::Screen),
+            ("/layoutctrl type2", 306, LayoutControl::Room),
+            ("/layoutctrl", 308, LayoutControl::Room),
+            ("/layoutctrl 1", 308, LayoutControl::Room),
+            ("/layoutctrl TYPE1", 308, LayoutControl::Room),
+            ("/layoutctrl type1", 305, LayoutControl::Screen),
+            ("/layoutctrl zzz", 307, LayoutControl::Screen),
+        ] {
+            let got = send(&mut app, OptionCommand::LayoutControl, line);
+            assert_eq!(got, notice(want), "{line}");
+            let options = app.world().resource::<ClientOptions>();
+            assert_eq!(options.layout_control(), style, "{line}");
+        }
+    }
+
+    #[test]
+    fn the_layout_control_style_is_kept_and_an_unknown_type_is_the_first() {
+        let restored = |saved: SavedOptions| {
+            let mut app = app();
+            app.world_mut()
+                .run_system_once(
+                    move |mut options: ResMut<ClientOptions>, mut consumers: OptionConsumers| {
+                        consumers.restore(&mut options, &saved);
+                        (
+                            options.layout_control(),
+                            consumers.kept(&options).to_saved(),
+                        )
+                    },
+                )
+                .expect("the options restore")
+        };
+        for (saved, style, kept) in [
+            (None, LayoutControl::Screen, 1),
+            (Some(1), LayoutControl::Screen, 1),
+            (Some(2), LayoutControl::Room, 2),
+            (Some(7), LayoutControl::Screen, 1),
+        ] {
+            let (got, record) = restored(SavedOptions {
+                layout_control: saved,
+                ..Default::default()
+            });
+            assert_eq!(got, style, "{saved:?}");
+            assert_eq!(record.layout_control, Some(kept), "{saved:?}");
         }
     }
 
