@@ -1397,6 +1397,10 @@ pub struct ParticleGeneratorDef {
     /// (docs/particle-environment-light-op90-observations-20261129.json).
     pub environment_lit: bool,
 
+    /// sec2 0x8F: like [`Self::environment_lit`], with the light of the area where the attached
+    /// actor stands. An unattached generator takes no light.
+    pub actor_lit: bool,
+
     /// sec3 0x69 on the slot where sec2 0x91 saved the element's colour: each update sets the
     /// element's red, green and blue to the saved colour times the entity light of that moment,
     /// and leaves alpha alone. All 8421 shipped generators with either block have both
@@ -2036,6 +2040,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) haze_offset: Option<f32>,
     pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
+    pub(crate) actor_lit: bool,
     pub(crate) environment_relit: bool,
     pub(crate) parent_rotate: bool,
     pub(crate) parent_color: bool,
@@ -2330,6 +2335,7 @@ impl ParticleGeneratorDef {
             haze_offset: s.haze_offset,
             ring: s.ring,
             environment_lit: s.environment_lit,
+            actor_lit: s.actor_lit,
             environment_relit: s.environment_relit,
             parent_rotate: s.parent_rotate,
             parent_color: s.parent_color,
@@ -2532,6 +2538,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut haze_offset = None;
     let mut ring = None;
     let mut environment_lit = false;
+    let mut actor_lit = false;
     let mut turn_bank_stored = false;
     let mut turn_bank = None;
     let mut saved_color_slot = None;
@@ -2829,6 +2836,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 ));
             }
             SEC2_OPCODE_ENVIRONMENT_LIGHT => environment_lit = true,
+            SEC2_OPCODE_ACTOR_LIGHT => actor_lit = true,
             SEC2_OPCODE_SAVE_COLOR => {
                 saved_color_slot = Some((cfg >> ALLOCATION_SHIFT) & ALLOCATION_MASK);
             }
@@ -3870,6 +3878,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             haze_offset,
             ring,
             environment_lit,
+            actor_lit,
             environment_relit: saved_color_slot.is_some() && relight_slot == saved_color_slot,
             parent_rotate,
             parent_color,

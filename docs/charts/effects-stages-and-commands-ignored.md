@@ -26,7 +26,7 @@ An update command and its creation command are one row. The creation command is 
 | Files | Classes | Command | Reference effect | Handler | Kuluu | Bead |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1466 | weapon skill 1076, ability 171, other 137, monster skill 78, monster or model 4 | stage `0x2C` | A coloured ribbon follows the blade of a weapon skill or dance. It uses a kind `0x54` resource. | `0x1005A432` | drawn by `scheduler_runtime/weapon_trace.rs`; no paired trial. See [the ribbon](#the-weapon-trace-ribbon-stage-0x2c) | kuluu-next-dwfc.4.54 |
-| 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | no arm; only `0x90` is handled | kuluu-next-dwfc.4.59 |
+| 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | applied since 2026-12-30; no trial. See [the light](#light-at-the-attached-actor-creation-0x8f) | kuluu-next-dwfc.4.59 |
 | 637 | weapon skill 260, monster skill 119, other 108, spell 50, zone 40, item 24, ability 15, monster or model 11, pet skill 9, global 1 | update `0x36` | The highlight on a mesh turns about y with a life track (creation `0x5A`). | `0x1004BDBE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. | `0x1005C58B` | Unknown stage, skipped | kuluu-next-dwfc.4.67 |
@@ -79,7 +79,6 @@ An update command and its creation command are one row. The creation command is 
 
 - Creation `0x72` is only partly handled (5492 files; Bead kuluu-next-dwfc.4.71). On a target actor of a model class, the reference scales the
   order offset by 1 + (actor size - 1) x the second value (`0x10051D23`). Kuluu keeps only the first value.
-- Creation `0x8F` does nothing when the generator has no attached actor. 30 of its 13277 uses have none.
 - Stage `0x7C` and `0x7D` (7 files) start a weather and set the clock (`0x1005801E`, `0x10058005`).
   Only the title and lobby scenes (files 23 to 26, 616, 617 and 619) use them, so no Bead was made.
 - Stage `0x24` (1485 files) starts the swing routine of the current result. Kuluu starts the swing from the action packet.
@@ -191,6 +190,19 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
   Without the bit, the highlight has a fixed angle, and the element colour over 128 scales the highlight colour.
 - About half of the generators have more than one live element, so Kuluu gives each element its own angle and colour.
 - The test at `0x10041521` does not select a second vector. It selects the alpha operation of the texture stage.
+
+## Light at the attached actor (creation `0x8F`)
+
+- The command multiplies the colour of the new element, as creation `0x90` does (`0x1004F5AC`). The term is the ambient light plus the sun or moon light.
+  The brighter sum wins, and indoors always the sun. Only the source of the light record differs.
+- `0x8F` asks the source actor of the attach record for its area (virtual call `+0x188`) and looks for that area in the list of the zone (`0x10189F90`).
+  An area that is not in the list gives the record of the current area.
+- The source actor is used in each attach mode, so a part at the target (mode 2, 318 uses) also takes the light of the source.
+- Without a source actor the command does nothing. The colour stays as stored.
+- The command runs once, at creation. A live element keeps its colour when the actor changes area or the hour changes.
+- 12821 of 13277 uses have attach mode 1. No generator has both commands.
+- Kuluu reads the light in each tick from the ground record under the actor. Foot marks and water rings have no actor record in Kuluu,
+  so they use the ground under their start point.
 
 ## Banking (creation `0x87`, update `0x64`)
 

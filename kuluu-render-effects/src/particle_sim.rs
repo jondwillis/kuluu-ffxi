@@ -1,3 +1,4 @@
+mod actor_light;
 mod attach_light;
 mod census;
 mod child_frame;
@@ -1140,6 +1141,10 @@ struct LiveGenerator {
     awaits_camera_test: bool,
     // This step's zone light term, set by `take_zone_light` for a def that reads it.
     environment_light: Option<Vec3>,
+    /// The light of the area under the attached actor, for new `actor_lit` elements.
+    actor_light: Option<Vec3>,
+    /// The generator started at the feet of its actor, which it does not name otherwise.
+    at_actor_feet: bool,
     // The zone collision, set by `take_ground` for a def that reads it.
     ground: Option<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
     // The Vana'diel day fraction of this step, set by `advance_simulator`.
@@ -1581,6 +1586,8 @@ impl LiveGenerator {
             emit_culled: false,
             awaits_camera_test: false,
             environment_light: None,
+            actor_light: None,
+            at_actor_feet: false,
             ground: None,
             day_fraction: 0.0,
             weather_container: false,
@@ -1707,6 +1714,8 @@ pub struct ZoneGeneratorOptions {
     pub resolve_alpha_dither: bool,
     /// The generator chunk's own id. The particle census reports it with `directory`.
     pub name: Option<[u8; 4]>,
+    /// The generator starts at the feet of an actor, whose area lights it.
+    pub at_actor_feet: bool,
 }
 
 impl Default for ZoneGeneratorOptions {
@@ -1718,6 +1727,7 @@ impl Default for ZoneGeneratorOptions {
             weather_container: false,
             resolve_alpha_dither: false,
             name: None,
+            at_actor_feet: false,
         }
     }
 }
@@ -4105,6 +4115,7 @@ fn spawn_zone_generator(
         emit_culled: camera_gated,
         awaits_camera_test: camera_gated,
         weather_container: opts.weather_container,
+        at_actor_feet: opts.at_actor_feet,
         child_factories,
         chunk_label: opts.name.map(|name| ChunkLabel {
             directory: opts.directory,
@@ -4539,6 +4550,7 @@ pub fn tick_particle_simulator(
     attach: AttachQueries,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
     routine_clock: Option<Res<RoutineClock>>,
+    area_records: actor_light::AreaRecords,
 ) {
     // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
     // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
@@ -4568,6 +4580,7 @@ pub fn tick_particle_simulator(
     sim.ground = ground.as_deref().cloned();
     sim.sample_mean_frames(frames);
     rebuild_own_frames(&mut sim, &attach);
+    actor_light::sync_from_zone(&mut sim, &attach, ground.as_deref(), &area_records);
     advance_simulator(&mut sim, frames);
     sim.record_expired_elements();
     detach_expired_parent_children(&mut sim);
@@ -5192,6 +5205,8 @@ fn instantiate_child_generators(
                     sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
                     let light = sim.clock.environment_light;
                     sim.generators[new_idx].take_zone_light(light);
+                    sim.generators[new_idx].actor_light =
+                        sim.generators[r.factory_owner].actor_light;
                     sim.generators[new_idx].take_ground(sim.ground.as_ref());
                     advance_generator_clocked(&mut sim.generators[new_idx], clock, first);
                     child_links::emit_linked_births(sim, new_idx);
@@ -6421,6 +6436,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         rgb = brighten_wrapping(rgb, brightness_draw(bound, next_unit(&mut g.emit_rng)));
     }
     if let Some(term) = g.environment_light.filter(|_| g.def.environment_lit) {
+        rgb = environment_lit(rgb, term);
+    }
+    if let Some(term) = g.actor_light.filter(|_| g.def.actor_lit) {
         rgb = environment_lit(rgb, term);
     }
     // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance (handler 0x10051e4f): the
@@ -8452,6 +8470,7 @@ mod tests {
     // Tests use Duration directly; non-test code does not import it at the file root.
     use std::time::Duration;
 
+    mod actor_light;
     mod attach_light;
     mod batched_orientation;
     mod birth_frame;
@@ -8706,6 +8725,7 @@ mod tests {
             haze_offset: None,
             ring: None,
             environment_lit: false,
+            actor_lit: false,
             environment_relit: false,
             parent_rotate: false,
             parent_color: false,
@@ -8910,6 +8930,8 @@ mod tests {
             emit_culled: false,
             awaits_camera_test: false,
             environment_light: None,
+            actor_light: None,
+            at_actor_feet: false,
             ground: None,
             day_fraction: 0.0,
             weather_container: false,

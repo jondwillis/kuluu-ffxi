@@ -3,6 +3,9 @@
 
 use super::f32_le;
 
+/// Lights the colour of the new element with the area of the attached actor.
+pub(super) const SEC2_OPCODE_ACTOR_LIGHT: u8 = 0x8F;
+
 /// Saves the start position of the element for [`SEC3_OPCODE_TURN_BANK`].
 pub(super) const SEC2_OPCODE_TURN_BANK_STORE: u8 = 0x87;
 pub(super) const SEC3_OPCODE_TURN_BANK: u8 = 0x64;
@@ -30,6 +33,13 @@ mod tests {
         body[0x78..0x7C].copy_from_slice(&((sec3 + 0x10) as u32).to_le_bytes());
         body.extend(updates.concat());
         ParticleGeneratorDef::parse(&body).unwrap().unwrap()
+    }
+
+    #[test]
+    fn op_0x8f_marks_the_generator_lit_by_its_actor() {
+        let lit = parse(&[op(0x8F, 1, &[])], &[]);
+        assert!(lit.actor_lit && !lit.environment_lit);
+        assert!(!parse(&[], &[]).actor_lit);
     }
 
     #[test]
