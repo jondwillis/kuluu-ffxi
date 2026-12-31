@@ -257,7 +257,7 @@
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-23ikd",
-   "basis": "Static read of f_100fa710 (game 30261102_0): the reference skips it, and Kuluu does the same (7de432b59, unit case). No trial; LSB never sends it.",
+   "basis": "Static read of f_100fa710 (game 30261102_0): the reference skips it, and Kuluu does the same (7de432b59, unit case). No check can run here: LSB never repeats a sub-packet number, and scripts/fault_proxy.py cannot decrypt and rewrite a datagram.",
    "chart": "docs/charts/session-datagram-order.md#sub-packet-numbered-at-or-below-the-last-accepted-datagram",
    "chart_game": "30261102_0",
    "chart_unknowns": [
