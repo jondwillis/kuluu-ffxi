@@ -13634,6 +13634,15 @@
    "bead": "kuluu-next-f6s0.30.32",
    "evidence": "artifacts/implement-2d89/s80/mount-start/run.txt",
    "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A partial s2c 0x00D for a player the client does not hold: no player appears until a packet with all update bits (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "One 0x00D with flags 0x0F for an unknown player index, 2.5 yalms ahead of the camera: neither client lists or draws the player. One with flags 0x1F for another index: both clients list Crowd002 (it stands behind the camera, so the entity lists decide). Whether the reference then asks with c2s 0x016 was not measured.",
+   "bead": "kuluu-next-fk50.85",
+   "evidence": "artifacts/implement-2d89/s81/partial00d/result.txt; artifacts/implement-2d89/s81/partial00d/sheet.png; docs/charts/world-render-remote-player-appear.md",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
