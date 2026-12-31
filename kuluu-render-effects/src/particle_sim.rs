@@ -6150,9 +6150,11 @@ fn is_batched_sheet(def: &ParticleGeneratorDef) -> bool {
 // scalar (1.0 by default) on the unbatched arm only.
 const WEATHER_COUNT_SCALE: f32 = 0.3;
 
-// An unscaled burst emits ppe + 1 (Unverified outside weat/: count the elements of one burst), so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
-// particle every period. Under weat/ the inclusive loop runs to trunc(ppe * 0.3), so a burst emits
-// that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
+// An unscaled burst emits ppe + 1, so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
+// particle every period. Identified binary: a burst has count + 1 elements once a rate track sets the
+// count field (docs/charts/effects-generator-emission-and-blend.md); unverified for the header count of a
+// generator with no track outside weat/ (count the elements of one burst). Under weat/ the inclusive
+// loop runs to trunc(ppe * 0.3), so a burst emits that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
 // sheet emits one element per period (FFXiMain.dll 30261102_0 Idle VA 0x1004A6BE), which draws
 // the population itself.
 fn emission_count(g: &LiveGenerator) -> u32 {
