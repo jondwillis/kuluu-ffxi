@@ -124,16 +124,13 @@ impl Keepalive<'_> {
                         .take(codec::SEARCH_COMMENT_LINE_LEN)
                         .collect::<String>()
                 });
-                let Some(payload) = build_subpacket_search_comment_for(
+                let payload = build_subpacket_search_comment_for(
                     self.sub_seq,
                     &lines,
                     self.login,
                     search_record_now(),
                     origin,
-                ) else {
-                    tracing::warn!(?origin, "search comment origin has no observed wire form");
-                    return Ok(Flow::Next);
-                };
+                );
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map

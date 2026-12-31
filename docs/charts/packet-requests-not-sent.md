@@ -38,7 +38,7 @@ Status `built` means built with this chart, with unit tests and no client trial.
 | `0x063` | `0x11` | The end of the dig motion | kuluu-next-dwfc.6.13 | None on LSB |
 | `0x066` | - | The older fishing request | kuluu-next-dwfc.6.13 | None; Kuluu sends `0x110`, and LSB treats both alike |
 | `0x112` | 2 | The map overlay | kuluu-next-dwfc.6.13 | None on LSB |
-| `0x0E0` | genre | Search > Edit Comment, a genre other than Exp. Party and Seek Party | kuluu-next-dwfc.6.13 | The comment is not stored |
+| `0x0E0` | type | Search > Edit Comment, a row other than EXP Party > Seek Party | built | The comment is not stored |
 | `0x03C` | - | The blacklist is not loaded and a tell, `/blist`, poll, emote or party request needs it | kuluu-next-1yjl.85 (another owner) | The list stays empty if the login list is lost |
 | `0x01F` | - | The GM command line of an operator client | none | Not reachable for a player |
 
@@ -143,6 +143,23 @@ The answer arms both again, so each opening sends one set.
 Until the last block arrives, the reference's Unity Information shows "Preparing data. Please wait a moment."
 Kuluu shows this only before the first ranking of a session. After that it keeps the old values until the answer arrives.
 
+## Search comment types
+
+c2s `0x0E0` carries the comment type at `0x94`, 32 bits. The high digit is the genre row and the low digit the subtype row, both counted from 1.
+
+| Genre | Rows | Types |
+| --- | --- | --- |
+| EXP Party, Battle Content, Missions & Quests | seek a party, find members, other | `0x11`-`0x13`, `0x21`-`0x23`, `0x31`-`0x33` |
+| Item | sell, buy, other | `0x41`-`0x43` |
+| Linkshell | seek a linkshell, recruit, other | `0x51`-`0x53` |
+| Looking for Friends | no list; Enter opens the editor | `0x61` |
+| Others | no list; Enter opens the editor | `0x73` |
+
+The client sends when the text or the type changed since the last send. Kuluu sends each time the editor closes.
+`/seacomup` sends type `0x73`. `/seacomup <genre>` sends subtype 3 of that genre, and `/seacomup <genre> <1-3>` the named subtype.
+The genre words are `expparty`, `battlecontent`, `mission&quest`, `item`, `linkshell`, `lookingforfriends` and `others`.
+Kuluu still refuses `/seacomup` with a word (kuluu-next-dwfc.6.13).
+
 ## Help Desk
 
 - `0x0D4`, 8 bytes: a 16-bit count at 4. The client sends it each time the support request window opens, not when the Help Desk menu opens.
@@ -196,11 +213,13 @@ Kuluu sends `0x0D4` only. Its tree parser drops question nodes, so those rows op
 - `0x116` `0x100996A0`, called from `0x1014D830`; both marks cleared at zone-in `0x10093720`; `0x117` `0x100871A0`, called from `0x10233CB0`.
 - `0x01C` `0x100FCB10`; its callers `0x102254D0` (Pet Command list) and `0x10224430` (name lookup); own pet `0x101CDAE0`; minimum interval `0x100F9A80`.
 - `0x017` `0x100FC980`; `0x059` `0x1009F4C0`; `0x063` `0x10088270`, called from `0x1008E740`.
+- `0x0E0` `0x100E5AC0`, called from `0x101DE900` (editor) and `0x101DF150` (`/seacomup`, `0x1007F020`); genre rows `0x1020EE00`; genre words `0x10380118`.
 
 ## Unknowns
 
 - The client language numbers of `GENERIC.CLILANG` and `GENERIC.SELLANG`, and the two words of `GENERIC.VERSION`, were read but not compared with a sent packet.
 - The count of `0x0D4` lives as long as the client in the reference. In Kuluu it restarts with each map session.
+- The words drawn on the Item and Linkshell subtype rows were not observed. Kuluu uses words after the install's help lines 621 to 624.
 - One more caller of the ability name lookup, a text path at `0x10076FF0`, was not read to its end. Kuluu does not send `0x01C` there.
 - Whether the actor table of `0x017` is emptied at a zone change was not found. Kuluu starts it empty with each map connection.
 - These ids go out from Kuluu, but their kinds were not all compared: `0x028` from the linkshell menu, `0x04E` kinds 1 and `0x0F`, `0x053`, `0x05D`, `0x05E`, the triggers of `0x061`, `0x078` kind 5, `0x0A0`, `0x0A1`, `0x0C4`, `0x0E7`, `0x0E8`, `0x0EA`, `0x0F2`, `0x0F4` to `0x0F6`, `0x100`, `0x102`, `0x119`, and the kind `0x18` of `0x0B5` and `0x27` of `0x0B7`.

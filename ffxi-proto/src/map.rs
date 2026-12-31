@@ -467,6 +467,22 @@ pub mod search_comment {
             Genre::from_index((kind as usize >> 4).checked_sub(1)?)
         }
 
+        /// The subtype a genre without a subtype list stands for. Enter on such a
+        /// genre opens the editor at once.
+        pub fn only_subtype(self) -> Option<Subtype> {
+            match self {
+                Genre::LookingForFriends => Some(Subtype::SeekParty),
+                Genre::Others => Some(Subtype::Other),
+                _ => None,
+            }
+        }
+
+        /// The comment type c2s 0x0E0 carries: the genre in the high digit and
+        /// the subtype in the low digit, both counted from 1.
+        pub fn comment_type(self, subtype: Subtype) -> u32 {
+            (self.index() as u32 + 1) << 4 | (subtype.index() as u32 + 1)
+        }
+
         pub fn label(self) -> &'static str {
             match self {
                 Genre::ExpParty => "EXP Party",
@@ -480,7 +496,8 @@ pub mod search_comment {
         }
     }
 
-    /// Subtypes in the order shown by the Search list for EXP Party.
+    /// Subtypes in the order shown by the Search list. The variants carry the
+    /// EXP Party names; Item and Linkshell show other rows in the same places.
     #[derive(
         Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
     )]
@@ -505,11 +522,16 @@ pub mod search_comment {
             Subtype::ALL.get(index).copied()
         }
 
-        pub fn label(self) -> &'static str {
-            match self {
-                Subtype::SeekParty => "Seek Party",
-                Subtype::FindMember => "Find Member",
-                Subtype::Other => "Other",
+        /// The row of `genre`'s list. The Item and Linkshell words follow the help
+        /// lines of the install; their drawn words were not observed.
+        pub fn label(self, genre: Genre) -> &'static str {
+            match (self, genre) {
+                (Subtype::SeekParty, Genre::Item) => "Sell",
+                (Subtype::FindMember, Genre::Item) => "Buy",
+                (Subtype::SeekParty, Genre::Linkshell) => "Seek Linkshell",
+                (Subtype::SeekParty, _) => "Seek Party",
+                (Subtype::FindMember, _) => "Find Member",
+                (Subtype::Other, _) => "Other",
             }
         }
     }
