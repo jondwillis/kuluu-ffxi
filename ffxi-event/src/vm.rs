@@ -5897,7 +5897,11 @@ impl EventVm {
                                 spatial: false,
                             });
                         }
-                        (OP_ENTITYSPEED, TURN_RATE_OWN..=HEAD_LOOK_RATE_NAMED) => {
+                        (
+                            OP_ENTITYSPEED,
+                            TURN_RATE_OWN | TURN_RATE_NAMED | HEAD_LOOK_RATE_OWN
+                            | HEAD_LOOK_RATE_NAMED,
+                        ) => {
                             let (target, value_ofs) = match sub {
                                 TURN_RATE_NAMED | HEAD_LOOK_RATE_NAMED => (
                                     ActorLookup(self.eventgetcode2(ACTOR_SPEED_TARGET_OFS)),
