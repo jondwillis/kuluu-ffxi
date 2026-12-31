@@ -612,6 +612,24 @@
    "scorecard_rows": [
     "targeting: F1 to F11 over the <stpt> party cursor"
    ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Marker height, camera point and size of large monsters set by their init routine (stages 0x9E, 0xAD, 0xB4, 0x99)",
+   "feature_id": "targeting.marker-height-camera-point-and-size-of-l-e9f60d",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.68",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "A Bomb of model file 1582 (0x9E); model file 1771 (0x99); NIN cast motion cst0 (0xB4).",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The caller that draws at the 0x9E anchor",
+    "Which camera modes read the 0xAD height"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
   }
  ]
 }
