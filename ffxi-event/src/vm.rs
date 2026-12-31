@@ -2830,7 +2830,7 @@ impl EventVm {
     /// (docs/charts/npc-event-opcodes-stepped-over.md, "The item rows of 0xD4 cases 4 and 5").
     fn item_row_data(&self, opens_at_augments: bool) -> Option<ItemRowData> {
         let mut extdata = [0u8; ITEM_ROW_WORDS * 4];
-        for (word, bytes) in extdata.chunks_exact_mut(4).enumerate() {
+        for (word, bytes) in extdata.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             bytes.copy_from_slice(&self.getworkofs(6 + 2 * word, 0).to_le_bytes());
         }
         (extdata[..2] != NO_ITEM_DATA).then_some(ItemRowData {
