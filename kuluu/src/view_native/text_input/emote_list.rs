@@ -133,7 +133,7 @@ pub(super) fn handle_emote_list_key(
                 InputMode::Menu(stack.clone()),
             );
             if next.is_some() {
-                tokens.hold(held_line(&row.label));
+                tokens.hold_menu_line(held_line(&row.label));
             }
             return Some(next);
         }

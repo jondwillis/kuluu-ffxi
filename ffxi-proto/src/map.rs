@@ -504,6 +504,22 @@ pub mod search_comment {
                 Genre::Others => "Others",
             }
         }
+
+        /// The genre that the first word of `/seacomup` names, in any case
+        /// (docs/charts/packet-requests-not-sent.md#search-comment-types).
+        pub fn from_command_word(word: &str) -> Option<Genre> {
+            const WORDS: [&str; 7] = [
+                "expparty",
+                "battlecontent",
+                "mission&quest",
+                "item",
+                "linkshell",
+                "lookingforfriends",
+                "others",
+            ];
+            let row = WORDS.iter().position(|w| w.eq_ignore_ascii_case(word))?;
+            Genre::from_index(row)
+        }
     }
 
     /// Subtypes in the order shown by the Search list. The variants carry the
@@ -547,15 +563,19 @@ pub mod search_comment {
     }
 
     /// The menu path or slash command that issued a search comment.
-    #[derive(
-        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
-    )]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
     pub enum Origin {
-        /// `/seacomup`.
-        #[default]
-        Slash,
+        /// `/seacomup`, with the genre and subtype it names.
+        Slash { genre: Genre, subtype: Subtype },
         /// Search > Edit Comment with the chosen genre and subtype.
         Menu { genre: Genre, subtype: Subtype },
+    }
+
+    impl Origin {
+        pub fn comment_type(self) -> u32 {
+            let (Origin::Slash { genre, subtype } | Origin::Menu { genre, subtype }) = self;
+            genre.comment_type(subtype)
+        }
     }
 }
 

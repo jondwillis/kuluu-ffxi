@@ -81,6 +81,8 @@ impl Plugin for TextTokenPlugin {
 #[derive(Resource, Debug, Default)]
 pub struct TextTokens {
     held: Option<String>,
+    /// A menu made the held line, so its command error repeats no line.
+    menu_line: bool,
     pick: Option<u32>,
     /// The last confirmed sub-target pick and the zone it was made in.
     last_sub_target: Option<(Option<u16>, u32)>,
@@ -90,6 +92,18 @@ impl TextTokens {
     /// Keep `line` until the sub-target cursor confirms or cancels.
     pub(super) fn hold(&mut self, line: String) {
         self.held = Some(line);
+        self.menu_line = false;
+    }
+
+    /// Keeps the line of a menu row, such as an Emote List pick.
+    pub(super) fn hold_menu_line(&mut self, line: String) {
+        self.held = Some(line);
+        self.menu_line = true;
+    }
+
+    /// Whether the line that is sent now came from a menu row.
+    pub(super) fn sends_menu_line(&self) -> bool {
+        self.menu_line && self.pick.is_some()
     }
 
     /// The last pick (`<lastst>`), dropped once the zone differs.
@@ -1278,6 +1292,54 @@ pub(crate) mod tests {
                     _ => None,
                 })
                 .collect()
+        }
+
+        #[test]
+        fn a_refused_emote_from_a_menu_repeats_no_line() {
+            use crate::view_native::command_feedback::CommandFeedbackEmitted;
+            use crate::view_native::command_surface::CommandFeedback;
+            use crate::view_native::refused_requests::RefusedRequestsPlugin;
+            use crate::view_native::style_lock::StyleLockState;
+            use kuluu_render::EventLog;
+            for menu in [true, false] {
+                let (mut app, mut rx) = pick_app(true);
+                app.init_resource::<Time<Real>>()
+                    .init_resource::<EventLog>()
+                    .init_resource::<StyleLockState>()
+                    .add_plugins(RefusedRequestsPlugin);
+                submit(&mut app, "/wave <st>");
+                assert!(held_candidate(&app).flatten().is_some());
+                let mut tokens = app.world_mut().resource_mut::<TextTokens>();
+                if menu {
+                    tokens.hold_menu_line("/wave <st>".into());
+                }
+                press(&mut app, KeyCode::Enter, Key::Enter);
+                assert!(std::iter::from_fn(|| rx.try_recv().ok())
+                    .any(|command| matches!(command, AgentCommand::Emote { .. })));
+                app.world_mut()
+                    .resource_mut::<Messages<CommandFeedbackEmitted>>()
+                    .clear();
+                app.world_mut().resource_mut::<EventLog>().push(
+                    kuluu_snapshot::ViewerEvent::RequestRefused {
+                        packet_id: ffxi_proto::map::c2s::MOTION,
+                    },
+                );
+                app.update();
+                let shown: Vec<_> = app
+                    .world_mut()
+                    .resource_mut::<Messages<CommandFeedbackEmitted>>()
+                    .drain()
+                    .map(|emitted| emitted.0)
+                    .collect();
+                let want = if menu {
+                    CommandFeedback::KeyCommandError
+                } else {
+                    CommandFeedback::CommandError {
+                        echo: "/wave <st>".into(),
+                    }
+                };
+                assert_eq!(shown, [want], "menu {menu}");
+            }
         }
 
         fn echo_lines(app: &App) -> Vec<String> {

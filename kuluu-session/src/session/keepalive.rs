@@ -273,8 +273,10 @@ struct Keepalive<'a> {
     is_healing: bool,
     rest_send_gate: rest_send_gate::RestSendGate,
     status_query: status_query::StatusQuery,
+    job_lock_off: job_lock_off::JobLockOff,
     search_comment: [String; 3],
-    search_comment_sent: Option<[String; 3]>,
+    /// The last sent comment and its type.
+    search_comment_sent: Option<([String; 3], u32)>,
     inbound_injection: crate::inbound_injection::InboundInjection,
     login: crate::lobby_client::LoginMasks,
     last_keepalive_pos: Vec3,
@@ -484,7 +486,7 @@ impl<'a> Keepalive<'a> {
         let search_comment: [String; 3] = Default::default();
         // The comment as last sent. The reference sent an unchanged comment
         // again only while it was empty.
-        let search_comment_sent: Option<[String; 3]> = None;
+        let search_comment_sent: Option<([String; 3], u32)> = None;
         let inbound_injection = crate::inbound_injection::InboundInjection::from_env();
         let last_keepalive_pos: Vec3 = ctx.self_pos.pos;
 
@@ -586,6 +588,7 @@ impl<'a> Keepalive<'a> {
             is_healing,
             rest_send_gate: Default::default(),
             status_query: Default::default(),
+            job_lock_off: Default::default(),
             search_comment,
             search_comment_sent,
             inbound_injection,
@@ -719,7 +722,7 @@ impl<'a> Keepalive<'a> {
             AgentCommand::SetConfigFlag { .. }
             | AgentCommand::SetChatFilters { .. }
             | AgentCommand::SetSearchCommentLine { .. }
-            | AgentCommand::RegisterSearchComment
+            | AgentCommand::RegisterSearchComment { .. }
             | AgentCommand::SubmitSearchComment { .. }
             | AgentCommand::RequestServerMessage
             | AgentCommand::SetJobMasteryDisplay { .. } => self.settings_command(cmd).await,
@@ -993,6 +996,7 @@ impl<'a> Keepalive<'a> {
         self.tick_trailing_own_request(&mut payload);
         self.tick_partial_actor_requests(&mut payload);
         self.tick_status_query(&mut payload);
+        self.tick_job_lock_off(&mut payload);
         self.tick_held_packets(&mut payload);
         self.tick_delivery(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
@@ -1386,6 +1390,46 @@ impl<'a> Keepalive<'a> {
         }
         payload.extend(build_subpacket_clistatus(self.sub_seq));
         self.sub_seq = self.sub_seq.wrapping_add(1);
+    }
+
+    /// Adds a refused style lock release to the periodic datagram while a job menu is open.
+    fn tick_job_lock_off(&mut self, payload: &mut Vec<u8>) {
+        let now = std::time::Instant::now();
+        if !self.local_menu.sends_lock_off()
+            || !self.send_cadence.due(now)
+            || !self.job_lock_off.take_due(now, &mut self.rest_send_gate)
+        {
+            return;
+        }
+        payload.extend(self.style_lock_off());
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+    }
+
+    /// The request that takes the style lock off, built with the current sequence number. The
+    /// viewer's record of the lock follows it.
+    fn style_lock_off(&self) -> Vec<u8> {
+        let _ = self.event_tx.send(AgentEvent::StyleLockSet { on: false });
+        let mode = ffxi_proto::map::style_lock::OFF;
+        build_subpacket_style_lock(self.sub_seq, mode, false, &[])
+    }
+
+    /// Takes the style lock off, then sends the job change. The reference sends the job change
+    /// after its animation (docs/charts/packet-request-bytes.md).
+    async fn change_job(&mut self, main_job: Option<u8>, sub_job: Option<u8>) {
+        let now = std::time::Instant::now();
+        if self.job_lock_off.job_chosen(now, &mut self.rest_send_gate) {
+            let payload = self.style_lock_off();
+            self.send_or_report(&payload, "style lock off").await;
+        }
+        send_myroom_job(
+            self.map,
+            main_job,
+            sub_job,
+            &mut self.sub_seq,
+            self.server_last_seq,
+            &self.event_tx,
+        )
+        .await;
     }
 
     /// Adds a confirmed Mog House exit's 0x05E to the periodic datagram once the

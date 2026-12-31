@@ -33,12 +33,15 @@ use kuluu_snapshot::ViewerEvent;
 pub struct StyleLockWait {
     /// Real time of the last admitted request that was not a query.
     last_change: Option<Duration>,
+    /// `last_change` before that request.
+    earlier_change: Option<Duration>,
 }
 
 impl StyleLockWait {
     /// The reference admitted a change 9.80 s after the previous request left
     /// it and refused one between about 9.72 and 9.84 s after. The exact wait
-    /// is unobserved.
+    /// is unobserved. The client's own number is 9000 ms; why the measured wait is longer is
+    /// unknown (docs/charts/packet-request-bytes.md, Style lock wait).
     pub const WAIT: Duration = Duration::from_millis(9_750);
 
     /// True when a request of `mode` may be sent at real time `now`. An
@@ -53,9 +56,34 @@ impl StyleLockWait {
         {
             return false;
         }
-        self.last_change = Some(now);
+        self.earlier_change = self.last_change.replace(now);
         true
     }
+
+    /// Takes back the wait of the last admitted change, whose request did not leave.
+    pub fn take_back(&mut self) {
+        self.last_change = self.earlier_change;
+    }
+}
+
+/// Asks to change the lock by a typed line or the set menu. Gives the mode to send and records
+/// it, or `None` while the wait of an earlier change holds it.
+pub fn admit_change(
+    state: Option<&mut StyleLockState>,
+    wait: Option<&mut StyleLockWait>,
+    now: Option<Duration>,
+    mode: StyleLockMode,
+) -> Option<StyleLockMode> {
+    let mode = state.as_deref().map_or(mode, |state| state.resolve(mode));
+    if let (Some(wait), Some(now)) = (wait, now) {
+        if !wait.admit(mode, now) {
+            return None;
+        }
+    }
+    if let Some(state) = state {
+        state.note_sent(mode);
+    }
+    Some(mode)
 }
 
 /// Whether the client has the style lock on, for the character the session
@@ -102,8 +130,8 @@ impl StyleLockState {
         }
     }
 
-    /// Records the mode an s2c 0x11B set. The server's packet is not a
-    /// request, so nothing is sent back.
+    /// Records the mode an s2c 0x11B set, or the lock that the session took off with a job
+    /// change. Nothing is sent back.
     pub fn note_server_set(&mut self, on: bool) {
         self.on = Some(on);
     }
@@ -233,6 +261,32 @@ mod tests {
         assert!(wait.admit(StyleLockMode::Off, secs(0.5)));
         assert!(wait.admit(StyleLockMode::Query, secs(1.0)));
         assert!(!wait.admit(StyleLockMode::On, secs(1.5)));
+    }
+
+    #[test]
+    fn a_typed_change_holds_the_set_menu_and_a_refusal_keeps_the_state() {
+        let (mut state, mut wait) = (StyleLockState::default(), StyleLockWait::default());
+        let mut ask = |mode, at| admit_change(Some(&mut state), Some(&mut wait), Some(at), mode);
+        assert_eq!(ask(StyleLockMode::Off, secs(0.0)), Some(StyleLockMode::Off));
+        assert_eq!(ask(StyleLockMode::Set, secs(5.0)), None);
+        assert_eq!(state.on(), Some(false));
+        let set = admit_change(
+            Some(&mut state),
+            Some(&mut wait),
+            Some(secs(10.0)),
+            StyleLockMode::Set,
+        );
+        assert_eq!(set, Some(StyleLockMode::Set));
+        assert_eq!(state.on(), Some(true));
+    }
+
+    #[test]
+    fn a_change_that_did_not_leave_gives_its_wait_back() {
+        let mut wait = StyleLockWait::default();
+        assert!(wait.admit(StyleLockMode::Set, secs(0.0)));
+        wait.take_back();
+        assert!(wait.admit(StyleLockMode::Set, secs(1.1)));
+        assert!(!wait.admit(StyleLockMode::Off, secs(2.0)));
     }
 
     #[test]

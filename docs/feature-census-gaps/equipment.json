@@ -161,24 +161,24 @@
    "family": "equipment",
    "scenario": "Set menu Style Lock inside 9 s of the last lock change: the reference holds it, Kuluu sends it",
    "feature_id": "equipment.set-menu-style-lock-inside-9-s-of-the-la-ac0141",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.24",
-   "basis": "Static read of the set menu path (0x101A93C0, 0x101A92D0). Not built.",
+   "owner_bead": "kuluu-next-dwfc.6.29",
+   "basis": "Static read of the set menu path (0x101A93C0, 0x101A92D0). Built, uncompiled: the typed commands and the set menu ask one wait (kuluu/src/view_native/style_lock.rs).",
    "reachability": "Shared server, one saved set and /lockstyle off before it.",
-   "chart": "docs/charts/packet-request-bytes.md#what-a-refusal-shows",
+   "chart": "docs/charts/packet-request-bytes.md#style-lock-wait",
    "chart_game": "30261102_0"
   },
   {
    "family": "equipment",
    "scenario": "Style lock taken off by a job change (c2s 0x053), and sent again when the Mog House menu opens",
    "feature_id": "equipment.style-lock-taken-off-by-a-job-change-c2s-82098a",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.24",
-   "basis": "Static read of the job change senders (0x101D4890, 0x101D68A0) and the retry (0x10146640, 0x10146A80). Kuluu sends no such request.",
+   "owner_bead": "kuluu-next-dwfc.6.29",
+   "basis": "Static read of the job change senders (0x101D4890, 0x101D68A0) and the second try (0x10146640, 0x10146A80). Built, uncompiled (kuluu-session/src/session/job_lock_off.rs).",
    "reachability": "Mog House, style lock on, then a job change; outbound tap.",
-   "chart": "docs/charts/packet-request-bytes.md#what-a-refusal-shows",
+   "chart": "docs/charts/packet-request-bytes.md#style-lock-off-at-a-job-change",
    "chart_game": "30261102_0"
   }
  ]

@@ -156,9 +156,16 @@ c2s `0x0E0` carries the comment type at `0x94`, 32 bits. The high digit is the g
 | Others | no list; Enter opens the editor | `0x73` |
 
 The client sends when the text or the type changed since the last send. Kuluu sends each time the editor closes.
+
 `/seacomup` sends type `0x73`. `/seacomup <genre>` sends subtype 3 of that genre, and `/seacomup <genre> <1-3>` the named subtype.
-The genre words are `expparty`, `battlecontent`, `mission&quest`, `item`, `linkshell`, `lookingforfriends` and `others`.
-Kuluu still refuses `/seacomup` with a word (kuluu-next-dwfc.6.13).
+The genre words are `expparty`, `battlecontent`, `mission&quest`, `item`, `linkshell`, `lookingforfriends` and `others`, in any case.
+
+- A word outside the list, or a number outside 1 to 3, is the command error. The client reads the digits that start the word and ignores further words.
+- `lookingforfriends` always sends `0x61` and `others` always `0x73`. The number must still be 1 to 3.
+- The command error also answers while the Edit Comment window is open. Kuluu takes no typed line there.
+- Each accepted line prints "Registration successful.", also when text and type did not change and nothing leaves.
+- An empty comment left at each `/seacomup` in the recorded trial (`docs/social-status-observations.json`). Kuluu does the same.
+- The client's Japanese genre words are not built.
 
 ## Help Desk
 

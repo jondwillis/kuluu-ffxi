@@ -783,42 +783,22 @@ pub const SEARCH_COMMENT_LINE_LEN: usize = 40;
 /// Text bytes in the search comment packet, before its zero byte.
 const SEARCH_COMMENT_TEXT_LEN: usize = 123;
 
-/// c2s 0x0E0 as the reference sent it for `/seacomup`
+/// c2s 0x0E0 for a typed origin, as the reference sent it for `/seacomup`
 /// (docs/social-status-observations.json). The three lines start at 0, 40 and
 /// 80 of a space-padded text; an empty comment is all zero bytes. The tail
 /// holds the [`crate::search_record`] time and byte, the account's expansion
 /// word from the lobby's 0x05 and the installed mask of the 0x26
 /// (docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json).
+///
+/// The comment type is at 148. The recorded reference packets hold EXP Party >
+/// Seek Party and Others; the other types follow docs/charts/packet-requests-not-sent.md#search-comment-types.
 pub fn build_subpacket_search_comment(
-    sync: u16,
-    lines: &[String; 3],
-    login: crate::lobby_client::LoginMasks,
-    record: crate::search_record::SearchRecord,
-) -> Vec<u8> {
-    build_subpacket_search_comment_for(
-        sync,
-        lines,
-        login,
-        record,
-        ffxi_proto::map::search_comment::Origin::Slash,
-    )
-}
-
-/// c2s 0x0E0 for a typed origin, with the comment type at 148. The recorded
-/// reference packet holds EXP Party > Seek Party; the other types follow
-/// docs/charts/packet-requests-not-sent.md#search-comment-types.
-pub fn build_subpacket_search_comment_for(
     sync: u16,
     lines: &[String; 3],
     login: crate::lobby_client::LoginMasks,
     record: crate::search_record::SearchRecord,
     origin: ffxi_proto::map::search_comment::Origin,
 ) -> Vec<u8> {
-    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
-    let kind = match origin {
-        Origin::Slash => Genre::Others.comment_type(Subtype::Other),
-        Origin::Menu { genre, subtype } => genre.comment_type(subtype),
-    };
     let mut buf = vec![0u8; 152];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::SEARCH_COMMENT,
@@ -839,7 +819,7 @@ pub fn build_subpacket_search_comment_for(
     buf[139] = record.byte;
     buf[140..144].copy_from_slice(&login.server.excode_server.to_le_bytes());
     buf[144..148].copy_from_slice(&login.installed.to_le_bytes());
-    buf[148..152].copy_from_slice(&kind.to_le_bytes());
+    buf[148..152].copy_from_slice(&origin.comment_type().to_le_bytes());
     buf
 }
 
@@ -2212,22 +2192,13 @@ pub(crate) fn build_subpacket_scenario_item(
 // slot (0x029_item_move.cpp process), which retail requests with 0xFF (unverified).
 pub(crate) const ITEM_MOVE_AUTO_SLOT: u8 = 0xFF;
 
-pub(crate) fn build_subpacket_maprect(
-    sync: u16,
-    rect_id: u32,
-    x: f32,
-    y: f32,
-    z: f32,
-    act_index: u16,
-) -> Vec<u8> {
+/// c2s 0x05E for a crossed zone line. The reference has one sender for this and for the Mog House
+/// exit. It writes no position and no ActIndex, and the exit bytes are 0 outside a Mog House
+/// (docs/charts/packet-request-bytes.md, Zone line request).
+pub(crate) fn build_subpacket_maprect(sync: u16, rect_id: u32) -> Vec<u8> {
     let mut buf = vec![0u8; 24];
     buf[0..4].copy_from_slice(&build_subpacket_header(0x05E, 6, sync));
     buf[4..8].copy_from_slice(&rect_id.to_le_bytes());
-    buf[8..12].copy_from_slice(&x.to_le_bytes());
-    buf[12..16].copy_from_slice(&y.to_le_bytes());
-    buf[16..20].copy_from_slice(&z.to_le_bytes());
-    buf[20..22].copy_from_slice(&act_index.to_le_bytes());
-
     buf
 }
 
@@ -2250,10 +2221,7 @@ pub(crate) const ZMRQ_LE: u32 = u32::from_le_bytes(*b"zmrq");
 /// words zero for this RectID, wherever the player stands
 /// (docs/mog-house-change-floors-c2s-observations-20261215.json).
 pub(crate) fn build_subpacket_maprect_mh_exit(sync: u16, exit_bit: u8, exit_mode: u8) -> Vec<u8> {
-    let mut buf = vec![0u8; 24];
-    buf[0..4].copy_from_slice(&build_subpacket_header(0x05E, 6, sync));
-
-    buf[4..8].copy_from_slice(&ZMRQ_LE.to_le_bytes());
+    let mut buf = build_subpacket_maprect(sync, ZMRQ_LE);
     buf[22] = exit_bit;
     buf[23] = exit_mode;
     buf

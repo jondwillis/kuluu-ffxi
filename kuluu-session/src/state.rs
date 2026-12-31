@@ -4303,7 +4303,8 @@ pub enum AgentEvent {
         target_id: Option<u32>,
     },
 
-    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static. The
+    /// session also sends false when a job change took the lock off.
     StyleLockSet {
         on: bool,
     },
@@ -6114,8 +6115,11 @@ pub enum AgentCommand {
         text: String,
     },
 
-    /// Send the search comment (c2s 0x0E0).
-    RegisterSearchComment,
+    /// Send the search comment (c2s 0x0E0) under one genre and subtype.
+    RegisterSearchComment {
+        genre: ffxi_proto::map::search_comment::Genre,
+        subtype: ffxi_proto::map::search_comment::Subtype,
+    },
 
     /// Send one typed search comment from the Edit Comment menu (c2s 0x0E0).
     SubmitSearchComment {

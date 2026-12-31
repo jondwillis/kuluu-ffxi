@@ -1020,22 +1020,41 @@ pub(crate) const SOCIAL_STATUS_COMMANDS: &[Command] = &[
     Command {
         names: &["seacomup"],
         set: CommandSet::Retail,
-        usage: "",
+        usage: "[genre] [1-3]",
         summary: "register your search comment",
-        handler: |c| {
-            if !c.rest.trim().is_empty() {
-                return command_error(c);
-            }
-            SlashOutcome::CommandWithFeedback {
-                command: AgentCommand::RegisterSearchComment,
-                feedback: CommandFeedback::game_message(
-                    MessageResource::Notices,
-                    SEARCH_COMMENT_REGISTERED,
-                ),
-            }
-        },
+        handler: register_search_comment,
     },
 ];
+
+/// `/seacomup [genre] [1-3]` registers the comment under a genre. Without a number the subtype is
+/// the third; Looking for Friends and Others have one subtype each and take any of the three
+/// numbers (docs/charts/packet-requests-not-sent.md#search-comment-types).
+fn register_search_comment(c: &SlashCtx) -> SlashOutcome {
+    use ffxi_proto::map::search_comment::{Genre, Subtype};
+    let mut words = c.rest.split_whitespace();
+    let genre = words
+        .next()
+        .map_or(Some(Genre::Others), Genre::from_command_word);
+    let subtype = words.next().map_or(Some(Subtype::Other), |word| {
+        // The client reads the digits that start the word.
+        let digits = word.split(|c: char| !c.is_ascii_digit()).next()?;
+        let row = digits.parse::<usize>().ok()?.checked_sub(1)?;
+        Subtype::from_index(row)
+    });
+    let (Some(genre), Some(subtype)) = (genre, subtype) else {
+        return command_error(c);
+    };
+    SlashOutcome::CommandWithFeedback {
+        command: AgentCommand::RegisterSearchComment {
+            genre,
+            subtype: genre.only_subtype().unwrap_or(subtype),
+        },
+        feedback: CommandFeedback::game_message(
+            MessageResource::Notices,
+            SEARCH_COMMENT_REGISTERED,
+        ),
+    }
+}
 
 /// "Registration successful."
 const SEARCH_COMMENT_REGISTERED: u16 = 225;
@@ -4640,6 +4659,11 @@ pub(crate) mod tests {
             "/seacom hello there",
             "/seacom 0 zzz",
             "/seacomup zzz",
+            "/seacomup item 0",
+            "/seacomup item 4",
+            "/seacomup others 4",
+            "/seacomup item sell",
+            "/seacomup 1",
         ] {
             assert!(
                 matches!(
@@ -4649,17 +4673,30 @@ pub(crate) mod tests {
                 "{line}"
             );
         }
-        assert!(matches!(
-            parse_with_registry("/seacomup", registry),
-            SlashOutcome::CommandWithFeedback {
-                command: AgentCommand::RegisterSearchComment,
-                feedback: CommandFeedback::GameMessage {
-                    resource: MessageResource::Notices,
-                    index: SEARCH_COMMENT_REGISTERED,
-                    ..
-                },
+        for (line, kind) in [
+            ("/seacomup", 0x73),
+            ("/seacomup expparty", 0x13),
+            ("/seacomup BattleContent 1", 0x21),
+            ("/seacomup mission&quest 2", 0x32),
+            ("/seacomup item 3", 0x43),
+            ("/seacomup item 1x", 0x41),
+            ("/seacomup linkshell 1 more", 0x51),
+            ("/seacomup lookingforfriends", 0x61),
+            ("/seacomup others 1", 0x73),
+        ] {
+            match parse_with_registry(line, registry) {
+                SlashOutcome::CommandWithFeedback {
+                    command: AgentCommand::RegisterSearchComment { genre, subtype },
+                    feedback:
+                        CommandFeedback::GameMessage {
+                            resource: MessageResource::Notices,
+                            index: SEARCH_COMMENT_REGISTERED,
+                            ..
+                        },
+                } => assert_eq!(genre.comment_type(subtype), kind, "{line}"),
+                other => panic!("{line}: {other:?}"),
             }
-        ));
+        }
     }
 
     /// Omitting SocialStatusPlugin leaves its words unclaimed.

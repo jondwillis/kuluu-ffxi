@@ -648,6 +648,18 @@
    "chart_game": "30261102_0",
    "basis": "Static read of the reference. Kuluu follows the read rule (not compiled yet). No client ran.",
    "evidence": "docs/charts/mog-house-moogle-lines.md"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: a choice of the present main or support job plays the error sound and sends nothing",
+   "feature_id": "mog-house.change-jobs-a-choice-of-the-present-main-fb657f",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.29",
+   "chart": "docs/charts/packet-request-bytes.md#style-lock-off-at-a-job-change",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the job grid (0x10146E90). Kuluu sends c2s 0x100 for it. Not built.",
+   "reachability": "Own Mog House or a Nomad Moogle; outbound tap and the error sound."
   }
  ]
 }

@@ -11,6 +11,7 @@ use ffxi_proto::map::pbx;
 
 mod exits;
 mod gardening;
+mod job_lock;
 mod layout;
 mod mannequin;
 mod remodel;
@@ -2355,7 +2356,7 @@ mod tests {
         assert_eq!(up.choices, root.choices);
     }
 
-    fn job_info() -> JobInfoState {
+    pub(super) fn job_info() -> JobInfoState {
         let mut job_levels = [0u8; ffxi_proto::decode::JobInfo::MAX_JOBTYPE];
         job_levels[1] = 75;
         job_levels[3] = 37;
@@ -2612,7 +2613,7 @@ mod tests {
             .find(|level| Some(level.prompt()) == frame.prompt.as_deref())
     }
 
-    fn open_chooser(s: &mut LocalMenuSession, info: JobInfoState) -> DialogState {
+    pub(super) fn open_chooser(s: &mut LocalMenuSession, info: JobInfoState) -> DialogState {
         let root = s.open_mog_menu(Some(info));
         match pick(s, &root, CHANGE_JOBS_ROW) {
             Advance::JobsOpened { frame, .. } => frame,
