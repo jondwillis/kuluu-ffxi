@@ -312,7 +312,23 @@ fn sequence_routine(asset: &TransportAsset, animation: u8) -> Option<&Scheduler>
     asset.routines.iter().find(|r| r.name == name)
 }
 
-/// The position and facing that the sequence's path stages give the ship, or `None` when no
+/// The pose that a path stage gives a ship.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct PathPose {
+    position: Vec3,
+    turn: Option<PathTurn>,
+}
+
+/// How a path stage turns a ship along its path, in radians of the DAT frame.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct PathTurn {
+    yaw: f32,
+    /// The slope of the path: a ship that climbs or descends lifts or drops its bow
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Slope of a ship on its path").
+    pitch: f32,
+}
+
+/// The pose that the sequence's path stages give the ship, or `None` when no
 /// stage places it. A path stage that was over when this client caught the sequence up places
 /// nothing, so a ship that was already docked keeps its wire position and heading
 /// (docs/ship-sequence-seek-static-implement-084c-w610-20261226.json).
@@ -321,10 +337,10 @@ fn transport_pose(
     animation: u8,
     elapsed_frames: f32,
     caught_up_frames: f32,
-) -> Option<(Vec3, Option<f32>)> {
+) -> Option<PathPose> {
     let routine = sequence_routine(asset, animation)?;
     let mut position = None;
-    let mut yaw = None;
+    let mut turn = None;
     for stage in &routine.stages {
         let Some(motion) = stage.stage.follow_points else {
             continue;
@@ -354,11 +370,14 @@ fn transport_pose(
             let delta = Vec3::from_array(path.tangent(t));
             let delta = if forward { delta } else { -delta };
             if delta.x != 0.0 || delta.z != 0.0 {
-                yaw = Some(-delta.z.atan2(delta.x) + motion.rotation);
+                turn = Some(PathTurn {
+                    yaw: -delta.z.atan2(delta.x) + motion.rotation,
+                    pitch: delta.y.atan2(delta.x.hypot(delta.z)),
+                });
             }
         }
     }
-    position.map(|p| (p, yaw))
+    position.map(|position| PathPose { position, turn })
 }
 
 // FFXiMain.dll horizonxi-2023 RVA 0x5DCC0 / retail-2026-09 RVA 0x5E890: point-list motion
@@ -374,13 +393,14 @@ fn eased_progress(t: f32, mode: u32) -> f32 {
 }
 
 /// The pose `pose_transports` last wrote for a transport entity: the path sample (or the wire
-/// position when no path applies) in the wire frame, and the yaw it applied. Read-only
+/// position when no path applies) in the wire frame, and the turn it applied. Read-only
 /// observers such as the agent socket `transport_pose` query use it.
 #[derive(Component, Default, Debug, Clone, PartialEq)]
 pub struct RenderedTransportPose {
     pub name: Option<String>,
     pub pos: kuluu_snapshot::Vec3,
     pub yaw: f32,
+    pub pitch: f32,
 }
 
 #[derive(Component, Default)]
@@ -497,11 +517,17 @@ fn pose_transports(
         let age = elapsed.map(|time| playback.elapsed(wire.animation, animation_start, time));
         let length = sequence_routine(asset, wire.animation).map(Scheduler::end_frame);
         *visibility = shown(playback.draws(record, animation_start, age, length));
-        let (position, yaw) = age
+        let PathPose { position, turn } = age
             .and_then(|age| transport_pose(asset, wire.animation, age, playback.caught_up_frames))
-            .unwrap_or((native, None));
-        let yaw = yaw.unwrap_or_else(|| heading_yaw(wire.heading));
-        *transform = native_model_transform(position, yaw);
+            .unwrap_or(PathPose {
+                position: native,
+                turn: None,
+            });
+        let PathTurn { yaw, pitch } = turn.unwrap_or(PathTurn {
+            yaw: heading_yaw(wire.heading),
+            pitch: 0.0,
+        });
+        *transform = path_model_transform(position, yaw, pitch);
         // `wire_native_position` swaps y and z, so the same swap returns the wire frame.
         *rendered = RenderedTransportPose {
             name: wire.name.clone(),
@@ -511,6 +537,7 @@ fn pose_transports(
                 z: position.y,
             },
             yaw,
+            pitch,
         };
     }
 }
@@ -522,6 +549,12 @@ pub(crate) fn wire_native_position(pos: kuluu_snapshot::Vec3) -> Vec3 {
 
 pub(crate) fn heading_yaw(heading: u8) -> f32 {
     heading as f32 * std::f32::consts::TAU / 256.0
+}
+
+/// [`native_model_transform`] of a model whose bow, its +x axis, first tilts by `pitch`.
+fn path_model_transform(position: Vec3, yaw: f32, pitch: f32) -> Transform {
+    let placed = native_model_transform(position, yaw);
+    placed.with_rotation(placed.rotation * Quat::from_rotation_z(pitch))
 }
 
 /// The entity transform that places a DAT-space model at `position` with `yaw`.
@@ -1300,6 +1333,34 @@ mod tests {
         });
     }
 
+    /// The path runs along +x and climbs, which is -y in the DAT, at 3 in 4.
+    #[test]
+    fn a_ship_lifts_its_bow_by_the_slope_of_its_path() {
+        const FACING: u32 = PATH_FACE_DIRECTION;
+        let slope = 0.75_f32.atan();
+        for (flags, bow_height) in [(PATH_FORWARD | FACING, 0.6), (FACING, -0.6)] {
+            let asset = TransportAsset {
+                routines: vec![Scheduler {
+                    name: *b"seq0",
+                    stages: vec![stage(0, *b"path", flags, 0)],
+                }],
+                paths: HashMap::from([(
+                    *b"path",
+                    Spline::new(vec![[0.0, 0.0, 0.0], [40.0, -30.0, 0.0]]).unwrap(),
+                )]),
+                ..Default::default()
+            };
+            let pose = transport_pose(&asset, FIRST_SHIP_ANIMATION, 30.0, 0.0).unwrap();
+            let turn = pose.turn.unwrap();
+            assert!((turn.pitch.abs() - slope).abs() < 0.001, "{turn:?}");
+            let ship = path_model_transform(pose.position, turn.yaw, turn.pitch);
+            let bow = ship.rotation * Vec3::X;
+            assert!((bow.y - bow_height).abs() < 0.001, "{flags}: {bow}");
+            let along = if flags & PATH_FORWARD != 0 { 0.8 } else { -0.8 };
+            assert!((bow.x - along).abs() < 0.001, "{flags}: {bow}");
+        }
+    }
+
     #[test]
     fn transport_state_contract() {
         let asset = TransportAsset {
@@ -1320,14 +1381,14 @@ mod tests {
             ..Default::default()
         };
         let start = transport_pose(&asset, FIRST_SHIP_ANIMATION, 0.0, 0.0).unwrap();
-        assert!(start.0.distance(Vec3::new(110.0, 0.0, 0.0)) < 0.001);
+        assert!(start.position.distance(Vec3::new(110.0, 0.0, 0.0)) < 0.001);
         let mid = transport_pose(&asset, FIRST_SHIP_ANIMATION, 30.0, 0.0).unwrap();
-        assert!(mid.0.distance(Vec3::new(39.289_32, 0.0, 0.0)) < 0.001);
-        assert!((mid.1.unwrap().abs() - std::f32::consts::PI).abs() < 0.001);
+        assert!(mid.position.distance(Vec3::new(39.289_32, 0.0, 0.0)) < 0.001);
+        assert!((mid.turn.unwrap().yaw.abs() - std::f32::consts::PI).abs() < 0.001);
         let dock = transport_pose(&asset, FIRST_SHIP_ANIMATION, 90.0, 0.0).unwrap();
-        assert!(dock.0.distance(Vec3::new(10.0, 0.0, 15.0)) < 0.001);
+        assert!(dock.position.distance(Vec3::new(10.0, 0.0, 15.0)) < 0.001);
         let late = transport_pose(&asset, FIRST_SHIP_ANIMATION, 9000.0, 0.0).unwrap();
-        assert!(late.0.distance(Vec3::new(10.0, 0.0, 30.0)) < 0.001);
+        assert!(late.position.distance(Vec3::new(10.0, 0.0, 30.0)) < 0.001);
         assert!(transport_pose(&asset, 0, 0.0, 0.0).is_none());
 
         assert!((eased_progress(0.5, 1) - std::f32::consts::FRAC_1_SQRT_2).abs() < 0.0001);

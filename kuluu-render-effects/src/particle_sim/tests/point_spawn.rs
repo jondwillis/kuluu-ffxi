@@ -69,6 +69,35 @@ fn an_empty_point_list_leaves_the_element_at_its_generator() {
     assert_eq!(spawned(&mut g, 2), [Vec3::ZERO; 2]);
 }
 
+/// Ability file 4644 and item file 56597 leave the name of the list empty.
+#[test]
+fn a_list_without_a_name_is_the_first_of_the_directory_then_of_the_next_tier() {
+    const DIR: [u8; 4] = *b"pc_l";
+    let mut g = ring_generator(PointPick::Counted);
+    g.def.point_spawn = Some(PointSpawn {
+        list: [0; 4],
+        pick: PointPick::Counted,
+        camera_frame: false,
+    });
+    let with_lists = |lists: &[f32]| {
+        let mut assets = ActionAssets::default();
+        for x in lists {
+            let points: std::sync::Arc<[[f32; 3]]> = vec![[*x, 0.0, 0.0]].into();
+            assets.unnamed.point_sets.note(DIR, &points);
+        }
+        assets
+    };
+    let global = with_lists(&[3.0]);
+    let points = |assets: &ActionAssets| {
+        GeneratorTracks::resolve(&g.def, DIR, assets, None)
+            .with_point_spawn(&g.def, DIR, assets, Some(&global))
+            .spawn_points
+            .map(|points| points[0][0])
+    };
+    assert_eq!(points(&with_lists(&[1.0, 2.0])), Some(1.0));
+    assert_eq!(points(&with_lists(&[])), Some(3.0));
+}
+
 // The point lands after the velocity records, so it gives 0x08 no direction.
 #[test]
 fn the_point_moves_the_element_and_steers_no_velocity() {

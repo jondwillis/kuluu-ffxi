@@ -581,11 +581,12 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.4.71",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "A hit effect on a large monster (0x72). Item file 56597 (mogh) or Slime Rocket (file 56600) for 0x94.",
+   "reachability": "Absorb-AGI on a large monster (0x72). The fish of the Mog Garden (file 83915) for 0x50. Slime Rocket (item 6186, file 56600) for the list without a name.",
    "chart": "docs/charts/effects-stages-and-commands-ignored.md",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "The target of auto-run and child generators for the 0x72 size factor"
+    "The first point list that the reference finds for item files 56597 and 56600, whose search leaves the file",
+    "The start word of the velocity track state, which no command writes"
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
@@ -619,7 +620,41 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "Routine pop1 of file 0."
+   "reachability": "Routine pop1 of file 0, from s2c 0x05B with position mode 6. It shows only while the body alpha is below 0x80."
+  },
+  {
+   "family": "effects",
+   "scenario": "Elements with their own frame follow a moving actor (generator header bit 0x200)",
+   "feature_id": "effects.elements-with-their-own-frame-follow-a-m-99928d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.78",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Warcry or Boost on a character that runs on after the use.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The turn of sun and moon elements with follow word 0x3FF"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Tilt of an airship along a climbing or falling path (stage 0x27 flag 2)",
+   "feature_id": "effects.tilt-of-an-airship-along-a-climbing-or-f-0f5b8d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.79",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Airship arrival or departure at Port San d'Oria, seen from the dock.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the model tick keeps the written rotation of a ship"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
   }
  ]
 }

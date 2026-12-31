@@ -11,6 +11,7 @@ mod distortion_mesh;
 mod distortion_strength;
 mod draw_runs;
 mod element_draws;
+mod element_follow;
 mod emit_gate;
 mod generator_tracks;
 mod ground_snap;
@@ -35,6 +36,7 @@ mod specular;
 mod trace_frame;
 mod turn_bank;
 mod two_point_frame;
+mod velocity_tracks;
 mod voyage;
 mod weighted;
 
@@ -889,6 +891,7 @@ struct GeneratorTracks {
     rate: rate_tracks::RateCurves,
     day_turn: day_turn::DayTurnCurves,
     haze_offset: distortion_strength::Curve,
+    velocity: velocity_tracks::VelocityCurves,
     specular: specular::SpecularCurves,
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
@@ -972,6 +975,7 @@ impl GeneratorTracks {
             rate: rate_tracks::RateCurves::resolve(&def.rate_tracks, resolve_ref),
             day_turn: day_turn::DayTurnCurves::resolve(&def.day_turn_tracks, resolve_ref),
             haze_offset: distortion_strength::Curve::resolve(def.haze_offset_track, resolve_ref),
+            velocity: def.velocity_tracks.map(|track| track.map(resolve_or_empty)),
             color: std::array::from_fn(|i| {
                 let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
                 resolve_curve(id, def.color_track_curves[i])
@@ -1007,6 +1011,13 @@ impl GeneratorTracks {
     ) -> Self {
         self.spawn_points = def.point_spawn.and_then(|spawn| {
             let tiers = std::iter::once(assets).chain(shared);
+            if spawn.list == kuluu_render_gfx::action_assets::NO_NAME {
+                return tiers
+                    .clone()
+                    .find_map(|tier| tier.unnamed.point_sets.get(def_dir))
+                    .filter(|points| !points.is_empty())
+                    .cloned();
+            }
             tiers
                 .clone()
                 .find_map(|tier| tier.point_sets.get(&(def_dir, spawn.list)))
@@ -1840,10 +1851,11 @@ struct Particle {
     // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
     cloud: Vec<SubParticle>,
     // The generator frame this element captured at emission (`ParticleGeneratorDef::birth_frame`).
+    // `element_follow` moves it.
     birth: Option<BirthFrame>,
 }
 
-// The generator frame an element keeps for its whole life: world = rotation * (local * fit) +
+// The generator frame of one element: world = rotation * (local * fit) +
 // origin, with the size fit scaling its quad.
 #[derive(Clone, Copy)]
 struct BirthFrame {
@@ -2594,6 +2606,9 @@ fn place_actor_auto_run(
     if facing {
         g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
     }
+    if let Some(follow) = follow {
+        element_follow::apply(g, follow, &frame, blend);
+    }
     g.position_fit = frame.position_fit;
     g.model_fit = frame.model_fit;
     g.actor_attach = Some(ActorAttach { posed, ..placement });
@@ -3292,10 +3307,8 @@ pub fn spawn_particle_generators(
             }
             continue;
         };
-        let def = ParticleGeneratorDef {
-            sort_offset: order_scale::offset(&def, ev.actor, target, &attach),
-            ..def
-        };
+        let target_size = order_scale::target_size(ev.actor, target, &attach);
+        let def = order_scale::scaled(&def, target_size);
         let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
         let origin = frame.translation;
         let specular = specular_layer(
@@ -3356,6 +3369,7 @@ pub fn spawn_particle_generators(
             assets,
             global.as_ref().map(|g| &g.assets),
             def_dir,
+            target_size,
             &mut images,
             &mut mats,
         );
@@ -3430,6 +3444,7 @@ pub fn spawn_particle_generators(
             assets,
             global_assets,
             NO_DAT_ORDER,
+            target_size,
             |dir, def, images| resolve_routine_mesh(assets, global_assets, dir, def, images),
             &mut meshes,
             &mut mats,
@@ -3449,6 +3464,7 @@ fn spawn_immediate_links(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
     dat_order: usize,
+    target_size: Option<f32>,
     mut resolve: impl FnMut([u8; 4], &ParticleGeneratorDef, &mut Assets<Image>) -> Option<RoutineMesh>,
     meshes: &mut Assets<Mesh>,
     mats: &mut Assets<FfxiParticleMaterial>,
@@ -3460,8 +3476,8 @@ fn spawn_immediate_links(
         return;
     };
     let mut seen = vec![(def_dir, gen_id)];
-    let mut queue = std::collections::VecDeque::from([(root, def_dir)]);
-    while let Some((parent_index, linked_from)) = queue.pop_front() {
+    let mut queue = std::collections::VecDeque::from([(root, def_dir, target_size)]);
+    while let Some((parent_index, linked_from, parent_size)) = queue.pop_front() {
         let links = sim.generators[parent_index].def.immediate_generators;
         for id in links.into_iter().flatten() {
             let Some((dir, linked_def)) = assets.particle_def_scoped(linked_from, &id) else {
@@ -3471,7 +3487,8 @@ fn spawn_immediate_links(
                 continue;
             }
             seen.push((dir, id));
-            let linked_def = *linked_def;
+            let size = order_scale::copied_size(linked_def, parent_size);
+            let linked_def = order_scale::scaled(linked_def, size);
             let Some((template, sprite_frames, texture, linked_path)) =
                 resolve(dir, &linked_def, images)
             else {
@@ -3500,7 +3517,7 @@ fn spawn_immediate_links(
             linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None)
                 .with_point_spawn(&linked_def, dir, assets, global);
             linked.child_factories =
-                resolve_child_factories(&linked_def, assets, global, dir, images, mats);
+                resolve_child_factories(&linked_def, assets, global, dir, size, images, mats);
             linked.bound_radius = template_bound_radius(&template, &sprite_frames);
             linked.template = template;
             linked.sprite_frames = sprite_frames;
@@ -3525,7 +3542,7 @@ fn spawn_immediate_links(
                 ))
                 .id();
             linked.emit_rng = emit_seed(linked.entity);
-            queue.push_back((sim.generators.len(), dir));
+            queue.push_back((sim.generators.len(), dir, size));
             sim.generators.push(linked);
         }
     }
@@ -3990,7 +4007,9 @@ pub fn spawn_actor_local_generator(
         def.blend,
     );
 
-    let child_factories = resolve_child_factories(&def, assets, global, def_dir, images, mats);
+    // The reference gives a generator that a model starts no target.
+    let child_factories =
+        resolve_child_factories(&def, assets, global, def_dir, None, images, mats);
     let setup = Vec3::from_array(def.base_position);
     // Until `track_attached_origins` finds the actor's pose, an attached generator emits from
     // its setup position in the root's frame, where an unattached one stays.
@@ -4144,7 +4163,7 @@ fn spawn_zone_generator(
         .id();
 
     let child_factories =
-        resolve_child_factories(&def, assets, global, opts.directory, images, mats);
+        resolve_child_factories(&def, assets, global, opts.directory, None, images, mats);
     let bounds_half_extent = match link.map(|l| &l.mesh) {
         Some(LinkedMesh::Mmb(mmb)) => Vec3::from_array(mmb.bounds_half_extent),
         Some(_) => Vec3::ZERO,
@@ -4189,6 +4208,7 @@ fn spawn_zone_generator(
         assets,
         global,
         opts.dat_offset,
+        None,
         |dir, linked_def, images| {
             resolve_zone_mesh(assets, dir, linked_def, images, undither).or_else(|| {
                 global.and_then(|g| resolve_zone_mesh(g, dir, linked_def, images, undither))
@@ -4564,13 +4584,18 @@ pub fn track_attached_origins(
             continue;
         };
         if let Some(turn) = turn {
-            g.place_in(&generator_tracks::turned(turn, frame));
+            let frame = generator_tracks::turned(turn, frame);
+            g.place_in(&frame);
+            if let Some(follow) = follow {
+                element_follow::apply(g, follow, &frame, follow_blend(follow.rate(), frames));
+            }
             continue;
         }
         let Some(follow) = follow else {
             continue;
         };
         let blend = follow_blend(follow.rate(), frames);
+        element_follow::apply(g, follow, &frame, blend);
         if follow.follow_position {
             g.origin = g.origin.lerp(frame.translation, blend);
         }
@@ -5275,11 +5300,21 @@ fn resolve_child_factories(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
     def_dir: [u8; 4],
+    target_size: Option<f32>,
     images: &mut Assets<Image>,
     mats: &mut Assets<FfxiParticleMaterial>,
 ) -> Vec<ChildFactory> {
     let mut visited = std::collections::HashSet::new();
-    resolve_child_bindings(def, assets, global, def_dir, images, mats, &mut visited)
+    resolve_child_bindings(
+        def,
+        assets,
+        global,
+        def_dir,
+        target_size,
+        images,
+        mats,
+        &mut visited,
+    )
 }
 
 fn resolve_child_bindings(
@@ -5287,6 +5322,7 @@ fn resolve_child_bindings(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
     def_dir: [u8; 4],
+    target_size: Option<f32>,
     images: &mut Assets<Image>,
     mats: &mut Assets<FfxiParticleMaterial>,
     visited: &mut std::collections::HashSet<([u8; 4], [u8; 4])>,
@@ -5400,6 +5436,11 @@ fn resolve_child_bindings(
             continue;
         }
         visited.insert((child_dir, id));
+        let size = if on_expiry {
+            order_scale::copied_size(child_def, target_size)
+        } else {
+            target_size
+        };
         let child = child_links::drawable_child(
             child_def,
             tier,
@@ -5408,6 +5449,7 @@ fn resolve_child_bindings(
                 directory: child_dir,
                 name: id,
             },
+            size,
             images,
             mats,
             visited,
@@ -5671,6 +5713,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         if position_updater {
             p.pos += p.vel * frames;
         }
+        velocity_tracks::apply(&g.tracks.velocity, g.vel_basis, p);
         // sec3 0x2F follows the sec3 0x02 position step, so the new direction moves the element
         // from the next update.
         if g.def.velocity_rotation_updater {
@@ -6107,9 +6150,11 @@ fn is_batched_sheet(def: &ParticleGeneratorDef) -> bool {
 // scalar (1.0 by default) on the unbatched arm only.
 const WEATHER_COUNT_SCALE: f32 = 0.3;
 
-// An unscaled burst emits ppe + 1 (Unverified outside weat/: count the elements of one burst), so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
-// particle every period. Under weat/ the inclusive loop runs to trunc(ppe * 0.3), so a burst emits
-// that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
+// An unscaled burst emits ppe + 1, so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
+// particle every period. Identified binary: a burst has count + 1 elements once a rate track sets the
+// count field (docs/charts/effects-generator-emission-and-blend.md); unverified for the header count of a
+// generator with no track outside weat/ (count the elements of one burst). Under weat/ the inclusive
+// loop runs to trunc(ppe * 0.3), so a burst emits that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
 // sheet emits one element per period (FFXiMain.dll 30261102_0 Idle VA 0x1004A6BE), which draws
 // the population itself.
 fn emission_count(g: &LiveGenerator) -> u32 {
@@ -8590,6 +8635,7 @@ mod tests {
     mod two_point_frame;
     #[cfg(not(target_arch = "wasm32"))]
     mod unattached_frame;
+    mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
@@ -8662,6 +8708,7 @@ mod tests {
             continuous: false,
             auto_run: false,
             batched: false,
+            elements_follow: false,
             attach_type: ffxi_dat::particle_gen::AttachType::SourceActor,
             tod_color_tracks: [None; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
@@ -8825,7 +8872,7 @@ mod tests {
             parent_tex_coord: false,
             point_list_position: None,
             point_list_updater: false,
-            velocity_y_track: None,
+            velocity_tracks: [None; 3],
         }
     }
 
@@ -20626,8 +20673,15 @@ mod tests {
         let mut images = Assets::<Image>::default();
         let mut mats = Assets::<FfxiParticleMaterial>::default();
 
-        let factories =
-            resolve_child_factories(&parent, &assets, None, NO_LOCAL_DIR, &mut images, &mut mats);
+        let factories = resolve_child_factories(
+            &parent,
+            &assets,
+            None,
+            NO_LOCAL_DIR,
+            None,
+            &mut images,
+            &mut mats,
+        );
         assert!(
             factories.is_empty(),
             "an unresolved envelope drops the child"
@@ -20644,8 +20698,15 @@ mod tests {
                 points: vec![(0.0, HELD), (1.0, HELD)],
             },
         );
-        let factories =
-            resolve_child_factories(&parent, &assets, None, NO_LOCAL_DIR, &mut images, &mut mats);
+        let factories = resolve_child_factories(
+            &parent,
+            &assets,
+            None,
+            NO_LOCAL_DIR,
+            None,
+            &mut images,
+            &mut mats,
+        );
         let [ChildFactory {
             payload: ChildPayload::Rumble { envelope, .. },
             ..

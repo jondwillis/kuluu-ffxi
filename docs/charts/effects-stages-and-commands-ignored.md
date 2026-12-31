@@ -48,7 +48,7 @@ An update command and its creation command are one row. The creation command is 
 | 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part leans while its path bends (creation `0x87`). See [banking](#banking-creation-0x87-update-0x64). | `0x1004B249` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.60 |
 | 52 | other 26, monster skill 14, weapon skill 10, spell 1, pet skill 1 | generator life `0x0B` | The base position x follows a track. | `0x10049F8A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 44 | weapon skill 17, other 13, monster or model 8, monster skill 4, pet skill 1, item 1 | generator life `0x06` | The random part of the spawn radius follows a track. | `0x10049C20` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 43 | monster or model 43 | stage `0x6E` | Moves the body forward along its heading at 8 to 12 yalms per second. See "Body stages". | `0x1005AEE0` | Mount departure of a chocobo only | kuluu-next-dwfc.4.75 |
+| 43 | monster or model 43 | stage `0x6E` | Moves the body forward along its heading at 8 to 12 yalms per second. See "Body stages". | `0x1005AEE0` | applied since 2026-12-30; trial for a chocobo only | kuluu-next-dwfc.4.75 |
 | 42 | weapon skill 21, monster skill 11, spell 4, other 3, zone 1, pet skill 1, item 1 | update `0x24` | The strength of a distortion follows a life track (creation `0x39`). | `0x1004C705` | applied since 2026-12-30; no trial. See [the strength](#strength-of-a-distortion-creation-0x39-update-0x24) | kuluu-next-dwfc.4.64 |
 | 42 | monster or model 42 | stage `0xB8` | Lets the actor take a motion from the file of the running routine first (`0x100CD9AB`). See "Body stages". | `0x1005C49B` | No difference: Kuluu does this for every actor | kuluu-next-dwfc.4.69 |
 | 39 | monster or model 39 | stage `0x9E` | Selects the body point that the target arrow points at. See "Body stages". | `0x1005C709` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
@@ -60,10 +60,10 @@ An update command and its creation command are one row. The creation command is 
 | 24 | monster or model 14, other 7, monster skill 3 | generator life `0x0D` | The base position z follows a track. | `0x1004A052` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 24 | zone 24 | update `0x67` | The y rotation follows the time of day (creation `0x8C`). | `0x1004CDE4` | applied since 2026-12-30; no trial. See [the turn](#turn-by-the-time-of-day-updates-0x61-and-0x66-to-0x68) | kuluu-next-dwfc.4.63 |
 | 24 | other 13, event scene 8, monster skill 3 | stage `0x8A` | Plays a sound effect and holds its voice in one of eight slots: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B8A0` | plays the sound since 2026-12-30; no trial | kuluu-next-dwfc.4.66 |
-| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Changes how strongly the body of the source actor bends the picture behind it. See "Body stages". | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.74 |
+| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Draws the scene behind the body of the source actor on that body, shifted, while the body is transparent. See "Body stages". | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.74 |
 | 19 | event scene 19 | creation `0x8A` | A sound beyond its far distance stays at the lowest level and does not end: [chart](effects-sound-rail-and-height.md). | `0x10050274` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 16 | weapon skill 7, other 6, monster or model 3 | update `0x39` | The highlight green follows a track (creation `0x5D`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
-| 14 | monster or model 14 | stage `0xAD` | Selects the body point of the global camera height. | `0x1005C769` | Unknown stage, skipped | kuluu-next-dwfc.4.76 |
+| 14 | monster or model 14 | stage `0xAD` | Selects the body point that a lock on the actor aims at. See "Body stages". | `0x1005C769` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.76 |
 | 11 | weapon skill 7, other 3, monster skill 1 | generator life `0x08` | The z rotation of the spawn ring follows a track. | `0x10049CEC` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 11 | other 8, monster or model 3 | update `0x3A` | The highlight blue follows a track (creation `0x5E`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 10 | monster or model 9, monster skill 1 | stage `0xAC` | Selects the death routine: `dead` or `1ead`. | `0x1005C1CB` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.70 |
@@ -72,10 +72,10 @@ An update command and its creation command are one row. The creation command is 
 | 8 | other 8 | stage `0xB4` | Raises the name and the target arrow for the duration. See "Body stages". | `0x1005C81D` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
 | 7 | monster or model 7 | stage `0x99` | Sets one size factor for all three axes of the body (1.25 or 1.5). See "Body stages". | `0x1005C46B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
 | 7 | monster or model 7 | stage `0xBC` | Makes a step of each landing foot for the duration, also on a dead actor. See "Body stages". | `0x1005C601` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.70 |
-| 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. | `0x1004FED3` | no arm | kuluu-next-dwfc.4.71 |
-| 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). | `0x1004C392` | parsed, no consumer | kuluu-next-dwfc.4.71 |
-| 6 | other 6 | creation `0x89` | Takes the point list of another resource. | `0x1004EA4D` | no arm | kuluu-next-dwfc.4.71 |
-| 5 | other 5 | stage `0xB6` | Keeps the resting step of the weapon parts (`wep0` to `wep2`) running in a motion. See "Body stages". | `0x1005BF36` | Unknown stage, skipped | kuluu-next-dwfc.4.77 |
+| 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. No parent in the 7 files has one, so nothing changes. See [the list](#shared-point-lists-creation-0x94-and-0x89). | `0x1004FED3` | not needed; the empty list name is applied since 2026-12-30 | kuluu-next-dwfc.4.71 |
+| 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). Only 1 file has the position step it needs. See [velocity tracks](#velocity-tracks-creation-0x50-to-0x52-update-0x30-to-0x32). | `0x1004C392` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.71 |
+| 6 | other 6 | creation `0x89` | Would take the point list of another resource. Its generators never start. See [the list](#shared-point-lists-creation-0x94-and-0x89). | `0x1004EA4D` | not needed | kuluu-next-dwfc.4.71 |
+| 5 | other 5 | stage `0xB6` | Shows the hand weapons of an actor that is not engaged at its next idle, walk or run motion. See "Body stages". | `0x1005BF36` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.77 |
 
 - Creation `0x72` scales its order offset by the size of the target: see [the order offset](#order-offset-on-a-large-target-creation-0x72).
 - Stage `0x7C` and `0x7D` (7 files) start a weather and set the clock (`0x1005801E`, `0x10058005`).
@@ -227,8 +227,122 @@ Read from: `0x10051D23`, actor size `0x100D0A80` (slot `+0xA0`), class test agai
   The others with the command have a value 2 of 0, so they scale fully too.
 - An effect with offset -1 on a target of size 3 sorts 3 yalms nearer to the camera, not 1. So it stays in front of a large body.
 - Kuluu scales the offset once, when a routine starts the generator. The reference does it for each element.
-  Auto-run generators of a model and child generators keep value 1. Their target was not read.
-- Not built: creation `0x50` and `0x51` (velocity tracks), `0x94` and `0x89` (shared point lists).
+- The target is that of the generator itself (`0x1003B700`), so the way a generator starts decides:
+
+| Start | Target | Order offset |
+| --- | --- | --- |
+| A routine stage | the target of the routine | scaled |
+| A model that starts its generators by itself (`0x10085060`) | none; the actor is the source | value 1 |
+| A child that a parent element clones (creation `0x44`, `0x53`, `0x6A`; `0x1004EE4A`) | that of the parent | scaled |
+| A linked (creation `0x3C`) or expiry child, which runs in place, with creation `0x45` | copied from the parent (`0x1004F8E5`) | scaled |
+| The same without creation `0x45` (10 links and 8 expiry children with `0x72`) | none | value 1 |
+
+- Not read: the footstep generators and the generator `i900` of an actor (`0x100D63F0`, `0x100D64D0`), whose target is the actor itself.
+
+## Velocity tracks (creation `0x50` to `0x52`, update `0x30` to `0x32`)
+
+Read from: creation `0x1004E986`, `0x1004E9C7`, `0x1004EA09`; update `0x1004C31C`, `0x1004C392`, `0x1004C406`.
+
+- Each update replaces one axis of the element velocity with the sample at the life progress. The first key reads as 0.
+- The velocity belongs to update `0x02`, the position step. Without that command, the track does nothing.
+- 3 files have both: 56593 (y), 70757 and 83915 (x). Files 222, 60905, 60906, 67419, 70881 and 83926 have a track and no position step.
+- Every installed generator puts the position step before the track, so the first step takes the birth velocity.
+- The element keeps no birth velocity or acceleration on a tracked axis.
+- Creation `0x50` and `0x51` also copy the x or y birth velocity to z, which looks like a mistake in the client.
+  The largest copied value is 0.0001 yalms a frame (file 56593). Kuluu does not copy it.
+- Assumed: the third word of the track state, which no command writes, is 0. The update adds it to the sample.
+
+## Shared point lists (creation `0x94` and `0x89`)
+
+Read from: `0x1004FED3`, `0x1004EA4D`, update `0x65`, resource search `0x10048220`.
+
+- `0x94` copies the list of creation `0x4E` from the generator of the parent element, when both have a `0x4E`.
+  In the 7 files no parent has one, and in files 56597 and 56600 the generator has no parent. So the command changes nothing.
+- `0x89` hands a list to the next `0x4E` or `0x4F`. Its generators (`br00`, `br01`, `g000`) are named only by an update `0x65`,
+  and that update does nothing. So they never start, and the command has no effect.
+- What the 7 files with `0x94` do show is their `0x4E` without a list name. See the next section.
+
+## A command without a name
+
+Read from: resource search `0x100722C0`, resolver `0x10048220`.
+
+- The generator loader looks for the resource of each binding command by kind and name. It starts in the directory of the generator
+  and then takes each enclosing directory.
+- A name of zero matches every resource of the kind. So the command takes the first one of the directory in file order.
+- Only a command that the loader resolves without a test follows this rule. Creation `0x54` and `0x55` skip a zero name.
+
+| Files | Command | Effect |
+| ---: | --- | --- |
+| 25 | creation `0x2D` | alpha track. Files 190, 209, 3178 to 3187, 5021, 5024, 5038 and others |
+| 9 | creation `0x2C` | blue track. Files 5078, 33237 and its races, 50288 |
+| 7 | creation `0x4E` | point list: the elements start on the points. Files 4644, 4748, 56597, 56600, 86948, 87269, 87270 |
+| 6 | creation `0x27` | x scale track. Files 3234 to 3238, 49572 |
+| 3 | creation `0x63` | alpha by the time of day. Files 104, 144, 83920 |
+| 1 | creation `0x2A` | red track. File 644 |
+
+- Files 4644, 4748 and 86948 hold the list `3poi`. The other four hold none, so the search goes on outside the file.
+  Kuluu then takes the first list of ROM/0/0.DAT, `sann`. Unknown: whether another loaded file comes first in the reference.
+- Kuluu treated these commands as absent before 2026-12-30. The counts are in `artifacts/implement-2d89-w293/nameless-commands.txt`.
+
+## Cases inside the stages that Kuluu handles
+
+Counted with `scripts/effect_command_scan.py` (`case:` and `follow:` keys), in `artifacts/implement-2d89-w293/effect-case-counts.json`.
+
+| Stage | Case | Files | What it does | Kuluu | Bead |
+| --- | --- | ---: | --- | --- | --- |
+| `0x27`, `0x1005C954` | flag 1 | 21 | the path gives the position; without it the path would add to the position | flag 1 is in every record | - |
+| | flag 8 | 18 | forward; without it the path runs from its end | same | - |
+| | flag 2 | 19 | the ship turns and tilts along the path | the tilt was missing, applied since 2026-12-30; no trial | kuluu-next-dwfc.4.79 |
+| | flag 4, flags `0xF0` | 0 | flag 4 stops the tilt; `0xF0` is not used | not needed | - |
+| | easing 0, 1, 2, 4 | 21 | linear, sine, 1 - cosine, cosine blend; easing 3 and a track name do not occur | same | - |
+| `0x5E` and `0xBF`, `0x1005AB63` | authored 0 | 443 | speed, damper and timer of the level table | same | - |
+| | authored 1 | 6 | speed, damper and timer of the record | same | - |
+| | reversed | 16 | pulls, and swaps the front and rear clips | same | - |
+| | all | 443 | the shove timer sets the length of the knock-down | uses the speed word: 12 frames | kuluu-next-dwfc.4.80 |
+| `0x73`, `0x1005946D` | named | 1284 | no case word; the last word is 0 in all 2235 records | same | - |
+| `0x9F`, `0x1005C739` | 9 reference points | 30 | the reference point of the name | same for each number | - |
+| `0xA9`, `0x1005B392` | mode 0 | 1 | turns the actor to three angles | same; no other mode occurs | - |
+| header `0x200`, `0x10044AE0` | own frame | 327 | the elements follow the actor | was missing, applied since 2026-12-30; no trial | kuluu-next-dwfc.4.78 |
+| | shared frame | 409 | the elements blend the frame of the generator again | see the section below | - |
+
+The authored and level cases of `0x5E` overlap in no file. The file counts of one stage can add up to more than its files.
+
+## Elements that follow the actor (generator header bit `0x200`)
+
+Read from: `0x10044AE0`, `0x100473F0`, `0x10053DD0`, `0x10053C80`, and creation `0x01` at `0x100511C6`.
+
+- With bit `0x800000` of creation `0x01`, each element copies the frame of its generator at birth. Other elements share the frame of the generator.
+- Life command `0x11` moves the frame of the generator to the attach point: bit 0 the position, bit 1 the rotation, the next 8 bits the rate.
+- With header bit `0x200`, each update of each element runs the same command on the frame of that element.
+- So an element with its own frame follows the actor with the bit, and stays where it was born without it.
+- The word is `0x3FD` in most files: the position follows at once and the rotation of the birth stays.
+- Player effects with it: Boost, Warcry, Blood Weapon, Mighty Strikes, the spike and bar spells, and many hit effects.
+- A shared frame moves once more for each element. At rate 255 this changes nothing.
+  8 files or fewer have a lower rate (`0x181`, `0x1F5`, `0x1F7`, `0x203`), so their frame closes in faster with more elements. Not built.
+- Sun and moon elements already keep their birth rotation and follow the position. Unknown: the turn of those with word `0x3FF`.
+
+## Slope of a ship on its path (stage `0x27`, flag 2)
+
+Read from: `0x1005E890`, `0x1005E9C0`, `0x1005EEF0`, model rotation `0x100C47F0`, model matrix `0x100C4B50`.
+
+- The stage takes the step from the last point of the path to this one.
+- The yaw is the authored angle less the bearing of the step. The tilt is the slope of the step. The roll is 0.
+- A step of less than 0.1 yalms on the ground changes neither, except the first.
+- The model tilts about its own z axis first and then turns. An angle of pi in the record also turns the tilt around.
+- The drawn rotation closes 1/8 of the rest in each frame. Kuluu takes the angles at once, for the yaw too.
+- The paths of files 31004 to 31006, 31009 to 31016 and 31022 climb or fall. The steepest parts are 6 to 16 degrees, and 26 in file 31022.
+- Unknown: whether the model tick keeps the written rotation of a ship (`0x100A57F0` copies the older one without a status bit).
+  The yaw takes the same way, and a paired trial saw it follow the path (`docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json`).
+
+## Length of a knock-down (stage `0x5E`)
+
+Read from: `0x1005AB63`, `0x100AA940`, `0x100AAB70`, `0x100CA8C0`, level table `0x1035CC60`.
+
+- The stage starts clip `bf0?` or `bb0?` with a blend of 12 frames in and out.
+- The stand-up clip is the same name with `1` as its third letter. It starts in the update in which the shove timer passes 0, and plays once with a blend of 12 in and 24 out.
+- The timer is 5, 5, 10, 18, 30, 35 and 45 frames for levels 1 to 7, or the last value of an authored record (0 counts as 1).
+- The victim still slides then, because the ease-out comes after the timer.
+- Kuluu takes the length of the knock-down from the speed word, so it stands up after 12 frames at every level (5 or 20 in 7 files).
 
 ## Hidden share of a glow (update `0x53`)
 
@@ -374,15 +488,34 @@ These stages set one value of the routine's actor. The value stays until another
 
 ### Bent picture (stages `0x48` and `0x49`, not applied)
 
-- The older reading as a tilt was wrong. The value (`+0x744`, 0.1 at first) is the strength of a lens.
-- The stage turns on a draw pass of the body that bends the picture behind it (`0x100D6D30`, `0x1002B6E0`).
-- The strength moves to the end value over the duration. An end value of 0 turns the pass off.
-- `0x48` acts on the source actor and `0x49` on the target. `pop1` of file 0 uses 0.1 for 180 frames.
+- `0x48` acts on the source actor and `0x49` on the target (`0x1005B447`). The value (`+0x744`, 0.1 at first) is a shift in yalms.
+- The stage turns on a second draw of each body part, after its normal draw (`0x100D6D30`, `0x1002B6E0`, `0x1002DC10`).
+- The second draw puts the picture of the scene on the body. Each body point takes the pixel of the point that lies
+  the shift to the right and the shift up from it in camera space (`0x10025330`, `0x10025870`). A far body thus bends the picture less.
+- The strength of the second draw is the opposite of the body alpha: 0x80 less the alpha of the body colour.
+  - At body alpha 0x80 the second draw adds nothing. The stage alone shows nothing on a normal body.
+  - At body alpha 0 the second draw is opaque. The body then looks like glass.
+  - Between the two, the shifted picture is added to the body, scaled by its strength.
+- The shift moves in a straight line from its value to the end value over the duration (`0x100612B0`).
+  At the end, a value of 0 turns the draw off. Another value leaves it on, so a later fade of the same actor also shows it (`0x100611E0`).
+- The files pair it with a colour fade. `pop1` of file 0 holds the shift at 0.1 for 180 frames while the body fades from alpha 0 to normal.
+  A server sends `pop1` with position mode 6 (s2c `0x05B`).
+- Kuluu: `distortion_pass.rs` draws only the fan and the ring of an effect. It has no draw for a skinned body, so this needs a new one.
+  The design is in kuluu-next-dwfc.4.74.
+- Not read: when the scene copy that the second draw samples is made, and if it holds the bodies drawn before.
 
 ### Push (stage `0x6E`)
 
 - A positive value moves the actor forward along its heading for the duration, in yalms per second (`0x100AAD40`, `0x100AADF0`).
-- Only 43 mount files hold it, in `cdam` and `coff`. Kuluu applies it to the `coff` of a chocobo (`mount_departure.rs`).
+- Only 43 mount files hold it, in `cdam` and `coff`. In `coff` it starts at frame 2 (frame 102 for a chocobo) and lasts 72 frames.
+  The speed is 12 for a chocobo and 10 for the other mounts.
+- A dismount always runs `coff`, on the rider and on the mount (state 15 of `0x1008B460`).
+- No code of the client and no routine of another file names `cdam`. The search covered the code and every installed DAT file.
+  Only a server packet that carries the name can start it, and LandSandBoat sends none. So `cdam` never replaces `coff`.
+- The rider takes its `coff` from a file that depends on the mount (`0x100D2800`): offset 0 of the race's action files for a chocobo,
+  3 for a chocobo in a past zone, and 5 for the other mounts.
+- The `coff` at offset 5 has no dismount clip. The rider becomes invisible (colour alpha 0) when it starts, and fades in over 80 frames in `idl?`.
+- Applied since 2026-12-30 to every mount (`mount_departure.rs`). A mount of an event still goes with its event.
 
 ### Trust race (stage `0xB7`)
 
@@ -394,15 +527,48 @@ These stages set one value of the routine's actor. The value stays until another
 
 ### Motion from the routine's file (stage `0xB8`)
 
-- With the flag, a Motion stage plays the clip that the file of its routine holds. The own motions of the actor come second.
-- Without the flag, only the look sizes 6 and 7 do that, and only for an id that ends in `?`.
-- Kuluu takes the clip of the routine's file first for every actor, so a trust with the flag already matches.
-- Not settled: which clip an actor without the flag plays when both hold the id.
+- The flag matters only for a Motion stage whose id ends in `?`. An id that ends in a digit (`wz20`) always takes the clip of the
+  routine's file first, then the own clip (`0x1005CD7B`).
+- With the flag, an id with `?` plays the clip that the file of its routine holds. Look sizes 6 and 7 do that without the flag.
+- Without the flag, an id with `?` takes each layer from the first of these sources that holds it (`0x100CD920`):
+  1. The motion files that the actor has loaded (`+0x7E4`), the newest first: idle, battle, weapon, ability, emote, event, rider and fishing files.
+  2. The file of its look (`+0x864`), then its base model (`+0xB4`).
+- The file of the routine is thus used only when it is one of the loaded motion files. The play rate still comes from its clip.
+- Kuluu takes the clip of the routine's file first for every actor. A scan listed the files with no skeleton that hold a `?` id and its clip.
+  By file id, the large groups are battle, ability, emote and event motion files, which the actor loads. The clip is then the same, so no code changed.
+  About 20 smaller files outside those groups (2060, 2305 to 2308, 52179 to 52971) were not traced to their loader.
+- Not checked: an event that runs a routine of such a file on an actor that did not load it. The reference then plays the own clip or none.
 
-### Camera height point (stage `0xAD`, not applied)
+### Weapons at rest (stage `0xB6`)
 
-- The byte at `+8` selects the body point that gives the camera height (`0x100D6670`). Two camera functions read it (`0x1001EE60`, `0x10020BA0`).
-- Only the camera's own subject uses it: the own character, or an actor that the camera follows.
+- The low bit of the value at `+8` sets a flag on the actor (`0x1005BF36`, bit 22 of `+0x840`). The flag stays until another stage clears it.
+- Only the start of an idle, walk or run motion reads it (`0x100C87AF`). An actor with the flag then shows weapon parts 0 and 1,
+  the two hands, and hides part 2, the ranged weapon. The reference does the same for an engaged actor without the flag.
+- An actor that is not engaged and has no flag keeps what the last `0x75` stage set.
+- The motions `grd0`, `air0` and `hai0` set the flag. `ket0`, `tyk0`, `abi0`, `jmp0` and `dmg2` clear it. All are in files 62786, 69517 to 69519 and 69526.
+- The stage draws nothing itself. The two part functions (`0x100D5F10`, `0x100D60E0`) also start the glow routines `!w01` and `!w02`.
+- Applied since 2026-12-30 (`RestingWeapons` in `model_slot_visibility.rs`).
+
+### Lock-on point (stage `0xAD`)
+
+- The byte at `+8` (`+0x8A8`) selects the body point of a target. A camera that is locked on that target aims at the height of the point.
+- An earlier version of this chart said that the followed body itself uses the value. That was wrong.
+- The height is read once, when the lock starts (`0x100C5440`, `0x100C54C0`), by `0x100D6670`. Two camera functions use it while the lock holds:
+  - The chase camera (`0x1001EE60`) looks at the middle between this height and reference 13 of the player.
+  - The first-person camera (`0x10020BA0`) looks at the height itself.
+- Without the stage, the target aims at reference 7. A model with movement type 1 (sliding) or 2 (large) in its Info chunk
+  aims at 0.8 of the height of reference 5.
+- Doors and transports (client look sizes 3 to 5) do not set a height. The camera then keeps the height of the lock before.
+- A Tarutaru player (race 5 or 6) takes 0.8 of the height, whatever the target is.
+- 14 model files set it, in `init` or in the `nam0` that `init` calls: point 2 (above the head) in 6 files, 12 in 4, 46 in 3 and 28 in 1.
+- Applied since 2026-12-30 (`lock_target_anchor.rs`), with the 0.8 rules.
+
+### Free camera point (stage `0xBD`)
+
+- The byte at `+8` (`+0x8A9`) selects the body point that the free chase camera looks at while it follows this body (`0x1001F325`).
+- The look-at height is the height of the point, read in each frame. It replaces `0.6 * H` of the body. First person does not use it.
+- Files 53212 and 53252 (models 2917 and 2957) set point 31 in `init`. Only the own character in a costume can show it.
+- Applied since 2026-12-30 (`camera_collision.rs`).
 
 ## No visible effect in the reference
 
@@ -435,17 +601,14 @@ These stages set one value of the routine's actor. The value stays until another
 | 61 | creation `0x01`, first word (`0x40000000`) | The same search found no reader. |
 | 10 | stage `0x86`, `0x1005968F` | Sets entity bit `+0x128` `0x80` on the source (Invisible, Hide). No reader was found. |
 
-- The camera modes that read the `0xAD` height, and its default point. See "Body stages".
+- The lock-on height for a rider as the target. Kuluu keeps its fixed height in first person.
 - The point that the target arrow takes before an actor runs stage `0x9E`. Kuluu keeps the above-head point.
 - Whether a cast that ends early also ends the `0xB4` lift. Kuluu ends it with the routine.
-- What the resting step of the weapon parts draws while stage `0xB6` keeps it (`0x100D5FE0`, `0x100D6180`).
-- When the reference runs `cdam` in place of `coff` on a mount.
-- Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.
-- The case words inside the stages that Kuluu handles (`0x27`, `0x5E`, `0x73`, `0x9F`, `0xA9`) were not compared.
+- Whether the name of a rider stays raised while it dismounts from a mount other than a chocobo. Kuluu keeps it raised until its `coff` ends.
 - The scan gives one length for each stage except `0x39` and `0x6B` (3 or 4 words). No length selects a different handler.
 
 ## Not read: fewer than 5 files
 
-generator life `0x0E` 2, generator life `0x10` 3, stage `0x49` 2, update `0x30` 3, update `0x61` 3, update `0x66` 2, stage `0x7B` 4, stage `0xC0` 3, stage `0x7E` 2, stage `0xA6` 2, stage `0xAB` 2, stage `0xBD` 2, stage `0xC3` 2, stage `0xC2` 1, stage `0xA1` 1, stage `0xAF` 1, update `0x6A` 2, creation `0x86` 1, creation `0x57` 1, creation `0x7E` 3, creation `0x7F` 2.
+generator life `0x0E` 2, generator life `0x10` 3, stage `0x49` 2, update `0x30` 3, update `0x61` 3, update `0x66` 2, stage `0x7B` 4, stage `0xC0` 3, stage `0x7E` 2, stage `0xA6` 2, stage `0xAB` 2, stage `0xC3` 2, stage `0xC2` 1, stage `0xA1` 1, stage `0xAF` 1, update `0x6A` 2, creation `0x86` 1, creation `0x57` 1, creation `0x7E` 3, creation `0x7F` 2.
 
 - From this list, life `0x0E` and `0x10`, stage `0x49`, updates `0x30`, `0x61` and `0x66` belong to the rows above and share their Beads.
