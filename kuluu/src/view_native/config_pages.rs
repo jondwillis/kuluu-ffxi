@@ -832,9 +832,11 @@ pub(super) fn sync_config_store(
     mut received_filters: Local<Option<(u32, u64, [u32; 2], Option<u32>)>>,
     mut map: Option<ResMut<kuluu_render::hud::map_screen::MapScreenState>>,
     mode: Option<Res<InputMode>>,
+    mut area_view: Option<ResMut<kuluu_render::hud::player_search::AreaListView>>,
 ) {
-    use crate::config_store::MAP_ZOOM;
+    use crate::config_store::{MAP_ZOOM, SEARCH_AREA_ZONES};
     use kuluu_render::hud::map_screen::{map_open, MapZoom};
+    use kuluu_render::hud::player_search::AreaListView;
     let Some(id) = scene.snapshot.self_char_id else {
         *received_filters = None;
         return;
@@ -884,6 +886,12 @@ pub(super) fn sync_config_store(
                 map.zoom = zoom;
             }
         }
+        if let Some(area_view) = area_view.as_deref_mut() {
+            *area_view = match res.values.get(&SEARCH_AREA_ZONES) {
+                Some(1) => AreaListView::Zones,
+                _ => AreaListView::Regions,
+            };
+        }
         *received_filters = None;
     }
     let server_filters = scene.snapshot.chat_filter_words.map(|words| {
@@ -914,6 +922,12 @@ pub(super) fn sync_config_store(
                 .unwrap_or_else(|| MapZoom::default().thousandths())
         {
             res.values.insert(MAP_ZOOM, value);
+        }
+    }
+    if let Some(area_view) = area_view {
+        let value = u16::from(*area_view == AreaListView::Zones);
+        if value != res.values.get(&SEARCH_AREA_ZONES).copied().unwrap_or(0) {
+            res.values.insert(SEARCH_AREA_ZONES, value);
         }
     }
     if res.loaded != StoreLoad::Loaded(id) || res.values == res.saved {

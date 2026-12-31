@@ -29,8 +29,8 @@ Sound 13 plays at each switch, unless the row says otherwise.
 | Trade with an NPC or a player | From one pane back to the offer | `0x1013A650`, `0x10152BB0` | Missing |
 | Mount list | The list to the sort box, and back. An empty list ignores it | `0x10227FB0`, `0x10225300` | Built, [see below](#mount-list) |
 | Synthesis History | The list to its Options box, and back | `0x101E4280`, `0x101E4870` | Missing. Kuluu draws the box. [Rule](#synthesis-history-options) |
-| Search, the list that narrows down | Turns a second state of the list on and off, except in three of its modes | `0x10210510` | Missing |
-| Character selection | The characters to a two-row box, and back. An empty place plays 4 | `0x10243670`, `0x102464D0` | Missing |
+| Search area list | The region rows to the zones of every region, and back. Three of its five uses ignore it | `0x10210510` | Built, [see below](#search-area-list) |
+| Character selection | The characters to the Load and Save box, and back. An empty place plays 4 | `0x10243670`, `0x102464D0` | Built, [see below](#character-selection) |
 
 In the text fields (`0x101DF430`, `0x102009F0`, `0x101A6C60`) the same message goes to the text editor and switches no pane.
 The generic window rule does nothing with message 8.
@@ -42,7 +42,7 @@ is a handler of this list or the log focus key (`0x101593F0`).
 Unknowns:
 
 - The windows were named from the menu names near each handler, not from a trial. This is least certain for the
-  second pane of the Treasure Pool (`lnowin`), Search (`scsibori`) and the box of the character selection (`chswin`).
+  second pane of the Treasure Pool (`lnowin`).
 - A handler that passes the message to another function can be missing here when it plays no 13.
 - "Missing" was read from the Kuluu sources. No client confirmed it.
 - Delivery in Kuluu goes between Receive and Send with this key. No such case was found in the reference.
@@ -186,3 +186,64 @@ Unknowns:
 - Not built. Kuluu has no mark, no limit of 10 and no saved list.
 - A search for the first recipe without a mark (`0x101E32F0`) suggests that a full list drops an unmarked recipe. Its caller was not read.
 - Whether the generic window rule adds 3 to the Cancel.
+
+## Search area list
+
+Question: which second state does the key turn on in the list of Search, Area?
+
+Rule:
+
+- The list (`arealist`) has two states. Both start with the rows Current Area, Current Region and All Areas.
+- In the first state each region with a listed zone has one row, with the count of its zones. Enter opens the zones of that region.
+- In the second state the zones of all those regions follow each other, in the order of the regions. No row names a region.
+- The key changes the state, with 13. The cursor goes to the first row and the list to its top.
+- From the zones of one opened region, the key goes to the second state. The opened region closes.
+- Enter on a zone searches that zone in both states. The same filter picks the zones of both: visited, and with a name.
+- The client keeps the state as option `0x45`. The list reads it when it opens and writes it when it closes. It starts on the regions.
+- The same list has five uses, and the key works in two of them. One is Search, Area. The other is the zone list of an event.
+- Three uses are always in the second state, and the key is silent there. They are the Belligerency zones of an event,
+  the Monstrosity list of Search, and a list of 12 rows.
+
+Read from: handler `0x10210510`, rebuild `0x10210200`, scope rows `0x1020FB80`, region rows `0x1020FEA0`, zone rows `0x10210040`,
+zone filter `0x10107240`, open `0x102103F0`, close `0x10210410`, option table `0x101951C0`. The other uses open from `0x102107E0`,
+`0x10210820` and `0x102109B0`.
+
+Kuluu: `AreaListView` and `area_rows` in `kuluu-render-windows/src/hud/player_search.rs`, the key in `search_key` of
+`text_input/player_search.rs`, and the stored state in `sync_config_store` of `config_pages.rs`, for each character.
+
+Unknowns:
+
+- Kuluu has no window key in the zone list of an event. Its snapshot does not tell the ordinary list from the Belligerency list.
+- The Belligerency list has no region rows in the reference. Kuluu draws them.
+- The reference draws Current Region only when the region of the player has more than one zone. Kuluu always draws it.
+- The list of 12 rows was taken for Unity from its callers. No trial named it.
+- That option `0x45` is kept for each character was taken from the other options of the same table.
+
+## Character selection
+
+Question: which box does the key reach, and what does each key do there?
+
+Rule:
+
+- The box (`chfwin`) is Options, Settings Management. Load is above Save. It opens with the list of characters to play.
+- With the keys on the characters, the key gives them to the box, with 13. On an empty place it plays 4 and the keys stay.
+- The Delete Character list opens no box, so the key is silent there.
+- In the box, Up and Down each go to the other row, with 1. Left and Right do nothing.
+- The key and Cancel give the keys back to the characters. Each plays 13 alone.
+- The box keeps its row. A list of characters that opens again starts on Load.
+- Enter plays 2 and opens the File Slot window (`chswin`) for Load or Save. Cancel there comes back to the box.
+  After a finished load or save the characters have the keys.
+- A pointer press on the box while the characters have the keys acts as the key.
+- On the characters a move plays 1, Enter plays 2, and Cancel plays 3. Enter on an empty place plays 4, also in the Delete Character list.
+
+Read from: characters `0x10243670` with open `0x10242F20`, pointer `0x10242E30`, box `0x102464D0` with open `0x10246480`,
+play list `0x10244C00`, delete list `0x1023C840`, File Slot `0x10246610`, end of a task `0x1024520B`, window sounds `0x101196F0`.
+
+Kuluu: `roster_keys_system` in `launcher_ui/lobby/roster/input.rs`, with `OptionsRows` and `start` in `settings_mgmt.rs`.
+The key is Numpad + or the second pad button.
+
+Unknowns:
+
+- A pointer press on Load or Save acts at once in Kuluu. In the reference the first press only gives the keys to the box.
+- The File Slot window plays no menu sounds in Kuluu.
+- The lobby of the reference took Numpad + in a trial. Its other keyboard layouts were not tried there.

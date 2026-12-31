@@ -98,7 +98,7 @@
    "owner_bead": "kuluu-next-dwfc.6.38",
    "chart": "docs/charts/ui-menus-window-key-panes.md",
    "chart_game": "30261102_0",
-   "basis": "Static read. Kuluu has no window key in these windows. The rule of the Synthesis History box is charted, also Favorite and Unfavorite. Not built.",
+   "basis": "Static read. Search and the character selection have their own gaps since kuluu-next-dwfc.6.39: both are charted and built. The Trade, Treasure Pool and Synthesis History windows stay here.",
    "reachability": "Shared server; each window with its second pane open, the window key, with a sound log. The character selection needs the lobby."
   },
   {
@@ -139,6 +139,68 @@
    "chart_kuluu": "same",
    "basis": "Static read (0x10227FB0, 0x10225300). Built under kuluu-next-dwfc.6.38, not yet compiled. No trial.",
    "reachability": "Shared server; two mount key items, Abilities, Mount, with a sound log."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Search area list: the window key swaps the region rows for the zones of every region",
+   "feature_id": "ui-menus.search-area-list-the-window-key-swaps-th-202d74",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.39",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
+   "chart_kuluu": "same",
+   "basis": "Static read (0x10210510). Built under kuluu-next-dwfc.6.39, not yet compiled. No trial.",
+   "reachability": "Shared server; Search, Area, the window key twice and once in the zones of a region, with a sound log. Script g542_search_area_window_key.py."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Character selection: the window key goes to the Load and Save box and back, and an empty place plays 4",
+   "feature_id": "ui-menus.character-selection-the-window-key-goes-68e833",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.39",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#character-selection",
+   "chart_kuluu": "same",
+   "basis": "Static read (0x10243670, 0x102464D0). Built under kuluu-next-dwfc.6.39, not yet compiled. No trial of the sounds or of Up and Down in the box.",
+   "reachability": "Lobby provider with proxy-only characters, with a sound log. Script g543_charselect.sh."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Zone list of an event: the window key swaps regions and zones, and the Belligerency list has no region rows",
+   "feature_id": "ui-menus.zone-list-of-an-event-the-window-key-swa-eaf065",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.39",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
+   "basis": "Static read (0x10210510, 0x102107E0). Kuluu ignores the key there and draws region rows for both lists. The snapshot does not tell the two lists apart.",
+   "reachability": "An event that opens the zone list, for example a Campaign teleport, with a sound log."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Search area list: Current Region is listed only when the region has more than one zone",
+   "feature_id": "ui-menus.search-area-list-current-region-is-liste-0712b5",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.39",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
+   "basis": "Static read (0x1020BC90, 0x1020FD60). Kuluu always lists the row.",
+   "reachability": "Shared server; Search, Area in a zone whose region has one zone."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Character selection: a pointer press on Load or Save, and the menu sounds of the File Slot window",
+   "feature_id": "ui-menus.character-selection-a-pointer-press-on-l-144825",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.39",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#character-selection",
+   "basis": "Static read (0x10242E30, 0x10246610). The first press gives the keys to the box in the reference; Kuluu acts at once. The File Slot window is silent in Kuluu.",
+   "reachability": "Lobby provider with proxy-only characters, with a sound log."
   }
  ]
 }

@@ -127,6 +127,6 @@ The Log sub page counts one option for each row and window, and Font Colors one 
 
 - `/jobmasterdisp`: only the reply has a row. The client tells the server; the display on other clients was not compared.
 - Options 0x17, 0x19, 0x36, 0x44, 0x95 and 0x96 have readers, but no control that sets them was found.
-- Option 0x45 belongs to the window `scsibori`, which was not identified. Its place in the game is open.
+- Option 0x45 is the state of the Search area list: region rows, or every zone ([rule](ui-menus-window-key-panes.md#search-area-list)). Kuluu keeps it.
 - Options 0x46 and 0x48 belong to pad input and to a sound at a rising count. No player control was found for them.
 - Whether the reference tells the server at once when Auto-Target changes on the Config page.

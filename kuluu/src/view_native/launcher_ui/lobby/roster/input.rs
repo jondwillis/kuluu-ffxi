@@ -1,16 +1,17 @@
 //! Roster input: keys and pad move the grid cursor, Enter chooses the slot
-//! and Escape returns to the title menu.
+//! and Escape returns to the title menu. The window key goes to the Options
+//! box and back (docs/charts/ui-menus-window-key-panes.md#character-selection).
 
 use bevy::input::keyboard::KeyboardInput;
-use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
 use super::super::cues::{Cue, LobbyCues};
-use super::super::input::{self, LobbyKey};
+use super::super::input::{self, ListKey, LobbyKey};
 use super::super::{LobbyPromptOpen, LoginRequested, RenameRequested, RosterMode};
 use super::model::{character_at, RosterAction, RosterCursor};
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::char_preview::over_roster;
+use crate::view_native::launcher_ui::settings_mgmt::OptionsRows;
 use crate::view_native::launcher_ui::{CharListData, LauncherState, SelectedChar};
 
 pub(super) fn roster_keys_system(
@@ -18,13 +19,13 @@ pub(super) fn roster_keys_system(
     mut pad: MessageReader<LauncherNav>,
     prompt: Res<LobbyPromptOpen>,
     mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
-    mut focus: ResMut<InputFocus>,
+    mut options: OptionsRows,
     mut cursor: ResMut<RosterCursor>,
     mut chosen: ChosenSlot,
     entered: Query<(), Added<super::view::RosterRoot>>,
     mut cues: LobbyCues,
 ) {
-    let pressed = input::read(&mut keys, &mut pad);
+    let pressed = input::read_list(&mut keys, &mut pad);
     // A message lives until its buffer swaps, which can be frames later. On
     // the roster's first frame the reader still holds the title menu's Enter.
     // The key that closed a screen over the kept roster arrives in the frame
@@ -40,23 +41,40 @@ pub(super) fn roster_keys_system(
         return;
     }
     for key in pressed {
-        // Load and Save take Enter themselves while one holds focus, and
-        // Left and Right move between them. Any other key hands the keys back
-        // to the grid.
-        if focus.get().is_some() {
-            if matches!(key, LobbyKey::Confirm | LobbyKey::Left | LobbyKey::Right) {
-                continue;
+        if options.have_keys() {
+            match key {
+                ListKey::Window | ListKey::Menu(LobbyKey::Cancel) => {
+                    options.give_keys_back();
+                    cues.play(Cue::Switch);
+                }
+                ListKey::Menu(LobbyKey::Up | LobbyKey::Down) => {
+                    options.step();
+                    cues.play(Cue::Move);
+                }
+                // The focused row takes Enter itself, and the box has one column.
+                ListKey::Menu(LobbyKey::Confirm | LobbyKey::Left | LobbyKey::Right) => {}
             }
-            focus.clear();
-            if key == LobbyKey::Cancel {
-                continue;
-            }
+            continue;
         }
+        let key = match key {
+            ListKey::Menu(key) => key,
+            ListKey::Window => {
+                if !options.exist() {
+                    continue;
+                }
+                if chosen.occupied(cursor.0) {
+                    options.take_keys();
+                    cues.play(Cue::Switch);
+                } else {
+                    cues.play(Cue::Refuse);
+                }
+                continue;
+            }
+        };
         match cursor.apply(key) {
             Some(RosterAction::Choose) => {
-                if chosen.choose(cursor.0) {
-                    cues.play(Cue::Confirm);
-                }
+                let taken = chosen.choose(cursor.0);
+                cues.play(if taken { Cue::Confirm } else { Cue::Refuse });
                 return;
             }
             Some(RosterAction::Back) => {
@@ -81,6 +99,10 @@ pub(super) struct ChosenSlot<'w> {
 }
 
 impl ChosenSlot<'_> {
+    fn occupied(&self, slot: usize) -> bool {
+        character_at(&self.chars.0, slot).is_some()
+    }
+
     /// Play mode asks to log in with the slot's character, or for a new name
     /// when the lobby requires one; Delete mode opens the delete confirmation.
     /// An empty slot does nothing and returns false.
@@ -113,9 +135,11 @@ mod tests {
     use super::super::view::RosterRoot;
     use super::*;
     use crate::view_native::gamepad_input::NavDir;
+    use crate::view_native::launcher_ui::settings_mgmt::{ListButton, SettingsMode};
     use bevy::input::keyboard::{Key, KeyboardInput};
     use bevy::input::ButtonState;
     use bevy::input_focus::tab_navigation::TabIndex;
+    use bevy::input_focus::InputFocus;
     use bevy::ui::{ComputedNode, UiGlobalTransform};
     use kuluu_session::lobby_client::CharSlot;
 
@@ -161,19 +185,12 @@ mod tests {
         app.update();
         for (key_code, se_id) in [
             (KeyCode::ArrowDown, 1),
+            (KeyCode::Enter, 4),
             (KeyCode::ArrowUp, 1),
             (KeyCode::Enter, 2),
             (KeyCode::Escape, 3),
         ] {
-            app.world_mut().write_message(KeyboardInput {
-                key_code,
-                logical_key: Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified),
-                state: ButtonState::Pressed,
-                text: None,
-                repeat: false,
-                window: Entity::PLACEHOLDER,
-            });
-            app.update();
+            press(&mut app, key_code);
             assert_eq!(cues::played(&mut app), [se_id], "{key_code:?}");
         }
     }
@@ -234,36 +251,88 @@ mod tests {
         ));
     }
 
-    /// Left and Right move between Load and Save, so the roster leaves their
-    /// focus alone; another key takes it back.
+    fn press(app: &mut App, key_code: KeyCode) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code,
+            logical_key: Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+
+    fn spawn_options(app: &mut App) -> [Entity; 2] {
+        [SettingsMode::Load, SettingsMode::Save]
+            .map(|mode| app.world_mut().spawn(ListButton(mode)).id())
+    }
+
+    fn focused(app: &App) -> Option<Entity> {
+        app.world().resource::<InputFocus>().get()
+    }
+
     #[test]
-    fn left_and_right_leave_the_focused_button_to_the_pair() {
+    fn the_window_key_goes_to_the_options_box_and_back() {
         let mut app = roster_app();
+        cues::capture(&mut app);
         goto(&mut app, LauncherState::CharList);
         app.update();
-        let button = app.world_mut().spawn_empty().id();
-        for (key_code, logical_key, kept) in [
-            (KeyCode::ArrowRight, Key::ArrowRight, true),
-            (KeyCode::ArrowLeft, Key::ArrowLeft, true),
-            (KeyCode::ArrowDown, Key::ArrowDown, false),
+        let [load, save] = spawn_options(&mut app);
+        for (step, key_code, on, sounds) in [
+            (0, KeyCode::NumpadAdd, Some(load), &[13][..]),
+            (1, KeyCode::ArrowLeft, Some(load), &[][..]),
+            (2, KeyCode::ArrowRight, Some(load), &[][..]),
+            (3, KeyCode::ArrowUp, Some(save), &[1][..]),
+            (4, KeyCode::ArrowDown, Some(load), &[1][..]),
+            (5, KeyCode::ArrowDown, Some(save), &[1][..]),
+            (6, KeyCode::Enter, Some(save), &[][..]),
+            (7, KeyCode::NumpadAdd, None, &[13][..]),
+            (8, KeyCode::NumpadAdd, Some(save), &[13][..]),
+            (9, KeyCode::Escape, None, &[13][..]),
         ] {
-            app.world_mut()
-                .resource_mut::<InputFocus>()
-                .set(button, bevy::input_focus::FocusCause::Navigated);
-            app.world_mut().write_message(KeyboardInput {
-                key_code,
-                logical_key,
-                state: ButtonState::Pressed,
-                text: None,
-                repeat: false,
-                window: Entity::PLACEHOLDER,
-            });
-            app.update();
-            assert_eq!(
-                app.world().resource::<InputFocus>().get().is_some(),
-                kept,
-                "{key_code:?}"
-            );
+            press(&mut app, key_code);
+            assert_eq!(focused(&app), on, "step {step}");
+            assert_eq!(cues::played(&mut app), sounds, "step {step}");
+            assert_eq!(app.world().resource::<RosterCursor>().0, 0, "step {step}");
+        }
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Unchanged
+        ));
+    }
+
+    #[test]
+    fn the_window_key_is_refused_on_an_empty_place_and_silent_without_the_box() {
+        let mut app = roster_app();
+        cues::capture(&mut app);
+        goto(&mut app, LauncherState::CharList);
+        app.update();
+        press(&mut app, KeyCode::NumpadAdd);
+        assert!(cues::played(&mut app).is_empty(), "the delete list");
+        spawn_options(&mut app);
+        app.world_mut().resource_mut::<RosterCursor>().0 = 1;
+        press(&mut app, KeyCode::NumpadAdd);
+        assert_eq!(cues::played(&mut app), [4]);
+        assert_eq!(focused(&app), None);
+    }
+
+    #[test]
+    fn the_pad_reaches_the_options_box_as_the_keyboard_does() {
+        let mut app = roster_app();
+        pad_press::add_focus_nav(&mut app);
+        goto(&mut app, LauncherState::CharList);
+        app.update();
+        app.world_mut().spawn(RosterRoot);
+        app.update();
+        let [load, save] = spawn_options(&mut app);
+        for (nav, on) in [
+            (LauncherNav::Secondary, Some(load)),
+            (LauncherNav::Move(NavDir::Down), Some(save)),
+            (LauncherNav::Secondary, None),
+        ] {
+            pad_press::press(&mut app, nav);
+            assert_eq!(focused(&app), on);
         }
     }
 
@@ -316,7 +385,7 @@ mod tests {
         }
     }
 
-    /// With a Load or Save pill focused, one pad Cancel only hands the keys
+    /// With the keys on the Options box, one pad Cancel only hands the keys
     /// back to the grid; the next one leaves the roster.
     #[test]
     fn one_pad_press_is_one_action_on_the_roster() {
@@ -325,10 +394,10 @@ mod tests {
         cues::capture(&mut app);
         goto(&mut app, LauncherState::CharList);
         app.update();
-        let button = app.world_mut().spawn_empty().id();
+        let [load, _] = spawn_options(&mut app);
         app.world_mut()
             .resource_mut::<InputFocus>()
-            .set(button, bevy::input_focus::FocusCause::Navigated);
+            .set(load, bevy::input_focus::FocusCause::Navigated);
 
         pad_press::press(&mut app, LauncherNav::Cancel);
         assert!(app.world().resource::<InputFocus>().get().is_none());
@@ -336,7 +405,7 @@ mod tests {
             *app.world().resource::<NextState<LauncherState>>(),
             NextState::Unchanged
         ));
-        assert!(cues::played(&mut app).is_empty());
+        assert_eq!(cues::played(&mut app), [13]);
 
         pad_press::press(&mut app, LauncherNav::Confirm);
         assert_eq!(cues::played(&mut app), [2]);
