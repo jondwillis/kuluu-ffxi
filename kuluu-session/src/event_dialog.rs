@@ -4249,7 +4249,11 @@ fn frame_to_dialog(
                 })
             })
             .collect(),
-        item_rows,
+        item_row_data: item_row_data(&item_rows),
+        item_rows: item_rows
+            .into_iter()
+            .map(|row| row.map(|row| row.item))
+            .collect(),
         item_card,
         maze_view: maze_view.map(|view| kuluu_snapshot::MazeTabulaView {
             item_no: view.item,
@@ -4289,6 +4293,27 @@ fn key_item_runs(text: &str, names: &[String]) -> Vec<kuluu_snapshot::ChoiceColo
         });
     }
     runs
+}
+
+/// The item data of each row, or empty when no row has any.
+fn item_row_data(
+    rows: &[Option<ffxi_event::ItemRow>],
+) -> Vec<Option<kuluu_snapshot::EventItemData>> {
+    let data: Vec<_> = rows
+        .iter()
+        .map(|row| {
+            row.and_then(|row| row.data)
+                .map(|data| kuluu_snapshot::EventItemData {
+                    extdata: data.extdata,
+                    opens_at_augments: data.opens_at_augments,
+                })
+        })
+        .collect();
+    if data.iter().any(Option::is_some) {
+        data
+    } else {
+        Vec::new()
+    }
 }
 
 /// The item each choice row names through an item tag. A row's first item tag
@@ -11144,7 +11169,16 @@ pub(crate) mod tests {
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
-            item_rows: vec![None, Some(4112)],
+            item_rows: vec![
+                None,
+                Some(ffxi_event::ItemRow {
+                    item: 4112,
+                    data: Some(ffxi_event::ItemRowData {
+                        extdata: [2; 12],
+                        opens_at_augments: true,
+                    }),
+                }),
+            ],
             item_card: None,
             maze_view: None,
             query_serial: 1,
@@ -11161,6 +11195,11 @@ pub(crate) mod tests {
             true,
         );
         assert_eq!(dialog.item_rows, vec![None, Some(4112)]);
+        let data = kuluu_snapshot::EventItemData {
+            extdata: [2; 12],
+            opens_at_augments: true,
+        };
+        assert_eq!(dialog.item_row_data, vec![None, Some(data)]);
     }
 
     /// A Magian trial row prints its item through a tag whose id rides the

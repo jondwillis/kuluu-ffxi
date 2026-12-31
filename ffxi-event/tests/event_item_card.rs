@@ -218,7 +218,7 @@ fn unity_3529_item_row_opens_its_card_at_the_confirmation() {
     let menu = next_frame(&mut runner, Some(0), &strings);
     assert!(!menu.choices.is_empty(), "the action menu opens");
     let frame = next_frame(&mut runner, Some(4), &strings);
-    assert_eq!(frame.item_rows[3], Some(4181));
+    assert_eq!(frame.item_rows[3].map(|row| row.item), Some(4181));
     let confirm = next_frame(&mut runner, Some(3), &strings);
     assert_eq!(confirm.item_card, Some(4181));
 }

@@ -1766,6 +1766,10 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// The item data the event gives each item of `item_rows`; `None` for a row without any.
+    /// Empty when no row has data.
+    #[serde(default)]
+    pub item_row_data: Vec<Option<kuluu_snapshot::EventItemData>>,
     /// The item the event's item-information card shows (opcode 0x93 and 0xCC
     /// cases 0, 1 and 3), or `None` when the card is closed.
     #[serde(default)]

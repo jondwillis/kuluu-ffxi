@@ -4028,6 +4028,16 @@ pub struct ItemAugmentHeader {
     pub extdata: [u8; 12],
 }
 
+/// The item data of an event query row, which its help window decodes as it does the extdata of
+/// a held item.
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct EventItemData {
+    /// Extdata bytes 0..12.
+    pub extdata: [u8; 12],
+    /// The help window opens at the augment page.
+    pub opens_at_augments: bool,
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ItemEscutcheon {
     pub container: u8,
@@ -4791,6 +4801,10 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// The item data the event gives each item of `item_rows`; `None` for a row without any.
+    /// Empty when no row has data.
+    #[serde(default)]
+    pub item_row_data: Vec<Option<EventItemData>>,
     /// The item the event's item-information card shows (opcode 0x93 and 0xCC
     /// cases 0, 1 and 3), or `None` when the card is closed.
     #[serde(default)]

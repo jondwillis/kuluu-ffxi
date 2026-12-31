@@ -78,7 +78,7 @@ pub struct DialogFrame {
     pub map_rows: Vec<Option<crate::vm::MapMarkerRef>>,
     /// For an item-aware query, the item of each shown row, `None` for a row
     /// without one. Empty when no shown row has an item.
-    pub item_rows: Vec<Option<u16>>,
+    pub item_rows: Vec<Option<crate::vm::ItemRow>>,
     /// The item the event's item-information card shows (opcode 0x93 and
     /// 0xCC cases 0/1/3), or `None` when the card is closed.
     pub item_card: Option<u16>,
@@ -1037,7 +1037,7 @@ impl DialogRunner {
                         c.item_rows
                             .iter()
                             .find(|(row, _)| u32::from(*row) == *id)
-                            .map(|(_, item)| *item)
+                            .map(|(_, row)| *row)
                     };
                     let item_rows = if shown.iter().any(|(id, _)| item_of(id).is_some()) {
                         shown.iter().map(|(id, _)| item_of(id)).collect()
@@ -1564,7 +1564,7 @@ mod tests {
             panic!("the query should be a frame");
         };
         assert_eq!(frame.choices, ["A", "C"]);
-        assert_eq!(frame.item_rows, [None, Some(4181)]);
+        assert!(matches!(frame.item_rows[..], [None, Some(row)] if row.item == 4181));
         assert!(frame.map_rows.is_empty());
     }
 

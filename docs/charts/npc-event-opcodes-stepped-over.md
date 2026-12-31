@@ -36,7 +36,7 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0xB6 case 0x0C | 2 | Sets look kind 7, clears the model word and writes a tenth word at +0x10E | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
 | 0xB6 case 0x11 | 76 | Gives a furnishing prop another model | 0x100b1150, 0x100c4380 | Fixed, uncompiled | kuluu-next-dwfc.3.40 |
 | 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Stepped over | kuluu-next-dwfc.3.37 |
-| 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Row kept, no card | kuluu-next-dwfc.3.38 |
+| 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Fixed, uncompiled | kuluu-next-dwfc.3.38 |
 | 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
 | 0xCC case 0x20 | 15 | Opens (nonzero) or closes (zero) a window that is not identified | 0x100b9d90 | Stepped over | kuluu-next-dwfc.3.34 |
 | 0x9D case 8 | 10 | Compares a work string with 16 inline bytes and branches | 0x100ba190 | Fixed, uncompiled | kuluu-next-dwfc.3.36 |
@@ -99,7 +99,9 @@ No trial has checked this reading. Kuluu draws footmarks for players only, so an
 
 - Operands: row slot, item id, then three 32-bit words of item data. Case 3 has the item id only.
 - With the cursor on the row, the item card opens with this data. A first half-word of 0xFFFF means no data.
-- Case 5 gives the card the value 2, and case 4 gives 0. The effect of the value was not read.
+- Case 5 gives the card the value 2, and case 4 gives 0. The value selects the first page that shows.
+  With 2, the card opens once at its page of augment lines, if it has one (0x1013ded0, 0x1013de90). With 0 it opens at page 1.
+- The page key turns the reference card in both cases. Kuluu shows the page arrow in this window but does not turn the page.
 - Example: zone 230 `!cs 3530` with parameter 3 = 4. Parameter 1 is the item and parameters 4 to 6 are the data (offset 17803).
 
 ### The interior wait of 0x75 case 1
@@ -208,7 +210,6 @@ Every other mode jumps. The compare stops at the first zero byte.
 
 - 0xAB case 0x11: whether actors are missing for some frames after the event end. A frame capture of the reference at the event end can show it.
 - 0x75 case 1: the interior load time in Kuluu.
-- 0xD4 case 5: the effect of the value 2 on the item card.
 - 0xB6 cases 0x14 (18 events) and 0x15 (20) write bit 4 of +0x128. Its readers are named above; what the player sees is not established.
   Case 0x10 (8) yields until the player actor is ready. Which model kind 7 of case 0x0C draws is not established.
 - 0xAB cases 5 and 6 (9 and 9) write bit 3 of +0x120, which stops the status motion change at 0x1008c6c0.

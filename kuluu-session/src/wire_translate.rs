@@ -600,6 +600,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         default_choice: d.default_choice,
         query_serial: d.query_serial,
         item_rows: d.item_rows.clone(),
+        item_row_data: d.item_row_data.clone(),
         item_card: d.item_card,
         maze_view: d.maze_view,
         choice_item_tags: d.choice_item_tags.clone(),

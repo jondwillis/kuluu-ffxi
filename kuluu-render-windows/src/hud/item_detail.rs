@@ -362,11 +362,43 @@ impl DetailCard {
         capacity: usize,
         instance: InstanceDetail,
     ) -> CardPage {
+        self.page_of(capacity, instance, |pages| turn.resolve(focus, pages))
+    }
+
+    /// The page an event's help window opens at: the first, or the augment page when
+    /// `at_augments` is set and the instance has one.
+    pub fn opening_page(
+        &self,
+        capacity: usize,
+        instance: InstanceDetail,
+        at_augments: bool,
+    ) -> CardPage {
+        let at_augments = at_augments && !instance.page.is_empty();
+        self.page_of(
+            capacity,
+            instance,
+            |pages| {
+                if at_augments {
+                    pages - 1
+                } else {
+                    0
+                }
+            },
+        )
+    }
+
+    /// The page that `choose` picks from the card's page count.
+    fn page_of(
+        &self,
+        capacity: usize,
+        instance: InstanceDetail,
+        choose: impl FnOnce(usize) -> usize,
+    ) -> CardPage {
         let card = match &instance.summary {
             Some(summary) => self.with_summary(summary),
             None => self.clone(),
         };
-        let index = turn.resolve(focus, card.page_count(capacity, &instance.page));
+        let index = choose(card.page_count(capacity, &instance.page));
         let mut page = card.page(index, capacity, instance.page);
         page.summary_capped = page.summary.is_some() && instance.summary_capped;
         page
@@ -1144,6 +1176,25 @@ mod tests {
         };
         let page = card.instance_page(&mut ItemDetailPage::default(), focus, 11, below_cap);
         assert_eq!(page.row_color(1), None);
+    }
+
+    #[test]
+    fn an_event_card_opens_at_its_augment_page_only_on_request() {
+        let card = DetailCard {
+            rows: vec!["DMG:1".into()],
+            description: 0..1,
+            ..Default::default()
+        };
+        let augmented = InstanceDetail {
+            page: vec!["[1]Attack+5".into()],
+            ..Default::default()
+        };
+        let rows = |instance: &InstanceDetail, at_augments| {
+            card.opening_page(11, instance.clone(), at_augments).rows
+        };
+        assert_eq!(rows(&augmented, false), ["DMG:1"]);
+        assert_eq!(rows(&augmented, true), ["[1]Attack+5"]);
+        assert_eq!(rows(&InstanceDetail::default(), true), ["DMG:1"]);
     }
 
     #[test]
