@@ -5,6 +5,12 @@ const FLAG3_CLOTH_EFFECT: u8 = 0x01;
 const FLAG3_USE_JOINT_ARRAY: u8 = 0x80;
 const FLAG5_SYMMETRIC: u8 = 0x01;
 
+const PART_CLASS_MASK: u8 = 0x0F;
+const HAIR_CLASSES: std::ops::RangeInclusive<u8> = 1..=4;
+/// The class of a record whose part mark is set, in a mesh that has a hair class.
+/// See docs/charts/world-render-parts-hidden-by-equipment.md.
+const MARKED_HAIR_CLASS: u8 = 8;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MeshType {
     Strip,
@@ -17,9 +23,10 @@ pub struct RenderProperties {
     /// The block's spec_enabled word is non-zero.
     pub specular_highlight_enabled: bool,
     pub specular_highlight_power: f32,
+    /// The part class. A mesh of the same actor can hide it; class 0 always draws.
     pub display_type_flag: u8,
     pub ambient_multiplier: f32,
-    // Undecoded (research/xim SkeletonMeshSection.kt: flag0, displayType, flag2, flag3).
+    // Undecoded (research/xim SkeletonMeshSection.kt: flag0, flag2, flag3).
     pub flag0: u8,
     pub flag2: u8,
     pub flag3: u8,
@@ -152,6 +159,7 @@ pub struct ClothSpec {
 pub struct SkelMesh {
     pub id: DatId,
     pub meshes: Vec<MeshBuffer>,
+    /// The byte that hides part classes on the whole actor. A cloth mesh hides none, so it holds 0.
     pub occlude_type: u8,
     /// Whole authored admission list, independent of vertex mapping and visibility.
     /// `None` identifies a resource subtype whose admission contract is unqualified.
@@ -235,7 +243,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
     let has_normals = !cloth_effect;
 
     let f4 = c.next8();
-    let occlude_type = f4;
+    let occlude_type = if cloth_effect { 0 } else { f4 };
     let f5 = c.next8();
     let symmetric = f5 == FLAG5_SYMMETRIC;
     let _f6 = c.next8();
@@ -397,13 +405,20 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
     let mut meshes: Vec<MeshBuffer> = Vec::new();
     let mut texture_name = String::new();
     let mut render_properties = RenderProperties::default();
+    let mut has_hair_class = false;
+    let mut marked_from: Option<usize> = None;
+    let mut marked_parts: Vec<std::ops::Range<usize>> = Vec::new();
 
     loop {
         let opcode = c.next16();
         match opcode {
             0xFFFF => break,
             crate::vos2::POLY_BLOCK_SPECULAR => {
-                render_properties = read_render_properties(&mut c);
+                marked_parts.extend(marked_from.take().map(|from| from..meshes.len()));
+                let (properties, part_mark) = read_render_properties(&mut c);
+                render_properties = properties;
+                has_hair_class |= HAIR_CLASSES.contains(&render_properties.display_type_flag);
+                marked_from = (part_mark != 0).then_some(meshes.len());
             }
             0x8000 => texture_name = c.next_string(0x10),
             0x5453 => {
@@ -451,6 +466,12 @@ pub fn parse(id: DatId, data: &[u8]) -> SkelMesh {
                 );
             }
             other => panic!("Unknown op-code [{other:#x}] @ {}", c.pos),
+        }
+    }
+    marked_parts.extend(marked_from.map(|from| from..meshes.len()));
+    if has_hair_class && !cloth_effect {
+        for part in marked_parts.into_iter().flatten() {
+            meshes[part].render_properties.display_type_flag = MARKED_HAIR_CLASS;
         }
     }
 
@@ -656,23 +677,24 @@ fn cloth_spec(
     })
 }
 
-fn read_render_properties(c: &mut Cursor) -> RenderProperties {
+/// The material of a record and its part mark, see [`MARKED_HAIR_CLASS`].
+fn read_render_properties(c: &mut Cursor) -> (RenderProperties, u16) {
     let t_factor = c.next_bgra();
     let _f0 = c.next_f32();
     let _f1 = c.next_f32();
     let flag0 = c.next8();
-    let display_type = c.next8();
+    let display_type = c.next8() & PART_CLASS_MASK;
     let flag2 = c.next8();
     let flag3 = c.next8();
     let ambient_multiplier = c.next_f32();
     let _unk0 = c.next32();
     let _unk1 = c.next32();
-    let _unk2 = c.next16();
+    let part_mark = c.next16();
     let _f4 = c.next_f32();
     let _unk3 = c.next16();
     let specular_highlight_power = c.next_f32();
     let specular_highlight_enabled = c.next_f32() != 0.0;
-    RenderProperties {
+    let properties = RenderProperties {
         t_factor,
         specular_highlight_enabled,
         specular_highlight_power,
@@ -681,7 +703,8 @@ fn read_render_properties(c: &mut Cursor) -> RenderProperties {
         flag0,
         flag2,
         flag3,
-    }
+    };
+    (properties, part_mark)
 }
 
 fn parse_tri_strip(c: &mut Cursor) -> Vec<MeshVertex> {
@@ -992,6 +1015,47 @@ mod tests {
             parse(DatId::from_str("test"), &body).motion_membership,
             mesh.motion_membership
         );
+    }
+
+    /// The part class that each record of a mesh gets, for records given as (class byte, part mark).
+    fn part_classes(records: &[(u8, u16)]) -> Vec<u8> {
+        const INSTRUCTIONS: usize = 0xC0;
+        const RECORD_BYTES: usize = 0x2E;
+        const CLASS_AT: usize = 2 + 13;
+        const MARK_AT: usize = 2 + 28;
+        let mut body = build_basic_body(0, 0x0054);
+        let triangle = body[INSTRUCTIONS..body.len() - 2].to_vec();
+        body.truncate(INSTRUCTIONS);
+        for &(class, mark) in records {
+            let mut record = [0u8; RECORD_BYTES];
+            record[..2].copy_from_slice(&crate::vos2::POLY_BLOCK_SPECULAR.to_le_bytes());
+            record[CLASS_AT] = class;
+            record[MARK_AT..MARK_AT + 2].copy_from_slice(&mark.to_le_bytes());
+            body.extend_from_slice(&record);
+            body.extend_from_slice(&triangle);
+        }
+        p16(&mut body, 0xFFFF);
+        parse(DatId::from_str("hh_h"), &body)
+            .meshes
+            .iter()
+            .map(|part| part.render_properties.display_type_flag)
+            .collect()
+    }
+
+    #[test]
+    fn a_part_mark_moves_a_record_to_the_marked_hair_class() {
+        assert_eq!(part_classes(&[(1, 0), (4, 0), (4, 1)]), [1, 4, 8]);
+        assert_eq!(part_classes(&[(4, 1), (0, 1), (2, 0)]), [8, 8, 2]);
+    }
+
+    #[test]
+    fn a_part_mark_needs_a_hair_class_in_the_mesh() {
+        assert_eq!(part_classes(&[(5, 1), (0, 1)]), [5, 0]);
+    }
+
+    #[test]
+    fn only_the_low_four_bits_name_the_part_class() {
+        assert_eq!(part_classes(&[(0x35, 0)]), [5]);
     }
 
     #[test]
