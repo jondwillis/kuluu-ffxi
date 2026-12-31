@@ -2,6 +2,7 @@ use crate::{DatError, DatRoot, Result};
 
 mod clock_gate;
 mod target_point;
+mod weapon_trace;
 
 pub use clock_gate::{
     ClockGateCheck, ClockGatedRoutine, ClockWindow, CLOCK_TICKS_PER_DAY,
@@ -10,6 +11,8 @@ pub use clock_gate::{
 use clock_gate::{CLOCK_GATE_OPCODE, CLOCK_GATE_PAYLOAD_LEN};
 pub use target_point::TargetPoint;
 use target_point::{TARGET_POINT_HOLD_OPCODE, TARGET_POINT_HOLD_PAYLOAD_LEN};
+pub use weapon_trace::{TraceFade, WeaponTraceStage};
+use weapon_trace::{WEAPON_TRACE_OPCODE, WEAPON_TRACE_PAYLOAD_LEN};
 
 // The effect list of a routine whose control-flow section (section 1) is empty. Kept as the
 // fallback for chunks whose section table reads implausibly — see `effect_section_start`.
@@ -1390,6 +1393,11 @@ pub enum StageKind {
     /// its own target.
     TargetPointHold(TargetPoint),
 
+    /// 0x2C - draw the ribbon of the weapon trace that `id` names. The first three characters
+    /// select it, because the fourth is a `?` in most records. `duration_frames` sets the speed
+    /// of the path, not the life of the ribbon.
+    WeaponTrace(WeaponTraceStage),
+
     /// 0x79 (battle) / 0x8C (idle) / 0xA4 (walking) / 0xA5 (running) — AdjustAnimationModeRoutine
     /// (`research/xim EffectRoutineParser.kt parseSection2`): from this stage on the actor resolves that
     /// slot's motion ids against a variant family and keeps the unmarked id as fallback, so `btl?` becomes
@@ -1764,6 +1772,9 @@ impl StageKind {
             // actor's orientation for its duration; see `StageKind::HoldRotation`.
             FACING_LOCK_OPCODE => Self::HoldRotation,
             TURN_TOWARD_OPCODE => Self::TurnToward,
+            WEAPON_TRACE_OPCODE if length_words * 4 >= WEAPON_TRACE_PAYLOAD_LEN => {
+                Self::WeaponTrace(WeaponTraceStage::default())
+            }
             TARGET_POINT_HOLD_OPCODE if length_words * 4 >= TARGET_POINT_HOLD_PAYLOAD_LEN => {
                 Self::TargetPointHold(TargetPoint::default())
             }
@@ -2092,7 +2103,8 @@ fn parse_stage_fields(
     let kind = kind
         .with_operand(|| read_u32(ID_OFFSET))
         .with_weather_blend(|| read_u32(WEATHER_TABLE_BLEND_OFFSET))
-        .with_target_point(&body[cursor..cursor + stage_bytes]);
+        .with_target_point(&body[cursor..cursor + stage_bytes])
+        .with_weapon_trace(&body[cursor..cursor + stage_bytes]);
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
         ModelTransform {

@@ -86,6 +86,10 @@ mod routine_light;
 pub use object_close::close_opened_objects;
 #[cfg(not(target_arch = "wasm32"))]
 pub use routine_light::RoutineLightPlugin;
+#[cfg(not(target_arch = "wasm32"))]
+mod weapon_trace;
+#[cfg(not(target_arch = "wasm32"))]
+pub use weapon_trace::RoutineWeaponTracePlugin;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod cast_finish_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]

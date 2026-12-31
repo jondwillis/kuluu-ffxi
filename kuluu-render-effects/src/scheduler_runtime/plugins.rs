@@ -6,7 +6,7 @@ use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use super::{
     RoutineCameraPlugin, RoutineHitPlugin, RoutineLightPlugin, RoutineMotionPlugin,
-    RoutineParticlePlugin, RoutineSoundPlugin, RoutineTintPlugin,
+    RoutineParticlePlugin, RoutineSoundPlugin, RoutineTintPlugin, RoutineWeaponTracePlugin,
 };
 use super::{SchedulerRuntimePlugin, ScreenStagePlugin};
 
@@ -27,6 +27,7 @@ impl PluginGroup for SchedulerPlugins {
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
             .add(RoutineLightPlugin)
+            .add(RoutineWeaponTracePlugin)
             .add(RoutineParticlePlugin)
             .add(RoutineSoundPlugin)
             .add(RoutineMotionPlugin)

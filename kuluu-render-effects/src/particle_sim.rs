@@ -22,6 +22,7 @@ mod ring;
 pub mod rumble_source;
 mod screen_flash;
 mod specular;
+mod trace_frame;
 mod velocity_tracks;
 mod voyage;
 mod weighted;
@@ -8457,6 +8458,8 @@ mod tests {
     mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod weapon_trace;
     mod weighted_colour;
     #[cfg(not(target_arch = "wasm32"))]
     mod weighted_mesh_scope;

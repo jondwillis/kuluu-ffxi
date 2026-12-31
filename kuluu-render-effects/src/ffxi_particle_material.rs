@@ -802,6 +802,10 @@ struct ConstantSortKeys(HashMap<MainEntity, f32>);
 #[derive(Resource, Default)]
 struct DepthSortPoints(HashMap<MainEntity, (Vec3, f32)>);
 
+/// The world point a draw outside the simulator sorts by, in place of the centre of its mesh box.
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct DepthSortAnchor(pub Vec3);
+
 fn extract_depth_sort_points(
     mut points: ResMut<DepthSortPoints>,
     draws: Extract<
@@ -813,10 +817,23 @@ fn extract_depth_sort_points(
     >,
     materials: Extract<Res<Assets<FfxiParticleMaterial>>>,
     sim: Extract<Option<Res<ParticleSimulator>>>,
+    anchors: Extract<Query<(Entity, &DepthSortAnchor)>>,
 ) {
     points.0.clear();
-    let origins: HashMap<Entity, SortPoint> =
-        sim.iter().flat_map(|sim| sim.depth_sort_points()).collect();
+    let anchored = anchors.iter().map(|(entity, anchor)| {
+        (
+            entity,
+            SortPoint {
+                at: anchor.0,
+                tie: 0.0,
+            },
+        )
+    });
+    let origins: HashMap<Entity, SortPoint> = sim
+        .iter()
+        .flat_map(|sim| sim.depth_sort_points())
+        .chain(anchored)
+        .collect();
     if origins.is_empty() {
         return;
     }

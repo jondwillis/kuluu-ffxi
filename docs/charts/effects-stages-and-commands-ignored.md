@@ -25,7 +25,7 @@ An update command and its creation command are one row. The creation command is 
 
 | Files | Classes | Command | Reference effect | Handler | Kuluu | Bead |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1466 | weapon skill 1076, ability 171, other 137, monster skill 78, monster or model 4 | stage `0x2C` | A coloured ribbon follows the blade of a weapon skill or dance. It uses a kind `0x54` resource. | `0x1005A432` | Unknown stage; kind `0x54` has no parser | kuluu-next-dwfc.4.54 |
+| 1466 | weapon skill 1076, ability 171, other 137, monster skill 78, monster or model 4 | stage `0x2C` | A coloured ribbon follows the blade of a weapon skill or dance. It uses a kind `0x54` resource. | `0x1005A432` | drawn by `scheduler_runtime/weapon_trace.rs`; no paired trial. See [the ribbon](#the-weapon-trace-ribbon-stage-0x2c) | kuluu-next-dwfc.4.54 |
 | 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | no arm; only `0x90` is handled | kuluu-next-dwfc.4.59 |
 | 637 | weapon skill 260, monster skill 119, other 108, spell 50, zone 40, item 24, ability 15, monster or model 11, pet skill 9, global 1 | update `0x36` | The highlight on a mesh turns about y with a life track (creation `0x5A`). | `0x1004BDBE` | parsed, no consumer | kuluu-next-dwfc.4.56 |
 | 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | no arm | kuluu-next-dwfc.4.55 |
@@ -86,6 +86,69 @@ An update command and its creation command are one row. The creation command is 
   Only the title and lobby scenes (files 23 to 26, 616, 617 and 619) use them, so no Bead was made.
 - Stage `0x24` (1485 files) starts the swing routine of the current result. Kuluu starts the swing from the action packet.
   See [the swing choice](combat-light-shot-weapon-swap.md).
+
+## The weapon trace ribbon (stage `0x2C`)
+
+Read from: stage `0x1005A432`, constructor `0x1001B890`, update `0x1001BC80`, ageing `0x1001C260`, curve `0x1001C8E0`,
+frame matrix `0x100D4A20` to `0x1002A900`, draw `0x1001C930`, task end `0x10060B30`, actor release `0x10060AC0` and `0x10060AF0`.
+A scan of the installed files checked both layouts: 4857 resources and 2330 stages.
+
+### Resource kind `0x54`
+
+| Offset | Type | Meaning |
+| --- | --- | --- |
+| `0x00` | u8 | number of samples |
+| `0x01` | u8 | samples for each second of motion: 30 (4665 files), 15, 60 or 120 |
+| `0x02` | 2 bytes | not read |
+| `0x04` | 3 x f32 | scale of x, y and z |
+| `0x10` | u8 | motion frame of the first sample, at 30 frames each second |
+| `0x11` | u8 | last motion frame; not read |
+| `0x12` | u8 | motion length in frames |
+| `0x14`, `0x18` | u32 | start of the points of edge A and of edge B |
+
+A point is four i16. The first three times the scale give x, y and z. The fourth is not read.
+Edge A is the outer edge, toward the tip of the blade.
+
+### Stage (22 words)
+
+| Offset | Type | Meaning |
+| --- | --- | --- |
+| `0x04`, `0x06` | i16 | delay and duration |
+| `0x08` | name | resource name; its first three characters select |
+| `0x0C` | u32 | not used |
+| `0x10`, `0x14` | 4 x u8 | red, green, blue and alpha of edge A and of edge B |
+| `0x18` | 4 x f32 | loss of red, green and blue on both edges, and of alpha on edge A |
+| `0x28` | 4 x f32 | only the fourth has an effect: the loss of alpha on edge B |
+| `0x38`, `0x3C` | f32 | how far edge A moves toward B, and B toward A |
+| `0x40` | f32 | hold of red, green and blue, in sixtieths of a second |
+| `0x44` | u32 | not 0: the ribbon has a middle line of colour A |
+| `0x48` | 3 x f32 | stored; no reader found |
+| `0x56` | u16 | speed in percent; 0 is 100 |
+
+### Rule
+
+- The first resource of that name in the files of the actor is used. Without one the stage does nothing.
+- The path clock runs `motion length x percent / duration` frames for each sixtieth of a second. The duration sets only this speed.
+- A sample waits until the next one is due. The last one waits for the time of a sample after the end.
+- A sample is placed when it is taken: a quarter turn about y, then skeleton reference 0 with its joint in the current pose.
+  It stays at that place in the world. Without a model the ribbon does not advance.
+- The last three samples control a uniform quadratic B-spline. Each new sample adds four sections, at t 0.25, 0.5, 0.75 and 1.
+- One ageing step follows each added section. A frame that takes no sample runs one step. So ageing counts frames, not time.
+- A step moves the edges together and takes the alpha loss. After the hold it also takes the red, green and blue loss.
+- A pair of neighbours ends when both are narrower than 0.005, or when the alpha sum or the colour sum of its four corners is 0.
+  The ribbon loses its oldest section for each such pair. It ends with one section left. It holds at most 80.
+- Draw: world space, no texture, vertex colour, additive by source alpha, depth test without depth write, no fog, no light, both faces.
+  It sorts with the transparent list by the view depth of the newest point of edge A.
+- The ribbon is a task of the source actor. The end or stop of the routine does not end it. The release of the actor does.
+
+### Differences and unknowns in Kuluu
+
+- Kuluu ticks a ribbon 30 times each second at every frame rate, which is the reference rate.
+- Kuluu ends a ribbon of fewer than three samples when they are used up. The reference keeps it, and it never draws.
+- Kuluu applies the Config > Effects filter of the routine to the ribbon. The reference filter on this stage was not read.
+- 48 stages name a resource that is not in their own file (such as 2079, 5078 and 50329). Kuluu then looks in the model of the actor
+  and in the global effect file. The reference order between the files of an actor was not checked.
+- A section of zero width was not checked in the reference.
 
 ## No visible effect in the reference
 
