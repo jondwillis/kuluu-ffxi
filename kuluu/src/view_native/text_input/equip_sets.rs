@@ -4,7 +4,9 @@
 
 use super::*;
 
-use crate::view_native::style_lock::StyleLockState;
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use crate::view_native::style_lock::{admit_change, StyleLockState, StyleLockWait};
 use ffxi_dat::item_dat::ItemTable;
 use ffxi_dat::{menu_text::MENU_LABEL_FILE_ID, MenuTextTable};
 use kuluu_session::state::{EquipSetEntry, StyleLockMode};
@@ -87,6 +89,8 @@ struct SetSession<'w> {
     item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
     style_lock: Option<ResMut<'w, StyleLockState>>,
+    style_lock_wait: Option<ResMut<'w, StyleLockWait>>,
+    feedback: Option<MessageWriter<'w, CommandFeedbackEmitted>>,
     item_order: Option<Res<'w, EquipmentItemOrder>>,
     real_time: Option<Res<'w, Time<Real>>>,
     sounds: Option<Res<'w, SystemSfxTable>>,
@@ -150,6 +154,8 @@ fn equip_set_input_system(
         mut item_icons,
         item_root,
         mut style_lock,
+        mut style_lock_wait,
+        mut feedback,
         item_order,
         real_time,
         sounds,
@@ -223,6 +229,21 @@ fn equip_set_input_system(
         let Some(chosen) = sets.get(set) else {
             continue;
         };
+        let admitted = admit_change(
+            style_lock.as_deref_mut(),
+            style_lock_wait.as_deref_mut(),
+            send.now,
+            StyleLockMode::Set,
+        );
+        if admitted.is_none() {
+            if let Some(feedback) = feedback.as_mut() {
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::WAIT_BEFORE_REPEATING,
+                )));
+            }
+            continue;
+        }
         let notice = item_root
             .as_deref()
             .and_then(|root| root.0.as_deref())
@@ -231,26 +252,17 @@ fn equip_set_input_system(
                     .get(STYLE_LOCK_NOTICE_ENTRY)
                     .map(str::to_owned)
             });
-        lock_style(
-            chosen,
-            set,
-            notice.as_deref(),
-            style_lock.as_deref_mut(),
-            &mut scene_state,
-            &send,
-        );
+        lock_style(chosen, set, notice.as_deref(), &mut scene_state, &send);
     }
 }
 
 /// The set list's Style Lock on a filled set: the `/lockstyleset` request
 /// with its menu flag, then the client's own line, ahead of the server's
-/// status line. The reference holds this row to the typed commands' repeat
-/// wait (docs/charts/packet-request-bytes.md, Send interval). This does not.
+/// status line.
 fn lock_style(
     chosen: &EquipSet,
     set: u8,
     notice: Option<&str>,
-    state: Option<&mut StyleLockState>,
     scene_state: &mut SceneState,
     send: &Wear,
 ) {
@@ -258,9 +270,6 @@ fn lock_style(
         items: super::slash_apply::style_items(chosen),
         from_menu: true,
     });
-    if let Some(state) = state {
-        state.note_sent(StyleLockMode::Set);
-    }
     if let Some(template) = notice {
         let text = template.replacen("%d", &(u16::from(set) + 1).to_string(), 1);
         scene_state.push_local_toast(game_line(
@@ -1016,6 +1025,39 @@ mod tests {
     }
 
     #[test]
+    fn style_lock_waits_for_the_last_typed_change() {
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 0 });
+        let mut wait = StyleLockWait::default();
+        assert!(wait.admit(StyleLockMode::Off, std::time::Duration::ZERO));
+        app.init_resource::<Time<Real>>()
+            .init_resource::<StyleLockState>()
+            .insert_resource(wait)
+            .add_message::<CommandFeedbackEmitted>();
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .set_piece(0, 1, SetPiece::Remove);
+        options_row(&mut app, STYLE_LOCK);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        assert!(rx.try_recv().is_err());
+        assert_eq!(app.world().resource::<StyleLockState>().on(), None);
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+        let lines: Vec<_> = app
+            .world_mut()
+            .resource_mut::<bevy::ecs::message::Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .map(|emitted| emitted.0)
+            .collect();
+        assert_eq!(
+            lines,
+            [CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::WAIT_BEFORE_REPEATING
+            )]
+        );
+    }
+
+    #[test]
     fn style_lock_on_an_empty_set_sends_nothing() {
         let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 4 });
         options_row(&mut app, STYLE_LOCK);
@@ -1037,7 +1079,6 @@ mod tests {
             &EquipSet::blank(2),
             2,
             Some("Appearance locked to equipment set %d."),
-            None,
             &mut scene,
             &wear,
         );

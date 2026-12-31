@@ -1209,15 +1209,35 @@ fn provided_row(
 }
 
 impl SlashWriters<'_, '_> {
+    /// Whether the line that is sent now came from a menu row and not from the player's text.
+    fn sends_menu_line(&self) -> bool {
+        self.text_tokens
+            .as_deref()
+            .is_some_and(text_tokens::TextTokens::sends_menu_line)
+    }
+
+    /// The command error of a menu's line shows without the line.
+    fn drop_menu_error_echo(&self, outcome: &mut SlashOutcome) {
+        use crate::view_native::command_surface::CommandFeedback;
+        let error = matches!(
+            outcome,
+            SlashOutcome::Feedback(CommandFeedback::CommandError { .. })
+        );
+        if error && self.sends_menu_line() {
+            *outcome = SlashOutcome::Feedback(CommandFeedback::KeyCommandError);
+        }
+    }
+
     /// Keeps a typed line whose request can be refused, for the command error that answers it.
     fn note_typed_request(&mut self, outcome: &SlashOutcome, line: &str) {
+        let echo = (!self.sends_menu_line()).then_some(line);
         if let (Some(typed), Some(time)) = (
             self.typed_requests.as_deref_mut(),
             self.real_time.as_deref(),
         ) {
             let lock = self.style_lock_state.as_deref();
             let lock_before = lock.and_then(|state| state.on());
-            typed.note(outcome, line, lock_before, time.elapsed());
+            typed.note(outcome, echo, lock_before, time.elapsed());
         }
     }
 
@@ -2066,6 +2086,7 @@ fn apply_chat_action_in(
                     refusal_by_screen(mode),
                 );
                 refuse_blacklist_with_window_open(&mut outcome, mode);
+                slash_writers.drop_menu_error_echo(&mut outcome);
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 echo_sent_command(&outcome, scene_state, slash_writers);

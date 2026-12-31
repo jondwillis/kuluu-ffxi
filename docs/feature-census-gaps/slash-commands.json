@@ -490,13 +490,25 @@
    "family": "slash-commands",
    "scenario": "Emote List pick refused inside 1 s: the command error without the echo of the line",
    "feature_id": "slash-commands.emote-list-pick-refused-inside-1-s-the-c-bee5aa",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.24",
-   "basis": "Static read of the Emote List pick (0x10226500, 0x10080DC0). Kuluu shows the echo too.",
+   "owner_bead": "kuluu-next-dwfc.6.29",
+   "basis": "Static read of the Emote List pick (0x102271A0, 0x10080DC0). Built, uncompiled.",
    "reachability": "Shared server; two picks inside 1 s.",
-   "chart": "docs/charts/packet-request-bytes.md#what-a-refusal-shows",
+   "chart": "docs/charts/packet-request-bytes.md#emotes",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/seacomup with a genre and a number: comment type of c2s 0x0E0 and the refused words",
+   "feature_id": "slash-commands.seacomup-with-a-genre-and-a-number-comme-9a8932",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.29",
+   "chart": "docs/charts/packet-requests-not-sent.md#search-comment-types",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the command (0x1007F020, 0x101DF150; words 0x10380118). Built, uncompiled. The Japanese genre words are not built.",
+   "reachability": "Shared server; typed lines and an outbound tap."
   }
  ]
 }

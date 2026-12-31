@@ -26,9 +26,9 @@ Read by `implement-2d89-w312` on the same build. No client ran.
 | `0x053` typed | `0x1007F820`, `0x1007F8B0`: command error, and the lock state stays | Same |
 | `0x053` from a window | Config `0x1019CF90`: nothing, and the option keeps its new value. Set menu `0x101A9760`: nothing | Same |
 | `0x053` at zone entry | `0x101A96A0`: nothing | Sent without the test, and it starts no interval |
-| `0x053` lock off at a job change | `0x101D4890`, `0x101D68A0` set a flag. `0x10146640`, `0x10146A80` send it when the Mog House menu next opens | Kuluu does not send this request |
-| `0x05D` | `0x1007FCC0`: command error. From the Emote List (`0x10226500`) only the second line shows | Command error; the Emote List shows both lines |
-| `0x05E` | Not read | No interval |
+| `0x053` lock off at a job change | `0x101D4890`, `0x101D68A0` keep the request due; an open job menu sends it. See [Style lock off at a job change](#style-lock-off-at-a-job-change) | Same |
+| `0x05D` | `0x1007FCC0`: command error. From the Emote List (`0x102271A0`) the error shows without the echo | Same |
+| `0x05E` | `0x1008ABE0`: nothing. The request stays due and is tried at each update. See [Zone line request](#zone-line-request) | No interval; see the same section |
 | `0x0A0` | `0x10079420`: nothing | Same |
 | `0x0A1` | `0x100798E0`: command error | Same |
 | `0x0C4` naming window | `0x101E6A60`: error sound, and the window closes | Same |
@@ -46,9 +46,55 @@ Read by `implement-2d89-w312` on the same build. No client ran.
 - `0x100` has no interval in Kuluu. The reference sends it after the job change animation, and a second choice before that gets the error sound (`0x101D4890`).
   So the reference cannot reach the refusal. Kuluu sends at the confirm, where the test could lose a real change.
 - Every `0x053` change, but not a status query, first passes a 9000 ms wait (`0x101A92D0`) with its own line. So the queue mostly refuses a query, or a change just after one.
-  The wait holds the set menu's Style Lock too (`0x101A93C0`). Kuluu does not hold that row.
+  See [Style lock wait](#style-lock-wait).
 - A step while resting uses the interval, as `/heal` does. `0x10098140`, the sender without the interval, has no caller and no pointer to it.
   The recorded trial agrees (`docs/play-clip-sequences-reference-implement-084c-w345-20261225.json`, `heal_within_1_s_of_a_movement_stand`).
+
+### Style lock wait
+
+A lock change is refused while the last one is 9000 ms old or less (`0x101A92D0`). All senders below share one clock.
+A paired trial saw the reference refuse at up to 9.84 s and admit from 9.80 s on
+(`docs/slash-command-november-retrial-observations.json`, `style_lock_wait`). Why this is longer than 9000 ms is unknown. Kuluu keeps the observed 9.75 s.
+
+| Source | Inside the wait | The wait starts |
+| --- | --- | --- |
+| `/lockstyle` | Sends: a query is no change | Never |
+| `/lockstyle on`, `off` (`0x101A9600`) | "You must wait longer before repeating that action." | Before the send, so a request that the interval refuses starts it too |
+| `/lockstyleset` with no number, or `echo` (`0x101A95A0`) | The same line | Only when the request leaves |
+| `/lockstyleset <n>`, and Style Lock in the set menu (`0x101A93C0`) | The same line. The menu closes as after a success | Before the send |
+| Config > Misc. 3 (`0x1019CE90`, `0x1019CED0`) | The row is disabled | With its change |
+
+- The set menu prints "Appearance locked to equipment set" only after a request that left. An interval refusal prints nothing.
+- In Kuluu the notice shows also when the interval refuses the set menu. That needs a `/lockstyle` query less than 1 s before the menu row.
+
+### Style lock off at a job change
+
+The player confirms a job in an own Mog House (`0x101D4890`) or at a Nomad Moogle (`0x101D68A0`).
+
+1. The client sends `0x053` with count 0, mode 0 and menu flag 0 at the confirm. It sends it with the lock on or off.
+2. The request does not ask the 9 s wait and does not start it. The 1000 ms interval still applies.
+3. The client's own lock state goes off only when the request leaves.
+4. When the interval refuses it, a flag stays set. Two windows try again at each update: the Change Jobs chooser of an own Mog House (`0x10146640`) and the menu of a Nomad Moogle (`0x10146A80`).
+   The chooser is still open under the job grid, so the request leaves within about 1 s.
+5. A later job change that sends at once does not clear an older flag.
+
+- LSB answers mode 0 with the "Style lock mode disabled" message when the lock was on, and with nothing when it was off. This is a fixture fact, not a reference rule.
+- Kuluu sent no such request. LSB took the lock off at `0x100`, but Kuluu kept its own state on and locked again at the next zone entry.
+- The reference keeps the flag through a zone change. In Kuluu it ends with the map session.
+- In the reference, a choice of the present main or support job plays the error sound and sends nothing (`0x10146E90`). Kuluu sends it; not built.
+
+### Zone line request
+
+`0x1008ABE0` is the only sender of `0x05E`. A crossed zone line (`0x1008B100`) and the Mog House door (`0x1008AEC0`) start it.
+
+- The screen fades out for 60 units first, about 1 s. Then the request leaves.
+- When the interval refuses it, the state does not change and the next update tries again. The reference never loses the request.
+- s2c `0x05B`, s2c `0x065` mode 5 (`0x1009EE60`) or a zone-in (`0x10093720`) ends the wait for the answer.
+- A second request needs a fade in and a fade out, about 2 s. So the interval does not refuse it in normal play.
+- The sender writes the line id at 4, the exit bit at `0x16` and the exit mode at `0x17`. It writes nothing from 8 to `0x15`.
+  The exit bit (`0x10097BC0`) and the exit mode are 0 at an ordinary zone line.
+- Kuluu wrote the position at 8 to 19 and the character's index at 20. It now writes 0 there.
+- Kuluu waits 1.2 s after the crossing and has no interval on this request, so nothing can refuse it.
 
 ## Table
 
@@ -61,7 +107,7 @@ Codec is `kuluu-session/src/session/codec.rs`.
 | `0x04E` kinds `0x01`, `0x0F` | `0x100DF8E0`, no interval | Kind `0x01` has no caller found. The caller of kind `0x0F` was not read | 60 bytes: command at 4 | None | Kuluu sends neither kind | Static |
 | `0x053` | `0x100E55D0`, `0x100E5660`, interval | Lock style on, off and zone entry | `0x88` bytes: count 4, mode 5, menu flag 6, entries of 8 from 8 | codec `build_subpacket_style_lock` | Same | `equipment.json`, a 136-byte capture |
 | `0x05D` | `0x1007FCC0`, interval | An emote command | 16 bytes: id 4, index 8, number 10, mode 11, Param u16 12 | codec `build_emote` | Different; fixed | [Emotes](#emotes) |
-| `0x05E` | `0x1008ABE0`, interval | A zone line or a Mog House exit | 24 bytes: id 4, mode `0x16`, second byte `0x17` | codec, the two zone-line builders | Same for the Mog House exit | `mog-house.json`, bytes recorded |
+| `0x05E` | `0x1008ABE0`, interval | A zone line or a Mog House exit | 24 bytes: id 4, exit bit `0x16`, exit mode `0x17` | codec, the two zone-line builders | Same for the Mog House exit; different at a zone line, fixed | [Zone line request](#zone-line-request); `mog-house.json`, bytes recorded |
 | `0x061` | `0x10097FD0`, interval | Zone entry, Equipment, Status, a change in Equipment | 8 bytes: reason at 4 | codec `build_subpacket_clistatus_for` | Different; fixed | [Status query](#status-query) |
 | `0x078` kind 5 | `0x100E9940`, no interval | Party > Level Sync opens its member list | 4 bytes: header only. The kind stays in the client | codec `build_subpacket_group_checkid` | Same | Static |
 | `0x0A0` | `0x100F8E00`, interval | `/propose`, `/nominate` | Audience 4, text from 5, a zero | codec `build_subpacket_poll_propose` | Different; fixed | [Polls](#polls) |
@@ -85,6 +131,8 @@ Codec is `kuluu-session/src/session/codec.rs`.
 - The Param depends on the emote number: 43 (`/hurray`) sends 1, 65 to 68 (`/dance1` to `/dance4`) send 2 to 5, and 96 (`/aim`) sends `0x35`.
 - The bell sends the note and the job emote sends the job. Every other emote sends 0.
 - An emote at the player's own character sends id 0 and index 0, as with no target.
+- A pick in the Emote List runs its line without an echo (`0x102271A0`, `0x10080DC0`), so a refusal prints the command error alone.
+  The pick of the ability lists is another function (`0x10226500`).
 - Kuluu sent Param 0 for the six fixed numbers, and its own id and index for itself.
 
 ## Status query

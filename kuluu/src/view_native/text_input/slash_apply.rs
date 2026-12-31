@@ -33,24 +33,13 @@ fn admit_style_lock(
     slash_writers: &mut SlashWriters,
     mode: kuluu_session::state::StyleLockMode,
 ) -> Option<kuluu_session::state::StyleLockMode> {
-    let mode = slash_writers
-        .style_lock_state
-        .as_deref()
-        .map_or(mode, |state| state.resolve(mode));
-    let admitted = match (
+    let now = slash_writers.real_time.as_deref().map(Time::elapsed);
+    crate::view_native::style_lock::admit_change(
+        slash_writers.style_lock_state.as_deref_mut(),
         slash_writers.style_lock_wait.as_deref_mut(),
-        slash_writers.real_time.as_deref(),
-    ) {
-        (Some(wait), Some(time)) => wait.admit(mode, time.elapsed()),
-        _ => true,
-    };
-    if !admitted {
-        return None;
-    }
-    if let Some(state) = slash_writers.style_lock_state.as_deref_mut() {
-        state.note_sent(mode);
-    }
-    Some(mode)
+        now,
+        mode,
+    )
 }
 
 /// The style set request's entries for a saved set, main to feet. A kept or

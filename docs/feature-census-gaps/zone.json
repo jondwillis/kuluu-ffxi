@@ -213,6 +213,18 @@
    "scorecard_rows": [
     "map: Map screen: area name in the Abyssea zones 215 and 216"
    ]
+  },
+  {
+   "family": "zone",
+   "scenario": "c2s 0x05E at an ordinary zone line: body bytes after the line id",
+   "feature_id": "zone.c2s-0x05e-at-an-ordinary-zone-line-body-d4cdb0",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.29",
+   "chart": "docs/charts/packet-request-bytes.md#zone-line-request",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the sender (0x1008ABE0). The reference writes no position and no index. Kuluu sent both; now zeros, uncompiled.",
+   "reachability": "Shared server; walk any zone line with an outbound tap."
   }
  ]
 }

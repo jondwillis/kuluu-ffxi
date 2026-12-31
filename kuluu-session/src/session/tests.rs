@@ -1452,6 +1452,17 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
     assert_eq!(u32::from_le_bytes(*b"zmrq"), ZMRQ_LE);
 }
 
+/// The only bytes the reference writes for a crossed zone line are the header and the line id
+/// (docs/charts/packet-request-bytes.md, Zone line request).
+#[test]
+fn a_zone_line_request_holds_the_line_id_only() {
+    let packet = codec::build_subpacket_maprect(0x50, u32::from_le_bytes(*b"z2s4"));
+    assert_eq!(
+        packet,
+        b"\x5e\x0c\x50\x00z2s4\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+    );
+}
+
 /// The three c2s 0x05E payloads the reference sent from a San d'Oria Mog House
 /// (docs/mog-house-change-floors-c2s-observations-20261215.json), byte for byte.
 #[test]
@@ -7434,6 +7445,13 @@ fn record(time: u32, byte: u8) -> crate::search_record::SearchRecord {
     crate::search_record::SearchRecord { time, byte }
 }
 
+/// What `/seacomup` without a word registers.
+const BARE_SEACOMUP: ffxi_proto::map::search_comment::Origin =
+    ffxi_proto::map::search_comment::Origin::Slash {
+        genre: ffxi_proto::map::search_comment::Genre::Others,
+        subtype: ffxi_proto::map::search_comment::Subtype::Other,
+    };
+
 /// The search comment packets of the reference trial, sync and session time
 /// included (docs/social-status-observations.json).
 #[test]
@@ -7444,6 +7462,7 @@ fn search_comment_packets_equal_the_reference_bytes() {
         &Default::default(),
         full_login(),
         record(0x6af5_de13, 1),
+        BARE_SEACOMUP,
     );
     assert_eq!(hex(&empty), format!("e04c0001{}{tail}", "00".repeat(124)));
 
@@ -7452,8 +7471,13 @@ fn search_comment_packets_equal_the_reference_bytes() {
         String::new(),
         "ccc".to_owned(),
     ];
-    let packet =
-        codec::build_subpacket_search_comment(0x0100, &lines, full_login(), record(0x6af5_de13, 1));
+    let packet = codec::build_subpacket_search_comment(
+        0x0100,
+        &lines,
+        full_login(),
+        record(0x6af5_de13, 1),
+        BARE_SEACOMUP,
+    );
     let mut text = format!("{:<40}{:<40}{:<43}", lines[0], "", "ccc").into_bytes();
     text.push(0);
     assert_eq!(hex(&packet), format!("e04c0001{}{tail}", hex(&text)));
@@ -7478,6 +7502,7 @@ fn search_comment_carries_the_login_masks() {
             &Default::default(),
             login,
             record(0x6ad8_1341, 8),
+            BARE_SEACOMUP,
         );
         assert_eq!(packet[139], 8, "the byte does not follow the features");
         assert_eq!(packet[140..144], registered.to_le_bytes());
@@ -7496,7 +7521,7 @@ fn menu_search_comment_packets_equal_the_reference_bytes() {
     };
     let after_escape = "e04c7e0120202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020207468726565202020202020202020202020202020202020202020202020202020202020202020202020202000000000004113d86a57494e08ff0f0000ff0f000011000000";
     let lines = [String::new(), String::new(), "three".to_owned()];
-    let packet = codec::build_subpacket_search_comment_for(
+    let packet = codec::build_subpacket_search_comment(
         0x017e,
         &lines,
         full_login(),
@@ -7506,7 +7531,7 @@ fn menu_search_comment_packets_equal_the_reference_bytes() {
     assert_eq!(hex(&packet), after_escape);
 
     let cleanup = "e04cc20100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004113d86a57494e08ff0f0000ff0f000011000000";
-    let empty = codec::build_subpacket_search_comment_for(
+    let empty = codec::build_subpacket_search_comment(
         0x01c2,
         &Default::default(),
         full_login(),
@@ -7523,13 +7548,8 @@ fn each_menu_origin_carries_its_comment_type() {
     use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
     let kind = |origin| {
         let lines = Default::default();
-        let packet = codec::build_subpacket_search_comment_for(
-            1,
-            &lines,
-            full_login(),
-            record(0, 1),
-            origin,
-        );
+        let packet =
+            codec::build_subpacket_search_comment(1, &lines, full_login(), record(0, 1), origin);
         u32::from_le_bytes(packet[148..152].try_into().unwrap())
     };
     let mut kinds = Vec::new();
@@ -7550,7 +7570,7 @@ fn each_menu_origin_carries_its_comment_type() {
             0x53, 0x61, 0x73
         ]
     );
-    assert_eq!(kind(Origin::Slash), 0x73);
+    assert_eq!(kind(BARE_SEACOMUP), 0x73);
 }
 
 /// The reference sent `ea 04 <sync> <mode>` with mode 0 for `/sit`, 1 for

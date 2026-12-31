@@ -89,14 +89,17 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, "server message request send failed");
                 }
             }
-            AgentCommand::RegisterSearchComment => {
-                let empty = self.search_comment.iter().all(String::is_empty);
-                if empty || self.search_comment_sent.as_ref() != Some(&self.search_comment) {
+            AgentCommand::RegisterSearchComment { genre, subtype } => {
+                let origin = ffxi_proto::map::search_comment::Origin::Slash { genre, subtype };
+                let comment = (self.search_comment.clone(), origin.comment_type());
+                let empty = comment.0.iter().all(String::is_empty);
+                if empty || self.search_comment_sent.as_ref() != Some(&comment) {
                     let payload = build_subpacket_search_comment(
                         self.sub_seq,
                         &self.search_comment,
                         self.login,
                         search_record_now(),
+                        origin,
                     );
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     if let Err(e) = self
@@ -110,7 +113,7 @@ impl Keepalive<'_> {
                     {
                         tracing::warn!(error = %e, "search comment send failed");
                     } else {
-                        self.search_comment_sent = Some(self.search_comment.clone());
+                        self.search_comment_sent = Some(comment);
                         let _ = self.event_tx.send(AgentEvent::SearchCommentUpdated {
                             lines: self.search_comment.clone(),
                         });
@@ -124,7 +127,7 @@ impl Keepalive<'_> {
                         .take(codec::SEARCH_COMMENT_LINE_LEN)
                         .collect::<String>()
                 });
-                let payload = build_subpacket_search_comment_for(
+                let payload = build_subpacket_search_comment(
                     self.sub_seq,
                     &lines,
                     self.login,
@@ -144,7 +147,7 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, ?origin, "search comment send failed");
                 } else {
                     self.search_comment = lines.clone();
-                    self.search_comment_sent = Some(lines.clone());
+                    self.search_comment_sent = Some((lines.clone(), origin.comment_type()));
                     let _ = self
                         .event_tx
                         .send(AgentEvent::SearchCommentUpdated { lines });

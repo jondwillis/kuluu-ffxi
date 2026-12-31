@@ -871,14 +871,14 @@ impl Keepalive<'_> {
                     tracing::debug!(line_id, "zone change request dropped during an event");
                     return Ok(Flow::Continue);
                 }
-                let Some(act_index) = self.ctx.self_act_index else {
+                if self.ctx.self_act_index.is_none() {
                     let _ = self.event_tx.send(AgentEvent::Error {
                         message: "RequestZoneChange before self ActIndex \
                               known (no CHAR_PC for self yet)"
                             .into(),
                     });
                     return Ok(Flow::Continue);
-                };
+                }
                 tracing::info!(
                     line_id,
                     pos = format!(
@@ -887,14 +887,7 @@ impl Keepalive<'_> {
                     ),
                     "sending 0x05E MAPRECT",
                 );
-                let payload = build_subpacket_maprect(
-                    self.sub_seq,
-                    line_id,
-                    self.ctx.self_pos.pos.x,
-                    self.ctx.self_pos.pos.y,
-                    self.ctx.self_pos.pos.z,
-                    act_index,
-                );
+                let payload = build_subpacket_maprect(self.sub_seq, line_id);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -919,15 +912,7 @@ impl Keepalive<'_> {
             AgentCommand::ChangeJob { main_job, sub_job } => {
                 // Server contract: LSB silently drops invalid job changes.
                 // Wait for the 0x01B/0x061/0x0DF burst before updating job state.
-                send_myroom_job(
-                    self.map,
-                    main_job,
-                    sub_job,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &self.event_tx,
-                )
-                .await;
+                self.change_job(main_job, sub_job).await;
             }
             AgentCommand::MarkKeyItemsSeen { table_index, ids } => {
                 tracing::debug!(table_index, "key-item mark-seen queued");

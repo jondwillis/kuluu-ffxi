@@ -590,15 +590,7 @@ impl Keepalive<'_> {
                         player_id: self.self_char_id,
                     });
                 }
-                send_myroom_job(
-                    self.map,
-                    main_job,
-                    sub_job,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &self.event_tx,
-                )
-                .await;
+                self.change_job(main_job, sub_job).await;
             }
             // Storage bags are browsed client-side (the server
             // already streamed every container); the native

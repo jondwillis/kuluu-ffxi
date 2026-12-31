@@ -5873,7 +5873,8 @@ pub enum ViewerEvent {
         map_id: Option<u16>,
         slot: u16,
     },
-    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static. The
+    /// session also sends false when a job change took the lock off.
     StyleLockSet {
         on: bool,
     },
