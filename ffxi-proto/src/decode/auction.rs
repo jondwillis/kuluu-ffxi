@@ -61,6 +61,14 @@ pub const AUCTION_PRICE_MAX: u32 = 999_999_999;
 /// (GP_SERV_COMMAND_AUC constructors, vendor/server/src/map/packets/s2c/0x04c_auc.cpp).
 pub const AUCTION_RESULT_OPEN: u8 = 1;
 
+// Results that the client answers with a line of its own
+// (docs/charts/chat-client-side-lines.md#auction-house-result-lines).
+pub const AUCTION_RESULT_SALES_FULL: u8 = 0xF3;
+pub const AUCTION_RESULT_UNAVAILABLE: u8 = 0xF5;
+pub const AUCTION_RESULT_TRY_LATER: u8 = 0xF6;
+pub const AUCTION_RESULT_REFUSED: u8 = 0xFF;
+pub const AUCTION_RESULT_STOP_NO_ROOM: [u8; 2] = [0xE4, 0xE5];
+
 /// s2c ResultStatus marking an AskCommit fee quote
 /// (GP_SERV_COMMAND_AUC fee-quote constructor).
 pub const AUCTION_RESULT_STATUS_FEE: u8 = 0x02;

@@ -193,6 +193,18 @@ fn a_refused_listing_prints_one_refusal_line_and_no_placement_echo() {
 }
 
 #[test]
+fn a_result_with_a_line_of_its_own_prints_no_partial_stack_notice() {
+    let refused = |result| {
+        echoed(&[kuluu_snapshot::ViewerEvent::AuctionSellRefused { result }])
+            .iter()
+            .map(|line| line.text.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(refused(197), [CHAT_PARTIAL_STACK]);
+    assert!(refused(0xF3).is_empty());
+}
+
+#[test]
 fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
     let dock = DockView {
         title: "Auction".into(),

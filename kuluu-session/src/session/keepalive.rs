@@ -2028,6 +2028,7 @@ impl<'a> Keepalive<'a> {
                 &mut self.sub_seq,
                 self.server_last_seq,
                 &mut self.auction,
+                &mut self.ctx.sysmes_resolver,
                 &self.event_tx,
             )
             .await;
