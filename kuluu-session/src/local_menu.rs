@@ -381,8 +381,8 @@ pub enum Advance {
     /// list and its storage windows, and reopens the Mog Menu when the list
     /// closes (docs/moogle-storage-observations.md).
     OpenStorageList,
-    /// The job grid refused the present main or support job: the session reports it and keeps
-    /// `frame`, the grid.
+    /// The job grid refused the present main or support job, or the Moogle menu refused a row
+    /// after a job choice: the session reports it and keeps `frame` open.
     JobRefused {
         frame: DialogState,
     },

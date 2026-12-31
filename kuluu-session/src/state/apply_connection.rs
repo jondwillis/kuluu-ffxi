@@ -327,6 +327,9 @@ impl SessionState {
             AgentEvent::ArrivalEntitiesAwaited { remaining } => {
                 std::mem::replace(&mut self.arrival_entities_awaited, *remaining) != *remaining
             }
+            AgentEvent::MoogleMenuHeld { held } => {
+                std::mem::replace(&mut self.moogle_menu_held, *held) != *held
+            }
             AgentEvent::MogHouseMusic => !std::mem::replace(&mut self.mog_house_music, true),
             AgentEvent::ZoneAreaSynced { area_zone } => {
                 let changed = self.area_zone != Some(*area_zone);

@@ -54,7 +54,9 @@ enum MailboxAnswer {
 /// The reference opened the receive window in the player's own Mog House,
 /// printed the other-house line and then the command error in another
 /// character's, and printed the command error elsewhere
-/// (docs/storage-command-observations.json, section mog_house).
+/// (docs/storage-command-observations.json, section mog_house). A job choice
+/// refuses the command for a time
+/// (docs/charts/packet-request-bytes.md, Hold after a job choice).
 fn mailbox_answer(
     snapshot: &kuluu_snapshot::SceneSnapshot,
     world_input: bool,
@@ -79,7 +81,7 @@ fn mailbox_answer(
             error,
         ]);
     }
-    if snapshot.self_in_mog_house() {
+    if snapshot.self_in_mog_house() && !snapshot.moogle_menu_held {
         MailboxAnswer::Open
     } else {
         MailboxAnswer::Refuse(vec![error])
@@ -1675,5 +1677,18 @@ mod mailbox_tests {
             panic!("outdoors refuses");
         };
         assert_eq!(outdoors.len(), 1);
+    }
+
+    #[test]
+    fn a_job_choice_refuses_the_own_box_for_a_time() {
+        let mut held = snapshot(true, Some(false));
+        held.moogle_menu_held = true;
+        let MailboxAnswer::Refuse(lines) = mailbox_answer(&held, true, "/mailbox") else {
+            panic!("the hold refuses");
+        };
+        assert!(matches!(
+            lines.as_slice(),
+            [CommandFeedback::CommandError { echo }] if echo == "/mailbox"
+        ));
     }
 }

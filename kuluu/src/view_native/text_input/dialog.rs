@@ -889,8 +889,12 @@ mod plugin_tests {
     /// list and leaves the mode to its owner; the other rows do not.
     #[test]
     fn the_mog_menu_storage_row_requests_the_moogle_storage_list() {
-        for (row, requested) in [(0, true), (1, false)] {
+        for (row, held, requested) in [(0, false, true), (1, false, false), (0, true, false)] {
             let (mut app, _commands) = app(true);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .moogle_menu_held = held;
             app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
                 npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
                 prompt: Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into()),
@@ -908,7 +912,7 @@ mod plugin_tests {
             assert_eq!(
                 app.world().resource::<MoogleStorageRequest>().0.is_some(),
                 requested,
-                "row {row}"
+                "row {row}, held {held}"
             );
         }
     }

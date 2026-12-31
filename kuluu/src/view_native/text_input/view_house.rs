@@ -914,6 +914,10 @@ fn open_container(
         }) else {
             continue;
         };
+        // The reference shows no refusal here.
+        if held_after_job_choice(&scene.snapshot, *container) {
+            continue;
+        }
         if let Some(mut view) = storage_view(&scene.snapshot, *container, &sort.order) {
             apply_storage_order(&mut view, orders.as_deref());
             // Conservative native scope: only a successfully opened child updates retained container memory.
@@ -1083,7 +1087,14 @@ fn command_refusal(
     line: &str,
 ) -> Option<CommandFeedback> {
     use ffxi_proto::map::container::{LOC_MOGSAFE, LOC_MOGSAFE2, LOC_MOGSATCHEL, LOC_STORAGE};
-    if !selectable(snapshot, container) {
+    let selectable = selectable(snapshot, container);
+    // The line of a missing Mog Safe 2 comes before the hold.
+    if held_after_job_choice(snapshot, container) && (selectable || container.id != LOC_MOGSAFE2) {
+        return Some(CommandFeedback::CommandError {
+            echo: line.to_owned(),
+        });
+    }
+    if !selectable {
         return Some(match container.id {
             LOC_MOGSATCHEL => CommandFeedback::CommandError {
                 echo: line.to_owned(),
@@ -1101,6 +1112,12 @@ fn command_refusal(
     (matches!(container.id, LOC_MOGSAFE | LOC_MOGSAFE2 | LOC_STORAGE)
         && snapshot.self_in_another_mog_house())
     .then(another_mog_house_refusal)
+}
+
+/// Whether the hold after a job choice keeps `container` closed. The Recycling Bin has no hold
+/// (docs/charts/packet-request-bytes.md, Hold after a job choice).
+fn held_after_job_choice(snapshot: &SceneSnapshot, container: Container) -> bool {
+    snapshot.moogle_menu_held && container.id != ffxi_proto::map::container::LOC_RECYCLEBIN
 }
 
 fn another_mog_house_refusal() -> CommandFeedback {
@@ -2032,6 +2049,33 @@ mod tests {
                 "{line} inside {inside}"
             );
             assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
+            std::fs::remove_dir_all(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_job_choice_refuses_the_storage_commands_but_the_recycling_bin() {
+        for (container, line, safe_2, refused) in [
+            (1, "/bank", true, true),
+            (2, "/storage", true, true),
+            (4, "/locker", true, true),
+            (5, "/satchel", true, true),
+            (8, "/wardrobe", true, true),
+            (9, "/bank2", true, true),
+            (9, "/bank2", false, false),
+            (17, "/recycle", true, false),
+        ] {
+            let mut data = snapshot(true, true);
+            data.mh_guest = Some(false);
+            data.mh_2f_unlocked = Some(safe_2);
+            data.moogle_menu_held = true;
+            let (mut app, path) = command_app(data);
+            let error = CommandFeedback::CommandError { echo: line.into() };
+            assert_eq!(
+                issue(&mut app, container, line).contains(&error),
+                refused,
+                "{line}, Mog Safe 2 {safe_2}"
+            );
             std::fs::remove_dir_all(path).unwrap();
         }
     }

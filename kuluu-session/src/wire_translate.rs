@@ -115,6 +115,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         monster_roster: crate::self_monster::monster_roster(&s.monstrosity),
         room_login: s.room_login,
         mog_house_music: s.mog_house_music,
+        moogle_menu_held: s.moogle_menu_held,
         received_clistatus_main_job: s.received_clistatus_main_job,
         received_self_status_effects: s.received_self_status_effects,
         party_status_effects: s.party_status_effects.clone(),

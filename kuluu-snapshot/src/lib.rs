@@ -2425,6 +2425,11 @@ pub struct SceneSnapshot {
     /// The event's open text roll.
     #[serde(default)]
     pub event_text_roll: Option<EventTextRoll>,
+
+    /// The Moogle menu, the house commands and the storage windows refuse the player, for a time
+    /// after a job choice. The session owns the time.
+    #[serde(default)]
+    pub moogle_menu_held: bool,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -6799,6 +6804,7 @@ mod tests {
             model_radii: Default::default(),
             item_signatures: Vec::new(),
             event_text_roll: None,
+            moogle_menu_held: false,
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -7761,6 +7767,7 @@ mod tests {
             "model_radii",
             "item_signatures",
             "event_text_roll",
+            "moogle_menu_held",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");

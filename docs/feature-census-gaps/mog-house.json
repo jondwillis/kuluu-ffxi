@@ -690,12 +690,12 @@
    "family": "mog-house",
    "scenario": "Moogle menu rows, house commands and storage windows are refused for 3 s after a job choice",
    "feature_id": "mog-house.moogle-menu-rows-house-commands-and-stor-a5c580",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.31",
-   "chart": "docs/charts/packet-request-bytes.md#job-change-request",
+   "owner_bead": "kuluu-next-dwfc.6.35",
+   "chart": "docs/charts/packet-request-bytes.md#hold-after-a-job-choice",
    "chart_game": "30261102_0",
-   "basis": "Static read of 0x10146E90, 0x10146860, 0x10146B60, 0x1007E490 and 0x101DC3E0. Kuluu accepts them at once. Not built.",
+   "basis": "Static read of 0x10146E90, 0x10146860, 0x10146B60, 0x1007E490 to 0x1007E8D0, 0x101DC3E0 and 0x101DC540. The hold lasts more than 3 s and at most 4 s. Built, uncompiled (kuluu-session/src/session/moogle_hold.rs), except /layout and /remodel.",
    "reachability": "Own Mog House or a Nomad Moogle; Escape to the menu and Enter within 3 s of a job choice, error sound."
   }
  ]

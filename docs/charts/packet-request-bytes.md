@@ -133,15 +133,51 @@ Read by `implement-2d89-w317` on the same build. No client ran for this section.
 
 **After a choice**
 
-- For 3 s by whole seconds, so 3 s to 4 s, the rows of the Mog House menu (`0x10146860`) and of the menu of a Nomad Moogle (`0x10146B60`)
-  play sound 4 after their sound 2 and do nothing. The Change Jobs chooser below them is not held.
-- The typed commands of the house (`0x1007E490`, `0x1007E560`, `0x1007E630`, `0x1007E7A0`, `0x1007E8D0`) and the storage windows
-  (`0x101DC3E0`, `0x101DC540`) read the same time. A choice that rule 1 refuses starts it too; a present job does not. Kuluu does not hold them; not built.
+The client refuses the Moogle menu, the house commands and the storage windows for a time. See [Hold after a job choice](#hold-after-a-job-choice).
 
 **Third sender**
 
 - `0x1024E4F0` answers a yes or no question of a party window with job levels (`joblevel`, `partywin`). It sends `0x100` with both jobs.
 - Its owner loop is `0x1024E110`, which has no caller and no pointer to it. So only the two Moogle menus can send `0x100` in this build.
+
+### Hold after a job choice
+
+Read by `implement-2d89-w317` on the same build. No client ran. Built, not compiled.
+
+**Start and end**
+
+- The job grid starts the hold after it hands a choice on (`0x10146E90`). A choice that is refused as equal to the last one starts it too.
+  The refusal of a present job does not.
+- The client stores its server clock in whole seconds plus 3 (`0x10103B30`). A test refuses while the stored value is not below the clock.
+  So the hold ends when the fourth full second starts: after more than 3 s and at most 4 s.
+- A later choice starts it again. Nothing else ends it: not the server's answer, not the end of the effect, and not a closed menu.
+
+**What it refuses**
+
+| Place | Reference | Refusal | Kuluu |
+| --- | --- | --- | --- |
+| Every row of the Mog House menu | `0x10146860` | Sound 2 of the row, then sound 4. The menu stays open | Built. A dim row keeps its own answer |
+| Every row of the menu of a Nomad Moogle | `0x10146B60` | Same | Built |
+| `/mailbox`, `/deliverybox` | `0x1007E490` | Command error | Built |
+| `/garden` | `0x1007E8D0` | Command error | Built |
+| `/layout`, `/remodel` | `0x1007E630`, `0x1007E7A0` | Command error | Not built. `refused_after_job_choice` in `slash_commands.rs` is the test |
+| `/sendpost` | `0x1007E560` | Command error | Kuluu has no such command |
+| `/bank`, `/bank2`, `/storage`, `/locker` | `0x101DC3E0` | Command error | Built |
+| `/satchel`, `/sack`, `/case`, `/wardrobe` to `/wardrobe8` | `0x101DC540` | Command error, also in the field | Built |
+| The container list of the main menu | `0x10150210` | Sound 2 of the row. No window, no error sound, no line | Built |
+| The Storage list of a Moogle | `0x10147270` | Sound 4 for Mog Safe, Mog Safe 2, Storage and Mog Locker, nothing for the others | Not reachable: the row that opens the list is held |
+
+- That `0x10150210` is the list of the main menu is inferred from its rows. No client showed it.
+- Not held: `/recycle` and the Recycling Bin (container `0x11`), the Change Jobs chooser, the job grid, and Escape in any window.
+
+**Order of the tests**
+
+- A house command first tests the place, then another player's house, then an open window. Each has its own answer. The hold comes next.
+- `/layout` tests the hold before a changed layout, the second floor and the furniture data. `/remodel` tests it before the unlocked second floor.
+- `/bank2` without a Mog Safe 2 prints its line before the hold. `/satchel` tests its access after the hold, and both give the command error.
+- `/bank`, `/bank2`, `/storage` and `/locker` test another player's house after the hold.
+
+Kuluu keeps the hold in the session (`moogle_hold.rs`). The viewer reads `SceneSnapshot::moogle_menu_held` and has no clock of its own.
 
 ### Zone line request
 

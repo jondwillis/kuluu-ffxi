@@ -1,7 +1,7 @@
 //! The answers of the Change Jobs chooser and its job grid
 //! (docs/charts/packet-request-bytes.md, Job change request).
 
-use super::{frame, Advance, LocalMenuSession, MogHouseMenuLevel};
+use super::{frame, Action, Advance, LocalMenuSession, MogHouseMenuLevel};
 use crate::state::DialogState;
 
 impl LocalMenuSession {
@@ -22,6 +22,19 @@ impl LocalMenuSession {
             sub_job: support.then_some(job),
             frame: self.same_level(),
         }
+    }
+
+    /// The refusal of row `choice` in the hold after a job choice. `None` on a dim row, which
+    /// keeps its own answer, and on every level but the Moogle menu itself.
+    pub(crate) fn held_row(&self, choice: u32) -> Option<Advance> {
+        let menu = self
+            .levels
+            .last()
+            .filter(|menu| menu.level == Some(MogHouseMenuLevel::Root))?;
+        let (_, action) = menu.rows.get(choice as usize)?;
+        (!matches!(action, Action::Inert)).then(|| Advance::JobRefused {
+            frame: self.same_level(),
+        })
     }
 
     /// The frame after a confirm on a dim row, which does nothing. The job menus keep their
@@ -70,6 +83,29 @@ mod tests {
                 pick(&mut s, &grid, "Black Mage"),
                 Advance::ChangeJob { .. }
             ));
+        }
+    }
+
+    #[test]
+    fn the_hold_refuses_the_moogle_menu_and_not_the_job_menus() {
+        for nomad in [false, true] {
+            let mut s = LocalMenuSession::new();
+            s.set_nomad(nomad);
+            let root = s.open_mog_menu(Some(job_info()));
+            for (row, (_, action)) in s.levels[0].rows.iter().enumerate() {
+                match s.held_row(row as u32) {
+                    Some(Advance::JobRefused { frame }) => {
+                        assert_eq!(frame.choices, root.choices);
+                        assert_eq!(frame.query_serial, root.query_serial);
+                    }
+                    None => assert!(matches!(action, Action::Inert), "row {row}"),
+                    other => panic!("row {row}: {other:?}"),
+                }
+            }
+            let chooser = open_chooser(&mut s, job_info());
+            assert!(s.held_row(0).is_none(), "the chooser");
+            pick(&mut s, &chooser, MAIN_JOB_ROW);
+            assert!(s.held_row(0).is_none(), "the grid");
         }
     }
 
