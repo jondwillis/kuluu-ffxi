@@ -9,7 +9,7 @@ use kuluu_render_actors::routine_colour::{self, RoutineColourSystems};
 use kuluu_render_actors::routine_overlay::{self, RoutineOverlaySystems};
 use kuluu_render_gfx::distortion_pass::ActiveDistortion;
 
-use super::body_stage::apply_body_stages;
+use super::body_stage::{apply_body_stages, end_forced_steps};
 use super::scene_sound::{dispatch_scene_sound_stages, SceneSoundSlots};
 use super::{
     collect_knockback_hits, dispatch_actor_camera_stages, dispatch_animation_mode_stages,
@@ -255,7 +255,9 @@ impl Plugin for RoutineMotionPlugin {
             (
                 dispatch_motion_stages.in_set(RoutineStageSet::Motions),
                 dispatch_animation_mode_stages.in_set(RoutineStageSet::AnimationModes),
-                apply_body_stages.after(RoutineStageSet::Particles),
+                (apply_body_stages, end_forced_steps)
+                    .chain()
+                    .after(RoutineStageSet::Particles),
                 (
                     hold_orientations_from_stages,
                     spawn_actor_rotation_drives,

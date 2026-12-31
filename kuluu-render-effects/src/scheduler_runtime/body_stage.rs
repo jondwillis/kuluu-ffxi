@@ -4,14 +4,42 @@
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{BodyStage, StageKind};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::nameplate_locator::{AnchorLift, MarkerPoint};
 
-use super::SchedulerStageEvent;
+use super::{ActiveSchedulers, SchedulerStageEvent};
 
 /// Marks a tracked actor whose model load and return from hiding start no auto-run generator.
 /// Its routines still start them. It stays over a model change and goes with the actor.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AutoRunStartsOff;
+
+/// Marks a tracked actor whose next death runs `1ead` in place of `dead`.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SecondDeathRoutine;
+
+/// Marks a tracked actor whose landing feet all make a step, also in a pose without travel.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct ForcedSteps {
+    frames_left: f32,
+    /// The routine that ran the stage.
+    routine: u64,
+}
+
+/// Ends each [`ForcedSteps`] with its stage, or earlier with its routine.
+pub fn end_forced_steps(
+    time: Res<Time>,
+    mut steps: Query<(Entity, &mut ForcedSteps, Option<&ActiveSchedulers>)>,
+    mut commands: Commands,
+) {
+    for (entity, mut forced, routines) in &mut steps {
+        forced.frames_left -= time.delta_secs() * ROUTINE_FPS;
+        let runs = routines.is_some_and(|routines| routines.runs_instance(forced.routine));
+        if forced.frames_left <= 0.0 || !runs {
+            commands.entity(entity).try_remove::<ForcedSteps>();
+        }
+    }
+}
 
 /// Applies each [`BodyStage`] to the actor of its routine.
 ///
@@ -46,6 +74,18 @@ pub fn apply_body_stages(
             BodyStage::AnchorLift(value) => {
                 actor.try_insert(AnchorLift {
                     rise: -value.get(),
+                    frames_left: ev.stage.stage.duration_u32() as f32,
+                    routine: ev.identity.routine_instance,
+                });
+            }
+            BodyStage::DeathRoutine { second: true } => {
+                actor.try_insert(SecondDeathRoutine);
+            }
+            BodyStage::DeathRoutine { second: false } => {
+                actor.try_remove::<SecondDeathRoutine>();
+            }
+            BodyStage::ForcedSteps => {
+                actor.try_insert(ForcedSteps {
                     frames_left: ev.stage.stage.duration_u32() as f32,
                     routine: ev.identity.routine_instance,
                 });
@@ -115,5 +155,22 @@ mod tests {
         fire(&mut app, actor, ANCHOR_LIFT, 600, (-1.5f32).to_bits());
         let lift = app.world().get::<AnchorLift>(actor).unwrap();
         assert_eq!((lift.rise, lift.frames_left), (1.5, 600.0));
+    }
+
+    #[test]
+    fn the_death_choice_stays_and_forced_steps_end_with_their_routine() {
+        const DEATH_ROUTINE: u8 = 0xAC;
+        const FORCED_STEPS: u8 = 0xBC;
+        let (mut app, actor) = app();
+        app.init_resource::<Time>();
+        fire(&mut app, actor, DEATH_ROUTINE, 0, 1);
+        fire(&mut app, actor, FORCED_STEPS, 436, 0);
+        assert!(app.world().get::<SecondDeathRoutine>(actor).is_some());
+        assert!(app.world().get::<ForcedSteps>(actor).is_some());
+        app.add_systems(Update, end_forced_steps);
+        app.update();
+        assert!(app.world().get::<ForcedSteps>(actor).is_none());
+        fire(&mut app, actor, DEATH_ROUTINE, 0, 0);
+        assert!(app.world().get::<SecondDeathRoutine>(actor).is_none());
     }
 }

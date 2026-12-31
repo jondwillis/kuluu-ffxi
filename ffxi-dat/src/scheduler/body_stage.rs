@@ -6,7 +6,9 @@ use super::{SchedulerStage, StageKind};
 const BODY_SIZE_OPCODE: u8 = 0x99;
 const AUTO_RUN_STARTS_OPCODE: u8 = 0x9A;
 const MARKER_REFERENCE_OPCODE: u8 = 0x9E;
+const DEATH_ROUTINE_OPCODE: u8 = 0xAC;
 const ANCHOR_LIFT_OPCODE: u8 = 0xB4;
+const FORCED_STEPS_OPCODE: u8 = 0xBC;
 const VALUE_OFFSET: usize = 8;
 
 /// An authored float that keeps its bits, so [`StageKind`] stays `Eq`.
@@ -32,6 +34,10 @@ pub enum BodyStage {
     AnchorLift(StageFloat),
     /// 0x99 - the size of the body on all axes. A negative value removes it.
     Size(StageFloat),
+    /// 0xAC - the routine that the next death runs: `1ead` for `second`, else `dead`.
+    DeathRoutine { second: bool },
+    /// 0xBC - for `duration_frames`, each landing foot makes a step, whatever the actor does.
+    ForcedSteps,
 }
 
 /// The body size that a routine leaves on its actor.
@@ -48,6 +54,9 @@ pub fn routine_body_size<'a>(stages: impl IntoIterator<Item = &'a SchedulerStage
 
 impl BodyStage {
     fn parse(opcode: u8, record: &[u8]) -> Option<Self> {
+        if opcode == FORCED_STEPS_OPCODE {
+            return Some(Self::ForcedSteps);
+        }
         let value = record.get(VALUE_OFFSET..VALUE_OFFSET + 4)?;
         let value = u32::from_le_bytes(value.try_into().ok()?);
         match opcode {
@@ -57,6 +66,9 @@ impl BodyStage {
             MARKER_REFERENCE_OPCODE => Some(Self::MarkerReference(value as u8)),
             ANCHOR_LIFT_OPCODE => Some(Self::AnchorLift(StageFloat(value))),
             BODY_SIZE_OPCODE => Some(Self::Size(StageFloat(value))),
+            DEATH_ROUTINE_OPCODE => Some(Self::DeathRoutine {
+                second: value & 1 != 0,
+            }),
             _ => None,
         }
     }
@@ -128,6 +140,22 @@ mod tests {
         assert_eq!(sizes(&[1.25, 1.5]), Some(1.5));
         assert_eq!(sizes(&[1.25, -1.0]), None);
         assert_eq!(sizes(&[]), None);
+    }
+
+    #[test]
+    fn the_death_stage_reads_its_choice_and_the_step_stage_needs_no_value() {
+        for (value, second) in [(0, false), (1, true)] {
+            assert_eq!(
+                kind(DEATH_ROUTINE_OPCODE, 3, value),
+                StageKind::Body(BodyStage::DeathRoutine { second })
+            );
+        }
+        for words in [2, 3] {
+            assert_eq!(
+                kind(FORCED_STEPS_OPCODE, words, 0),
+                StageKind::Body(BodyStage::ForcedSteps)
+            );
+        }
     }
 
     #[test]

@@ -55,6 +55,7 @@ use ffxi_dat::weather::WeatherTypeId;
 use super::{
     SfxEvent, SfxListenerQuery, ATTACHED_VERTICAL_WEIGHT, SOUND_FAR_DEFAULT, SOUND_NEAR_DEFAULT,
 };
+use crate::scheduler_runtime::body_stage::ForcedSteps;
 use crate::scheduler_runtime::SchedulerStageEvent;
 use ffxi_actor::actor_state::EngageAnimationState;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
@@ -284,7 +285,7 @@ pub fn emit_routine_footsteps(
 }
 
 /// Whether the actor's motion admits a landing as a step. `idle_steps` is the event flag of 0xAB
-/// case 8.
+/// case 8, or the hold of a 0xBC routine stage.
 fn admits_motion_step(
     moving: bool,
     engaged: bool,
@@ -339,8 +340,9 @@ fn actor_step(se_id: u32, position: Vec3, running: bool) -> SfxEvent {
 /// single sound after testing every foot. Reads the pose the actor pass published last
 /// frame. Contacts reset on a zone change and while an actor cannot step, so it raises no
 /// landing on the first frame it can again. No step plays for a mounted rider (the mount's
-/// own motion owns those sounds), a mount, a K.O. actor, another actor that is hidden or
-/// unposed behind the camera, or an actor whose footstep routine an event stopped.
+/// own motion owns those sounds), a mount, a K.O. actor without [`ForcedSteps`], another
+/// actor that is hidden or unposed behind the camera, or an actor whose footstep routine an
+/// event stopped.
 pub fn emit_motion_footsteps(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     tables: Res<ZoneFootstepTables>,
@@ -354,7 +356,7 @@ pub fn emit_motion_footsteps(
         &ChildOf,
         Option<&InheritedVisibility>,
     )>,
-    q_owner: Query<(&GlobalTransform, Option<&LookComp>)>,
+    q_owner: Query<(&GlobalTransform, Option<&LookComp>, Has<ForcedSteps>)>,
     weather: Option<Res<ZoneWeather>>,
     mut steps: ResMut<ActorFootsteps>,
     mut equipped: ResMut<EquippedFootInfo>,
@@ -376,12 +378,12 @@ pub fn emit_motion_footsteps(
         let Some(entity) = entities.get(&actor.world_id) else {
             continue;
         };
-        let Ok((transform, look)) = q_owner.get(parent.parent()) else {
+        let Ok((transform, look, forced)) = q_owner.get(parent.parent()) else {
             continue;
         };
         let position = transform.translation();
         let is_self = snap.self_char_id == Some(actor.world_id);
-        let cannot_step = entity.is_dead()
+        let cannot_step = (entity.is_dead() && !forced)
             || if is_self {
                 self_mounted
             } else {
@@ -407,7 +409,7 @@ pub fn emit_motion_footsteps(
                 actor.inputs.moving,
                 engaged,
                 actor.movement_type(),
-                event_flags.idle_steps,
+                event_flags.idle_steps || forced,
             )
         {
             continue;

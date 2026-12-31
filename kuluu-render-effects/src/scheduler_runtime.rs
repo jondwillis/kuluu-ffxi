@@ -2309,7 +2309,7 @@ pub fn dispatch_motion_stages(
         });
         // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
         // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
-        let corpse_motion = ev.scheduler == actor_state::death_routine_id().0
+        let corpse_motion = actor_state::is_death_routine(ev.scheduler)
             && q_scheds.get(ev.actor).is_ok_and(|s| {
                 s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
             });
@@ -2349,7 +2349,7 @@ pub fn dispatch_motion_stages(
                 actor.set_routine_stance_gates_waist(stance_gates_waist);
                 // A `dead` stage that names a clip the model lacks starts nothing, so it must
                 // not replace the motion the actor dies in (selh 3094: `ded?`, `cor?`).
-                if ev.scheduler == actor_state::death_routine_id().0
+                if actor_state::is_death_routine(ev.scheduler)
                     && !actor.ships_motion_clip(clip, local_clips)
                 {
                     continue;
