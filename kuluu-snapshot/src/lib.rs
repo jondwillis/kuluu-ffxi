@@ -4191,6 +4191,12 @@ pub enum MogHouseMenuLevel {
     /// The items for one slot of the grid. [`DialogState::nums`] holds the
     /// [`MannequinFrame`].
     MannequinPick,
+    /// The items of every slot, with the keys, in the item-first order.
+    /// [`DialogState::nums`] holds the [`MannequinFrame`].
+    MannequinList,
+    /// The slot grid while an item waits for its slot. A cell has a choice when its slot takes
+    /// the item. [`DialogState::nums`] holds the [`MannequinFrame`].
+    MannequinPlace,
     /// The Yes / No question of Unequip All, over the grid.
     MannequinUnequipAll,
     /// The Main Job and Support Job chooser the Change Jobs row opens.
@@ -4260,7 +4266,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 29] = [
+    pub const ALL: [Self; 31] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -4272,6 +4278,8 @@ impl MogHouseMenuLevel {
         Self::LayoutRemoveAll,
         Self::MannequinEquip,
         Self::MannequinPick,
+        Self::MannequinList,
+        Self::MannequinPlace,
         Self::MannequinUnequipAll,
         Self::JobType,
         Self::JobGrid,
@@ -4305,6 +4313,8 @@ impl MogHouseMenuLevel {
             Self::LayoutRemoveAll => "Mog Layout Remove All",
             Self::MannequinEquip => "Mog Mannequin Equip",
             Self::MannequinPick => "Mog Mannequin Pick",
+            Self::MannequinList => "Mog Mannequin List",
+            Self::MannequinPlace => "Mog Mannequin Place",
             Self::MannequinUnequipAll => "Mog Mannequin Unequip All",
             Self::JobType => "Mog Change Jobs",
             Self::JobGrid => "Mog Job Grid",
@@ -4374,7 +4384,11 @@ impl MogHouseMenuLevel {
     pub fn is_mannequin_view(self) -> bool {
         matches!(
             self,
-            Self::MannequinEquip | Self::MannequinPick | Self::MannequinUnequipAll
+            Self::MannequinEquip
+                | Self::MannequinPick
+                | Self::MannequinList
+                | Self::MannequinPlace
+                | Self::MannequinUnequipAll
         )
     }
 
@@ -4507,6 +4521,8 @@ pub struct MannequinFrame {
     pub item: u16,
     /// The mannequin slot whose items the list shows, on the list level.
     pub focus: Option<u8>,
+    /// The list row whose item waits for its slot, on the place level.
+    pub held: Option<u8>,
     /// The item worn in each of the eight mannequin slots.
     pub worn: [Option<u16>; 8],
     /// The listed items.
@@ -4530,7 +4546,7 @@ pub enum MannequinRowState {
 }
 
 impl MannequinFrame {
-    const NO_FOCUS: i32 = -1;
+    const NONE: i32 = -1;
 
     pub fn wears_nothing(&self) -> bool {
         self.worn.iter().all(Option::is_none)
@@ -4541,7 +4557,8 @@ impl MannequinFrame {
             i32::from(self.container),
             i32::from(self.slot),
             i32::from(self.item),
-            self.focus.map_or(Self::NO_FOCUS, i32::from),
+            self.focus.map_or(Self::NONE, i32::from),
+            self.held.map_or(Self::NONE, i32::from),
         ];
         nums.extend(self.worn.iter().map(|item| item.map_or(0, i32::from)));
         for row in &self.rows {
@@ -4552,7 +4569,8 @@ impl MannequinFrame {
     }
 
     pub fn from_nums(nums: &[i32]) -> Option<Self> {
-        let [container, slot, item, focus, m0, m1, m2, m3, m4, m5, m6, m7, rows @ ..] = nums else {
+        let [container, slot, item, focus, held, m0, m1, m2, m3, m4, m5, m6, m7, rows @ ..] = nums
+        else {
             return None;
         };
         let item_of = |n: i32| u16::try_from(n).ok();
@@ -4577,6 +4595,7 @@ impl MannequinFrame {
             slot: u8::try_from(*slot).ok()?,
             item: item_of(*item)?,
             focus: u8::try_from(*focus).ok(),
+            held: u8::try_from(*held).ok(),
             worn,
             rows,
         })
@@ -4643,7 +4662,8 @@ impl DialogState {
 
     /// Whether a confirm on row `choice` of a Mog House menu opens nothing and
     /// plays the error sound: a dim row, a mannequin cell without a slot,
-    /// Unequip All on a bare mannequin, or an item the mannequin cannot take.
+    /// Unequip All on a bare mannequin, an item the mannequin cannot take, or a
+    /// slot that does not take the item that waits.
     pub fn refuses_choice(&self, choice: usize) -> bool {
         let Some(level) = self.mog_house_menu_level() else {
             return false;
@@ -4653,12 +4673,18 @@ impl DialogState {
         }
         let mannequin = || MannequinFrame::from_nums(&self.nums);
         match level {
-            MogHouseMenuLevel::MannequinPick => mannequin().is_some_and(|frame| {
-                frame
-                    .rows
-                    .get(choice)
-                    .is_some_and(|row| row.state == MannequinRowState::Unavailable)
-            }),
+            MogHouseMenuLevel::MannequinPick | MogHouseMenuLevel::MannequinList => mannequin()
+                .is_some_and(|frame| {
+                    frame
+                        .rows
+                        .get(choice)
+                        .is_some_and(|row| row.state == MannequinRowState::Unavailable)
+                }),
+            MogHouseMenuLevel::MannequinPlace => self
+                .grid
+                .as_ref()
+                .and_then(|grid| grid.cells.get(choice))
+                .is_none_or(|cell| cell.choice.is_none()),
             MogHouseMenuLevel::MannequinEquip => match MANNEQUIN_CELLS.get(choice) {
                 Some((_, slot)) => slot.is_none(),
                 None => {

@@ -7,7 +7,8 @@
 //! items of one slot after Enter on that slot. It drew an item that another
 //! mannequin wears, or that this race cannot wear, dim. Enter on the worn item
 //! takes it off. A cell that is no mannequin slot refuses the confirm, and so
-//! does Unequip All while nothing is worn
+//! does Unequip All while nothing is worn. In the item-first order the list
+//! comes first and the slot after it
 //! (docs/charts/mog-house-mannequin-equip.md).
 //!
 //! The worn marks and the item card show the server's item state, never the
@@ -52,6 +53,17 @@ pub(super) enum MannequinAction {
         cell: u8,
         storage_slot: u8,
     },
+    /// An item of the item-first list: it waits for its slot.
+    HoldItem {
+        doll: Doll,
+        storage_slot: u8,
+    },
+    /// A grid cell while the item in `storage_slot` waits.
+    PlaceItem {
+        doll: Doll,
+        cell: u8,
+        storage_slot: u8,
+    },
     AskUnequipAll(Doll),
     /// Yes to Unequip All.
     UnequipAll(Doll),
@@ -67,6 +79,7 @@ impl LocalMenuSession {
     pub(super) fn mannequin(&mut self, action: MannequinAction) -> Advance {
         match action {
             MannequinAction::Open(doll) => {
+                self.mannequin_row = 0;
                 let mut menu = self.equip_menu(doll);
                 menu.view.default_choice = Some(0);
                 Advance::Frame(self.push(menu))
@@ -90,24 +103,42 @@ impl LocalMenuSession {
                 let Some(equip_slot) = cell_slot(cell) else {
                     return self.redraw();
                 };
-                let worn = self.furniture.worn_by(doll.container, doll.slot);
-                let kind = if worn[usize::from(equip_slot)] == storage_slot {
-                    DressKind::Unequip
-                } else {
-                    DressKind::Equip
-                };
                 self.levels.pop();
-                self.dress(
-                    doll,
-                    MannequinDress {
-                        kind,
-                        container: doll.container,
-                        slot: doll.slot,
-                        equip_slot,
-                        storage_slot,
-                    },
-                    u32::from(cell),
-                )
+                let dress = self.change(doll, equip_slot, storage_slot);
+                self.dress(dress, self.equip_menu(doll), u32::from(cell))
+            }
+            MannequinAction::HoldItem { doll, storage_slot } => {
+                let gear = self.furniture.gear();
+                let Some(row) = gear.map(|(slot, ..)| slot).position(|s| s == storage_slot) else {
+                    return self.redraw();
+                };
+                self.mannequin_row = row as u32;
+                let menu = self.place_menu(doll, storage_slot);
+                // The grid cursor stays where the item is put when the window key returns to it.
+                let first = menu.view.default_choice;
+                if let [.., grid, list] = &mut self.levels[..] {
+                    grid.view.default_choice = first;
+                    list.view.default_choice = Some(row as u32);
+                }
+                Advance::Frame(self.push(menu))
+            }
+            MannequinAction::PlaceItem {
+                doll,
+                cell,
+                storage_slot,
+            } => {
+                self.levels.pop();
+                let list = self.list_menu(doll);
+                let equip_slot = cell_slot(cell)
+                    .filter(|&slot| self.takes_held(doll, storage_slot).contains(&slot));
+                let Some(equip_slot) = equip_slot else {
+                    return Advance::Frame(self.replace_top(list));
+                };
+                if let [.., grid, _] = &mut self.levels[..] {
+                    grid.view.default_choice = Some(u32::from(cell));
+                }
+                let dress = self.change(doll, equip_slot, storage_slot);
+                self.dress(dress, list, self.mannequin_row)
             }
             MannequinAction::AskUnequipAll(doll) => {
                 let mut ask = unequip_all_menu(doll);
@@ -120,17 +151,14 @@ impl LocalMenuSession {
             }
             MannequinAction::UnequipAll(doll) => {
                 self.levels.pop();
-                self.dress(
-                    doll,
-                    MannequinDress {
-                        kind: DressKind::UnequipAll,
-                        container: doll.container,
-                        slot: doll.slot,
-                        equip_slot: 0,
-                        storage_slot: 0,
-                    },
-                    UNEQUIP_ALL_CHOICE,
-                )
+                let dress = MannequinDress {
+                    kind: DressKind::UnequipAll,
+                    container: doll.container,
+                    slot: doll.slot,
+                    equip_slot: 0,
+                    storage_slot: 0,
+                };
+                self.dress(dress, self.equip_menu(doll), UNEQUIP_ALL_CHOICE)
             }
             MannequinAction::BackToGrid(doll) => {
                 self.levels.pop();
@@ -141,10 +169,77 @@ impl LocalMenuSession {
         }
     }
 
-    /// Sends `dress` and draws the grid again on `choice`. It keeps the gear it
-    /// had until [`Self::refresh_mannequin`] sees the server's answer.
-    fn dress(&mut self, doll: Doll, dress: MannequinDress, choice: u32) -> Advance {
-        let mut menu = self.equip_menu(doll);
+    /// The window key on the grid or on the item-first list, with the cursor of that pane. The
+    /// other pane takes the keys where its cursor was. `None` on another level
+    /// (docs/charts/mog-house-mannequin-equip.md, "The two orders").
+    pub fn switch_mannequin_pane(&mut self, cursor: u32) -> Option<DialogState> {
+        if self.suspended {
+            return None;
+        }
+        let open = self.levels.last_mut()?;
+        match open.level? {
+            MogHouseMenuLevel::MannequinEquip => {
+                open.view.default_choice = Some(cursor);
+                let doll = self.open_doll()?;
+                let list = self.list_menu(doll);
+                Some(self.push(list))
+            }
+            MogHouseMenuLevel::MannequinList => {
+                self.mannequin_row = cursor;
+                self.pop()
+            }
+            _ => None,
+        }
+    }
+
+    /// The mannequin of the level that is drawn.
+    fn open_doll(&self) -> Option<Doll> {
+        let shown = MannequinFrame::from_nums(&self.levels.last()?.view.nums)?;
+        let (race, _) = self.furniture.mannequin(shown.container, shown.slot)?;
+        Some(Doll {
+            container: shown.container,
+            slot: shown.slot,
+            item: shown.item,
+            race,
+        })
+    }
+
+    /// The request that puts the item on, or takes it off when the mannequin wears it.
+    fn change(&self, doll: Doll, equip_slot: u8, storage_slot: u8) -> MannequinDress {
+        let worn = self.furniture.worn_by(doll.container, doll.slot);
+        MannequinDress {
+            kind: if worn.contains(&storage_slot) {
+                DressKind::Unequip
+            } else {
+                DressKind::Equip
+            },
+            container: doll.container,
+            slot: doll.slot,
+            equip_slot,
+            storage_slot,
+        }
+    }
+
+    /// The mannequin slots that take the item in `storage_slot`. A worn item has only its own.
+    fn takes_held(&self, doll: Doll, storage_slot: u8) -> Vec<u8> {
+        let worn = self.furniture.worn_by(doll.container, doll.slot);
+        if let Some(own) = worn.iter().position(|&slot| slot == storage_slot) {
+            return vec![own as u8];
+        }
+        let fit = self
+            .furniture
+            .gear()
+            .find(|&(slot, ..)| slot == storage_slot)
+            .map(|(.., fit)| fit)
+            .unwrap_or_default();
+        (0..MANNEQUIN_SLOTS as u8)
+            .filter(|&slot| fit.takes_slot(usize::from(slot)))
+            .collect()
+    }
+
+    /// Sends `dress` and draws `menu` in place of the top level, on `choice`. The menu keeps the
+    /// gear it had until [`Self::refresh_mannequin`] sees the server's answer.
+    fn dress(&mut self, dress: MannequinDress, mut menu: Menu, choice: u32) -> Advance {
         menu.view.default_choice = Some(choice);
         Advance::Dress {
             dress,
@@ -165,18 +260,14 @@ impl LocalMenuSession {
             level,
             MogHouseMenuLevel::MannequinEquip
                 | MogHouseMenuLevel::MannequinPick
+                | MogHouseMenuLevel::MannequinList
+                | MogHouseMenuLevel::MannequinPlace
                 | MogHouseMenuLevel::MannequinUnequipAll
         ) {
             return None;
         }
         let shown = MannequinFrame::from_nums(&open.view.nums)?;
-        let (race, _) = self.furniture.mannequin(shown.container, shown.slot)?;
-        let doll = Doll {
-            container: shown.container,
-            slot: shown.slot,
-            item: shown.item,
-            race,
-        };
+        let doll = self.open_doll()?;
         let mut menu = match level {
             MogHouseMenuLevel::MannequinPick => {
                 let cell = CELLS
@@ -185,6 +276,13 @@ impl LocalMenuSession {
                 self.pick_menu(doll, cell as u8)
             }
             MogHouseMenuLevel::MannequinEquip => self.equip_menu(doll),
+            MogHouseMenuLevel::MannequinList => self.list_menu(doll),
+            MogHouseMenuLevel::MannequinPlace => match open.rows.first()?.1 {
+                Action::Mannequin(MannequinAction::PlaceItem { storage_slot, .. }) => {
+                    self.place_menu(doll, storage_slot)
+                }
+                _ => return None,
+            },
             // The question keeps the grid and list drawn behind it.
             _ => {
                 let mut ask = unequip_all_menu(doll);
@@ -229,24 +327,32 @@ impl LocalMenuSession {
             .map(|slot| self.furniture.stored(slot))
     }
 
-    fn frame_nums(&self, doll: Doll, focus: Option<u8>, rows: Vec<MannequinRow>) -> Vec<i32> {
+    fn frame(&self, doll: Doll, focus: Option<u8>, rows: Vec<MannequinRow>) -> MannequinFrame {
         MannequinFrame {
             container: doll.container,
             slot: doll.slot,
             item: doll.item,
             focus,
+            held: None,
             worn: self.worn_items(doll),
             rows,
         }
-        .to_nums()
+    }
+
+    /// The gear that some slot takes, with the state of each item.
+    fn all_gear(&self, doll: Doll) -> Vec<(u8, MannequinRow)> {
+        self.furniture
+            .gear()
+            .map(|(slot, item, fit)| (slot, self.row(doll, slot, item, fit.takes_race(doll.race))))
+            .collect()
     }
 
     /// The slot grid, with the list of all the gear beside it.
     fn equip_menu(&self, doll: Doll) -> Menu {
         let preview = self
-            .furniture
-            .gear()
-            .map(|(slot, item, fit)| self.row(doll, slot, item, fit.takes_race(doll.race)))
+            .all_gear(doll)
+            .into_iter()
+            .map(|(_, row)| row)
             .collect();
         let worn = self.worn_items(doll);
         let mut rows: Vec<(String, Action)> = CELLS
@@ -267,21 +373,54 @@ impl LocalMenuSession {
         };
         rows.push((UNEQUIP_ALL_ROW.to_string(), unequip_all));
         let mut menu = mog_level(MogHouseMenuLevel::MannequinEquip, rows);
-        menu.view.grid = Some(DialogGrid {
-            cols: GRID_COLUMNS,
-            rows: CELLS.len() as u8 / GRID_COLUMNS,
-            cells: CELLS
-                .iter()
-                .zip(0u32..)
-                .map(|(&(_, slot), choice)| DialogGridCell {
-                    choice: Some(choice),
-                    item_no: slot.and_then(|slot| worn[usize::from(slot)]),
-                    quantity: 0,
-                    sent: false,
-                })
-                .collect(),
+        menu.view.grid = Some(slot_grid(&worn, |_| true));
+        menu.view.nums = self.frame(doll, None, preview).to_nums();
+        menu
+    }
+
+    /// The items of every slot, in the item-first order.
+    fn list_menu(&self, doll: Doll) -> Menu {
+        let listed = self.all_gear(doll);
+        let mut menu = item_list(MogHouseMenuLevel::MannequinList, &listed, |storage_slot| {
+            MannequinAction::HoldItem { doll, storage_slot }
         });
-        menu.view.nums = self.frame_nums(doll, None, preview);
+        menu.view.default_choice = Some(self.mannequin_row);
+        let rows = listed.into_iter().map(|(_, row)| row).collect();
+        menu.view.nums = self.frame(doll, None, rows).to_nums();
+        menu
+    }
+
+    /// The slot grid while the item in `storage_slot` waits. The cursor starts on the first slot
+    /// in reading order that takes it.
+    fn place_menu(&self, doll: Doll, storage_slot: u8) -> Menu {
+        let takes = self.takes_held(doll, storage_slot);
+        let labels = CELLS.iter().map(|&(label, _)| label);
+        let rows = labels
+            .chain([UNEQUIP_ALL_ROW])
+            .zip(0u8..)
+            .map(|(label, cell)| {
+                let place = MannequinAction::PlaceItem {
+                    doll,
+                    cell,
+                    storage_slot,
+                };
+                (label.to_string(), Action::Mannequin(place))
+            })
+            .collect();
+        let mut menu = mog_level(MogHouseMenuLevel::MannequinPlace, rows);
+        let grid = slot_grid(&self.worn_items(doll), |slot| {
+            slot.is_some_and(|slot| takes.contains(&slot))
+        });
+        menu.view.default_choice = grid.cells.iter().find_map(|cell| cell.choice);
+        menu.view.grid = Some(grid);
+        let listed = self.all_gear(doll);
+        let held = listed.iter().position(|&(slot, _)| slot == storage_slot);
+        let rows = listed.into_iter().map(|(_, row)| row).collect();
+        menu.view.nums = MannequinFrame {
+            held: held.and_then(|row| u8::try_from(row).ok()),
+            ..self.frame(doll, None, rows)
+        }
+        .to_nums();
         menu
     }
 
@@ -299,35 +438,66 @@ impl LocalMenuSession {
                     .collect()
             })
             .unwrap_or_default();
-        let rows = listed
-            .iter()
-            .map(|&(storage_slot, row)| {
-                let action = if row.state == MannequinRowState::Unavailable {
-                    Action::Inert
-                } else {
-                    Action::Mannequin(MannequinAction::PickItem {
-                        doll,
-                        cell,
-                        storage_slot,
-                    })
-                };
-                (item_name(row.item), action)
-            })
-            .collect();
-        let mut menu = mog_level(MogHouseMenuLevel::MannequinPick, rows);
+        let mut menu = item_list(MogHouseMenuLevel::MannequinPick, &listed, |storage_slot| {
+            MannequinAction::PickItem {
+                doll,
+                cell,
+                storage_slot,
+            }
+        });
         menu.view.default_choice = listed
             .iter()
             .position(|(_, row)| row.state == MannequinRowState::Worn)
             .map(|row| row as u32)
             .or(Some(0));
-        menu.view.item_rows = listed.iter().map(|(_, row)| Some(row.item)).collect();
-        menu.view.nums = self.frame_nums(
-            doll,
-            cell_slot(cell),
-            listed.into_iter().map(|(_, row)| row).collect(),
-        );
+        let rows = listed.into_iter().map(|(_, row)| row).collect();
+        menu.view.nums = self.frame(doll, cell_slot(cell), rows).to_nums();
         menu
     }
+}
+
+/// The slot grid with the items in `worn`. The cursor can stand on the cells that `open` accepts.
+fn slot_grid(
+    worn: &[Option<u16>; MANNEQUIN_SLOTS],
+    open: impl Fn(Option<u8>) -> bool,
+) -> DialogGrid {
+    DialogGrid {
+        cols: GRID_COLUMNS,
+        rows: CELLS.len() as u8 / GRID_COLUMNS,
+        cells: CELLS
+            .iter()
+            .zip(0u32..)
+            .map(|(&(_, slot), choice)| DialogGridCell {
+                choice: open(slot).then_some(choice),
+                item_no: slot.and_then(|slot| worn[usize::from(slot)]),
+                quantity: 0,
+                sent: false,
+            })
+            .collect(),
+    }
+}
+
+/// A list of `listed`. An item that the mannequin cannot take refuses the confirm; `pick` answers
+/// another one.
+fn item_list(
+    level: MogHouseMenuLevel,
+    listed: &[(u8, MannequinRow)],
+    pick: impl Fn(u8) -> MannequinAction,
+) -> Menu {
+    let rows = listed
+        .iter()
+        .map(|&(storage_slot, row)| {
+            let action = if row.state == MannequinRowState::Unavailable {
+                Action::Inert
+            } else {
+                Action::Mannequin(pick(storage_slot))
+            };
+            (item_name(row.item), action)
+        })
+        .collect();
+    let mut menu = mog_level(level, rows);
+    menu.view.item_rows = listed.iter().map(|(_, row)| Some(row.item)).collect();
+    menu
 }
 
 /// Unequip All's question. The cursor starts on No, and Escape is No.
@@ -633,6 +803,92 @@ mod tests {
         assert_eq!(cells[0].item_no, Some(CLUB));
         assert_eq!(cells[4].item_no, None);
         assert_eq!(rows(&grid)[2], (MASK, State::Free));
+    }
+
+    #[test]
+    fn the_window_key_takes_the_item_first_and_then_its_slot() {
+        let mut s = session();
+        grid(&mut s);
+        let list = s.switch_mannequin_pane(6).expect("the list takes the keys");
+        assert_eq!(level(&list), Some(MogHouseMenuLevel::MannequinList));
+        assert_eq!(list.default_choice, Some(0));
+        assert_eq!(list.choices.len(), 4);
+        assert!(list.refuses_choice(0), "another mannequin wears the sword");
+        let back = s.switch_mannequin_pane(3).expect("the grid takes the keys");
+        assert_eq!(level(&back), Some(MogHouseMenuLevel::MannequinEquip));
+        assert_eq!(back.default_choice, Some(6), "neither cursor moved");
+        let list = s.switch_mannequin_pane(6).expect("the list again");
+        assert_eq!(list.default_choice, Some(3));
+
+        let place = drawn(s.advance(Some(1)));
+        assert_eq!(level(&place), Some(MogHouseMenuLevel::MannequinPlace));
+        assert_eq!(
+            place.default_choice,
+            Some(0),
+            "the first slot of the club is Main"
+        );
+        assert_eq!(place.mannequin_frame().unwrap().held, Some(1));
+        let open = (0..17)
+            .filter(|&cell| !place.refuses_choice(cell))
+            .collect::<Vec<_>>();
+        assert_eq!(open, [0, 1], "Main and Sub");
+        assert!(
+            s.switch_mannequin_pane(0).is_none(),
+            "the key does nothing while an item waits"
+        );
+
+        let (dress, list) = dressed(s.advance(Some(1)));
+        assert_eq!(
+            (dress.kind, dress.equip_slot, dress.storage_slot),
+            (DressKind::Equip, 1, 2)
+        );
+        assert_eq!(level(&list), Some(MogHouseMenuLevel::MannequinList));
+        assert_eq!(list.default_choice, Some(1));
+        let back = s.switch_mannequin_pane(1).expect("the grid");
+        assert_eq!(back.default_choice, Some(1), "on the slot just used");
+    }
+
+    #[test]
+    fn a_held_item_is_dropped_by_escape_and_by_a_slot_that_refuses_it() {
+        let mut s = session();
+        grid(&mut s);
+        s.switch_mannequin_pane(0).expect("the list");
+        drawn(s.advance(Some(2)));
+        let list = drawn(s.advance(Some(0)));
+        assert_eq!(level(&list), Some(MogHouseMenuLevel::MannequinList));
+        assert_eq!(list.default_choice, Some(2), "Main takes no mask");
+
+        drawn(s.advance(Some(2)));
+        let list = match s.back() {
+            Back::Frame(frame) => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(level(&list), Some(MogHouseMenuLevel::MannequinList));
+        assert_eq!(list.default_choice, Some(2));
+        let view = match s.back() {
+            Back::Frame(frame) => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(
+            level(&view),
+            Some(MogHouseMenuLevel::LayoutPlace),
+            "Escape on the list closes the window"
+        );
+    }
+
+    #[test]
+    fn a_worn_item_waits_for_its_own_slot_and_comes_off() {
+        let mut s = session();
+        grid(&mut s);
+        server_wears(&mut s, 0, 2).expect("the club shows as worn");
+        s.switch_mannequin_pane(0).expect("the list");
+        let place = drawn(s.advance(Some(1)));
+        let open = (0..17)
+            .filter(|&cell| !place.refuses_choice(cell))
+            .collect::<Vec<_>>();
+        assert_eq!(open, [0]);
+        let (dress, _) = dressed(s.advance(Some(0)));
+        assert_eq!((dress.kind, dress.storage_slot), (DressKind::Unequip, 2));
     }
 
     #[test]

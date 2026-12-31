@@ -86,7 +86,7 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same |
 | Macro edit window | 2 | - | 2 and then 4 for Prev on the first button and Next on the last | Silent | Same. The keys inside a text field were not read |
 | Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. A cancel plays 3 and 13 |
-| Mannequin grid and list | 2 | 4 for a cell that is no slot, Unequip All with nothing worn, and a dim item | 4 after the 2 for a held item that the slot refuses | Silent | Same for the dim rows. Kuluu cannot hold an item first ([mog-house-mannequin-equip.md](mog-house-mannequin-equip.md)) |
+| Mannequin grid and list | 2 | 4 for a cell that is no slot, Unequip All with nothing worn, and a dim item | 4 after the 2 for a held item that the slot refuses | Silent | Same. The window key plays 13 ([mog-house-mannequin-equip.md](mog-house-mannequin-equip.md#the-two-orders)) |
 | Own bazaar price control and Sell box | Not read | - | - | Silent | The generic rule: 2, 3, and 1 between the answers. A changed value is silent |
 | Synthesis grid | 2 | 4 | 4 for an OK that is refused | Not read | Not changed |
 

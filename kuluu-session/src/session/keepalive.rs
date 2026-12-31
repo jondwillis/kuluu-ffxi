@@ -665,6 +665,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::EventCancelInput
             | AgentCommand::PlaceFurniture { .. }
             | AgentCommand::SelectFurniture { .. }
+            | AgentCommand::SwitchMannequinPane { .. }
             | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
             AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
                 self.session_command(cmd).await

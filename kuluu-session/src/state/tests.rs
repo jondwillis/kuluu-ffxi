@@ -4261,6 +4261,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PlaceFurniture { .. } => (),
         AgentCommand::CustomMenuRespond { .. } => (),
         AgentCommand::SelectFurniture { .. } => (),
+        AgentCommand::SwitchMannequinPane { .. } => (),
         AgentCommand::GmTellAnswer { .. } => (),
         AgentCommand::Disconnect { .. } => (),
         AgentCommand::ReqLogout { .. } => (),

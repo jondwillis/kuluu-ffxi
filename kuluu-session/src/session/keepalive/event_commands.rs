@@ -81,6 +81,11 @@ impl Keepalive<'_> {
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }
             }
+            AgentCommand::SwitchMannequinPane { cursor } => {
+                if let Some(dialog) = self.local_menu.switch_mannequin_pane(cursor) {
+                    let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                }
+            }
             // A client-local menu is not an event, so the press has no reader.
             AgentCommand::EventCancelInput => {
                 if !self.local_menu.active() {

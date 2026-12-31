@@ -277,8 +277,10 @@ struct View {
     bare: bool,
     worn: [Option<u16>; 8],
     rows: Vec<MannequinRow>,
-    /// The list row under the cursor, on the list level.
+    /// The list row under the cursor, on a list level.
     row: Option<usize>,
+    /// The list row whose item waits for its slot. It stays lit.
+    held: Option<usize>,
     /// The item of the card.
     card: Option<u16>,
 }
@@ -290,7 +292,9 @@ fn view(level: MogHouseMenuLevel, frame: MannequinFrame, cursor: usize) -> View 
             .position(|&(_, cell)| cell == Some(slot))
     });
     let (cell, unequip_all, row) = match level {
-        MogHouseMenuLevel::MannequinPick => (focused, false, Some(cursor)),
+        MogHouseMenuLevel::MannequinPick | MogHouseMenuLevel::MannequinList => {
+            (focused, false, Some(cursor))
+        }
         MogHouseMenuLevel::MannequinUnequipAll => (None, true, None),
         _ => {
             let all = cursor == MANNEQUIN_UNEQUIP_ALL as usize;
@@ -310,6 +314,7 @@ fn view(level: MogHouseMenuLevel, frame: MannequinFrame, cursor: usize) -> View 
         worn: frame.worn,
         rows: frame.rows,
         row,
+        held: frame.held.map(usize::from),
         card,
     }
 }
@@ -388,7 +393,8 @@ pub(super) fn update_mannequin_window(
         }
         return;
     };
-    *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len(), ROWS);
+    let lit = shown.row.or(shown.held);
+    *top = page_top(*top, lit.unwrap_or(0), shown.rows.len(), ROWS);
     let listed = |slot: usize| shown.rows.get(*top + slot);
     for (Cell(cell), mut focus, mut pointer) in &mut nodes.p1() {
         let here = shown.cell == Some(*cell);
@@ -402,7 +408,7 @@ pub(super) fn update_mannequin_window(
         list.set_if_neq(unequip_all_button(shown.unequip_all, shown.bare));
     }
     for (ListBar(slot), mut visibility) in &mut nodes.p3() {
-        let want = if shown.row == Some(*top + *slot) && listed(*slot).is_some() {
+        let want = if lit == Some(*top + *slot) && listed(*slot).is_some() {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -508,6 +514,7 @@ mod tests {
             slot: 11,
             item: 256,
             focus,
+            held: None,
             worn,
             rows: vec![MannequinRow {
                 item: 16806,
@@ -587,6 +594,23 @@ mod tests {
         assert!(all.unequip_all && all.cell.is_none());
         let list = view(MogHouseMenuLevel::MannequinPick, frame(Some(6)), 0);
         assert_eq!((list.cell, list.card), (Some(14), Some(16806)));
+    }
+
+    #[test]
+    fn the_item_first_list_has_no_cell_and_a_held_item_stays_lit_behind_the_grid() {
+        let list = view(MogHouseMenuLevel::MannequinList, frame(None), 0);
+        assert_eq!((list.cell, list.row, list.held), (None, Some(0), None));
+        assert_eq!(list.card, Some(16806));
+        let waiting = MannequinFrame {
+            held: Some(0),
+            ..frame(None)
+        };
+        let place = view(MogHouseMenuLevel::MannequinPlace, waiting, 0);
+        assert_eq!(
+            (place.cell, place.row, place.held),
+            (Some(0), None, Some(0))
+        );
+        assert_eq!(place.card, Some(17024), "the card follows the grid cursor");
     }
 
     /// The window stays on the target and clear of the log, except at UI Scale

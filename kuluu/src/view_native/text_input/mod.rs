@@ -3587,6 +3587,27 @@ fn handle_dialog_key(
             {
                 0
             }
+            // An item that waits for its slot: Left and Right step through the slots that take
+            // it, and Up and Down do nothing
+            // (docs/charts/mog-house-mannequin-equip.md, "The two orders").
+            Some(grid)
+                if scene_state
+                    .snapshot
+                    .dialog
+                    .as_ref()
+                    .and_then(|d| d.mog_house_menu_level())
+                    == Some(kuluu_snapshot::MogHouseMenuLevel::MannequinPlace) =>
+            {
+                let slots = grid
+                    .cells
+                    .iter()
+                    .filter_map(|cell| u8::try_from(cell.choice?).ok())
+                    .collect::<Vec<_>>();
+                let at = u8::try_from(cursor.cursor).unwrap_or(0);
+                u32::from(kuluu_render::hud::equipment_screen::step_among(
+                    &slots, at, dx,
+                ))
+            }
             // Delivery-box style panel: the cursor walks the 2x4 icon grid
             // itself (retail behavior), with any pre-grid rows (recipient)
             // above and post-grid rows (Cancel) below.

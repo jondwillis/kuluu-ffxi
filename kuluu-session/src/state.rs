@@ -5367,6 +5367,12 @@ pub enum AgentCommand {
         carrying: bool,
     },
 
+    /// The Select Active Window key in a mannequin's Equip window: the keys go to the other
+    /// pane. `cursor` is the row or cell that the viewer leaves.
+    SwitchMannequinPane {
+        cursor: u32,
+    },
+
     /// Answer a GM tell prompt. The session builds the reply tell to `sender`.
     GmTellAnswer {
         sender: String,
