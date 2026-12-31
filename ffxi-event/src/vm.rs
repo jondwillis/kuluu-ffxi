@@ -506,6 +506,8 @@ const ITEMINFO_ITEM_OFS: usize = 2;
 /// (docs/leftover-cause-specs-implement-8d80-w19-20261223.json).
 const ITEMINFO_AREA_OPEN: u8 = 0x10;
 const ITEMINFO_AREA_WAIT: u8 = 0x11;
+/// 0xCC case 0x20: the key item examine page. Its operand is the key item id at +2.
+const ITEMINFO_KEY_ITEM: u8 = 0x20;
 const AREA_SIZE_OFS: usize = 2;
 const AREA_MODE_OFS: usize = 4;
 const AREA_RESULT_OFS: usize = 2;
@@ -5975,6 +5977,11 @@ impl EventVm {
                         (OP_ITEMINFO, 0x00 | 0x01 | 0x03) => {
                             self.set_item_card(self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16);
                         }
+                        (OP_ITEMINFO, ITEMINFO_KEY_ITEM) => {
+                            let id = self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16;
+                            let id = (id != 0).then_some(id);
+                            self.cues.push(EventCue::KeyItemView { id });
+                        }
                         // Opens the zone window and runs on; case 0x11 waits.
                         (OP_ITEMINFO, ITEMINFO_AREA_OPEN) => {
                             let picker = AreaPicker {
@@ -9473,6 +9480,32 @@ mod tests {
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.item_card(), None, "0xCC case 3 with item 0 closes it");
+    }
+
+    /// 0xCC case 0x20 shows the page of a key item, runs on without a wait, and closes on 0.
+    #[test]
+    fn iteminfo_case_0x20_shows_and_closes_a_key_item_page() {
+        let data = vec![
+            OP_ITEMINFO,
+            ITEMINFO_KEY_ITEM,
+            0x00,
+            0x80,
+            OP_ITEMINFO,
+            ITEMINFO_KEY_ITEM,
+            0x01,
+            0x80,
+            OP_END,
+        ];
+        let mut e = vm(data, vec![2842, 0]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(
+            e.take_cues(),
+            [
+                EventCue::KeyItemView { id: Some(2842) },
+                EventCue::KeyItemView { id: None },
+            ]
+        );
+        assert_eq!(e.item_card(), None, "the item card is another window");
     }
 
     /// `0x93` is a three-byte instruction: opcode and one work operand.

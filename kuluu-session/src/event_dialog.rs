@@ -3025,6 +3025,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         },
         EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
+        EventCue::KeyItemView { id } => CutsceneCue::KeyItemView { id },
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
         EventCue::SceneMapLoad { map } if ffxi_dat::zone_dat::scene_map_is_zone(map, zone) => {
