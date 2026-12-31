@@ -12,7 +12,10 @@ use crate::hud::chat_log_settings::{
     is_multi_window, row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView,
     DEFAULT_RESIZE_LEVEL, WIDTH_LEVELS,
 };
-use crate::hud::chrome::{set_log_focus, spawn_focus_mark, FocusMark, PanelChrome};
+use crate::hud::chrome::{
+    apply_panel_chrome, fade_paint, set_log_focus, spawn_focus_mark, sync_top_rule_gap,
+    ChromeLayer, FadePaint, FocusMark, PanelChrome,
+};
 use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{
@@ -62,6 +65,9 @@ pub const ROW_STEP_SECS: f32 = 8.0 / 30.0;
 /// The wait between two lines that arrive together: each added line costs the log this
 /// long (docs/charts/combat-level-up-line-spacing.md#the-scroll-step).
 pub const LINE_SCROLL_SECS: f32 = 20.0 / 60.0;
+/// The log frame's fade out after its last row left, and its fade in with the next row
+/// (docs/charts/hud-animation-timing.md#chat-log-frame).
+pub const FRAME_FADE_SECS: f32 = 20.0 / 60.0;
 /// Past this many waiting lines the log enters them [`QUEUE_HURRY_RATE`] times faster.
 const QUEUE_HURRY_LINES: usize = 4;
 const QUEUE_HURRY_RATE: f32 = 20.0;
@@ -162,6 +168,10 @@ impl Plugin for ChatPanelPlugin {
                     trace_log_holds.after(update_chat_panel),
                     point_at_log_cursor_row.after(update_chat_panel),
                     draw_full_log_bar.after(update_chat_panel),
+                    fade_log_frames
+                        .after(update_chat_panel)
+                        .after(apply_panel_chrome)
+                        .after(sync_top_rule_gap),
                     (
                         super::speaker_panel::follow_speaker_holds,
                         super::speaker_panel::update_speaker_panel
@@ -293,6 +303,8 @@ pub struct ChatPanelDecay {
     /// [`ROW_STEP_SECS`], also from a hidden log. A gain of more than one line
     /// applies at once: the reference is not observed there.
     pub drawn_lines: f32,
+    /// Opacity of the log's frame, which fades over [`FRAME_FADE_SECS`].
+    pub frame_level: f32,
     /// Bottom rows permitted to draw ink; other rows retain text for measurement.
     pub filled_rows: usize,
     /// Zone entry this panel last opened for.
@@ -489,6 +501,15 @@ impl ChatPanelDecay {
             (self.drawn_lines + step).min(target)
         } else {
             target
+        };
+        let frame_step = dt / FRAME_FADE_SECS;
+        self.frame_level = if fit == 0 {
+            // A log with no room for a row leaves at once.
+            0.0
+        } else if self.drawn_lines > 0.0 {
+            (self.frame_level + frame_step).min(1.0)
+        } else {
+            (self.frame_level - frame_step).max(0.0)
         };
     }
 }
@@ -1336,6 +1357,38 @@ fn log_visibility(input_bar_open: bool, shown: bool) -> Visibility {
     }
 }
 
+/// Paints each log's frame at its [`ChatPanelDecay::frame_level`]. The rows keep their
+/// strength. The frame is solid as the full-screen log and behind pinned speaker rows, which
+/// have no fill of their own.
+fn fade_log_frames(
+    mut commands: Commands,
+    panels: Query<(
+        &ChatPanelDecay,
+        &super::speaker_panel::SpeakerPanel,
+        &Visibility,
+        &Children,
+    )>,
+    layers: Query<(), With<ChromeLayer>>,
+    children: Query<&Children>,
+    mut paints: Query<FadePaint>,
+) {
+    for (decay, speaker, visibility, parts) in &panels {
+        if *visibility == Visibility::Hidden {
+            continue;
+        }
+        let alpha = if decay.interaction.expanded || speaker.reserved_px > 0.0 {
+            1.0
+        } else {
+            decay.frame_level
+        };
+        let nodes = parts
+            .iter()
+            .filter(|part| layers.contains(*part))
+            .flat_map(|root| std::iter::once(root).chain(children.iter_descendants(root)));
+        fade_paint(&mut commands, nodes, &mut paints, alpha);
+    }
+}
+
 type FocusMarks<'w, 's> =
     Query<'w, 's, &'static mut Visibility, (With<FocusMark>, Without<ChatPanel>, Without<ChatRow>)>;
 
@@ -1613,7 +1666,8 @@ pub fn update_chat_panel(
         if node.height != want_h {
             node.height = want_h;
         }
-        let shown = chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0;
+        let shown =
+            chat_expanded || decay.drawn_lines > 0.0 || decay.frame_level > 0.0 || speaker_px > 0.0;
         visibility.set_if_neq(log_visibility(input_bar_open, shown));
 
         // Hidden rows retain their intrinsic text height so clipping cannot change the next capacity calculation.
@@ -5779,6 +5833,28 @@ mod tests {
             },
         ] {
             assert!(interaction.holds(), "{interaction:?}");
+        }
+    }
+
+    #[test]
+    fn the_log_frame_fades_after_the_last_row_and_with_the_next_one() {
+        for steps in [5, 20] {
+            let tick = |decay: &mut ChatPanelDecay, cap: usize, now: f32| {
+                for _ in 0..steps {
+                    decay.tick(cap, now, FRAME_FADE_SECS / 2.0 / steps as f32, |_| 1);
+                }
+                decay.frame_level
+            };
+            let near = |level: f32, want: f32| (level - want).abs() < 1e-3;
+            let mut decay = ChatPanelDecay {
+                frame_level: 1.0,
+                ..ChatPanelDecay::default()
+            };
+            assert!(near(tick(&mut decay, 8, 0.0), 0.5), "{steps} steps");
+            assert!(near(tick(&mut decay, 8, 0.0), 0.0));
+            decay.lines_arrived(1, false, 8, 0.0);
+            assert!(near(tick(&mut decay, 8, 0.0), 0.5));
+            assert_eq!(tick(&mut decay, 0, 0.0), 0.0, "no room for a row");
         }
     }
 
