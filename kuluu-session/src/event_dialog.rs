@@ -2704,6 +2704,17 @@ pub enum ResolvedCue {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
     },
+    /// 0xB6 case 0x11 rides [`AgentEvent::EventActorFurnishing`].
+    ActorFurnishing {
+        actor: CutsceneActor,
+        model: u16,
+    },
+    /// 0xB6 cases 1 to 0x0A ride [`AgentEvent::EventActorLookWord`].
+    ActorLookWord {
+        actor: CutsceneActor,
+        case: u8,
+        value: u16,
+    },
     /// 0x7E cases 3 and 6 ride [`AgentEvent::EventActorMount`], or
     /// [`AgentEvent::CsChocoboParts`] for the local player.
     ChocoboMount {
@@ -2864,6 +2875,48 @@ fn equipped_look(race: u8, face: u8, equipment: [u16; 8]) -> ffxi_proto::decode:
     }
 }
 
+/// The cues that change what an actor is drawn as, which the session holds as entity state.
+fn look_cue(cue: &EventCue, resolve: impl Fn(ActorLookup) -> CutsceneActor) -> Option<ResolvedCue> {
+    Some(match *cue {
+        EventCue::ActorModel { actor, model } => ResolvedCue::ActorModel {
+            actor: resolve(actor),
+            model,
+        },
+        EventCue::ActorLook {
+            actor,
+            race,
+            face,
+            equipment,
+        } => ResolvedCue::ActorLook {
+            actor: resolve(actor),
+            look: equipped_look(race, face, equipment),
+        },
+        EventCue::ActorFurnishing { actor, model } => ResolvedCue::ActorFurnishing {
+            actor: resolve(actor),
+            model,
+        },
+        EventCue::ActorLookWord { actor, case, value } => ResolvedCue::ActorLookWord {
+            actor: resolve(actor),
+            case,
+            value,
+        },
+        EventCue::ChocoboMount {
+            target,
+            race,
+            models,
+        } => ResolvedCue::ChocoboMount {
+            target: resolve(target),
+            race,
+            models,
+        },
+        EventCue::ActorScale { actor, percent } => ResolvedCue::ActorScale {
+            actor: resolve(actor),
+            percent,
+        },
+        _ => return None,
+    })
+}
+
 /// Resolve one VM cue against `event_entity`, the server id of the entity the
 /// running event belongs to, and `player_id`, the server id the LocalPlayer
 /// lookup resolves to. `zone` is the event's zone, carried on the
@@ -2877,6 +2930,9 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         return ResolvedCue::Map(op);
     }
     if let Some(resolved) = window_or_audio_cue(&cue) {
+        return resolved;
+    }
+    if let Some(resolved) = look_cue(&cue, actor) {
         return resolved;
     }
     ResolvedCue::Scene(match cue {
@@ -3089,46 +3145,12 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: actor(target),
             key,
         },
-        EventCue::ActorModel {
-            actor: target,
-            model,
-        } => {
-            return ResolvedCue::ActorModel {
-                actor: actor(target),
-                model,
-            }
-        }
-        EventCue::ActorLook {
-            actor: target,
-            race,
-            face,
-            equipment,
-        } => {
-            return ResolvedCue::ActorLook {
-                actor: actor(target),
-                look: equipped_look(race, face, equipment),
-            }
-        }
-        EventCue::ChocoboMount {
-            target,
-            race,
-            models,
-        } => {
-            return ResolvedCue::ChocoboMount {
-                target: actor(target),
-                race,
-                models,
-            }
-        }
-        EventCue::ActorScale {
-            actor: target,
-            percent,
-        } => {
-            return ResolvedCue::ActorScale {
-                actor: actor(target),
-                percent,
-            }
-        }
+        EventCue::ActorModel { .. }
+        | EventCue::ActorLook { .. }
+        | EventCue::ActorLookWord { .. }
+        | EventCue::ActorFurnishing { .. }
+        | EventCue::ChocoboMount { .. }
+        | EventCue::ActorScale { .. } => unreachable!("look cues resolve before this match"),
         EventCue::Timer { .. }
         | EventCue::QueryConfirm(_)
         | EventCue::MusicVolume { .. }
@@ -3438,6 +3460,20 @@ impl CutsceneScope {
             ResolvedCue::ActorModel { .. } => {}
             ResolvedCue::ActorLook { actor, look } => {
                 let _ = event_tx.send(AgentEvent::EventActorLook { actor, look });
+            }
+            ResolvedCue::ActorFurnishing { actor, model } => {
+                // The local player is no prop.
+                if let CutsceneActor::Entity { server_id } = actor {
+                    let _ = event_tx.send(AgentEvent::EventActorFurnishing {
+                        id: server_id,
+                        model,
+                    });
+                }
+            }
+            ResolvedCue::ActorLookWord { actor, case, value } => {
+                if let Some(word) = ffxi_proto::decode::LookWord::from_lookset_case(case) {
+                    let _ = event_tx.send(AgentEvent::EventActorLookWord { actor, word, value });
+                }
             }
             ResolvedCue::ChocoboMount {
                 target: CutsceneActor::Entity { server_id },
@@ -4213,7 +4249,11 @@ fn frame_to_dialog(
                 })
             })
             .collect(),
-        item_rows,
+        item_row_data: item_row_data(&item_rows),
+        item_rows: item_rows
+            .into_iter()
+            .map(|row| row.map(|row| row.item))
+            .collect(),
         item_card,
         maze_view: maze_view.map(|view| kuluu_snapshot::MazeTabulaView {
             item_no: view.item,
@@ -4253,6 +4293,27 @@ fn key_item_runs(text: &str, names: &[String]) -> Vec<kuluu_snapshot::ChoiceColo
         });
     }
     runs
+}
+
+/// The item data of each row, or empty when no row has any.
+fn item_row_data(
+    rows: &[Option<ffxi_event::ItemRow>],
+) -> Vec<Option<kuluu_snapshot::EventItemData>> {
+    let data: Vec<_> = rows
+        .iter()
+        .map(|row| {
+            row.and_then(|row| row.data)
+                .map(|data| kuluu_snapshot::EventItemData {
+                    extdata: data.extdata,
+                    opens_at_augments: data.opens_at_augments,
+                })
+        })
+        .collect();
+    if data.iter().any(Option::is_some) {
+        data
+    } else {
+        Vec::new()
+    }
 }
 
 /// The item each choice row names through an item tag. A row's first item tag
@@ -6355,6 +6416,7 @@ fn snapshot_actor_flag(
         Vm::ExtraB => Snap::ExtraB,
         Vm::Op2f => Snap::Op2f,
         Vm::Op61 => Snap::Op61,
+        Vm::IdleSteps => Snap::IdleSteps,
         Vm::Op7c => Snap::Op7c,
         Vm::ModelRebuild => Snap::ModelRebuild,
         Vm::Op86 => Snap::Op86,
@@ -6367,6 +6429,8 @@ fn snapshot_actor_flag(
         Vm::BlinkHeld => Snap::BlinkHeld,
         Vm::TalkStopped => Snap::TalkStopped,
         Vm::DeferredTask => Snap::DeferredTask,
+        Vm::TurnRate { percent } => Snap::TurnRate { percent },
+        Vm::HeadLookRate { percent } => Snap::HeadLookRate { percent },
         Vm::Talk { word, listener } => Snap::Talk {
             word,
             listener: server_id(listener),
@@ -9499,6 +9563,183 @@ pub(crate) mod tests {
         (session, trigger)
     }
 
+    /// The looks that `script` leaves on the event entity, which starts with `look`: while the event
+    /// runs, and after it ends.
+    fn event_looks_of_script(
+        look: ffxi_proto::decode::LookData,
+        script: Vec<u8>,
+        references: Vec<u32>,
+    ) -> [Option<ffxi_proto::decode::LookData>; 2] {
+        use crate::test_support::NPC;
+        let (mut session, trigger) = script_session(7, script);
+        Arc::get_mut(session.event_dat.as_mut().unwrap())
+            .unwrap()
+            .blocks[0]
+            .references = references;
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
+        let mut state = crate::state::SessionState::default();
+        let mut npc = crate::state::tests::make_test_entity(
+            NPC,
+            Some("Pale Eagle"),
+            crate::state::EntityKind::Npc,
+        );
+        npc.look = Some(look);
+        state.apply_event(&AgentEvent::EntityUpserted {
+            entity: npc,
+            pos_present: true,
+        });
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        for cue in take_scene_cues(&mut session) {
+            scope.push(cue, &tx);
+        }
+        let mut apply = |state: &mut crate::state::SessionState| {
+            for event in drain(&mut rx) {
+                state.apply_event(&event);
+            }
+            state.event_looks.get(&NPC).copied()
+        };
+        let running = apply(&mut state);
+        scope.end(EventSessionExit::ScriptEnded, &tx);
+        [running, apply(&mut state)]
+    }
+
+    /// 0xB6 case 0x11 changes the model of a furnishing prop, as zone 245 event 20089 does. The
+    /// model outlasts the event and a repeat of the server's look, until the server names another.
+    #[test]
+    fn a_furnishing_opcode_changes_a_prop_until_the_server_names_another_model() {
+        use crate::test_support::NPC;
+        use ffxi_proto::decode::{LookData, NpcState};
+        let prop = |model| LookData::Transport {
+            size: ffxi_vocab::transport::MODEL_SHIP,
+            model_id: Some(model),
+            animation_start: None,
+            travel_secs: None,
+        };
+        let drawn_after = |animation| {
+            let (mut session, trigger) = script_session(7, vec![0xB6, 0x11, 0, 0x80, 0x26]);
+            Arc::get_mut(session.event_dat.as_mut().unwrap())
+                .unwrap()
+                .blocks[0]
+                .references = vec![3706];
+            assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+            let mut state = crate::state::SessionState::default();
+            let upsert = |state: &mut crate::state::SessionState, model| {
+                let mut entity = crate::state::tests::make_test_entity(
+                    NPC,
+                    Some("kotatsu3"),
+                    crate::state::EntityKind::Npc,
+                );
+                entity.look = Some(prop(model));
+                entity.npc_state = Some(NpcState {
+                    animation,
+                    ..Default::default()
+                });
+                state.apply_event(&AgentEvent::EntityUpserted {
+                    entity,
+                    pos_present: true,
+                });
+                state.entities[state.entity_index[&NPC]].look
+            };
+            upsert(&mut state, 370);
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
+            let mut scope = CutsceneScope::default();
+            scope.start(1, &tx);
+            for cue in take_scene_cues(&mut session) {
+                scope.push(cue, &tx);
+            }
+            scope.end(EventSessionExit::ScriptEnded, &tx);
+            for event in drain(&mut rx) {
+                state.apply_event(&event);
+            }
+            let after_event = state.entities[state.entity_index[&NPC]].look;
+            [after_event, upsert(&mut state, 370), upsert(&mut state, 92)]
+        };
+        assert_eq!(
+            drawn_after(ffxi_dat::vehicle::STATIC_MODEL_ANIMATION),
+            [Some(prop(3706)), Some(prop(3706)), Some(prop(92))]
+        );
+        assert_eq!(
+            drawn_after(0),
+            [Some(prop(370)), Some(prop(370)), Some(prop(92))],
+            "a ship on a route is no prop"
+        );
+    }
+
+    /// 0xB6 case 0x0A changes the ranged word and no other, a second word keeps the first, and the
+    /// event end drops both.
+    #[test]
+    fn a_look_word_opcode_replaces_only_its_word_until_the_event_ends() {
+        use ffxi_proto::decode::LookData;
+        let look = |sub, ranged| LookData::Equipped {
+            face: 5,
+            race: 3,
+            head: 11,
+            body: 12,
+            hands: 13,
+            legs: 14,
+            feet: 15,
+            main: 16,
+            sub,
+            ranged,
+        };
+        let script = vec![0xB6, 0x0A, 0, 0x80, 0xB6, 0x09, 1, 0x80, 0x26];
+        let ranged_only = vec![0xB6, 0x0A, 0, 0x80, 0x26];
+        assert_eq!(
+            event_looks_of_script(look(0, 0), ranged_only, vec![0x1F]),
+            [Some(look(0, 0x1F)), None]
+        );
+        assert_eq!(
+            event_looks_of_script(look(0, 0), script, vec![0x1F, 0x13D]),
+            [Some(look(0x13D, 0x1F)), None]
+        );
+    }
+
+    /// The 0x59 rates reach the state that the renderer reads, and the event end drops them.
+    #[test]
+    fn actor_rate_opcodes_hold_their_percent_until_the_event_ends() {
+        use crate::test_support::NPC;
+        let (mut session, trigger) =
+            script_session(7, vec![0x59, 0x00, 0, 0x80, 0x59, 0x02, 1, 0x80, 0x26]);
+        Arc::get_mut(session.event_dat.as_mut().unwrap())
+            .unwrap()
+            .blocks[0]
+            .references = vec![5, 200];
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
+        let mut state = crate::state::SessionState::default();
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        for cue in take_scene_cues(&mut session) {
+            scope.push(cue, &tx);
+        }
+        let mut rates = |state: &mut crate::state::SessionState| {
+            for event in drain(&mut rx) {
+                state.apply_event(&event);
+            }
+            let flags = crate::wire_translate::state_to_snapshot(state).event_actor_flags_of(NPC);
+            (flags.turn_rate_percent, flags.head_look_rate_percent)
+        };
+        assert_eq!(rates(&mut state), (5, 200));
+        scope.end(EventSessionExit::ScriptEnded, &tx);
+        assert_eq!(rates(&mut state), (0, 0));
+    }
+
+    /// An actor drawn with an NPC model has no equipment words to replace.
+    #[test]
+    fn a_look_word_opcode_leaves_an_npc_model_alone() {
+        assert_eq!(
+            event_looks_of_script(
+                ffxi_proto::decode::LookData::Standard { modelid: 82 },
+                vec![0xB6, 0x0A, 0, 0x80, 0x26],
+                vec![0x1F],
+            ),
+            [None, None]
+        );
+    }
+
     /// 0x52 case 2: receipt keeps the event and its submission identity; the
     /// next tick's post-actor check starts the reset, and the tick after it
     /// stages the cancelled 0x05B result.
@@ -10928,7 +11169,16 @@ pub(crate) mod tests {
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
-            item_rows: vec![None, Some(4112)],
+            item_rows: vec![
+                None,
+                Some(ffxi_event::ItemRow {
+                    item: 4112,
+                    data: Some(ffxi_event::ItemRowData {
+                        extdata: [2; 12],
+                        opens_at_augments: true,
+                    }),
+                }),
+            ],
             item_card: None,
             maze_view: None,
             query_serial: 1,
@@ -10945,6 +11195,11 @@ pub(crate) mod tests {
             true,
         );
         assert_eq!(dialog.item_rows, vec![None, Some(4112)]);
+        let data = kuluu_snapshot::EventItemData {
+            extdata: [2; 12],
+            opens_at_augments: true,
+        };
+        assert_eq!(dialog.item_row_data, vec![None, Some(data)]);
     }
 
     /// A Magian trial row prints its item through a tag whose id rides the

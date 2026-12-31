@@ -55,8 +55,8 @@ pub use vm::{ModelRequest, ModelResidency};
 pub use vm::{
     heading_wire_byte, AreaPicker, ChocobetKind, ChocobetWindow, DeliveryClockTicks,
     DeliveryReadiness, EventChoice, EventMessage, EventTextInput, EventTextInputKind, EventVm,
-    EventWork, ListSelection, MapMarkerRef, MessagePosition, MotionResidency, NameSlot, Park,
-    PendingTag, RankingEntry, RankingReply, RankingRequest, RankingView, RecipeReply,
-    RecipeRequest, StepResult, WorldPassReply, WorldPassRequest, NAME_SLOTS,
+    EventWork, ItemRow, ItemRowData, ListSelection, MapMarkerRef, MessagePosition, MotionResidency,
+    NameSlot, Park, PendingTag, RankingEntry, RankingReply, RankingRequest, RankingView,
+    RecipeReply, RecipeRequest, StepResult, WorldPassReply, WorldPassRequest, NAME_SLOTS,
     OPCODE_BUDGET_PER_STEP,
 };

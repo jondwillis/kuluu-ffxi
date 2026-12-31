@@ -155,7 +155,11 @@ fn the_retrieve_and_storable_lists_carry_an_item_on_each_item_row() {
     );
     let retrieve = next_menu(&mut runner, Some(0), &strings);
     assert_eq!(
-        retrieve.item_rows,
+        retrieve
+            .item_rows
+            .iter()
+            .map(|row| row.map(|row| row.item))
+            .collect::<Vec<_>>(),
         [Some(ARES_MASK), None],
         "the stored item has a card; Cancel has none"
     );
@@ -164,7 +168,7 @@ fn the_retrieve_and_storable_lists_carry_an_item_on_each_item_row() {
     let _ = next_menu(&mut runner, None, &strings);
     let storable = next_menu(&mut runner, Some(1), &strings);
     assert_eq!(storable.item_rows.len(), storable.choices.len());
-    assert_eq!(storable.item_rows[0], Some(ARES_MASK));
+    assert_eq!(storable.item_rows[0].map(|row| row.item), Some(ARES_MASK));
     assert_eq!(storable.item_rows.iter().flatten().count(), 16);
     assert_eq!(
         storable.item_rows[16..],

@@ -43,6 +43,9 @@
 //! the player and Shantotto rows of that record are observed). Kuluu reads no Info for a chocobo
 //! and keeps its ring.
 //!
+//! While event opcode 0x61 holds the routine stopped, a ring neither starts nor stops
+//! (docs/charts/npc-event-opcodes-stepped-over.md).
+//!
 //! Not reproduced: the wet `fser` directory that the routine selects in rain, squall and
 //! thunder; and the server animations other than 0, 1, 4, 5, 28, 31 and 85, in which the routine
 //! does not run, so a ring neither starts nor stops. Whether the destroyed generator's live rings
@@ -349,6 +352,17 @@ fn update_water_ripples(
         let floor = geometry.ripple_floor(feet, selves.contains(owner));
         let terrain = floor.terrain;
         let running = running_rings.get(&actor).map(|ripple| ripple.mesh);
+        if scene
+            .snapshot
+            .event_actor_flags_of(render.world_id)
+            .op_61_cleared
+        {
+            // A live generator still follows its actor.
+            if let Some(mesh) = running {
+                sim.set_origin_drawn_by(mesh, water_point(feet, floor.water_surface));
+            }
+            continue;
+        }
         let memory = memory.entry(owner).or_insert_with(|| {
             if selves.contains(owner) {
                 RippleMemory::own_character()

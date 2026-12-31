@@ -140,6 +140,7 @@ impl Plugin for BaselineEventDialogPlugin {
             ))
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
+            .init_resource::<crate::hud::event_item_help::EventItemHelpPage>()
             .init_resource::<crate::hud::yes_no_prompt::YesNoPrompt>()
             .add_systems(
                 self.spawn_schedule,

@@ -7,10 +7,13 @@ use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
 
+mod borrowed_actor;
 mod ground;
 mod group;
 mod scheduler;
 mod smove;
+
+use borrowed_actor::{BORROW_SUB, RETURN_SUB};
 pub use ground::EventGround;
 pub(in crate::vm) use ground::{FloorlessStep, StepOrigin};
 pub(crate) use group::MemberSelector;
@@ -202,7 +205,11 @@ impl StagedInit {
 
 pub(super) struct Scene {
     dat: Arc<EventDat>,
+    /// The event entity. It is the script's own actor, `task.actor`, or the one that 0x7A case 2
+    /// borrowed. Request records and the return stack always belong to `task.actor`.
     pub(super) actor: u32,
+    /// The state of `task.actor`, which keeps the return stack of 0x1A and 0x1B in a borrow.
+    owner_state: SharedActorState,
     /// This task's MOVE goal. The actor's current position stays in the shared
     /// actor work state, so preemption keeps the goal and resumes from there.
     motion: Option<EventPosition>,
@@ -308,7 +315,7 @@ impl EventVm {
                     .lock()
                     .unwrap()
                     .actors
-                    .get(&scene.actor)
+                    .get(&scene.task.actor)
                     .is_some_and(|queue| queue.dispatch.ready);
             scheduler.lock().unwrap().advance_completion();
             if reset_root {
@@ -538,6 +545,7 @@ impl EventVm {
         self.scene = Some(Scene {
             dat,
             actor,
+            owner_state: self.actor_state.clone(),
             motion: None,
             motion_spatial: false,
             motion_settling: false,
@@ -567,7 +575,7 @@ impl EventVm {
         let mut scheduler = scheduler.lock().unwrap();
         scheduler.require_current = true;
         scheduler.publish_identity(actor, table_position);
-        if scene.dat.block_for_actor(actor).is_none() && scene.actor != actor {
+        if scene.dat.block_for_actor(actor).is_none() && scene.task.actor != actor {
             return;
         }
         if let Some(queue) = scheduler.actors.get_mut(&actor) {
@@ -589,7 +597,7 @@ impl EventVm {
     /// Apply host table order and readiness independently of identity currency.
     pub fn set_actor_dispatch(&mut self, actor: u32, dispatch: ActorDispatch) {
         let Some(scene) = &self.scene else { return };
-        if scene.dat.block_for_actor(actor).is_none() && scene.actor != actor {
+        if scene.dat.block_for_actor(actor).is_none() && scene.task.actor != actor {
             return;
         }
         let Some(scheduler) = scene.scheduler.get() else {
@@ -609,7 +617,7 @@ impl EventVm {
             return false;
         };
         let scheduler = scheduler.lock().unwrap();
-        let Some(queue) = scheduler.actors.get(&scene.actor) else {
+        let Some(queue) = scheduler.actors.get(&scene.task.actor) else {
             return false;
         };
         let slot = queue.minimum_slot();
@@ -1828,7 +1836,7 @@ impl EventVm {
     pub(super) fn trace_task(&self) -> (u32, usize) {
         self.scene
             .as_ref()
-            .map_or((0, 0), |scene| (scene.actor, scene.task.slot))
+            .map_or((0, 0), |scene| (scene.task.actor, scene.task.slot))
     }
 
     pub(super) fn request_phase(&self) -> RequestPhase {
@@ -1961,6 +1969,9 @@ impl EventVm {
                 self.advance(op);
             }
             OP_REQRESET if self.byte_at(1) == DEFER_SUB => return self.deferred_request_opcode(op),
+            OP_REQRESET if matches!(self.byte_at(1), BORROW_SUB | RETURN_SUB) => {
+                return Some(self.borrow_opcode(op));
+            }
             OP_REQRESET => {
                 if self.cancel_request_opcode() == CancelScope::OwnContext {
                     // The reset zeroed this task's program counter before the
@@ -2254,7 +2265,7 @@ impl EventVm {
         if self
             .scene
             .as_ref()
-            .is_some_and(|scene| scene.actor == actor)
+            .is_some_and(|scene| scene.task.actor == actor)
         {
             CancelScope::OwnContext
         } else {
@@ -2301,7 +2312,10 @@ impl EventVm {
             )
             || (self.scene.is_some()
                 && op == OP_REQRESET
-                && matches!(self.byte_at(1), DEFER_SUB | CANCEL_ALL_SUB | CANCEL_TAG_SUB))
+                && matches!(
+                    self.byte_at(1),
+                    DEFER_SUB | CANCEL_ALL_SUB | CANCEL_TAG_SUB | BORROW_SUB | RETURN_SUB
+                ))
     }
 }
 

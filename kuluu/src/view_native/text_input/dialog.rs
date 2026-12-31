@@ -4,10 +4,12 @@ use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::dialog::{DialogChoiceActivated, DialogPresentationSet};
+use kuluu_render::hud::event_item_help::{row_item, EventItemHelpPage};
 use kuluu_render::hud::map_screen::ChangeMapCatalog;
 use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
 use kuluu_render::zone_doors::MogHouseExitChosen;
 
+use super::inventory_menu::is_card_page_key;
 use super::view_house::{MoogleStorageOpen, MoogleStorageRequest};
 
 mod area_picker;
@@ -323,6 +325,7 @@ pub(crate) fn dialog_input_system(
     mut cues: DialogCues,
     exit_hold: Option<Res<MogHouseExitHold>>,
     change_map: Option<Res<ChangeMapCatalog>>,
+    mut help_page: Option<ResMut<EventItemHelpPage>>,
 ) {
     // The door menu stays drawn into the exit fade and takes no input, so one
     // confirm sends one exit request.
@@ -362,6 +365,18 @@ pub(crate) fn dialog_input_system(
             }
         };
         if ev.repeat && repeat_is_ignored(&ev.logical_key, &bindings, &scene_state) {
+            continue;
+        }
+        let on_item_row = choice_list(scene_state.snapshot.dialog.as_ref())
+            .is_some_and(|dialog| row_item(dialog, cursor.cursor as usize).is_some());
+        if on_item_row
+            && !ev.repeat
+            && !ctrl_or_alt_held(events.held.as_deref())
+            && is_card_page_key(ev, &bindings)
+        {
+            if let Some(page) = help_page.as_deref_mut() {
+                page.request_turn();
+            }
             continue;
         }
         if let Some(layout) = layout.as_deref_mut() {
@@ -1240,6 +1255,43 @@ mod plugin_tests {
         assert_eq!(sent(&mut rx), [answer(1)]);
         press(&mut app, Key::Escape);
         assert_eq!(sent(&mut rx), [AgentCommand::EndEventBack]);
+    }
+
+    /// The page key answers nothing. It turns the help card of an item row, on a fresh press.
+    #[test]
+    fn the_page_key_turns_the_help_card_of_an_item_row_only() {
+        let (mut app, mut rx) = app(true);
+        app.insert_resource(kuluu_render::keybinds::Preset::Standard.bindings())
+            .init_resource::<EventItemHelpPage>();
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            choices: vec!["Sword".into(), "Cancel".into()],
+            item_rows: vec![Some(16535), None],
+            ..Default::default()
+        });
+        app.update();
+        let mut turned = |repeat, row| {
+            if let InputMode::Dialog(cursor) = &mut *app.world_mut().resource_mut::<InputMode>() {
+                cursor.cursor = row;
+            }
+            app.world_mut()
+                .insert_resource(EventItemHelpPage::default());
+            app.world_mut()
+                .resource_mut::<Messages<KeyboardInput>>()
+                .write(KeyboardInput {
+                    key_code: KeyCode::NumpadSubtract,
+                    logical_key: Key::Character("-".into()),
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat,
+                    window: Entity::PLACEHOLDER,
+                });
+            app.update();
+            app.world().resource::<EventItemHelpPage>().turn_requested()
+        };
+        assert!(turned(false, 0));
+        assert!(!turned(true, 0), "a held key");
+        assert!(!turned(false, 1), "a row without an item");
+        assert!(sent(&mut rx).is_empty());
     }
 
     /// A text-entry frame keeps repeated characters.

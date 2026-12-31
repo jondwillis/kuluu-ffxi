@@ -706,9 +706,10 @@ pub enum D3mDrawPath {
     MmbUntextured,
 }
 
-/// The stage table of a D3m: the untextured one only when the mesh lists no material. A listed
-/// texture that did not resolve keeps the textured table. The Leviathan arrival bands `hyun`
-/// name `lev_pop nami    `, which no Img holds; the untextured table left them a faint haze
+/// The stage table of the first draw of a D3m: the untextured one only when the mesh lists no
+/// material. [`mesh_parts`] gives each later draw its own. A listed texture that did not resolve
+/// keeps the textured table. The Leviathan arrival bands `hyun` name `lev_pop nami    `, which no
+/// Img holds; the untextured table left them a faint haze
 /// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
 fn d3m_draw_path(d3m: &ffxi_dat::d3m::D3m) -> D3mDrawPath {
     if d3m.material_count == 0 {
@@ -6814,6 +6815,7 @@ pub fn sync_particle_meshes(
         let mut element_meshes = Vec::new();
         if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
             rebuild_mesh(g, view, &clock, &mut mesh);
+            element_draws::order_parts(g, view, &clock, &mut mesh);
             part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
             element_meshes = element_draws::split(g, view, &clock, &mut mesh);
             g.built_key = key;
@@ -7336,7 +7338,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
     MeshKey::Live {
         rot: cam.rot.to_array().map(spatial),
         cam_pos: axial.then(|| cam.pos.to_array().map(spatial)),
-        order_view: (draw_runs::separable(g) && !draw_runs::only_adds(&g.def))
+        order_view: (draw_runs::orders_elements(g) && !draw_runs::only_adds(&g.def))
             .then_some(g.view_depth_axis)
             .flatten()
             .map(|(_, forward)| forward.to_array().map(spatial)),
@@ -8058,10 +8060,7 @@ fn mmb_mesh(
         template.parts = mmb
             .parts
             .iter()
-            .map(|part| mesh_parts::TemplatePart {
-                index_count: part.index_count,
-                texture: bind(&part.texture_name),
-            })
+            .map(|part| mesh_parts::TemplatePart::of_mmb(part, bind(&part.texture_name)))
             .collect();
         template.parts[0].texture.clone()
     } else {
@@ -8158,11 +8157,16 @@ fn linked_zone_mesh(
                 .parts
                 .iter()
                 .zip(&link.part_textures)
-                .map(|(part, texture)| mesh_parts::TemplatePart {
-                    index_count: part.index_count,
-                    texture: texture.as_ref().map(&mut bind),
+                .map(|(part, texture)| {
+                    mesh_parts::TemplatePart::of_mmb(part, texture.as_ref().map(&mut bind))
                 })
                 .collect();
+            template.parts.first().and_then(|part| part.texture.clone())
+        }
+        LinkedMesh::D3m(d3m) if !link.part_textures.is_empty() => {
+            template.parts = mesh_parts::of_d3m(d3m, |entry| {
+                link.part_textures.get(entry)?.as_ref().map(&mut bind)
+            });
             template.parts.first().and_then(|part| part.texture.clone())
         }
         _ => link.texture.as_ref().map(&mut bind),
@@ -8286,12 +8290,19 @@ fn resolve_mesh(
                 .into_iter()
                 .flatten()
                 .find_map(|a| a.d3m(local_dir, &def.mesh_id).map(|d3m| (a, d3m)))?;
-            let template = sprite_template(d3m)?;
-            // The owner's own texture link, by the reference name resolver, never another
+            let mut template = sprite_template(d3m)?;
+            // The owner's own texture links, by the reference name resolver, never another
             // tier's same-named Img (docs/particle-texture-link-name-resolution-20261220.md).
-            let tex = owner
-                .mesh_texture(global, ChunkKind::D3m, local_dir, def.mesh_id)
-                .map(|t| images.add(to_image(t, undither)));
+            let mut bind = |entry: usize| {
+                owner
+                    .mesh_entry_texture(global, ChunkKind::D3m, local_dir, def.mesh_id, entry)
+                    .map(|t| images.add(to_image(t, undither)))
+            };
+            template.parts = mesh_parts::of_d3m(d3m, &mut bind);
+            let tex = match template.parts.first() {
+                Some(part) => part.texture.clone(),
+                None => bind(0),
+            };
             Some((template, Vec::new(), tex, d3m_draw_path(d3m)))
         }
         ParticleMeshKind::SpriteSheet => {
@@ -8413,6 +8424,7 @@ mod tests {
     mod immediate_bindings;
     #[cfg(not(target_arch = "wasm32"))]
     mod keyframe_scope;
+    mod mesh_entries;
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
@@ -13901,6 +13913,7 @@ mod tests {
             num_triangles: 1,
             material_count: 1,
             texture_name: *b"ele_ice nami    ",
+            entries: Vec::new(),
             vertices: normals
                 .iter()
                 .map(|&normal| ffxi_dat::d3m::D3mVertex {
@@ -16047,6 +16060,7 @@ mod tests {
                     name,
                     tier1: tier1.then(|| Arc::new(one_pixel())),
                     zone_local_half: zone_half.then(|| Arc::new(one_pixel())),
+                    later: Vec::new(),
                 },
             );
             if effect_folder {
@@ -16299,6 +16313,7 @@ mod tests {
                     num_triangles: 1,
                     material_count: 1,
                     texture_name,
+                    entries: Vec::new(),
                     vertices: vec![
                         ffxi_dat::d3m::D3mVertex {
                             pos: [0.0; 3],
@@ -16316,6 +16331,7 @@ mod tests {
                     name: texture_name,
                     tier1: tier1.then(|| Arc::new(one_pixel())),
                     zone_local_half: zone_half.then(|| Arc::new(one_pixel())),
+                    later: Vec::new(),
                 },
             );
             if effect_folder {
@@ -17472,6 +17488,7 @@ mod tests {
                 num_triangles: 1,
                 material_count: 0,
                 texture_name: [0; 16],
+                entries: Vec::new(),
                 vertices: [Vec3::NEG_X, Vec3::X, Vec3::Y]
                     .into_iter()
                     .map(|pos| ffxi_dat::d3m::D3mVertex {

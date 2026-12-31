@@ -31,6 +31,11 @@
 //! No step starts [`STEP_START_YALMS`] or more from the eye. Another actor more than about
 //! a yalm behind the camera in view depth makes none.
 //!
+//! Event opcode 0x61 with a zero operand stops the whole routine of the event actor: no step
+//! sound, footmark or ground effect until a nonzero operand or event end. Event opcode 0xAB
+//! case 8 lifts the motion test, so a standing actor steps too; case 7 restores it
+//! (docs/charts/npc-event-opcodes-stepped-over.md, static reading).
+//!
 //! A routine can request a step itself (stage [`ffxi_dat::scheduler::FOOTSTEP_SOUND_OPCODE`],
 //! the `dead` routine's body fall). That step serves every actor and reads terrain
 //! [`BODY_FALL_TERRAIN`], not the surface under it.
@@ -278,9 +283,15 @@ pub fn emit_routine_footsteps(
     }
 }
 
-/// Whether the actor's motion admits a landing as a step.
-fn admits_motion_step(moving: bool, engaged: bool, movement_type: MovementType) -> bool {
-    moving || engaged || movement_type == MovementType::Flying
+/// Whether the actor's motion admits a landing as a step. `idle_steps` is the event flag of 0xAB
+/// case 8.
+fn admits_motion_step(
+    moving: bool,
+    engaged: bool,
+    movement_type: MovementType,
+    idle_steps: bool,
+) -> bool {
+    moving || engaged || movement_type == MovementType::Flying || idle_steps
 }
 
 /// The heights of an actor's tested feet; None for a joint it does not test or lack.
@@ -328,8 +339,8 @@ fn actor_step(se_id: u32, position: Vec3, running: bool) -> SfxEvent {
 /// single sound after testing every foot. Reads the pose the actor pass published last
 /// frame. Contacts reset on a zone change and while an actor cannot step, so it raises no
 /// landing on the first frame it can again. No step plays for a mounted rider (the mount's
-/// own motion owns those sounds), a mount, a K.O. actor, or another actor that is hidden or
-/// unposed behind the camera.
+/// own motion owns those sounds), a mount, a K.O. actor, another actor that is hidden or
+/// unposed behind the camera, or an actor whose footstep routine an event stopped.
 pub fn emit_motion_footsteps(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     tables: Res<ZoneFootstepTables>,
@@ -382,11 +393,22 @@ pub fn emit_motion_footsteps(
             continue;
         }
         let mut contacts = previous.remove(&render_entity).unwrap_or_default();
+        let event_flags = snap.event_actor_flags_of(actor.world_id);
+        if event_flags.op_61_cleared {
+            // The stopped routine keeps its last foot heights.
+            steps.contacts.insert(render_entity, contacts);
+            continue;
+        }
         let landed = contacts.update(foot_heights(actor));
         steps.contacts.insert(render_entity, contacts);
         let engaged = actor.inputs.engage_state != EngageAnimationState::NotEngaged;
         if !landed.contains(&true)
-            || !admits_motion_step(actor.inputs.moving, engaged, actor.movement_type())
+            || !admits_motion_step(
+                actor.inputs.moving,
+                engaged,
+                actor.movement_type(),
+                event_flags.idle_steps,
+            )
         {
             continue;
         }
@@ -566,11 +588,12 @@ mod tests {
 
     #[test]
     fn a_still_actor_steps_only_when_it_flies() {
-        assert!(!admits_motion_step(false, false, MovementType::Walking));
-        assert!(!admits_motion_step(false, false, MovementType::Large));
-        assert!(admits_motion_step(false, false, MovementType::Flying));
-        assert!(admits_motion_step(true, false, MovementType::Walking));
-        assert!(admits_motion_step(false, true, MovementType::Walking));
+        let admits = |moving, engaged, kind| admits_motion_step(moving, engaged, kind, false);
+        assert!(!admits(false, false, MovementType::Walking));
+        assert!(!admits(false, false, MovementType::Large));
+        assert!(admits(false, false, MovementType::Flying));
+        assert!(admits(true, false, MovementType::Walking));
+        assert!(admits(false, true, MovementType::Walking));
     }
 
     /// Engaging on a standing actor: the stance change lifts a foot and sets it down once, so
@@ -584,8 +607,18 @@ mod tests {
             .filter(|&right| c.update(biped(Some(right), Some(0.009))).contains(&true))
             .count();
         assert_eq!(landings, 1);
-        assert!(admits_motion_step(false, true, MovementType::Walking));
-        assert!(!admits_motion_step(false, false, MovementType::Walking));
+        assert!(admits_motion_step(
+            false,
+            true,
+            MovementType::Walking,
+            false
+        ));
+        assert!(!admits_motion_step(
+            false,
+            false,
+            MovementType::Walking,
+            false
+        ));
     }
 
     // Recorded indices and distances of the reference's Forest Hare steps,
@@ -839,6 +872,161 @@ mod tests {
             .wet
             .clear();
         assert_eq!(heard_in(&mut app, Weather::Rain), [FALLBACK_FOOT_SOUND]);
+    }
+
+    /// The step sounds and footmark landings of a player whose foot comes down on sand, under
+    /// its event flags.
+    #[derive(Resource, Default)]
+    struct Stepped {
+        sounds: usize,
+        landings: usize,
+    }
+
+    struct StepRig {
+        app: App,
+        body: Entity,
+    }
+
+    impl StepRig {
+        const PLAYER: u32 = 7;
+        const RACE: u8 = 1;
+        const RAISED: f32 = -0.1;
+        const PLANTED: f32 = 0.01;
+
+        fn new() -> Self {
+            use kuluu_render_gfx::dat_mzb::ground_tests::slab_block;
+            use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
+            fn count(
+                mut sounds: MessageReader<SfxEvent>,
+                mut landings: MessageReader<crate::footmark::FootLanded>,
+                mut stepped: ResMut<Stepped>,
+            ) {
+                stepped.sounds += sounds.read().count();
+                stepped.landings += landings.read().count();
+            }
+
+            let mut scene = kuluu_render_core::snapshot::SceneState::default();
+            let mut player = super::super::tests::mob_at(0, 0.0);
+            player.id = Self::PLAYER;
+            player.kind = kuluu_snapshot::EntityKind::Pc;
+            scene.snapshot.entities = vec![player];
+            let mut block = slab_block(&[(0.0, Vec3::Y)]);
+            block.tri_terrain =
+                vec![ffxi_dat::mzb::TerrainType::Sand as u8; block.indices.len() / 3];
+            let mut equipped = EquippedFootInfo::default();
+            equipped.0.insert((Self::RACE, 0), Some(HUME_FEET));
+            let mut app = App::new();
+            app.add_message::<SfxEvent>()
+                .add_message::<crate::footmark::FootLanded>()
+                .insert_resource(scene)
+                .insert_resource(MzbCollisionGeometry::from_block(block))
+                .insert_resource(ZoneFootstepTables {
+                    file_id: Some(1),
+                    ..default()
+                })
+                .insert_resource(equipped)
+                .init_resource::<kuluu_render_core::dat_root::SharedDatRoot>()
+                .init_resource::<ActorFootsteps>()
+                .init_resource::<Stepped>()
+                .add_systems(Update, (emit_motion_footsteps, count).chain());
+            app.world_mut().spawn((
+                kuluu_render_core::view_camera::OperatorCamera,
+                Camera3d::default(),
+                GlobalTransform::from(
+                    Transform::from_xyz(0.0, 1.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
+                ),
+            ));
+            let wire = app
+                .world_mut()
+                .spawn((
+                    GlobalTransform::from_xyz(1.0, 0.0, 0.0),
+                    LookComp(kuluu_snapshot::EntityLook::Equipped {
+                        race: Self::RACE,
+                        face: 0,
+                        head: 0,
+                        body: 0,
+                        hands: 0,
+                        legs: 0,
+                        feet: 0,
+                        main: 0,
+                        sub: 0,
+                        ranged: 0,
+                    }),
+                ))
+                .id();
+            let body = app.world_mut().spawn(ChildOf(wire)).id();
+            Self { app, body }
+        }
+
+        /// Whether a sound and a landing come from one foot that rises and lands.
+        fn lands(&mut self, moving: bool, flags: kuluu_snapshot::EventActorFlags) -> (bool, bool) {
+            use kuluu_render_actors::ffxi_actor_render::test_support::render_actor_for_test;
+            self.app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot
+                .event_actor_flags = vec![flags];
+            *self.app.world_mut().resource_mut::<Stepped>() = Stepped::default();
+            for height in [Self::RAISED, Self::PLANTED] {
+                let skeleton = ffxi_dat::skel::Skeleton {
+                    id: ffxi_dat::datid::DatId::from_str("test"),
+                    joints: vec![ffxi_dat::skel::Joint {
+                        rotation: [0.0, 0.0, 0.0, 1.0],
+                        translation: [0.0; 3],
+                        parent: None,
+                    }],
+                    references: vec![
+                        ffxi_dat::skel::JointReference {
+                            index: 0,
+                            rotation: [0.0; 3],
+                            position_offset: [0.0; 3],
+                        };
+                        standard_position::LEFT_FOOT + 1
+                    ],
+                    bounding_boxes: Vec::new(),
+                    look_at_limits: Vec::new(),
+                };
+                let pose = Mat4::from_translation(Vec3::new(0.0, height, 0.0));
+                let mut actor = render_actor_for_test(skeleton, vec![pose]);
+                actor.world_id = Self::PLAYER;
+                actor.inputs.moving = moving;
+                self.app.world_mut().entity_mut(self.body).insert(actor);
+                self.app.update();
+            }
+            let stepped = self.app.world().resource::<Stepped>();
+            (stepped.sounds > 0, stepped.landings > 0)
+        }
+    }
+
+    /// 0x61 with operand 0 silences a walking actor and takes its footmarks until event end.
+    /// 0xAB case 8 lets a standing actor step, but does not lift a stopped routine.
+    #[test]
+    fn the_event_flags_stop_the_steps_and_lift_the_motion_test() {
+        use kuluu_snapshot::{EventActorFlag, EventActorFlags};
+        const STEPS: (bool, bool) = (true, true);
+        const NONE: (bool, bool) = (false, false);
+        let mut rig = StepRig::new();
+        let mut flags = EventActorFlags {
+            id: StepRig::PLAYER,
+            ..default()
+        };
+        assert_eq!(rig.lands(true, flags), STEPS);
+        assert_eq!(rig.lands(false, flags), NONE);
+
+        flags.assign(EventActorFlag::Op61, false);
+        assert_eq!(rig.lands(true, flags), NONE);
+        flags.assign(EventActorFlag::IdleSteps, true);
+        assert_eq!(rig.lands(false, flags), NONE);
+
+        flags.end_event();
+        assert_eq!(rig.lands(true, flags), STEPS);
+        assert_eq!(
+            rig.lands(false, flags),
+            STEPS,
+            "event end keeps the 0xAB flag"
+        );
+        flags.assign(EventActorFlag::IdleSteps, false);
+        assert_eq!(rig.lands(false, flags), NONE);
     }
 
     // Retail-byte guard (skips without an install): the bare Hume feet Info carries the

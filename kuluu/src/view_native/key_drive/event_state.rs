@@ -185,6 +185,8 @@ pub(super) fn response(
             "blink_held": f.blink_held,
             "talking": f.talking,
             "deferred_task": f.deferred_task,
+            "turn_rate_percent": f.turn_rate_percent,
+            "head_look_rate_percent": f.head_look_rate_percent,
             "looking_at_point": f.looking_at_point,
             "talk_word": f.talk_word,
             "model_variant": f.event_model_variant(),

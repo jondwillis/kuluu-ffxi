@@ -1093,8 +1093,8 @@ pub struct SessionState {
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
 
-    /// Looks a running event gave its actors (opcode 0xB6 cases 0x0B and
-    /// 0x16), by server id. The snapshot draws each in place of the
+    /// Looks a running event gave its actors (opcode 0xB6 cases 1 to 0x0B, 0x0D,
+    /// 0x0E and 0x16), by server id. The snapshot draws each in place of the
     /// server's look until the event ends or the zone changes. The local
     /// player's lasts longer ([`Self::self_preview_held`]).
     #[serde(default)]
@@ -1111,9 +1111,10 @@ pub struct SessionState {
     #[serde(default)]
     pub event_mounts: BTreeMap<u32, Option<kuluu_snapshot::Mount>>,
 
-    /// The server looks that 0xB6 case 0 overwrote in [`Self::entities`], by
+    /// The server looks that 0xB6 cases 0 and 0x11 overwrote in [`Self::entities`], by
     /// server id. The overwrite outlasts the event, so an entry holds until the
-    /// server sends the entity a look again, removes it, or the zone changes.
+    /// server sends the entity a look again, removes it, or the zone changes. A
+    /// furnishing prop keeps the overwrite when the server repeats its look.
     #[serde(default)]
     pub overwritten_server_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
 
@@ -1765,6 +1766,10 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// The item data the event gives each item of `item_rows`; `None` for a row without any.
+    /// Empty when no row has data.
+    #[serde(default)]
+    pub item_row_data: Vec<Option<kuluu_snapshot::EventItemData>>,
     /// The item the event's item-information card shows (opcode 0x93 and 0xCC
     /// cases 0, 1 and 3), or `None` when the card is closed.
     #[serde(default)]
@@ -3341,7 +3346,9 @@ impl SessionState {
             | AgentEvent::TalkSent { .. }
             | AgentEvent::ControlReleased
             | AgentEvent::CutsceneCue { .. }
+            | AgentEvent::EventActorFurnishing { .. }
             | AgentEvent::EventActorLook { .. }
+            | AgentEvent::EventActorLookWord { .. }
             | AgentEvent::EventActorMount { .. }
             | AgentEvent::EventActorScale { .. }
             | AgentEvent::CutsceneEnded
@@ -3826,11 +3833,26 @@ pub enum AgentEvent {
         modelid: u16,
     },
 
+    /// An event script set the furnishing model of a prop (0xB6 case 0x11). The model stays
+    /// until the server names a different one or removes the entity.
+    EventActorFurnishing {
+        id: u32,
+        model: u16,
+    },
+
     /// An event script gave an actor a whole PC look (0xB6 cases 0x0B and
     /// 0x16). It holds until the event ends or the zone changes.
     EventActorLook {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
+    },
+
+    /// An event script wrote one word of the look an actor has (0xB6 cases 1
+    /// to 0x0A), with the lifetime of [`AgentEvent::EventActorLook`].
+    EventActorLookWord {
+        actor: CutsceneActor,
+        word: ffxi_proto::decode::LookWord,
+        value: u16,
     },
 
     /// An event script put an NPC on a mount or took it off (0x7E), with the

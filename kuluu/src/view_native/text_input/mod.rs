@@ -511,9 +511,10 @@ impl WorldKeyClaims {
 }
 
 /// Whether the sub-target cursor leaves `key` alone. TradeUiPlugin's
-/// trade_key_system owns Trade's target pick, and TextTokenPlugin owns a held
-/// line's pick. An earlier owner claims the key that opened the cursor, as
-/// InventoryMenuPlugin does on Use; that key confirms nothing.
+/// trade_key_system owns the keys of Trade's target pick except the targeting
+/// keys, and TextTokenPlugin owns a held line's pick. An earlier owner claims
+/// the key that opened the cursor, as InventoryMenuPlugin does on Use; that key
+/// confirms nothing.
 fn sub_target_key_taken(
     action: kuluu_render::input_mode::SubTargetAction,
     claimed: &[Key],
@@ -524,6 +525,20 @@ fn sub_target_key_taken(
         action,
         SubTargetAction::Trade { .. } | SubTargetAction::HeldLine
     ) || claimed.contains(key)
+}
+
+/// Moves Trade's target pick for a targeting key. Trade's own key system has no targeting sources.
+fn step_trade_pick(
+    state: &mut kuluu_render::input_mode::SubTargetState,
+    key: KeyCode,
+    bindings: &Bindings,
+    scene: &SceneState,
+    writers: &SlashWriters,
+) {
+    use kuluu_render::input_mode::SubTargetAction;
+    if matches!(state.action, SubTargetAction::Trade { .. }) {
+        target_key_over_cursor(state, key, bindings, scene, &writers.pick_sources());
+    }
 }
 
 /// Whether the player fights. The server's status byte counts too: it can start a fight that no
@@ -603,10 +618,7 @@ pub(crate) fn text_input_system(
         match &mut *mode {
             InputMode::World => {
                 // A modal world owner (DeathUiPlugin) already acted on this key.
-                if claimed.contains(&ev.logical_key) {
-                    continue;
-                }
-                if cutscene_mode.holds_player() {
+                if claimed.contains(&ev.logical_key) || cutscene_mode.holds_player() {
                     continue;
                 }
                 if is_window_key(&bindings, ev, events.held.as_deref()) {
@@ -776,7 +788,10 @@ pub(crate) fn text_input_system(
             // TradeUiPlugin's trade_key_system owns the open pane.
             InputMode::Trade => {}
             InputMode::SubTarget(state)
-                if sub_target_key_taken(state.action, &claimed, &ev.logical_key) => {}
+                if sub_target_key_taken(state.action, &claimed, &ev.logical_key) =>
+            {
+                step_trade_pick(state, ev.key_code, &bindings, &scene_state, &slash_writers);
+            }
             InputMode::SubTarget(state) => {
                 if !slash_writers
                     .provider_menu

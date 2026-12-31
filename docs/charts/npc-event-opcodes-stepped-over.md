@@ -1,0 +1,231 @@
+# Event opcodes and cases that Kuluu steps over
+
+Read from game 30261102_0 with `scripts/reference_function.py` (image base 0x10000000). No client ran.
+
+## Question
+
+Which event opcodes or cases does Kuluu's event VM only advance past, or hand to no consumer, while the reference does something?
+How many events use each one?
+
+## Where it was read
+
+- Dispatcher 0x100bc280 with one table entry per opcode at 0x100bc960. Each table below names its handler.
+- Kuluu: `ffxi-event/src/vm.rs`, `ffxi-event/src/vm/scene.rs`, `kuluu-session/src/event_dialog.rs` and the readers of `EventActorFlags`.
+- Counts: `scripts/event_dat_opcode_scan.py --all`, saved as `artifacts/implement-2d89-w275/opcode-event-counts.json`.
+  The scan walked 217392 entries in 334 event files. 47 walks were cut short, so a count can be low.
+- An event is one (actor block, event id) pair. Id 65535 marks the shared request entries of a block and counts once per block.
+- A second static pass read the reads of each written state. Its uses are in `artifacts/implement-2d89-w279/opcode-uses.json`.
+- A walk covers every branch. A count says that a branch holds the case, not that a player reaches it.
+
+## Rule: cases with a visible effect
+
+Sorted by events. Kuluu state is from source at commit cf7d64107.
+
+| Case | Events | Reference effect | Handler | Kuluu | Bead |
+|---|---|---|---|---|---|
+| 0x75 case 1 | 278 of 1038 | Holds the script while an interior loads, so the fade-in starts after the load | 0x100b8660, 0x1018d030 | Passes at once | kuluu-next-dwfc.3.39 |
+| 0xA4 | 389 | Holds the draw fade factor of the event actor at 1.0 (bit 26 of +0x12C, read at 0x100c63d0) | 0x100ba8d0 | Fixed, uncompiled | kuluu-next-dwfc.3.29 |
+| 0x61 | 187 | Operand 0 stops the footstep routine of the event actor: sounds, footmarks and water rings (bit 0 of +0x128, read at 0x100d4bc0) | 0x100b74e0 | Fixed, uncompiled | kuluu-next-dwfc.3.30 |
+| 0xB6 case 0x0A | 130 | Writes the ranged look word of the event actor | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
+| 0x46 case 2 | 104 | Gives the script 1 while the camera follows the player, else 0 (byte 0x10352220) | 0x100b6440 | Fixed, uncompiled | kuluu-next-dwfc.3.33 |
+| 0x59 case 1, case 0 | 102, 10 | Percent of the usual body turn rate, at +0xDC, read at 0x100c63d0 | 0x100b6a60 | Fixed, uncompiled | kuluu-next-dwfc.3.31 |
+| 0xAB case 8, case 7 | 65, 58 | Sets or clears bit 1 of +0x128, which lifts the idle-motion test of the footstep routine | 0x100bac90 | Fixed, uncompiled | kuluu-next-dwfc.3.30 |
+| 0x59 case 3, case 2 | 53, 8 | Percent of the usual head look rate, at +0xE0, read at 0x100d5b10 | 0x100b6a60 | Fixed, uncompiled | kuluu-next-dwfc.3.31 |
+| 0xB6 case 0x0E | 47 | The chocobo look of case 0x0D, with a legs word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
+| 0xB6 cases 8, 9, 3, 5, 7 | 22, 10, 8, 1, 1 | Main, sub, head, hands and feet word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
+| 0xB6 case 0x0C | 2 | Sets look kind 7, clears the model word and writes a tenth word at +0x10E | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
+| 0xB6 case 0x11 | 76 | Gives a furnishing prop another model | 0x100b1150, 0x100c4380 | Fixed, uncompiled | kuluu-next-dwfc.3.40 |
+| 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Fixed, uncompiled | kuluu-next-dwfc.3.37 |
+| 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Fixed, uncompiled | kuluu-next-dwfc.3.38 |
+| 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
+| 0xCC case 0x20 | 15 | Opens (nonzero) or closes (zero) a window that is not identified | 0x100b9d90 | Stepped over | kuluu-next-dwfc.3.34 |
+| 0x9D case 8 | 10 | Compares a work string with 16 inline bytes and branches | 0x100ba190 | Fixed, uncompiled | kuluu-next-dwfc.3.36 |
+
+### The draw fade factor that 0xA4 holds
+
+The actor frame 0x100c63d0 gets the factor from 0x100cd040, stores it at model +0x664, and then writes 1.0 over it while the bit is set.
+0x100cd040 builds the factor in this order:
+
+1. The alpha byte of the actor colour (model +0x663) divided by 128. 0x6C TRANSPAR writes this byte through 0x100b7630.
+   The routine colour stages write the same colour word.
+2. The near-camera fade, by the horizontal distance from the eye: 0 at 0.2 yalms and 1 at 0.5 yalms.
+   A large model has a wider range. The fade needs the eye to be at most the far distance above the axis point.
+3. 0 while model byte +0x8AC bit 0 is set. What sets it was not read.
+4. In first person, 0 for one record that the record of the camera actor names at +0x2A2.
+5. For a record with a flag of +0x1D0 other than bits 5 to 7, while the own player is in status 6, 0x26 to 0x2B, 0x32 to 0x35
+   or 0x38 to 0x3E: 0 within 1 yalm of the player and 1 from 2.5 yalms.
+6. 0.5 while +0x130 bit 18 is set.
+7. At most 1.0.
+
+So a player sees a difference in these cases only: the script or a routine set a colour alpha below 0x80,
+or the camera stands within about 0.5 yalms of the actor axis. At any other time the factor is 1 without the bit.
+The draw 0x100cbde0 multiplies the factor by the new-model and zone-in ramp at +0x59C, which 0xA4 does not touch.
+It takes the RGB bytes of the colour apart from the factor, so a tint stays.
+
+Consequence: a 0x6C fade to 0 on an actor that holds 0xA4 leaves the actor visible.
+Zone 238 event 884 does this. Actors 0x10EE0FF and 0x10EE100 set 0xA4 in their own entries.
+The main script then fades both to 0 in one frame, and brings both back to 128 later.
+No trial has checked this reading.
+
+### Steps under 0x61 and 0xAB cases 7 and 8
+
+The actor frame calls the footstep routine 0x100d4bc0 for statuses 0, 1, 4, 0x1C and 0x1F.
+Bit 0 of +0x128 is set at actor creation, and event end sets it again.
+While 0x61 holds it clear, the routine returns before any work:
+no step sound, footmark or ground effect, and a water ring neither starts nor stops.
+The stored foot heights also stay as they were.
+
+With bit 0 set, a foot that lands makes a step only if the current motion (+0x7D8) is not the idle motion (+0x7C8).
+Bit 1 of +0x128 lifts that test, so an actor also steps in its idle motion.
+Movement type 3 and two other counters lift it too.
+0xAB case 8 sets bit 1 and case 7 clears it. Event end leaves it; actor creation clears it.
+
+Zone 26 event 569 clears bit 0 on actor 0x101A00D before it walks.
+Zone 235 event 434 sets bit 1 on actor 0x10EB097, which then plays one scheduled motion three times while it stands.
+No trial has checked this reading. Kuluu draws footmarks for players only, so an event NPC shows the sound part alone.
+
+### The borrowed actor of 0x7A cases 2 and 3
+
+- Case 2 names a target. The event entity and the work values of the script become those of the target.
+- The target must be loaded and must have event data. Until then the script yields and runs the case again.
+  The case has no limit on the number of tries.
+- Case 3 gives the script its own identity back. The state lasts from one request to the next.
+- Both cases yield, also when they advance.
+- Every opcode handler reads the borrowed identity (+0x02, +0x08) and work values (+0x260).
+  A search of 0x100ae000 to 0x100bd000 found only case 3 as a reader of the own identity (+0x00, +0x04, +0x25C).
+  A request to the event entity thus goes to the borrowed actor.
+- The request slots, the program counter and the return stack of 0x1A stay with the script's own actor.
+- The script object sets the identity at its creation (0x100bd1a0) and restores it at its removal (0x100bd5f0), so the event end drops a borrow.
+- In most uses a helper actor takes over the player at the event start. Its later requests then walk and turn the player.
+- 10 events send such requests: zone 50 events 3110, 3111, 3131, 3220, 5071, 889 and 890, zone 51 events 16 and 19, and zone 241 event 838.
+- In zone 241 event 838 the script takes over five dolls in turn and gives each one a look (0xB6 case 0x0B).
+- Example: zone 51 `!cs 16`. The player walks about 2.3 yalms at the first fade-in (offset 604). Without the borrow the helper walks and the player stands still.
+- Zone 50 events 889 and 890 also borrow the player to read the player's race (0x7F07) and branch on it.
+- Events 3111, 3220, 5071, 889 and 890 read no event parameter. Events 3110, 3131, 16 and 19 read one or two, and 0 is a valid value.
+  Zone 241 event 838 needs its parameters.
+
+### The item rows of 0xD4 cases 4 and 5
+
+- Operands: row slot, item id, then three 32-bit words of item data. Case 3 has the item id only.
+- With the cursor on the row, the item card opens with this data. A first half-word of 0xFFFF means no data.
+- Case 5 gives the card the value 2, and case 4 gives 0. The value selects the first page that shows.
+  With 2, the card opens once at its page of augment lines, if it has one (0x1013ded0, 0x1013de90). With 0 it opens at page 1.
+- The page key of the held-item card turns this card too, while the query has the keys (0x1013dfa0, action 0x18).
+  Its keys are Numpad - without Ctrl or Alt, and - with Ctrl or Alt. Only a new press turns the page. Kuluu takes Numpad - only.
+- The card opens anew for another item or for other item data (0x1013fad0). Each row holds its own data.
+  Two rows with one item and no data thus keep the page. A row without an item, an answer and a cancel reset it (0x100b2940).
+- Example: zone 230 `!cs 3530` with parameter 3 = 4. Parameter 1 is the item and parameters 4 to 6 are the data (offset 17803).
+
+### The interior wait of 0x75 case 1
+
+- Case 0 starts the load of an interior. Case 1 yields until no load runs.
+- In 278 events a fade-in follows a new interior after at most 15 frames of script waits. In 227 of them the script has no wait.
+- Kuluu starts the fade-in at once and loads the interior in the background. A slow load shows the place without its interior.
+- The load time in Kuluu was not measured, so the visible part is open.
+- Examples: zone 230 `!cs 523` (interior 332, offsets 4 to 20) and `!cs 75` (interior 329 to 360, offsets 20775 to 20825).
+
+### The look words of 0xB6
+
+Case 1 writes the race. Case n from 2 to 0x0A writes look word n - 2: face, head, body, hands, legs, feet, main, sub, ranged.
+The word order comes from the whole-look case 0x0B. A word that changes also marks its slot for a model update.
+Each of these cases asks for the same model update as case 0. The operand is a model number without its slot bits.
+
+- An actor drawn with an NPC model shows only the model word, so an equipment word changes nothing there.
+- The ranged model stays hidden until a ranged or instrument routine shows it. Case 0x0A is thus a weak visual witness.
+- Case 0x0E takes, from +2: a variant, the colour, then body, head, feet, hands and legs. Case 0x0D is the same without legs.
+- Case 0x11 acts only when the actor has the model class at 0x10331684. Its type name is `XiFurnitureActor`.
+  An actor of kind 5 (look size 4 on the wire) gets this class at 0x1008f740. Lifts (kind 4) and doors (kind 3) do not.
+  Animation 55 selects the furnishing files, and any other animation selects a ship file from base 31004.
+- The operand is a furnishing model number, through the same file map (0x101ce3d0) as the server's word with animation 55.
+  The case releases the drawn model and builds the new one in place. It does not change the server's word at +0xF8.
+- No event-end write was found. A look packet (0x1009b550) asks for a rebuild only when its word differs from +0xF8.
+  The event's model thus stays until the server names another word or the actor goes.
+- All 76 uses are furnishing props: zone 245 event 20089 (64, with the shared resets to 0) and the Mog Garden pots of zone 280 (12).
+  In zone 280 event 1000 parameter 0 gives a pot its state (bits 0 and 1) and its model (bits 2 to 17).
+- Cases 0x12 and 0x13 clear and set bit 4 of +0x128 of the event actor. Cases 0x14 and 0x15 do so for a named actor.
+  Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
+  0x10159330 skips an actor with the bit when it looks for an actor by its owner word.
+
+### The two rates of 0x59
+
+- Cases 0 and 1 set the body turn rate. In each 1/60 s step the drawn body closes a share of the angle to its heading.
+  The share is 1/8, or percent / 800 while an event runs. It applies to a standing turn and to the turn to the walk direction.
+- Cases 2 and 3 set the head look rate. The look-at blend opens and closes by 0.04 for each pose update, times percent / 100.
+- Cases 0 and 2 act on the event actor, and cases 1 and 3 on a named actor.
+- Both are 100 at spawn and at the event end. A value of 0 keeps the usual rate.
+- Kuluu faces the walk direction and turns the player in an event at once, so the body rate changes nothing there.
+
+### The camera state of 0x46
+
+- The byte 0x10352220 is 1 in the image. Cases 0 and 3 set it, as the zone entry 0x10094190 does. Case 1 clears it.
+  0x1019da10 also clears it, and 0x101d6360 writes both values. No event-end pass was found that writes it.
+- Case 2 only reads it. All cases need the player actor.
+- The scripts read it before a case 0, and run case 0 only on 0: zone 6 event 32000, zone 182 event 1600, zone 222 event 0.
+  Case 0 also seats the camera behind the player, so a wrong 0 moves a camera that the player had turned.
+
+### The string compare of 0x9D case 8
+
+The low four bits of the mode byte select the test. Mode 0 runs on when the strings are equal, mode 1 when they differ.
+Every other mode jumps. The compare stops at the first zero byte.
+
+## Rule: cases with no visible effect found
+
+| Case | Events | Reference effect | Handler |
+|---|---|---|---|
+| 0x2F | 4975 | Pauses the event script of a named actor (bit 19 of +0x120) | 0x100b35e0, 0x1008e9a0 |
+| 0x94 | 4029 | Exempts a named actor from the visibility tests (bit 17 of +0x12C) | 0x100b9cb0, 0x100c63d0, 0x100ac5a0, 0x100cbde0 |
+| 0xAB case 0x11 | 1118 | Deletes every actor model but the player's on the first frame after the event; the normal actor pass builds them again | 0x100bac90, 0x10095900, 0x10092900 |
+| 0x5F case 1, case 0 | 18, 15 | Refuses or allows routines that the server starts on the event actor (bit 29 of +0x124) | 0x100b72c0, 0x1009dee0 |
+| 0x7A case 5 | 13 | Drops the pending request that case 4 stored on a named actor | 0x100b3a50, 0x100b3820 |
+| 0xAB case 3, case 4 | 310, 291 | Sets or clears the bit that blocks later status writes; excluded earlier on kuluu-next-dwfc.8.5 | 0x100bac90 |
+| 0xD3 | 94 | Blends out the current motions of an actor; its scorecard row is matched | 0x100b7140 |
+| 0x84 | 84 | Asks for a model rebuild; its flag row is matched | 0x100b9100 |
+| 0x59 case 6 | 29 | Ends the update when the actor model reports a running motion, then steps past in any case | 0x100b6a60 |
+| 0x9E | 4 | Writes a word that no reached code reads | 0x100ba8a0 |
+| 0x04, 0x6D | 1, 0 | None | 0x100b0120, 0x100b7850 |
+
+### 0x2F: script pause
+
+- The only read is in the actor frame step 0x1008e9a0. A set bit skips all 16 request slots of that actor's script until another actor clears the bit.
+- The bit does not change drawing, shadow, name, collision, targeting, turning or sound. The event start clears it.
+- Kuluu stores the bit and does not pause the script. This is a hidden difference.
+- 23 events pause an actor whose requested script has a loop. In each one the actor is hidden, its requests are cancelled, or a fade ends the event.
+- No installed event was found where a player can see or hear the difference.
+
+### 0x94: no visibility tests
+
+- The bit gives an actor the treatment of the player's own model. It changes drawing only, and it stays after the event.
+- A set bit skips the view-box test, the draw range test and the occlusion test. The model also sorts as the nearest one.
+- The draw range is the zone far distance times the actor distance scale. It is measured as depth from the view camera.
+- This answers the open point of `docs/event-distant-participant-actors-20261225.json`. A participant without the bit is not drawn past the range.
+- Kuluu exempts all participants from the distance test and has no occlusion test, so the marked actors are drawn too.
+- 44 events name an actor that is not a participant. Only zone 179 event 14 names one that is far away, and that actor is hidden.
+- Kuluu can draw a distant participant that has no 0x94. No event was searched for that opposite case.
+
+### 0xAB case 0x11: model release
+
+- The operand is 0 in all 1104 places. The value is not used; any value but -1 is a request.
+- One model class can be exempt through a flag at +0x778. The class was not identified.
+- The same pass starts to build the models again, with a limit per frame. So the idle motion of each actor starts again at the event end.
+- Kuluu keeps the models. If an actor is missing for some frames in the reference, that is a visible difference.
+
+### 0x5F cases 0 and 1 and 0x7A case 5
+
+- 0x5F case 1 has an effect only if the server starts a routine on that actor during the event. The event start and end clear the bit.
+- Kuluu does not keep this bit. The difference shows only with such a server packet.
+- 0x7A case 5: the installed pending requests drop themselves first, or the script has already run the same request. No visible difference was found.
+  Kuluu steps over the case, so in zone 245 event 10126 the pending request also runs after the event.
+
+0x85 (0 events), 0xAF (0) and 0xBE (0) are stepped over and no installed event reaches them.
+
+## Unknowns
+
+- 0xAB case 0x11: whether actors are missing for some frames after the event end. A frame capture of the reference at the event end can show it.
+- 0x75 case 1: the interior load time in Kuluu.
+- 0xB6 cases 0x14 (18 events) and 0x15 (20) write bit 4 of +0x128. Its readers are named above; what the player sees is not established.
+  Case 0x10 (8) yields until the player actor is ready. Which model kind 7 of case 0x0C draws is not established.
+- 0xAB cases 5 and 6 (9 and 9) write bit 3 of +0x120, which stops the status motion change at 0x1008c6c0.
+- 0xAB cases 0x0F and 0x10 (7 and 9), 0x12 (9), 0x1B and 0x1C (3 and 1), 1 and 2 (3 and 3), 0x0D (2): written state is known, effect is not.
+- 0xB4 cases 2, 3, 0x0D and 0x0E (3, 3, 2 and 2),
+  0x9D case 0x0C (4), 0xB7 case 2 (2), 0x74 (2) and 0x59 case 8 (1): Kuluu steps over them and their handlers were not read to the end.
+- What sets model byte +0x8AC bit 0 and +0x130 bit 18, and what the +0x1D0 flags name.

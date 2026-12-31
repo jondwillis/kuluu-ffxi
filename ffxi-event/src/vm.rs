@@ -48,7 +48,7 @@ use crate::cue::{
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
     OP_MENU, OP_MOGHOUSE_VISIT, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET,
-    OP_STRINGOPS, OP_SUBSCHED, OP_WINDOW,
+    OP_STRINGOPS, OP_SUB60, OP_SUBSCHED, OP_WINDOW,
 };
 use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
@@ -118,8 +118,29 @@ pub struct EventChoice {
     /// The item of each option that has one, by original option index. Only
     /// an item-aware query (0xD4 case 2) carries them: the host shows the
     /// item under the cursor in a help window above the menu.
-    pub item_rows: Vec<(u8, u16)>,
+    pub item_rows: Vec<(u8, ItemRow)>,
 }
+
+/// The item a 0xD4 row instruction gives a query row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemRow {
+    pub item: u16,
+    /// The item data of cases 4 and 5, which the help window decodes as it does a held item's.
+    pub data: Option<ItemRowData>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemRowData {
+    /// The leading extdata bytes of the item.
+    pub extdata: [u8; ITEM_ROW_WORDS * 4],
+    /// Case 5: the help window opens at its augment page.
+    pub opens_at_augments: bool,
+}
+
+/// The 32-bit operands that hold the item data of 0xD4 cases 4 and 5.
+const ITEM_ROW_WORDS: usize = 3;
+/// The first half-word of item data that stands for none.
+const NO_ITEM_DATA: [u8; 2] = [0xFF; 2];
 
 /// Which reply a 0x71 text-input window collects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -186,10 +207,8 @@ pub struct MapMarkerRef {
 enum QuerySlot {
     /// Case 1: a map marker for the map query's preview.
     Marker(MapMarkerRef),
-    /// Case 3: an item for the item-aware query's help window.
-    Item(u16),
-    /// Cases 4 and 5: a descriptor whose window is not modeled.
-    Other,
+    /// Cases 3 to 5: an item for the item-aware query's help window.
+    Item(ItemRow),
 }
 
 /// The item word that hides the item-aware query's help window.
@@ -811,16 +830,23 @@ const CLIENT_WORD_CONSTANT: u8 = 2;
 const CLIENT_WORD_SETTINGS: std::ops::RangeInclusive<u8> = 0..=1;
 const CLIENT_WORD_DEST_OFS: usize = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
+const LOOKSET_WORD_FIRST: u8 = 0x01;
+const LOOKSET_WORD_LAST: u8 = 0x0A;
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
 const LOOKSET_ACTOR_CHOCOBO_LOOK: u8 = 0x0D;
-/// The race word of a yellow chocobo. 0xB6 case 0x0D adds the colour to it.
+/// Case 0x0D with a legs word after its last operand.
+const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
+/// The race word of a yellow chocobo. 0xB6 cases 0x0D and 0x0E add the colour to it.
 const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
+const LOOKSET_FURNISHING: u8 = 0x11;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
 const DEFCAMERA_CASE_LOCK: u8 = 1;
+const DEFCAMERA_CASE_QUERY: u8 = 2;
 const DEFCAMERA_CASE_OFFSET: u8 = 3;
+const DEFCAMERA_QUERY_DEST_OFS: usize = 2;
 const EVENTHIDE_FLAG_OFS: usize = 1; // 0x004E
 const EVENTHIDE_FLAG_MASK: u8 = 1;
 const EVENTHIDE_TARGET_OFS: usize = 2;
@@ -836,10 +862,16 @@ const ACTOR_FLAG_WORK_OFS: usize = 1;
 // 0x97: the wind base is work operand +1 and the wind width work operand +3.
 const WIND_BASE_OFS: usize = 1;
 const WIND_WIDTH_OFS: usize = 3;
-// 0x0059 case 4: the actor at +2 and its event speed, a value operand at +6
+// 0x0059 cases 1, 3 and 4: the actor at +2 and its rate or event speed, a value operand at +6
 // (docs/cs955-amaura-speed-source-20261221.json).
 const ACTOR_SPEED_TARGET_OFS: usize = 2;
 const ACTOR_SPEED_VALUE_OFS: usize = 6;
+// 0x0059 cases 0 to 3: an even case acts on the event entity and takes its value operand at +2.
+const TURN_RATE_OWN: u8 = 0;
+const TURN_RATE_NAMED: u8 = 1;
+const HEAD_LOOK_RATE_OWN: u8 = 2;
+const HEAD_LOOK_RATE_NAMED: u8 = 3;
+const OWN_RATE_VALUE_OFS: usize = 2;
 const SNAP_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
 const SNAP_HOLD_VALUE_OFS: usize = 6;
 const MUSICVOLUME_LEVEL_OFS: usize = 1; // 0x005D
@@ -1016,6 +1048,10 @@ const AUTO_CONFIRM: u8 = 0x05;
 /// (static reading of the 30261102_0 handler).
 const WEATHER_FACTOR_HOLD: u8 = 0x09;
 const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
+/// 0xAB subs that clear and set the event actor's idle-step flag
+/// ([`EventActorFlag::IdleSteps`]).
+const IDLE_STEPS_CLEAR: u8 = 0x07;
+const IDLE_STEPS_SET: u8 = 0x08;
 /// Message parameters 8..39 live in their own work range. Event bytecode
 /// fills them before a query whose rows need more than the eight packet
 /// parameters (docs/event-map-query-observations.md).
@@ -1037,6 +1073,16 @@ const QUERY_ROW_SLOTS: u32 = 32;
 /// data. The bounded forms carry a bound operand and are two bytes longer.
 const INDEXED_GET: u8 = 0x00;
 const INLINE_STRING_READ: u8 = 0x01;
+/// 0x9D case that compares a work string with the 16 bytes in the instruction. The low
+/// four bits of the mode byte choose the answer that runs on: 0 equal, 1 different.
+/// Every other answer or mode takes the jump.
+const STRING_COMPARE: u8 = 0x08;
+const STRING_COMPARE_MODE_OFS: usize = 4;
+const STRING_COMPARE_TEXT_OFS: usize = 5;
+const STRING_COMPARE_JUMP_OFS: usize = 21;
+const STRING_COMPARE_SIZE: usize = 23;
+/// 0x60 case that starts a zone routine by its key alone.
+const SUB60_ZONE_ROUTINE: u8 = 0x02;
 const INDEXED_SET: u8 = 0x05;
 const INDEXED_GET_BOUNDED: u8 = 0x0A;
 const INDEXED_SET_BOUNDED: u8 = 0x0F;
@@ -1511,6 +1557,10 @@ pub struct NameSlot {
 
 struct EventSignals {
     completion: EventCompletion,
+    /// The camera follows the player. 0x46 case 1 clears it, cases 0 and 3 set it, and case 2
+    /// reads it. The host gives the camera back at event end, so each event starts with it set
+    /// (docs/charts/npc-event-opcodes-stepped-over.md).
+    camera_follows: bool,
     /// The integer delivery clock one update published; every task reads the same value.
     delivery_clock: DeliveryClockTicks,
     /// When the open countdown window reaches zero.
@@ -1625,6 +1675,7 @@ impl Default for EventSignals {
     fn default() -> Self {
         Self {
             completion: EventCompletion::default(),
+            camera_follows: true,
             delivery_clock: DeliveryClockTicks::default(),
             timer_ends: None,
             delivery_readiness: DeliveryReadiness::default(),
@@ -2264,7 +2315,7 @@ impl EventVm {
         }
         let full_stack_yield = self.last_waiting
             && !self.finished
-            && self.actor_state.lock().unwrap().jump_index == JUMP_STACK_LEN
+            && self.return_stack().lock().unwrap().jump_index == JUMP_STACK_LEN
             && self.at_call();
         if self.parked_on_request && !self.owns_scheduler() {
             return Park::RequestWait;
@@ -2739,7 +2790,7 @@ impl EventVm {
     /// step 0x1A and 0x9D case 7 share. A full stack leaves the exec pointer
     /// on the call and returns `false`, so the caller yields and retries.
     fn push_call(&mut self, target: usize, ret: usize) -> bool {
-        let mut actor = self.actor_state.lock().unwrap();
+        let mut actor = self.return_stack().lock().unwrap();
         if actor.jump_index == JUMP_STACK_LEN {
             return false;
         }
@@ -2775,6 +2826,19 @@ impl EventVm {
         }
     }
 
+    /// The item data of 0xD4 cases 4 and 5
+    /// (docs/charts/npc-event-opcodes-stepped-over.md, "The item rows of 0xD4 cases 4 and 5").
+    fn item_row_data(&self, opens_at_augments: bool) -> Option<ItemRowData> {
+        let mut extdata = [0u8; ITEM_ROW_WORDS * 4];
+        for (word, bytes) in extdata.chunks_exact_mut(4).enumerate() {
+            bytes.copy_from_slice(&self.getworkofs(6 + 2 * word, 0).to_le_bytes());
+        }
+        (extdata[..2] != NO_ITEM_DATA).then_some(ItemRowData {
+            extdata,
+            opens_at_augments,
+        })
+    }
+
     /// Arm the 0x24-style choice the 0xD4 cases 0/2 open. The embedded 0x24
     /// helper is entered one byte past the opcode start, so its message and
     /// default-cursor selectors sit at +2 and +4 here, not +1 and +3 as on a
@@ -2795,7 +2859,7 @@ impl EventVm {
             .iter()
             .filter(|_| !map_preview)
             .filter_map(|&(slot, row)| match row {
-                QuerySlot::Item(item) if item != NO_ITEM => Some((slot, item)),
+                QuerySlot::Item(row) if row.item != NO_ITEM => Some((slot, row)),
                 _ => None,
             })
             .collect();
@@ -3117,6 +3181,7 @@ impl EventVm {
     /// Supply host elapsed time; WAIT/SLEEP consume it during interpreter dispatch.
     /// Player movement and external action holds retain their separate host-clock policy.
     pub fn tick(&mut self, dt_secs: f32) {
+        self.follow_acting_actor();
         let regrounded = self.ground_event_actors();
         let selected = self.interpreter_clock_selected();
         if selected {
@@ -3592,6 +3657,7 @@ impl EventVm {
 
     /// The yield loop [`step`](Self::step) runs.
     fn step_inner(&mut self) -> StepResult {
+        self.follow_acting_actor();
         self.update_yielded = false;
         self.run_elapsed = self.step_elapsed.unwrap_or_default();
         if self.event_signals.lock().unwrap().completion.ready() {
@@ -4003,7 +4069,7 @@ impl EventVm {
                 }
                 OP_RETURN => {
                     let target = {
-                        let mut actor = self.actor_state.lock().unwrap();
+                        let mut actor = self.return_stack().lock().unwrap();
                         if actor.jump_index == 0 {
                             None
                         } else {
@@ -4713,23 +4779,11 @@ impl EventVm {
                     self.cues.push(EventCue::ActorPlace { actor, position });
                     self.advance(op);
                 }
-                // Case 2 queries the camera state into a work slot rather than
-                // changing it, and every other case is retail's no-op
-                // fall-through (research/XiEvents/OpCodes/0x0046.md).
+                // Case 2 writes 1 to its work operand while the camera follows the
+                // player, else 0. Every case above 3 only advances.
                 // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_DEFCAMERA => {
-                    match self.byte_at(DEFCAMERA_CASE_OFS) {
-                        DEFCAMERA_CASE_LOCK => self.cues.push(EventCue::CameraLock { lock: true }),
-                        DEFCAMERA_CASE_UNLOCK => {
-                            self.cues.push(EventCue::CameraLock { lock: false })
-                        }
-                        DEFCAMERA_CASE_OFFSET => self.cues.push(EventCue::CameraOffset {
-                            x_milli: self.getworkofs(2, 0),
-                            y_milli: self.getworkofs(4, 0),
-                            z_milli: self.getworkofs(6, 0),
-                        }),
-                        _ => {}
-                    }
+                    self.define_camera();
                     self.advance(op);
                 }
                 // 0x20 writes retail's CliEventUcFlag; while it holds, the
@@ -4976,11 +5030,13 @@ impl EventVm {
                         }
                         3 => {
                             let item = self.getworkofs(4, 0) as u16;
-                            self.write_query_slot(QuerySlot::Item(item));
+                            self.write_query_slot(QuerySlot::Item(ItemRow { item, data: None }));
                             self.exec_pointer += 6;
                         }
                         4 | 5 => {
-                            self.write_query_slot(QuerySlot::Other);
+                            let item = self.getworkofs(4, 0) as u16;
+                            let data = self.item_row_data(sub == 5);
+                            self.write_query_slot(QuerySlot::Item(ItemRow { item, data }));
                             self.exec_pointer += 12;
                         }
                         _ => return StepResult::Unimplemented(op),
@@ -5229,6 +5285,25 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
+                // No actor belongs to this routine in the reference. The event entity
+                // stands in, because the cue names two.
+                OP_SUB60 if self.byte_at(1) == SUB60_ZONE_ROUTINE => {
+                    let key = self.fourcc_at(2);
+                    self.pending_action_starts.push((ActorLookup::ZONE, key));
+                    self.cues.push(EventCue::ZoneScheduler {
+                        key,
+                        actor1: ActorLookup::EVENT_ENTITY,
+                        actor2: ActorLookup::EVENT_ENTITY,
+                    });
+                    self.advance(op);
+                }
+                OP_STRINGOPS if self.byte_at(1) == STRING_COMPARE => {
+                    self.exec_pointer = if self.string_compare_passes() {
+                        self.exec_pointer + STRING_COMPARE_SIZE
+                    } else {
+                        usize::from(self.eventgetcode(STRING_COMPARE_JUMP_OFS))
+                    };
+                }
                 // 0x7E CHOCOBO: puts an actor on or off a mount mid-cutscene
                 // (docs/reference-citation-events-vm3-contracts.json). Its width
                 // is its case byte's. The reference sets the yield flag when
@@ -5394,12 +5469,28 @@ impl EventVm {
                     };
                     match (op, sub) {
                         // 0xB6 case 0: the work operand at +2 becomes the event
-                        // entity's NPC model id. Cases 1 to 0x0A write other
-                        // Look words and are unobserved.
+                        // entity's NPC model id.
                         (OP_LOOKSET, 0x00) => {
                             self.cues.push(EventCue::ActorModel {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
+                            });
+                            self.request_look_model();
+                        }
+                        // The model changes in place, with no model update request.
+                        (OP_LOOKSET, LOOKSET_FURNISHING) => {
+                            self.cues.push(EventCue::ActorFurnishing {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                model: self.getworkofs(2, 0) as u16,
+                            });
+                        }
+                        // One word of the look the event entity has. Each case asks for
+                        // the same model update as case 0.
+                        (OP_LOOKSET, LOOKSET_WORD_FIRST..=LOOKSET_WORD_LAST) => {
+                            self.cues.push(EventCue::ActorLookWord {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                case: sub,
+                                value: self.getworkofs(2, 0) as u16,
                             });
                             self.request_look_model();
                         }
@@ -5423,18 +5514,25 @@ impl EventVm {
                             });
                         }
                         // A chocobo look from the work operands at +4 to +12: the
-                        // colour, then body, head, feet and hands. Legs, the face
-                        // word and the weapon words are 0. The operand at +2 is no
+                        // colour, then body, head, feet and hands. Case 0x0E takes legs
+                        // from +14, and case 0x0D leaves them 0. The face word and the
+                        // weapon words are 0. The operand at +2 is no
                         // look word
                         // (docs/chocobo-stall-lookset-words-implement-084c-w73-20261224.json).
                         // The two observed looks fix race and body. The order of
                         // head, feet and hands is from a static read of the
                         // reference handler alone; the record names the build.
-                        (OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK) => {
+                        (
+                            OP_LOOKSET,
+                            LOOKSET_ACTOR_CHOCOBO_LOOK | LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS,
+                        ) => {
                             let mut equipment = [0u16; 8];
                             equipment[0] = self.getworkofs(8, 0) as u16;
                             equipment[1] = self.getworkofs(6, 0) as u16;
                             equipment[2] = self.getworkofs(12, 0) as u16;
+                            if sub == LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS {
+                                equipment[3] = self.getworkofs(14, 0) as u16;
+                            }
                             equipment[4] = self.getworkofs(10, 0) as u16;
                             self.cues.push(EventCue::ActorLook {
                                 actor: ActorLookup::EVENT_ENTITY,
@@ -5707,6 +5805,13 @@ impl EventVm {
                         (OP_RENDERFLAG, WEATHER_FACTOR_RELEASE) => {
                             self.cues.push(EventCue::WeatherFactorHold { hold: false })
                         }
+                        (OP_RENDERFLAG, sub @ (IDLE_STEPS_CLEAR | IDLE_STEPS_SET)) => {
+                            self.cues.push(EventCue::ActorFlag {
+                                target: ActorLookup::EVENT_ENTITY,
+                                flag: EventActorFlag::IdleSteps,
+                                set: sub == IDLE_STEPS_SET,
+                            })
+                        }
                         (OP_WINDOW, AUTO_CONFIRM) => {
                             match self.event_data.get(self.exec_pointer + 2) {
                                 Some(0) => self.cues.push(EventCue::AutoConfirm { on: true }),
@@ -5790,6 +5895,27 @@ impl EventVm {
                                 goal,
                                 speed: self.movement_speed(),
                                 spatial: false,
+                            });
+                        }
+                        (OP_ENTITYSPEED, TURN_RATE_OWN..=HEAD_LOOK_RATE_NAMED) => {
+                            let (target, value_ofs) = match sub {
+                                TURN_RATE_NAMED | HEAD_LOOK_RATE_NAMED => (
+                                    ActorLookup(self.eventgetcode2(ACTOR_SPEED_TARGET_OFS)),
+                                    ACTOR_SPEED_VALUE_OFS,
+                                ),
+                                _ => (ActorLookup::EVENT_ENTITY, OWN_RATE_VALUE_OFS),
+                            };
+                            let percent = self.getworkofs(value_ofs, 0);
+                            let flag = match sub {
+                                TURN_RATE_OWN | TURN_RATE_NAMED => {
+                                    EventActorFlag::TurnRate { percent }
+                                }
+                                _ => EventActorFlag::HeadLookRate { percent },
+                            };
+                            self.cues.push(EventCue::ActorFlag {
+                                target,
+                                flag,
+                                set: true,
                             });
                         }
                         // 0x59 case 4 sets the event speed of the actor at +2, in the units
@@ -6335,6 +6461,31 @@ impl EventVm {
         (offset < SCRIPT_WORD_LEN).then_some(SCRIPT_WORD_STORE + offset)
     }
 
+    /// 0x46: takes the camera, gives it back, or reports which of the two holds.
+    fn define_camera(&mut self) {
+        let case = self.byte_at(DEFCAMERA_CASE_OFS);
+        match case {
+            DEFCAMERA_CASE_LOCK | DEFCAMERA_CASE_UNLOCK => {
+                let lock = case == DEFCAMERA_CASE_LOCK;
+                self.event_signals.lock().unwrap().camera_follows = !lock;
+                self.cues.push(EventCue::CameraLock { lock });
+            }
+            DEFCAMERA_CASE_QUERY => {
+                let follows = self.event_signals.lock().unwrap().camera_follows;
+                self.setworkofs(DEFCAMERA_QUERY_DEST_OFS, i32::from(follows), 0);
+            }
+            DEFCAMERA_CASE_OFFSET => {
+                self.event_signals.lock().unwrap().camera_follows = true;
+                self.cues.push(EventCue::CameraOffset {
+                    x_milli: self.getworkofs(2, 0),
+                    y_milli: self.getworkofs(4, 0),
+                    z_milli: self.getworkofs(6, 0),
+                });
+            }
+            _ => {}
+        }
+    }
+
     /// `XiEvent::setworkofs`: write `value` to the store the bytecode value at
     /// `ExecPointer + index` selects. Mirrors [`getworkofs`](Self::getworkofs)'
     /// routing; References are read-only and the unmodeled zone/entity stores are
@@ -6468,6 +6619,20 @@ impl EventVm {
             .zip(src.as_chunks::<4>().0)
         {
             *word = u32::from_le_bytes(*chunk);
+        }
+    }
+
+    fn string_compare_passes(&self) -> bool {
+        let text =
+            |bytes: &[u8]| -> Vec<u8> { bytes.iter().copied().take_while(|&b| b != 0).collect() };
+        let inline: Vec<u8> = (0..STRING_TABLE_ENTRY_LEN)
+            .map(|i| self.byte_at(STRING_COMPARE_TEXT_OFS + i))
+            .collect();
+        let equal = text(&self.getworkstr(2)) == text(&inline);
+        match self.byte_at(STRING_COMPARE_MODE_OFS) & 0x0F {
+            0 => equal,
+            1 => !equal,
+            _ => false,
         }
     }
 
@@ -8563,6 +8728,53 @@ mod tests {
     /// out of the current zone's own model DAT); the key sits at @9 like the
     /// WAIT family's, and both actors ride along for the host
     /// (research/XiEvents/OpCodes/0x002D.md).
+    #[test]
+    fn opcode_60_case_2_starts_the_zone_routine() {
+        let key: [u8; 4] = *b"abcd";
+        let mut data = vec![OP_SUB60, SUB60_ZONE_ROUTINE];
+        data.extend_from_slice(&key);
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ZoneScheduler {
+                key,
+                actor1: ActorLookup::EVENT_ENTITY,
+                actor2: ActorLookup::EVENT_ENTITY,
+            }]
+        );
+    }
+
+    /// The work string is empty at the start of an event.
+    #[test]
+    fn string_compare_runs_on_or_jumps_by_its_mode() {
+        const JUMP: u16 = 24;
+        for (mode, text, runs_on) in [
+            (0, "", true),
+            (0, "open", false),
+            (1, "", false),
+            (1, "open", true),
+            (2, "", false),
+        ] {
+            let mut data = vec![OP_STRINGOPS, STRING_COMPARE, 0, 0, mode];
+            let mut inline = [0u8; 16];
+            inline[..text.len()].copy_from_slice(text.as_bytes());
+            data.extend_from_slice(&inline);
+            data.extend_from_slice(&JUMP.to_le_bytes());
+            data.extend_from_slice(&[OP_END, OP_END]);
+            let mut e = vm(data, vec![]);
+            assert_eq!(e.step(), StepResult::Done);
+            let end = if runs_on {
+                STRING_COMPARE_SIZE
+            } else {
+                JUMP.into()
+            };
+            assert_eq!(e.exec_pointer(), end, "mode {mode}, text {text:?}");
+        }
+    }
+
     #[test]
     fn mapschedulor_emits_the_zone_routine_cue() {
         /// A literal server id with no References entry: it resolves to itself.
@@ -11386,6 +11598,39 @@ mod tests {
         }
     }
 
+    /// 0x59 cases 0 and 1 set the turn rate, and cases 2 and 3 the head look rate. The even case
+    /// acts on the event entity and the odd case on the actor at +2.
+    #[test]
+    fn actor_rate_cases_name_their_actor_and_rate() {
+        const PERCENT: i32 = 5;
+        for (case, named, flag) in [
+            (0u8, false, EventActorFlag::TurnRate { percent: PERCENT }),
+            (1, true, EventActorFlag::TurnRate { percent: PERCENT }),
+            (2, false, EventActorFlag::HeadLookRate { percent: PERCENT }),
+            (3, true, EventActorFlag::HeadLookRate { percent: PERCENT }),
+        ] {
+            let mut operands = vec![case];
+            if named {
+                operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            }
+            operands.extend_from_slice(&[0, 0x80]);
+            let target = if named {
+                ActorLookup(NPC_SERVER_ID)
+            } else {
+                ActorLookup::EVENT_ENTITY
+            };
+            assert_eq!(
+                cues_of(OP_ENTITYSPEED, &operands, vec![PERCENT as u32]),
+                [EventCue::ActorFlag {
+                    target,
+                    flag,
+                    set: true,
+                }],
+                "case {case}"
+            );
+        }
+    }
+
     /// 0x59 case 5 sets or clears the floor-snap hold of the actor at +2. Woh Gates event 7 sets it
     /// on Arciela and Darrcuiln and the reference draws both while it holds.
     #[test]
@@ -12508,7 +12753,11 @@ mod tests {
         data.push(OP_END);
         let mut e = vm(data, refs);
         let items = |step| match step {
-            StepResult::AwaitChoice(choice) => choice.item_rows,
+            StepResult::AwaitChoice(choice) => choice
+                .item_rows
+                .iter()
+                .map(|(slot, row)| (*slot, row.item))
+                .collect::<Vec<_>>(),
             other => panic!("not a query: {other:?}"),
         };
         // Slot 40 is past the window's 32 slots; the 0xFFFF word hides the
@@ -12516,6 +12765,47 @@ mod tests {
         assert_eq!(items(e.step()), [(1, 4181), (2, 4202)]);
         e.select_choice(Some(1));
         assert!(items(e.step()).is_empty(), "the answer cleared the rows");
+    }
+
+    /// 0xD4 cases 4 and 5 give a row its item and three words of item data. Only case 5 opens the
+    /// card at its augments, and data that starts with 0xFFFF is none.
+    #[test]
+    fn map_query_cases_four_and_five_give_a_row_item_data() {
+        let imm = |index: u8| [index, 0x80];
+        // References: 0 = message, 1 to 3 = rows, 4 = item, 5 to 7 = data, 8 = no data.
+        let refs = vec![500, 0, 1, 2, 4181, 0x0102_0302, 0x0506_0708, 9, 0xFFFF];
+        let mut data = Vec::new();
+        for (case, slot, first) in [(4, 1, 5), (5, 2, 5), (5, 3, 8)] {
+            data.extend_from_slice(&[OP_MAP_QUERY, case]);
+            for operand in [slot, 4, first, 6, 7] {
+                data.extend_from_slice(&imm(operand));
+            }
+        }
+        assert_eq!(data.len(), 3 * 12, "each case is twelve bytes wide");
+        data.extend_from_slice(&[OP_MAP_QUERY, 0x02]);
+        for operand in [0, 1, 1] {
+            data.extend_from_slice(&imm(operand));
+        }
+        data.push(OP_END);
+        let mut e = vm(data, refs);
+        let StepResult::AwaitChoice(choice) = e.step() else {
+            panic!("not a query");
+        };
+        let row = |opens_at_augments| ItemRow {
+            item: 4181,
+            data: Some(ItemRowData {
+                extdata: [2, 3, 2, 1, 8, 7, 6, 5, 9, 0, 0, 0],
+                opens_at_augments,
+            }),
+        };
+        let bare = ItemRow {
+            item: 4181,
+            data: None,
+        };
+        assert_eq!(
+            choice.item_rows,
+            [(0, row(false)), (1, row(true)), (2, bare)]
+        );
     }
 
     /// Each row case replaces the slot's descriptor. Only the item-aware
@@ -12717,6 +13007,21 @@ mod tests {
             assert_eq!(
                 cues_of(OP_RENDERFLAG, &[sub], vec![]),
                 [EventCue::WeatherFactorHold { hold }]
+            );
+        }
+    }
+
+    /// 0xAB subs 8 and 7 set and clear the idle-step flag of the event actor.
+    #[test]
+    fn render_flag_subs_set_and_clear_the_idle_step_flag() {
+        for (sub, set) in [(IDLE_STEPS_SET, true), (IDLE_STEPS_CLEAR, false)] {
+            assert_eq!(
+                cues_of(OP_RENDERFLAG, &[sub], vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup::EVENT_ENTITY,
+                    flag: EventActorFlag::IdleSteps,
+                    set,
+                }]
             );
         }
     }
@@ -12947,6 +13252,43 @@ mod tests {
                 fade_frames: 120
             }]
         );
+    }
+
+    /// 0x46 case 2 followed by the branch of zone 6 event 32000: the script gives the camera back
+    /// with case 0 only when the query stored 0.
+    #[test]
+    fn camera_query_steers_the_script_past_a_needless_give_back() {
+        const QUERY: [u8; 4] = [OP_DEFCAMERA, DEFCAMERA_CASE_QUERY, 0x0A, 0x00];
+        let give_backs = |before: &[u8]| {
+            let mut data = before.to_vec();
+            data.extend_from_slice(&QUERY);
+            let past_give_back = (data.len() + 10) as u16;
+            data.extend_from_slice(&[0x02, 0x0A, 0x00, 0x00, 0x80, 0x00]);
+            data.extend_from_slice(&past_give_back.to_le_bytes());
+            data.extend_from_slice(&[OP_DEFCAMERA, DEFCAMERA_CASE_UNLOCK, OP_END]);
+            let mut e = vm(data, vec![0]);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            e.take_cues()
+                .into_iter()
+                .filter(|cue| *cue == EventCue::CameraLock { lock: false })
+                .count()
+        };
+        const LOCK: [u8; 2] = [OP_DEFCAMERA, DEFCAMERA_CASE_LOCK];
+        const UNLOCK: [u8; 2] = [OP_DEFCAMERA, DEFCAMERA_CASE_UNLOCK];
+        const OFFSET: [u8; 8] = [
+            OP_DEFCAMERA,
+            DEFCAMERA_CASE_OFFSET,
+            0,
+            0x80,
+            0,
+            0x80,
+            0,
+            0x80,
+        ];
+        assert_eq!(give_backs(&[]), 0, "the camera follows at event start");
+        assert_eq!(give_backs(&LOCK), 1);
+        assert_eq!(give_backs(&[LOCK, UNLOCK].concat()), 1, "only the first");
+        assert_eq!(give_backs(&[&LOCK[..], &OFFSET].concat()), 0);
     }
 
     /// `OP_DEFCAMERA` case 1 takes the camera, case 0 gives it back; case 2
@@ -14495,6 +14837,64 @@ mod tests {
                 equipment: [6, 5, 8, 0, 7, 0, 0, 0],
             }]
         );
+    }
+
+    /// 0xB6 case 0x11 names a furnishing model. The Mog Garden plant pots of zone 280 event 1000
+    /// take it from a local work value.
+    #[test]
+    fn lookset_case_seventeen_sets_the_furnishing_of_the_event_entity() {
+        let data = vec![OP_LOOKSET, LOOKSET_FURNISHING, 0, 0x80, OP_END];
+        let mut e = vm(data, vec![0x5A]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorFurnishing {
+                actor: ActorLookup::EVENT_ENTITY,
+                model: 0x5A,
+            }]
+        );
+    }
+
+    /// 0xB6 case 0x0E is case 0x0D with the legs word in a seventh operand.
+    #[test]
+    fn lookset_case_fourteen_adds_legs_to_the_chocobo_look() {
+        let mut data = vec![OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS];
+        for reference in 0u8..7 {
+            data.extend_from_slice(&[reference, 0x80]);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, vec![9, 1, 5, 6, 7, 8, 4]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 16);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorLook {
+                actor: ActorLookup::EVENT_ENTITY,
+                race: 33,
+                face: 0,
+                equipment: [6, 5, 8, 4, 7, 0, 0, 0],
+            }]
+        );
+    }
+
+    /// 0xB6 cases 1 to 0x0A each write one word of the event entity's look.
+    #[test]
+    fn lookset_word_cases_write_one_look_word_each() {
+        for case in LOOKSET_WORD_FIRST..=LOOKSET_WORD_LAST {
+            let data = vec![OP_LOOKSET, case, 0, 0x80, OP_END];
+            let mut e = vm(data, vec![0x13D]);
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.exec_pointer(), 4);
+            assert_eq!(
+                e.take_cues(),
+                vec![EventCue::ActorLookWord {
+                    actor: ActorLookup::EVENT_ENTITY,
+                    case,
+                    value: 0x13D,
+                }]
+            );
+        }
     }
 
     /// 0xB4 case 5 parameter 0 turns auto-confirm on, parameter 1 clears it,

@@ -207,10 +207,20 @@ fn augment_description_lines(
     let sub_kind = augment_header(snap, container, index, item_no)
         .map(|header| header[1])
         .unwrap_or(0);
+    augment_word_lines(&augment.words, item_no, sub_kind, dat_root, icon_cache)
+}
+
+fn augment_word_lines(
+    words: &[u16; 5],
+    item_no: u16,
+    sub_kind: u8,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> Vec<String> {
     icon_cache
         .augment_text(dat_root)
         .map(|formats| {
-            ffxi_vocab::augments::description_lines(&augment.words, item_no, sub_kind, |id| {
+            ffxi_vocab::augments::description_lines(words, item_no, sub_kind, |id| {
                 formats.format(id)
             })
         })
@@ -251,11 +261,7 @@ pub(crate) fn instance_detail(
         };
     }
     if let Some(detail) = extdata_detail(snap, instance, dat_root, icon_cache) {
-        return item_detail::InstanceDetail {
-            summary: detail.summary,
-            summary_capped: detail.summary_capped,
-            page: drawable_lines(detail.page),
-        };
+        return built_detail(detail);
     }
     let augments = instance.and_then(|(container, index, item_no)| {
         item_meta::find_augments(snap, container, index, item_no)
@@ -263,6 +269,38 @@ pub(crate) fn instance_detail(
     item_detail::InstanceDetail {
         page: augment_description_lines(snap, instance, augments, dat_root, icon_cache),
         ..Default::default()
+    }
+}
+
+/// What the item data of an event query row adds to the row's card, as [`instance_detail`] does
+/// for a held item.
+pub(crate) fn event_item_detail(
+    item_no: u16,
+    data: &[u8; 12],
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> item_detail::InstanceDetail {
+    let mut extdata = [0u8; 24];
+    extdata[..data.len()].copy_from_slice(data);
+    let built = ffxi_proto::decode::detail_extdata(item_no, &extdata)
+        .and_then(|leading| extdata_text(item_no, &leading, dat_root, icon_cache));
+    if let Some(detail) = built {
+        return built_detail(detail);
+    }
+    let page = ffxi_proto::decode::AugmentExtdata::decode(&extdata)
+        .map(|augment| augment_word_lines(&augment.words, item_no, data[1], dat_root, icon_cache))
+        .unwrap_or_default();
+    item_detail::InstanceDetail {
+        page,
+        ..Default::default()
+    }
+}
+
+fn built_detail(detail: ffxi_dat::extdata_detail::DetailText) -> item_detail::InstanceDetail {
+    item_detail::InstanceDetail {
+        summary: detail.summary,
+        summary_capped: detail.summary_capped,
+        page: drawable_lines(detail.page),
     }
 }
 
@@ -275,11 +313,20 @@ fn extdata_detail(
 ) -> Option<ffxi_dat::extdata_detail::DetailText> {
     let (container, index, item_no) = instance?;
     let extdata = detail_extdata(snap, container, index, item_no)?;
+    extdata_text(item_no, &extdata, dat_root, icon_cache)
+}
+
+fn extdata_text(
+    item_no: u16,
+    extdata: &[u8; 12],
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> Option<ffxi_dat::extdata_detail::DetailText> {
     let table = icon_cache.table(dat_root)?;
     let (_, item_type) = item_detail::static_badge_fields(&table, item_no)?;
     icon_cache
         .detail_data(dat_root)?
-        .detail(item_no, item_type, &extdata, &|element| {
+        .detail(item_no, item_type, extdata, &|element| {
             kuluu_render_ui::ui_font::ElementIcon::from_index(element)
                 .map(kuluu_render_ui::ui_font::ElementIcon::cell)
                 .unwrap_or_default()

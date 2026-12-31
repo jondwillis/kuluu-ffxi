@@ -2846,6 +2846,7 @@ mod tests {
                         name: link,
                         tier1: None,
                         zone_local_half: None,
+                        later: Vec::new(),
                     },
                 );
             }

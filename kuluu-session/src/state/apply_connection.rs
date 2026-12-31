@@ -549,9 +549,19 @@ impl SessionState {
                 let latched_self_look = (self.char_id == Some(entity.id))
                     .then_some(self.self_look)
                     .flatten();
-                if entity.look.is_some() {
+                // The reference rebuilds a prop's model only when the server names another one, so
+                // a repeat keeps the furnishing of an event.
+                let kept_prop = self
+                    .overwritten_server_looks
+                    .get(&entity.id)
+                    .is_some_and(|look| {
+                        matches!(look, ffxi_proto::decode::LookData::Transport { .. })
+                            && entity.look == Some(*look)
+                    });
+                if entity.look.is_some() && !kept_prop {
                     self.overwritten_server_looks.remove(&entity.id);
                 }
+                let server_look = entity.look.filter(|_| !kept_prop);
                 if let Some(idx) = self.entity_index.get(&entity.id).copied() {
                     let existing = &mut self.entities[idx];
                     let preserved_name = entity.name.clone().or_else(|| existing.name.clone());
@@ -559,7 +569,7 @@ impl SessionState {
 
                     let preserved_hp_pct = entity.hp_pct.or(existing.hp_pct);
 
-                    let preserved_look = entity.look.or(existing.look).or(latched_self_look);
+                    let preserved_look = server_look.or(existing.look).or(latched_self_look);
                     let preserved_npc_state = entity.npc_state.or(existing.npc_state);
                     // Flags4.JobMasterFlag refreshes on every non-despawn 0x0D
                     // (char_update.cpp), unlike the General words — fold the

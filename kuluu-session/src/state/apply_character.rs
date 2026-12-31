@@ -6,6 +6,23 @@ use super::*;
 /// (docs/charts/map-wide-scan-unnamed-entry.md).
 const WIDESCAN_INDEX_SLOTS: u16 = 0x900;
 
+/// The look of furnishing prop `entity` drawn as `model`, or `None` for an entity that is no prop.
+/// A ship that rides a route keeps its hull here: no installed event changes one.
+fn furnishing_look(entity: &Entity, model: u16) -> Option<ffxi_proto::decode::LookData> {
+    let mut look = entity.look?;
+    let ffxi_proto::decode::LookData::Transport { size, model_id, .. } = &mut look else {
+        return None;
+    };
+    let animation = entity.npc_state?.animation;
+    if *size != ffxi_vocab::transport::MODEL_SHIP
+        || animation != ffxi_dat::vehicle::STATIC_MODEL_ANIMATION
+    {
+        return None;
+    }
+    *model_id = Some(u32::from(model));
+    Some(look)
+}
+
 impl SessionState {
     fn apply_mission_log(&mut self, update: MissionLogUpdate) -> bool {
         let mut next = self.mission_log.clone();
@@ -1153,6 +1170,57 @@ impl SessionState {
         std::mem::replace(&mut self.sub_area, none) != none
     }
 
+    /// Replaces the look of entity `id` past the event end, and keeps the server's look.
+    fn overwrite_look(
+        &mut self,
+        id: u32,
+        look_of: impl FnOnce(&Entity) -> Option<ffxi_proto::decode::LookData>,
+    ) -> bool {
+        let Some(&index) = self.entity_index.get(&id) else {
+            return false;
+        };
+        let entity = &mut self.entities[index];
+        let look = look_of(entity);
+        if look.is_none() || entity.look == look {
+            return false;
+        }
+        if let Some(server_look) = entity.look {
+            self.overwritten_server_looks
+                .entry(id)
+                .or_insert(server_look);
+        }
+        entity.look = look;
+        true
+    }
+
+    /// Writes one word of the look `actor` has into its event look. An NPC model draws no
+    /// equipment words, so the write changes nothing there.
+    fn set_event_look_word(
+        &mut self,
+        actor: CutsceneActor,
+        word: ffxi_proto::decode::LookWord,
+        value: u16,
+    ) -> bool {
+        let Some(id) = self.event_actor_id(actor) else {
+            return false;
+        };
+        let current = self.event_looks.get(&id).copied().or_else(|| {
+            let &index = self.entity_index.get(&id)?;
+            self.entities[index].look
+        });
+        let Some(look) = current.and_then(|look| look.with_word(word, value)) else {
+            return false;
+        };
+        if current == Some(look) {
+            return false;
+        }
+        if self.char_id == Some(id) {
+            self.self_preview_held = false;
+        }
+        self.event_looks.insert(id, look);
+        true
+    }
+
     /// Event, cutscene actor and event dialog facts.
     pub(super) fn apply_event_scene_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -1206,22 +1274,11 @@ impl SessionState {
                 entity.heading = *heading;
                 true
             }
-            AgentEvent::EventActorModel { id, modelid } => {
-                let Some(&index) = self.entity_index.get(id) else {
-                    return false;
-                };
-                let entity = &mut self.entities[index];
-                let look = Some(ffxi_proto::decode::LookData::Standard { modelid: *modelid });
-                if entity.look == look {
-                    return false;
-                }
-                if let Some(server_look) = entity.look {
-                    self.overwritten_server_looks
-                        .entry(*id)
-                        .or_insert(server_look);
-                }
-                entity.look = look;
-                true
+            AgentEvent::EventActorModel { id, modelid } => self.overwrite_look(*id, |_| {
+                Some(ffxi_proto::decode::LookData::Standard { modelid: *modelid })
+            }),
+            AgentEvent::EventActorFurnishing { id, model } => {
+                self.overwrite_look(*id, |entity| furnishing_look(entity, *model))
             }
             AgentEvent::CutsceneCue { cue } => match cue {
                 CutsceneCue::PlayerControl { locked } => {
@@ -1301,6 +1358,9 @@ impl SessionState {
                     self.self_preview_held = false;
                 }
                 self.event_looks.insert(id, *look) != Some(*look)
+            }
+            AgentEvent::EventActorLookWord { actor, word, value } => {
+                self.set_event_look_word(*actor, *word, *value)
             }
             AgentEvent::EventActorMount { id, mount } => {
                 // Every event status write reaches this arm. One that dismounts

@@ -419,9 +419,13 @@ pub enum EventActorFlag {
     /// 0x2F: a render bit whose effect is not observed.
     Op2f,
     /// 0x61: writes +0x128 bit 0x1 from the sub byte. Reference actor init
-    /// sets that bit and event end sets it again. Its visible effect is not
-    /// established.
+    /// sets that bit and event end sets it again. A clear stops the actor's
+    /// footstep routine: its step sounds, footmarks, ground effects and water
+    /// rings.
     Op61,
+    /// 0xAB case 8 sets and case 7 clears +0x128 bit 0x2: while it is set, the
+    /// actor's feet also step while it plays its idle motion.
+    IdleSteps,
     /// 0x7C: writes +0x128 bit 0x20000 from the sub byte. Reference actor init
     /// sets that bit and event end sets it again. While it is set, a per-frame
     /// countdown on the actor runs a model routine; a clear stops the
@@ -433,7 +437,8 @@ pub enum EventActorFlag {
     ModelRebuild,
     /// 0x86: a render bit whose effect is not observed.
     Op86,
-    /// 0xA4: a bit that forces an entity multiplier to 1.0 in the reference.
+    /// 0xA4: the actor draws at its full colour alpha. A 0x6C fade, a routine colour alpha and
+    /// the near-camera fade do not thin it while the bit is set.
     OpA4,
     /// 0xA5: a bit that takes the ground shadow of the actor while it is set.
     OpA5,
@@ -460,6 +465,11 @@ pub enum EventActorFlag {
     TalkStopped,
     /// 0x7A case 4 stored a deferred task on the actor. Event end clears the mark.
     DeferredTask,
+    /// 0x59 cases 0 and 1: the percent of the usual rate at which the actor's body turns.
+    TurnRate { percent: i32 },
+    /// 0x59 cases 2 and 3: the percent of the usual rate at which the actor's head look opens
+    /// and closes.
+    HeadLookRate { percent: i32 },
 }
 
 /// Whether the selection window confirms the row under its cursor by itself
@@ -753,12 +763,12 @@ pub enum EventCue {
     /// event actor the server published with a placeholder model gets its real
     /// one this way. Pilgrim Moogle (Rabao, event 2001) goes from 52 to 82.
     ActorModel { actor: ActorLookup, model: u16 },
-    /// 0xB6 cases 0x0B, 0x0D and 0x16: give the actor a whole look. `face` is the
+    /// 0xB6 cases 0x0B, 0x0D, 0x0E and 0x16: give the actor a whole look. `face` is the
     /// face word, face * 2 + hair. `equipment` is head, body, hands, legs,
     /// feet, main, sub and ranged. Case 0x16 sets the local player's look and
     /// case 0x0B the event actor's, which has no ranged word. Case 0x0D gives
     /// the event actor a chocobo look: its race is 32 plus a colour, and its
-    /// legs, face and weapon words are 0. The Ancestry
+    /// legs, face and weapon words are 0. Case 0x0E is the same with legs. The Ancestry
     /// Moogle preview writes armour words 8 and weapon words 0
     /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
     ActorLook {
@@ -767,6 +777,17 @@ pub enum EventCue {
         face: u8,
         equipment: [u16; 8],
     },
+    /// 0xB6 cases 1 to 0x0A: write one word of the look the event actor has. Case 1 is the race.
+    /// Cases 2 to 0x0A are face, head, body, hands, legs, feet, main, sub and ranged
+    /// (docs/charts/npc-event-opcodes-stepped-over.md).
+    ActorLookWord {
+        actor: ActorLookup,
+        case: u8,
+        value: u16,
+    },
+    /// 0xB6 case 0x11: draw the event actor, a furnishing prop, as the furnishing `model`
+    /// (docs/charts/npc-event-opcodes-stepped-over.md).
+    ActorFurnishing { actor: ActorLookup, model: u16 },
     /// 0xB6 cases 0x0F and 0x17: draw the actor at `percent` / 100 of its model
     /// size, in place of the size its look selects. Case 0x17 scales the local
     /// player and case 0x0F the event actor.
@@ -1022,6 +1043,15 @@ impl EventCue {
                 race,
                 face,
                 equipment,
+            },
+            Self::ActorLookWord { actor, case, value } => Self::ActorLookWord {
+                actor: resolve(actor),
+                case,
+                value,
+            },
+            Self::ActorFurnishing { actor, model } => Self::ActorFurnishing {
+                actor: resolve(actor),
+                model,
             },
             Self::ActorScale { actor, percent } => Self::ActorScale {
                 actor: resolve(actor),
