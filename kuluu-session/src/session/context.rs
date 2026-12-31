@@ -80,6 +80,8 @@ pub(super) struct MapConnectionContext {
     /// Indices of actors a partial s2c 0x00E named that the table does not hold. Each gets one
     /// c2s 0x016 on the next periodic datagram.
     pub(super) pending_actor_requests: std::collections::BTreeSet<u16>,
+    pub(super) actor_sync: super::actor_sync::ActorSync,
+    pub(super) unity_requests: super::unity_requests::UnityRequests,
     pub(super) cutscene: crate::event_dialog::CutsceneScope,
     pub(super) self_act_index: Option<u16>,
     pub(super) name_cache: std::collections::HashMap<u32, String>,
@@ -144,6 +146,11 @@ pub(super) struct MapConnectionContext {
     pub(super) party_loot: super::party_loot::PartyLoot,
     /// How many times this session asked for the linkshell message level.
     pub(super) linkshell_level_asks: u16,
+    /// Openings of the support request window reported on this connection.
+    pub(super) support_openings: u16,
+    /// Support reports sent on this connection.
+    pub(super) support_calls: u8,
+    pub(super) gm_answer: super::help_desk::GmAnswerParts,
     /// Chain lines that wait for the viewer to report their effect.
     pub(super) chain_lines: super::chain_lines::ChainLines,
 }
@@ -200,6 +207,8 @@ impl MapConnectionContext {
             pending_event_end: Vec::new(),
             pending_linkshell_requests: Vec::new(),
             pending_actor_requests: Default::default(),
+            actor_sync: Default::default(),
+            unity_requests: Default::default(),
             cutscene: Default::default(),
             self_act_index: None,
             name_cache: Default::default(),
@@ -245,6 +254,9 @@ impl MapConnectionContext {
             party_names: Default::default(),
             party_loot: Default::default(),
             linkshell_level_asks: 0,
+            support_openings: 0,
+            support_calls: 0,
+            gm_answer: Default::default(),
             chain_lines: Default::default(),
             event_tx,
         }

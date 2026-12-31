@@ -173,15 +173,75 @@ pub fn party_invitation_sound(choice: u16) -> Option<u32> {
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MenuCueClaimed(pub bool);
 
-/// Frames for which a confirm key pressed in a menu still explains a level that
-/// closes. The menu input owner sets it and the menu cue observer counts it down,
-/// so a level that a confirm closes plays the confirm cue and not the cancel cue.
+/// The row under the menu cursor, as the player sees it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CursorRowState {
+    Open,
+    Dim,
+}
+
+impl CursorRowState {
+    pub fn of(enabled: bool) -> Self {
+        if enabled {
+            Self::Open
+        } else {
+            Self::Dim
+        }
+    }
+}
+
+/// The cursor row of the drawn menu list that takes input. `None` while no list,
+/// or more than one that disagree, is drawn with a cursor. The list painter
+/// writes it.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct MenuConfirmRecent(pub u8);
+pub struct MenuCursorRow(pub Option<CursorRowState>);
+
+/// A confirm key pressed in a menu, for the few frames in which its owner can answer.
+///
+/// The menu input owner calls [`Self::press`] and the menu cue observer calls
+/// [`Self::step`] once a frame. A level that closes meanwhile closed by the confirm,
+/// so it plays the confirm cue and not the cancel cue.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MenuConfirmRecent {
+    frames: u8,
+    /// The row the key confirmed, until something has sounded for it.
+    row: Option<CursorRowState>,
+}
+
+/// What [`MenuConfirmRecent`] says about the current frame.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MenuConfirmFrame {
+    pub confirmed: bool,
+    /// The row that nothing has sounded for, on the last frame an owner could answer.
+    pub unanswered: Option<CursorRowState>,
+}
 
 impl MenuConfirmRecent {
     /// The frame of the key press, and one more for an owner that answers later.
-    pub const FRAMES: u8 = 2;
+    const FRAMES: u8 = 2;
+
+    pub fn press(&mut self, row: Option<CursorRowState>) {
+        *self = Self {
+            frames: Self::FRAMES,
+            row,
+        };
+    }
+
+    /// Something sounded for the confirm.
+    pub fn settle(&mut self) {
+        self.row = None;
+    }
+
+    pub fn step(&mut self) -> MenuConfirmFrame {
+        if self.frames == 0 {
+            return MenuConfirmFrame::default();
+        }
+        self.frames -= 1;
+        MenuConfirmFrame {
+            confirmed: true,
+            unanswered: self.row.filter(|_| self.frames == 0),
+        }
+    }
 }
 
 #[derive(Resource, Debug, Clone, Default)]
@@ -265,6 +325,22 @@ pub struct SystemSfxTable {
 }
 
 impl SystemSfxTable {
+    /// Whether `event` is the sound that a menu window gives a confirm by itself:
+    /// a confirm, cancel, error, window or target cue, or an Alarm Type preview.
+    pub fn answers_a_confirm(&self, event: &SfxEvent) -> bool {
+        let id = event.se_id;
+        event.emitter.is_none()
+            && ([
+                self.ui_menu_confirm,
+                self.ui_menu_cancel,
+                self.ui_menu_error,
+                self.ui_window_switch,
+                self.target_confirm,
+            ]
+            .contains(&Some(id))
+                || PARTY_INVITATION_SOUNDS.contains(&id))
+    }
+
     /// The sounds of one target change. A request that leaves the target alone or drops it is
     /// silent. A cycle key adds its own cue after the set or change cue.
     pub fn target_cues(

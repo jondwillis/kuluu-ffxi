@@ -146,6 +146,22 @@ pub(crate) fn open_sub_target(
     scene_state: &mut SceneState,
     return_to: InputMode,
 ) -> Option<InputMode> {
+    let flags = kuluu_render::sub_target::action_flags(action);
+    let Some(candidate) = starting_candidate(action, current_target, scene_state) else {
+        push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
+        return None;
+    };
+    let mut st = kuluu_render::input_mode::SubTargetState::open(action, flags.0, return_to);
+    st.candidate = Some(candidate);
+    Some(InputMode::SubTarget(st))
+}
+
+/// The actor that the cursor of `action` starts on, or `None` with nobody to take.
+pub(crate) fn starting_candidate(
+    action: kuluu_render::input_mode::SubTargetAction,
+    current_target: Option<u32>,
+    scene_state: &SceneState,
+) -> Option<u32> {
     use kuluu_render::sub_target;
     let flags = sub_target::action_flags(action);
     let ents = gather_sub_target_entities(scene_state);
@@ -156,14 +172,7 @@ pub(crate) fn open_sub_target(
         }
         _ => current_target,
     };
-    let candidate = sub_target::initial_candidate(flags, current_target, &ents);
-    let Some(candidate) = candidate else {
-        push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
-        return None;
-    };
-    let mut st = kuluu_render::input_mode::SubTargetState::open(action, flags.0, return_to);
-    st.candidate = Some(candidate);
-    Some(InputMode::SubTarget(st))
+    sub_target::initial_candidate(flags, current_target, &ents)
 }
 
 pub(crate) fn gather_filtered_sub_targets(

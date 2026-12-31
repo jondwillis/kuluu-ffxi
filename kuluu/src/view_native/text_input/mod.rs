@@ -113,11 +113,13 @@ mod chat_over_choice_menu_tests;
 mod chat_over_equipment_tests;
 mod dialog;
 mod menu_key_repeat;
+mod pane_switch_sound;
 mod query_confirm;
 mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
 pub use gm_tell::GmTellUiPlugin;
 pub use menu_key_repeat::MenuKeyRepeatPlugin;
+pub use pane_switch_sound::PaneSwitchSoundPlugin;
 pub use window_lock::WindowLockPlugin;
 
 mod event_map;
@@ -144,6 +146,7 @@ pub mod bazaar;
 pub mod eminence;
 pub mod help_desk;
 pub mod help_desk_pages;
+pub mod help_desk_support;
 pub mod linkshell;
 pub mod mission_journal;
 pub mod monstrosity_edit;
@@ -274,6 +277,7 @@ pub struct SlashWriters<'w, 's> {
     /// Absent without the system sound plugin; confirms are then silent.
     pub sfx_table: Option<Res<'w, kuluu_render::audio::SystemSfxTable>>,
     pub menu_confirm: Option<ResMut<'w, kuluu_render::audio_state::MenuConfirmRecent>>,
+    pub menu_cursor_row: Option<Res<'w, kuluu_render::audio_state::MenuCursorRow>>,
 
     pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
 
@@ -616,6 +620,7 @@ pub(crate) fn text_input_system(
         if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
             continue;
         }
+        slash_writers.note_menu_confirm(ev, &bindings, &mode, &dynamic_menu);
         match &mut *mode {
             InputMode::World => {
                 // A modal world owner (DeathUiPlugin) already acted on this key.
@@ -675,7 +680,6 @@ pub(crate) fn text_input_system(
                     }
                     continue;
                 }
-                slash_writers.note_menu_confirm(&ev.logical_key, &bindings);
                 // MacroEditingPlugin's edit window owns these keys.
                 if claimed.contains(&ev.logical_key)
                     || stack
@@ -1190,14 +1194,41 @@ fn nearest_of(
     )
 }
 
+/// The cursor row of a provided page, which can draw without a shared list.
+fn provided_row(
+    stack: &MenuStack,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+) -> Option<kuluu_render::audio_state::CursorRowState> {
+    let level = stack.current()?;
+    let row = dynamic
+        .provider_projection(level.kind)?
+        .rows
+        .get(level.cursor)?;
+    Some(kuluu_render::audio_state::CursorRowState::of(row.enabled))
+}
+
 impl SlashWriters<'_, '_> {
-    /// Tells the menu cues that a confirm key can close the open level.
-    fn note_menu_confirm(&mut self, key: &Key, bindings: &Bindings) {
-        if !bindings.matches_logical(Action::NavConfirm, key) {
+    /// Tells the menu cues that a confirm key reached a menu, on the cursor row of the drawn
+    /// list or, when no list draws one, of the provided page. The log over a menu
+    /// has its own keys.
+    fn note_menu_confirm(
+        &mut self,
+        ev: &KeyboardInput,
+        bindings: &Bindings,
+        mode: &InputMode,
+        dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    ) {
+        if !bindings.matches_logical(Action::NavConfirm, &ev.logical_key) {
             return;
         }
+        let provided = match mode {
+            InputMode::Menu(stack) if stack.log_focus.is_none() => provided_row(stack, dynamic),
+            InputMode::Check | InputMode::Bazaar | InputMode::Shop | InputMode::Auction => None,
+            _ => return,
+        };
+        let drawn = self.menu_cursor_row.as_deref().and_then(|drawn| drawn.0);
         if let Some(recent) = self.menu_confirm.as_deref_mut() {
-            recent.0 = kuluu_render::audio_state::MenuConfirmRecent::FRAMES;
+            recent.press(drawn.or(provided));
         }
     }
 
@@ -1307,28 +1338,74 @@ fn refuse_blacklist_with_window_open(outcome: &mut SlashOutcome, mode: &InputMod
     }
 }
 
-/// Whether a window that refuses a gear command is open in `mode`, alone or
-/// under a chat line: Equipment, Items or the Status screen.
-fn gear_window_open(mode: &InputMode) -> bool {
-    mode.equipment_window_open()
-        || matches!(mode.menu_presentation(), InputMode::Menu(stack)
-            if stack
-                .levels
-                .iter()
-                .any(|level| matches!(level.kind, MenuKind::Items | MenuKind::Status)))
+/// Whether a menu level belongs to a window that the client marks as one that
+/// commands wait for. The levels here have no mark, so a command runs over them;
+/// the other levels each stand for a marked window
+/// (docs/charts/chat-client-side-lines.md#refusals-by-the-open-screen).
+fn commands_wait_for(kind: MenuKind) -> bool {
+    use kuluu_render::menu_nav::MenuRoute;
+    !matches!(
+        kind,
+        MenuKind::Root
+            | MenuKind::Magic
+            | MenuKind::Abilities
+            | MenuKind::Communication
+            | MenuKind::EmoteList
+            | MenuKind::Provided {
+                route: MenuRoute::WorldCommands
+                    | MenuRoute::Magic
+                    | MenuRoute::Abilities
+                    | MenuRoute::ViewHouse,
+                ..
+            }
+    )
 }
 
-/// With the Equipment window, the Items window or the Status screen open the
-/// reference answers `/equip` and `/equipset`, typed or from a macro line, with
-/// the close-window line and changes nothing. The client asks this of each command
-/// whose class needs no window, so `/map` and `/check` get the same answer
+/// The line that refuses a command which needs no window, typed or from a macro,
+/// for the screen that `mode` has open under it. The chat log comes first.
+fn refusal_by_screen(mode: &InputMode) -> Option<u16> {
+    use crate::view_native::command_surface::error_message;
+    use kuluu_render::input_mode::PassiveCursorFocus;
+    let on_chat_log = |state: &kuluu_render::input_mode::PassiveCursorState| {
+        state.focus == PassiveCursorFocus::Chat
+    };
+    let screen = mode.menu_presentation();
+    let viewing_log = match screen {
+        InputMode::PassiveCursor(state) => on_chat_log(state),
+        InputMode::Chat(buffer) => buffer.under_link_menu.as_ref().is_some_and(on_chat_log),
+        _ => false,
+    };
+    if viewing_log {
+        return Some(error_message::WHILE_VIEWING_CHAT_LOG);
+    }
+    let window_open = match screen {
+        InputMode::Trade
+        | InputMode::Check
+        | InputMode::Bazaar
+        | InputMode::Auction
+        | InputMode::Shop => true,
+        InputMode::Menu(stack) => {
+            stack.search_results.is_some()
+                || stack
+                    .levels
+                    .iter()
+                    .any(|level| commands_wait_for(level.kind))
+        }
+        _ => false,
+    };
+    window_open.then_some(error_message::CLOSE_OPEN_WINDOW)
+}
+
+/// A command whose class needs no window answers with the line of the screen that
+/// is open, typed or from a macro line, and changes nothing. `/equip` and
+/// `/equipset` do so without the install's classes too
 /// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json,
 /// docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json).
-fn refuse_gear_command_with_window_open(
+fn refuse_command_over_screen(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
     class: Option<ffxi_dat::main_dll::CommandClass>,
-    window_open: bool,
+    refusal: Option<u16>,
 ) {
     use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
     let needs_no_window = class.is_some_and(|class| class.needs_no_window())
@@ -1344,16 +1421,18 @@ fn refuse_gear_command_with_window_open(
                     | error_message::WHILE_FISHING
                     | error_message::WHILE_CHARMED
                     | error_message::NOT_AT_THIS_TIME
+                    | error_message::ON_SELECTED_SUB_TARGET
                     | error_message::WHILE_CHANGING_LAYOUT,
                 ..
             })
         );
-    if window_open && needs_no_window && !already_refused {
-        *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
-            MessageResource::Errors,
-            error_message::CLOSE_OPEN_WINDOW,
-        ));
-    }
+    let Some(refusal) = refusal.filter(|_| needs_no_window && !already_refused) else {
+        return;
+    };
+    *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        refusal,
+    ));
 }
 
 /// Whether the job and level rule refuses a typed cast of the spell. A
@@ -1455,6 +1534,20 @@ fn retail_command_word(
     use crate::view_native::command_surface::{classify, Surface};
     let typed = classify(line)?;
     matches!(typed.surface, Surface::Retail).then(|| surface.canonical(&typed.word).to_owned())
+}
+
+/// Asks for the player's abilities when the typed line looks one up with a pet out.
+fn ask_for_abilities(
+    cmd_tx: &Sender<AgentCommand>,
+    word: Option<&str>,
+    line: &str,
+    slash_writers: &SlashWriters,
+    scene_state: &SceneState,
+) {
+    let surface = &slash_writers.command_surface;
+    if catalogue_menu::typed_line_asks(word, line, surface, &scene_state.snapshot) {
+        let _ = cmd_tx.try_send(AgentCommand::RequestAbilityList);
+    }
 }
 
 fn refuse_command_outcomes(
@@ -1728,6 +1821,8 @@ fn self_state_facts<'a>(
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
         sub_target_open: scene_state.sub_target_open,
+        delivery_box: snapshot.delivery_box.as_ref().map(|open| open.box_no),
+        trading: snapshot.player_trade.partner.is_some(),
         #[cfg(feature = "enhanced-targetname")]
         cursor_ignores: Some((scene_state.cursor_ignores, snapshot)),
         attack_stance: snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
@@ -1948,13 +2043,14 @@ fn apply_chat_action_in(
                     scene_state,
                     slash_writers.check_target.open,
                 );
+                ask_for_abilities(cmd_tx, word.as_deref(), trimmed, slash_writers, scene_state);
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
-                refuse_gear_command_with_window_open(
+                refuse_command_over_screen(
                     &mut outcome,
                     word.as_deref(),
                     word.as_deref()
                         .and_then(|word| slash_writers.command_surface.class_for(word)),
-                    gear_window_open(mode),
+                    refusal_by_screen(mode),
                 );
                 refuse_blacklist_with_window_open(&mut outcome, mode);
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
@@ -5553,6 +5649,8 @@ mod auto_enter_tests {
 }
 
 #[cfg(test)]
+mod menu_confirm_cue_tests;
+#[cfg(test)]
 mod party_cursor_tests;
 
 /// "Switch Target" (PickSub) starts the sub-target cursor on the main target,
@@ -6649,13 +6747,13 @@ mod open_window_class_tests {
     use super::*;
     use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 
-    fn answer(outcome: SlashOutcome, flags: u16, window_open: bool) -> Option<u16> {
+    fn answer(outcome: SlashOutcome, flags: u16, open: bool) -> Option<u16> {
         let mut outcome = outcome;
-        refuse_gear_command_with_window_open(
+        refuse_command_over_screen(
             &mut outcome,
             Some("map"),
             ffxi_dat::main_dll::CommandClass::from_flags(flags),
-            window_open,
+            open.then_some(error_message::CLOSE_OPEN_WINDOW),
         );
         match outcome {
             SlashOutcome::Feedback(CommandFeedback::GameMessage { index, .. }) => Some(index),
@@ -6679,6 +6777,51 @@ mod open_window_class_tests {
             answer(charmed, MAP, true),
             Some(error_message::WHILE_CHARMED)
         );
+    }
+
+    #[test]
+    fn the_open_screen_gives_the_line_and_the_command_lists_give_none() {
+        use kuluu_render::input_mode::{ChatBuffer, PassiveCursorFocus, PassiveCursorState};
+        use kuluu_render::menu_nav::{MenuPageId, MenuRoute};
+        let menu = |kind| InputMode::Menu(MenuStack::direct(kind));
+        let page = |route| {
+            menu(MenuKind::Provided {
+                route,
+                page: MenuPageId::ROOT,
+            })
+        };
+        let focus = |focus| {
+            InputMode::PassiveCursor(PassiveCursorState {
+                focus,
+                ..Default::default()
+            })
+        };
+        let mut over_party = ChatBuffer::empty();
+        over_party.under_menu = Some(Box::new(menu(MenuKind::ConfigCategories)));
+        let mut from_log = ChatBuffer::empty();
+        from_log.under_link_menu = Some(PassiveCursorState::default());
+        let log = Some(error_message::WHILE_VIEWING_CHAT_LOG);
+        let window = Some(error_message::CLOSE_OPEN_WINDOW);
+        for (mode, line) in [
+            (InputMode::World, None),
+            (InputMode::Menu(MenuStack::root()), None),
+            (menu(MenuKind::EmoteList), None),
+            (page(MenuRoute::Magic), None),
+            (page(MenuRoute::WorldCommands), None),
+            (InputMode::DeliveryBox, None),
+            (InputMode::Chat(ChatBuffer::empty()), None),
+            (focus(PassiveCursorFocus::StatusIcons), None),
+            (focus(PassiveCursorFocus::Chat), log),
+            (InputMode::Chat(from_log), log),
+            (menu(MenuKind::Items), window),
+            (menu(MenuKind::Search), window),
+            (page(MenuRoute::Quests), window),
+            (InputMode::Chat(over_party), window),
+            (InputMode::Trade, window),
+            (InputMode::Shop, window),
+        ] {
+            assert_eq!(refusal_by_screen(&mode), line, "{mode:?}");
+        }
     }
 }
 

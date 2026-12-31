@@ -1155,12 +1155,12 @@
    "confidence": "exists",
    "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
    "reachability": "Shared server, outbound tap in both clients; one comment for each genre.",
-   "chart": "docs/charts/packet-requests-not-sent.md#the-list",
+   "chart": "docs/charts/packet-requests-not-sent.md#search-comment-types",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "the genre byte of each menu row"
+    "the words drawn on the Item and Linkshell subtype rows"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "matches"
   }
  ]
 }

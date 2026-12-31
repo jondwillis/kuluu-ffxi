@@ -1209,3 +1209,46 @@ fn a_heading_draws_its_subtitle_line_only_when_named() {
         .query_filtered::<(), (With<MenuSubtitle>, With<MenuLabelFace>)>();
     assert_eq!(faces.iter(app.world()).count(), 1);
 }
+
+#[test]
+fn the_cursor_row_state_follows_the_drawn_list_that_takes_input() {
+    let list = |enabled: bool, focused: bool| MenuList {
+        rows: vec![
+            MenuListRow::new("One"),
+            MenuListRow {
+                enabled,
+                ..MenuListRow::new("Two")
+            },
+        ],
+        cursor: Some(1),
+        focused,
+        ..Default::default()
+    };
+    let state = |lists: Vec<(MenuList, Vec2)>| {
+        let mut app = App::new();
+        app.init_resource::<MenuCursorRow>()
+            .add_systems(Update, note_cursor_row);
+        for (list, size) in lists {
+            app.world_mut().spawn((
+                list,
+                ComputedNode {
+                    size,
+                    ..Default::default()
+                },
+                InheritedVisibility::VISIBLE,
+            ));
+        }
+        app.update();
+        app.world().resource::<MenuCursorRow>().0
+    };
+    let (open, dim) = (Some(CursorRowState::Open), Some(CursorRowState::Dim));
+    assert_eq!(state(vec![(list(true, true), Vec2::ONE)]), open);
+    assert_eq!(state(vec![(list(false, true), Vec2::ONE)]), dim);
+    let parent = (list(false, false), Vec2::ONE);
+    assert_eq!(state(vec![(list(true, true), Vec2::ONE), parent]), open);
+    let hidden = (list(false, true), Vec2::ZERO);
+    assert_eq!(state(vec![(list(true, true), Vec2::ONE), hidden]), open);
+    let rival = (list(false, true), Vec2::ONE);
+    assert_eq!(state(vec![(list(true, true), Vec2::ONE), rival]), None);
+    assert_eq!(state(Vec::new()), None);
+}

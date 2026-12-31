@@ -102,6 +102,15 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Purchase window tax note and the pending invitation question",
+   "feature_id": "bazaar.purchase-window-tax-note-and-the-pending-f544a2",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.23",
+   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran."
   }
  ]
 }

@@ -746,6 +746,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         action_names::ActionNamesPlugin,
         client_options::OptionCommandsPlugin,
         text_input::MenuKeyRepeatPlugin,
+        text_input::PaneSwitchSoundPlugin,
     ))
     .configure_sets(
         Update,

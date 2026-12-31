@@ -360,7 +360,7 @@ fn chat_input_system(
                 apply_text_entry(action, buffer, picker.as_deref_mut(), &bindings)
             }
         };
-        let written = !buffer.text.trim().is_empty();
+        let written = !buffer.text.is_empty();
         let submitted = matches!(action, ChatAction::Submit);
         if cancelled {
             super::play_cue(&mut slash_writers, |table| table.ui_chat_cancel);
@@ -388,7 +388,9 @@ fn chat_input_system(
             &mut slash_writers,
             &mut outcomes,
         );
-        // A line the client keeps open was not accepted.
+        // The sound tests the length of the line, not what its command does: a refused or
+        // unknown command sounds as an accepted one, and an empty line is silent
+        // (docs/charts/audio-system-sound-triggers.md).
         if submitted && written && !matches!(*mode, InputMode::Chat(_)) {
             super::play_cue(&mut slash_writers, |table| table.ui_chat_send);
         }
@@ -881,8 +883,8 @@ mod plugin_tests {
         }
     }
 
-    /// Escape sounds when it empties a line and when it closes one; Enter sounds for a line that
-    /// leaves.
+    /// Escape sounds when it empties a line and when it closes one; Enter sounds for a line
+    /// with text, whatever its command does.
     #[test]
     fn the_chat_line_plays_the_confirm_and_cancel_cues() {
         use kuluu_render::audio::{SfxEvent, SystemSfxTable};
@@ -895,8 +897,12 @@ mod plugin_tests {
                 .map(|event| event.se_id)
                 .collect()
         };
-        submit_line(&mut app, "/say hello");
-        assert_eq!(heard(&mut app), [2]);
+        for line in ["/say hello", "/zzzqq", "/tell", " "] {
+            submit_line(&mut app, line);
+            assert_eq!(heard(&mut app), [2], "{line:?}");
+        }
+        submit_line(&mut app, "");
+        assert!(heard(&mut app).is_empty(), "an empty line");
         *app.world_mut().resource_mut::<InputMode>() =
             InputMode::Chat(ChatBuffer::with_prefix("draft"));
         write(&mut app, Key::Escape);

@@ -22,7 +22,7 @@ Errors print in mode 123 or 122, and notices in mode 121.
 
 - The counts leave out PlayOnline lines, empty entries and window labels.
 - The work also adds new triggers for seven errors that Kuluu had: 67, 69, 75, 77, 79, 151 and 158.
-- About 75 direct prints of format entries were listed and not compared with Kuluu.
+- The functions that print a line without these shared printers are in [Direct prints](#direct-prints).
 
 ## State gate of typed commands
 
@@ -53,7 +53,7 @@ With bit 0x10, the next tests are the open chat log view (66), the room layout (
   By this rule 77 needs status 6, and the other fishing statuses give 67.
 
 Kuluu: had one word list for events, one for K.O. and tests in single commands. It now reads the flag word of the install.
-The lists stay for an install without a readable table. The window test covers the Items, Equipment and Status windows only.
+The lists stay for an install without a readable table.
 
 ## Party words with an alter ego
 
@@ -72,7 +72,6 @@ Kuluu: had 158 for `/invite`, `/autogroup` and `/partycmd add`. It now has all s
 | 196 | `/partyrequestcmd add` for oneself or an alter ego | Added |
 | 197 | The same for a name on the Blacklist | Added |
 | 198 | The same while two flags of the own character are set | The Link menu has the text, the command does not. The flags are not named |
-| 149 | `/attack` with a target that cannot be attacked | No id. Kuluu prints the server's line |
 | 156, 157, 188 | `/linkshellmes` without a message or the right | Belongs to the requests of `kuluu-next-dwfc.6.7` |
 | 159 | `/partycmd add` for a player who cannot be invited | No id |
 | System 105 | `/nominate` in a chat mode that has no poll | No id |
@@ -96,39 +95,111 @@ The receipts are s2c 0x082 (buy) and 0x084 (sell). The client picks the line fro
 
 ## Refusals by the open screen
 
-Owner: `kuluu-next-dwfc.6.15`.
+Bead: `kuluu-next-dwfc.6.15`. The tests run in this order, and the first that applies prints:
+
+1. A typed line while a sub-target cursor is up, for a word without flag bit 0x02: 164. The chat words and the emotes have the bit.
+   A macro line over the cursor runs nothing and prints nothing (`0x10080DC0`).
+2. The state gate above.
+3. Bit 0x10 and the cursor on log window 1 or 2, or its full view: 66. The state is the word `+0x68` of the target object.
+4. Bit 0x10 and the room layout: 80.
+5. Bit 0x10 and an open window with flag 0x20000: 69. A window that is closing or hidden does not count (`0x10160290`).
+
+The window table is at `0x10373320`: rows of 0x2C bytes, name first, flag word at `+0x24`. Windows **without** the flag, over which a command runs:
+
+- The main menu `menuwind`, Communication `socialme`, the Commands list `playermo`, `subwindo`, and `myroom`.
+- Magic, abilities, emotes and mounts: `magselec`, `mgcmenu`, `abiselec`, `abimenu`, `magic`, `ability`, `emote`, `mount`.
+- The delivery windows `delivery`, `post1` and `post2`, the event `query`, and the two log windows.
+
+With the flag: `inventor`, `equip`, `statcom`, `inspect`, `trade`, `loot`, the shops, the auction, the macro and equipment set
+windows, Config, Search and its results, the party menus, the map, quests, missions, key items and `faqmain`.
 
 | Id | Trigger | Kuluu |
 | ---: | --- | --- |
-| 66 | A command with bit 0x10 over the chat log view | No id |
-| 69 | A command with bit 0x10 over any other input window | Three windows only |
-| 72 | `/mailbox`, `/sendpost`, `/layout`, `/garden` and the menu row while the Moogle is away | No id |
-| 83 | `/makelinkshell` and `/makelinkshell2` during a trade | No id |
-| 84, 85 | `/logout` and `/shutdown` over the delivery Send and Receive windows | No id |
-| 127 | Trade with nobody in range | No id |
-| 164 | A command over a sub-target cursor in an event | Not compared |
+| 66 | Step 3 | Added |
+| 69 | Step 5 | Added for every window with the flag. The View House pages are left open: `bankmenu`, `roomlist` and `jobchang` have the flag, `myroom` and `storage` have not |
+| 72 | `/mailbox`, `/sendpost`, `/layout`, `/garden` and the menu row in a Mog House of a city outside the client's list of ten | Not built. Every Mog House city of LSB is in the list, so no player reaches it |
+| 83 | `/makelinkshell` and `/makelinkshell2` with the trade window of a player open | Added |
+| 84, 85 | `/logout` and `/shutdown` over the delivery Send (84) and Receive (85) window | Added |
+| 127 | Trade without a target and with nobody to put the cursor on. The menu stays open | Added. Kuluu printed a line of its own |
+| 149 | `/attack` with a target argument that cannot be attacked | Added for NPCs. The bare word keeps the server's line, as the matched rows say |
+| 164 | Step 1 | The text was present for four words. Now every word without the bit has it |
 
-## Refusals of menus and actions
+Kuluu opens a typed line over Items, Status, Equipment and the Link menu only. Over the other windows a macro line is the way to these refusals.
 
-Owner: `kuluu-next-dwfc.6.16`. Kuluu has no id for these.
+## Refusals of the magic and ability lists
 
-| Id | Trigger |
-| ---: | --- |
-| 76, 89, 95, 181, 183, 189, 191 | Spell and ability refusal rows, by number |
-| 90, 93 | A spell or an ability without a valid target |
-| 87 | Automaton and blue magic sets: job or level |
-| 108 to 112, 186; notice 62 | Auction: bid limit, seven sales, pending bid, full bag, closed |
-| 128 | Shop purchase with a full bag |
-| 152, 153 | The Equipment menu. `/equip` has them |
-| 184 | Automaton equipment while the automaton is active |
-| 187 | A menu action under a level restriction |
-| 190 | Mog Garden without its requirements |
-| 194 | A chair that the player does not have |
-| Notice 15 | Too many synthesis materials |
-| Notice 128 | An item that is in a trade slot already |
-| Notice 296 | Layout: a furnishing of the other floor |
+Bead: `kuluu-next-dwfc.6.16`. A row of either list is tested before its target cursor opens. The first test that applies prints.
 
-The tables that map a spell or ability refusal number to its row were found (`0x103871EC`, `0x10387268`, `0x103879C8`) and not decoded.
+| Magic (`0x1022E540`) | Id | Ability (`0x10226180`) | Id |
+| --- | ---: | --- | ---: |
+| Status byte exactly 6 | 77 | Status byte exactly 6 | 77 |
+| Mounted | 75 | Mounted | 75 |
+| Resting | 81 | Resting | 81 |
+| Seated, chairs included | 160 | Seated, chairs included | 160 |
+| Inside a Mog House | 68 | Inside a Mog House | 68 |
+| Recast left: a Trust spell 191, another spell | 89 | Status 410 or 411 for one ability type each | 189 |
+| Job, level or a missing record | 87 | Weapon skill outside battle | 82 |
+| MP below the cost | 88 | Weapon skill below 1000 TP, or a TP cost not held | 95 |
+| Blue magic: sets just changed 183, spell not set | 181 | Recast left | 92 |
+| Two status rules for ids 0x2E0 to 0x2FF | 87 | MP cost not held | 88 |
+| Nobody for the cursor to start on | 90 | Trait row | 94 |
+| | | Nobody for the cursor to start on | 93 |
+
+- Tables: spells `0x103879C8`, abilities `0x103871EC`, mounts `0x10387268`. Number 1 of the mount table is 76, the wait before a mount.
+- Built: 68, 75, 81, 87, 88, 89, 90, 160 and 191 for spells, with 181 for blue magic. 82, 92, 93, 94, 95 and 189 for
+  abilities, with the TP cost of dances and the MP cost of wards. 76 for a mount row while the mount wait runs. Text comes
+  from the install table by number.
+- A dance costs TP (ability types 11, 12, 13 and 16) unless status 376. Types 6 and 10 cost MP unless status 47. The type
+  table is `0x10387220`. The costs are the u16 MP at +6 and TP at +12 of the command record.
+- 189 prints on the group row: member type 11 under status 411, type 12 under status 410.
+- The mount wait is the u32 at 0xF8 of s2c 0x119 (writer `0x10099430`, refusal `0x10228390`).
+- 183 is not built. The client starts a 60 s timer only when the u32 at body offset 0x18 of s2c 0x044 (blue magic) changes.
+  LSB sends zeros there, so the line cannot print on an LSB server.
+- Left: the ability type 20 TP check (`0x1022627E`). The reference also dims a refused ability row (`0x10226090`); Kuluu does
+  not. Typed `/mount` has no wait check. 77 needs status 6, which LSB does not send.
+
+## Auction House result lines
+
+The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrives (`result_lines` in `kuluu-session`).
+
+| Command | Result | Line |
+| --- | --- | ---: |
+| Any | 0xFF | Notice 62 |
+| Any | 0xF5 | Error 186 |
+| 2 (open) | 0xF6 | Notice 45 |
+| 2 | Any other than 1 | Notice 62 |
+| 5 (sales status) | 0xF6 | Notice 45 |
+| 4 (fee quote) | 0xF3 | Error 109 |
+| 12 (stop a sale) | 0xE4, 0xE5 | Error 111 |
+| 14 (bid) | 0xE4, 0xE5 | Error 112, after the hold, in place of the bid line |
+| 14 | 2 | No line |
+| 14 | 1, any other | The "buy" or "unable to buy" line |
+
+- A result other than 1 at command 2 opens no menu. Command 2 with 0xFF prints notice 62 twice.
+- The bid handler is `0x101D8FB0` (result table `0x101D906C`, jump table `0x101D905C`).
+- A bid with 0xF5 or 0xFF also prints "unable to buy" in Kuluu. The reference result table gives the same; not compared.
+- Not built: the reference closes the window on 0xFF. Command 10 (place a sale) with result 2 prints nothing in the
+  reference, and Kuluu prints "Failed to place merchandise".
+
+## Refusals of other menus
+
+| Id | Trigger | State |
+| ---: | --- | --- |
+| 45, 62, 109, 111, 112, 186 | The Auction House table above | Built |
+| 152, 153 | The Equipment menu asks the same test as `/equip` (`0x10133BD0`) | Built |
+| 184 | A change in the automaton screen while an own pet with the automaton's name is out | Built |
+| 187 | Row 2 (Mode Switch) of the Merit Points menu under status 143, 257 or 269 (`0x1014ACD0`) | Built |
+| 190 | The Mog Garden row of the exit list without its flag, which also dims the row (`0x101D7B10`) | Built. Kuluu always dims the row |
+| 108 | A bid with no free row among eight sale rows (`0x101DAB80`) | Not built: LSB holds at most seven sales, so it cannot print |
+| 110 | A bid confirm while the flag of an earlier bid is set (`0x101D9B50`). The s2c bid result clears it | Not built: Kuluu takes no input while a request is open. Check whether the reference lets a second confirm through |
+| 128 | The shop buy window with no free slot in the inventory (`0x10211290`) | Not built: a matched row of `vendor.json` records no line for this case |
+| 194 | No direct errors print and none of the three tables holds this id | Counted as no gap. `/sitchair` (`0x1007C390`) prints nothing |
+| Notice 15 | A synthesis send with more than eight units in the ten slots (`0x101E1D40`) | Not built: the Kuluu count control stops at eight units. Check the reference control |
+| Notice 296 | Layout, a furnishing with flag 0x40 at byte +0x11 while `0x101D75B0` is false (`0x101DE220`, `0x101F4370`) | Not built: Kuluu lists only the furnishings of its floor |
+
+- The recorded eighth Auction House listing prints notice 55, so LSB does not send 0xF3 there.
+- `0x101FCFD0` prints error 138 on a timer, not 128.
+- Not read: the two client-side sale steps that also print 109, and "an item in a trade slot".
 
 ## Confirm boxes
 
@@ -136,8 +207,8 @@ The tables that map a spell or ability refusal number to its row were found (`0x
 
 | Id | Box | Kuluu |
 | ---: | --- | --- |
-| Notice 237 | Paste over a macro set | No id |
-| Notice 238 | Delete a macro set | No id |
+| Notice 237 | Paste over a macro set | Not built, see below |
+| Notice 238 | Delete a macro set | Not built, see below |
 | Notice 246 | Remove all Maze Runes | The word is in the source; the box was not compared |
 | 55651: 73, 76, 632 | Cancel the logout, temporary logout or shutdown | Not compared |
 | 55651: 56 | Place merchandise on auction | Not compared |
@@ -147,11 +218,119 @@ The tables that map a spell or ability refusal number to its row were found (`0x
 Also not compared: 55651: 709 (experience points reset) and 55653: 50 (nourish the plant). Most other boxes with a constant id
 have their text in Kuluu; notice 26 belongs to PlayOnline. Twelve functions take a text built at run time.
 
-Notices without an id and without a box: 4, 130, 132 and 133 (GMTELL), 191 (search list cut),
-and 195, 200 to 203, 208, 209 and 214 (Help Desk).
+Macro sets: the boxes belong to the Options window of the macro grid (`0x101A7750`). Its three rows act on the button under the cursor.
+When input action 0xA8 of group 0x3E is held for more than 30 ticks, the same three rows become copy, paste and delete of the **set**
+(`0x101A7510`). Paste and delete then ask 237 and 238. Row help: system group 14, entries 668 to 670. Copy asks nothing.
+Kuluu has the button rows and a box for a macro book, and no set rows. The key behind action 0xA8 is not read.
+
+Notices without a box:
+
+| Id | Use | Kuluu |
+| ---: | --- | --- |
+| 130, 132, 133 | Texts that the client sends to the GM (`0x100E3570`), as the calls show: a question in an event, a question that an event cancels, and a cancel | No gap of a printed line. The player sees nothing. Compare the reply of the GM question packet instead |
+| 191 | Below a search list that was cut (`0x1020C240`) | No id. Needs a search with more results than the server returns |
+| 4 | Region Info: an area under no country's control (`0x101E98F0`) | No id |
+| 195 to 209, 213, 214 | Help Desk (`0x10218060`) | `kuluu-next-dwfc.6.17`, worker w304 |
+
+## Direct prints
+
+These functions build the text themselves and call the log (`0x10129090`) or the plain prints of mode 121 (`0x1012B310`) and
+123 (`0x1012B340`). Text sources: formats are file 50, and entries 0 to 81 are also in 55649. Errors are 55646 and notices are 55648.
+"Same" rests on a matched row, or on the same text and trigger in the Kuluu source where the note says so.
+
+| Verdict | Functions |
+| --- | ---: |
+| Same | 45 |
+| Different or missing, built here | 4 |
+| Missing, owned by a Bead | 6 |
+| Auction house, not compared here | 2 |
+| Not reachable in play | 9 |
+| Trigger not read | 6 |
+
+The count leaves out the five shared printers and the log's own line wrapper (`0x10137A70`).
+
+| Function | Condition | Text | Mode | Verdict |
+| --- | --- | --- | --- | --- |
+| `0x101530A0` | A trade offer is sent | Format 20 | 121 | Same |
+| `0x101DE260`, `0x101DE2E0`, `0x101DE350` | Bazaar: purchase answer, closed midway, visitor in and out | Notices 40, 41; formats 14, 15; error 124 | 121, 123 | Same |
+| `0x101EEDE0` | Guild shop closed: hours, holiday | Formats 25, 26 | 121 | Same |
+| `0x10205060` | Party or alliance invitation | Formats 3, 4 | 135 | Same |
+| `0x1007D9C0`, `0x1007DC00` | `/partyrequestcmd add` | Format 118 | 135 | Same |
+| `0x100A2610` | s2c 0x11D: request, end of a request | Formats 119, 120 | 135 | Different; built |
+| `0x10206890` | Party > Distribution | Notices 194, 0; format 2 | 121 | Different; built |
+| `0x10080390` | Linkshell message | Format 52 | 205, 217 | Same |
+| `0x10080570` | Linkshell message: who may write | Notices 188 to 190; error 156 | 205, 123 | Missing; built |
+| `0x10080370` | Linkshell message: refused | Error 158 | 123 | Missing; built |
+| 14 command handlers | Own lines of `/say`, `/shout`, `/yell`, `/tell`, `/party`, `/linkshell`, `/linkshell2`, `/unity`, `/assistj`, `/assiste`, `/emote`, `/echo`, `/ver` and one more chat word | Formats in the program | By channel | Same |
+| `0x1007CAB0`, `0x1007CBA0` | `/playtime`, `/clock` | Formats 46, 47, 58, 66 | By command | Same |
+| `0x1007BC10`, `0x10079D40` | `/recast`, answer of `/translate` | Format in the program; formats 103 to 106 | 121 | Same |
+| `0x1007EC90`, `0x1015A830` | `/groundtargetst`, `/focustarget` | Notices 318, 319, 314; error 195 | 121, 123 | Same |
+| `0x1020C240` | Player search result count | Formats 5, 6, 53 | 121 | Same |
+| `0x101F9C60` | Map without the map item | Format 7 | 121 | Same |
+| `0x1019D9D0`, `0x101D2240` | Idle warning; screenshot saved or failed | Format 43; notice 66 with format 110, error 141 | 121, 123 | Same |
+| `0x101A33F0`, `0x101A35B0` | A macro file with bad data | Error 200 | 123 | Same text and trigger in the source |
+| `0x101BEE50` | Term filter without its word file | Notice 346 | 123 | Same |
+| `0x100A21C0` | Ballista Scout | Format 57, notice 223 | 121 | Same |
+| `0x100A31D0`, `0x100A3240` | Server message | Format 34 | By packet | Same |
+| `0x100A0200`, `0x100A02D0`, `0x100A03C0` | An event starts during an event | Notice 129 | 191 | Same text in the source; trigger not compared |
+| `0x10077E30` | A command that the client refuses | Error text of the command | 157 | Same |
+| `0x100D9B20`, `0x100D9E50` | Battle and basic messages of the server | Server text tables | By message | Same |
+| `0x101DE220`, `0x101F4370` | Layout: a furnishing of the other floor | Notice 296 | 121 | Missing: `kuluu-next-dwfc.6.16` |
+| `0x10227550` | A chair that the player does not have | Error 194 | 123 | Missing: `kuluu-next-dwfc.6.16` |
+| `0x101F4690` | Drop of a protected item | Format 48 | Message box | Missing: `kuluu-next-dwfc.6.22` |
+| `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Window text | Missing: `kuluu-next-dwfc.6.23` |
+| `0x10207960` | Window of a pending invitation | Formats 0, 1 | Window text | Missing: `kuluu-next-dwfc.6.23` |
+| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Not compared: `kuluu-next-dwfc.6.16` has the auction |
+| `0x100024F0` | A debug switch: model position and icon number | Formats in the program | 121 | Not reachable |
+| `0x101DA5D0`, `0x100A9700`, `0x100CEE00` | No caller found | - | - | Not reachable |
+| `0x10098610` | s2c 0x0B7: list of user names and numbers | Formats in the program | Log | Not reachable: a service list |
+| `0x10200EB0`, `0x10200F30`, `0x102010C0`, `0x102023F0` | Friend messages of PlayOnline: failed send, reading | Formats 45, 111, 112 | 123, 18 | Not reachable without PlayOnline |
+| `0x100767C0`, `0x100A1580`, `0x100A2580`, `0x100C3480`, `0x101DED50`, `0x101ED100` | Not read | - | - | Open: `kuluu-next-dwfc.6.23` |
+
+### Requests to join
+
+s2c 0x11D carries a status byte at body byte 7.
+
+- 0, a request: a name on the Blacklist changes nothing. Another name goes to the front of the View Request list with the current time.
+  Format 119 prints if the name is new, or if at least 180 clock units passed since its last request.
+  The clock is taken as seconds; the unit is an inference.
+- 1, the end of a request: the name leaves the list. Format 120 prints only if the list held the name.
+- Another value changes nothing.
+
+Kuluu: read no status byte, so the end of a request printed and listed a new one. It now follows this rule.
+
+### Party treasure setting
+
+Party > Distribution prints before its rows open, for the leader and for a member:
+
+1. Notice 194, if the player's actor has a team word (Ballista and similar).
+2. Format 2 with the quartermaster's name, or notice 0 if there is none.
+
+The quartermaster is the first member of the own party with flag 0x10, if the own party has number 0.
+Else it is the first member of the alliance with flag 0x20. The flags are those of s2c 0x0C8 and 0x0DD.
+That the actor field of rule 1 is the team word is an inference from its writers.
+
+Kuluu: always printed notice 0. It now follows this rule. The snapshot has a new field, `party_quartermaster`.
+
+### Linkshell message answers
+
+s2c 0x0CC: the low four bits of body byte 0 are the status. The word at body byte 152 is the form.
+
+| Form | Status | Line |
+| --- | --- | --- |
+| 3 | 0 | Write level (body byte 1, bits 2 and 3): 0 notice 188, 1 notice 189, 2 notice 190, mode 205 |
+| 1, 3 | 3 | Error 158 |
+| 1, 2 | 0, 5 | The message |
+| 1, 2, 3 | Other | Error 156 |
+
+Form 6 answers as form 3, but status 3 gives error 156 there. No server source uses it, and Kuluu does not read it.
+
+Kuluu: ignored form 3 and read no status. It now follows this table. A form 1 or 2 with status 0 needs bit 0x40 of byte 0
+in the reference. Kuluu does not test that bit.
 
 ## Not read
 
+- The unit of the 180 limit of a repeated request to join, and the six printers named above.
 - The writers of the state word `0x1047E5AC` and of the chat log view state.
-- Which windows have the flag that error 69 tests.
+- Whether a chat line can open over each window with the flag that error 69 tests.
 - The order of the trade line and the notice of a partial guild trade. Kuluu keeps the recorded order: notice first.

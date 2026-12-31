@@ -1,13 +1,15 @@
 //! Search > Edit Comment: the genre list, subtype list and three-line editor.
 //!
 //! The Search shell reports a confirmed Edit Comment row; this owner opens the
-//! Options genre list. Enter on EXP Party opens the Search subtype list; Enter
-//! on Seek Party opens the editor with the stored comment. The editor takes
+//! Options genre list. Enter on a genre opens the Search subtype list; Enter on a
+//! subtype opens the editor with the stored comment. Looking for Friends and
+//! Others have no subtype list and open the editor at once. The editor takes
 //! printable ASCII, moves the caret to the next line on Enter and stops on the
-//! last line. Escape submits once and returns to the subtype list.
+//! last line. Escape submits once and returns to the list below it.
 //!
-//! The flow follows the recorded reference observations. Other genres,
-//! subtypes and filtered text are unobserved and stay inert. A zone change,
+//! The EXP Party flow follows the recorded reference observations, the other
+//! genres docs/charts/packet-requests-not-sent.md#search-comment-types. Filtered
+//! text is unobserved and stays inert. A zone change,
 //! disconnect or character change drops the open flow and any unsent draft.
 
 use super::*;

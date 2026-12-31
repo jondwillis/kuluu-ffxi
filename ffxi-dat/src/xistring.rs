@@ -134,6 +134,9 @@ pub mod format_text {
     /// when the player lacks the zone's map key item
     /// (docs/map-ownership-observations.md).
     pub const NO_MAP_LINE: usize = 7;
+    /// `Current setting: %s is the party quartermaster.`: the line Party >
+    /// Distribution prints while one member collects the treasure.
+    pub const TREASURE_QUARTERMASTER: usize = 2;
     /// `Auto-disconnect in %d seconds.`: the idle timer's warning line.
     pub const AUTO_DISCONNECT_WARNING: usize = 43;
     /// `The shop is closed.` and `This shop's hours are %d to %d.`, two log

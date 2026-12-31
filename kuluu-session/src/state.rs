@@ -1224,6 +1224,12 @@ pub struct SessionState {
     /// Received party requests, newest last. It outlives a zone change and
     /// is cleared on disconnect; the reference's own retention is unobserved.
     pub party_requests: Vec<kuluu_snapshot::PartyRequestRow>,
+    /// When each listed sender last asked, in [`process_monotonic_ms`] time.
+    #[serde(skip)]
+    pub(crate) party_request_times: Vec<(u32, u64)>,
+    /// Who collects the treasure of the own party or the alliance.
+    #[serde(default)]
+    pub party_quartermaster: Option<String>,
     pub linkshell_roster: LinkshellRoster,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
@@ -2730,11 +2736,14 @@ impl SessionState {
             ChatChannel::Say | ChatChannel::Tell | ChatChannel::Shout | ChatChannel::Yell
         ) && {
             // A yell's sender carries its area: "Name[SSandOria]".
-            let speaker = line.sender.split('[').next().unwrap_or_default();
-            self.blacklist
-                .iter()
-                .any(|entry| entry.name.eq_ignore_ascii_case(speaker))
+            self.blacklist_names(line.sender.split('[').next().unwrap_or_default())
         }
+    }
+
+    fn blacklist_names(&self, name: &str) -> bool {
+        self.blacklist
+            .iter()
+            .any(|entry| entry.name.eq_ignore_ascii_case(name))
     }
 
     /// The one append path for chat, so `chat_dropped` cannot drift from the
@@ -3219,6 +3228,7 @@ impl SessionState {
             | AgentEvent::ObjectiveUtilityReceived { .. }
             | AgentEvent::ChatFilterWordsReceived { .. }
             | AgentEvent::ConfigWordReceived { .. }
+            | AgentEvent::GmAnswerReceived { .. }
             | AgentEvent::PartyLanguagesReceived { .. }
             | AgentEvent::SearchCommentUpdated { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
@@ -3248,8 +3258,15 @@ impl SessionState {
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
-            AgentEvent::PartyRequestReceived { .. } | AgentEvent::PartyRequestsRemoved { .. } => {
-                self.apply_party_requests(event)
+            AgentEvent::PartyRequestReceived { .. }
+            | AgentEvent::PartyRequestStopped { .. }
+            | AgentEvent::PartyRequestsRemoved { .. } => {
+                self.apply_party_requests(event, process_monotonic_ms())
+            }
+            AgentEvent::PartyQuartermasterChanged { name } => {
+                let changed = self.party_quartermaster != *name;
+                self.party_quartermaster.clone_from(name);
+                changed
             }
             AgentEvent::TradeRequested { .. }
             | AgentEvent::TradeResult { .. }
@@ -3443,7 +3460,8 @@ pub enum MissionLogUpdate {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
-    /// A sound effect that a shown message's `0x0E` cue requests.
+    /// A sound effect that a shown message's `0x0E` cue requests, or the cancel of an event
+    /// with no message window.
     MessageSound {
         se_id: u32,
     },
@@ -4182,6 +4200,14 @@ pub enum AgentEvent {
         index: u16,
         name: String,
     },
+    /// s2c 0x11D with status 1: `name` took the request to join back.
+    PartyRequestStopped {
+        name: String,
+    },
+    /// Another member collects the treasure, or nobody does.
+    PartyQuartermasterChanged {
+        name: Option<String>,
+    },
     /// The search server sent a player's search comment.
     PlayerCommentReceived {
         comment: kuluu_snapshot::PlayerCommentView,
@@ -4711,6 +4737,12 @@ pub enum AgentEvent {
     /// The character's config word from login ConfData or s2c 0x0B4.
     ConfigWordReceived {
         word: u32,
+    },
+
+    /// A GM's answer to a call, whole (s2c 0x0B6).
+    GmAnswerReceived {
+        id: u32,
+        text: String,
     },
 
     /// The party search language mask from s2c 0x0B4.
@@ -5878,6 +5910,31 @@ pub enum AgentCommand {
 
     /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
     RequestAlterEgoPoints,
+    /// Ask for the player's abilities again (c2s 0x01C); the answer is s2c 0x0AC. The
+    /// session drops a request that follows another within one second.
+    RequestAbilityList,
+    /// The Unity menu opened: ask for the rankings that arrived since the last request
+    /// (c2s 0x116).
+    RequestUnityRankings,
+    /// The Quests window opened: ask for the Records of Eminence totals if they arrived since
+    /// the last request (c2s 0x117).
+    RequestRoeTotals,
+    /// Report that the Help Desk's support request window opened (c2s 0x0D4).
+    ReportSupportOpened,
+    /// Report the visited support questions, or call a GM (c2s 0x0D3).
+    /// `report_type` is one of [`ffxi_proto::map::support_report`]; a call also
+    /// prints its queue line.
+    ReportSupport {
+        report_type: u8,
+        data_set: u32,
+        visited: Vec<u32>,
+        page_keys: Vec<String>,
+        input: String,
+    },
+    /// Delete the shown GM answer (c2s 0x0D5).
+    DeleteGmAnswer,
+    /// Ask the server to move a stuck character (c2s 0x0F0).
+    RequestRescue,
     /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
     RequestCelestite,
     /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.

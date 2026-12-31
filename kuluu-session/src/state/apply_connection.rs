@@ -409,7 +409,8 @@ impl SessionState {
             | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(_)
             | AgentEvent::CombatPopups { .. }
-            | AgentEvent::VanaTimeSynced { .. } => false,
+            | AgentEvent::VanaTimeSynced { .. }
+            | AgentEvent::GmAnswerReceived { .. } => false,
             AgentEvent::ChatFilterWordsReceived { words } => {
                 self.chat_filter_words.replace(*words) != Some(*words)
             }
@@ -1089,7 +1090,9 @@ impl SessionState {
 
     /// Drops what lasts until the login ends. A zone change keeps it.
     fn clear_login_scoped_state(&mut self) -> bool {
+        self.party_request_times.clear();
         let cleared = !std::mem::take(&mut self.party_requests).is_empty()
+            | self.party_quartermaster.take().is_some()
             | self.chat_filter_words.take().is_some()
             | self.config_word.take().is_some()
             | self.own_bazaar_message.take().is_some()
@@ -1099,10 +1102,26 @@ impl SessionState {
     }
 
     /// The View Request list: one entry per sender, newest last, and no more
-    /// than one query can name.
-    pub(super) fn apply_party_requests(&mut self, event: &AgentEvent) -> bool {
+    /// than one query can name. A Blacklist name leaves no entry and no line, and
+    /// a sender who asks again within [`REQUEST_LINE_QUIET_MS`] leaves no line
+    /// (docs/charts/chat-client-side-lines.md#requests-to-join).
+    pub(super) fn apply_party_requests(&mut self, event: &AgentEvent, now_ms: u64) -> bool {
         match event {
             AgentEvent::PartyRequestReceived { id, index, name } => {
+                if self.blacklist_names(name) {
+                    return false;
+                }
+                let last = self
+                    .party_requests
+                    .iter()
+                    .any(|row| row.id == *id)
+                    .then(|| {
+                        self.party_request_times
+                            .iter()
+                            .find(|(listed, _)| listed == id)
+                            .map(|(_, at)| *at)
+                    })
+                    .flatten();
                 self.party_requests.retain(|row| row.id != *id);
                 if self.party_requests.len() >= ffxi_proto::search::REQUEST_LIST_MAX {
                     self.party_requests.remove(0);
@@ -1112,6 +1131,24 @@ impl SessionState {
                     index: *index,
                     name: name.clone(),
                 });
+                self.party_request_times.retain(|(listed, _)| {
+                    listed != id && self.party_requests.iter().any(|row| row.id == *listed)
+                });
+                self.party_request_times.push((*id, now_ms));
+                if last.is_none_or(|at| now_ms.saturating_sub(at) >= REQUEST_LINE_QUIET_MS) {
+                    self.push_party_line(format!(
+                        "You have received a request to join your party from {name}."
+                    ));
+                }
+                true
+            }
+            AgentEvent::PartyRequestStopped { name } => {
+                let before = self.party_requests.len();
+                self.party_requests.retain(|row| row.name != *name);
+                if self.party_requests.len() == before {
+                    return false;
+                }
+                self.push_party_line(format!("{name} has stopped requesting to join your party."));
                 true
             }
             AgentEvent::PartyRequestsRemoved { id } => {
@@ -1124,6 +1161,18 @@ impl SessionState {
             }
             _ => false,
         }
+    }
+
+    /// A line in the mode of party invitations (docs/party-request-packets-20261220.json).
+    fn push_party_line(&mut self, text: String) {
+        self.push_chat(ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: Some(PARTY_REQUEST_LOG_MODE),
+            },
+            sender: "<server>".into(),
+            text,
+            ..ChatLine::default()
+        });
     }
 
     /// Merge a GROUP_LIST or GROUP_ATTR row into the member with its id, or
@@ -1345,8 +1394,18 @@ impl SessionState {
                 changed
             }
             AgentEvent::LinkshellMessage { message } => {
-                if message.is_result() {
-                    return false;
+                if message.is_result() || message.is_refusal() {
+                    let Some((log_mode, text)) = linkshell_result_line(message) else {
+                        return false;
+                    };
+                    self.push_chat(ChatLine {
+                        channel: ChatChannel::GameMessage {
+                            log_mode: Some(log_mode),
+                        },
+                        text: text.into(),
+                        ..ChatLine::default()
+                    });
+                    return true;
                 }
                 for text in linkshell_message_lines(message) {
                     self.push_chat(ChatLine {
@@ -1634,6 +1693,40 @@ fn linkshell_message_log_mode(slot: u8) -> u8 {
         LINKSHELL_MESSAGE_LOG_MODE
     }
 }
+
+/// Chat-log mode of the errors table.
+const ERROR_LOG_MODE: u8 = 123;
+
+/// The chat-log mode and text of an answer without a message: who may write the
+/// message, or the refusal (docs/charts/chat-client-side-lines.md#linkshell-message-answers).
+fn linkshell_result_line(
+    message: &ffxi_proto::decode::LinkshellMessage,
+) -> Option<(u8, &'static str)> {
+    use ffxi_proto::decode::LinkshellMessage;
+    if message.status == LinkshellMessage::STATUS_DENIED
+        && message.op_type != LinkshellMessage::OP_REQUEST
+    {
+        return Some((
+            ERROR_LOG_MODE,
+            "You are not authorized to perform that action.",
+        ));
+    }
+    if message.status != 0 {
+        return Some((ERROR_LOG_MODE, "An error occurred."));
+    }
+    let text = match message.write_level {
+        0 => "Only the linkshell holder may edit the linkshell group's welcome message.",
+        1 => "Only linkshell or pearlsack holders may edit the linkshell group's welcome message.",
+        2 => "All members may edit the linkshell group's welcome message.",
+        _ => return None,
+    };
+    Some((LINKSHELL_MESSAGE_LOG_MODE, text))
+}
+
+/// Chat-log mode of the lines about requests to join.
+const PARTY_REQUEST_LOG_MODE: u8 = 135;
+/// A sender who asks again sooner than this leaves no second line.
+const REQUEST_LINE_QUIET_MS: u64 = 180_000;
 
 /// The two linkshell message lines: the header with the equipped slot, shell
 /// name and poster, then the message, two spaces in, with its post time.

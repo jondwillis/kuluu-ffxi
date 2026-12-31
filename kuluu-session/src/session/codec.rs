@@ -787,27 +787,22 @@ pub fn build_subpacket_search_comment(
         record,
         ffxi_proto::map::search_comment::Origin::Slash,
     )
-    .expect("the slash origin has a wire form")
 }
 
-/// c2s 0x0E0 for a typed origin. The Search > Edit Comment flow with EXP Party
-/// and Seek Party sends 0x11 at 148 in the recorded reference packet. Other
-/// genre and subtype origins have no observed wire form yet.
+/// c2s 0x0E0 for a typed origin, with the comment type at 148. The recorded
+/// reference packet holds EXP Party > Seek Party; the other types follow
+/// docs/charts/packet-requests-not-sent.md#search-comment-types.
 pub fn build_subpacket_search_comment_for(
     sync: u16,
     lines: &[String; 3],
     login: crate::lobby_client::LoginMasks,
     record: crate::search_record::SearchRecord,
     origin: ffxi_proto::map::search_comment::Origin,
-) -> Option<Vec<u8>> {
+) -> Vec<u8> {
     use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
     let kind = match origin {
-        Origin::Slash => 0x73_u32,
-        Origin::Menu {
-            genre: Genre::ExpParty,
-            subtype: Subtype::SeekParty,
-        } => 0x11_u32,
-        Origin::Menu { .. } => return None,
+        Origin::Slash => Genre::Others.comment_type(Subtype::Other),
+        Origin::Menu { genre, subtype } => genre.comment_type(subtype),
     };
     let mut buf = vec![0u8; 152];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -830,7 +825,7 @@ pub fn build_subpacket_search_comment_for(
     buf[140..144].copy_from_slice(&login.server.excode_server.to_le_bytes());
     buf[144..148].copy_from_slice(&login.installed.to_le_bytes());
     buf[148..152].copy_from_slice(&kind.to_le_bytes());
-    Some(buf)
+    buf
 }
 
 /// c2s 0x11B as the reference sent it at login and every zone entry: the

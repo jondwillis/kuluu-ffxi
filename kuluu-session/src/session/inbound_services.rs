@@ -179,10 +179,19 @@ pub(super) async fn auction_packet(
     sub_seq: &mut u16,
     server_last_seq: u16,
     auction: &mut crate::auction::AuctionFlow,
+    sysmes: &mut treasure::SysMesResolver,
     event_tx: &EventSender,
 ) {
     match decode::Auction::decode(sub.data) {
         Ok(a) => {
+            for (table, entry) in crate::auction::result_lines(a.command, a.result)
+                .into_iter()
+                .flatten()
+            {
+                if let Some(line) = sysmes.table_line(table, entry) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
             let out = auction.on_packet(&a);
             let now = std::time::Instant::now();
             for ev in out.events {

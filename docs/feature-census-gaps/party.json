@@ -601,6 +601,15 @@
     "alter ego target line in Kuluu"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "party",
+   "scenario": "Distribution setting line, repeated and ended requests to join, linkshell message level answers",
+   "feature_id": "party.distribution-setting-line-repeated-and-e-69975a",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.8",
+   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran. Built uncompiled; checks g460 to g462."
   }
  ]
 }

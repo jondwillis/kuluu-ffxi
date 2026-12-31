@@ -535,14 +535,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.10",
    "confidence": "exists",
-   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7), read further by kuluu-next-dwfc.6.10: the Unity submenu sends 0x116, not Ranking Info.",
    "reachability": "Shared server, outbound tap in both clients; open each window twice.",
-   "chart": "docs/charts/packet-requests-not-sent.md#the-list",
+   "chart": "docs/charts/packet-requests-not-sent.md#unity-and-records",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "what marks a 0x116 kind stale"
+    "whether the Quests window counts as opened again when one of its lists closes"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "matches"
   }
  ]
 }

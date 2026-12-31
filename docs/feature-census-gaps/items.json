@@ -560,6 +560,15 @@
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "items",
+   "scenario": "Drop of a Rare, Ex, augmented or linkshell item: second question",
+   "feature_id": "items.drop-of-a-rare-ex-augmented-or-linkshell-16470b",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.22",
+   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran."
   }
  ]
 }

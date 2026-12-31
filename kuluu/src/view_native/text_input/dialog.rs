@@ -654,15 +654,25 @@ fn layout_spot(
     (layout.footprint, layout.wall.as_ref().map(|wall| wall.slot))
 }
 
-/// The cue of a key the Layout placement took. `fits` tells whether Enter had a free cell.
+/// The cue of a key that the Layout grid or the view with no menu took. `fits` tells whether
+/// Enter had a free cell. The view sounds for each arrow, also when the cursor finds no other
+/// furnishing (docs/charts/audio-system-sound-triggers.md).
 fn layout_cue(scene_state: &SceneState, moved: bool, confirm: bool, fits: bool) -> Option<CuePick> {
     let level = scene_state
         .snapshot
         .dialog
         .as_ref()
         .and_then(|dialog| dialog.mog_house_menu_level());
-    if level != Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing) {
-        return None;
+    match level {
+        Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing) => {}
+        Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlace) => {
+            return Some(if confirm {
+                |table| table.ui_menu_confirm
+            } else {
+                |table| table.ui_menu_move
+            });
+        }
+        _ => return None,
     }
     if confirm {
         return Some(if fits {
@@ -1765,7 +1775,10 @@ mod plugin_tests {
         assert_eq!(at(placing, false, false, true), None);
         assert_eq!(at(placing, false, true, true), Some(8060));
         assert_eq!(at(placing, false, true, false), Some(4));
-        assert_eq!(at(MogHouseMenuLevel::LayoutPlace, true, false, true), None);
+        let view = MogHouseMenuLevel::LayoutPlace;
+        assert_eq!(at(view, false, false, false), Some(1));
+        assert_eq!(at(view, false, true, false), Some(2));
+        assert_eq!(at(MogHouseMenuLevel::LayoutList, true, true, true), None);
     }
 
     #[test]

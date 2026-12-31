@@ -33,6 +33,7 @@ use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::pixel_shape::{self, Span};
 use super::style::{self, theme, Length};
 use super::typography::{list_row_face, MenuLabelFace, ProportionalFace};
+use kuluu_render_core::audio_state::{CursorRowState, MenuCursorRow};
 use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
@@ -485,9 +486,11 @@ impl Plugin for MenuListPlugin {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
         add_icon_cells(app);
+        app.init_resource::<MenuCursorRow>();
         app.add_systems(
             Update,
             (
+                note_cursor_row,
                 (
                     restyle_row_faces,
                     draw_menu_lists,
@@ -506,6 +509,21 @@ impl Plugin for MenuListPlugin {
                 .before(style::sync_title_strokes),
         );
     }
+}
+
+/// Records whether the cursor row of the drawn list that takes input is dim. A list its
+/// window does not lay out has no size.
+fn note_cursor_row(
+    lists: Query<(&MenuList, &ComputedNode, &InheritedVisibility)>,
+    mut cursor_row: ResMut<MenuCursorRow>,
+) {
+    let mut rows = lists
+        .iter()
+        .filter(|(list, node, visible)| list.focused && !node.is_empty() && visible.get())
+        .filter_map(|(list, ..)| list.rows.get(list.cursor?))
+        .map(|row| CursorRowState::of(row.enabled));
+    let row = rows.next().filter(|first| rows.all(|row| row == *first));
+    cursor_row.set_if_neq(MenuCursorRow(row));
 }
 
 /// The parts of a list's question line that its answer layout sets.

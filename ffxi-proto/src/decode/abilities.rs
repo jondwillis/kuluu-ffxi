@@ -103,6 +103,9 @@ impl AbilRecast {
     pub const CALC2_OFFSET: usize = 4;
     pub const MOUNT_RECAST_OFFSET: usize = 0xF8;
     pub const MOUNT_RECAST_ID_OFFSET: usize = 0xFC;
+    /// The key of the mount recast beside the ability recast groups. A group
+    /// is one byte on the wire, so this value names no group.
+    pub const MOUNT_RECAST_GROUP: u16 = 0x100;
 }
 
 pin_s2c_offset!(

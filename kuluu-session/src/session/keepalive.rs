@@ -782,6 +782,13 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SpendJobPoint { .. }
             | AgentCommand::RequestAlterEgoPoints
             | AgentCommand::RequestCelestite
+            | AgentCommand::RequestAbilityList
+            | AgentCommand::RequestUnityRankings
+            | AgentCommand::RequestRoeTotals
+            | AgentCommand::ReportSupportOpened
+            | AgentCommand::ReportSupport { .. }
+            | AgentCommand::DeleteGmAnswer
+            | AgentCommand::RequestRescue
             | AgentCommand::RegisterCelestite { .. }
             | AgentCommand::SpendAlterEgoPoint { .. }
             | AgentCommand::SetMeritMode { .. }
@@ -1026,6 +1033,15 @@ impl<'a> Keepalive<'a> {
             .chain_lines
             .release_expired(std::time::Instant::now(), &self.event_tx);
         if let Some(ev) = self.auction.release_bid_result(std::time::Instant::now()) {
+            if let AgentEvent::AuctionBidResult { result, .. } = ev {
+                let refused = crate::auction::bid_refusal_entry(result).and_then(|entry| {
+                    let table = crate::delivery_box::RefusalTable::Errors;
+                    self.ctx.sysmes_resolver.table_line(table, entry)
+                });
+                if let Some(line) = refused {
+                    let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
             let _ = self.event_tx.send(ev);
         }
         // A Query without a reply closes the box, as the reference does.
@@ -1336,14 +1352,23 @@ impl<'a> Keepalive<'a> {
         }
     }
 
-    /// Adds the c2s 0x016 for each actor a partial update named. A participant request walk
-    /// replaces periodic datagrams, so the requests wait for it to end.
+    /// Adds the c2s 0x016 for each actor a partial update named, and the c2s 0x017 for the
+    /// actor the client holds only in part. A participant request walk replaces periodic
+    /// datagrams, so the requests wait for it to end.
     fn tick_partial_actor_requests(&mut self, payload: &mut Vec<u8>) {
         if self.event_load_requesting() || !self.send_cadence.due(std::time::Instant::now()) {
             return;
         }
         for index in std::mem::take(&mut self.ctx.pending_actor_requests) {
             payload.extend(build_subpacket_actor_request(self.sub_seq, index));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+        if let Some(request) = self.ctx.actor_sync.take() {
+            tracing::debug!(?request, "incomplete actor request");
+            payload.extend(actor_sync::build_subpacket_actor_resend(
+                self.sub_seq,
+                request,
+            ));
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
     }
@@ -2028,6 +2053,7 @@ impl<'a> Keepalive<'a> {
                 &mut self.sub_seq,
                 self.server_last_seq,
                 &mut self.auction,
+                &mut self.ctx.sysmes_resolver,
                 &self.event_tx,
             )
             .await;

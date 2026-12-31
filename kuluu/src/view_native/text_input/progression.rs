@@ -76,6 +76,11 @@ const COMBO_MAX: u32 = 75;
 /// Entry of [`MessageResource::Errors`]: "That command cannot be used outside
 /// of your Mog House."
 const OUTSIDE_MOG_HOUSE: u16 = 178;
+/// The errors entry of Mode Switch under a level restriction.
+const UNDER_LEVEL_RESTRICTION: u16 = 187;
+/// The status effects that shut off Mode Switch: level restriction, Besieged and
+/// Level Sync (server contract: LSB `data/status_effects.yaml`).
+const MODE_SWITCH_SHUT_OFF_BY: [u16; 3] = [143, 257, 269];
 
 const MERIT_HELP: &str = "Displays the list of adjustable categories.";
 const CATEGORY_HELP: &str = "Select the category you would like to adjust.";
@@ -191,6 +196,8 @@ enum MeritAction {
     PromptNo(usize, Spend),
     /// Enter on a Mode Switch row: Limit Points when true, else EXP.
     Mode(bool),
+    /// Enter on Mode Switch while a status shuts it off.
+    ModeShutOff,
 }
 
 impl MeritAction {
@@ -203,12 +210,13 @@ impl MeritAction {
             Self::PromptYes(row, spend) => (5, row, spend.index()),
             Self::PromptNo(row, spend) => (6, row, spend.index()),
             Self::Mode(limit) => (7, usize::from(limit), 0),
+            Self::ModeShutOff => (8, 0, 0),
         };
         MenuActionId(kind * 100 + row as u64 * 2 + spend)
     }
 
     fn of(id: MenuActionId) -> Option<Self> {
-        [Self::Mode(false), Self::Mode(true)]
+        [Self::Mode(false), Self::Mode(true), Self::ModeShutOff]
             .into_iter()
             .chain((0..HP_MP_ROWS.len()).flat_map(|row| {
                 std::iter::once(Self::Select(row)).chain(Spend::ALL.into_iter().flat_map(
@@ -401,6 +409,15 @@ fn job_level(snap: &SceneSnapshot, job: u8) -> u8 {
 
 /// The merit pages, published while Limit Breaker is held.
 fn merit_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
+    let shut_off = snap
+        .status_icons
+        .iter()
+        .any(|icon| MODE_SWITCH_SHUT_OFF_BY.contains(icon));
+    let mode_switch = if shut_off {
+        MenuRowAction::Domain(MeritAction::ModeShutOff.id())
+    } else {
+        MenuRowAction::OpenPage(MODE_SWITCH)
+    };
     let menu = page(
         "Merit Points",
         vec![
@@ -411,13 +428,7 @@ fn merit_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
                 true,
                 MenuRowAction::OpenPage(MERIT_CATEGORIES),
             ),
-            row(
-                2,
-                "Mode Switch",
-                "",
-                true,
-                MenuRowAction::OpenPage(MODE_SWITCH),
-            ),
+            row(2, "Mode Switch", "", true, mode_switch),
         ],
     );
     let mut categories: Vec<_> = CATEGORY_NAMES
@@ -644,8 +655,8 @@ fn open_stack(mode: Option<&InputMode>) -> Option<&MenuStack> {
 #[derive(Debug, PartialEq)]
 enum Effect {
     None,
-    /// Enter on a merit row outside the Mog House.
-    Refuse,
+    /// Print this errors entry.
+    Refuse(u16),
     Send(AgentCommand),
 }
 
@@ -658,7 +669,10 @@ fn step(stack: &mut MenuStack, action: MeritAction, snap: &SceneSnapshot) -> Eff
         }
     };
     match action {
-        MeritAction::Select(_) if !snap.self_in_mog_house() => return Effect::Refuse,
+        MeritAction::ModeShutOff => return Effect::Refuse(UNDER_LEVEL_RESTRICTION),
+        MeritAction::Select(_) if !snap.self_in_mog_house() => {
+            return Effect::Refuse(OUTSIDE_MOG_HOUSE)
+        }
         // A merit with neither action open does not open the menu.
         MeritAction::Select(merit) => {
             let state = MeritState::of(snap, merit);
@@ -735,10 +749,10 @@ fn apply_actions(
         };
         match effect {
             Effect::None => {}
-            Effect::Refuse => {
+            Effect::Refuse(entry) => {
                 feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
                     MessageResource::Errors,
-                    OUTSIDE_MOG_HOUSE,
+                    entry,
                 )));
             }
             Effect::Send(request) => {
@@ -972,6 +986,22 @@ mod tests {
         jobs[1].job_points = 500;
         snap.progression.job_points = Some(JobPointValues { access: true, jobs });
         snap
+    }
+
+    #[test]
+    fn a_level_restriction_shuts_off_mode_switch() {
+        for status in MODE_SWITCH_SHUT_OFF_BY {
+            let mut restricted = snap();
+            restricted.status_icons = vec![status];
+            let pages = merit_pages(&restricted);
+            let (_, menu) = pages.iter().find(|(id, _)| *id == MERIT_MENU).unwrap();
+            assert_eq!(
+                menu.rows[1].action,
+                MenuRowAction::Domain(MeritAction::ModeShutOff.id())
+            );
+        }
+        let id = MeritAction::ModeShutOff.id();
+        assert_eq!(MeritAction::of(id), Some(MeritAction::ModeShutOff));
     }
 
     #[test]

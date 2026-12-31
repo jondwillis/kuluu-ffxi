@@ -124,16 +124,13 @@ impl Keepalive<'_> {
                         .take(codec::SEARCH_COMMENT_LINE_LEN)
                         .collect::<String>()
                 });
-                let Some(payload) = build_subpacket_search_comment_for(
+                let payload = build_subpacket_search_comment_for(
                     self.sub_seq,
                     &lines,
                     self.login,
                     search_record_now(),
                     origin,
-                ) else {
-                    tracing::warn!(?origin, "search comment origin has no observed wire form");
-                    return Ok(Flow::Next);
-                };
+                );
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -615,6 +612,111 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    /// The requests that a window sends as it opens.
+    async fn window_request(&mut self, cmd: AgentCommand) {
+        use ffxi_proto::map::c2s;
+        let now = std::time::Instant::now();
+        match cmd {
+            AgentCommand::RequestAbilityList => {
+                let Some(own) = self.ctx.self_act_index else {
+                    return;
+                };
+                if self.rest_send_gate.admit(c2s::ABILITY_LIST_REQUEST, now) {
+                    let payload =
+                        ability_list::build_subpacket_ability_list_request(self.sub_seq, own);
+                    self.send_or_report(&payload, "ability list request").await;
+                }
+            }
+            AgentCommand::RequestUnityRankings => {
+                for kind in self.ctx.unity_requests.take_rankings(now) {
+                    let payload = unity_requests::build_subpacket_unity_request(
+                        c2s::UNITY_RANKING_REQUEST,
+                        self.sub_seq,
+                        kind,
+                    );
+                    self.send_or_report(&payload, "Unity ranking request").await;
+                }
+            }
+            AgentCommand::RequestRoeTotals if self.ctx.unity_requests.take_records(now) => {
+                let payload = unity_requests::build_subpacket_unity_request(
+                    c2s::ROE_TOTALS_REQUEST,
+                    self.sub_seq,
+                    0,
+                );
+                self.send_or_report(&payload, "Records of Eminence request")
+                    .await;
+            }
+            AgentCommand::ReportSupportOpened => {
+                let count = help_desk::next_support_opening(self.ctx.support_openings);
+                self.ctx.support_openings = count;
+                let payload = help_desk::build_subpacket_support_opened(self.sub_seq, count);
+                self.send_or_report(&payload, "Help Desk request").await;
+            }
+            _ => {}
+        }
+    }
+
+    /// The requests of the Help Desk's support pages.
+    async fn support_request(&mut self, cmd: AgentCommand) {
+        match cmd {
+            AgentCommand::ReportSupport {
+                report_type,
+                data_set,
+                visited,
+                page_keys,
+                input,
+            } => {
+                let call = help_desk::next_support_call(self.ctx.support_calls);
+                self.ctx.support_calls = call;
+                let report = help_desk::SupportReport {
+                    report_type,
+                    data_set,
+                    visited: &visited,
+                    page_keys: &page_keys,
+                    input: &input,
+                };
+                for payload in help_desk::build_subpackets_support_report(
+                    self.sub_seq,
+                    call,
+                    &report,
+                    self.ctx.self_pos.pos,
+                    self.last_keepalive_pos,
+                ) {
+                    self.send_or_report(&payload, "Help Desk report").await;
+                }
+                if report_type != ffxi_proto::map::support_report::VISIT {
+                    self.print_call_queued();
+                }
+            }
+            AgentCommand::DeleteGmAnswer => {
+                let payload = help_desk::build_subpacket_gm_answer_delete(self.sub_seq);
+                self.send_or_report(&payload, "GM answer delete").await;
+            }
+            AgentCommand::RequestRescue => {
+                let payload = help_desk::build_subpacket_rescue(self.sub_seq);
+                self.send_or_report(&payload, "rescue request").await;
+            }
+            _ => {}
+        }
+    }
+
+    /// "Your call has been placed in the queue.", system message 20.
+    fn print_call_queued(&mut self) {
+        let message = decode::SystemMessage {
+            para: 0,
+            para2: 0,
+            message_id: help_desk::CALL_QUEUED_MESSAGE,
+        };
+        let lines = self
+            .ctx
+            .sysmes_resolver
+            .system_message(&message, &self.character_name)
+            .unwrap_or_else(|| vec![build_system_message_line(message)]);
+        for line in lines {
+            let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+        }
+    }
+
     async fn send_linkshell_level(
         &mut self,
         index: u8,
@@ -890,6 +992,13 @@ impl Keepalive<'_> {
                 self.send_or_report(&payload, "alter ego points request")
                     .await;
             }
+            AgentCommand::RequestAbilityList
+            | AgentCommand::RequestUnityRankings
+            | AgentCommand::RequestRoeTotals
+            | AgentCommand::ReportSupportOpened => self.window_request(cmd).await,
+            AgentCommand::ReportSupport { .. }
+            | AgentCommand::DeleteGmAnswer
+            | AgentCommand::RequestRescue => self.support_request(cmd).await,
             AgentCommand::RequestCelestite => {
                 let payload = build_subpacket_celestite_request(self.sub_seq);
                 self.send_or_report(&payload, "Celestite request").await;

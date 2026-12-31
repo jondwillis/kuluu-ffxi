@@ -147,6 +147,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         currencies_2: s.currencies_2.clone(),
         party_member_list: party_member_list_to_wire(&s.party_member_list),
         party_requests: s.party_requests.clone(),
+        party_quartermaster: s.party_quartermaster.clone(),
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         player_search: player_search_to_wire(&s.player_search),
         player_comment: s.player_comment.clone(),
@@ -722,6 +723,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         }),
         AgentEvent::EventMusicRestart => Some(wire::ViewerEvent::EventMusicRestart),
         AgentEvent::ItemNamesLookedUp { ids } => Some(wire::ViewerEvent::ItemNamesLookedUp { ids }),
+        AgentEvent::GmAnswerReceived { text, .. } => Some(wire::ViewerEvent::GmAnswer { text }),
         AgentEvent::EventSoundVolume {
             mask,
             permille,
@@ -888,6 +890,10 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::VanaTimeSynced { game_time })
         }
         AgentEvent::AuctionMenuOpened => Some(wire::ViewerEvent::AuctionMenuOpened),
+        // The viewer prints the bid line, which some results do not have.
+        AgentEvent::AuctionBidResult { result, .. } if !crate::auction::prints_bid_line(result) => {
+            None
+        }
         AgentEvent::AuctionBidResult {
             ok,
             item_no,
