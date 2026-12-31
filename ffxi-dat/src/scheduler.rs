@@ -5,7 +5,7 @@ mod clock_gate;
 mod target_point;
 mod weapon_trace;
 
-pub use body_stage::BodyStage;
+pub use body_stage::{routine_body_size, BodyStage, StageFloat};
 pub use clock_gate::{
     ClockGateCheck, ClockGatedRoutine, ClockWindow, CLOCK_TICKS_PER_DAY,
     CLOCK_TICKS_PER_VANA_SECOND,

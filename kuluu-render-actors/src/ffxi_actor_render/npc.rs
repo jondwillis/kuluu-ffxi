@@ -51,7 +51,11 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
     let clips: &mut Vec<_> = Arc::make_mut(&mut animations);
     ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, clips);
     ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, &mut action_assets.animations);
-    let plate_reference = init_timeline(&schedulers, &[])
+    let init = init_timeline(&schedulers, &[]);
+    let routine_size = init.as_ref().and_then(|init| {
+        ffxi_dat::scheduler::routine_body_size(init.stages.iter().map(|t| &t.stage))
+    });
+    let plate_reference = init
         .and_then(|init| {
             ffxi_dat::scheduler::routine_plate_reference(init.stages.iter().map(|t| &t.stage))
         })
@@ -83,6 +87,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference,
+        routine_size,
         collision_spheres: dir.first_collision_spheres(),
     })
 }
@@ -394,6 +399,7 @@ fn compose_npc(
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
+        routine_size: None,
         collision_spheres: Vec::new(),
     })
 }

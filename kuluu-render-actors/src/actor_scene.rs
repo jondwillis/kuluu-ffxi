@@ -140,7 +140,11 @@ impl Plugin for ActorBoundsPlugin {
         use kuluu_render_core::schedule_sets::ActorPresentationSet;
         app.add_systems(
             Update,
-            ffxi_actor_render::track_joint_nameplate_offsets
+            (
+                ffxi_actor_render::track_joint_nameplate_offsets,
+                ffxi_actor_render::body_anchor::track_marker_points,
+                ffxi_actor_render::body_anchor::end_anchor_lifts,
+            )
                 .in_set(ActorPresentationSet::Attachments),
         )
         .add_systems(

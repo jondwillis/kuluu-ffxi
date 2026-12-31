@@ -1,10 +1,23 @@
 //! The stages that set a value of the routine's actor
 //! (docs/charts/effects-stages-and-commands-ignored.md, "Body stages").
 
-use super::StageKind;
+use super::{SchedulerStage, StageKind};
 
+const BODY_SIZE_OPCODE: u8 = 0x99;
 const AUTO_RUN_STARTS_OPCODE: u8 = 0x9A;
+const MARKER_REFERENCE_OPCODE: u8 = 0x9E;
+const ANCHOR_LIFT_OPCODE: u8 = 0xB4;
 const VALUE_OFFSET: usize = 8;
+
+/// An authored float that keeps its bits, so [`StageKind`] stays `Eq`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StageFloat(u32);
+
+impl StageFloat {
+    pub fn get(self) -> f32 {
+        f32::from_bits(self.0)
+    }
+}
 
 /// One value that a routine sets on its actor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,6 +25,25 @@ pub enum BodyStage {
     /// 0x9A - while `off`, a model load and a return from hiding start no auto-run generator.
     /// Generators that run already go on.
     AutoRunStarts { off: bool },
+    /// 0x9E - the skeleton reference that the target arrow points at.
+    MarkerReference(u8),
+    /// 0xB4 - for `duration_frames`, moves the name and the target arrow by yalms in DAT axes,
+    /// where negative is up.
+    AnchorLift(StageFloat),
+    /// 0x99 - the size of the body on all axes. A negative value removes it.
+    Size(StageFloat),
+}
+
+/// The body size that a routine leaves on its actor.
+pub fn routine_body_size<'a>(stages: impl IntoIterator<Item = &'a SchedulerStage>) -> Option<f32> {
+    stages
+        .into_iter()
+        .filter_map(|stage| match stage.kind {
+            StageKind::Body(BodyStage::Size(size)) => Some(size.get()),
+            _ => None,
+        })
+        .last()
+        .filter(|size| *size >= 0.0)
 }
 
 impl BodyStage {
@@ -22,6 +54,9 @@ impl BodyStage {
             AUTO_RUN_STARTS_OPCODE => Some(Self::AutoRunStarts {
                 off: value & 1 != 0,
             }),
+            MARKER_REFERENCE_OPCODE => Some(Self::MarkerReference(value as u8)),
+            ANCHOR_LIFT_OPCODE => Some(Self::AnchorLift(StageFloat(value))),
+            BODY_SIZE_OPCODE => Some(Self::Size(StageFloat(value))),
             _ => None,
         }
     }
@@ -61,6 +96,38 @@ mod tests {
                 StageKind::Body(BodyStage::AutoRunStarts { off })
             );
         }
+    }
+
+    #[test]
+    fn the_marker_lift_and_size_stages_read_their_values() {
+        assert_eq!(
+            kind(MARKER_REFERENCE_OPCODE, 3, 30),
+            StageKind::Body(BodyStage::MarkerReference(30))
+        );
+        let lift: f32 = -1.5;
+        let StageKind::Body(BodyStage::AnchorLift(value)) =
+            kind(ANCHOR_LIFT_OPCODE, 3, lift.to_bits())
+        else {
+            panic!("not a lift");
+        };
+        assert_eq!(value.get(), lift);
+    }
+
+    #[test]
+    fn the_last_size_of_a_routine_stays_and_a_negative_one_removes_it() {
+        let sizes = |values: &[f32]| {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            for value in values {
+                body.extend_from_slice(&[BODY_SIZE_OPCODE, 3, 0, 0, 0, 0, 0, 0]);
+                body.extend_from_slice(&value.to_le_bytes());
+            }
+            let routine = Scheduler::parse(*b"init", &body).unwrap();
+            routine_body_size(routine.stages.iter().map(|timed| &timed.stage))
+        };
+        assert_eq!(sizes(&[1.25]), Some(1.25));
+        assert_eq!(sizes(&[1.25, 1.5]), Some(1.5));
+        assert_eq!(sizes(&[1.25, -1.0]), None);
+        assert_eq!(sizes(&[]), None);
     }
 
     #[test]

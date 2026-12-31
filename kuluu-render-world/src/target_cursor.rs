@@ -14,10 +14,11 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use crate::camera::{nameplate_anchor, OperatorCamera};
+use crate::camera::OperatorCamera;
 use kuluu_render_actors::scene::{NameplateLocator, Target};
 use kuluu_render_core::components::{MountedRider, WorldEntity};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
+use kuluu_render_core::nameplate_locator::{marker_anchor, AnchorLift, MarkerPoint};
 use kuluu_render_core::target_state::TargetMarksHidden;
 use kuluu_render_ui::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiBlend, ByteSpaceUiQuad};
 use kuluu_render_ui::input_mode::{CommandReach, CommandSpan};
@@ -616,6 +617,8 @@ fn place_target_cursor(
         Option<&kuluu_render_core::components::ActorVisualPosition>,
         Has<MountedRider>,
         Option<&TargetCursorAnchor>,
+        Option<&MarkerPoint>,
+        Option<&AnchorLift>,
     )>,
     mut cursors: Query<(&TargetCursor, &mut Node, &mut Visibility)>,
     mut frames: Query<
@@ -688,13 +691,13 @@ fn place_target_cursor(
         if let Some(point) = ground.filter(|_| role == CursorRole::Subject) {
             return on_point(point);
         }
-        let (t, _, locator, visual, mounted, point) =
+        let (t, _, locator, visual, mounted, point, marker, lift) =
             actors.iter().find(|(_, w, ..)| w.id == id)?;
         if let Some(point) = point {
             return on_point(point.0);
         }
         let placement = visual.map_or(*t, |position| position.transform(t));
-        let anchor = nameplate_anchor(&placement, locator, mounted)?;
+        let anchor = marker_anchor(&placement, locator, mounted, marker, lift)?;
         let full_size = marks.as_deref().is_some_and(|marks| marks.contains(id));
         cursor_tip(
             camera,

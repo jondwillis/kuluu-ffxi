@@ -3,6 +3,8 @@
 
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{BodyStage, StageKind};
+use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
+use kuluu_render_core::nameplate_locator::{AnchorLift, MarkerPoint};
 
 use super::SchedulerStageEvent;
 
@@ -15,16 +17,42 @@ pub struct AutoRunStartsOff;
 ///
 /// The auto-run starts of a model come before its `init` routine, so this runs after them: the
 /// first model of an actor always starts its effects, whatever its `init` sets.
-pub fn apply_body_stages(mut events: MessageReader<SchedulerStageEvent>, mut commands: Commands) {
+pub fn apply_body_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    q_root: Query<&FfxiRenderRoot>,
+    mut commands: Commands,
+) {
     for ev in events.read() {
         let StageKind::Body(stage) = ev.stage.stage.kind else {
             continue;
         };
         let mut actor = commands.entity(ev.actor);
         match stage {
-            BodyStage::AutoRunStarts { off: true } => actor.try_insert(AutoRunStartsOff),
-            BodyStage::AutoRunStarts { off: false } => actor.try_remove::<AutoRunStartsOff>(),
-        };
+            BodyStage::AutoRunStarts { off: true } => {
+                actor.try_insert(AutoRunStartsOff);
+            }
+            BodyStage::AutoRunStarts { off: false } => {
+                actor.try_remove::<AutoRunStartsOff>();
+            }
+            BodyStage::MarkerReference(reference) => {
+                if let Ok(root) = q_root.get(ev.actor) {
+                    actor.try_insert(MarkerPoint {
+                        reference,
+                        root: root.0,
+                        offset: None,
+                    });
+                }
+            }
+            BodyStage::AnchorLift(value) => {
+                actor.try_insert(AnchorLift {
+                    rise: -value.get(),
+                    frames_left: ev.stage.stage.duration_u32() as f32,
+                    routine: ev.identity.routine_instance,
+                });
+            }
+            // The model load reads the size from `init`, the only routine that sets it.
+            BodyStage::Size(_) => {}
+        }
     }
 }
 
@@ -68,5 +96,24 @@ mod tests {
         assert!(off(&app));
         fire(&mut app, actor, AUTO_RUN_STARTS, 0, 0);
         assert!(!off(&app));
+    }
+
+    #[test]
+    fn the_marker_and_lift_stages_set_the_anchors_of_their_actor() {
+        const MARKER_REFERENCE: u8 = 0x9E;
+        const ANCHOR_LIFT: u8 = 0xB4;
+        let (mut app, actor) = app();
+        fire(&mut app, actor, MARKER_REFERENCE, 0, 30);
+        assert!(app.world().get::<MarkerPoint>(actor).is_none(), "no model");
+        let root = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(FfxiRenderRoot(root));
+        fire(&mut app, actor, MARKER_REFERENCE, 0, 30);
+        let point = app.world().get::<MarkerPoint>(actor).unwrap();
+        assert_eq!((point.reference, point.root), (30, root));
+        fire(&mut app, actor, ANCHOR_LIFT, 600, (-1.5f32).to_bits());
+        let lift = app.world().get::<AnchorLift>(actor).unwrap();
+        assert_eq!((lift.rise, lift.frames_left), (1.5, 600.0));
     }
 }
