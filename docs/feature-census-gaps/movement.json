@@ -489,7 +489,7 @@
    "owner_bead": "kuluu-next-fk50.226",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -501,7 +501,10 @@
     "that the sender pace equals current speed (step read, product with input not followed)",
     "how evenly movement times keep the drawn pace between packets"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "movement: Another player seen moving at half the base speed or less: walk clip rate, and the change between walk and run at half speed"
+   ]
   },
   {
    "family": "movement",
