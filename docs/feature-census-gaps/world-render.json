@@ -6292,7 +6292,7 @@
    "owner_bead": "kuluu-next-dwfc.5.6.2",
    "confidence": "charted",
    "reachability": "!exec SendEntityVisualPacket(17559913,'kan1') at !pos -426.21 4.1 -4.3 191; one line reaches both clients. LSB never sends kan1 itself, so this is staged. Script: build/implement-2d89/checks/g205_geyser.py.",
-   "basis": "Static read of pin 4cb22de1, game 30261102_0, no trial: kan1 to kan3 exist only as routines of the zone model DAT (file 291). They do not loop, so zone load does not start them. No event script of the zone and no other zone routine names them. Only s2c 0x039 passes a name from the server to a zone DAT search. kan1 lasts 2800 frames (about 47 s) and starts the 0x2C wave generator at frame 920. Kuluu has the same rule in code (scheduler_runtime/server_routine.rs); not run. docs/s2c-038-routine-lookup-research-20261206.md"
+   "basis": "Static read of pin 4cb22de1, game 30261102_0, no trial: kan1 to kan3 exist only as routines of the zone model DAT (file 291). They do not loop, so zone load does not start them. No event script of the zone and no other zone routine names them. Only s2c 0x039 passes a name from the server to a zone DAT search. kan1 lasts 2800 frames (about 47 s) and starts the 0x2C wave generator at frame 920. Kuluu has the same rule in code (scheduler_runtime/server_routine.rs); not run. docs/s2c-038-routine-lookup-research-20261206.md. Check build/implement-2d89/checks/g205_geyser.py."
   },
   {
    "family": "world-render",

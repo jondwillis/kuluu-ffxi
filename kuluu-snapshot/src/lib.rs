@@ -3231,9 +3231,7 @@ impl SceneSnapshot {
     pub fn self_house_record_pending(&self) -> bool {
         self.self_in_mog_house()
             && self.mh_guest.is_none()
-            && self
-                .zone_id
-                .is_some_and(|zone| matches!(zone, 230..=232 | 234..=236 | 238..=241))
+            && self.zone_id.is_some_and(awaits_own_house_record)
     }
 
     /// The server id of the Moogle of the Mog House, if one is present.
@@ -3243,6 +3241,12 @@ impl SceneSnapshot {
             .find(|e| e.kind == EntityKind::Npc && e.name.as_deref() == Some("Moogle"))
             .map(|e| e.id)
     }
+}
+
+/// Whether the Mog House of `zone_id` waits for the own house record
+/// ([`SceneSnapshot::self_house_record_pending`]).
+pub fn awaits_own_house_record(zone_id: u16) -> bool {
+    matches!(zone_id, 230..=232 | 234..=236 | 238..=241)
 }
 
 /// The nation of a starting city zone: 0 San d'Oria, 1 Bastok, 2 Windurst.

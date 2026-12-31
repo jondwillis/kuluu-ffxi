@@ -16,9 +16,10 @@ mod job_lock;
 mod layout;
 mod mannequin;
 mod remodel;
-use exits::areas_menu;
 #[cfg(test)]
 use exits::NOT_READY_FOR_MOG_GARDENS;
+use exits::{areas_menu, rows_with_dim_floors};
+pub use exits::{MogExitOptions, MogHouseOccupancy};
 pub use gardening::{
     examine_line, GardeningRequest, GardeningStep, MoogleLine, PotMenu, SeedStack,
     CRYSTAL_SAFE_LINE, DRY_FLOWERS_ROW, DRY_LINES, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_ROW,
@@ -69,54 +70,6 @@ pub const SELECT_AREA_ROW: &str = "Select an area to exit to.";
 pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
 /// The text colour code of a row the character cannot choose (dim).
 const DIALOG_COLOR_UNAVAILABLE: u8 = kuluu_snapshot::CHOICE_RUN_UNAVAILABLE;
-
-/// What the exit door offers, derived from session state in one place.
-///
-/// The reference lists several destinations once exit quests or the 2F unlock
-/// are done. The login packet's exit bit is non-zero only after the region's
-/// exit quest (vendor/server/src/map/packets/s2c/0x00a_login.cpp
-/// GetMogHouseLeavingFlag), so a known area list also opens the destinations.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MogExitOptions {
-    ConfirmOnly,
-    Destinations,
-}
-
-impl MogExitOptions {
-    pub fn for_room(myroom: &MyRoomInfo, mh_2f_unlocked: Option<bool>) -> Self {
-        if myroom.sub_map == ServerLoginMyroom::SUB_MAP_2F
-            || mh_2f_unlocked == Some(true)
-            || !district_rows(myroom.exit_bit).is_empty()
-        {
-            Self::Destinations
-        } else {
-            Self::ConfirmOnly
-        }
-    }
-}
-
-/// Whose Mog House the player stands in.
-///
-/// The 0x067 self sync carries a guest byte: 1 in another character's house and
-/// 0 in the player's own (docs/storage-command-observations.json). The door menu
-/// differs by occupancy (docs/mog-house-visitor-signal-observations-20261215.json).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum MogHouseOccupancy {
-    #[default]
-    Owner,
-    Visitor,
-}
-
-impl MogHouseOccupancy {
-    /// An unknown guest byte gives the owner's door, as before this byte was read.
-    pub fn from_guest(guest: Option<bool>) -> Self {
-        if guest == Some(true) {
-            Self::Visitor
-        } else {
-            Self::Owner
-        }
-    }
-}
 
 // Mog Menu labels, order, prompts, and disabled rules follow a private-server
 // client observed 2026-07-17 (untracked note 2026-07-17-moghouse-menu.md): an
@@ -712,20 +665,20 @@ impl LocalMenuSession {
         dialog
     }
 
-    /// Opens what the exit door offers. A visitor gets the visitor list. An owner
-    /// with no extra destination gets the Moogle confirm, otherwise the destination list.
+    /// Opens what the exit door offers: the Moogle's question, or the list of
+    /// destinations as the owner or another character sees it.
     pub fn open_mh_exit(
         &mut self,
         myroom: &MyRoomInfo,
         mh_2f_unlocked: Option<bool>,
         occupancy: MogHouseOccupancy,
     ) -> DialogState {
-        if occupancy == MogHouseOccupancy::Visitor {
-            return self.open_mh_visitor_destinations(myroom);
-        }
-        match MogExitOptions::for_room(myroom, mh_2f_unlocked) {
-            MogExitOptions::ConfirmOnly => self.open_mh_confirm(myroom),
-            MogExitOptions::Destinations => self.open_mh_destinations(myroom, mh_2f_unlocked),
+        match (MogExitOptions::for_room(myroom, occupancy), occupancy) {
+            (MogExitOptions::ConfirmOnly, _) => self.open_mh_confirm(myroom),
+            (MogExitOptions::Destinations, MogHouseOccupancy::Owner) => {
+                self.open_mh_destinations(myroom, mh_2f_unlocked)
+            }
+            (MogExitOptions::Destinations, _) => self.open_mh_visitor_destinations(myroom),
         }
     }
 
@@ -752,11 +705,10 @@ impl LocalMenuSession {
         dialog
     }
 
-    /// The exit-door destination menu. "Change floors." shows when the player is
-    /// on the 2F — LSB forces the full menu there (0x00a_login.cpp MH branch) —
-    /// or when the 2F-unlock bit (char_sync.cpp CCharSyncPacket::CCharSyncPacket) is known true; the server's
-    /// rejection of a locked 2F request is log-only, so an ungated row would
-    /// fail silently.
+    /// The exit-door destination menu. "Change floors." is dim until the
+    /// 2F-unlock bit (char_sync.cpp CCharSyncPacket::CCharSyncPacket) is known
+    /// true or the player stands on the 2F. The server's rejection of a locked
+    /// 2F request is log-only.
     pub fn open_mh_destinations(
         &mut self,
         myroom: &MyRoomInfo,
@@ -772,15 +724,16 @@ impl LocalMenuSession {
                 }),
             ),
         ];
-        if on_2f || mh_2f_unlocked == Some(true) {
-            let exit_bit = myroom.exit_bit;
-            let target = if on_2f {
-                MogHouseExit::Mog1F { exit_bit }
-            } else {
-                MogHouseExit::Mog2F { exit_bit }
-            };
-            rows.push((CHANGE_FLOORS_ROW.to_string(), Action::Exit(target)));
-        }
+        let exit_bit = myroom.exit_bit;
+        let other_floor = if on_2f {
+            Action::Exit(MogHouseExit::Mog1F { exit_bit })
+        } else if mh_2f_unlocked == Some(true) {
+            Action::Exit(MogHouseExit::Mog2F { exit_bit })
+        } else {
+            Action::Inert
+        };
+        let colors = rows_with_dim_floors(matches!(other_floor, Action::Inert));
+        rows.push((CHANGE_FLOORS_ROW.to_string(), other_floor));
         if !district_rows(myroom.exit_bit).is_empty() {
             rows.push((
                 SELECT_AREA_ROW.to_string(),
@@ -790,7 +743,10 @@ impl LocalMenuSession {
             ));
         }
         let mut dialog = self.open_root(Menu {
-            view: MenuView::default(),
+            view: MenuView {
+                colors,
+                ..MenuView::default()
+            },
             level: None,
             npc_id: MH_DOOR_ENTITY_ID,
             npc_name: MH_DOOR_NAME,
@@ -819,15 +775,9 @@ impl LocalMenuSession {
         if !district_rows(exit_bit).is_empty() {
             rows.push((SELECT_AREA_ROW.to_string(), Action::OpenAreas { exit_bit }));
         }
-        let mut colors = vec![Vec::new(); rows.len()];
-        colors[2] = vec![ChoiceColorRun {
-            start: 0,
-            end: CHANGE_FLOORS_ROW.len() as u32,
-            code: DIALOG_COLOR_UNAVAILABLE,
-        }];
         let mut dialog = self.open_root(Menu {
             view: MenuView {
-                colors,
+                colors: rows_with_dim_floors(true),
                 ..MenuView::default()
             },
             level: None,
@@ -1820,29 +1770,57 @@ mod tests {
     }
 
     #[test]
-    fn the_destination_list_waits_for_the_unlock_or_the_second_floor() {
+    fn only_a_gated_city_leaves_the_occupancy_unrecorded() {
+        use MogHouseOccupancy::{Owner, Unrecorded, Visitor};
+        assert_eq!(MogHouseOccupancy::in_zone(None, 230), Unrecorded);
+        assert_eq!(MogHouseOccupancy::in_zone(None, 243), Owner);
+        assert_eq!(MogHouseOccupancy::in_zone(Some(false), 230), Owner);
+        assert_eq!(MogHouseOccupancy::in_zone(Some(true), 230), Visitor);
+    }
+
+    #[test]
+    fn the_destination_list_waits_for_an_exit_quest_or_the_second_floor() {
         use MogExitOptions::{ConfirmOnly, Destinations};
-        let options = |sub, unlocked| MogExitOptions::for_room(&room(sub, 0), unlocked);
-        assert_eq!(options(0, None), ConfirmOnly);
-        assert_eq!(options(0, Some(false)), ConfirmOnly);
-        assert_eq!(options(0, Some(true)), Destinations);
-        assert_eq!(options(ServerLoginMyroom::SUB_MAP_2F, None), Destinations);
+        use MogHouseOccupancy::{Owner, Unrecorded, Visitor};
+        const UPSTAIRS: u8 = ServerLoginMyroom::SUB_MAP_2F;
+        let options = |sub, bit, who| MogExitOptions::for_room(&room(sub, bit), who);
+        for who in [Owner, Visitor, Unrecorded] {
+            assert_eq!(options(0, 0, who), ConfirmOnly);
+            assert_eq!(options(0, 1, who), Destinations);
+        }
+        assert_eq!(options(UPSTAIRS, 0, Owner), Destinations);
+        assert_eq!(options(UPSTAIRS, 1, Unrecorded), ConfirmOnly);
+    }
+
+    #[test]
+    fn before_the_house_record_the_door_lists_the_rows_of_another_house() {
+        let mut s = LocalMenuSession::new();
+        let f = s.open_mh_exit(&room(0, 1), None, MogHouseOccupancy::Unrecorded);
+        assert_eq!(
+            f.choices,
+            vec![STAY_ROW, LEAVE_ROW, CHANGE_FLOORS_ROW, SELECT_AREA_ROW]
+        );
+        assert_eq!(colour_code(&f, 2), Some(DIALOG_COLOR_UNAVAILABLE));
     }
 
     /// LSB sends a non-zero exit bit only after the region's exit quest, so the
-    /// area list opens without the 2F unlock and keeps "Select an area to exit to.".
+    /// area list opens without the 2F unlock, with "Change floors." dim.
     #[test]
     fn a_finished_exit_quest_opens_the_destinations_without_the_unlock() {
         use MogExitOptions::Destinations;
         for exit_bit in [1, 9] {
             for unlocked in [None, Some(false)] {
                 assert_eq!(
-                    MogExitOptions::for_room(&room(0, exit_bit), unlocked),
+                    MogExitOptions::for_room(&room(0, exit_bit), MogHouseOccupancy::Owner),
                     Destinations
                 );
                 let mut s = LocalMenuSession::new();
                 let f = s.open_mh_exit(&room(0, exit_bit), unlocked, MogHouseOccupancy::Owner);
-                assert_eq!(f.choices, vec![STAY_ROW, HOME_ROW, SELECT_AREA_ROW]);
+                assert_eq!(
+                    f.choices,
+                    vec![STAY_ROW, HOME_ROW, CHANGE_FLOORS_ROW, SELECT_AREA_ROW]
+                );
+                assert_eq!(colour_code(&f, 2), Some(DIALOG_COLOR_UNAVAILABLE));
             }
         }
     }
@@ -2437,8 +2415,8 @@ mod tests {
 
         let f = s.open_mh_destinations(&room(0, 1), None);
         assert!(
-            !f.choices.iter().any(|c| c == CHANGE_FLOORS_ROW),
-            "unknown 2F unlock hides the row (server rejection is silent)"
+            matches!(pick(&mut s, &f, CHANGE_FLOORS_ROW), Advance::Frame(_)),
+            "an unknown 2F unlock sends nothing (server rejection is silent)"
         );
         s.clear();
     }

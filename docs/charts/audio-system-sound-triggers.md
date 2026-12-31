@@ -43,10 +43,13 @@ Each window has three switches, for the cursor sound, the confirm sound and the 
 - Cursor on: a move to another row plays 1.
 - Confirm on: a confirm plays 4 when the row is dim and 2 when it is not.
 - Cancel on: a cancel plays 3.
+- These sounds start before the window's own handler runs. So when one key plays 2 and 4, the 2 starts first.
 - The main menu and the second Commands page have the confirm sound off. A dim row there is silent, and each open row plays 2 from its own code.
 
 ### Event windows
 
+- The list of the Linkshell Concierge and its filter box: 1, 2 and 3, and 13 toward the box
+  ([rule](ui-menus-window-key-panes.md#filter-box-of-an-event-list)).
 - A choice list plays 3 for a cancel that the event allows, and 4 for a cancel that it refuses.
 - A message page plays 3 for a cancel that the event allows, and nothing for one that it refuses.
 - An event that runs with no message window plays 3 for a cancel that it allows.
@@ -203,9 +206,6 @@ These rules were read from the client. No trial covers them.
 - The handler of the own bazaar price control was not found.
 - The order in which the 3 and the 13 of a cancelled macro Options box are heard.
 - Whether a key can turn a page that also turns by itself. Kuluu keeps such a page silent.
-- The event list's filter box: the sounds of a move, a confirm and a cancel inside it. Its window key is in
-  [ui-menus-window-key-panes.md](ui-menus-window-key-panes.md#filter-box-of-an-event-list).
 - Whether an empty slot of the Receive window has another sound than 2. No dim state was found there.
-- The order in which 2 and 4 are heard when one key starts both.
 - The option and the count behind sound 39. The PlayOnline meaning is inferred from the two readers.
 - A sub-target line that opens the sub-target cursor now plays 2 before 9 and 10 in Kuluu. An earlier trial listed 2 for a sent chat command, and 9 and 10 for the cursor, but not all three in one key.

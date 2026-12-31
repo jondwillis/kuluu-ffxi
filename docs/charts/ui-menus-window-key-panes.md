@@ -75,20 +75,23 @@ Unknowns:
 
 ## Filter box of an event list
 
-Question: which sound does the window key play between an event list and its filter box?
+Question: which sounds do the keys play in an event list and in its filter box? The one known list is that of the Linkshell Concierge.
 
 Rule:
 
 - The key in the list gives the keys to the filter box, with 13.
-- The key and Cancel in the filter box give them back. That handler plays no sound for either.
+- The key and Cancel in the filter box give them back. The box's own handler plays no sound at all.
+- The generic window rule sounds in the box: a move 1, Enter 2 and Cancel 3. So the key that goes back is the only silent one.
+- The four rows wrap: Up on the first row goes to the last one, and Down on the last row to the first.
+- The box's cursor goes to the first row when the event opens the list. Enter, Cancel and the key leave it where it is.
+- In the list a move plays 1 and a press at an edge is silent. Enter plays 2 on each row, the header row included, where it does
+  nothing more. Cancel plays 3. The list handler has no refusal in this use, so 4 is not heard.
 
-Read from: list `0x101E5A10`, box `0x101E5FB0` (menu name `lscswin`).
+Read from: list `0x101E5A10` and `0x101E5C60`, box `0x101E5FB0`, `0x101E5F50` and its opening `0x101E5F20` (menu name `lscswin`, its cursor
+links in `ROM/119/51.DAT`), scrolled list `0x101F8280`, generic rule `0x101196F0`. No code turns off a sound switch of the box.
 
-Kuluu: `PaneFocus::sounds_after` in `pane_switch_sound.rs`.
-
-Unknowns:
-
-- Whether the generic window rule adds 3 to the Cancel and 2 to the Enter in the box.
+Kuluu: `PaneFocus::sounds_after` in `pane_switch_sound.rs` plays 13. `list_window_cue` in `dialog.rs` plays the others, and
+`handle_list_window` wraps the rows and keeps the cursor (built, not compiled). Check: `g613_list_filter_cues.py`.
 
 ## Automaton equipment
 

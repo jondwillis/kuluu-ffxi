@@ -107,10 +107,13 @@
    "family": "bazaar",
    "scenario": "Purchase window tax note and the pending invitation question",
    "feature_id": "bazaar.purchase-window-tax-note-and-the-pending-f544a2",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.23",
-   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#bazaar-tax-note and #invitation-window. Both are built and not compared; checks g472_bazaar_tax and g473_invitation_window."
+   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#bazaar-tax-note and #invitation-window. Both are built and not compared; checks g472_bazaar_tax and g473_invitation_window.",
+   "chart": "docs/charts/chat-client-side-lines.md#bazaar-tax-note",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
   }
  ]
 }

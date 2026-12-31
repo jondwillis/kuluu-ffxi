@@ -444,12 +444,18 @@ pub(crate) fn dialog_input_system(
             }
         }
         let row_before = cursor.cursor;
+        let filter_row_before = cursor.list.filter_cursor;
         let list = sounding_rows(scene_state.snapshot.dialog.as_ref()).cloned();
         let answer = event_answer_cue(
             scene_state.snapshot.dialog.as_ref(),
             bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
             bindings.matches_logical(Action::NavCancel, &ev.logical_key),
         );
+        let listing = scene_state
+            .snapshot
+            .dialog
+            .as_ref()
+            .is_some_and(|dialog| dialog.concierge_list && !dialog.text_entry);
         let next = handle_dialog_key(
             &ev.logical_key,
             &bindings,
@@ -460,6 +466,15 @@ pub(crate) fn dialog_input_system(
         );
         if let Some(cue) = answer {
             cues.play(cue);
+        }
+        if listing {
+            if let Some(cue) = list_window_cue(
+                cursor.cursor != row_before || cursor.list.filter_cursor != filter_row_before,
+                bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
+                bindings.matches_logical(Action::NavCancel, &ev.logical_key),
+            ) {
+                cues.play(cue);
+            }
         }
         if let Some(list) = &list {
             if cursor.cursor != row_before {
@@ -638,7 +653,7 @@ impl DialogCues<'_> {
         let Some(rows) = sounding_rows(dialog) else {
             return;
         };
-        if refuses_held_item(rows, choice) {
+        if refuses_held_item(rows, choice) || refuses_floor_change(rows, choice) {
             self.play(|table| table.ui_menu_confirm);
         }
         self.play(row_confirm_cue(rows, choice));
@@ -677,6 +692,19 @@ fn event_answer_cue(
         return Some(|table| table.ui_menu_cancel);
     }
     rows.then_some(|table| table.ui_menu_error)
+}
+
+/// The cue of a key in an event's list window or its filter box. A confirm sounds on the header
+/// row too, and a cancel while the event refuses it
+/// (docs/charts/ui-menus-window-key-panes.md, "Filter box of an event list").
+fn list_window_cue(moved: bool, confirm: bool, cancel: bool) -> Option<CuePick> {
+    if confirm {
+        Some(|table| table.ui_menu_confirm)
+    } else if cancel {
+        Some(|table| table.ui_menu_cancel)
+    } else {
+        moved.then_some(|table| table.ui_menu_move)
+    }
 }
 
 /// What a placement arrow moves: the footprint's cell or the wall slot.
@@ -734,6 +762,19 @@ fn refuses_held_item(dialog: &kuluu_snapshot::DialogState, choice: u32) -> bool 
         && dialog.refuses_choice(choice as usize)
 }
 
+/// Whether `choice` is the dim "Change floors." of the Mog House door. The confirm cue plays
+/// before the error cue then (docs/charts/slash-commands-mog-house-words.md, "The exit list").
+fn refuses_floor_change(dialog: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    use kuluu_session::local_menu::{CHANGE_FLOORS_ROW, MH_DOOR_NAME};
+    let row = choice as usize;
+    dialog.npc_name.as_deref() == Some(MH_DOOR_NAME)
+        && dialog
+            .choices
+            .get(row)
+            .is_some_and(|label| label == CHANGE_FLOORS_ROW)
+        && dialog.choice_unavailable(row)
+}
+
 /// Whether `dialog` draws a grid that cues none of its keys. The job grid and
 /// the mannequin's slot grid cue them as a row list does.
 fn silent_grid(dialog: &kuluu_snapshot::DialogState) -> bool {
@@ -785,7 +826,7 @@ fn row_confirm_cue(dialog: &kuluu_snapshot::DialogState, choice: u32) -> CuePick
             .choice_colors
             .get(row)
             .is_some_and(|runs| runs.iter().any(|run| run.code == JOB_RUN_DIM)),
-        _ => dialog.refuses_choice(row),
+        _ => dialog.refuses_choice(row) || refuses_floor_change(dialog, choice),
     };
     if dim {
         |table| table.ui_menu_error
@@ -803,6 +844,7 @@ fn leaves_through_mog_house_door(dialog: &kuluu_snapshot::DialogState, choice: u
     dialog.npc_name.as_deref() == Some(MH_DOOR_NAME)
         && dialog.choices.iter().any(|c| c == HOME_ROW)
         && matches!(row, Some(HOME_ROW | CHANGE_FLOORS_ROW))
+        && !refuses_floor_change(dialog, choice)
 }
 
 /// Whether a key-repeat event is dropped before it reaches a choice frame.
@@ -1573,6 +1615,26 @@ mod plugin_tests {
         (dialog, listing)
     }
 
+    /// The cue of the window key belongs to `pane_switch_sound`, which does not run here.
+    #[test]
+    fn the_list_window_and_its_filter_box_cue_moves_confirms_and_cancels() {
+        let (dialog, _) = concierge_list(&[]);
+        let window = Key::Character("f".into());
+        let boxed = [
+            window,
+            Key::ArrowUp,
+            Key::ArrowDown,
+            Key::Enter,
+            Key::Enter,
+            Key::Escape,
+        ];
+        assert_eq!(
+            cues_of(dialog, &boxed),
+            [1, 1, 2, 2, 3],
+            "the box: wrap, wrap back, confirm; the list: header confirm, cancel"
+        );
+    }
+
     /// The pick answers with the row's list slot, which the script stores.
     #[test]
     fn a_list_window_pick_answers_with_the_list_slot() {
@@ -1823,6 +1885,16 @@ mod plugin_tests {
             .map(|row| leaves_through_mog_house_door(&owner, row))
             .collect();
         assert_eq!(leaves, [false, true, true, false]);
+        let mut locked = owner.clone();
+        locked.choice_colors = vec![Vec::new(); 3];
+        locked.choice_colors[2].push(kuluu_snapshot::ChoiceColorRun {
+            start: 0,
+            end: CHANGE_FLOORS_ROW.len() as u32,
+            code: kuluu_snapshot::CHOICE_RUN_UNAVAILABLE,
+        });
+        assert!(!leaves_through_mog_house_door(&locked, 2));
+        locked.default_choice = Some(2);
+        assert_eq!(cues_of(locked, &[Key::Enter]), [2, 4]);
         let visitor = door_list(&[STAY_ROW, LEAVE_ROW, CHANGE_FLOORS_ROW]);
         assert!((0..3).all(|row| !leaves_through_mog_house_door(&visitor, row)));
         let mut other = owner;

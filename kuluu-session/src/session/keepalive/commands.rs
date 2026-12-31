@@ -393,11 +393,16 @@ impl Keepalive<'_> {
                         && !self.mog_exit_pending()
                     {
                         if let Some(myroom) = self.ctx.mog.myroom {
+                            let zone_id = self.ctx.current_zone_id;
+                            let mog = &self.ctx.mog;
+                            let away = mog.nation.is_some()
+                                && !kuluu_snapshot::mog_house_is_home(Some(zone_id), mog.nation);
                             let dialog = self.local_menu.open_mh_exit(
                                 &myroom,
-                                self.ctx.mog.mh_2f_unlocked,
-                                crate::local_menu::MogHouseOccupancy::from_guest(
-                                    self.ctx.mog.mh_guest,
+                                mog.mh_2f_unlocked.filter(|_| !away),
+                                crate::local_menu::MogHouseOccupancy::in_zone(
+                                    mog.mh_guest,
+                                    zone_id,
                                 ),
                             );
                             let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });

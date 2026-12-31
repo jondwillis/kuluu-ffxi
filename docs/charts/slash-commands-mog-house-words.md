@@ -60,11 +60,27 @@ The test is read only inside a Mog House. These are all the places that read it,
 | The storage row of the second Commands page (`0x1014FD80`) | Sounds 4 and 2, no line, no list | Errors 188, then sounds 4 and 2 |
 | The `Map` row of the main menu, which is the Mog House row in a house (`0x10141670`) | Dim, with menu help 42 | Same |
 | The Mog Menu itself (`0x10146580`) | It closes | Same |
-| The exit list of the Mog House (`0x101D7610`, `0x101D77F0`, `0x101D7880`) | It takes the house as not the player's own | Same |
+| The exit list of the Mog House (`0x101D7610`, `0x101D77F0`, `0x101D7880`) | It takes the house as not the player's own ([The exit list](#the-exit-list)) | Same |
 | `/satchel` and the later container words and rows (`0x101DC540`) | No refusal: the test only selects the window's mode | No refusal |
 
 The main menu's container list is opened by the storage row of the second page, which refuses first. So its own
 refusal has no case in play. The Mog Garden passes the test of the `Map` row (`0x10097D50`).
+
+### The exit list
+
+The door opens the question "Heading outside, kupo?" or the list of destinations. Only the exit bit of the login packet,
+the floor and the own-house test decide which one.
+
+| Floor | Own house, record present | Before the record, or another character's house |
+| --- | --- | --- |
+| First, exit bit 0 | The question, also with the second floor unlocked | The question |
+| First, exit bit not 0 | The list | The list |
+| Second | The list, with the districts of the home nation | The question |
+
+- The list always has four rows. Row 2 is "Area you entered from." in the own house and "Leave Mog House." otherwise.
+- "Change floors." is bright only in the own house, in a city of the home nation, with the second floor unlocked. Else it is dim.
+- Enter on the dim row plays 2 from the generic window rule and then 4 from its handler. The list stays.
+- The door does nothing while an exit already runs.
 
 ### The open house
 
@@ -89,6 +105,8 @@ refusal has no case in play. The Mog Garden passes the test of the `Map` row (`0
 
 - Handlers `0x1007E630` (`/layout`), `0x1007E7A0` (`/remodel`), `0x1007E8D0` (`/garden`).
 - The record test: `0x100F97C0` (table `0x100F9810`), its mark set by `0x100F9760`, cleared by `0x100F9A80`.
+- The exit list: opening `0x101D7610` (exit bit `0x10097BC0`, home nation's exit bit `0x10097D20`), row states `0x101D77F0`,
+  drawing `0x101D7880`, keys `0x101D7B10`.
 - State tests: `0x101CD6A0` (state mask), `0x101D75B0` (home nation), `0x100F9820` (open house), `0x100F98E0` (second floor), `0x10097B40` with `0x10097B50` (zones, list at `0x1035C680`).
 - The two windows of the `/layout` test are the objects at `0x1066831C` (menu name `emote`) and `0x10668328` (menu name `mount`).
   An earlier version of this chart named them a storage window. That was wrong.
@@ -105,7 +123,12 @@ refusal has no case in play. The Mog Garden passes the test of the `Map` row (`0
 - Built, not compiled: `/bank`, `/bank2`, `/storage`, `/locker` and the same rows of the container lists
   (`awaits_house_record` in `view_house.rs`), the storage row of the second page and the dim Mog House row.
   The Moogle's list plays no sound 4, and the Mog Menu does not close by itself. Neither has a case in play.
-- Not built: the exit list before the record.
+- Built, not compiled: the exit list before the record (`MogHouseOccupancy::Unrecorded` in `local_menu/exits.rs`), the question for
+  exit bit 0 with the second floor unlocked and for a visitor, the dim "Change floors." of the own house, and its 2 and 4.
+  The recorded visitor without exit quests also got the question
+  ([record](../mog-house-host-role-swap-paired-observations-20261202.json)). The other cells were read only.
+- Kuluu takes the districts of the second floor from the exit bit too. The difference needs exit bit 0 upstairs, which the
+  first floor's question does not lead to.
 - Kuluu takes the open byte from the record. After its own Open Mog or Close Mog request it changes the state at once.
   So a Close Mog lets the two commands through a little before the reference does.
 - Kuluu counts an unknown owner as the player.
@@ -117,4 +140,5 @@ refusal has no case in play. The Mog Garden passes the test of the `Map` row (`0
 
 ## Unknowns
 
+- Whether the question upstairs before the record has the same words. It is another text entry than the one of the first floor.
 - Whether 2 of the typed line or 4 of the refusal is heard first.
