@@ -1727,7 +1727,7 @@
   },
   {
    "family": "combat",
-   "scenario": "Resting weapon step during a motion (routine stage 0xB6)",
+   "scenario": "Hand weapons shown at rest after an event motion (routine stage 0xB6)",
    "feature_id": "combat.resting-weapon-step-during-a-motion-rout-9fece6",
    "state": "charted 2026-12-30",
    "priority": 4,

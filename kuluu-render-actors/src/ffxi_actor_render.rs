@@ -601,6 +601,9 @@ pub struct LoadedActor {
     /// An NPC model's swing routine names in DAT order ([`crate::melee_swing::SwingModel`]). Empty for
     /// every other actor, which draws in digit order.
     swing_order: Arc<[DatId]>,
+
+    /// [`FfxiRenderActor::mount_dismount`].
+    mount_dismount: Option<Arc<Scheduler>>,
 }
 
 /// What an s2c 0x038 scheduler key searches on one actor. The reference reads the actor's motion-file part
@@ -1471,6 +1474,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         weapon_effects: Default::default(),
         ranged_info: None,
         swing_order: Default::default(),
+        mount_dismount: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -1537,6 +1541,39 @@ fn action_anim_dirs(
         .chain(companion)
         .map(ResourceDir::from_bytes)
         .collect()
+}
+
+/// Puts the seat poses (`chi?` for a chocobo, `{n}un?` for the other mounts), their run and walk
+/// variants and the dismount routines first in `anim_dirs`. They ship in files off the race's
+/// action-animation base, and retail puts them in the animation set only while the actor rides.
+/// Returns the rider's `coff` for a mount other than a chocobo.
+///
+/// The chocobo file goes first, so its `coff` is the one a rider resolves by name. The model is
+/// not keyed on the mount, so every rider carries both files.
+fn push_mount_clips(
+    root: &DatRoot,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    race: u8,
+    body_waist: u8,
+    anim_dirs: &mut Vec<ResourceDir>,
+) -> Option<Arc<Scheduler>> {
+    use ffxi_dat::main_dll::{ACTION_ANIM_CHOCOBO_OFFSET, ACTION_ANIM_MOUNT_OFFSET};
+    let seats = action_anim_dirs(root, dll, race, ACTION_ANIM_MOUNT_OFFSET, body_waist);
+    if seats.is_empty() {
+        warn!("load_pc race={race}: no mount-pose DAT — rider will not sit");
+    }
+    let dismount = seats
+        .iter()
+        .flat_map(ResourceDir::collect_schedulers)
+        .find(|routine| routine.name == crate::mount_departure::DEPARTURE_ROUTINE)
+        .map(Arc::new);
+    anim_dirs.splice(0..0, seats);
+    let chocobo = action_anim_dirs(root, dll, race, ACTION_ANIM_CHOCOBO_OFFSET, body_waist);
+    if chocobo.is_empty() {
+        warn!("load_pc race={race}: no chocobo DAT — rider will not dismount");
+    }
+    anim_dirs.splice(0..0, chocobo);
+    dismount
 }
 
 /// Fishing is not a load-time property the way mounting is: any PC in view can start a cast at
@@ -1911,36 +1948,9 @@ pub fn load_pc_with_sub_model(
         }
     }
 
-    // The seat poses (`chi?` for a chocobo, `{n}un?` for the other mounts) plus
-    // their own run/walk variants ship in one DAT off the race's action-animation
-    // base, and only while riding does retail put it in the animation set.
-    if mounted {
-        let seats = action_anim_dirs(
-            root,
-            dll.as_deref(),
-            race,
-            ffxi_dat::main_dll::ACTION_ANIM_MOUNT_OFFSET,
-            body_waist,
-        );
-        if seats.is_empty() {
-            warn!("load_pc race={race}: no mount-pose DAT — rider will not sit");
-        }
-        anim_dirs.splice(0..0, seats);
-        // The chocobo DAT goes first so that its `coff` is the one a rider resolves: the
-        // mount-pose DAT carries a shorter `coff` without the dismount clips. The model is not
-        // keyed on the mount, so every rider carries both.
-        let chocobo = action_anim_dirs(
-            root,
-            dll.as_deref(),
-            race,
-            ffxi_dat::main_dll::ACTION_ANIM_CHOCOBO_OFFSET,
-            body_waist,
-        );
-        if chocobo.is_empty() {
-            warn!("load_pc race={race}: no chocobo DAT — rider will not dismount");
-        }
-        anim_dirs.splice(0..0, chocobo);
-    }
+    let mount_dismount = mounted
+        .then(|| push_mount_clips(root, dll.as_deref(), race, body_waist, &mut anim_dirs))
+        .flatten();
 
     push_chair_clips(root, dll.as_deref(), race, body_waist, &mut anim_dirs);
 
@@ -2114,6 +2124,7 @@ pub fn load_pc_with_sub_model(
             weapon_mesh_slots
         },
         swing_order: swing_dat_order(&battle_dirs),
+        mount_dismount,
         server_search: ServerSearch::new(
             &ResourceDir::from_bytes(skel_bytes),
             &motion_dirs.iter().collect::<Vec<_>>(),
@@ -2476,6 +2487,7 @@ pub struct FfxiRenderActor {
     routines: Arc<HashMap<DatId, Scheduler>>,
     server_search: ServerSearch,
     swing_order: Arc<[DatId]>,
+    mount_dismount: Option<Arc<Scheduler>>,
     action_assets: Arc<kuluu_render_gfx::action_assets::ActionAssets>,
     rejected_clips: Vec<DatId>,
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
@@ -3303,6 +3315,12 @@ impl FfxiRenderActor {
 
     pub fn routines(&self) -> &HashMap<DatId, Scheduler> {
         &self.routines
+    }
+
+    /// The `coff` of a rider for a mount other than a chocobo. [`Self::routines`] holds the one
+    /// for a chocobo.
+    pub fn mount_dismount(&self) -> Option<&Scheduler> {
+        self.mount_dismount.as_deref()
     }
 
     pub fn swing_model(&self) -> crate::melee_swing::SwingModel<'_> {
@@ -5216,6 +5234,7 @@ pub fn make_render_actor(
         battle_clips: loaded.all_battle_clips(),
         routines: loaded.all_routines(),
         swing_order: Arc::clone(&loaded.swing_order),
+        mount_dismount: loaded.mount_dismount.clone(),
         server_search: loaded.server_search.clone(),
         action_assets: Arc::clone(&loaded.action_assets),
         rejected_clips: loaded.rejected_clips.clone(),
@@ -5358,6 +5377,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         weapon_effects: Default::default(),
         ranged_info: None,
         swing_order: Default::default(),
+        mount_dismount: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -12186,6 +12206,7 @@ mod actor_texture_tests {
             weapon_effects: Default::default(),
             ranged_info: None,
             swing_order: Default::default(),
+            mount_dismount: None,
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -12901,6 +12922,7 @@ mod mesh_dedup_tests {
             weapon_effects: Default::default(),
             ranged_info: None,
             swing_order: Default::default(),
+            mount_dismount: None,
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -17029,6 +17051,16 @@ mod pose_resolution_tests {
             ),
             Some(DatId::from_str("ch1?")),
             "a rider's dismount routine must be the chocobo one, which starts on ch1?"
+        );
+        assert!(
+            rider
+                .mount_dismount
+                .as_ref()
+                .expect("the other mounts have their own dismount")
+                .stages
+                .iter()
+                .any(|timed| timed.stage.kind == ffxi_dat::scheduler::StageKind::ActorFadeOnCaster),
+            "a dismount from another mount fades the rider in"
         );
         assert!(
             rider

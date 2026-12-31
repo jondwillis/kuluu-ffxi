@@ -619,7 +619,7 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "Routine pop1 of file 0."
+   "reachability": "Routine pop1 of file 0, from s2c 0x05B with position mode 6. It shows only while the body alpha is below 0x80."
   }
  ]
 }
