@@ -29,7 +29,7 @@ An update command and its creation command are one row. The creation command is 
 | 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | applied since 2026-12-30; no trial. See [the light](#light-at-the-attached-actor-creation-0x8f) | kuluu-next-dwfc.4.59 |
 | 637 | weapon skill 260, monster skill 119, other 108, spell 50, zone 40, item 24, ability 15, monster or model 11, pet skill 9, global 1 | update `0x36` | The highlight on a mesh turns about y with a life track (creation `0x5A`). | `0x1004BDBE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
-| 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. | `0x1005C58B` | Unknown stage, skipped | kuluu-next-dwfc.4.67 |
+| 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. See "Body stages". | `0x1005C58B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.67 |
 | 398 | other 220, monster skill 89, weapon skill 53, monster or model 16, spell 10, item 4, pet skill 3, zone 2, ability 1 | generator life `0x07` | The base radius of the spawn ring follows a track. | `0x10049C86` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 344 | zone 223, monster or model 70, other 43, weapon skill 7, item 1 | update `0x53` | A glow dims with the hidden share of its centre, or goes out. | `0x1004AFB4` | applied since 2026-12-30; no trial. See [the hidden share](#hidden-share-of-a-glow-update-0x53) | kuluu-next-dwfc.4.58 |
 | 326 | other 179, monster skill 76, weapon skill 44, ability 14, spell 6, pet skill 4, item 3 | generator life `0x0F` | The attach frame turns about y, so the spawn point circles the actor. | `0x1004A236` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
@@ -44,14 +44,14 @@ An update command and its creation command are one row. The creation command is 
 | 92 | other 52, monster skill 15, weapon skill 11, ability 7, zone 2, pet skill 2, spell 1, item 1, monster or model 1 | generator life `0x0C` | The base position y follows a track. | `0x10049FEE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | applied since 2026-12-30; no trial. See [the beam](#beam-end-points-creation-0x7b) | kuluu-next-dwfc.4.62 |
 | 78 | zone 25, other 24, event scene 14, monster skill 7, monster or model 6, item 1, weapon skill 1 | creation `0x92` | A sound counts the height difference once. Without it an attached sound counts it three times: [chart](effects-sound-rail-and-height.md). | `0x10050291` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
-| 76 | monster or model 76 | stage `0xB7` | Sets the animation sub value of a trust and marks it as set by the model. | `0x1005C1FB` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
+| 76 | monster or model 76 | stage `0xB7` | Sets the race (1 to 8) of a trust and keeps it over server updates. See "Body stages". | `0x1005C1FB` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.69 |
 | 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part leans while its path bends (creation `0x87`). See [banking](#banking-creation-0x87-update-0x64). | `0x1004B249` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.60 |
 | 52 | other 26, monster skill 14, weapon skill 10, spell 1, pet skill 1 | generator life `0x0B` | The base position x follows a track. | `0x10049F8A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 44 | weapon skill 17, other 13, monster or model 8, monster skill 4, pet skill 1, item 1 | generator life `0x06` | The random part of the spawn radius follows a track. | `0x10049C20` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 43 | monster or model 43 | stage `0x6E` | Moves the body along its heading line at 8 to 12 yalms per second. | `0x1005AEE0` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
+| 43 | monster or model 43 | stage `0x6E` | Moves the body forward along its heading at 8 to 12 yalms per second. See "Body stages". | `0x1005AEE0` | Mount departure of a chocobo only | kuluu-next-dwfc.4.75 |
 | 42 | weapon skill 21, monster skill 11, spell 4, other 3, zone 1, pet skill 1, item 1 | update `0x24` | The strength of a distortion follows a life track (creation `0x39`). | `0x1004C705` | applied since 2026-12-30; no trial. See [the strength](#strength-of-a-distortion-creation-0x39-update-0x24) | kuluu-next-dwfc.4.64 |
-| 42 | monster or model 42 | stage `0xB8` | Sets the actor flag that opens the weapon branch at `0x100CD9AB`. | `0x1005C49B` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
-| 39 | monster or model 39 | stage `0x9E` | Selects the body point of the marker anchor. | `0x1005C709` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
+| 42 | monster or model 42 | stage `0xB8` | Lets the actor take a motion from the file of the running routine first (`0x100CD9AB`). See "Body stages". | `0x1005C49B` | No difference: Kuluu does this for every actor | kuluu-next-dwfc.4.69 |
+| 39 | monster or model 39 | stage `0x9E` | Selects the body point that the target arrow points at. See "Body stages". | `0x1005C709` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
 | 34 | weapon skill 16, other 11, monster skill 7 | generator life `0x09` | The y rotation of the spawn ring follows a track. | `0x10049DA5` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 26 | zone 23, other 3 | update `0x68` | The z rotation follows the time of day (creation `0x8D`). | `0x1004CE53` | applied since 2026-12-30; no trial. See [the turn](#turn-by-the-time-of-day-updates-0x61-and-0x66-to-0x68) | kuluu-next-dwfc.4.63 |
 | 25 | other 21, zone 3, monster or model 1 | creation `0x9E` | A sound ignores the height difference: [chart](effects-sound-rail-and-height.md). | `0x100502B1` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
@@ -60,22 +60,22 @@ An update command and its creation command are one row. The creation command is 
 | 24 | monster or model 14, other 7, monster skill 3 | generator life `0x0D` | The base position z follows a track. | `0x1004A052` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 24 | zone 24 | update `0x67` | The y rotation follows the time of day (creation `0x8C`). | `0x1004CDE4` | applied since 2026-12-30; no trial. See [the turn](#turn-by-the-time-of-day-updates-0x61-and-0x66-to-0x68) | kuluu-next-dwfc.4.63 |
 | 24 | other 13, event scene 8, monster skill 3 | stage `0x8A` | Plays a sound effect and holds its voice in one of eight slots: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B8A0` | plays the sound since 2026-12-30; no trial | kuluu-next-dwfc.4.66 |
-| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Tilts the source actor about x to a value over the duration. | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
+| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Changes how strongly the body of the source actor bends the picture behind it. See "Body stages". | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.74 |
 | 19 | event scene 19 | creation `0x8A` | A sound beyond its far distance stays at the lowest level and does not end: [chart](effects-sound-rail-and-height.md). | `0x10050274` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 16 | weapon skill 7, other 6, monster or model 3 | update `0x39` | The highlight green follows a track (creation `0x5D`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
-| 14 | monster or model 14 | stage `0xAD` | Selects the body point of the global camera height. | `0x1005C769` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
+| 14 | monster or model 14 | stage `0xAD` | Selects the body point of the global camera height. | `0x1005C769` | Unknown stage, skipped | kuluu-next-dwfc.4.76 |
 | 11 | weapon skill 7, other 3, monster skill 1 | generator life `0x08` | The z rotation of the spawn ring follows a track. | `0x10049CEC` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 11 | other 8, monster or model 3 | update `0x3A` | The highlight blue follows a track (creation `0x5E`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
-| 10 | monster or model 9, monster skill 1 | stage `0xAC` | Selects the death routine: `dead` or `1ead`. | `0x1005C1CB` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
+| 10 | monster or model 9, monster skill 1 | stage `0xAC` | Selects the death routine: `dead` or `1ead`. | `0x1005C1CB` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.70 |
 | 9 | other 6, monster or model 3 | update `0x38` | The highlight red follows a track (creation `0x5C`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
-| 9 | other 9 | stage `0x7F` | Moves a stored actor value to 0 or `0x80` over the duration. | `0x1005BA4B` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
-| 8 | other 8 | stage `0xB4` | Raises the name and marker anchor for the duration. | `0x1005C81D` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
-| 7 | monster or model 7 | stage `0x99` | Sets one size factor for all three axes of the body (1.25 or 1.5). | `0x1005C46B` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
-| 7 | monster or model 7 | stage `0xBC` | Forces foot steps for the duration. | `0x1005C601` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
+| 9 | other 9 | stage `0x7F` | Moves a stored actor value to 0 or `0x80` over the duration. No drawing code reads it. | `0x1005BA4B` | No difference: nothing reads the value | kuluu-next-dwfc.4.70 |
+| 8 | other 8 | stage `0xB4` | Raises the name and the target arrow for the duration. See "Body stages". | `0x1005C81D` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
+| 7 | monster or model 7 | stage `0x99` | Sets one size factor for all three axes of the body (1.25 or 1.5). See "Body stages". | `0x1005C46B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
+| 7 | monster or model 7 | stage `0xBC` | Makes a step of each landing foot for the duration, also on a dead actor. See "Body stages". | `0x1005C601` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.70 |
 | 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. | `0x1004FED3` | no arm | kuluu-next-dwfc.4.71 |
 | 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). | `0x1004C392` | parsed, no consumer | kuluu-next-dwfc.4.71 |
 | 6 | other 6 | creation `0x89` | Takes the point list of another resource. | `0x1004EA4D` | no arm | kuluu-next-dwfc.4.71 |
-| 5 | other 5 | stage `0xB6` | Keeps the weapon effect loops (`wep0`) running. | `0x1005BF36` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
+| 5 | other 5 | stage `0xB6` | Keeps the resting step of the weapon parts (`wep0` to `wep2`) running in a motion. See "Body stages". | `0x1005BF36` | Unknown stage, skipped | kuluu-next-dwfc.4.77 |
 
 - Creation `0x72` scales its order offset by the size of the target: see [the order offset](#order-offset-on-a-large-target-creation-0x72).
 - Stage `0x7C` and `0x7D` (7 files) start a weather and set the clock (`0x1005801E`, `0x10058005`).
@@ -332,6 +332,78 @@ look target `0x100845E0` to `0x10098360`. A door has its own point and matrix fu
   The first tick of an element has no stored movement, and does the same. Kuluu keeps the lean at 0 in both ticks.
 - The angle belongs to one tick of the reference. Kuluu collects shorter steps until a tick is full.
 
+## Body stages
+
+These stages set one value of the routine's actor. The value stays until another stage, or a new actor, resets it.
+
+### Auto-run starts (stage `0x9A`)
+
+- Bit 0 of the dword at `+8` is the flag. Value 1 turns the auto-run starts off, and 0 turns them on.
+- A model load first starts the auto-run effects (`0x10085060`) and then runs `init` (`0x100D0D70`, `0x100D0FC0`).
+  So the flag that an `init` sets does not stop the effects of the first load.
+- The flag stops the starts of a later load: a new model or a new equipment part on the same actor.
+- It also stops the restart after the actor returns from hiding (`0x10085990`, `0x10085A10`, `0x10085AD0`).
+- Effects that run already go on. A routine can start an auto-run effect by its name while the flag is set.
+- In Kuluu, generators that start with their resource (attach modes 0 and 20) still start. The flag covers the model-load starts only.
+
+### Target arrow point (stage `0x9E`)
+
+- The byte at `+8` is a skeleton reference id. The arrow over the target points at that point (`0x100D06F0`, from `0x10151660`).
+- It is the counterpart of stage `0x9F`, which sets the point of the name.
+- The files set it in `init`, and model file 2614 also in `ini1`, `ini2`, `ids0` and `sp10`.
+
+### Anchor lift (stage `0xB4`)
+
+- The float at `+8` moves the name and the target arrow in DAT yalms for the duration. The size of the body does not scale it.
+- All 8 files are the `cst0` routine of the ninjutsu cast, one for each race. The value is -1.5, which is up, for 600 frames.
+
+### Body size (stage `0x99`)
+
+- The float at `+8` replaces the size class of the actor on all three axes. The event size command writes the same value.
+- A value of -1 removes it. All 7 files set it in `init`, so Kuluu reads it when it loads the model.
+
+### Death routine (stage `0xAC`)
+
+- Bit 0 of the dword at `+8` selects the routine of the next death: `dead` for 0, `1ead` for 1 (`0x1008CB1D`).
+- `main` of file 50713 sets 1. The `1ead` of files 2461 to 2469 sets 0 again at frame 10.
+
+### Forced steps (stage `0xBC`)
+
+- For the duration, each foot that lands makes a step. The tests for travel and for the idle motion are skipped (`0x100D4E61`).
+- Three files run it in `dead`, for 436 frames, so a falling body makes its steps.
+
+### Bent picture (stages `0x48` and `0x49`, not applied)
+
+- The older reading as a tilt was wrong. The value (`+0x744`, 0.1 at first) is the strength of a lens.
+- The stage turns on a draw pass of the body that bends the picture behind it (`0x100D6D30`, `0x1002B6E0`).
+- The strength moves to the end value over the duration. An end value of 0 turns the pass off.
+- `0x48` acts on the source actor and `0x49` on the target. `pop1` of file 0 uses 0.1 for 180 frames.
+
+### Push (stage `0x6E`)
+
+- A positive value moves the actor forward along its heading for the duration, in yalms per second (`0x100AAD40`, `0x100AADF0`).
+- Only 43 mount files hold it, in `cdam` and `coff`. Kuluu applies it to the `coff` of a chocobo (`mount_departure.rs`).
+
+### Trust race (stage `0xB7`)
+
+- The older reading as an animation sub value was wrong. The byte (`+0xEF`) is the race that an equipped look carries, 1 to 8.
+- The race selects the race row of the weapon-skill files and of the server-routine files (`0x10084420` and its callers).
+- A server update sets the race of a model look to 0, or to 3 for models `0x213` to `0x228` (`0x1009C9D0`). It skips an actor whose routine set a race.
+- A value of 0, or an update to look size 5, 6 or 7, gives the race back to the server.
+- All 76 files set it in `init`.
+
+### Motion from the routine's file (stage `0xB8`)
+
+- With the flag, a Motion stage plays the clip that the file of its routine holds. The own motions of the actor come second.
+- Without the flag, only the look sizes 6 and 7 do that, and only for an id that ends in `?`.
+- Kuluu takes the clip of the routine's file first for every actor, so a trust with the flag already matches.
+- Not settled: which clip an actor without the flag plays when both hold the id.
+
+### Camera height point (stage `0xAD`, not applied)
+
+- The byte at `+8` selects the body point that gives the camera height (`0x100D6670`). Two camera functions read it (`0x1001EE60`, `0x10020BA0`).
+- Only the camera's own subject uses it: the own character, or an actor that the camera follows.
+
 ## No visible effect in the reference
 
 | Files | Command | Why |
@@ -363,8 +435,11 @@ look target `0x100845E0` to `0x10098360`. A door has its own point and matrix fu
 | 61 | creation `0x01`, first word (`0x40000000`) | The same search found no reader. |
 | 10 | stage `0x86`, `0x1005968F` | Sets entity bit `+0x128` `0x80` on the source (Invisible, Hide). No reader was found. |
 
-- The code that draws at the `0x9E` anchor, and the camera modes that read the `0xAD` height.
-- The reader of the `0x7F` actor value.
+- The camera modes that read the `0xAD` height, and its default point. See "Body stages".
+- The point that the target arrow takes before an actor runs stage `0x9E`. Kuluu keeps the above-head point.
+- Whether a cast that ends early also ends the `0xB4` lift. Kuluu ends it with the routine.
+- What the resting step of the weapon parts draws while stage `0xB6` keeps it (`0x100D5FE0`, `0x100D6180`).
+- When the reference runs `cdam` in place of `coff` on a mount.
 - Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.
 - The case words inside the stages that Kuluu handles (`0x27`, `0x5E`, `0x73`, `0x9F`, `0xA9`) were not compared.
 - The scan gives one length for each stage except `0x39` and `0x6B` (3 or 4 words). No length selects a different handler.

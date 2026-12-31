@@ -51,6 +51,8 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod body_stage;
 mod costume_entry;
 #[cfg(not(target_arch = "wasm32"))]
 mod counter_swing;
@@ -2307,7 +2309,7 @@ pub fn dispatch_motion_stages(
         });
         // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
         // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
-        let corpse_motion = ev.scheduler == actor_state::death_routine_id().0
+        let corpse_motion = actor_state::is_death_routine(ev.scheduler)
             && q_scheds.get(ev.actor).is_ok_and(|s| {
                 s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
             });
@@ -2347,7 +2349,7 @@ pub fn dispatch_motion_stages(
                 actor.set_routine_stance_gates_waist(stance_gates_waist);
                 // A `dead` stage that names a clip the model lacks starts nothing, so it must
                 // not replace the motion the actor dies in (selh 3094: `ded?`, `cor?`).
-                if ev.scheduler == actor_state::death_routine_id().0
+                if actor_state::is_death_routine(ev.scheduler)
                     && !actor.ships_motion_clip(clip, local_clips)
                 {
                     continue;
@@ -3504,7 +3506,10 @@ fn look_race(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
 pub fn dispatch_action_started(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
-    q_look: Query<&kuluu_render_core::components::LookComp>,
+    q_look: Query<(
+        &kuluu_render_core::components::LookComp,
+        Option<&body_stage::BodyRace>,
+    )>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
@@ -3581,7 +3586,7 @@ pub fn dispatch_action_started(
         let race = q_look
             .get(actor_entity)
             .ok()
-            .and_then(|l| skeleton_race_byte(&l.0));
+            .and_then(|(look, race)| body_stage::action_race(&look.0, race));
         let executor = CompletionExecutor::for_action(action_kind, animation);
         let action_result = ActionResultFields {
             info: outcome.map(|(info, _, _)| u32::from(info)),

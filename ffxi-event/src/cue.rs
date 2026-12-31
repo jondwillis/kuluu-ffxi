@@ -593,6 +593,9 @@ pub enum EventCue {
     /// 0x67/0x68 HIDE_HUD/SHOW_HUD: hide or show the entire HUD UI for the
     /// rest of the cutscene (research/XiEvents/OpCodes/0x0067.md, 0x0068.md).
     HudHide { hide: bool },
+    /// 0xCC case 0x20: show the examine page of key item `id` in the Key Items window, or close
+    /// it with `None`. The event end closes it too (docs/charts/npc-event-opcodes-stepped-over.md).
+    KeyItemView { id: Option<u16> },
     /// 0xAB subs 9 and 10: while held, the Weather Effects factor reads full
     /// whatever Config says.
     WeatherFactorHold { hold: bool },

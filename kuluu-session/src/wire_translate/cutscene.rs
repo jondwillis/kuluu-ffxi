@@ -66,6 +66,7 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
         },
         Cue::SoundEffectLimit { raised } => wire::CutsceneCue::SoundEffectLimit { raised },
         Cue::HudHide { hide } => wire::CutsceneCue::HudHide { hide },
+        Cue::KeyItemView { id } => wire::CutsceneCue::KeyItemView { id },
         Cue::CameraOffset {
             x_milli,
             y_milli,

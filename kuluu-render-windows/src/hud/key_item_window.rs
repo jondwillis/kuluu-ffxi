@@ -10,6 +10,8 @@
 //! prompt with its Yes and No rows, and the item's name and description,
 //! replace the list inside this same window, as in the reference.
 
+mod event_view;
+
 use crate::hud::list_hover::ListHover;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -73,12 +75,15 @@ impl Plugin for KeyItemWindowPlugin {
         list_view::add_scroll_grip(app);
         app.init_resource::<KeyItemViewport>()
             .add_message::<MenuRowActivated>()
-            .add_systems(self.spawn_schedule, spawn_key_item_window)
+            .add_systems(
+                self.spawn_schedule,
+                (spawn_key_item_window, event_view::spawn_event_key_item),
+            )
             .add_systems(Update, drag_key_item_grip.before(update_key_item_window))
             .add_systems(
                 Update,
                 (
-                    update_key_item_window.before(MenuListSet),
+                    (update_key_item_window, event_view::update_event_key_item).before(MenuListSet),
                     style_key_item_rows
                         .after(update_key_item_window)
                         .before(MenuListSet),

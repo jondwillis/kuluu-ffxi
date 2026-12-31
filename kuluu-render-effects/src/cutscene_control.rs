@@ -970,6 +970,7 @@ fn apply_cue(
         CutsceneCue::PresentationKeep => fade.keep_after_end(),
         CutsceneCue::ScreenColourHold => fade.hold_black_after_end(),
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),
+        CutsceneCue::KeyItemView { id } => mode.key_item_view = id,
         CutsceneCue::Scheduler {
             dat_id,
             tag,
@@ -1220,6 +1221,21 @@ mod tests {
         assert_eq!(fade.opacity(), 1.0, "the ramp starts from black");
         fade.tick(10.0);
         assert!(fade.is_clear());
+    }
+
+    #[test]
+    fn a_key_item_cue_replaces_and_closes_the_shown_page() {
+        let (mut mode, mut fade) = (CutsceneMode::default(), ScreenFade::default());
+        let programs = synthetic_programs();
+        for id in [Some(2842), Some(2614), None] {
+            apply_cue(
+                &CutsceneCue::KeyItemView { id },
+                &programs,
+                &mut mode,
+                &mut fade,
+            );
+            assert_eq!(mode.key_item_view, id);
+        }
     }
 
     #[test]

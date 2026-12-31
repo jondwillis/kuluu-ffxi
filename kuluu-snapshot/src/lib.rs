@@ -5451,6 +5451,9 @@ pub enum CutsceneCue {
     /// Make `key` the idle motion of `actor` and end its held or looping motion, whichever
     /// routine started it. The name lasts to [`ViewerEvent::CutsceneEnded`].
     ActorIdleMotion { actor: CutsceneActor, key: FourCc },
+    /// Opcode 0xCC case 0x20: show the examine page of key item `id`, or close it with `None`.
+    /// [`ViewerEvent::CutsceneEnded`] closes it too.
+    KeyItemView { id: Option<u16> },
 }
 
 /// The text one 0x028 result shows over its target.

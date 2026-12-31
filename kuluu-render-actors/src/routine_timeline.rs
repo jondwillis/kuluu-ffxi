@@ -1973,7 +1973,7 @@ impl ActiveSchedulers {
     /// flashing cor?. A `dead` routine with no Motion stage reports nothing.
     pub fn dead_fall_over_pending(&self) -> bool {
         self.routines.iter().any(|r| {
-            r.name == *b"dead"
+            ffxi_actor::actor_state::is_death_routine(r.name)
                 && r.stages
                     .iter()
                     .position(|t| t.stage.kind == StageKind::Motion)

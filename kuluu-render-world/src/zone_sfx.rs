@@ -27,6 +27,7 @@ use kuluu_render_effects::audio::{
     SfxCache, SfxCameraEar, SoundGroup, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
 };
 use kuluu_render_effects::particle_sim::{ActorAutoRunEffects, ParticleSimulator};
+use kuluu_render_effects::scheduler_runtime::body_stage::AutoRunStartsOff;
 use kuluu_render_effects::scheduler_runtime::ActionAssets;
 use kuluu_render_effects::scheduler_runtime::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_effects::weather_particles::WEAT_DIR;
@@ -483,6 +484,8 @@ fn spawn_actor_auto_run_sounds(
         Option<&Children>,
     )>,
     q_sounds: Query<(), With<ActorAutoRunSound>>,
+    q_parent: Query<&ChildOf>,
+    q_off: Query<(), With<AutoRunStartsOff>>,
     suspension: kuluu_render_effects::particle_sim::AutoRunSuspension,
     mut commands: Commands,
 ) {
@@ -500,6 +503,10 @@ fn spawn_actor_auto_run_sounds(
                     commands.entity(*child).try_despawn();
                 }
             }
+            continue;
+        }
+        let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);
+        if q_off.contains(owner) {
             continue;
         }
         for (index, (def, sep)) in actor_auto_run_sounds(&fx.assets).iter().enumerate() {

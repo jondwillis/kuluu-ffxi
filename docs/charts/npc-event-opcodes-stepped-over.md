@@ -38,8 +38,21 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Fixed, uncompiled | kuluu-next-dwfc.3.37 |
 | 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Fixed, uncompiled | kuluu-next-dwfc.3.38 |
 | 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
-| 0xCC case 0x20 | 15 | Opens (nonzero) or closes (zero) a window that is not identified | 0x100b9d90 | Stepped over | kuluu-next-dwfc.3.34 |
+| 0xCC case 0x20 | 15 | Shows the page of a key item in the Key Items window, or closes it (zero) | 0x100b9d90, 0x1022bc50 | Fixed, uncompiled | kuluu-next-dwfc.3.34 |
 | 0x9D case 8 | 10 | Compares a work string with 16 inline bytes and branches | 0x100ba190 | Fixed, uncompiled | kuluu-next-dwfc.3.36 |
+
+### The key item page of 0xCC case 0x20
+
+- The window object at 0x1066838c is the menu `evitem`: the Key Items window. Its other two modes are the pages of Currencies.
+- The operand is a key item id. 0x1022bc50 opens the window with that id and marks it as opened by an event (byte +0x89).
+- State 3 of 0x1022bec0 draws the page: picture, name and description. It is the page that Examine shows. The id comes from the
+  operand, not from the list, so the player does not need to hold the key item.
+- While the mark is set, Enter and Escape do nothing in state 3 (0x1022c0b0). The window also gets bit 0 of +0x34.
+  0x1015fdb0, which finds a window to close, passes over such a window.
+- Zero closes it through 0x1022bce0. The event end calls the same function (0x100ae926).
+- Two scripts have a fixed id: event 5227 of zone 257 shows 2842 (Weathered haverton hat) and event 5212 shows 2614 (Imprint device S).
+  The other scripts take the id from a work value. Most show a message, wait for it, and close the page.
+- Not read: whether the page stays while 0x67 hides the HUD. Kuluu keeps it, as it keeps the message window.
 
 ### The draw fade factor that 0xA4 holds
 

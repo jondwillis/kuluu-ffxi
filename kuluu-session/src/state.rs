@@ -2101,6 +2101,10 @@ pub enum CutsceneCue {
         x: i32,
         z: i32,
     },
+    /// 0xCC case 0x20: show the examine page of a key item, or close it with `None`.
+    KeyItemView {
+        id: Option<u16>,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
