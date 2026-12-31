@@ -178,8 +178,8 @@ No row here is built. The next work is in the last column.
 
 | Id | Box | Kuluu |
 | ---: | --- | --- |
-| Notice 237 | Paste over a macro set | No id |
-| Notice 238 | Delete a macro set | No id |
+| Notice 237 | Paste over a macro set | Not built, see below |
+| Notice 238 | Delete a macro set | Not built, see below |
 | Notice 246 | Remove all Maze Runes | The word is in the source; the box was not compared |
 | 55651: 73, 76, 632 | Cancel the logout, temporary logout or shutdown | Not compared |
 | 55651: 56 | Place merchandise on auction | Not compared |
@@ -189,8 +189,19 @@ No row here is built. The next work is in the last column.
 Also not compared: 55651: 709 (experience points reset) and 55653: 50 (nourish the plant). Most other boxes with a constant id
 have their text in Kuluu; notice 26 belongs to PlayOnline. Twelve functions take a text built at run time.
 
-Notices without an id and without a box: 4, 130, 132 and 133 (GMTELL), 191 (search list cut),
-and 195, 200 to 203, 208, 209 and 214 (Help Desk).
+Macro sets: the boxes belong to the Options window of the macro grid (`0x101A7750`). Its three rows act on the button under the cursor.
+When input action 0xA8 of group 0x3E is held for more than 30 ticks, the same three rows become copy, paste and delete of the **set**
+(`0x101A7510`). Paste and delete then ask 237 and 238. Row help: system group 14, entries 668 to 670. Copy asks nothing.
+Kuluu has the button rows and a box for a macro book, and no set rows. The key behind action 0xA8 is not read.
+
+Notices without a box:
+
+| Id | Use | Kuluu |
+| ---: | --- | --- |
+| 130, 132, 133 | Texts that the client sends to the GM (`0x100E3570`), as the calls show: a question in an event, a question that an event cancels, and a cancel | No gap of a printed line. The player sees nothing. Compare the reply of the GM question packet instead |
+| 191 | Below a search list that was cut (`0x1020C240`) | No id. Needs a search with more results than the server returns |
+| 4 | Region Info: an area under no country's control (`0x101E98F0`) | No id |
+| 195 to 209, 213, 214 | Help Desk (`0x10218060`) | `kuluu-next-dwfc.6.17`, worker w304 |
 
 ## Not read
 
