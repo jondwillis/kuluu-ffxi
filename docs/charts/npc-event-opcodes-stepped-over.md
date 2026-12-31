@@ -181,7 +181,23 @@ All of this is a static read, except the height rule, which event 20089 also sho
 - 0x4E shows a prop. At the event end, a prop that the server hides goes away again.
 - A scan of the zone event files, without overlays, finds 21 event entries that place such a prop. The largest is zone 245 event 20089.
   The others are in zones 13, 79, 105, 111, 112, 172, 173, 208, 233, 239, 243, 274, 280 and 291.
-- Open: whether the drawn position eases to the event position (0x100c47f0 can step 1/8 per tick) for a visible prop.
+- The drawn position never eases. Each update copies the actor position to the model as it is (0x100a57f0, 0x100c47f0).
+- A prop also turns at once. Only a model file with a mesh named `fune` or `_fun` eases its angles (0x100c4410).
+  Such a ship closes 1/8 of the angle that is left on each frame tick. Its first angles, and those of a new path, apply at once.
+- The draw asks for the light and the fog of area 0, which is the zone's own record, on each frame (0x100c4c20, 0x10185a90).
+  A prop or a ship thus takes no light area from its floor, and a move changes nothing. A paired picture of this is still open.
+
+### Where an event stands a ship
+
+A ship has the same actor class as a furnishing prop, and the rules above hold for it. One more rule applies.
+
+- The path stages 0x26 and 0x27 of a ship's sequence make a path task (0x1005e890). It claims bit 0 of +0x88 while it lives.
+- While the bit is set, the actor update starts from the last drawn position and angles (0x100a57f0).
+  It does not read the actor position, so the place and turn of an event change nothing on screen.
+- The task ends with its stage and clears the bit (0x1005f2c0). From then on the ship stands at the event pose.
+  An actor outside the event takes the server pose instead. All of this is a static read.
+- Files that place a ship: zone 2 event 10, zone 31 event 32000, zone 32 events 0 and 2, and zone 246 events 10010 to 10013.
+  Entries without an event id do so in zones 31 and 32.
 
 - Cases 0x12 and 0x13 clear and set bit 4 of +0x128 of the event actor. Cases 0x14 and 0x15 do so for a named actor.
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
