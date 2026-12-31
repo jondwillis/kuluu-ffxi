@@ -1566,15 +1566,21 @@ pub fn dispatch_movement_system(
 /// The longest a placement waits for the deck under the player before it grounds on the floor.
 const DECK_WAIT_SECS: f32 = 5.0;
 
-/// A player placed on a resting lift deck stands on the deck, not on the floor of the pit under
-/// it, so the placement seed keeps the deck height.
+/// A player placed on a lift deck, or at any height above it in the shaft, comes to rest on the
+/// deck and not on the floor of the pit under it.
 pub(super) fn seed_floor_on_deck(
     elevators: &kuluu_render::elevators::ZoneElevators,
     placed: Vec3,
     floor_z: f32,
 ) -> f32 {
+    let wire = [placed.x, placed.y, placed.z];
     elevators
-        .ride_height([placed.x, placed.y, placed.z])
+        .ride_height(wire)
+        .or_else(|| {
+            elevators
+                .deck_under(wire)
+                .filter(|deck| (placed.z..floor_z).contains(deck))
+        })
         .unwrap_or(floor_z)
 }
 
