@@ -795,10 +795,13 @@
    "family": "movement",
    "scenario": "Auto-run on at logout or a dropped connection: state after the next login",
    "feature_id": "movement.auto-run-on-at-logout-or-a-dropped-conne-8fbfb4",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.35.18",
-   "basis": "Kuluu keeps AutoRun over a disconnect (read in code 2026-12-28); reference not observed"
+   "basis": "Kuluu keeps AutoRun over a disconnect (read in code 2026-12-28); reference not observed",
+   "scorecard_rows": [
+    "movement: Auto-run on at /logout: the character stands still after the next login"
+   ]
   }
  ]
 }

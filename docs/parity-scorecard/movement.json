@@ -1488,6 +1488,15 @@
    "bead": "kuluu-next-dwfc.4.81",
    "evidence": "artifacts/implement-2d89/s81/dropcamera/result.txt; artifacts/implement-2d89/s81/dropcamera/sheet.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run on at /logout: the character stands still after the next login",
+   "status": "matched",
+   "reason": "Auto-run moved both players 7.7 yalms in 1.5 s before /logout. After the next login neither moves in 3 s without input. A dropped connection was not driven: the reference clears the flag before every world entry (static read), and Kuluu clears it when the in-game phase ends for any cause (unit test).",
+   "bead": "kuluu-next-f6s0.35.18",
+   "evidence": "artifacts/implement-2d89/s81/autorun/result.txt; docs/autorun-clears-and-compact-log-idle-timer-static-read-implement-2d89-w122-20261228.json",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
