@@ -4,7 +4,7 @@ use kuluu_render::hud::combat_vitals::{CombatResource, CombatTp, CombatVitals, C
 use kuluu_render::hud::combat_vitals_driver::{
     CombatVitalsPulseDriverSet, CombatVitalsUpdateInput,
 };
-use kuluu_render::SceneState;
+use kuluu_render::{CutsceneMode, SceneState};
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
 use super::engaged_action_menu::EngagedActionMenuSet;
@@ -28,12 +28,18 @@ impl Plugin for CombatVitalsProjectionPlugin {
     }
 }
 
+/// A running event keeps a closed panel closed: docs/charts/combat-self-gauge-tp-pulse.md#events
 fn project(
     scene: Option<Res<SceneState>>,
+    cutscene: Option<Res<CutsceneMode>>,
     mut frame: ResMut<CombatVitalsFrame>,
     mut update: ResMut<CombatVitalsUpdateInput>,
 ) {
-    let next = scene.as_ref().and_then(|scene| resolved(&scene.snapshot));
+    let held_closed = frame.0.is_none() && cutscene.is_some_and(|mode| mode.active);
+    let next = scene
+        .as_ref()
+        .filter(|_| !held_closed)
+        .and_then(|scene| resolved(&scene.snapshot));
     let available_tp = scene
         .as_ref()
         .and_then(|scene| provider_tp(&scene.snapshot));
@@ -184,6 +190,39 @@ mod tests {
             app.update();
             assert_eq!(app.world().resource::<CombatVitalsFrame>().0, None);
         }
+    }
+
+    #[test]
+    fn an_event_that_sets_the_fighting_status_opens_the_panel_only_after_its_end() {
+        let mut app = app();
+        app.insert_resource(CutsceneMode {
+            active: true,
+            ..Default::default()
+        });
+        app.update();
+        assert_eq!(app.world().resource::<CombatVitalsFrame>().0, None);
+        assert!(!app.world().resource::<CombatVitalsUpdateInput>().admitted);
+        app.world_mut().resource_mut::<CutsceneMode>().active = false;
+        app.update();
+        assert!(app.world().resource::<CombatVitalsFrame>().0.is_some());
+    }
+
+    #[test]
+    fn an_open_panel_stays_through_an_event_until_the_fighting_status_ends() {
+        let mut app = app();
+        app.update();
+        app.insert_resource(CutsceneMode {
+            active: true,
+            ..Default::default()
+        });
+        app.update();
+        assert!(app.world().resource::<CombatVitalsFrame>().0.is_some());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = animation::EVENT;
+        app.update();
+        assert_eq!(app.world().resource::<CombatVitalsFrame>().0, None);
     }
 
     #[test]

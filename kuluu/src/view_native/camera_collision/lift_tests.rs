@@ -132,6 +132,22 @@ fn the_look_point_trails_a_ride_by_one_stage() {
     }
 }
 
+/// The Metalworks deck, reached by a placement 3.1 yalms over it. The reference looks at the player
+/// from the first second on (g406_dropcamera.py), so the sent height does not stay in the look point.
+#[test]
+fn a_look_point_comes_down_to_a_rider_placed_above_the_deck() {
+    let seat = Vec3::Y * 3.1;
+    let mut state = (seat, seat);
+    let mut held = SEAT_HOLD_TICKS;
+    for frame in 0..60 {
+        let ticks = [2.0, 4.0][frame % 2];
+        let hold = held.min(ticks);
+        held -= hold;
+        state = follow_after_seat(state, Vec3::ZERO, seat, (hold, ticks - hold), true);
+    }
+    assert!(state.1.length() < 1e-3, "{:?}", state.1);
+}
+
 /// Stepping off leaves no height jump: the focus closes the ride's lag and both stages settle.
 #[test]
 fn a_step_off_a_lift_settles_the_focus_without_a_jump() {

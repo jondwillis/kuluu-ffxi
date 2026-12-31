@@ -14,6 +14,8 @@ How long must Yes be held, how does the gauge fill, and which UI sounds play?
 
 - The Remove confirmation starts with the cursor on No. Only Yes needs a hold. No confirms at once.
 - A gauge window is open while the cursor is on Yes, before any press.
+  It is a small window over the left half of the question, with the gauge and its number, such as `41 %`.
+- The question stands at the bottom of the screen, not under the detail.
 - A full hold is 150 frame units of 1/60 s, which is 2.5 s.
 - The gauge fraction is held units divided by 150, so it fills at a constant rate at any frame rate.
 - With the confirm key, the fill starts when the key is down. The client confirms on the first update after the gauge is full.
@@ -44,4 +46,4 @@ How long must Yes be held, how does the gauge fill, and which UI sounds play?
 - That the list at `0x1048173c` holds the Vana'Bout objectives was inferred. Its packet source was not read.
 - The gamepad path was not separated from the key path.
 - Whether confirm key auto-repeat reaches the dialog during a hold was not traced.
-- How the gauge looks and how the sounds sound.
+- How the sounds sound.

@@ -13,7 +13,9 @@
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
 //! objective?` with the cursor on Yes, then a hold prompt with the cursor on
-//! No and a gauge that fills while Yes stays pressed (see
+//! No at the bottom of the screen. While its cursor is on Yes a gauge window
+//! stands over it and fills while Yes stays pressed (see
+//! docs/charts/quests-roe-hold-to-confirm.md,
 //! docs/lock-bundle-ak76-paired-observations-w103-20261203.json and
 //! docs/lock-bundle-ak76-paired-observations-20261204-w46.json).
 //!
@@ -66,6 +68,9 @@ const NOT_REPEATABLE_COLOR: Color = rgb8(255, 140, 190);
 const GAUGE_WIDTH: Length = Length::points(120.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_TRACK: Color = theme::CELL_EDGE;
+const GAUGE_FILL: Color = rgb8(255, 130, 130);
+/// Room for "100 %", so the window keeps its width as the number grows.
+const GAUGE_NUMBER_WIDTH: Length = Length::points(44.0);
 const DONE_COUNT: Color = rgb8(97, 224, 255);
 /// The pane's insets give the reference's indents and line rows at 1280x720:
 /// footer lines 20 and title mark 32 from the frame, description 38, title text
@@ -87,6 +92,9 @@ const NEXT_ARROW_WIDTH: f32 = 13.0;
 const NEXT_ARROW_ROWS: u8 = 12;
 const NEXT_ARROW_GAP: Length = space::GUTTER.times(4.0);
 const NEXT_ARROW_BOTTOM: Length = space::GUTTER;
+
+/// The row of Yes in the question box.
+const YES_ROW: usize = 0;
 
 /// The question over the Yes | No row.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -194,6 +202,10 @@ pub struct VanaboutYesAnswer;
 #[derive(Component)]
 struct GaugeFill;
 
+/// The number beside the hold gauge, rewritten in place.
+#[derive(Component)]
+struct GaugeNumber;
+
 /// The down triangle of a description with a second page.
 #[derive(Component)]
 struct NextPageArrow;
@@ -274,6 +286,7 @@ fn update_surface(
     overlay: Option<Res<QuestsDetailOverlay>>,
     surfaces: Query<(Entity, &Surface)>,
     mut fills: Query<&mut Node, With<GaugeFill>>,
+    mut numbers: Query<&mut Text, With<GaugeNumber>>,
 ) {
     let open = open_level(mode.as_deref());
     let vanabout = open
@@ -315,6 +328,9 @@ fn update_surface(
             if node.width != width {
                 node.width = width;
             }
+        }
+        for mut number in &mut numbers {
+            number.set_if_neq(Text::new(gauge_number(key.detail.hold)));
         }
         return;
     }
@@ -368,16 +384,38 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey) {
         ))
         .with_children(|surface| {
             spawn_detail_window(surface, &detail);
-            if detail.prompt {
-                spawn_question(surface, &detail, cursor);
+            if !detail.prompt {
+                return;
             }
+            surface
+                .spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::FlexStart,
+                    margin: UiRect::top(if at_bottom { Val::Auto } else { Val::ZERO }),
+                    ..default()
+                })
+                .with_children(|question| {
+                    if gauge_open(&detail, cursor) {
+                        spawn_gauge_window(question, detail.hold);
+                    }
+                    spawn_question(question, &detail, cursor);
+                });
         });
 }
 
 /// Whether the question stands at the bottom of the screen. The reference puts
-/// the reset warning there and every other question under the detail.
+/// the second question of a removal there and every other one under the detail.
 fn asks_at_bottom(detail: &VanaboutDetail) -> bool {
-    detail.prompt && detail.question == DetailQuestion::Reset
+    detail.prompt
+        && matches!(
+            detail.question,
+            DetailQuestion::Reset | DetailQuestion::Hold
+        )
+}
+
+/// Whether the hold gauge has its window: only while the cursor is on Yes.
+fn gauge_open(detail: &VanaboutDetail, cursor: usize) -> bool {
+    detail.question == DetailQuestion::Hold && detail.hold_bar && cursor == YES_ROW
 }
 
 fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
@@ -548,9 +586,6 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
         }),
     );
     menu_list::shape_question_box(&mut node);
-    if asks_at_bottom(detail) {
-        node.margin.top = Val::Auto;
-    }
     surface
         .spawn((
             WindowIdentity::new("quests-detail-question"),
@@ -562,24 +597,42 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
         ))
         .with_children(|window| {
             menu_list::spawn_slots(window, 2, |row, slot| {
-                if slot == 0 {
+                if slot == YES_ROW {
                     row.insert(VanaboutYesAnswer);
                 }
             });
-            if detail.question == DetailQuestion::Hold && detail.hold_bar {
-                window
-                    .spawn(Node {
-                        width: Val::Percent(100.0),
-                        justify_content: JustifyContent::Center,
-                        ..default()
-                    })
-                    .with_children(|holder| spawn_gauge(holder, detail.hold));
-            }
         });
 }
 
 fn gauge_width(fraction: f32) -> Val {
     Val::Percent(fraction.clamp(0.0, 1.0) * 100.0)
+}
+
+fn gauge_number(fraction: f32) -> String {
+    format!("{} %", (fraction.clamp(0.0, 1.0) * 100.0) as u8)
+}
+
+/// The window over the hold question: the gauge and its number.
+fn spawn_gauge_window(question: &mut ChildSpawnerCommands, fraction: f32) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.flex_direction = FlexDirection::Row;
+    node.align_items = AlignItems::Center;
+    node.column_gap = space::MARGIN.val();
+    node.padding = UiRect::axes(space::MARGIN.val(), space::GUTTER.val());
+    question
+        .spawn((node, background, border))
+        .with_children(|window| {
+            spawn_gauge(window, fraction);
+            window.spawn((
+                GaugeNumber,
+                line(gauge_number(fraction), theme::TEXT),
+                TextLayout::justify(Justify::Right),
+                Node {
+                    width: GAUGE_NUMBER_WIDTH.val(),
+                    ..default()
+                },
+            ));
+        });
 }
 
 fn spawn_gauge(pane: &mut ChildSpawnerCommands, fraction: f32) {
@@ -600,7 +653,7 @@ fn spawn_gauge(pane: &mut ChildSpawnerCommands, fraction: f32) {
                 height: Val::Percent(100.0),
                 ..default()
             },
-            BackgroundColor(theme::CURSOR),
+            BackgroundColor(GAUGE_FILL),
         ));
     });
 }
@@ -1011,6 +1064,26 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(fill.width, Val::Percent(50.0));
+        let number = world
+            .query_filtered::<&Text, With<GaugeNumber>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(number.0, "50 %");
+    }
+
+    #[test]
+    fn the_gauge_window_shows_only_with_the_cursor_on_yes() {
+        for (cursor, gauges) in [(0, 1), (1, 0)] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, cursor);
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(true));
+            app.update();
+            let world = app.world_mut();
+            let shown = world
+                .query_filtered::<(), With<GaugeNumber>>()
+                .iter(world)
+                .count();
+            assert_eq!(shown, gauges, "cursor {cursor}");
+        }
     }
 
     #[test]
@@ -1131,11 +1204,13 @@ mod tests {
     }
 
     #[test]
-    fn only_the_reset_warning_stands_at_the_bottom() {
+    fn the_second_question_of_a_removal_stands_at_the_bottom() {
         let mut detail = sample(false);
         assert!(!asks_at_bottom(&detail));
-        detail.question = DetailQuestion::Reset;
-        assert!(asks_at_bottom(&detail));
+        for question in [DetailQuestion::Hold, DetailQuestion::Reset] {
+            detail.question = question;
+            assert!(asks_at_bottom(&detail));
+        }
         detail.prompt = false;
         assert!(!asks_at_bottom(&detail));
     }

@@ -360,6 +360,26 @@ fn lead_on_ride(lead: Vec3, anchor: Vec3, riding: bool) -> Vec3 {
     }
 }
 
+/// One frame of the follow after a seat: `held` ticks toward the sent point, `seat` over the `goal`,
+/// then `rest` ticks toward the goal itself. The seat outlives its hold, so a rider's lead takes the
+/// sent height only while the hold runs.
+fn follow_after_seat(
+    (lead, focus): (Vec3, Vec3),
+    goal: Vec3,
+    seat: Vec3,
+    (held, rest): (f32, f32),
+    riding: bool,
+) -> (Vec3, Vec3) {
+    let tick = 1.0 / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let (lead, focus) = if held > 0.0 {
+        let lead = lead_on_ride(lead, goal + seat, riding);
+        follow_focus(lead, focus, goal + seat, held * tick)
+    } else {
+        (lead, focus)
+    };
+    follow_focus(lead_on_ride(lead, goal, riding), focus, goal, rest * tick)
+}
+
 /// Holds the Chase Cam swing off after a camera turn or tilt until the player leaves the spot. The
 /// default is open, as after a placement.
 #[derive(Clone, Copy, Default)]
@@ -1384,10 +1404,13 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         (Some(lead), Some(focus)) => {
             let held = leash_state.seat_hold.min(ticks);
             seat_hold = leash_state.seat_hold - held;
-            let tick = 1.0 / super::input::RETAIL_MOVE_TICKS_PER_SEC;
-            let lead = lead_on_ride(lead, follow_goal + seat, ride.is_some());
-            let (lead, focus) = follow_focus(lead, focus, follow_goal + seat, held * tick);
-            follow_focus(lead, focus, follow_goal, (ticks - held) * tick)
+            follow_after_seat(
+                (lead, focus),
+                follow_goal,
+                seat,
+                (held, ticks - held),
+                ride.is_some(),
+            )
         }
         _ if chase.seat_rise > 0.0 => {
             seat_hold = SEAT_HOLD_TICKS;
