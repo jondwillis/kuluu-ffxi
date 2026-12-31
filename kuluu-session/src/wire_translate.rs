@@ -888,6 +888,10 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::VanaTimeSynced { game_time })
         }
         AgentEvent::AuctionMenuOpened => Some(wire::ViewerEvent::AuctionMenuOpened),
+        // The viewer prints the bid line, which some results do not have.
+        AgentEvent::AuctionBidResult { result, .. } if !crate::auction::prints_bid_line(result) => {
+            None
+        }
         AgentEvent::AuctionBidResult {
             ok,
             item_no,

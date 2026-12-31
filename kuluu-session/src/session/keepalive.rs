@@ -1026,6 +1026,15 @@ impl<'a> Keepalive<'a> {
             .chain_lines
             .release_expired(std::time::Instant::now(), &self.event_tx);
         if let Some(ev) = self.auction.release_bid_result(std::time::Instant::now()) {
+            if let AgentEvent::AuctionBidResult { result, .. } = ev {
+                let refused = crate::auction::bid_refusal_entry(result).and_then(|entry| {
+                    let table = crate::delivery_box::RefusalTable::Errors;
+                    self.ctx.sysmes_resolver.table_line(table, entry)
+                });
+                if let Some(line) = refused {
+                    let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
             let _ = self.event_tx.send(ev);
         }
         // A Query without a reply closes the box, as the reference does.

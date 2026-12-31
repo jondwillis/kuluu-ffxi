@@ -8,9 +8,10 @@
 use std::time::{Duration, Instant};
 
 use ffxi_proto::decode::{
-    Auction, AuctionCommand, AuctionParam, AUCTION_RESULT_OPEN, AUCTION_RESULT_REFUSED,
-    AUCTION_RESULT_SALES_FULL, AUCTION_RESULT_STOP_NO_ROOM, AUCTION_RESULT_TRY_LATER,
-    AUCTION_RESULT_UNAVAILABLE, AUCTION_SLOT_COUNT, AUCTION_STACKS_SINGLE, AUCTION_STACKS_STACK,
+    Auction, AuctionCommand, AuctionParam, AUCTION_RESULT_BID_NO_ROOM, AUCTION_RESULT_BID_SILENT,
+    AUCTION_RESULT_OPEN, AUCTION_RESULT_REFUSED, AUCTION_RESULT_SALES_FULL,
+    AUCTION_RESULT_STOP_NO_ROOM, AUCTION_RESULT_TRY_LATER, AUCTION_RESULT_UNAVAILABLE,
+    AUCTION_SLOT_COUNT, AUCTION_STACKS_SINGLE, AUCTION_STACKS_STACK,
 };
 
 use crate::delivery_box::RefusalTable;
@@ -22,6 +23,19 @@ const STOP_NO_ROOM_ERROR: usize = 111;
 const UNAVAILABLE_ERROR: usize = 186;
 const TRY_LATER_NOTICE: usize = 45;
 const REFUSED_NOTICE: usize = 62;
+const BID_NO_ROOM_ERROR: usize = 112;
+
+/// The errors entry that takes the place of the bid line once the hold is over.
+pub fn bid_refusal_entry(result: u8) -> Option<usize> {
+    AUCTION_RESULT_BID_NO_ROOM
+        .contains(&result)
+        .then_some(BID_NO_ROOM_ERROR)
+}
+
+/// Whether the client prints "buy" or "unable to buy" for a Bid result.
+pub fn prints_bid_line(result: u8) -> bool {
+    result != AUCTION_RESULT_BID_SILENT && bid_refusal_entry(result).is_none()
+}
 
 /// The lines that the client prints for a result byte, in print order: first
 /// the line for any command, then the line of this command
@@ -394,6 +408,19 @@ mod tests {
         AuctionAskCommit, AuctionBid, AuctionSaleSlot, AUCTION_RESULT_STATUS_FEE,
         AUCTION_SALE_STAT_LISTED, AUCTION_WORK_INDEX_NONE,
     };
+
+    #[test]
+    fn a_bid_with_no_room_takes_an_error_line_in_place_of_the_bid_line() {
+        for result in AUCTION_RESULT_BID_NO_ROOM {
+            assert_eq!(bid_refusal_entry(result), Some(112));
+            assert!(!prints_bid_line(result));
+        }
+        assert!(!prints_bid_line(AUCTION_RESULT_BID_SILENT));
+        for result in [AUCTION_RESULT_OPEN, BID_FAILED] {
+            assert_eq!(bid_refusal_entry(result), None);
+            assert!(prints_bid_line(result));
+        }
+    }
 
     #[test]
     fn a_bid_result_waits_out_its_hold() {

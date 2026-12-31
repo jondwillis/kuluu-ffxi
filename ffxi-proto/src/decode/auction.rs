@@ -68,6 +68,10 @@ pub const AUCTION_RESULT_UNAVAILABLE: u8 = 0xF5;
 pub const AUCTION_RESULT_TRY_LATER: u8 = 0xF6;
 pub const AUCTION_RESULT_REFUSED: u8 = 0xFF;
 pub const AUCTION_RESULT_STOP_NO_ROOM: [u8; 2] = [0xE4, 0xE5];
+/// A Bid result: no space, or a second copy of a rare item.
+pub const AUCTION_RESULT_BID_NO_ROOM: [u8; 2] = [0xE4, 0xE5];
+/// A Bid result that the client answers with no line.
+pub const AUCTION_RESULT_BID_SILENT: u8 = 2;
 
 /// s2c ResultStatus marking an AskCommit fee quote
 /// (GP_SERV_COMMAND_AUC fee-quote constructor).
