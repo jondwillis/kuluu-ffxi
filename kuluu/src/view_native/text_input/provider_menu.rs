@@ -1249,7 +1249,8 @@ pub(super) fn root_opened(mode: Option<&InputMode>, route: MenuRoute, open: &mut
         mode,
         Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == root)
     );
-    now && !std::mem::replace(open, now)
+    let was_open = std::mem::replace(open, now);
+    now && !was_open
 }
 
 #[cfg(test)]
