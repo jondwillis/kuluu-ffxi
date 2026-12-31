@@ -924,7 +924,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Status => &[],
 
         MenuKind::ItemAction { .. } => &[],
-        MenuKind::ItemDropConfirm { .. } => DROP_CONFIRM_ENTRIES,
+        MenuKind::ItemDropConfirm { .. } | MenuKind::ItemDropQuestion { .. } => {
+            DROP_CONFIRM_ENTRIES
+        }
         MenuKind::ItemRetrieve { .. } => &[],
         MenuKind::KeyItemExamine { .. } => DROP_CONFIRM_ENTRIES,
         MenuKind::SessionExitConfirm { .. } => DROP_CONFIRM_ENTRIES,
@@ -1005,7 +1007,9 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::UsableItems => "Items",
         MenuKind::TreasurePool | MenuKind::TreasureAction { .. } => TREASURE_POOL_TITLE,
         MenuKind::ItemAction { .. } => "Item",
-        MenuKind::ItemDropConfirm { .. } | MenuKind::SessionExitConfirm { .. } => "Commands",
+        MenuKind::ItemDropConfirm { .. }
+        | MenuKind::ItemDropQuestion { .. }
+        | MenuKind::SessionExitConfirm { .. } => "Commands",
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => "Key Items",
         MenuKind::Status => "Status",
         MenuKind::EquipSlot(_) => "Equip",
@@ -1106,6 +1110,8 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
         || matches!(kind, MenuKind::SessionExitConfirm { .. })
         // `hud::item_drop_confirm` hangs Yes/No under the Item submenu.
         || matches!(kind, MenuKind::ItemDropConfirm { .. })
+        // The Yes | No window asks the further questions.
+        || matches!(kind, MenuKind::ItemDropQuestion { .. })
         // `hud::equip_set` hangs Options and the questions beside the set list.
         || matches!(
             kind,
@@ -2243,9 +2249,12 @@ fn retained_route_root(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneV
         })
 }
 
-/// The Item submenu stays drawn, without focus, above the drop confirm.
+/// The Item submenu stays drawn, without focus, under the drop questions.
 fn retained_item_action(stack: &MenuStack) -> Option<PaneView> {
-    if !matches!(stack.current()?.kind, MenuKind::ItemDropConfirm { .. }) {
+    if !matches!(
+        stack.current()?.kind,
+        MenuKind::ItemDropConfirm { .. } | MenuKind::ItemDropQuestion { .. }
+    ) {
         return None;
     }
     let level = &stack.levels[stack.levels.len().checked_sub(2)?];

@@ -568,7 +568,11 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.22",
-   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran."
+   "basis": "Static read of game 30261102_0; no client ran. Kuluu asks the second question (uncompiled, unseen)",
+   "chart": "docs/charts/chat-client-side-lines.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "reachability": "!zone 230, !additem 4096, !additem 89. Check: build/implement-2d89/checks/g470_drop_twice.py"
   }
  ]
 }

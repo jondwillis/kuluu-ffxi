@@ -134,6 +134,9 @@ pub mod format_text {
     /// when the player lacks the zone's map key item
     /// (docs/map-ownership-observations.md).
     pub const NO_MAP_LINE: usize = 7;
+    /// `Really dispose of the %s?`: the second question of dropping a
+    /// protected item.
+    pub const DISPOSE_PROTECTED: usize = 48;
     /// `Current setting: %s is the party quartermaster.`: the line Party >
     /// Distribution prints while one member collects the treasure.
     pub const TREASURE_QUARTERMASTER: usize = 2;
@@ -460,6 +463,10 @@ mod tests {
         assert_eq!(
             table.text(format_text::TITLE_LINE).as_deref(),
             Some("%s's title: %s")
+        );
+        assert_eq!(
+            table.text(format_text::DISPOSE_PROTECTED).as_deref(),
+            Some("Really dispose of the %s?")
         );
     }
 
