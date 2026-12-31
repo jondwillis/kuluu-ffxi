@@ -24,7 +24,7 @@ Status `built` means built with this chart, with unit tests and no client trial.
 | `0x0A2` | number | `/random <number>` | built | None on LSB, which ignores the number |
 | `0x0C3` | number | `/makelinkshell <number>`, `/makelinkshell2 <number>` | built | Kuluu made a pearl; LSB refuses a number other than 0 |
 | `0x0D3` | 1, 2, 3 | Help Desk: GM call leaves | kuluu-next-dwfc.6.9 | No GM call |
-| `0x0D4` | count | Help Desk opens | kuluu-next-dwfc.6.9 | The server sends no call state |
+| `0x0D4` | count | Help Desk > support requests opens | built | The server sends no call state |
 | `0x0D5` | 0 | Help Desk: first row of the GM answer list | kuluu-next-dwfc.6.9 | The GM answer stays unread |
 | `0x0F0` | 0 | Help Desk: the leaf that names the rescue action | kuluu-next-dwfc.6.9 | A stuck character is not moved |
 | `0x116` | 0, 1 | Status > Unity opens, for each period that arrived since the last request | built | The window shows the values of the last zone-in |
@@ -143,6 +143,49 @@ The answer arms both again, so each opening sends one set.
 Until the last block arrives, the reference's Unity Information shows "Preparing data. Please wait a moment."
 Kuluu shows this only before the first ranking of a session. After that it keeps the old values until the answer arrives.
 
+## Help Desk
+
+- `0x0D4`, 8 bytes: a 16-bit count at 4. The client sends it each time the support request window opens, not when the Help Desk menu opens.
+  Moving between questions keeps the window. The count starts at 1 and skips 0. The server returns it in s2c `0x0B5`, which the client does not show.
+- `0x0D3`: the report of the visited questions. Built in packets of at most `0x104` bytes.
+- `0x0D5`, 12 bytes with 0 at 4: the player deletes a shown GM answer.
+- `0x0F0`, 8 bytes with 0 at 4: the rescue. The server moves the character to its home point, when its setting `SELF_UNSTUCK_ENABLED` allows it. The local trial server has it off.
+
+What sends `0x0D3`:
+
+1. Type 1: Return on a page without child questions, or on a question page that has no call to make.
+2. Type 2: Execute on a question page with the property `GMREPORT.GMCALL`. The client prints system message 20, "Your call has been placed in the queue.", and closes the window.
+   Then it does what the page names: `EXEC.POLEXIT` runs `/pol`, `EXEC.LOGOUT` runs `/logout`, and `EXEC.RESCUE` sends `0x0F0`. No question comes before that.
+3. Type 3: the same for `GMREPORT.NOTICE`. No page of this install has it.
+
+A question page (`DEF QUESTIONNODE`, nodes 3 to 7 of `ROM/19/62.DAT`) has a text row with the prompt, then "Execute.", "Go back." and "Return." (notices 125, 121, 122).
+The cursor starts on the text row. Only node 4 has the rescue: request 2, then "My character is stuck".
+
+| Offset | `0x0D3` value |
+| --- | --- |
+| 4 | type, low 4 bits; version 0, high 4 bits |
+| 5 | call count, 1 to 255, one for each report |
+| 6 | packet number, 7 bits; `0x80` on the last packet |
+| 7 | number of blocks in the packet |
+| 8 | blocks: type, length with these 4 bytes, 16 bits of 0, data |
+
+| Block | Data |
+| --- | --- |
+| 0 | zone and world as 0, the client position, the server position; `0x20` bytes |
+| 1 | the data set number (2003022101 in this install), then the visited nodes, 32 bits each |
+| 2 | the last error codes; only when there are any |
+| 3 | one property as `GROUP.KEY:VALUE`, zero filled to 4 bytes |
+| 4 | the login history; only when there is any |
+
+A block that does not fit starts the next packet. The properties go in the order of group, then key.
+They are the page's own `EXEC` and `GMREPORT` keys with `on`, `GAME.GMTIME`, `GAME.INFIELD`, `GENERIC.AREACODE`, `GENERIC.CLILANG`, `GENERIC.PLATFORM`, `GENERIC.SELLANG`, `GENERIC.VERSION` and `GMCALL.INPUT` with the typed text.
+The server stores the text and refuses a second call within 10 seconds.
+
+The GM's answer is s2c `0x0B6`: message id at 4, sequence at 8, packets left at 10, then the text. When one waits, the support window opens on it.
+Its first row is "Delete this message." (notice 123). Enter sends `0x0D5`, then `0x0D3` type 1, and closes the window.
+
+Kuluu sends `0x0D4` only. Its tree parser drops question nodes, so those rows open nothing. It does not decode s2c `0x0B6`.
+
 ## Read at
 
 - Queue `0x100FC510`; submit `0x100FC620`.
@@ -156,6 +199,8 @@ Kuluu shows this only before the first ranking of a session. After that it keeps
 
 ## Unknowns
 
+- The client language numbers of `GENERIC.CLILANG` and `GENERIC.SELLANG`, and the two words of `GENERIC.VERSION`, were read but not compared with a sent packet.
+- The count of `0x0D4` lives as long as the client in the reference. In Kuluu it restarts with each map session.
 - One more caller of the ability name lookup, a text path at `0x10076FF0`, was not read to its end. Kuluu does not send `0x01C` there.
 - Whether the actor table of `0x017` is emptied at a zone change was not found. Kuluu starts it empty with each map connection.
 - These ids go out from Kuluu, but their kinds were not all compared: `0x028` from the linkshell menu, `0x04E` kinds 1 and `0x0F`, `0x053`, `0x05D`, `0x05E`, the triggers of `0x061`, `0x078` kind 5, `0x0A0`, `0x0A1`, `0x0C4`, `0x0E7`, `0x0E8`, `0x0EA`, `0x0F2`, `0x0F4` to `0x0F6`, `0x100`, `0x102`, `0x119`, and the kind `0x18` of `0x0B5` and `0x27` of `0x0B7`.

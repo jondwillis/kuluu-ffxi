@@ -785,6 +785,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestAbilityList
             | AgentCommand::RequestUnityRankings
             | AgentCommand::RequestRoeTotals
+            | AgentCommand::ReportSupportOpened
             | AgentCommand::RegisterCelestite { .. }
             | AgentCommand::SpendAlterEgoPoint { .. }
             | AgentCommand::SetMeritMode { .. }

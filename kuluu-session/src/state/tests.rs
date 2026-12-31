@@ -4351,6 +4351,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestAbilityList => (),
         AgentCommand::RequestUnityRankings => (),
         AgentCommand::RequestRoeTotals => (),
+        AgentCommand::ReportSupportOpened => (),
         AgentCommand::RegisterCelestite { .. } => (),
         AgentCommand::SpendAlterEgoPoint { .. } => (),
     }

@@ -5883,6 +5883,8 @@ pub enum AgentCommand {
     /// The Quests window opened: ask for the Records of Eminence totals if they arrived since
     /// the last request (c2s 0x117).
     RequestRoeTotals,
+    /// Report that the Help Desk's support request window opened (c2s 0x0D4).
+    ReportSupportOpened,
     /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
     RequestCelestite,
     /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.

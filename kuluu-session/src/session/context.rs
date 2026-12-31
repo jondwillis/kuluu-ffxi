@@ -146,6 +146,8 @@ pub(super) struct MapConnectionContext {
     pub(super) party_loot: super::party_loot::PartyLoot,
     /// How many times this session asked for the linkshell message level.
     pub(super) linkshell_level_asks: u16,
+    /// Openings of the support request window reported on this connection.
+    pub(super) support_openings: u16,
     /// Chain lines that wait for the viewer to report their effect.
     pub(super) chain_lines: super::chain_lines::ChainLines,
 }
@@ -249,6 +251,7 @@ impl MapConnectionContext {
             party_names: Default::default(),
             party_loot: Default::default(),
             linkshell_level_asks: 0,
+            support_openings: 0,
             chain_lines: Default::default(),
             event_tx,
         }

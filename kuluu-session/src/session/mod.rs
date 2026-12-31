@@ -40,6 +40,7 @@ mod combine;
 mod context;
 mod equipset;
 mod handlers;
+mod help_desk;
 mod inbound_services;
 mod keepalive;
 use context::MapConnectionContext;
@@ -946,6 +947,7 @@ async fn run_map_session(
         party_names: Default::default(),
         party_loot: Default::default(),
         linkshell_level_asks: 0,
+        support_openings: 0,
         chain_lines: Default::default(),
     };
     let self_login_received = drain_zone_flood(

@@ -26,6 +26,8 @@ pub mod c2s {
     pub const UNITY_RANKING_REQUEST: u16 = 0x116;
     /// Asks for the Records of Eminence totals; the server answers in the same way.
     pub const ROE_TOTALS_REQUEST: u16 = 0x117;
+    /// Reports that the Help Desk's support request window opened.
+    pub const SUPPORT_OPENED: u16 = 0x0D4;
     /// Asks who may write the shell message.
     pub const LINKSHELL_MESSAGE_LEVEL_REQUEST: u16 = 0x0E4;
 

@@ -649,6 +649,12 @@ impl Keepalive<'_> {
                 self.send_or_report(&payload, "Records of Eminence request")
                     .await;
             }
+            AgentCommand::ReportSupportOpened => {
+                let count = help_desk::next_support_opening(self.ctx.support_openings);
+                self.ctx.support_openings = count;
+                let payload = help_desk::build_subpacket_support_opened(self.sub_seq, count);
+                self.send_or_report(&payload, "Help Desk request").await;
+            }
             _ => {}
         }
     }
@@ -930,7 +936,8 @@ impl Keepalive<'_> {
             }
             AgentCommand::RequestAbilityList
             | AgentCommand::RequestUnityRankings
-            | AgentCommand::RequestRoeTotals => self.window_request(cmd).await,
+            | AgentCommand::RequestRoeTotals
+            | AgentCommand::ReportSupportOpened => self.window_request(cmd).await,
             AgentCommand::RequestCelestite => {
                 let payload = build_subpacket_celestite_request(self.sub_seq);
                 self.send_or_report(&payload, "Celestite request").await;

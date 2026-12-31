@@ -241,6 +241,10 @@ impl Plugin for HelpDeskPagesPlugin {
                     .in_set(NativeProviderMenuSet::Effects)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .add_systems(
+                Update,
+                report_support_open.run_if(in_state(AppPhase::InGame)),
+            )
             .add_systems(Update, pan_primer_page.run_if(in_state(AppPhase::InGame)))
             .add_systems(OnExit(AppPhase::InGame), reset);
         app.world_mut()
@@ -614,6 +618,33 @@ fn pan_primer_page(
     }
 }
 
+/// Whether the front page belongs to the support request window. The reference
+/// draws the list and every question in one window.
+fn support_window_open(mode: &InputMode) -> bool {
+    matches!(
+        mode,
+        InputMode::Menu(stack) if stack.current().is_some_and(|level| matches!(
+            level.kind,
+            MenuKind::Provided { route: MenuRoute::HelpDesk, page }
+                if page == SUPPORT_LIST || page.0 >= SUPPORT_NODE_PAGE_BASE
+        ))
+    )
+}
+
+/// Reports each opening of the support request window once
+/// (docs/charts/packet-requests-not-sent.md#help-desk).
+fn report_support_open(
+    mode: Option<Res<InputMode>>,
+    cmd_tx: Option<Res<CommandTx>>,
+    mut open: Local<bool>,
+) {
+    let now = mode.as_deref().is_some_and(support_window_open);
+    if now && !*open {
+        send(cmd_tx.as_deref(), AgentCommand::ReportSupportOpened);
+    }
+    *open = now;
+}
+
 fn send(cmd_tx: Option<&CommandTx>, command: AgentCommand) -> bool {
     cmd_tx.is_some_and(|tx| tx.0.try_send(command).is_ok())
 }
@@ -784,6 +815,7 @@ mod tests {
     use super::*;
     use ffxi_dat::primer::{PrimerEntry, PrimerTopic};
     use kuluu_render::hud::menu_navigation::MenuRowSelection;
+    use kuluu_render::input_mode::MenuStack;
     use tokio::sync::mpsc;
 
     const TREE: &str = "DEF DATASET 1\n  DEF SELECTNODE 0\n    HEADER \"\" \"\" \"\" \"\"\n    SLOT 1 \"j\" \"First request.\" \"d\" \"f\"\n    SLOT 2 \"j\" \"Second request.\" \"d\" \"f\"\n  END NODE\n  DEF SELECTNODE 1\n    HEADER \"j\" \"Have you read it?\" \"d\" \"f\"\n    SLOT 1 \"j\" \"Yes.\" \"d\" \"f\"\n  END NODE\n  DEF LINK 1\n    UP 1 0 1\n  END LINK\n  DEF LINK 2\n    UP 2 0 1\n  END LINK\n  DEF LINK 3\n    UP 1 1 9\n  END LINK\nEND DATASET\n";
@@ -820,6 +852,33 @@ mod tests {
 
     fn labels(page: &Page) -> Vec<&str> {
         page.content.rows.iter().map(|r| r.label.as_str()).collect()
+    }
+
+    #[test]
+    fn the_support_window_reports_one_opening_across_its_questions() {
+        let at = |page| {
+            InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::HelpDesk,
+                page,
+            }))
+        };
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut app = App::new();
+        app.insert_resource(at(MenuPageId::ROOT))
+            .insert_resource(CommandTx(tx))
+            .add_systems(Update, report_support_open);
+        let mut count = |page: MenuPageId| {
+            app.insert_resource(at(page));
+            app.update();
+            std::iter::from_fn(|| rx.try_recv().ok()).count()
+        };
+        assert_eq!(count(MenuPageId::ROOT), 0);
+        assert_eq!(count(PRIMER_TOPICS), 0);
+        assert_eq!(count(SUPPORT_LIST), 1);
+        assert_eq!(count(support_page(1)), 0);
+        assert_eq!(count(SUPPORT_LIST), 0);
+        assert_eq!(count(MenuPageId::ROOT), 0);
+        assert_eq!(count(SUPPORT_LIST), 1);
     }
 
     #[test]
