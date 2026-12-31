@@ -639,6 +639,34 @@ pub mod basic_message {
 /// builds. The reference printed each for the state its name gives
 /// (docs/command-feedback-observations.json, docs/command-sweep-20261111.json).
 pub mod error_message {
+    /// "You cannot use that command while viewing the chat log." The cursor is
+    /// on a log window or its full view (docs/charts/chat-client-side-lines.md).
+    pub const WHILE_VIEWING_CHAT_LOG: u16 = 66;
+    /// "You cannot use that command while trading."
+    pub const WHILE_TRADING: u16 = 83;
+    /// "You cannot use that command while making delivery arrangements."
+    pub const WHILE_SENDING_DELIVERY: u16 = 84;
+    /// "You cannot use that command while checking your delivery box."
+    pub const WHILE_CHECKING_DELIVERY: u16 = 85;
+    /// "No trade targets in range."
+    pub const NO_TRADE_TARGETS: u16 = 127;
+    /// "Cannot attack target." The answer to `/attack` with a target argument;
+    /// the bare word takes [`super::basic_message::CANNOT_ATTACK_TARGET`].
+    pub const CANNOT_ATTACK: u16 = 149;
+    /// "Incorrect job, job level too low, or required ability not activated."
+    pub const WRONG_JOB_OR_LEVEL: u16 = 87;
+    /// "You must wait longer to use that spell."
+    pub const SPELL_ON_RECAST: u16 = 89;
+    /// "You must specify a valid target for that spell."
+    pub const NO_SPELL_TARGET: u16 = 90;
+    /// "You must specify a valid target for that ability."
+    pub const NO_ABILITY_TARGET: u16 = 93;
+    /// "Not enough TP."
+    pub const NOT_ENOUGH_TP: u16 = 95;
+    /// "You are unable to use Trust magic at this time."
+    pub const TRUST_NOT_NOW: u16 = 191;
+    /// "You cannot perform that action on the selected sub-target."
+    pub const ON_SELECTED_SUB_TARGET: u16 = 164;
     /// "You must close the currently open window to use that command."
     pub const CLOSE_OPEN_WINDOW: u16 = 69;
     /// "You cannot use that command while mounted." The reference printed it

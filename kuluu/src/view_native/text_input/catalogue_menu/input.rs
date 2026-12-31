@@ -487,8 +487,10 @@ pub(super) fn magic_actions(
             continue;
         }
         let id = request.action.0 as u16;
-        if let Some(refusal) = super::super::spell_admission_refusal(&scene.snapshot) {
-            feedback.write(crate::view_native::command_feedback::CommandFeedbackEmitted(refusal));
+        let job_refuses =
+            super::super::spell_refused_for_job(&scene.snapshot, catalog.as_deref(), id);
+        if let Some(entry) = refusals::by_spell(&scene.snapshot, id, job_refuses) {
+            feedback.write(refusals::line(entry));
             continue;
         }
         let cost = catalog
@@ -504,13 +506,12 @@ pub(super) fn magic_actions(
         let Some(target) = target.as_deref().filter(|_| cmd.is_some()) else {
             continue;
         };
-        if let Some(next) = open_action(
-            &mode,
-            request.selection,
-            kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: id },
-            target.id,
-            &mut scene,
-        ) {
+        let cast = kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: id };
+        if let Some(entry) = refusals::by_target(&scene, cast, target.id) {
+            feedback.write(refusals::line(entry));
+            continue;
+        }
+        if let Some(next) = open_action(&mode, request.selection, cast, target.id, &mut scene) {
             *mode = next;
         }
     }
@@ -571,6 +572,10 @@ pub(super) fn ability_actions(
         };
         let monster_skill =
             page == AbilityCategory::Weapon.page() && scene.snapshot.is_monipulator();
+        if let Some(entry) = refusals::by_state(&scene.snapshot).filter(|_| !monster_skill) {
+            feedback.write(refusals::line(entry));
+            continue;
+        }
         // The reference refuses a monster skill in the Feretory with this line.
         if monster_skill
             && scene.snapshot.zone_id
@@ -608,6 +613,13 @@ pub(super) fn ability_actions(
                     ),
                 ),
             );
+            continue;
+        }
+        if let Some(entry) = (page == AbilityCategory::Weapon.page() && !monster_skill)
+            .then(|| refusals::by_weapon_skill_tp(&scene.snapshot))
+            .flatten()
+        {
+            feedback.write(refusals::line(entry));
             continue;
         }
         // The reference refuses Ranged Atk. on the category menu when the
@@ -671,6 +683,10 @@ pub(super) fn ability_actions(
                 sender: String::new(),
                 ..kuluu_render::snapshot::system_chat_line(ABILITY_RECAST_REFUSAL.into())
             });
+            continue;
+        }
+        if let Some(entry) = refusals::by_target(&scene, action, target.id) {
+            feedback.write(refusals::line(entry));
             continue;
         }
         if let Some(next) = open_action(&mode, request.selection, action, target.id, &mut scene) {

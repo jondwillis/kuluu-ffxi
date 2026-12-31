@@ -6,7 +6,9 @@
 use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
-use crate::view_native::command_surface::{CommandFeedback, ERROR_MESSAGE_CHAT_MODE};
+use crate::view_native::command_surface::{
+    error_message, CommandFeedback, MessageResource, ERROR_MESSAGE_CHAT_MODE,
+};
 use bevy::ecs::system::SystemParam;
 use bevy::picking::{
     events::{PointerPress, PointerRelease},
@@ -505,6 +507,13 @@ pub(super) fn trade_request_system(
                 let InputMode::Menu(stack) = &*mode else {
                     continue;
                 };
+                if target.id.is_none() && nobody_to_trade_with(&scene_state) {
+                    feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                        MessageResource::Errors,
+                        error_message::NO_TRADE_TARGETS,
+                    )));
+                    continue;
+                }
                 let stack = stack.clone();
                 let entities = scene_state.snapshot.entities.clone();
                 let self_pos = scene_state.snapshot.self_pos.pos;
@@ -584,6 +593,22 @@ pub(super) fn trade_request_system(
 /// Leaving the game drops any offer, so the next session starts closed.
 fn release_trade(mut trade: ResMut<TradeState>) {
     trade.reset();
+}
+
+/// Whether a Trade without a target has no one to put its cursor on. The client
+/// then prints a line of its own and leaves the menu open. An offer that waits for
+/// an answer comes first.
+fn nobody_to_trade_with(scene_state: &SceneState) -> bool {
+    let trade = kuluu_render::input_mode::SubTargetAction::Trade {
+        return_root_cursor: 0,
+    };
+    pending_requester(&scene_state.snapshot).is_none()
+        && crate::view_native::target_selection::sub_target::starting_candidate(
+            trade,
+            None,
+            scene_state,
+        )
+        .is_none()
 }
 
 /// Root Command menu "Trade" (17f): with a current target, in range opens the pane
@@ -1165,6 +1190,18 @@ mod tests {
                 response: kuluu_session::state::TradeResponse::Cancel,
             }]
         );
+    }
+
+    #[test]
+    fn trade_with_nobody_in_view_has_no_one_to_pick() {
+        let mut scene = SceneState::default();
+        assert!(nobody_to_trade_with(&scene));
+        scene.snapshot.player_trade.request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        scene.snapshot.entities.push(partner());
+        assert!(!nobody_to_trade_with(&scene));
     }
 
     /// zdd.21 spec 1: root Trade on a player sends the request, posts the

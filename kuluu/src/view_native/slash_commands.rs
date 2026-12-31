@@ -194,6 +194,10 @@ pub struct SlashFacts<'a> {
     pub attack_stance: bool,
     /// A sub-target cursor is up (`SceneState::sub_target_open`).
     pub sub_target_open: bool,
+    /// The box that the open Delivery Box window shows.
+    pub delivery_box: Option<kuluu_snapshot::DeliveryBoxNo>,
+    /// The trade window with another player is open.
+    pub trading: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
     /// The player is resting with `/heal`.
@@ -2927,6 +2931,16 @@ pub fn parse_slash_with(
 
     let mut facts = facts;
     if typed.surface == Surface::Retail {
+        if facts.sub_target_open
+            && surface
+                .class_for(&word)
+                .is_some_and(|class| !class.runs_over_cursor())
+        {
+            return SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::ON_SELECTED_SUB_TARGET,
+            ));
+        }
         match registry.ruling(&word, &facts) {
             Some(GateRuling::Refuse(entry)) => {
                 return SlashOutcome::Feedback(CommandFeedback::game_message(
@@ -2944,6 +2958,7 @@ pub fn parse_slash_with(
             None => {}
         }
         if let Some(entry) = state_refusal(surface, &word, &facts)
+            .or_else(|| screen_refusal(&word, &facts))
             .or_else(|| alter_ego_party_refusal(&word, party, self_char_id))
         {
             return SlashOutcome::Feedback(CommandFeedback::game_message(
@@ -3071,6 +3086,20 @@ fn state_refusal(surface: &CommandSurface, word: &str, facts: &SlashFacts) -> Op
     } else {
         error_message::NOT_AT_THIS_TIME
     })
+}
+
+/// The line of the words that name the screen they cannot run over: a trade with
+/// a player, and either side of the Delivery Box.
+fn screen_refusal(word: &str, facts: &SlashFacts) -> Option<u16> {
+    use kuluu_snapshot::DeliveryBoxNo;
+    match word {
+        "makelinkshell" | "makelinkshell2" => facts.trading.then_some(error_message::WHILE_TRADING),
+        "logout" | "shutdown" => facts.delivery_box.map(|box_no| match box_no {
+            DeliveryBoxNo::Outgoing => error_message::WHILE_SENDING_DELIVERY,
+            DeliveryBoxNo::Incoming => error_message::WHILE_CHECKING_DELIVERY,
+        }),
+        _ => None,
+    }
 }
 
 /// The only fishing status byte that takes the fishing line. The other fishing
@@ -8514,6 +8543,55 @@ pub(crate) mod tests {
                 target_index: 17,
                 kind: ActionKind::ChangeTarget,
             })
+        ));
+    }
+
+    #[test]
+    fn the_words_that_name_a_screen_are_refused_over_it() {
+        use kuluu_snapshot::DeliveryBoxNo;
+        let over = |delivery_box, trading| SlashFacts {
+            delivery_box,
+            trading,
+            ..Default::default()
+        };
+        for (word, facts, line) in [
+            ("logout", over(None, true), None),
+            (
+                "logout",
+                over(Some(DeliveryBoxNo::Outgoing), false),
+                Some(error_message::WHILE_SENDING_DELIVERY),
+            ),
+            (
+                "shutdown",
+                over(Some(DeliveryBoxNo::Incoming), false),
+                Some(error_message::WHILE_CHECKING_DELIVERY),
+            ),
+            (
+                "makelinkshell2",
+                over(None, true),
+                Some(error_message::WHILE_TRADING),
+            ),
+            ("breaklinkshell", over(None, true), None),
+        ] {
+            assert_eq!(screen_refusal(word, &facts), line, "{word}");
+        }
+    }
+
+    #[test]
+    fn attack_with_an_argument_names_a_target_that_cannot_be_attacked() {
+        let npc = [ent(42, "Rumoie", EntityKind::Npc, 5.0, 0.0)];
+        let parse = |line| parse_slash_t(line, &npc, origin(), Some(42), None);
+        assert!(matches!(
+            parse("/attack <t>"),
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Errors,
+                index: error_message::CANNOT_ATTACK,
+                ..
+            })
+        ));
+        assert!(matches!(
+            parse("/attack on"),
+            SlashOutcome::AttackOnCurrentTarget { target_id: 42 }
         ));
     }
 

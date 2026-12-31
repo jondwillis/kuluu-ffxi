@@ -37,6 +37,7 @@ mod monster;
 mod plugin;
 mod publish_ability;
 mod publish_magic;
+mod refusals;
 
 pub(super) use ability_list_request::typed_line_asks;
 pub(super) use input::*;

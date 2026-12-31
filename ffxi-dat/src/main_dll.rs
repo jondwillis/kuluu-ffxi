@@ -158,6 +158,7 @@ const COMMAND_FLAG_STATEMENT: u16 = 0x0001;
 const COMMAND_FLAG_ECHO_INPUT: u16 = 0x2000;
 /// The client's own check before a handler runs. A row must hold the bit of each
 /// state the player is in (docs/charts/chat-client-side-lines.md).
+const COMMAND_FLAG_RUNS_OVER_CURSOR: u16 = 0x0002;
 const COMMAND_FLAG_NEEDS_NO_WINDOW: u16 = 0x0010;
 const COMMAND_FLAG_RUNS_UNCONSCIOUS: u16 = 0x0020;
 const COMMAND_FLAG_RUNS_MOUNTED: u16 = 0x0040;
@@ -188,6 +189,11 @@ impl CommandClass {
     /// (docs/charts/chat-client-side-lines.md).
     pub fn runs_while_unconscious(self) -> bool {
         self.0 & COMMAND_FLAG_RUNS_UNCONSCIOUS != 0 && self.runs_while_held()
+    }
+
+    /// Runs as a typed line while a sub-target cursor is up.
+    pub fn runs_over_cursor(self) -> bool {
+        self.0 & COMMAND_FLAG_RUNS_OVER_CURSOR != 0
     }
 
     /// Refused while a window that takes the input is open.
@@ -1842,6 +1848,8 @@ mod tests {
     fn a_command_class_names_the_states_the_command_runs_in() {
         let class = |flags| CommandClass::from_flags(flags).expect("a class");
         assert_eq!(CommandClass::from_flags(0), None);
+        assert!(class(0x00c3).runs_over_cursor());
+        assert!(!class(0x0141).runs_over_cursor());
         // /logout, /map, /names, /wave, /say and /party of game 30261102_0.
         for (flags, unconscious, mounted, held, no_window) in [
             (0x0001, false, false, false, false),
