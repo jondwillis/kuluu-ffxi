@@ -107,12 +107,8 @@ impl VisibleShares {
 
     /// Takes the bytes of the target texture.
     fn answer(&mut self, bytes: &[u8]) {
-        let mut texels = bytes.chunks_exact(TEXEL_BYTES);
-        let Some(batch) = texels
-            .next()
-            .and_then(|texel| texel.try_into().ok())
-            .map(u32::from_le_bytes)
-        else {
+        let mut texels = bytes.as_chunks::<TEXEL_BYTES>().0.iter();
+        let Some(batch) = texels.next().map(|texel| u32::from_le_bytes(*texel)) else {
             return;
         };
         let Some(at) = self.waiting.iter().position(|(sent, _)| *sent == batch) else {
@@ -273,7 +269,7 @@ impl BoxesUniform {
         // A half number is exact in a float.
         let [low, high] = [batch.number & 0xFFFF, batch.number >> 16].map(|half| half as f32);
         let mut rects = [Vec4::ZERO; 2 * MAX_BOXES];
-        for (rect, &cube) in rects.chunks_exact_mut(2).zip(&batch.boxes) {
+        for (rect, &cube) in rects.as_chunks_mut::<2>().0.iter_mut().zip(&batch.boxes) {
             if let Some(on_screen) = screen_box(cube, view_from_world, clip_from_view, screen) {
                 rect[0] = Vec4::new(
                     on_screen.corner.x,
