@@ -224,6 +224,15 @@
    "bead": "kuluu-next-dwfc.4.51",
    "evidence": "artifacts/implement-2d89/s80/avroll/late0.png; artifacts/implement-2d89/s80/avroll/late1.png; artifacts/implement-2d89/s80/avroll/result.txt",
    "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "effects",
+   "scenario": "Zone 72 door _20t: the colour of a child particle is the colour of its parent plus its own random draw",
+   "status": "matched",
+   "reason": "Eight openings. Each door light has three elements that hand over to three children. In 14 of 14 readings of each client the children pair with the parents so that each channel is the parent plus 0 to 69. A sum above 255 wraps in both clients. The mean draw is 31 in the reference and 33 in Kuluu.",
+   "bead": "kuluu-next-fk50.251",
+   "evidence": "artifacts/implement-2d89/s82/childcolour/fit.txt; artifacts/implement-2d89/s82/childcolour/result.txt",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

@@ -5572,7 +5572,7 @@
    "family": "world-render",
    "scenario": "Effect after routine command 0x9C or 0x9D on an actor that turns or animates",
    "feature_id": "world-render.effect-after-routine-command-0x9c-or-0x9-906b78",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.5.63",
    "confidence": "exists",
@@ -5588,7 +5588,10 @@
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Al'Taieu disks after routine command 0x9D while the player turns, walks and changes height"
+   ]
   },
   {
    "family": "world-render",
@@ -5941,7 +5944,7 @@
    "family": "world-render",
    "scenario": "Zone point light with a life intensity or range track: intensity over one period, the dark time between elements, and its start at zone load",
    "feature_id": "world-render.zone-point-light-with-a-life-intensity-o-6e8735",
-   "state": "charted 2026-12-28; the period is scored, the dark time between elements and the start at zone load are not paired",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.235",
    "confidence": "likely",
@@ -5957,13 +5960,16 @@
     "Whether generator updates stop for a far or undrawn area",
     "On-screen brightness of a sampled power"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Quicksand Caves zone light sizu: dark time between two elements, and the first light after zone load"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Zone point light that moves on position tracks: drawn position over one period and the chunks it lights",
    "feature_id": "world-render.zone-point-light-that-moves-on-position-8bc5d1",
-   "state": "charted 2026-12-28; the period and brightness are scored, the chunks each light reaches are not paired",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.236",
    "confidence": "likely",
@@ -5976,7 +5982,10 @@
     "Whether the lamp update precedes the zone chunk draw of the same frame",
     "Light lists in the other zone draw variants"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Promyvion-Dem zone light se25: path over one period and the scenery it lights"
+   ]
   },
   {
    "family": "world-render",
