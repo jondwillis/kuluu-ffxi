@@ -1,12 +1,14 @@
-//! Chocobo departure after a dismount.
+//! Departure of a chocobo or another mount after a dismount.
 //!
 //! [`BaselineMountDeparturePlugin`] owns the interval between the server clearing a rider's
-//! chocobo and the chocobo leaving the scene. During it:
+//! mount and the mount leaving the scene. During it:
 //!
 //! * The mount actor and the rider's seated model stay loaded ([`presented_mount`]).
-//! * Both actors run their own `coff` routine. The rider's dismount clips and the chocobo's
-//!   step, run and fade stages come from those schedulers.
-//! * The chocobo is released from its rider and travels along its heading. It fades out over
+//! * Both actors run their own `coff` routine. The rider's dismount clips and the mount's
+//!   step, run and fade stages come from those schedulers. A rider has one `coff` for a chocobo
+//!   and one for the other mounts, which has no clips.
+//! * The rider of another mount is invisible at the start, and its `coff` fades it in.
+//! * The mount is released from its rider and travels along its heading. It fades out over
 //!   the actor fade stage of its routine and then stops drawing.
 //! * The rider keeps its mounted anchor height, for the nameplate and target arrow, until its
 //!   own routine ends ([`MountDepartures::rider_raised`];
@@ -18,8 +20,10 @@
 //! Without the plugin the mount is removed, and the anchor lowers, on the frame the server
 //! clears the mount.
 //!
-//! Observed on the pinned reference for a rented chocobo only
-//! (`docs/mount-dismount-live-observations.json`). Other mounts keep the immediate removal.
+//! Observed on the pinned reference for a rented chocobo
+//! (`docs/mount-dismount-live-observations.json`). The other mounts follow a static read
+//! (docs/charts/effects-stages-and-commands-ignored.md, "Push"). A mount of an event goes with
+//! its event.
 
 use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
@@ -33,6 +37,8 @@ use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKi
 #[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
 #[cfg(not(target_arch = "wasm32"))]
+use crate::routine_colour::RoutineActorColour;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::routine_timeline::{enqueue_routine, ActionTarget, ActiveScheduler, RoutineLookup};
 use crate::scene::{mount_actor_id, mount_actor_rider, TrackedEntities};
 use kuluu_render_core::components::WorldEntity;
@@ -41,23 +47,24 @@ use kuluu_render_core::snapshot::SceneState;
 
 /// The scheduler both actors carry for a dismount.
 #[cfg(not(target_arch = "wasm32"))]
-const DEPARTURE_ROUTINE: [u8; 4] = *b"coff";
+pub(crate) const DEPARTURE_ROUTINE: [u8; 4] = *b"coff";
 
 /// Scheduler opcode whose payload is read as a forward speed in yalms per second.
 ///
-/// The chocobo `coff` carries 12.0 for 72 frames. The reference chocobo covered about
-/// 2.8 yalms between two captures 0.171 s apart. The unit is inferred from that one measurement.
+/// The chocobo `coff` carries 12.0 for 72 frames, and the other mounts 10.0. The reference
+/// chocobo covered about 2.8 yalms between two captures 0.171 s apart. The unit is inferred from
+/// that one measurement.
 #[cfg(not(target_arch = "wasm32"))]
 const TRAVEL_OPCODE: u8 = 110;
 
 /// Frames a departure waits for both models before it is dropped.
 const MODEL_WAIT_FRAMES: f32 = 30.0;
 
-/// Departure length when a routine names no later stage. The rider's `coff` locks for 180.
+/// Departure length when a routine names no later stage. The rider's chocobo `coff` locks for 180.
 #[cfg(not(target_arch = "wasm32"))]
 const FALLBACK_END_FRAMES: f32 = 180.0;
 
-/// Presents the chocobo departure. Omit it to remove a mount as soon as the server clears it.
+/// Presents the mount departure. Omit it to remove a mount as soon as the server clears it.
 pub struct BaselineMountDeparturePlugin;
 
 /// Systems of [`BaselineMountDeparturePlugin`], in execution order.
@@ -165,7 +172,7 @@ struct Departure {
     phase: Phase,
 }
 
-/// Riders whose chocobo is leaving, keyed by rider world id.
+/// Riders whose mount is leaving, keyed by rider world id.
 #[derive(Resource, Debug, Default)]
 pub struct MountDepartures {
     by_rider: HashMap<u32, Departure>,
@@ -176,13 +183,13 @@ pub struct MountDepartures {
 }
 
 impl MountDepartures {
-    /// Whether `rider_id` has a chocobo that is still leaving.
+    /// Whether `rider_id` has a mount that is still leaving.
     pub fn departing(&self, rider_id: u32) -> bool {
         self.by_rider.contains_key(&rider_id)
     }
 
     /// Whether what is anchored on `rider_id` stays at mounted height although the server has
-    /// cleared its chocobo: from the dismount until the rider's routine ends.
+    /// cleared its mount: from the dismount until the rider's routine ends.
     pub fn rider_raised(&self, rider_id: u32) -> bool {
         self.by_rider
             .get(&rider_id)
@@ -277,10 +284,8 @@ fn track_mount_departures(
                     let left = departures.last_mount.get(&entity.id).copied();
                     // Only a server dismount plays the departure. The chocobo
                     // of an event goes with its event.
-                    let server_chocobo = |mount: &Mount| {
-                        matches!(mount, Mount::Chocobo { .. } | Mount::PersonalChocobo { .. })
-                    };
-                    if let Some(mount) = left.filter(server_chocobo) {
+                    let of_server = |mount: &Mount| !matches!(mount, Mount::EventChocobo { .. });
+                    if let Some(mount) = left.filter(of_server) {
                         departures.begin(entity.id, mount);
                         started = true;
                     }
@@ -299,7 +304,7 @@ fn track_mount_departures(
     }
 }
 
-/// The travel and the actor fade the mount's own routine names.
+/// The travel and the actor fade that a `coff` routine names.
 ///
 /// Reads the authored scheduler: the running copy keeps only the stages the runtime plays.
 #[cfg(not(target_arch = "wasm32"))]
@@ -347,15 +352,27 @@ fn start_departure_routines(
         let (Some(rider), Some(mount)) = (find(rider_id), find(mount_id)) else {
             continue;
         };
-        let build = |actor: &FfxiRenderActor| {
-            ActiveScheduler::from_routine(
-                &RoutineLookup::new().with_actor(actor.routines()),
-                &DEPARTURE_ROUTINE,
-            )
-        };
-        let (Some(rider_routine), Some(mount_routine)) = (build(rider), build(mount)) else {
+        let own_dismount = rider
+            .mount_dismount()
+            .filter(|_| matches!(departure.mount, Mount::Other { .. }));
+        let build =
+            |lookup: RoutineLookup| ActiveScheduler::from_routine(&lookup, &DEPARTURE_ROUTINE);
+        let (Some(rider_routine), Some(mount_routine)) = (
+            build(
+                RoutineLookup::new()
+                    .with_dat(own_dismount.map_or(&[][..], std::slice::from_ref))
+                    .with_actor(rider.routines()),
+            ),
+            build(RoutineLookup::new().with_actor(mount.routines())),
+        ) else {
             continue;
         };
+        // Without the fade stage nothing would show the rider again.
+        if own_dismount.is_some_and(|routine| mount_schedule(routine).1.is_some()) {
+            commands
+                .entity(rider_e)
+                .try_insert(RoutineActorColour::transparent());
+        }
         let (travel, fade) = mount
             .routines()
             .get(&ffxi_dat::datid::DatId::from_name(&DEPARTURE_ROUTINE))
@@ -598,12 +615,14 @@ mod tests {
     }
 
     #[test]
-    fn other_mounts_and_remounts_present_no_departure() {
+    fn every_server_mount_departs_and_an_event_mount_and_a_remount_do_not() {
         let mut app = app();
-        publish(&mut app, Some(Mount::Other { mount_id: 1 }), 1.0);
+        let raptor = Mount::Other { mount_id: 1 };
+        publish(&mut app, Some(raptor), 1.0);
         publish(&mut app, None, 1.0);
-        assert_eq!(presented(&app), None);
+        assert_eq!(presented(&app), Some(raptor));
 
+        let mut app = self::app();
         let event_chocobo = Mount::EventChocobo {
             race: 33,
             models: [0; 5],

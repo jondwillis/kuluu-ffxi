@@ -48,7 +48,7 @@ An update command and its creation command are one row. The creation command is 
 | 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part leans while its path bends (creation `0x87`). See [banking](#banking-creation-0x87-update-0x64). | `0x1004B249` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.60 |
 | 52 | other 26, monster skill 14, weapon skill 10, spell 1, pet skill 1 | generator life `0x0B` | The base position x follows a track. | `0x10049F8A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 44 | weapon skill 17, other 13, monster or model 8, monster skill 4, pet skill 1, item 1 | generator life `0x06` | The random part of the spawn radius follows a track. | `0x10049C20` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 43 | monster or model 43 | stage `0x6E` | Moves the body forward along its heading at 8 to 12 yalms per second. See "Body stages". | `0x1005AEE0` | Mount departure of a chocobo only | kuluu-next-dwfc.4.75 |
+| 43 | monster or model 43 | stage `0x6E` | Moves the body forward along its heading at 8 to 12 yalms per second. See "Body stages". | `0x1005AEE0` | applied since 2026-12-30; trial for a chocobo only | kuluu-next-dwfc.4.75 |
 | 42 | weapon skill 21, monster skill 11, spell 4, other 3, zone 1, pet skill 1, item 1 | update `0x24` | The strength of a distortion follows a life track (creation `0x39`). | `0x1004C705` | applied since 2026-12-30; no trial. See [the strength](#strength-of-a-distortion-creation-0x39-update-0x24) | kuluu-next-dwfc.4.64 |
 | 42 | monster or model 42 | stage `0xB8` | Lets the actor take a motion from the file of the running routine first (`0x100CD9AB`). See "Body stages". | `0x1005C49B` | No difference: Kuluu does this for every actor | kuluu-next-dwfc.4.69 |
 | 39 | monster or model 39 | stage `0x9E` | Selects the body point that the target arrow points at. See "Body stages". | `0x1005C709` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.68 |
@@ -382,7 +382,15 @@ These stages set one value of the routine's actor. The value stays until another
 ### Push (stage `0x6E`)
 
 - A positive value moves the actor forward along its heading for the duration, in yalms per second (`0x100AAD40`, `0x100AADF0`).
-- Only 43 mount files hold it, in `cdam` and `coff`. Kuluu applies it to the `coff` of a chocobo (`mount_departure.rs`).
+- Only 43 mount files hold it, in `cdam` and `coff`. In `coff` it starts at frame 2 (frame 102 for a chocobo) and lasts 72 frames.
+  The speed is 12 for a chocobo and 10 for the other mounts.
+- A dismount always runs `coff`, on the rider and on the mount (state 15 of `0x1008B460`).
+- No code of the client and no routine of another file names `cdam`. The search covered the code and every installed DAT file.
+  Only a server packet that carries the name can start it, and LandSandBoat sends none. So `cdam` never replaces `coff`.
+- The rider takes its `coff` from a file that depends on the mount (`0x100D2800`): offset 0 of the race's action files for a chocobo,
+  3 for a chocobo in a past zone, and 5 for the other mounts.
+- The `coff` at offset 5 has no dismount clip. The rider becomes invisible (colour alpha 0) when it starts, and fades in over 80 frames in `idl?`.
+- Applied since 2026-12-30 to every mount (`mount_departure.rs`). A mount of an event still goes with its event.
 
 ### Trust race (stage `0xB7`)
 
@@ -439,7 +447,7 @@ These stages set one value of the routine's actor. The value stays until another
 - The point that the target arrow takes before an actor runs stage `0x9E`. Kuluu keeps the above-head point.
 - Whether a cast that ends early also ends the `0xB4` lift. Kuluu ends it with the routine.
 - What the resting step of the weapon parts draws while stage `0xB6` keeps it (`0x100D5FE0`, `0x100D6180`).
-- When the reference runs `cdam` in place of `coff` on a mount.
+- Whether the name of a rider stays raised while it dismounts from a mount other than a chocobo. Kuluu keeps it raised until its `coff` ends.
 - Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.
 - The case words inside the stages that Kuluu handles (`0x27`, `0x5E`, `0x73`, `0x9F`, `0xA9`) were not compared.
 - The scan gives one length for each stage except `0x39` and `0x6B` (3 or 4 words). No length selects a different handler.
