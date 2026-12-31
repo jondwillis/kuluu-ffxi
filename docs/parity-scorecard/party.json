@@ -691,10 +691,10 @@
    "family": "party",
    "scenario": "Party menu Autogroup row when solo: toggle, row label and flag",
    "status": "matched",
-   "reason": "Paired: both relabel row 5 to Play Solo, stay open and restore on the second Enter.",
-   "bead": "kuluu-next-zdd.6",
-   "evidence": "docs/party-alliance-observations-implement-084c-w773-20261226.json; artifacts/implement-084c-w773/",
-   "identity": "084c-w773-176b6a6db"
+   "reason": "Two Enters on the row: no chat line, one c2s 0x0DC each, the list stays open, the label goes Autogroup, Play Solo, Autogroup, and the player's name keeps its look in both.",
+   "bead": "kuluu-next-zdd.6.17",
+   "evidence": "artifacts/implement-2d89/s81/autogroup/result.txt; artifacts/implement-2d89/s81/autogroup/sheet.png; docs/party-alliance-observations-implement-084c-w773-20261226.json",
+   "identity": "implement-2d89-52824bdae"
   },
   {
    "family": "party",

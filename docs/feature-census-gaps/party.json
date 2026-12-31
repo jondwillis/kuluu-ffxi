@@ -504,7 +504,7 @@
    "owner_bead": "kuluu-next-zdd.6.17",
    "priority": 2,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -517,7 +517,10 @@
     "dialog default row, Escape, and callback on No",
     "name flag or icon for the auto party state"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "party: Party menu Autogroup row when solo: toggle, row label and flag"
+   ]
   },
   {
    "family": "party",
