@@ -8791,6 +8791,7 @@ pub fn tick_cutscene_transpar(
 /// Draws the self body, its ridden mount and any actor near the camera eye at a partial opacity.
 /// The self body and mount follow the camera's [`kuluu_render_core::view_camera::SelfBodyFade`]; every actor also
 /// multiplies its [`crate::near_camera_fade::NearCameraFade`] and its event [`CutsceneOpacity`].
+/// [`crate::event_full_alpha::EventFullAlpha`] overrides the event opacity.
 /// Parts blend while the opacity is partial and return to the alpha-tested materials once it is
 /// opaque. A partial fade draws each part after a depth-only sibling, so the far side of the body
 /// stays hidden behind the near side.
@@ -8804,6 +8805,7 @@ pub fn apply_self_body_fade(
         Option<&kuluu_render_core::components::WorldEntity>,
         Option<&crate::near_camera_fade::NearCameraFade>,
         Option<&CutsceneOpacity>,
+        Has<crate::event_full_alpha::EventFullAlpha>,
         Has<kuluu_render_core::components::IsSelf>,
     )>,
     q_children: Query<&Children>,
@@ -8825,9 +8827,10 @@ pub fn apply_self_body_fade(
 ) {
     let self_id = q_actors
         .iter()
-        .find_map(|(_, world, _, _, is_self)| world.filter(|_| is_self).map(|world| world.id));
+        .find_map(|(_, world, _, _, _, is_self)| world.filter(|_| is_self).map(|world| world.id));
     applied.retain(|root, _| q_children.contains(*root));
-    for (root, world, near, event, is_self) in &q_actors {
+    for (root, world, near, event, full, is_self) in &q_actors {
+        let event = event.filter(|_| !full);
         let rides_self = !is_self
             && world
                 .and_then(|world| crate::scene::mount_actor_rider(world.id))
@@ -9075,6 +9078,11 @@ mod self_body_fade_tests {
         world.entity_mut(event_wire).insert(CutsceneOpacity(0.375));
         let (edge_slot, edge_wire) = actor(world, false, 1.0);
         world.entity_mut(edge_wire).insert(CutsceneOpacity(0.9));
+        let (held_slot, held_wire) = actor(world, false, 1.0);
+        world.entity_mut(held_wire).insert((
+            CutsceneOpacity(0.0),
+            crate::event_full_alpha::EventFullAlpha,
+        ));
         world
             .resource_mut::<kuluu_render_core::view_camera::SelfBodyFade>()
             .opacity = 0.5;
@@ -9106,6 +9114,11 @@ mod self_body_fade_tests {
         }
         assert_eq!(registry.instance_opacity(edge_slot), 1.0);
         assert_eq!(registry.instance_opacity(far_slot), 1.0);
+        assert_eq!(
+            registry.instance_opacity(held_slot),
+            1.0,
+            "0xA4 keeps the body over a 0x6C fade to 0"
+        );
         assert!(
             (registry.instance_opacity(event_slot) - 0.469).abs() < 1e-3,
             "a 0x6C event opacity draws through the same blended path at its display alpha"

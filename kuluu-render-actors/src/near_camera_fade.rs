@@ -9,6 +9,7 @@
 
 use bevy::prelude::*;
 
+use crate::event_full_alpha::EventFullAlpha;
 use crate::scene::{ContactSizeLocator, StandingCameraLocator};
 use kuluu_render_core::components::{ActorVisualPosition, WorldEntity};
 use kuluu_render_core::view_camera::OperatorCamera;
@@ -108,7 +109,7 @@ pub fn near_camera_fade_factor(
 }
 
 /// Updates [`NearCameraFade`] for every visible actor from the current eye.
-/// A hidden actor keeps its last factor.
+/// A hidden actor keeps its last factor. An actor that an event holds at full alpha takes 1.
 pub fn near_camera_fade_system(
     mut commands: Commands,
     q_cam: Query<&Transform, With<OperatorCamera>>,
@@ -120,6 +121,7 @@ pub fn near_camera_fade_system(
             Option<&StandingCameraLocator>,
             Option<&NearCameraFadeRange>,
             &Visibility,
+            Has<EventFullAlpha>,
             Option<&mut NearCameraFade>,
         ),
         (
@@ -132,7 +134,7 @@ pub fn near_camera_fade_system(
         return;
     };
     let eye = cam.translation;
-    for (entity, transform, visual, locator, range, visibility, fade) in &mut q_actors {
+    for (entity, transform, visual, locator, range, visibility, full, fade) in &mut q_actors {
         if *visibility == Visibility::Hidden {
             continue;
         }
@@ -141,7 +143,11 @@ pub fn near_camera_fade_system(
             .and_then(|l| l.rise)
             .unwrap_or(NEAR_CAMERA_AXIS_HEIGHT);
         let range = range.copied().unwrap_or_default();
-        let factor = near_camera_fade_factor(eye, feet, axis, range);
+        let factor = if full {
+            1.0
+        } else {
+            near_camera_fade_factor(eye, feet, axis, range)
+        };
         match fade {
             Some(mut fade) => {
                 if fade.0 != factor {

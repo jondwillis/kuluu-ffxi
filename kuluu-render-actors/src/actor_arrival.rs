@@ -52,6 +52,7 @@ use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 
 use crate::actor_outline::OutlinedActors;
 use crate::actor_visibility::ActorVisibility;
+use crate::event_full_alpha::EventFullAlpha;
 use crate::ffxi_actor_render::{
     finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished, CutsceneOpacity,
     FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
@@ -249,6 +250,30 @@ impl WholeActorFade {
                 self.elapsed + FRAME_EPSILON / ROUTINE_FPS >= frames as f32 / ROUTINE_FPS
             }
             _ => false,
+        }
+    }
+}
+
+/// The parts of the actor colour alpha that apply this frame. [`EventFullAlpha`] drops them all;
+/// the RGB bytes of the colour still tint the body.
+#[derive(Clone, Copy)]
+struct ColourAlphas<'a> {
+    colour: Option<&'a RoutineActorColour>,
+    visibility: Option<&'a ActorVisibility>,
+    event: Option<&'a CutsceneOpacity>,
+}
+
+impl<'a> ColourAlphas<'a> {
+    fn read(
+        colour: Option<&'a RoutineActorColour>,
+        visibility: Option<&'a ActorVisibility>,
+        event: Option<&'a CutsceneOpacity>,
+        full: bool,
+    ) -> Self {
+        Self {
+            colour: colour.filter(|_| !full),
+            visibility: visibility.filter(|_| !full),
+            event: event.filter(|_| !full),
         }
     }
 }
@@ -485,6 +510,7 @@ fn begin_whole_actor_fade(
         Option<&RoutineActorColour>,
         Option<&ActorVisibility>,
         Option<&CutsceneOpacity>,
+        Has<EventFullAlpha>,
     )>,
     children: Query<&Children>,
     parts: Query<
@@ -500,13 +526,15 @@ fn begin_whole_actor_fade(
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
     outlined: OutlinedActors,
 ) {
-    let Ok((fade, colour, visibility, event)) = fades.get(trigger.event().event_target()) else {
+    let Ok((fade, colour, visibility, event, full)) = fades.get(trigger.event().event_target())
+    else {
         return;
     };
+    let alphas = ColourAlphas::read(colour, visibility, event, full);
     let gain = fade
-        .composed_gain(colour, visibility)
+        .composed_gain(alphas.colour, alphas.visibility)
         .unwrap_or(FadeAlpha::same(0.0));
-    let departed = body_draws_nothing(Some(fade), colour, event);
+    let departed = body_draws_nothing(Some(fade), alphas.colour, alphas.event);
     let solid = !departed && outlined.contains(fade.actor_root);
     let tint = routine_ambient_tint(colour);
     let Ok(root_children) = children.get(fade.actor_root) else {
@@ -568,6 +596,7 @@ fn tick_whole_actor_fade(
         Option<&RoutineActorColour>,
         Option<&ActorVisibility>,
         Option<&CutsceneOpacity>,
+        Has<EventFullAlpha>,
     )>,
     children: Query<&Children>,
     parts: Query<(
@@ -582,7 +611,7 @@ fn tick_whole_actor_fade(
     outlined: OutlinedActors,
 ) {
     let republished: Vec<Entity> = published.read().map(|look| look.wire_entity).collect();
-    for (wire, mut fade, colour, visibility, event) in &mut fades {
+    for (wire, mut fade, colour, visibility, event, full) in &mut fades {
         let Ok(root_children) = children.get(fade.actor_root) else {
             // A publication this frame replaces the fade. Removing it here could land
             // before the replacement reads it and drop a seat change's restart.
@@ -622,7 +651,8 @@ fn tick_whole_actor_fade(
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         }
-        let Some(gain) = fade.composed_gain(colour, visibility) else {
+        let alphas = ColourAlphas::read(colour, visibility, event, full);
+        let Some(gain) = fade.composed_gain(alphas.colour, alphas.visibility) else {
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         };
@@ -633,7 +663,7 @@ fn tick_whole_actor_fade(
         {
             fade.kind = WholeActorFadeKind::Routine;
         }
-        let departed = body_draws_nothing(Some(&fade), colour, event);
+        let departed = body_draws_nothing(Some(&fade), alphas.colour, alphas.event);
         let solid = !departed && outlined.contains(fade.actor_root);
         let tint = routine_ambient_tint(colour);
         let mut lacks_depth = false;
@@ -679,7 +709,12 @@ fn tick_whole_actor_fade(
 fn end_whole_actor_fade(
     trigger: On<Discard<WholeActorFade>>,
     mut commands: Commands,
-    fades: Query<(&WholeActorFade, Has<IsSelf>, Option<&CutsceneOpacity>)>,
+    fades: Query<(
+        &WholeActorFade,
+        Has<IsSelf>,
+        Option<&CutsceneOpacity>,
+        Has<EventFullAlpha>,
+    )>,
     children: Query<&Children>,
     parts: Query<
         (&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>),
@@ -691,7 +726,7 @@ fn end_whole_actor_fade(
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
 ) {
-    let Ok((fade, is_self, event)) = fades.get(trigger.event().event_target()) else {
+    let Ok((fade, is_self, event, full)) = fades.get(trigger.event().event_target()) else {
         return;
     };
     let Ok(root_children) = children.get(fade.actor_root) else {
@@ -699,7 +734,7 @@ fn end_whole_actor_fade(
     };
     // The body keeps blending while the camera fades the self body or an event fades the actor.
     let fading = (is_self && self_fade.is_some_and(|f| f.opacity < 1.0))
-        || event.is_some_and(|event| event.0 < 1.0);
+        || event.is_some_and(|event| !full && event.0 < 1.0);
     for &part in root_children {
         let Ok((slot, material)) = parts.get(part) else {
             continue;
@@ -1465,6 +1500,41 @@ mod tests {
         set_routine_alpha(&mut app, wire, 0.0, 128, 26.0, 26);
         next_frame(&mut app);
         assert_opaque(&mut app, &parts);
+    }
+
+    /// 0xA4 replaces the colour alpha by 1 while it is set. The colour's RGB bytes still tint
+    /// the body, and a clear gives the alpha back.
+    #[test]
+    fn an_event_full_alpha_draws_a_body_that_its_routine_colour_hides() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        let hidden = RoutineActorColour::starting([128.0; 4], [0xF0, 0x80, 0x80, 0], 0, false);
+        let wire = app
+            .world_mut()
+            .spawn((FfxiRenderRoot(root), hidden, EventFullAlpha))
+            .id();
+        for _ in 0..3 {
+            next_frame(&mut app);
+        }
+        assert_eq!(depth_draws(&mut app), parts);
+        for &(_, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), 1.0);
+            let tint = app
+                .world()
+                .resource::<FfxiSkinRegistry>()
+                .instance(slot)
+                .ambient_tint;
+            assert!(tint.abs_diff_eq(Vec3::new(1.875, 1.0, 1.0), 1e-6), "{tint}");
+        }
+
+        app.world_mut().entity_mut(wire).remove::<EventFullAlpha>();
+        next_frame(&mut app);
+        next_frame(&mut app);
+        assert!(depth_draws(&mut app).is_empty());
+        for &(_, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), DEPARTED_GAIN);
+        }
     }
 
     /// An event hides an actor with opacity 0, changes its look and places it behind the lit

@@ -433,7 +433,8 @@ pub enum EventActorFlag {
     ModelRebuild,
     /// 0x86: a render bit whose effect is not observed.
     Op86,
-    /// 0xA4: a bit that forces an entity multiplier to 1.0 in the reference.
+    /// 0xA4: the actor draws at its full colour alpha. A 0x6C fade, a routine colour alpha and
+    /// the near-camera fade do not thin it while the bit is set.
     OpA4,
     /// 0xA5: a bit that takes the ground shadow of the actor while it is set.
     OpA5,

@@ -22,7 +22,7 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 
 | Case | Events | Reference effect | Handler | Kuluu | Bead |
 |---|---|---|---|---|---|
-| 0xA4 | 389 | Holds the draw fade factor of the event actor at 1.0 (bit 26 of +0x12C, read at 0x100c63d0) | 0x100ba8d0 | Stores the bit; no renderer reads it | kuluu-next-dwfc.3.29 |
+| 0xA4 | 389 | Holds the draw fade factor of the event actor at 1.0 (bit 26 of +0x12C, read at 0x100c63d0) | 0x100ba8d0 | Fixed, uncompiled | kuluu-next-dwfc.3.29 |
 | 0x61 | 187 | Operand 0 stops the footmark and ripple routine of the event actor (bit 0 of +0x128, read at 0x100d4bc0) | 0x100b74e0 | Stores the bit; no renderer reads it | kuluu-next-dwfc.3.30 |
 | 0xB6 case 0x0A | 130 | Writes the ranged look word of the event actor | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
 | 0x46 case 2 | 104 | Gives the script 1 or 0 from the camera state byte 0x10352220; the script can branch on it | 0x100b6440 | Operand not written | kuluu-next-dwfc.3.33 |
@@ -34,6 +34,32 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
 | 0xCC case 0x20 | 15 | Opens (nonzero) or closes (zero) a window that is not identified | 0x100b9d90 | Stepped over | kuluu-next-dwfc.3.34 |
 | 0x9D case 8 | 10 | Compares a work string with 16 inline bytes and branches | 0x100ba190 | Fixed, uncompiled | kuluu-next-dwfc.3.36 |
+
+### The draw fade factor that 0xA4 holds
+
+The actor frame 0x100c63d0 gets the factor from 0x100cd040, stores it at model +0x664, and then writes 1.0 over it while the bit is set.
+0x100cd040 builds the factor in this order:
+
+1. The alpha byte of the actor colour (model +0x663) divided by 128. 0x6C TRANSPAR writes this byte through 0x100b7630.
+   The routine colour stages write the same colour word.
+2. The near-camera fade, by the horizontal distance from the eye: 0 at 0.2 yalms and 1 at 0.5 yalms.
+   A large model has a wider range. The fade needs the eye to be at most the far distance above the axis point.
+3. 0 while model byte +0x8AC bit 0 is set. What sets it was not read.
+4. In first person, 0 for one record that the record of the camera actor names at +0x2A2.
+5. For a record with a flag of +0x1D0 other than bits 5 to 7, while the own player is in status 6, 0x26 to 0x2B, 0x32 to 0x35
+   or 0x38 to 0x3E: 0 within 1 yalm of the player and 1 from 2.5 yalms.
+6. 0.5 while +0x130 bit 18 is set.
+7. At most 1.0.
+
+So a player sees a difference in these cases only: the script or a routine set a colour alpha below 0x80,
+or the camera stands within about 0.5 yalms of the actor axis. At any other time the factor is 1 without the bit.
+The draw 0x100cbde0 multiplies the factor by the new-model and zone-in ramp at +0x59C, which 0xA4 does not touch.
+It takes the RGB bytes of the colour apart from the factor, so a tint stays.
+
+Consequence: a 0x6C fade to 0 on an actor that holds 0xA4 leaves the actor visible.
+Zone 238 event 884 does this. Actors 0x10EE0FF and 0x10EE100 set 0xA4 in their own entries.
+The main script then fades both to 0 in one frame, and brings both back to 128 later.
+No trial has checked this reading.
 
 ### The look words of 0xB6
 
@@ -72,4 +98,5 @@ Every other mode jumps. The compare stops at the first zero byte.
 - 0xAB cases 0x0F and 0x10 (7 and 9), 0x12 (9), 0x1B and 0x1C (3 and 1), 1 and 2 (3 and 3), 0x0D (2): written state is known, effect is not.
 - 0x7A cases 2, 3 and 5 (50, 5 and 13), 0xD4 cases 4 and 5 (13 and 13), 0xB4 cases 2, 3, 0x0D and 0x0E (3, 3, 2 and 2),
   0x9D case 0x0C (4), 0xB7 case 2 (2), 0x74 (2) and 0x59 case 8 (1): Kuluu steps over them and their handlers were not read to the end.
-- Which steps the two percentages of 0x59 drive, and what the draw fade factor depends on.
+- Which steps the two percentages of 0x59 drive.
+- What sets model byte +0x8AC bit 0 and +0x130 bit 18, and what the +0x1D0 flags name.
