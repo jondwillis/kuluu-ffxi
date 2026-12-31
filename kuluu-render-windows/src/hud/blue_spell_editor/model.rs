@@ -309,6 +309,16 @@ impl Cursor {
         }
     }
 
+    /// Whether `pane` is without the keys and the window key can give them to it.
+    pub fn pane_waits(&self, pane: Focus) -> bool {
+        let boxed = self.families.is_some() || self.prompt.is_some();
+        let free = match self.focus {
+            Focus::Slots => self.held.is_none(),
+            Focus::Choices => self.spell_first,
+        };
+        !boxed && free && pane != self.focus
+    }
+
     /// Makes `id` wait for its slot; the slot list takes the keys.
     pub fn hold(&mut self, id: u16) {
         self.held = Some(id);
@@ -481,6 +491,21 @@ impl Cursor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn no_pane_waits_while_a_slot_or_a_spell_waits_for_its_partner() {
+        let mut cursor = Cursor::default();
+        assert!(cursor.pane_waits(Focus::Choices) && !cursor.pane_waits(Focus::Slots));
+        cursor.switch_list();
+        assert!(cursor.pane_waits(Focus::Slots) && !cursor.pane_waits(Focus::Choices));
+        cursor.hold(3);
+        assert!(!cursor.pane_waits(Focus::Choices));
+        let chosen = Cursor {
+            focus: Focus::Choices,
+            ..Cursor::default()
+        };
+        assert!(!chosen.pane_waits(Focus::Slots));
+    }
 
     fn data(slots: usize, max_points: u16, set: &[(usize, u8)]) -> Data {
         let mut selected = [0; SLOT_MAX];

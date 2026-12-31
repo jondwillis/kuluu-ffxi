@@ -763,12 +763,13 @@
    "family": "input",
    "scenario": "Pointer inside another pane of a window moves the keys there with sound 13",
    "feature_id": "input.pointer-inside-another-pane-of-a-window-3f30fe",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": "3",
-   "owner_bead": "kuluu-next-dwfc.6.46",
-   "basis": "Static reading, chart input-window-pointer.md. No paired run. Rule: no press needed, any place in the pane counts. Done uncompiled for the Items list and its Options rows. Left: an empty place in that box, storage, macros, emotes, equipment set pieces, event list filter, magic and ability Options.",
+   "owner_bead": "kuluu-next-dwfc.6.48",
+   "basis": "Static reading by implement-2d89-w337. No paired run. Fixed uncompiled for items, storage, both macro windows, emotes, lists with an Options box, Trust Ascension, blue magic and automaton equipment. The event list filter and equipment set pieces do not have this rule in the reference.",
    "chart": "docs/charts/input-window-pointer.md#windows-with-panes",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same"
   },
   {
    "family": "input",
@@ -777,7 +778,7 @@
    "state": "charted",
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.6.46",
-   "basis": "Static reading, chart input-window-pointer.md. No paired run. Each part sends its key; fixed uncompiled by implement-2d89-w333. Left: the held step does not grow to 10, and the gil window parts were not compared. Unit tests only.",
+   "basis": "Static reading by implement-2d89-w337. No paired run. Each part sends its key; fixed uncompiled by implement-2d89-w333. The growth of the held step has its own gap. The gil window parts were not compared. Unit tests only.",
    "chart": "docs/charts/input-window-pointer.md#count-windows",
    "chart_game": "30261102_0"
   },
@@ -796,12 +797,13 @@
    "family": "input",
    "scenario": "Lists whose scroll bar still does not take the pointer: quest journal, Config pages, party members, monster lists, event query, Trust Ascension, automaton equipment, blue magic spells",
    "feature_id": "input.lists-whose-scroll-bar-still-does-not-ta-f71ede",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": "3",
-   "owner_bead": "kuluu-next-dwfc.6.46",
-   "basis": "Static reading, chart input-window-pointer.md. No paired run. Each needs a ScrollGripDrag::page_for call on its own page state. Event query moves its cursor by one row or three instead.",
+   "owner_bead": "kuluu-next-dwfc.6.48",
+   "basis": "Static reading by implement-2d89-w337. No paired run. All eight lists joined to the shared grip, uncompiled. The event choice list steps its cursor by 1 or 3 and stops at the ends. The field pages of Config stay without the pointer: the reference never scrolls them.",
    "chart": "docs/charts/input-window-pointer.md#scrolled-lists",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same"
   },
   {
    "family": "input",
@@ -818,15 +820,69 @@
    "family": "input",
    "scenario": "Menu row under a resting pointer: input code 0x1D after 0.5 s",
    "feature_id": "input.menu-row-under-a-resting-pointer-input-c-8d2f14",
-   "state": "charted 2026-12-31",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.47",
+   "owner_bead": "kuluu-next-dwfc.6.48",
    "chart": "docs/charts/hud-animation-timing.md#resting-pointer-code",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
-   "basis": "Static reading by implement-2d89-w335. Kuluu has no timed action for a resting pointer; the effect in each window is not read.",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w337. No paired run. The earlier reading was wrong: code 0x1D is the held left button after 30 units, not a resting pointer. Only the count windows were found to use it, and Kuluu repeats there.",
    "reachability": "Rest the mouse on rows of each menu for 1 s in both clients and compare.",
    "confidence": "likely"
+  },
+  {
+   "family": "input",
+   "scenario": "Count window: step of a held key or button grows to 10 after 1 s",
+   "feature_id": "input.count-window-step-of-a-held-key-or-butto-51e370",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.48",
+   "chart": "docs/charts/input-window-pointer.md#count-windows",
+   "chart_game": "30261102_0",
+   "basis": "Static reading by implement-2d89-w337. No paired run. After more than 60 units on one key or button the step becomes 10 and the count drops to a multiple of 10; a held Up key also adds 10. A release or another direction resets it. Kuluu steps by 1. The fix is in StackCount and the five key handlers that call it (trade, shop, storage, items, synthesis).",
+   "reachability": "Hold Up, Down and the arrows with the mouse in a shop count of a stack of 99 in both clients.",
+   "confidence": "likely",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "input",
+   "scenario": "Pointer inside the other pane: equipment window, full log, player trade, treasure pool, synthesis history, character selection",
+   "feature_id": "input.pointer-inside-the-other-pane-equipment-784af3",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.48",
+   "chart": "docs/charts/input-window-pointer.md#windows-with-panes",
+   "chart_game": "30261102_0",
+   "basis": "Static reading by implement-2d89-w337. No paired run. These panes have the same test of the pointer in the reference. Kuluu needs a WindowPane mark on each and its focus source.",
+   "reachability": "Move the mouse between the panes of each window without a press in both clients.",
+   "confidence": "likely",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "input",
+   "scenario": "Config sliders and macro windows: pointer on their own handlers",
+   "feature_id": "input.config-sliders-and-macro-windows-pointer-466281",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.48",
+   "chart": "docs/charts/input-window-pointer.md#unknowns",
+   "chart_game": "30261102_0",
+   "basis": "Static reading by implement-2d89-w337. No paired run. Their handlers were not read for the pointer.",
+   "reachability": "Drag and click each Config slider, and click the macro buttons and lines, in both clients.",
+   "confidence": "unknown"
+  },
+  {
+   "family": "input",
+   "scenario": "Custom window 0x1021b850 beside the Help Desk code: pointer and wheel",
+   "feature_id": "input.custom-window-0x1021b850-beside-the-help-2bdd02",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.48",
+   "chart": "docs/charts/input-window-pointer.md#unknowns",
+   "chart_game": "30261102_0",
+   "basis": "Static reading by implement-2d89-w337. No paired run. The largest custom window. Read in part: own confirm and cancel; name not settled.",
+   "reachability": "Find the window that opens it, then compare hover, click, wheel and right click.",
+   "confidence": "unknown"
   }
  ]
 }

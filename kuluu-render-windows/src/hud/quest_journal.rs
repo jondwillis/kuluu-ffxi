@@ -20,6 +20,7 @@ use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 use bevy::ui_widgets::Button;
 
+use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_cell_art::{self, MenuCellCursor};
 use super::menu_navigation::{
@@ -29,7 +30,7 @@ use super::menu_navigation::{
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::list_row_face;
 use super::vanabout_list::{bead_mark, spawn_header};
-use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
+use super::{chrome, item_screen::CoversCompassClock, menu_list};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -261,7 +262,15 @@ pub struct QuestJournalPresentationPlugin;
 
 impl Plugin for QuestJournalPresentationPlugin {
     fn build(&self, app: &mut App) {
+        list_view::add_scroll_grip(app);
         app.insert_resource(QuestJournalPresentationAvailable)
+            .init_resource::<JournalWindow>()
+            .add_systems(
+                Update,
+                drag_grip
+                    .run_if(resource_exists::<InputMode>)
+                    .before(MenuNavigationSet::Presentation),
+            )
             .init_resource::<QuestJournalView>()
             .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
@@ -273,6 +282,49 @@ impl Plugin for QuestJournalPresentationPlugin {
                     .after(MenuNavigationSet::Presentation)
                     .before(chrome::apply_panel_chrome),
             );
+    }
+}
+
+const GRIP: ScrollGripKey = ScrollGripKey("quest-journal");
+
+/// The first row, or line of a mission page, that the open page shows.
+#[derive(Resource, Default, PartialEq)]
+struct JournalWindow(usize);
+
+/// Scrolls the open list by the pointer.
+fn drag_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<ScrollGripDrag>,
+    mut first: ResMut<JournalWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    view: Res<QuestJournalView>,
+) {
+    let Some((content, cursor, projection)) = open_page(Some(&mode), dynamic.as_deref(), &view)
+    else {
+        return;
+    };
+    let rows = projection.rows.len();
+    let next = match content {
+        Drawn::Page(QuestJournalPage::List { .. }) => {
+            drag.page_for(GRIP, first.0, cursor, rows, VISIBLE_ROWS)
+        }
+        Drawn::Page(QuestJournalPage::Missions { .. }) => drag
+            .page_for(
+                GRIP,
+                first.0,
+                mission_line(cursor),
+                mission_lines(rows),
+                VISIBLE_ROWS,
+            )
+            .map(|(start, line)| (start, mission_row(line).min(rows.saturating_sub(1)))),
+        Drawn::Root(_) | Drawn::Page(QuestJournalPage::Card { .. }) => None,
+    };
+    let (Some((start, cursor)), InputMode::Menu(stack)) = (next, &mut *mode) else {
+        return;
+    };
+    if let Some(level) = stack.current_mut() {
+        first.0 = start;
+        level.cursor = cursor;
     }
 }
 
@@ -292,6 +344,15 @@ const fn mission_line(row: usize) -> usize {
         1
     } else {
         row + 2
+    }
+}
+
+/// The mission row at a line, or the first row under a heading line.
+const fn mission_row(line: usize) -> usize {
+    match line {
+        0 | 1 => 0,
+        2 => 1,
+        _ => line - 2,
     }
 }
 
@@ -342,11 +403,11 @@ fn update_surface(
     dynamic: Option<Res<DynamicMenu>>,
     view: Res<QuestJournalView>,
     surfaces: Query<(Entity, &Surface)>,
-    mut first: Local<usize>,
+    mut first: ResMut<JournalWindow>,
 ) {
     let Some((content, cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref(), &view)
     else {
-        *first = 0;
+        first.set_if_neq(JournalWindow(0));
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -354,9 +415,9 @@ fn update_surface(
     };
     let top = match &content {
         Drawn::Page(QuestJournalPage::Missions { .. }) => {
-            first_mission_line(*first, cursor, projection.rows.len())
+            first_mission_line(first.0, cursor, projection.rows.len())
         }
-        _ => first_visible_row(*first, cursor, projection.rows.len()),
+        _ => first_visible_row(first.0, cursor, projection.rows.len()),
     };
     let key = DrawKey {
         projection: projection.key,
@@ -364,7 +425,7 @@ fn update_surface(
         cursor,
         first: top,
     };
-    *first = key.first;
+    first.set_if_neq(JournalWindow(key.first));
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
         return;
     }
@@ -608,7 +669,7 @@ fn spawn_list(
 
 /// The page bar over the right edge of a column of rows, drawn only when they overflow.
 fn spawn_scroll_bar(list: &mut ChildSpawnerCommands, first: usize, total: usize) {
-    list_view::spawn_still_page_scrollbar(
+    list_view::spawn_page_scrollbar(
         list,
         Node {
             position_type: PositionType::Absolute,
@@ -619,6 +680,7 @@ fn spawn_scroll_bar(list: &mut ChildSpawnerCommands, first: usize, total: usize)
             ..default()
         },
         (Color::NONE, theme::TEXT),
+        GRIP,
         first,
         total,
         VISIBLE_ROWS,
@@ -1172,6 +1234,14 @@ mod tests {
                 .collect();
             assert_eq!(sides, [true, false], "{title}");
         }
+    }
+
+    #[test]
+    fn a_scrolled_mission_page_puts_the_cursor_on_a_row_and_not_on_a_heading() {
+        for row in 0..12 {
+            assert_eq!(mission_row(mission_line(row)), row);
+        }
+        assert_eq!((mission_row(0), mission_row(2)), (0, 1));
     }
 
     #[test]

@@ -6,6 +6,7 @@
 //! them. This module owns their catalogue and order, and draws the window and
 //! the Option box. The input owner resolves the keys.
 
+use crate::hud::window_pane::WindowPane;
 use std::sync::Arc;
 
 use bevy::prelude::*;
@@ -388,7 +389,8 @@ fn spawn_window(mut commands: Commands) {
             node.min_width = space::NARROW_LIST_WIDTH.val();
             // The reference marks the cursor emote with pink text and no bar.
             let mark = CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT);
-            root.spawn((EmoteRows, mark, RowText::List, list, node, fill, border))
+            let pane = (EmoteRows, WindowPane::EmoteList);
+            root.spawn((pane, mark, RowText::List, list, node, fill, border))
                 .with_children(|pane| {
                     menu_list::spawn_slots_in(pane, RowText::List, VISIBLE_ROWS, |_, _| {});
                     // Out of the column flow: the rail runs down the right
@@ -419,7 +421,8 @@ fn spawn_window(mut commands: Commands) {
         .with_children(|root| {
             let (list, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
-            root.spawn((EmoteOptionList, list, node, fill, border))
+            let pane = (EmoteOptionList, WindowPane::EmoteOptions);
+            root.spawn((pane, list, node, fill, border))
                 .with_children(|pane| {
                     chrome::spawn_title_row(pane, |row| {
                         style::spawn_title(row, (), OPTION_TITLE);

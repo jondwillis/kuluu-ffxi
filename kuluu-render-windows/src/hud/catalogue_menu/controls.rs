@@ -1,6 +1,7 @@
 use super::super::menu_navigation::{MenuProviderRow, MenuRowId};
 use super::*;
 use crate::hud::window_effect::WindowIdentity;
+use crate::hud::window_pane::mark_waiting;
 use kuluu_render_ui::input_hints::HintText;
 
 const SORT_HINT: HintText = HintText::WindowTight("Sort");
@@ -56,6 +57,7 @@ pub(super) fn spawn_controls(
                     active.map(|sort| sort.controls.as_slice()),
                     Some(title),
                     Some((SORT_HINT, route == MenuRoute::Magic && model.sort.is_none())),
+                    model.phase == CataloguePhase::Browse,
                 );
             }
             if let Some(sort) = confirmation {
@@ -66,6 +68,7 @@ pub(super) fn spawn_controls(
                     Some(&sort.controls),
                     None,
                     None,
+                    false,
                 );
             }
         });
@@ -97,76 +100,77 @@ fn spawn_control_list(
     controls: Option<&[MenuProviderRow]>,
     title: Option<&str>,
     hint: Option<(HintText, bool)>,
+    waiting: bool,
 ) {
     let (mut list, mut node, fill, border) = menu_list::frame();
     menu_list::present_unspawned(&mut node, &mut list, Some(want));
     let slots = list.rows.len();
-    parent
-        .spawn((
-            CataloguePanel,
-            WindowIdentity::page(
-                if title.is_some() {
-                    "catalogue-options"
-                } else {
-                    "catalogue-confirmation"
-                },
-                key.route,
-                0,
-            ),
-            list,
-            node,
-            fill,
-            border,
-        ))
-        .with_children(|panel| {
-            if let Some(title) = title {
-                chrome::spawn_title_row(panel, |row| style::spawn_title(row, (), title));
-            }
-            if let Some((hint, active)) = hint {
-                let mut row = panel.spawn(Node {
-                    height: menu_list::ROW_HEIGHT.val(),
-                    padding: UiRect::horizontal(menu_list::FRAME_PADDING.val()),
-                    align_items: AlignItems::Center,
-                    ..default()
-                });
-                if active {
-                    row.insert((
-                        Button,
-                        Row {
-                            sort: true,
-                            inactive: false,
-                            slot: 0,
-                            selection: MenuRowSelection {
-                                projection: key,
-                                row: MenuRowId(0),
-                            },
+    let mut pane = parent.spawn((
+        CataloguePanel,
+        WindowIdentity::page(
+            if title.is_some() {
+                "catalogue-options"
+            } else {
+                "catalogue-confirmation"
+            },
+            key.route,
+            0,
+        ),
+        list,
+        node,
+        fill,
+        border,
+    ));
+    mark_waiting(&mut pane, waiting);
+    pane.with_children(|panel| {
+        if let Some(title) = title {
+            chrome::spawn_title_row(panel, |row| style::spawn_title(row, (), title));
+        }
+        if let Some((hint, active)) = hint {
+            let mut row = panel.spawn(Node {
+                height: menu_list::ROW_HEIGHT.val(),
+                padding: UiRect::horizontal(menu_list::FRAME_PADDING.val()),
+                align_items: AlignItems::Center,
+                ..default()
+            });
+            if active {
+                row.insert((
+                    Button,
+                    Row {
+                        sort: true,
+                        inactive: false,
+                        slot: 0,
+                        selection: MenuRowSelection {
+                            projection: key,
+                            row: MenuRowId(0),
                         },
-                    ));
-                }
-                row.with_children(|row| {
-                    style::spawn_outlined(
-                        row,
-                        Node::default(),
-                        hint,
-                        &hint.fixed(),
-                        menu_list::LABEL_SIZE,
-                        style::theme::TEXT,
-                    );
-                });
-            }
-            menu_list::spawn_slots(panel, slots, |row, slot| {
-                let control = controls.and_then(|rows| rows.get(slot));
-                row.insert(Row {
-                    sort: false,
-                    inactive: control.is_none_or(|row| !row.enabled),
-                    slot,
-                    selection: MenuRowSelection {
-                        projection: key,
-                        row: control.map_or(MenuRowId(0), |row| row.id),
                     },
-                });
+                ));
+            }
+            row.with_children(|row| {
+                style::spawn_outlined(
+                    row,
+                    Node::default(),
+                    hint,
+                    &hint.fixed(),
+                    menu_list::LABEL_SIZE,
+                    style::theme::TEXT,
+                );
+            });
+        }
+        menu_list::spawn_slots(panel, slots, |row, slot| {
+            let control = controls.and_then(|rows| rows.get(slot));
+            row.insert(Row {
+                sort: false,
+                inactive: control.is_none_or(|row| !row.enabled),
+                slot,
+                selection: MenuRowSelection {
+                    projection: key,
+                    row: control.map_or(MenuRowId(0), |row| row.id),
+                },
             });
         });
+    });
 }
 
 #[cfg(test)]

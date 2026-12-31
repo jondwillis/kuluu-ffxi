@@ -1397,7 +1397,7 @@ fn navigate_options(
     let cancel = bindings.matches_logical(Action::NavCancel, key);
     match view.options? {
         StorageOptionsFocus::Options(row) => {
-            if cancel {
+            if cancel || bindings.matches_logical(Action::SelectActiveWindow, key) {
                 view.options = None;
             } else if up || down {
                 runtime.options_row = wrap_step(row, OPTION_BUTTONS.len(), down);

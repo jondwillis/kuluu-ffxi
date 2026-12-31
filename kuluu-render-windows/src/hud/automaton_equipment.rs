@@ -9,6 +9,7 @@
 
 mod model;
 
+use crate::hud::window_pane::mark_waiting;
 use std::sync::Arc;
 
 use bevy::color::palettes::css;
@@ -105,6 +106,7 @@ impl AutomatonEquipmentUiPlugin {
 impl Plugin for AutomatonEquipmentUiPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        list_view::add_scroll_grip(app);
         if !app.is_plugin_added::<MenuFieldPlugin>() {
             app.add_plugins(MenuFieldPlugin);
         }
@@ -120,7 +122,13 @@ impl Plugin for AutomatonEquipmentUiPlugin {
             .add_systems(self.spawn_schedule, spawn_root)
             .add_systems(
                 Update,
-                (close_on_boundary, load_catalog, draw, publish_prompt)
+                (
+                    close_on_boundary,
+                    load_catalog,
+                    drag_list,
+                    draw,
+                    publish_prompt,
+                )
                     .chain()
                     .after(crate::hud::equipment_screen::EquipmentListSet),
             );
@@ -157,6 +165,36 @@ fn load_catalog(
     }
     if let Some(table) = cache.table(&dat_root) {
         catalog.0 = Some(Arc::new(PuppetCatalog::load(&table)));
+    }
+}
+
+/// Scrolls the part list by the pointer while it has the keys.
+fn drag_list(
+    mode: Res<InputMode>,
+    state: Res<SceneState>,
+    catalog: Res<AutomatonCatalog>,
+    mut screen: ResMut<AutomatonScreen>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+) {
+    let cursor = &screen.0;
+    let boxed = cursor.picker.is_some() || cursor.prompt.is_some();
+    if !automaton_open(&mode) || cursor.focus != Focus::List || boxed {
+        return;
+    }
+    let (Some(catalog), Some(automaton)) = (&catalog.0, &state.snapshot.self_automaton) else {
+        return;
+    };
+    let total = list_rows(
+        catalog,
+        automaton,
+        cursor.slot,
+        cursor.slot_chosen(),
+        cursor.filter,
+    )
+    .len();
+    let next = drag.page_for_own_cursor(LIST_GRIP, cursor.offset, cursor.row, total, LIST_ROWS);
+    if let Some((offset, row)) = next {
+        (screen.0.offset, screen.0.row) = (offset, row);
     }
 }
 
@@ -504,18 +542,18 @@ fn build(root: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog, 
                 ..default()
             })
             .with_children(|upper| {
-                upper
-                    .spawn((
-                        WindowIdentity::new("automaton-cells"),
-                        frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)),
-                    ))
-                    .with_children(|cells| cells_column(cells, view, catalog, art));
-                upper
-                    .spawn((
-                        WindowIdentity::new("automaton-list"),
-                        frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)),
-                    ))
-                    .with_children(|list| list_column(list, view, catalog, art));
+                let mut cells = upper.spawn((
+                    WindowIdentity::new("automaton-cells"),
+                    frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)),
+                ));
+                mark_waiting(&mut cells, view.cursor.pane_waits(Focus::Slots));
+                cells.with_children(|cells| cells_column(cells, view, catalog, art));
+                let mut list = upper.spawn((
+                    WindowIdentity::new("automaton-list"),
+                    frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)),
+                ));
+                mark_waiting(&mut list, view.cursor.pane_waits(Focus::List));
+                list.with_children(|list| list_column(list, view, catalog, art));
             });
         right
             .spawn((

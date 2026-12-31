@@ -20,6 +20,7 @@ use super::ConfigPageIdExt;
 use super::{open_page, ConfigFieldValues, ConfigPageHelp, ConfigPageId, ConfigPagePresenterSet};
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view;
 use crate::hud::menu_cell_art::{self, MenuCellCursor, POINTER_COLUMN};
 use crate::hud::menu_list::{LABEL_SIZE as TITLE_SIZE, ROW_HEIGHT};
 use crate::hud::style::{self, space, text_size, theme, Length};
@@ -72,6 +73,7 @@ impl ListPagePresenterPlugin {
 
 impl Plugin for ListPagePresenterPlugin {
     fn build(&self, app: &mut App) {
+        list_view::add_scroll_grip(app);
         app.init_resource::<ListPageCursors>()
             .init_resource::<ConfigFieldValues>()
             .init_resource::<ConfigPageHelp>()
@@ -79,7 +81,12 @@ impl Plugin for ListPagePresenterPlugin {
             .add_systems(self.spawn_schedule, spawn_list_window)
             .add_systems(
                 Update,
-                (show_list_window, style_list_rows, publish_list_help)
+                (
+                    show_list_window,
+                    drag_grip,
+                    style_list_rows,
+                    publish_list_help,
+                )
                     .chain()
                     .in_set(ConfigPagePresenterSet),
             )
@@ -345,6 +352,7 @@ pub(super) fn spawn_scroll_bar(body: &mut ChildSpawnerCommands, thumb: impl Bund
     ))
     .with_child((
         thumb,
+        kuluu_render_ui::pointer_marks::ScrollGrip,
         Node {
             position_type: PositionType::Absolute,
             width: Val::Percent(100.0),
@@ -410,6 +418,24 @@ struct RowParts<'w, 's> {
     thumb: Query<'w, 's, &'static mut Node, (With<ListThumb>, Without<ListSlot>)>,
     slots: Query<'w, 's, (&'static ListSlot, &'static mut Node), Without<ListThumb>>,
     budgets: Query<'w, 's, &'static RowBudget, With<ListRows>>,
+}
+
+/// Scrolls the open list page by the pointer.
+fn drag_grip(
+    mode: Res<InputMode>,
+    mut cursors: ResMut<ListPageCursors>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<ListThumb>>,
+) {
+    let (Some((page, list)), Ok(thumb)) = (open_list(&mode), thumbs.single()) else {
+        return;
+    };
+    let cursor = cursors.get(page);
+    let visible = cursors.page_rows();
+    let next = drag.page_for_own_cursor(thumb, cursor.top, cursor.row, list.rows.len(), visible);
+    if let Some((top, row)) = next {
+        *cursors.get_mut(page) = super::list::ListCursor { row, top };
+    }
 }
 
 fn style_list_rows(

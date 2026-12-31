@@ -21,6 +21,7 @@ use super::{chrome, list_view, menu_list, style};
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::window_effect::WindowIdentity;
+use crate::hud::window_pane::mark_waiting;
 use bevy::ecs::change_detection::Tick;
 use bevy::ecs::system::{SystemChangeTick, SystemParam};
 use bevy::picking::{events::PointerRelease, hover::Hovered};
@@ -1332,6 +1333,7 @@ fn paint(
             }
             let identity = WindowIdentity::page("catalogue-list", route, page.0);
             let mut panel = surface.spawn((CataloguePanel, identity, node));
+            mark_waiting(&mut panel, model.phase == CataloguePhase::SortOptions);
             if resolved.list.is_none() {
                 panel.insert(owned_body_chrome(
                     resolved.list_style == Some(CatalogueBodyStyle::Highlighted),

@@ -32,7 +32,7 @@ use crate::hud::event_item_help;
 use crate::hud::icon_cell::add_icon_cells;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
+use crate::hud::list_view::{self, ScrollStep, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::state_mark::StateMarkCell;
 use crate::hud::style::{self, theme, Length};
 use crate::hud::typography::list_row_face;
@@ -120,6 +120,7 @@ impl BaselineEventDialogPlugin {
 
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
+        list_view::add_scroll_grip(app);
         crate::hud::tinted_text::add_tinted_text(app);
         add_icon_cells(app);
         crate::hud::detail_line_fit::add_detail_line_fit(app);
@@ -140,6 +141,7 @@ impl Plugin for BaselineEventDialogPlugin {
             ))
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
+            .add_systems(Update, drag_query_bar.before(EventDialogPresentationSet))
             .init_resource::<crate::hud::event_item_help::EventItemHelpPage>()
             .init_resource::<crate::hud::yes_no_prompt::YesNoPrompt>()
             .add_systems(
@@ -277,6 +279,65 @@ impl EventQueryViewport {
     fn clear(&mut self) {
         self.start = 0;
         self.frame = None;
+    }
+}
+
+/// Choices that a page step of the bar moves the cursor by.
+const BAR_PAGE_CHOICES: usize = 3;
+
+/// The cursor after a step of the bar. It stops at the first and last choice
+/// (docs/charts/input-window-pointer.md#event-windows).
+fn bar_stepped(step: ScrollStep, cursor: usize, total: usize) -> usize {
+    match step {
+        ScrollStep::Rows(rows) => cursor.saturating_add_signed(rows),
+        ScrollStep::Page { forward: true } => cursor + BAR_PAGE_CHOICES,
+        ScrollStep::Page { forward: false } => cursor.saturating_sub(BAR_PAGE_CHOICES),
+    }
+    .min(total.saturating_sub(1))
+}
+
+/// The bar of the choice list: a press on it steps the cursor, and the grip scrolls the rows.
+/// The wheel comes in as keys.
+fn drag_query_bar(
+    state: Res<SceneState>,
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    mut viewport: ResMut<EventQueryViewport>,
+    thumbs: Query<Entity, With<EventQueryScrollThumb>>,
+    hud_hidden: Option<Res<HudHidden>>,
+    house_menu: Option<Res<MogHouseMenuOwned>>,
+) {
+    let selection = presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
+        .filter(|dialog| !dialog.choices.is_empty());
+    let (Some(dialog), Ok(thumb)) = (selection, thumbs.single()) else {
+        return;
+    };
+    let InputMode::Dialog(dialog_cursor) = mode.bypass_change_detection() else {
+        return;
+    };
+    if dialog_cursor.list.in_filter {
+        return;
+    }
+    let total = dialog.choices.len();
+    let cursor = (dialog_cursor.cursor as usize).min(total - 1);
+    let next = if let Some(step) = drag.bar_step(thumb) {
+        let next = bar_stepped(step, cursor, total);
+        if next != cursor {
+            drag.report_move();
+        }
+        next
+    } else if let Some((start, next)) =
+        drag.grip_page(thumb, viewport.start, cursor, total, visible_rows(dialog))
+    {
+        viewport.start = start;
+        viewport.cursor = next;
+        next
+    } else {
+        return;
+    };
+    if next != cursor {
+        dialog_cursor.cursor = next as u32;
+        mode.set_changed();
     }
 }
 
@@ -1539,6 +1600,15 @@ mod tests {
 
     /// A 15-row item list (Dremi temporary items) takes the same three-row
     /// window and scroll bar as any other selection, not the centred panel.
+    #[test]
+    fn a_page_step_of_the_bar_moves_three_choices_and_stops_at_the_ends() {
+        let page = |forward, cursor| bar_stepped(ScrollStep::Page { forward }, cursor, 8);
+        assert_eq!([page(true, 0), page(true, 6)], [3, 7]);
+        assert_eq!([page(false, 7), page(false, 2)], [4, 0]);
+        let row = |rows, cursor| bar_stepped(ScrollStep::Rows(rows), cursor, 8);
+        assert_eq!([row(1, 7), row(-1, 0), row(1, 2)], [7, 0, 3]);
+    }
+
     #[test]
     fn long_item_selection_uses_three_rows_and_a_scroll_bar() {
         let mut app = app(true);

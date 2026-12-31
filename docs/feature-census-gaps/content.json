@@ -3430,13 +3430,13 @@
    "family": "content",
    "scenario": "Maze Monger board: growing copy over a rune on its own element",
    "feature_id": "content.maze-monger-board-growing-copy-over-a-ru-4b4ffb",
-   "state": "charted 2026-12-31",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.47",
+   "owner_bead": "kuluu-next-dwfc.6.48",
    "chart": "docs/charts/hud-animation-timing.md#maze-monger-matched-rune",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
-   "basis": "Static reading by implement-2d89-w335. Kuluu has a white edge and no motion.",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w337. No paired run. 40 frames: 24 at rest at alpha 0x50, then two copies move 5 px out and fade in 16. Kuluu now draws the two copies; uncompiled.",
    "reachability": "Same scene; place a rune on a cell of its element.",
    "confidence": "likely"
   }

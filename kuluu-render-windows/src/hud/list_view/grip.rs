@@ -57,7 +57,7 @@ impl From<ScrollGripKey> for GripId {
 
 /// One scroll without the grip.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ScrollStep {
+pub(crate) enum ScrollStep {
     /// Rows toward the end of the list; negative is toward its start.
     Rows(isize),
     Page {
@@ -183,6 +183,34 @@ impl ScrollGripDrag {
             self.scrolled |= changed;
             return changed.then_some(next);
         }
+        self.grip_page(id, start, cursor, total, page)
+    }
+
+    /// The step a press on the bar of grip `id` asks, for a list that steps its cursor. The
+    /// wheel of such a list has its own owner.
+    pub(crate) fn bar_step(&mut self, id: impl Into<GripId>) -> Option<ScrollStep> {
+        let bar = StepTarget::Bar(id.into());
+        self.step
+            .take_if(|(target, _)| *target == bar)
+            .map(|(_, step)| step)
+    }
+
+    /// Asks for the sound of a cursor move that [`Self::bar_step`] made.
+    pub(crate) fn report_move(&mut self) {
+        self.scrolled = true;
+    }
+
+    /// The first row and cursor that the held grip `id` asks, when they differ from `start` and
+    /// `cursor`.
+    pub(crate) fn grip_page(
+        &mut self,
+        id: impl Into<GripId>,
+        start: usize,
+        cursor: usize,
+        total: usize,
+        page: usize,
+    ) -> Option<(usize, usize)> {
+        let id = id.into();
         let hold = self.held.as_mut().filter(|hold| hold.id == id)?;
         let origin = *hold.origin.get_or_insert(start);
         let rows = (hold.travel * total as f32).round() as isize;
