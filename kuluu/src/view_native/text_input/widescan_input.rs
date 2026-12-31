@@ -96,7 +96,6 @@ pub(super) fn handle_widescan_key(
             map_state.widescan_action = Some(0);
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
-        let _ = cmd_tx.try_send(AgentCommand::WidescanEnd);
         return_to_command(map_state);
     }
     None
@@ -215,6 +214,22 @@ mod tests {
             drain(&mut rx).as_slice(),
             [AgentCommand::WidescanRequest]
         ));
+    }
+
+    /// The reference sends c2s 0x0F6 only for Yes on the stop question and for an unfinished list.
+    #[test]
+    fn leaving_the_list_sends_nothing() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut map = MapScreenState {
+            mode: MapSubMode::WideScan,
+            ..Default::default()
+        };
+        let mut scene = tracking(false);
+        let bindings = Bindings::default();
+        let next = handle_widescan_key(&Key::Escape, &bindings, &mut scene, &mut map, &tx);
+        assert!(next.is_none());
+        assert_eq!(map.mode, MapSubMode::Command);
+        assert!(drain(&mut rx).is_empty());
     }
 
     #[test]

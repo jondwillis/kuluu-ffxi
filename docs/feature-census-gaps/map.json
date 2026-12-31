@@ -674,6 +674,18 @@
    ],
    "chart_kuluu": "differs",
    "existing_row": "map: Wide Scan index rules: name by the low ten bits of ActIndex, 0x900 limit, repeated ActIndex, ascending order"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan opened again before the server ended the last list: c2s 0x0F6 in place of 0x0F4; Cancel on the list sends nothing",
+   "feature_id": "map.wide-scan-opened-again-before-the-server-10d44c",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.24",
+   "basis": "Static read of the list sender and the s2c 0x0F6 handler (0x100F94A0, 0x100F9720).",
+   "reachability": "Needs an injected s2c 0x0F6 state 1 on a local server; check g482.",
+   "chart": "docs/charts/packet-request-bytes.md#wide-scan",
+   "chart_game": "30261102_0"
   }
  ]
 }

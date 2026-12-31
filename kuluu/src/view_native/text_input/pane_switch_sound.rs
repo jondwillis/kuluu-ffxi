@@ -10,6 +10,7 @@ use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::catalogue_menu::CatalogueModels;
 use kuluu_render::hud::chat_panel::{ActiveChatTab, ChatKind};
 use kuluu_render::hud::emote_list::{EmoteListState, EmoteSort};
+use kuluu_render::hud::equip_set::EquipmentSets;
 use kuluu_render::hud::item_detail::ItemMenuFocus;
 use kuluu_render::hud::item_screen::ItemScreenContainer;
 use kuluu_render::hud::macro_editor::MacroOptionsFocus;
@@ -39,6 +40,7 @@ struct PaneFocus {
     macro_line_options: bool,
     emote_options: bool,
     catalogue_sort: bool,
+    equip_set_pieces: bool,
 }
 
 /// The focus that each window keeps. A window whose plugin is not installed has none.
@@ -52,6 +54,7 @@ struct FocusSources<'w> {
     macros: Option<Res<'w, MacroOptionsFocus>>,
     emotes: Option<Res<'w, EmoteListState>>,
     catalogue: Option<Res<'w, CatalogueModels>>,
+    equip_sets: Option<Res<'w, EquipmentSets>>,
 }
 
 impl FocusSources<'_> {
@@ -95,6 +98,10 @@ impl FocusSources<'_> {
                     .chain(model.abilities.values())
                     .any(|page| page.sort.is_some())
             }),
+            equip_set_pieces: self
+                .equip_sets
+                .as_deref()
+                .is_some_and(|sets| sets.editor.piece_first.is_some()),
         }
     }
 }

@@ -25,6 +25,7 @@ mod actor_sync;
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
+mod blacklisted_names;
 mod chain_lines;
 pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
 pub(crate) use battle_text::install_spell_names;
@@ -947,6 +948,8 @@ async fn run_map_session(
         emote_files,
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
+        blacklisted: Default::default(),
+        widescan_listing: false,
         party_names: Default::default(),
         party_loot: Default::default(),
         linkshell_level_asks: 0,

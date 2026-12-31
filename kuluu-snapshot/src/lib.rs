@@ -6006,6 +6006,10 @@ pub enum ViewerEvent {
     EquipSetChecked {
         pieces: [EquipSetPiece; EQUIP_SET_SLOTS],
     },
+    /// The client did not send a request of this c2s packet id, and the player sees that.
+    RequestRefused {
+        packet_id: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

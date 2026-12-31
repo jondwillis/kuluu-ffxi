@@ -17,7 +17,7 @@ pub use view::{EquipSetViewPlugin, PIECE_ROWS};
 
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
-use super::equipment_screen::EquipmentItemOrder;
+use super::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
 use super::list_view::ListViewport;
 pub use kuluu_render_ui::menu_nav::EquipSetAsk;
 pub use kuluu_snapshot::EquipSetPiece as SetPiece;
@@ -45,6 +45,17 @@ pub struct PieceCheck {
     pub slot: u8,
     pub piece: SetPiece,
     pub pieces: [SetPiece; SLOT_COUNT],
+}
+
+/// What a piece choice did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PieceChoice {
+    /// The set changed at once.
+    Stored,
+    /// The server must check the piece first.
+    Check(PieceCheck),
+    /// The choice came too early. The reference plays its error sound.
+    Refused,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,6 +109,48 @@ pub struct EditList {
     pub container: u8,
     /// A slot list was opened, so the list beside the grid takes its order.
     pub sorted: bool,
+    /// The piece-first order, or `None` while a slot is chosen first. The window key switches it
+    /// (docs/charts/ui-menus-equipment-set-editor.md, The two orders).
+    pub piece_first: Option<PieceFirst>,
+}
+
+/// The piece-first order: the list beside the grid takes the keys until a piece is chosen, and
+/// the grid takes them until that piece has a slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct PieceFirst {
+    /// The list's row, counted from the Storage Options row.
+    pub cursor: usize,
+    /// The chosen piece that waits for its slot.
+    pub waiting: Option<SetPiece>,
+}
+
+impl EditList {
+    /// The cursor of the list beside the grid while that list takes the keys.
+    pub fn list_cursor(&self) -> Option<usize> {
+        self.piece_first
+            .filter(|order| order.waiting.is_none())
+            .map(|order| order.cursor)
+    }
+}
+
+/// The slots that the grid cursor may stand on while `piece` waits for one, in the grid's
+/// reading order. An instance that `set` holds has only its own slot. `None` means every slot.
+pub fn waiting_slots(set: &EquipSet, piece: SetPiece) -> Option<Vec<u8>> {
+    let SetPiece::Item { item_no, .. } = piece else {
+        return None;
+    };
+    if let Some(held) = set.pieces.iter().position(|p| *p == piece) {
+        return Some(vec![held as u8]);
+    }
+    let info = ffxi_vocab::equip_info::lookup(item_no)?;
+    Some(
+        EQUIP_GRID
+            .iter()
+            .flatten()
+            .map(|slot| *slot as u8)
+            .filter(|&slot| ffxi_vocab::equip_info::fits_slot(&info, slot))
+            .collect(),
+    )
 }
 
 /// The character's sets, the copied set, the inline name edit and the Edit
@@ -186,38 +239,41 @@ impl EquipmentSets {
     /// goes to the server, and [`Self::take_checked`] stores the answer. The
     /// instance the slot already holds turns the slot back to Keep, and an
     /// instance that another slot holds leaves that slot first. Without a
-    /// clock no choice is held off.
+    /// clock no choice is held off. A choice inside the hold-off or the check interval is refused.
     pub fn choose_piece(
         &mut self,
         set: u8,
         slot: usize,
         piece: SetPiece,
         now: Option<Duration>,
-    ) -> Option<PieceCheck> {
+    ) -> PieceChoice {
         if within(self.last_choice, now, CHOICE_HOLD) {
-            return None;
+            return PieceChoice::Refused;
         }
         self.last_choice = now.or(self.last_choice);
-        let pieces = self.get(set)?.pieces;
+        let (Some(pieces), Ok(equip_slot)) = (self.get(set).map(|s| s.pieces), u8::try_from(slot))
+        else {
+            return PieceChoice::Refused;
+        };
         if !matches!(piece, SetPiece::Item { .. }) {
             self.set_piece(set, slot, piece);
-            return None;
+            return PieceChoice::Stored;
         }
         if pieces.get(slot) == Some(&piece) {
             self.set_piece(set, slot, SetPiece::Keep);
-            return None;
+            return PieceChoice::Stored;
         }
         if let Some(other) = pieces.iter().position(|held| *held == piece) {
             self.set_piece(set, other, SetPiece::Keep);
         }
         if within(self.last_check, now, CHECK_INTERVAL) {
-            return None;
+            return PieceChoice::Refused;
         }
         self.last_check = now.or(self.last_check);
-        Some(PieceCheck {
-            slot: u8::try_from(slot).ok()?,
+        PieceChoice::Check(PieceCheck {
+            slot: equip_slot,
             piece,
-            pieces: self.get(set)?.pieces,
+            pieces: self.get(set).map_or(pieces, |s| s.pieces),
         })
     }
 
@@ -546,11 +602,19 @@ mod tests {
         Some(Duration::from_millis(ms))
     }
 
+    #[track_caller]
+    fn asked(choice: PieceChoice) -> PieceCheck {
+        match choice {
+            PieceChoice::Check(check) => check,
+            other => panic!("no check: {other:?}"),
+        }
+    }
+
     #[test]
     fn an_item_choice_asks_and_leaves_the_slot() {
         let mut sets = EquipmentSets::default();
         sets.set_piece(4, 1, SetPiece::Remove);
-        let check = sets.choose_piece(4, 0, DAGGER, at(5000)).expect("a check");
+        let check = asked(sets.choose_piece(4, 0, DAGGER, at(5000)));
         assert_eq!((check.slot, check.piece), (0, DAGGER));
         assert_eq!(check.pieces, sets.get(4).unwrap().pieces);
         assert_eq!(check.pieces[0], SetPiece::Keep);
@@ -561,7 +625,8 @@ mod tests {
     fn the_instance_in_its_own_slot_goes_back_to_keep() {
         let mut sets = EquipmentSets::default();
         sets.set_piece(0, 0, DAGGER);
-        assert_eq!(sets.choose_piece(0, 0, DAGGER, at(5000)), None);
+        let choice = sets.choose_piece(0, 0, DAGGER, at(5000));
+        assert_eq!(choice, PieceChoice::Stored);
         assert_eq!(sets.get(0).unwrap().pieces[0], SetPiece::Keep);
     }
 
@@ -569,7 +634,7 @@ mod tests {
     fn an_instance_leaves_its_other_slot_before_the_check() {
         let mut sets = EquipmentSets::default();
         sets.set_piece(0, 1, DAGGER);
-        let check = sets.choose_piece(0, 0, DAGGER, at(5000)).expect("a check");
+        let check = asked(sets.choose_piece(0, 0, DAGGER, at(5000)));
         assert_eq!(check.pieces, [SetPiece::Keep; SLOT_COUNT]);
         assert_eq!(sets.get(0).unwrap().pieces[1], SetPiece::Keep);
     }
@@ -577,13 +642,25 @@ mod tests {
     #[test]
     fn choices_are_held_off_and_checks_wait_longer() {
         let mut sets = EquipmentSets::default();
-        assert!(sets.choose_piece(0, 0, DAGGER, at(5000)).is_some());
-        sets.choose_piece(0, 2, SetPiece::Remove, at(5700));
+        asked(sets.choose_piece(0, 0, DAGGER, at(5000)));
+        let held = sets.choose_piece(0, 2, SetPiece::Remove, at(5700));
+        assert_eq!(held, PieceChoice::Refused);
         assert_eq!(sets.get(0).unwrap().pieces[2], SetPiece::Keep, "held off");
-        assert!(sets.choose_piece(0, 0, DAGGER, at(5701)).is_none(), "asked");
+        let early = sets.choose_piece(0, 0, DAGGER, at(5701));
+        assert_eq!(early, PieceChoice::Refused, "asked under 1 s ago");
         sets.choose_piece(0, 2, SetPiece::Remove, at(6402));
         assert_eq!(sets.get(0).unwrap().pieces[2], SetPiece::Remove);
-        assert!(sets.choose_piece(0, 0, DAGGER, at(7103)).is_some());
+        asked(sets.choose_piece(0, 0, DAGGER, at(7103)));
+    }
+
+    #[test]
+    fn a_waiting_piece_has_its_own_slot_or_every_fitting_one() {
+        let mut set = EquipSet::blank(0);
+        assert_eq!(waiting_slots(&set, SetPiece::Remove), None);
+        assert_eq!(waiting_slots(&set, SetPiece::Keep), None);
+        assert_eq!(waiting_slots(&set, DAGGER), Some(vec![0, 1]));
+        set.pieces[1] = DAGGER;
+        assert_eq!(waiting_slots(&set, DAGGER), Some(vec![1]));
     }
 
     #[test]
@@ -688,6 +765,7 @@ mod tests {
         let chosen = EditList {
             container: wardrobe,
             sorted: true,
+            piece_first: None,
         };
         assert_eq!(listed(&grid_rows(&snap, chosen, &order)), [(2, false)]);
     }

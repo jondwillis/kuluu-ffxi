@@ -50,7 +50,7 @@ Question: which requests does the contents editor send for a chosen piece, what 
 Rules:
 
 - The editor has two orders. In the first, Enter on a slot opens the piece list, and Enter on a row chooses it.
-  In the second, the piece is picked first and the slot after it. One menu message switches between them.
+  In the second, the piece is picked first and the slot after it. The window key switches between them ([The two orders](#the-two-orders)).
   Both orders use one choice routine.
 - A choice 700 ms or less after the last one does nothing and plays the refusal sound. The clock starts at each choice that passes this test.
 - Keep and Remove change the slot at once. They send nothing.
@@ -86,7 +86,36 @@ Read from:
 Kuluu: `EquipmentSets::choose_piece` and `take_checked`, `AgentCommand::CheckEquipSetPiece`, `ViewerEvent::EquipSetChecked`.
 Kuluu stores the answer in the set whose editor is open, because it has no separate editor copy.
 
+## The two orders
+
+Question: which key switches between the slot-first and the piece-first order, and what does the piece-first order do.
+
+Rules:
+
+- The key is Select Active Window: F in the Compact layout, Numpad + in the Full one.
+- In the slot-first order it acts while the grid has the keys. The list takes the keys, with the window switch sound (13).
+- In the piece-first order it acts while no piece waits. The grid takes the keys, with the same sound.
+- Enter on a list row makes that piece wait, with the confirm sound (2). The grid takes the keys.
+- A waiting item limits the grid cursor to the slots that take it. The cursor goes to the first one in reading order.
+  Right goes to the next one and Left to the one before. Up and Down do nothing.
+- An item that the set already holds has only its own slot. Enter there turns that slot back to Keep.
+- "Remove piece." and "Keep same piece." leave the grid cursor where it is and take every slot.
+- Enter on the grid runs the one choice routine. A refusal plays the error sound (4). Then nothing waits and the list has the keys again.
+- Cancel on the grid gives up the waiting piece. Cancel on the list closes the editor.
+- In the slot-first order a list choice plays the confirm sound, or the error sound when it is refused.
+
+Read from:
+
+- Message 8 at the list window `0x101366C0`, `0x10136670`; at the grid window `0x10137170` (jump table `0x101371B4`), `0x10136FD0`.
+- The sender of message 8: `0x101ACDF0`, through `0x1015F2D0` and `0x101196F0`, for key action `0x11`.
+- The key table `0x1036E6E8`: row `0x11` has scan codes `0x21` (F) and `0x4E` (Numpad +), as row `0x78`, the window key of `0x101593F0`.
+- List Enter `0x10136590`, Remove `0x10136950`, Keep `0x101369D0`; grid Enter `0x10136EB0`; cancels `0x10136630`, `0x10136FA0`.
+- Slot mask and first slot `0x10132AA0`; grid movement `0x10137040`, `0x10132C40`; cell order `0x1037077C`; slot cells `0x1037076C`.
+
+Kuluu: `EditList::piece_first`, `waiting_slots`, and the keys in `kuluu/src/view_native/text_input/equip_sets.rs`.
+
 Unknowns:
 
-- Which key sends the message that switches the order. Kuluu has the slot-first order only.
-- Kuluu plays no refusal sound for a refused choice.
+- Whether the player's key settings (`0x10124B10`, `0x10124B40`) always change rows `0x11` and `0x78` together. Kuluu has one action for both.
+- The list row that has the cursor when the list first takes the keys. Kuluu starts on Storage Options.
+- Whether Enter on the grid that succeeds, and Cancel that gives up a piece, have a sound of the window system. The routines above play none.

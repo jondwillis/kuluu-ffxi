@@ -71,6 +71,7 @@ pub mod party_slots;
 pub mod perf_hud;
 pub mod player_screenshot;
 pub mod qos;
+pub mod refused_requests;
 pub mod screenshot;
 pub mod screenshot_album;
 mod session_bridge;
@@ -731,13 +732,16 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         ));
     // Feedback is presented in the frame its command ran, before the chat
     // panel reads the log.
-    app.add_plugins(command_feedback::CommandFeedbackPlugin)
-        .configure_sets(
-            Update,
-            command_feedback::CommandFeedbackSet
-                .after(text_input::text_input_system)
-                .before(kuluu_render::hud::chat_panel::update_chat_panel),
-        );
+    app.add_plugins((
+        command_feedback::CommandFeedbackPlugin,
+        refused_requests::RefusedRequestsPlugin,
+    ))
+    .configure_sets(
+        Update,
+        command_feedback::CommandFeedbackSet
+            .after(text_input::text_input_system)
+            .before(kuluu_render::hud::chat_panel::update_chat_panel),
+    );
     // The dispatcher writes these whether or not their plugins are selected.
     app.add_message::<command_feedback::CommandFeedbackEmitted>()
         .add_message::<client_options::OptionCommandIssued>()

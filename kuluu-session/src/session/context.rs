@@ -140,6 +140,9 @@ pub(super) struct MapConnectionContext {
     pub(super) chocobo_race: ChocoboRaceScope,
     /// The proposer `/vote` names; dropped with the context.
     pub(super) party_poll: super::party_poll::PartyPollState,
+    pub(super) blacklisted: super::blacklisted_names::BlacklistedNames,
+    /// Whether a Wide Scan list has started and not ended (s2c 0x0F6 states 1 and 2).
+    pub(super) widescan_listing: bool,
     /// Party-table records that still wait for a name.
     pub(super) party_names: super::party_names::PartyNames,
     /// Who collects the treasure of the own party.
@@ -251,6 +254,8 @@ impl MapConnectionContext {
             emote_files: Default::default(),
             chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),
+            blacklisted: Default::default(),
+            widescan_listing: false,
             party_names: Default::default(),
             party_loot: Default::default(),
             linkshell_level_asks: 0,

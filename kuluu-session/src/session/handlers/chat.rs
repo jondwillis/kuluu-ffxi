@@ -60,17 +60,20 @@ pub(super) fn handle(
         character_name: self_char_name,
         name_cache,
         sysmes_resolver: sysmes,
+        blacklisted,
         ..
     } = ctx;
     let self_char_name = self_char_name.as_str();
     match sub.opcode {
         ffxi_proto::blacklist::S2C_LIST => {
             if let Some(list) = ffxi_proto::blacklist::BlacklistList::decode(sub.data) {
+                blacklisted.apply_list(&list);
                 let _ = event_tx.send(AgentEvent::BlacklistListed { list });
             }
         }
         ffxi_proto::blacklist::S2C_RESULT => {
             if let Some(result) = ffxi_proto::blacklist::BlacklistResult::decode(sub.data) {
+                blacklisted.apply_result(&result);
                 let _ = event_tx.send(AgentEvent::BlacklistAnswered { result });
             }
         }

@@ -94,6 +94,7 @@ pub(super) fn handle(
         party_poll,
         party_names,
         party_loot,
+        widescan_listing,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -103,9 +104,11 @@ pub(super) fn handle(
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 if st.list_start {
+                    *widescan_listing = true;
                     let _ = event_tx.send(AgentEvent::WidescanListStart);
                 }
                 if st.list_end {
+                    *widescan_listing = false;
                     let _ = event_tx.send(AgentEvent::WidescanListEnd);
                 }
             }
