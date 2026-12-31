@@ -723,6 +723,24 @@
    "bead": "kuluu-next-fk50.263",
    "evidence": "artifacts/implement-2d89/s69/area-member-name/sheet.png; artifacts/implement-2d89/s69/area-member-name/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Job master stars above the own name in a 1080x768 window: size and side star distance",
+   "status": "matched",
+   "reason": "Stage 79, own plate, one eye: big star 31 x 23 px against 30 x 23, side stars 27.5 and 28.5 px from it in both, no gap to the name in either.",
+   "bead": "kuluu-next-fk50.262",
+   "evidence": "artifacts/implement-2d89/s79/fk50.262/1080x768_kuluu_plate.png; artifacts/implement-2d89/s79/fk50.262/1080x768_ref_plate.png; artifacts/implement-2d89/s79/fk50.262/result-1080x768.txt",
+   "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name mark of a mentor under Level Sync: the Level Sync mark replaces the mentor mark",
+   "status": "matched",
+   "reason": "Mentor alone shows the mentor mark, mentor with sync and sync alone show the Level Sync mark, in both clients. The sync bit came in an injected s2c 0x067. The script's DIFFERENT verdict counts moving clouds behind Kuluu's plate; the pictures decide.",
+   "bead": "kuluu-next-fk50.91",
+   "evidence": "artifacts/implement-2d89/s81/syncmentor/sheet.png; artifacts/implement-2d89/s81/syncmentor/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

@@ -923,6 +923,14 @@
    "bead": "kuluu-next-zqlo.31.187",
    "evidence": "artifacts/implement-2d89/s56/checks/zqlo.31.187/rose.png; artifacts/implement-2d89/s56/checks/zqlo.31.187/result.txt",
    "identity": "implement-2d89-d5fd880d0"
+  },
+  {
+   "family": "hud",
+   "scenario": "Search area list and GM tell window open: no compass or clock in view",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/implement-2d89/s81/compass/area_ref.png; artifacts/implement-2d89/s81/compass/area_kuluu.png; artifacts/implement-2d89/s81/compass/gmtell_ref.png; artifacts/implement-2d89/s81/compass/gmtell_kuluu.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

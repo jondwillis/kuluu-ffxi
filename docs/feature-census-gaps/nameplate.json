@@ -590,7 +590,7 @@
    "family": "nameplate",
    "scenario": "Level Sync mark ranks above the mentor mark",
    "feature_id": "nameplate.level-sync-mark-ranks-above-the-mentor-m-f2c6ea",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.91",
    "confidence": "charted",
@@ -602,7 +602,10 @@
     "No trial showed a mentor under Level Sync",
     "The names of the other marks in the order"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "nameplate: Name mark of a mentor under Level Sync: the Level Sync mark replaces the mentor mark"
+   ]
   },
   {
    "family": "nameplate",

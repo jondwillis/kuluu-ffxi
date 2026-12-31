@@ -1052,7 +1052,7 @@
    "owner_bead": "kuluu-next-0x8c.9.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "xi-trial"
@@ -1069,7 +1069,10 @@
     "Whether typed-prefix completion searches the Items category",
     "Category label text and the sort order for each language"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "chat: Auto-translate: names from a received item token and an obtained-item line complete on Tab, and stay after a logout and relogin in one process"
+   ]
   },
   {
    "family": "chat",
@@ -1149,7 +1152,7 @@
    "family": "chat",
    "scenario": "Chat name completion: key, candidates and order with recent Tell names",
    "feature_id": "chat.chat-name-completion-key-candidates-and-f7b42d",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-0v2r.11",
    "basis": "Static read of the reference only; neither client observed",
@@ -1162,7 +1165,10 @@
     "Input-method composition path",
     "Order among dictionary matches"
    ],
-   "chart_kuluu": "missing"
+   "chart_kuluu": "missing",
+   "scorecard_rows": [
+    "chat: Chat Tab: a typed word that only player names match"
+   ]
   },
   {
    "family": "chat",

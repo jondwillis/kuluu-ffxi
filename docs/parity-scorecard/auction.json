@@ -718,22 +718,20 @@
   {
    "family": "auction",
    "scenario": "Auction Sell item list: Up on the first row and page keys",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 79: Up on the first row does nothing in the reference and goes to the last row in Kuluu. Right keeps the view row in the reference (0, 8, 17 of 18 items).",
+   "status": "matched",
+   "reason": "Stage 80, both clients, 13 or more sellable rows: after each of 15 keys the lit row is the same (0, 0, 0, 1, 0, 0, 3, 12, 12, 12, 12, 11, 8, 0, 0, 0). Up on the first row and Down on the last do nothing; Left and Right page by the view row.",
    "bead": "kuluu-next-56mk.25",
-   "evidence": "artifacts/implement-2d89/s79/sell-list/lists.png; artifacts/implement-2d89/s79/sell-list/sheet.png",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/ahsell/sheet.png; artifacts/implement-2d89/s80/ahsell/result.txt",
+   "identity": "implement-2d89-b26ee4180"
   },
   {
    "family": "auction",
    "scenario": "Auction root menu (Bid, Sell, Sales Status): the row it opens on again",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 79: the reference opens on the row that was lit last, also after a cursor move alone and after a zone change. Kuluu always opens on Bid.",
+   "status": "matched",
+   "reason": "Stage 80, both clients: the menu opens on the row that was lit last in all six cases: after the Sell list (1), on Sales Status (2), after a cursor move alone (2), after the Sell list (1), after the Bid menu (0) and after a zone change (1).",
    "bead": "kuluu-next-56mk.25",
-   "evidence": "artifacts/implement-2d89/s79/ahroot/result.txt; artifacts/implement-2d89/s79/ahroot/after-move_ref.png; artifacts/implement-2d89/s79/ahroot/after-move_kuluu.png",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/ahroot/result.txt; artifacts/implement-2d89/s80/ahroot/after-move_ref.png; artifacts/implement-2d89/s80/ahroot/after-move_kuluu.png",
+   "identity": "implement-2d89-b26ee4180"
   }
  ]
 }

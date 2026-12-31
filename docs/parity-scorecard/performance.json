@@ -5,9 +5,9 @@
    "scenario": "Idle frame pacing: no periodic frame spikes (Kuluu-only contract)",
    "status": "matched",
    "bead": "kuluu-next-4m38",
-   "evidence": "artifacts/implement-2d89/s79/idle/result.txt; artifacts/implement-2d89/s79/idle/debug-city.log; artifacts/implement-2d89/s79/idle/release-city.log",
-   "reason": "Two 60 s idle windows in debug and two in release, stage 79. City: 42 spikes in debug and 76 in release, neither periodic (p 0.040 and 0.675; the declared limit is 0.01). Mog House: 1 and 0 spikes, too few to form a period. The remaining city spikes are render-thread work.",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/idle/debug/result.txt; artifacts/implement-2d89/s80/idle/release/result.txt; artifacts/implement-2d89/s80/idle/debug/city.log; artifacts/implement-2d89/s80/idle/release/city.log; artifacts/implement-2d89/s80/idle/trade_kuluu_open_kuluu.png; artifacts/implement-2d89/s80/idle/trade_kuluu_f9_kuluu.png",
+   "reason": "Two 60 s idle windows in debug and two in release, stage 80. City: 2 spikes in debug and 20 in release (42 and 76 on stage 79), Mog House 32 and 2; none is periodic (p 0.91 and 0.92). Asset preparation passes 10 ms on one debug frame (11.5 ms) and stays near 2 ms in release; the change of zone fog no longer rewrites every particle material. What is left is main-thread waiting and render-graph work; the 32 debug Mog House spikes come in short bursts while other jobs ran on the host. Clock and map square refresh.",
+   "identity": "implement-2d89-b26ee4180"
   },
   {
    "family": "performance",

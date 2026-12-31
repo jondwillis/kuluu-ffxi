@@ -2220,14 +2220,17 @@
    "family": "npc",
    "scenario": "Event opcode 0x75 case 1: the script waits for the interior before the fade-in",
    "feature_id": "npc.event-opcode-0x75-case-1-the-script-wait-bb35d5",
-   "state": "charted 2026-12-30",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.3.39",
    "basis": "Static read by implement-2d89-w279 of game 30261102_0 and a static event scan; no client ran. The rule differs; the load time in Kuluu was not measured, so the visible size is open",
    "reachability": "!zone 230 then !cs 523 (interior 332, first fade-in at offset 20) or !cs 75 (interior 329 to 360, fade-in at offset 20825)",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event that moves the scene into a building: the interior in the first visible frame of the fade-in (zone 230 !cs 75)"
+   ]
   },
   {
    "family": "npc",
@@ -2272,6 +2275,33 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "event opcode 0xB6 case 0x11 gives a furnishing prop another model",
+   "feature_id": "npc.event-opcode-0xb6-case-0x11-gives-a-ship-1ed4a1",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.40",
+   "basis": "Static audit 2026-12-30: 76 installed events run it and Kuluu steps over it. Reference rule in docs/charts/npc-event-opcodes-stepped-over.md. No trial."
+  },
+  {
+   "family": "npc",
+   "scenario": "page key on the item card of an event menu row",
+   "feature_id": "npc.page-key-on-the-item-card-of-an-event-me-a71f7d",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.41",
+   "basis": "Static reading 2026-12-30: the reference turns the card with the page key, Kuluu shows the arrow only. No trial."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards",
+   "feature_id": "npc.event-that-loaded-a-scene-map-ends-norma-1d1c23",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.21",
+   "basis": "Static read: the event cleanup starts no map (docs/charts/npc-event-scene-map-at-end.md). Only a server cancel was compared."
   }
  ]
 }

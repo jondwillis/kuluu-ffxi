@@ -1869,6 +1869,45 @@
    "bead": "kuluu-next-zdd.163",
    "evidence": "artifacts/implement-2d89/s79/takefail/sheet.png; artifacts/implement-2d89/s79/takefail/result.txt",
    "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: names from a received item token and an obtained-item line complete on Tab, and stay after a logout and relogin in one process",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.9.1",
+   "evidence": "artifacts/implement-2d89/s81/chattab/g354_atrebuild/sheet.png; artifacts/implement-2d89/s81/chattab/g357_atrelogin/sheet.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab with a typed word before the phrase list was first opened with no word",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Until the list has once been opened with no word, the reference lists 42 categories without Key Items and Items, and completes no item name. Kuluu lists and completes them from the start.",
+   "bead": "kuluu-next-0x8c.9.1",
+   "evidence": "artifacts/implement-2d89/s81/chattab/g317_atitems/sheet.png; artifacts/implement-2d89/s81/chattab/g354_atrebuild/sheet.png",
+   "identity": "implement-2d89-52824bdae",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat Tab: a typed word that only player names match",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference lists every category and then the names. Kuluu lists only the names and the typed word.",
+   "bead": "kuluu-next-0v2r.11",
+   "evidence": "artifacts/implement-2d89/s81/chattab/g356_atnames/sheet.png; artifacts/implement-2d89/s81/chattab/g313_chatname/sheet.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat Tab: order of phrases, typed word and player names, and the preview of the typed word",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference puts the names after the typed word and previews that word as typed. Kuluu puts them before it and previews it with a capital.",
+   "bead": "kuluu-next-0v2r.11",
+   "evidence": "artifacts/implement-2d89/s81/chattab/g356_atnames/sheet.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

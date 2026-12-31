@@ -328,7 +328,7 @@
    "family": "hud",
    "scenario": "Compass and clock while these windows are open: Party Member List, GM tell window, fishing ranking board, Search area list with the chat log shown",
    "feature_id": "hud.compass-and-clock-while-these-windows-ar-74d6e0",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.118",
    "basis": "docs/compass-cover-by-window-survey-b64a-w39-20261227.json: no usable stored reference frame",
@@ -341,7 +341,11 @@
     "Parent windows left open behind each window",
     "Other fade conditions"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "hud: Search area list and GM tell window open: no compass or clock in view",
+    "party: Party Member List open: compass and clock hidden"
+   ]
   },
   {
    "family": "hud",
@@ -450,6 +454,15 @@
     "which menus besides the Search Results download raise the busy animation"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass and clock while the fishing ranking board is open",
+   "feature_id": "hud.compass-and-clock-while-the-fishing-rank-f0211e",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.39",
+   "basis": "docs/charts/hud-compass-cover.md: the menu ranking has no hiding flag, read and not observed; split from the four-window gap, whose other windows were compared on 2026-12-30"
   }
  ]
 }

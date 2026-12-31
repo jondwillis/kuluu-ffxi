@@ -179,6 +179,8 @@ python3 scripts/vana_step.py --status --ref-port P                              
   Before a mouse or keyboard trial, set both to the size that the row names. `pair_drive.py preflight` prints the reference size.
 - The baseline keyboard is the reference Full layout (since `7ab6bc47`). `run-client.py` seeds `keybinds.json` with `{"preset":"Standard"}` in its private minimal-ui settings directory (`--keyboard none` opts out). A `--graphics-profile saved` launch uses the real HOME and gets no seeded file. Walk with `numpad8`, `numpad2`, `numpad4`, `numpad6`, not W/A/S/D.
   A character that does not move on W in a baseline trial is expected, not a regression.
+- With the default launchers Kuluu has the Full layout and the reference Compact 2. Only the keypad walk keys work in both: use `numpad8`, not `w`.
+  Auto-run is `numpad7` in Kuluu and `r` in the reference. In Kuluu it starts only while a movement key is held; the reference is not checked.
 - Reach Config in the Kuluu Commands menu (checked 2026-12-13, impl-cc-w-c). Enter with a target near you runs a check, not the menu: use `numpad -` (`key --hold 0.08 subtract`) to open it.
   `key left` pages to Commands 2/2 (`minus` did not page on 2026-12-20). `menu-goto Config` homes the cursor to page 1 and then fails; run `menu-goto --no-reset Config` after paging. `menu-seek` pages with Left and does not fit this menu.
   Chat Filters list rows have no label text in `menu_stack`, so `menu-goto` cannot find them. Enter opens the page at the last row it held; count with Up and Down, and read the row from a screenshot.

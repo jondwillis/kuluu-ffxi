@@ -1391,12 +1391,11 @@
   {
    "family": "targeting",
    "scenario": "F1 to F11 over the target pick of the Trade row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 79: F8 and F10 move the pick from the partner to the nearest NPC in the reference; Kuluu ignores every F key here. F1, F2, F3, F9 and F11 leave the pick on the partner in both.",
+   "status": "matched",
+   "reason": "In a party of two beside Pourette, the pick starts on the partner in both clients. F8 and F10 move it to Pourette, F9 returns it to the partner. The Target box shows the red question mark on the player only, and the party arrow follows the pick. The pick stays open.",
    "bead": "kuluu-next-ptu4.47",
-   "evidence": "artifacts/implement-2d89/s79/fkeys/trade.png; artifacts/implement-2d89/s79/fkeys/result.txt",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s81/tradekeys/trade.png; artifacts/implement-2d89/s81/tradekeys/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

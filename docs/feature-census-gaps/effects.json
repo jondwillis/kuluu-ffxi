@@ -577,6 +577,18 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Batched sheet with the eye-aimed billboard (Corsair file ROM/265/33 cor_/d_29 oya1, oya2): turn of its quads from two camera yaws",
+   "feature_id": "effects.batched-sheet-with-the-eye-aimed-billboa-64f28e",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.51",
+   "basis": "static read only: the reference turns the quads with the element, Kuluu kept them on the screen; no trial",
+   "scorecard_rows": [
+    "effects: Batched sheet with the eye-aimed billboard: comet trails of Avenger's Roll from two camera headings"
+   ]
   }
  ]
 }

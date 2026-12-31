@@ -23,7 +23,7 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 
 | Case | Events | Reference effect | Handler | Kuluu | Bead |
 |---|---|---|---|---|---|
-| 0x75 case 1 | 278 of 1038 | Holds the script while an interior loads, so the fade-in starts after the load | 0x100b8660, 0x1018d030 | Passes at once | kuluu-next-dwfc.3.39 |
+| 0x75 case 1 | 278 of 1038 | Holds the script while an interior loads, so the fade-in starts after the load | 0x100b8660, 0x1018d030 | Passes at once; a film shows the same first frame | kuluu-next-dwfc.3.39 |
 | 0xA4 | 389 | Holds the draw fade factor of the event actor at 1.0 (bit 26 of +0x12C, read at 0x100c63d0) | 0x100ba8d0 | Fixed, uncompiled | kuluu-next-dwfc.3.29 |
 | 0x61 | 187 | Operand 0 stops the footstep routine of the event actor: sounds, footmarks and water rings (bit 0 of +0x128, read at 0x100d4bc0) | 0x100b74e0 | Fixed, uncompiled | kuluu-next-dwfc.3.30 |
 | 0xB6 case 0x0A | 130 | Writes the ranged look word of the event actor | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
@@ -121,7 +121,8 @@ No trial has checked this reading. Kuluu draws footmarks for players only, so an
 - Case 0 starts the load of an interior. Case 1 yields until no load runs.
 - In 278 events a fade-in follows a new interior after at most 15 frames of script waits. In 227 of them the script has no wait.
 - Kuluu starts the fade-in at once and loads the interior in the background. A slow load shows the place without its interior.
-- The load time in Kuluu was not measured, so the visible part is open.
+- A film of `!cs 75` on 2026-12-30 shows the interior from the first visible frame in both clients.
+  So Kuluu has no wait. Branch commit db9984749 holds one, for the case that a slow host shows a missing interior.
 - Examples: zone 230 `!cs 523` (interior 332, offsets 4 to 20) and `!cs 75` (interior 329 to 360, offsets 20775 to 20825).
 
 ### The look words of 0xB6
@@ -221,7 +222,7 @@ Every other mode jumps. The compare stops at the first zero byte.
 ## Unknowns
 
 - 0xAB case 0x11: whether actors are missing for some frames after the event end. A frame capture of the reference at the event end can show it.
-- 0x75 case 1: the interior load time in Kuluu.
+- 0x75 case 1: whether a slow host shows the place without its interior in Kuluu.
 - 0xB6 cases 0x14 (18 events) and 0x15 (20) write bit 4 of +0x128. Its readers are named above; what the player sees is not established.
   Case 0x10 (8) yields until the player actor is ready. Which model kind 7 of case 0x0C draws is not established.
 - 0xAB cases 5 and 6 (9 and 9) write bit 3 of +0x120, which stops the status motion change at 0x1008c6c0.

@@ -1,7 +1,7 @@
 //! The launcher's plugins, in the order they register.
 //!
-//! Systems of one state run in registration order where nothing else orders them, so the order of
-//! the group is part of its contract.
+//! Plugin order does not order systems: Bevy runs systems with no ordering between them in any
+//! order. A system that must run before another declares it with `.before` or `.after`.
 
 use bevy::app::{PluginGroup, PluginGroupBuilder};
 use bevy::prelude::*;

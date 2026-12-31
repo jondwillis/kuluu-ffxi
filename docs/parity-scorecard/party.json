@@ -748,6 +748,16 @@
    "bead": "kuluu-next-f6s0.149",
    "evidence": "artifacts/implement-2d89/s71/level-sync-question/keys.png; artifacts/implement-2d89/s71/level-sync-question/result.txt",
    "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Member List open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the compass and clock; the reference hides them (menu scresult has the hiding flag).",
+   "bead": "kuluu-next-dwfc.39",
+   "evidence": "artifacts/implement-2d89/s81/compass/member_ref.png; artifacts/implement-2d89/s81/compass/member_kuluu.png; artifacts/implement-2d89/s81/compass/base_ref.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
