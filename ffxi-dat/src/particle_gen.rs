@@ -1069,13 +1069,9 @@ pub struct ParticleGeneratorDef {
     // CYyGenerator.cpp CYyGenerator::ElemGenerate opcode 0x30 — the element's `field_128`
     // sort-key offset (research/xim Particle.kt `projectionBias`).
     pub sort_offset: f32,
-    // sec2 0x72 ProjectionBiasInitializer: two floats. param0 is the same `field_128` 0x30
-    // writes (the ordering-table key via CMoElem.cpp CMoElem::CheckSomethingWasTrue ->
-    // OT->Insert), so it lands in `sort_offset`; param1 is the attached SkeletalMeshActor
-    // depth-scale factor (CYyGenerator.cpp CYyGenerator::ElemGenerate case 0x72 —
-    // field_128 *= (GetDepthScale() - 1) * (param1 != 0 ? param1 : 1) + 1), which the engine
-    // does not reproduce (no actor depth scale) and xim ignores (research/xim
-    // ParticleInitializers.kt ProjectionBiasInitializer — only param0 reaches the draw bias).
+    /// sec2 0x72: the order offset, which is also in [`Self::sort_offset`], and how much of the size
+    /// of the target actor scales it. A second value of 0 stands for 1
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Order offset on a large target").
     pub projection_bias: Option<[f32; 2]>,
     // CMoElem.cpp CMoElem::PrepDX — D3DRS_ZWRITEENABLE for the element.
     pub depth_write: bool,

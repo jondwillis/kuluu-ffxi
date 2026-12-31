@@ -77,8 +77,7 @@ An update command and its creation command are one row. The creation command is 
 | 6 | other 6 | creation `0x89` | Takes the point list of another resource. | `0x1004EA4D` | no arm | kuluu-next-dwfc.4.71 |
 | 5 | other 5 | stage `0xB6` | Keeps the weapon effect loops (`wep0`) running. | `0x1005BF36` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
 
-- Creation `0x72` is only partly handled (5492 files; Bead kuluu-next-dwfc.4.71). On a target actor of a model class, the reference scales the
-  order offset by 1 + (actor size - 1) x the second value (`0x10051D23`). Kuluu keeps only the first value.
+- Creation `0x72` scales its order offset by the size of the target: see [the order offset](#order-offset-on-a-large-target-creation-0x72).
 - Stage `0x7C` and `0x7D` (7 files) start a weather and set the clock (`0x1005801E`, `0x10058005`).
   Only the title and lobby scenes (files 23 to 26, 616, 617 and 619) use them, so no Bead was made.
 - Stage `0x24` (1485 files) starts the swing routine of the current result. Kuluu starts the swing from the action packet.
@@ -216,6 +215,20 @@ Read from: handler `0x1004C705`, class functions at slot `+0x34`, class choice i
 - All track values that were read rise from 0 to a peak of 0.18 to 1 and fall again. Creation `0x32` is present in each of them.
 - Kuluu: `particle_sim/distortion_strength.rs`. The quad and the mesh share it. The class of kind `0x24` stores the value at another place (`+0x1B6`);
   that it is the same offset was not followed to the draw.
+
+## Order offset on a large target (creation `0x72`)
+
+Read from: `0x10051D23`, actor size `0x100D0A80` (slot `+0xA0`), class test against `CXiSkeletonActor`.
+
+- The order offset of a new element is `value 1 x (1 + (size - 1) x value 2)`. A value 2 of 0 counts as 1.
+- The size is the height of the first box of the target skeleton, times its scale, divided by 1.9. A person has about 1.
+- The rule needs a target with a skeleton. The attach mode has no effect on it. Otherwise value 1 stays.
+- The command is not rare: 30402 generators in 2967 files have a value 2 other than 0 (1.0 in 23588 and 0.5 in 4902 of them).
+  The others with the command have a value 2 of 0, so they scale fully too.
+- An effect with offset -1 on a target of size 3 sorts 3 yalms nearer to the camera, not 1. So it stays in front of a large body.
+- Kuluu scales the offset once, when a routine starts the generator. The reference does it for each element.
+  Auto-run generators of a model and child generators keep value 1. Their target was not read.
+- Not built: creation `0x50` and `0x51` (velocity tracks), `0x94` and `0x89` (shared point lists).
 
 ## Hidden share of a glow (update `0x53`)
 

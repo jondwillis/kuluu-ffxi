@@ -585,7 +585,7 @@
    "chart": "docs/charts/effects-stages-and-commands-ignored.md",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Files with a non-zero second value of 0x72 were not counted"
+    "The target of auto-run and child generators for the 0x72 size factor"
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"

@@ -17,6 +17,7 @@ mod ground_snap;
 mod look_target;
 mod mesh_parts;
 mod occlusion;
+mod order_scale;
 pub use occlusion::{apply_visible_shares, request_visible_shares};
 pub mod position_proxy;
 pub use element_draws::attach_particle_element_draws;
@@ -3289,6 +3290,10 @@ pub fn spawn_particle_generators(
                 );
             }
             continue;
+        };
+        let def = ParticleGeneratorDef {
+            sort_offset: order_scale::offset(&def, ev.actor, target, &attach),
+            ..def
         };
         let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
         let origin = frame.translation;
@@ -8549,6 +8554,8 @@ mod tests {
     mod keyframe_scope;
     mod mesh_entries;
     mod occlusion;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod order_scale;
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
