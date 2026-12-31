@@ -342,6 +342,44 @@ fn window_fields_set_their_log_window() {
 }
 
 #[test]
+fn the_npc_and_party_rows_route_and_recolour_talk_lines() {
+    let game = |log_mode| ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    };
+    let mut values = ConfigFieldValues::default();
+    values.set(ConfigKey::new("log_window1_npc"), 1);
+    values.set(ConfigKey::new("log_window2_npc"), 0);
+    let log = chat_log_settings(&values);
+    for mode in [142, 152, 190] {
+        assert!(log.route(LogWindow::One).shows(game(mode)));
+        assert!(!log.route(LogWindow::Two).shows(game(mode)));
+    }
+    assert!(log.route(LogWindow::Two).shows(game(210)));
+
+    let mut app = list_app(ConfigListId::FontColors(RowGroup::Chat), None);
+    let before = app.world().resource::<ChatPalette>().clone();
+    for key in ["font_color_npc_g", "font_color_party_b"] {
+        app.world_mut()
+            .resource_mut::<Messages<ConfigFieldEdited>>()
+            .write(ConfigFieldEdited {
+                key: ConfigKey::new(key),
+                value: 0,
+            });
+    }
+    app.update();
+    app.update();
+    let palette = app.world().resource::<ChatPalette>().clone();
+    for mode in [142, 152, 190] {
+        assert_eq!(
+            palette.color(game(mode)),
+            unclamped_level_color([32, 0, 32])
+        );
+    }
+    assert_eq!(palette.color(game(210)), unclamped_level_color([8, 48, 0]));
+    assert_eq!(palette.color(game(208)), before.color(game(208)));
+}
+
+#[test]
 fn a_message_row_routes_and_recolours_its_own_log_modes() {
     let game = |log_mode| ChatChannel::GameMessage {
         log_mode: Some(log_mode),

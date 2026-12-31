@@ -33,7 +33,7 @@ pub use presenter::{
     rgb as level_color, unclamped_rgb as unclamped_level_color, ConfigSubmenuHelp,
     ConfigSubmenuPresenterPlugin,
 };
-pub use rows::{all_rows, LogRow, RowGroup, RowGroupExt, CHAT_ROWS};
+pub use rows::{all_rows, row_of, LogRow, RowGroup, RowGroupExt, CHAT_ROWS};
 pub use windows::{
     line_limit_follow, LogWindowKeys, CHAT_TIMESTAMP, LOG_WINDOW_KEYS, MULTI_WINDOW, WINDOWS_ONE,
     WINDOWS_SHARED, WINDOWS_TWO,

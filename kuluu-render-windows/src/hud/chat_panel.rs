@@ -2256,9 +2256,12 @@ fn is_recover_channel(channel: ChatChannel) -> bool {
 
 /// A Font Colors channel's unclamped default: eight sRGB bytes per default
 /// level of the Chat row that colours it. A channel with no row keeps its
-/// drawn default.
+/// drawn default, and so does a game message, whose modes were measured as drawn.
 fn lit_default(channel: ChatChannel) -> Color {
     use crate::hud::config_submenu::{unclamped_level_color, RowGroup, RowGroupExt};
+    if matches!(channel, ChatChannel::GameMessage { .. }) {
+        return channel_color(channel);
+    }
     RowGroup::Chat
         .rows()
         .iter()
@@ -2294,14 +2297,12 @@ fn lit_over_log(channel: ChatChannel, color: Color) -> Color {
     )
 }
 
-/// The default colour of the Font Colors message row that lists `channel`,
+/// The default colour of the Font Colors row that lists `channel`,
 /// for the log modes with no measured colour.
 fn message_row_default(channel: ChatChannel) -> Option<Color> {
-    use crate::hud::config_submenu::{unclamped_level_color, RowGroup, RowGroupExt};
-    [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
-        .into_iter()
-        .flat_map(RowGroup::rows)
-        .find(|row| row.channels.contains(&channel))
+    use crate::hud::config_submenu::{all_rows, row_of, unclamped_level_color};
+    all_rows()
+        .nth(row_of(channel)?)
         .map(|row| unclamped_level_color(row.initial))
 }
 
@@ -6342,8 +6343,11 @@ mod tests {
         let say = ChatChannel::Say;
         let shout = ChatChannel::Shout;
         let emote = ChatChannel::Emote;
-        let window1 = LogRoute::new(|c| c == say || c == shout, true);
-        let window2 = LogRoute::new(|c| c == emote, false);
+        let window1 = LogRoute::new(
+            |row| row.channels.contains(&say) || row.channels.contains(&shout),
+            true,
+        );
+        let window2 = LogRoute::new(|row| row.channels.contains(&emote), false);
         app.world_mut().resource_mut::<ChatLogSettings>().routes = [window1, window2];
         let line = |channel, text: &str| ChatLine {
             channel,
@@ -6484,7 +6488,7 @@ mod tests {
             log_mode: Some(123),
         };
         let unobserved = ChatChannel::GameMessage {
-            log_mode: Some(0x02),
+            log_mode: Some(250),
         };
         assert_eq!(channel_color(plain), Color::WHITE);
         let greeting = ChatChannel::GameMessage {

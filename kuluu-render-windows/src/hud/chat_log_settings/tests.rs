@@ -1,6 +1,5 @@
 use super::*;
 use crate::hud::chat_panel::{panel_width_percent, ChatPanelDecay, ROW_HIDE_SECS};
-use crate::hud::config_submenu::RowGroupExt;
 
 fn settings(reactive: bool, min_lines: u16, max_lines: u16) -> LogWindowSettings {
     LogWindowSettings {
@@ -207,7 +206,19 @@ fn switching_reactive_on_starts_the_shrink_timer() {
     assert_eq!(decay.shown_rows, 3, "shrinks to Minimum and stays");
 }
 
-const CHAT: [ChatChannel; 11] = ROUTED_CHAT_CHANNELS;
+const CHAT: [ChatChannel; 11] = [
+    ChatChannel::Say,
+    ChatChannel::Tell,
+    ChatChannel::Party,
+    ChatChannel::Linkshell,
+    ChatChannel::Linkshell2,
+    ChatChannel::AssistJ,
+    ChatChannel::AssistE,
+    ChatChannel::Emote,
+    ChatChannel::Shout,
+    ChatChannel::Yell,
+    ChatChannel::Unity,
+];
 const UNROWED: [ChatChannel; 8] = [
     ChatChannel::Battle,
     ChatChannel::System,
@@ -273,7 +284,7 @@ fn one_window_layouts_ignore_routing() {
 #[test]
 fn a_row_on_in_both_windows_shows_the_line_in_both() {
     let mut log = ChatLogSettings::default();
-    log.routes[LogWindow::One.index()] = LogRoute::new(|channel| channel == ChatChannel::Say, true);
+    log.routes[LogWindow::One.index()] = LogRoute::new(lists(ChatChannel::Say), true);
     let layout = ChatLayout::Vertical;
     assert!(log.panel_accepts(ChatKind::Battle, ChatChannel::Say, layout));
     assert!(log.panel_accepts(ChatKind::Social, ChatChannel::Say, layout));
@@ -299,17 +310,29 @@ fn lines_without_a_chat_row_follow_the_other_groups() {
     }
 }
 
+fn game(log_mode: u8) -> ChatChannel {
+    ChatChannel::GameMessage {
+        log_mode: Some(log_mode),
+    }
+}
+
+/// Accepts the row that lists `channel`.
+fn lists(channel: ChatChannel) -> impl Fn(&LogRow) -> bool {
+    move |row| row.channels.contains(&channel)
+}
+
 #[test]
 fn a_routed_log_mode_follows_its_own_switch() {
-    let game = |log_mode| ChatChannel::GameMessage {
-        log_mode: Some(log_mode),
-    };
     let one = LogRoute::initial(LogWindow::One);
     let two = LogRoute::initial(LogWindow::Two);
-    for mode in ROUTED_LOG_MODES {
-        assert!(one.shows(game(mode)) && !two.shows(game(mode)), "{mode}");
+    for row in all_rows() {
+        let chat = CHAT_ROWS.contains(row);
+        for channel in row.channels {
+            assert_eq!(one.shows(*channel), !chat, "{channel:?}");
+            assert_eq!(two.shows(*channel), chat, "{channel:?}");
+        }
     }
-    let only_help = LogRoute::new(|channel| channel == game(16), true);
+    let only_help = LogRoute::new(lists(game(16)), true);
     assert!(only_help.shows(game(16)));
     assert!(
         !only_help.shows(game(122)),
@@ -323,15 +346,25 @@ fn a_routed_log_mode_follows_its_own_switch() {
 }
 
 #[test]
-fn the_routed_channels_are_the_log_chat_rows_with_a_channel() {
-    let rows: Vec<ChatChannel> = crate::hud::config_submenu::RowGroup::Chat
-        .rows()
-        .iter()
-        .flat_map(|row| row.channels.iter().copied())
-        .collect();
-    assert_eq!(rows.len(), CHAT.len());
+fn npc_lines_and_trust_speech_start_in_window_two_and_follow_their_rows() {
+    let start = |window: LogWindow, mode| LogRoute::initial(window).shows(game(mode));
+    let without = |channel| LogRoute::new(move |row| !lists(channel)(row), true);
+    for mode in [142, 152, 190] {
+        assert!(start(LogWindow::Two, mode) && !start(LogWindow::One, mode));
+        assert!(!without(game(142)).shows(game(mode)), "mode {mode}");
+        assert!(without(ChatChannel::Party).shows(game(mode)), "mode {mode}");
+    }
+    assert!(start(LogWindow::Two, 210) && !start(LogWindow::One, 210));
+    assert!(!without(ChatChannel::Party).shows(game(210)));
+}
+
+#[test]
+fn every_chat_channel_has_a_chat_row() {
     for channel in CHAT {
-        assert!(rows.contains(&channel), "{channel:?}");
+        assert!(
+            CHAT_ROWS.iter().any(|row| lists(channel)(row)),
+            "{channel:?}"
+        );
     }
 }
 
@@ -390,26 +423,14 @@ fn both_windows_shrink_at_the_level_rate_by_default() {
 }
 
 #[test]
-fn a_linkshell_message_follows_its_linkshell_row() {
-    let message = |log_mode| ChatChannel::GameMessage {
-        log_mode: Some(log_mode),
-    };
+fn a_line_without_chat_channel_follows_the_row_that_lists_its_mode() {
     for (mode, row) in [
         (205, ChatChannel::Linkshell),
+        (208, ChatChannel::Emote),
         (217, ChatChannel::Linkshell2),
     ] {
-        assert!(LogRoute::initial(LogWindow::Two).shows(message(mode)));
-        assert!(!LogRoute::initial(LogWindow::One).shows(message(mode)));
-        assert!(!LogRoute::new(|channel| channel != row, true).shows(message(mode)));
+        assert!(LogRoute::initial(LogWindow::Two).shows(game(mode)));
+        assert!(!LogRoute::initial(LogWindow::One).shows(game(mode)));
+        assert!(!LogRoute::new(|r| !lists(row)(r), true).shows(game(mode)));
     }
-}
-
-#[test]
-fn the_examine_notice_follows_the_emotes_row() {
-    let examine = ChatChannel::GameMessage {
-        log_mode: Some(EXAMINE_LOG_MODE),
-    };
-    assert!(LogRoute::initial(LogWindow::Two).shows(examine));
-    assert!(!LogRoute::initial(LogWindow::One).shows(examine));
-    assert!(!LogRoute::new(|channel| channel != ChatChannel::Emote, true).shows(examine));
 }

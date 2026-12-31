@@ -546,7 +546,49 @@ fn message_rows_list_the_reference_log_modes_once() {
     all.sort_unstable();
     all.dedup();
     assert_eq!(unique, all.len(), "a log mode is listed twice");
-    assert_eq!(all, crate::hud::chat_log_settings::ROUTED_LOG_MODES);
+    assert_eq!(all.len(), 115);
+}
+
+#[test]
+fn chat_rows_list_the_charted_log_modes_once() {
+    let expected: [(&str, &[u8]); 13] = [
+        ("say", &[1, 9]),
+        ("tell", &[4, 12]),
+        ("party", &[5, 13, 210]),
+        ("linkshell", &[6, 14, 205]),
+        ("linkshell2", &[213, 214, 217]),
+        ("assist_j", &[219, 220]),
+        ("assist_e", &[221, 222]),
+        ("unity", &[211, 212]),
+        ("emotes", &[7, 15, 208]),
+        ("messages", &[]),
+        (
+            "npc",
+            &[
+                142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 190,
+            ],
+        ),
+        ("shout", &[2, 10]),
+        ("yell", &[3, 11]),
+    ];
+    for (index, (row, (id, want))) in CHAT_ROWS.iter().zip(expected).enumerate() {
+        assert_eq!(row.color[0].name(), format!("font_color_{id}_r"));
+        let modes: Vec<u8> = row
+            .channels
+            .iter()
+            .filter_map(|channel| match channel {
+                kuluu_snapshot::ChatChannel::GameMessage { log_mode } => *log_mode,
+                _ => None,
+            })
+            .collect();
+        assert_eq!(modes, want, "{id}");
+        // `row_of` gives the first row, so a mode listed twice fails here.
+        for channel in row.channels {
+            assert_eq!(super::row_of(*channel), Some(index), "{id}: {channel:?}");
+        }
+    }
+    // A log route holds one bit for each row.
+    assert_eq!(super::all_rows().count(), 28);
 }
 
 #[test]
@@ -604,9 +646,12 @@ fn message_rows_hold_the_reference_default_levels() {
 #[test]
 fn mapped_rows_start_near_the_chat_log_colours() {
     for row in CHAT_ROWS {
-        let [channel] = *row.channels else {
+        let Some(&channel) = row.channels.first() else {
             continue;
         };
+        if matches!(channel, kuluu_snapshot::ChatChannel::GameMessage { .. }) {
+            continue;
+        }
         let want = crate::hud::chat_panel::channel_color(channel).to_srgba();
         let got = rgb(row.initial).to_srgba();
         for (a, b) in [
