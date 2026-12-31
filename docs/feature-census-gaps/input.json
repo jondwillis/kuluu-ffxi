@@ -881,10 +881,11 @@
    "owner_bead": "kuluu-next-dwfc.6.48",
    "chart": "docs/charts/input-window-pointer.md#help-desk-page",
    "chart_game": "30261102_0",
-   "basis": "Static reading by implement-2d89-w337. No paired run. It is the Help Desk page. It scrolls by 15 px for a notch and 150 px for a page step, Left or Right, with sound 1 only when it moved; Up and Down go around its links. Kuluu's wrapped page follows the cursor row, and its bar takes no pointer.",
+   "basis": "Static reading by implement-2d89-w337. No paired run. It is the Help Desk page. It scrolls by 15 px for a notch and 150 px for a page step, Left or Right, with sound 1 only when it moved; Up and Down go around its links. Right scrolls down and Left up. Kuluu does this on branch implement-2d89-w345, uncompiled and without a trial; the check g600_helpdesk_scroll.py does not drive the bar.",
    "reachability": "Open Help Desk from the main menu, open a long answer, then use the wheel, the bar, Left and Right in both clients.",
    "confidence": "likely",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same",
+   "check": "build/implement-2d89/checks/g600_helpdesk_scroll.py"
   },
   {
    "family": "input",

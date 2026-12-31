@@ -595,8 +595,9 @@ impl ProviderMenuBridge<'_> {
     }
 
     /// Pages the other provider lists that give bare Left and Right another use or none: the
-    /// primer entries, the Records of Eminence lists, a job's Job Points and the Alter Ego Points.
-    /// The two merit lists page without a modifier. Returns whether it took the key.
+    /// support pages, the primer entries, the Records of Eminence lists, a job's Job Points and the
+    /// Alter Ego Points. The support pages and the two merit lists page without a modifier.
+    /// Returns whether it took the key.
     fn page_list(&mut self, stack: &mut MenuStack, forward: bool) -> bool {
         use super::progression::{MERIT_CATEGORIES, MERIT_HP_MP};
         let (Some(turns), Some(providers)) =
@@ -612,7 +613,9 @@ impl ProviderMenuBridge<'_> {
         };
         let bare =
             route == MenuRoute::Progression && [MERIT_CATEGORIES, MERIT_HP_MP].contains(&page);
-        if !bare && !self.modifiers.sideways().pages() {
+        // A support page scrolls with bare Left and Right.
+        let scrolls = route == MenuRoute::HelpDesk && super::help_desk_pages::is_support_page(page);
+        if !bare && !scrolls && !self.modifiers.sideways().pages() {
             return false;
         }
         let Some(list) = providers
@@ -622,7 +625,8 @@ impl ProviderMenuBridge<'_> {
             return false;
         };
         match route {
-            MenuRoute::HelpDesk if super::help_desk_pages::topic_index(page).is_some() => {}
+            MenuRoute::HelpDesk
+                if scrolls || super::help_desk_pages::topic_index(page).is_some() => {}
             MenuRoute::Quests | MenuRoute::Progression => {}
             // The panel draws every row, so a turn goes to an end.
             MenuRoute::AlterEgo => {
