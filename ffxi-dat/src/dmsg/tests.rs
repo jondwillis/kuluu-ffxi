@@ -979,7 +979,7 @@ fn decodes_inline_substitution_tags() {
     let dat = StringDat::parse(&synth(&[&obtain])).expect("parse");
     assert_eq!(
         dat.text(0).as_deref(),
-        Some("get {Num:1} {ItemNumber:1}{Item:0}!")
+        Some("get {ItemCount:1} {ItemNumber:1}{Item:0}!")
     );
 
     let singular = [CC_INLINE_TAG, 0x05, INLINE_KIND_ITEM, 0x82, 0x80];

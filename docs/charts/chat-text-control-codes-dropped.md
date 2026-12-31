@@ -51,7 +51,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | Lead byte 88 | 75 (124) | Accented Latin letters | Font page, not read | Replacement character | kuluu-next-dwfc.3.48 |
 | Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The prompt walk stops at the 00, so the line closes on its own | kuluu-next-dwfc.3.54 |
 | Tag 82 | 22 (23) | Two-part monster name | 0x100bdd33 | Blank | kuluu-next-dwfc.3.50 |
-| Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" | kuluu-next-dwfc.3.51 |
+| Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" until kuluu-next-dwfc.3.51; now the article | kuluu-next-dwfc.3.51 |
 | 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank | kuluu-next-dwfc.3.47 |
 | 7F B5 n | 15 (15) | Feral skill name of file 55689 | 0x100c211a | Blank, also in a menu | kuluu-next-dwfc.3.50 |
 | 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion | kuluu-next-dwfc.3.55 |
@@ -83,6 +83,8 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
   Mode 208 has the same row in the reference. Kuluu already draws 208 in a measured lavender, but not on the Emotes row.
 - Lead 88: the trail is 60 plus the distance from a grave in Latin-1. This rule is inferred from the words.
   The pairs are 8869 (56 strings), 8871 (14), 8867 (2), 8860, 8864 and 8868 (1 each).
+- Tag 03: it prints event parameter n, and tag 04 prints battle parameter n by the same rule. For exactly 1 the article of the next item takes the place of the number.
+  All 19 strings have the form tag 03, space, tag 29, and both tags name the same count. Code 0A always prints digits.
 - Tag 82 and kinds 88, 89, 8A read tables that this chart did not identify.
 - 7F 87: operand 0 asks the actor and any other operand the target. The answer is one bit for each entity index (table 0x1047e858).
   The 0x00D and 0x00E handlers set it from the part that also carries the HP. It is not the name, the count or the party state.

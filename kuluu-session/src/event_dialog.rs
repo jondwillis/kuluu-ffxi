@@ -5051,6 +5051,67 @@ fn at_sentence_start(before: &str) -> bool {
     trimmed.is_empty() || trimmed.ends_with('\n') || trimmed.ends_with(['.', '!', '?'])
 }
 
+/// Append `article`. A case flag at the end of `out` applies to it ("A drover's
+/// belt", zone 100 entry 8329; kuluu-next-yxn4.62). An article at a line or
+/// sentence start is capitalised too.
+fn push_article(out: &mut String, article: &str) {
+    let (before, mode) = ffxi_dat::dmsg::split_case_marker(out);
+    let prefix_len = before.len();
+    if mode != 0 {
+        out.truncate(prefix_len);
+        out.push_str(&ffxi_dat::dmsg::apply_case_mode(mode, article));
+    } else if at_sentence_start(out) {
+        out.push_str(&capitalize_first(article));
+    } else {
+        out.push_str(article);
+    }
+}
+
+/// Resolve each `{ItemCount:N}`: the number in `params[N]`, or for a count of
+/// one the article of the counted item behind it ("You obtain a pickaxe!"). An
+/// item without a known article keeps the number.
+fn place_counts(text: String, params: &[i32], items: &ItemWording) -> String {
+    let open = format!("{{{}:", ffxi_dat::dmsg::MARKER_ITEM_COUNT);
+    if !text.contains(&open) {
+        return text;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    while let Some(start) = rest.find(&open) {
+        out.push_str(&rest[..start]);
+        let after_open = &rest[start + open.len()..];
+        let Some((index, after)) = after_open.split_once('}') else {
+            rest = after_open;
+            continue;
+        };
+        let count = index
+            .parse::<usize>()
+            .ok()
+            .and_then(|i| params.get(i).copied())
+            .unwrap_or(0);
+        let article = (count == 1)
+            .then(|| counted_item(after, index))
+            .flatten()
+            .and_then(|item| items.item_log_article(name_id(params, item)?));
+        match article {
+            Some(article) => push_article(&mut out, article),
+            None => out.push_str(&count.to_string()),
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The parameter index of the item marker that `text` opens with, when parameter
+/// `count` counts that item.
+fn counted_item(text: &str, count: &str) -> Option<usize> {
+    let number = format!(" {{{}:{count}}}", ffxi_dat::dmsg::MARKER_ITEM_NUMBER);
+    let item = text.strip_prefix(&number)?;
+    let index = item.strip_prefix(&format!("{{{MARKER_ITEM}:"))?;
+    index.split_once('}')?.0.parse().ok()
+}
+
 /// Resolve each `{ItemArticle:N}`. Where the item's article and log name are
 /// known, the slot prints the article and the item marker behind it becomes a
 /// log-name marker ("an adventurer coupon"). Otherwise the slot prints nothing.
@@ -5077,29 +5138,19 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
             .and_then(|id| Some((items.item_log_article(id)?, items.log_name(id)?)));
         let item = format!(" {{{MARKER_ITEM}:{index}}}");
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
-            // A capitalise flag before the slot applies to the article
-            // ("A drover's belt", zone 100 entry 8329; kuluu-next-yxn4.62).
-            // An article at a line or sentence start is capitalised too.
-            let (before, mode) = ffxi_dat::dmsg::split_case_marker(&out);
-            let prefix_len = before.len();
-            let flagged = mode != 0;
-            let capitalise = flagged || at_sentence_start(&out[..prefix_len]);
-            if flagged {
-                out.truncate(prefix_len);
-            }
-            let article = if mode != 0 {
-                ffxi_dat::dmsg::apply_case_mode(mode, article)
-            } else if capitalise {
-                capitalize_first(article)
-            } else {
-                article.to_string()
-            };
-            out.push_str(&format!("{article} {{{MARKER_ITEM_LOG}:{index}}}"));
+            push_article(&mut out, article);
+            out.push_str(&format!(" {{{MARKER_ITEM_LOG}:{index}}}"));
             rest = tail;
         }
     }
     out.push_str(rest);
     out
+}
+
+/// Resolve the counts, plural forms and articles around the item markers.
+fn place_item_words(text: String, params: &[i32], items: &ItemWording) -> String {
+    let text = place_counts(text, params, items);
+    place_articles(resolve_item_number(text, params), params, items)
 }
 
 /// The item or key-item id in `params[index]`. A parameter the message does not
@@ -5120,7 +5171,7 @@ fn name_id(params: &[i32], index: usize) -> Option<u16> {
 /// not carry ([`name_id`]).
 /// Other unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
-    let text = place_articles(resolve_item_number(text, params), params, items);
+    let text = place_item_words(text, params, items);
     let text = substitute_status_names(text, params, items);
     let text = substitute_literal_names(text, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
@@ -5395,7 +5446,7 @@ pub fn spanned_entity_names(
         (MARKER_ITEM_LOG, SpanKind::Item),
         (MARKER_ITEM_PLURAL_LOG, SpanKind::Item),
     ];
-    let placed = place_articles(resolve_item_number(text.to_string(), params), params, items);
+    let placed = place_item_words(text.to_string(), params, items);
     let placed = substitute_status_names(placed, params, items);
     let text = placed.as_str();
     let opens: Vec<(String, SpanKind)> = MARKERS
@@ -10589,8 +10640,8 @@ pub(crate) mod tests {
     }
 
     /// The zone "You obtain" entry carries a counted item kind. The reference
-    /// prints the plural log name for a stack ("You obtain 12 pickaxes!"). A
-    /// count of one follows the system-message composer's singular rule.
+    /// prints the plural log name for a stack ("You obtain 12 pickaxes!") and the
+    /// article for a count of one. A plain number stays a number.
     #[test]
     fn counted_item_slots_take_the_plural_log_name_unless_the_count_is_one() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -10598,7 +10649,7 @@ pub(crate) mod tests {
             return;
         };
         let items = ItemWording::new(Some(Arc::new(root)));
-        let text = "You obtain {Num:1} {ItemNumber:1}{Item:0}!";
+        let text = "You obtain {ItemCount:1} {ItemNumber:1}{Item:0}!";
         let line = |params: &[i32]| {
             let text = substitute_nums(text.to_string(), params);
             let spans = spanned_entity_names(&text, params, &items);
@@ -10615,7 +10666,13 @@ pub(crate) mod tests {
         );
         assert_eq!(
             line(&[605, 1]),
-            ("You obtain 1 pickaxe!".into(), vec!["pickaxe".into()])
+            ("You obtain a pickaxe!".into(), vec!["pickaxe".into()])
+        );
+        assert_eq!(line(&[4148, 1]).0, "You obtain an antidote!");
+        assert_eq!(line(&[605]).0, "You obtain 0 pickaxes!");
+        assert_eq!(
+            substitute_nums("{Num:1} {ItemNumber:1}{Item:0}".into(), &[605, 1]),
+            "1 {ItemNumber:1}{Item:0}"
         );
         assert_eq!(line(&[4112, 3]).0, "You obtain 3 potions!");
         assert_eq!(line(&[5196, 6]).0, "You obtain 6 strips of buffalo jerky!");
@@ -10627,6 +10684,23 @@ pub(crate) mod tests {
             substitute_entity_names("Obtained: {Capitalize}{Item:0}.".into(), &[28540], &items),
             "Obtained: Warp ring."
         );
+    }
+
+    /// Without the item table no article is known, so the count stays a digit.
+    #[test]
+    fn an_item_count_prints_its_number_without_an_article() {
+        let line = |text: &str, params: &[i32]| {
+            substitute_entity_names(text.to_string(), params, &ItemWording::default())
+        };
+        let obtain = "Got {ItemCount:1} {ItemNumber:1}{Item:0}.";
+        assert!(line(obtain, &[605, 1]).starts_with("Got 1 "));
+        assert!(line(obtain, &[605, 2]).starts_with("Got 2 "));
+        assert_eq!(line("Got {ItemCount:0}.", &[1]), "Got 1.");
+        assert_eq!(counted_item(" {ItemNumber:1}{Item:0}.", "1"), Some(0));
+        assert_eq!(counted_item(" {ItemNumber:2}{Item:0}.", "1"), None);
+        let mut out = "Got one. ".to_string();
+        push_article(&mut out, "an");
+        assert_eq!(out, "Got one. An");
     }
 
     /// The Mog House first-talk line names three items: one without an

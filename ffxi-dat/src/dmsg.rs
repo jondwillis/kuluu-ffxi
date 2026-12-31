@@ -122,6 +122,7 @@ const INLINE_TAG_MIN_LEN: usize = 3;
 const INLINE_TAG_PARAM_REF: u8 = 0x82;
 /// Param indexes arrive offset into the high-bit range: `0x80 | index`.
 const INLINE_TAG_PARAM_BASE: u8 = 0x80;
+/// The count of the counted item name behind it; see [`MARKER_ITEM_COUNT`].
 pub(crate) const INLINE_KIND_NUM: u8 = 0x03;
 /// The second numeric kind, carrying the count that an adjacent
 /// [`INLINE_KIND_ITEM_COUNTED_PLURAL`] tag pluralizes ("You synthesized 2 fire
@@ -273,6 +274,9 @@ pub const MARKER_LINE_STRING: &str = "LineString";
 pub const MARKER_PLAYER_GENDER: &str = "PlayerGender";
 pub const MARKER_SELECTION: &str = "Selection";
 pub const MARKER_NUM: &str = "Num";
+/// `{ItemCount:N}`: the count in message parameter `N`. A count of one prints the
+/// indefinite article of the item behind it.
+pub const MARKER_ITEM_COUNT: &str = "ItemCount";
 /// A numeric parameter the game prints with at least two digits.
 pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 /// A numeric parameter the game prints as a grouped gil amount (`7F B4`).
@@ -603,7 +607,8 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 35] = [
+const NUM_PARAM_MARKERS: [&str; 36] = [
+    MARKER_ITEM_COUNT,
     MARKER_SPELL_NAME,
     MARKER_CONCIERGE_NAME,
     MARKER_SLOT_NAME,
@@ -1526,7 +1531,8 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         return None; // tag data lives in the high-bit range; printable text does not
     }
     let marker = match bytes[at + 2] {
-        INLINE_KIND_NUM | INLINE_KIND_NUM2 => Some(MARKER_NUM),
+        INLINE_KIND_NUM => Some(MARKER_ITEM_COUNT),
+        INLINE_KIND_NUM2 => Some(MARKER_NUM),
         INLINE_KIND_ITEM
         | INLINE_KIND_ITEM_SINGULAR_ARTICLED
         | INLINE_KIND_ITEM_PLURAL
