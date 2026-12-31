@@ -1569,7 +1569,7 @@ fn nav_down_writes_the_level_it_read_even_with_left_pane_active() {
 }
 
 /// kuluu-df0x: navigating a non-Map menu must not flag MapMarkers changed
-/// (marker_store::sync_markers rewrites markers.json on is_changed).
+/// (marker_store::persist_markers rewrites markers.json on is_changed).
 #[test]
 fn non_map_menu_key_does_not_flag_markers_changed() {
     let mut harness = Harness::new();

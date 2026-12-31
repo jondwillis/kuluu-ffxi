@@ -5,7 +5,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use anyhow::{anyhow, Context, Result};
 use bevy::app::{App, AppExit, Last, Plugin, Update};
-use bevy::prelude::{DetectChanges, IntoScheduleConfigs, MessageReader, Res, ResMut, Resource};
+use bevy::prelude::{
+    resource_exists, DetectChanges, IntoScheduleConfigs, MessageReader, Res, ResMut, Resource,
+};
 use bevy::tasks::{IoTaskPool, TaskPool};
 use kuluu_render::hud::map_screen::{MapMarker, MapMarkers};
 use kuluu_render::snapshot::SceneState;
@@ -247,18 +249,42 @@ pub fn load_or_default() -> MarkerStoreRes {
     }
 }
 
-/// Owns the marker file: loads it for the logged-in character, saves edits off
-/// the main thread, and finishes a pending save when the app exits.
-pub struct MarkerStorePlugin;
+/// Loads the marker file of the logged-in character, from `store` or from the client's own
+/// path without one. [`MarkerPersistencePlugin`] writes the file back.
+#[derive(Default)]
+pub struct MarkerStorePlugin {
+    pub store: Option<MarkerStore>,
+}
 
 impl Plugin for MarkerStorePlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(load_or_default())
-            .add_systems(Update, sync_markers)
-            .add_systems(
-                Last,
-                flush_markers_on_exit.in_set(bevy::app::OnAppExitSystems),
-            );
+        let res = match &self.store {
+            Some(store) => MarkerStoreRes::new(store.clone(), false),
+            None => load_or_default(),
+        };
+        app.insert_resource(res).add_systems(Update, load_markers);
+    }
+}
+
+/// The one writer of the marker file for marker edits: saves them off the main thread and
+/// finishes a pending save when the app exits. Without it the markers load read-only, and an
+/// edit lasts until the next load.
+pub struct MarkerPersistencePlugin;
+
+impl Plugin for MarkerPersistencePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            persist_markers
+                .after(load_markers)
+                .run_if(resource_exists::<MarkerStoreRes>),
+        )
+        .add_systems(
+            Last,
+            flush_markers_on_exit
+                .in_set(bevy::app::OnAppExitSystems)
+                .run_if(resource_exists::<MarkerStoreRes>),
+        );
     }
 }
 
@@ -268,44 +294,48 @@ fn flush_markers_on_exit(mut exit: MessageReader<AppExit>, store: Res<MarkerStor
     }
 }
 
-/// Load a character's saved markers on login/switch, and persist the in-memory
-/// `MapMarkers` whenever the player edits them. The load-before-save ordering
-/// (a character change reloads and resets `loaded`) keeps a fresh login from
-/// overwriting stored markers with an empty set; a failed load clears the map
-/// display and parks in `MarkerLoad::Failed`, which never saves and never
-/// retries, so a damaged file is left for the player to inspect rather than
-/// overwritten. Any state that blocks or fails saving is logged once per session
-/// through `tracing`; the reference prints no chat line for it.
-pub fn sync_markers(
+/// Load a character's saved markers on login or character switch. A failed load clears the
+/// map display and parks in `MarkerLoad::Failed`, which never saves and never retries, so a
+/// damaged file is left for the player to inspect rather than overwritten.
+pub fn load_markers(
     scene_state: Res<SceneState>,
     mut markers: ResMut<MapMarkers>,
     mut store: ResMut<MarkerStoreRes>,
 ) {
-    let char_id = scene_state.snapshot.self_char_id;
-
-    if let Some(id) = char_id {
-        if store.loaded.char_id() != Some(id) {
-            store.queue.drain();
-            match store.store.load_for(id) {
-                Ok(by_zone) => {
-                    markers.by_zone = by_zone;
-                    markers.landmarks = store.store.load_landmarks_for(id).unwrap_or_default();
-                    store.loaded = MarkerLoad::Loaded(id);
-                }
-                Err(e) => {
-                    tracing::warn!(path = %store.store.path().display(), error = %e, "markers: load failed");
-                    markers.by_zone = HashMap::new();
-                    markers.landmarks = HashMap::new();
-                    store.loaded = MarkerLoad::Failed(id);
-                }
-            }
-            store.persisted = (markers.by_zone.clone(), markers.landmarks.clone());
-            return;
+    let Some(id) = scene_state.snapshot.self_char_id else {
+        return;
+    };
+    if store.loaded.char_id() == Some(id) {
+        return;
+    }
+    store.queue.drain();
+    match store.store.load_for(id) {
+        Ok(by_zone) => {
+            markers.by_zone = by_zone;
+            markers.landmarks = store.store.load_landmarks_for(id).unwrap_or_default();
+            store.loaded = MarkerLoad::Loaded(id);
+        }
+        Err(e) => {
+            tracing::warn!(path = %store.store.path().display(), error = %e, "markers: load failed");
+            markers.by_zone = HashMap::new();
+            markers.landmarks = HashMap::new();
+            store.loaded = MarkerLoad::Failed(id);
         }
     }
+    store.persisted = (markers.by_zone.clone(), markers.landmarks.clone());
+}
 
+/// Persist the in-memory `MapMarkers` when the player edits them. It runs after
+/// [`load_markers`], so a fresh login never overwrites stored markers with an empty set. Any
+/// state that blocks or fails saving is logged once per session through `tracing`; the
+/// reference prints no chat line for it.
+pub fn persist_markers(
+    scene_state: Res<SceneState>,
+    markers: Res<MapMarkers>,
+    mut store: ResMut<MarkerStoreRes>,
+) {
     if !markers.is_changed()
-        || char_id.is_none()
+        || scene_state.snapshot.self_char_id.is_none()
         || (&markers.by_zone, &markers.landmarks) == (&store.persisted.0, &store.persisted.1)
     {
         return;
@@ -533,7 +563,7 @@ mod tests {
         });
         app.insert_resource(MapMarkers::default());
         app.insert_resource(MarkerStoreRes::new(MarkerStore::new(path), false));
-        app.add_systems(Update, sync_markers);
+        app.add_systems(Update, (load_markers, persist_markers).chain());
         app
     }
 
