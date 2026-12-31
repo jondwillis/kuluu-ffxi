@@ -19,10 +19,7 @@ pub use gardening::{
     EXIT_ROW, FEED_CRYSTAL_ROW, FEED_LINE, HARVEST_LINES, HARVEST_ROW, PLANT_SEEDS_ROW,
     POT_LIST_LINE, SEED_SAFE_LINE, SOW_LINE,
 };
-use layout::{
-    layout_list_menu, layout_menu, layout_place_menu, placed_item_menu, placing_menu,
-    remove_all_menu,
-};
+use layout::{layout_list_menu, layout_menu, layout_place_menu, placed_item_menu, remove_all_menu};
 pub use mannequin::UNEQUIP_ALL_ROW;
 use remodel::{remodel_confirm_menu, remodel_menu, unavailable_colour};
 pub use remodel::{NO_CHANGES_ROW, REMODEL_STYLE_ROWS};
@@ -396,6 +393,12 @@ pub enum Advance {
     /// The Layout view opened: the session prints the Moogle's line and shows
     /// `frame`.
     LayoutEntered {
+        frame: DialogState,
+    },
+    /// The Moogle refused the furnishing chosen in the Layout list: the session
+    /// prints `line` and shows `frame`, the same list.
+    LayoutRefused {
+        line: MoogleLine,
         frame: DialogState,
     },
     /// The Layout view closed: the session tells the server and shows `frame`,
@@ -1210,10 +1213,7 @@ impl LocalMenuSession {
                 list.default_choice = Some(0);
                 Advance::Frame(list)
             }
-            Action::StartPlacing(mut edit) => {
-                edit.mannequin = self.furniture.mannequin(edit.container, edit.slot);
-                Advance::Frame(self.push(placing_menu(edit)))
-            }
+            Action::StartPlacing(edit) => self.start_placing(edit, choice),
             Action::SelectPlaced => {
                 // Without a viewer's object cursor: the first placed
                 // furnishing in slot order, where the cursor starts.

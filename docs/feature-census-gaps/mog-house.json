@@ -642,11 +642,11 @@
    "state": "charted 2026-12-30",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.3.59",
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "reachability": "Own Mog House with ten placed flowerpots or eight placed mannequins.",
    "chart": "docs/charts/mog-house-moogle-lines.md",
    "chart_game": "30261102_0",
-   "basis": "Static read of the reference. No client ran.",
+   "basis": "Static read of the reference. Kuluu follows the read rule (not compiled yet). No client ran.",
    "evidence": "docs/charts/mog-house-moogle-lines.md"
   }
  ]

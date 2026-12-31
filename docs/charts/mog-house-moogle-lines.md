@@ -44,9 +44,10 @@ placement list `0x101F58B0` with its count `0x101F57A0`, and the trip of the Moo
 
 ## Limits of the Layout list
 
-- The count covers Mog Safe and Mog Safe 2 together. Type 12 counts as a flowerpot and type 14 as a mannequin, when placed.
+- The count covers Mog Safe and Mog Safe 2 together, and both floors. Type 12 counts as a flowerpot and type 14 as a mannequin, when placed.
 - At the limit the line prints and the list stays open. The furnishing is not picked up.
-- Kuluu has no limit.
+- The refusal does not look at the chosen furnishing itself. A placed flowerpot of the list is refused too. Rearrange has no limit.
+- Kuluu follows this rule since 2026-12-30. No trial.
 
 ## Not read
 
