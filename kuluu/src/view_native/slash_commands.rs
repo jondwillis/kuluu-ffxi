@@ -204,6 +204,8 @@ pub struct SlashFacts<'a> {
     pub own_status: u8,
     /// The server has charmed the player.
     pub charmed: bool,
+    /// The player is K.O.
+    pub unconscious: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
     /// What the `/dig` rule reads. `None` sends every `/dig`.
@@ -547,10 +549,43 @@ fn parse_party_request_command(c: &SlashCtx) -> SlashOutcome {
     let mut args = c.rest.split_whitespace();
     match (args.next(), args.next(), args.next()) {
         (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
-            SlashOutcome::Command(AgentCommand::PartyRequest { name: name.into() })
+            match party_request_refusal(c, name) {
+                Some(entry) => SlashOutcome::Feedback(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    entry,
+                )),
+                None => SlashOutcome::Command(AgentCommand::PartyRequest { name: name.into() }),
+            }
         }
         _ => bare_party_word(c),
     }
+}
+
+/// The line that refuses a request to join before it is sent: the leader is on
+/// the Blacklist, or is the player or an alter ego
+/// (docs/charts/chat-client-side-lines.md).
+fn party_request_refusal(c: &SlashCtx, name: &str) -> Option<u16> {
+    let target = if name.starts_with('<') {
+        let (id, _) = resolve_target_token(name, c).ok()?;
+        c.entities.iter().find(|e| e.id == id)
+    } else {
+        c.entities.iter().find(|e| {
+            e.name
+                .as_deref()
+                .is_some_and(|known| known.eq_ignore_ascii_case(name))
+        })
+    };
+    let leader = target.and_then(|e| e.name.as_deref()).unwrap_or(name);
+    if c.facts
+        .blacklist
+        .iter()
+        .any(|entry| entry.name.eq_ignore_ascii_case(leader))
+    {
+        return Some(error_message::CANNOT_REQUEST_FROM_BLACKLISTED);
+    }
+    target
+        .is_some_and(|e| Some(e.id) == c.self_char_id || is_trust_id(e.id))
+        .then_some(error_message::CANNOT_REQUEST_THAT_PARTY)
 }
 
 /// `/vote` sends one request with the choice (0 when bare); the server
@@ -2848,6 +2883,14 @@ pub fn parse_slash_with(
             Some(GateRuling::Run) => facts.in_event = false,
             None => {}
         }
+        if let Some(entry) = state_refusal(surface, &word, &facts)
+            .or_else(|| alter_ego_party_refusal(&word, party, self_char_id))
+        {
+            return SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                entry,
+            ));
+        }
     }
 
     let ctx = SlashCtx {
@@ -2900,15 +2943,6 @@ fn parse_party_command(c: &SlashCtx) -> SlashOutcome {
     if args.next().is_none() {
         if operation.eq_ignore_ascii_case("add") {
             if let Some(name) = name {
-                // A leader with an alter ego out was refused by the reference,
-                // and no invitation reached the target (kuluu-next-f6s0.51.1).
-                // Whether it sends the request first was not captured.
-                if c.party.iter().any(|member| is_trust_id(member.id)) {
-                    return SlashOutcome::Feedback(CommandFeedback::game_message(
-                        MessageResource::Errors,
-                        error_message::NOT_AUTHORIZED,
-                    ));
-                }
                 return SlashOutcome::Command(AgentCommand::PartyInvite { name: name.into() });
             }
         } else if name.is_none() {
@@ -2935,9 +2969,9 @@ fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
 }
 
 /// Retail commands the reference leaves available while an event frame is
-/// up. Chat channels stay open with the chat line; `/logout`, `/attack` and
-/// the canned emotes (`/wave`) print message 67 and leave the event open.
-/// Which other commands the reference allows is not observed.
+/// up, for a surface without the install's command classes. Chat channels stay
+/// open with the chat line; `/logout`, `/attack` and the canned emotes
+/// (`/wave`) print message 67 and leave the event open.
 const EVENT_ALLOWED_COMMANDS: &[&str] = &[
     "echo",
     "say",
@@ -2955,13 +2989,73 @@ const EVENT_ALLOWED_COMMANDS: &[&str] = &[
     "emote",
 ];
 
-/// The reference's dispatcher checks a command's class before its handler
-/// runs, so an event-locked player gets message 67 for every retail command
-/// outside [`EVENT_ALLOWED_COMMANDS`].
+/// The line that refuses a command in the player's present state, before its
+/// handler runs. The install's command table says which states each command
+/// allows; a word without a class is left to the word lists below
+/// (docs/charts/chat-client-side-lines.md).
+fn state_refusal(surface: &CommandSurface, word: &str, facts: &SlashFacts) -> Option<u16> {
+    let class = surface.class_for(word)?;
+    // A typed `/shutdown` closed the reference while K.O.
+    if facts.unconscious && word != "shutdown" && !class.runs_while_unconscious() {
+        return Some(error_message::WHILE_UNCONSCIOUS);
+    }
+    let mount_stops = facts.mounted && !class.runs_while_mounted();
+    let held = facts.in_event || facts.charmed || facts.fishing;
+    let held_stops = held && !class.runs_while_held();
+    if !mount_stops && !held_stops {
+        return None;
+    }
+    // The client names the mount first, whichever state stopped the command.
+    Some(if facts.mounted {
+        error_message::WHILE_MOUNTED
+    } else if facts.own_status == LEGACY_FISHING_STATUS {
+        error_message::WHILE_FISHING
+    } else if facts.charmed {
+        error_message::WHILE_CHARMED
+    } else {
+        error_message::NOT_AT_THIS_TIME
+    })
+}
+
+/// The only fishing status byte that takes the fishing line. The other fishing
+/// bytes take the line of an event.
+const LEGACY_FISHING_STATUS: u8 = 6;
+
+/// The party words the client refuses to a player whose party holds alter egos
+/// and nobody else.
+const REFUSED_WITH_ONLY_ALTER_EGOS: &[&str] = &[
+    "partycmd",
+    "alliancecmd",
+    "join",
+    "decline",
+    "invite",
+    "autogroup",
+];
+
+fn alter_ego_party_refusal(
+    word: &str,
+    party: &[kuluu_snapshot::PartyMember],
+    self_char_id: Option<u32>,
+) -> Option<u16> {
+    if !REFUSED_WITH_ONLY_ALTER_EGOS.contains(&word) {
+        return None;
+    }
+    let mut others = party
+        .iter()
+        .filter(|member| Some(member.id) != self_char_id)
+        .peekable();
+    (others.peek().is_some() && others.all(|member| is_trust_id(member.id)))
+        .then_some(error_message::NOT_AUTHORIZED)
+}
+
+/// The answer without the install's command classes: an event-locked player
+/// gets message 67 for every retail command outside [`EVENT_ALLOWED_COMMANDS`].
 /// Reference observation for `/logout` and `/attack` only:
 /// docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json.
 fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
-    ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
+    ctx.facts.in_event
+        && ctx.surface.class_for(word).is_none()
+        && !EVENT_ALLOWED_COMMANDS.contains(&word)
 }
 
 /// Commands the reference refuses with the healing line while resting, bare or
@@ -4624,6 +4718,59 @@ pub(crate) mod tests {
         }
     }
 
+    /// With Dual Wield, the worn main weapon still decides
+    /// (docs/charts/chat-client-side-lines.md).
+    #[test]
+    fn equip_refuses_a_sub_weapon_the_main_weapon_leaves_no_hand_for() {
+        const BRONZE_KNIFE: u16 = 16465;
+        const CLAYMORE: u16 = 16583;
+        let inventory = [held(3, CLAYMORE), held(4, BRONZE_KNIFE), held(5, 16465)];
+        let run = |main_index: Option<u8>| {
+            let mut equipped = [None; 16];
+            equipped[0] = main_index.map(|container_index| kuluu_snapshot::EquippedRef {
+                container: 0,
+                container_index,
+            });
+            parse_equipping_with(
+                "/equip sub \"Bronze Knife\"",
+                GearFacts {
+                    inventory: &inventory,
+                    equipped: &equipped,
+                    main_job: 13,
+                    main_level: 99,
+                    traits: Some(&[TRAIT_DUAL_WIELD]),
+                    item_names: &|item| {
+                        vec![if item == CLAYMORE {
+                            "Claymore".to_owned()
+                        } else {
+                            "Bronze Knife".to_owned()
+                        }]
+                    },
+                    item_races: &|_| None,
+                },
+            )
+        };
+        for (main, entry) in [
+            (None, error_message::SUB_WEAPON_NEEDS_MAIN),
+            (Some(3), error_message::SUB_WEAPON_NEEDS_ONE_HANDED_MAIN),
+        ] {
+            match run(main) {
+                SlashOutcome::Feedback(CommandFeedback::GameMessages {
+                    resource: MessageResource::Errors,
+                    indices,
+                }) => assert_eq!(indices, vec![entry, ERROR_EQUIPMENT_UNCHANGED]),
+                other => panic!("{main:?}: {other:?}"),
+            }
+        }
+        assert!(matches!(
+            run(Some(4)),
+            SlashOutcome::CommandWithFeedback {
+                command: AgentCommand::Equip { equip_slot: 1, .. },
+                ..
+            }
+        ));
+    }
+
     #[test]
     fn equip_sub_takes_the_copy_not_worn_in_main() {
         // NIN 99 has Dual Wield.
@@ -5990,6 +6137,63 @@ pub(crate) mod tests {
                 parse_slash_t(&format!("/{alias}"), &[], origin(), None, None),
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             ));
+        }
+    }
+
+    #[test]
+    fn a_request_to_join_a_blacklisted_leader_or_an_alter_ego_is_refused() {
+        const ALTER_EGO: u32 = 0x0106_4007;
+        let entities = vec![
+            ent(4, "Me", EntityKind::Pc, 0.0, 0.0),
+            ent(5, "Other", EntityKind::Pc, 1.0, 0.0),
+            ent(ALTER_EGO, "Shantotto", EntityKind::Npc, 2.0, 0.0),
+        ];
+        let blacklist = [kuluu_snapshot::BlacklistEntryView {
+            id: 9,
+            name: "Blocked".into(),
+        }];
+        let refusal = |line: &str| {
+            let out = parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(4),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    blacklist: &blacklist,
+                    ..Default::default()
+                },
+            );
+            match out {
+                SlashOutcome::Feedback(CommandFeedback::GameMessage { index, .. }) => Some(index),
+                SlashOutcome::Command(AgentCommand::PartyRequest { .. }) => None,
+                other => panic!("{line}: {other:?}"),
+            }
+        };
+        for (line, entry) in [
+            (
+                "/prcmd add blocked",
+                Some(error_message::CANNOT_REQUEST_FROM_BLACKLISTED),
+            ),
+            (
+                "/prcmd add <me>",
+                Some(error_message::CANNOT_REQUEST_THAT_PARTY),
+            ),
+            (
+                "/prcmd add Shantotto",
+                Some(error_message::CANNOT_REQUEST_THAT_PARTY),
+            ),
+            ("/prcmd add Other", None),
+            ("/prcmd add Elsewhere", None),
+        ] {
+            assert_eq!(refusal(line), entry, "{line}");
         }
     }
 
@@ -10375,6 +10579,107 @@ pub(crate) mod tests {
             None,
             facts,
         )
+    }
+
+    /// Seven words with the class words of game 30261102_0.
+    fn classed_surface() -> CommandSurface {
+        use ffxi_dat::main_dll::{ClientCommand, CommandTable};
+        let rows = [
+            ("say", 0x00c3),
+            ("party", 0x00e3),
+            ("jump", 0x0001),
+            ("names", 0x0061),
+            ("wave", 0x0144),
+            ("map", 0x0051),
+            ("shutdown", 0x0001),
+        ];
+        CommandSurface::new(CommandTable::from_entries(
+            rows.iter()
+                .zip(1u16..)
+                .map(|(&(name, flags), id)| ClientCommand {
+                    name: name.to_owned(),
+                    id,
+                    flags,
+                })
+                .collect(),
+        ))
+    }
+
+    #[test]
+    fn the_command_class_picks_the_refusal_of_the_players_state() {
+        let surface = classed_surface();
+        let normal = SlashFacts::default;
+        let unconscious = SlashFacts {
+            unconscious: true,
+            ..normal()
+        };
+        let mounted = SlashFacts {
+            mounted: true,
+            ..normal()
+        };
+        let event = SlashFacts {
+            in_event: true,
+            ..normal()
+        };
+        let charmed = SlashFacts {
+            charmed: true,
+            ..normal()
+        };
+        let fishing = |own_status| SlashFacts {
+            fishing: true,
+            own_status,
+            ..normal()
+        };
+        let mounted_in_event = SlashFacts {
+            mounted: true,
+            in_event: true,
+            ..normal()
+        };
+        for (word, facts, entry) in [
+            ("jump", normal(), None),
+            ("say", unconscious, Some(error_message::WHILE_UNCONSCIOUS)),
+            ("names", unconscious, Some(error_message::WHILE_UNCONSCIOUS)),
+            ("wave", unconscious, Some(error_message::WHILE_UNCONSCIOUS)),
+            ("wave", mounted, None),
+            ("wave", event, Some(error_message::NOT_AT_THIS_TIME)),
+            ("party", unconscious, None),
+            ("shutdown", unconscious, None),
+            ("jump", mounted, Some(error_message::WHILE_MOUNTED)),
+            ("map", mounted, None),
+            ("map", event, Some(error_message::NOT_AT_THIS_TIME)),
+            ("say", event, None),
+            ("map", charmed, Some(error_message::WHILE_CHARMED)),
+            ("map", fishing(56), Some(error_message::NOT_AT_THIS_TIME)),
+            ("map", fishing(6), Some(error_message::WHILE_FISHING)),
+            ("map", mounted_in_event, Some(error_message::WHILE_MOUNTED)),
+            ("unlisted", event, None),
+        ] {
+            assert_eq!(state_refusal(&surface, word, &facts), entry, "{word}");
+        }
+    }
+
+    #[test]
+    fn party_words_are_refused_only_when_every_other_member_is_an_alter_ego() {
+        const ALTER_EGO: u32 = 0x0106_4007;
+        let me = party_member(4, 40, 0);
+        let alter_ego = party_member(ALTER_EGO, 7, 0);
+        let player = party_member(5, 50, 0);
+        let refused = Some(error_message::NOT_AUTHORIZED);
+        let only_alter_egos = [me.clone(), alter_ego.clone()];
+        for word in ["partycmd", "alliancecmd", "join", "decline"] {
+            assert_eq!(
+                alter_ego_party_refusal(word, &only_alter_egos, Some(4)),
+                refused,
+                "{word}"
+            );
+        }
+        assert_eq!(
+            alter_ego_party_refusal("say", &only_alter_egos, Some(4)),
+            None
+        );
+        for party in [vec![], vec![me.clone()], vec![me, alter_ego, player]] {
+            assert_eq!(alter_ego_party_refusal("join", &party, Some(4)), None);
+        }
     }
 
     /// The Layout menu is an event frame, so the facts carry both.

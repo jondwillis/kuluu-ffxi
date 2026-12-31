@@ -17,6 +17,15 @@ pub fn lookup(item_id: u16) -> Option<u8> {
         .map(|i| WEAPON_SKILL[i].1)
 }
 
+/// The skill types whose weapons leave no hand for a second one: hand-to-hand,
+/// great sword, great axe, scythe, polearm, great katana and staff.
+const BOTH_HANDS_SKILLS: [u8; 7] = [1, 4, 6, 7, 8, 10, 12];
+
+/// Whether a worn `item_id` in the main slot stops a sub-weapon.
+pub fn takes_both_hands(item_id: u16) -> bool {
+    lookup(item_id).is_some_and(|skill| BOTH_HANDS_SKILLS.contains(&skill))
+}
+
 /// A fishing rod or a bait — anything whose weapon skill is Fishing.
 pub fn is_fishing_gear(item_id: u16) -> bool {
     lookup(item_id) == Some(SKILL_FISHING)
@@ -25,6 +34,16 @@ pub fn is_fishing_gear(item_id: u16) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_two_handed_weapon_stops_a_sub_weapon() {
+        const BRONZE_DAGGER: u16 = 16448;
+        const GREAT_SWORD: u16 = 16583;
+        assert_eq!(lookup(GREAT_SWORD), Some(4));
+        assert!(takes_both_hands(GREAT_SWORD));
+        assert!(!takes_both_hands(BRONZE_DAGGER));
+        assert!(!takes_both_hands(0));
+    }
 
     /// Pins the scrape against LSB's own fishing tables: every rod in
     /// `vendor/server/sql/fishing_rod.sql` is keyed by item id, so each one must

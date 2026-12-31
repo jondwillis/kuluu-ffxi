@@ -805,6 +805,14 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
             ],
         });
     }
+    if weapon_in_sub {
+        if let Some(entry) = main_weapon_refuses_sub(&gear) {
+            return SlashOutcome::Feedback(CommandFeedback::GameMessages {
+                resource: MessageResource::Errors,
+                indices: vec![entry, ERROR_EQUIPMENT_UNCHANGED],
+            });
+        }
+    }
     SlashOutcome::CommandWithFeedback {
         command: AgentCommand::Equip {
             container: item.container,
@@ -813,6 +821,21 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
         },
         feedback: CommandFeedback::game_message(MessageResource::Notices, NOTICE_EQUIPMENT_CHANGED),
     }
+}
+
+/// The line that refuses a second weapon for the worn main weapon, after the Dual
+/// Wield test: no main weapon, or one that takes both hands. Without the worn
+/// record the server decides (docs/charts/chat-client-side-lines.md).
+fn main_weapon_refuses_sub(gear: &GearFacts) -> Option<u16> {
+    let Some(worn) = *gear.equipped.first()? else {
+        return Some(error_message::SUB_WEAPON_NEEDS_MAIN);
+    };
+    let main = gear
+        .inventory
+        .iter()
+        .find(|item| item.container == worn.container && item.index == worn.container_index)?;
+    ffxi_vocab::weapon_skill::takes_both_hands(main.item_no)
+        .then_some(error_message::SUB_WEAPON_NEEDS_ONE_HANDED_MAIN)
 }
 
 /// Whether the item's race mask leaves out the player's race. The refusal is

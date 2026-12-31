@@ -149,10 +149,52 @@ const COMMAND_TABLE_MIN_RUN: usize = 8;
 /// research/XIClient, so this is a distributional decode and
 /// `real_dll_emote_flag_partitions_the_table` is its whole justification.
 const COMMAND_FLAG_EMOTE: u16 = 0x0004;
+/// The complement of [`COMMAND_FLAG_EMOTE`]; every row carries one or the
+/// other, which is the whole evidence for what the emote bit means.
+const COMMAND_FLAG_STATEMENT: u16 = 0x0001;
 /// research/XIClient/src/XIClient/source/Game/Commands/CommandManager.cpp
 /// CommandManager::CommandCalc suppresses the chat echo for any line starting
 /// with a slash, then re-prints the expanded line when this bit is set.
 const COMMAND_FLAG_ECHO_INPUT: u16 = 0x2000;
+/// The client's own check before a handler runs. A row must hold the bit of each
+/// state the player is in (docs/charts/chat-client-side-lines.md).
+const COMMAND_FLAG_NEEDS_NO_WINDOW: u16 = 0x0010;
+const COMMAND_FLAG_RUNS_UNCONSCIOUS: u16 = 0x0020;
+const COMMAND_FLAG_RUNS_MOUNTED: u16 = 0x0040;
+const COMMAND_FLAG_RUNS_HELD: u16 = 0x0080;
+
+/// The states in which the client runs a slash command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CommandClass(u16);
+
+impl CommandClass {
+    /// A row word of the client's table. Each row there is an emote or a statement,
+    /// so a word with neither bit carries no class.
+    pub fn from_flags(flags: u16) -> Option<Self> {
+        (flags & (COMMAND_FLAG_EMOTE | COMMAND_FLAG_STATEMENT) != 0).then_some(Self(flags))
+    }
+
+    /// Runs while something else holds the player: an event, fishing or charm.
+    pub fn runs_while_held(self) -> bool {
+        self.0 & COMMAND_FLAG_RUNS_HELD != 0
+    }
+
+    pub fn runs_while_mounted(self) -> bool {
+        self.0 & COMMAND_FLAG_RUNS_MOUNTED != 0
+    }
+
+    /// The K.O. state sets the held state too: the reference refused `/names`,
+    /// which has the unconscious bit and not the held bit
+    /// (docs/charts/chat-client-side-lines.md).
+    pub fn runs_while_unconscious(self) -> bool {
+        self.0 & COMMAND_FLAG_RUNS_UNCONSCIOUS != 0 && self.runs_while_held()
+    }
+
+    /// Refused while a window that takes the input is open.
+    pub fn needs_no_window(self) -> bool {
+        self.0 & COMMAND_FLAG_NEEDS_NO_WINDOW != 0
+    }
+}
 
 /// One row of the client's slash-command table.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,9 +202,8 @@ pub struct ClientCommand {
     /// The word after the slash; the row stores it with the leading `/`.
     pub name: String,
     pub id: u16,
-    /// A packed command class in the low byte, not independent predicates.
-    /// Only the bits with an accessor below are decoded; read the raw word for
-    /// the rest rather than expecting a name for them.
+    /// A packed command class in the low byte. [`CommandClass`] names the bits
+    /// that the client tests before a command runs; the rest have no name.
     pub flags: u16,
 }
 
@@ -171,6 +212,10 @@ impl ClientCommand {
     /// an optional `motion`/`text` keyword and an optional target.
     pub fn is_emote(&self) -> bool {
         self.flags & COMMAND_FLAG_EMOTE != 0
+    }
+
+    pub fn class(&self) -> Option<CommandClass> {
+        CommandClass::from_flags(self.flags)
     }
 
     /// The client re-prints the typed line into the chat log before running the
@@ -220,6 +265,11 @@ impl CommandTable {
             .iter()
             .find(|c| c.id == id)
             .map(|c| c.name.as_str())
+    }
+
+    /// The states in which the client runs the command `name` names.
+    pub fn class_for(&self, name: &str) -> Option<CommandClass> {
+        self.entries.iter().find(|c| c.name == name)?.class()
     }
 
     /// Every name the client accepts for one command, long form first.
@@ -1783,15 +1833,32 @@ mod tests {
         );
     }
 
-    /// The complement of [`COMMAND_FLAG_EMOTE`]; every row carries one or the
-    /// other, which is the whole evidence for what the emote bit means.
-    const COMMAND_FLAG_STATEMENT: u16 = 0x0001;
-
     /// Gated on an install (self-skips). Carries the decode of
     /// [`COMMAND_FLAG_EMOTE`], which no reconstructed client code reads: the
     /// bit is trusted because it partitions the table against
     /// `COMMAND_FLAG_STATEMENT` and its side is exactly the emotes. A client
     /// build where that stops holding must fail loudly rather than mislabel.
+    #[test]
+    fn a_command_class_names_the_states_the_command_runs_in() {
+        let class = |flags| CommandClass::from_flags(flags).expect("a class");
+        assert_eq!(CommandClass::from_flags(0), None);
+        // /logout, /map, /names, /wave, /say and /party of game 30261102_0.
+        for (flags, unconscious, mounted, held, no_window) in [
+            (0x0001, false, false, false, false),
+            (0x0051, false, true, false, true),
+            (0x0061, false, true, false, false),
+            (0x0144, false, true, false, false),
+            (0x00c3, false, true, true, false),
+            (0x00e3, true, true, true, false),
+        ] {
+            let class = class(flags);
+            assert_eq!(class.runs_while_unconscious(), unconscious, "{flags:#x}");
+            assert_eq!(class.runs_while_mounted(), mounted, "{flags:#x}");
+            assert_eq!(class.runs_while_held(), held, "{flags:#x}");
+            assert_eq!(class.needs_no_window(), no_window, "{flags:#x}");
+        }
+    }
+
     #[test]
     fn real_dll_emote_flag_partitions_the_table() {
         let Some((_, dll)) = open_test_dll() else {
