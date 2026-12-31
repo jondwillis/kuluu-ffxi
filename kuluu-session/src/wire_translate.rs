@@ -764,6 +764,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         }),
         AgentEvent::MogHouseExitRequested => Some(wire::ViewerEvent::MogHouseExitRequested),
         AgentEvent::GmTellPrompt { prompt } => Some(wire::ViewerEvent::GmTellPrompt(prompt)),
+        AgentEvent::EquipSetChecked { pieces } => {
+            Some(wire::ViewerEvent::EquipSetChecked { pieces })
+        }
         AgentEvent::Knockbacks { actor_id, hits } => Some(wire::ViewerEvent::Knockbacks {
             actor_id,
             hits: hits.iter().map(|h| (h.target_id, h.level)).collect(),

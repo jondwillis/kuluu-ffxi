@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use kuluu_render::input_mode::InputMode;
+use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_render::snapshot::SceneState;
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::Stage;
@@ -7,7 +7,7 @@ use tokio::sync::mpsc::error::TrySendError;
 
 use super::input::CommandTx;
 
-/// Requests authoritative stats once when Equipment opens, without polling its submenus.
+/// Requests authoritative stats once when Equipment or Status opens, without polling submenus.
 pub struct EquipmentStatusPlugin;
 
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -31,35 +31,53 @@ impl Plugin for EquipmentStatusPlugin {
     }
 }
 
+/// The open window that shows the character's status pane, if one is.
+fn status_pane_window(mode: &InputMode) -> Option<MenuKind> {
+    if mode.equipment_window_open() {
+        return Some(MenuKind::Equipment);
+    }
+    match mode.menu_presentation() {
+        InputMode::Menu(stack) => stack
+            .levels
+            .iter()
+            .map(|level| level.kind)
+            .find(|kind| *kind == MenuKind::Status),
+        _ => None,
+    }
+}
+
 fn request_status_on_open(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     commands: Option<Res<CommandTx>>,
-    mut requested: Local<bool>,
+    mut requested: Local<Option<MenuKind>>,
 ) {
-    let Some(commands) = commands else {
-        *requested = false;
+    let open = status_pane_window(&mode).filter(|_| scene.snapshot.stage == Stage::InZone);
+    let (Some(commands), Some(window)) = (commands, open) else {
+        *requested = None;
         return;
     };
-    let open = scene.snapshot.stage == Stage::InZone && mode.equipment_window_open();
-    if !open {
-        *requested = false;
+    if *requested == Some(window) {
         return;
     }
-    if *requested {
-        return;
-    }
-    match commands.0.try_send(AgentCommand::RequestCharacterStatus) {
-        Ok(()) | Err(TrySendError::Closed(_)) => *requested = true,
-        Err(TrySendError::Full(_)) => {}
+    let request = AgentCommand::RequestCharacterStatus {
+        equipment_opened: window == MenuKind::Equipment,
+    };
+    match commands.0.try_send(request) {
+        Ok(()) | Err(TrySendError::Closed(_)) => *requested = Some(window),
+        Err(TrySendError::Full(_)) => *requested = None,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::input_mode::{MenuKind, MenuStack};
+    use kuluu_render::input_mode::MenuStack;
     use tokio::sync::mpsc;
+
+    const EQUIPMENT_OPENED: AgentCommand = AgentCommand::RequestCharacterStatus {
+        equipment_opened: true,
+    };
 
     fn app(plugin: bool, capacity: usize) -> (App, mpsc::Receiver<AgentCommand>) {
         let (tx, rx) = mpsc::channel(capacity);
@@ -86,7 +104,7 @@ mod tests {
         let (mut app, mut rx) = app(true, 8);
         open(&mut app);
         app.update();
-        assert_eq!(rx.try_recv().unwrap(), AgentCommand::RequestCharacterStatus);
+        assert_eq!(rx.try_recv().unwrap(), EQUIPMENT_OPENED);
         let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
             panic!("equipment menu");
         };
@@ -102,7 +120,24 @@ mod tests {
         app.update();
         open(&mut app);
         app.update();
-        assert_eq!(rx.try_recv().unwrap(), AgentCommand::RequestCharacterStatus);
+        assert_eq!(rx.try_recv().unwrap(), EQUIPMENT_OPENED);
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn the_status_window_asks_once_without_the_equipment_flag() {
+        let (mut app, mut rx) = app(true, 8);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        app.update();
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::RequestCharacterStatus {
+                equipment_opened: false
+            }
+        );
         assert!(rx.try_recv().is_err());
     }
 
@@ -118,7 +153,7 @@ mod tests {
         app.update();
         assert_eq!(rx.try_recv().unwrap(), AgentCommand::Snapshot);
         app.update();
-        assert_eq!(rx.try_recv().unwrap(), AgentCommand::RequestCharacterStatus);
+        assert_eq!(rx.try_recv().unwrap(), EQUIPMENT_OPENED);
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         app.world()
@@ -144,7 +179,7 @@ mod tests {
             let (tx, mut rx) = mpsc::channel(8);
             app.insert_resource(CommandTx(tx));
             app.update();
-            assert_eq!(rx.try_recv().unwrap(), AgentCommand::RequestCharacterStatus);
+            assert_eq!(rx.try_recv().unwrap(), EQUIPMENT_OPENED);
             assert!(rx.try_recv().is_err());
             app.world_mut().remove_resource::<CommandTx>();
             app.update();
@@ -157,19 +192,13 @@ mod tests {
             let (mut app, mut rx) = app(installed, 8);
             open(&mut app);
             app.update();
-            assert_eq!(
-                rx.try_recv().ok(),
-                installed.then_some(AgentCommand::RequestCharacterStatus)
-            );
+            assert_eq!(rx.try_recv().ok(), installed.then_some(EQUIPMENT_OPENED));
             app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Disconnected;
             app.update();
             assert!(rx.try_recv().is_err());
             app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
             app.update();
-            assert_eq!(
-                rx.try_recv().ok(),
-                installed.then_some(AgentCommand::RequestCharacterStatus)
-            );
+            assert_eq!(rx.try_recv().ok(), installed.then_some(EQUIPMENT_OPENED));
             assert!(rx.try_recv().is_err());
         }
     }

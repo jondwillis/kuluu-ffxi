@@ -18,6 +18,8 @@ use kuluu_render::hud::macro_menu::equip_set_option::{
     CHANGE_NAME, COPY, DELETE, EDIT, EQUIP, PASTE, STYLE_LOCK, USE_CURRENT,
 };
 use kuluu_render::hud::macro_menu::list_index;
+use kuluu_render::EventLog;
+use kuluu_snapshot::ViewerEvent;
 
 /// The equipment set editor: the sets, their store-facing resource and its keys.
 pub struct EquipmentSetPlugin;
@@ -30,7 +32,11 @@ impl Plugin for EquipmentSetPlugin {
             .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
             .add_systems(
                 Update,
-                (equip_set_input_system, forget_closed_editor)
+                (
+                    take_checked_pieces,
+                    equip_set_input_system,
+                    forget_closed_editor,
+                )
                     .chain()
                     .after(handle_input_system)
                     .before(super::text_input_system)
@@ -87,6 +93,40 @@ pub(super) struct Wear<'a> {
     pub send: &'a dyn Fn(AgentCommand),
     pub items: Option<&'a ItemTable>,
     pub now: Option<std::time::Duration>,
+}
+
+/// Stores the server's answer to a chosen piece in the set whose editor is open. An answer that
+/// comes after the editor closed is dropped.
+fn take_checked_pieces(
+    events: Res<EventLog>,
+    mode: Res<InputMode>,
+    mut sets: ResMut<EquipmentSets>,
+    mut last_seen: Local<u64>,
+) {
+    let new_count = events
+        .pushed_total
+        .saturating_sub(*last_seen)
+        .min(events.recent.len() as u64) as usize;
+    *last_seen = events.pushed_total;
+    let answer = events
+        .recent
+        .iter()
+        .rev()
+        .take(new_count)
+        .find_map(|e| match e {
+            ViewerEvent::EquipSetChecked { pieces } => Some(*pieces),
+            _ => None,
+        });
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    let open = stack.levels.iter().find_map(|level| match level.kind {
+        MenuKind::EquipSetEdit { set } => Some(set),
+        _ => None,
+    });
+    if let Some((set, pieces)) = open.zip(answer) {
+        sets.take_checked(set, pieces);
+    }
 }
 
 fn equip_set_input_system(
@@ -417,7 +457,14 @@ fn confirm(
                 let container = sets.editor.container;
                 let rows = piece_rows(&scene_state.snapshot, slot, container, order);
                 if let Some(row) = rows.get(index) {
-                    sets.set_piece(set, usize::from(slot), row.piece);
+                    let check = sets.choose_piece(set, usize::from(slot), row.piece, send.now);
+                    if let Some(check) = check {
+                        (send.send)(AgentCommand::CheckEquipSetPiece {
+                            equip_slot: check.slot,
+                            piece: check.piece,
+                            pieces: check.pieces,
+                        });
+                    }
                 }
                 stack.pop();
             }
@@ -606,7 +653,11 @@ mod tests {
         app.insert_resource(InputMode::Menu(stack));
         app.add_systems(
             Update,
-            (equip_set_input_system, forget_closed_editor)
+            (
+                take_checked_pieces,
+                equip_set_input_system,
+                forget_closed_editor,
+            )
                 .chain()
                 .before(text_input_system),
         );
@@ -913,6 +964,65 @@ mod tests {
         sets(app).get(2).unwrap().pieces[0]
     }
 
+    /// The piece the last check request asked about, with its slot.
+    fn asked(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Option<(u8, SetPiece)> {
+        std::iter::from_fn(|| rx.try_recv().ok())
+            .filter_map(|command| match command {
+                AgentCommand::CheckEquipSetPiece {
+                    equip_slot, piece, ..
+                } => Some((equip_slot, piece)),
+                _ => None,
+            })
+            .last()
+    }
+
+    fn answer(app: &mut App, pieces: [SetPiece; 16]) {
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::EquipSetChecked { pieces });
+        app.update();
+    }
+
+    /// Asks about the bronze dagger at index 1 for the Main slot of set 3.
+    fn ask_about_a_dagger(app: &mut App) -> SetPiece {
+        hold(app, 0, 1, BRONZE_DAGGER);
+        main_piece_list(app);
+        downs(app, 3);
+        tap(app, Key::Enter);
+        SetPiece::Item {
+            item_no: BRONZE_DAGGER,
+            container: 0,
+            index: 1,
+        }
+    }
+
+    #[test]
+    fn a_chosen_item_enters_the_set_with_the_servers_answer() {
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetEdit { set: 2 });
+        let dagger = ask_about_a_dagger(&mut app);
+        assert_eq!(asked(&mut rx), Some((0, dagger)));
+        assert_eq!(main_piece(&app), SetPiece::Keep, "not before the answer");
+        let mut pieces = [SetPiece::Keep; 16];
+        pieces[0] = dagger;
+        answer(&mut app, pieces);
+        assert_eq!(main_piece(&app), dagger);
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .set_piece(2, 0, SetPiece::Remove);
+        app.update();
+        assert_eq!(main_piece(&app), SetPiece::Remove, "one answer acts once");
+    }
+
+    #[test]
+    fn an_answer_after_the_editor_closed_changes_no_set() {
+        let (mut app, _rx) = app_with_commands(MenuKind::EquipSetEdit { set: 2 });
+        ask_about_a_dagger(&mut app);
+        tap(&mut app, Key::Escape);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        answer(&mut app, [SetPiece::Remove; 16]);
+        assert!(sets(&app).iter().all(EquipSet::is_empty));
+    }
+
     #[test]
     fn enter_on_storage_options_opens_a_level_and_escape_returns_to_the_row() {
         let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
@@ -927,7 +1037,7 @@ mod tests {
 
     #[test]
     fn choosing_a_container_lists_its_pieces_for_the_slot() {
-        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetEdit { set: 2 });
         hold(&mut app, 0, 1, BRONZE_DAGGER);
         hold(&mut app, MOG_WARDROBE, 2, BRASS_DAGGER);
         let list = main_piece_list(&mut app);
@@ -938,18 +1048,18 @@ mod tests {
         downs(&mut app, 3);
         tap(&mut app, Key::Enter);
         assert_eq!(
-            main_piece(&app),
-            SetPiece::Item {
+            asked(&mut rx).map(|(_, piece)| piece),
+            Some(SetPiece::Item {
                 item_no: BRASS_DAGGER,
                 container: MOG_WARDROBE,
                 index: 2
-            }
+            })
         );
     }
 
     #[test]
     fn a_slot_list_opened_again_goes_back_to_inventory() {
-        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetEdit { set: 2 });
         hold(&mut app, 0, 1, BRONZE_DAGGER);
         hold(&mut app, MOG_WARDROBE, 2, BRASS_DAGGER);
         main_piece_list(&mut app);
@@ -961,12 +1071,12 @@ mod tests {
         downs(&mut app, 3);
         tap(&mut app, Key::Enter);
         assert_eq!(
-            main_piece(&app),
-            SetPiece::Item {
+            asked(&mut rx).map(|(_, piece)| piece),
+            Some(SetPiece::Item {
                 item_no: BRONZE_DAGGER,
                 container: 0,
                 index: 1
-            }
+            })
         );
     }
 

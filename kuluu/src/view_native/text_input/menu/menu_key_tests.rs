@@ -252,6 +252,16 @@ fn inventory_first_harness() -> (Harness, MenuStack) {
     (harness, stack)
 }
 
+/// The status pane of the Equipment window asks again after each change made there.
+fn expect_status_request(harness: &mut Harness) {
+    assert_eq!(
+        harness._cmd_rx.try_recv().unwrap(),
+        AgentCommand::RequestCharacterStatus {
+            equipment_opened: false
+        }
+    );
+}
+
 #[test]
 fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner() {
     let (mut harness, mut stack) = inventory_first_harness();
@@ -284,6 +294,7 @@ fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner(
             equip_slot: 14,
         }
     ));
+    expect_status_request(&mut harness);
     assert!(harness._cmd_rx.try_recv().is_err());
     assert_eq!(harness.scene_state.snapshot.equipped[14], None);
 
@@ -314,6 +325,7 @@ fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner(
             equip_slot: 14,
         }
     ));
+    expect_status_request(&mut harness);
     assert!(harness._cmd_rx.try_recv().is_err());
 }
 
@@ -483,6 +495,7 @@ fn equipment_confirm_returns_grid_before_ack_and_retains_cancel_cursor() {
             equip_slot: 0
         }
     ));
+    expect_status_request(&mut harness);
     assert!(harness._cmd_rx.try_recv().is_err());
     assert_eq!(harness.scene_state.snapshot.equipped[0], None);
     press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
@@ -570,6 +583,7 @@ fn equipment_entry_uses_equipped_source_and_confirmation_keeps_chosen_bag() {
             AgentCommand::Equip { container, container_index, equip_slot: 0 }
                 if (container, container_index) == if unequipped { (0,0) } else { (8,1) }
         ));
+        expect_status_request(&mut harness);
         assert!(harness._cmd_rx.try_recv().is_err());
         harness.scene_state.snapshot.equipped[0] = (!unequipped).then_some(16535);
         harness.scene_state.snapshot.equipped_refs[0] = (!unequipped).then_some(EquippedRef {

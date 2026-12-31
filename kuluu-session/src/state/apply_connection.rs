@@ -316,7 +316,8 @@ impl SessionState {
             | AgentEvent::SubAreaDropped
             | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
-            | AgentEvent::GmTellPrompt { .. } => false,
+            | AgentEvent::GmTellPrompt { .. }
+            | AgentEvent::EquipSetChecked { .. } => false,
             AgentEvent::VoyageSynced { voyage } => {
                 self.voyage = Some(*voyage);
                 true

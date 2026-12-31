@@ -272,6 +272,7 @@ struct Keepalive<'a> {
     inv_mirror: std::collections::BTreeMap<u8, (u16, u32, bool)>,
     is_healing: bool,
     rest_send_gate: rest_send_gate::RestSendGate,
+    status_query: status_query::StatusQuery,
     search_comment: [String; 3],
     search_comment_sent: Option<[String; 3]>,
     inbound_injection: crate::inbound_injection::InboundInjection,
@@ -584,6 +585,7 @@ impl<'a> Keepalive<'a> {
             inv_mirror,
             is_healing,
             rest_send_gate: Default::default(),
+            status_query: Default::default(),
             search_comment,
             search_comment_sent,
             inbound_injection,
@@ -776,7 +778,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestConquest
             | AgentCommand::RequestCurrencies { .. }
             | AgentCommand::ItemSearch { .. }
-            | AgentCommand::RequestCharacterStatus
+            | AgentCommand::RequestCharacterStatus { .. }
             | AgentCommand::SpendMerit { .. }
             | AgentCommand::RequestJobPoints
             | AgentCommand::SpendJobPoint { .. }
@@ -798,6 +800,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::StyleLockSet { .. }
             | AgentCommand::Equip { .. }
             | AgentCommand::EquipSet { .. }
+            | AgentCommand::CheckEquipSetPiece { .. }
             | AgentCommand::EditAutomatonSet { .. }
             | AgentCommand::RemoveAllAutomatonAttachments { .. }
             | AgentCommand::EditBlueMagicSet { .. }
@@ -989,6 +992,7 @@ impl<'a> Keepalive<'a> {
         self.tick_mog_exit(&mut payload);
         self.tick_trailing_own_request(&mut payload);
         self.tick_partial_actor_requests(&mut payload);
+        self.tick_status_query(&mut payload);
         self.tick_held_packets(&mut payload);
         self.tick_delivery(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
@@ -1371,6 +1375,17 @@ impl<'a> Keepalive<'a> {
             ));
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
+    }
+
+    /// Adds the status pane's 0x061 to the periodic datagram.
+    fn tick_status_query(&mut self, payload: &mut Vec<u8>) {
+        let now = std::time::Instant::now();
+        if !self.send_cadence.due(now) || !self.status_query.take_due(now, &mut self.rest_send_gate)
+        {
+            return;
+        }
+        payload.extend(build_subpacket_clistatus(self.sub_seq));
+        self.sub_seq = self.sub_seq.wrapping_add(1);
     }
 
     /// Adds a confirmed Mog House exit's 0x05E to the periodic datagram once the

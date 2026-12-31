@@ -251,14 +251,14 @@ impl Keepalive<'_> {
                 Some(build_subpacket_group_level_sync(self.sub_seq, name, *on))
             }
             AgentCommand::PartyMemberList => Some(build_subpacket_group_checkid(self.sub_seq)),
-            AgentCommand::PartyPollPropose { text } => {
-                Some(build_subpacket_poll_propose(self.sub_seq, text))
+            AgentCommand::PartyPollPropose { text, audience } => {
+                Some(build_subpacket_poll_propose(self.sub_seq, *audience, text))
             }
-            AgentCommand::PartyPollVote { choice } => Some(build_subpacket_poll_vote(
-                self.sub_seq,
-                *choice,
-                self.ctx.party_poll.proposer(),
-            )),
+            AgentCommand::PartyPollVote { choice, proposer } => {
+                let typed = proposer.as_deref().map(party_search_name);
+                let name = typed.as_deref().unwrap_or(self.ctx.party_poll.proposer());
+                Some(build_subpacket_poll_vote(self.sub_seq, *choice, name))
+            }
             _ => Some(build_subpacket_group_breakup(self.sub_seq)),
         }
     }
@@ -969,23 +969,19 @@ impl Keepalive<'_> {
                     });
                 }
             }
-            AgentCommand::RequestCharacterStatus => {
-                let payload = build_subpacket_clistatus(self.sub_seq);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
+            AgentCommand::RequestCharacterStatus { equipment_opened } => {
+                let now = std::time::Instant::now();
+                if equipment_opened
+                    && self
+                        .rest_send_gate
+                        .admit(ffxi_proto::map::c2s::CLISTATUS, now)
                 {
-                    tracing::warn!(error = %e, "character status request failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("character status request: {e}"),
-                    });
+                    let payload =
+                        build_subpacket_clistatus_for(self.sub_seq, CLISTATUS_EQUIPMENT_OPENED);
+                    self.send_or_report(&payload, "equipment status request")
+                        .await;
                 }
+                self.status_query.arm(now);
             }
             AgentCommand::RequestAlterEgoPoints => {
                 let payload = build_subpacket_alter_ego_points_request(self.sub_seq);
@@ -1071,13 +1067,9 @@ impl Keepalive<'_> {
                 container_index,
                 equip_slot,
             } => {
-                let (payload, next_seq) = build_equip_and_status_request(
-                    self.sub_seq,
-                    container_index,
-                    equip_slot,
-                    container,
-                );
-                self.sub_seq = next_seq;
+                let payload =
+                    build_subpacket_equip_set(self.sub_seq, container_index, equip_slot, container);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
                     .send_encrypted(
@@ -1094,8 +1086,8 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::EquipSet { entries } => {
-                let (payload, next_seq) = build_equipset_and_status_request(self.sub_seq, &entries);
-                self.sub_seq = next_seq;
+                let payload = build_subpacket_equipset(self.sub_seq, &entries);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
                     .send_encrypted(
@@ -1115,6 +1107,29 @@ impl Keepalive<'_> {
                         count = entries.len(),
                         "sent 0x051 EQUIPSET_SET"
                     );
+                }
+            }
+            AgentCommand::CheckEquipSetPiece {
+                equip_slot,
+                piece,
+                pieces,
+            } => {
+                let payload =
+                    build_subpacket_equipset_check(self.sub_seq, equip_slot, piece, &pieces);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "equipset check send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("equipset check send: {e}"),
+                    });
                 }
             }
             AgentCommand::EditAutomatonSet {

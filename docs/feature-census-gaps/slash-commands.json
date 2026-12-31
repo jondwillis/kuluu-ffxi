@@ -443,6 +443,48 @@
    "chart_game": "30261102_0",
    "chart_unknowns": [],
    "chart_kuluu": "matches"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/propose and /nominate with a channel word or a default chat mode, and /vote with a proposer name",
+   "feature_id": "slash-commands.propose-and-nominate-with-a-channel-word-ccc994",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static read of the 0x0A0 and 0x0A1 senders.",
+   "reachability": "Shared server, outbound tap; check g454.",
+   "chart": "docs/charts/packet-request-bytes.md#polls",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Emotes with a fixed Param (/hurray, /dance1 to /dance4, /aim) and an emote at oneself: c2s 0x05D bytes",
+   "feature_id": "slash-commands.emotes-with-a-fixed-param-hurray-dance1-d82810",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static read of the 0x05D sender.",
+   "reachability": "Shared server, outbound tap; check g453.",
+   "chart": "docs/charts/packet-request-bytes.md#emotes",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/logout and /shutdown with another word, and typed while seated or engaged",
+   "feature_id": "slash-commands.logout-and-shutdown-with-another-word-an-eada9a",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static read of the 0x0E7 sender.",
+   "reachability": "Shared server, outbound tap; check g455.",
+   "chart": "docs/charts/packet-request-bytes.md#logout",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

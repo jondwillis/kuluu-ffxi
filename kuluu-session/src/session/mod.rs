@@ -56,6 +56,7 @@ mod party_poll;
 pub(crate) mod rest_send_gate;
 mod send_cadence;
 mod spell_recasts;
+mod status_query;
 mod synthesis;
 mod trailing_request;
 mod treasure;
@@ -87,6 +88,8 @@ pub use codec::{
 };
 pub(crate) use combine::*;
 use equipset::*;
+use party_poll::*;
+use status_query::*;
 
 struct NpcNameResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,

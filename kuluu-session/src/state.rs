@@ -66,6 +66,10 @@ fn default_fps() -> u32 {
     60
 }
 
+fn poll_audience_say() -> u8 {
+    ffxi_proto::map::poll_audience::SAY
+}
+
 fn default_true() -> bool {
     true
 }
@@ -3166,6 +3170,7 @@ impl SessionState {
             | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
+            | AgentEvent::EquipSetChecked { .. }
             | AgentEvent::ChatLine { .. }
             | AgentEvent::LogoutCountdown { .. }
             | AgentEvent::LogoutCountdownCancelled
@@ -3464,6 +3469,10 @@ pub enum AgentEvent {
     /// with no message window.
     MessageSound {
         se_id: u32,
+    },
+    /// An s2c 0x116: the checked pieces of the set in the equipment set editor.
+    EquipSetChecked {
+        pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
     },
     /// An s2c 0x017 kind 0x0C prompt that offers at least one choice.
     GmTellPrompt {
@@ -5340,8 +5349,13 @@ pub enum AgentCommand {
 
     Snapshot,
 
-    /// Refresh the authoritative local character stats and related status blocks.
-    RequestCharacterStatus,
+    /// Refresh the authoritative local character stats and related status blocks, because the
+    /// Status or the Equipment window opened.
+    RequestCharacterStatus {
+        /// Equipment opened: it asks once more for itself, before its status pane does.
+        #[serde(default)]
+        equipment_opened: bool,
+    },
 
     /// Set one automaton slot (0 head, 1 frame, 2..13 attachments) to `value`, or clear it
     /// with zero. `previous`, `sub` and `opaque_prefix` come from the receipt being edited.
@@ -5573,6 +5587,14 @@ pub enum AgentCommand {
     /// Wear a stored equipment set: one request for all its slots.
     EquipSet {
         entries: Vec<EquipSetEntry>,
+    },
+
+    /// The equipment set editor asks whether `piece` goes with the rest of the
+    /// set in `equip_slot` (c2s 0x052). `pieces` is the set without it.
+    CheckEquipSetPiece {
+        equip_slot: u8,
+        piece: kuluu_snapshot::EquipSetPiece,
+        pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
     },
 
     /// Ask the server to consolidate same-id partial stacks in a container
@@ -5856,12 +5878,17 @@ pub enum AgentCommand {
     /// decides which; the client does not parse the text.
     PartyPollPropose {
         text: String,
+        /// Who the poll is for ([`ffxi_proto::map::poll_audience`]).
+        #[serde(default = "poll_audience_say")]
+        audience: u8,
     },
 
-    /// `/vote [n]`: cast choice `n` (0 asks for the current poll) (c2s 0x0A1).
-    /// The request names the proposer of the last s2c 0x078 received.
+    /// `/vote [name] [n]`: cast choice `n` (0 asks for the current poll) (c2s 0x0A1).
+    /// Without a name the request names the proposer of the last s2c 0x078 received.
     PartyPollVote {
         choice: u8,
+        #[serde(default)]
+        proposer: Option<String>,
     },
 
     /// Party > Member List: ask the map server for the party id (c2s 0x078).

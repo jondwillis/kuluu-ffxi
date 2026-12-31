@@ -567,11 +567,11 @@ impl Keepalive<'_> {
                     });
                     return Ok(Flow::Continue);
                 }
-                let target_index = target_index.unwrap_or(0);
-                let payload = build_subpacket_motion(
+                let payload = build_emote(
                     self.sub_seq,
-                    target_id.unwrap_or(0),
-                    target_index,
+                    target_id
+                        .filter(|id| *id != self.self_char_id)
+                        .zip(target_index),
                     emote_id,
                     mode,
                     param,

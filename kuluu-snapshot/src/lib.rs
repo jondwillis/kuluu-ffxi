@@ -5548,6 +5548,25 @@ pub struct ActionTargetResult {
     pub value: u32,
 }
 
+/// What a stored equipment set does to one equipment slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum EquipSetPiece {
+    /// 'Keep same piece.': the slot is left as worn.
+    #[default]
+    Keep,
+    /// 'Remove piece.': the slot is emptied.
+    Remove,
+    /// One item instance, found first at its bag and index, then by id.
+    Item {
+        item_no: u16,
+        container: u8,
+        index: u8,
+    },
+}
+
+/// Slots of an equipment set, in equipment index order: Main, Sub, Range, Ammo, Head, ...
+pub const EQUIP_SET_SLOTS: usize = 16;
+
 /// The wire content of an s2c 0x017 kind 0x0C prompt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GmTellPrompt {
@@ -5978,6 +5997,11 @@ pub enum ViewerEvent {
     /// zone-in until the player deletes it.
     GmAnswer {
         text: String,
+    },
+    /// The server's answer to a piece chosen in the equipment set editor (s2c 0x116): the
+    /// whole set, with the pieces that cannot go together taken out.
+    EquipSetChecked {
+        pieces: [EquipSetPiece; EQUIP_SET_SLOTS],
     },
 }
 
