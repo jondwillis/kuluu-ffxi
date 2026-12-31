@@ -3687,6 +3687,7 @@ pub fn spawn_actor_auto_run_particles(
         Has<NoModelLoadStarts>,
     )>,
     q_parent: Query<&ChildOf>,
+    q_off: Query<(), With<crate::scheduler_runtime::body_stage::AutoRunStartsOff>>,
     suspension: AutoRunSuspension,
     global: Option<Res<GlobalEffectDir>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -3726,7 +3727,7 @@ pub fn spawn_actor_auto_run_particles(
                     actor_root,
                     owner,
                     resuming,
-                    skip_model_load,
+                    skip_model_load: skip_model_load || q_off.contains(owner),
                 },
                 global.as_deref(),
                 &mut meshes,
@@ -3756,7 +3757,7 @@ struct ActorAutoRunStart<'a> {
     owner: Entity,
     /// Rerun only the model-load starts.
     resuming: bool,
-    /// The actor carries [`NoModelLoadStarts`].
+    /// The actor carries [`NoModelLoadStarts`], or a routine set the 0x9A flag.
     skip_model_load: bool,
 }
 

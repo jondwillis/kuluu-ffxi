@@ -29,7 +29,7 @@ An update command and its creation command are one row. The creation command is 
 | 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | no arm; only `0x90` is handled | kuluu-next-dwfc.4.59 |
 | 637 | weapon skill 260, monster skill 119, other 108, spell 50, zone 40, item 24, ability 15, monster or model 11, pet skill 9, global 1 | update `0x36` | The highlight on a mesh turns about y with a life track (creation `0x5A`). | `0x1004BDBE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
-| 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. | `0x1005C58B` | Unknown stage, skipped | kuluu-next-dwfc.4.67 |
+| 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. See "Body stages". | `0x1005C58B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.67 |
 | 398 | other 220, monster skill 89, weapon skill 53, monster or model 16, spell 10, item 4, pet skill 3, zone 2, ability 1 | generator life `0x07` | The base radius of the spawn ring follows a track. | `0x10049C86` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 344 | zone 223, monster or model 70, other 43, weapon skill 7, item 1 | update `0x53` | A glow dims with the hidden share of its centre, or goes out. | `0x1004AFB4` | no arm | kuluu-next-dwfc.4.58 |
 | 326 | other 179, monster skill 76, weapon skill 44, ability 14, spell 6, pet skill 4, item 3 | generator life `0x0F` | The attach frame turns about y, so the spawn point circles the actor. | `0x1004A236` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
@@ -191,6 +191,20 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
   Without the bit, the highlight has a fixed angle, and the element colour over 128 scales the highlight colour.
 - About half of the generators have more than one live element, so Kuluu gives each element its own angle and colour.
 - The test at `0x10041521` does not select a second vector. It selects the alpha operation of the texture stage.
+
+## Body stages
+
+These stages set one value of the routine's actor. The value stays until another stage, or a new actor, resets it.
+
+### Auto-run starts (stage `0x9A`)
+
+- Bit 0 of the dword at `+8` is the flag. Value 1 turns the auto-run starts off, and 0 turns them on.
+- A model load first starts the auto-run effects (`0x10085060`) and then runs `init` (`0x100D0D70`, `0x100D0FC0`).
+  So the flag that an `init` sets does not stop the effects of the first load.
+- The flag stops the starts of a later load: a new model or a new equipment part on the same actor.
+- It also stops the restart after the actor returns from hiding (`0x10085990`, `0x10085A10`, `0x10085AD0`).
+- Effects that run already go on. A routine can start an auto-run effect by its name while the flag is set.
+- In Kuluu, generators that start with their resource (attach modes 0 and 20) still start. The flag covers the model-load starts only.
 
 ## No visible effect in the reference
 

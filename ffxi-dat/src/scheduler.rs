@@ -1,9 +1,11 @@
 use crate::{DatError, DatRoot, Result};
 
+mod body_stage;
 mod clock_gate;
 mod target_point;
 mod weapon_trace;
 
+pub use body_stage::BodyStage;
 pub use clock_gate::{
     ClockGateCheck, ClockGatedRoutine, ClockWindow, CLOCK_TICKS_PER_DAY,
     CLOCK_TICKS_PER_VANA_SECOND,
@@ -1659,6 +1661,9 @@ pub enum StageKind {
     /// for the Metalworks lifts, 720 for Pso'Xja's three tall shafts).
     ElevatorTravel,
 
+    /// A value that the routine sets on its actor; the operands are in the [`BodyStage`].
+    Body(BodyStage),
+
     Unknown,
 }
 
@@ -2162,8 +2167,7 @@ fn parse_stage_fields(
         .with_operand(|| read_u32(ID_OFFSET))
         .with_weather_blend(|| read_u32(WEATHER_TABLE_BLEND_OFFSET))
         .with_scene_slot(|| read_u32(SCENE_SOUND_SLOT_OFFSET))
-        .with_target_point(&body[cursor..cursor + stage_bytes])
-        .with_weapon_trace(&body[cursor..cursor + stage_bytes]);
+        .with_record(raw_type, &body[cursor..cursor + stage_bytes]);
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
         ModelTransform {

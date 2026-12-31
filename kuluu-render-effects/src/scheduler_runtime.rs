@@ -51,6 +51,8 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod body_stage;
 mod costume_entry;
 #[cfg(not(target_arch = "wasm32"))]
 mod counter_swing;
