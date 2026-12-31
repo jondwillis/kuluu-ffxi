@@ -24,10 +24,12 @@ use kuluu_render::hud::view_house::{
     ViewHouseRowSelection, ViewHouseScreen, OPTION_BUTTONS, SWITCH_OPTION,
 };
 use kuluu_render::input_mode::{DialogCursor, MogHouseMenuOrigin};
+use kuluu_render::list_cursor::ListViewport;
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
 
+use super::held_modifiers::SidewaysTurn;
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction, ProviderMenuBridge};
 use super::window_cues::{storage_cue, LevelCues};
 use super::{KeyEventStreams, WorldKeyClaims};
@@ -1219,6 +1221,76 @@ fn open_from_command(
     }
 }
 
+/// The containers in the order the held step walks them. The inventory comes first in the
+/// reference's table and is always the other pane here.
+const STEP_ORDER: [u8; 15] = [1, 9, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16];
+
+/// The usable container one step from the open one, wrapping at both ends. The Recycling Bin is
+/// outside the walk.
+fn stepped_container(view: &StorageView, forward: bool) -> Option<u8> {
+    let at = STEP_ORDER.iter().position(|id| *id == view.container)?;
+    let len = STEP_ORDER.len();
+    (1..len)
+        .map(|step| STEP_ORDER[(at + if forward { step } else { len - step }) % len])
+        .find(|id| {
+            view.switch_rows
+                .iter()
+                .any(|row| row.enabled && row.container == *id)
+        })
+}
+
+/// What Left and Right do in a bank window while a modifier is held.
+#[derive(Debug, PartialEq, Eq)]
+enum HeldSideways {
+    /// No modifier is held, or the key is neither of the two.
+    Plain,
+    /// The focused pane took the key.
+    Taken,
+    /// The storage pane shows this container.
+    Open(u8),
+}
+
+/// A held modifier pages the focused pane, or steps the storage pane to another container
+/// (docs/charts/input-window-gamepad.md). The reference steps its other pane too; the inventory
+/// pane here holds one container and only takes the key.
+fn held_sideways(
+    view: &mut StorageView,
+    key: &bevy::input::keyboard::Key,
+    bindings: &Bindings,
+    turn: SidewaysTurn,
+) -> HeldSideways {
+    let forward = bindings.matches_logical(Action::NavRight, key);
+    if view.composition != StorageComposition::Bank
+        || view.quantity.is_some()
+        || !turn.pages()
+        || !(forward || bindings.matches_logical(Action::NavLeft, key))
+    {
+        return HeldSideways::Plain;
+    }
+    if turn == SidewaysTurn::Step && view.container != RECYCLE_BIN.id {
+        if view.focused == StoragePane::Inventory {
+            return HeldSideways::Taken;
+        }
+        return stepped_container(view, forward).map_or(HeldSideways::Taken, HeldSideways::Open);
+    }
+    let (total, cursor, start) = match view.focused {
+        StoragePane::Storage => (
+            view.storage.len(),
+            &mut view.storage_cursor,
+            &mut view.storage_start,
+        ),
+        StoragePane::Inventory => (
+            view.inventory.len(),
+            &mut view.inventory_cursor,
+            &mut view.inventory_start,
+        ),
+    };
+    let mut window = ListViewport { start: *start };
+    *cursor = window.page_rows_keeping_row(*cursor, total, VISIBLE_ROWS, forward);
+    *start = window.start;
+    HeldSideways::Taken
+}
+
 fn navigate_storage(
     view: &mut StorageView,
     key: &bevy::input::keyboard::Key,
@@ -1655,9 +1727,17 @@ fn storage_keys(
         claims.claim(&key);
         if let Some(view) = screen.active.as_mut().filter(|_| active) {
             let before = view.clone();
+            let sideways = if view.options.is_some() || view.manual.is_some() {
+                HeldSideways::Plain
+            } else {
+                held_sideways(view, &key, &bindings, events.modifiers.sideways())
+            };
             let row = row_under_cursor(view, &scene.snapshot);
-            if view.options.is_some() {
-                let choice = navigate_options(view, &key, &bindings, &mut runtime);
+            if view.options.is_some() || matches!(sideways, HeldSideways::Open(_)) {
+                let choice = match sideways {
+                    HeldSideways::Open(id) => Some(OptionsChoice::Open(id)),
+                    _ => navigate_options(view, &key, &bindings, &mut runtime),
+                };
                 let origin = view.origin;
                 if choice == Some(OptionsChoice::AutoSort) {
                     let fallback = ItemSortValues::default();
@@ -1693,6 +1773,10 @@ fn storage_keys(
                     apply_storage_order(&mut next, orders.as_deref());
                     screen.active = Some(next);
                 }
+                if screen.active.as_ref() != Some(&before) {
+                    bump(&mut screen);
+                }
+            } else if sideways == HeldSideways::Taken {
                 if screen.active.as_ref() != Some(&before) {
                     bump(&mut screen);
                 }
@@ -3272,6 +3356,58 @@ mod tests {
         data = snapshot(false, true);
         data.stage = Stage::Disconnected;
         assert!(!ready(&data));
+    }
+
+    #[test]
+    fn a_held_modifier_pages_the_pane_or_steps_the_container() {
+        let data = snapshot(true, false);
+        let mut view = storage_view(&data, CONTAINERS[0], &[]).unwrap();
+        view.composition = StorageComposition::Bank;
+        view.storage = (1..=25)
+            .map(|index| item(index, 100 + u16::from(index)))
+            .collect();
+        view.storage_cursor = 3;
+        view.switch_rows = [(1, false), (9, false), (2, true), (8, true)]
+            .map(|(container, enabled)| StorageSwitchRow {
+                container,
+                label: String::new(),
+                enabled,
+            })
+            .into();
+        let bindings = Bindings::default();
+        let mut press = |key, turn| {
+            let taken = held_sideways(&mut view, &key, &bindings, turn);
+            (taken, view.storage_cursor, view.storage_start)
+        };
+        assert_eq!(
+            press(Key::ArrowRight, SidewaysTurn::Plain),
+            (HeldSideways::Plain, 3, 0)
+        );
+        assert_eq!(
+            press(Key::ArrowRight, SidewaysTurn::Page),
+            (HeldSideways::Taken, 13, 10)
+        );
+        assert_eq!(
+            press(Key::ArrowLeft, SidewaysTurn::Page),
+            (HeldSideways::Taken, 3, 0)
+        );
+        assert_eq!(
+            press(Key::ArrowDown, SidewaysTurn::Page),
+            (HeldSideways::Plain, 3, 0)
+        );
+        assert_eq!(
+            press(Key::ArrowRight, SidewaysTurn::Step),
+            (HeldSideways::Open(2), 3, 0)
+        );
+        assert_eq!(
+            press(Key::ArrowLeft, SidewaysTurn::Step),
+            (HeldSideways::Open(8), 3, 0)
+        );
+        view.focused = StoragePane::Inventory;
+        assert_eq!(
+            held_sideways(&mut view, &Key::ArrowLeft, &bindings, SidewaysTurn::Step),
+            HeldSideways::Taken
+        );
     }
 
     #[test]

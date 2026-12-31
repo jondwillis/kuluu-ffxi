@@ -543,6 +543,17 @@
     "whether the Quests window counts as opened again when one of its lists closes"
    ],
    "chart_kuluu": "matches"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quest and mission lists: a held trigger, Ctrl or Alt makes Left and Right page the list",
+   "feature_id": "quests-roe.quest-and-mission-lists-a-held-trigger-c-311f72",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. The lines of a mission page are paged with its headings; that part is inferred.",
+   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
+   "chart_game": "30261102_0"
   }
  ]
 }

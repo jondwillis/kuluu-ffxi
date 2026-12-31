@@ -748,6 +748,17 @@
    "chart_kuluu": "same",
    "basis": "Static read of the storage list keys (0x101DCC60). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
    "reachability": "Shared server; a Mog Safe storage window with a sound log."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage window: a trigger or Ctrl with Left or Right pages the pane; both triggers or Alt open the next or previous container",
+   "feature_id": "mog-house.storage-window-a-trigger-or-ctrl-with-le-5ce67e",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. Left: in the reference the step also changes the container of the right pane, and bare Left or Right moves the cursor to the same drawn row of the other pane; Kuluu does neither.",
+   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
+   "chart_game": "30261102_0"
   }
  ]
 }

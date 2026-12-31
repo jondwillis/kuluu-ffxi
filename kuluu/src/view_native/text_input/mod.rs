@@ -100,6 +100,8 @@ mod equipment_menu;
 pub(super) mod maze_monger;
 pub use equipment_menu::EquipmentMenuPlugin;
 
+mod held_modifiers;
+
 mod inventory_menu;
 pub use inventory_menu::InventoryMenuPlugin;
 
@@ -393,6 +395,8 @@ pub struct KeyEventStreams<'w, 's> {
     pub pad: MessageReader<'w, 's, super::gamepad_input::PadKeyEvent>,
     /// Held keys, for the modifiers a bound press requires.
     pub held: Option<Res<'w, ButtonInput<KeyCode>>>,
+    /// What the held keys and pad triggers make of Left and Right.
+    modifiers: held_modifiers::HeldModifiers<'w>,
 }
 
 /// Whether either Shift key is down.

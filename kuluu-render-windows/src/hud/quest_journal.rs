@@ -32,6 +32,7 @@ use super::vanabout_list::{bead_mark, spawn_header};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::list_cursor::ListViewport;
 
 /// The areas the region arrows step through, in the order of the s2c 0x056
 /// quest areas. The last is [`COALITION_AREA`].
@@ -263,6 +264,7 @@ impl Plugin for QuestJournalPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(QuestJournalPresentationAvailable)
             .init_resource::<QuestJournalView>()
+            .init_resource::<QuestJournalTop>()
             .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
@@ -274,6 +276,34 @@ impl Plugin for QuestJournalPresentationPlugin {
                     .before(chrome::apply_panel_chrome),
             );
     }
+}
+
+/// The first line shown on the open page. The page draws from it, and the menu input moves it with
+/// a page turn.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QuestJournalTop(pub usize);
+
+impl QuestJournalTop {
+    /// One page of a quest list, or of a mission page. The cursor keeps its drawn line; at an end
+    /// of the list it goes to the first or last row. Returns the new cursor row.
+    pub fn page(&mut self, page: MenuPageId, cursor: usize, rows: usize, forward: bool) -> usize {
+        let missions = step_mission(page, 0).is_some();
+        let (line, lines) = if missions {
+            (mission_line(cursor), mission_lines(rows))
+        } else {
+            (cursor, rows)
+        };
+        let mut window = ListViewport { start: self.0 };
+        let line = window.page_rows_keeping_row(line, lines, VISIBLE_ROWS, forward);
+        self.0 = window.start;
+        let row = if missions { mission_row(line) } else { line };
+        row.min(rows.saturating_sub(1))
+    }
+}
+
+/// The row of a mission page line. A heading line takes the row before it.
+const fn mission_row(line: usize) -> usize {
+    line.saturating_sub(2)
 }
 
 /// The first row index shown after the cursor moves: the window keeps its
@@ -342,11 +372,11 @@ fn update_surface(
     dynamic: Option<Res<DynamicMenu>>,
     view: Res<QuestJournalView>,
     surfaces: Query<(Entity, &Surface)>,
-    mut first: Local<usize>,
+    mut first: ResMut<QuestJournalTop>,
 ) {
     let Some((content, cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref(), &view)
     else {
-        *first = 0;
+        first.0 = 0;
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -354,9 +384,9 @@ fn update_surface(
     };
     let top = match &content {
         Drawn::Page(QuestJournalPage::Missions { .. }) => {
-            first_mission_line(*first, cursor, projection.rows.len())
+            first_mission_line(first.0, cursor, projection.rows.len())
         }
-        _ => first_visible_row(*first, cursor, projection.rows.len()),
+        _ => first_visible_row(first.0, cursor, projection.rows.len()),
     };
     let key = DrawKey {
         projection: projection.key,
@@ -364,7 +394,7 @@ fn update_surface(
         cursor,
         first: top,
     };
-    *first = key.first;
+    first.0 = key.first;
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
         return;
     }
@@ -897,6 +927,24 @@ mod tests {
         assert_eq!(first_visible_row(0, 8, 20), 1);
         assert_eq!(first_visible_row(5, 2, 20), 2);
         assert_eq!(first_visible_row(5, 0, 3), 0);
+    }
+
+    #[test]
+    fn a_page_turn_keeps_the_drawn_line_and_ends_on_the_last_row() {
+        let list = list_page(false, 0);
+        let mut top = QuestJournalTop(0);
+        assert_eq!(top.page(list, 2, 20, true), 10);
+        assert_eq!(top.0, 8);
+        assert_eq!(top.page(list, 10, 20, true), 14);
+        assert_eq!(top.0, 12, "the last page is a full page");
+        assert_eq!(top.page(list, 14, 20, true), 19);
+        assert_eq!(top.page(list, 19, 20, false), 11);
+        assert_eq!(top.0, 4);
+
+        let missions = mission_page(0);
+        let mut top = QuestJournalTop(0);
+        assert_eq!(top.page(missions, 1, 20, true), 9);
+        assert_eq!(top.0, 8);
     }
 
     #[test]
