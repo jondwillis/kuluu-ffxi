@@ -2366,9 +2366,10 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 // Attach frame:
 // modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
 // turned by the caster's (1, 4) or the target's (2, 5) yaw; 3, 6, 13, 16, 18 and 26 span two points
-// (`two_point_frame`). 11, 12 and 19 stand upright at one point (`reference_bearing`). 9 and 10 take the full matrix of the caster's source
-// reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
-// never loses its effect; an identity frame for a missing actor is not reproduced.
+// (`two_point_frame`). 11, 12 and 19 stand upright at one point (`reference_bearing`). 9 and 10
+// take the full matrix of the caster's source reference and of the target's target reference
+// (`reference_matrix_frame`). An untracked target stands in as the caster so a routine never loses
+// its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
 /// The frame a generator spawns in. An unattached generator has no attach frame, so its authored
 /// position is its zone position, whichever file it is from and wherever the actor of its routine
