@@ -18,6 +18,7 @@ pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
 mod projected;
+mod rate_tracks;
 mod ring;
 pub mod rumble_source;
 mod screen_flash;
@@ -874,6 +875,7 @@ struct GeneratorTracks {
     // The sec2 0x2E/0x2F texture U/V offset tracks, resolved only for the channels section 3
     // arms (`ParticleGeneratorDef::uv_tracks`).
     uv: [Option<KeyFrameTrack>; 2],
+    rate: rate_tracks::RateCurves,
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
     color: [Option<KeyFrameTrack>; 3],
@@ -907,6 +909,9 @@ impl GeneratorTracks {
                 track.curve = curve;
                 track
             })
+        };
+        let resolve_ref = |track: Option<ffxi_dat::particle_gen::TrackRef>| {
+            track.and_then(|t| resolve_curve(Some(t.name), t.curve))
         };
         GeneratorTracks {
             spawn_points: None,
@@ -943,6 +948,7 @@ impl GeneratorTracks {
                 .flatten(),
             alpha: resolve_curve(def.alpha_track, def.alpha_track_curve),
             uv: std::array::from_fn(|i| resolve_curve(def.uv_tracks[i], def.uv_track_curves[i])),
+            rate: rate_tracks::RateCurves::resolve(&def.rate_tracks, resolve_ref),
             color: std::array::from_fn(|i| {
                 let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
                 resolve_curve(id, def.color_track_curves[i])
@@ -4164,8 +4170,13 @@ pub(crate) fn euler_in_order(zyx: bool, x: f32, y: f32, z: f32) -> Quat {
 // A rotation track's keys are half turns, and the angle the element spawned with replaces key 0
 // (docs/point-list-spawn-observations-20261222.json, rotation_track).
 fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 {
+    half_turns(track.sample_from(progress, Some(seed / std::f32::consts::PI)))
+}
+
+/// A track value in half turns as an angle of at most half a turn in either direction.
+fn half_turns(value: f32) -> f32 {
     use std::f32::consts::{PI, TAU};
-    let angle = (track.sample_from(progress, Some(seed / PI)) % 2.0) * PI;
+    let angle = (value % 2.0) * PI;
     if angle > PI {
         angle - TAU
     } else if angle < -PI {
@@ -5619,6 +5630,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         p.scale += p.scale_vel * frames;
         p.scale_z += p.scale_z_vel * frames;
         p.rotation += p.spin * frames;
+        g.tracks.rate.advance(p, frames);
         let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
         for (axis, track) in g.tracks.rotation.iter().enumerate() {
             if let Some(track) = track {
@@ -8437,6 +8449,7 @@ mod tests {
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
     mod projected_ground;
+    mod rate_tracks;
     mod relit_colour;
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
@@ -8588,6 +8601,7 @@ mod tests {
             uv_scroll: [0.0, 0.0],
             uv_tracks: [None; 2],
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
+            rate_tracks: Default::default(),
             accel: None,
             rotation_accel: None,
             scale_accel: None,

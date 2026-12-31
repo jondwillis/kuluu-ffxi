@@ -49,6 +49,12 @@ fn bound_tracks<'a>(
     for (id, track) in def.tod_scale_tracks.iter().zip(&tracks.tod_scale) {
         out.push((*id, track));
     }
+    let rates = def.rate_tracks;
+    let curves = &tracks.rate;
+    let scroll = rates.uv.iter().zip(&curves.uv);
+    for (track, curve) in scroll.chain(rates.rotation.iter().zip(&curves.rotation)) {
+        out.push((track.map(|t| t.name), curve));
+    }
     out.push((def.emission_rate_track, &tracks.emission_rate));
     out.push((def.clock_emission_rate_track, &tracks.clock_emission_rate));
     for (id, track) in def.velocity_tracks.iter().zip(&tracks.velocity) {

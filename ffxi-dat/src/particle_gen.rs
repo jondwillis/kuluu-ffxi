@@ -1,6 +1,10 @@
 use crate::mzb::AreaResourceId;
 use crate::{DatError, Result};
 
+mod bound_tracks;
+use bound_tracks::*;
+pub use bound_tracks::{RateTracks, TrackRef};
+
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
 //
 // A 0x05 Generator chunk whose StandardParticleSetup (sec2 op 0x01) links data-type 0x0B is a
@@ -1166,6 +1170,9 @@ pub struct ParticleGeneratorDef {
     /// Spec: docs/particle-uv-offset-track-20261214.json.
     pub uv_tracks: [Option<[u8; 4]>; 2],
     pub uv_track_curves: [KeyFrameCurve; 2],
+    /// sec2 0x74..0x78 keyframe tracks that add to the texture offset and the rotation in each
+    /// update, kept only for the channels whose sec3 0x54..0x58 updater is present.
+    pub rate_tracks: RateTracks,
     pub accel: Option<[f32; 3]>,
     pub rotation_accel: Option<[f32; 3]>,
     pub scale_accel: Option<[f32; 3]>,
@@ -2009,6 +2016,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_scroll: [f32; 2],
     pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
+    pub(crate) rate_tracks: RateTracks,
     pub(crate) accel: Option<[f32; 3]>,
     pub(crate) rotation_accel: Option<[f32; 3]>,
     pub(crate) scale_accel: Option<[f32; 3]>,
@@ -2304,6 +2312,7 @@ impl ParticleGeneratorDef {
             uv_scroll: s.uv_scroll,
             uv_tracks: s.uv_tracks,
             uv_track_curves: s.uv_track_curves,
+            rate_tracks: s.rate_tracks,
             accel: s.accel,
             rotation_accel: s.rotation_accel,
             scale_accel: s.scale_accel,
@@ -2510,6 +2519,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut position_track_day = [false; 3];
     let mut uv_track_ids: [Option<[u8; 4]>; 2] = [None; 2];
     let mut uv_track_curves = [KeyFrameCurve::Linear; 2];
+    let mut rate_tracks =
+        ArmedRateTracks::new(SEC2_OPCODE_RATE_TRACK_FIRST, SEC3_OPCODE_RATE_TRACK_FIRST);
     let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
     let mut weight_updaters = [false; WEIGHTED_MESH_WEIGHTS];
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
@@ -3010,6 +3021,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 if payload + 12 <= body.len() {
                     uv_track_curves[channel] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
                 }
+            }
+            SEC2_OPCODE_RATE_TRACK_FIRST..=SEC2_OPCODE_RATE_TRACK_LAST
+                if size_words >= BINDING_MIN_WORDS =>
+            {
+                rate_tracks.bind(opcode, body, payload);
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's red channel.
@@ -3525,6 +3541,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_UV_U_PROGRESS | SEC3_OPCODE_UV_V_PROGRESS => {
                     uv_track_applied[usize::from(opcode - SEC3_OPCODE_UV_U_PROGRESS)] = true;
                 }
+                SEC3_OPCODE_RATE_TRACK_FIRST..=SEC3_OPCODE_RATE_TRACK_LAST => {
+                    rate_tracks.arm(opcode);
+                }
                 SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {
                     weight_updaters[(opcode - SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
                         true;
@@ -3853,6 +3872,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_scroll,
             uv_tracks,
             uv_track_curves,
+            rate_tracks: rate_tracks.into(),
             accel,
             rotation_accel,
             scale_accel,

@@ -13,7 +13,7 @@ What does the reference do with each one?
 - Generator life `0x100496F0`, table `0x1004A814` (4 to 0x17). Creation `0x1004E8D0`, table `0x1005247C` (1 to 0x9E).
 - Update `0x1004A980`, table `0x1004E03C` (1 to 0x6E). Expiry `0x1004E720`, table `0x1004E8B4` (1 to 6).
 - A command outside its table, or on the default exit, does nothing.
-- Track sampling: `0x10054500` and `0x100547A0`. An angle track goes through `0x10047BB0` and is a fraction of a full turn.
+- Track sampling: `0x10054500` and `0x100547A0`. An angle track goes through `0x10047BB0`: its values are half turns.
 - Counts: `scripts/effect_command_scan.py`, stored as `artifacts/implement-2d89-w281/effect-command-counts.json`.
 - Files with a routine or generator, by class: monster or model 16445, other 5689, monster skill 2508, weapon skill 2215, ability 650, zone 554, spell 512, event scene 303, item 223, pet skill 145, global 1.
 - "other" holds equipment, emote and event motion files. The per-race weapon skill and dance files count as weapon skill and ability.
@@ -28,17 +28,17 @@ An update command and its creation command are one row. The creation command is 
 | 1466 | weapon skill 1076, ability 171, other 137, monster skill 78, monster or model 4 | stage `0x2C` | A coloured ribbon follows the blade of a weapon skill or dance. It uses a kind `0x54` resource. | `0x1005A432` | Unknown stage; kind `0x54` has no parser | kuluu-next-dwfc.4.54 |
 | 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | no arm; only `0x90` is handled | kuluu-next-dwfc.4.59 |
 | 637 | weapon skill 260, monster skill 119, other 108, spell 50, zone 40, item 24, ability 15, monster or model 11, pet skill 9, global 1 | update `0x36` | The highlight on a mesh turns about y with a life track (creation `0x5A`). | `0x1004BDBE` | parsed, no consumer | kuluu-next-dwfc.4.56 |
-| 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | no arm | kuluu-next-dwfc.4.55 |
+| 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. | `0x1005C58B` | Unknown stage, skipped | kuluu-next-dwfc.4.67 |
 | 398 | other 220, monster skill 89, weapon skill 53, monster or model 16, spell 10, item 4, pet skill 3, zone 2, ability 1 | generator life `0x07` | The base radius of the spawn ring follows a track. | `0x10049C86` | no arm | kuluu-next-dwfc.4.57 |
 | 344 | zone 223, monster or model 70, other 43, weapon skill 7, item 1 | update `0x53` | A glow dims with the hidden share of its centre, or goes out. | `0x1004AFB4` | no arm | kuluu-next-dwfc.4.58 |
 | 326 | other 179, monster skill 76, weapon skill 44, ability 14, spell 6, pet skill 4, item 3 | generator life `0x0F` | The attach frame turns about y, so the spawn point circles the actor. | `0x1004A236` | no arm | kuluu-next-dwfc.4.57 |
-| 275 | ability 147, other 41, weapon skill 36, zone 22, monster skill 19, monster or model 6, spell 3, pet skill 1 | update `0x55` | The V scroll rate of the texture follows a life track (creation `0x75`). | `0x1004C9DD` | no arm | kuluu-next-dwfc.4.55 |
-| 249 | weapon skill 98, other 67, monster or model 42, monster skill 37, ability 2, zone 1, spell 1, pet skill 1 | update `0x56` | The x spin rate follows a life track (creation `0x76`). | `0x1004CA6B` | no arm | kuluu-next-dwfc.4.55 |
+| 275 | ability 147, other 41, weapon skill 36, zone 22, monster skill 19, monster or model 6, spell 3, pet skill 1 | update `0x55` | The V scroll rate of the texture follows a life track (creation `0x75`). | `0x1004C9DD` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
+| 249 | weapon skill 98, other 67, monster or model 42, monster skill 37, ability 2, zone 1, spell 1, pet skill 1 | update `0x56` | The x spin rate follows a life track (creation `0x76`). | `0x1004CA6B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 203 | monster skill 80, other 39, spell 28, weapon skill 28, zone 12, pet skill 7, monster or model 6, ability 3 | update `0x35` | The highlight turns about x (creation `0x59`). | `0x1004BD9D` | parsed, no consumer | kuluu-next-dwfc.4.56 |
-| 200 | ability 75, monster skill 43, zone 28, other 25, weapon skill 21, pet skill 3, monster or model 3, spell 2 | update `0x54` | The U scroll rate follows a life track (creation `0x74`). | `0x1004C95A` | no arm | kuluu-next-dwfc.4.55 |
+| 200 | ability 75, monster skill 43, zone 28, other 25, weapon skill 21, pet skill 3, monster or model 3, spell 2 | update `0x54` | The U scroll rate follows a life track (creation `0x74`). | `0x1004C95A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 163 | spell 40, monster skill 38, weapon skill 36, other 24, zone 15, monster or model 4, ability 3, pet skill 2, global 1 | update `0x37` | The highlight turns about z (creation `0x5B`). | `0x1004BDDF` | parsed, no consumer | kuluu-next-dwfc.4.56 |
-| 154 | weapon skill 45, monster skill 38, monster or model 33, other 23, spell 5, event scene 5, item 3, zone 1, ability 1 | update `0x57` | The y spin rate follows a life track (creation `0x77`). | `0x1004CAF8` | no arm | kuluu-next-dwfc.4.55 |
+| 154 | weapon skill 45, monster skill 38, monster or model 33, other 23, spell 5, event scene 5, item 3, zone 1, ability 1 | update `0x57` | The y spin rate follows a life track (creation `0x77`). | `0x1004CAF8` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 123 | zone 123 | creation `0x6B` | The sound comes from the point of a rail that is nearest to the listener. | `0x100364E0` | parsed as `path_ref`, no consumer | kuluu-next-dwfc.4.61 |
 | 114 | other 113, event scene 1 | stage `0xB0` | Stops each playing sound of the named resource. | `0x1005A12C` | Unknown stage, skipped | kuluu-next-dwfc.4.65 |
 | 92 | other 52, monster skill 15, weapon skill 11, ability 7, zone 2, pet skill 2, spell 1, item 1, monster or model 1 | generator life `0x0C` | The base position y follows a track. | `0x10049FEE` | no arm | kuluu-next-dwfc.4.57 |
@@ -86,6 +86,24 @@ An update command and its creation command are one row. The creation command is 
   Only the title and lobby scenes (files 23 to 26, 616, 617 and 619) use them, so no Bead was made.
 - Stage `0x24` (1485 files) starts the swing routine of the current result. Kuluu starts the swing from the action packet.
   See [the swing choice](combat-light-shot-weapon-swap.md).
+
+## Life tracks
+
+A creation command or a generator command binds a keyframe track by name. An update command applies it.
+The curve word of the record selects linear (low four bits 0) or eased sampling. The last float of the record has no reader.
+One step is the frame step of the reference: 2 at 30 frames per second, so a rate is a change per frame at 60 Hz.
+
+### Scroll and spin rates (updates `0x54` to `0x58`)
+
+- The progress is the used share of the element life after the step. Update `0x0E` computes it, and each installed list holds it first.
+- `0x54` and `0x55` add sample x step to the texture offset U and V, and keep the offset inside 2 texture turns.
+- `0x56`, `0x57` and `0x58` add angle x step to the rotation x, y and z. The angle is the sample in half turns. A constant value v is 30 v turns per second.
+- The creation commands `0x74` to `0x78` store only the track and the curve. There is no start value and no random part.
+- A missing track adds 0. The spin tracks do not need update `0x05`.
+- All these commands add, so their order against the constant scroll (`0x27`, `0x28`) and the constant spin (`0x05`) has no effect.
+  1349 of 1837 scroll uses also have a constant scroll. The track then changes the speed.
+- One element combines a rate with an absolute track: file 51097 `ksn1`. There the absolute `0x1C` comes first.
+- Kuluu takes the sample of each 30 Hz tick for each part of that tick, so the sum is the same at each frame rate.
 
 ## No visible effect in the reference
 

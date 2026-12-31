@@ -1,0 +1,151 @@
+//! Keyframe tracks that a generator binds with one command and applies with another
+//! (docs/charts/effects-stages-and-commands-ignored.md, "Life tracks").
+
+use super::{track_id, u32_le, KeyFrameCurve};
+
+/// The words of a binding record that this reader needs: the header, a runtime slot, the track
+/// name and the curve word. Installed records carry one more float, which the reference ignores.
+pub(super) const BINDING_MIN_WORDS: usize = 4;
+
+/// A keyframe track by name, with the interpolation its binding record selects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TrackRef {
+    pub name: [u8; 4],
+    pub curve: KeyFrameCurve,
+}
+
+impl TrackRef {
+    /// Reads the binding record at `payload`, which holds at least [`BINDING_MIN_WORDS`].
+    pub(super) fn read(body: &[u8], payload: usize) -> Option<Self> {
+        track_id(body, payload + 4).map(|name| TrackRef {
+            name,
+            curve: KeyFrameCurve::from_flags(u32_le(body, payload + 8)),
+        })
+    }
+}
+
+/// `N` element channels whose creation commands and update commands are two runs of opcodes in
+/// the same order. A channel keeps its track only when its update command is present.
+pub(super) struct ArmedTracks<const N: usize> {
+    first_creation: u8,
+    first_update: u8,
+    bound: [Option<TrackRef>; N],
+    armed: [bool; N],
+}
+
+impl<const N: usize> ArmedTracks<N> {
+    pub(super) fn new(first_creation: u8, first_update: u8) -> Self {
+        ArmedTracks {
+            first_creation,
+            first_update,
+            bound: [None; N],
+            armed: [false; N],
+        }
+    }
+
+    pub(super) fn bind(&mut self, opcode: u8, body: &[u8], payload: usize) {
+        self.bound[usize::from(opcode - self.first_creation)] = TrackRef::read(body, payload);
+    }
+
+    pub(super) fn arm(&mut self, opcode: u8) {
+        self.armed[usize::from(opcode - self.first_update)] = true;
+    }
+
+    pub(super) fn applied(&self) -> [Option<TrackRef>; N] {
+        std::array::from_fn(|i| self.bound[i].filter(|_| self.armed[i]))
+    }
+}
+
+/// The channels of an element that a rate track drives. A sample is the change per frame at
+/// 60 Hz: texture turns for `uv`, half turns for `rotation`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct RateTracks {
+    pub uv: [Option<TrackRef>; 2],
+    pub rotation: [Option<TrackRef>; 3],
+}
+
+/// The creation command and the update command of the first rate channel, texture U. Texture V
+/// and the x, y and z rotation follow.
+pub(super) const SEC2_OPCODE_RATE_TRACK_FIRST: u8 = 0x74;
+pub(super) const SEC2_OPCODE_RATE_TRACK_LAST: u8 = 0x78;
+pub(super) const SEC3_OPCODE_RATE_TRACK_FIRST: u8 = 0x54;
+pub(super) const SEC3_OPCODE_RATE_TRACK_LAST: u8 = 0x58;
+
+pub(super) type ArmedRateTracks = ArmedTracks<5>;
+
+impl From<ArmedRateTracks> for RateTracks {
+    fn from(tracks: ArmedRateTracks) -> Self {
+        let [u, v, x, y, z] = tracks.applied();
+        RateTracks {
+            uv: [u, v],
+            rotation: [x, y, z],
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::test_support::*;
+    use super::super::{LinkedDataKind, ParticleGeneratorDef};
+    use super::*;
+
+    const EASED: u32 = 1;
+
+    fn binding(opcode: u8, name: &[u8; 4], curve: u32) -> Vec<u8> {
+        let mut payload = [0u8; 16];
+        payload[4..8].copy_from_slice(name);
+        payload[8..12].copy_from_slice(&curve.to_le_bytes());
+        op(opcode, 5, &payload)
+    }
+
+    fn parse(creation: &[Vec<u8>], updates: &[u8]) -> ParticleGeneratorDef {
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        sec2.extend(creation.concat());
+        let mut body = build(&sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3 = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3 + 0x10) as u32).to_le_bytes());
+        for update in updates {
+            body.extend(op(*update, 1, &[]));
+        }
+        ParticleGeneratorDef::parse(&body).unwrap().unwrap()
+    }
+
+    #[test]
+    fn rate_tracks_bind_each_channel_that_its_update_command_applies() {
+        let creation = [
+            binding(0x74, b"uuuu", 0),
+            binding(0x75, b"vvvv", EASED),
+            binding(0x76, b"xxxx", 0),
+            binding(0x77, b"yyyy", 0),
+            binding(0x78, b"zzzz", EASED),
+        ];
+        let track = |name: &[u8; 4], curve| Some(TrackRef { name: *name, curve });
+        let all = parse(&creation, &[0x54, 0x55, 0x56, 0x57, 0x58]).rate_tracks;
+        assert_eq!(
+            all.uv,
+            [
+                track(b"uuuu", KeyFrameCurve::Linear),
+                track(b"vvvv", KeyFrameCurve::Eased)
+            ]
+        );
+        assert_eq!(
+            all.rotation,
+            [
+                track(b"xxxx", KeyFrameCurve::Linear),
+                track(b"yyyy", KeyFrameCurve::Linear),
+                track(b"zzzz", KeyFrameCurve::Eased)
+            ]
+        );
+        let some = parse(&creation, &[0x55, 0x57]).rate_tracks;
+        assert_eq!(some.uv, [None, all.uv[1]]);
+        assert_eq!(some.rotation, [None, all.rotation[1], None]);
+        assert_eq!(parse(&creation, &[]).rate_tracks, RateTracks::default());
+    }
+
+    #[test]
+    fn an_update_command_without_its_binding_applies_no_track() {
+        let def = parse(&[binding(0x74, b"uuuu", 0)], &[0x58]);
+        assert_eq!(def.rate_tracks, RateTracks::default());
+    }
+}
