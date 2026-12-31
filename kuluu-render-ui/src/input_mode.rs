@@ -1078,6 +1078,14 @@ pub enum MenuKind {
         ask: crate::menu_nav::MacroBookAsk,
     },
 
+    /// Yes/No question on the whole macro set of the grid under it, before Paste
+    /// or Delete; the cursor is 0 Yes, 1 No.
+    MacroSetConfirm {
+        book: u8,
+        set: u8,
+        ask: crate::menu_nav::MacroBookAsk,
+    },
+
     /// Macro editor grid (mcr1edlo/mcr2edlo) for a zero-based book and set;
     /// the cursor is the slot, Ctrl1-0 then Alt1-0 (kuluu-next-zdd.8.2).
     MacroEditor {

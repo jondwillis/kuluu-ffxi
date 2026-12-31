@@ -968,9 +968,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::EquipSetEdit { .. }
         | MenuKind::EquipSetPiece { .. }
         | MenuKind::EquipSetStorage { .. } => &[],
-        MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => {
-            DROP_CONFIRM_ENTRIES
-        }
+        MenuKind::EquipSetConfirm { .. }
+        | MenuKind::MacroBookConfirm { .. }
+        | MenuKind::MacroSetConfirm { .. } => DROP_CONFIRM_ENTRIES,
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -1034,7 +1034,9 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => "Macro",
         MenuKind::EquipSetEdit { .. } => "Equipment",
         MenuKind::EquipSetPiece { .. } | MenuKind::EquipSetStorage { .. } => "Storage Options",
-        MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => "Options",
+        MenuKind::EquipSetConfirm { .. }
+        | MenuKind::MacroBookConfirm { .. }
+        | MenuKind::MacroSetConfirm { .. } => "Options",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -1113,6 +1115,7 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
                 | MenuKind::EquipSetConfirm { .. }
                 | MenuKind::MacroBookOptions { .. }
                 | MenuKind::MacroBookConfirm { .. }
+                | MenuKind::MacroSetConfirm { .. }
         )
         || (dynamic.key_item_window && super::key_item_window::is_key_item_view(kind))
         || dynamic

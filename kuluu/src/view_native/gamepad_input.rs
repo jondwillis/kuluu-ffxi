@@ -213,6 +213,11 @@ impl PadPressed {
         })
     }
 
+    /// Whether a palette trigger is down, in any input mode.
+    pub(super) fn macro_held(&self) -> bool {
+        self.macro_held
+    }
+
     /// Confirm went down while a macro palette was latched open.
     pub fn macro_confirm(&self) -> bool {
         self.macro_confirm

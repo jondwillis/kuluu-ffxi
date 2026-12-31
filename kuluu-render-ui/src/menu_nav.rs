@@ -570,6 +570,14 @@ impl MacroBookAsk {
             Self::Delete => "Do you really wish to delete this macro book?",
         }
     }
+
+    /// The question for a whole macro set: entries 237 and 238 of the notice table.
+    pub fn set_question(self) -> &'static str {
+        match self {
+            Self::Paste => "This macro set will be overwritten. Do you still wish to paste?",
+            Self::Delete => "Do you really wish to delete this macro set?",
+        }
+    }
 }
 
 /// The open results window. Row 0 is the title row; player rows follow.

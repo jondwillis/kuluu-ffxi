@@ -18,7 +18,7 @@ Errors print in mode 123 or 122, and notices in mode 121.
 | Errors entries with a call | 109 | 40 | 9 | 31 |
 | Notices entries with a call | 222 | 21 | 0 | 21 |
 | System message calls | 57 | 3 | 0 | 3 |
-| Functions that open a confirm box | 59 | 2 texts | 0 | 2 texts |
+| Functions that open a confirm box | 59 | 2 texts | 2 texts | 0 |
 
 - The counts leave out PlayOnline lines, empty entries and window labels.
 - The work also adds new triggers for seven errors that Kuluu had: 67, 69, 75, 77, 79, 151 and 158.
@@ -207,8 +207,8 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 
 | Id | Box | Kuluu |
 | ---: | --- | --- |
-| Notice 237 | Paste over a macro set | Not built, see below |
-| Notice 238 | Delete a macro set | Not built, see below |
+| Notice 237 | Paste over a macro set | Built, see below |
+| Notice 238 | Delete a macro set | Built, see below |
 | Notice 246 | Remove all Maze Runes | The word is in the source; the box was not compared |
 | 55651: 73, 76, 632 | Cancel the logout, temporary logout or shutdown | Not compared |
 | 55651: 56 | Place merchandise on auction | Not compared |
@@ -218,12 +218,22 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 Also not compared: 55651: 709 (experience points reset) and 55653: 50 (nourish the plant). Most other boxes with a constant id
 have their text in Kuluu; notice 26 belongs to PlayOnline. Twelve functions take a text built at run time.
 
-Macro sets: the boxes belong to the Options window of the macro grid (`0x101A7750`). Its three rows act on the button under the cursor.
+### Macro sets
+
+The boxes belong to the Options window of the macro grid (`0x101A7750`). Its three rows act on the button under the cursor.
 When input action 0xA8 of group 0x3E is held for more than 30 ticks, the same three rows become copy, paste and delete of the **set**
 (`0x101A7510`). Paste and delete then ask 237 and 238. Row help: system group 14, entries 668 to 670. Copy asks nothing.
-Kuluu has the button rows and a box for a macro book, and no set rows. The key behind action 0xA8 is not read.
 
-Notices without a box:
+- Action 0xA8 has no key of its own in the key table (`0x1036E6E8`), so both keyboard layouts give the same result.
+- Its test (`0x101249B0`) is true while Ctrl, Alt, or one of the two pad palette triggers is down.
+- The count returns to 0 on release, and the rows act on the button again. Enter and the arrows work with Ctrl or Alt down,
+  but Numpad + does not. The player gives the box the cursor first and then holds the key.
+- Paste is dim until a set is copied. The copied set is forgotten when the book list closes (`0x101A7B30`).
+- Both boxes open on No (fourth argument of `0x10212440`).
+
+Kuluu had the button rows only. It now follows this rule, with 1 second for the 30 ticks. The help line under an open question is an inference.
+
+### Notices without a box
 
 | Id | Use | Kuluu |
 | ---: | --- | --- |

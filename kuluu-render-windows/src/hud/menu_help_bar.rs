@@ -1081,7 +1081,9 @@ pub fn update_menu_help_bar(
                     // The macro editor shows its own hint.
                     None if matches!(
                         l.kind,
-                        MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. }
+                        MenuKind::MacroEditor { .. }
+                            | MenuKind::MacroEdit { .. }
+                            | MenuKind::MacroSetConfirm { .. }
                     ) =>
                     {
                         let (title, hint) = sources
